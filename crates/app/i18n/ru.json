@@ -2166,5 +2166,8 @@
  "{}'s licence, which its installer would show": "Лицензия {}, которую показал бы её установщик",
  "{}'s licence, which winget accepts for you": "Лицензия {}, которую winget принимает за вас",
  "{}, accepted {}": "{}, принята {}",
- "The licence of {}": "Лицензия {}"
+ "The licence of {}": "Лицензия {}",
+ "Bilby was installed with winget, which keeps it up to date. To update it now: winget upgrade AndrewGBest.Bilby": "Bilby установлен через winget, который его и обновляет. Чтобы обновить сейчас: winget upgrade AndrewGBest.Bilby",
+ "Bilby was installed with Scoop, which keeps it up to date. To update it now: scoop update bilby": "Bilby установлен через Scoop, который его и обновляет. Чтобы обновить сейчас: scoop update bilby",
+ "Bilby was installed with this system's package manager, which keeps it up to date.": "Bilby установлен менеджером пакетов этой системы, который его и обновляет."
 }

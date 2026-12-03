@@ -855,3 +855,19 @@ fn a_program_that_closes_at_once_says_why_and_leaves_no_file() {
     assert!(!std::env::temp_dir().join(format!("bilby-launch-{}.log", std::process::id())).exists());
     let _ = std::fs::remove_dir_all(&folder);
 }
+
+#[test]
+fn a_copy_a_package_manager_placed_is_known_by_where_it_runs() {
+    use std::path::Path;
+    let winget = r"C:\Users\Ann\AppData\Local\Microsoft\WinGet\Packages\AndrewGBest.Bilby_Microsoft.Winget.Source_8wekyb3d8bbwe\bilby-v0.2.1-x86_64-pc-windows-msvc\bilby.exe";
+    assert_eq!(placed_by(Path::new(winget)), Some(PlacedBy::Winget));
+    assert_eq!(
+        placed_by(Path::new(r"C:\Users\Ann\AppData\Local\Microsoft\WinGet\Links\bilby.exe")),
+        Some(PlacedBy::Winget)
+    );
+    assert_eq!(placed_by(Path::new(r"C:\Users\Ann\scoop\apps\bilby\current\bilby.exe")), Some(PlacedBy::Scoop));
+    assert_eq!(placed_by(Path::new("/usr/bin/bilby")), Some(PlacedBy::System));
+    // Bilby's own copies, and one someone put anywhere else, update themselves.
+    assert_eq!(placed_by(Path::new("/home/ann/Applications/bilby-v0.2.1-x86_64.AppImage")), None);
+    assert_eq!(placed_by(Path::new(r"C:\Users\Ann\Downloads\bilby-v0.2.1-x86_64-windows.exe")), None);
+}

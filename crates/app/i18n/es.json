@@ -2138,5 +2138,8 @@
  "{}'s licence, which its installer would show": "La licencia de {}, que mostraría su instalador",
  "{}'s licence, which winget accepts for you": "La licencia de {}, que winget acepta por ti",
  "{}, accepted {}": "{}, aceptada el {}",
- "The licence of {}": "La licencia de {}"
+ "The licence of {}": "La licencia de {}",
+ "Bilby was installed with winget, which keeps it up to date. To update it now: winget upgrade AndrewGBest.Bilby": "Bilby se instaló con winget, que lo mantiene al día. Para actualizarlo ahora: winget upgrade AndrewGBest.Bilby",
+ "Bilby was installed with Scoop, which keeps it up to date. To update it now: scoop update bilby": "Bilby se instaló con Scoop, que lo mantiene al día. Para actualizarlo ahora: scoop update bilby",
+ "Bilby was installed with this system's package manager, which keeps it up to date.": "Bilby se instaló con el gestor de paquetes de este sistema, que lo mantiene al día."
 }

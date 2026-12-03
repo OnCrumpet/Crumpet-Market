@@ -81,6 +81,32 @@ pub struct InstallPlan {
     pub command: Option<String>,
 }
 
+/// What put a copy of Bilby where it runs, when that was a package manager: then the
+/// manager keeps it up to date, and Bilby updating itself beside it would leave two.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlacedBy {
+    Winget,
+    Scoop,
+    /// The system's own (an AUR or distribution package, under `/usr`).
+    System,
+}
+
+/// Which package manager put the program at `exe`, by where each puts what it
+/// installs: winget's portable packages under `WinGet\Packages` (and its links under
+/// `WinGet\Links`), Scoop's under `scoop\apps`, a Linux package under `/usr`.
+pub fn placed_by(exe: &Path) -> Option<PlacedBy> {
+    let path = exe.to_string_lossy().replace('\\', "/").to_lowercase();
+    if path.contains("/microsoft/winget/packages/") || path.contains("/microsoft/winget/links/") {
+        Some(PlacedBy::Winget)
+    } else if path.contains("/scoop/apps/") {
+        Some(PlacedBy::Scoop)
+    } else if path.starts_with("/usr/") {
+        Some(PlacedBy::System)
+    } else {
+        None
+    }
+}
+
 /// Whether a file of this kind ("Portable archive · x86_64", as an option's label
 /// says) is only fetched, not installed: its button says "Download" (see `plan`), and a
 /// list's button for it says the same.

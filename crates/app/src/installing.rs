@@ -111,6 +111,10 @@ impl App {
         if self.asks_to_accept(ui, index) {
             return;
         }
+        // Bilby itself, where a package manager placed it: that manager updates it.
+        if self.updated_elsewhere(ui, &here) {
+            return;
+        }
         // It changed hands since it was installed: never installed without a word.
         // An update the store was making by itself is left for the person.
         let changed = self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, _, c)| c.clone());

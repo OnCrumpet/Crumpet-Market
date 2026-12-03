@@ -1,0 +1,11 @@
+Bilby brings stores, package lists, developers' release pages and torrents together in one place, and lists only what can run on the device in front of you, with a plain word on how far each can be trusted.
+
+<ul>
+<li>Search F-Droid and developers' own release pages at once, with one result per app.</li>
+<li>See why a file is hidden as not for this device, and what each source does to keep you safe.</li>
+<li>Keep a library of what you installed, and be told when it changes hands.</li>
+<li>Works on phones, tablets and TVs: the TV layout is driven with a remote.</li>
+<li>Serverless: no Bilby account, no server of its own, no tracking. It talks directly to the sources.</li>
+</ul>
+
+Bilby is free software under the GNU General Public License, version 3. Most of its code is written by an AI, Anthropic's Claude, under the maintainer's direction.

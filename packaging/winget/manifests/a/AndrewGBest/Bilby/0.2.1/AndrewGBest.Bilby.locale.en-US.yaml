@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: AndrewGBest.Bilby
+PackageVersion: 0.2.1
+PackageLocale: en-US
+Publisher: AndrewGBest
+PublisherUrl: https://github.com/AndrewGBest
+PublisherSupportUrl: https://github.com/AndrewGBest/Bilby/issues
+PrivacyUrl: https://github.com/AndrewGBest/Bilby/blob/main/PRIVACY.md
+PackageName: Bilby
+PackageUrl: https://github.com/AndrewGBest/Bilby
+License: GPL-3.0-only
+LicenseUrl: https://github.com/AndrewGBest/Bilby/blob/main/LICENSE
+ShortDescription: An app store that only shows what runs on this device.
+Description: Stores, package managers, developers' release pages and torrents in one place, with a plain word on how far each can be trusted. Serverless and client-only, with no account and no tracking.
+Moniker: bilby
+Tags:
+- app-store
+- package-manager
+- software-center
+- winget
+ReleaseNotesUrl: https://github.com/AndrewGBest/Bilby/releases/tag/v0.2.1
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

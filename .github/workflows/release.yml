@@ -48,6 +48,10 @@ jobs:
 
   build:
     needs: version
+    env:
+      # Signing the Windows programs (see docs/CODE-SIGNING.md): only once the project
+      # has its place at SignPath and the token is among the repository's secrets.
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
     strategy:
       fail-fast: false
       matrix:
@@ -82,6 +86,33 @@ jobs:
       # is its own program, so bilby starts on systems without WebKitGTK.
       - if: runner.os == 'Linux'
         run: cargo build --locked --release --target ${{ matrix.target }} -p bilby-signin
+      # The Windows programs, signed by SignPath with the SignPath Foundation's
+      # certificate before anything is packed: SmartScreen then knows whose they are.
+      - name: Hand the Windows programs over for signing
+        if: runner.os == 'Windows' && env.SIGNPATH_API_TOKEN != ''
+        id: unsigned
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-windows
+          path: |
+            target/${{ matrix.target }}/release/bilby.exe
+            target/${{ matrix.target }}/release/bilby-cli.exe
+          if-no-files-found: error
+      - name: Sign
+        if: runner.os == 'Windows' && env.SIGNPATH_API_TOKEN != ''
+        uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: bilby
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - name: Put the signed programs in place
+        if: runner.os == 'Windows' && env.SIGNPATH_API_TOKEN != ''
+        shell: bash
+        run: cp signed/bilby.exe signed/bilby-cli.exe "target/${{ matrix.target }}/release/"
       - name: Package
         shell: bash
         run: |
@@ -223,10 +254,12 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: dist
-        run: sha256sum bilby-* > SHA256SUMS
+        # (Only the release's files, all named bilby-v…: not what was handed over
+        # for signing.)
+        run: sha256sum bilby-v* > SHA256SUMS
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/bilby-*
+          subject-path: dist/bilby-v*
       - name: Notes
         # This version's part of CHANGELOG.md, when it has one. GitHub adds the list
         # of merged pull requests underneath.
@@ -238,5 +271,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$VERSION" dist/bilby-* dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+          gh release create "$VERSION" dist/bilby-v* dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md --generate-notes
+
+  # Each release offered to winget: a pull request to its community list with the new
+  # version's address and checksum. Only once the first version is listed there (see
+  # docs/RELEASING.md) and the token is among the repository's secrets; never for a
+  # pre-release.
+  winget:
+    needs: publish
+    runs-on: ubuntu-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Offer it to winget
+        if: env.WINGET_TOKEN != '' && !contains(env.VERSION, '-')
+        uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
+        with:
+          identifier: AndrewGBest.Bilby
+          installers-regex: '-x86_64-pc-windows-msvc\.zip$'
+          release-tag: ${{ env.VERSION }}
+          token: ${{ secrets.WINGET_TOKEN }}

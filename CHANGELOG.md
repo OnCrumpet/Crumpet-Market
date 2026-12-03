@@ -6,6 +6,11 @@ any release may change how something works.
 
 ## Unreleased
 
+- Bilby can be installed with winget, Scoop and the AUR (`bilby-bin`), and a copy
+  one of them installed leaves updating to it, saying how, instead of putting a
+  second copy beside it. Releases can sign the Windows programs, and carry what
+  IzzyOnDroid shows of Bilby.
+
 - Licences an install accepts for you are never accepted unseen: winget's, a Windows
   program's whose installer runs quietly through Proton, and Microsoft's for the
   runtimes and fonts a run recipe puts in. The app's page lists each with where to

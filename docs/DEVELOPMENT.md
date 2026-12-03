@@ -191,6 +191,8 @@ More to read:
 | [OWN-SOURCES.md](OWN-SOURCES.md) | The format of a list of apps on your own server |
 | [RECIPES.md](RECIPES.md) | Recipes: how an app is fetched from its maker's website, and how they are shared |
 | [RUN-RECIPES.md](RUN-RECIPES.md) | Run recipes: what a Windows program needs in order to run on Linux |
+| [RELEASING.md](RELEASING.md) | Where Bilby is published (winget, Scoop, the AUR, IzzyOnDroid) and setting each up |
+| [CODE-SIGNING.md](CODE-SIGNING.md) | How the Windows programs are signed, and by whom |
 
 ## Where Bilby keeps things
 

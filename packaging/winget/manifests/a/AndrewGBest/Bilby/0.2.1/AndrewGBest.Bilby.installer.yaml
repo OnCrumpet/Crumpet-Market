@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+
+PackageIdentifier: AndrewGBest.Bilby
+PackageVersion: 0.2.1
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+- RelativeFilePath: bilby-v0.2.1-x86_64-pc-windows-msvc/bilby.exe
+  PortableCommandAlias: bilby
+- RelativeFilePath: bilby-v0.2.1-x86_64-pc-windows-msvc/bilby-cli.exe
+  PortableCommandAlias: bilby-cli
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.VCRedist.2015+.x64
+ReleaseDate: 2026-11-30
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/AndrewGBest/Bilby/releases/download/v0.2.1/bilby-v0.2.1-x86_64-pc-windows-msvc.zip
+  InstallerSha256: 9BCD66FD310390F099496FA1D80E505DF14355CBF6157D8030E7D00D2F8B4380
+ManifestType: installer
+ManifestVersion: 1.12.0

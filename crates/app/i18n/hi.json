@@ -2138,5 +2138,8 @@
  "{}'s licence, which its installer would show": "{} का लाइसेंस, जो उसका इंस्टॉलर दिखाता",
  "{}'s licence, which winget accepts for you": "{} का लाइसेंस, जिसे winget आपकी ओर से स्वीकार करता है",
  "{}, accepted {}": "{}, {} को स्वीकार किया",
- "The licence of {}": "{} का लाइसेंस"
+ "The licence of {}": "{} का लाइसेंस",
+ "Bilby was installed with winget, which keeps it up to date. To update it now: winget upgrade AndrewGBest.Bilby": "Bilby को winget से इंस्टॉल किया गया था, जो इसे अपडेट रखता है। अभी अपडेट करने के लिए: winget upgrade AndrewGBest.Bilby",
+ "Bilby was installed with Scoop, which keeps it up to date. To update it now: scoop update bilby": "Bilby को Scoop से इंस्टॉल किया गया था, जो इसे अपडेट रखता है। अभी अपडेट करने के लिए: scoop update bilby",
+ "Bilby was installed with this system's package manager, which keeps it up to date.": "Bilby को इस सिस्टम के पैकेज मैनेजर से इंस्टॉल किया गया था, जो इसे अपडेट रखता है।"
 }

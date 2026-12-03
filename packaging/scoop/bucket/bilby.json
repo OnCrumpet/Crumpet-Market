@@ -1,0 +1,38 @@
+{
+    "version": "0.2.1",
+    "description": "An app store that only shows what runs on this device.",
+    "homepage": "https://github.com/AndrewGBest/Bilby",
+    "license": "GPL-3.0-only",
+    "suggest": {
+        "vcredist": "extras/vcredist2022"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/AndrewGBest/Bilby/releases/download/v0.2.1/bilby-v0.2.1-x86_64-pc-windows-msvc.zip",
+            "hash": "9bcd66fd310390f099496fa1d80e505df14355cbf6157d8030e7d00d2f8b4380",
+            "extract_dir": "bilby-v0.2.1-x86_64-pc-windows-msvc"
+        }
+    },
+    "bin": [
+        "bilby.exe",
+        "bilby-cli.exe"
+    ],
+    "shortcuts": [
+        [
+            "bilby.exe",
+            "Bilby"
+        ]
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/AndrewGBest/Bilby/releases/download/v$version/bilby-v$version-x86_64-pc-windows-msvc.zip",
+                "extract_dir": "bilby-v$version-x86_64-pc-windows-msvc"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS"
+        }
+    }
+}

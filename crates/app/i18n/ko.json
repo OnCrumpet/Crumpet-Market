@@ -2110,5 +2110,8 @@
  "{}'s licence, which its installer would show": "{}의 라이선스 (설치 프로그램이 보여 줄 것)",
  "{}'s licence, which winget accepts for you": "{}의 라이선스 (winget이 대신 동의)",
  "{}, accepted {}": "{}, {}에 동의함",
- "The licence of {}": "{}의 라이선스"
+ "The licence of {}": "{}의 라이선스",
+ "Bilby was installed with winget, which keeps it up to date. To update it now: winget upgrade AndrewGBest.Bilby": "Bilby는 winget으로 설치되어 winget이 최신 상태로 유지합니다. 지금 업데이트하려면: winget upgrade AndrewGBest.Bilby",
+ "Bilby was installed with Scoop, which keeps it up to date. To update it now: scoop update bilby": "Bilby는 Scoop으로 설치되어 Scoop이 최신 상태로 유지합니다. 지금 업데이트하려면: scoop update bilby",
+ "Bilby was installed with this system's package manager, which keeps it up to date.": "Bilby는 이 시스템의 패키지 관리자로 설치되어 그것이 최신 상태로 유지합니다."
 }

@@ -218,6 +218,9 @@ impl App {
     /// Update a library app in place: look up its newest release for this device and
     /// install the best option, without leaving the Library page.
     pub fn update_app(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        if self.updated_elsewhere(ui, id) {
+            return;
+        }
         let store = ui.global::<Store>();
         // Not the store's own: the tool that installed it is asked to update it.
         if let Some(waiting) = self.outside_update(id) {
@@ -367,6 +370,24 @@ impl App {
 
     /// Is there a newer release of the store itself with a file for this device? One
     /// request, and quiet: the answer appears in Settings.
+    /// Bilby itself, where a package manager put this copy: that manager updates it,
+    /// and Bilby says how instead of putting a second copy beside it. True when so.
+    pub(crate) fn updated_elsewhere(&self, ui: &AppWindow, id: &str) -> bool {
+        use bilby_core::install::{placed_by, PlacedBy};
+        let own = self.store_app.as_ref().is_some_and(|own| own.to_string().eq_ignore_ascii_case(id));
+        if !own || !self.real_device {
+            return false;
+        }
+        let Some(by) = std::env::current_exe().ok().and_then(|exe| placed_by(&exe)) else { return false };
+        let said = match by {
+            PlacedBy::Winget => "Bilby was installed with winget, which keeps it up to date. To update it now: winget upgrade AndrewGBest.Bilby",
+            PlacedBy::Scoop => "Bilby was installed with Scoop, which keeps it up to date. To update it now: scoop update bilby",
+            PlacedBy::System => "Bilby was installed with this system's package manager, which keeps it up to date.",
+        };
+        self.toast(ui, said, false);
+        true
+    }
+
     pub fn check_store_update(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
         let Some(id) = self.store_app.clone() else { return };

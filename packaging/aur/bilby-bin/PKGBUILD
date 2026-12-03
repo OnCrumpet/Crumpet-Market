@@ -1,0 +1,32 @@
+# Maintainer: AndrewGBest <https://github.com/AndrewGBest>
+# Bilby's own release, as built by its release workflow. The sign-in window
+# (bilby-signin) needs WebKitGTK; without it Bilby runs and opens sign-ins in the browser.
+pkgname=bilby-bin
+pkgver=0.2.1
+pkgrel=1
+pkgdesc='An app store that only shows what runs on this device'
+arch=('x86_64')
+url='https://github.com/AndrewGBest/Bilby'
+license=('GPL-3.0-only')
+depends=('alsa-lib' 'fontconfig' 'gcc-libs' 'glibc' 'libxkbcommon' 'hicolor-icon-theme')
+optdepends=('webkit2gtk-4.1: the window for signing in to Steam and GOG'
+            'flatpak: installing apps from Flathub'
+            'umu-launcher: running Windows programs through Proton')
+provides=('bilby')
+conflicts=('bilby')
+options=('!debug' '!strip')
+source=("https://github.com/AndrewGBest/Bilby/releases/download/v${pkgver}/bilby-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz"
+        "bilby.desktop::https://raw.githubusercontent.com/AndrewGBest/Bilby/v${pkgver}/packaging/linux/bilby.desktop"
+        "bilby.png::https://raw.githubusercontent.com/AndrewGBest/Bilby/v${pkgver}/packaging/bilby.png")
+sha256sums=('553fa7c9f92909366842b49ce34c1a040cc132a39dd1f93968123e1c74bd51bd'
+            'SKIP'
+            'SKIP')
+
+package() {
+  cd "bilby-v${pkgver}-x86_64-unknown-linux-gnu"
+  install -Dm755 bilby "$pkgdir/usr/bin/bilby"
+  install -Dm755 bilby-cli "$pkgdir/usr/bin/bilby-cli"
+  install -Dm755 bilby-signin "$pkgdir/usr/bin/bilby-signin"
+  install -Dm644 "$srcdir/bilby.desktop" "$pkgdir/usr/share/applications/bilby.desktop"
+  install -Dm644 "$srcdir/bilby.png" "$pkgdir/usr/share/icons/hicolor/512x512/apps/bilby.png"
+}

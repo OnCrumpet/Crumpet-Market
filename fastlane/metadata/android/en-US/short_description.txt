@@ -1,0 +1,1 @@
+An app store that only shows what runs on this device.
