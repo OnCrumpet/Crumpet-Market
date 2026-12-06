@@ -140,6 +140,12 @@ pub fn of_account(
         }
         let answer = http.get_signed(&account_url(page), &format!("Bearer {access}"))?;
         let read: Page = serde_json::from_str(&answer).map_err(|_| unreadable())?;
+        // An account that owns things has a list with something in it. An answer
+        // with nothing in it is not that list (another shape than was expected,
+        // or GOG saying something else): not taken for "asked, and not named".
+        if page == 1 && read.products.is_empty() {
+            return Err(unreadable());
+        }
         for product in read.products.into_iter().filter_map(|one| serde_json::from_value::<Product>(one).ok()) {
             let title: String = product.title.unwrap_or_default().trim().chars().take(200).collect();
             let unnamed = known.get(&product.id).is_none_or(|have| have.title.is_empty());
@@ -322,6 +328,9 @@ mod tests {
         /// and the public listing named already, and one with no name.
         fn get_signed(&self, url: &str, authorization: &str) -> Result<String> {
             self.asked.lock().unwrap().push(format!("signed {url}"));
+            if authorization == "Bearer EMPTY" {
+                return Ok(r#"{"message":"something else"}"#.to_string());
+            }
             if authorization != "Bearer WORKING" {
                 return Err(Error::Status { code: 401, url: url.to_string() });
             }
@@ -436,6 +445,9 @@ mod tests {
         let signed = |gog: &Gog| gog.asked.lock().unwrap().iter().filter(|url| url.starts_with("signed ")).count();
         assert_eq!(signed(&gog), 4, "one refused, one without network, then two pages");
         let more: Vec<u64> = (1..=10).collect();
+        assert!(any_unnamed(&of(&gog, &kept, &more, &|| true)));
+        // An answer with no list in it is not "asked, and not named".
+        assert!(of_account(&gog, "EMPTY", &kept, &more, &|| true).is_err());
         assert!(any_unnamed(&of(&gog, &kept, &more, &|| true)));
         // Told to stop (signed out meanwhile): nothing is asked, nothing written.
         let before = std::fs::read_to_string(&kept).unwrap();
