@@ -295,7 +295,19 @@ impl App {
             move |app| {
                 let kept = app.dirs.cache.join("gog-owned.json");
                 let still = || app.gog_generation.load(Ordering::SeqCst) == generation;
-                bilby_core::gog_titles::of(app.catalog().http().as_ref(), &kept, &owned, &still)
+                let http = app.catalog().http();
+                let titles = bilby_core::gog_titles::of(http.as_ref(), &kept, &owned, &still);
+                // Some the public listing cannot name (games GOG no longer sells):
+                // for those the account's own list is asked, with the person's
+                // sign-in, once. Where the key cannot be had, they stay unnamed.
+                if !bilby_core::gog_titles::any_unnamed(&titles) || !still() {
+                    return titles;
+                }
+                let Ok(access) = app.gog_working_key() else { return titles };
+                match bilby_core::gog_titles::of_account(http.as_ref(), &access, &kept, &owned, &still) {
+                    Ok(_) => bilby_core::gog_titles::of(http.as_ref(), &kept, &owned, &still),
+                    Err(_) => titles,
+                }
             },
             move |app, ui, titles| {
                 // Signed out, or in as someone else, meanwhile: not theirs to show.
@@ -440,6 +452,13 @@ impl App {
     /// one is lent to the install. Whoever calls takes it back when the install is
     /// over (`gog_account::take_back`).
     pub(crate) fn lend_gog_key(&self) -> bilby_core::Result<()> {
+        bilby_core::gog_account::lend(&self.gog_working_key()?);
+        Ok(())
+    }
+
+    /// GOG's working key for the account, good for an hour: the lasting key is
+    /// swapped for a new pair, and the new lasting one kept in place of the old.
+    fn gog_working_key(&self) -> bilby_core::Result<String> {
         use bilby_core::{gog_account, secrets};
         let signed_out = || Error::Unsupported("Sign in to GOG in Settings to install the games you own there.".into());
         let lasting = self.keeper.take(secrets::GOG).ok_or_else(signed_out)?;
@@ -453,8 +472,7 @@ impl App {
                 "Your GOG sign-in could not be kept ({e}). This install goes on; sign in to GOG again in Settings before the next."
             ));
         }
-        gog_account::lend(&keys.access);
-        Ok(())
+        Ok(keys.access)
     }
 
     /// Ask Longboard to sign the person in to GOG and hand back the one-time code
