@@ -361,6 +361,10 @@ pub struct App {
     /// The reviews on the open page as they were written, in the order shown: what a
     /// translation is made from, and gone back to.
     reviews: Mutex<Vec<crumpet_fetch::ratings::Review>>,
+    /// A code host's project's name as a person would say it, by its id (lower-cased),
+    /// and how sure: 2 from a catalog's listing of it, 1 from its README's title (see
+    /// `details::spoken_name`).
+    spoken_names: Mutex<HashMap<String, (u8, String)>>,
     /// The window is closed and the store is in the system tray.
     in_tray: std::sync::atomic::AtomicBool,
     /// "Finish the updates now?" has been asked since the window was last opened.

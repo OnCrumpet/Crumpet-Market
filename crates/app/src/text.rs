@@ -129,6 +129,69 @@ pub(crate) fn plain_about(markdown: &str) -> String {
     format!("{}\n…", cut[..end].trim_end())
 }
 
+/// A README's title: its first `# Title`, or a title set in HTML (`<h1>Bottles</h1>`)
+/// before any other words.
+pub(crate) fn readme_title(markdown: &str) -> Option<String> {
+    for line in markdown.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        if let Some(title) = line.strip_prefix("# ") {
+            return Some(plain_notes(title).trim().to_string()).filter(|title| !title.is_empty());
+        }
+        if line.to_ascii_lowercase().starts_with("<h1") {
+            return Some(without_tags(line).trim().to_string()).filter(|title| !title.is_empty());
+        }
+        // Pictures, badges and tags may come first; words do not.
+        let words = without_tags(line);
+        if !words.trim().is_empty() && !words.trim_start().starts_with(['[', '!']) {
+            return None;
+        }
+    }
+    None
+}
+
+/// The opening of a description, for where it is shown folded (a TV's "What it
+/// is", a page's About before "Read more"): its first paragraphs, up to one that
+/// introduces a list ("Heroic is built with Web Technologies:", "Features:"), a list
+/// itself, or a line on its own that reads as a heading. Folded, the text was cut
+/// wherever its lines ran out, and Heroic's ended on its colon with nothing after
+/// it. Empty where that is the whole of it.
+pub(crate) fn about_lead(about: &str) -> String {
+    let paragraphs: Vec<&str> = about.split("\n\n").map(str::trim).filter(|p| !p.is_empty()).collect();
+    let listed = |line: &str| {
+        line.starts_with('•')
+            || line.starts_with("- ")
+            || line
+                .split_once(". ")
+                .is_some_and(|(number, _)| !number.is_empty() && number.chars().all(|c| c.is_ascii_digit()))
+    };
+    let mut kept: Vec<String> = Vec::new();
+    'paragraphs: for paragraph in &paragraphs {
+        let lines: Vec<&str> = paragraph.lines().map(str::trim).collect();
+        let heading = lines.len() == 1
+            && lines[0].chars().count() < 60
+            && !lines[0].ends_with(['.', '!', '?', '…', ')', '"', '”', ':']);
+        if !kept.is_empty() && heading {
+            break;
+        }
+        let mut said: Vec<&str> = Vec::new();
+        for line in &lines {
+            let first = kept.is_empty() && said.is_empty();
+            if line.ends_with(':') || listed(line) && !first {
+                if !said.is_empty() {
+                    kept.push(said.join("\n"));
+                }
+                break 'paragraphs;
+            }
+            said.push(line);
+        }
+        kept.push(said.join("\n"));
+    }
+    let lead = kept.join("\n\n");
+    if lead.is_empty() || lead == paragraphs.join("\n\n") {
+        return String::new();
+    }
+    lead
+}
+
 /// Is this line only links, with nothing between them but separators: two or more
 /// (`[Homepage][homepage] • [Discord](https://…)`), or one that leads elsewhere in
 /// the README or to another of its files (`- [About](#about)`, `[中文](README_ZH.md)`)?
@@ -550,6 +613,19 @@ mod tests {
         assert!(repeats_section(" What is LocalSend?", "LocalSend"));
         assert!(repeats_section(" localsend", "LocalSend"));
         assert!(!repeats_section(" Features", "LocalSend"));
+    }
+
+    /// Folded, a description stops before a line that only says a list follows.
+    #[test]
+    fn a_folded_description_stops_before_what_introduces_a_list() {
+        let heroic = "Heroic is a launcher.\nIt plays Epic games.\n\nHeroic is built with Web Technologies:\n\nFeatures\n\n•  Login";
+        assert_eq!(about_lead(heroic), "Heroic is a launcher.\nIt plays Epic games.");
+        let bottles = "Bottles runs Windows software.\n\nFeatures:\n•  Prefixes";
+        assert_eq!(about_lead(bottles), "Bottles runs Windows software.");
+        assert_eq!(about_lead("Only this."), "");
+        assert_eq!(readme_title("[![x](y)](z)\n# Heroic Games Launcher\n\nText"), Some("Heroic Games Launcher".into()));
+        assert_eq!(readme_title("<div>\n<h1 align=\"center\">Bottles</h1>"), Some("Bottles".into()));
+        assert_eq!(readme_title("Some words first.\n# Title"), None);
     }
 
     #[test]

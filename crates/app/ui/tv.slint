@@ -6474,7 +6474,9 @@ export component TvShell inherits Rectangle {
                     about-words := Text {
                         y: 0;
                         width: parent.width;
-                        text: Store.about != "" ? Store.about : Store.app.summary != "" ? Store.app.summary : Store.notes != "" ? Store.notes : @tr("Install log");
+                        // (Its opening, where that is less than all of it: never cut on
+                        // a line that only says a list follows.)
+                        text: Store.about-lead != "" ? Store.about-lead : Store.about != "" ? Store.about : Store.app.summary != "" ? Store.app.summary : Store.notes != "" ? Store.notes : @tr("Install log");
                         color: Theme.text;
                         font-size: 13 * u;
                         wrap: word-wrap;

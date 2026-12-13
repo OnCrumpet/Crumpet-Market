@@ -780,6 +780,9 @@ export global Store {
     in property <[string]> about-links;
     // The start of the project's README as plain text, "" when there is none.
     in property <string> about;
+    // Its opening, for where it is shown folded: up to a line that introduces a list,
+    // a list or a heading (see `text::about_lead`). Empty where that is all of it.
+    in property <string> about-lead;
     // Pictures of the app found in its README.
     in property <[image]> screenshots;
     // Trailers, shown ahead of the pictures. Playing one hands it to a video player.

@@ -199,6 +199,7 @@ impl App {
         store.set_notes(SharedString::new());
         show_links(&store);
         store.set_about(SharedString::new());
+        store.set_about_lead(SharedString::new());
         show_links(&store);
         store.set_screenshots(ModelRc::default());
         store.set_videos(ModelRc::default());
@@ -400,6 +401,13 @@ impl App {
                 let catalog = app.catalog();
                 let http = catalog.http();
                 let readme = catalog.about(&id).ok().flatten().unwrap_or_default();
+                // A project's title, where it is its name written for people
+                // ("Heroic Games Launcher" for "HeroicGamesLauncher").
+                if id.source.is_forge() {
+                    if let Some(title) = crate::text::readme_title(&readme) {
+                        app.name_spoken(&id, 1, title);
+                    }
+                }
                 // Pictures are fetched and decoded here, off the interface's thread. The
                 // source's own screenshots first (Flathub has them), else the README's.
                 let mut urls = catalog.pictures(&id);
@@ -450,7 +458,9 @@ impl App {
                 }
                 if app.details_generation.load(Ordering::SeqCst) == generation {
                     let store = ui.global::<Store>();
+                    app.rename_shown(&store);
                     let about = crate::text::without_summary(&about, &store.get_app().summary);
+                    store.set_about_lead(crate::text::about_lead(&about).into());
                     store.set_about(about.into());
                     show_links(&store);
                     let images: Vec<slint::Image> = pictures.into_iter().map(slint::Image::from_rgba8).collect();
@@ -541,6 +551,9 @@ impl App {
                 card.headline = shown.headline;
             }
             card.verified |= shown.verified;
+        }
+        if let Some(name) = self.spoken_name(&details.summary) {
+            card.name = name.into();
         }
         store.set_app(at_the_top(card));
         store.set_license(plain_licence(details.summary.license.as_deref().unwrap_or_default()).into());
@@ -944,6 +957,56 @@ impl App {
         );
     }
 
+    /// A code host's project's name as a person would say it, where one is known: a
+    /// catalog's name for it, else its README's title; else its own name split where
+    /// its words run together ("HeroicGamesLauncher"). `None` where it is its name.
+    pub(crate) fn spoken_name(&self, summary: &AppSummary) -> Option<String> {
+        if !summary.id.source.is_forge() {
+            return None;
+        }
+        let known = self.spoken_names.lock().unwrap().get(&summary.id.to_string().to_lowercase()).cloned();
+        let name = match known {
+            Some((_, name)) => name,
+            // (Not "yt dlp" for "yt-dlp": only words run together in capitals.)
+            None if !summary.name.contains(['-', '_']) => crumpet_fetch::merge::spoken_name(&summary.name),
+            None => return None,
+        };
+        (!name.is_empty() && name != summary.name).then_some(name)
+    }
+
+    /// Note a project's name as a person would say it: `sure` 2 from a catalog's
+    /// listing, 1 from its README's title, which is taken only where it is the
+    /// project's name written out ("Heroic Games Launcher", not "A web browser for
+    /// your TV"). A surer one is not replaced by a less sure one.
+    pub(crate) fn name_spoken(&self, id: &AppId, sure: u8, name: String) {
+        let squash =
+            |text: &str| text.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
+        let repo = id.key.rsplit('/').next().unwrap_or(&id.key);
+        if name.trim().is_empty() || name.chars().count() > 60 || sure < 2 && squash(&name) != squash(repo) {
+            return;
+        }
+        let mut names = self.spoken_names.lock().unwrap();
+        let key = id.to_string().to_lowercase();
+        if names.get(&key).is_none_or(|(was, _)| *was <= sure) {
+            names.insert(key, (sure, name));
+        }
+    }
+
+    /// The open page's name, as a person would say it, once that is known.
+    fn rename_shown(&self, store: &Store) {
+        let Some(summary) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.clone()) else { return };
+        let mut card = store.get_app();
+        if card.id != summary.id.to_string().as_str() {
+            return;
+        }
+        if let Some(name) = self.spoken_name(&summary) {
+            if card.name != name.as_str() {
+                card.name = name.into();
+                store.set_app(card);
+            }
+        }
+    }
+
     /// A game's page that knows of one store only (it was not opened from a search,
     /// which puts a game's stores together): ask the other stores for the game, and
     /// offer them beside the button like any other source of an app.
@@ -958,6 +1021,31 @@ impl App {
             move |app, ui, found: crumpet_fetch::Result<(Vec<AppSummary>, AppSummary)>| {
                 let Ok((others, summary)) = found else { return };
                 let here = ui.global::<Store>().get_app().id == id.as_str();
+                // A project's name as a catalog that lists it writes it, for people.
+                if summary.id.source.is_forge() {
+                    let human = |kind: SourceKind| {
+                        !kind.is_forge()
+                            && !matches!(
+                                kind,
+                                SourceKind::Aur
+                                    | SourceKind::Pacman
+                                    | SourceKind::Apt
+                                    | SourceKind::Dnf
+                                    | SourceKind::Zypper
+                                    | SourceKind::Homebrew
+                            )
+                    };
+                    let named = others
+                        .iter()
+                        .find(|other| other.id.source == SourceKind::Flathub)
+                        .or_else(|| others.iter().find(|other| human(other.id.source)));
+                    if let Some(other) = named {
+                        app.name_spoken(&summary.id, 2, other.name.trim().to_string());
+                        if here {
+                            app.rename_shown(&ui.global::<Store>());
+                        }
+                    }
+                }
                 // How it is driven is the software's too: what another shop says
                 // of it (a controller Steam declares, for the copy from GOG) is
                 // known now, and the page's mark and checks say so.

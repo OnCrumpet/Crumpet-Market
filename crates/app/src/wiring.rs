@@ -307,6 +307,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         fetching_packs: std::sync::atomic::AtomicBool::new(false),
         translator: crate::translate::Translator::new(packs_folder),
         reviews: Mutex::new(Vec::new()),
+        spoken_names: Mutex::new(HashMap::new()),
         in_tray: std::sync::atomic::AtomicBool::new(false),
         offered: std::sync::atomic::AtomicBool::new(false),
         notified: Mutex::new(String::new()),

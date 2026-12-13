@@ -128,7 +128,11 @@ fn aur_results_appear_only_on_arch() {
     let arch = start("linux-x64-arch", Shell::Desktop);
     arch.app.search(&arch.ui, "lumen");
     let sources: Vec<String> = arch.store().get_results().iter().map(|a| a.source.to_string()).collect();
-    assert_eq!(sources, ["GitHub", "AUR", "AUR"]);
+    // The AUR's build of lumen's release ("lumen-bin") is one more source of the
+    // project; its build of the latest code ("lumen-git") is a choice of its own.
+    assert_eq!(sources, ["GitHub", "AUR"]);
+    let results: Vec<_> = arch.store().get_results().iter().collect();
+    assert_eq!((results[0].more_sources, results[1].id.as_str()), (1, "aur:lumen-git"));
 
     let debian = start("linux-x64-debian", Shell::Desktop);
     debian.app.search(&debian.ui, "lumen");
@@ -281,8 +285,9 @@ fn an_app_found_at_several_sources_is_one_result_with_its_sources_by_the_button(
     s.store().invoke_filter_results("github".into());
     assert!(s.store().get_results().iter().all(|c| c.id.starts_with("github:") && c.more_sources == 0));
 
-    // An app only one source has offers no choice.
-    s.app.open(&s.ui, "github:lumen-labs/lumen");
+    // An app only one source has offers no choice. (Not Lumen: the AUR's build of
+    // its release is one more source of it, as other tests in this run may have found.)
+    s.app.open(&s.ui, "github:edge-labs/nightjar");
     assert_eq!(s.store().get_app_sources().row_count(), 0);
 }
 

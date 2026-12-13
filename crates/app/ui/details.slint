@@ -368,6 +368,9 @@ export component InfoRow inherits Rectangle {
 // Long text shown as its first few lines, with the rest one press away.
 component Clamped inherits VerticalLayout {
     in property <string> text;
+    // What is shown folded, where that is less than all of it (a description's
+    // opening, not cut on "Features:"); else the text, cut where its lines run out.
+    in property <string> folded;
     in property <length> limit: 104px;
     in property <string> what;
     // Changes when the page shows something else, which folds the text again.
@@ -382,7 +385,7 @@ component Clamped inherits VerticalLayout {
             x: 0;
             y: 0;
             width: parent.width;
-            text: root.text;
+            text: root.open || root.folded == "" ? root.text : root.folded;
             color: Theme.text;
             font-size: Theme.text-label;
             wrap: word-wrap;
@@ -398,7 +401,7 @@ component Clamped inherits VerticalLayout {
     // Always there (zero-high when not needed), so the layout's width never depends on
     // how tall the text turned out to be.
     Rectangle {
-        property <bool> needed: t.preferred-height > root.limit;
+        property <bool> needed: t.preferred-height > root.limit || (root.folded != "" && root.folded != root.text);
         height: self.needed ? 28px : 0px;
         visible: self.needed;
         accessible-role: button;
@@ -2819,7 +2822,7 @@ export component DetailsBody inherits Rectangle {
             if (root.tab == 0 || root.tab == 4) && (Store.about != "") : VerticalLayout {
                 spacing: 8px;
                 Text { text: @tr("About"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
-                Clamped { text: Store.about; what: @tr("the description"); key: Store.app.id; }
+                Clamped { text: Store.about; folded: Store.about-lead; what: @tr("the description"); key: Store.app.id; }
             }
 
             // Someone who has not installed it reads what it is first.
