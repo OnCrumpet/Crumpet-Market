@@ -2734,5 +2734,9 @@
  "Watch on YouTube": "YouTube पर देखें",
  "Watch the video of {}": "{} का वीडियो देखें",
  "Watch the video of {} on YouTube": "YouTube पर {} का वीडियो देखें",
- "YouTube video": "YouTube वीडियो"
+ "YouTube video": "YouTube वीडियो",
+ "Nothing from here installs on this device": "यहाँ से इस डिवाइस पर कुछ भी इंस्टॉल नहीं होता",
+ "Only in Windows' own app package format (MSIX), which Proton cannot install": "केवल Windows के अपने ऐप पैकेज फ़ॉर्मैट (MSIX) में, जिसे Proton इंस्टॉल नहीं कर सकता",
+ "Windows version, through Proton": "Windows संस्करण, Proton के ज़रिए",
+ "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Windows इंस्टॉलर पूरा हो गया, पर कोई प्रोग्राम नहीं आया। उसने जो कहा उसका लॉग ऐप के फ़ोल्डर में है।"
 }

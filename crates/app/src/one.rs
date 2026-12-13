@@ -4,7 +4,7 @@
 
 use crate::{App, AppCard};
 use crumpet_fetch::merge;
-use crumpet_fetch::model::{AppId, AppSummary};
+use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use std::collections::{HashMap, HashSet};
 
 /// What a page already shows, so that the same thing from another source is not
@@ -80,7 +80,8 @@ impl App {
 
     /// Which source of a thing its page opens on, when it was not asked for by
     /// source: the one that is installed, else one the person's account owns, else
-    /// the one asked for. Somebody who has the game on GOG and presses its Steam
+    /// the one asked for, unless it is known to have nothing for this device and
+    /// another source is not (then that one). Somebody who has the game on GOG and presses its Steam
     /// card on the home page gets the page with their own copy's Play button, and
     /// the other store one press away.
     pub(crate) fn lead_of(&self, id: &str) -> String {
@@ -89,6 +90,39 @@ impl App {
         let installed = members.iter().find(|(member, _)| state.installed(member).is_some());
         drop(state);
         let owned = || members.iter().find(|(member, _)| AppId::parse(member).is_some_and(|member| self.owns(&member)));
-        installed.or_else(owned).map(|(member, _)| member.clone()).unwrap_or_else(|| id.to_string())
+        // Not one known to have nothing for this device, where another may have it.
+        let unusable = self.unusable.lock().unwrap().clone();
+        let usable = || {
+            unusable
+                .contains(&id.to_lowercase())
+                .then(|| members.iter().find(|(member, _)| !unusable.contains(&member.to_lowercase())))
+                .flatten()
+        };
+        // A Windows version run through Proton leads only where it is the only way:
+        // on a Linux, what is made for it comes first.
+        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        let windows_only = |member: &str| member.to_lowercase().starts_with("winget:") && linux;
+        let made_here = || {
+            windows_only(id)
+                .then(|| {
+                    members.iter().find(|(member, _)| {
+                        !windows_only(member)
+                            && !unusable.contains(&member.to_lowercase())
+                            && AppId::parse(member).is_some_and(|m| {
+                                !matches!(
+                                    m.source,
+                                    SourceKind::Web | SourceKind::Torrent | SourceKind::Steam | SourceKind::Gog
+                                )
+                            })
+                    })
+                })
+                .flatten()
+        };
+        installed
+            .or_else(owned)
+            .or_else(usable)
+            .or_else(made_here)
+            .map(|(member, _)| member.clone())
+            .unwrap_or_else(|| id.to_string())
     }
 }

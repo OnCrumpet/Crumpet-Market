@@ -43,7 +43,38 @@ impl App {
     pub fn open(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         ui.global::<Store>().set_opened_at_for(SharedString::new());
         let lead = self.lead_of(id);
-        self.switch_source(ui, &lead)
+        // The store chose this source, not the person: if it turns out to have
+        // nothing for this device, the page moves on to one that has. (Said before
+        // the page is asked for, which may be answered at once.)
+        *self.store_led.lock().unwrap() = Some(lead.to_lowercase());
+        self.switch_source(ui, &lead);
+    }
+
+    /// The source the page is on, chosen by the person (its switch): that stands,
+    /// even one that has nothing for this device, which then says so.
+    pub fn choose_source(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        self.store_led.lock().unwrap().take();
+        self.switch_source(ui, id)
+    }
+
+    /// A page the store chose the source of, when that source turns out to have
+    /// nothing for this device and another source of the same software may, or to
+    /// be a Windows version of what is also made for this system: on to that one.
+    /// Asked when the page's files are known, and again when more of its sources
+    /// are.
+    pub(crate) fn lead_elsewhere_if_better(self: &Arc<Self>, ui: &AppWindow) {
+        let id = ui.global::<Store>().get_app().id.to_string();
+        if self.store_led.lock().unwrap().as_deref() != Some(id.to_lowercase().as_str()) {
+            return;
+        }
+        // Where the store would lead now, knowing what it knows (see `lead_of`): the
+        // same unless this one has nothing here, or is a Windows version and one
+        // made for this system has been found.
+        let other = Some(self.lead_of(&id)).filter(|lead| !lead.eq_ignore_ascii_case(&id));
+        if let Some(other) = other {
+            *self.store_led.lock().unwrap() = Some(other.to_lowercase());
+            self.switch_source(ui, &other);
+        }
     }
 
     /// The same, at one of the page's tabs (8: News): what the person pressed on
@@ -312,6 +343,8 @@ impl App {
                             .unwrap_or_default();
                         *app.guard.lock().unwrap() = Some((id.clone(), seen, changes));
                         app.show_details(ui, details);
+                        // Nothing here for this device, where another source may have it.
+                        app.lead_elsewhere_if_better(ui);
                         // For a Windows program here: which run recipe it is set up with.
                         app.load_recipes(ui);
                         // For a game from one store: the other stores that have it.
@@ -585,6 +618,17 @@ impl App {
         // Start on the release the catalog picked (the newest stable one that fits).
         let picked = details.release.as_ref().map(|r| r.version.clone());
         let selected = details.versions.iter().position(|r| Some(&r.version) == picked.as_ref());
+        // Known to have nothing for this device (no file in its newest release that
+        // installs here, nothing installed): put after the sources that have, and
+        // never the one a page opens on when another has it.
+        let shown_id = details.summary.id.to_string().to_lowercase();
+        let nothing = details.release.as_ref().is_none_or(|release| release.options.is_empty())
+            && store.get_installed_version().is_empty()
+            && self.state().installed(&details.summary.id.to_string()).is_none();
+        match nothing {
+            true => self.unusable.lock().unwrap().insert(shown_id),
+            false => self.unusable.lock().unwrap().remove(&shown_id),
+        };
         {
             let mut current = self.current.lock().unwrap();
             current.details = Some(details);
@@ -947,6 +991,8 @@ impl App {
                     return;
                 }
                 if here {
+                    // Another source found, where the one shown has nothing here.
+                    app.lead_elsewhere_if_better(ui);
                     app.show_app_sources(ui);
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);

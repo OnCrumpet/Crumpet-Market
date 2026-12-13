@@ -2693,5 +2693,9 @@
  "Watch on YouTube": "YouTube에서 보기",
  "Watch the video of {}": "{} 영상 보기",
  "Watch the video of {} on YouTube": "YouTube에서 {} 영상 보기",
- "YouTube video": "YouTube 영상"
+ "YouTube video": "YouTube 영상",
+ "Nothing from here installs on this device": "이곳에서는 이 기기에 설치할 수 있는 것이 없습니다",
+ "Only in Windows' own app package format (MSIX), which Proton cannot install": "Windows 전용 앱 패키지 형식(MSIX)으로만 제공되어 Proton으로 설치할 수 없습니다",
+ "Windows version, through Proton": "Windows 버전, Proton으로 실행",
+ "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Windows 설치 프로그램이 끝났지만 프로그램이 나타나지 않았습니다. 설치 프로그램이 남긴 기록은 앱 폴더에 있습니다."
 }

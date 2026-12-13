@@ -195,11 +195,8 @@ impl Current {
 
 /// One of Home's "News from apps you have": the app, its post, and the post's
 /// picture where it has one.
-type HomePost = (
-    crumpet_fetch::model::AppSummary,
-    crumpet_fetch::model::News,
-    Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>,
-);
+type HomePost =
+    (crumpet_fetch::model::AppSummary, crumpet_fetch::model::News, Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>);
 
 pub struct App {
     ui: slint::Weak<AppWindow>,
@@ -604,6 +601,12 @@ pub struct App {
     /// Why the entry the search showed for such an app is the one it showed, by
     /// that entry's id: the reason kept as the choice was made.
     lead_why: Mutex<HashMap<String, String>>,
+    /// Sources of apps known to have nothing for this device (lower-cased ids):
+    /// listed after those that have, and never a page's lead where another has.
+    unusable: Mutex<std::collections::HashSet<String>>,
+    /// The source the open page is on when the store chose it rather than the
+    /// person (see `App::open`): it may move on from one that has nothing here.
+    store_led: Mutex<Option<String>>,
     /// The version each of those entries had when the search found it, by app id.
     alternate_versions: Mutex<HashMap<String, String>>,
 }

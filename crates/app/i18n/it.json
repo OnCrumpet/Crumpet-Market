@@ -2734,5 +2734,9 @@
  "Watch on YouTube": "Guarda su YouTube",
  "Watch the video of {}": "Guarda il video di {}",
  "Watch the video of {} on YouTube": "Guarda il video di {} su YouTube",
- "YouTube video": "video di YouTube"
+ "YouTube video": "video di YouTube",
+ "Nothing from here installs on this device": "Niente da qui si installa su questo dispositivo",
+ "Only in Windows' own app package format (MSIX), which Proton cannot install": "Solo nel formato di pacchetto per app di Windows (MSIX), che Proton non può installare",
+ "Windows version, through Proton": "Versione per Windows, tramite Proton",
+ "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Il programma di installazione di Windows ha finito, ma non è comparso nessun programma. Il registro di ciò che ha detto è nella cartella dell'app."
 }

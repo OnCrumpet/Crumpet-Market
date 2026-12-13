@@ -2898,5 +2898,9 @@
  "Watch on YouTube": "شاهد على YouTube",
  "Watch the video of {}": "شاهد فيديو {}",
  "Watch the video of {} on YouTube": "شاهد فيديو {} على YouTube",
- "YouTube video": "فيديو على YouTube"
+ "YouTube video": "فيديو على YouTube",
+ "Nothing from here installs on this device": "لا شيء من هنا يُثبَّت على هذا الجهاز",
+ "Only in Windows' own app package format (MSIX), which Proton cannot install": "متوفر فقط بتنسيق حزم التطبيقات الخاص بـ Windows ‏(MSIX)، الذي لا يستطيع Proton تثبيته",
+ "Windows version, through Proton": "إصدار Windows، عبر Proton",
+ "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "انتهى مثبّت Windows، لكن لم يظهر أي برنامج. سجل ما قاله موجود في مجلد التطبيق."
 }

@@ -463,6 +463,25 @@ impl App {
                 "The closest match, and the most used"
             }
         };
+        // A Windows version, run here through Proton (winget's, on a Linux), and
+        // what is made for this system: where both are, the one made for it is
+        // the best here, unless a search already said which is first and why.
+        let unusable = self.unusable.lock().unwrap().clone();
+        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        let through_proton = |kind: Option<SourceKind>| kind == Some(SourceKind::Winget) && linux;
+        let native = |id: &str| {
+            let kind = AppId::parse(id).map(|id| id.source);
+            !through_proton(kind)
+                && !matches!(
+                    kind,
+                    None | Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Web | SourceKind::Torrent)
+                )
+                && !unusable.contains(&id.to_lowercase())
+        };
+        let any_through_proton = sources.iter().any(|s| through_proton(AppId::parse(&s.id).map(|id| id.source)));
+        let best_native = (any_through_proton && !sources.iter().any(|s| picks.contains_key(s.id.as_str())))
+            .then(|| sources.iter().find(|s| native(&s.id)).map(|s| s.id.to_string()))
+            .flatten();
         let mut tabs: Vec<(u8, crate::SourceTab)> = sources
             .iter()
             .map(|source| {
@@ -471,7 +490,11 @@ impl App {
                 let kind = parsed.as_ref().map(|id| id.source);
                 let installed = self.state.lock().unwrap().installed(&id).is_some();
                 let owned = parsed.as_ref().is_some_and(|id| self.owns(id));
-                let pick = picks.get(&id).map(|why| short(why));
+                let pick = picks.get(&id).map(|why| short(why)).or_else(|| {
+                    (best_native.as_deref() == Some(id.as_str()))
+                        .then_some(short(crumpet_fetch::merge::Why::Native.sentence()))
+                });
+                let nothing_here = unusable.contains(&id.to_lowercase());
                 let (price, was) = kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
                 let version = if source.on && !shown.is_empty() {
                     shown.clone()
@@ -507,6 +530,8 @@ impl App {
                 let caution = differs.iter().any(|what| what.starts_with("not ") || what.starts_with("older"));
                 let (why, mark) = match pick {
                     Some(why) => (crate::i18n::tr(why), 1),
+                    None if nothing_here => (crate::i18n::tr("Nothing from here installs on this device"), 2),
+                    None if through_proton(kind) => (crate::i18n::tr("Windows version, through Proton"), 0),
                     None if !differs.is_empty() => {
                         let said: Vec<String> = differs.iter().map(|what| crate::i18n::tr(what)).collect();
                         let said = said.join(", ");
@@ -523,6 +548,10 @@ impl App {
                     1
                 } else if pick.is_some() {
                     2
+                } else if nothing_here {
+                    5
+                } else if through_proton(kind) {
+                    4
                 } else {
                     3
                 };

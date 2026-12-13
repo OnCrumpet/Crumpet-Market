@@ -895,3 +895,35 @@ fn what_an_app_is_wraps_once_and_read_more_goes_to_the_whole_of_it() {
         assert!(!s.has("Information"), "{shell:?}: back on Overview");
     }
 }
+
+/// A page the store chose the source of moves on from one that has nothing for this
+/// device to one that has; the person's own choice of source stands, saying so, and
+/// the source with nothing here is listed after the one that has it.
+#[test]
+fn a_page_opens_on_a_source_that_installs_here() {
+    use crumpet_fetch::model::{AppId, AppSummary};
+    for shell in [Shell::Desktop, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        // Winspect is made for Windows only (and Windows programs are not offered on
+        // this device); known here as the same as Tidewave, which runs here.
+        let windows = AppSummary::new(AppId::parse("github:winspect/winspect").unwrap(), "Winspect");
+        let here = AppSummary::new(AppId::parse("github:tidewave/tidewave").unwrap(), "Tidewave");
+        crumpet_fetch::merge::remember([&windows, &here]);
+        s.app.open(&s.ui, "github:winspect/winspect");
+        assert_eq!(s.store().get_app().id, "github:tidewave/tidewave", "{shell:?}: on to the one that installs");
+        let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_tabs().iter().collect();
+        let ids: Vec<&str> = tabs.iter().map(|tab| tab.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            ["github:tidewave/tidewave", "github:winspect/winspect"],
+            "{shell:?}: the one with nothing last"
+        );
+        assert_eq!(tabs[1].why_mark, 2, "{shell:?}: {}", tabs[1].why);
+        // Chosen by the person: shown, saying it has nothing here.
+        s.store().invoke_switch_source("github:winspect/winspect".into());
+        assert_eq!(s.store().get_app().id, "github:winspect/winspect", "{shell:?}: the person's choice stands");
+        // Opened again from anywhere: the one that installs, straight away.
+        s.app.open(&s.ui, "github:winspect/winspect");
+        assert_eq!(s.store().get_app().id, "github:tidewave/tidewave", "{shell:?}");
+    }
+}

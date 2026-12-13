@@ -2775,5 +2775,9 @@
  "Watch on YouTube": "Смотреть на YouTube",
  "Watch the video of {}": "Смотреть видео «{}»",
  "Watch the video of {} on YouTube": "Смотреть видео «{}» на YouTube",
- "YouTube video": "видео на YouTube"
+ "YouTube video": "видео на YouTube",
+ "Nothing from here installs on this device": "Отсюда ничего не устанавливается на это устройство",
+ "Only in Windows' own app package format (MSIX), which Proton cannot install": "Только в собственном формате пакетов приложений Windows (MSIX), который Proton установить не может",
+ "Windows version, through Proton": "Версия для Windows, через Proton",
+ "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Установщик Windows завершил работу, но программа не появилась. Журнал его сообщений лежит в папке приложения."
 }

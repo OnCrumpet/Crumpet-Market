@@ -2693,5 +2693,9 @@
  "Watch on YouTube": "在 YouTube 上观看",
  "Watch the video of {}": "观看“{}”的视频",
  "Watch the video of {} on YouTube": "在 YouTube 上观看“{}”的视频",
- "YouTube video": "YouTube 视频"
+ "YouTube video": "YouTube 视频",
+ "Nothing from here installs on this device": "此来源没有能安装在本设备上的内容",
+ "Only in Windows' own app package format (MSIX), which Proton cannot install": "仅提供 Windows 自己的应用包格式（MSIX），Proton 无法安装",
+ "Windows version, through Proton": "Windows 版本，通过 Proton 运行",
+ "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Windows 安装程序已完成，但没有出现任何程序。它的输出日志在该应用的文件夹中。"
 }

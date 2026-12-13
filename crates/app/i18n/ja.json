@@ -2693,5 +2693,9 @@
  "Watch on YouTube": "YouTube で見る",
  "Watch the video of {}": "「{}」の動画を再生",
  "Watch the video of {} on YouTube": "「{}」の動画を YouTube で見る",
- "YouTube video": "YouTube の動画"
+ "YouTube video": "YouTube の動画",
+ "Nothing from here installs on this device": "ここからはこのデバイスに何もインストールできません",
+ "Only in Windows' own app package format (MSIX), which Proton cannot install": "Windows 独自のアプリパッケージ形式（MSIX）のみで、Proton ではインストールできません",
+ "Windows version, through Proton": "Windows 版（Proton で動作）",
+ "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Windows のインストーラーは終了しましたが、プログラムは現れませんでした。その出力のログはアプリのフォルダーにあります。"
 }
