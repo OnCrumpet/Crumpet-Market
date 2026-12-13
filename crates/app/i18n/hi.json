@@ -2841,5 +2841,7 @@
  "since last played": "आख़िरी बार खेलने से",
  "installed": "इंस्टॉल है",
  "price": "कीमत",
- "where it is from": "कहाँ से"
+ "where it is from": "कहाँ से",
+ "See all {}": "सभी {} देखें",
+ "Everything in this list, one press away": "इस सूची में सब कुछ, एक बटन दूर"
 }

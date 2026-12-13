@@ -2841,5 +2841,7 @@
  "since last played": "seit zuletzt gespielt",
  "installed": "installiert",
  "price": "Preis",
- "where it is from": "Herkunft"
+ "where it is from": "Herkunft",
+ "See all {}": "Alle {} ansehen",
+ "Everything in this list, one press away": "Alles aus dieser Liste, einen Klick entfernt"
 }

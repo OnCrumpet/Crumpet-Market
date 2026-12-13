@@ -868,7 +868,21 @@ impl App {
             }
             // (A section of no apps, the sources' panel, is shown by the TV's own row
             // of sources to browse.)
-            tv.extend(home.into_iter().filter(|row| row.apps.row_count() > 0));
+            // What is on sale is chosen right there, game by game; the whole list is
+            // one press more, at the end of it.
+            tv.extend(home.into_iter().filter(|row| row.apps.row_count() > 0).map(|mut row| {
+                if row.look == 1 && row.apps.row_count() > 4 {
+                    let mut apps: Vec<AppCard> = row.apps.iter().collect();
+                    let count = apps.len();
+                    apps.push(AppCard {
+                        id: format!("{}On sale", crate::cards::CATEGORY_CARD).into(), // (not shown)
+                        name: l(format!("See all {count}")),
+                        ..Default::default()
+                    });
+                    row.apps = ModelRc::new(VecModel::from(apps));
+                }
+                row
+            }));
             let known: Vec<AppCard> = tv.iter().flat_map(|row| row.apps.iter()).collect();
             // What was searched for lately, to search for again with one press: a
             // remote types slowly. (The desk and the phone have these on their

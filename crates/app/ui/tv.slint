@@ -448,55 +448,92 @@ component TvPicksBanner inherits Rectangle {
 component TvSaleBanner inherits Rectangle {
     in property <Section> section;
     in property <bool> focused;
+    // Which of its games the remote is on (its row's column).
+    in property <int> at;
     in property <length> u;
-    callback clicked;
-    accessible-role: button;
+    callback chosen(int);
+    accessible-role: list;
     accessible-label: @tr("On sale now");
     accessible-description: root.section.note;
-    accessible-item-selected: root.focused;
-    accessible-action-default => { root.clicked(); }
     border-radius: 14 * u;
     background: root.focused ? Theme.surface-2.mix(Theme.ok, 0.85) : Theme.surface.mix(Theme.ok, 0.9);
-    border-width: root.focused ? 2 * u : 0;
-    border-color: Theme.focus;
-    animate background, border-width { duration: Theme.quick; }
-    TouchArea {
-        clicked => { root.clicked(); }
+    animate background { duration: Theme.quick; }
+    clip: true;
+    property <length> head-w: 230 * u;
+    property <length> tile-w: 190 * u;
+    property <length> gap: 12 * u;
+    // As a row of cards moves: the one the remote is on stays in sight, however
+    // many fit beside the banner's words.
+    property <int> fit: max(1, floor((root.width - root.head-w) / (root.tile-w + root.gap)));
+    property <int> shift: root.focused ? max(0, root.at - root.fit + 1) : 0;
+    VerticalLayout {
+        x: 20 * u;
+        width: root.head-w - 30 * u;
+        alignment: center;
+        spacing: 4 * u;
+        Text { text: @tr("On sale now"); color: Theme.text; font-size: 19 * u; font-weight: 800; overflow: elide; }
+        Text { text: root.section.note; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; max-height: 54 * u; overflow: elide; }
     }
-    HorizontalLayout {
-        padding-left: 20 * u;
-        padding-right: 16 * u;
-        spacing: 16 * u;
-        VerticalLayout {
-            alignment: center;
-            spacing: 4 * u;
-            horizontal-stretch: 1;
-            min-width: 0px;
-            Text { text: @tr("On sale now"); color: Theme.text; font-size: 19 * u; font-weight: 800; overflow: elide; }
-            Text { text: root.section.note; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; max-height: 36 * u; overflow: elide; }
+    for app[i] in root.section.apps : tile := Rectangle {
+        property <bool> here: root.focused && i == root.at;
+        // ("See all": the whole list, not a game.)
+        property <bool> all: app.icon.width == 0 && app.price == "" && app.discount == "";
+        x: root.head-w + (i - root.shift) * (root.tile-w + root.gap);
+        y: 10 * u;
+        width: root.tile-w;
+        height: root.height - 20 * u;
+        visible: i >= root.shift && self.x < root.width;
+        border-radius: 10 * u;
+        clip: true;
+        background: self.all ? Theme.surface-2 : @linear-gradient(140deg, CardLook.tint(app).darker(40%) 0%, CardLook.tint(app).darker(10%) 100%);
+        border-width: self.here ? 2 * u : 0;
+        border-color: Theme.focus;
+        accessible-role: button;
+        accessible-label: app.name;
+        accessible-description: app.discount + " " + app.price;
+        accessible-item-selected: self.here;
+        accessible-action-default => { root.chosen(i); }
+        TouchArea { clicked => { root.chosen(i); } }
+        if !tile.all && app.icon.width > 0 : Image {
+            y: 0;
+            width: parent.width;
+            height: parent.height - 44 * u;
+            source: Store.picture-at(app.id, app.icon, 2, Store.pictures-tick);
+            image-fit: cover;
+            accessible-role: none;
         }
-        for app[i] in root.section.apps : VerticalLayout {
-            alignment: center;
-            visible: i < 3;
-            width: i < 3 ? 150 * u : 0;
-            Rectangle {
-                width: 150 * u;
-                height: 70 * u;
-                border-radius: 8 * u;
-                clip: true;
-                background: @linear-gradient(140deg, CardLook.tint(app).darker(40%) 0%, CardLook.tint(app).darker(10%) 100%);
-                // (At the size it is drawn, not a tile's picture stretched to it.)
-                if app.icon.width > 0 : Image { width: parent.width; height: parent.height; source: Store.picture-at(app.id, app.icon, 2, Store.pictures-tick); image-fit: cover; accessible-role: none; }
-                if app.discount != "" : Rectangle {
-                    x: 6 * u;
-                    y: 6 * u;
-                    height: 18 * u;
-                    width: pct.preferred-width + 14 * u;
-                    border-radius: self.height / 2;
-                    background: #0d3b26;
-                    pct := Text { text: app.discount; color: #7be3b0; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
-                }
+        if !tile.all && app.discount != "" : Rectangle {
+            x: 6 * u;
+            y: 6 * u;
+            height: 20 * u;
+            width: pct.preferred-width + 14 * u;
+            border-radius: 6 * u;
+            // A ground of its own: the game's art shows through nothing.
+            background: #0d3b26;
+            pct := Text { text: app.discount; color: #7be3b0; font-size: 12 * u; font-weight: 800; vertical-alignment: center; }
+        }
+        if !tile.all : Rectangle {
+            y: parent.height - 44 * u;
+            height: 44 * u;
+            background: #0b0d12e6;
+            HorizontalLayout {
+                padding-left: 10 * u;
+                padding-right: 10 * u;
+                spacing: 6 * u;
+                Text { text: app.name; color: white; font-size: 12 * u; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
+                // The usual price struck through, and the price now.
+                Price { app: app; font-size: 13 * u; }
             }
+        }
+        if tile.all : Text {
+            width: parent.width;
+            height: parent.height;
+            text: app.name;
+            color: Theme.text;
+            font-size: 15 * u;
+            font-weight: 700;
+            horizontal-alignment: center;
+            vertical-alignment: center;
         }
     }
 }
@@ -1106,7 +1143,8 @@ export component TvShell inherits Rectangle {
     // The picks have the top of the page: the remote is on them.
     property <bool> picks-big: Store.page == 0 && root.picks-on-top && root.cur-row == 0 && !Store.details-open && !root.on-cats;
     // On a banner about many apps (what is on sale), no one app is named large above it.
-    property <bool> on-banner: rows.length > root.cur-row && (rows[root.cur-row].look == 1 || rows[root.cur-row].look == 2);
+    // (Over what is on sale, the game the remote is on is shown above, as any other.)
+    property <bool> on-banner: rows.length > root.cur-row && rows[root.cur-row].look == 2;
     // Where a row starts, counted from the top of the rows.
     pure function row-y(r: int) -> length {
         r * row-h - (r > 0 ? root.picks-lead : 0)
@@ -3619,10 +3657,6 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
-            // A banner of what is on sale is one stop: across it there is nowhere to go.
-            if ((event.text == Key.RightArrow || event.text == Key.LeftArrow) && rows[cur-row].look == 1) {
-                return accept;
-            }
             if (event.text == Key.RightArrow) {
                 root.cur-col = max(0, min(rows[cur-row].apps.length - 1, root.cur-col + 1));
                 if (root.picks-big) {
@@ -3661,10 +3695,7 @@ export component TvShell inherits Rectangle {
                     root.enter-bar();
                 }
             } else if (event.text == Key.Return || event.text == " ") {
-                if (rows[cur-row].look == 1) {
-                    // OK on the banner of what is on sale shows all of it.
-                    Store.open("category:" + rows[cur-row].title);
-                } else if (current.id != "") {
+                if (current.id != "") {
                     Store.open(current.id);
                 }
             } else if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
@@ -5352,12 +5383,13 @@ export component TvShell inherits Rectangle {
                             u: root.u;
                             section: section;
                             focused: parent.here;
-                            clicked => {
+                            at: root.cur-col;
+                            chosen(i) => {
                                 root.cur-row = r;
-                                root.cur-col = 0;
+                                root.cur-col = i;
                                 root.zone = 0;
                                 scope.focus();
-                                Store.open("category:" + section.title);
+                                Store.open(section.apps[i].id);
                             }
                         }
                         if section.look == 2 : TvUpdateBanner {

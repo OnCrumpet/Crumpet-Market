@@ -76,7 +76,17 @@ impl App {
         // The chips: where from, how it suits a TV, whether it is here.
         // (Its colour from what it is: some cards, the system's own list's, carry none.)
         let hue = source.map_or(card.source_hue, crate::cards::source_hue);
-        let mut chips = vec![PreviewChip { text: card.source.clone(), tone: tone::PLAIN, hue }];
+        let mut chips = Vec::new();
+        if !card.source.is_empty() {
+            chips.push(PreviewChip { text: card.source.clone(), tone: tone::PLAIN, hue });
+        }
+        // A tile that opens a whole list ("See all 10"): what it opens, and nothing more.
+        if card.id.starts_with(crate::cards::CATEGORY_CARD) {
+            store.set_preview_chips(ModelRc::new(VecModel::from(Vec::<PreviewChip>::new())));
+            store.set_preview_figures(ModelRc::new(VecModel::from(Vec::<PreviewFigure>::new())));
+            store.set_preview_line(l("Everything in this list, one press away"));
+            return;
+        }
         let fit = match card.fit {
             1 => Some(("TV ready", tone::GOOD)),
             2 => Some(("TV workable", tone::TV)),

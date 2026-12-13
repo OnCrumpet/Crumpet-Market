@@ -459,20 +459,15 @@ fn what_is_on_sale_is_a_banner_of_its_own() {
     let tv = start("linux-x64-fedora", Shell::Tv);
     let row = tv.store().get_tv_rows().iter().find(|row| row.title == "On sale").expect("on a TV too");
     assert_eq!((row.apps.row_count(), row.note.as_str()), (4, "4 games you can run, from Steam"));
-    // On a TV it is one stop for the remote: across it there is nowhere to go, and OK
-    // shows everything on sale.
-    tv.tv_down_to("On sale now");
+    // On a TV its games are chosen right there: the remote moves along them inside
+    // the banner, and OK opens the one it is on.
+    let first = row.apps.row_data(0).unwrap().name.to_string();
+    let second = row.apps.row_data(1).unwrap().name.to_string();
+    tv.tv_down_to(&first);
     tv.press(Key::RightArrow);
-    assert!(tv.tv_on("On sale now"), "still on the banner");
+    assert!(tv.tv_on(&second), "along the banner, game by game");
     tv.press(Key::Return);
-    assert_eq!(tv.store().get_page(), 1);
-    let shown: Vec<String> = tv
-        .store()
-        .get_tv_rows()
-        .iter()
-        .flat_map(|row| row.apps.iter().map(|c| c.name.to_string()).collect::<Vec<_>>())
-        .collect();
-    assert!(shown.contains(&"Small Orchard".to_string()), "{:?} {shown:?}", tv.store().get_category());
+    assert_eq!(tv.store().get_app().name, second.as_str(), "its page");
 }
 
 /// A new major version of an app the person has is a banner of its own, under the

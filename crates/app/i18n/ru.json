@@ -2883,5 +2883,7 @@
  "since last played": "с последней игры",
  "installed": "установлена",
  "price": "цена",
- "where it is from": "откуда"
+ "where it is from": "откуда",
+ "See all {}": "Все {}",
+ "Everything in this list, one press away": "Весь этот список — одним нажатием"
 }

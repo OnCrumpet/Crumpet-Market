@@ -2799,5 +2799,7 @@
  "since last played": "距上次游玩",
  "installed": "已安装",
  "price": "价格",
- "where it is from": "来源"
+ "where it is from": "来源",
+ "See all {}": "查看全部 {} 个",
+ "Everything in this list, one press away": "按一下查看此列表中的全部内容"
 }

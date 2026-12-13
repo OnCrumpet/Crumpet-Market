@@ -2799,5 +2799,7 @@
  "since last played": "最後のプレイから",
  "installed": "インストール済み",
  "price": "価格",
- "where it is from": "入手元"
+ "where it is from": "入手元",
+ "See all {}": "{} 件をすべて見る",
+ "Everything in this list, one press away": "このリストのすべてをワンタッチで"
 }
