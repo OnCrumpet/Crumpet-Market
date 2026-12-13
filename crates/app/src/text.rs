@@ -88,7 +88,7 @@ pub(crate) fn plain_about(markdown: &str) -> String {
 fn reference_definition(line: &str) -> bool {
     let Some(rest) = line.strip_prefix('[') else { return false };
     let Some((name, after)) = rest.split_once("]:") else { return false };
-    !name.is_empty() && !name.contains(']') && after.trim_start().split_whitespace().next().is_some()
+    !name.is_empty() && !name.contains(']') && after.split_whitespace().next().is_some()
 }
 
 /// A line without its reference-style badges (`[![CI status][ci-badge]][ci]`, or a

@@ -8,6 +8,9 @@
 #                 (None is owed as of 2026-12-11. Keep it so.)
 
 # ---- has a form of its own on a TV, or does not belong there ----
+open-at = a TV's news row is the apps' cards titled with their posts; OK opens the app's page, whose News tab is one press along
+opened-at = (as open-at)
+opened-at-for = (as open-at)
 ask-tv = asked only outside the TV layout
 browse-category = tv-categories
 categories = tv-categories
