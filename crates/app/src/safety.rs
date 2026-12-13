@@ -264,7 +264,24 @@ impl App {
         let fit = if store.get_runs_state() == 3 { 0 } else { store.get_app().fit };
         let torrent = store.get_app().id.starts_with("torrent:"); // (not shown)
         let controls = store.get_app().controls.to_string();
+        // A website: Crumpet Browser drives it, and shows it in its own TV interface
+        // where it has one.
+        let website = store.get_app().id.starts_with("web:"); // (not shown)
         match fit {
+            1 if website => said.push((
+                0,
+                2,
+                tr("TV ready"),
+                tr("Its TV interface, in Crumpet Browser"),
+                tr("Crumpet Browser shows this site in its own interface for TVs, made for a remote control and a big screen."),
+            )),
+            2 if website => said.push((
+                4,
+                2,
+                tr("TV workable"),
+                tr("Crumpet Browser drives it with a remote"),
+                tr("Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text."),
+            )),
             1 => said.push((
                 0,
                 2,

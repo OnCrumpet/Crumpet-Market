@@ -2843,5 +2843,9 @@
  "price": "prix",
  "where it is from": "d'où elle vient",
  "See all {}": "Voir les {}",
- "Everything in this list, one press away": "Tout ce qui est dans cette liste, d'une pression"
+ "Everything in this list, one press away": "Tout ce qui est dans cette liste, d'une pression",
+ "Crumpet Browser shows this site in its own interface for TVs, made for a remote control and a big screen.": "Crumpet Browser affiche ce site dans sa propre interface pour téléviseurs, faite pour une télécommande et un grand écran.",
+ "Crumpet Browser drives it with a remote": "Crumpet Browser le pilote avec une télécommande",
+ "Its TV interface, in Crumpet Browser": "Son interface TV, dans Crumpet Browser",
+ "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser permet d'utiliser ce site avec une télécommande, bien qu'il soit fait pour un ordinateur : attendez-vous à du petit texte."
 }

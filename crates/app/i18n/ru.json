@@ -2885,5 +2885,9 @@
  "price": "цена",
  "where it is from": "откуда",
  "See all {}": "Все {}",
- "Everything in this list, one press away": "Весь этот список — одним нажатием"
+ "Everything in this list, one press away": "Весь этот список — одним нажатием",
+ "Crumpet Browser shows this site in its own interface for TVs, made for a remote control and a big screen.": "Crumpet Browser показывает этот сайт в его собственном интерфейсе для телевизоров — для пульта и большого экрана.",
+ "Crumpet Browser drives it with a remote": "Crumpet Browser управляет им с пульта",
+ "Its TV interface, in Crumpet Browser": "Его ТВ-интерфейс в Crumpet Browser",
+ "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser позволяет пользоваться этим сайтом с пульта, хотя он сделан для компьютера: возможен мелкий текст."
 }

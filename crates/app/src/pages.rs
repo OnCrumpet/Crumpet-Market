@@ -1520,6 +1520,35 @@ impl App {
         }
     }
 
+    /// On a TV, which websites Crumpet Browser shows in their own TV interface (its
+    /// site profiles, read at most once a day): those are TV ready.
+    pub fn load_browser_profiles(self: &Arc<Self>, ui: &AppWindow) {
+        let _ = ui;
+        if self.platform.read().unwrap().form_factor != FormFactor::Tv {
+            return;
+        }
+        self.job(
+            |app| app.catalog().load_browser_profiles(&app.dirs.cache),
+            |app, ui, known: usize| {
+                if known > 0 {
+                    app.refresh(ui);
+                    // A website's page already open: its mark and checks catch up.
+                    let store = ui.global::<Store>();
+                    let mut card = store.get_app();
+                    if let Some(id) = AppId::parse(card.id.as_str()).filter(|id| id.source == SourceKind::Web) {
+                        let summary = crumpet_fetch::model::AppSummary::new(id, card.name.to_string());
+                        let code = crate::cards::fit_code(&summary, FormFactor::Tv);
+                        if card.fit != code {
+                            card.fit = code;
+                            store.set_app(card);
+                            app.show_glance(&store);
+                        }
+                    }
+                }
+            },
+        );
+    }
+
     pub fn load_ratings(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
         if self.state().settings.hide_ratings {

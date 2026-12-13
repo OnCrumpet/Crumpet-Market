@@ -3011,5 +3011,9 @@
  "price": "السعر",
  "where it is from": "المصدر",
  "See all {}": "عرض الكل ({})",
- "Everything in this list, one press away": "كل ما في هذه القائمة بضغطة واحدة"
+ "Everything in this list, one press away": "كل ما في هذه القائمة بضغطة واحدة",
+ "Crumpet Browser shows this site in its own interface for TVs, made for a remote control and a big screen.": "يعرض Crumpet Browser هذا الموقع بواجهته الخاصة بالتلفاز، المصممة لجهاز التحكم عن بُعد والشاشة الكبيرة.",
+ "Crumpet Browser drives it with a remote": "يقوده Crumpet Browser بجهاز التحكم",
+ "Its TV interface, in Crumpet Browser": "واجهته للتلفاز في Crumpet Browser",
+ "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "يتيح لك Crumpet Browser استخدام هذا الموقع بجهاز التحكم رغم أنه مصمم للحاسوب: توقّع نصًا صغيرًا."
 }

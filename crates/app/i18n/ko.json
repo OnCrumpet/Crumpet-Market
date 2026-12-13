@@ -2801,5 +2801,9 @@
  "price": "가격",
  "where it is from": "출처",
  "See all {}": "{}개 모두 보기",
- "Everything in this list, one press away": "이 목록의 전부를 한 번에"
+ "Everything in this list, one press away": "이 목록의 전부를 한 번에",
+ "Crumpet Browser shows this site in its own interface for TVs, made for a remote control and a big screen.": "Crumpet Browser가 이 사이트를 TV용 전용 화면으로 보여 줍니다. 리모컨과 큰 화면에 맞춰져 있습니다.",
+ "Crumpet Browser drives it with a remote": "Crumpet Browser가 리모컨으로 조작합니다",
+ "Its TV interface, in Crumpet Browser": "전용 TV 화면, Crumpet Browser에서",
+ "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser로 이 사이트를 리모컨으로 쓸 수 있지만, 컴퓨터용 사이트라 글자가 작을 수 있습니다."
 }
