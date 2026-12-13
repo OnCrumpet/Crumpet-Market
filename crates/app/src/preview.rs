@@ -120,10 +120,10 @@ impl App {
         let now = crate::state::now_unix();
         if let Some(version) = update.as_ref().filter(|version| !version.is_empty()) {
             figures.push(PreviewFigure { warn: true, ..figure(version.as_str(), l("new version")) });
-            if card.rating != "" {
+            if !card.rating.is_empty() {
                 figures.push(figure(card.rating_mark.clone(), card.rating_count.clone()));
             }
-            if card.downloads != "" {
+            if !card.downloads.is_empty() {
                 figures.push(split_figure(&card.downloads, &card.downloads_note));
             }
         } else if game && (mine.is_some() || played > 0 || last > 0) {
@@ -135,27 +135,27 @@ impl App {
             }
         } else {
             let github = source == Some(SourceKind::GitHub);
-            if card.rating != "" {
+            if !card.rating.is_empty() {
                 figures.push(figure(card.rating_mark.clone(), card.rating_count.clone()));
             }
-            if card.fig1 != "" && !github {
+            if !card.fig1.is_empty() && !github {
                 figures.push(figure(card.fig1.clone(), card.fig1_note.clone()));
-            } else if card.popularity != "" && !github {
+            } else if !card.popularity.is_empty() && !github {
                 // "12k installs a month": the number large, its words under it.
                 let said = card.popularity.to_string();
                 let (value, label) = said.split_once(' ').unwrap_or((said.as_str(), ""));
                 figures.push(figure(value.to_string(), label.to_string()));
             }
-            if card.downloads != "" {
+            if !card.downloads.is_empty() {
                 figures.push(split_figure(&card.downloads, &card.downloads_note));
             }
-            if github && card.popularity != "" {
+            if github && !card.popularity.is_empty() {
                 figures.push(split_figure(&card.popularity, ""));
             }
-            if github && card.version != "" {
+            if github && !card.version.is_empty() {
                 figures.push(figure(card.version.clone(), l("newest version")));
             }
-            if card.price != "" && card.price != l("Free") {
+            if !card.price.is_empty() && card.price != l("Free") {
                 let said = match (card.discount.is_empty(), card.was.is_empty()) {
                     (false, false) => format!("{}  ·  {}", card.discount, card.was).into(),
                     _ => l("price"),
