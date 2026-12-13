@@ -470,13 +470,7 @@ impl App {
             rating: if not_here { SharedString::new() } else { rating_stars },
             verified: app.verified,
             alert: l(alert),
-            fit: match app.fit(platform.form_factor) {
-                None => 0,
-                Some(crumpet_fetch::model::Fit::TvReady) => 1,
-                Some(crumpet_fetch::model::Fit::TvWorkable) => 2,
-                Some(crumpet_fetch::model::Fit::Desk) => 3,
-                Some(crumpet_fetch::model::Fit::Phone) => 4,
-            },
+            fit: fit_code(app, platform.form_factor),
             installed_size: app.installed_size.map(crumpet_fetch::model::human_size).unwrap_or_default().into(),
             // As it is here, once installed; else as its store says it will be.
             size: app.installed_size.or(app.space).map(crumpet_fetch::model::human_size).unwrap_or_default().into(),
@@ -630,6 +624,18 @@ fn alert_of(warning: &str) -> &'static str {
         "Not released yet"
     } else {
         ""
+    }
+}
+
+/// What an app was made for, as a card says it: 0 nothing said (a desk), 1 made
+/// for a TV, 2 workable on one, 3 made for a desk, 4 made for a phone.
+pub(crate) fn fit_code(app: &AppSummary, device: crumpet_fetch::platform::FormFactor) -> i32 {
+    match app.fit(device) {
+        None => 0,
+        Some(crumpet_fetch::model::Fit::TvReady) => 1,
+        Some(crumpet_fetch::model::Fit::TvWorkable) => 2,
+        Some(crumpet_fetch::model::Fit::Desk) => 3,
+        Some(crumpet_fetch::model::Fit::Phone) => 4,
     }
 }
 

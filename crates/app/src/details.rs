@@ -913,7 +913,6 @@ impl App {
             move |app| Ok((app.catalog().elsewhere(&summary), summary)),
             move |app, ui, found: crumpet_fetch::Result<(Vec<AppSummary>, AppSummary)>| {
                 let Ok((others, summary)) = found else { return };
-                let _ = summary;
                 let here = ui.global::<Store>().get_app().id == id.as_str();
                 // News is the software's: what the other shops say of it joins the
                 // posts already shown, once all its shops are known. (Also when this
@@ -925,6 +924,19 @@ impl App {
                     return;
                 }
                 if here {
+                // How it is driven is the software's too: what another shop says
+                // of it (a controller Steam declares, for the copy from GOG) is
+                // known now, and the page's mark and checks say so.
+                if here {
+                    let store = ui.global::<Store>();
+                    let code = crate::cards::fit_code(&summary, app.platform.read().unwrap().form_factor);
+                    let mut card = store.get_app();
+                    if card.fit != code {
+                        card.fit = code;
+                        store.set_app(card);
+                        app.show_glance(&store);
+                    }
+                }
                     app.show_app_sources(ui);
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);
