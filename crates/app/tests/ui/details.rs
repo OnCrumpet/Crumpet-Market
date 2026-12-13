@@ -871,3 +871,27 @@ fn an_apps_page_has_its_sources_one_button_three_checks_and_tabs() {
         assert_eq!(s.store().get_app().id, other.id, "{shell:?}");
     }
 }
+
+/// What an app is wraps once under its name on a computer and a phone; longer, it
+/// is cut with "Read more", which goes to Overview, where the whole of it is.
+#[test]
+fn what_an_app_is_wraps_once_and_read_more_goes_to_the_whole_of_it() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.ui.window().set_size(slint::LogicalSize::new(if shell == Shell::Mobile { 760.0 } else { 900.0 }, 2400.0));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert!(!s.has("Read more of what it is"), "{shell:?}: a short line is shown whole");
+        let mut app = s.store().get_app();
+        app.summary = "A music player for local libraries and self-hosted servers, with gapless playback, \
+            replay gain, smart playlists, lyrics that follow the song, a mini player that stays on top, \
+            and a remote you can use from your phone while it plays in the next room over the network."
+            .into();
+        s.store().set_app(app);
+        assert!(s.has("Read more of what it is"), "{shell:?}: more than two lines is cut, with a way to the rest");
+        // From another tab, "Read more" brings back Overview.
+        s.click("About");
+        assert!(s.has("Information"), "{shell:?}");
+        s.activate("Read more of what it is");
+        assert!(!s.has("Information"), "{shell:?}: back on Overview");
+    }
+}

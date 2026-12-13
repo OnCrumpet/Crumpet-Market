@@ -2938,6 +2938,14 @@ msgctxt "Clamped"
 msgid "Read more"
 msgstr "Читать далее"
 
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Читать далее"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "Подробнее о том, что это"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "Читать обзор полностью"

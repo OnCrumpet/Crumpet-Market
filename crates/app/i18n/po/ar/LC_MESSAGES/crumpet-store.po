@@ -2944,6 +2944,14 @@ msgctxt "Clamped"
 msgid "Read more"
 msgstr "قراءة المزيد"
 
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "قراءة المزيد"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "اقرأ المزيد عن ماهيته"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "اقرأ المراجعة كاملة"

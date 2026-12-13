@@ -2934,6 +2934,14 @@ msgctxt "Clamped"
 msgid "Read more"
 msgstr "続きを読む"
 
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "続きを読む"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "これが何かをもっと読む"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "レビューの全文を読む"

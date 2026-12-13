@@ -2936,6 +2936,14 @@ msgctxt "Clamped"
 msgid "Read more"
 msgstr "Leggi tutto"
 
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Leggi tutto"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "Leggi di più su cos’è"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "Leggi la recensione completa"

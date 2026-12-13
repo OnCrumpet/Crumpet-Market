@@ -1898,3 +1898,26 @@ fn a_game_is_driven_the_same_from_whichever_shop_it_comes() {
     assert!(titles.iter().any(|title| title == "Pre-release version"), "{titles:?}");
     assert!(!titles.iter().any(|title| title == "Worth knowing"), "{titles:?}");
 }
+
+/// What an app is wraps once under its name; longer, it is cut with "Read more",
+/// which the remote reaches from the sources and which opens the whole of it.
+#[test]
+fn a_tv_wraps_what_an_app_is_once_and_reads_the_rest_from_read_more() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    // A line or two: all of it shows, and there is nothing more to press.
+    assert!(!s.has("Read more of what it is"), "a short line is shown whole");
+    let mut app = s.store().get_app();
+    app.summary = "A music player for local libraries and self-hosted servers, with gapless playback, \
+        replay gain, smart playlists, lyrics that follow the song, a mini player that stays on top, \
+        and a remote you can use from your phone while it plays in the next room over the network."
+        .into();
+    s.store().set_app(app);
+    assert!(s.has("Read more of what it is"), "more than two lines: cut, with a way to the rest");
+    // Up from the page's first buttons is "Read more"; OK opens the whole of it.
+    assert!(!s.has("Reading"));
+    s.press(Key::UpArrow);
+    s.press(Key::Return);
+    assert!(s.has("Reading"), "the whole description, opened to read");
+    assert!(s.store().get_details_open(), "still on the app's page");
+}

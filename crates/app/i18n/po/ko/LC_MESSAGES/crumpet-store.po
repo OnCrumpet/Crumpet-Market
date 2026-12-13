@@ -2934,6 +2934,14 @@ msgctxt "Clamped"
 msgid "Read more"
 msgstr "더 보기"
 
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "더 보기"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "자세한 소개 읽기"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "리뷰 전체 읽기"

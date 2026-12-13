@@ -2934,6 +2934,14 @@ msgctxt "Clamped"
 msgid "Read more"
 msgstr "查看更多"
 
+msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "查看更多"
+
+msgctxt "SummaryLines"
+msgid "Read more of what it is"
+msgstr "阅读更多内容"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "阅读完整评测"

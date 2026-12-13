@@ -4,7 +4,7 @@
 // surface and a 1080p or 4K desktop window.
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } from "types.slint";
-import { AppIcon, Busy, FadeIn, ProgressBar, SafetyRows } from "widgets.slint";
+import { AppIcon, Busy, FadeIn, ProgressBar, SafetyRows, SummaryLines } from "widgets.slint";
 import { CardFace, CardLook, CornerPill, Price, SourceChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { VideoControls } from "overlays.slint";
@@ -1653,7 +1653,7 @@ export component TvShell inherits Rectangle {
     property <bool> has-switch: Store.source-tabs.length > 1;
     property <int> line: 1;
     property <int> seg: 0;
-    property <bool> on-switch: root.sec == 0 && root.line == 0 && root.zone != 1 && !root.src-open && root.has-switch;
+    property <bool> on-switch: root.sec == 0 && root.line == 0 && root.zone != 1 && !root.src-open && root.has-switch && !root.on-rel && !root.on-more;
     // (After the sources themselves, always one more stop: "N more" where they do
     // not all fit, else "Compare". Either lists them all with what sets each apart.)
     property <int> seg-last: Store.source-tabs.length;
@@ -1684,6 +1684,18 @@ export component TvShell inherits Rectangle {
     // beside it.
     property <bool> has-rel: Store.add-on-to.id != "";
     property <bool> on-rel: false;
+    // The line of what the app is was cut short: "Read more" at its end is the
+    // highest thing on the page, Up from the add-on's game or the sources.
+    property <bool> sum-long: false;
+    property <bool> on-more: false;
+    function read-more() {
+        root.on-more = false;
+        root.tab-go(0);
+        root.sec-go(2);
+        root.about-scroll = 0;
+        root.link = 0;
+        root.about-open = true;
+    }
     property <bool> need-base: root.has-rel && !Store.add-on-to.installed && Store.installed-version == "" && !root.busy && !root.paused && !root.waiting && Store.details-error == "";
     // Reading down what is under a tab, the top of the page makes way: a slim
     // line with the app's name and its main button stays.
@@ -2556,6 +2568,7 @@ export component TvShell inherits Rectangle {
         root.src-open = false;
         root.on-col = false;
         root.on-rel = false;
+        root.on-more = false;
         root.all-open = false;
         root.log-up = false;
         root.file-sel = 0;
@@ -3365,6 +3378,19 @@ export component TvShell inherits Rectangle {
                     } else if (event.text == Key.Return || event.text == " ") {
                         root.more-ok();
                     }
+                } else if (root.sec == 0 && root.on-more) {
+                    // "Read more" at the end of the cut line: OK opens the whole of it.
+                    if (event.text == Key.Return || event.text == " ") {
+                        root.read-more();
+                    } else if (event.text == Key.DownArrow) {
+                        root.on-more = false;
+                        if (root.has-rel) {
+                            root.on-rel = true;
+                        }
+                    } else if (event.text == Key.UpArrow) {
+                        root.on-more = false;
+                        root.enter-bar();
+                    }
                 } else if (root.sec == 0 && root.on-rel) {
                     // The game an add-on is for: OK goes to it.
                     if (event.text == Key.Return || event.text == " ") {
@@ -3373,7 +3399,11 @@ export component TvShell inherits Rectangle {
                         root.on-rel = false;
                     } else if (event.text == Key.UpArrow) {
                         root.on-rel = false;
-                        root.enter-bar();
+                        if (root.sum-long) {
+                            root.on-more = true;
+                        } else {
+                            root.enter-bar();
+                        }
                     }
                 } else if (root.sec == 0 && root.on-col) {
                     // The column of what is worth knowing: OK lists it all.
@@ -3402,6 +3432,8 @@ export component TvShell inherits Rectangle {
                     } else if (event.text == Key.UpArrow) {
                         if (root.has-rel) {
                             root.on-rel = true;
+                        } else if (root.sum-long) {
+                            root.on-more = true;
                         } else {
                             root.enter-bar();
                         }
@@ -3448,6 +3480,8 @@ export component TvShell inherits Rectangle {
                         root.seg = max(0, Store.source-at);
                     } else if (root.sec == 0 && root.has-rel) {
                         root.on-rel = true;
+                    } else if (root.sec == 0 && root.sum-long) {
+                        root.on-more = true;
                     } else if (root.sec == 0) {
                         // Up from the top of the page is the top bar, as on every other page.
                         root.enter-bar();
@@ -5403,9 +5437,20 @@ export component TvShell inherits Rectangle {
                             }
                         }
                         // (The summary, and all under it, keeps clear of the column.)
-                        // One line of it, so that the band is always in the same
-                        // place: the whole of it is under Overview.
-                        Text { width: ell.width - ell.col-w - 16 * u; height: 18 * u; text: Store.app.summary; color: Theme.text; font-size: 13 * u; overflow: elide; vertical-alignment: center; }
+                        // Two lines of it at most; longer, it is cut with "Read
+                        // more", which opens the whole of it under Overview.
+                        SummaryLines {
+                            width: ell.width - ell.col-w - 16 * u;
+                            text: Store.app.summary;
+                            text-color: Theme.text;
+                            link-color: Theme.text-dim;
+                            ring-color: Theme.focus;
+                            font-size: 13 * u;
+                            focused: root.on-more && root.sec == 0 && root.zone != 1;
+                            more => { root.read-more(); }
+                            init => { root.sum-long = self.long; }
+                            changed long => { root.sum-long = self.long; }
+                        }
                         // An add-on: which game it is for, and whether that is here.
                         if root.has-rel : HorizontalLayout {
                             alignment: start;
@@ -5608,7 +5653,7 @@ export component TvShell inherits Rectangle {
                                         primary: !root.main-off && !root.main-going;
                                         enabled: !root.main-off;
                                         height: 38 * u;
-                                        focused: root.eff-act == 0 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && root.zone != 1 && !root.reading && !root.src-open;
+                                        focused: root.eff-act == 0 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && !root.on-more && root.zone != 1 && !root.reading && !root.src-open;
                                         clicked => {
                                             root.sec-go(0);
                                             root.line = 1;
@@ -5622,7 +5667,7 @@ export component TvShell inherits Rectangle {
                                         height: 38 * u;
                                         dark: true;
                                         text: root.second-text(root.s1);
-                                        focused: root.eff-act == 1 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && root.zone != 1 && !root.reading && !root.src-open;
+                                        focused: root.eff-act == 1 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && !root.on-more && root.zone != 1 && !root.reading && !root.src-open;
                                         clicked => {
                                             root.sec-go(0);
                                             root.line = 1;
@@ -5636,7 +5681,7 @@ export component TvShell inherits Rectangle {
                                         height: 38 * u;
                                         dark: true;
                                         text: root.second-text(root.s2);
-                                        focused: root.eff-act == 2 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && root.zone != 1 && !root.reading && !root.src-open;
+                                        focused: root.eff-act == 2 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && !root.on-more && root.zone != 1 && !root.reading && !root.src-open;
                                         clicked => {
                                             root.sec-go(0);
                                             root.line = 1;

@@ -3,7 +3,7 @@
 
 import { Theme } from "theme.slint";
 import { Brief, Detail, OptionRow, SameRow, SourceSafety, Store, Weighed } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 
 // Another source the same app can come from: the same five things about it, and
@@ -1736,6 +1736,12 @@ export component DetailsBody inherits Rectangle {
         root.tab-pick = t;
         root.tab-for = Store.app.id;
     }
+    // "Read more" at the end of the cut line of what it is: Overview, scrolled to
+    // its tabs, where the whole description follows the pictures.
+    function read-more() {
+        root.tab-go(0);
+        scroller.content-y = -max(0px, min(tab-line.y - 8px, scroller.content-height - scroller.height));
+    }
     // Every source there is, each with what sets it apart: opened from "N more" or
     // "Compare" at the end of the sources.
     property <bool> src-open: false;
@@ -1889,12 +1895,15 @@ export component DetailsBody inherits Rectangle {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     spacing: 10px;
-                    // What it is, in a line: all of it is under Overview.
-                    if Store.app.summary != "" : Text {
+                    // What it is, in two lines at most: longer, it is cut with
+                    // "Read more", which goes to the whole of it under Overview.
+                    if Store.app.summary != "" : SummaryLines {
                         text: Store.app.summary;
-                        color: Theme.text;
+                        text-color: Theme.text;
+                        link-color: Theme.accent;
+                        ring-color: Theme.focus;
                         font-size: Theme.text-field;
-                        overflow: elide;
+                        more => { root.read-more(); }
                     }
                     // An add-on says what it is for, and that goes to the game.
                     if Store.add-on-to.id != "" : HorizontalLayout {
@@ -2183,7 +2192,7 @@ export component DetailsBody inherits Rectangle {
             }
             // The rest of the page, under tabs; the favourite is the last thing
             // on their line.
-            Rectangle {
+            tab-line := Rectangle {
                 height: 38px;
                 tab-slide := Flickable {
                     x: 0px;
