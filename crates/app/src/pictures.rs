@@ -466,6 +466,12 @@ pub(crate) enum Drawn {
     Wide,
 }
 
+thread_local! {
+    /// The picture an app without one of its own shows: another source's of the same
+    /// software, by its key (see `load_pictures`).
+    static BORROWED: std::cell::RefCell<HashMap<String, String>> = Default::default();
+}
+
 /// The app's own logo when one is known, else its owner's picture, at the size of a tile.
 pub(crate) fn picture_for(id: &str) -> slint::Image {
     picture_at(id, Drawn::Tile)
@@ -490,6 +496,11 @@ pub(crate) fn picture_at(id: &str, drawn: Drawn) -> slint::Image {
         let pictures = p.borrow();
         pictures
             .get_key_value(&own)
+            // The same software from another source: Kodi's page from its makers'
+            // website has no picture of its own, and Flathub's is Kodi's.
+            .or_else(|| {
+                BORROWED.with(|borrowed| borrowed.borrow().get(&own).and_then(|other| pictures.get_key_value(other)))
+            })
             .or_else(|| crumpet_fetch::icons::icon_key(&id).and_then(|owner| pictures.get_key_value(&owner)))
             .map(|(key, picture)| (key.clone(), picture.clone()))
     });
@@ -719,6 +730,8 @@ impl App {
                                         was: fresh.was,
                                         discount: fresh.discount,
                                         rating: fresh.rating,
+                                        rating_mark: fresh.rating_mark,
+                                        rating_said: fresh.rating_said,
                                         rating_count: fresh.rating_count,
                                         headline: fresh.headline,
                                         size: fresh.size,
@@ -727,8 +740,6 @@ impl App {
                                 );
                             }
                         }
-                                        rating_mark: fresh.rating_mark,
-                                        rating_said: fresh.rating_said,
                     }
                     let mut shots = shots.into_iter().map(slint::Image::from_rgba8);
                     let look = crate::PickLook {
@@ -898,6 +909,7 @@ impl App {
         // favourite, one in "Continue playing"): no list from Steam has said where
         // their picture is, and for most newer games that cannot be worked out.
         let mut unpictured: Vec<String> = Vec::new();
+        let mut borrowed_now = false;
         let mut wanted: Vec<(String, AppId, Option<String>)> = {
             let mut requested = self.pictures_requested.lock().unwrap();
             let urls = self.icon_urls.lock().unwrap();
@@ -957,8 +969,42 @@ impl App {
                     }
                 }
             }
+            // An app shown from a source with no picture of its own to ask for
+            // (Kodi from its makers' website): another source of the same software
+            // may have one (Flathub's, at an address from its id), and its page and
+            // cards show that (see `picture_at`). Asked again as more of its sources
+            // become known, which they do after its page has opened.
+            for id in shown.iter().chain(on_a_page.iter()).filter_map(|id| AppId::parse(id)) {
+                if crumpet_fetch::icons::own_logo_url(&id).is_some()
+                    || matches!(id.source, SourceKind::GitHub | SourceKind::Web)
+                {
+                    continue;
+                }
+                if matches!(crumpet_fetch::icons::cached(&icons, &crumpet_fetch::icons::app_key(&id)), Some(Some(_))) {
+                    continue;
+                }
+                let sibling = self
+                    .sources_of(&id.to_string())
+                    .iter()
+                    .filter_map(|(member, _)| AppId::parse(member))
+                    .find_map(|member| crumpet_fetch::icons::own_logo_url(&member).map(|url| (member, url)));
+                if let Some((member, url)) = sibling {
+                    let key = crumpet_fetch::icons::app_key(&member);
+                    let before = BORROWED
+                        .with(|borrowed| borrowed.borrow_mut().insert(crumpet_fetch::icons::app_key(&id), key.clone()));
+                    // Borrowed anew, of a picture already here (shown for its own
+                    // source): drawn at once, with no fetching to wait for.
+                    borrowed_now |= before.as_ref() != Some(&key);
+                    if requested.insert(key.clone()) {
+                        wanted.push((key, member, Some(url)));
+                    }
+                }
+            }
             wanted
         };
+        if borrowed_now {
+            self.repaint_pictures(ui);
+        }
         self.ask_for_art(unpictured);
         if wanted.is_empty() {
             return;
