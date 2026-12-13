@@ -583,6 +583,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_play_video, |app, ui, index| { app.play_video(ui, index) });
     on!(on_watch_news, |app, ui, index| { app.watch_news(ui, index) });
     on!(on_stop_video, |app, ui| { app.stop_video(ui) });
+    on!(on_video_activity, |app, ui| { app.video_activity(ui) });
     on!(on_add_torrent_plugin, |app, ui, from| { app.request_setting(ui, Change::AddPlugin(from.into())) });
     on!(on_set_torrent_client, |app, ui, which| { app.set_torrent_client(ui, which) });
     on!(on_open_system_log, |app, ui| { app.open_system_log(ui) });

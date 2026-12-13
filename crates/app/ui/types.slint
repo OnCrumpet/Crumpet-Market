@@ -793,6 +793,12 @@ export global Store {
     in property <string> video-time;
     in property <float> video-progress;
     in property <bool> video-paused;
+    // Whether the video's controls, hint and close button are shown: after the
+    // person does something, for a few seconds while it plays (see
+    // `App::video_activity`); always while it is paused.
+    in property <bool> video-chrome: true;
+    // The person did something over a playing video: a key, the mouse, a touch.
+    callback video-activity();
     in property <float> video-volume: 1;
     callback toggle-video();
     // Move to how far through, from 0 to 1; or step by so many seconds.

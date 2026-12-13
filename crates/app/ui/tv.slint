@@ -3161,10 +3161,16 @@ export component TvShell inherits Rectangle {
             // A video playing has the remote: OK pauses it and carries on, Left and
             // Right step through it, Up and Down change how loud it is, Back ends it.
             if (Store.video-open) {
+                // With its controls put away, a first press of an arrow only brings them
+                // back, so that what it would move is seen first; OK and Back act at once.
+                let hidden = !Store.video-chrome && !Store.video-paused;
+                Store.video-activity();
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     Store.stop-video();
                 } else if (event.text == Key.Return || event.text == " ") {
                     Store.toggle-video();
+                } else if (hidden) {
+                    // (Only shown.)
                 } else if (event.text == Key.LeftArrow) {
                     Store.skip-video(-10);
                 } else if (event.text == Key.RightArrow) {
@@ -8008,12 +8014,17 @@ export component TvShell inherits Rectangle {
                     source: Store.video-frame;
                     image-fit: contain;
                 }
-                // The remote works it by its keys; the bar says where it is.
+                // The remote works it by its keys; the bar says where it is. Both fade
+                // away a few seconds into playing, leaving the picture alone, and come
+                // back at any press; paused, they stay.
+                property <bool> chrome: Store.video-chrome || Store.video-paused;
                 VideoControls {
                     u: root.u;
                     x: (parent.width - self.width) / 2;
                     y: parent.height - self.height - 22 * u;
                     width: min(parent.width - 80 * u, 900 * u);
+                    opacity: parent.chrome ? 1 : 0;
+                    animate opacity { duration: Theme.reduce-motion ? 0ms : 400ms; easing: ease-in-out; }
                 }
                 Text {
                     x: 0;
@@ -8023,6 +8034,8 @@ export component TvShell inherits Rectangle {
                     color: Theme.tv-over-video;
                     font-size: 12 * u;
                     horizontal-alignment: center;
+                    opacity: parent.chrome ? 1 : 0;
+                    animate opacity { duration: Theme.reduce-motion ? 0ms : 400ms; easing: ease-in-out; }
                 }
                 if Store.video-frame.width == 0 : Text {
                     width: parent.width;

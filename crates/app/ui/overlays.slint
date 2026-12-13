@@ -383,9 +383,18 @@ export component VideoControls inherits Rectangle {
 // or Back stops it. Until its first picture arrives it says that it is loading.
 export component VideoOverlay inherits Rectangle {
     background: #000000f0;
-    // (A press beside the picture does nothing: closing is the cross's work, so a
-    // press that misses the bar by a little does not end the video.)
-    TouchArea { }
+    // Its controls and the cross fade away a few seconds into playing, leaving the
+    // picture alone, and come back at a move of the mouse, a press or a touch;
+    // paused, they stay. The mouse's pointer goes with them.
+    property <bool> chrome: Store.video-chrome || Store.video-paused;
+    // (A press beside the picture does nothing but bring them back: closing is the
+    // cross's work, so a press that misses the bar by a little does not end it.)
+    TouchArea {
+        mouse-cursor: root.chrome ? MouseCursor.default : MouseCursor.none;
+        changed mouse-x => { Store.video-activity(); }
+        changed mouse-y => { Store.video-activity(); }
+        clicked => { Store.video-activity(); }
+    }
     Image {
         x: 0;
         y: 56px;
@@ -395,7 +404,15 @@ export component VideoOverlay inherits Rectangle {
         image-fit: contain;
         accessible-role: AccessibleRole.image;
         accessible-label: @tr("Video");
-        TouchArea { clicked => { Store.toggle-video(); } }
+        TouchArea {
+            mouse-cursor: root.chrome ? MouseCursor.default : MouseCursor.none;
+            changed mouse-x => { Store.video-activity(); }
+            changed mouse-y => { Store.video-activity(); }
+            clicked => {
+                Store.video-activity();
+                Store.toggle-video();
+            }
+        }
     }
     if Store.video-frame.width == 0 : Text {
         width: parent.width;
@@ -410,12 +427,16 @@ export component VideoOverlay inherits Rectangle {
         x: (parent.width - self.width) / 2;
         y: parent.height - self.height - 18px;
         width: min(parent.width - 24px, 760px);
+        opacity: root.chrome ? 1 : 0;
+        animate opacity { duration: Theme.reduce-motion ? 0ms : 400ms; easing: ease-in-out; }
     }
     RoundButton {
         x: parent.width - self.width - 14px;
         y: 10px;
         icon: @image-url("icons/close.svg");
         label: @tr("Close");
+        opacity: root.chrome ? 1 : 0;
+        animate opacity { duration: Theme.reduce-motion ? 0ms : 400ms; easing: ease-in-out; }
         clicked => { Store.stop-video(); }
     }
 }

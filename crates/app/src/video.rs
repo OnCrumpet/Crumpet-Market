@@ -286,6 +286,8 @@ impl App {
         let store = ui.global::<Store>();
         store.set_video_frame(slint::Image::default());
         store.set_video_open(true);
+        // Its controls, at first; gone a few seconds into playing.
+        self.video_activity(ui);
         self.play_from(ui, url, Duration::ZERO, false, 1.0);
     }
 
@@ -561,6 +563,32 @@ impl App {
         store.set_video_frame(slint::Image::default());
         store.set_video_time(slint::SharedString::new());
         store.set_video_progress(0.0);
+    }
+}
+
+thread_local! {
+    /// Puts the video's controls away a while after the last thing the person did.
+    static CHROME: slint::Timer = slint::Timer::default();
+}
+
+/// How long the controls stay after the last press, move or touch while it plays.
+const CHROME_FOR: Duration = Duration::from_secs(3);
+
+impl App {
+    /// The person did something while a video is open (a key, the mouse, a touch):
+    /// its controls, the hint and the close button come back, and go again a few
+    /// seconds after, while it plays. (Paused, at its end, they stay: the layouts
+    /// keep them while it is paused.)
+    pub fn video_activity(&self, ui: &AppWindow) {
+        ui.global::<Store>().set_video_chrome(true);
+        let weak = ui.as_weak();
+        CHROME.with(|timer| {
+            timer.start(slint::TimerMode::SingleShot, CHROME_FOR, move || {
+                if let Some(ui) = weak.upgrade() {
+                    ui.global::<Store>().set_video_chrome(false);
+                }
+            });
+        });
     }
 }
 

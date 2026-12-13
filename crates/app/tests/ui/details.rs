@@ -928,3 +928,23 @@ fn a_page_opens_on_a_source_that_installs_here() {
         assert_eq!(s.store().get_app().id, "github:glacier-tools/glacier", "{shell:?}");
     }
 }
+
+/// A playing video's controls go away a few seconds after the last thing the person
+/// did, and come back at the next; paused, they stay.
+#[test]
+fn a_videos_controls_fade_while_it_plays_and_come_back_at_a_touch() {
+    let s = start("linux-x64-arch", Shell::Tv);
+    s.store().set_video_open(true);
+    s.store().set_video_paused(false);
+    s.store().invoke_video_activity();
+    assert!(s.store().get_video_chrome(), "shown at first");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(2_000));
+    assert!(s.store().get_video_chrome(), "still, two seconds in");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1_500));
+    assert!(!s.store().get_video_chrome(), "gone after three");
+    // A press brings them back, and the time starts again.
+    s.press(slint::platform::Key::RightArrow);
+    assert!(s.store().get_video_chrome());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(3_500));
+    assert!(!s.store().get_video_chrome());
+}
