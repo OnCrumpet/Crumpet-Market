@@ -66,8 +66,14 @@ pub(crate) fn plain_about(markdown: &str) -> String {
             title_dropped = true;
             continue;
         }
+        // A reference's address, written once for the badges that use it:
+        // `[ci-badge]: https://…/badge.svg`.
+        if reference_definition(start) {
+            continue;
+        }
         kept.push(line);
     }
+    let kept: Vec<String> = kept.iter().map(|line| without_reference_badges(line)).collect();
     let text = plain_notes(&kept.join("\n"));
     if text.chars().count() <= LIMIT {
         return text;
@@ -76,6 +82,53 @@ pub(crate) fn plain_about(markdown: &str) -> String {
     let cut: String = text.chars().take(LIMIT).collect();
     let end = cut.rfind('\n').filter(|&i| i > LIMIT / 2).unwrap_or(cut.len());
     format!("{}\n…", cut[..end].trim_end())
+}
+
+/// Is this line a Markdown reference's definition, `[name]: address`?
+fn reference_definition(line: &str) -> bool {
+    let Some(rest) = line.strip_prefix('[') else { return false };
+    let Some((name, after)) = rest.split_once("]:") else { return false };
+    !name.is_empty() && !name.contains(']') && after.trim_start().split_whitespace().next().is_some()
+}
+
+/// A line without its reference-style badges (`[![CI status][ci-badge]][ci]`, or a
+/// picture alone, `![logo][logo]`), and with `[text][ref]` links as their text. What
+/// the README's own badges say is not what the app is.
+fn without_reference_badges(line: &str) -> String {
+    let mut out = String::new();
+    let mut rest = line;
+    while let Some(at) = rest.find("![") {
+        let opened = at.checked_sub(1).filter(|before| rest[*before..].starts_with("[![")).unwrap_or(at);
+        let after = &rest[at + 2..];
+        // `![alt][ref]`, then for a badge `][ref]` closing the link around it.
+        let picture_end = after.find("][").and_then(|close| {
+            let tail = &after[close + 2..];
+            tail.find(']').map(|end| close + 2 + end + 1)
+        });
+        let Some(end) = picture_end else { break };
+        let mut stop = at + 2 + end;
+        if opened < at {
+            match rest[stop..].strip_prefix("][").and_then(|tail| tail.find(']')) {
+                Some(close) => stop += 2 + close + 1,
+                None => break,
+            }
+        }
+        out.push_str(&rest[..opened]);
+        rest = &rest[stop..];
+    }
+    out.push_str(rest);
+    // `[text][ref]`: its text.
+    let mut said = String::new();
+    let mut rest = out.as_str();
+    while let Some(at) = rest.find("][") {
+        let Some(open) = rest[..at].rfind('[') else { break };
+        let Some(close) = rest[at + 2..].find(']') else { break };
+        said.push_str(&rest[..open]);
+        said.push_str(&rest[open + 1..at]);
+        rest = &rest[at + 2 + close + 1..];
+    }
+    said.push_str(rest);
+    said
 }
 
 /// What a release brings, in one line for a banner: the first few changes its notes
@@ -309,6 +362,14 @@ mod tests {
         assert_eq!(initials("bat"), "Ba");
         assert_eq!(initials("x"), "X");
         assert_eq!(initials(""), "?");
+    }
+
+    /// A README's reference-style badges and their addresses are not what the app is.
+    #[test]
+    fn reference_style_badges_are_left_out_of_what_an_app_is() {
+        let readme = "# LocalSend\n\n[![CI status][ci-badge]][ci-workflow]\n[![Translation status][weblate-badge]][weblate-url]\n\nLocalSend is a free app to [share files][docs] with devices nearby.\n\n![logo][logo]\n\n[ci-badge]: https://github.com/localsend/localsend/actions/workflows/ci.yml/badge.svg\n[ci-workflow]: https://github.com/localsend/localsend/actions/workflows/ci.yml\n[docs]: https://localsend.org\n";
+        let said = plain_about(readme);
+        assert_eq!(said.trim(), "LocalSend is a free app to share files with devices nearby.", "{said:?}");
     }
 
     #[test]

@@ -1851,7 +1851,8 @@ export component DetailsBody inherits Rectangle {
             // where that is not this one.
             HorizontalLayout {
                 spacing: compact ? 14px : 18px;
-                AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: compact ? 60px : 72px; }
+                // A game's wide art whole, not the square cut from its middle.
+                AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: compact ? 60px : 72px; wide: Store.app.icon.height > 0 && Store.app.icon.width > Store.app.icon.height * 1.3 ? min(Store.app.icon.width / Store.app.icon.height, 1.78) : 1; }
                 VerticalLayout {
                     alignment: center;
                     spacing: 4px;
@@ -3181,7 +3182,7 @@ export component DetailsBody inherits Rectangle {
             padding-top: 6px;
             padding-bottom: 6px;
             spacing: 12px;
-            AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36px; }
+            AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36px; wide: Store.app.icon.height > 0 && Store.app.icon.width > Store.app.icon.height * 1.3 ? min(Store.app.icon.width / Store.app.icon.height, 1.78) : 1; }
             Text { horizontal-stretch: 1; text: Store.app.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; overflow: elide; }
             MainBar {
                 width: root.compact ? 190px : 300px;

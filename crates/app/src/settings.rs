@@ -161,6 +161,8 @@ pub(crate) fn make_catalog(
     });
     // In the language Crumpet Store is being shown in, which is set before any catalog is made.
     catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
+    // Steam's own words in the same language as Flathub's.
+    crumpet_fetch::source::steam::speak(i18n::language());
     Arc::new(catalog)
 }
 
