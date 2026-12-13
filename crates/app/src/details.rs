@@ -957,21 +957,16 @@ impl App {
         );
     }
 
-    /// A code host's project's name as a person would say it, where one is known: a
-    /// catalog's name for it, else its README's title; else its own name split where
-    /// its words run together ("HeroicGamesLauncher"). `None` where it is its name.
+    /// A code host's project's name as a person would say it, where one is known (a
+    /// catalog's name for it, else its README's title): on its page and on its cards
+    /// alike. `None` where none is known: its own name is then left as it is, not
+    /// guessed at ("OBS", "yt-dlp").
     pub(crate) fn spoken_name(&self, summary: &AppSummary) -> Option<String> {
         if !summary.id.source.is_forge() {
             return None;
         }
         let known = self.spoken_names.lock().unwrap().get(&summary.id.to_string().to_lowercase()).cloned();
-        let name = match known {
-            Some((_, name)) => name,
-            // (Not "yt dlp" for "yt-dlp": only words run together in capitals.)
-            None if !summary.name.contains(['-', '_']) => crumpet_fetch::merge::spoken_name(&summary.name),
-            None => return None,
-        };
-        (!name.is_empty() && name != summary.name).then_some(name)
+        known.map(|(_, name)| name).filter(|name| !name.is_empty() && *name != summary.name)
     }
 
     /// Note a project's name as a person would say it: `sure` 2 from a catalog's

@@ -440,7 +440,9 @@ impl App {
             tinted: false,
             icon: picture_for(&id),
             id: id.into(),
-            name: app.name.clone().into(),
+            // The name people know it by, where that is already known (see
+            // `spoken_name`): "Heroic", not "HeroicGamesLauncher".
+            name: self.spoken_name(app).unwrap_or_else(|| app.name.clone()).into(),
             // A store's list that names no maker gives the store's name in their place,
             // which the card's chip already says.
             author: if app.author == app.id.source.label() { SharedString::new() } else { app.author.clone().into() },
@@ -455,7 +457,7 @@ impl App {
             badge: l(app.install_label.clone().unwrap_or_default()),
             version: app.version.clone().unwrap_or_default().into(),
             popularity: l(popularity),
-            initials: initials(&app.name).into(),
+            initials: initials(&self.spoken_name(app).unwrap_or_else(|| app.name.clone())).into(),
             installed,
             rating_count: l(rating
                 .map(|r| match app.id.source {
