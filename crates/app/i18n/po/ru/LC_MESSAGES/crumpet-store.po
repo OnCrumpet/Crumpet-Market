@@ -3773,6 +3773,14 @@ msgctxt "TvShell"
 msgid "Sign in to GOG with your phone"
 msgstr "Вход в GOG с телефона"
 
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "Войти в GitHub"
+
+msgctxt "TvShell"
+msgid "Sign in to GitHub"
+msgstr "Войти в GitHub"
+
 msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Войдите в GitHub, чтобы искать больше раз в час"

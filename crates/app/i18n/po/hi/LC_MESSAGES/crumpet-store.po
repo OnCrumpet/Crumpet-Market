@@ -3770,6 +3770,14 @@ msgctxt "TvShell"
 msgid "Sign in to GOG with your phone"
 msgstr "अपने फ़ोन से GOG में साइन इन करें"
 
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "GitHub में साइन इन करें"
+
+msgctxt "TvShell"
+msgid "Sign in to GitHub"
+msgstr "GitHub में साइन इन करें"
+
 msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "घंटे में ज़्यादा खोजों के लिए GitHub में साइन इन करें"

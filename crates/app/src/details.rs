@@ -98,6 +98,9 @@ impl App {
         if id == crate::cards::HOME_REFRESH_CARD {
             return self.home_refresh(ui);
         }
+        if id == crate::cards::LIMIT_SIGNIN_CARD {
+            return self.github_signin(ui);
+        }
         if id == SYSTEM_CARD {
             store.set_details_open(false);
             // The device page is listed in Settings.
@@ -378,6 +381,8 @@ impl App {
                         store.set_details_loading(false);
                         store.set_details_error(l(message));
                         app.show_glance(&store);
+                        // Short because a store said to stop asking: said so, with until when.
+                        app.limit_row(ui);
                     }
                 }
             },

@@ -3767,6 +3767,14 @@ msgctxt "TvShell"
 msgid "Sign in to GOG with your phone"
 msgstr "用手机登录 GOG"
 
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "登录 GitHub"
+
+msgctxt "TvShell"
+msgid "Sign in to GitHub"
+msgstr "登录 GitHub"
+
 msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "登录 GitHub，每小时可搜索更多次"

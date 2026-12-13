@@ -3767,6 +3767,14 @@ msgctxt "TvShell"
 msgid "Sign in to GOG with your phone"
 msgstr "スマートフォンで GOG にサインイン"
 
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "GitHub にサインイン"
+
+msgctxt "TvShell"
+msgid "Sign in to GitHub"
+msgstr "GitHub にサインイン"
+
 msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "GitHub にサインインして 1 時間あたりの検索回数を増やす"

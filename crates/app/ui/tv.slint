@@ -1702,7 +1702,9 @@ export component TvShell inherits Rectangle {
     property <bool> slim: root.sec != 0 && root.sec != 7 && root.c-top > 0;
     // In the band, where the two figures are otherwise: a word on what is going
     // on, when something is.
-    property <string> band-says: Store.details-error != "" ? Store.details-error
+    // Short because a store said to stop asking: what Home's banner of it says, in
+    // the band, and its button is the page's main one where signing in helps.
+    property <string> band-says: Store.details-error != "" && Store.limit-title != "" ? Store.limit-title + ". " + Store.limit-note : Store.details-error != "" ? Store.details-error
         : root.locked ? @tr("It will finish first: stopping now could leave the system half-changed.")
         : root.busy ? @tr("It carries on if you leave this page.")
         : root.paused ? @tr("It carries on from where it stopped.")
@@ -1714,7 +1716,7 @@ export component TvShell inherits Rectangle {
     property <bool> main-off: !root.main-helper && !root.need-base && root.main-action == "" && Store.details-error == "";
     // (While something is coming down, stopped or waiting, the bar is its progress.)
     property <bool> main-going: root.busy || root.paused || root.waiting;
-    property <string> main-text: Store.details-error != "" ? @tr("Try again") : root.busy ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || root.has-ach ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.main-action;
+    property <string> main-text: Store.details-error != "" && Store.limit-signin ? @tr("Sign in to GitHub") : Store.details-error != "" ? @tr("Try again") : root.busy ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || root.has-ach ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.main-action;
     // Beside it, at most two more, by what they do: 1 open the app (an update is
     // the main step), 2 pause and 3 cancel what is coming down (while stopping is
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
@@ -2588,7 +2590,9 @@ export component TvShell inherits Rectangle {
         root.link = 0;
     }
     function press-main() {
-        if (Store.details-error != "") {
+        if (Store.details-error != "" && Store.limit-signin) {
+            Store.github-signin();
+        } else if (Store.details-error != "") {
             Store.retry-details();
         } else if (root.busy || root.paused) {
             // The progress: what the install is doing, line by line.
@@ -4992,7 +4996,7 @@ export component TvShell inherits Rectangle {
             // (Under the day's picks it is the first card of the first row: what the
             // remote lands on when it leaves them, there already as they go.)
             // (Nothing over the band that ends the page: its buttons are not apps.)
-            property <AppCard> head-app: root.picks-big ? rows[1].apps[0] : rows[root.cur-row].look == 12 ? { id: "" } : root.current;
+            property <AppCard> head-app: root.picks-big ? rows[1].apps[0] : rows[root.cur-row].look == 12 || rows[root.cur-row].look == 13 ? { id: "" } : root.current;
             // The library has a line of its own above: the system, and its buttons.
             property <bool> lib-strip: root.on-library && Store.system-supported;
             property <bool> head-low: root.has-search || self.lib-strip;
@@ -5057,7 +5061,7 @@ export component TvShell inherits Rectangle {
                 spacing: 5 * u;
                 alignment: start;
                 Text { text: head-app.name; color: Theme.text; font-size: (head-low ? 28 : 36) * u; font-weight: 800; overflow: elide; }
-                Text { text: head-app.summary; color: Theme.text; font-size: 14 * u; wrap: word-wrap; }
+                Text { text: head-app.whole != "" ? head-app.whole : head-app.summary; color: Theme.text; font-size: 14 * u; wrap: word-wrap; }
                 Text {
                     // Each fact that there is, with a dot between two and none after the last.
                     text: head-app.id == "" ? "" : root.and-then(root.and-then(root.and-then(root.and-then(head-app.has-update ? @tr("Update available") : head-app.installed ? @tr("Installed") : "", head-app.alert), head-app.rating != "" ? "★ " + head-app.rating + " (" + head-app.rating-count + ")" : head-app.headline), head-app.size), head-app.author);
@@ -5249,7 +5253,7 @@ export component TvShell inherits Rectangle {
                             }
                         }
                         // The row's title, and beside it, quieter, how the row was made.
-                        if section.look != 3 && section.look != 1 && section.look != 2 && section.look != 12 : HorizontalLayout {
+                        if section.look != 3 && section.look != 1 && section.look != 2 && section.look != 12 && section.look != 13 : HorizontalLayout {
                             x: margin;
                             y: 0;
                             width: parent.width - 2 * margin;
@@ -5322,7 +5326,63 @@ export component TvShell inherits Rectangle {
                                 }
                             }
                         }
-                        if section.look != 3 && section.look != 1 && section.look != 2 && section.look != 12 : Rectangle {
+                        // A store said to stop asking for a while: a band like the end's,
+                        // in a warning's colour, with "Sign in to GitHub" where that helps.
+                        if section.look == 13 : Rectangle {
+                            x: margin;
+                            y: 6 * u;
+                            width: parent.width - 2 * margin;
+                            height: row-h - 24 * u;
+                            border-radius: 14 * u;
+                            background: here ? Theme.surface-2.mix(Theme.warn, 0.86) : Theme.surface.mix(Theme.warn, 0.9);
+                            border-width: here ? 2 * u : 0;
+                            border-color: Theme.focus;
+                            accessible-role: text;
+                            accessible-label: section.title;
+                            accessible-description: section.note;
+                            HorizontalLayout {
+                                padding-left: 24 * u;
+                                padding-right: 24 * u;
+                                spacing: 18 * u;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 48 * u;
+                                        height: 48 * u;
+                                        border-radius: 24 * u;
+                                        background: Theme.warn.with-alpha(0.18);
+                                        Text { text: "!"; color: Theme.warn; font-size: 24 * u; font-weight: 800; accessible-role: none; }
+                                    }
+                                }
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    alignment: center;
+                                    spacing: 6 * u;
+                                    Text { text: section.title; color: Theme.text; font-size: 19 * u; font-weight: 800; overflow: elide; }
+                                    Text { text: section.note; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
+                                }
+                                for app[c] in section.apps : VerticalLayout {
+                                    alignment: center;
+                                    if app.id != "" : TvButton {
+                                        u: root.u;
+                                        text: app.name;
+                                        primary: true;
+                                        focused: here && c == root.cur-col;
+                                        accessible-role: button;
+                                        accessible-label: app.name;
+                                        accessible-action-default => { Store.open(app.id); }
+                                        clicked => {
+                                            root.cur-row = r;
+                                            root.cur-col = c;
+                                            root.zone = 0;
+                                            scope.focus();
+                                            Store.open(app.id);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if section.look != 3 && section.look != 1 && section.look != 2 && section.look != 12 && section.look != 13 : Rectangle {
                             x: margin - shift * (tile-w + tile-gap);
                             y: 28 * u;
                             height: tile-h;

@@ -234,6 +234,8 @@ pub(crate) const BROWSE_CARD: &str = "browse:"; // (not shown)
 /// to its top, and everything fetched afresh.
 pub(crate) const HOME_TOP_CARD: &str = "home:top"; // (not shown)
 pub(crate) const HOME_REFRESH_CARD: &str = "home:refresh"; // (not shown)
+/// The button of the banner that says GitHub's allowance is used up, on a TV.
+pub(crate) const LIMIT_SIGNIN_CARD: &str = "limit:signin"; // (not shown)
 /// A TV's tile that searches again for something searched for lately.
 pub(crate) const RECENT_CARD: &str = "recent:"; // (not shown)
 
@@ -441,6 +443,7 @@ impl App {
             // which the card's chip already says.
             author: if app.author == app.id.source.label() { SharedString::new() } else { app.author.clone().into() },
             summary: i18n::exact(&app.summary).into(),
+            whole: SharedString::new(),
             // A repository package says which repository; the rest say which service.
             source: l(app.origin.clone().unwrap_or_else(|| app.id.source.label().to_string())),
             // As its page's button will say: a file that is only fetched is downloaded.
@@ -495,11 +498,16 @@ impl App {
             _ => (app.version.clone(), false),
         };
         AppCard {
-            fit: 0,
+            // How it is played, where that is known of it (its store's list, or the
+            // batch asked for what the person has: see `ask_how_played`).
+            fit: AppId::parse(&app.id)
+                .map(|id| fit_code(&AppSummary::new(id, app.name.clone()), self.platform.read().unwrap().form_factor))
+                .unwrap_or(0),
             id: app.id.as_str().into(),
             name: app.name.as_str().into(),
             author: app.author.as_str().into(),
             summary: i18n::exact(&app.summary).into(),
+            whole: SharedString::new(),
             source: l(AppId::parse(&app.id).map(|id| id.source.label()).unwrap_or("")),
             download_only: false,
             badge: l(&app.label),
@@ -556,11 +564,16 @@ impl App {
         let state = self.state.lock().unwrap();
         let installed = state.installed(&favourite.id);
         AppCard {
-            fit: 0,
+            fit: AppId::parse(&favourite.id)
+                .map(|id| {
+                    fit_code(&AppSummary::new(id, favourite.name.clone()), self.platform.read().unwrap().form_factor)
+                })
+                .unwrap_or(0),
             id: favourite.id.as_str().into(),
             name: favourite.name.as_str().into(),
             author: favourite.author.as_str().into(),
             summary: i18n::exact(&favourite.summary).into(),
+            whole: SharedString::new(),
             source: l(AppId::parse(&favourite.id).map(|id| id.source.label()).unwrap_or("")),
             download_only: false,
             badge: SharedString::new(),

@@ -929,12 +929,17 @@ impl App {
                         // Where the address follows from the app's name, or the project
                         // can be asked for its logo, a list shows it without the app's
                         // page having been opened first.
-                        let how = if matches!(kept, Some(Some(_))) {
-                            Some(String::new())
-                        } else if let Some(url) = crumpet_fetch::icons::own_logo_url(&id) {
+                        // One kept that can change (a Flathub icon, a project's logo) goes
+                        // the same way: the kept file at once, asked for again after a week.
+                        let has = matches!(kept, Some(Some(_)));
+                        let how = if let Some(url) = crumpet_fetch::icons::own_logo_url(&id) {
                             Some(url)
-                        } else if id.source == SourceKind::GitHub && kept.is_none() && few.contains(&id.to_string()) {
+                        } else if id.source == SourceKind::GitHub
+                            && (has || kept.is_none() && few.contains(&id.to_string()))
+                        {
                             Some(PROJECT_LOGO.to_string())
+                        } else if has {
+                            Some(String::new())
                         } else {
                             None
                         };
@@ -1050,6 +1055,38 @@ impl App {
     /// game while the store is open. What it says is kept as the address a list
     /// from Steam would have given, and the game's picture is then fetched like any
     /// other (and takes the place of a smaller one kept from before).
+    /// How the person's own Steam games are played (a controller, Valve's Deck
+    /// test), which only Steam's lists said: asked once a run, in one batch, for
+    /// those known from their library or account alone, so that Continue playing
+    /// and the library say what a list's tile says.
+    pub(crate) fn ask_how_played(&self) {
+        let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        let keys: Vec<String> = {
+            let state = self.state.lock().unwrap();
+            let elsewhere = self.elsewhere.read().unwrap();
+            let mut asked = self.controls_asked.lock().unwrap();
+            state
+                .library
+                .iter()
+                .map(|app| app.id.clone())
+                .chain(elsewhere.apps.iter().map(|(id, _)| id.clone()))
+                .filter_map(|id| id.strip_prefix("steam:").map(str::to_string))
+                .filter(|key| asked.insert(key.clone()))
+                .collect()
+        };
+        if keys.is_empty() {
+            return;
+        }
+        me.job(
+            move |app| app.catalog().note_controls(SourceKind::Steam, &keys),
+            |app, ui, noted: usize| {
+                if noted > 0 {
+                    app.refresh(ui);
+                }
+            },
+        );
+    }
+
     fn ask_for_art(self: &Arc<Self>, keys: Vec<String>) {
         let keys: Vec<String> = {
             let mut asked = self.art_asked.lock().unwrap();

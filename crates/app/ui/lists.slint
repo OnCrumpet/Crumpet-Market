@@ -73,6 +73,10 @@ export component SourceChip inherits Rectangle {
         if root.fit-word != "" : Rectangle {
             horizontal-stretch: 0;
             accessible-role: text;
+            // On a game's picture, a ground of its own under its colour: the picture's
+            // lettering showed through it. (Half filled stays half filled: the other
+            // half is this ground alone.)
+            background: root.on-picture ? #0b0d12 : transparent;
             // (Half filled, the filled half is stronger than a whole one is: from
             // across a room the two must not be taken for each other.)
             Rectangle {

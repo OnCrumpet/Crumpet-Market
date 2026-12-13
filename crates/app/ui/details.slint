@@ -3,7 +3,7 @@
 
 import { Theme } from "theme.slint";
 import { Brief, Detail, OptionRow, SameRow, SourceSafety, Store, Weighed } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 
 // Another source the same app can come from: the same five things about it, and
@@ -2735,7 +2735,15 @@ export component DetailsBody inherits Rectangle {
                 Text { text: @tr("Checking releases against this device…"); color: Theme.text-dim; font-size: Theme.text-label; }
                 Busy { }
             }
-            if Store.details-error != "" : EmptyState {
+            // Short because a store said to stop asking: said as Home says it, with
+            // until when, and the way to sign in where that helps.
+            if Store.details-error != "" && Store.limit-title != "" : LimitBanner {
+                title: Store.limit-title;
+                note: Store.limit-note;
+                signin: Store.limit-signin;
+                compact: root.width < 600px;
+            }
+            if Store.details-error != "" && Store.limit-title == "" : EmptyState {
                 error: true;
                 title: @tr("Couldn't load this app");
                 body: Store.details-error;

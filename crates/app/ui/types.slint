@@ -4,6 +4,9 @@
 export enum Shell { desktop, mobile, tv }
 
 export struct AppCard {
+    // Where `summary` is the short form a tile has room for (how long a game was
+    // played), the whole of it, for the preview above a TV's rows. Else "".
+    whole: string,
     id: string,
     name: string,
     author: string,
@@ -122,6 +125,8 @@ export struct Section {
     // taking room on the device, largest first (a TV's row of the same cards). 10:
     // what is popular now across the stores, numbered (a TV's row, in that order).
     // 11: a TV's row of the sources to browse by themselves (`Store.browse-tiles`).
+    // 13 (look): a store said to stop asking for a while (`Store.limit-title`), with
+    // "Sign in to GitHub" where `marked` (signing in would help).
     // 4 (look): one of the day's picks again, further down the page: which of them.
     pick: int,
 }
@@ -1327,6 +1332,12 @@ export global Store {
     callback open-downloads();
     callback save-token(string);
     callback github-signin();
+    // A store that said to stop asking for a while (GitHub's allowance used up):
+    // what Home's banner of it (look 13) and a page left short by it say, and
+    // whether signing in to GitHub would help. Empty: nothing to say.
+    in-out property <string> limit-title;
+    in-out property <string> limit-note;
+    in-out property <bool> limit-signin;
     callback find-keyring();
     callback github-cancel();
     callback steam-signin();

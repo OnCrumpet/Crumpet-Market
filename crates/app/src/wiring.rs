@@ -268,6 +268,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         lead_why: Mutex::new(HashMap::new()),
         unusable: Mutex::default(),
         store_led: Mutex::default(),
+        limit_wake: Default::default(),
+        controls_asked: Mutex::default(),
         signin: options.signin.clone().unwrap_or_else(|| Arc::new(signin_window)),
         scanned: options.scanned.clone(),
         signin_ready: options.signin.is_some()

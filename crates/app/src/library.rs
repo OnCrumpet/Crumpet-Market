@@ -690,17 +690,56 @@ impl App {
         );
     }
 
-    /// "3 h 20 min played  ·  Last played yesterday": how long something was played
-    /// and when last. The longer of what its store says (Steam's own files, GOG's
-    /// answer) and what was counted here when it was started from Crumpet Store; nothing
-    /// where neither knows of any.
-    pub(crate) fn played_text(&self, id: &str) -> SharedString {
+    /// The same, as short as a tile can show whole in any of its languages: "100
+    /// hours  ·  47 days ago" (whole hours from ten up, "1 h 20 min" below, minutes
+    /// alone under an hour). The whole sentence is on the app's page and above a
+    /// TV's rows.
+    pub(crate) fn played_brief(&self, id: &str) -> SharedString {
+        let (played, last_played) = self.played_and_last(id);
+        if played < 60 && last_played == 0 {
+            return SharedString::new();
+        }
+        let (hours, minutes) = (played / 3600, played % 3600 / 60);
+        // ("played" is said by the row, "Continue playing": a tile has no room for it
+        // in German or Russian.)
+        let long = match (hours, minutes) {
+            (0, 0) => SharedString::new(),
+            (0, minutes) => crate::l(format!("{minutes} min")),
+            (hours, _) if hours >= 10 => {
+                let rounded = (played + 1800) / 3600;
+                crate::l(format!("{rounded} hours"))
+            }
+            (hours, minutes) => crate::l(format!("{hours} h {minutes} min")),
+        };
+        if last_played == 0 {
+            return long;
+        }
+        let now = crate::state::now_unix();
+        let when =
+            crate::l(crumpet_fetch::model::age_label(&crumpet_fetch::model::date_from_unix(last_played as i64), now));
+        match long.is_empty() {
+            true => when,
+            false => format!("{long}  ·  {when}").into(),
+        }
+    }
+
+    /// How long something was played, in seconds, and when last (Unix time): the
+    /// longer of what its store says and what was counted here.
+    fn played_and_last(&self, id: &str) -> (u64, u64) {
         let of_store = self.store_played.lock().unwrap().get(&id.to_lowercase()).copied().unwrap_or_default();
         let counted = {
             let state = self.state.lock().unwrap();
             state.installed(id).map(|entry| (entry.played, entry.last_played)).unwrap_or_default()
         };
-        let (played, last_played) = (of_store.seconds.max(counted.0), of_store.last.max(counted.1));
+        (of_store.seconds.max(counted.0), of_store.last.max(counted.1))
+    }
+
+    /// "3 h 20 min played  ·  Last played yesterday": how long something was played
+    /// and when last. The longer of what its store says (Steam's own files, GOG's
+    /// answer) and what was counted here when it was started from Crumpet Store; nothing
+    /// where neither knows of any.
+    pub(crate) fn played_text(&self, id: &str) -> SharedString {
+        let (played, last_played) = self.played_and_last(id);
         if played < 60 && last_played == 0 {
             return SharedString::new();
         }
@@ -845,7 +884,8 @@ impl App {
             let last = app.last_played.max(last_by_store(&app.id));
             if last > 0 {
                 let mut card = self.library_card(app);
-                card.summary = self.played_text(&app.id);
+                card.whole = self.played_text(&app.id);
+                card.summary = self.played_brief(&app.id);
                 found.push((last, card));
             }
         }
@@ -856,7 +896,8 @@ impl App {
                 continue;
             }
             let mut card = self.card(&crumpet_fetch::model::AppSummary::new(app_id, name.clone()));
-            card.summary = self.played_text(id);
+            card.whole = self.played_text(id);
+            card.summary = self.played_brief(id);
             found.push((last, card));
         }
         found.sort_by_key(|(last, _)| std::cmp::Reverse(*last));

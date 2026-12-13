@@ -2,7 +2,7 @@
 // install button on the best option. Built for touch.
 import { Theme } from "theme.slint";
 import { Store } from "types.slint";
-import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press } from "widgets.slint";
+import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, LimitBanner } from "widgets.slint";
 import { ActivityStrip, OnePick, AppRow, RowPanel, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -249,6 +249,11 @@ export component MobileShell inherits Rectangle {
                                         padding: 12px;
                                         TopChart { section: section; compact: true; }
                                     }
+                                    // A store said to stop asking for a while, and until when.
+                                    if Store.category == "" && section.look == 13 : HorizontalLayout {
+                                        padding: 12px;
+                                        LimitBanner { title: section.title; note: section.note; signin: section.marked; compact: true; }
+                                    }
                                     // What is taking room on this device.
                                     if Store.category == "" && section.look == 9 : HorizontalLayout {
                                         padding: 12px;
@@ -274,7 +279,7 @@ export component MobileShell inherits Rectangle {
                                         padding: 12px;
                                         SideBySide { section: section; compact: true; }
                                     }
-                                    if section.look != 4 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10) || Store.category == section.title) : VerticalLayout {
+                                    if section.look != 4 && ((Store.category == "" && section.look != 1 && section.look != 2 && section.look != 5 && section.look != 6 && section.look != 7 && section.look != 8 && section.look != 9 && section.look != 10 && section.look != 13) || Store.category == section.title) : VerticalLayout {
                                         HorizontalLayout {
                                             padding-left: 16px;
                                             padding-right: 16px;

@@ -33,6 +33,7 @@ slint::include_modules!();
 #[cfg(not(target_os = "android"))]
 mod gamepad;
 mod hls;
+mod limits;
 mod options;
 #[cfg(target_os = "linux")]
 mod provenance;
@@ -607,6 +608,12 @@ pub struct App {
     /// The source the open page is on when the store chose it rather than the
     /// person (see `App::open`): it may move on from one that has nothing here.
     store_led: Mutex<Option<String>>,
+    /// When a store that said to stop asking may be asked again, as it was last
+    /// arranged to look again then (see `limits`): 0, nothing arranged.
+    limit_wake: std::sync::atomic::AtomicU64,
+    /// The person's Steam games whose way of being played was asked of Steam this
+    /// run (see `ask_how_played`).
+    controls_asked: Mutex<HashSet<String>>,
     /// The version each of those entries had when the search found it, by app id.
     alternate_versions: Mutex<HashMap<String, String>>,
 }

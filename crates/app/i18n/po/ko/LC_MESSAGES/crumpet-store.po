@@ -3767,6 +3767,14 @@ msgctxt "TvShell"
 msgid "Sign in to GOG with your phone"
 msgstr "휴대폰으로 GOG에 로그인"
 
+msgctxt "LimitBanner"
+msgid "Sign in to GitHub"
+msgstr "GitHub에 로그인"
+
+msgctxt "TvShell"
+msgid "Sign in to GitHub"
+msgstr "GitHub에 로그인"
+
 msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "GitHub에 로그인해 시간당 검색 횟수 늘리기"

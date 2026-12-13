@@ -63,7 +63,7 @@ pub(crate) struct Paging {
     busy: bool,
     /// How many times running it could not be had, and when to ask again.
     failures: u32,
-    wait_until: Option<std::time::Instant>,
+    pub(crate) wait_until: Option<std::time::Instant>,
 }
 
 /// Between a row's title and its place in a run of rows of that name ("Top sellers
@@ -119,6 +119,7 @@ impl App {
 
     fn refresh_now(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
+        self.ask_how_played();
         // The bundled starter list first, then the lists the sources keep themselves.
         let mut featured = self.catalog().featured();
         // Crumpet Store is not recommended in Crumpet Store: whoever sees this page has it.
@@ -245,6 +246,11 @@ impl App {
             // Apps that do the same job as one the person has, a little further down:
             // something to weigh, not the first thing seen.
             if let Some(row) = self.side_by_side_row() {
+                home.insert(3.min(home.len()), row);
+            }
+            // A store that said to stop asking, and until when: among the first rows,
+            // where what it would have added is missing.
+            if let Some(row) = self.limit_row(ui) {
                 home.insert(3.min(home.len()), row);
             }
             // What the makers of the person's apps wrote lately: a reason to come back
@@ -1261,6 +1267,9 @@ impl App {
         self.later_asked.store(false, Ordering::SeqCst);
         self.later_paging.lock().unwrap().clear();
         self.later_empty.store(0, Ordering::SeqCst);
+        // The kinds of app the person has: their sources' lists of those come first
+        // at the end of the page.
+        self.catalog().set_interests(self.interests());
         self.job(
             |app| app.catalog().collections(24),
             |app, ui, sections| {
@@ -1273,6 +1282,26 @@ impl App {
                 }
             },
         );
+    }
+
+    /// The kinds of app the person has, as the store names them: those of Crumpet
+    /// Store's own rows (its categories) that hold something in their library, and
+    /// games where they have games from a games store.
+    fn interests(&self) -> Vec<String> {
+        let state = self.state();
+        let mut kinds: Vec<String> = Vec::new();
+        for row in self.catalog().featured() {
+            let has = row.apps.iter().any(|app| state.installed(&app.id.to_string()).is_some());
+            let key = crumpet_fetch::categories::ALL.iter().find(|c| c.title == row.title).map(|c| c.key);
+            if let (true, Some(key)) = (has, key) {
+                kinds.push(key.to_string());
+            }
+        }
+        let games = state.library.iter().any(|app| app.id.starts_with("steam:") || app.id.starts_with("gog:"));
+        if games && !kinds.iter().any(|kind| kind == "games") {
+            kinds.insert(0, "games".to_string());
+        }
+        kinds
     }
 
     /// The person has come to the end of the home page: every source that may have
