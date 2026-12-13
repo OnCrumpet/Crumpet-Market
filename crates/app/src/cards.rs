@@ -326,8 +326,9 @@ impl App {
         } else {
             i18n::tr(&app.price.clone().unwrap_or_default())
         };
+        // In its source's own terms: Steam's share who recommend it, never stars.
         let mut stat = match rating {
-            Some(r) => format!("★ {}  ·  {}", crumpet_fetch::ratings::stars_text(r), i18n::tr(&ratings_text(r.count))),
+            Some(r) => rating_said(app.id.source, Some(&r)).to_string(),
             None => headline.clone(),
         };
         // On sale, unless it is already the person's: how much is off, and the usual price.
@@ -404,10 +405,11 @@ impl App {
             }
             kind => {
                 if let Some(r) = rating {
-                    figures.push((
-                        format!("★ {}", crumpet_fetch::ratings::stars_text(r)),
-                        i18n::tr(&ratings_text(r.count)),
-                    ));
+                    let count = match kind {
+                        SourceKind::Steam => crate::text::counted(r.count as u64, "{n} review", "{n} reviews"),
+                        _ => ratings_text(r.count),
+                    };
+                    figures.push((rating_mark(kind, Some(&r)).to_string(), i18n::tr(&count)));
                 }
                 if let Some(n) = app.popularity.filter(|n| *n > 0) {
                     let what = match kind {

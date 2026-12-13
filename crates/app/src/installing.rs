@@ -92,7 +92,7 @@ impl App {
                 match result {
                     Ok(outcome) if install::steam_link::waiting() => {
                         let _ = outcome;
-                        app.watch_steam_starting(ui);
+                        app.watch_steam_starting(ui, None);
                     }
                     Ok(outcome) => app.toast(ui, &outcome.message, false),
                     Err(Error::Cancelled) => {
@@ -637,10 +637,12 @@ impl App {
                 let whose = (details.summary.id.to_string(), app.name_on_page(&store, &details.summary));
                 // Steam was not running: it is starting, and the page in it comes once
                 // it is ready. Said on the button meanwhile.
-                if result.is_ok() && install::steam_link::waiting() {
-                    app.watch_steam_starting(ui);
-                }
+                // (What Steam does next is said once Steam has the address.)
+                let steam_starting = result.is_ok() && install::steam_link::waiting();
                 match &result {
+                    Ok(outcome) if steam_starting => {
+                        app.watch_steam_starting(ui, Some((whose.0.clone(), whose.1.clone(), outcome.message.clone())));
+                    }
                     Ok(outcome) => app.note_ended(&whose.0, &whose.1, &outcome.message, false),
                     Err(crumpet_fetch::Error::Cancelled) => {}
                     Err(e) => app.note_ended(&whose.0, &whose.1, &e.to_string(), true),
@@ -654,9 +656,13 @@ impl App {
                         if fetched {
                             outcome.message = format!("{} Crumpet Browser was installed for it.", outcome.message);
                         }
-                        if on_page {
+                        // (While Steam is still starting, the button says so; what Steam
+                        // does next is said once it has the address.)
+                        if on_page && !steam_starting {
                             store.set_install_state(2);
                             store.set_install_message(l(outcome.message.as_str()));
+                        } else if on_page {
+                            store.set_install_state(0);
                         }
                         use crumpet_fetch_install::install::finish::{self, Keeper, Step};
                         match finish::keeper(&option.plan.action) {
@@ -1098,7 +1104,7 @@ impl App {
     /// Steam was not running: it is starting, and the address goes to it once it is
     /// ready (see `steam_link`). Said on the main button meanwhile, then that it is
     /// open in Steam.
-    pub(crate) fn watch_steam_starting(self: &Arc<Self>, ui: &AppWindow) {
+    pub(crate) fn watch_steam_starting(self: &Arc<Self>, ui: &AppWindow, then: Option<(String, String, String)>) {
         let store = ui.global::<Store>();
         store.set_steam_starting(true);
         let weak = ui.as_weak();
@@ -1112,7 +1118,18 @@ impl App {
             kept.stop();
             if let Some(ui) = weak.upgrade() {
                 ui.global::<Store>().set_steam_starting(false);
-                app.toast(&ui, "Opened in Steam", false);
+                match &then {
+                    // What Steam does now, where the install would have said it.
+                    Some((id, name, said)) => {
+                        app.note_ended(id, name, said, false);
+                        let store = ui.global::<Store>();
+                        if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
+                            store.set_install_state(2);
+                            store.set_install_message(crate::l(said.as_str()));
+                        }
+                    }
+                    None => app.toast(&ui, "Opened in Steam", false),
+                }
             }
         });
         // (The timer keeps itself while it runs: it holds `kept`.)

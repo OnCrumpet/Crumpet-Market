@@ -359,7 +359,10 @@ impl App {
             ));
         }
         let unavailable = store.get_unavailable().to_string();
-        if !unavailable.is_empty() {
+        // (Installed from this source already: there is nothing to install, and its
+        // page says what there is to do with it instead.)
+        let installed_here = !store.get_installed_version().is_empty();
+        if !unavailable.is_empty() && !installed_here {
             said.push((3, 0, tr("Not available here"), brief(&unavailable), unavailable));
         }
         let mut needs = store.get_need_note().to_string();
@@ -494,8 +497,10 @@ impl App {
                 && !unusable.contains(&id.to_lowercase())
         };
         let any_through_proton = sources.iter().any(|s| through_proton(AppId::parse(&s.id).map(|id| id.source)));
+        // (Never one already installed, which says so, nor one with nothing here.)
+        let installed_one = |id: &str| self.state.lock().unwrap().installed(id).is_some();
         let best_native = (any_through_proton && !sources.iter().any(|s| picks.contains_key(s.id.as_str())))
-            .then(|| sources.iter().find(|s| native(&s.id)).map(|s| s.id.to_string()))
+            .then(|| sources.iter().find(|s| native(&s.id) && !installed_one(&s.id)).map(|s| s.id.to_string()))
             .flatten();
         let mut tabs: Vec<(u8, crate::SourceTab)> = sources
             .iter()

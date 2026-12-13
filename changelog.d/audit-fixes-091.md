@@ -9,3 +9,10 @@
 - "Download checked" is said only where something from that source installs here,
   and for Steam it says that Steam checks what it downloads (Crumpet Store
   downloads nothing itself there).
+- Steam is rated in its own terms in the full-screen review reader, search rows,
+  compare and a page's figures too ("87% · 1.0M reviews"), never in stars.
+- "Best here" never marks a source already installed or one with nothing for this
+  device, and an app installed from a source is not called "Not available here"
+  there.
+- While Steam starts, its button says so and nothing else; what Steam does next is
+  said once Steam has the address.

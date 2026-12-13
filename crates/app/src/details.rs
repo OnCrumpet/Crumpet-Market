@@ -1058,11 +1058,7 @@ impl App {
             .collect();
         let licence = app.license.as_deref().unwrap_or_default();
         let kind = advice::licence_kind(licence);
-        let rating: SharedString = if card.rating.is_empty() {
-            SharedString::new()
-        } else {
-            format!("★ {}  ·  {}", card.rating, card.rating_count).into()
-        };
+        let rating: SharedString = if card.rating.is_empty() { SharedString::new() } else { card.rating_said.clone() };
         let licence: SharedString = if kind.is_empty() { plain_licence(licence).into() } else { l(kind) };
         let safety = safety.join(", ");
         // Under its name in the list: what people think of it, what it costs, and
