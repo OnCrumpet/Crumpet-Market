@@ -1361,7 +1361,7 @@ export component CardFace inherits VerticalLayout {
         VerticalLayout {
             alignment: center;
             spacing: 2px;
-            Marquee { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: root.name; font-weight: 600; active: root.active; }
+            Marquee { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: root.name; font-weight: 600; active: root.active; ground: root.ring; }
             // On a TV's narrower card, why it was found takes the maker's line: both
             // pushed the description onto the figures.
             if !root.narrow || app.matched == "" : Text { text: app.author; color: Theme.text-dim; font-size: root.small; overflow: elide; }

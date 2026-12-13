@@ -991,6 +991,9 @@ export component Marquee {
     in property <TextHorizontalAlignment> horizontal-alignment: left;
     // Focused or pointed at: the cut part is shown.
     in property <bool> active;
+    // What it is drawn on: while it moves, its words fade into this at the edge
+    // they are hidden behind, so that they read as moving, not cut through.
+    in property <color> ground: Theme.surface;
     property <length> over: max(0px, probe.preferred-width - root.width);
     property <bool> cut: root.over > 0.5px;
     property <bool> moving: root.active && root.cut && !Theme.reduce-motion;
@@ -1027,6 +1030,19 @@ export component Marquee {
         vertical-alignment: center;
         wrap: root.whole ? word-wrap : no-wrap;
         overflow: root.moving || root.whole ? clip : elide;
+      }
+      // (At rest it ends with "…" and has no fade.)
+      if root.moving && root.offset > 1px : Rectangle {
+          x: 0;
+          width: min(root.font-size * 1.2, root.width / 4);
+          height: parent.height;
+          background: @linear-gradient(90deg, root.ground 0%, root.ground.transparentize(1) 100%);
+      }
+      if root.moving && root.offset < root.over - 1px : Rectangle {
+          x: parent.width - self.width;
+          width: min(root.font-size * 1.2, root.width / 4);
+          height: parent.height;
+          background: @linear-gradient(90deg, root.ground.transparentize(1) 0%, root.ground 100%);
       }
     }
 }

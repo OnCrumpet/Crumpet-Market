@@ -130,7 +130,7 @@ component TvTile inherits Rectangle {
                 y: parent.height - self.height - 7 * u;
                 height: self.preferred-height;
                 spacing: 1 * u;
-                Marquee { text: app.name; color: white; font-size: 14 * u; font-weight: 700; active: root.focused; }
+                Marquee { text: app.name; color: white; font-size: 14 * u; font-weight: 700; active: root.focused; ground: #0b0d12; }
                 HorizontalLayout {
                     spacing: 8 * u;
                     // How long it was played, what people think of it, or what it is:
@@ -962,6 +962,8 @@ component TvGlance inherits HorizontalLayout {
     in property <length> u;
     // In the list of them all: the line under the title may run to two lines.
     in property <bool> full;
+    // The remote on the column of checks: words cut short come into view.
+    in property <bool> active;
     property <color> ink: root.mark == 0 ? Theme.ok : root.mark == 2 ? Theme.warn : root.mark == 3 ? Theme.bad : root.mark == 4 ? Theme.tv-violet : Theme.text-dim;
     spacing: 9 * u;
     padding-top: 3 * u;
@@ -996,8 +998,9 @@ component TvGlance inherits HorizontalLayout {
         spacing: 1 * u;
         // (A title that runs long in another language is set one step smaller
         // before it is cut.)
-        Text { text: root.title; color: Theme.text; font-size: (root.title.character-count > 24 ? 11.5 : 12.5) * u; font-weight: 600; overflow: elide; }
-        if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 10.5 * u; overflow: elide; wrap: root.full ? word-wrap : no-wrap; }
+        Marquee { text: root.title; color: Theme.text; font-size: (root.title.character-count > 24 ? 11.5 : 12.5) * u; font-weight: 600; active: root.active; ground: Theme.surface-2.brighter(0.22); }
+        if root.note != "" && !root.full : Marquee { text: root.note; color: Theme.text-dim; font-size: 10.5 * u; active: root.active; ground: Theme.surface-2.brighter(0.22); }
+        if root.note != "" && root.full : Text { text: root.note; color: Theme.text-dim; font-size: 10.5 * u; wrap: word-wrap; }
     }
 }
 
@@ -5440,13 +5443,12 @@ export component TvShell inherits Rectangle {
                                 font-weight: 700;
                                 vertical-alignment: center;
                             }
-                            Text {
-                                text: section.note;
+                            // (With the remote in its row, a line cut short comes into view.)
+                            VerticalLayout {
+                                alignment: center;
                                 horizontal-stretch: 1;
-                                overflow: elide;
-                                color: Theme.text-dim;
-                                font-size: 12 * u;
-                                vertical-alignment: center;
+                                min-width: 0px;
+                                Marquee { text: section.note; color: Theme.text-dim; font-size: 12 * u; active: r == root.cur-row; ground: Theme.bg; }
                             }
                         }
                         // The end of the home page: one band saying so, with the way back to
@@ -6008,7 +6010,7 @@ export component TvShell inherits Rectangle {
                             for check[i] in Store.glance : VerticalLayout {
                                 spacing: 0;
                                 if i > 0 : Rectangle { height: 1 * u; background: Theme.stroke.brighter(0.7); }
-                                TvGlance { u: root.u; mark: check.mark; title: check.title; note: check.note; }
+                                TvGlance { u: root.u; mark: check.mark; title: check.title; note: check.note; active: root.on-col; }
                             }
                             if !Store.details-loading && Store.glance-all.length > 0 : VerticalLayout {
                                 spacing: 0;
@@ -6901,7 +6903,7 @@ export component TvShell inherits Rectangle {
                 height: ceil(Store.add-ons.length / 2) * (root.card-tall + 8 * u);
                 init => { root.grid-y = self.y; }
                 changed y => { root.grid-y = self.y; }
-                for card[i] in Store.add-ons : Rectangle {
+                for card[i] in Store.add-ons : addon := Rectangle {
                     property <bool> focused: root.sec == 11 && root.card == i;
                     x: Math.mod(i, 2) * (parent.width + 8 * u) / 2;
                     y: floor(i / 2) * (root.card-tall + 8 * u);
@@ -6929,8 +6931,8 @@ export component TvShell inherits Rectangle {
                             alignment: center;
                             spacing: 2 * u;
                             horizontal-stretch: 1;
-                            Text { text: card.name; color: Theme.text; font-size: 13 * u; font-weight: 700; overflow: elide; }
-                            if card.summary != "" : Text { text: card.summary; color: Theme.text; font-size: 11 * u; overflow: elide; }
+                            Marquee { text: card.name; color: Theme.text; font-size: 13 * u; font-weight: 700; active: addon.focused; ground: addon.background; }
+                            if card.summary != "" : Marquee { text: card.summary; color: Theme.text; font-size: 11 * u; active: addon.focused; ground: addon.background; }
                             Text {
                                 text: (card.fig1 != "" ? card.fig1 + " " + card.fig1-note : card.rating != "" ? card.rating-mark : "") + (card.size != "" ? (card.fig1 != "" || card.rating != "" ? "  ·  " : "") + card.size : "");
                                 color: Theme.text-dim;
@@ -6954,7 +6956,7 @@ export component TvShell inherits Rectangle {
                 height: ceil(Store.news.length / 2) * (root.card-tall + 8 * u);
                 init => { root.grid-y = self.y; }
                 changed y => { root.grid-y = self.y; }
-                for post[i] in Store.news : Rectangle {
+                for post[i] in Store.news : newscard := Rectangle {
                     property <bool> focused: root.sec == 12 && root.card == i;
                     x: Math.mod(i, 2) * (parent.width + 8 * u) / 2;
                     y: floor(i / 2) * (root.card-tall + 8 * u);
@@ -7014,7 +7016,7 @@ export component TvShell inherits Rectangle {
                                     }
                                 }
                             }
-                            Text { text: post.title; color: Theme.text; font-size: 13 * u; font-weight: 700; overflow: elide; }
+                            Marquee { text: post.title; color: Theme.text; font-size: 13 * u; font-weight: 700; active: newscard.focused; ground: newscard.background; }
                             Rectangle {
                                 height: 26 * u;
                                 clip: true;
