@@ -122,7 +122,7 @@ component TvTile inherits Rectangle {
                         visible: root.app.source-hue > 0;
                     }
                 }
-                CornerPill { app: root.app; font-size: 12 * u; narrow: true; room: parent.width - art-chip.preferred-width - 6 * u; }
+                CornerPill { app: root.app; font-size: 12 * u; narrow: true; room: parent.width - art-chip.preferred-width - 6 * u; on-picture: true; }
             }
             VerticalLayout {
                 x: 9 * u;

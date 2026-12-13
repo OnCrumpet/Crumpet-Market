@@ -117,6 +117,9 @@ export component CornerPill inherits Rectangle {
     // ("Fla…", "Git…" and "GO…" were what a TV's tiles read, once the chip also
     // said what the app was built for.)
     in property <length> room: 100000px;
+    // On a game's picture: a solid ground of its own, as the source label has, so
+    // the picture's lettering does not show through it.
+    in property <bool> on-picture;
     property <string> words: says == 1 ? (root.narrow ? @tr("New version") : @tr("Update available")) : says == 2 ? @tr("Installed") : says == 3 ? app.alert : app.discount;
     out property <bool> tight: root.says > 0 && root.says != 4 && measure.preferred-width + root.font-size * 1.7 > root.room;
     measure := Text { text: root.words; font-size: root.font-size; font-weight: 700; visible: false; }
@@ -126,13 +129,13 @@ export component CornerPill inherits Rectangle {
     height: root.font-size * 1.85;
     width: root.says > 0 ? max(label.preferred-width + root.font-size * (root.tight ? 1.1 : 1.7), self.height) : 0px;
     border-radius: self.height / 2;
-    background: says == 1 ? Theme.accent : says == 2 ? Theme.surface-2 : root.tone.with-alpha(0.14);
+    background: says == 1 ? Theme.accent : says == 2 ? Theme.surface-2 : root.on-picture ? (says == 4 ? #0d3b26 : #0b0d12) : root.tone.with-alpha(0.14);
     border-width: says == 2 ? 1px : 0px;
     border-color: Theme.accent;
     label := Text {
         text: !root.tight ? root.words : says == 1 ? "↑" : says == 2 ? "✓" : "!";
         accessible-role: none;
-        color: says == 1 ? Theme.on-accent : root.tone;
+        color: says == 1 ? Theme.on-accent : root.on-picture && says == 4 ? #7be3b0 : root.on-picture && says == 3 ? #ffc670 : root.tone;
         font-size: root.font-size;
         font-weight: 700;
         horizontal-alignment: center;
