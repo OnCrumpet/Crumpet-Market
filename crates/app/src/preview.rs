@@ -185,9 +185,15 @@ impl App {
                 figures.push(figure(format!("#{}", place + 1), row.to_string()));
             }
         }
-        // Never an empty side: at least where it is from.
-        if figures.is_empty() && !card.source.is_empty() {
-            figures.push(figure(card.source.clone(), l("where it is from")));
+        // With nothing else known, what is here: the version installed, or the room
+        // it takes. (Not where it is from: its chip says that beside it.)
+        if figures.is_empty() {
+            let version = mine.as_ref().map(|mine| mine.version.clone()).filter(|v| !v.is_empty());
+            if let Some(version) = version {
+                figures.push(figure(version, l("installed")));
+            } else if !card.installed_size.is_empty() {
+                figures.push(figure(card.installed_size.clone(), l("installed size")));
+            }
         }
         // (Two figures can say the same: a rating's count beside a page's own.)
         figures.dedup_by(|a, b| a.value == b.value);

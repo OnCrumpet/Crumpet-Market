@@ -2841,11 +2841,11 @@
  "since last played": "आख़िरी बार खेलने से",
  "installed": "इंस्टॉल है",
  "price": "कीमत",
- "where it is from": "कहाँ से",
  "See all {}": "सभी {} देखें",
  "Everything in this list, one press away": "इस सूची में सब कुछ, एक बटन दूर",
  "Crumpet Browser shows this site in its own interface for TVs, made for a remote control and a big screen.": "Crumpet Browser इस साइट को टीवी के लिए बने उसके अपने इंटरफ़ेस में दिखाता है, रिमोट और बड़ी स्क्रीन के लिए।",
  "Crumpet Browser drives it with a remote": "Crumpet Browser इसे रिमोट से चलाता है",
  "Its TV interface, in Crumpet Browser": "इसका टीवी इंटरफ़ेस, Crumpet Browser में",
- "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser से आप यह साइट रिमोट से चला सकते हैं, हालाँकि यह कंप्यूटर के लिए बनी है: छोटा टेक्स्ट हो सकता है।"
+ "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser से आप यह साइट रिमोट से चला सकते हैं, हालाँकि यह कंप्यूटर के लिए बनी है: छोटा टेक्स्ट हो सकता है।",
+ "installed size": "इंस्टॉल आकार"
 }

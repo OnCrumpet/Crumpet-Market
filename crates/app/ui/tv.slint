@@ -5092,7 +5092,9 @@ export component TvShell inherits Rectangle {
             }
             // Three parts, each of a fixed size, so that nothing moves as the remote
             // does: its picture, what it is, and a few figures (`App::preview`).
-            property <length> slot-h: (self.head-low ? 106 : 140) * u;
+            // (Low, it ends a row title's gap above the line under it, the search's
+            // count of what it found.)
+            property <length> slot-h: (self.head-low ? 96 : 140) * u;
             property <length> slot-w: self.head-app.id == "" ? 0 : self.slot-h * 1.78;
             property <length> figs-w: self.head-app.id == "" ? 0 : 320 * u;
             changed head-app => { Store.preview(self.head-app, rows.length > root.cur-row ? rows[root.cur-row].title : "", root.cur-col); }
@@ -5155,14 +5157,14 @@ export component TvShell inherits Rectangle {
                 // however long their words are in the person's language.
                 width: parent.width - margin - self.x - (figs-w > 0 ? figs-w + 28 * u : 0);
                 height: slot-h;
-                spacing: 8 * u;
+                spacing: (head-low ? 5 : 8) * u;
                 alignment: center;
-                Text { text: head-app.name; color: Theme.text; font-size: (head-low ? 28 : 36) * u; font-weight: 800; overflow: elide; }
+                Text { text: head-app.name; color: Theme.text; font-size: (head-low ? 26 : 36) * u; font-weight: 800; overflow: elide; }
                 if head-app.id != "" : HorizontalLayout {
                     spacing: 8 * u;
                     alignment: start;
                     for chip in Store.preview-chips : Rectangle {
-                        height: 26 * u;
+                        height: (head-low ? 24 : 26) * u;
                         border-radius: 8 * u;
                         background: chip.tone == 1 ? #63d19b2e : chip.tone == 2 ? #b08fff38 : chip.tone == 3 ? #f0b45a33 : #ffffff14;
                         HorizontalLayout {

@@ -2799,11 +2799,11 @@
  "since last played": "最後のプレイから",
  "installed": "インストール済み",
  "price": "価格",
- "where it is from": "入手元",
  "See all {}": "{} 件をすべて見る",
  "Everything in this list, one press away": "このリストのすべてをワンタッチで",
  "Crumpet Browser shows this site in its own interface for TVs, made for a remote control and a big screen.": "Crumpet Browser はこのサイトを専用のテレビ向け画面で表示します。リモコンと大画面向けです。",
  "Crumpet Browser drives it with a remote": "Crumpet Browser がリモコンで操作します",
  "Its TV interface, in Crumpet Browser": "テレビ向け画面（Crumpet Browser）",
- "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser ならこのサイトをリモコンで使えますが、パソコン向けのサイトなので文字が小さいことがあります。"
+ "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser ならこのサイトをリモコンで使えますが、パソコン向けのサイトなので文字が小さいことがあります。",
+ "installed size": "インストールサイズ"
 }

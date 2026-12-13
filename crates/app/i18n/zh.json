@@ -2799,11 +2799,11 @@
  "since last played": "距上次游玩",
  "installed": "已安装",
  "price": "价格",
- "where it is from": "来源",
  "See all {}": "查看全部 {} 个",
  "Everything in this list, one press away": "按一下查看此列表中的全部内容",
  "Crumpet Browser shows this site in its own interface for TVs, made for a remote control and a big screen.": "Crumpet Browser 以该网站自己的电视界面显示它，专为遥控器和大屏幕设计。",
  "Crumpet Browser drives it with a remote": "Crumpet Browser 用遥控器操控它",
  "Its TV interface, in Crumpet Browser": "它的电视界面，在 Crumpet Browser 中",
- "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser 让你用遥控器使用这个网站，但它是为电脑做的：可能有小字。"
+ "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser 让你用遥控器使用这个网站，但它是为电脑做的：可能有小字。",
+ "installed size": "安装大小"
 }
