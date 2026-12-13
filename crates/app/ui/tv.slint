@@ -4,7 +4,7 @@
 // surface and a 1080p or 4K desktop window.
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } from "types.slint";
-import { AppIcon, Busy, FadeIn, ProgressBar, SafetyRows, SummaryLines } from "widgets.slint";
+import { AppIcon, Busy, FadeIn, Marquee, ProgressBar, SafetyRows, SummaryLines } from "widgets.slint";
 import { CardFace, CardLook, CornerPill, Price, SourceChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { VideoControls } from "overlays.slint";
@@ -65,6 +65,7 @@ component TvTile inherits Rectangle {
             body: 12 * u;
             name: 15 * u;
             narrow: true;
+            active: root.focused;
         }
         if root.wide : Rectangle {
             x: 3 * u;
@@ -129,7 +130,7 @@ component TvTile inherits Rectangle {
                 y: parent.height - self.height - 7 * u;
                 height: self.preferred-height;
                 spacing: 1 * u;
-                Text { text: app.name; color: white; font-size: 14 * u; font-weight: 700; overflow: elide; }
+                Marquee { text: app.name; color: white; font-size: 14 * u; font-weight: 700; active: root.focused; }
                 HorizontalLayout {
                     spacing: 8 * u;
                     // How long it was played, what people think of it, or what it is:

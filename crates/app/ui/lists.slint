@@ -2,7 +2,7 @@
 
 import { Theme } from "theme.slint";
 import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
 
 // Where an app comes from: its source's colour and name, with a dot for each other
 // source that has it too and how many there are. Joined to it, in a stronger shade
@@ -1327,6 +1327,8 @@ export component CardFace inherits VerticalLayout {
     in property <length> name: 16px;
     // A TV's card, narrower for its words than a desktop's.
     in property <bool> narrow;
+    // Focused or pointed at: a name cut short comes into view (see `Marquee`).
+    in property <bool> active;
     padding: root.pad;
     spacing: root.gap;
     top-line := HorizontalLayout {
@@ -1359,7 +1361,7 @@ export component CardFace inherits VerticalLayout {
         VerticalLayout {
             alignment: center;
             spacing: 2px;
-            Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: root.name; font-weight: 600; overflow: elide; }
+            Marquee { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: root.name; font-weight: 600; active: root.active; }
             // On a TV's narrower card, why it was found takes the maker's line: both
             // pushed the description onto the figures.
             if !root.narrow || app.matched == "" : Text { text: app.author; color: Theme.text-dim; font-size: root.small; overflow: elide; }
@@ -1432,7 +1434,7 @@ export component AppTile inherits Rectangle {
             }
         }
     }
-    CardFace { app: root.app; ring: root.background; }
+    CardFace { app: root.app; ring: root.background; active: ta.has-hover; }
 }
 
 // A row in the phone's lists. Rows sit together in one panel, divided by a hairline,

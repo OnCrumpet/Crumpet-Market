@@ -976,3 +976,57 @@ export component LimitBanner inherits Rectangle {
         }
     }
 }
+
+// A line of text that may be cut short. While it is focused (the remote on it, the
+// mouse over it), the part that does not fit comes into view: it waits a second,
+// moves along at a reading pace to the end, stays a moment, goes back, and again,
+// until the focus leaves, when it is at its start once more. Only text that is cut
+// moves. With "reduce motion" on it does not move: it shows its whole words on as
+// many lines as they take instead.
+export component Marquee {
+    in property <string> text;
+    in property <color> color: Theme.text;
+    in property <length> font-size: Theme.text-body;
+    in property <int> font-weight: 400;
+    in property <TextHorizontalAlignment> horizontal-alignment: left;
+    // Focused or pointed at: the cut part is shown.
+    in property <bool> active;
+    property <length> over: max(0px, probe.preferred-width - root.width);
+    property <bool> cut: root.over > 0.5px;
+    property <bool> moving: root.active && root.cut && !Theme.reduce-motion;
+    property <bool> whole: root.active && root.cut && Theme.reduce-motion;
+    // About forty letters a second: read, not chased.
+    property <float> travel: max(400, root.over / 1px * 18);
+    property <float> cycle: 1000 + root.travel + 1500 + root.travel + 1500;
+    property <float> since: 0;
+    changed moving => { root.since = animation-tick() / 1ms; }
+    property <float> t: root.moving ? Math.mod(animation-tick() / 1ms - root.since, root.cycle) : 0;
+    property <length> offset: root.t < 1000 ? 0px
+        : root.t < 1000 + root.travel ? root.over * (root.t - 1000) / root.travel
+        : root.t < 2500 + root.travel ? root.over
+        : root.t < 2500 + 2 * root.travel ? root.over * (1 - (root.t - 2500 - root.travel) / root.travel)
+        : 0px;
+    min-width: 0px;
+    horizontal-stretch: 1;
+    preferred-height: root.whole ? label.preferred-height : probe.preferred-height;
+    min-height: self.preferred-height;
+    probe := Text { visible: false; text: root.text; font-size: root.font-size; font-weight: root.font-weight; }
+    Rectangle {
+      clip: true;
+      width: root.width;
+      height: root.height;
+      label := Text {
+        x: root.moving ? -root.offset : 0px;
+        height: parent.height;
+        width: root.moving ? probe.preferred-width : root.width;
+        text: root.text;
+        color: root.color;
+        font-size: root.font-size;
+        font-weight: root.font-weight;
+        horizontal-alignment: root.moving ? left : root.horizontal-alignment;
+        vertical-alignment: center;
+        wrap: root.whole ? word-wrap : no-wrap;
+        overflow: root.moving || root.whole ? clip : elide;
+      }
+    }
+}
