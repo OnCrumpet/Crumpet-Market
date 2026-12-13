@@ -2794,5 +2794,10 @@
  "last played": "最後のプレイ",
  "Update to {}": "{} に更新",
  "newest version": "最新バージョン",
- "{} days": "{} 日"
+ "{} days": "{} 日",
+ "played": "プレイ時間",
+ "since last played": "最後のプレイから",
+ "installed": "インストール済み",
+ "price": "価格",
+ "where it is from": "入手元"
 }

@@ -91,8 +91,10 @@ impl App {
         // says "1.0 → 2.0").
         let update = match self.updates.lock().unwrap().get(&id) {
             Some(crumpet_fetch::catalog::UpdateStatus::Available { version, .. }) => Some(version.clone()),
+            // (The system's own list says what changes in the card's line: "131 → 132".)
             _ if card.has_update => {
-                Some(card.version.split_once('→').map_or(card.version.to_string(), |(_, to)| to.trim().to_string()))
+                let said = [card.version.as_str(), card.summary.as_str()].into_iter().find(|said| said.contains('→'));
+                Some(said.and_then(|said| said.split_once('→')).map_or(String::new(), |(_, to)| to.trim().to_string()))
             }
             _ => None,
         };
@@ -120,11 +122,18 @@ impl App {
         let now = crate::state::now_unix();
         if let Some(version) = update.as_ref().filter(|version| !version.is_empty()) {
             figures.push(PreviewFigure { warn: true, ..figure(version.as_str(), l("new version")) });
+            let now = [card.version.as_str(), card.summary.as_str()]
+                .into_iter()
+                .find_map(|said| said.split_once('→').map(|(from, _)| from.trim().to_string()))
+                .filter(|from| !from.is_empty());
+            if let Some(now) = now {
+                figures.push(figure(now, l("installed")));
+            }
             if !card.rating.is_empty() {
                 figures.push(figure(card.rating_mark.clone(), card.rating_count.clone()));
             }
             if !card.downloads.is_empty() {
-                figures.push(split_figure(&card.downloads, &card.downloads_note));
+                figures.push(split_figure(&card.downloads, ""));
             }
         } else if game && (mine.is_some() || played > 0 || last > 0) {
             if let Some(long) = hours(played) {
@@ -147,7 +156,7 @@ impl App {
                 figures.push(figure(value.to_string(), label.to_string()));
             }
             if !card.downloads.is_empty() {
-                figures.push(split_figure(&card.downloads, &card.downloads_note));
+                figures.push(split_figure(&card.downloads, ""));
             }
             if github && !card.popularity.is_empty() {
                 figures.push(split_figure(&card.popularity, ""));
@@ -165,6 +174,10 @@ impl App {
             if ranked(row) && place >= 0 {
                 figures.push(figure(format!("#{}", place + 1), row.to_string()));
             }
+        }
+        // Never an empty side: at least where it is from.
+        if figures.is_empty() && !card.source.is_empty() {
+            figures.push(figure(card.source.clone(), l("where it is from")));
         }
         // (Two figures can say the same: a rating's count beside a page's own.)
         figures.dedup_by(|a, b| a.value == b.value);

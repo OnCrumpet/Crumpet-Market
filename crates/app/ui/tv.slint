@@ -5063,7 +5063,7 @@ export component TvShell inherits Rectangle {
             // does: its picture, what it is, and a few figures (`App::preview`).
             property <length> slot-h: (self.head-low ? 106 : 140) * u;
             property <length> slot-w: self.head-app.id == "" ? 0 : self.slot-h * 1.78;
-            property <length> figs-w: root.lib-has-actions || self.head-app.id == "" ? 0 : 320 * u;
+            property <length> figs-w: self.head-app.id == "" ? 0 : 320 * u;
             changed head-app => { Store.preview(self.head-app, rows.length > root.cur-row ? rows[root.cur-row].title : "", root.cur-col); }
             if self.head-app.id != "" && !root.on-banner && !self.on-sys-line : Rectangle {
                 x: margin;
@@ -5110,7 +5110,8 @@ export component TvShell inherits Rectangle {
                         alignment: center;
                         spacing: 2 * u;
                         Text { text: fig.value; color: fig.warn ? Theme.warn : Theme.text; font-size: (head-low ? 18 : 22) * u; font-weight: 800; overflow: elide; }
-                        if fig.label != "" : Text { text: fig.label; color: Theme.text-dim; font-size: 11 * u; overflow: elide; }
+                        // (Two lines for its words where there is room for them, not cut.)
+                        if fig.label != "" : Text { text: fig.label; color: Theme.text-dim; font-size: 11 * u; wrap: head-low ? no-wrap : word-wrap; overflow: elide; }
                     }
                 }
             }
@@ -5121,7 +5122,7 @@ export component TvShell inherits Rectangle {
                 y: (head-low ? 110 : 74) * u;
                 // The library's buttons share the line: the name ends before them,
                 // however long their words are in the person's language.
-                width: parent.width - margin - self.x - (figs-w > 0 ? figs-w + 28 * u : 0) - (root.lib-has-actions ? lib-buttons.preferred-width + 24 * u : 0);
+                width: parent.width - margin - self.x - (figs-w > 0 ? figs-w + 28 * u : 0);
                 height: slot-h;
                 spacing: 8 * u;
                 alignment: center;
@@ -5154,7 +5155,7 @@ export component TvShell inherits Rectangle {
                 // Two lines at most, cut with "…": a wrapped text's own height is not held
                 // by a maximum, so its room is.
                 Rectangle {
-                    height: Store.preview-line == "" ? 0 : 40 * u;
+                    height: Store.preview-line == "" ? 0 : (head-low ? 20 : 40) * u;
                     clip: true;
                     Text { y: 0; width: parent.width; height: parent.height; text: Store.preview-line; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; overflow: elide; vertical-alignment: TextVerticalAlignment.top; }
                 }
@@ -5201,33 +5202,65 @@ export component TvShell inherits Rectangle {
                             overflow: elide;
                         }
                     }
-                    if root.lib-sys-upd : TvButton {
-                        u: root.u;
-                        text: @tr("Update system");
-                        primary: true;
-                        enabled: root.lib-can-update;
-                        progress: Store.system-state == 4 ? Store.system-progress : -1;
-                        focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == 0;
-                        clicked => { Store.system-update(); }
-                    }
-                    if root.lib-sys-fw : TvButton {
-                        u: root.u;
-                        text: @tr("Update firmware");
-                        primary: !root.lib-sys-upd;
-                        enabled: root.lib-can-update;
-                        focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == (root.lib-sys-upd ? 1 : 0);
-                        clicked => { Store.firmware-update(); }
-                    }
-                    if root.lib-sys-restart : TvButton {
-                        u: root.u;
-                        text: Store.system-repair ? @tr("Repair") : @tr("Restart now");
-                        primary: Store.system-repair || (!root.lib-sys-upd && !root.lib-sys-fw);
-                        focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == root.lib-sys-n - 1;
-                        clicked => {
-                            if (Store.system-repair) {
-                                Store.system-repair-now();
-                            } else {
-                                Store.system-restart-now();
+                    // The library's own buttons sit on this line too, before these:
+                    // the band under it is the focused app's, as on Home.
+                        if root.lib-has-actions && root.lib-all : TvButton {
+                            u: root.u;
+                            text: @tr("Update all");
+                            primary: true;
+                            enabled: root.lib-can-update;
+                            focused: root.zone == 2 && root.lib-line == 1 && root.lib-act == 0;
+                            clicked => { Store.update-everything(); }
+                        }
+                        if root.lib-has-actions && root.lib-apps : TvButton {
+                            u: root.u;
+                            text: @tr("Update apps");
+                            primary: !root.lib-all;
+                            enabled: root.lib-can-update;
+                            focused: root.zone == 2 && root.lib-line == 1 && root.lib-act == root.lib-leads - 1;
+                            clicked => { Store.update-all(); }
+                        }
+                        // Beside "Update all" it is the short "Check again": three buttons in
+                        // French or German would otherwise leave the app's name a few letters.
+                        if root.lib-has-actions : TvButton {
+                            u: root.u;
+                            text: Store.checking-updates ? @tr("Checking…") : root.lib-leads > 0 ? @tr("Check again") : @tr("Check for updates");
+                            primary: root.lib-leads == 0;
+                            enabled: !Store.checking-updates && Store.updating-id == "";
+                            focused: root.zone == 2 && root.lib-line == 1 && root.lib-act == root.lib-leads;
+                            clicked => { Store.check-updates(); }
+                        }
+            
+                    sys-buttons := HorizontalLayout {
+                        spacing: 12 * u;
+                        if root.lib-sys-upd : TvButton {
+                            u: root.u;
+                            text: @tr("Update system");
+                            primary: true;
+                            enabled: root.lib-can-update;
+                            progress: Store.system-state == 4 ? Store.system-progress : -1;
+                            focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == 0;
+                            clicked => { Store.system-update(); }
+                        }
+                        if root.lib-sys-fw : TvButton {
+                            u: root.u;
+                            text: @tr("Update firmware");
+                            primary: !root.lib-sys-upd;
+                            enabled: root.lib-can-update;
+                            focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == (root.lib-sys-upd ? 1 : 0);
+                            clicked => { Store.firmware-update(); }
+                        }
+                        if root.lib-sys-restart : TvButton {
+                            u: root.u;
+                            text: Store.system-repair ? @tr("Repair") : @tr("Restart now");
+                            primary: Store.system-repair || (!root.lib-sys-upd && !root.lib-sys-fw);
+                            focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == root.lib-sys-n - 1;
+                            clicked => {
+                                if (Store.system-repair) {
+                                    Store.system-repair-now();
+                                } else {
+                                    Store.system-restart-now();
+                                }
                             }
                         }
                     }
@@ -5236,10 +5269,11 @@ export component TvShell inherits Rectangle {
             // The apps' own buttons, beside the focused app. They are set against
             // the right edge: counted from the app's picture and name, the last of them
             // ran off the screen.
-            lib-buttons := HorizontalLayout {
+            // (Where there is a system line, they are on it, before its own.)
+            if !self.lib-strip : HorizontalLayout {
                 x: margin;
                 width: parent.width - 2 * margin;
-                y: (head-low ? 114 : 78) * u;
+                y: 70 * u;
                 spacing: 12 * u;
                 alignment: end;
                 if root.lib-has-actions && root.lib-all : TvButton {

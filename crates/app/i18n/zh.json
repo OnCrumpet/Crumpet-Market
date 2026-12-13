@@ -2794,5 +2794,10 @@
  "last played": "上次游玩",
  "Update to {}": "更新到 {}",
  "newest version": "最新版本",
- "{} days": "{} 天"
+ "{} days": "{} 天",
+ "played": "已玩",
+ "since last played": "距上次游玩",
+ "installed": "已安装",
+ "price": "价格",
+ "where it is from": "来源"
 }

@@ -3004,5 +3004,10 @@
  "last played": "آخر لعب",
  "Update to {}": "التحديث إلى {}",
  "newest version": "أحدث إصدار",
- "{} days": "{} يومًا"
+ "{} days": "{} يومًا",
+ "played": "مدة اللعب",
+ "since last played": "منذ آخر لعب",
+ "installed": "المثبّت",
+ "price": "السعر",
+ "where it is from": "المصدر"
 }

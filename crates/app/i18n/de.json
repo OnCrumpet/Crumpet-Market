@@ -2836,5 +2836,10 @@
  "last played": "zuletzt gespielt",
  "Update to {}": "Auf {} aktualisieren",
  "newest version": "neueste Version",
- "{} days": "{} Tage"
+ "{} days": "{} Tage",
+ "played": "gespielt",
+ "since last played": "seit zuletzt gespielt",
+ "installed": "installiert",
+ "price": "Preis",
+ "where it is from": "Herkunft"
 }

@@ -2794,5 +2794,10 @@
  "last played": "마지막 플레이",
  "Update to {}": "{}(으)로 업데이트",
  "newest version": "최신 버전",
- "{} days": "{}일"
+ "{} days": "{}일",
+ "played": "플레이",
+ "since last played": "마지막 플레이 이후",
+ "installed": "설치됨",
+ "price": "가격",
+ "where it is from": "출처"
 }
