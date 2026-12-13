@@ -1851,8 +1851,17 @@ export component DetailsBody inherits Rectangle {
             // where that is not this one.
             HorizontalLayout {
                 spacing: compact ? 14px : 18px;
-                // A game's wide art whole, not the square cut from its middle.
-                AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: compact ? 60px : 72px; wide: Store.app.icon.height > 0 && Store.app.icon.width > Store.app.icon.height * 1.3 ? min(Store.app.icon.width / Store.app.icon.height, 1.78) : 1; }
+                // A game's wide art whole, not the square cut from its middle; and a
+                // GitHub project's own wide picture (its social preview), where it has one.
+                AppIcon {
+                    property <image> art: Store.wide-picture(Store.app.id, Store.pictures-tick);
+                    property <image> shown: self.art.width > 0 ? self.art : Store.app.icon;
+                    initials: Store.app.initials;
+                    tint: Store.app.tint;
+                    icon: self.shown;
+                    size: compact ? 60px : 72px;
+                    wide: self.shown.height > 0 && self.shown.width > self.shown.height * 1.3 ? min(self.shown.width / self.shown.height, 1.78) : 1;
+                }
                 VerticalLayout {
                     alignment: center;
                     spacing: 4px;

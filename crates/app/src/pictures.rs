@@ -543,6 +543,12 @@ pub(crate) fn picture_at(id: &str, drawn: Drawn) -> slint::Image {
             .map(|(key, picture)| (key.clone(), picture.clone()))
     });
     let Some((key, picture)) = found else { return slint::Image::default() };
+    at_size(key, picture, drawn)
+}
+
+/// A kept picture at the size it is drawn at: decoded again, larger, where it was
+/// first decoded smaller (or made smaller since, to save memory).
+fn at_size(key: String, picture: Picture, drawn: Drawn) -> slint::Image {
     used(&key);
     let edge = match drawn {
         Drawn::Tile => return picture.small,
@@ -595,6 +601,19 @@ pub(crate) fn picture_at(id: &str, drawn: Drawn) -> slint::Image {
 /// What a layout draws larger than a tile (a TV's preview of the app pointed at,
 /// what is on sale, a review's app): the app's picture at that size, or the tile's
 /// own, `given`, until that is decoded (and for what has no picture at all).
+/// A GitHub project's wide picture, its own social preview, where it has one and it
+/// is here (see `crumpet_fetch::icons::fetch_wide_picture`); an empty picture
+/// otherwise. For where a picture is shown wide: a TV's tile, its preview of the app
+/// in focus, an app page's header. Its logo stays its icon everywhere else.
+pub(crate) fn wide_picture(id: &str) -> slint::Image {
+    let Some(id) = AppId::parse(id).filter(|id| id.source == SourceKind::GitHub) else {
+        return slint::Image::default();
+    };
+    let wide = crumpet_fetch::icons::wide_key(&crumpet_fetch::icons::app_key(&id));
+    let found = PICTURES.with(|p| p.borrow().get(&wide).cloned());
+    found.map(|picture| at_size(wide, picture, Drawn::Wide)).unwrap_or_default()
+}
+
 pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::Image {
     // Something for adults keeps its logo covered, as its tile does.
     if given.size().width == 0 {
@@ -693,6 +712,10 @@ pub(crate) const SITE_ICON: &str = "site:";
 
 /// Stands for "ask the project itself for its logo" (a GitHub project's README).
 pub(crate) const PROJECT_LOGO: &str = "project:";
+
+/// Stands for "ask the project for its wide picture" (its own social preview: see
+/// `crumpet_fetch::icons::fetch_wide_picture`).
+const PROJECT_WIDE: &str = "project-wide:";
 
 /// What a pick is shown with: a game store's wide picture, else up to two of the
 /// source's screenshots (or a GitHub README's), else nothing, which leaves its icon.
@@ -955,6 +978,7 @@ impl App {
             let icons = self.dirs.cache.join("icons");
             for id in shown.iter().filter_map(|id| AppId::parse(id)) {
                 let own = crumpet_fetch::icons::app_key(&id);
+                let wide = crumpet_fetch::icons::wide_key(&own);
                 match urls.get(&id.to_string()) {
                     Some(url) => {
                         if requested.insert(own.clone()) {
@@ -999,6 +1023,14 @@ impl App {
                             requested.insert(own.clone());
                             wanted.push((own, id.clone(), Some(how)));
                         }
+                    }
+                }
+                // A GitHub project's wide picture, besides its logo: where its logo is
+                // looked for, or one was kept before.
+                if id.source == SourceKind::GitHub {
+                    let kept = matches!(crumpet_fetch::icons::cached(&icons, &wide), Some(Some(_)));
+                    if (kept || few.contains(&id.to_string())) && requested.insert(wide.clone()) {
+                        wanted.push((wide, id.clone(), Some(PROJECT_WIDE.to_string())));
                     }
                 }
                 if let Some(owner) = crumpet_fetch::icons::icon_key(&id) {
@@ -1075,6 +1107,12 @@ impl App {
                                 Some(url) if url.is_empty() || url == SITE_ICON => {
                                     site_picture(http.as_ref(), &dir, &key, &id)
                                 }
+                                Some(url) if url == PROJECT_WIDE => Ok(crumpet_fetch::icons::fetch_wide_picture(
+                                    http.as_ref(),
+                                    &dir,
+                                    &crumpet_fetch::icons::app_key(&id),
+                                    &id,
+                                )),
                                 Some(url) if url == PROJECT_LOGO => {
                                     crumpet_fetch::icons::fetch_project_logo(http.as_ref(), &dir, &key, &id)
                                 }
@@ -1122,6 +1160,12 @@ impl App {
                             requested.remove(key);
                         }
                         return;
+                    }
+                    // A wide picture is drawn by asking for it (`Store.wide-picture`),
+                    // which asks again.
+                    if found.iter().any(|(key, _, _)| key.ends_with(".wide")) {
+                        let store = ui.global::<Store>();
+                        store.set_pictures_tick(store.get_pictures_tick().wrapping_add(1));
                     }
                     PICTURES.with(|pictures| {
                         for (key, path, pixels) in found {

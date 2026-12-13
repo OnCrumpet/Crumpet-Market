@@ -523,6 +523,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_install, |app, ui, index| { app.install(ui, index) });
     // Whether a version is an update, as the store's own check decides it.
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
+    ui.global::<Store>().on_wide_picture(|id, _| crate::pictures::wide_picture(&id));
     // Larger pictures are decoded off this thread, where there is another to do it on.
     if !app.inline {
         let (decoding, weak) = (app.clone(), ui.as_weak());

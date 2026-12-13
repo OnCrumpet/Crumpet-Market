@@ -22,7 +22,10 @@ component TvTile inherits Rectangle {
     // A game's art is wide (a store's capsule, with the game's own lettering): it is
     // the tile, whole, with the name under it. Cut to a square beside the name it
     // showed a few letters from the middle of the title.
-    property <bool> wide: app.icon.height > 0 && app.icon.width > app.icon.height * 1.3;
+    // A GitHub project's own wide picture (its social preview) is that too, where it
+    // has one; its logo stays its icon wherever an icon is square.
+    property <image> art: Store.wide-picture(app.id, Store.pictures-tick);
+    property <bool> wide: art.width > 0 || (app.icon.height > 0 && app.icon.width > app.icon.height * 1.3);
     // What a screen reader on the TV says of it.
     accessible-role: button;
     accessible-label: root.app.name;
@@ -81,7 +84,7 @@ component TvTile inherits Rectangle {
                 // The tile's picture is decoded at this size from the start. (Asked
                 // for by size all the same: one shrunk since, to save memory after
                 // hundreds of others, is decoded again when the tile is near.)
-                source: root.near ? Store.picture-at(app.id, app.icon, 3, Store.pictures-tick) : app.icon;
+                source: root.art.width > 0 ? root.art : root.near ? Store.picture-at(app.id, app.icon, 3, Store.pictures-tick) : app.icon;
                 image-fit: cover;
                 accessible-role: none;
             }
@@ -5068,7 +5071,9 @@ export component TvShell inherits Rectangle {
             property <length> head-pic: self.head-app.id == "" ? 0 : (self.head-low ? 96 : 128) * u;
             // Its picture at the size it has here, four times a tile's: the tile's
             // own, stretched, was a blur. A game's art is wide, and is shown whole.
-            property <image> head-shown: self.head-app.id == "" ? self.head-app.icon : Store.picture-at(self.head-app.id, self.head-app.icon, 2, Store.pictures-tick);
+            // (A GitHub project's own wide picture first, where it has one.)
+            property <image> head-art: self.head-app.id == "" ? self.head-app.icon : Store.wide-picture(self.head-app.id, Store.pictures-tick);
+            property <image> head-shown: self.head-app.id == "" ? self.head-app.icon : self.head-art.width > 0 ? self.head-art : Store.picture-at(self.head-app.id, self.head-app.icon, 2, Store.pictures-tick);
             property <float> head-wide: self.head-shown.height > 0 && self.head-shown.width > self.head-shown.height * 1.3 ? min(self.head-shown.width / self.head-shown.height, 1.78) : 1;
             // The picks' picture lies over all of this while the remote is on them.
             // Leaving them, it goes first and this comes after it; going back, this
@@ -5637,7 +5642,16 @@ export component TvShell inherits Rectangle {
                             spacing: 14 * u;
                             alignment: start;
                             // A game's wide art whole, not the square cut from its middle.
-                            AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 58 * u; wide: Store.app.icon.height > 0 && Store.app.icon.width > Store.app.icon.height * 1.3 ? min(Store.app.icon.width / Store.app.icon.height, 1.78) : 1; }
+                            // (And a GitHub project's own wide picture, where it has one.)
+                            AppIcon {
+                                property <image> art: Store.wide-picture(Store.app.id, Store.pictures-tick);
+                                property <image> shown: self.art.width > 0 ? self.art : Store.app.icon;
+                                initials: Store.app.initials;
+                                tint: Store.app.tint;
+                                icon: self.shown;
+                                size: 58 * u;
+                                wide: self.shown.height > 0 && self.shown.width > self.shown.height * 1.3 ? min(self.shown.width / self.shown.height, 1.78) : 1;
+                            }
                             VerticalLayout {
                                 alignment: center;
                                 spacing: 3 * u;
