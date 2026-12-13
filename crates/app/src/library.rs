@@ -1269,7 +1269,21 @@ impl App {
                 });
                 found.sort_by(|a, b| b.1.date.cmp(&a.1.date));
                 found.truncate(SHOWN);
+                // Each post's picture, fetched and decoded here as the app page's are.
+                let http = catalog.http();
+                let dir = app.dirs.cache.join("screenshots");
                 found
+                    .into_iter()
+                    .map(|(summary, news)| {
+                        let picture = (!news.picture.is_empty())
+                            .then(|| {
+                                crumpet_fetch::screenshots::fetch(http.as_ref(), &dir, &news.picture).ok().flatten()
+                            })
+                            .flatten()
+                            .and_then(|path| crate::pictures::decode_screenshot(&path));
+                        (summary, news, picture)
+                    })
+                    .collect::<Vec<_>>()
             },
             |app, ui, found| {
                 if !found.is_empty() {
@@ -1287,7 +1301,7 @@ impl App {
         let now = crate::state::now_unix();
         let posts: Vec<crate::HomeNews> = found
             .iter()
-            .map(|(app, news)| {
+            .map(|(app, news, picture)| {
                 let age = crumpet_fetch::model::age_label(&news.date, now);
                 crate::HomeNews {
                     app: self.card(app),
@@ -1298,7 +1312,12 @@ impl App {
                         .collect::<Vec<_>>()
                         .join("  ·  ")
                         .into(),
-                    text: news.text.clone().into(),
+                    // The start of it: a card says what the post is about, and the
+                    // whole of it is under the app's News tab, where the card leads.
+                    text: opening_lines(&news.text).into(),
+                    pictured: picture.is_some(),
+                    video: picture.is_some() && !news.video_url.is_empty(),
+                    picture: picture.clone().map(slint::Image::from_rgba8).unwrap_or_default(),
                 }
             })
             .filter(|post| !post.app.adult)
@@ -1990,4 +2009,27 @@ pub(crate) fn same_tile(was: &crate::SourceTile, is: &crate::SourceTile) -> bool
     (&was.name, was.hue, &was.status, &was.about, was.on) == (&is.name, is.hue, &is.status, &is.about, is.on)
         && was.icons.row_count() == is.icons.row_count()
         && was.icons.iter().zip(is.icons.iter()).all(|(was, is)| was == is)
+}
+
+/// The first few lines of a post, at most about three lines' worth on a card,
+/// run together and cut at a word. (A post's whole text, a
+/// patch's list of fixes, made Home's cards as tall as the page.)
+pub(crate) fn opening_lines(text: &str) -> String {
+    const MOST: usize = 240;
+    let mut out = String::new();
+    for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(line);
+        if out.chars().count() >= MOST {
+            break;
+        }
+    }
+    if out.chars().count() <= MOST {
+        return out;
+    }
+    let cut: String = out.chars().take(MOST).collect();
+    let cut = cut.rsplit_once(' ').map_or(cut.as_str(), |(head, _)| head).trim_end_matches([',', ';', ':', '.']);
+    format!("{cut}…")
 }

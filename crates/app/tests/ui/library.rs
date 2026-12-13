@@ -710,9 +710,17 @@ fn home_has_news_from_the_persons_apps() {
         assert_eq!(post.title, "The winter routes are open");
         assert!(post.meta.contains("Tarn Studio"), "{}", post.meta);
         assert!(post.text.starts_with("Four new climbs"), "{}", post.text);
+        // A card says how the post starts, not the whole of it: about three
+        // lines' worth (a patch's whole list of fixes made cards as tall as the page).
+        assert!(post.text.chars().count() <= 241, "{}", post.text);
         if shell == Shell::Desktop {
             s.activate("Hollow Peaks: The winter routes are open");
             assert_eq!(s.store().get_app().id, "steam:4100010");
+            // The page opens at its News, where the whole post is.
+            assert_eq!((s.store().get_opened_at(), s.store().get_opened_at_for().as_str()), (8, "steam:4100010"));
+            // Any other way into a page opens it at its start.
+            s.app.open(&s.ui, "steam:4100010");
+            assert_eq!(s.store().get_opened_at_for(), "");
         }
     }
 }

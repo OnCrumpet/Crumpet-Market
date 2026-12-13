@@ -506,6 +506,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
     }
     on!(on_open, |app, ui, id| { app.open(ui, &id) });
+    on!(on_open_at, |app, ui, id, tab| { app.open_at(ui, &id, tab) });
     on!(on_switch_source, |app, ui, id| { app.switch_source(ui, &id) });
     on!(on_close_details, |app, ui| { app.close_details(ui) });
     on!(on_retry_details, |app, ui| {

@@ -41,8 +41,18 @@ impl App {
     /// Open an app's page. A thing known at several sources opens on the one the
     /// person has (see `lead_of`); [`App::switch_source`] opens the one named.
     pub fn open(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        ui.global::<Store>().set_opened_at_for(SharedString::new());
         let lead = self.lead_of(id);
         self.switch_source(ui, &lead)
+    }
+
+    /// The same, at one of the page's tabs (8: News): what the person pressed on
+    /// Home is under it. Shown once that tab has something under it.
+    pub fn open_at(self: &Arc<Self>, ui: &AppWindow, id: &str, tab: i32) {
+        self.open(ui, id);
+        let store = ui.global::<Store>();
+        store.set_opened_at(tab);
+        store.set_opened_at_for(id.into());
     }
 
     /// The page of an app from this source of it, as the person chose with the
@@ -914,16 +924,6 @@ impl App {
             move |app, ui, found: crumpet_fetch::Result<(Vec<AppSummary>, AppSummary)>| {
                 let Ok((others, summary)) = found else { return };
                 let here = ui.global::<Store>().get_app().id == id.as_str();
-                // News is the software's: what the other shops say of it joins the
-                // posts already shown, once all its shops are known. (Also when this
-                // found none new: they may have been known another way meanwhile.)
-                if here && app.sources_of(&id).len() > 1 {
-                    app.load_news(app.details_generation.load(Ordering::SeqCst));
-                }
-                if others.is_empty() {
-                    return;
-                }
-                if here {
                 // How it is driven is the software's too: what another shop says
                 // of it (a controller Steam declares, for the copy from GOG) is
                 // known now, and the page's mark and checks say so.
@@ -937,6 +937,16 @@ impl App {
                         app.show_glance(&store);
                     }
                 }
+                // News is the software's: what the other shops say of it joins the
+                // posts already shown, once all its shops are known. (Also when this
+                // found none new: they may have been known another way meanwhile.)
+                if here && app.sources_of(&id).len() > 1 {
+                    app.load_news(app.details_generation.load(Ordering::SeqCst));
+                }
+                if others.is_empty() {
+                    return;
+                }
+                if here {
                     app.show_app_sources(ui);
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);

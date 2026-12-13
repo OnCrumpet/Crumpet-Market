@@ -820,37 +820,67 @@ export component SideBySide inherits Rectangle {
     }
 }
 
-// One post in Home's "News from apps you have": whose it is and when, then what
-// it says. Pressed, it opens the app's page, where its news is.
+// One post in Home's "News from apps you have": whose it is and when, its title and
+// the start of what it says, beside its picture where it has one. Every card is
+// the same size whatever the post (a patch's whole list of fixes made one as tall
+// as the page, and squeezed the next to a sliver). Pressed, it opens the app's
+// page at its News, where the whole post is.
 component NewsPost inherits Rectangle {
     in property <HomeNews> post;
     in property <bool> compact;
+    property <length> pic-width: post.pictured ? (compact ? 96px : 136px) : 0px;
     border-radius: Theme.corner-large;
     background: ta.pressed ? Theme.surface-2 : Theme.bg;
-    height: inner.preferred-height;
+    height: compact ? 132px : 168px;
+    clip: true;
     accessible-role: button;
     accessible-label: post.app.name + ": " + post.title;
     accessible-description: post.text;
-    accessible-action-default => { Store.open(post.app.id); }
+    accessible-action-default => { Store.open-at(post.app.id, 8); }
     ta := Press {
         mouse-cursor: pointer;
-        clicked => { Store.open(post.app.id); }
+        clicked => { Store.open-at(post.app.id, 8); }
     }
-    inner := VerticalLayout {
-        padding: 14px;
-        spacing: 8px;
-        HorizontalLayout {
-            spacing: 10px;
-            AppIcon { initials: post.app.initials; tint: post.app.tint; icon: post.app.icon; size: 32px; }
-            VerticalLayout {
-                alignment: center;
-                min-width: 0px;
-                Text { text: post.app.name; color: Theme.text; font-size: Theme.text-body; font-weight: 700; overflow: elide; }
-                Text { text: post.meta; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+    HorizontalLayout {
+        padding: compact ? 12px : 14px;
+        spacing: 12px;
+        VerticalLayout {
+            spacing: 6px;
+            min-width: 0px;
+            horizontal-stretch: 1;
+            HorizontalLayout {
+                spacing: 10px;
+                AppIcon { initials: post.app.initials; tint: post.app.tint; icon: post.app.icon; size: 28px; }
+                VerticalLayout {
+                    alignment: center;
+                    min-width: 0px;
+                    Text { text: post.app.name; color: Theme.text; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+                    Text { text: post.meta; color: Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
+                }
+            }
+            // Two lines of title at most, then the post's first lines in the room
+            // left, cut with "…" where it runs on.
+            Text { text: post.title; color: Theme.text; font-size: Theme.text-label; font-weight: 700; wrap: word-wrap; overflow: elide; height: min(self.preferred-height, self.font-size * 2.7); }
+            Text { text: post.text; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; overflow: elide; vertical-stretch: 1; min-height: 0px; }
+        }
+        if post.pictured : VerticalLayout {
+            alignment: start;
+            Rectangle {
+                width: root.pic-width;
+                height: root.pic-width * 9 / 16;
+                border-radius: Theme.corner;
+                clip: true;
+                background: Theme.surface-2;
+                Image { width: parent.width; height: parent.height; source: post.picture; image-fit: cover; accessible-role: none; }
+                if post.video : Rectangle {
+                    width: 30px;
+                    height: 30px;
+                    border-radius: 15px;
+                    background: #000000a0;
+                    Text { text: "▶"; color: #ffffff; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+                }
             }
         }
-        Text { text: post.title; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; wrap: word-wrap; max-height: self.font-size * 2.7; overflow: elide; }
-        Text { text: post.text; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; max-height: self.font-size * (compact ? 2.8 : 4.2); overflow: elide; }
     }
 }
 
@@ -1143,9 +1173,13 @@ export component NewsPanel inherits Rectangle {
             spacing: 10px;
             for post in Store.home-news : NewsPost { post: post; compact: true; }
         }
+        // Side by side, each the same width.
         if !compact : HorizontalLayout {
             spacing: 12px;
-            for post in Store.home-news : NewsPost { post: post; horizontal-stretch: 1; min-width: 0px; }
+            // (Each wants no width of its own, so the row shares its width out
+            // evenly: a card that wanted its post's whole first line squeezed the
+            // last one to a sliver.)
+            for post in Store.home-news : NewsPost { post: post; horizontal-stretch: 1; min-width: 0px; preferred-width: 0px; }
         }
     }
 }

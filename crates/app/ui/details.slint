@@ -1731,7 +1731,8 @@ export component DetailsBody inherits Rectangle {
             || (t == 2 && !Store.details-loading && (Store.glance-all.length > 0 || Store.safety.length > 0 || Store.verdict.length > 0))
             || (t == 3 && (Store.reviews.length > 0 || Store.app.rating-spread.length > 0 || Store.review-places.length > 0 || Store.is-steam || Store.review-stores.length > 1));
     }
-    property <int> tab: root.tab-for == Store.app.id && root.tab-there(root.tab-pick) ? root.tab-pick : 0;
+    property <int> tab: root.tab-for == Store.app.id && root.tab-there(root.tab-pick) ? root.tab-pick
+        : Store.opened-at-for != "" && root.tab-there(Store.opened-at) ? Store.opened-at : 0;
     function tab-go(t: int) {
         root.tab-pick = t;
         root.tab-for = Store.app.id;

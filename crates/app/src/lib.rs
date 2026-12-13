@@ -193,6 +193,14 @@ impl Current {
     }
 }
 
+/// One of Home's "News from apps you have": the app, its post, and the post's
+/// picture where it has one.
+type HomePost = (
+    crumpet_fetch::model::AppSummary,
+    crumpet_fetch::model::News,
+    Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>,
+);
+
 pub struct App {
     ui: slint::Weak<AppWindow>,
     catalog: RwLock<Arc<Catalog>>,
@@ -433,7 +441,8 @@ pub struct App {
     side_by_side_busy: AtomicBool,
     /// Home's "News from apps you have", once asked for: each post with the app it is
     /// from, newest first.
-    home_news: Mutex<Vec<(crumpet_fetch::model::AppSummary, crumpet_fetch::model::News)>>,
+    /// (With its picture, decoded off the interface's thread, where it has one.)
+    home_news: Mutex<Vec<HomePost>>,
     /// How many apps it could be from were known when it was last asked for: more
     /// known since (the system's list arrives after start-up), and it is asked again.
     home_news_for: std::sync::atomic::AtomicUsize,

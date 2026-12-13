@@ -228,6 +228,10 @@ export struct HomeNews {
     title: string,
     meta: string,
     text: string,
+    // Its picture, or its video's still (`video`), where it has one.
+    picture: image,
+    pictured: bool,
+    video: bool,
 }
 
 export struct NewsRow {
@@ -1251,6 +1255,13 @@ export global Store {
     callback password-submit();
     callback password-cancel();
     callback open(string);
+    // Open an app's page at one of its tabs (8: News), as Home's news does: the
+    // post the person pressed is under that tab, not under Overview.
+    callback open-at(string, int);
+    // The tab the open page was opened at, while `opened-at-for` is not "" (it is
+    // cleared by any other way of opening a page).
+    in-out property <string> opened-at-for;
+    in-out property <int> opened-at;
     // The page of the open app from another of its sources (an id from `app-sources`).
     callback switch-source(string);
     // Fetch everything in the category of this name ("" for none in particular).
