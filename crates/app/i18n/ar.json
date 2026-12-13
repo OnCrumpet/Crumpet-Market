@@ -2997,5 +2997,6 @@
  ],
  "Could not start Steam: {}": "تعذّر تشغيل Steam: {}",
  "Opened in Steam": "فُتح في Steam",
- "Starting Steam…": "جارٍ تشغيل Steam…"
+ "Starting Steam…": "جارٍ تشغيل Steam…",
+ "{} checks what it downloads": "يتحقق {} مما ينزّله"
 }

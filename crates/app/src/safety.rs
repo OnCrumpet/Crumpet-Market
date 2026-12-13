@@ -303,9 +303,24 @@ impl App {
         // The security details in brief, as its source words them: who looked at
         // it, whether it is kept apart, whether the download is checked. Each with
         // the few words that say what that means.
+        let shown_id = store.get_app().id.to_string();
+        let kind = AppId::parse(&shown_id).map(|id| id.source);
+        // A store that downloads it itself (Steam): Crumpet Store checks nothing.
+        let store_downloads = matches!(
+            kind,
+            Some(SourceKind::Steam | SourceKind::MacAppStore | SourceKind::MicrosoftStore | SourceKind::GooglePlay)
+        );
+        // Nothing from this source installs here: there is no download to speak of.
+        let nothing_here = self.unusable.lock().unwrap().contains(&shown_id.to_lowercase());
         for (n, said_of) in store.get_verdict().iter().enumerate() {
             let text = said_of.text.to_string();
-            let note = if text == tr("Not reviewed") && torrent {
+            if text == tr("Download checked") && nothing_here {
+                continue;
+            }
+            let store_checks = kind.map(|kind| tr("{} checks what it downloads").replacen("{}", kind.label(), 1));
+            let note = if text == tr("Download checked") && store_downloads {
+                store_checks.as_deref().unwrap_or_default()
+            } else if text == tr("Not reviewed") && torrent {
                 "Anyone can publish a torrent"
             } else if text == tr("Not reviewed") {
                 "Nobody has vetted it"

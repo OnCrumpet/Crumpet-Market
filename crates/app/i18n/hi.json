@@ -2829,5 +2829,6 @@
  ],
  "Could not start Steam: {}": "Steam शुरू नहीं हो सका: {}",
  "Opened in Steam": "Steam में खोला गया",
- "Starting Steam…": "Steam शुरू हो रहा है…"
+ "Starting Steam…": "Steam शुरू हो रहा है…",
+ "{} checks what it downloads": "{} जो डाउनलोड करता है उसे जाँचता है"
 }

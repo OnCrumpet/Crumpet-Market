@@ -2787,5 +2787,6 @@
  ],
  "Could not start Steam: {}": "Steam を起動できませんでした：{}",
  "Opened in Steam": "Steam で開きました",
- "Starting Steam…": "Steam を起動しています…"
+ "Starting Steam…": "Steam を起動しています…",
+ "{} checks what it downloads": "{} がダウンロードを確認します"
 }

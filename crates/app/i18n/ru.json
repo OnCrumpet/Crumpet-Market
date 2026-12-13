@@ -2871,5 +2871,6 @@
  ],
  "Could not start Steam: {}": "Не удалось запустить Steam: {}",
  "Opened in Steam": "Открыто в Steam",
- "Starting Steam…": "Запуск Steam…"
+ "Starting Steam…": "Запуск Steam…",
+ "{} checks what it downloads": "{} проверяет то, что скачивает"
 }

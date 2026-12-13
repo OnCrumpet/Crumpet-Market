@@ -2787,5 +2787,6 @@
  ],
  "Could not start Steam: {}": "无法启动 Steam：{}",
  "Opened in Steam": "已在 Steam 中打开",
- "Starting Steam…": "正在启动 Steam…"
+ "Starting Steam…": "正在启动 Steam…",
+ "{} checks what it downloads": "{} 会检查它下载的内容"
 }

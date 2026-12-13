@@ -2782,6 +2782,7 @@
   "{} build",
   "{} builds it from source code.",
   "{} came from a torrent. Nobody has checked it, and once installed it can do whatever you can. Install it only if you trust where the torrent came from.",
+  "{} checks what it downloads",
   "{} could not be built. The install log shows what the build said.",
   "{} could not be built: its files are signed with a key this computer does not know ({}). Crumpet Store adds no signing keys by itself. The package's page on the AUR usually says how to add it.",
   "{} could not be fetched from GOG. Try again.",

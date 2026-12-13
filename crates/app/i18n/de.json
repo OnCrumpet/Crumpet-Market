@@ -2829,5 +2829,6 @@
  ],
  "Could not start Steam: {}": "Steam konnte nicht gestartet werden: {}",
  "Opened in Steam": "In Steam geöffnet",
- "Starting Steam…": "Steam wird gestartet…"
+ "Starting Steam…": "Steam wird gestartet…",
+ "{} checks what it downloads": "{} prüft, was es herunterlädt"
 }
