@@ -2788,5 +2788,11 @@
  "Could not start Steam: {}": "无法启动 Steam：{}",
  "Opened in Steam": "已在 Steam 中打开",
  "Starting Steam…": "正在启动 Steam…",
- "{} checks what it downloads": "{} 会检查它下载的内容"
+ "{} checks what it downloads": "{} 会检查它下载的内容",
+ "Today": "今天",
+ "new version": "新版本",
+ "last played": "上次游玩",
+ "Update to {}": "更新到 {}",
+ "newest version": "最新版本",
+ "{} days": "{} 天"
 }

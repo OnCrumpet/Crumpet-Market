@@ -725,7 +725,7 @@ impl App {
 
     /// How long something was played, in seconds, and when last (Unix time): the
     /// longer of what its store says and what was counted here.
-    fn played_and_last(&self, id: &str) -> (u64, u64) {
+    pub(crate) fn played_and_last(&self, id: &str) -> (u64, u64) {
         let of_store = self.store_played.lock().unwrap().get(&id.to_lowercase()).copied().unwrap_or_default();
         let counted = {
             let state = self.state.lock().unwrap();

@@ -2830,5 +2830,11 @@
  "Could not start Steam: {}": "Steam शुरू नहीं हो सका: {}",
  "Opened in Steam": "Steam में खोला गया",
  "Starting Steam…": "Steam शुरू हो रहा है…",
- "{} checks what it downloads": "{} जो डाउनलोड करता है उसे जाँचता है"
+ "{} checks what it downloads": "{} जो डाउनलोड करता है उसे जाँचता है",
+ "Today": "आज",
+ "new version": "नया संस्करण",
+ "last played": "आख़िरी बार खेला",
+ "Update to {}": "{} पर अपडेट करें",
+ "newest version": "नवीनतम संस्करण",
+ "{} days": "{} दिन"
 }

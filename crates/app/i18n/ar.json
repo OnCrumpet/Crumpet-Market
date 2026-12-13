@@ -2998,5 +2998,11 @@
  "Could not start Steam: {}": "تعذّر تشغيل Steam: {}",
  "Opened in Steam": "فُتح في Steam",
  "Starting Steam…": "جارٍ تشغيل Steam…",
- "{} checks what it downloads": "يتحقق {} مما ينزّله"
+ "{} checks what it downloads": "يتحقق {} مما ينزّله",
+ "Today": "اليوم",
+ "new version": "إصدار جديد",
+ "last played": "آخر لعب",
+ "Update to {}": "التحديث إلى {}",
+ "newest version": "أحدث إصدار",
+ "{} days": "{} يومًا"
 }

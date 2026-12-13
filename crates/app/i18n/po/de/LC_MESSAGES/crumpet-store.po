@@ -4510,10 +4510,6 @@ msgctxt "DetailsBody"
 msgid "Update available"
 msgstr "Update verfügbar"
 
-msgctxt "TvShell"
-msgid "Update available"
-msgstr "Update verfügbar"
-
 msgctxt "DetailsBody"
 msgid "Update available  ·  you have {0}, latest is {1}"
 msgstr "Update verfügbar  ·  du hast {0}, aktuell ist {1}"

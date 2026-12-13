@@ -2872,5 +2872,11 @@
  "Could not start Steam: {}": "Не удалось запустить Steam: {}",
  "Opened in Steam": "Открыто в Steam",
  "Starting Steam…": "Запуск Steam…",
- "{} checks what it downloads": "{} проверяет то, что скачивает"
+ "{} checks what it downloads": "{} проверяет то, что скачивает",
+ "Today": "Сегодня",
+ "new version": "новая версия",
+ "last played": "последний запуск",
+ "Update to {}": "Обновить до {}",
+ "newest version": "новейшая версия",
+ "{} days": "{} дн."
 }

@@ -35,6 +35,7 @@ mod gamepad;
 mod hls;
 mod limits;
 mod options;
+mod preview;
 #[cfg(target_os = "linux")]
 mod provenance;
 mod room;

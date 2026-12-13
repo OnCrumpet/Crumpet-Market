@@ -4510,10 +4510,6 @@ msgctxt "DetailsBody"
 msgid "Update available"
 msgstr "अपडेट उपलब्ध"
 
-msgctxt "TvShell"
-msgid "Update available"
-msgstr "अपडेट उपलब्ध"
-
 msgctxt "DetailsBody"
 msgid "Update available  ·  you have {0}, latest is {1}"
 msgstr "अपडेट उपलब्ध  ·  आपके पास {0} है, नया {1} है"

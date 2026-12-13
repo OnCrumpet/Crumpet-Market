@@ -4522,10 +4522,6 @@ msgctxt "DetailsBody"
 msgid "Update available"
 msgstr "يتوفر تحديث"
 
-msgctxt "TvShell"
-msgid "Update available"
-msgstr "يتوفر تحديث"
-
 msgctxt "DetailsBody"
 msgid "Update available  ·  you have {0}, latest is {1}"
 msgstr "يتوفر تحديث  ·  لديك {0}، والأحدث {1}"

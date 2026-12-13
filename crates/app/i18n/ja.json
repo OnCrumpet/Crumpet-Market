@@ -2788,5 +2788,11 @@
  "Could not start Steam: {}": "Steam を起動できませんでした：{}",
  "Opened in Steam": "Steam で開きました",
  "Starting Steam…": "Steam を起動しています…",
- "{} checks what it downloads": "{} がダウンロードを確認します"
+ "{} checks what it downloads": "{} がダウンロードを確認します",
+ "Today": "今日",
+ "new version": "新しいバージョン",
+ "last played": "最後のプレイ",
+ "Update to {}": "{} に更新",
+ "newest version": "最新バージョン",
+ "{} days": "{} 日"
 }

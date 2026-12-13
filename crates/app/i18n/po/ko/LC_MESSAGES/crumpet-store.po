@@ -4507,10 +4507,6 @@ msgctxt "DetailsBody"
 msgid "Update available"
 msgstr "업데이트 가능"
 
-msgctxt "TvShell"
-msgid "Update available"
-msgstr "업데이트 가능"
-
 msgctxt "DetailsBody"
 msgid "Update available  ·  you have {0}, latest is {1}"
 msgstr "업데이트 가능  ·  현재 {0}, 최신 {1}"

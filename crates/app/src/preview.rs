@@ -1,0 +1,176 @@
+//! The preview at the top of a TV's home page: the app the remote is on, with a row
+//! of chips (where it is from, how it suits a TV, whether it is here) and a few
+//! figures chosen by why it is on screen. Worked out at each move of the remote from
+//! what the card and the store already hold: no request is made for it.
+
+use crate::{l, App, AppCard, AppWindow, PreviewChip, PreviewFigure, Store};
+use crumpet_fetch::model::{AppId, SourceKind};
+use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+
+/// What a chip is drawn in: its words' colour and a ground of it.
+mod tone {
+    pub const PLAIN: i32 = 0;
+    pub const GOOD: i32 = 1;
+    pub const TV: i32 = 2;
+    pub const NOTE: i32 = 3;
+}
+
+/// The words of a figure under it ("played"), and its value above.
+fn figure(value: impl Into<SharedString>, label: impl Into<SharedString>) -> PreviewFigure {
+    PreviewFigure { value: value.into(), label: label.into(), warn: false }
+}
+
+/// Days from then to now, said short: "today", "1 day", "47 days".
+fn days_since(then: u64, now: u64) -> Option<(SharedString, &'static str)> {
+    if then == 0 || then > now {
+        return None;
+    }
+    let days = (now - then) / 86_400;
+    Some(match days {
+        0 => (l("Today"), "last played"),
+        1 => (l("1 day"), "since last played"),
+        n => (l(format!("{n} days")), "since last played"),
+    })
+}
+
+/// A figure that is a number and its words ("1.6k downloads"): the number large,
+/// the words under it.
+fn split_figure(said: &str, label: &str) -> PreviewFigure {
+    match said.split_once(' ') {
+        Some((value, words)) if label.is_empty() => figure(value.to_string(), words.to_string()),
+        Some((value, words)) => figure(value.to_string(), format!("{words} {label}")),
+        None => figure(said.to_string(), label.to_string()),
+    }
+}
+
+/// How long, said short: "100 h", "1 h 20 min", "25 min".
+fn hours(seconds: u64) -> Option<SharedString> {
+    let (h, m) = (seconds / 3600, seconds % 3600 / 60);
+    match (h, m) {
+        (0, 0) => None,
+        (0, m) => Some(l(format!("{m} min"))),
+        (h, _) if h >= 10 => Some(l(format!("{} h", (seconds + 1800) / 3600))),
+        (h, m) => Some(l(format!("{h} h {m} min"))),
+    }
+}
+
+/// Rows whose order is a ranking, where a card's place in it says something.
+fn ranked(row: &str) -> bool {
+    ["Top this week", "Top sellers on Steam", "Best sellers on GOG", "Popular on Flathub", "Trending on Flathub"]
+        .iter()
+        .any(|title| row.starts_with(&*crate::i18n::tr(title)))
+}
+
+impl App {
+    /// The remote has come to `card` in the row titled `row`, at `place` in it.
+    pub(crate) fn preview(&self, ui: &AppWindow, card: &AppCard, row: &str, place: i32) {
+        let store = ui.global::<Store>();
+        store.set_preview_for(card.id.clone());
+        store.set_preview_row(row.into());
+        let id = card.id.to_string();
+        let parsed = AppId::parse(&id);
+        let source = parsed.as_ref().map(|id| id.source);
+        let game = matches!(source, Some(SourceKind::Steam | SourceKind::Gog));
+        let mine = self.state.lock().unwrap().installed(&id).cloned();
+
+        // The chips: where from, how it suits a TV, whether it is here.
+        // (Its colour from what it is: some cards, the system's own list's, carry none.)
+        let hue = source.map_or(card.source_hue, crate::cards::source_hue);
+        let mut chips = vec![PreviewChip { text: card.source.clone(), tone: tone::PLAIN, hue }];
+        let fit = match card.fit {
+            1 => Some(("TV ready", tone::GOOD)),
+            2 => Some(("TV workable", tone::TV)),
+            3 => Some(("Desktop app", tone::NOTE)),
+            4 => Some(("Phone app", tone::NOTE)),
+            _ => None,
+        };
+        if let Some((words, tone)) = fit {
+            chips.push(PreviewChip { text: l(words), tone, hue: -1 });
+        }
+        // An update the store found, or one the system's own list has (the card
+        // says "1.0 → 2.0").
+        let update = match self.updates.lock().unwrap().get(&id) {
+            Some(crumpet_fetch::catalog::UpdateStatus::Available { version, .. }) => Some(version.clone()),
+            _ if card.has_update => {
+                Some(card.version.split_once('→').map_or(card.version.to_string(), |(_, to)| to.trim().to_string()))
+            }
+            _ => None,
+        };
+        if let Some(version) = &update {
+            let words = match version.is_empty() {
+                true => crate::i18n::tr("Update available"),
+                false => crate::i18n::tr("Update to {}").replacen("{}", version, 1),
+            };
+            chips.push(PreviewChip { text: words.into(), tone: tone::NOTE, hue: -1 });
+        } else if card.installed {
+            chips.push(PreviewChip { text: l("Installed"), tone: tone::GOOD, hue: -1 });
+        }
+
+        // The line about it: what it is (a game's card says how long it was played,
+        // which the figures say here).
+        let line: SharedString = match (&mine, card.whole.is_empty()) {
+            (Some(mine), false) if !mine.summary.is_empty() => crate::i18n::exact(&mine.summary).into(),
+            _ if card.whole.is_empty() => card.summary.clone(),
+            _ => SharedString::new(),
+        };
+
+        // The figures, by why it is on screen; only those really known.
+        let mut figures: Vec<PreviewFigure> = Vec::new();
+        let (played, last) = self.played_and_last(&id);
+        let now = crate::state::now_unix();
+        if let Some(version) = update.as_ref().filter(|version| !version.is_empty()) {
+            figures.push(PreviewFigure { warn: true, ..figure(version.as_str(), l("new version")) });
+            if card.rating != "" {
+                figures.push(figure(card.rating_mark.clone(), card.rating_count.clone()));
+            }
+            if card.downloads != "" {
+                figures.push(split_figure(&card.downloads, &card.downloads_note));
+            }
+        } else if game && (mine.is_some() || played > 0 || last > 0) {
+            if let Some(long) = hours(played) {
+                figures.push(figure(long, l("played")));
+            }
+            if let Some((value, label)) = days_since(last, now) {
+                figures.push(figure(value, l(label)));
+            }
+        } else {
+            let github = source == Some(SourceKind::GitHub);
+            if card.rating != "" {
+                figures.push(figure(card.rating_mark.clone(), card.rating_count.clone()));
+            }
+            if card.fig1 != "" && !github {
+                figures.push(figure(card.fig1.clone(), card.fig1_note.clone()));
+            } else if card.popularity != "" && !github {
+                // "12k installs a month": the number large, its words under it.
+                let said = card.popularity.to_string();
+                let (value, label) = said.split_once(' ').unwrap_or((said.as_str(), ""));
+                figures.push(figure(value.to_string(), label.to_string()));
+            }
+            if card.downloads != "" {
+                figures.push(split_figure(&card.downloads, &card.downloads_note));
+            }
+            if github && card.popularity != "" {
+                figures.push(split_figure(&card.popularity, ""));
+            }
+            if github && card.version != "" {
+                figures.push(figure(card.version.clone(), l("newest version")));
+            }
+            if card.price != "" && card.price != l("Free") {
+                let said = match (card.discount.is_empty(), card.was.is_empty()) {
+                    (false, false) => format!("{}  ·  {}", card.discount, card.was).into(),
+                    _ => l("price"),
+                };
+                figures.push(figure(card.price.clone(), said));
+            }
+            if ranked(row) && place >= 0 {
+                figures.push(figure(format!("#{}", place + 1), row.to_string()));
+            }
+        }
+        // (Two figures can say the same: a rating's count beside a page's own.)
+        figures.dedup_by(|a, b| a.value == b.value);
+        figures.truncate(4);
+        store.set_preview_chips(ModelRc::new(VecModel::from(chips)));
+        store.set_preview_figures(ModelRc::new(VecModel::from(figures)));
+        store.set_preview_line(line);
+    }
+}

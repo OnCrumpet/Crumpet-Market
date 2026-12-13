@@ -661,6 +661,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
     });
     on!(on_github_signin, |app, ui| { app.github_signin(ui) });
+    on!(on_preview, |app, ui, card, row, place| { app.preview(ui, &card, &row, place) });
     on!(on_find_keyring, |app, ui| { app.find_keyring(ui) });
     on!(on_github_cancel, |app, ui| { app.github_cancel(ui) });
     on!(on_same_search, |app, ui, words| { app.same_search(ui, words.as_str()) });

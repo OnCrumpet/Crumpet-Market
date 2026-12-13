@@ -4513,10 +4513,6 @@ msgctxt "DetailsBody"
 msgid "Update available"
 msgstr "Есть обновление"
 
-msgctxt "TvShell"
-msgid "Update available"
-msgstr "Есть обновление"
-
 msgctxt "DetailsBody"
 msgid "Update available  ·  you have {0}, latest is {1}"
 msgstr "Есть обновление  ·  у вас {0}, новейшая — {1}"

@@ -2830,5 +2830,11 @@
  "Could not start Steam: {}": "Impossible de démarrer Steam : {}",
  "Opened in Steam": "Ouvert dans Steam",
  "Starting Steam…": "Démarrage de Steam…",
- "{} checks what it downloads": "{} vérifie ce qu'il télécharge"
+ "{} checks what it downloads": "{} vérifie ce qu'il télécharge",
+ "Today": "Aujourd'hui",
+ "new version": "nouvelle version",
+ "last played": "dernière partie",
+ "Update to {}": "Mettre à jour vers {}",
+ "newest version": "version la plus récente",
+ "{} days": "{} jours"
 }
