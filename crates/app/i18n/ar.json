@@ -2994,5 +2994,8 @@
   "{n} مراجعات",
   "{n} مراجعة",
   "{n} مراجعة"
- ]
+ ],
+ "Could not start Steam: {}": "تعذّر تشغيل Steam: {}",
+ "Opened in Steam": "فُتح في Steam",
+ "Starting Steam…": "جارٍ تشغيل Steam…"
 }

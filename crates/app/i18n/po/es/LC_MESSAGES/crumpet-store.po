@@ -3966,6 +3966,14 @@ msgctxt "TvShell"
 msgid "Stars"
 msgstr "Estrellas"
 
+msgctxt "DetailsBody"
+msgid "Starting Steam…"
+msgstr "Iniciando Steam…"
+
+msgctxt "TvShell"
+msgid "Starting Steam…"
+msgstr "Iniciando Steam…"
+
 msgctxt "SettingsCards"
 msgid "Steam"
 msgstr "Steam"

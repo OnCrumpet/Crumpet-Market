@@ -2826,5 +2826,8 @@
  "{n} review": [
   "{n} समीक्षा",
   "{n} समीक्षाएँ"
- ]
+ ],
+ "Could not start Steam: {}": "Steam शुरू नहीं हो सका: {}",
+ "Opened in Steam": "Steam में खोला गया",
+ "Starting Steam…": "Steam शुरू हो रहा है…"
 }

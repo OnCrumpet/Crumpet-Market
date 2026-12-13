@@ -2784,5 +2784,8 @@
  "{} hours": "{} 小时",
  "{n} review": [
   "{n} 篇评测"
- ]
+ ],
+ "Could not start Steam: {}": "无法启动 Steam：{}",
+ "Opened in Steam": "已在 Steam 中打开",
+ "Starting Steam…": "正在启动 Steam…"
 }

@@ -3963,6 +3963,14 @@ msgctxt "TvShell"
 msgid "Stars"
 msgstr "별점"
 
+msgctxt "DetailsBody"
+msgid "Starting Steam…"
+msgstr "Steam 시작 중…"
+
+msgctxt "TvShell"
+msgid "Starting Steam…"
+msgstr "Steam 시작 중…"
+
 msgctxt "SettingsCards"
 msgid "Steam"
 msgstr "Steam"

@@ -2784,5 +2784,8 @@
  "{} hours": "{}시간",
  "{n} review": [
   "리뷰 {n}개"
- ]
+ ],
+ "Could not start Steam: {}": "Steam을 시작할 수 없습니다: {}",
+ "Opened in Steam": "Steam에서 열었습니다",
+ "Starting Steam…": "Steam 시작 중…"
 }

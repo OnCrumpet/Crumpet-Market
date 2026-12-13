@@ -3978,6 +3978,14 @@ msgctxt "TvShell"
 msgid "Stars"
 msgstr "النجوم"
 
+msgctxt "DetailsBody"
+msgid "Starting Steam…"
+msgstr "جارٍ تشغيل Steam…"
+
+msgctxt "TvShell"
+msgid "Starting Steam…"
+msgstr "جارٍ تشغيل Steam…"
+
 msgctxt "SettingsCards"
 msgid "Steam"
 msgstr "Steam"

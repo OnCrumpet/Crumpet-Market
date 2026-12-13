@@ -2826,5 +2826,8 @@
  "{n} review": [
   "{n} análise",
   "{n} análises"
- ]
+ ],
+ "Could not start Steam: {}": "Não foi possível iniciar o Steam: {}",
+ "Opened in Steam": "Aberto no Steam",
+ "Starting Steam…": "Iniciando o Steam…"
 }

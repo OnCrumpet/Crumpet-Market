@@ -2784,5 +2784,8 @@
  "{} hours": "{} 時間",
  "{n} review": [
   "レビュー {n} 件"
- ]
+ ],
+ "Could not start Steam: {}": "Steam を起動できませんでした：{}",
+ "Opened in Steam": "Steam で開きました",
+ "Starting Steam…": "Steam を起動しています…"
 }

@@ -14,6 +14,7 @@ use crumpet_fetch::Error;
 use crumpet_fetch_install::install::{self, Action, Dirs};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -89,6 +90,10 @@ impl App {
                     store.set_install_state(0);
                 }
                 match result {
+                    Ok(outcome) if install::steam_link::waiting() => {
+                        let _ = outcome;
+                        app.watch_steam_starting(ui);
+                    }
                     Ok(outcome) => app.toast(ui, &outcome.message, false),
                     Err(Error::Cancelled) => {
                         // What had come is not wanted, and nothing here carries it on.
@@ -630,6 +635,11 @@ impl App {
                 // How it ended is kept for the Activity list, whatever page is open.
                 // (One the person stopped is not an ending worth keeping.)
                 let whose = (details.summary.id.to_string(), app.name_on_page(&store, &details.summary));
+                // Steam was not running: it is starting, and the page in it comes once
+                // it is ready. Said on the button meanwhile.
+                if result.is_ok() && install::steam_link::waiting() {
+                    app.watch_steam_starting(ui);
+                }
                 match &result {
                     Ok(outcome) => app.note_ended(&whose.0, &whose.1, &outcome.message, false),
                     Err(crumpet_fetch::Error::Cancelled) => {}
@@ -1081,5 +1091,31 @@ impl App {
             let _ = std::fs::remove_file(new);
         }
         Some(kept)
+    }
+}
+
+impl App {
+    /// Steam was not running: it is starting, and the address goes to it once it is
+    /// ready (see `steam_link`). Said on the main button meanwhile, then that it is
+    /// open in Steam.
+    pub(crate) fn watch_steam_starting(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        store.set_steam_starting(true);
+        let weak = ui.as_weak();
+        let timer = Rc::new(slint::Timer::default());
+        let kept = timer.clone();
+        let app = self.clone();
+        timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(1), move || {
+            if install::steam_link::waiting() {
+                return;
+            }
+            kept.stop();
+            if let Some(ui) = weak.upgrade() {
+                ui.global::<Store>().set_steam_starting(false);
+                app.toast(&ui, "Opened in Steam", false);
+            }
+        });
+        // (The timer keeps itself while it runs: it holds `kept`.)
+        drop(timer);
     }
 }

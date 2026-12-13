@@ -3963,6 +3963,14 @@ msgctxt "TvShell"
 msgid "Stars"
 msgstr "星级"
 
+msgctxt "DetailsBody"
+msgid "Starting Steam…"
+msgstr "正在启动 Steam…"
+
+msgctxt "TvShell"
+msgid "Starting Steam…"
+msgstr "正在启动 Steam…"
+
 msgctxt "SettingsCards"
 msgid "Steam"
 msgstr "Steam"

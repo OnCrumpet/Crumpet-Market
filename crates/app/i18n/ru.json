@@ -2868,5 +2868,8 @@
   "{n} обзор",
   "{n} обзора",
   "{n} обзоров"
- ]
+ ],
+ "Could not start Steam: {}": "Не удалось запустить Steam: {}",
+ "Opened in Steam": "Открыто в Steam",
+ "Starting Steam…": "Запуск Steam…"
 }

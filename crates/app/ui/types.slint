@@ -1337,6 +1337,9 @@ export global Store {
     callback open-downloads();
     callback save-token(string);
     callback github-signin();
+    // Steam was not running and is starting: the address it was asked to open goes to
+    // it once it is ready. Said on the main button meanwhile.
+    in-out property <bool> steam-starting;
     // A store that said to stop asking for a while (GitHub's allowance used up):
     // what Home's banner of it (look 13) and a page left short by it say, and
     // whether signing in to GitHub would help. Empty: nothing to say.

@@ -2826,5 +2826,8 @@
  "{n} review": [
   "{n} avis",
   "{n} avis"
- ]
+ ],
+ "Could not start Steam: {}": "Impossible de démarrer Steam : {}",
+ "Opened in Steam": "Ouvert dans Steam",
+ "Starting Steam…": "Démarrage de Steam…"
 }
