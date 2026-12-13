@@ -370,7 +370,11 @@ pub(crate) fn decode_pixels(path: &std::path::Path, edge: u32) -> Option<slint::
     if width == 0 || height == 0 || width > LARGEST || height > LARGEST {
         return None;
     }
-    let decoded = image::open(path).ok()?.to_rgba8();
+    let mut decoded = image::open(path).ok()?.to_rgba8();
+    if social_preview(path) {
+        decoded = on_plate(decoded);
+    }
+    let (width, height) = decoded.dimensions();
     // The shorter side fills the square it is shown in; the rest is cropped there.
     // (Wide art, a game's, keeps its shape: where it is drawn wide, all of it shows.)
     // Never enlarged: a picture of 128 across asked for at 256 was only made a blur
@@ -390,6 +394,41 @@ pub(crate) fn decode_pixels(path: &std::path::Path, edge: u32) -> Option<slint::
         image::imageops::resize(&decoded, w, h, filter)
     };
     Some(slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(sized.as_raw(), w, h))
+}
+
+/// Is the picture at `path` a project's social preview (see
+/// `crumpet_fetch::icons::social_preview`), as the note kept beside it says where
+/// it came from?
+fn social_preview(path: &std::path::Path) -> bool {
+    std::fs::read_to_string(path.with_extension("from"))
+        .is_ok_and(|from| from.starts_with("https://repository-images.githubusercontent.com/"))
+}
+
+/// A social preview (1280x640, made to be shown beside a link) is the project's wide
+/// picture, as a game's capsule is. What of it is see-through is set on a plate:
+/// light where what is drawn is dark (made for GitHub's white page), dark where it
+/// is light, so that its lettering never vanishes into the screen behind it.
+fn on_plate(picture: image::RgbaImage) -> image::RgbaImage {
+    let mut picture = picture;
+    let (mut sum, mut weight) = (0u64, 0u64);
+    for p in picture.pixels() {
+        let a = p[3] as u64;
+        sum += a * (p[0] as u64 * 3 + p[1] as u64 * 6 + p[2] as u64) / 10;
+        weight += a;
+    }
+    if weight == picture.pixels().len() as u64 * 255 {
+        return picture;
+    }
+    let dark = weight > 0 && sum / weight < 128;
+    let plate: [u32; 3] = if dark { [0xee, 0xf0, 0xf3] } else { [0x1b, 0x1f, 0x27] };
+    for p in picture.pixels_mut() {
+        let a = p[3] as u32;
+        for c in 0..3 {
+            p[c] = ((p[c] as u32 * a + plate[c] * (255 - a)) / 255) as u8;
+        }
+        p[3] = 255;
+    }
+    picture
 }
 
 /// Is a picture of this shape a game's wide art (a store's capsule), which a TV's
@@ -414,14 +453,11 @@ pub(crate) fn first_edge(path: &std::path::Path, sizes: Sizes) -> (u32, bool) {
     }
 }
 
-fn decode_at(path: &std::path::Path, edge: u32) -> Option<slint::Image> {
-    decode_pixels(path, edge).map(slint::Image::from_rgba8)
-}
-
 /// Decode a cached picture at a tile's size, remembering where it is for the larger ones.
 pub(crate) fn decode_picture(path: &std::path::Path, sizes: Sizes) -> Option<Picture> {
     let (edge, whole) = first_edge(path, sizes);
-    Some(Picture { small: decode_at(path, edge)?, path: path.to_path_buf(), sizes, edge, whole })
+    let pixels = decode_pixels(path, edge)?;
+    Some(Picture { small: slint::Image::from_rgba8(pixels), path: path.to_path_buf(), sizes, edge, whole })
 }
 
 /// The same from pixels decoded elsewhere (see `decode_pixels`).
@@ -532,7 +568,7 @@ pub(crate) fn picture_at(id: &str, drawn: Drawn) -> slint::Image {
     }
     if DECODER.with(|decoder| decoder.borrow().is_none()) {
         // A file gone from the cache since leaves the tile's picture, drawn larger.
-        let image = decode_at(&picture.path, edge).unwrap_or(picture.small);
+        let image = decode_pixels(&picture.path, edge).map(slint::Image::from_rgba8).unwrap_or(picture.small);
         keep_large(at, image.clone());
         return image;
     }

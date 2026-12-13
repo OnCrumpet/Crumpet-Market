@@ -422,29 +422,14 @@ impl App {
                         Some((video, decode_screenshot(&still)?))
                     })
                     .collect();
-                // The project's own logo: what its README shows, else the usual places.
+                // The project's own picture: its social preview where its makers set one,
+                // else what its README shows, else the usual places (see
+                // `icons::fetch_project_logo`, which lists use too).
                 let mut logo = None;
                 if !logo_known && id.source == SourceKind::GitHub {
                     let icons = app.dirs.cache.join("icons");
                     let key = crumpet_fetch::icons::app_key(&id);
-                    let places = crumpet_fetch::screenshots::logo_from_readme(&readme, &id)
-                        .into_iter()
-                        .chain(crumpet_fetch::screenshots::usual_logo_places(&id));
-                    for (n, url) in places.enumerate() {
-                        // Each place is remembered separately, so a miss is not asked again.
-                        let attempt = format!("{key}-try{n}");
-                        if let Ok(Some(path)) =
-                            crumpet_fetch::icons::fetch_picture(http.as_ref(), &icons, &attempt, &url, 2 * 1024 * 1024)
-                        {
-                            // Kept under the app's own name, where lists look for it.
-                            let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("png").to_string();
-                            let kept = icons.join(format!("{key}.{ext}"));
-                            if std::fs::copy(&path, &kept).is_ok() {
-                                logo = Some(kept);
-                            }
-                            break;
-                        }
-                    }
+                    logo = crumpet_fetch::icons::fetch_project_logo(http.as_ref(), &icons, &key, &id).ok().flatten();
                 }
                 // What people wrote, for apps the ratings service knows; none otherwise.
                 // Which apps it knows comes from the ratings file, so that is read first
