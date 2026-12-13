@@ -5130,10 +5130,6 @@ msgctxt "TvShell"
 msgid "you have it"
 msgstr "आपके पास है"
 
-msgctxt "TvShell"
-msgid "{0} from {1}"
-msgstr "{1} से {0}"
-
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{1} में से {0}"

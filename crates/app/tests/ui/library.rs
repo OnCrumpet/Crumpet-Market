@@ -107,7 +107,10 @@ fn the_games_played_last_are_first_on_home() {
         assert_eq!(first.title, "Continue playing", "{shell:?}");
         let games: Vec<String> = first.apps.iter().map(|card| card.id.to_string()).collect();
         assert_eq!(games, ["gog:1495134320", "gog:1207658924"], "newest first, games only, played only");
-        assert!(first.apps.row_data(1).unwrap().summary.starts_with("1 h 30 min played"));
+        // On its tile in a few words; above the rows, the whole of it.
+        let second = first.apps.row_data(1).unwrap();
+        assert!(second.summary.starts_with("1 h 30 min  ·  "), "{}", second.summary);
+        assert!(second.whole.starts_with("1 h 30 min played"), "{}", second.whole);
         // Played again: first.
         s.app.note_played(&s.ui, "gog:1207658924", 0);
         let rows = if shell == Shell::Tv { s.store().get_tv_rows() } else { s.store().get_sections() };

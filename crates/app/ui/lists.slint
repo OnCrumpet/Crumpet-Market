@@ -146,7 +146,7 @@ export component Popularity inherits Text {
     in property <AppCard> app;
     // How much room it takes, after it: where there is no column of its own for it.
     in property <bool> with-size: true;
-    property <string> said: app.rating != "" ? "★ " + app.rating + " · " + app.rating-count : app.headline;
+    property <string> said: app.rating != "" ? app.rating-said : app.headline;
     text: root.with-size && app.size != "" ? (root.said != "" ? root.said + " · " + app.size : app.size) : root.said;
     color: Theme.text;
     font-weight: 600;
@@ -238,7 +238,7 @@ component PickFacts inherits VerticalLayout {
         spacing: 14px;
         alignment: start;
         if root.app.rating != "" || root.app.headline != "" : Text {
-            text: root.app.rating != "" ? "★ " + root.app.rating + " · " + root.app.rating-count : root.app.headline;
+            text: root.app.rating != "" ? root.app.rating-said : root.app.headline;
             color: white;
             font-size: root.font-size + 1px;
             font-weight: 600;
@@ -740,7 +740,7 @@ component SideRow inherits Rectangle {
     background: ta.pressed ? Theme.surface-2 : root.mine ? Theme.accent.with-alpha(0.08) : transparent;
     accessible-role: button;
     accessible-label: app.name;
-    accessible-description: (app.rating != "" ? "★ " + app.rating + ", " + app.rating-count + ". " : "") + app.source + ". " + app.price;
+    accessible-description: (app.rating != "" ? app.rating-said + ". " : "") + app.source + ". " + app.price;
     accessible-action-default => { Store.open(app.id); }
     ta := Press {
         mouse-cursor: pointer;
@@ -1561,7 +1561,7 @@ export component ResultRow inherits Rectangle {
             alignment: center;
             width: 110px;
             Text {
-                text: app.rating != "" ? "★ " + app.rating : app.downloads;
+                text: app.rating != "" ? app.rating-mark : app.downloads;
                 color: Theme.text;
                 font-size: Theme.text-body;
                 font-weight: 700;

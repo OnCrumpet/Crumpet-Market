@@ -1143,7 +1143,6 @@
  "winget package": "Пакет winget",
  "yesterday": "вчера",
  "zypper repositories": "репозитории zypper",
- "{0} from {1}": "{0} ({1})",
  "{0} of {1}": "{0} из {1}",
  "{0} on {1}": "{0} в {1}",
  "{0} out of 5, from {1}": "{0} из 5 ({1})",
@@ -2858,12 +2857,16 @@
  "Popular on GitHub: Web browsers": "Популярное на GitHub: Браузеры",
  "Apps from GitHub can't be looked up until {}.": "Приложения с GitHub нельзя посмотреть до {}.",
  "Apps from {} can't be looked up until {}.": "Приложения из {} нельзя посмотреть до {}.",
- "GitHub's allowance is kept for pages you open": "Лимит GitHub бережётся для страниц, которые вы открываете",
  "GitHub's limit for this hour is used up": "Лимит GitHub на этот час исчерпан",
  "Sign in to GitHub": "Войти в GitHub",
  "Signing in to GitHub raises it from 60 to 5,000 an hour.": "Вход в GitHub поднимает его с 60 до 5000 в час.",
  "{} asked Crumpet Store to wait": "{} попросил Crumpet Store подождать",
  "{} min": "{} мин",
  "{} h {} min": "{} ч {} мин",
- "{} hours": "{} ч"
+ "{} hours": "{} ч",
+ "{n} review": [
+  "{n} обзор",
+  "{n} обзора",
+  "{n} обзоров"
+ ]
 }

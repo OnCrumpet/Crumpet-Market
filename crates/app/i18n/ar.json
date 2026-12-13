@@ -1152,7 +1152,6 @@
  "winget package": "حزمة winget",
  "yesterday": "أمس",
  "zypper repositories": "مستودعات zypper",
- "{0} from {1}": "{0} من {1}",
  "{0} of {1}": "{0} من {1}",
  "{0} on {1}": "{0} على {1}",
  "{0} out of 5, from {1}": "{0} من 5، من {1}",
@@ -2981,12 +2980,19 @@
  "Popular on GitHub: Web browsers": "الأكثر شيوعًا على GitHub: متصفحات الويب",
  "Apps from GitHub can't be looked up until {}.": "لا يمكن البحث عن تطبيقات GitHub حتى {}.",
  "Apps from {} can't be looked up until {}.": "لا يمكن البحث عن تطبيقات {} حتى {}.",
- "GitHub's allowance is kept for pages you open": "حصة GitHub محفوظة للصفحات التي تفتحها",
  "GitHub's limit for this hour is used up": "استُنفد حد GitHub لهذه الساعة",
  "Sign in to GitHub": "تسجيل الدخول إلى GitHub",
  "Signing in to GitHub raises it from 60 to 5,000 an hour.": "تسجيل الدخول إلى GitHub يرفعه من 60 إلى 5000 في الساعة.",
  "{} asked Crumpet Store to wait": "طلب {} من Crumpet Store الانتظار",
  "{} min": "{} دقيقة",
  "{} h {} min": "{} س {} د",
- "{} hours": "{} ساعة"
+ "{} hours": "{} ساعة",
+ "{n} review": [
+  "{n} مراجعة",
+  "{n} مراجعة",
+  "{n} مراجعتان",
+  "{n} مراجعات",
+  "{n} مراجعة",
+  "{n} مراجعة"
+ ]
 }

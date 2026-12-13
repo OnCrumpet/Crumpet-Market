@@ -1137,7 +1137,6 @@
  "winget package": "winget 패키지",
  "yesterday": "어제",
  "zypper repositories": "zypper 저장소",
- "{0} from {1}": "{0} ({1})",
  "{0} of {1}": "{0}/{1}",
  "{0} on {1}": "{0} ({1} 기준)",
  "{0} out of 5, from {1}": "5점 만점에 {0}점, {1}",
@@ -2776,12 +2775,14 @@
  "Popular on GitHub: Web browsers": "GitHub 인기: 웹 브라우저",
  "Apps from GitHub can't be looked up until {}.": "{}까지 GitHub의 앱을 조회할 수 없습니다.",
  "Apps from {} can't be looked up until {}.": "{}의 앱은 {}까지 조회할 수 없습니다.",
- "GitHub's allowance is kept for pages you open": "GitHub 한도는 직접 여는 페이지를 위해 남겨 둡니다",
  "GitHub's limit for this hour is used up": "이번 시간의 GitHub 한도를 모두 썼습니다",
  "Sign in to GitHub": "GitHub에 로그인",
  "Signing in to GitHub raises it from 60 to 5,000 an hour.": "GitHub에 로그인하면 시간당 60회에서 5,000회로 늘어납니다.",
  "{} asked Crumpet Store to wait": "{}에서 Crumpet Store에 기다려 달라고 했습니다",
  "{} min": "{}분",
  "{} h {} min": "{}시간 {}분",
- "{} hours": "{}시간"
+ "{} hours": "{}시간",
+ "{n} review": [
+  "리뷰 {n}개"
+ ]
 }

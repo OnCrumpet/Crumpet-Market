@@ -455,7 +455,13 @@ impl App {
             popularity: l(popularity),
             initials: initials(&app.name).into(),
             installed,
-            rating_count: l(rating.map(|r| ratings_text(r.count)).unwrap_or_default()),
+            rating_count: l(rating
+                .map(|r| match app.id.source {
+                    // Steam's figure is of reviews, each a yes or a no.
+                    SourceKind::Steam => crate::text::counted(r.count as u64, "{n} review", "{n} reviews"),
+                    _ => ratings_text(r.count),
+                })
+                .unwrap_or_default()),
             rating_spread: rating.map(spread_shares).unwrap_or_default(),
             // A forge counts the files of the releases it listed; Flathub counts every install.
             // What the figure counts: every install there has been, or the files of
@@ -470,6 +476,8 @@ impl App {
             was: was.into(),
             controls: l(controls),
             headline: if not_here { l(crumpet_fetch::catalog::NOT_HERE) } else { l(headline) },
+            rating_mark: if not_here { SharedString::new() } else { rating_mark(app.id.source, rating.as_ref()) },
+            rating_said: if not_here { SharedString::new() } else { rating_said(app.id.source, rating.as_ref()) },
             rating: if not_here { SharedString::new() } else { rating_stars },
             verified: app.verified,
             alert: l(alert),
@@ -528,6 +536,8 @@ impl App {
             installed: true,
             rating: SharedString::new(),
             rating_count: SharedString::new(),
+            rating_mark: SharedString::new(),
+            rating_said: SharedString::new(),
             rating_spread: ModelRc::default(),
             downloads: SharedString::new(),
             downloads_note: SharedString::new(),
@@ -590,6 +600,8 @@ impl App {
             installed: installed.is_some(),
             rating: SharedString::new(),
             rating_count: SharedString::new(),
+            rating_mark: SharedString::new(),
+            rating_said: SharedString::new(),
             rating_spread: ModelRc::default(),
             downloads: SharedString::new(),
             downloads_note: SharedString::new(),
@@ -650,6 +662,27 @@ pub(crate) fn fit_code(app: &AppSummary, device: crumpet_fetch::platform::FormFa
         Some(crumpet_fetch::model::Fit::Desk) => 3,
         Some(crumpet_fetch::model::Fit::Phone) => 4,
     }
+}
+
+/// A rating as one figure, in its source's terms: stars, or for Steam the share of
+/// players who recommend it (Steam has no stars: its "4.4" was made from 88%).
+pub(crate) fn rating_mark(source: SourceKind, rating: Option<&crumpet_fetch::model::Rating>) -> SharedString {
+    match (source, rating) {
+        (_, None) => SharedString::new(),
+        (SourceKind::Steam, Some(rating)) => format!("{}%", (rating.stars * 20.0).round() as u32).into(),
+        (_, Some(rating)) => format!("★ {}", crumpet_fetch::ratings::stars_text(*rating)).into(),
+    }
+}
+
+/// The same with how many said so: "★ 4.2 · 1.2k ratings", "87% · 139k reviews".
+pub(crate) fn rating_said(source: SourceKind, rating: Option<&crumpet_fetch::model::Rating>) -> SharedString {
+    let Some(rating) = rating else { return SharedString::new() };
+    let mark = rating_mark(source, Some(rating));
+    let count = match source {
+        SourceKind::Steam => crate::text::counted(rating.count as u64, "{n} review", "{n} reviews"),
+        _ => crate::text::ratings_text(rating.count),
+    };
+    format!("{mark} · {}", l(count)).into()
 }
 
 #[cfg(test)]

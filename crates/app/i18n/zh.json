@@ -1137,7 +1137,6 @@
  "winget package": "winget 软件包",
  "yesterday": "昨天",
  "zypper repositories": "zypper 仓库",
- "{0} from {1}": "{0}，来自 {1}",
  "{0} of {1}": "{0}/{1}",
  "{0} on {1}": "{1} 上的 {0}",
  "{0} out of 5, from {1}": "{0} 分（满分 5 分），来自 {1}",
@@ -2776,12 +2775,14 @@
  "Popular on GitHub: Web browsers": "GitHub 热门：网页浏览器",
  "Apps from GitHub can't be looked up until {}.": "在 {} 之前无法查询来自 GitHub 的应用。",
  "Apps from {} can't be looked up until {}.": "在 {} 之前无法查询来自 {} 的应用。",
- "GitHub's allowance is kept for pages you open": "GitHub 的额度留给你打开的页面",
  "GitHub's limit for this hour is used up": "GitHub 本小时的额度已用完",
  "Sign in to GitHub": "登录 GitHub",
  "Signing in to GitHub raises it from 60 to 5,000 an hour.": "登录 GitHub 可将额度从每小时 60 次提高到 5,000 次。",
  "{} asked Crumpet Store to wait": "{} 请 Crumpet Store 稍候",
  "{} min": "{} 分钟",
  "{} h {} min": "{} 小时 {} 分钟",
- "{} hours": "{} 小时"
+ "{} hours": "{} 小时",
+ "{n} review": [
+  "{n} 篇评测"
+ ]
 }

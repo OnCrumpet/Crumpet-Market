@@ -1070,7 +1070,7 @@ component Figures inherits HorizontalLayout {
     // The size of the download, where there is one to say.
     in property <string> size;
     alignment: start;
-    if Store.app.rating != "" : StatCell { value: "★ " + Store.app.rating; caption: Store.app.rating-count; }
+    if Store.app.rating != "" : StatCell { value: Store.app.rating-mark; caption: Store.app.rating-count; }
     if Store.app.price != "" : StatCell { value: Store.app.price; caption: Store.app.was != "" ? (Store.app.discount != "" ? Store.app.discount + "  ·  " : "") + @tr("was {}", Store.app.was) : @tr("on {}", Store.app.source); }
     if Store.app.downloads != "" : StatCell { value: Store.app.downloads; caption: Store.app.downloads-note; }
     if Store.app.popularity != "" : StatCell { value: Store.app.popularity; caption: @tr("on {}", Store.app.source); }
@@ -2923,7 +2923,7 @@ export component DetailsBody inherits Rectangle {
                 // average says little until you see how many people it is an average of.
                 if Store.app.rating-spread.length > 0 : RatingSummary { }
                 if Store.app.rating-spread.length == 0 && Store.app.rating != "" : Text {
-                    text: "★ " + Store.app.rating + "  ·  " + Store.app.rating-count;
+                    text: Store.app.rating-said;
                     color: Theme.text-dim;
                     font-size: Theme.text-small;
                 }

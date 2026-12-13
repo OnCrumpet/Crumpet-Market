@@ -727,6 +727,8 @@ impl App {
                                 );
                             }
                         }
+                                        rating_mark: fresh.rating_mark,
+                                        rating_said: fresh.rating_said,
                     }
                     let mut shots = shots.into_iter().map(slint::Image::from_rgba8);
                     let look = crate::PickLook {

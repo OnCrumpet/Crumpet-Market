@@ -1137,7 +1137,6 @@
  "winget package": "winget パッケージ",
  "yesterday": "昨日",
  "zypper repositories": "zypper リポジトリ",
- "{0} from {1}": "{0}（{1} より）",
  "{0} of {1}": "{0} / {1}",
  "{0} on {1}": "{0}（{1}）",
  "{0} out of 5, from {1}": "5 点満点中 {0}（{1} より）",
@@ -2776,12 +2775,14 @@
  "Popular on GitHub: Web browsers": "GitHub で人気：ウェブブラウザー",
  "Apps from GitHub can't be looked up until {}.": "{} まで GitHub のアプリを調べられません。",
  "Apps from {} can't be looked up until {}.": "{} のアプリは {} まで調べられません。",
- "GitHub's allowance is kept for pages you open": "GitHub の上限は開くページのために取っておきます",
  "GitHub's limit for this hour is used up": "GitHub のこの1時間の上限に達しました",
  "Sign in to GitHub": "GitHub にサインイン",
  "Signing in to GitHub raises it from 60 to 5,000 an hour.": "GitHub にサインインすると、1時間あたり 60 回から 5,000 回に増えます。",
  "{} asked Crumpet Store to wait": "{} が Crumpet Store に待つよう求めました",
  "{} min": "{} 分",
  "{} h {} min": "{} 時間 {} 分",
- "{} hours": "{} 時間"
+ "{} hours": "{} 時間",
+ "{n} review": [
+  "レビュー {n} 件"
+ ]
 }

@@ -5133,10 +5133,6 @@ msgctxt "TvShell"
 msgid "you have it"
 msgstr "у вас есть"
 
-msgctxt "TvShell"
-msgid "{0} from {1}"
-msgstr "{0} ({1})"
-
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0} из {1}"

@@ -904,26 +904,27 @@ fn a_page_opens_on_a_source_that_installs_here() {
     use crumpet_fetch::model::{AppId, AppSummary};
     for shell in [Shell::Desktop, Shell::Tv] {
         let s = start("linux-x64-arch", shell);
-        // Winspect is made for Windows only (and Windows programs are not offered on
-        // this device); known here as the same as Tidewave, which runs here.
-        let windows = AppSummary::new(AppId::parse("github:winspect/winspect").unwrap(), "Winspect");
-        let here = AppSummary::new(AppId::parse("github:tidewave/tidewave").unwrap(), "Tidewave");
+        // Fern Launcher is made for Android only; known here as the same as
+        // Glacier, which runs here. (Two that no other test opens: what is known to
+        // be one app is known to the whole run.)
+        let windows = AppSummary::new(AppId::parse("github:openfern/fern-launcher").unwrap(), "Fern Launcher");
+        let here = AppSummary::new(AppId::parse("github:glacier-tools/glacier").unwrap(), "Glacier");
         crumpet_fetch::merge::remember([&windows, &here]);
-        s.app.open(&s.ui, "github:winspect/winspect");
-        assert_eq!(s.store().get_app().id, "github:tidewave/tidewave", "{shell:?}: on to the one that installs");
+        s.app.open(&s.ui, "github:openfern/fern-launcher");
+        assert_eq!(s.store().get_app().id, "github:glacier-tools/glacier", "{shell:?}: on to the one that installs");
         let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_tabs().iter().collect();
         let ids: Vec<&str> = tabs.iter().map(|tab| tab.id.as_str()).collect();
         assert_eq!(
             ids,
-            ["github:tidewave/tidewave", "github:winspect/winspect"],
+            ["github:glacier-tools/glacier", "github:openfern/fern-launcher"],
             "{shell:?}: the one with nothing last"
         );
         assert_eq!(tabs[1].why_mark, 2, "{shell:?}: {}", tabs[1].why);
         // Chosen by the person: shown, saying it has nothing here.
-        s.store().invoke_switch_source("github:winspect/winspect".into());
-        assert_eq!(s.store().get_app().id, "github:winspect/winspect", "{shell:?}: the person's choice stands");
+        s.store().invoke_switch_source("github:openfern/fern-launcher".into());
+        assert_eq!(s.store().get_app().id, "github:openfern/fern-launcher", "{shell:?}: the person's choice stands");
         // Opened again from anywhere: the one that installs, straight away.
-        s.app.open(&s.ui, "github:winspect/winspect");
-        assert_eq!(s.store().get_app().id, "github:tidewave/tidewave", "{shell:?}");
+        s.app.open(&s.ui, "github:openfern/fern-launcher");
+        assert_eq!(s.store().get_app().id, "github:glacier-tools/glacier", "{shell:?}");
     }
 }

@@ -4,6 +4,11 @@
 export enum Shell { desktop, mobile, tv }
 
 export struct AppCard {
+    // Its rating as a figure ("★ 4.2"), and in a line with how many said so ("★ 4.2 ·
+    // 1.2k ratings"), each in its source's own terms: Steam's is the share who
+    // recommend it ("87%", "87% · 139k reviews"), never stars made from that.
+    rating-mark: string,
+    rating-said: string,
     // Where `summary` is the short form a tile has room for (how long a game was
     // played), the whole of it, for the preview above a TV's rows. Else "".
     whole: string,

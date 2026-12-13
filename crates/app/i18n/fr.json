@@ -1140,7 +1140,6 @@
  "winget package": "paquet winget",
  "yesterday": "hier",
  "zypper repositories": "dépôts zypper",
- "{0} from {1}": "{0} ({1})",
  "{0} of {1}": "{0} sur {1}",
  "{0} on {1}": "{0} sur {1}",
  "{0} out of 5, from {1}": "{0} sur 5 ({1})",
@@ -2817,12 +2816,15 @@
  "Popular on GitHub: Web browsers": "Populaires sur GitHub : Navigateurs web",
  "Apps from GitHub can't be looked up until {}.": "Les apps de GitHub ne peuvent pas être consultées avant {}.",
  "Apps from {} can't be looked up until {}.": "Les apps de {} ne peuvent pas être consultées avant {}.",
- "GitHub's allowance is kept for pages you open": "Le quota de GitHub est gardé pour les pages que vous ouvrez",
  "GitHub's limit for this hour is used up": "La limite de GitHub pour cette heure est atteinte",
  "Sign in to GitHub": "Se connecter à GitHub",
  "Signing in to GitHub raises it from 60 to 5,000 an hour.": "Se connecter à GitHub la fait passer de 60 à 5 000 par heure.",
  "{} asked Crumpet Store to wait": "{} a demandé à Crumpet Store de patienter",
  "{} min": "{} min",
  "{} h {} min": "{} h {} min",
- "{} hours": "{} heures"
+ "{} hours": "{} heures",
+ "{n} review": [
+  "{n} avis",
+  "{n} avis"
+ ]
 }

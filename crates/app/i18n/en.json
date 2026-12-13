@@ -883,7 +883,6 @@
   "was {}",
   "what is new",
   "you have it",
-  "{0} from {1}",
   "{0} of {1}",
   "{0} on {1}",
   "{0} out of 5, from {1}",
@@ -1011,6 +1010,10 @@
   [
    "{n} recommendation",
    "{n} recommendations"
+  ],
+  [
+   "{n} review",
+   "{n} reviews"
   ],
   [
    "{n} risk",
@@ -1591,7 +1594,6 @@
   "GitHub has no build record for it.",
   "GitHub website",
   "GitHub would not sign in: {}",
-  "GitHub's allowance is kept for pages you open",
   "GitHub's answer could not be read.",
   "GitHub's answer was not in the expected form",
   "GitHub's app, built for Linux by volunteers",

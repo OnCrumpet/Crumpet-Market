@@ -5142,10 +5142,6 @@ msgctxt "TvShell"
 msgid "you have it"
 msgstr "لديك"
 
-msgctxt "TvShell"
-msgid "{0} from {1}"
-msgstr "{0} من {1}"
-
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0} من {1}"

@@ -5127,10 +5127,6 @@ msgctxt "TvShell"
 msgid "you have it"
 msgstr "你已拥有"
 
-msgctxt "TvShell"
-msgid "{0} from {1}"
-msgstr "{0}，来自 {1}"
-
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0}/{1}"

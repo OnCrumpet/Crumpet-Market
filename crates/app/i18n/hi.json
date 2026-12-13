@@ -1140,7 +1140,6 @@
  "winget package": "winget पैकेज",
  "yesterday": "कल",
  "zypper repositories": "zypper रिपॉज़िटरी",
- "{0} from {1}": "{1} से {0}",
  "{0} of {1}": "{1} में से {0}",
  "{0} on {1}": "{1} पर {0}",
  "{0} out of 5, from {1}": "5 में से {0}, {1} से",
@@ -2817,12 +2816,15 @@
  "Popular on GitHub: Web browsers": "GitHub पर लोकप्रिय: वेब ब्राउज़र",
  "Apps from GitHub can't be looked up until {}.": "GitHub के ऐप {} तक नहीं देखे जा सकते।",
  "Apps from {} can't be looked up until {}.": "{} के ऐप {} तक नहीं देखे जा सकते।",
- "GitHub's allowance is kept for pages you open": "GitHub की सीमा उन पेजों के लिए बचाकर रखी है जिन्हें आप खोलते हैं",
  "GitHub's limit for this hour is used up": "इस घंटे की GitHub की सीमा पूरी हो गई",
  "Sign in to GitHub": "GitHub में साइन इन करें",
  "Signing in to GitHub raises it from 60 to 5,000 an hour.": "GitHub में साइन इन करने से यह 60 से बढ़कर 5,000 प्रति घंटा हो जाती है।",
  "{} asked Crumpet Store to wait": "{} ने Crumpet Store से रुकने को कहा",
  "{} min": "{} मिनट",
  "{} h {} min": "{} घं {} मि",
- "{} hours": "{} घंटे"
+ "{} hours": "{} घंटे",
+ "{n} review": [
+  "{n} समीक्षा",
+  "{n} समीक्षाएँ"
+ ]
 }
