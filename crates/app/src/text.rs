@@ -53,6 +53,8 @@ pub(crate) fn plain_about(markdown: &str) -> String {
     const LIMIT: usize = 900;
     let mut kept = Vec::new();
     let (mut in_code, mut title_dropped) = (false, false);
+    // The project's name, from its title, for a heading that only says it again.
+    let mut name = String::new();
     for line in markdown.lines() {
         let start = line.trim_start();
         if start.starts_with("```") || start.starts_with("~~~") {
@@ -64,6 +66,18 @@ pub(crate) fn plain_about(markdown: &str) -> String {
         }
         if !title_dropped && start.starts_with("# ") {
             title_dropped = true;
+            name = start[2..].trim().to_string();
+            continue;
+        }
+        // A title set in HTML, to be centred: `<h1 align="center">Bottles</h1>`.
+        if !title_dropped && start.to_ascii_lowercase().starts_with("<h1") {
+            title_dropped = true;
+            name = without_tags(start).trim().to_string();
+            continue;
+        }
+        // A heading that only names the section it is shown in ("About", "What is
+        // LocalSend?") or the app again.
+        if start.starts_with('#') && repeats_section(start.trim_start_matches('#'), &name) {
             continue;
         }
         // A reference's address, written once for the badges that use it:
@@ -75,10 +89,34 @@ pub(crate) fn plain_about(markdown: &str) -> String {
         // languages ("English (Default) • 中文"), a table of its contents: the
         // README's own furniture, not what the app is. Its words alone read as
         // leftovers ("English (Default) •").
-        if link_row(start) {
+        if link_row(start) || html_link_row(start) {
             continue;
         }
         kept.push(line);
+    }
+    // A heading whose section is left empty (a table of contents' "Index"): no
+    // words of its own before the next heading of its rank or higher.
+    let rank = |line: &str| {
+        let start = line.trim_start();
+        let hashes = start.chars().take_while(|c| *c == '#').count();
+        (hashes > 0 && start[hashes..].starts_with(' ')).then_some(hashes)
+    };
+    // Again until none is left: a heading's section may have held only a heading
+    // that is now gone.
+    let mut kept: Vec<&str> = kept;
+    loop {
+        let before = kept.len();
+        kept = (0..kept.len())
+            .filter(|&i| {
+                let Some(own) = rank(kept[i]) else { return true };
+                let next = kept[i + 1..].iter().find(|line| !line.trim().is_empty());
+                next.is_some_and(|line| rank(line).is_none_or(|other| other > own))
+            })
+            .map(|i| kept[i])
+            .collect();
+        if kept.len() == before {
+            break;
+        }
     }
     let kept: Vec<String> = kept.iter().map(|line| without_reference_badges(line)).collect();
     let text = plain_notes(&kept.join("\n"));
@@ -136,6 +174,53 @@ fn link_row(line: &str) -> bool {
         rest = &after[end..];
     }
     links >= 2 || links == 1 && inward
+}
+
+/// Is this line only links written in HTML (`<a href="…">Documentation</a> ·`), one
+/// or more, with nothing between them but separators and other tags? A README
+/// centred in HTML writes its row of links that way, a link to a line.
+fn html_link_row(line: &str) -> bool {
+    let (mut links, mut rest, mut left) = (0, line, String::new());
+    loop {
+        let lower = rest.to_ascii_lowercase();
+        let Some(open) = lower.find("<a ") else { break };
+        let Some(close) = lower[open..].find("</a>") else { return false };
+        left.push_str(&rest[..open]);
+        rest = &rest[open + close + 4..];
+        links += 1;
+    }
+    left.push_str(rest);
+    links > 0 && between(&without_tags(&left))
+}
+
+/// Text without its HTML tags.
+fn without_tags(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(open) = rest.find('<') {
+        out.push_str(&rest[..open]);
+        match rest[open..].find('>') {
+            Some(close) => rest = &rest[open + close + 1..],
+            None => {
+                rest = &rest[open..];
+                break;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Does this heading only name the section it is shown in, or the app (`name`)?
+fn repeats_section(heading: &str, name: &str) -> bool {
+    let said = heading.trim().trim_end_matches([':', '?', '!', '.']).trim().to_lowercase();
+    let name = name.trim().to_lowercase();
+    let it = |rest: &str| rest == "it" || !name.is_empty() && rest == name;
+    matches!(said.as_str(), "about" | "description" | "overview" | "introduction")
+        || said.strip_prefix("what is ").is_some_and(it)
+        || said.strip_prefix("what's ").is_some_and(it)
+        || said.strip_prefix("about ").is_some_and(it)
+        || !name.is_empty() && said == name
 }
 
 /// Is this only what stands between links in a row of them: spaces and separators?
@@ -440,6 +525,31 @@ mod tests {
         assert_eq!(said.trim(), "LocalSend is a free app to share files nearby.\n\nWebsite", "{said:?}");
         assert!(link_row("[English](README.md) | [Deutsch](README.de.md)"));
         assert!(!link_row("See [the guide](docs/guide.md) to start."));
+    }
+
+    /// Bottles' README, centred in HTML: its title, badges and row of links are left
+    /// out, and its own words kept.
+    #[test]
+    fn html_rows_of_links_are_left_out_of_what_an_app_is() {
+        let readme = "<div align=\"center\">\n  <img src=\"https://example.com/icon.svg\" width=\"64\">\n  <h1 align=\"center\">Bottles</h1>\n  <p align=\"center\">Run Windows Software on Linux</p>\n</div>\n\n<div align=\"center\">\n  <a href=\"https://flathub.org/apps/com.usebottles.bottles\"><img alt=\"Flathub\" src=\"https://img.shields.io/x\" /></a>\n  <br>\n  <hr />\n  <a href=\"https://docs.usebottles.com\">Documentation</a> ·\n  <a href=\"https://discord.gg/x\">Discord</a>\n</div>\n\n<p align=\"center\"><a href=\"https://a\">Website</a> | <a href=\"https://b\">Docs</a></p>\n\n## What is Bottles?\n\nBottles runs Windows software.\n";
+        let said = plain_about(readme);
+        assert!(!said.contains("Documentation") && !said.contains("Website") && !said.contains("Docs"), "{said:?}");
+        assert!(!said.contains("What is"), "{said:?}");
+        assert!(
+            said.contains("Run Windows Software on Linux") && said.contains("Bottles runs Windows software."),
+            "{said:?}"
+        );
+    }
+
+    /// A heading that only names the section, or the app, is left out; one whose
+    /// section was all left out (a table of contents) too; others stay.
+    #[test]
+    fn headings_that_say_nothing_are_left_out() {
+        let readme = "# LocalSend\n\n## About\n\nShares files.\n\n## Notice\n\n### Index\n\n- [About](#about)\n- [Download](#download)\n\n## Features\n\nFast.\n";
+        assert_eq!(plain_about(readme).trim(), "Shares files.\n\nFeatures\n\nFast.");
+        assert!(repeats_section(" What is LocalSend?", "LocalSend"));
+        assert!(repeats_section(" localsend", "LocalSend"));
+        assert!(!repeats_section(" Features", "LocalSend"));
     }
 
     #[test]
