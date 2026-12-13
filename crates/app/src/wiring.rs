@@ -388,7 +388,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // The store's own picture, kept under its own app's name before anything is drawn.
     if let Some(own) = &app.store_app {
         let picture = own_icon();
-        OWN_PICTURE.with(|kept| *kept.borrow_mut() = Some((crumpet_fetch::icons::app_key(own), picture)));
+        OWN_PICTURE.with(|kept| *kept.borrow_mut() = Some((own.clone(), picture)));
     }
     app.note_self(&ui);
     app.say_how_settings_opened(&ui, &opened);

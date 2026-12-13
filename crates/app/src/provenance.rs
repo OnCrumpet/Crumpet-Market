@@ -20,8 +20,15 @@ use sigstore_verify::{verify, VerificationPolicy};
 /// Who may have built it: this workflow, in the store's own repository, run from
 /// `main` or from a version's tag (`refs/heads/main`, `refs/tags/v0.6.0`). Only where
 /// the repository is now: a repository someone made under Crumpet Store's old name could not
-/// pass for it.
-const WORKFLOWS: [&str; 1] = ["https://github.com/OnCrumpet/Crumpet-Store/.github/workflows/release.yml@refs/"]; // (not shown)
+/// pass for it. And where it is to be: the repository is to be renamed Crumpet-Market,
+/// and a release built there names that repository in its signature. GitHub sends a
+/// request for the old name on to the new one, but the name signed into a release is
+/// the name it was built under, so without this a copy from before the rename would
+/// refuse every release after it.
+const WORKFLOWS: [&str; 2] = [
+    "https://github.com/OnCrumpet/Crumpet-Store/.github/workflows/release.yml@refs/", // (not shown)
+    "https://github.com/OnCrumpet/Crumpet-Market/.github/workflows/release.yml@refs/", // (not shown)
+];
 
 /// The service that vouches for which workflow ran: GitHub Actions' own.
 const ISSUER: &str = "https://token.actions.githubusercontent.com"; // (not shown)

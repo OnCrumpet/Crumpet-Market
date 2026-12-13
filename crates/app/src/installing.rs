@@ -556,7 +556,7 @@ impl App {
                     // download is then held to that file's checksum.
                     #[cfg(target_os = "linux")]
                     if app.real_device
-                        && app.store_app.as_ref().is_some_and(|own| own.to_string().eq_ignore_ascii_case(&log_id.to_string()))
+                        && crate::updates::is_own(app.store_app.as_ref(), &log_id.to_string())
                     {
                         crate::provenance::check(
                             http.as_ref(),
@@ -711,7 +711,7 @@ impl App {
                         };
                         let id = details.summary.id.to_string();
                         let before = app.state().installed(&id).cloned();
-                        let is_bilby = app.store_app.as_ref().is_some_and(|own| own.to_string().eq_ignore_ascii_case(&id));
+                        let is_bilby = crate::updates::is_own(app.store_app.as_ref(), &id);
                         // An app found on the computer gets its new version where the person
                         // keeps it: the file is moved there now (never Crumpet Store's own update).
                         let kept_at = if is_bilby { None } else { app.written_over_found(&id, &outcome) };

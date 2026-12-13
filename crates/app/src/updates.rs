@@ -469,7 +469,10 @@ impl App {
         let misnamed = |app: &InstalledApp| {
             matches!(app.name.as_str(), "Bilby" | "Crumpet Store") // (not shown)
                 && !app.id.eq_ignore_ascii_case(&own_id)
-                && AppId::parse(&app.id).is_some_and(|id| id.source.is_forge() && !id.key.ends_with("/Bilby") && !id.key.ends_with("/Crumpet-Store"))
+                && AppId::parse(&app.id).is_some_and(|id| {
+                    id.source.is_forge()
+                        && !["/Bilby", "/Crumpet-Store", "/Crumpet-Market"].iter().any(|name| id.key.ends_with(name)) // (not shown)
+                })
         };
         let renamed: Vec<InstalledApp> =
             self.state.lock().unwrap().library.iter().filter(|a| misnamed(a)).cloned().collect();
@@ -689,6 +692,26 @@ fn show_store_update(ui: &AppWindow, version: String) {
     ui.global::<Store>().set_store_update(version.into());
 }
 
+/// The names the store's own repository goes by: the one it has, and the one it is to
+/// have.
+const OWN_NAMES: [&str; 2] = ["/Crumpet-Store", "/Crumpet-Market"]; // (not shown)
+
+/// Is `id` the store's own listing, `own`? Under either of its repository's names. The
+/// repository is to be renamed Crumpet-Market, and GitHub answers a request for a
+/// renamed repository under its new name: asked for `OnCrumpet/Crumpet-Store`, the
+/// listing then comes back as `OnCrumpet/Crumpet-Market`, while `own` and the
+/// library's record of the store still give the old name. Without this, the store
+/// would stop knowing its own listing: it would lose its own picture and its place
+/// among the installed apps, and its own update would not be held to its signed
+/// build record.
+pub(crate) fn is_own(own: Option<&AppId>, id: &str) -> bool {
+    let Some(own) = own.map(AppId::to_string) else { return false };
+    match OWN_NAMES.iter().find_map(|name| own.strip_suffix(name)) {
+        Some(base) => OWN_NAMES.iter().any(|name| id.eq_ignore_ascii_case(&format!("{base}{name}"))),
+        None => id.eq_ignore_ascii_case(&own),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     /// A newer copy that ends at once with an error did not take over, and that is
@@ -716,5 +739,20 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&note).unwrap(), broken.to_string_lossy());
         assert!(!super::hand_over_to(&root.join("not-there"), &dirs));
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// The store knows its own listing under its repository's new name as well.
+    #[test]
+    fn the_stores_listing_is_its_own_under_either_name() {
+        let own = super::AppId::new(super::SourceKind::GitHub, "OnCrumpet/Crumpet-Store");
+        assert!(super::is_own(Some(&own), "github:OnCrumpet/Crumpet-Store"));
+        assert!(super::is_own(Some(&own), "github:OnCrumpet/Crumpet-Market"));
+        assert!(super::is_own(Some(&own), "github:oncrumpet/crumpet-market"));
+        assert!(!super::is_own(Some(&own), "github:someone/Crumpet-Market"));
+        assert!(!super::is_own(Some(&own), "github:OnCrumpet/Crumpet-Browser"));
+        assert!(!super::is_own(None, "github:OnCrumpet/Crumpet-Store"));
+        let stand_in = super::AppId::new(super::SourceKind::GitHub, "demo/store");
+        assert!(super::is_own(Some(&stand_in), "github:demo/store"));
+        assert!(!super::is_own(Some(&stand_in), "github:demo/Crumpet-Market"));
     }
 }

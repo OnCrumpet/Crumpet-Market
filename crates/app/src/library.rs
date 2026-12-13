@@ -195,7 +195,7 @@ impl App {
     pub(crate) fn launchable(&self, id: &str) -> Option<PathBuf> {
         // The store itself is already open. Only a newer copy just placed can be
         // "opened": that restarts into it.
-        if self.store_app.as_ref().is_some_and(|own| own.to_string().eq_ignore_ascii_case(id)) {
+        if crate::updates::is_own(self.store_app.as_ref(), id) {
             return self.self_new.lock().unwrap().clone();
         }
         let state = self.state.lock().unwrap();
@@ -302,7 +302,7 @@ impl App {
         let Some((id, path)) = self.to_start(page.id.as_str(), page.name.as_str()) else { return };
         // The store's own newer copy: start it and leave, so the person is in the new
         // version at once.
-        if self.store_app.as_ref().is_some_and(|own| own.to_string().eq_ignore_ascii_case(&id)) {
+        if crate::updates::is_own(self.store_app.as_ref(), &id) {
             self.restart_into_new(ui);
             return;
         }
@@ -1884,7 +1884,7 @@ impl App {
     }
 
     pub fn remove_from_library(self: &Arc<Self>, ui: &AppWindow, id: &str) {
-        if self.store_app.as_ref().is_some_and(|own| own.to_string().eq_ignore_ascii_case(id)) {
+        if crate::updates::is_own(self.store_app.as_ref(), id) {
             self.toast(ui, "That is Crumpet Store itself, which you are using. To remove it, delete its file.", true);
             return;
         }

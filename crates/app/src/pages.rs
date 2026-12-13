@@ -1210,7 +1210,7 @@ impl App {
         let mut needed = None;
         // The store's own page: it is running, so its kind of file starts here. It is
         // never unpacked or given a requirement on the way to updating itself.
-        let own_page = self.store_app.as_ref().is_some_and(|own| own.to_string().eq_ignore_ascii_case(&id));
+        let own_page = crate::updates::is_own(self.store_app.as_ref(), &id);
         // Installed here as something other than an AppImage (its Flatpak, or already
         // unpacked): what runs needs no FUSE, so there is nothing to say about it.
         let mut another_kind = false;

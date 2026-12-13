@@ -487,9 +487,11 @@ pub(crate) fn picture_at(id: &str, drawn: Drawn) -> slint::Image {
     let own = crumpet_fetch::icons::app_key(&id);
     // The store's own picture is the one it carries, wherever it is shown: not its
     // owner's picture from GitHub, nor a logo that happens to arrive later.
-    if let Some(picture) =
-        OWN_PICTURE.with(|kept| kept.borrow().as_ref().filter(|(key, _)| *key == own).map(|(_, p)| p.clone()))
-    {
+    // (Under either name its repository goes by: see `updates::is_own`.)
+    let named = id.to_string();
+    if let Some(picture) = OWN_PICTURE.with(|kept| {
+        kept.borrow().as_ref().filter(|(store, _)| crate::updates::is_own(Some(store), &named)).map(|(_, p)| p.clone())
+    }) {
         return picture;
     }
     let found = PICTURES.with(|p| {
@@ -632,8 +634,8 @@ pub(crate) fn code_image(text: &str) -> slint::Image {
 }
 
 thread_local! {
-    /// The store's own picture, decoded once, under the name its own app goes by.
-    pub(crate) static OWN_PICTURE: RefCell<Option<(String, slint::Image)>> = const { RefCell::new(None) };
+    /// The store's own picture, decoded once, with the app it is the picture of.
+    pub(crate) static OWN_PICTURE: RefCell<Option<(AppId, slint::Image)>> = const { RefCell::new(None) };
 }
 
 /// The store's own picture, for wherever the store itself is shown.
@@ -1200,10 +1202,10 @@ impl App {
     /// for each handful of pictures.
     pub(crate) fn repaint_pictures(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
-        let own = self.store_app.as_ref().map(|id| id.to_string());
+        let own = self.store_app.clone();
         // The store's own tile keeps the picture it was built with.
         let fresh = |card: &AppCard| -> Option<slint::Image> {
-            if own.as_ref().is_some_and(|own| own.eq_ignore_ascii_case(card.id.as_str())) {
+            if crate::updates::is_own(own.as_ref(), card.id.as_str()) {
                 return None;
             }
             // Something for adults keeps its logo covered in a list.
@@ -1225,7 +1227,7 @@ impl App {
         // The cards shown large: the open page's, the day's picks, and a row of one
         // app drawn as a banner (a big new version, a pick between the rows).
         let large = |card: &AppCard| {
-            let own_card = own.as_ref().is_some_and(|own| own.eq_ignore_ascii_case(card.id.as_str()));
+            let own_card = crate::updates::is_own(own.as_ref(), card.id.as_str());
             let icon = large_picture_for(&card.id);
             (!own_card && icon.size().width > 0 && icon != card.icon).then_some(icon)
         };

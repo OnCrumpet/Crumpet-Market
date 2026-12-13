@@ -336,7 +336,7 @@ impl App {
         let discount = sale.filter(|d| d.percent > 0).map(|d| format!("−{}%", d.percent)).unwrap_or_default();
         let was = sale.map(|d| d.was.clone()).unwrap_or_default();
         // The store itself and Crumpet Browser are made to be driven from the sofa.
-        let made_for_it = self.store_app.as_ref().is_some_and(|own| own == &app.id)
+        let made_for_it = crate::updates::is_own(self.store_app.as_ref(), &app.id.to_string())
             || (app.id.source == SourceKind::GitHub
                 && app.id.key.eq_ignore_ascii_case(crumpet_fetch::source::web::BROWSER));
         let controls = match (app.controls.remote || made_for_it, app.controls.gamepad || made_for_it) {
@@ -530,7 +530,7 @@ impl App {
             initials: initials(&app.name).into(),
             tint: tint_for(&app.id),
             tinted: false,
-            icon: if self.store_app.as_ref().is_some_and(|own| own.to_string().eq_ignore_ascii_case(&app.id)) {
+            icon: if crate::updates::is_own(self.store_app.as_ref(), &app.id) {
                 own_icon()
             } else {
                 picture_for(&app.id)
