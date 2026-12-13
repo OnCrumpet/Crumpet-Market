@@ -71,6 +71,13 @@ pub(crate) fn plain_about(markdown: &str) -> String {
         if reference_definition(start) {
             continue;
         }
+        // A row of links ("Homepage • Discord • GitHub"), a choice of the README's
+        // languages ("English (Default) • 中文"), a table of its contents: the
+        // README's own furniture, not what the app is. Its words alone read as
+        // leftovers ("English (Default) •").
+        if link_row(start) {
+            continue;
+        }
         kept.push(line);
     }
     let kept: Vec<String> = kept.iter().map(|line| without_reference_badges(line)).collect();
@@ -82,6 +89,58 @@ pub(crate) fn plain_about(markdown: &str) -> String {
     let cut: String = text.chars().take(LIMIT).collect();
     let end = cut.rfind('\n').filter(|&i| i > LIMIT / 2).unwrap_or(cut.len());
     format!("{}\n…", cut[..end].trim_end())
+}
+
+/// Is this line only links, with nothing between them but separators: two or more
+/// (`[Homepage][homepage] • [Discord](https://…)`), or one that leads elsewhere in
+/// the README or to another of its files (`- [About](#about)`, `[中文](README_ZH.md)`)?
+fn link_row(line: &str) -> bool {
+    let line = line.trim();
+    let line = ["- ", "* ", "+ "].iter().find_map(|mark| line.strip_prefix(mark)).unwrap_or(line);
+    let (mut links, mut inward, mut rest) = (0, false, line);
+    while !rest.is_empty() {
+        let Some(open) = rest.find('[') else {
+            return between(rest) && (links >= 2 || links == 1 && inward);
+        };
+        if !between(&rest[..open]) {
+            return false;
+        }
+        // Its text, which may hold a picture of its own (`[![logo](…)](…)`).
+        let mut depth = 0;
+        let Some(close) = rest[open..].char_indices().find_map(|(i, c)| {
+            depth += match c {
+                '[' => 1,
+                ']' => -1,
+                _ => 0,
+            };
+            (depth == 0).then_some(open + i)
+        }) else {
+            return false;
+        };
+        let after = &rest[close + 1..];
+        let (target, end) = match after.chars().next() {
+            Some('(') => match after.find(')') {
+                Some(end) => (&after[1..end], end + 1),
+                None => return false,
+            },
+            Some('[') => match after.find(']') {
+                Some(end) => ("", end + 1),
+                None => return false,
+            },
+            _ => return false,
+        };
+        links += 1;
+        let target = target.split_whitespace().next().unwrap_or_default();
+        inward |= target.starts_with('#')
+            || target.to_ascii_lowercase().split(['#', '?']).next().is_some_and(|path| path.ends_with(".md"));
+        rest = &after[end..];
+    }
+    links >= 2 || links == 1 && inward
+}
+
+/// Is this only what stands between links in a row of them: spaces and separators?
+fn between(text: &str) -> bool {
+    text.chars().all(|c| c.is_whitespace() || "•·|/,-–—:".contains(c))
 }
 
 /// Is this line a Markdown reference's definition, `[name]: address`?
@@ -370,6 +429,17 @@ mod tests {
         let readme = "# LocalSend\n\n[![CI status][ci-badge]][ci-workflow]\n[![Translation status][weblate-badge]][weblate-url]\n\nLocalSend is a free app to [share files][docs] with devices nearby.\n\n![logo][logo]\n\n[ci-badge]: https://github.com/localsend/localsend/actions/workflows/ci.yml/badge.svg\n[ci-workflow]: https://github.com/localsend/localsend/actions/workflows/ci.yml\n[docs]: https://localsend.org\n";
         let said = plain_about(readme);
         assert_eq!(said.trim(), "LocalSend is a free app to share files with devices nearby.", "{said:?}");
+    }
+
+    /// A README's rows of links, its choice of languages and its table of contents
+    /// are left out; a sentence with a link in it is not.
+    #[test]
+    fn rows_of_links_are_left_out_of_what_an_app_is() {
+        let readme = "# LocalSend\n\n[Homepage][homepage] • [Discord][discord] • [GitHub][github] • [Codeberg][codeberg]\n\n[English (Default)](README.md) • [中文](/support/readme/README_ZH.md)\n\nLocalSend is a free app to [share files](https://localsend.org) nearby.\n\n- [About](#about)\n- [Sponsors](#sponsors)\n\n[Website](https://example.com)\n";
+        let said = plain_about(readme);
+        assert_eq!(said.trim(), "LocalSend is a free app to share files nearby.\n\nWebsite", "{said:?}");
+        assert!(link_row("[English](README.md) | [Deutsch](README.de.md)"));
+        assert!(!link_row("See [the guide](docs/guide.md) to start."));
     }
 
     #[test]
