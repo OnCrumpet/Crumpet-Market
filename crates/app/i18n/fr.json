@@ -2674,7 +2674,6 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "Haut et Bas pour lire. OK donne celui-ci en entier. Retour ferme.",
  "Very negative": "Très négatives",
  "Very positive": "Très positives",
- "Watch and read it there": "Le regarder et le lire là-bas",
  "What is known about it": "Ce que l’on en sait",
  "What it is": "Ce que c’est",
  "What will happen when you install": "Ce qui se passera à l’installation",
@@ -2730,5 +2729,10 @@
  "Pre-release version": "Version préliminaire",
  "It may be unfinished": "Elle peut être inachevée",
  "An older version": "Une version plus ancienne",
- "A newer one is for this device": "Une plus récente existe pour cet appareil"
+ "A newer one is for this device": "Une plus récente existe pour cet appareil",
+ "Watch": "Regarder",
+ "Watch on YouTube": "Regarder sur YouTube",
+ "Watch the video of {}": "Regarder la vidéo de {}",
+ "Watch the video of {} on YouTube": "Regarder la vidéo de {} sur YouTube",
+ "YouTube video": "vidéo YouTube"
 }

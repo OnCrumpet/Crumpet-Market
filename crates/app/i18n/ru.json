@@ -2713,7 +2713,6 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "Вверх и вниз — читать. OK показывает пункт целиком. «Назад» закрывает.",
  "Very negative": "Очень отрицательные",
  "Very positive": "Очень положительные",
- "Watch and read it there": "Смотреть и читать там",
  "What is known about it": "Что о нём известно",
  "What it is": "Что это",
  "What will happen when you install": "Что произойдёт при установке",
@@ -2771,5 +2770,10 @@
  "Pre-release version": "Предварительная версия",
  "It may be unfinished": "Может быть не доделана",
  "An older version": "Старая версия",
- "A newer one is for this device": "Для этого устройства есть новее"
+ "A newer one is for this device": "Для этого устройства есть новее",
+ "Watch": "Смотреть",
+ "Watch on YouTube": "Смотреть на YouTube",
+ "Watch the video of {}": "Смотреть видео «{}»",
+ "Watch the video of {} on YouTube": "Смотреть видео «{}» на YouTube",
+ "YouTube video": "видео на YouTube"
 }

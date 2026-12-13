@@ -243,6 +243,10 @@ export struct NewsRow {
     pictured: bool,
     // That picture stands for a video.
     video: bool,
+    // Where its video is, "" for none: a clip Crumpet Store plays itself
+    // (`watch-here`), or a YouTube page, which only YouTube may play.
+    watch: string,
+    watch-here: bool,
     // "video", "6 pictures": what the post carries beside its words. "" for none.
     attached: string,
 }
@@ -746,6 +750,9 @@ export global Store {
     // Trailers, shown ahead of the pictures. Playing one hands it to a video player.
     in property <[VideoRow]> videos;
     callback play-video(int);
+    // The video of the news post at this place in `news`: played here where it is
+    // Steam's own clip, opened on YouTube where it is YouTube's.
+    callback watch-news(int);
     // A video playing in the store's own window: the picture that is due now.
     in property <bool> video-open;
     in property <image> video-frame;

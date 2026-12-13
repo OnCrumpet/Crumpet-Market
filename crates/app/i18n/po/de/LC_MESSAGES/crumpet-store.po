@@ -4690,9 +4690,29 @@ msgctxt "TvShell"
 msgid "Waiting to be installed"
 msgstr "Wartet auf Installation"
 
+msgctxt "DetailsBody"
+msgid "Watch"
+msgstr "Ansehen"
+
 msgctxt "TvShell"
-msgid "Watch and read it there"
-msgstr "Dort ansehen und lesen"
+msgid "Watch"
+msgstr "Ansehen"
+
+msgctxt "DetailsBody"
+msgid "Watch on YouTube"
+msgstr "Auf YouTube ansehen"
+
+msgctxt "TvShell"
+msgid "Watch on YouTube"
+msgstr "Auf YouTube ansehen"
+
+msgctxt "DetailsBody"
+msgid "Watch the video of {}"
+msgstr "Das Video zu {} ansehen"
+
+msgctxt "DetailsBody"
+msgid "Watch the video of {} on YouTube"
+msgstr "Das Video zu {} auf YouTube ansehen"
 
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Store"

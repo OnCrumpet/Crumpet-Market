@@ -717,6 +717,37 @@ fn home_has_news_from_the_persons_apps() {
     }
 }
 
+/// A post's video is watched where it can be: Steam's own clip in the store's player,
+/// a YouTube video on YouTube, by its own address, never the post's.
+#[test]
+fn a_posts_video_plays_here_or_opens_on_youtube() {
+    let seed = r#"{"settings":{"welcomed":true},
+        "library":[{"id":"steam:4100010","name":"Hollow Peaks","version":"1.0"}]}"#;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start_with("linux-x64-debian", shell, Some(seed));
+        s.app.open(&s.ui, "steam:4100010");
+        let posts: Vec<crumpet_store::NewsRow> = s.store().get_news().iter().collect();
+        let titles: Vec<&str> = posts.iter().map(|p| p.title.as_str()).collect();
+        assert_eq!(
+            titles,
+            ["The winter routes are open", "A look at the summit trail", "Snow that settles"],
+            "newest first"
+        );
+        assert_eq!((posts[0].watch.as_str(), posts[0].watch_here), ("", false), "no video");
+        assert_eq!(posts[1].watch, "https://www.youtube.com/watch?v=Tarn0Summit");
+        assert!(!posts[1].watch_here, "only YouTube plays YouTube's");
+        assert!(posts[1].text.starts_with("The new trail"), "the video's mark is not words: {}", posts[1].text);
+        assert_eq!(posts[2].watch, "https://clan.akamai.steamstatic.com/images/4100010/snow.mp4");
+        assert!(posts[2].watch_here, "Steam's own clip plays here");
+        if shell == Shell::Desktop {
+            // Watching the YouTube one opens YouTube itself.
+            s.app.watch_news(&s.ui, 1);
+            let opened = s.opened.lock().unwrap().last().cloned();
+            assert_eq!(opened, Some(std::path::PathBuf::from("https://www.youtube.com/watch?v=Tarn0Summit")));
+        }
+    }
+}
+
 /// A card whose store was asked about it says how much room it takes, as the store
 /// says before it is installed.
 #[test]

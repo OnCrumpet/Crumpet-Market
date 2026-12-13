@@ -2830,7 +2830,6 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "أعلى وأسفل للقراءة. موافق يعرضه كاملاً. رجوع يغلق.",
  "Very negative": "سلبية جداً",
  "Very positive": "إيجابية جداً",
- "Watch and read it there": "شاهده واقرأه هناك",
  "What is known about it": "ما يُعرف عنه",
  "What it is": "ما هو",
  "What will happen when you install": "ماذا سيحدث عند التثبيت",
@@ -2894,5 +2893,10 @@
  "Pre-release version": "نسخة تجريبية",
  "It may be unfinished": "قد تكون غير مكتملة",
  "An older version": "نسخة أقدم",
- "A newer one is for this device": "توجد نسخة أحدث لهذا الجهاز"
+ "A newer one is for this device": "توجد نسخة أحدث لهذا الجهاز",
+ "Watch": "شاهد",
+ "Watch on YouTube": "شاهد على YouTube",
+ "Watch the video of {}": "شاهد فيديو {}",
+ "Watch the video of {} on YouTube": "شاهد فيديو {} على YouTube",
+ "YouTube video": "فيديو على YouTube"
 }

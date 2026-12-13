@@ -2635,7 +2635,6 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "上下键阅读。确定键显示完整内容。返回键关闭。",
  "Very negative": "很不推荐",
  "Very positive": "特别好评",
- "Watch and read it there": "去那里观看和阅读",
  "What is known about it": "已知的情况",
  "What it is": "这是什么",
  "What will happen when you install": "安装时会发生什么",
@@ -2689,5 +2688,10 @@
  "Pre-release version": "预发布版本",
  "It may be unfinished": "可能尚未完成",
  "An older version": "较旧的版本",
- "A newer one is for this device": "此设备有更新的版本"
+ "A newer one is for this device": "此设备有更新的版本",
+ "Watch": "观看",
+ "Watch on YouTube": "在 YouTube 上观看",
+ "Watch the video of {}": "观看“{}”的视频",
+ "Watch the video of {} on YouTube": "在 YouTube 上观看“{}”的视频",
+ "YouTube video": "YouTube 视频"
 }

@@ -1,4 +1,5 @@
-//! Playing a store's trailer in the store's own window.
+//! Playing a store's trailer, or a short clip from a game's news, in the store's own
+//! window.
 //!
 //! The stream is fetched a piece at a time and decoded here, away from the
 //! interface: the pictures by Cisco's OpenH264 (fetched from Cisco the first time, see
@@ -144,9 +145,29 @@ fn pictures(
     stop: &AtomicBool,
     cisco: &Path,
 ) -> Result<(), String> {
-    use openh264::formats::YUVSource;
     let track = hls::track(&fetch(http, folder, &list.init, stop)?)
         .ok_or("its video is of a kind Crumpet Store cannot read")?;
+    let read = pieces.into_iter().map(|bytes| {
+        bytes.map(|bytes| {
+            let samples = hls::samples(&track, &bytes);
+            (bytes, samples)
+        })
+    });
+    decode(&track, read, starts, frames, stop, cisco)
+}
+
+/// Decode the pictures of `pieces` (each a stretch of the file and where its pictures
+/// are in it, the first of each a whole picture) into the queue, from the moment
+/// `starts`: a stream's pieces one after another, or a clip kept whole as one.
+fn decode(
+    track: &hls::Track,
+    pieces: impl Iterator<Item = Result<(Vec<u8>, Vec<(std::ops::Range<usize>, u32)>), String>>,
+    starts: Duration,
+    frames: &SyncSender<Frame>,
+    stop: &AtomicBool,
+    cisco: &Path,
+) -> Result<(), String> {
+    use openh264::formats::YUVSource;
     let Codec::H264 { sets, length_size, .. } = &track.codec else {
         return Err("its video is of a kind Crumpet Store cannot decode".to_string());
     };
@@ -172,10 +193,10 @@ fn pictures(
         frames.send(Frame { at, pixels }).is_ok()
     };
     let mut lasts = 0;
-    for bytes in pieces {
-        let bytes = bytes?;
+    for piece in pieces {
+        let (bytes, samples) = piece?;
         let mut first = true;
-        for (range, duration) in hls::samples(&track, &bytes) {
+        for (range, duration) in samples {
             if stop.load(Ordering::SeqCst) {
                 return Ok(());
             }
@@ -272,6 +293,10 @@ impl App {
     /// person moves to another moment. What was playing is stopped; the picture on
     /// screen stays until the new one arrives.
     fn play_from(self: &Arc<Self>, ui: &AppWindow, url: &str, from: Duration, paused: bool, volume: f32) {
+        // A clip kept whole in one file (a game's makers' short video in a post on
+        // Steam) is fetched whole and played from there; anything else is a stream
+        // in pieces.
+        let whole = url.split('?').next().is_some_and(|path| path.ends_with(".mp4"));
         if let Some(old) = PLAYER.with(|p| p.borrow_mut().take()) {
             old.stop.store(true, Ordering::SeqCst);
         }
@@ -295,6 +320,24 @@ impl App {
         let (list, stop_too, failed_too, length_too) = (url.to_string(), stop.clone(), failed.clone(), length.clone());
         std::thread::spawn(move || {
             let outcome = (|| -> Result<(), String> {
+                if whole {
+                    let file = fetch(http.as_ref(), &folder, &list, &stop_too)?;
+                    let clip = hls::clip(&file).ok_or("its video is of a kind Crumpet Store cannot read")?;
+                    length_too.store((clip.length() * 1000.0) as u64, Ordering::SeqCst);
+                    // From the last whole picture at or before the moment asked for.
+                    let (first, starts) = clip.start_at(from.as_secs_f32());
+                    let cisco =
+                        crumpet_fetch_install::openh264::fetch(http.as_ref(), &codecs).map_err(|e| e.to_string())?;
+                    let samples = clip.samples[first..].to_vec();
+                    return decode(
+                        &clip.track,
+                        std::iter::once(Ok((file, samples))),
+                        Duration::from_secs_f32(starts),
+                        &send,
+                        &stop_too,
+                        &cisco,
+                    );
+                }
                 let text = http.get(&list).map_err(|e| e.to_string())?;
                 let master = hls::master(&text, &list);
                 let size = hls::pick(&master.variants, view).ok_or("it is not a stream Crumpet Store can play")?;

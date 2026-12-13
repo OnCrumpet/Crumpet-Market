@@ -2674,7 +2674,6 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "पढ़ने के लिए ऊपर और नीचे। OK उसे पूरा बताता है। वापस बंद करता है।",
  "Very negative": "बहुत नकारात्मक",
  "Very positive": "बहुत सकारात्मक",
- "Watch and read it there": "वहाँ देखें और पढ़ें",
  "What is known about it": "इसके बारे में जो पता है",
  "What it is": "यह क्या है",
  "What will happen when you install": "इंस्टॉल करने पर क्या होगा",
@@ -2730,5 +2729,10 @@
  "Pre-release version": "प्री-रिलीज़ संस्करण",
  "It may be unfinished": "यह अधूरा हो सकता है",
  "An older version": "पुराना संस्करण",
- "A newer one is for this device": "इस डिवाइस के लिए नया उपलब्ध है"
+ "A newer one is for this device": "इस डिवाइस के लिए नया उपलब्ध है",
+ "Watch": "देखें",
+ "Watch on YouTube": "YouTube पर देखें",
+ "Watch the video of {}": "{} का वीडियो देखें",
+ "Watch the video of {} on YouTube": "YouTube पर {} का वीडियो देखें",
+ "YouTube video": "YouTube वीडियो"
 }

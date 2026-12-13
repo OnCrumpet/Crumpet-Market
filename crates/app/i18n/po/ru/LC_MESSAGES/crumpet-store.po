@@ -4693,9 +4693,29 @@ msgctxt "TvShell"
 msgid "Waiting to be installed"
 msgstr "Ожидает установки"
 
+msgctxt "DetailsBody"
+msgid "Watch"
+msgstr "Смотреть"
+
 msgctxt "TvShell"
-msgid "Watch and read it there"
-msgstr "Смотреть и читать там"
+msgid "Watch"
+msgstr "Смотреть"
+
+msgctxt "DetailsBody"
+msgid "Watch on YouTube"
+msgstr "Смотреть на YouTube"
+
+msgctxt "TvShell"
+msgid "Watch on YouTube"
+msgstr "Смотреть на YouTube"
+
+msgctxt "DetailsBody"
+msgid "Watch the video of {}"
+msgstr "Смотреть видео «{}»"
+
+msgctxt "DetailsBody"
+msgid "Watch the video of {} on YouTube"
+msgstr "Смотреть видео «{}» на YouTube"
 
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Store"

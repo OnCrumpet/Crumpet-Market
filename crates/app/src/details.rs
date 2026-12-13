@@ -722,22 +722,50 @@ impl App {
         let Some(id) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.id.clone()) else { return };
         self.job(
             move |app| {
-                let catalog = app.catalog();
-                let mut news = catalog.news(&id);
-                // A project on a code host says what it has to say in its release
-                // notes: its newest release is its news.
-                if let Some((version, mut release)) = catalog.release_news(&id) {
-                    let version = version
-                        .strip_prefix(['v', 'V'])
-                        .filter(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
-                        .unwrap_or(&version)
-                        .to_string();
-                    release.title = crate::l(format!("Version {version}")).to_string();
-                    release.text = crate::text::brief_notes(&release.text);
-                    if !release.text.is_empty() {
-                        news.insert(0, release);
+                // News is the software's, not a shop's: a game on Steam and on GOG has
+                // its makers' posts on Steam and its changelog on GOG on whichever tab
+                // is open. (Looked up as it runs: the other shops may have become
+                // known since it was asked for.)
+                let mut members: Vec<(AppId, String)> = vec![(id.clone(), String::new())];
+                for (other, label) in app.sources_of(&id.to_string()) {
+                    if let Some(other) = AppId::parse(&other).filter(|other| *other != id) {
+                        members.push((other, label));
                     }
                 }
+                let catalog = app.catalog();
+                let many = members.len() > 1;
+                let mut news: Vec<(String, crumpet_fetch::model::News)> = Vec::new();
+                for (member, label) in &members {
+                    let label = if label.is_empty() { member.source.label().to_string() } else { label.clone() };
+                    let mut said = catalog.news(member);
+                    // A project on a code host says what it has to say in its release
+                    // notes: its newest release is its news.
+                    if let Some((version, mut release)) = catalog.release_news(member) {
+                        release.version = version
+                            .strip_prefix(['v', 'V'])
+                            .filter(|rest| rest.starts_with(|c: char| c.is_ascii_digit()))
+                            .unwrap_or(&version)
+                            .to_string();
+                        release.text = crate::text::brief_notes(&release.text);
+                        if !release.text.is_empty() {
+                            said.insert(0, release);
+                        }
+                    }
+                    news.extend(said.into_iter().map(|one| (if many { label.clone() } else { String::new() }, one)));
+                }
+                // Newest first, whoever said it; a post with no day keeps its place
+                // after those with one. The same post twice (the same title on the
+                // same day) once.
+                news.sort_by(|(_, a), (_, b)| {
+                    a.date.is_empty().cmp(&b.date.is_empty()).then_with(|| b.date.cmp(&a.date))
+                });
+                let mut seen: Vec<(String, String)> = Vec::new();
+                news.retain(|(_, one)| {
+                    let key = (format!("{}{}", one.title.to_lowercase(), one.version), one.date.clone());
+                    let fresh = !seen.contains(&key);
+                    seen.push(key);
+                    fresh
+                });
                 news.truncate(8);
                 // Each post's picture is fetched and decoded here, off the
                 // interface's thread; a post whose picture cannot be had is shown
@@ -745,14 +773,14 @@ impl App {
                 let http = catalog.http();
                 let dir = app.dirs.cache.join("screenshots");
                 news.into_iter()
-                    .map(|one| {
+                    .map(|(from, one)| {
                         let picture = (!one.picture.is_empty())
                             .then(|| {
                                 crumpet_fetch::screenshots::fetch(http.as_ref(), &dir, &one.picture).ok().flatten()
                             })
                             .flatten()
                             .and_then(|path| decode_screenshot(&path));
-                        (one, picture)
+                        (from, one, picture)
                     })
                     .collect::<Vec<_>>()
             },
@@ -762,16 +790,28 @@ impl App {
                 }
                 let rows: Vec<NewsRow> = news
                     .into_iter()
-                    .map(|(one, picture)| {
+                    .map(|(from, one, picture)| {
                         use crumpet_fetch::model::NewsKind;
-                        let attached = match (one.video && picture.is_some(), one.pictures) {
-                            (true, _) => crate::l("video").to_string(),
-                            (false, 0) => String::new(),
-                            (false, n) => crate::i18n::trn("{n} picture", "{n} pictures", n),
+                        let youtube = one.video_is_youtube();
+                        // Steam's own clip plays here; only an address on Steam's
+                        // servers is taken for one.
+                        let here = !one.video_url.is_empty()
+                            && !youtube
+                            && crumpet_fetch::source::steam::clan_file(&one.video_url).is_some();
+                        let watch = if youtube || here { one.video_url.clone() } else { String::new() };
+                        let attached = match (watch.is_empty(), youtube, one.pictures) {
+                            (false, true, _) => crate::l("YouTube video").to_string(),
+                            (false, false, _) => crate::l("video").to_string(),
+                            (true, _, 0) => String::new(),
+                            (true, _, n) => crate::i18n::trn("{n} picture", "{n} pictures", n),
+                        };
+                        let title = match (one.title.is_empty(), one.version.is_empty()) {
+                            (true, false) => crate::l(format!("Version {}", one.version)).to_string(),
+                            _ => one.title,
                         };
                         NewsRow {
-                            title: one.title.into(),
-                            meta: [one.by, crate::text::said_date(&one.date)]
+                            title: title.into(),
+                            meta: [from, one.by, crate::text::said_date(&one.date)]
                                 .into_iter()
                                 .filter(|part| !part.is_empty())
                                 .collect::<Vec<_>>()
@@ -785,8 +825,10 @@ impl App {
                                 NewsKind::Event => 2,
                             },
                             pictured: picture.is_some(),
-                            video: one.video && picture.is_some(),
+                            video: !watch.is_empty() && picture.is_some(),
                             picture: picture.map(slint::Image::from_rgba8).unwrap_or_default(),
+                            watch_here: here,
+                            watch: watch.into(),
                             attached: attached.into(),
                         }
                     })
@@ -794,6 +836,30 @@ impl App {
                 ui.global::<Store>().set_news(ModelRc::new(VecModel::from(rows)));
             },
         );
+    }
+
+    /// Watch the video of a news post: a clip on Steam's own servers plays in the
+    /// store's window; a YouTube video is opened on YouTube (on a TV, in Crumpet
+    /// Browser), which alone may play it.
+    pub fn watch_news(self: &Arc<Self>, ui: &AppWindow, index: i32) {
+        let Some(post) = usize::try_from(index).ok().and_then(|at| ui.global::<Store>().get_news().row_data(at)) else {
+            return;
+        };
+        let url = post.watch.to_string();
+        if url.is_empty() {
+            return;
+        }
+        if post.watch_here && crumpet_fetch::source::steam::clan_file(&url).is_some() {
+            #[cfg(not(target_os = "android"))]
+            if !self.state().settings.no_openh264 {
+                return self.play_inside(ui, &url);
+            }
+            if let Err(e) = self.play_outside(&url) {
+                self.toast(ui, &format!("Couldn't play the video: {e}"), true);
+            }
+            return;
+        }
+        self.open_address(ui, &url);
     }
 
     /// A game's or an app's add-ons, and for an add-on what it is for. Extra: without an
@@ -847,11 +913,18 @@ impl App {
             move |app| Ok((app.catalog().elsewhere(&summary), summary)),
             move |app, ui, found: crumpet_fetch::Result<(Vec<AppSummary>, AppSummary)>| {
                 let Ok((others, summary)) = found else { return };
+                let _ = summary;
+                let here = ui.global::<Store>().get_app().id == id.as_str();
+                // News is the software's: what the other shops say of it joins the
+                // posts already shown, once all its shops are known. (Also when this
+                // found none new: they may have been known another way meanwhile.)
+                if here && app.sources_of(&id).len() > 1 {
+                    app.load_news(app.details_generation.load(Ordering::SeqCst));
+                }
                 if others.is_empty() {
                     return;
                 }
-                let _ = summary;
-                if ui.global::<Store>().get_app().id == id.as_str() {
+                if here {
                     app.show_app_sources(ui);
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);

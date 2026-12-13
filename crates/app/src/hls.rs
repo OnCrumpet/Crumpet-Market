@@ -195,7 +195,13 @@ fn inside(bytes: &[u8], within: Range<usize>, path: &[&[u8; 4]]) -> Option<Range
 /// Read a track's opening piece.
 pub fn track(init: &[u8]) -> Option<Track> {
     let moov = inside(init, 0..init.len(), &[b"moov"])?;
-    let media = inside(init, moov.clone(), &[b"trak", b"mdia"])?;
+    let trak = inside(init, moov.clone(), &[b"trak"])?;
+    track_in(init, moov, trak)
+}
+
+/// One track of a file, from its "trak" box (`moov` is the box it is in).
+fn track_in(init: &[u8], moov: Range<usize>, trak: Range<usize>) -> Option<Track> {
+    let media = inside(init, trak, &[b"mdia"])?;
     let header = inside(init, media.clone(), &[b"mdhd"])?;
     // A longer header keeps its two dates in eight bytes each, not four.
     let timescale = be32(init, header.start + if init.get(header.start)? == &1 { 20 } else { 12 })?;
@@ -232,6 +238,129 @@ pub fn track(init: &[u8]) -> Option<Track> {
     let defaults = inside(init, moov, &[b"mvex", b"trex"]);
     let default = |at: usize| defaults.as_ref().and_then(|d| be32(init, d.start + at)).unwrap_or(0);
     Some(Track { timescale, codec, default_duration: default(12), default_size: default(16) })
+}
+
+/// A short video kept whole in one file, as Steam keeps the clips in its news posts:
+/// its pictures' track, where each picture's bytes are and how long it lasts, and
+/// which pictures a decoder can start from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Clip {
+    pub track: Track,
+    /// Each picture, in the order it is decoded: its bytes, and its length in the
+    /// track's ticks.
+    pub samples: Vec<(Range<usize>, u32)>,
+    /// The pictures a decoder can start from (counted from 0). Every picture where
+    /// the file does not say.
+    pub sync: Vec<usize>,
+}
+
+impl Clip {
+    /// How long it is, in seconds.
+    pub fn length(&self) -> f32 {
+        self.samples.iter().map(|(_, lasts)| *lasts as f64).sum::<f64>() as f32 / self.track.timescale.max(1) as f32
+    }
+
+    /// Where to start for `seconds` in: the last picture a decoder can start from at
+    /// or before it, and its moment, in seconds.
+    pub fn start_at(&self, seconds: f32) -> (usize, f32) {
+        let scale = self.track.timescale.max(1) as f64;
+        let mut ticks = 0u64;
+        let mut best = (0, 0.0);
+        for (index, (_, lasts)) in self.samples.iter().enumerate() {
+            let at = (ticks as f64 / scale) as f32;
+            if at > seconds {
+                break;
+            }
+            if self.sync.is_empty() || self.sync.binary_search(&index).is_ok() {
+                best = (index, at);
+            }
+            ticks += *lasts as u64;
+        }
+        best
+    }
+}
+
+/// Read a whole MP4 file with its index at the front or the back (not a stream in
+/// pieces): its H.264 track and where each picture is, from the sample tables. A
+/// file with sound has it passed over: the clips this is for have none. [Read
+/// against Counter-Strike 2's clips on Steam, 2026-12-12: one H.264 track, no sound.]
+pub fn clip(file: &[u8]) -> Option<Clip> {
+    let moov = inside(file, 0..file.len(), &[b"moov"])?;
+    for (name, _, trak) in boxes(file, moov.clone()) {
+        if &name != b"trak" {
+            continue;
+        }
+        let Some(track) = track_in(file, moov.clone(), trak.clone()) else { continue };
+        if !matches!(track.codec, Codec::H264 { .. }) {
+            continue;
+        }
+        let table = inside(file, trak, &[b"mdia", b"minf", b"stbl"])?;
+        let held = |name: &[u8; 4]| inside(file, table.clone(), &[name]);
+        // How big each picture is: one size for all, or a size each.
+        let sizes = held(b"stsz")?;
+        let (one, count) = (be32(file, sizes.start + 4)?, be32(file, sizes.start + 8)? as usize);
+        let size_of = |n: usize| if one != 0 { Some(one) } else { be32(file, sizes.start + 12 + 4 * n) };
+        // Where each run of pictures (a "chunk") starts in the file.
+        let chunks: Vec<u64> = if let Some(offsets) = held(b"stco") {
+            let n = be32(file, offsets.start + 4)? as usize;
+            (0..n).map(|i| be32(file, offsets.start + 8 + 4 * i).map(u64::from)).collect::<Option<_>>()?
+        } else {
+            let offsets = held(b"co64")?;
+            let n = be32(file, offsets.start + 4)? as usize;
+            (0..n)
+                .map(|i| {
+                    let at = offsets.start + 8 + 8 * i;
+                    Some(u64::from_be_bytes(file.get(at..at + 8)?.try_into().ok()?))
+                })
+                .collect::<Option<_>>()?
+        };
+        // How many pictures each chunk holds, from the chunk where that begins on.
+        let runs = held(b"stsc")?;
+        let run_count = be32(file, runs.start + 4)? as usize;
+        let mut per_chunk: Vec<(usize, usize)> = Vec::with_capacity(run_count);
+        for i in 0..run_count {
+            let at = runs.start + 8 + 12 * i;
+            per_chunk.push((be32(file, at)? as usize, be32(file, at + 4)? as usize));
+        }
+        // How long each picture lasts: runs of pictures of one length.
+        let times = held(b"stts")?;
+        let mut lengths: Vec<u32> = Vec::with_capacity(count);
+        for i in 0..be32(file, times.start + 4)? as usize {
+            let at = times.start + 8 + 8 * i;
+            let (n, lasts) = (be32(file, at)? as usize, be32(file, at + 4)?);
+            lengths.extend(std::iter::repeat_n(lasts, n.min(count.saturating_sub(lengths.len()))));
+        }
+        let mut samples = Vec::with_capacity(count);
+        let mut picture = 0usize;
+        for (chunk, start) in chunks.iter().enumerate() {
+            // (Chunks are counted from 1 in the table.)
+            let in_this = per_chunk.iter().rev().find(|(first, _)| *first <= chunk + 1).map_or(0, |(_, n)| *n);
+            let mut at = *start as usize;
+            for _ in 0..in_this {
+                if picture >= count {
+                    break;
+                }
+                let size = size_of(picture)? as usize;
+                if size == 0 || at + size > file.len() {
+                    return None;
+                }
+                samples.push((at..at + size, lengths.get(picture).copied().unwrap_or(0)));
+                at += size;
+                picture += 1;
+            }
+        }
+        let sync = held(b"stss")
+            .map(|marks| {
+                let n = be32(file, marks.start + 4).unwrap_or(0) as usize;
+                (0..n)
+                    .filter_map(|i| be32(file, marks.start + 8 + 4 * i))
+                    .map(|one| one.saturating_sub(1) as usize)
+                    .collect()
+            })
+            .unwrap_or_default();
+        return (!samples.is_empty()).then_some(Clip { track, samples, sync });
+    }
+    None
 }
 
 /// The decoder's settings, three descriptions deep in the sound's "esds" box. Each
@@ -413,6 +542,64 @@ mod tests {
         // A piece cut short gives what it has and stops, without reading past the end.
         assert!(samples(&track, &piece[..piece.len() - 3]).len() <= 1);
         assert!(samples(&track, b"not a piece at all").is_empty());
+    }
+
+    /// A whole file as a clip is kept: its index first, then its pictures, three of
+    /// them in two runs, lasting 512 ticks each, the first and third whole.
+    fn a_clip() -> Vec<u8> {
+        let full = |name: &[u8; 4], body: &[u8]| boxed(name, &[&[0, 0, 0, 0][..], body].concat());
+        let mut header = vec![0u8; 8];
+        header.extend(15360u32.to_be_bytes());
+        header.extend([0u8; 8]);
+        let mut entry = vec![0u8; 24];
+        entry.extend(1280u16.to_be_bytes());
+        entry.extend(720u16.to_be_bytes());
+        entry.resize(78, 0);
+        // The decoder's settings: one sequence set, one picture set.
+        let settings = [&[1, 0x64, 0, 0x1f, 0xff, 0xe1, 0, 2, 0x67, 0x64, 1, 0, 1, 0x68][..]].concat();
+        entry.extend(boxed(b"avcC", &settings));
+        let described = full(b"stsd", &[&1u32.to_be_bytes()[..], &boxed(b"avc1", &entry)].concat());
+        let sizes = full(b"stsz", &[0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 5, 0, 0, 0, 4]);
+        // Chunk 1 holds two pictures, chunk 2 from then on one.
+        let runs = full(b"stsc", &[0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1]);
+        let times = full(b"stts", &[0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 2, 0]);
+        let marks = full(b"stss", &[0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 3]);
+        let build = |offsets: &[u32]| {
+            let mut chunks = (offsets.len() as u32).to_be_bytes().to_vec();
+            for at in offsets {
+                chunks.extend(at.to_be_bytes());
+            }
+            let table = boxed(
+                b"stbl",
+                &[described.clone(), sizes.clone(), runs.clone(), full(b"stco", &chunks), times.clone(), marks.clone()]
+                    .concat(),
+            );
+            let media = boxed(b"mdia", &[full(b"mdhd", &header), boxed(b"minf", &table)].concat());
+            boxed(b"moov", &boxed(b"trak", &media))
+        };
+        // Where the pictures are is known once the index's length is.
+        let length = build(&[0, 0]).len();
+        let data_at = (length + 8) as u32;
+        [build(&[data_at, data_at + 8]), boxed(b"mdat", b"aaabbbbbcccc")].concat()
+    }
+
+    #[test]
+    fn a_clip_kept_whole_gives_up_its_pictures() {
+        let file = a_clip();
+        let found = clip(&file).expect("a clip");
+        let Codec::H264 { width, height, sets, length_size } = &found.track.codec else { panic!("not H.264") };
+        assert_eq!((*width, *height, *length_size, sets.len()), (1280, 720, 4, 2));
+        let pictures: Vec<(&[u8], u32)> = found.samples.iter().map(|(r, n)| (&file[r.clone()], *n)).collect();
+        assert_eq!(pictures, [(&b"aaa"[..], 512), (&b"bbbbb"[..], 512), (&b"cccc"[..], 512)]);
+        assert_eq!(found.sync, [0, 2]);
+        assert!((found.length() - 0.1).abs() < 0.001, "{}", found.length());
+        // Moving to a moment starts at the last whole picture before it.
+        assert_eq!(found.start_at(0.0), (0, 0.0));
+        assert_eq!(found.start_at(0.05).0, 0);
+        assert_eq!(found.start_at(0.07).0, 2);
+        // Not a file of this kind, or one whose index points past its end: nothing.
+        assert!(clip(b"not a video").is_none());
+        assert!(clip(&file[..file.len() - 3]).is_none());
     }
 
     #[test]

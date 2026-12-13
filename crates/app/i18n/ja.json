@@ -2635,7 +2635,6 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "上下で読みます。決定で全文を表示。戻るで閉じます。",
  "Very negative": "非常に不評",
  "Very positive": "非常に好評",
- "Watch and read it there": "そちらで見て読む",
  "What is known about it": "わかっていること",
  "What it is": "これは何か",
  "What will happen when you install": "インストールすると起こること",
@@ -2689,5 +2688,10 @@
  "Pre-release version": "プレリリース版",
  "It may be unfinished": "未完成かもしれません",
  "An older version": "古いバージョン",
- "A newer one is for this device": "この機器には新しい版があります"
+ "A newer one is for this device": "この機器には新しい版があります",
+ "Watch": "再生",
+ "Watch on YouTube": "YouTube で見る",
+ "Watch the video of {}": "「{}」の動画を再生",
+ "Watch the video of {} on YouTube": "「{}」の動画を YouTube で見る",
+ "YouTube video": "YouTube の動画"
 }

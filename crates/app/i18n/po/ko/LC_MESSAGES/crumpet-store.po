@@ -4687,9 +4687,29 @@ msgctxt "TvShell"
 msgid "Waiting to be installed"
 msgstr "설치 대기 중"
 
+msgctxt "DetailsBody"
+msgid "Watch"
+msgstr "보기"
+
 msgctxt "TvShell"
-msgid "Watch and read it there"
-msgstr "그곳에서 보고 읽기"
+msgid "Watch"
+msgstr "보기"
+
+msgctxt "DetailsBody"
+msgid "Watch on YouTube"
+msgstr "YouTube에서 보기"
+
+msgctxt "TvShell"
+msgid "Watch on YouTube"
+msgstr "YouTube에서 보기"
+
+msgctxt "DetailsBody"
+msgid "Watch the video of {}"
+msgstr "{} 영상 보기"
+
+msgctxt "DetailsBody"
+msgid "Watch the video of {} on YouTube"
+msgstr "YouTube에서 {} 영상 보기"
 
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Store"
