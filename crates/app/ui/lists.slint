@@ -1391,10 +1391,14 @@ export component CardFace inherits VerticalLayout {
                 x: 0;
                 y: 0;
                 width: parent.width;
+                // (Cut with "…" on its last line: clipped, "A web browser for the
+                // TV," stopped at its comma as if that were all.)
+                height: parent.height;
                 text: app.summary;
                 color: Theme.text-dim;
                 font-size: root.body;
                 wrap: word-wrap;
+                overflow: elide;
                 vertical-alignment: top;
             }
         }

@@ -265,16 +265,19 @@ impl App {
         // a longer one is cut at a word, and told whole in the list. Never empty:
         // a title alone ("Made for Windows") left the person to
         // guess what was meant.
-        // (A few lines' worth, which the line wraps to: one line's worth cut
-        // "GOG has no Linux version of it…" short, before it said what to do.)
+        // Its first sentence, which is the short line ("GOG has no Linux version of
+        // it"): the rest is the notice's, under the tabs, and as the column's line it
+        // ran to four lines and stretched the band beside it. It wraps only so that
+        // a longer one in another language is never cut short.
         let brief = |note: &str| -> String {
             let note = note.trim();
-            if note.chars().count() <= 140 {
-                return note.to_string();
+            let first = note.split_once(". ").map_or(note, |(first, _)| first).trim_end_matches('.');
+            if first.chars().count() <= 60 {
+                return first.to_string();
             }
             let mut cut = String::new();
-            for word in note.split_whitespace() {
-                if cut.chars().count() + word.chars().count() + 1 > 136 {
+            for word in first.split_whitespace() {
+                if cut.chars().count() + word.chars().count() + 1 > 56 {
                     break;
                 }
                 if !cut.is_empty() {

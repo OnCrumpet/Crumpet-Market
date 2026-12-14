@@ -1,7 +1,8 @@
 - A GOG game's summary is what the game is, not GOG's offers about it (The Witcher
   3's was its rewards for playing through GOG GALAXY).
-- The lines beside an app's button wrap instead of being cut short, on a desk, a
-  phone and a TV, and a long name runs to two lines on a phone.
+- The lines beside an app's button say their short line whole ("GOG has no Linux
+  version of it"), the rest staying in the notice under the tabs, and a long name
+  runs to two lines on a phone. A card's description that does not fit ends in "…".
 - The column beside an app's button stands with its foot level with the band's, the
   band running on under it, on a desk and on a TV.
 - A Steam game's players' verdict is the same number in a search and on its page.
