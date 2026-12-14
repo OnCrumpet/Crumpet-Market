@@ -2847,5 +2847,12 @@
  "Crumpet Browser drives it with a remote": "Crumpet Browser lo maneja con un mando",
  "Its TV interface, in Crumpet Browser": "Su interfaz de TV, en Crumpet Browser",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser te deja usar este sitio con un mando a distancia, aunque se hizo para un ordenador: puede haber texto pequeño.",
- "installed size": "tamaño instalada"
+ "installed size": "tamaño instalada",
+ "An address nobody has checked": "Una dirección que nadie ha comprobado",
+ "Comes from": "Procede de",
+ "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store lo obtiene solo de las direcciones que nombra su receta: {}.",
+ "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store mantiene una lista de las direcciones propias de los sitios, comprobadas a mano, y esta es una de ellas.",
+ "Its makers' own site": "El sitio de sus creadores",
+ "The site's own address": "La dirección propia del sitio",
+ "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "Esta dirección no está en la lista de sitios comprobados a mano de Crumpet Store. Asegúrate de que es la que querías."
 }

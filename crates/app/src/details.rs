@@ -639,6 +639,9 @@ impl App {
         }
         self.show_release(ui);
         self.show_safety(ui);
+        // What is said beside the button that rests on the page's details (where it
+        // comes from), now that they are known.
+        self.show_glance(&ui.global::<Store>());
     }
 
     /// Fill the page from the release that is currently selected.
@@ -1262,7 +1265,12 @@ fn technical(
         let digest = option.asset.digest.clone().unwrap_or_default();
         row("Checksum (SHA-256)", digest.strip_prefix("sha256:").unwrap_or(&digest).to_string(), true);
     }
-    row("Repository", summary.origin.clone().unwrap_or_default(), false);
+    // (A website's, or an app's from its makers' site, is the address it comes from.)
+    let origin = match summary.id.source {
+        SourceKind::Web | SourceKind::Recipe => "Comes from",
+        _ => "Repository",
+    };
+    row(origin, summary.origin.clone().unwrap_or_default(), false);
     row("Downloads", [card.downloads.as_str(), card.downloads_note.as_str()].join(" ").trim().to_string(), false);
     row("Popularity", card.popularity.to_string(), false);
     row("Known to Crumpet Store as", summary.id.to_string(), true);

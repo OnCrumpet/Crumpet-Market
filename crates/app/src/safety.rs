@@ -425,6 +425,70 @@ impl App {
         if store.get_is_website() {
             said.push((1, 8, tr("Opens in Crumpet Browser"), tr("It is a website"), String::new()));
         }
+        // Where it comes from, by its address: a website's own, which is checked
+        // against Crumpet Store's list of sites' addresses (a typed or merely popular
+        // one is not); or the sites an app's recipe may fetch it from, which are the
+        // only ones it is fetched from (see `Recipe::allows`).
+        // (The details are only borrowed if nothing else has them: this is also said
+        // while the page's release is being shown, which holds them. Said again once
+        // the details are in place: see `show_details`.)
+        let summary = self
+            .current
+            .try_lock()
+            .ok()
+            .and_then(|current| current.details.as_ref().map(|details| details.summary.clone()));
+        if let Some(shown) = AppId::parse(&shown_id) {
+            match shown.source {
+                SourceKind::Web => {
+                    let host = shown.key.trim_start_matches("www.").to_string();
+                    if crumpet_fetch::source::web::listed(&shown.key).is_some() {
+                        said.push((
+                            0,
+                            6,
+                            host,
+                            tr("The site's own address"),
+                            tr("Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them."),
+                        ));
+                    } else {
+                        said.push((
+                            1,
+                            6,
+                            host,
+                            tr("An address nobody has checked"),
+                            tr("This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant."),
+                        ));
+                    }
+                }
+                SourceKind::Recipe => {
+                    // Its makers' site, which its card's source is (see `summary_of`).
+                    let from = store.get_app().source.to_string();
+                    let mut hosts: Vec<String> = summary
+                        .iter()
+                        .filter(|summary| summary.id == shown)
+                        .flat_map(|summary| summary.links.iter())
+                        .filter(|(kind, _)| *kind == "host") // (not shown)
+                        .map(|(_, host)| host.clone())
+                        .collect();
+                    if hosts.is_empty() {
+                        hosts.push(from.clone());
+                    }
+                    if !from.is_empty() && from != tr(SourceKind::Recipe.label()) {
+                        said.push((
+                            0,
+                            6,
+                            from,
+                            tr("Its makers' own site"),
+                            tr("Crumpet Store fetches it only from the addresses its recipe names: {}.").replacen(
+                                "{}",
+                                &hosts.join(", "),
+                                1,
+                            ),
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
         // Most important first, and shown in that order: what is in the way; then
         // everything to know first; then what is good or plain, by its place. A
         // warning is never dropped in favour of something good.

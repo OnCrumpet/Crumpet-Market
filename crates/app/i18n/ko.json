@@ -2805,5 +2805,12 @@
  "Crumpet Browser drives it with a remote": "Crumpet Browser가 리모컨으로 조작합니다",
  "Its TV interface, in Crumpet Browser": "전용 TV 화면, Crumpet Browser에서",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser로 이 사이트를 리모컨으로 쓸 수 있지만, 컴퓨터용 사이트라 글자가 작을 수 있습니다.",
- "installed size": "설치 크기"
+ "installed size": "설치 크기",
+ "An address nobody has checked": "아무도 확인하지 않은 주소",
+ "Comes from": "출처",
+ "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store는 레시피에 적힌 주소에서만 가져옵니다: {}.",
+ "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store는 직접 확인한 사이트 공식 주소 목록을 가지고 있으며, 이 주소는 그중 하나입니다.",
+ "Its makers' own site": "제작자의 공식 사이트",
+ "The site's own address": "사이트의 공식 주소",
+ "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "이 주소는 Crumpet Store가 직접 확인한 사이트 목록에 없습니다. 원하신 주소가 맞는지 확인하세요."
 }

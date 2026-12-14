@@ -3015,5 +3015,12 @@
  "Crumpet Browser drives it with a remote": "يقوده Crumpet Browser بجهاز التحكم",
  "Its TV interface, in Crumpet Browser": "واجهته للتلفاز في Crumpet Browser",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "يتيح لك Crumpet Browser استخدام هذا الموقع بجهاز التحكم رغم أنه مصمم للحاسوب: توقّع نصًا صغيرًا.",
- "installed size": "الحجم بعد التثبيت"
+ "installed size": "الحجم بعد التثبيت",
+ "An address nobody has checked": "عنوان لم يتحقق منه أحد",
+ "Comes from": "مصدره",
+ "Crumpet Store fetches it only from the addresses its recipe names: {}.": "لا يجلبه Crumpet Store إلا من العناوين التي تذكرها وصفته: {}.",
+ "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "يحتفظ Crumpet Store بقائمة بالعناوين الأصلية للمواقع تم التحقق منها يدويًا، وهذا واحد منها.",
+ "Its makers' own site": "الموقع الخاص بصانعيه",
+ "The site's own address": "العنوان الأصلي للموقع",
+ "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "هذا العنوان ليس في قائمة Crumpet Store للمواقع التي تم التحقق منها يدويًا. تأكد أنه العنوان الذي قصدته."
 }

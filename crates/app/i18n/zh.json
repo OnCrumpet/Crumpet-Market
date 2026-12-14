@@ -2805,5 +2805,12 @@
  "Crumpet Browser drives it with a remote": "Crumpet Browser 用遥控器操控它",
  "Its TV interface, in Crumpet Browser": "它的电视界面，在 Crumpet Browser 中",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser 让你用遥控器使用这个网站，但它是为电脑做的：可能有小字。",
- "installed size": "安装大小"
+ "installed size": "安装大小",
+ "An address nobody has checked": "无人核实过的地址",
+ "Comes from": "来源",
+ "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store 只从其配方列出的地址获取它：{}。",
+ "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store 有一份经人工核实的网站官方地址列表，这个地址在其中。",
+ "Its makers' own site": "其开发者的官方网站",
+ "The site's own address": "网站的官方地址",
+ "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "这个地址不在 Crumpet Store 人工核实的网站列表中。请确认它是你想要的那个。"
 }

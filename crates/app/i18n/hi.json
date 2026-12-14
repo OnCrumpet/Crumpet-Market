@@ -2847,5 +2847,12 @@
  "Crumpet Browser drives it with a remote": "Crumpet Browser इसे रिमोट से चलाता है",
  "Its TV interface, in Crumpet Browser": "इसका टीवी इंटरफ़ेस, Crumpet Browser में",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser से आप यह साइट रिमोट से चला सकते हैं, हालाँकि यह कंप्यूटर के लिए बनी है: छोटा टेक्स्ट हो सकता है।",
- "installed size": "इंस्टॉल आकार"
+ "installed size": "इंस्टॉल आकार",
+ "An address nobody has checked": "एक पता जिसे किसी ने नहीं जाँचा",
+ "Comes from": "कहाँ से आता है",
+ "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store इसे केवल उन पतों से लाता है जो इसकी रेसिपी बताती है: {}।",
+ "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store साइटों के अपने पतों की हाथ से जाँची गई सूची रखता है, और यह उनमें से एक है।",
+ "Its makers' own site": "इसके निर्माताओं की अपनी साइट",
+ "The site's own address": "साइट का अपना पता",
+ "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "यह पता Crumpet Store की हाथ से जाँची गई साइटों की सूची में नहीं है। पक्का करें कि यह वही है जो आप चाहते थे।"
 }

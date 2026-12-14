@@ -2889,5 +2889,12 @@
  "Crumpet Browser drives it with a remote": "Crumpet Browser управляет им с пульта",
  "Its TV interface, in Crumpet Browser": "Его ТВ-интерфейс в Crumpet Browser",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser позволяет пользоваться этим сайтом с пульта, хотя он сделан для компьютера: возможен мелкий текст.",
- "installed size": "размер после установки"
+ "installed size": "размер после установки",
+ "An address nobody has checked": "Адрес, который никто не проверял",
+ "Comes from": "Откуда",
+ "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store загружает его только с адресов, указанных в его рецепте: {}.",
+ "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store ведёт список собственных адресов сайтов, проверенных вручную, и этот адрес в нём есть.",
+ "Its makers' own site": "Сайт его создателей",
+ "The site's own address": "Собственный адрес сайта",
+ "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "Этого адреса нет в списке сайтов, проверенных вручную в Crumpet Store. Убедитесь, что это тот, который вы имели в виду."
 }
