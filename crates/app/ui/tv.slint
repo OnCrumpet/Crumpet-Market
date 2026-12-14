@@ -5617,14 +5617,15 @@ export component TvShell inherits Rectangle {
             // whether it will run here and how safe it is ----
             // A store's key art behind the top of the page (see `details::load_art`),
             // within the safe margins: darkest behind the name, fading into the page.
-            if Store.hero.width > 0 && Store.hero-behind && !root.slim : Rectangle {
+            // (Where the store has none, the first wide picture, blurred to colour.)
+            if ((Store.hero.width > 0 && Store.hero-behind) || (Store.hero.width == 0 && Store.hero-backdrop.width > 0)) && !root.slim : Rectangle {
                 x: margin - 16 * u;
                 y: 0;
                 width: parent.width - 2 * margin + 32 * u;
                 height: top.preferred-height + 24 * u;
                 border-radius: 12 * u;
                 clip: true;
-                Image { width: parent.width; height: parent.height; source: Store.hero; image-fit: cover; opacity: 0.9; accessible-role: none; }
+                Image { width: parent.width; height: parent.height; source: Store.hero.width > 0 ? Store.hero : Store.hero-backdrop; image-fit: cover; opacity: Store.hero.width > 0 ? 0.9 : 0.5; accessible-role: none; }
                 Rectangle { background: @linear-gradient(90deg, Theme.bg.with-alpha(0.94) 0%, Theme.bg.with-alpha(0.78) 45%, Theme.bg.with-alpha(0.45) 100%); }
                 // (Gone by the source tabs and the button: they stand on the page.)
                 Rectangle { background: @linear-gradient(180deg, Theme.bg.with-alpha(0) 20%, Theme.bg.with-alpha(0.75) 45%, Theme.bg 62%); }
