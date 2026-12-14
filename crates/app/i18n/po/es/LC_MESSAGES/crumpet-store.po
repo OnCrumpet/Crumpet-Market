@@ -4422,7 +4422,27 @@ msgctxt "TvShell"
 msgid "Torrent client"
 msgstr "Cliente de torrents"
 
+msgctxt "AppRow"
+msgid "Torrents"
+msgstr "Torrents"
+
+msgctxt "CardFace"
+msgid "Torrents"
+msgstr "Torrents"
+
+msgctxt "ResultRow"
+msgid "Torrents"
+msgstr "Torrents"
+
 msgctxt "SettingsCards"
+msgid "Torrents"
+msgstr "Torrents"
+
+msgctxt "TorrentChip"
+msgid "Torrents"
+msgstr "Torrents"
+
+msgctxt "TorrentLine"
 msgid "Torrents"
 msgstr "Torrents"
 
@@ -4431,6 +4451,10 @@ msgid "Torrents"
 msgstr "Torrents"
 
 msgctxt "TvShell"
+msgid "Torrents"
+msgstr "Torrents"
+
+msgctxt "TvTile"
 msgid "Torrents"
 msgstr "Torrents"
 
@@ -5210,6 +5234,14 @@ msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "elegido para este televisor"
 
+msgctxt "TorrentChip"
+msgid "shared by other people, checked by no store"
+msgstr "compartido por otras personas, sin revisar por ninguna tienda"
+
+msgctxt "TorrentLine"
+msgid "shared by other people, checked by no store"
+msgstr "compartido por otras personas, sin revisar por ninguna tienda"
+
 msgctxt "TvShell"
 msgid "shared by other people, checked by no store"
 msgstr "compartido por otras personas, sin revisar por ninguna tienda"
@@ -5221,18 +5253,6 @@ msgstr "espacio"
 msgctxt "DetailsBody"
 msgid "the description"
 msgstr "la descripción"
-
-msgctxt "SourceChip"
-msgid "torrents"
-msgstr "torrents"
-
-msgctxt "TvPicksBanner"
-msgid "torrents"
-msgstr "torrents"
-
-msgctxt "TvShell"
-msgid "torrents"
-msgstr "torrents"
 
 msgctxt "DetailsBody"
 msgid "verified"
@@ -5335,6 +5355,12 @@ msgstr[0] "{n} a saber"
 msgstr[1] "{n} a saber"
 
 msgctxt "SourceTabs"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "{n} torrent, compartido por otras personas, sin revisar por ninguna tienda"
+msgstr[1] "Torrents: {n}, compartidos por otras personas, sin revisar por ninguna tienda"
+
+msgctxt "TorrentLine"
 msgid "{n} torrent, shared by other people, not checked by any store"
 msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
 msgstr[0] "{n} torrent, compartido por otras personas, sin revisar por ninguna tienda"

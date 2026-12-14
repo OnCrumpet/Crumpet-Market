@@ -4419,7 +4419,27 @@ msgctxt "TvShell"
 msgid "Torrent client"
 msgstr "种子客户端"
 
+msgctxt "AppRow"
+msgid "Torrents"
+msgstr "种子"
+
+msgctxt "CardFace"
+msgid "Torrents"
+msgstr "种子"
+
+msgctxt "ResultRow"
+msgid "Torrents"
+msgstr "种子"
+
 msgctxt "SettingsCards"
+msgid "Torrents"
+msgstr "种子"
+
+msgctxt "TorrentChip"
+msgid "Torrents"
+msgstr "种子"
+
+msgctxt "TorrentLine"
 msgid "Torrents"
 msgstr "种子"
 
@@ -4428,6 +4448,10 @@ msgid "Torrents"
 msgstr "种子"
 
 msgctxt "TvShell"
+msgid "Torrents"
+msgstr "种子"
+
+msgctxt "TvTile"
 msgid "Torrents"
 msgstr "种子"
 
@@ -5207,6 +5231,14 @@ msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "为此电视选择"
 
+msgctxt "TorrentChip"
+msgid "shared by other people, checked by no store"
+msgstr "由其他人分享，没有商店检查过"
+
+msgctxt "TorrentLine"
+msgid "shared by other people, checked by no store"
+msgstr "由其他人分享，没有商店检查过"
+
 msgctxt "TvShell"
 msgid "shared by other people, checked by no store"
 msgstr "由其他人分享，没有商店检查过"
@@ -5218,18 +5250,6 @@ msgstr "空格"
 msgctxt "DetailsBody"
 msgid "the description"
 msgstr "简介"
-
-msgctxt "SourceChip"
-msgid "torrents"
-msgstr "种子"
-
-msgctxt "TvPicksBanner"
-msgid "torrents"
-msgstr "种子"
-
-msgctxt "TvShell"
-msgid "torrents"
-msgstr "种子"
 
 msgctxt "DetailsBody"
 msgid "verified"
@@ -5322,6 +5342,11 @@ msgid_plural "{n} to know"
 msgstr[0] "{n} 项须知"
 
 msgctxt "SourceTabs"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "种子：{n} 个，由其他人分享，没有商店检查过"
+
+msgctxt "TorrentLine"
 msgid "{n} torrent, shared by other people, not checked by any store"
 msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
 msgstr[0] "种子：{n} 个，由其他人分享，没有商店检查过"

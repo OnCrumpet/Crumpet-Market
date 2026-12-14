@@ -179,10 +179,21 @@ impl App {
     /// set beside the one chosen.
     pub(crate) fn show_source_comparison(&self, store: &Store) {
         let system = self.platform.read().unwrap().os_name.clone();
+        // (All its torrents are one source, as their tab is; none where it is on one.)
+        let torrent_on = store.get_app().id.starts_with("torrent:");
+        let mut torrents_said = false;
         let others: Vec<SourceSafety> = store
             .get_app_sources()
             .iter()
             .filter(|source| !source.on)
+            .filter(|source| {
+                if !source.id.starts_with("torrent:") {
+                    return true;
+                }
+                let first = !torrents_said && !torrent_on;
+                torrents_said = true;
+                first
+            })
             .filter_map(|source| Some(of_source(AppId::parse(&source.id)?.source, &source.id, &system)))
             .collect();
         store.set_other_sources(ModelRc::new(VecModel::from(others)));
@@ -544,6 +555,7 @@ impl App {
         let sources: Vec<crate::SourceChoice> = store.get_app_sources().iter().collect();
         if sources.len() < 2 {
             // A torrent by itself: its tab says what it is all the same.
+            store.set_torrent_tab(Default::default());
             match here.starts_with("torrent:") {
                 true => {
                     self.show_torrents(store, std::slice::from_ref(&here));
@@ -766,7 +778,7 @@ impl App {
             let on = all.iter().any(|tab| torrent(tab) && tab.on);
             all.retain(|tab| !torrent(tab));
             let shown = choices.iter().find(|choice| choice.on).or(choices.first());
-            all.push(crate::SourceTab {
+            let tab = crate::SourceTab {
                 id: shown.map(|choice| choice.id.clone()).unwrap_or_default(),
                 label: crate::i18n::tr("Torrents").into(),
                 hue: crate::cards::source_hue(SourceKind::Torrent),
@@ -776,10 +788,13 @@ impl App {
                 why: crate::i18n::tr("Shared by other people, not checked by any store").into(),
                 why_mark: 2,
                 torrents: ids.len() as i32,
-            });
+            };
+            store.set_torrent_tab(tab.clone());
+            all.push(tab);
         } else {
             store.set_torrent_choices(ModelRc::default());
             store.set_on_torrent(false);
+            store.set_torrent_tab(Default::default());
         }
         store.set_source_pick(all.iter().any(|tab| tab.on && tab.why_mark == 1));
         // The switch has room for four; the one the page is on is always among them.
@@ -869,12 +884,19 @@ impl App {
                     name: name.into(),
                     facts: facts.join("  ·  ").into(),
                     on: id.eq_ignore_ascii_case(&here),
+                    chosen: id.eq_ignore_ascii_case(&here),
                 };
                 (crumpet_fetch::torrent_match::likelihood(&choice.name, os), seeds, choice)
             })
             .collect();
         found.sort_by_key(|(likely, seeds, _)| (std::cmp::Reverse(*likely), std::cmp::Reverse(*seeds)));
-        let choices: Vec<crate::TorrentChoice> = found.into_iter().map(|(_, _, choice)| choice).collect();
+        let mut choices: Vec<crate::TorrentChoice> = found.into_iter().map(|(_, _, choice)| choice).collect();
+        // (Where the page is not on one: the one its tab opens on, the likeliest.)
+        if !choices.iter().any(|choice| choice.chosen) {
+            if let Some(first) = choices.first_mut() {
+                first.chosen = true;
+            }
+        }
         store.set_on_torrent(here.starts_with("torrent:"));
         store.set_torrent_choices(ModelRc::new(VecModel::from(choices.clone())));
         choices
@@ -967,10 +989,27 @@ impl App {
         if !shown.is_empty() {
             here.version = Some(shown);
         }
+        // (All its torrents are one, as their tab is: "Torrents: not reviewed".)
+        let mut torrents_said = false;
+        let torrent_on = store.get_app().id.starts_with("torrent:");
         let notes: Vec<String> = store
             .get_app_sources()
             .iter()
             .filter(|source| !source.on)
+            .filter(|source| {
+                if !source.id.starts_with("torrent:") {
+                    return true;
+                }
+                let first = !torrents_said && !torrent_on;
+                torrents_said = true;
+                first
+            })
+            .map(|mut source| {
+                if source.id.starts_with("torrent:") {
+                    source.label = crate::i18n::tr("Torrents").into();
+                }
+                source
+            })
             .filter_map(|source| {
                 let other = entry(source.id.as_str())?;
                 let theirs = safety::of_source(other.id.source, &system);

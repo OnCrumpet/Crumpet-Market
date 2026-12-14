@@ -13,6 +13,8 @@ mod tone {
     pub const GOOD: i32 = 1;
     pub const TV: i32 = 2;
     pub const NOTE: i32 = 3;
+    /// Torrents: their own colour and mark.
+    pub const TORRENT: i32 = 4;
 }
 
 /// The words of a figure under it ("played"), and its value above.
@@ -78,12 +80,20 @@ impl App {
         let hue = source.map_or(card.source_hue, crate::cards::source_hue);
         let mut chips = Vec::new();
         if !card.source.is_empty() {
-            // (And torrents among its sources, said: "Steam · torrents".)
-            let text = match card.torrents {
-                true => format!("{} · {}", card.source, l("torrents")).into(),
+            // "Steam +2", as its card says; torrents among its sources, or a card that
+            // is only torrents, a chip of their own.
+            let led_by_torrent = card.source_hue == crate::cards::source_hue(SourceKind::Torrent);
+            let text = match card.more_sources > 0 {
+                true => format!("{} +{}", card.source, card.more_sources).into(),
                 false => card.source.clone(),
             };
-            chips.push(PreviewChip { text, tone: tone::PLAIN, hue });
+            match led_by_torrent {
+                true => chips.push(PreviewChip { text: card.source.clone(), tone: tone::TORRENT, hue: -1 }),
+                false => chips.push(PreviewChip { text, tone: tone::PLAIN, hue }),
+            }
+            if card.torrents {
+                chips.push(PreviewChip { text: l("Torrents"), tone: tone::TORRENT, hue: -1 });
+            }
         }
         // A tile that opens a whole list ("See all 10"): what it opens, and nothing more.
         if card.id.starts_with(crate::cards::CATEGORY_CARD) {

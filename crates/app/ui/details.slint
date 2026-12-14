@@ -2,7 +2,7 @@
 // button that installs it, its files and versions, ratings, and writing a review.
 
 import { Theme } from "theme.slint";
-import { Brief, Detail, OptionRow, SameRow, SourceSafety, Store, Weighed } from "types.slint";
+import { Brief, Detail, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 
@@ -1595,6 +1595,8 @@ component BandStat inherits VerticalLayout {
 // with its source's colour along its top. Pressing one goes to that source.
 component SourceTabs inherits HorizontalLayout {
     in property <color> band;
+    // (On a phone the Torrents tab is a line of its own: see `TorrentLine`.)
+    in property <bool> skip-torrents;
     callback open-list();
     alignment: start;
     spacing: 4px;
@@ -1604,7 +1606,8 @@ component SourceTabs inherits HorizontalLayout {
         // colour, their own mark, and the word, so that a torrent is never taken
         // for a store at a glance.
         property <bool> torrents: source.torrents > 0;
-        width: tab-words.preferred-width + 24px;
+        visible: !(root.skip-torrents && self.torrents);
+        width: self.visible ? tab-words.preferred-width + 24px : 0px;
         border-top-left-radius: 9px;
         border-top-right-radius: 9px;
         background: source.on ? root.band : self.torrents ? Theme.torrent.with-alpha(tab-press.has-hover ? 0.18 : 0.1) : tab-press.has-hover ? Theme.surface-2 : transparent;
@@ -1773,6 +1776,51 @@ component TorrentsPanel inherits Rectangle {
                 }
             }
         }
+    }
+}
+
+// On a phone, the app's torrents as a line of their own over its stores' tabs: in
+// sight at any width, and plainly not a store.
+component TorrentLine inherits Rectangle {
+    property <SourceTab> line: Store.torrent-tab;
+    height: 36px;
+    border-radius: Theme.corner;
+    background: line.on ? Theme.torrent.with-alpha(0.22) : press.has-hover ? Theme.torrent.with-alpha(0.16) : Theme.torrent.with-alpha(0.1);
+    border-width: 1px;
+    border-color: Theme.torrent;
+    accessible-role: tab;
+    accessible-label: @tr("{n} torrent, shared by other people, not checked by any store" | "Torrents: {n}, shared by other people, not checked by any store" % line.torrents);
+    accessible-item-selected: line.on;
+    accessible-action-default => { Store.switch-source(line.id); }
+    press := Press {
+        ring-radius: Theme.corner;
+        clicked => {
+            if (!line.on) {
+                Store.switch-source(line.id);
+            }
+        }
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Image { source: @image-url("icons/torrent.svg"); colorize: Theme.torrent; width: 15px; height: 15px; accessible-role: none; }
+        }
+        Text { text: @tr("Torrents"); color: Theme.torrent; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: max(18px, line-count.preferred-width + 10px);
+                height: 18px;
+                border-radius: 9px;
+                background: Theme.torrent;
+                line-count := Text { text: line.fact; color: Theme.dark ? #1b0216 : white; font-size: Theme.text-tiny; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+        Text { text: @tr("shared by other people, checked by no store"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; accessible-role: none; }
+        if !line.on : Text { text: "›"; color: Theme.torrent; font-size: Theme.text-label; vertical-alignment: center; accessible-role: none; }
     }
 }
 
@@ -2162,11 +2210,18 @@ export component DetailsBody inherits Rectangle {
                         band: root.band-colour;
                         open-list => { root.src-open = !root.src-open; }
                     }
+                    // On a phone the app's torrents are a line of their own, over the
+                    // stores' tabs, so that they are never slid out of sight.
+                    if compact && Store.torrent-tab.torrents > 0 : VerticalLayout {
+                        padding-bottom: 6px;
+                        TorrentLine { }
+                    }
                     // On a phone the sources slide sideways where they do not fit.
                     if compact : Flickable {
                         height: 34px;
                         content-width: max(self.width, phone-tabs.preferred-width);
                         phone-tabs := SourceTabs {
+                            skip-torrents: true;
                             band: root.band-colour;
                             open-list => { root.src-open = !root.src-open; }
                         }

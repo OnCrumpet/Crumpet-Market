@@ -553,6 +553,8 @@ export struct TorrentChoice {
     facts: string,
     // The one the page is on.
     on: bool,
+    // The one its tab stands for: the page's, else the one the tab opens on.
+    chosen: bool,
 }
 
 // A browser a computer's web apps can open in, as the choice of them shows it.
@@ -686,6 +688,9 @@ export global Store {
     // The torrents of the app on the page, likeliest to work here first; and whether
     // the page is on one of them (its tab is open).
     in property <[TorrentChoice]> torrent-choices;
+    // The Torrents tab by itself (`torrents` 0 where there is none): on a phone it has
+    // a line of its own, never slid out of sight beyond the stores' tabs.
+    in property <SourceTab> torrent-tab;
     in property <bool> on-torrent;
     in property <int> source-more;
     // Which of `source-tabs` the page is showing.

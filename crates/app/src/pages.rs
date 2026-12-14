@@ -617,11 +617,22 @@ impl App {
                     let mut card = matched(&group.lead, self.card(&group.lead));
                     // All its torrents are one more source, said as one (see the
                     // Torrents tab on its page).
+                    // ("+N" counts the other stores; torrents have a chip of their own.)
                     let torrent = |app: &AppSummary| app.id.source == SourceKind::Torrent;
                     let stores = group.others.iter().filter(|other| !torrent(other)).count();
-                    let torrents = group.others.iter().any(torrent);
-                    card.more_sources = (stores + usize::from(torrents)) as i32;
-                    card.torrents = torrents && !torrent(&group.lead);
+                    card.more_sources = stores as i32;
+                    card.torrents = group.others.iter().any(torrent) && !torrent(&group.lead);
+                    // Only torrents, several: one result called what their names call
+                    // it ("SuperTuxKart", not "SuperTuxKart 1.4 (2024) [Linux]"), marked
+                    // "Torrents · 2".
+                    if torrent(&group.lead) && !group.others.is_empty() && stores == 0 {
+                        let title = crumpet_fetch::torrent_match::parse(&group.lead.name).name;
+                        if !title.is_empty() {
+                            card.initials = initials(&title).into();
+                            card.name = title.into();
+                        }
+                        card.source = format!("{}  ·  {}", l("Torrents"), group.others.len() + 1).into();
+                    }
                     card.more_hues = crate::cards::other_hues(group.lead.id.source, &group.others);
                     card.cheaper = cheaper(group);
                     card

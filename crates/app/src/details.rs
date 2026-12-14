@@ -347,6 +347,7 @@ impl App {
         });
         // Library cards carry "old → new" as their version; the page shows the release's.
         card.version = SharedString::new();
+        self.as_its_app(&mut card);
         store.set_app(at_the_top(card));
         // Once the page is this app's: what its store says of how long it was played,
         // and how its saves stand in GOG's cloud.
@@ -628,6 +629,7 @@ impl App {
         if let Some(name) = self.spoken_name(&details.summary) {
             card.name = name.into();
         }
+        self.as_its_app(&mut card);
         store.set_app(at_the_top(card));
         store.set_license(plain_licence(details.summary.license.as_deref().unwrap_or_default()).into());
         store.set_license_kind(l(advice::licence_kind(details.summary.license.as_deref().unwrap_or_default())));
@@ -723,6 +725,57 @@ impl App {
         // What is said beside the button that rests on the page's details (where it
         // comes from), now that they are known.
         self.show_glance(&ui.global::<Store>());
+    }
+
+    /// A torrent of an app a store lists is shown as that app: its name, its maker and
+    /// what it is, from the store's entry. The torrent's own (its release name, the
+    /// site it was found on as its "maker", "A torrent, 4.1 GB in all.") are in its
+    /// tab, its list and its button. [Only where a search listed the store's entry.]
+    fn as_its_app(&self, card: &mut AppCard) {
+        if !card.id.starts_with("torrent:") {
+            return;
+        }
+        let listed = self.results.lock().unwrap().1.clone();
+        let store_entry =
+            self.sources_of(&card.id).into_iter().filter(|(member, _)| !member.starts_with("torrent:")).find_map(
+                |(member, _)| listed.iter().find(|app| app.id.to_string().eq_ignore_ascii_case(&member)).cloned(),
+            );
+        if let Some(app) = store_entry {
+            self.take_its_app(card, &app);
+            // A search's line has less than the store's page (Steam's search names
+            // no maker): the page's own is asked for, and shown when it comes.
+            let (torrent, member) = (card.id.to_string(), app.id.clone());
+            if let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) {
+                me.job(
+                    move |app| app.catalog().source_summary(&member).ok(),
+                    move |app, ui, found| {
+                        let store = ui.global::<Store>();
+                        let mut shown = store.get_app();
+                        if let (Some(found), true) = (found, shown.id == torrent.as_str()) {
+                            app.take_its_app(&mut shown, &found);
+                            store.set_app(shown);
+                        }
+                    },
+                );
+            }
+        }
+    }
+
+    /// The name, maker and line about it of the store's entry, on a torrent's card.
+    fn take_its_app(&self, card: &mut AppCard, app: &AppSummary) {
+        let name = self.spoken_name(app).unwrap_or_else(|| app.name.clone());
+        card.initials = initials(&name).into();
+        card.name = name.into();
+        // (Not a search's stand-in for a maker: "Steam".)
+        if !app.author.is_empty() && app.author != app.id.source.label() {
+            card.author = app.author.clone().into();
+        } else {
+            card.author = SharedString::new();
+        }
+        if !app.summary.is_empty() {
+            card.summary = app.summary.clone().into();
+        }
+        card.verified = false;
     }
 
     /// Fill the page from the release that is currently selected.

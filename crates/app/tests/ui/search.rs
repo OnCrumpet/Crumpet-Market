@@ -591,7 +591,8 @@ class made_up(object):
     let results: Vec<AppCard> = s.store().get_results().iter().collect();
     let found = results.iter().find(|card| card.name == "Harbor Image 5").expect("the plugin's result is listed");
     assert_eq!(found.id, "torrent:00000000000000000000000000000000000000bb");
-    assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrent", "Made Up Site"));
+    // Both torrents of it are one result, said as one source: "Torrents · 2".
+    assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrents  ·  2", "Made Up Site"));
     // Another torrent of the same title is one more source on that card, not a card of
     // its own.
     assert!(!results.iter().any(|card| card.name == "Harbor Image 4"));
