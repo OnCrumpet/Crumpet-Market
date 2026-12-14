@@ -22,10 +22,9 @@ component TvTile inherits Rectangle {
     // A game's art is wide (a store's capsule, with the game's own lettering): it is
     // the tile, whole, with the name under it. Cut to a square beside the name it
     // showed a few letters from the middle of the title.
-    // A GitHub project's own wide picture (its social preview) is that too, where it
-    // has one; its logo stays its icon wherever an icon is square.
-    property <image> art: Store.wide-picture(app.id, Store.pictures-tick);
-    property <bool> wide: art.width > 0 || (app.icon.height > 0 && app.icon.width > app.icon.height * 1.3);
+    // (A GitHub project is its icon, as everywhere: its social preview is the first
+    // of its screenshots.)
+    property <bool> wide: app.icon.height > 0 && app.icon.width > app.icon.height * 1.3;
     // What a screen reader on the TV says of it.
     accessible-role: button;
     accessible-label: root.app.name;
@@ -84,7 +83,7 @@ component TvTile inherits Rectangle {
                 // The tile's picture is decoded at this size from the start. (Asked
                 // for by size all the same: one shrunk since, to save memory after
                 // hundreds of others, is decoded again when the tile is near.)
-                source: root.art.width > 0 ? root.art : root.near ? Store.picture-at(app.id, app.icon, 3, Store.pictures-tick) : app.icon;
+                source: root.near ? Store.picture-at(app.id, app.icon, 3, Store.pictures-tick) : app.icon;
                 image-fit: cover;
                 accessible-role: none;
             }
@@ -1002,8 +1001,8 @@ component TvGlance inherits HorizontalLayout {
         // (A title that runs long in another language is set one step smaller
         // before it is cut.)
         Marquee { text: root.title; color: Theme.text; font-size: (root.title.character-count > 24 ? 11.5 : 12.5) * u; font-weight: 600; active: root.active; ground: Theme.surface-2.brighter(0.22); }
-        if root.note != "" && !root.full : Marquee { text: root.note; color: Theme.text-dim; font-size: 10.5 * u; active: root.active; ground: Theme.surface-2.brighter(0.22); }
-        if root.note != "" && root.full : Text { text: root.note; color: Theme.text-dim; font-size: 10.5 * u; wrap: word-wrap; }
+        // (Wrapped, never cut short or left to scroll.)
+        if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 10.5 * u; wrap: word-wrap; }
     }
 }
 
@@ -5071,9 +5070,7 @@ export component TvShell inherits Rectangle {
             property <length> head-pic: self.head-app.id == "" ? 0 : (self.head-low ? 96 : 128) * u;
             // Its picture at the size it has here, four times a tile's: the tile's
             // own, stretched, was a blur. A game's art is wide, and is shown whole.
-            // (A GitHub project's own wide picture first, where it has one.)
-            property <image> head-art: self.head-app.id == "" ? self.head-app.icon : Store.wide-picture(self.head-app.id, Store.pictures-tick);
-            property <image> head-shown: self.head-app.id == "" ? self.head-app.icon : self.head-art.width > 0 ? self.head-art : Store.picture-at(self.head-app.id, self.head-app.icon, 2, Store.pictures-tick);
+            property <image> head-shown: self.head-app.id == "" ? self.head-app.icon : Store.picture-at(self.head-app.id, self.head-app.icon, 2, Store.pictures-tick);
             property <float> head-wide: self.head-shown.height > 0 && self.head-shown.width > self.head-shown.height * 1.3 ? min(self.head-shown.width / self.head-shown.height, 1.78) : 1;
             // The picks' picture lies over all of this while the remote is on them.
             // Leaving them, it goes first and this comes after it; going back, this
@@ -5669,10 +5666,8 @@ export component TvShell inherits Rectangle {
                                 clip: true;
                                 Image { width: parent.width; height: parent.height; source: Store.poster; image-fit: cover; accessible-role: none; }
                             }
-                            // (And a GitHub project's own wide picture, where it has one.)
                             if Store.poster.width == 0 : AppIcon {
-                                property <image> art: Store.wide-picture(Store.app.id, Store.pictures-tick);
-                                property <image> shown: self.art.width > 0 ? self.art : Store.app.icon;
+                                property <image> shown: Store.app.icon;
                                 initials: Store.app.initials;
                                 tint: Store.app.tint;
                                 icon: self.shown;
@@ -5721,7 +5716,7 @@ export component TvShell inherits Rectangle {
                         // (The summary, and all under it, keeps clear of the column.)
                         // Two lines of it at most; longer, it is cut with "Read
                         // more", which opens the whole of it under Overview.
-                        SummaryLines {
+                        tv-sum := SummaryLines {
                             width: ell.width - ell.col-w - 16 * u;
                             text: Store.app.summary;
                             text-color: Theme.text;
@@ -5903,10 +5898,17 @@ export component TvShell inherits Rectangle {
                             // right end what pressing it installs or costs; at most two
                             // more beside it; then how well liked it is.
                             Rectangle {
-                                // (Tall enough for the column beside it in a script
-                                // whose lines stand taller than Latin ones.)
-                                height: 92 * u;
+                                // (Taller where the column beside it would otherwise
+                                // rise past the summary's first line, in a script whose
+                                // lines stand taller than Latin ones or with a line that
+                                // wraps: their feet meet, and the room goes into the
+                                // band. What stands over the band: the summary, an
+                                // add-on's line, the tabs, with the spaces between.)
+                                height: max(92 * u, ell.col-w > 0 ? tv-checks.preferred-height - tv-sum.preferred-height - (root.has-rel ? 36 * u : 0) - 38 * u : 0);
                                 border-bottom-left-radius: 10 * u;
+                                // (Rounded as the column's foot is, which stands on it:
+                                // square, it showed at the column's corner.)
+                                border-bottom-right-radius: 10 * u;
                                 border-top-left-radius: (root.has-switch && Store.source-at != 0) ? 10 * u : 0;
                                 background: Theme.surface-2;
                                 HorizontalLayout {
@@ -6009,11 +6011,13 @@ export component TvShell inherits Rectangle {
                     Rectangle {
                         property <bool> focused: root.on-col && root.sec == 0 && root.zone != 1;
                         x: parent.width - parent.col-w;
-                        y: 64 * u;
+                        // Its foot level with the band's, which runs on under it: at a
+                        // set height its top stood level with nothing, by a poster's
+                        // middle. As tall as what it holds: not the band's height, which
+                        // left an empty band over two rows.
+                        y: parent.height - self.height;
                         width: parent.col-w;
-                        // As tall as what it holds, at the top: not the band's height,
-                        // which left an empty band over two rows.
-                        height: min(parent.height - self.y, tv-checks.preferred-height);
+                        height: tv-checks.preferred-height;
                         border-radius: 10 * u;
                         background: Theme.surface-2.brighter(0.22);
                         clip: true;
@@ -6119,7 +6123,10 @@ export component TvShell inherits Rectangle {
                             for t in root.tab-order : TvPageTab {
                                 u: root.u;
                                 text: root.tab-name(t);
-                                note: t == 1 && root.nfiles > 1 ? "" + root.nfiles : t == 7 ? "" + Store.add-ons.length : "";
+                                // (Every file the tab lists, as on a desk: those for
+                                // other devices too, under "Show N files for other
+                                // devices". The TV said 2 where the desk said 6.)
+                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + Store.add-ons.length : "";
                                 there: root.tab-there(t);
                                 current: root.dtab == t;
                                 focused: root.dtab == t && root.sec == 7 && !root.on-fav && root.zone != 1;

@@ -469,7 +469,9 @@ export component Picks inherits Rectangle {
             y: root.compact ? -40px : -70px;
             width: root.compact ? 280px : 440px;
             height: self.width;
-            source: look.icon.width > 0 ? look.icon : app.icon;
+            // (Made soft at this size: an icon of a hundred pixels, YouTube's, drawn
+            // four times larger showed its pixels as squares.)
+            source: look.glow.width > 0 ? look.glow : look.icon.width > 0 ? look.icon : app.icon;
             image-fit: contain;
             opacity: 0.14;
             accessible-role: none;

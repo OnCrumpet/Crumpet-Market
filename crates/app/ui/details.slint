@@ -1501,8 +1501,7 @@ component CheckLine inherits HorizontalLayout {
             text: root.note;
             color: Theme.text-dim;
             font-size: Theme.text-small;
-            overflow: root.full ? clip : elide;
-            wrap: root.full ? word-wrap : no-wrap;
+            wrap: word-wrap;
         }
     }
 }
@@ -1969,9 +1968,7 @@ export component DetailsBody inherits Rectangle {
                     Image { width: parent.width; height: parent.height; source: Store.poster; image-fit: cover; accessible-role: none; }
                 }
                 if Store.poster.width == 0 : AppIcon {
-                    // (Not the wide picture when it is already the one above.)
-                    property <image> art: root.has-hero ? root.nothing : Store.wide-picture(Store.app.id, Store.pictures-tick);
-                    property <image> shown: self.art.width > 0 ? self.art : Store.app.icon;
+                    property <image> shown: Store.app.icon;
                     initials: Store.app.initials;
                     tint: Store.app.tint;
                     icon: self.shown;
@@ -1984,7 +1981,18 @@ export component DetailsBody inherits Rectangle {
                     horizontal-stretch: 1;
                     HorizontalLayout {
                         spacing: 10px;
-                        Text { text: Store.app.name; color: Theme.text; font-size: compact ? 22px : 28px; font-weight: 700; overflow: elide; }
+                        // (Over two lines where it is long, cut only after those:
+                        // on a phone "The Witcher 3: Wild Hunt - Complete Edition" was
+                        // "The Witcher 3: Wild H…".)
+                        Text {
+                            text: Store.app.name;
+                            color: Theme.text;
+                            font-size: compact ? 22px : 28px;
+                            font-weight: 700;
+                            wrap: word-wrap;
+                            overflow: elide;
+                            max-height: self.font-size * 2.6;
+                        }
                         if Store.is-favourite : VerticalLayout {
                             alignment: center;
                             Image { source: @image-url("icons/star-filled.svg"); colorize: Theme.dark ? Theme.tv-gold : Theme.warn; width: 18px; height: 18px; accessible-role: none; }
@@ -2017,49 +2025,46 @@ export component DetailsBody inherits Rectangle {
             // Where it is from, as tabs standing on the band; in the band the one
             // main button, at most two more, and how well liked it is; and beside
             // it (under it on a phone) the three things most worth knowing.
-            // What it is, in two lines at most: longer, it is cut with
-            // "Read more", which goes to the whole of it under Overview.
-            if Store.app.summary != "" : SummaryLines {
-                text: Store.app.summary;
-                text-color: Theme.text;
-                link-color: Theme.accent;
-                ring-color: Theme.focus;
-                font-size: Theme.text-field;
-                more => { root.read-more(); }
-            }
-            // An add-on says what it is for, and that goes to the game.
-            if Store.add-on-to.id != "" : HorizontalLayout {
-                alignment: start;
-                Rectangle {
-                    width: rel-words.preferred-width + 24px;
-                    height: 34px;
-                    border-radius: Theme.corner;
-                    background: rel-press.has-hover ? Theme.stroke : Theme.surface-2;
-                    accessible-role: button;
-                    accessible-label: @tr("Open {}", Store.add-on-to.name);
-                    accessible-action-default => { Store.open(Store.add-on-to.id); }
-                    rel-press := Press {
-                        ring-radius: Theme.corner;
-                        clicked => { Store.open(Store.add-on-to.id); }
-                    }
-                    rel-words := HorizontalLayout {
-                        x: 12px;
-                        width: self.preferred-width;
-                        spacing: 6px;
-                        Text { text: @tr("Add-on for"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
-                        Text { text: Store.add-on-to.name; color: Theme.text; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; accessible-role: none; }
-                        Text { text: "·  " + (Store.add-on-to.installed ? @tr("on this device") : @tr("not on this device yet")) + "  ›"; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
-                    }
-                }
-            }
-            // Where it is from, as tabs on the band, and the column of what is most
-            // worth knowing beside them: its top level with the tabs', the band running
-            // on under it. (What it is stands above, the page's width.)
             HorizontalLayout {
                 spacing: 0px;
                 VerticalLayout {
                     horizontal-stretch: 1;
                     spacing: 10px;
+                    // What it is, in two lines at most: longer, it is cut with
+                    // "Read more", which goes to the whole of it under Overview.
+                    if Store.app.summary != "" : SummaryLines {
+                        text: Store.app.summary;
+                        text-color: Theme.text;
+                        link-color: Theme.accent;
+                        ring-color: Theme.focus;
+                        font-size: Theme.text-field;
+                        more => { root.read-more(); }
+                    }
+                    // An add-on says what it is for, and that goes to the game.
+                    if Store.add-on-to.id != "" : HorizontalLayout {
+                        alignment: start;
+                        Rectangle {
+                            width: rel-words.preferred-width + 24px;
+                            height: 34px;
+                            border-radius: Theme.corner;
+                            background: rel-press.has-hover ? Theme.stroke : Theme.surface-2;
+                            accessible-role: button;
+                            accessible-label: @tr("Open {}", Store.add-on-to.name);
+                            accessible-action-default => { Store.open(Store.add-on-to.id); }
+                            rel-press := Press {
+                                ring-radius: Theme.corner;
+                                clicked => { Store.open(Store.add-on-to.id); }
+                            }
+                            rel-words := HorizontalLayout {
+                                x: 12px;
+                                width: self.preferred-width;
+                                spacing: 6px;
+                                Text { text: @tr("Add-on for"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
+                                Text { text: Store.add-on-to.name; color: Theme.text; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+                                Text { text: "·  " + (Store.add-on-to.installed ? @tr("on this device") : @tr("not on this device yet")) + "  ›"; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
+                            }
+                        }
+                    }
                     VerticalLayout {
                     spacing: 0px;
                     if !compact : SourceTabs {
@@ -2081,23 +2086,30 @@ export component DetailsBody inherits Rectangle {
                         border-top-right-radius: root.tight ? Theme.corner-large : 0px;
                         border-bottom-right-radius: root.tight ? Theme.corner-large : 0px;
                         background: root.band-colour;
-                        height: band-row.preferred-height;
+                        // (Taller where the column beside it is taller than all that
+                        // stands here, so that their feet still meet: the room goes
+                        // into the band, not into a gap over the tabs.)
+                        min-height: band-row.preferred-height;
+                        max-height: 100000px;
+                        vertical-stretch: 1;
                         // On a computer the band runs on under the column beside it, to
                         // the page's edge, and the column is drawn over it: square, it
                         // stopped short of the column and the page showed through at
-                        // the column's rounded corner. Its own end is rounded where it
-                        // shows below a column shorter than the band.
+                        // the column's rounded corners.
                         if !root.tight && Store.glance.length > 0 : Rectangle {
                             x: 0;
                             y: 0;
-                            width: parent.width + 320px;
+                            width: parent.width + 290px;
                             height: parent.height;
                             border-radius: Theme.corner-large;
                             border-top-left-radius: parent.border-top-left-radius;
                             border-bottom-left-radius: parent.border-bottom-left-radius;
                             background: root.band-colour;
                         }
+                        // (What is in it at the middle of it, when it is the taller.)
                         band-row := VerticalLayout {
+                            y: (parent.height - self.height) / 2;
+                            height: self.preferred-height;
                             padding: 14px;
                             spacing: 12px;
                             HorizontalLayout {
@@ -2198,12 +2210,13 @@ export component DetailsBody inherits Rectangle {
                 // The column joins the band's right end and rises beside the
                 // sources: one shade apart, the same piece. Pressing it goes to
                 // everything that is known, under Safety.
-                // As tall as what it holds, at the top beside the band: not the band's
-                // height, which left a gap under a row or two.
+                // As tall as what it holds, not the band's height, which left a gap
+                // under a row or two; its foot level with the band's, which runs on
+                // under it (and grows where the column is the taller of the two).
                 if !root.tight && Store.glance.length > 0 : VerticalLayout {
-                  alignment: start;
+                  alignment: end;
                   Rectangle {
-                    width: 320px;
+                    width: 290px;
                     height: desk-checks.preferred-height;
                     border-radius: Theme.corner-large;
                     // (In the dark, a shade lighter than the band it stands on, and
@@ -2222,7 +2235,7 @@ export component DetailsBody inherits Rectangle {
                         padding-left: 16px;
                         padding-right: 14px;
                         padding-top: 12px;
-                        // (As much room under its last line as over its first.)
+                        // (As much room under its last line as over its first, to the eye.)
                         padding-bottom: 17px;
                         spacing: 0px;
                         for check[i] in Store.glance : VerticalLayout {

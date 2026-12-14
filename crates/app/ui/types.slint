@@ -125,6 +125,9 @@ export struct PickLook {
     trailer: bool,
     // With shape 0, its icon at the size a pick draws it, else nothing.
     icon: image,
+    // With shape 0, its icon made soft at the size it is drawn large and faint
+    // behind the words, else nothing.
+    glow: image,
 }
 
 export struct Section {
@@ -595,10 +598,6 @@ export global Store {
     // largest, and `pictures-tick`, which changes when larger pictures have arrived,
     // so that whatever asked asks again.
     pure callback picture-at(string, image, int, int) -> image;
-    // A GitHub project's wide picture (its own social preview), where it has one;
-    // empty otherwise. Drawn where a picture is shown wide; its logo stays its icon.
-    // (The number is `pictures-tick`.)
-    pure callback wide-picture(string, int) -> image;
     in property <int> pictures-tick;
     // The system asks for less motion, so Crumpet Store moves less whatever its own setting.
     in property <bool> system-reduce-motion;

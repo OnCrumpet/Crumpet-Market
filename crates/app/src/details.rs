@@ -464,11 +464,29 @@ impl App {
                     urls = crumpet_fetch::screenshots::from_readme(&readme, &id);
                 }
                 let dir = app.dirs.cache.join("screenshots");
-                let pictures = urls
-                    .iter()
-                    .filter_map(|url| crumpet_fetch::screenshots::fetch(http.as_ref(), &dir, url).ok().flatten())
-                    .filter_map(|path| decode_screenshot(&path))
-                    .collect();
+                // A GitHub project's own social preview first, where its makers set
+                // one (never the card GitHub draws for one without): a picture of it
+                // that its makers chose. Shown in its icon's place and over its page
+                // it was squeezed or cut; its icon is its icon there.
+                let preview = (id.source == SourceKind::GitHub)
+                    .then(|| {
+                        let icons = app.dirs.cache.join("icons");
+                        crumpet_fetch::icons::fetch_wide_picture(
+                            http.as_ref(),
+                            &icons,
+                            &crumpet_fetch::icons::app_key(&id),
+                            &id,
+                        )
+                    })
+                    .flatten();
+                let pictures =
+                    preview
+                        .into_iter()
+                        .chain(urls.iter().filter_map(|url| {
+                            crumpet_fetch::screenshots::fetch(http.as_ref(), &dir, url).ok().flatten()
+                        }))
+                        .filter_map(|path| decode_screenshot(&path))
+                        .collect();
                 // A video is shown as its still; one whose still cannot be had is left out.
                 let videos = catalog
                     .videos(&id)
@@ -479,8 +497,7 @@ impl App {
                         Some((video, decode_screenshot(&still)?))
                     })
                     .collect();
-                // The project's own picture: its social preview where its makers set one,
-                // else what its README shows, else the usual places (see
+                // The project's own picture: what its README shows, else the usual places (see
                 // `icons::fetch_project_logo`, which lists use too).
                 let mut logo = None;
                 if !logo_known && id.source == SourceKind::GitHub {
@@ -1039,8 +1056,8 @@ impl App {
     }
 
     /// The artwork for the top of the page, after the page itself (nothing waits on
-    /// it): a wide picture to fill the top (Steam's library hero, GOG's background, a
-    /// GitHub project's own social preview), and a game's tall cover to stand in place
+    /// it): a wide picture to fill the top (Steam's library hero, GOG's background),
+    /// and a game's tall cover to stand in place
     /// of its icon. From the source the page is on, else from another source of the
     /// same app that has it. Each kept like any picture, and fetched once.
     pub(crate) fn load_art(self: &Arc<Self>, id: AppId, generation: u64, window_width: u32) {
@@ -1053,8 +1070,9 @@ impl App {
                 let icons = app.dirs.cache.join("icons");
                 let mut art = crumpet_fetch::model::Art::default();
                 // Whether the wide picture is a store's key art, to stand behind the
-                // name, or a picture with words of its own (a project's social preview),
-                // to stand above it.
+                // name. (Always, now: a picture with words of its own, a GitHub
+                // project's social preview, stood above it, and is its first
+                // screenshot instead.)
                 let mut behind = false;
                 for source in std::iter::once(&id).chain(others.iter().filter(|other| **other != id)) {
                     let found = catalog.page_art(source);
@@ -1071,21 +1089,12 @@ impl App {
                     // The larger one where the window is wider than the plain one can fill
                     // sharply (Steam's twice-size hero), else the plain one.
                     let large = window_width > 1600 && found.hero_large.is_some();
-                    let mut hero = match large {
+                    let hero = match large {
                         true => fetched(found.hero_large, "hero2x").or_else(|| fetched(found.hero.clone(), "hero")),
                         false => fetched(found.hero, "hero"),
                     };
                     if art.hero.is_none() && hero.is_some() {
                         behind = true;
-                    }
-                    // A GitHub project: its own social preview, where it has one.
-                    if hero.is_none() && source.source == SourceKind::GitHub {
-                        hero = crumpet_fetch::icons::fetch_wide_picture(
-                            http.as_ref(),
-                            &icons,
-                            &crumpet_fetch::icons::app_key(source),
-                            source,
-                        );
                     }
                     let poster = fetched(found.poster, "poster");
                     if art.hero.is_none() {

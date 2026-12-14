@@ -265,14 +265,16 @@ impl App {
         // a longer one is cut at a word, and told whole in the list. Never empty:
         // a title alone ("Made for Windows") left the person to
         // guess what was meant.
+        // (A few lines' worth, which the line wraps to: one line's worth cut
+        // "GOG has no Linux version of it…" short, before it said what to do.)
         let brief = |note: &str| -> String {
             let note = note.trim();
-            if note.chars().count() <= 36 {
+            if note.chars().count() <= 140 {
                 return note.to_string();
             }
             let mut cut = String::new();
             for word in note.split_whitespace() {
-                if cut.chars().count() + word.chars().count() + 1 > 33 {
+                if cut.chars().count() + word.chars().count() + 1 > 136 {
                     break;
                 }
                 if !cut.is_empty() {

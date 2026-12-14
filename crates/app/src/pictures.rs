@@ -16,6 +16,9 @@ thread_local! {
     /// What a big new version brings and a picture of it, by app id, once fetched.
     /// `None` while being fetched.
     static UPDATE_LOOKS: RefCell<HashMap<String, Option<(String, slint::Image)>>> = RefCell::new(HashMap::new());
+    /// Each pick's icon made soft at the size it is drawn behind the words, by app id
+    /// and the width of the icon it was made from.
+    static GLOWS: RefCell<HashMap<(String, u32), slint::Image>> = RefCell::new(HashMap::new());
     /// Decoded app pictures by owner. Images belong to the UI thread, so they live here
     /// rather than in `App`, which worker threads share.
     pub(crate) static PICTURES: RefCell<HashMap<String, Picture>> = RefCell::new(HashMap::new());
@@ -370,10 +373,7 @@ pub(crate) fn decode_pixels(path: &std::path::Path, edge: u32) -> Option<slint::
     if width == 0 || height == 0 || width > LARGEST || height > LARGEST {
         return None;
     }
-    let mut decoded = image::open(path).ok()?.to_rgba8();
-    if social_preview(path) {
-        decoded = on_plate(decoded);
-    }
+    let decoded = image::open(path).ok()?.to_rgba8();
     let (width, height) = decoded.dimensions();
     // The shorter side fills the square it is shown in; the rest is cropped there.
     // (Wide art, a game's, keeps its shape: where it is drawn wide, all of it shows.)
@@ -404,8 +404,8 @@ fn social_preview(path: &std::path::Path) -> bool {
         .is_ok_and(|from| from.starts_with("https://repository-images.githubusercontent.com/"))
 }
 
-/// A social preview (1280x640, made to be shown beside a link) is the project's wide
-/// picture, as a game's capsule is. What of it is see-through is set on a plate:
+/// A social preview (1280x640, made to be shown beside a link) is the first of a
+/// project's screenshots. What of it is see-through is set on a plate:
 /// light where what is drawn is dark (made for GitHub's white page), dark where it
 /// is light, so that its lettering never vanishes into the screen behind it.
 fn on_plate(picture: image::RgbaImage) -> image::RgbaImage {
@@ -480,6 +480,10 @@ pub(crate) fn decode_screenshot(path: &std::path::Path) -> Option<slint::SharedP
         return None;
     }
     let decoded = image::open(path).ok()?;
+    let decoded = match social_preview(path) {
+        true => image::DynamicImage::ImageRgba8(on_plate(decoded.into_rgba8())),
+        false => decoded,
+    };
     // Shrink what is larger than a screen can show; never enlarge. Kept at up to a
     // full 1080p screen, so a picture opened large is sharp and not stretched.
     let decoded = if width > 1920 || height > 1080 {
@@ -601,19 +605,6 @@ fn at_size(key: String, picture: Picture, drawn: Drawn) -> slint::Image {
 /// What a layout draws larger than a tile (a TV's preview of the app pointed at,
 /// what is on sale, a review's app): the app's picture at that size, or the tile's
 /// own, `given`, until that is decoded (and for what has no picture at all).
-/// A GitHub project's wide picture, its own social preview, where it has one and it
-/// is here (see `crumpet_fetch::icons::fetch_wide_picture`); an empty picture
-/// otherwise. For where a picture is shown wide: a TV's tile, its preview of the app
-/// in focus, an app page's header. Its logo stays its icon everywhere else.
-pub(crate) fn wide_picture(id: &str) -> slint::Image {
-    let Some(id) = AppId::parse(id).filter(|id| id.source == SourceKind::GitHub) else {
-        return slint::Image::default();
-    };
-    let wide = crumpet_fetch::icons::wide_key(&crumpet_fetch::icons::app_key(&id));
-    let found = PICTURES.with(|p| p.borrow().get(&wide).cloned());
-    found.map(|picture| at_size(wide, picture, Drawn::Wide)).unwrap_or_default()
-}
-
 pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::Image {
     // Something for adults keeps its logo covered, as its tile does.
     if given.size().width == 0 {
@@ -713,10 +704,6 @@ pub(crate) const SITE_ICON: &str = "site:";
 /// Stands for "ask the project itself for its logo" (a GitHub project's README).
 pub(crate) const PROJECT_LOGO: &str = "project:";
 
-/// Stands for "ask the project for its wide picture" (its own social preview: see
-/// `crumpet_fetch::icons::fetch_wide_picture`).
-const PROJECT_WIDE: &str = "project-wide:";
-
 /// What a pick is shown with: a game store's wide picture, else up to two of the
 /// source's screenshots (or a GitHub README's), else nothing, which leaves its icon.
 /// Runs off the interface's thread.
@@ -809,6 +796,7 @@ impl App {
                         second: shots.next().unwrap_or_default(),
                         trailer,
                         icon: slint::Image::default(),
+                        glow: slint::Image::default(),
                     };
                     PICK_LOOKS.with(|looks| looks.borrow_mut().insert(id.to_string(), Some(look)));
                     app.show_pick_looks(ui);
@@ -884,7 +872,8 @@ impl App {
                     } else {
                         slint::Image::default()
                     };
-                    crate::PickLook { icon, ..look }
+                    let glow = glow_of(&card.id, &icon);
+                    crate::PickLook { icon, glow, ..look }
                 })
                 .collect()
         });
@@ -978,7 +967,6 @@ impl App {
             let icons = self.dirs.cache.join("icons");
             for id in shown.iter().filter_map(|id| AppId::parse(id)) {
                 let own = crumpet_fetch::icons::app_key(&id);
-                let wide = crumpet_fetch::icons::wide_key(&own);
                 match urls.get(&id.to_string()) {
                     Some(url) => {
                         if requested.insert(own.clone()) {
@@ -1023,14 +1011,6 @@ impl App {
                             requested.insert(own.clone());
                             wanted.push((own, id.clone(), Some(how)));
                         }
-                    }
-                }
-                // A GitHub project's wide picture, besides its logo: where its logo is
-                // looked for, or one was kept before.
-                if id.source == SourceKind::GitHub {
-                    let kept = matches!(crumpet_fetch::icons::cached(&icons, &wide), Some(Some(_)));
-                    if (kept || few.contains(&id.to_string())) && requested.insert(wide.clone()) {
-                        wanted.push((wide, id.clone(), Some(PROJECT_WIDE.to_string())));
                     }
                 }
                 if let Some(owner) = crumpet_fetch::icons::icon_key(&id) {
@@ -1107,12 +1087,6 @@ impl App {
                                 Some(url) if url.is_empty() || url == SITE_ICON => {
                                     site_picture(http.as_ref(), &dir, &key, &id)
                                 }
-                                Some(url) if url == PROJECT_WIDE => Ok(crumpet_fetch::icons::fetch_wide_picture(
-                                    http.as_ref(),
-                                    &dir,
-                                    &crumpet_fetch::icons::app_key(&id),
-                                    &id,
-                                )),
                                 Some(url) if url == PROJECT_LOGO => {
                                     crumpet_fetch::icons::fetch_project_logo(http.as_ref(), &dir, &key, &id)
                                 }
@@ -1160,12 +1134,6 @@ impl App {
                             requested.remove(key);
                         }
                         return;
-                    }
-                    // A wide picture is drawn by asking for it (`Store.wide-picture`),
-                    // which asks again.
-                    if found.iter().any(|(key, _, _)| key.ends_with(".wide")) {
-                        let store = ui.global::<Store>();
-                        store.set_pictures_tick(store.get_pictures_tick().wrapping_add(1));
                     }
                     PICTURES.with(|pictures| {
                         for (key, path, pixels) in found {
@@ -1378,6 +1346,34 @@ pub(crate) fn tint_banners(ui: &AppWindow) {
     if after.tint != app.tint || after.tinted != app.tinted {
         store.set_app(after);
     }
+}
+
+/// A pick's icon at the size it is drawn large and faint behind the words (440 across),
+/// enlarged smoothly and softened: the drawing code enlarges by picking pixels, and
+/// YouTube's icon of a hundred or so showed them as squares. Once for each icon.
+fn glow_of(id: &str, icon: &slint::Image) -> slint::Image {
+    let width = icon.size().width;
+    if width == 0 {
+        return slint::Image::default();
+    }
+    let key = (id.to_string(), width);
+    if let Some(made) = GLOWS.with(|glows| glows.borrow().get(&key).cloned()) {
+        return made;
+    }
+    let made = icon
+        .to_rgba8()
+        .and_then(|pixels| image::RgbaImage::from_raw(pixels.width(), pixels.height(), pixels.as_bytes().to_vec()))
+        .map(|pixels| {
+            let (w, h) = pixels.dimensions();
+            let edge = 440.0 / w.max(h) as f32;
+            let (w, h) = (((w as f32 * edge).round() as u32).max(1), ((h as f32 * edge).round() as u32).max(1));
+            let large = image::imageops::resize(&pixels, w, h, image::imageops::FilterType::CatmullRom);
+            let soft = image::imageops::blur(&large, 3.0);
+            slint::Image::from_rgba8(slint::SharedPixelBuffer::clone_from_slice(soft.as_raw(), w, h))
+        })
+        .unwrap_or_default();
+    GLOWS.with(|glows| glows.borrow_mut().insert(key, made.clone()));
+    made
 }
 
 #[cfg(test)]
