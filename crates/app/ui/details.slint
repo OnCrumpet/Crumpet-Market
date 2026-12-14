@@ -1894,13 +1894,12 @@ export component DetailsBody inherits Rectangle {
     // wide picture (see `details::load_art`), else the first screenshot that is wide,
     // dimmed; else none, and the plain header as before.
     property <image> nothing;
-    property <bool> wide-shot: Store.screenshots.length > 0 && Store.screenshots[0].width > Store.screenshots[0].height * 1.3;
-    property <image> hero-shown: Store.hero.width > 0 ? Store.hero : root.wide-shot ? Store.screenshots[0] : root.nothing;
+    property <image> hero-shown: Store.hero.width > 0 ? Store.hero : Store.hero-backdrop.width > 0 ? Store.hero-backdrop : root.nothing;
     property <bool> has-hero: root.hero-shown.width > 0 && root.tab == 0;
     property <length> hero-h: compact ? 190px : 340px;
     // Key art stands behind the name; a picture with words of its own, or a
     // screenshot, above it, so the two never run together.
-    property <bool> behind: Store.hero.width > 0 && Store.hero-behind;
+    property <bool> behind: Store.hero.width > 0 ? Store.hero-behind : Store.hero-backdrop.width > 0;
     // On a wide screen the page is a column, never stretched across it: at most
     // 1240 wide, and nine tenths of the window. (The artwork runs the whole width.)
     property <length> side: compact ? pad : max(pad, (root.width - min(1240px, root.width * 0.9)) / 2);
@@ -1911,12 +1910,17 @@ export component DetailsBody inherits Rectangle {
             width: root.width;
             height: root.hero-h;
             clip: true;
+            // (A picture with words of its own, a project's social preview, whole and
+            // at the banner's height: cut to the window's shape and enlarged, its
+            // lettering filled the screen.)
+            if !root.behind : Rectangle { background: Theme.surface-2; }
             Image {
                 width: parent.width;
                 height: parent.height;
                 source: root.hero-shown;
-                image-fit: cover;
-                opacity: Store.hero.width > 0 ? 1 : 0.8;
+                image-fit: root.behind ? cover : contain;
+                // (A backdrop made of a screenshot: soft and quiet.)
+                opacity: Store.hero.width > 0 ? 1 : 0.55;
                 accessible-role: none;
             }
             // Fading into the page, deepest where the name and the button stand, so

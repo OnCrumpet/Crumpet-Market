@@ -25,6 +25,46 @@ pub(crate) type PageExtras = (
     Vec<crumpet_fetch::reviewing::Place>,
 );
 
+/// A page's artwork, decoded at the width of the window it fills (and never past the
+/// size of the file, or a 4K screen's width).
+fn decode_hero(path: &std::path::Path, width: u32) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+    let (w, h) = image::image_dimensions(path).ok()?;
+    if w < 200 || h < 120 || w > 8000 || h > 8000 {
+        return None;
+    }
+    let decoded = image::open(path).ok()?.to_rgba8();
+    let target = width.clamp(1280, 3840).min(w);
+    let sized = if target < w {
+        let height = ((h as f32 * target as f32 / w as f32).round() as u32).max(1);
+        image::imageops::resize(&decoded, target, height, image::imageops::FilterType::Triangle)
+    } else {
+        decoded
+    };
+    let (w, h) = sized.dimensions();
+    Some(slint::SharedPixelBuffer::clone_from_slice(sized.as_raw(), w, h))
+}
+
+fn h_of(picture: &image::RgbaImage) -> u32 {
+    picture.height()
+}
+
+/// A picture as a backdrop: made tiny and blurred, so that drawn across the top of a
+/// page it is colour and light, with nothing of what it shows to read.
+fn backdrop_of(
+    picture: &slint::SharedPixelBuffer<slint::Rgba8Pixel>,
+) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+    let whole = image::RgbaImage::from_raw(picture.width(), picture.height(), picture.as_bytes().to_vec())?;
+    let height = ((picture.height() as f32 * 48.0 / picture.width() as f32).round() as u32).max(1);
+    let small = image::imageops::resize(&whole, 48, height, image::imageops::FilterType::Triangle);
+    let soft = image::imageops::blur(&small, 2.5);
+    // Made smooth at a size close to the one it is drawn at, here: drawn larger, its
+    // few pixels showed as squares.
+    let height = ((h_of(&soft) as f32 * 960.0 / 48.0).round() as u32).max(1);
+    let soft = image::imageops::resize(&soft, 960, height, image::imageops::FilterType::Triangle);
+    let (w, h) = soft.dimensions();
+    Some(slint::SharedPixelBuffer::clone_from_slice(soft.as_raw(), w, h))
+}
+
 /// Put the links of what is being shown where a remote can pick them.
 pub(crate) fn show_links(store: &Store) {
     // The project's own page and the other pages its makers name come first: on a
@@ -206,6 +246,7 @@ impl App {
         store.set_about(SharedString::new());
         store.set_about_lead(SharedString::new());
         store.set_hero(slint::Image::default());
+        store.set_hero_backdrop(slint::Image::default());
         store.set_poster(slint::Image::default());
         show_links(&store);
         store.set_screenshots(ModelRc::default());
@@ -371,7 +412,7 @@ impl App {
                         app.load_safety(about_id.clone(), generation);
                         app.load_similar(generation);
                         app.load_news(generation);
-                        app.load_art(about_id.clone(), generation);
+                        app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
@@ -471,6 +512,13 @@ impl App {
                     store.set_about_lead(crate::text::about_lead(&about).into());
                     store.set_about(about.into());
                     show_links(&store);
+                    // A backdrop for the top of the page where its store has no artwork:
+                    // the first wide picture, blurred and dimmed to colour and mood (its
+                    // detail, a busy window, was a mess behind the name).
+                    let wide = pictures.iter().find(|p| p.width() as f32 > p.height() as f32 * 1.3);
+                    store.set_hero_backdrop(
+                        wide.and_then(backdrop_of).map(slint::Image::from_rgba8).unwrap_or_default(),
+                    );
                     let images: Vec<slint::Image> = pictures.into_iter().map(slint::Image::from_rgba8).collect();
                     store.set_screenshots(ModelRc::new(VecModel::from(images)));
                     *app.videos.lock().unwrap() = videos.iter().map(|(video, _)| video.url.clone()).collect();
@@ -995,7 +1043,7 @@ impl App {
     /// GitHub project's own social preview), and a game's tall cover to stand in place
     /// of its icon. From the source the page is on, else from another source of the
     /// same app that has it. Each kept like any picture, and fetched once.
-    pub(crate) fn load_art(self: &Arc<Self>, id: AppId, generation: u64) {
+    pub(crate) fn load_art(self: &Arc<Self>, id: AppId, generation: u64, window_width: u32) {
         let others: Vec<AppId> =
             self.sources_of(&id.to_string()).iter().filter_map(|(member, _)| AppId::parse(member)).collect();
         self.job(
@@ -1012,13 +1060,21 @@ impl App {
                     let found = catalog.page_art(source);
                     let fetched = |url: Option<String>, kind: &str| {
                         let key = format!("{}.{kind}", crumpet_fetch::icons::app_key(source));
+                        // (As it is given: `fetch_picture` takes any of Steam's pictures
+                        // for its capsule, and a hero came back as the 616-wide capsule.)
                         url.and_then(|url| {
-                            crumpet_fetch::icons::fetch_picture(http.as_ref(), &icons, &key, &url, 8 * 1024 * 1024)
+                            crumpet_fetch::icons::fetch_exactly(http.as_ref(), &icons, &key, &url, 8 * 1024 * 1024)
                                 .ok()
                                 .flatten()
                         })
                     };
-                    let mut hero = fetched(found.hero, "hero");
+                    // The larger one where the window is wider than the plain one can fill
+                    // sharply (Steam's twice-size hero), else the plain one.
+                    let large = window_width > 1600 && found.hero_large.is_some();
+                    let mut hero = match large {
+                        true => fetched(found.hero_large, "hero2x").or_else(|| fetched(found.hero.clone(), "hero")),
+                        false => fetched(found.hero, "hero"),
+                    };
                     if art.hero.is_none() && hero.is_some() {
                         behind = true;
                     }
@@ -1044,7 +1100,7 @@ impl App {
                 }
                 // Decoded here, off the interface's thread: the hero at up to a screen's
                 // size, the cover at a size its slot is drawn at.
-                let hero = art.hero.as_deref().and_then(|path| decode_screenshot(std::path::Path::new(path)));
+                let hero = art.hero.as_deref().and_then(|path| decode_hero(std::path::Path::new(path), window_width));
                 let poster = art
                     .poster
                     .as_deref()

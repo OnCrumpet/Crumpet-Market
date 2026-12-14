@@ -805,6 +805,9 @@ export global Store {
     // It is a store's key art, to stand behind the app's name; else a picture with
     // words of its own (a project's social preview), to stand above it.
     in property <bool> hero-behind;
+    // Where the store has no artwork: the first wide picture, blurred to colour and
+    // mood, for behind the top of the page.
+    in property <image> hero-backdrop;
     in property <image> poster;
     // Pictures of the app found in its README.
     in property <[image]> screenshots;
