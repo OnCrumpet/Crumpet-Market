@@ -308,14 +308,6 @@ msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "Tutte le fonti"
 
-msgctxt "DetailsBody"
-msgid "All {} things about it"
-msgstr "Tutte le {} cose da sapere"
-
-msgctxt "TvShell"
-msgid "All {} things about it"
-msgstr "Tutte le {} cose da sapere"
-
 msgctxt "GitHubLeave"
 msgid "Allow at GitHub"
 msgstr "Consenti su GitHub"
@@ -2452,6 +2444,10 @@ msgctxt "TvShell"
 msgid "Only when it opens"
 msgstr "Solo all’apertura"
 
+msgctxt "DetailRow"
+msgid "Open"
+msgstr "Apri"
+
 msgctxt "DetailsBody"
 msgid "Open"
 msgstr "Apri"
@@ -2537,6 +2533,10 @@ msgid "Open {}"
 msgstr "Apri {}"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "Apri {}"
+
+msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "Apri {}"
 
@@ -5185,6 +5185,18 @@ msgid "{n} risk"
 msgid_plural "{n} risks"
 msgstr[0] "{n} rischio"
 msgstr[1] "{n} rischi"
+
+msgctxt "DetailsBody"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "{n} cosa da sapere"
+msgstr[1] "Tutte le {n} cose da sapere"
+
+msgctxt "TvShell"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "{n} cosa da sapere"
+msgstr[1] "Tutte le {n} cose da sapere"
 
 msgctxt "SafetyTally"
 msgid "{n} thing worth knowing"

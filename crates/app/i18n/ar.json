@@ -2741,7 +2741,6 @@
  "Last update": "آخر تحديث",
  "Add-on for": "إضافة للعبة",
  "Add-on for {}": "إضافة للعبة {}",
- "All {} things about it": "كل الأمور الـ {} عنه",
  "Downloading  ·  {}%": "جارٍ التنزيل  ·  {}%",
  "Everything about {}": "كل شيء عن {}",
  "It carries on from where it stopped.": "يكمل من حيث توقف.",
@@ -3016,11 +3015,19 @@
  "Its TV interface, in Crumpet Browser": "واجهته للتلفاز في Crumpet Browser",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "يتيح لك Crumpet Browser استخدام هذا الموقع بجهاز التحكم رغم أنه مصمم للحاسوب: توقّع نصًا صغيرًا.",
  "installed size": "الحجم بعد التثبيت",
- "An address nobody has checked": "عنوان لم يتحقق منه أحد",
  "Comes from": "مصدره",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "لا يجلبه Crumpet Store إلا من العناوين التي تذكرها وصفته: {}.",
- "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "يحتفظ Crumpet Store بقائمة بالعناوين الأصلية للمواقع تم التحقق منها يدويًا، وهذا واحد منها.",
- "Its makers' own site": "الموقع الخاص بصانعيه",
- "The site's own address": "العنوان الأصلي للموقع",
- "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "هذا العنوان ليس في قائمة Crumpet Store للمواقع التي تم التحقق منها يدويًا. تأكد أنه العنوان الذي قصدته."
+ "Opens in a window of its own": "يُفتح في نافذة خاصة به",
+ "Opens in your browser": "يُفتح في متصفحك",
+ "Recipe": "وصفة",
+ "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} ليس في قائمة Crumpet Store للمواقع التي تم التحقق منها يدويًا. تأكد أنه العنوان الذي قصدته.",
+ "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} هو العنوان الأصلي للموقع: وهو في قائمة Crumpet Store للمواقع التي تم التحقق منها يدويًا.",
+ "{n} thing about it": [
+  "{n} شيء عنه",
+  "{n} شيء عنه",
+  "{n} شيئان عنه",
+  "كل الأشياء الـ{n} عنه",
+  "كل الـ{n} شيئًا عنه",
+  "كل الـ{n} شيء عنه"
+ ]
 }

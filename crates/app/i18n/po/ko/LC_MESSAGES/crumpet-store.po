@@ -308,14 +308,6 @@ msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "모든 출처"
 
-msgctxt "DetailsBody"
-msgid "All {} things about it"
-msgstr "전체 {}개 항목"
-
-msgctxt "TvShell"
-msgid "All {} things about it"
-msgstr "전체 {}개 항목"
-
 msgctxt "GitHubLeave"
 msgid "Allow at GitHub"
 msgstr "GitHub에서 허용"
@@ -2450,6 +2442,10 @@ msgctxt "TvShell"
 msgid "Only when it opens"
 msgstr "열 때만"
 
+msgctxt "DetailRow"
+msgid "Open"
+msgstr "열기"
+
 msgctxt "DetailsBody"
 msgid "Open"
 msgstr "열기"
@@ -2535,6 +2531,10 @@ msgid "Open {}"
 msgstr "{} 열기"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "{} 열기"
+
+msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "{} 열기"
 
@@ -5176,6 +5176,16 @@ msgctxt "SafetyTally"
 msgid "{n} risk"
 msgid_plural "{n} risks"
 msgstr[0] "위험 {n}개"
+
+msgctxt "DetailsBody"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "이에 관한 {n}가지 모두"
+
+msgctxt "TvShell"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "이에 관한 {n}가지 모두"
 
 msgctxt "SafetyTally"
 msgid "{n} thing worth knowing"

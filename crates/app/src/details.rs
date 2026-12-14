@@ -32,6 +32,11 @@ pub(crate) fn show_links(store: &Store) {
     let named: Vec<String> = std::iter::once(store.get_homepage().to_string())
         .chain(store.get_links().iter().map(|link| link.url.to_string()))
         .collect();
+    // (And a page its technical details name: the recipe it is fetched by.)
+    let named: Vec<String> = named
+        .into_iter()
+        .chain(store.get_technical().iter().map(|detail| detail.url.to_string()).filter(|url| !url.is_empty()))
+        .collect();
     let text = format!("{}\n{}\n{}", named.join("\n"), store.get_about(), store.get_notes());
     let links: Vec<SharedString> = links_in(&text).into_iter().map(SharedString::from).collect();
     store.set_about_links(ModelRc::new(VecModel::from(links)));
@@ -674,7 +679,21 @@ impl App {
         } else {
             0
         });
-        store.set_options(ModelRc::new(VecModel::from(options.iter().map(option_row).collect::<Vec<_>>())));
+        // A file fetched from a website says from which (Discord's, from
+        // dl.discordapp.net): what the person is trusting.
+        let from_site = matches!(details.summary.id.source, SourceKind::Recipe | SourceKind::Own);
+        let rows: Vec<crate::OptionRow> = options
+            .iter()
+            .map(|option| {
+                let mut row = option_row(option);
+                if from_site {
+                    let host = crumpet_fetch::recipe::host_of(&option.asset.url).unwrap_or_default();
+                    row.host = host.trim_start_matches("www.").into();
+                }
+                row
+            })
+            .collect();
+        store.set_options(ModelRc::new(VecModel::from(rows)));
         // Now that the kind of file is known: does this system have what it needs?
         self.show_app_sources(ui);
         store.set_hidden(ModelRc::new(VecModel::from(
@@ -1249,7 +1268,7 @@ fn technical(
     let mut rows = Vec::new();
     let mut row = |name: &str, value: String, copy: bool| {
         if !value.is_empty() {
-            rows.push(Detail { name: l(name), value: value.into(), copy });
+            rows.push(Detail { name: l(name), value: value.into(), copy, url: SharedString::new() });
         }
     };
     let card = store.get_app();
@@ -1274,6 +1293,13 @@ fn technical(
     row("Downloads", [card.downloads.as_str(), card.downloads_note.as_str()].join(" ").trim().to_string(), false);
     row("Popularity", card.popularity.to_string(), false);
     row("Known to Crumpet Store as", summary.id.to_string(), true);
+    // The recipe it is fetched by, to read exactly what it does, on GitHub.
+    if summary.id.source == SourceKind::Recipe {
+        if let Some(page) = crumpet_fetch::recipe::page_of(&summary.id.key) {
+            let shown = format!("github.com/OnCrumpet/Crumpet-Fetch-Recipes/…/{}.json", summary.id.key); // (not shown)
+            rows.push(Detail { name: l("Recipe"), value: shown.into(), copy: false, url: page.into() });
+        }
+    }
     rows
 }
 

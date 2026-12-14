@@ -2546,7 +2546,6 @@
  "Last update": "上次更新",
  "Add-on for": "附加内容，属于",
  "Add-on for {}": "{} 的附加内容",
- "All {} things about it": "全部 {} 项说明",
  "Downloading  ·  {}%": "正在下载  ·  {}%",
  "Everything about {}": "关于 {} 的一切",
  "It carries on from where it stopped.": "从上次停下的地方继续。",
@@ -2806,11 +2805,14 @@
  "Its TV interface, in Crumpet Browser": "它的电视界面，在 Crumpet Browser 中",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser 让你用遥控器使用这个网站，但它是为电脑做的：可能有小字。",
  "installed size": "安装大小",
- "An address nobody has checked": "无人核实过的地址",
  "Comes from": "来源",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store 只从其配方列出的地址获取它：{}。",
- "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store 有一份经人工核实的网站官方地址列表，这个地址在其中。",
- "Its makers' own site": "其开发者的官方网站",
- "The site's own address": "网站的官方地址",
- "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "这个地址不在 Crumpet Store 人工核实的网站列表中。请确认它是你想要的那个。"
+ "Opens in a window of its own": "在自己的窗口中打开",
+ "Opens in your browser": "在你的浏览器中打开",
+ "Recipe": "配方",
+ "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} 不在 Crumpet Store 人工核实的网站列表中。请确认这是你想要的地址。",
+ "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} 是该网站的官方地址：它在 Crumpet Store 人工核实的网站列表中。",
+ "{n} thing about it": [
+  "关于它的全部 {n} 项"
+ ]
 }

@@ -2585,7 +2585,6 @@
  "Last update": "Dernière mise à jour",
  "Add-on for": "Extension pour",
  "Add-on for {}": "Extension pour {}",
- "All {} things about it": "Les {} choses à savoir",
  "Downloading  ·  {}%": "Téléchargement  ·  {} %",
  "Everything about {}": "Tout sur {}",
  "It carries on from where it stopped.": "Il reprend là où il s’est arrêté.",
@@ -2848,11 +2847,15 @@
  "Its TV interface, in Crumpet Browser": "Son interface TV, dans Crumpet Browser",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser permet d'utiliser ce site avec une télécommande, bien qu'il soit fait pour un ordinateur : attendez-vous à du petit texte.",
  "installed size": "taille installée",
- "An address nobody has checked": "Une adresse que personne n’a vérifiée",
  "Comes from": "Provient de",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store le récupère uniquement aux adresses que nomme sa recette : {}.",
- "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store tient une liste des adresses propres des sites, vérifiées à la main, et celle-ci en fait partie.",
- "Its makers' own site": "Le site de ses auteurs",
- "The site's own address": "L’adresse propre du site",
- "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "Cette adresse ne figure pas sur la liste des sites vérifiés à la main par Crumpet Store. Assurez-vous que c’est bien celle que vous vouliez."
+ "Opens in a window of its own": "S’ouvre dans sa propre fenêtre",
+ "Opens in your browser": "S’ouvre dans votre navigateur",
+ "Recipe": "Recette",
+ "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} ne figure pas sur la liste des sites vérifiés à la main par Crumpet Store. Assurez-vous que c’est bien l’adresse voulue.",
+ "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} est l’adresse propre du site : elle figure sur la liste des sites vérifiés à la main par Crumpet Store.",
+ "{n} thing about it": [
+  "{n} chose à savoir",
+  "Les {n} choses à savoir"
+ ]
 }

@@ -308,14 +308,6 @@ msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "सभी स्रोत"
 
-msgctxt "DetailsBody"
-msgid "All {} things about it"
-msgstr "इसके बारे में सभी {} बातें"
-
-msgctxt "TvShell"
-msgid "All {} things about it"
-msgstr "इसके बारे में सभी {} बातें"
-
 msgctxt "GitHubLeave"
 msgid "Allow at GitHub"
 msgstr "GitHub पर अनुमति दें"
@@ -2452,6 +2444,10 @@ msgctxt "TvShell"
 msgid "Only when it opens"
 msgstr "सिर्फ़ खुलने पर"
 
+msgctxt "DetailRow"
+msgid "Open"
+msgstr "खोलें"
+
 msgctxt "DetailsBody"
 msgid "Open"
 msgstr "खोलें"
@@ -2537,6 +2533,10 @@ msgid "Open {}"
 msgstr "{} खोलें"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "{} खोलें"
+
+msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "{} खोलें"
 
@@ -5185,6 +5185,18 @@ msgid "{n} risk"
 msgid_plural "{n} risks"
 msgstr[0] "{n} जोखिम"
 msgstr[1] "{n} जोखिम"
+
+msgctxt "DetailsBody"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "इसके बारे में {n} बात"
+msgstr[1] "इसके बारे में सभी {n} बातें"
+
+msgctxt "TvShell"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "इसके बारे में {n} बात"
+msgstr[1] "इसके बारे में सभी {n} बातें"
 
 msgctxt "SafetyTally"
 msgid "{n} thing worth knowing"

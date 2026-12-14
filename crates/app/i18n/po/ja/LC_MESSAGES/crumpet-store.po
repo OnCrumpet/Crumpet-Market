@@ -308,14 +308,6 @@ msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "すべての提供元"
 
-msgctxt "DetailsBody"
-msgid "All {} things about it"
-msgstr "全 {} 項目"
-
-msgctxt "TvShell"
-msgid "All {} things about it"
-msgstr "全 {} 項目"
-
 msgctxt "GitHubLeave"
 msgid "Allow at GitHub"
 msgstr "GitHub で許可する"
@@ -2450,6 +2442,10 @@ msgctxt "TvShell"
 msgid "Only when it opens"
 msgstr "開いたときだけ"
 
+msgctxt "DetailRow"
+msgid "Open"
+msgstr "開く"
+
 msgctxt "DetailsBody"
 msgid "Open"
 msgstr "開く"
@@ -2535,6 +2531,10 @@ msgid "Open {}"
 msgstr "{}を開く"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "{}を開く"
+
+msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "{}を開く"
 
@@ -5176,6 +5176,16 @@ msgctxt "SafetyTally"
 msgid "{n} risk"
 msgid_plural "{n} risks"
 msgstr[0] "リスク {n} 件"
+
+msgctxt "DetailsBody"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "これについての {n} 項目すべて"
+
+msgctxt "TvShell"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "これについての {n} 項目すべて"
 
 msgctxt "SafetyTally"
 msgid "{n} thing worth knowing"

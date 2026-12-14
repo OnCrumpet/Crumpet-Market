@@ -308,14 +308,6 @@ msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "Все источники"
 
-msgctxt "DetailsBody"
-msgid "All {} things about it"
-msgstr "Все сведения: {}"
-
-msgctxt "TvShell"
-msgid "All {} things about it"
-msgstr "Все сведения: {}"
-
 msgctxt "GitHubLeave"
 msgid "Allow at GitHub"
 msgstr "Разрешить на GitHub"
@@ -2454,6 +2446,10 @@ msgctxt "TvShell"
 msgid "Only when it opens"
 msgstr "Только при открытии"
 
+msgctxt "DetailRow"
+msgid "Open"
+msgstr "Открыть"
+
 msgctxt "DetailsBody"
 msgid "Open"
 msgstr "Открыть"
@@ -2539,6 +2535,10 @@ msgid "Open {}"
 msgstr "Открыть {}"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "Открыть {}"
+
+msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "Открыть {}"
 
@@ -5194,6 +5194,20 @@ msgid_plural "{n} risks"
 msgstr[0] "{n} риск"
 msgstr[1] "{n} риска"
 msgstr[2] "{n} рисков"
+
+msgctxt "DetailsBody"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "{n} пункт о нём"
+msgstr[1] "Все {n} пункта о нём"
+msgstr[2] "Все {n} пунктов о нём"
+
+msgctxt "TvShell"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "{n} пункт о нём"
+msgstr[1] "Все {n} пункта о нём"
+msgstr[2] "Все {n} пунктов о нём"
 
 msgctxt "SafetyTally"
 msgid "{n} thing worth knowing"

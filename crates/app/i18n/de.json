@@ -2585,7 +2585,6 @@
  "Last update": "Letzte Aktualisierung",
  "Add-on for": "Erweiterung für",
  "Add-on for {}": "Erweiterung für {}",
- "All {} things about it": "Alle {} Punkte dazu",
  "Downloading  ·  {}%": "Lädt herunter  ·  {} %",
  "Everything about {}": "Alles über {}",
  "It carries on from where it stopped.": "Es geht dort weiter, wo es angehalten hat.",
@@ -2848,11 +2847,15 @@
  "Its TV interface, in Crumpet Browser": "Ihre TV-Oberfläche, in Crumpet Browser",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Mit Crumpet Browser lässt sich diese Seite per Fernbedienung nutzen, obwohl sie für einen Computer gemacht ist: rechne mit kleiner Schrift.",
  "installed size": "installierte Größe",
- "An address nobody has checked": "Eine Adresse, die niemand geprüft hat",
  "Comes from": "Kommt von",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store holt es nur von den Adressen, die sein Rezept nennt: {}.",
- "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store führt eine von Hand geprüfte Liste der eigenen Adressen von Websites, und diese steht darauf.",
- "Its makers' own site": "Die eigene Seite der Macher",
- "The site's own address": "Die eigene Adresse der Website",
- "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "Diese Adresse steht nicht auf Crumpet Stores Liste von Hand geprüfter Websites. Achte darauf, dass es die gemeinte ist."
+ "Opens in a window of its own": "Öffnet sich in einem eigenen Fenster",
+ "Opens in your browser": "Öffnet sich in deinem Browser",
+ "Recipe": "Rezept",
+ "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} steht nicht auf Crumpet Stores Liste von Hand geprüfter Websites. Achte darauf, dass es die gemeinte Adresse ist.",
+ "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} ist die eigene Adresse der Website: Sie steht auf Crumpet Stores Liste von Hand geprüfter Websites.",
+ "{n} thing about it": [
+  "{n} Punkt dazu",
+  "Alle {n} Punkte dazu"
+ ]
 }

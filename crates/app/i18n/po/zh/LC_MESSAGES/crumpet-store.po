@@ -308,14 +308,6 @@ msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "所有来源"
 
-msgctxt "DetailsBody"
-msgid "All {} things about it"
-msgstr "全部 {} 项说明"
-
-msgctxt "TvShell"
-msgid "All {} things about it"
-msgstr "全部 {} 项说明"
-
 msgctxt "GitHubLeave"
 msgid "Allow at GitHub"
 msgstr "在 GitHub 上允许"
@@ -2450,6 +2442,10 @@ msgctxt "TvShell"
 msgid "Only when it opens"
 msgstr "仅在打开时"
 
+msgctxt "DetailRow"
+msgid "Open"
+msgstr "打开"
+
 msgctxt "DetailsBody"
 msgid "Open"
 msgstr "打开"
@@ -2535,6 +2531,10 @@ msgid "Open {}"
 msgstr "打开{}"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "打开{}"
+
+msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "打开{}"
 
@@ -5176,6 +5176,16 @@ msgctxt "SafetyTally"
 msgid "{n} risk"
 msgid_plural "{n} risks"
 msgstr[0] "{n} 项风险"
+
+msgctxt "DetailsBody"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "关于它的全部 {n} 项"
+
+msgctxt "TvShell"
+msgid "{n} thing about it"
+msgid_plural "All {n} things about it"
+msgstr[0] "关于它的全部 {n} 项"
 
 msgctxt "SafetyTally"
 msgid "{n} thing worth knowing"

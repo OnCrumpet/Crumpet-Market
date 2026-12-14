@@ -62,6 +62,44 @@ pub(crate) fn tally(facts: &[Fact]) -> ModelRc<i32> {
     ModelRc::new(VecModel::from(counts.to_vec()))
 }
 
+/// Where a website, or an app fetched from its makers' site, comes from: a website's
+/// own address, checked against Crumpet Store's list of sites' addresses (a typed or
+/// merely popular one is not on it); or the only addresses an app's recipe fetches it
+/// from (see `Recipe::allows`). `None` for any other source.
+fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
+    let tr = crate::i18n::tr;
+    let empty = || ModelRc::new(VecModel::from(Vec::<SafetyPermission>::new()));
+    match summary.id.source {
+        SourceKind::Web => {
+            let host = summary.id.key.trim_start_matches("www.");
+            let listed = crumpet_fetch::source::web::listed(&summary.id.key).is_some();
+            let text = match listed {
+                true => tr("{} is the site's own address: it is on Crumpet Store's list of sites checked by hand."),
+                false => tr("{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant."),
+            };
+            Some(SafetyFact {
+                mark: if listed { 0 } else { 1 },
+                about: 5,
+                text: text.replacen("{}", host, 1).into(),
+                permissions: empty(),
+            })
+        }
+        SourceKind::Recipe => {
+            let hosts: Vec<&str> =
+                summary.links.iter().filter(|(kind, _)| *kind == "host").map(|(_, host)| host.as_str()).collect(); // (not shown)
+            (!hosts.is_empty()).then(|| SafetyFact {
+                mark: 0,
+                about: 2,
+                text: tr("Crumpet Store fetches it only from the addresses its recipe names: {}.")
+                    .replacen("{}", &hosts.join(", "), 1)
+                    .into(),
+                permissions: empty(),
+            })
+        }
+        _ => None,
+    }
+}
+
 /// The five things said of a source, under its name.
 pub(crate) fn of_source(kind: SourceKind, id: &str, system: &str) -> SourceSafety {
     let facts = safety::of_source(kind, system);
@@ -74,7 +112,7 @@ impl App {
     pub(crate) fn show_safety(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let system = self.platform.read().unwrap().os_name.clone();
-        let (facts, others) = {
+        let (facts, others, summary) = {
             let current = self.current.lock().unwrap();
             let Some(details) = current.details.as_ref() else { return };
             let options = current.release().map(|release| release.options.as_slice()).unwrap_or_default();
@@ -90,10 +128,21 @@ impl App {
                         .collect()
                 })
                 .collect();
-            (facts, others)
+            (facts, others, details.summary.clone())
         };
-        store.set_safety(rows(&facts));
-        store.set_safety_tally(tally(&facts));
+        // Where it comes from, once, among what is known of its safety (the tab beside
+        // the button names the address already; the few things beside it do not
+        // repeat it).
+        let mut shown: Vec<SafetyFact> = rows(&facts).iter().collect();
+        let mut counts: Vec<i32> = tally(&facts).iter().collect();
+        if let Some(origin) = origin_fact(&summary) {
+            if let Some(count) = counts.get_mut(origin.mark as usize) {
+                *count += 1;
+            }
+            shown.push(origin);
+        }
+        store.set_safety(ModelRc::new(VecModel::from(shown)));
+        store.set_safety_tally(ModelRc::new(VecModel::from(counts)));
         // The same in a few words each, for the line that stands for them.
         if let Some(kind) = AppId::parse(store.get_app().id.as_str()).map(|id| id.source) {
             let said: Vec<Brief> = advice::verdict(&facts, kind, &system)
@@ -185,28 +234,32 @@ impl App {
         // What the store itself warns of has a name of its own: its sentences are
         // known here, so each is told by what it is about. Found by the sentence as
         // the person reads it, whole or by its first part.
-        let own = |warning: &str| -> Option<(String, String)> {
+        // With its mark: Crumpet Browser coming along is a plain fact, not a warning
+        // (nothing is in the way, and nothing need be done).
+        let own = |warning: &str| -> Option<(i32, String, String)> {
             // (Each is found by its words up to whatever is filled in: a version, say.)
-            const OWN: [(&str, &str, &str); 3] = [
+            const OWN: [(&str, &str, &str, i32); 3] = [
                 (
                     "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.",
                     "Needs Crumpet Browser",
                     "Installed along with this",
+                    1,
                 ),
-                ("This is a pre-release. It may be unfinished or unstable.", "Pre-release version", "It may be unfinished"),
+                ("This is a pre-release. It may be unfinished or unstable.", "Pre-release version", "It may be unfinished", 2),
                 (
                     "This is an older version. The newest for this device is {newest}.",
                     "An older version",
                     "A newer one is for this device",
+                    2,
                 ),
             ];
             OWN.iter()
-                .find(|(whole, _, _)| {
+                .find(|(whole, ..)| {
                     let said = crate::i18n::tr_sentences(whole);
                     let fixed = said.split('{').next().unwrap_or_default();
                     !fixed.is_empty() && warning.starts_with(fixed)
                 })
-                .map(|(_, title, line)| (tr(title), tr(line)))
+                .map(|(_, title, line, mark)| (*mark, tr(title), tr(line)))
         };
         // The line under a title is short enough to be read whole beside the button:
         // a longer one is cut at a word, and told whole in the list. Never empty:
@@ -414,80 +467,30 @@ impl App {
             }
         }
         for warning in warnings {
-            let (title, note) = own(warning).unwrap_or_else(|| split(warning));
-            said.push((2, 9, title, brief(&note), warning.to_string()));
+            let (mark, title, note) = own(warning).unwrap_or_else(|| {
+                let (title, note) = split(warning);
+                (2, title, note)
+            });
+            said.push((mark, 9, title, brief(&note), warning.to_string()));
         }
         let health = store.get_health().to_string();
         if !health.is_empty() {
             let (title, note) = split(&health);
             said.push((if store.get_health_state() == 3 { 2 } else { 1 }, 9, title, brief(&note), health));
         }
+        // Where a website opens: in Crumpet Browser on a TV; on a computer in the
+        // person's own browser, in a window of its own where that browser can give it
+        // one (see `install::find_app_browser`). "Opens in Crumpet Browser" on a
+        // computer said what does not happen.
         if store.get_is_website() {
-            said.push((1, 8, tr("Opens in Crumpet Browser"), tr("It is a website"), String::new()));
-        }
-        // Where it comes from, by its address: a website's own, which is checked
-        // against Crumpet Store's list of sites' addresses (a typed or merely popular
-        // one is not); or the sites an app's recipe may fetch it from, which are the
-        // only ones it is fetched from (see `Recipe::allows`).
-        // (The details are only borrowed if nothing else has them: this is also said
-        // while the page's release is being shown, which holds them. Said again once
-        // the details are in place: see `show_details`.)
-        let summary = self
-            .current
-            .try_lock()
-            .ok()
-            .and_then(|current| current.details.as_ref().map(|details| details.summary.clone()));
-        if let Some(shown) = AppId::parse(&shown_id) {
-            match shown.source {
-                SourceKind::Web => {
-                    let host = shown.key.trim_start_matches("www.").to_string();
-                    if crumpet_fetch::source::web::listed(&shown.key).is_some() {
-                        said.push((
-                            0,
-                            6,
-                            host,
-                            tr("The site's own address"),
-                            tr("Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them."),
-                        ));
-                    } else {
-                        said.push((
-                            1,
-                            6,
-                            host,
-                            tr("An address nobody has checked"),
-                            tr("This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant."),
-                        ));
-                    }
-                }
-                SourceKind::Recipe => {
-                    // Its makers' site, which its card's source is (see `summary_of`).
-                    let from = store.get_app().source.to_string();
-                    let mut hosts: Vec<String> = summary
-                        .iter()
-                        .filter(|summary| summary.id == shown)
-                        .flat_map(|summary| summary.links.iter())
-                        .filter(|(kind, _)| *kind == "host") // (not shown)
-                        .map(|(_, host)| host.clone())
-                        .collect();
-                    if hosts.is_empty() {
-                        hosts.push(from.clone());
-                    }
-                    if !from.is_empty() && from != tr(SourceKind::Recipe.label()) {
-                        said.push((
-                            0,
-                            6,
-                            from,
-                            tr("Its makers' own site"),
-                            tr("Crumpet Store fetches it only from the addresses its recipe names: {}.").replacen(
-                                "{}",
-                                &hosts.join(", "),
-                                1,
-                            ),
-                        ));
-                    }
-                }
-                _ => {}
-            }
+            let opens = if self.opens_sites_in_browser() {
+                "Opens in Crumpet Browser"
+            } else if crumpet_fetch_install::install::find_app_browser(&self.dirs).is_some() {
+                "Opens in a window of its own"
+            } else {
+                "Opens in your browser"
+            };
+            said.push((1, 8, tr(opens), tr("It is a website"), String::new()));
         }
         // Most important first, and shown in that order: what is in the way; then
         // everything to know first; then what is good or plain, by its place. A

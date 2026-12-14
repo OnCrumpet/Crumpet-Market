@@ -127,6 +127,7 @@ pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
         file,
         label,
         size: human_size(o.asset.size).into(),
+        host: SharedString::new(),
         note: l(o.verdict.note.clone().unwrap_or_default()),
         native: o.verdict.level == crumpet_fetch::compat::Level::Native,
         verified: install::checkable_digest(&o.asset).is_some() && o.plan.action != Action::ShowCommand,

@@ -190,6 +190,8 @@ export struct Detail {
     name: string,
     value: string,
     copy: bool,
+    // A page it can be opened at ("" for none): the row has a button for it.
+    url: string,
 }
 
 // What an app that does the same job has to set against the one on the page,
@@ -336,6 +338,8 @@ export struct OptionRow {
     file: string,
     label: string,
     size: string,
+    // Where the file is downloaded from, for one fetched from a website ("" otherwise).
+    host: string,
     // Caveat such as "runs through Rosetta 2". Empty for native builds.
     note: string,
     native: bool,

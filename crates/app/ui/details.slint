@@ -192,7 +192,7 @@ export component OptionCard inherits Rectangle {
                 }
                 if plain && option.size != "" : Text { text: @tr("{} download", option.size); color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
                 if !plain : Text {
-                    text: option.size != "" ? option.file + "  ·  " + option.size : option.file;
+                    text: (option.size != "" ? option.file + "  ·  " + option.size : option.file) + (option.host != "" ? "  ·  " + option.host : "");
                     color: Theme.text-dim;
                     font-size: Theme.text-small;
                     overflow: elide;
@@ -1024,7 +1024,7 @@ component DetailRow inherits Rectangle {
     Text { x: 0; width: 130px; height: parent.height; text: detail.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
     value := TextInput {
         x: 140px;
-        width: parent.width - 140px - (detail.copy ? 64px : 0px);
+        width: parent.width - 140px - (detail.copy || detail.url != "" ? 64px : 0px);
         y: 7px;
         text: detail.value;
         read-only: true;
@@ -1034,6 +1034,29 @@ component DetailRow inherits Rectangle {
         single-line: false;
         horizontal-alignment: right;
         accessible-label: detail.name;
+    }
+    // A page to read it at (the recipe an app is fetched by): opened from here.
+    if detail.url != "" && !detail.copy : Rectangle {
+        x: parent.width - 56px;
+        width: 56px;
+        accessible-role: button;
+        accessible-label: @tr("Open {}", detail.name);
+        accessible-action-default => { Store.open-url(detail.url); }
+        Press {
+            mouse-cursor: pointer;
+            clicked => { Store.open-url(detail.url); }
+        }
+        Text {
+            text: @tr("Open");
+            color: Theme.accent;
+            font-size: Theme.text-small;
+            font-weight: 600;
+            horizontal-alignment: right;
+            vertical-alignment: center;
+            width: parent.width;
+            height: parent.height;
+            accessible-role: none;
+        }
     }
     if detail.copy : Rectangle {
         x: parent.width - 56px;
@@ -2074,7 +2097,7 @@ export component DetailsBody inherits Rectangle {
                     border-width: Theme.dark ? 0px : 1px;
                     border-color: Theme.stroke;
                     accessible-role: button;
-                    accessible-label: @tr("All {} things about it", Store.glance-all.length);
+                    accessible-label: @tr("{n} thing about it" | "All {n} things about it" % Store.glance-all.length);
                     accessible-action-default => { root.tab-go(2); }
                     Press {
                         ring-radius: Theme.corner-large;
@@ -2086,15 +2109,21 @@ export component DetailsBody inherits Rectangle {
                         padding-top: 12px;
                         padding-bottom: 8px;
                         spacing: 0px;
+                        // The few things at the top, whatever the column's height: the
+                        // band beside it may be taller than they are, and the room left
+                        // was shared out among them (a blank row above the first).
                         for check[i] in Store.glance : VerticalLayout {
+                            vertical-stretch: 0;
                             padding-top: 5px;
                             spacing: 5px;
                             CheckLine { mark: check.mark; title: check.title; note: check.note; }
                             if i < Store.glance.length - 1 : Rectangle { height: 1px; background: Theme.stroke; }
                         }
+                        Rectangle { vertical-stretch: 1; }
                         HorizontalLayout {
+                            vertical-stretch: 0;
                             padding-top: 6px;
-                            Text { horizontal-stretch: 1; text: @tr("All {} things about it", Store.glance-all.length); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 600; accessible-role: none; }
+                            Text { horizontal-stretch: 1; text: @tr("{n} thing about it" | "All {n} things about it" % Store.glance-all.length); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 600; accessible-role: none; }
                             Text { text: "›"; color: Theme.text-dim; font-size: Theme.text-small; accessible-role: none; }
                         }
                     }
@@ -2107,7 +2136,7 @@ export component DetailsBody inherits Rectangle {
                 border-color: Theme.stroke;
                 height: phone-checks.preferred-height;
                 accessible-role: button;
-                accessible-label: @tr("All {} things about it", Store.glance-all.length);
+                accessible-label: @tr("{n} thing about it" | "All {n} things about it" % Store.glance-all.length);
                 accessible-action-default => { root.tab-go(2); }
                 Press {
                     ring-radius: Theme.corner-large;
@@ -2119,7 +2148,7 @@ export component DetailsBody inherits Rectangle {
                     spacing: 9px;
                     for check in Store.glance : CheckLine { mark: check.mark; title: check.title; note: check.note; }
                     HorizontalLayout {
-                        Text { horizontal-stretch: 1; text: @tr("All {} things about it", Store.glance-all.length); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 600; accessible-role: none; }
+                        Text { horizontal-stretch: 1; text: @tr("{n} thing about it" | "All {n} things about it" % Store.glance-all.length); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 600; accessible-role: none; }
                         Text { text: "›"; color: Theme.text-dim; font-size: Theme.text-small; accessible-role: none; }
                     }
                 }

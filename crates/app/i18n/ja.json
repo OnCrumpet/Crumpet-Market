@@ -2546,7 +2546,6 @@
  "Last update": "最終更新",
  "Add-on for": "追加コンテンツ：",
  "Add-on for {}": "{} の追加コンテンツ",
- "All {} things about it": "全 {} 項目",
  "Downloading  ·  {}%": "ダウンロード中  ·  {}%",
  "Everything about {}": "{} のすべて",
  "It carries on from where it stopped.": "止まったところから続きます。",
@@ -2806,11 +2805,14 @@
  "Its TV interface, in Crumpet Browser": "テレビ向け画面（Crumpet Browser）",
  "Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text.": "Crumpet Browser ならこのサイトをリモコンで使えますが、パソコン向けのサイトなので文字が小さいことがあります。",
  "installed size": "インストールサイズ",
- "An address nobody has checked": "誰も確認していないアドレス",
  "Comes from": "入手元",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store はレシピが示すアドレスからのみ取得します：{}。",
- "Crumpet Store keeps a list of sites' own addresses, checked by hand, and this is one of them.": "Crumpet Store は手作業で確認したサイトの公式アドレスの一覧を持っており、これはその一つです。",
- "Its makers' own site": "作者自身のサイト",
- "The site's own address": "サイトの公式アドレス",
- "This address is not on Crumpet Store's list of sites checked by hand. Make sure it is the one you meant.": "このアドレスは Crumpet Store が手作業で確認したサイトの一覧にありません。意図したものか確かめてください。"
+ "Opens in a window of its own": "専用のウィンドウで開きます",
+ "Opens in your browser": "お使いのブラウザで開きます",
+ "Recipe": "レシピ",
+ "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} は Crumpet Store が手作業で確認したサイトの一覧にありません。意図したアドレスか確かめてください。",
+ "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} はサイトの公式アドレスです：Crumpet Store が手作業で確認したサイトの一覧にあります。",
+ "{n} thing about it": [
+  "これについての {n} 項目すべて"
+ ]
 }
