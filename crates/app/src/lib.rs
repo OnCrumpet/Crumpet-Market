@@ -567,6 +567,9 @@ pub struct App {
     /// (once each: see `ask_source_prices`).
     priced: Mutex<std::collections::HashSet<String>>,
     source_prices_asked: Mutex<std::collections::HashSet<String>>,
+    /// The torrents joined to an app whose page was opened by itself, not from a
+    /// search, by its id: asked once each (see `find_page_torrents`).
+    page_torrents: Mutex<HashMap<String, Vec<AppSummary>>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,

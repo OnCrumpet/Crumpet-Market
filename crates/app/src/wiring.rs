@@ -248,6 +248,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_facts: Mutex::new(HashMap::new()),
         priced: Mutex::new(Default::default()),
         source_prices_asked: Mutex::new(Default::default()),
+        page_torrents: Mutex::new(HashMap::new()),
         catalog_factory,
         host,
         system,

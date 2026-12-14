@@ -12,3 +12,6 @@
   screen reader as well. On a phone the Torrents tab has a line of its own.
 - A torrent of an app keeps the app's name, maker and description on its page; the
   site it was found on is said in its list.
+- An app's page opened by itself, not from a search, gets its Torrents tab too where
+  a torrent indexer is set up: a few seconds after the page, at the end of its tabs,
+  with nothing else on it moving.

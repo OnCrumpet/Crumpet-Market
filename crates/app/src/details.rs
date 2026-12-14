@@ -727,6 +727,83 @@ impl App {
         // What is said beside the button that rests on the page's details (where it
         // comes from), now that they are known.
         self.show_glance(&ui.global::<Store>());
+        self.find_page_torrents(ui);
+    }
+
+    /// An app's torrents, where its page was opened by itself (a link, a list other
+    /// than a search) and the person has a torrent indexer set up: its name is
+    /// searched for as a search would, and what is joined by the same evidence (see
+    /// `torrent_match`) becomes its Torrents tab, at the end of its tabs, a few seconds
+    /// after the page, with nothing on it moving. Asked once for each app this run;
+    /// nothing without an indexer, offline, in Family mode, or where a search already
+    /// gave it its torrents. A torrent never leads: what is best here stays.
+    /// [Tried with a search plugin made for the test; not with Prowlarr, Jackett or
+    /// qBittorrent's own search.]
+    fn find_page_torrents(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let Some(summary) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.clone()) else { return };
+        let id = summary.id.to_string();
+        if summary.id.source == SourceKind::Torrent || summary.name.trim().chars().count() < 3 {
+            return;
+        }
+        // (A search gave it its torrents already.)
+        if store.get_app_sources().iter().any(|source| source.id.starts_with("torrent:")) {
+            return;
+        }
+        let settings = self.state().settings;
+        let torrents_on = self.catalog().available_sources().contains(&SourceKind::Torrent)
+            && !settings.disabled_sources.iter().any(|name| name == "torrent"); // (not shown)
+        if settings.family_mode || !torrents_on {
+            return;
+        }
+        let plugins = self.catalog().torrent_plugins();
+        let indexers = self.indexers();
+        let qbittorrent = self.qbittorrent();
+        if plugins.is_empty() && indexers.is_none() && qbittorrent.is_none() {
+            return;
+        }
+        let known = self.page_torrents.lock().unwrap().get(&id.to_lowercase()).cloned();
+        let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        let generation = self.details_generation.load(Ordering::SeqCst);
+        me.job(
+            move |app| {
+                if let Some(known) = known {
+                    return known;
+                }
+                let catalog = app.catalog();
+                let http = catalog.http();
+                let asked = summary.name.trim().to_string();
+                let mut found: Vec<AppSummary> = Vec::new();
+                for plugin in &plugins {
+                    found.extend(catalog.search_torrents_with(plugin, &asked));
+                }
+                if let Some((connection, kind)) = &indexers {
+                    let said =
+                        crumpet_fetch::indexers::search(http.as_ref(), connection, *kind, &asked).unwrap_or_default();
+                    found.extend(crumpet_fetch::source::torrent::found_by_site_as_apps(&said, 20));
+                }
+                if let Some(connection) = &qbittorrent {
+                    let said = crumpet_fetch_install::qbittorrent::sign_in(http.as_ref(), connection)
+                        .and_then(|session| session.search(&asked, std::time::Duration::from_secs(20)))
+                        .unwrap_or_default();
+                    found.extend(crumpet_fetch::source::torrent::found_by_site_as_apps(&said, 20));
+                }
+                let joined: Vec<AppSummary> =
+                    found.into_iter().filter(|torrent| crumpet_fetch::merge::same_app(&summary, torrent)).collect();
+                if !joined.is_empty() {
+                    crumpet_fetch::merge::remember(std::iter::once(&summary).chain(joined.iter()));
+                }
+                app.page_torrents.lock().unwrap().insert(summary.id.to_string().to_lowercase(), joined.clone());
+                joined
+            },
+            move |app, ui, joined| {
+                if joined.is_empty() || app.details_generation.load(Ordering::SeqCst) != generation {
+                    return;
+                }
+                // (Its tabs again, the Torrents tab at their end: those there stay.)
+                app.show_app_sources(ui);
+            },
+        );
     }
 
     /// A torrent of an app a store lists is shown as that app: its name, its maker and
