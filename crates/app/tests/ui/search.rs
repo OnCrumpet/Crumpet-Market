@@ -1135,3 +1135,27 @@ fn each_result_says_why_it_was_found_in_every_layout() {
         s.store().get_results().iter().map(|c| format!("{}={}: {}", c.id, c.matched, c.matched_what)).collect();
     assert_eq!(all.first().map(String::as_str), Some("flathub:org.vinegarhq.Sober=Family: Roblox"), "{all:?}");
 }
+
+/// "Best here" goes to the source that is best for this device, whichever the page
+/// was opened on: Relay opened from GitHub keeps its GitHub tab, and the tag is on its
+/// reviewed package (it is in pacman's repositories too). Installed from GitHub, the
+/// tag stays with the copy the person has.
+#[test]
+fn best_here_is_the_best_source_for_this_device_whichever_the_page_is_on() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.search(&s.ui, "relay");
+    s.app.open(&s.ui, "github:relay-app/relay");
+    let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_list().iter().collect();
+    assert_eq!(tabs.iter().find(|tab| tab.on).map(|tab| tab.id.to_string()).as_deref(), Some("github:relay-app/relay"));
+    let best = tabs.iter().find(|tab| tab.why_mark == 1).expect("one is best here");
+    assert!(best.id.starts_with("pacman:") || best.id.starts_with("flathub:"), "{} ({})", best.id, best.why);
+    assert_eq!(tabs.iter().filter(|tab| tab.why_mark == 1).count(), 1);
+
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:relay-app/relay","name":"Relay","version":"0.1.0"}]}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    s.app.search(&s.ui, "relay");
+    s.app.open(&s.ui, "github:relay-app/relay");
+    let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_list().iter().collect();
+    let best = tabs.iter().find(|tab| tab.why_mark == 1).expect("one is best here");
+    assert_eq!((best.id.as_str(), best.why.as_str()), ("github:relay-app/relay", "Installed from here"));
+}

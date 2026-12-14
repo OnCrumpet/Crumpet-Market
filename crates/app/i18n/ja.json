@@ -2826,5 +2826,11 @@
  "Played through {}": "{} 経由でプレイ",
  "Steam says so": "Steam による情報",
  "Steam says this game also needs an account with {}, and is played through {}.": "Steam によると、このゲームには {} アカウントも必要で、{} 経由でプレイします。",
- "Steam says this game also needs an account with {}.": "Steam によると、このゲームには {} アカウントも必要です。"
+ "Steam says this game also needs an account with {}.": "Steam によると、このゲームには {} アカウントも必要です。",
+ "Installed from here": "ここからインストール済み",
+ "Reviewed and sandboxed": "審査済み・サンドボックス",
+ "Reviewed before it is listed": "掲載前に審査",
+ "Reviewed, and updated with your system": "審査済みで、システムと一緒に更新",
+ "Yours here": "ここで所有",
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "この入手元が最初に表示されるのは、より安全だからです：掲載するものを審査し、アプリをサンドボックスで動かすか、システムと一緒に更新されます。検索では別の入手元が上位でした。"
 }

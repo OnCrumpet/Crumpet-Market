@@ -2826,5 +2826,11 @@
  "Played through {}": "通过 {} 运行",
  "Steam says so": "Steam 如是说",
  "Steam says this game also needs an account with {}, and is played through {}.": "Steam 称这款游戏还需要 {} 账户，并通过 {} 运行。",
- "Steam says this game also needs an account with {}.": "Steam 称这款游戏还需要 {} 账户。"
+ "Steam says this game also needs an account with {}.": "Steam 称这款游戏还需要 {} 账户。",
+ "Installed from here": "从这里安装",
+ "Reviewed and sandboxed": "已审核并沙盒隔离",
+ "Reviewed before it is listed": "上架前经过审核",
+ "Reviewed, and updated with your system": "已审核，并随系统更新",
+ "Yours here": "在这里归你所有",
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "这个来源排在最前，因为它更能保护你：它会审核所列内容、把应用放在沙盒中，或随系统一起更新。另一个来源在搜索中排得更靠前。"
 }

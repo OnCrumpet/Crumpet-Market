@@ -2912,5 +2912,11 @@
  "Played through {}": "Запускается через {}",
  "Steam says so": "Так говорит Steam",
  "Steam says this game also needs an account with {}, and is played through {}.": "По словам Steam, этой игре нужна также учётная запись {}, а запускается она через {}.",
- "Steam says this game also needs an account with {}.": "По словам Steam, этой игре нужна также учётная запись {}."
+ "Steam says this game also needs an account with {}.": "По словам Steam, этой игре нужна также учётная запись {}.",
+ "Installed from here": "Установлено отсюда",
+ "Reviewed and sandboxed": "Проверено и в песочнице",
+ "Reviewed before it is listed": "Проверяется перед публикацией",
+ "Reviewed, and updated with your system": "Проверено и обновляется вместе с системой",
+ "Yours here": "Здесь оно ваше",
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "Этот источник показан первым, потому что он лучше бережёт вас: проверяет то, что предлагает, держит приложения в песочнице или обновляется вместе с системой. Другой стоял выше в поиске."
 }

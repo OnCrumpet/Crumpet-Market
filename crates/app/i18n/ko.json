@@ -2826,5 +2826,11 @@
  "Played through {}": "{}을(를) 통해 실행",
  "Steam says so": "Steam 정보",
  "Steam says this game also needs an account with {}, and is played through {}.": "Steam에 따르면 이 게임은 {} 계정도 필요하며 {}을(를) 통해 실행됩니다.",
- "Steam says this game also needs an account with {}.": "Steam에 따르면 이 게임은 {} 계정도 필요합니다."
+ "Steam says this game also needs an account with {}.": "Steam에 따르면 이 게임은 {} 계정도 필요합니다.",
+ "Installed from here": "여기서 설치됨",
+ "Reviewed and sandboxed": "검토되고 샌드박스됨",
+ "Reviewed before it is listed": "올리기 전에 검토됨",
+ "Reviewed, and updated with your system": "검토되고 시스템과 함께 업데이트됨",
+ "Yours here": "여기서 보유 중",
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "이 출처가 먼저 표시되는 이유는 더 안전하기 때문입니다: 올리는 것을 검토하고, 앱을 샌드박스에서 실행하거나, 시스템과 함께 업데이트됩니다. 검색에서는 다른 출처가 더 위에 있었습니다."
 }

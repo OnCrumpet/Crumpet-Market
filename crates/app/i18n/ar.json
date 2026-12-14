@@ -3041,5 +3041,11 @@
  "Played through {}": "يُلعب عبر {}",
  "Steam says so": "بحسب Steam",
  "Steam says this game also needs an account with {}, and is played through {}.": "بحسب Steam، تحتاج هذه اللعبة أيضًا إلى حساب {} وتُلعب عبر {}.",
- "Steam says this game also needs an account with {}.": "بحسب Steam، تحتاج هذه اللعبة أيضًا إلى حساب {}."
+ "Steam says this game also needs an account with {}.": "بحسب Steam، تحتاج هذه اللعبة أيضًا إلى حساب {}.",
+ "Installed from here": "مثبت من هنا",
+ "Reviewed and sandboxed": "تمت مراجعته ومعزول",
+ "Reviewed before it is listed": "تتم مراجعته قبل إدراجه",
+ "Reviewed, and updated with your system": "تمت مراجعته، ويُحدَّث مع نظامك",
+ "Yours here": "ملكك هنا",
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "يظهر هذا المصدر أولًا لأنه يحميك أكثر: يراجع ما يدرجه، أو يعزل التطبيقات، أو يُحدَّث مع نظامك. جاء مصدر آخر أعلى في البحث."
 }

@@ -2869,5 +2869,11 @@
  "Played through {}": "Joué via {}",
  "Steam says so": "Selon Steam",
  "Steam says this game also needs an account with {}, and is played through {}.": "Selon Steam, ce jeu demande aussi un compte {} et se joue via {}.",
- "Steam says this game also needs an account with {}.": "Selon Steam, ce jeu demande aussi un compte {}."
+ "Steam says this game also needs an account with {}.": "Selon Steam, ce jeu demande aussi un compte {}.",
+ "Installed from here": "Installé d’ici",
+ "Reviewed and sandboxed": "Vérifié et isolé",
+ "Reviewed before it is listed": "Vérifié avant d’être proposé",
+ "Reviewed, and updated with your system": "Vérifié, et mis à jour avec votre système",
+ "Yours here": "Vous l’avez ici",
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "Cette source est affichée en premier parce qu’elle protège mieux : elle vérifie ce qu’elle propose, isole les applis ou se met à jour avec votre système. Une autre arrivait plus haut dans la recherche."
 }

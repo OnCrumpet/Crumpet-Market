@@ -2869,5 +2869,11 @@
  "Played through {}": "{} के ज़रिए खेला जाता है",
  "Steam says so": "Steam ऐसा कहता है",
  "Steam says this game also needs an account with {}, and is played through {}.": "Steam के अनुसार इस गेम को {} खाता भी चाहिए, और यह {} के ज़रिए खेला जाता है।",
- "Steam says this game also needs an account with {}.": "Steam के अनुसार इस गेम को {} खाता भी चाहिए।"
+ "Steam says this game also needs an account with {}.": "Steam के अनुसार इस गेम को {} खाता भी चाहिए।",
+ "Installed from here": "यहाँ से इंस्टॉल किया गया",
+ "Reviewed and sandboxed": "जाँचा हुआ और सैंडबॉक्स में",
+ "Reviewed before it is listed": "सूची में आने से पहले जाँचा जाता है",
+ "Reviewed, and updated with your system": "जाँचा हुआ, और आपके सिस्टम के साथ अपडेट होता है",
+ "Yours here": "यहाँ आपका है",
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "यह स्रोत सबसे पहले दिखाया गया है क्योंकि यह आपकी सुरक्षा के लिए ज़्यादा करता है: यह अपनी सूची की जाँच करता है, ऐप्स को सैंडबॉक्स में रखता है, या आपके सिस्टम के साथ अपडेट होता है। खोज में कोई दूसरा ऊपर था।"
 }

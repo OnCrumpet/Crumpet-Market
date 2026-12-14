@@ -589,12 +589,83 @@ impl App {
                 )
                 && !unusable.contains(&id.to_lowercase())
         };
-        let any_through_proton = sources.iter().any(|s| through_proton(AppId::parse(&s.id).map(|id| id.source)));
-        // (Never one already installed, which says so, nor one with nothing here.)
-        let installed_one = |id: &str| self.state.lock().unwrap().installed(id).is_some();
-        let best_native = (any_through_proton && !sources.iter().any(|s| picks.contains_key(s.id.as_str())))
-            .then(|| sources.iter().find(|s| native(&s.id) && !installed_one(&s.id)).map(|s| s.id.to_string()))
-            .flatten();
+        // Which source is really best for this device, whichever the page is on (it
+        // opens on the one the person chose): the one the app is installed from, then
+        // the one they own it at; then one that reviews what it lists and keeps it in a
+        // sandbox, then one that reviews it; then one the system's own updates keep up
+        // to date; then what a search said (installs it for you, Crumpet Store's pick);
+        // never a Windows version through Proton where another is made for here, nor
+        // one with nothing for this device. Ties go to the one found first. Each by
+        // what its Safety facts say of it (see `safety::of_source`).
+        let best_reason = |id: &str| -> Option<(i32, &'static str)> {
+            let parsed = AppId::parse(id)?;
+            let kind = parsed.source;
+            if unusable.contains(&id.to_lowercase()) {
+                return None;
+            }
+            if self.state.lock().unwrap().installed(id).is_some() {
+                return Some((10_000, "Installed from here"));
+            }
+            if self.owns(&parsed) {
+                return Some((9_000, "Yours here"));
+            }
+            let facts = safety::of_source(kind, &system);
+            let good = |about: About| facts.iter().any(|fact| fact.about == about && fact.mark == Mark::Good);
+            let (reviewed, sandboxed) = (good(About::Review), good(About::Access));
+            let with_system = matches!(
+                kind,
+                SourceKind::Pacman
+                    | SourceKind::Apt
+                    | SourceKind::Dnf
+                    | SourceKind::Zypper
+                    | SourceKind::Homebrew
+                    | SourceKind::MicrosoftStore
+                    | SourceKind::MacAppStore
+                    | SourceKind::GooglePlay
+            );
+            // (By the same measure as decides which source leads wherever an app is
+            // shown once for all of them: see `safety::merit`.)
+            let mut score = safety::merit(kind);
+            let mut why = if reviewed && sandboxed {
+                "Reviewed and sandboxed"
+            } else if reviewed && with_system {
+                "Reviewed, and updated with your system"
+            } else if reviewed {
+                "Reviewed before it is listed"
+            } else if sandboxed {
+                "Kept apart from your files"
+            } else {
+                ""
+            };
+            if good(About::Updates) {
+                score += 10;
+            }
+            let picked = picks.get(id).map(|said| short(said));
+            if let Some(said) = picked {
+                score += 20;
+                if why.is_empty() {
+                    why = said;
+                }
+            }
+            if !native(id) && through_proton(Some(kind)) {
+                score -= 300;
+            }
+            if why.is_empty() {
+                why = "The closest match, and the most used";
+            }
+            Some((score, why))
+        };
+        let best: Option<(String, &'static str)> = {
+            let mut scored: Vec<(i32, usize, String, &'static str)> = sources
+                .iter()
+                .enumerate()
+                .filter_map(|(n, source)| {
+                    best_reason(&source.id).map(|(score, why)| (score, n, source.id.to_string(), why))
+                })
+                .collect();
+            scored.sort_by_key(|(score, n, ..)| (-score, *n));
+            scored.into_iter().next().map(|(_, _, id, why)| (id, why))
+        };
         let mut tabs: Vec<(u8, crate::SourceTab)> = sources
             .iter()
             .map(|source| {
@@ -603,10 +674,7 @@ impl App {
                 let kind = parsed.as_ref().map(|id| id.source);
                 let installed = self.state.lock().unwrap().installed(&id).is_some();
                 let owned = parsed.as_ref().is_some_and(|id| self.owns(id));
-                let pick = picks.get(&id).map(|why| short(why)).or_else(|| {
-                    (best_native.as_deref() == Some(id.as_str()))
-                        .then_some(short(crumpet_fetch::merge::Why::Native.sentence()))
-                });
+                let pick = best.as_ref().filter(|(best, _)| *best == id).map(|(_, why)| *why);
                 let nothing_here = unusable.contains(&id.to_lowercase());
                 let (price, was) = kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
                 let version = if source.on && !shown.is_empty() {

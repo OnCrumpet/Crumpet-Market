@@ -626,7 +626,9 @@ fn another_source_of_an_app_says_what_would_be_different() {
     let other = s.store().get_app_sources().iter().find(|source| !source.on).unwrap();
     // Why this one is shown first, as it was decided; then how the other differs.
     let (why, differs) = notes.split_once('\n').expect("two lines");
-    assert!(why.starts_with("This source is shown first because it matched your search best"), "{why}");
+    // (Relay's package leads its project: the system's packagers review it and the
+    // system's updates keep it up to date.)
+    assert!(why.starts_with("This source is shown first because it does more to keep you safe"), "{why}");
     assert!(differs.starts_with(&format!("{}: ", other.label)), "{notes}");
     // On the other source's page nothing is claimed about first place.
     s.app.open(&s.ui, &other.id);
