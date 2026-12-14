@@ -3422,6 +3422,10 @@ msgctxt "TvShell"
 msgid "Search for the other listing"
 msgstr "もう一方の掲載を検索"
 
+msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "「{}」を検索"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
@@ -4902,6 +4906,10 @@ msgstr "何をしたか、順を追って"
 msgctxt "TvShell"
 msgid "What it is"
 msgstr "これは何か"
+
+msgctxt "TagChips"
+msgid "What kind of thing it is"
+msgstr "どんな種類のものか"
 
 msgctxt "SettingsCards"
 msgid "What leaves this device"

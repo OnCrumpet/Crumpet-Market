@@ -3426,6 +3426,10 @@ msgctxt "TvShell"
 msgid "Search for the other listing"
 msgstr "Найти другую запись"
 
+msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "Искать «{}»"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "Искать в Internet Archive"
@@ -4908,6 +4912,10 @@ msgstr "Что она сделала, шаг за шагом"
 msgctxt "TvShell"
 msgid "What it is"
 msgstr "Что это"
+
+msgctxt "TagChips"
+msgid "What kind of thing it is"
+msgstr "Что это за вещь"
 
 msgctxt "SettingsCards"
 msgid "What leaves this device"

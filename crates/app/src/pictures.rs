@@ -3,7 +3,7 @@
 
 use crate::{App, AppCard, AppWindow, Shell, Store, ICON_PNG};
 use crumpet_fetch::model::{AppId, SourceKind};
-use slint::{ComponentHandle, Model, ModelRc, SharedString};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -762,9 +762,11 @@ impl App {
                 move |app| {
                     let found = pick_pictures(app, &id);
                     let listed = if bare { app.catalog().source_summary(&id).ok() } else { None };
-                    (id, found, listed)
+                    // What kind of thing it is, for its banner (see `tags::shown`).
+                    let tags = app.catalog().tags_of(&id);
+                    (id, found, listed, tags)
                 },
-                |app, ui, (id, (shape, shots, trailer), listed)| {
+                |app, ui, (id, (shape, shots, trailer), listed, tags)| {
                     if let Some(listed) = listed {
                         let picks = ui.global::<Store>().get_picks();
                         for row in 0..picks.row_count() {
@@ -797,6 +799,9 @@ impl App {
                         trailer,
                         icon: slint::Image::default(),
                         glow: slint::Image::default(),
+                        tags: ModelRc::new(VecModel::from(
+                            tags.into_iter().take(4).map(SharedString::from).collect::<Vec<_>>(),
+                        )),
                     };
                     PICK_LOOKS.with(|looks| looks.borrow_mut().insert(id.to_string(), Some(look)));
                     app.show_pick_looks(ui);

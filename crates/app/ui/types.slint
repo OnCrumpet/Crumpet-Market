@@ -132,6 +132,8 @@ export struct PickLook {
     // With shape 0, its icon made soft at the size it is drawn large and faint
     // behind the words, else nothing.
     glow: image,
+    // What kind of thing it is, in a few words ("Roguelite", "Hack and Slash").
+    tags: [string],
 }
 
 export struct Section {
@@ -691,6 +693,12 @@ export global Store {
     // The Torrents tab by itself (`torrents` 0 where there is none): on a phone it has
     // a line of its own, never slid out of sight beyond the stores' tabs.
     in property <SourceTab> torrent-tab;
+    // What kind of thing the app on the page is, in a few words, the most telling
+    // first ("Roguelite", "Hack and Slash"): from what its sources file it under.
+    // Empty where they say nothing of the kind.
+    in property <[string]> app-tags;
+    // The same, of the app a TV's preview at the top of a list is showing.
+    in property <[string]> preview-tags;
     in property <bool> on-torrent;
     in property <int> source-more;
     // Which of `source-tabs` the page is showing.

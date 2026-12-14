@@ -3424,6 +3424,10 @@ msgctxt "TvShell"
 msgid "Search for the other listing"
 msgstr "दूसरी लिस्टिंग खोजें"
 
+msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "{} खोजें"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive में खोजें"
@@ -4905,6 +4909,10 @@ msgstr "इसने क्या किया, क़दम दर क़दम
 msgctxt "TvShell"
 msgid "What it is"
 msgstr "यह क्या है"
+
+msgctxt "TagChips"
+msgid "What kind of thing it is"
+msgstr "यह किस तरह की चीज़ है"
 
 msgctxt "SettingsCards"
 msgid "What leaves this device"

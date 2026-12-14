@@ -4,6 +4,51 @@ import { Theme } from "theme.slint";
 import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
 
+// What kind of thing an app is, in a few words ("Roguelite", "Hack and Slash"), as
+// quiet chips: plain words on a light ground, unlike where it comes from (its
+// source's coloured chip). Pressed, a word is searched for. On a picture or a
+// colour: light words on a dark ground.
+export component TagChips inherits HorizontalLayout {
+    in property <[string]> tags;
+    in property <length> font-size: Theme.text-small;
+    in property <bool> on-picture;
+    // At most this many: a phone's line holds fewer.
+    in property <int> most: 6;
+    // The one a TV's remote is on (-1 for none).
+    in property <int> focused-at: -1;
+    in property <length> u: 1px;
+    callback pick(string);
+    spacing: root.font-size * 0.45;
+    alignment: start;
+    accessible-role: list;
+    accessible-label: @tr("What kind of thing it is");
+    for tag[i] in root.tags : Rectangle {
+        visible: i < root.most;
+        width: self.visible ? words.preferred-width + root.font-size * 1.4 : 0px;
+        height: root.font-size * 1.9;
+        border-radius: self.height / 2;
+        background: root.on-picture ? #ffffff26 : press.has-hover ? Theme.surface-2 : Theme.surface;
+        border-width: i == root.focused-at ? 2 * root.u : 1px;
+        border-color: i == root.focused-at ? Theme.focus : root.on-picture ? #ffffff40 : Theme.stroke;
+        accessible-role: button;
+        accessible-label: @tr("Search for {}", tag);
+        accessible-action-default => { root.pick(tag); }
+        press := Press {
+            mouse-cursor: pointer;
+            clicked => { root.pick(tag); }
+        }
+        words := Text {
+            text: tag;
+            color: root.on-picture ? #ffffffe6 : Theme.text;
+            font-size: root.font-size;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
 // Torrents among an app's sources, or a card that is only torrents, as a chip of its
 // own: their colour, their mark and the word, beside the store's chip and never in it,
 // so that a torrent is not taken for a store at a glance.
@@ -418,7 +463,7 @@ export component Picks inherits Rectangle {
     property <length> picture-height: compact ? root.width * 9 / 16 : 300px;
     // Two screenshots beside the words on a desk, as wide as there is room for.
     property <length> shot-width: min(300px, (root.width - 372px - 28px - 68px - 14px) / 2);
-    height: root.picture-height + (compact ? 138px : 0px);
+    height: root.picture-height + (compact ? (look.tags.length > 0 ? 170px : 138px) : 0px);
     border-radius: compact ? 16px : 18px;
     clip: true;
     background: compact ? Theme.surface : @linear-gradient(100deg, CardLook.tint(app).darker(55%) 0%, CardLook.tint(app).darker(20%) 100%);
@@ -587,6 +632,8 @@ export component Picks inherits Rectangle {
                 }
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-label; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
+            // What kind of thing it is, at a glance.
+            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; on-picture: true; pick(tag) => { Store.search(tag); } }
             PickFacts { app: root.app; }
         }
     }
@@ -606,6 +653,7 @@ export component Picks inherits Rectangle {
             if app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; }
         }
         Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-label; overflow: elide; }
+        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; pick(tag) => { Store.search(tag); } }
         HorizontalLayout {
             spacing: 8px;
             Popularity { app: root.app; font-size: Theme.text-small; horizontal-stretch: 1; min-width: 0px; }

@@ -3422,6 +3422,10 @@ msgctxt "TvShell"
 msgid "Search for the other listing"
 msgstr "搜索另一个条目"
 
+msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "搜索“{}”"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "搜索 Internet Archive"
@@ -4902,6 +4906,10 @@ msgstr "一步一步做了什么"
 msgctxt "TvShell"
 msgid "What it is"
 msgstr "这是什么"
+
+msgctxt "TagChips"
+msgid "What kind of thing it is"
+msgstr "它是哪类东西"
 
 msgctxt "SettingsCards"
 msgid "What leaves this device"

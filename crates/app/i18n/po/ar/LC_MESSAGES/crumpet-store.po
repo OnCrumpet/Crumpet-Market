@@ -3432,6 +3432,10 @@ msgctxt "TvShell"
 msgid "Search for the other listing"
 msgstr "ابحث عن الإدراج الآخر"
 
+msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "ابحث عن {}"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "البحث في Internet Archive"
@@ -4917,6 +4921,10 @@ msgstr "ما فعله، خطوة بخطوة"
 msgctxt "TvShell"
 msgid "What it is"
 msgstr "ما هو"
+
+msgctxt "TagChips"
+msgid "What kind of thing it is"
+msgstr "أي نوع من الأشياء هو"
 
 msgctxt "SettingsCards"
 msgid "What leaves this device"

@@ -5,6 +5,7 @@ import { Theme } from "theme.slint";
 import { Brief, Detail, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
+import { TagChips } from "lists.slint";
 
 // Another source the same app can come from: the same five things about it, and
 // the way over to it.
@@ -2158,6 +2159,14 @@ export component DetailsBody inherits Rectangle {
                                 vertical-alignment: center;
                             }
                         }
+                    }
+                    // What kind of thing it is, at a glance, under its name: pressed,
+                    // a word is searched for. (None where its sources say nothing.)
+                    if Store.app-tags.length > 0 : TagChips {
+                        tags: Store.app-tags;
+                        most: compact ? 3 : 6;
+                        font-size: Theme.text-small;
+                        pick(tag) => { Store.search(tag); }
                     }
                 }
             }

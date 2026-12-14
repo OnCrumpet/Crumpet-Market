@@ -2877,5 +2877,7 @@
  "Shared by other people, not checked by any store": "다른 사람들이 공유, 어떤 스토어도 확인 안 함",
  "{n} torrent, shared by other people, not checked by any store": [
   "토렌트 {n}개, 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
- ]
+ ],
+ "Search for {}": "'{}' 검색",
+ "What kind of thing it is": "어떤 종류인지"
 }

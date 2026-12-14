@@ -250,6 +250,7 @@ impl App {
         store.set_poster(slint::Image::default());
         show_links(&store);
         store.set_screenshots(ModelRc::default());
+        store.set_app_tags(ModelRc::default());
         store.set_videos(ModelRc::default());
         self.videos.lock().unwrap().clear();
         store.set_is_steam(id.starts_with("steam:"));
@@ -414,6 +415,7 @@ impl App {
                         app.load_similar(generation);
                         app.load_news(generation);
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
+                        app.load_tags(about_id.clone(), generation);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
@@ -1124,6 +1126,32 @@ impl App {
     /// and a game's tall cover to stand in place
     /// of its icon. From the source the page is on, else from another source of the
     /// same app that has it. Each kept like any picture, and fetched once.
+    /// What kind of thing it is, in a few words, for the top of its page (see
+    /// `Catalog::tags_of`): from the source the page is on, else (a torrent, a
+    /// project that says nothing of it) from another of the app's sources.
+    pub(crate) fn load_tags(self: &Arc<Self>, id: AppId, generation: u64) {
+        let others: Vec<AppId> =
+            self.sources_of(&id.to_string()).iter().filter_map(|(member, _)| AppId::parse(member)).collect();
+        self.job(
+            move |app| {
+                let catalog = app.catalog();
+                std::iter::once(&id)
+                    .chain(others.iter().filter(|other| **other != id && other.source != SourceKind::Torrent))
+                    .filter(|source| source.source != SourceKind::Torrent)
+                    .map(|source| catalog.tags_of(source))
+                    .find(|tags| !tags.is_empty())
+                    .unwrap_or_default()
+            },
+            move |app, ui, tags| {
+                if app.details_generation.load(Ordering::SeqCst) != generation {
+                    return;
+                }
+                let tags: Vec<SharedString> = tags.into_iter().map(SharedString::from).collect();
+                ui.global::<Store>().set_app_tags(ModelRc::new(VecModel::from(tags)));
+            },
+        );
+    }
+
     pub(crate) fn load_art(self: &Arc<Self>, id: AppId, generation: u64, window_width: u32) {
         let others: Vec<AppId> =
             self.sources_of(&id.to_string()).iter().filter_map(|(member, _)| AppId::parse(member)).collect();

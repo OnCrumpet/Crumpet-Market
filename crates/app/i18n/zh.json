@@ -2877,5 +2877,7 @@
  "Shared by other people, not checked by any store": "由其他人分享，没有商店检查过",
  "{n} torrent, shared by other people, not checked by any store": [
   "种子：{n} 个，由其他人分享，没有商店检查过"
- ]
+ ],
+ "Search for {}": "搜索“{}”",
+ "What kind of thing it is": "它是哪类东西"
 }

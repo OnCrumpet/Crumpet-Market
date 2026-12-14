@@ -63,13 +63,49 @@ fn ranked(row: &str) -> bool {
         .any(|title| row.starts_with(&*crate::i18n::tr(title)))
 }
 
+thread_local! {
+    /// What kind of thing each app a TV's preview has shown is (see `tags::shown`),
+    /// by its id: asked once each.
+    static PREVIEW_TAGS: std::cell::RefCell<std::collections::HashMap<String, Vec<String>>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
 impl App {
+    /// What kind of thing the app the preview shows is, in a few words, under its
+    /// name: known at once where it was asked before, else asked, and shown when it
+    /// comes if the remote is still on it.
+    fn preview_tags(&self, store: &Store, id: &str) {
+        let shown = |store: &Store, tags: &[String]| {
+            let tags: Vec<SharedString> = tags.iter().take(4).map(SharedString::from).collect();
+            store.set_preview_tags(ModelRc::new(VecModel::from(tags)));
+        };
+        if let Some(known) = PREVIEW_TAGS.with(|all| all.borrow().get(id).cloned()) {
+            shown(store, &known);
+            return;
+        }
+        shown(store, &[]);
+        let Some(parsed) = AppId::parse(id).filter(|parsed| parsed.source != SourceKind::Torrent) else { return };
+        let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        let id = id.to_string();
+        me.job(
+            move |app| app.catalog().tags_of(&parsed),
+            move |_, ui, tags| {
+                PREVIEW_TAGS.with(|all| all.borrow_mut().insert(id.clone(), tags.clone()));
+                let store = ui.global::<Store>();
+                if store.get_preview_for() == id.as_str() {
+                    shown(&store, &tags);
+                }
+            },
+        );
+    }
+
     /// The remote has come to `card` in the row titled `row`, at `place` in it.
     pub(crate) fn preview(&self, ui: &AppWindow, card: &AppCard, row: &str, place: i32) {
         let store = ui.global::<Store>();
         store.set_preview_for(card.id.clone());
         store.set_preview_row(row.into());
         let id = card.id.to_string();
+        self.preview_tags(&store, &id);
         let parsed = AppId::parse(&id);
         let source = parsed.as_ref().map(|id| id.source);
         let game = matches!(source, Some(SourceKind::Steam | SourceKind::Gog));

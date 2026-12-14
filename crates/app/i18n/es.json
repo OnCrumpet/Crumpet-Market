@@ -2921,5 +2921,7 @@
  "{n} torrent, shared by other people, not checked by any store": [
   "{n} torrent, compartido por otras personas, sin revisar por ninguna tienda",
   "Torrents: {n}, compartidos por otras personas, sin revisar por ninguna tienda"
- ]
+ ],
+ "Search for {}": "Buscar {}",
+ "What kind of thing it is": "Qué tipo de cosa es"
 }
