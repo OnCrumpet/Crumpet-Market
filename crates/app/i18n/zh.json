@@ -2862,5 +2862,6 @@
  "Signed using an unsafe algorithm": "使用不安全的算法签名",
  "Through Wikidata": "通过 Wikidata",
  "Tracks or reports your activity, even if that can be turned off": "跟踪或报告你的活动，即使可以关闭",
- "You chose it": "你选择的"
+ "You chose it": "你选择的",
+ "On GOG for {}.": "在 GOG 上提供，适用于 {}。"
 }

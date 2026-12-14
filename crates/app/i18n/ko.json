@@ -2862,5 +2862,6 @@
  "Signed using an unsafe algorithm": "안전하지 않은 알고리즘으로 서명됨",
  "Through Wikidata": "Wikidata를 통해",
  "Tracks or reports your activity, even if that can be turned off": "끌 수 있더라도 활동을 추적하거나 보고함",
- "You chose it": "직접 선택함"
+ "You chose it": "직접 선택함",
+ "On GOG for {}.": "GOG에서 {}용으로 제공됩니다."
 }

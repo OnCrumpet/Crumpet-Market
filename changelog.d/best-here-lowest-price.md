@@ -7,3 +7,5 @@
   app's line says where another of its sources costs less ("$17.99 on GOG").
 - An app's page shows each store's price whichever source it was opened from: a
   game opened from GOG showed none.
+- A GOG game is rated the same in a search and on its page, and a GOG line in a
+  search says which systems it is for.

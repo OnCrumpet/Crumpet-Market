@@ -2948,5 +2948,6 @@
  "Signed using an unsafe algorithm": "Подписано небезопасным алгоритмом",
  "Through Wikidata": "Через Wikidata",
  "Tracks or reports your activity, even if that can be turned off": "Отслеживает или сообщает о ваших действиях, даже если это можно отключить",
- "You chose it": "Вы выбрали это"
+ "You chose it": "Вы выбрали это",
+ "On GOG for {}.": "В GOG для {}."
 }
