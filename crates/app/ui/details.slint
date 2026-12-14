@@ -2081,6 +2081,21 @@ export component DetailsBody inherits Rectangle {
                         border-bottom-right-radius: root.tight ? Theme.corner-large : 0px;
                         background: root.band-colour;
                         height: band-row.preferred-height;
+                        // On a computer the band runs on under the column beside it, to
+                        // the page's edge, and the column is drawn over it: square, it
+                        // stopped short of the column and the page showed through at
+                        // the column's rounded corner. Its own end is rounded where it
+                        // shows below a column shorter than the band.
+                        if !root.tight && Store.glance.length > 0 : Rectangle {
+                            x: 0;
+                            y: 0;
+                            width: parent.width + 290px;
+                            height: parent.height;
+                            border-radius: Theme.corner-large;
+                            border-top-left-radius: parent.border-top-left-radius;
+                            border-bottom-left-radius: parent.border-bottom-left-radius;
+                            background: root.band-colour;
+                        }
                         band-row := VerticalLayout {
                             padding: 14px;
                             spacing: 12px;
@@ -2204,7 +2219,8 @@ export component DetailsBody inherits Rectangle {
                         padding-left: 16px;
                         padding-right: 14px;
                         padding-top: 12px;
-                        padding-bottom: 8px;
+                        // (As much room under its last line as over its first.)
+                        padding-bottom: 12px;
                         spacing: 0px;
                         for check[i] in Store.glance : VerticalLayout {
                             padding-top: 5px;
