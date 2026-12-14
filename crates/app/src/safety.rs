@@ -478,22 +478,10 @@ impl App {
             let (title, note) = split(&health);
             said.push((if store.get_health_state() == 3 { 2 } else { 1 }, 9, title, brief(&note), health));
         }
-        // Where a website opens, said once: in Crumpet Browser on a TV; on a computer in
-        // the browser chosen for web apps (the system's own by default), in a window of
-        // its own where that browser gives it one, else in a tab (see `show_browsers`).
-        if store.get_is_website() {
-            if self.opens_sites_in_browser() {
-                said.push((1, 8, tr("Opens in Crumpet Browser"), tr("It is a website"), String::new()));
-            } else {
-                let how = if store.get_web_browser_window() { "In a window of its own" } else { "In a tab" };
-                said.push((
-                    1,
-                    8,
-                    tr("Opens in {}").replacen("{}", &store.get_web_browser(), 1),
-                    tr(how),
-                    String::new(),
-                ));
-            }
+        // Where a website opens, said once: on a TV here, in Crumpet Browser; on a
+        // computer beside the button, with the way to change it (see `BrowserLine`).
+        if store.get_is_website() && self.opens_sites_in_browser() {
+            said.push((1, 8, tr("Opens in Crumpet Browser"), tr("It is a website"), String::new()));
         }
         // Most important first, and shown in that order: what is in the way; then
         // everything to know first; then what is good or plain, by its place. A

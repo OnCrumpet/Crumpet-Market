@@ -5629,7 +5629,9 @@ export component TvShell inherits Rectangle {
                 ell := Rectangle {
                     height: root.slim ? 0 : eleft.preferred-height;
                     visible: !root.slim;
-                    property <length> col-w: 268 * u;
+                    // (None when there is nothing to say beside the button: the band has
+                    // the width.)
+                    property <length> col-w: Store.glance.length > 0 || Store.details-loading ? 268 * u : 0;
                     eleft := VerticalLayout {
                         x: 0;
                         y: 0;
