@@ -786,6 +786,78 @@ impl App {
         store.set_source_tabs(ModelRc::new(VecModel::from(shown_tabs)));
         store.set_source_list(ModelRc::new(VecModel::from(all)));
         self.show_glance(store);
+        self.ask_source_prices(store);
+    }
+
+    /// What a page's stores charge, where no list has said it yet: opened from GOG,
+    /// Cyberpunk 2077's tabs said "GOG 2.51" and "Steam" and its button no price,
+    /// which a search had filled when it was opened from Steam. Asked once for each
+    /// (`Catalog::prices`, many at a time), then the tabs, and the page's own price,
+    /// say it. [Seen for Cyberpunk 2077 opened from GOG and from Steam.]
+    fn ask_source_prices(&self, store: &Store) {
+        let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        let here = store.get_app().id.to_string();
+        let wanted: Vec<AppId> = {
+            let priced = self.priced.lock().unwrap();
+            let mut asked = self.source_prices_asked.lock().unwrap();
+            std::iter::once(here.clone())
+                .chain(store.get_app_sources().iter().map(|source| source.id.to_string()))
+                .filter_map(|id| AppId::parse(&id))
+                .filter(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog))
+                .filter(|id| !priced.contains(&id.to_string().to_lowercase()))
+                .filter(|id| asked.insert(id.to_string().to_lowercase()))
+                .collect()
+        };
+        if wanted.is_empty() {
+            return;
+        }
+        me.job(
+            move |app| {
+                let catalog = app.catalog();
+                let mut found = Vec::new();
+                for kind in [SourceKind::Steam, SourceKind::Gog] {
+                    let keys: Vec<String> =
+                        wanted.iter().filter(|id| id.source == kind).map(|id| id.key.clone()).collect();
+                    if keys.is_empty() {
+                        continue;
+                    }
+                    for (key, price, discount) in catalog.prices(kind, &keys) {
+                        if let Some(price) = price.filter(|price| !price.is_empty()) {
+                            found.push((AppId::new(kind, key), price, discount));
+                        }
+                    }
+                }
+                found
+            },
+            move |app, ui, found| {
+                if found.is_empty() {
+                    return;
+                }
+                let store = ui.global::<Store>();
+                let shown = store.get_app();
+                for (id, price, discount) in found {
+                    let key = id.to_string().to_lowercase();
+                    let mine = app.owns(&id);
+                    let sale = discount.filter(|_| !mine);
+                    let was = sale.as_ref().map(|d| d.was.clone()).unwrap_or_default();
+                    let shown_price = crate::i18n::tr(&price);
+                    app.source_facts.lock().unwrap().insert(key.clone(), (shown_price.clone(), was.clone()));
+                    app.priced.lock().unwrap().insert(key);
+                    // The page's own source: its button says it too.
+                    if shown.id.eq_ignore_ascii_case(&id.to_string()) && shown.price.is_empty() {
+                        let off =
+                            sale.filter(|d| d.percent > 0).map(|d| format!("−{}%", d.percent)).unwrap_or_default();
+                        store.set_app(crate::AppCard {
+                            price: shown_price.into(),
+                            was: was.into(),
+                            discount: off.into(),
+                            ..store.get_app()
+                        });
+                    }
+                }
+                app.show_source_tabs(&store);
+            },
+        );
     }
 
     /// How each other source of the open app differs from the one on the page, in

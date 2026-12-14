@@ -364,6 +364,9 @@ impl App {
         if !fact.is_empty() {
             self.source_facts.lock().unwrap().insert(id.to_lowercase(), (fact, was.to_string()));
         }
+        if !price.is_empty() {
+            self.priced.lock().unwrap().insert(id.to_lowercase());
+        }
         // In the store's library, or already installed by the system's package manager.
         let installed = self.state.lock().unwrap().installed(&id).is_some()
             || app.installed_version.is_some()
@@ -491,6 +494,7 @@ impl App {
             // As it is here, once installed; else as its store says it will be.
             size: app.installed_size.or(app.space).map(crumpet_fetch::model::human_size).unwrap_or_default().into(),
             more_sources: 0,
+            cheaper: SharedString::new(),
             source_hue: source_hue(app.id.source),
             more_hues: ModelRc::default(),
             recent: false,
@@ -558,6 +562,7 @@ impl App {
             adult: false,
             stat: SharedString::new(),
             more_sources: 0,
+            cheaper: SharedString::new(),
             source_hue: hue_of(&app.id),
             more_hues: ModelRc::default(),
             recent: false,
@@ -622,6 +627,7 @@ impl App {
             adult: false,
             stat: l(stat),
             more_sources: 0,
+            cheaper: SharedString::new(),
             source_hue: hue_of(&favourite.id),
             more_hues: ModelRc::default(),
             recent: false,

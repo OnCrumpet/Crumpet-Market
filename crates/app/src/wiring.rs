@@ -246,6 +246,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         runner: options.runner.clone().unwrap_or_else(|| Arc::new(install::launch_with)),
         icon_urls: Mutex::new(HashMap::new()),
         source_facts: Mutex::new(HashMap::new()),
+        priced: Mutex::new(Default::default()),
+        source_prices_asked: Mutex::new(Default::default()),
         catalog_factory,
         host,
         system,

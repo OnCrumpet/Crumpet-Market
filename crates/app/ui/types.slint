@@ -94,6 +94,8 @@ export struct AppCard {
     fit: int,
     // How many other sources have this same app (0 when this is the only one).
     more-sources: int,
+    // Where another of them that works here costs less: "$17.99 on GOG". "" else.
+    cheaper: string,
     // Which source it comes from, as a place in `Theme.source-hues` (0 for none),
     // and the same for up to two of its other sources: their colours are the dots
     // beside the source's name.

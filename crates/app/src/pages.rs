@@ -477,8 +477,61 @@ impl App {
                 .collect::<Vec<_>>(),
         )));
         // One app from several sources is one result; its page offers the sources.
-        let groups = crumpet_fetch::merge::group(results.clone());
+        let mut groups = crumpet_fetch::merge::group(results.clone());
         // (Grouping also keeps what it found for every other page: `merge::remember`.)
+        // Each as its page has it (see `safety::best_here`): where the person asked
+        // for the lowest price, the cheapest of its sources that works here leads.
+        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        let candidate = |app: &AppSummary| crumpet_fetch::safety::Candidate {
+            kind: Some(app.id.source),
+            installed: self.state.lock().unwrap().installed(&app.id.to_string()).is_some()
+                || app.installed_version.is_some(),
+            owned: self.owns(&app.id),
+            unusable: app.install_label.as_deref() == Some(crumpet_fetch::catalog::NOT_HERE),
+            through_proton: linux && app.id.source == SourceKind::Winget,
+            picked: false,
+            price: app.price.clone().unwrap_or_default(),
+        };
+        let mut cheapest_first: std::collections::HashSet<String> = std::collections::HashSet::new();
+        if state.settings.best_lowest_price {
+            for group in groups.iter_mut().filter(|group| !group.others.is_empty()) {
+                let all: Vec<crumpet_fetch::safety::Candidate> = group.members().map(&candidate).collect();
+                if let Some((at, _)) = crumpet_fetch::safety::best_here(&all, true).filter(|(at, _)| *at > 0) {
+                    std::mem::swap(&mut group.lead, &mut group.others[at - 1]);
+                    cheapest_first.insert(group.lead.id.to_string());
+                }
+            }
+        }
+        // Where another of an app's sources that works here costs less than the one it
+        // is shown from, its card says so ("$17.99 on GOG"): the difference is seen
+        // without the setting.
+        let cheaper = |group: &crumpet_fetch::merge::Group| -> SharedString {
+            let lead = candidate(&group.lead);
+            let lead_cents = crumpet_fetch::safety::price_cents(&lead.price);
+            if lead.installed || lead.owned || lead_cents.is_none() {
+                return SharedString::new();
+            }
+            group
+                .others
+                .iter()
+                .filter(|other| {
+                    let other = candidate(other);
+                    !other.unusable && !other.through_proton
+                })
+                .filter_map(|other| {
+                    let price = other.price.clone()?;
+                    Some((crumpet_fetch::safety::price_cents(&price)?, price, other.id.source))
+                })
+                .filter(|(cents, ..)| Some(*cents) < lead_cents)
+                .min_by_key(|(cents, ..)| *cents)
+                .map(|(_, price, kind)| {
+                    crate::i18n::tr("{} on {}")
+                        .replacen("{}", &crate::i18n::tr(&price), 1)
+                        .replacen("{}", &l(kind.label()), 1)
+                        .into()
+                })
+                .unwrap_or_default()
+        };
         // Why each such app's first source is its first: the store's own list
         // names it for this system, or what the grouping itself found.
         let device = self.platform.read().unwrap().clone();
@@ -486,7 +539,7 @@ impl App {
         let recommends = !store.get_demo() && !state.settings.hide_essentials;
         *self.lead_why.lock().unwrap() = groups
             .iter()
-            .filter(|g| !g.others.is_empty())
+            .filter(|g| !g.others.is_empty() && !cheapest_first.contains(&g.lead.id.to_string()))
             .map(|g| {
                 let named = recommends
                     && g.why == crumpet_fetch::merge::Why::Ranked
@@ -564,6 +617,7 @@ impl App {
                     let mut card = matched(&group.lead, self.card(&group.lead));
                     card.more_sources = group.others.len() as i32;
                     card.more_hues = crate::cards::other_hues(group.lead.id.source, &group.others);
+                    card.cheaper = cheaper(group);
                     card
                 })
                 .collect(),

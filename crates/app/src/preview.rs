@@ -117,6 +117,10 @@ impl App {
         } else if card.installed {
             chips.push(PreviewChip { text: l("Installed"), tone: tone::GOOD, hue: -1 });
         }
+        // Where another of its sources costs less ("$17.99 on GOG"), as its card says.
+        if !card.cheaper.is_empty() {
+            chips.push(PreviewChip { text: card.cheaper.clone(), tone: tone::GOOD, hue: -1 });
+        }
 
         // The line about it: what it is (a game's card says how long it was played,
         // which the figures say here).

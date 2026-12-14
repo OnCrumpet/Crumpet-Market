@@ -1406,6 +1406,8 @@ export component CardFace inherits VerticalLayout {
     HorizontalLayout {
         spacing: 8px;
         Popularity { app: root.app; font-size: root.small; horizontal-stretch: 1; min-width: 0px; }
+        // (Where another of its sources costs less: "$17.99 on GOG".)
+        if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: root.small; font-weight: 600; vertical-alignment: center; }
         Price { app: root.app; font-size: root.body; }
     }
 }
@@ -1505,6 +1507,8 @@ export component AppRow inherits Rectangle {
                     max-width: 150px;
                 }
                 Popularity { app: root.app; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
+                // (Where another of its sources costs less: "$17.99 on GOG".)
+                if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; vertical-alignment: center; }
                 Price { app: root.app; font-size: Theme.text-body; }
             }
         }
@@ -1590,7 +1594,10 @@ export component ResultRow inherits Rectangle {
         VerticalLayout {
             alignment: center;
             width: 100px;
+            spacing: 2px;
             Price { app: root.app; font-size: Theme.text-body; }
+            // Where another of its sources costs less: "$17.99 on GOG".
+            if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; horizontal-alignment: right; overflow: elide; }
         }
         VerticalLayout {
             alignment: center;

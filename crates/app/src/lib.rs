@@ -563,6 +563,10 @@ pub struct App {
     /// its id: `(price or version, price before a sale)`. An app's page says it of
     /// its other sources, whose pages are not open, in the switch between them.
     source_facts: Mutex<HashMap<String, (String, String)>>,
+    /// Which of those are prices, by id, and which a page has asked its store for
+    /// (once each: see `ask_source_prices`).
+    priced: Mutex<std::collections::HashSet<String>>,
+    source_prices_asked: Mutex<std::collections::HashSet<String>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,
