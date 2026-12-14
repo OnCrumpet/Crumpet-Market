@@ -535,6 +535,17 @@ export struct SourceTab {
     why-mark: int,
 }
 
+// A browser a computer's web apps can open in, as the choice of them shows it.
+export struct BrowserChoice {
+    // What the choice is kept as ("" for the system's own browser).
+    key: string,
+    name: string,
+    // Which the system's own is, or that it is not installed.
+    note: string,
+    installed: bool,
+    on: bool,
+}
+
 export struct SourceChoice {
     // Its short name: "flathub", "steam".
     id: string,
@@ -1362,6 +1373,19 @@ export global Store {
     // Save a file that was hidden because it does not suit this device.
     callback download-hidden(int);
     callback set-theme(int);
+    // The browser a computer's web apps open in (`browsers`), its name ("Firefox"),
+    // and whether it gives a website a window of its own (else a tab).
+    in property <[BrowserChoice]> browsers;
+    in property <string> web-browser;
+    in property <bool> web-browser-window;
+    in-out property <bool> browser-picker-open;
+    // A computer where the browser can be chosen (Linux for now; a TV opens websites
+    // in Crumpet Browser).
+    in property <bool> can-choose-browser;
+    // Choose one, by its key ("" for the system's own): one not installed is installed.
+    callback pick-browser(string);
+    // Look again at which browsers are here (when the choice is opened).
+    callback look-at-browsers();
     callback set-prereleases(bool);
     callback set-ratings(bool);
     callback set-openh264(bool);

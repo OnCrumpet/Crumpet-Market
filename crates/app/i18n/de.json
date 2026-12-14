@@ -1021,7 +1021,6 @@
  "Web app": "Web-App",
  "Web apps": "Web-Apps",
  "Web apps open in Crumpet Browser, a browser for TVs, which is not on this device.": "Web-Apps öffnen sich in Crumpet Browser, einem Browser für Fernseher, der nicht auf diesem Gerät ist.",
- "Web apps open in a window of their own, like any other app, in a browser that can do that: Chrome, Chromium, Brave, Edge or Vivaldi. None of them is on this computer. Install Chromium for that, or add this anyway and it opens as a page in your usual browser.": "Web-Apps öffnen sich in einem eigenen Fenster, wie jede andere App, in einem Browser, der das kann: Chrome, Chromium, Brave, Edge oder Vivaldi. Keiner davon ist auf diesem Computer. Installiere dafür Chromium, oder füge sie trotzdem hinzu; dann öffnet sie sich als Seite in deinem üblichen Browser.",
  "Web browsers": "Webbrowser",
  "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.": "Websites öffnen sich in Crumpet Browser, einem Browser für Fernseher. Er ist noch nicht auf diesem Fernseher, daher installiert Crumpet Store ihn gleich mit.",
  "Welcome to Crumpet Store": "Willkommen bei Crumpet Store",
@@ -2849,13 +2848,23 @@
  "installed size": "installierte Größe",
  "Comes from": "Kommt von",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store holt es nur von den Adressen, die sein Rezept nennt: {}.",
- "Opens in a window of its own": "Öffnet sich in einem eigenen Fenster",
- "Opens in your browser": "Öffnet sich in deinem Browser",
  "Recipe": "Rezept",
  "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} steht nicht auf Crumpet Stores Liste von Hand geprüfter Websites. Achte darauf, dass es die gemeinte Adresse ist.",
  "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} ist die eigene Adresse der Website: Sie steht auf Crumpet Stores Liste von Hand geprüfter Websites.",
  "{n} thing about it": [
   "{n} Punkt dazu",
   "Alle {n} Punkte dazu"
- ]
+ ],
+ "Change the browser web apps open in": "Den Browser für Web-Apps ändern",
+ "One not installed is installed for you, and your web apps open in it once it is in.": "Einer, der nicht installiert ist, wird für dich installiert, und deine Web-Apps öffnen sich darin, sobald er da ist.",
+ "Opens in {}": "Öffnet sich in {}",
+ "Web apps open in": "Web-Apps öffnen sich in",
+ "in a tab": "in einem Tab",
+ "in a window of its own": "in einem eigenen Fenster",
+ "In a window of its own": "In einem eigenen Fenster",
+ "Not installed": "Nicht installiert",
+ "Your system's browser": "Browser deines Systems",
+ "your browser": "deinem Browser",
+ "Google Chrome": "Google Chrome",
+ "Microsoft Edge": "Microsoft Edge"
 }

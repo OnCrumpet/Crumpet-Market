@@ -1016,6 +1016,38 @@ component SimilarPanel inherits VerticalLayout {
 
 // A line of the technical details: like the Information table's, with a way to
 // copy what someone would paste elsewhere (a checksum).
+// Which browser a computer's web app opens in, and how, with a way to change it:
+// "Opens in Firefox · in a tab   Change".
+component BrowserLine inherits HorizontalLayout {
+    spacing: 10px;
+    Text {
+        horizontal-stretch: 1;
+        text: @tr("Opens in {}", Store.web-browser) + "  ·  " + (Store.web-browser-window ? @tr("in a window of its own") : @tr("in a tab"));
+        color: Theme.text-dim;
+        font-size: Theme.text-small;
+        wrap: word-wrap;
+        vertical-alignment: center;
+    }
+    if Store.can-choose-browser : Rectangle {
+        width: change.preferred-width + 8px;
+        accessible-role: button;
+        accessible-label: @tr("Change the browser web apps open in");
+        accessible-action-default => { Store.look-at-browsers(); Store.browser-picker-open = true; }
+        Press {
+            mouse-cursor: pointer;
+            clicked => { Store.look-at-browsers(); Store.browser-picker-open = true; }
+        }
+        change := Text {
+            text: @tr("Change");
+            color: Theme.accent;
+            font-size: Theme.text-small;
+            font-weight: 600;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
 component DetailRow inherits Rectangle {
     in property <Detail> detail;
     property <bool> copied;
@@ -2025,7 +2057,10 @@ export component DetailsBody inherits Rectangle {
                                 if !root.tight : Rectangle { width: 1px; background: Theme.stroke; }
                                 if !root.tight && root.band-says == "" && Store.app.fig1 != "" : BandStat { value: Store.app.fig1; caption: Store.app.fig1-note; }
                                 if !root.tight && root.band-says == "" && Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
-                                if !root.tight && root.band-says == "" && !Store.details-loading && Store.app.fig1 == "" && Store.app.source != "" : Text {
+                                if !root.tight && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine {
+                                    width: 220px;
+                                }
+                                if !root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && Store.app.fig1 == "" && Store.app.source != "" : Text {
                                     width: 200px;
                                     text: @tr("{} keeps no ratings or download counts.", Store.app.source);
                                     color: Theme.text-dim;
@@ -2070,7 +2105,8 @@ export component DetailsBody inherits Rectangle {
                                 BandStat { value: Store.app.fig1; caption: Store.app.fig1-note; }
                                 if Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
                             }
-                            if root.tight && root.band-says == "" && !Store.details-loading && Store.app.fig1 == "" && Store.app.source != "" : Text {
+                            if root.tight && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine { }
+                            if root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && Store.app.fig1 == "" && Store.app.source != "" : Text {
                                 text: @tr("{} keeps no ratings or download counts.", Store.app.source);
                                 color: Theme.text-dim;
                                 font-size: Theme.text-small;
@@ -2089,10 +2125,14 @@ export component DetailsBody inherits Rectangle {
                 // The column joins the band's right end and rises beside the
                 // sources: one shade apart, the same piece. Pressing it goes to
                 // everything that is known, under Safety.
-                if !root.tight && Store.glance.length > 0 : Rectangle {
+                // As tall as what it holds, at the top beside the band: not the band's
+                // height, which left a gap under a row or two.
+                if !root.tight && Store.glance.length > 0 : VerticalLayout {
+                  alignment: start;
+                  Rectangle {
                     width: 290px;
+                    height: desk-checks.preferred-height;
                     border-radius: Theme.corner-large;
-                    border-bottom-left-radius: 0px;
                     background: Theme.dark ? Theme.surface-2.brighter(0.22) : Theme.surface;
                     border-width: Theme.dark ? 0px : 1px;
                     border-color: Theme.stroke;
@@ -2103,30 +2143,25 @@ export component DetailsBody inherits Rectangle {
                         ring-radius: Theme.corner-large;
                         clicked => { root.tab-go(2); }
                     }
-                    VerticalLayout {
+                    desk-checks := VerticalLayout {
                         padding-left: 16px;
                         padding-right: 14px;
                         padding-top: 12px;
                         padding-bottom: 8px;
                         spacing: 0px;
-                        // The few things at the top, whatever the column's height: the
-                        // band beside it may be taller than they are, and the room left
-                        // was shared out among them (a blank row above the first).
                         for check[i] in Store.glance : VerticalLayout {
-                            vertical-stretch: 0;
                             padding-top: 5px;
                             spacing: 5px;
                             CheckLine { mark: check.mark; title: check.title; note: check.note; }
                             if i < Store.glance.length - 1 : Rectangle { height: 1px; background: Theme.stroke; }
                         }
-                        Rectangle { vertical-stretch: 1; }
                         HorizontalLayout {
-                            vertical-stretch: 0;
                             padding-top: 6px;
                             Text { horizontal-stretch: 1; text: @tr("{n} thing about it" | "All {n} things about it" % Store.glance-all.length); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 600; accessible-role: none; }
                             Text { text: "›"; color: Theme.text-dim; font-size: Theme.text-small; accessible-role: none; }
                         }
                     }
+                  }
                 }
             }
             if root.tight && Store.glance.length > 0 : Rectangle {

@@ -1018,7 +1018,6 @@
  "Web app": "ウェブアプリ",
  "Web apps": "ウェブアプリ",
  "Web apps open in Crumpet Browser, a browser for TVs, which is not on this device.": "ウェブアプリはテレビ用ブラウザー Crumpet Browser で開きますが、このデバイスにはありません。",
- "Web apps open in a window of their own, like any other app, in a browser that can do that: Chrome, Chromium, Brave, Edge or Vivaldi. None of them is on this computer. Install Chromium for that, or add this anyway and it opens as a page in your usual browser.": "ウェブアプリは、対応するブラウザー（Chrome、Chromium、Brave、Edge、Vivaldi）があれば、ほかのアプリと同じように専用のウィンドウで開きます。このコンピューターにはどれもありません。Chromium をインストールするか、このまま追加すると、いつものブラウザーでページとして開きます。",
  "Web browsers": "ウェブブラウザー",
  "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.": "ウェブサイトはテレビ用ブラウザー Crumpet Browser で開きます。このテレビにはまだないため、Crumpet Store が一緒にインストールします。",
  "Welcome to Crumpet Store": "Crumpet Store へようこそ",
@@ -2807,12 +2806,22 @@
  "installed size": "インストールサイズ",
  "Comes from": "入手元",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store はレシピが示すアドレスからのみ取得します：{}。",
- "Opens in a window of its own": "専用のウィンドウで開きます",
- "Opens in your browser": "お使いのブラウザで開きます",
  "Recipe": "レシピ",
  "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} は Crumpet Store が手作業で確認したサイトの一覧にありません。意図したアドレスか確かめてください。",
  "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} はサイトの公式アドレスです：Crumpet Store が手作業で確認したサイトの一覧にあります。",
  "{n} thing about it": [
   "これについての {n} 項目すべて"
- ]
+ ],
+ "Change the browser web apps open in": "Web アプリを開くブラウザーを変更",
+ "One not installed is installed for you, and your web apps open in it once it is in.": "インストールされていないものは代わりにインストールし、入り次第 Web アプリはそこで開きます。",
+ "Opens in {}": "{} で開きます",
+ "Web apps open in": "Web アプリを開くブラウザー",
+ "in a tab": "タブで",
+ "in a window of its own": "専用のウィンドウで",
+ "In a window of its own": "専用のウィンドウで",
+ "Not installed": "未インストール",
+ "Your system's browser": "システムのブラウザー",
+ "your browser": "お使いのブラウザー",
+ "Google Chrome": "Google Chrome",
+ "Microsoft Edge": "Microsoft Edge"
 }

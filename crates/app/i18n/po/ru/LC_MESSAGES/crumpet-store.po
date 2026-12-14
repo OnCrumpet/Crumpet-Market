@@ -628,6 +628,10 @@ msgctxt "TvShell"
 msgid "Categories"
 msgstr "Категории"
 
+msgctxt "BrowserLine"
+msgid "Change"
+msgstr "Изменить"
+
 msgctxt "TvShell"
 msgid "Change"
 msgstr "Изменить"
@@ -639,6 +643,10 @@ msgstr "Изменить PIN"
 msgctxt "SettingsCards"
 msgid "Change folder"
 msgstr "Изменить папку"
+
+msgctxt "BrowserLine"
+msgid "Change the browser web apps open in"
+msgstr "Сменить браузер для веб-приложений"
 
 msgctxt "SettingsCards"
 msgid "Change the downloads folder"
@@ -791,6 +799,10 @@ msgstr "Убрать то, что завершилось"
 msgctxt "TvShell"
 msgid "Clear what has finished"
 msgstr "Убрать то, что завершилось"
+
+msgctxt "BrowserPicker"
+msgid "Close"
+msgstr "Закрыть"
 
 msgctxt "DetailsBody"
 msgid "Close"
@@ -2426,6 +2438,14 @@ msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "Экранная клавиатура"
 
+msgctxt "BrowserPicker"
+msgid "One not installed is installed for you, and your web apps open in it once it is in."
+msgstr "Не установленный браузер будет установлен за вас, и веб-приложения будут открываться в нём, как только он появится."
+
+msgctxt "SettingsCards"
+msgid "One not installed is installed for you, and your web apps open in it once it is in."
+msgstr "Не установленный браузер будет установлен за вас, и веб-приложения будут открываться в нём, как только он появится."
+
 msgctxt "MobileShell"
 msgid "Only apps that work on this device are listed."
 msgstr "Показаны только приложения, которые работают на этом устройстве."
@@ -2557,6 +2577,10 @@ msgstr "Видеокодек OpenH264 предоставлен Cisco Systems, In
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "Видеокодек OpenH264 предоставлен Cisco Systems, Inc."
+
+msgctxt "BrowserLine"
+msgid "Opens in {}"
+msgstr "Открывается в {}"
 
 msgctxt "SettingsWords"
 msgid "Or keep it in a folder you keep in sync between your devices (with Syncthing, Nextcloud or Dropbox, say): each device keeps its own list there and brings in the others'. Nothing goes anywhere else."
@@ -4729,6 +4753,14 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "Смотреть видео «{}» на YouTube"
 
+msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Веб-приложения открываются в"
+
+msgctxt "SettingsCards"
+msgid "Web apps open in"
+msgstr "Веб-приложения открываются в"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Store"
 msgstr "Добро пожаловать в Crumpet Store"
@@ -5068,6 +5100,14 @@ msgstr "и ещё {}"
 msgctxt "Figures"
 msgid "download"
 msgstr "загрузка"
+
+msgctxt "BrowserLine"
+msgid "in a tab"
+msgstr "во вкладке"
+
+msgctxt "BrowserLine"
+msgid "in a window of its own"
+msgstr "в отдельном окне"
 
 msgctxt "Figures"
 msgid "last updated"

@@ -31,6 +31,7 @@ slint::include_modules!();
 
 // Starting up.
 #[cfg(not(target_os = "android"))]
+mod browsers;
 mod gamepad;
 mod hls;
 mod limits;

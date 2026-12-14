@@ -628,6 +628,10 @@ msgctxt "TvShell"
 msgid "Categories"
 msgstr "카테고리"
 
+msgctxt "BrowserLine"
+msgid "Change"
+msgstr "변경"
+
 msgctxt "TvShell"
 msgid "Change"
 msgstr "변경"
@@ -639,6 +643,10 @@ msgstr "PIN 변경"
 msgctxt "SettingsCards"
 msgid "Change folder"
 msgstr "폴더 변경"
+
+msgctxt "BrowserLine"
+msgid "Change the browser web apps open in"
+msgstr "웹 앱을 여는 브라우저 바꾸기"
 
 msgctxt "SettingsCards"
 msgid "Change the downloads folder"
@@ -791,6 +799,10 @@ msgstr "완료된 항목 지우기"
 msgctxt "TvShell"
 msgid "Clear what has finished"
 msgstr "완료된 항목 지우기"
+
+msgctxt "BrowserPicker"
+msgid "Close"
+msgstr "닫기"
 
 msgctxt "DetailsBody"
 msgid "Close"
@@ -2422,6 +2434,14 @@ msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "화면 키보드"
 
+msgctxt "BrowserPicker"
+msgid "One not installed is installed for you, and your web apps open in it once it is in."
+msgstr "설치되지 않은 브라우저는 대신 설치해 드리며, 설치되면 웹 앱이 그 브라우저에서 열립니다."
+
+msgctxt "SettingsCards"
+msgid "One not installed is installed for you, and your web apps open in it once it is in."
+msgstr "설치되지 않은 브라우저는 대신 설치해 드리며, 설치되면 웹 앱이 그 브라우저에서 열립니다."
+
 msgctxt "MobileShell"
 msgid "Only apps that work on this device are listed."
 msgstr "이 기기에서 작동하는 앱만 표시됩니다."
@@ -2553,6 +2573,10 @@ msgstr "OpenH264 동영상 코덱은 Cisco Systems, Inc.가 제공합니다"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 동영상 코덱은 Cisco Systems, Inc.가 제공합니다"
+
+msgctxt "BrowserLine"
+msgid "Opens in {}"
+msgstr "{}에서 열립니다"
 
 msgctxt "SettingsWords"
 msgid "Or keep it in a folder you keep in sync between your devices (with Syncthing, Nextcloud or Dropbox, say): each device keeps its own list there and brings in the others'. Nothing goes anywhere else."
@@ -4723,6 +4747,14 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube에서 {} 영상 보기"
 
+msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "웹 앱을 여는 브라우저"
+
+msgctxt "SettingsCards"
+msgid "Web apps open in"
+msgstr "웹 앱을 여는 브라우저"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Store"
 msgstr "Crumpet Store에 오신 것을 환영합니다"
@@ -5062,6 +5094,14 @@ msgstr "외 {}개"
 msgctxt "Figures"
 msgid "download"
 msgstr "다운로드"
+
+msgctxt "BrowserLine"
+msgid "in a tab"
+msgstr "탭에서"
+
+msgctxt "BrowserLine"
+msgid "in a window of its own"
+msgstr "전용 창에서"
 
 msgctxt "Figures"
 msgid "last updated"

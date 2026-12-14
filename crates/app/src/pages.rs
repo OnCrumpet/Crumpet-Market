@@ -10,7 +10,6 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
-use crumpet_fetch_install::install;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -1193,17 +1192,8 @@ impl App {
                 }
             }
         }
-        // A web app on a computer whose browsers cannot give a website a window of its
-        // own: said on its page, with a browser that can one press away. (A TV opens
-        // them in Crumpet Browser, which is made for it.)
-        let mut web_note = String::new();
-        if id.starts_with("web:") && !self.opens_sites_in_browser() && install::find_app_browser(&self.dirs).is_none() {
-            let platform = self.platform.read().unwrap().clone();
-            if let Some(browser) = install::app_browser_to_install(&platform, &available) {
-                helper = (browser.to_string(), "Install Chromium".to_string());
-                web_note = "Web apps open in a window of their own, like any other app, in a browser that can do that: Chrome, Chromium, Brave, Edge or Vivaldi. None of them is on this computer. Install Chromium for that, or add this anyway and it opens as a page in your usual browser.".to_string();
-            }
-        }
+        // (A web app on a computer needs nothing first: it opens in the browser chosen
+        // for them, said beside its button with a way to change it. See `browsers`.)
         // An AppImage on a system that lacks what AppImages need to start: said before
         // it is downloaded, with the package that provides it one press away.
         let mut need_note = String::new();
@@ -1250,7 +1240,7 @@ impl App {
         if another_kind {
             need_note.clear();
         }
-        store.set_need_note(l(if need_note.is_empty() { web_note } else { need_note }));
+        store.set_need_note(l(need_note));
         *self.needed.lock().unwrap() = needed;
         // The same choices as rows for the TV, in two groups that each say what they
         // are: other apps for the service, then other places to get this one.

@@ -1018,7 +1018,6 @@
  "Web app": "网页应用",
  "Web apps": "网页应用",
  "Web apps open in Crumpet Browser, a browser for TVs, which is not on this device.": "网页应用在 Crumpet Browser（一款电视浏览器）中打开，而它不在此设备上。",
- "Web apps open in a window of their own, like any other app, in a browser that can do that: Chrome, Chromium, Brave, Edge or Vivaldi. None of them is on this computer. Install Chromium for that, or add this anyway and it opens as a page in your usual browser.": "网页应用会像其他应用一样在自己的窗口中打开，但需要支持这一功能的浏览器：Chrome、Chromium、Brave、Edge 或 Vivaldi。这台电脑上一个也没有。可以为此安装 Chromium，也可以照常添加，它会在你常用的浏览器中以网页形式打开。",
  "Web browsers": "网页浏览器",
  "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.": "网站在 Crumpet Browser（一款电视浏览器）中打开。这台电视上还没有它，Crumpet Store 会一并安装。",
  "Welcome to Crumpet Store": "欢迎使用 Crumpet Store",
@@ -2807,12 +2806,22 @@
  "installed size": "安装大小",
  "Comes from": "来源",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store 只从其配方列出的地址获取它：{}。",
- "Opens in a window of its own": "在自己的窗口中打开",
- "Opens in your browser": "在你的浏览器中打开",
  "Recipe": "配方",
  "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} 不在 Crumpet Store 人工核实的网站列表中。请确认这是你想要的地址。",
  "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} 是该网站的官方地址：它在 Crumpet Store 人工核实的网站列表中。",
  "{n} thing about it": [
   "关于它的全部 {n} 项"
- ]
+ ],
+ "Change the browser web apps open in": "更改网页应用使用的浏览器",
+ "One not installed is installed for you, and your web apps open in it once it is in.": "未安装的浏览器会为你安装，安装好后你的网页应用就在其中打开。",
+ "Opens in {}": "在 {} 中打开",
+ "Web apps open in": "网页应用的打开方式",
+ "in a tab": "在标签页中",
+ "in a window of its own": "在独立窗口中",
+ "In a window of its own": "在独立窗口中",
+ "Not installed": "未安装",
+ "Your system's browser": "系统默认浏览器",
+ "your browser": "你的浏览器",
+ "Google Chrome": "Google Chrome",
+ "Microsoft Edge": "Microsoft Edge"
 }

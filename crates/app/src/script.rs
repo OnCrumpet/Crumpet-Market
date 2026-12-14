@@ -111,6 +111,11 @@ pub(crate) fn screenshot_after_script(
                                 store.set_install_live(log.into());
                             }
                             "queued" => store.set_queued(true),
+                            // The choice of browser for web apps, open.
+                            "browsers" => {
+                                store.invoke_look_at_browsers();
+                                store.set_browser_picker_open(true);
+                            }
                             "failed" => {
                                 store.set_install_state(3);
                                 store.set_install_message("Not enough room: it needs 79 GB and 61 GB are free.".into()); // (not shown)

@@ -5984,10 +5984,10 @@ export component TvShell inherits Rectangle {
                         x: parent.width - parent.col-w;
                         y: 64 * u;
                         width: parent.col-w;
-                        height: parent.height - self.y;
-                        border-top-left-radius: 10 * u;
-                        border-top-right-radius: 10 * u;
-                        border-bottom-right-radius: 10 * u;
+                        // As tall as what it holds, at the top: not the band's height,
+                        // which left an empty band over two rows.
+                        height: min(parent.height - self.y, tv-checks.preferred-height);
+                        border-radius: 10 * u;
                         background: Theme.surface-2.brighter(0.22);
                         clip: true;
                         accessible-role: button;
@@ -6002,12 +6002,12 @@ export component TvShell inherits Rectangle {
                                 root.all-open = true;
                             }
                         }
-                        VerticalLayout {
+                        tv-checks := VerticalLayout {
                             padding-left: 14 * u;
                             padding-right: 12 * u;
                             padding-top: 3 * u;
                             padding-bottom: 3 * u;
-                            alignment: center;
+                            alignment: start;
                             spacing: 0;
                             // (Being looked up: quiet blocks where the three will be.)
                             if Store.details-loading : VerticalLayout {
@@ -6037,7 +6037,7 @@ export component TvShell inherits Rectangle {
                                 }
                             }
                         }
-                        if self.focused : Rectangle { border-top-left-radius: 10 * u; border-top-right-radius: 10 * u; border-bottom-right-radius: 10 * u; border-width: 2 * u; border-color: Theme.focus; }
+                        if self.focused : Rectangle { border-radius: 10 * u; border-width: 2 * u; border-color: Theme.focus; }
                     }
                 }
                 // Read down under a tab, the top makes way for what is being read:

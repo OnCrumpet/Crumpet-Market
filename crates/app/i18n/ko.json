@@ -1018,7 +1018,6 @@
  "Web app": "웹 앱",
  "Web apps": "웹 앱",
  "Web apps open in Crumpet Browser, a browser for TVs, which is not on this device.": "웹 앱은 TV용 브라우저 Crumpet Browser에서 열리는데, 이 기기에 Crumpet Browser가 없습니다.",
- "Web apps open in a window of their own, like any other app, in a browser that can do that: Chrome, Chromium, Brave, Edge or Vivaldi. None of them is on this computer. Install Chromium for that, or add this anyway and it opens as a page in your usual browser.": "웹 앱은 이를 지원하는 브라우저(Chrome, Chromium, Brave, Edge, Vivaldi)가 있으면 다른 앱처럼 자체 창에서 열립니다. 이 컴퓨터에는 그런 브라우저가 없습니다. Chromium을 설치하거나, 그대로 추가하면 평소 쓰는 브라우저에서 페이지로 열립니다.",
  "Web browsers": "웹 브라우저",
  "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.": "웹사이트는 TV용 브라우저 Crumpet Browser에서 열립니다. 아직 이 TV에 없으므로 Crumpet Store가 함께 설치합니다.",
  "Welcome to Crumpet Store": "Crumpet Store에 오신 것을 환영합니다",
@@ -2807,12 +2806,22 @@
  "installed size": "설치 크기",
  "Comes from": "출처",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store는 레시피에 적힌 주소에서만 가져옵니다: {}.",
- "Opens in a window of its own": "전용 창에서 열립니다",
- "Opens in your browser": "사용하는 브라우저에서 열립니다",
  "Recipe": "레시피",
  "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{}은(는) Crumpet Store가 직접 확인한 사이트 목록에 없습니다. 원하신 주소가 맞는지 확인하세요.",
  "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{}은(는) 사이트의 공식 주소입니다: Crumpet Store가 직접 확인한 사이트 목록에 있습니다.",
  "{n} thing about it": [
   "이에 관한 {n}가지 모두"
- ]
+ ],
+ "Change the browser web apps open in": "웹 앱을 여는 브라우저 바꾸기",
+ "One not installed is installed for you, and your web apps open in it once it is in.": "설치되지 않은 브라우저는 대신 설치해 드리며, 설치되면 웹 앱이 그 브라우저에서 열립니다.",
+ "Opens in {}": "{}에서 열립니다",
+ "Web apps open in": "웹 앱을 여는 브라우저",
+ "in a tab": "탭에서",
+ "in a window of its own": "전용 창에서",
+ "In a window of its own": "전용 창에서",
+ "Not installed": "설치되지 않음",
+ "Your system's browser": "시스템 기본 브라우저",
+ "your browser": "사용하는 브라우저",
+ "Google Chrome": "Google Chrome",
+ "Microsoft Edge": "Microsoft Edge"
 }

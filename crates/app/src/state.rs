@@ -61,6 +61,9 @@ pub struct Settings {
     pub skip_update_check_on_start: bool,
     /// Do not fetch or show star ratings.
     pub hide_ratings: bool,
+    /// The browser a computer's web apps open in, by its key ("firefox": see
+    /// `install::KNOWN_BROWSERS`); empty for the system's own.
+    pub web_browser: String,
     /// Do not fetch Cisco's OpenH264: trailers open in another player instead.
     pub no_openh264: bool,
     /// The language to show the store in, as a code such as `fr`. Empty: the

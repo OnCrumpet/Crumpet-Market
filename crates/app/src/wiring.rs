@@ -392,6 +392,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         OWN_PICTURE.with(|kept| *kept.borrow_mut() = Some((own.clone(), picture)));
     }
     app.note_self(&ui);
+    app.apply_web_browser();
+    app.show_browsers(&ui.global::<Store>());
     app.say_how_settings_opened(&ui, &opened);
     app.scan_installed(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
@@ -618,6 +620,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         on!(on_set_video_volume, |app, ui, volume| { app.set_video_volume(ui, volume) });
     }
     on!(on_download_hidden, |app, ui, index| { app.download_hidden(ui, index) });
+    on!(on_pick_browser, |app, ui, key| { app.pick_browser(ui, key.as_str()) });
+    on!(on_look_at_browsers, |app, ui| { app.show_browsers(&ui.global::<Store>()) });
     on!(on_set_theme, |app, ui, mode| {
         let name = ["system", "light", "dark"].get(mode as usize).copied().unwrap_or("system");
         app.update_state(ui, |state| state.settings.theme = name.to_string());

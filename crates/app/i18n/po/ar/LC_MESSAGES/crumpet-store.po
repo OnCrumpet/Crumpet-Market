@@ -628,6 +628,10 @@ msgctxt "TvShell"
 msgid "Categories"
 msgstr "الفئات"
 
+msgctxt "BrowserLine"
+msgid "Change"
+msgstr "تغيير"
+
 msgctxt "TvShell"
 msgid "Change"
 msgstr "تغيير"
@@ -639,6 +643,10 @@ msgstr "تغيير رمز PIN"
 msgctxt "SettingsCards"
 msgid "Change folder"
 msgstr "تغيير المجلد"
+
+msgctxt "BrowserLine"
+msgid "Change the browser web apps open in"
+msgstr "تغيير المتصفح الذي تُفتح فيه تطبيقات الويب"
 
 msgctxt "SettingsCards"
 msgid "Change the downloads folder"
@@ -791,6 +799,10 @@ msgstr "إزالة ما انتهى"
 msgctxt "TvShell"
 msgid "Clear what has finished"
 msgstr "إزالة ما انتهى"
+
+msgctxt "BrowserPicker"
+msgid "Close"
+msgstr "إغلاق"
 
 msgctxt "DetailsBody"
 msgid "Close"
@@ -2432,6 +2444,14 @@ msgctxt "TvShell"
 msgid "On-screen keyboard"
 msgstr "لوحة المفاتيح على الشاشة"
 
+msgctxt "BrowserPicker"
+msgid "One not installed is installed for you, and your web apps open in it once it is in."
+msgstr "يُثبَّت لك المتصفح غير المثبت، وتُفتح فيه تطبيقات الويب بمجرد وصوله."
+
+msgctxt "SettingsCards"
+msgid "One not installed is installed for you, and your web apps open in it once it is in."
+msgstr "يُثبَّت لك المتصفح غير المثبت، وتُفتح فيه تطبيقات الويب بمجرد وصوله."
+
 msgctxt "MobileShell"
 msgid "Only apps that work on this device are listed."
 msgstr "تُعرض فقط التطبيقات التي تعمل على هذا الجهاز."
@@ -2563,6 +2583,10 @@ msgstr "برنامج ترميز الفيديو OpenH264 مقدَّم من Cisco 
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "برنامج ترميز الفيديو OpenH264 مقدَّم من Cisco Systems, Inc."
+
+msgctxt "BrowserLine"
+msgid "Opens in {}"
+msgstr "يُفتح في {}"
 
 msgctxt "SettingsWords"
 msgid "Or keep it in a folder you keep in sync between your devices (with Syncthing, Nextcloud or Dropbox, say): each device keeps its own list there and brings in the others'. Nothing goes anywhere else."
@@ -4738,6 +4762,14 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "شاهد فيديو {} على YouTube"
 
+msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "تُفتح تطبيقات الويب في"
+
+msgctxt "SettingsCards"
+msgid "Web apps open in"
+msgstr "تُفتح تطبيقات الويب في"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Store"
 msgstr "مرحبًا بك في Crumpet Store"
@@ -5077,6 +5109,14 @@ msgstr "و {} أخرى"
 msgctxt "Figures"
 msgid "download"
 msgstr "تنزيل"
+
+msgctxt "BrowserLine"
+msgid "in a tab"
+msgstr "في علامة تبويب"
+
+msgctxt "BrowserLine"
+msgid "in a window of its own"
+msgstr "في نافذة خاصة به"
 
 msgctxt "Figures"
 msgid "last updated"

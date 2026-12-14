@@ -1024,7 +1024,6 @@
  "Web app": "Веб-приложение",
  "Web apps": "Веб-приложения",
  "Web apps open in Crumpet Browser, a browser for TVs, which is not on this device.": "Веб-приложения открываются в Crumpet Browser — браузере для ТВ, а его нет на этом устройстве.",
- "Web apps open in a window of their own, like any other app, in a browser that can do that: Chrome, Chromium, Brave, Edge or Vivaldi. None of them is on this computer. Install Chromium for that, or add this anyway and it opens as a page in your usual browser.": "Веб-приложения открываются в отдельном окне, как любое другое приложение, в браузере, который это умеет: Chrome, Chromium, Brave, Edge или Vivaldi. Ни одного из них на этом компьютере нет. Установите для этого Chromium или добавьте приложение как есть, и оно будет открываться страницей в вашем обычном браузере.",
  "Web browsers": "Веб-браузеры",
  "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.": "Сайты открываются в Crumpet Browser — браузере для ТВ. На этом телевизоре его пока нет, поэтому Crumpet Store установит его заодно.",
  "Welcome to Crumpet Store": "Добро пожаловать в Crumpet Store",
@@ -2891,8 +2890,6 @@
  "installed size": "размер после установки",
  "Comes from": "Откуда",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store загружает его только с адресов, указанных в его рецепте: {}.",
- "Opens in a window of its own": "Открывается в отдельном окне",
- "Opens in your browser": "Открывается в вашем браузере",
  "Recipe": "Рецепт",
  "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} нет в списке сайтов, проверенных вручную в Crumpet Store. Убедитесь, что это нужный вам адрес.",
  "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} — собственный адрес сайта: он есть в списке сайтов, проверенных вручную в Crumpet Store.",
@@ -2900,5 +2897,17 @@
   "{n} пункт о нём",
   "Все {n} пункта о нём",
   "Все {n} пунктов о нём"
- ]
+ ],
+ "Change the browser web apps open in": "Сменить браузер для веб-приложений",
+ "One not installed is installed for you, and your web apps open in it once it is in.": "Не установленный браузер будет установлен за вас, и веб-приложения будут открываться в нём, как только он появится.",
+ "Opens in {}": "Открывается в {}",
+ "Web apps open in": "Веб-приложения открываются в",
+ "in a tab": "во вкладке",
+ "in a window of its own": "в отдельном окне",
+ "In a window of its own": "В отдельном окне",
+ "Not installed": "Не установлен",
+ "Your system's browser": "Браузер вашей системы",
+ "your browser": "вашем браузере",
+ "Google Chrome": "Google Chrome",
+ "Microsoft Edge": "Microsoft Edge"
 }

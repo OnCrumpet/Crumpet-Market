@@ -58,16 +58,22 @@ fn web_apps_are_offered_on_every_kind_of_device() {
 // Windows and macOS a web app is a shortcut the system opens.
 #[test]
 #[cfg(target_os = "linux")]
-fn a_web_app_asks_for_a_browser_that_can_give_it_a_window_of_its_own() {
-    // A computer whose only browser cannot: the page says so and offers one that can.
+fn a_web_app_opens_in_the_browser_chosen_for_web_apps_and_one_not_here_is_installed() {
+    // Nothing is asked for first: it opens in the system's own browser (this computer
+    // names none), said beside the button with a way to change it.
     let s = start("linux-x64-arch", Shell::Desktop);
     s.app.open(&s.ui, "web:youtube.com");
-    assert_eq!(s.store().get_helper_id(), "pacman:chromium");
-    assert_eq!(s.store().get_helper_label(), "Install Chromium");
-    assert!(s.store().get_need_note().contains("usual browser"), "{}", s.store().get_need_note());
+    assert_eq!(s.store().get_helper_id(), "");
+    assert_eq!(s.store().get_need_note(), "");
+    assert!(s.store().get_can_choose_browser());
+    assert_eq!(s.store().get_web_browser(), "your browser");
+    let choices: Vec<_> = s.store().get_browsers().iter().collect();
+    assert!(choices[0].on && choices[0].key.is_empty(), "the system's own, chosen");
+    let brave = choices.iter().find(|choice| choice.key == "brave").unwrap();
+    assert!(!brave.installed && brave.note == "Not installed");
 
-    // Added anyway, it opens as a page in the usual browser. It is in the app menu
-    // and has an icon on the desktop, which the desktop will only start if it may run.
+    // Added, it opens with the desktop's own opener. It is in the app menu and has an
+    // icon on the desktop, which the desktop will only start if it may run.
     let desktop = s.dirs.desktop.clone().unwrap();
     std::fs::create_dir_all(&desktop).unwrap();
     s.store().invoke_install(0);
@@ -82,29 +88,30 @@ fn a_web_app_asks_for_a_browser_that_can_give_it_a_window_of_its_own() {
         assert_eq!(std::fs::metadata(&icon).unwrap().permissions().mode() & 0o111, 0o111);
     }
 
-    // Once such a browser is on the computer, the app gets its own window without
-    // being added again, and the page stops asking.
+    // Brave, here and chosen: the web apps already added open in it, in a window of
+    // their own, without being added again; and the page says so.
     let brave = s.dirs.flatpak_roots[0].join("app/com.brave.Browser/current/active/export/share/applications");
     std::fs::create_dir_all(&brave).unwrap();
     std::fs::write(brave.join("com.brave.Browser.desktop"), "[Desktop Entry]\nName=Brave\n").unwrap();
-    s.app.scan_installed(&s.ui);
+    s.store().invoke_pick_browser("brave".into());
     let written = std::fs::read_to_string(&entry).unwrap();
     assert!(written.contains("com.brave.Browser") && written.contains("--app=https://"), "{written}");
-    s.app.open(&s.ui, "web:youtube.com");
-    assert_eq!(s.store().get_helper_id(), "");
-    assert_eq!(s.store().get_need_note(), "");
-
     assert!(std::fs::read_to_string(&icon).unwrap().contains("--app=https://"), "the desktop icon follows");
+    assert_eq!((s.store().get_web_browser().as_str(), s.store().get_web_browser_window()), ("Brave", true));
+
+    // Firefox, chosen but not here: its page opens, to install it the usual way.
+    s.store().invoke_pick_browser("firefox".into());
+    assert!(s.store().get_app().id.contains("firefox"), "{}", s.store().get_app().id);
 
     // Removed from the library, it leaves the menu and the desktop.
     s.app.remove_from_library(&s.ui, "web:youtube.com");
     assert!(!entry.exists() && !icon.exists());
 
-    // A TV opens web apps in Crumpet Browser, made for a remote: no other browser is asked for.
+    // A TV opens web apps in Crumpet Browser, made for a remote: nothing to choose.
     let tv = start("linux-tv", Shell::Tv);
     tv.app.open(&tv.ui, "web:youtube.com");
     assert_ne!(tv.store().get_helper_id(), "pacman:chromium");
-    assert!(!tv.store().get_need_note().contains("Chromium"));
+    assert!(!tv.store().get_can_choose_browser());
 }
 
 // The entry it writes is Linux's kind; the Windows and macOS shortcuts go to places

@@ -643,7 +643,11 @@ impl App {
                     Ok(outcome) if steam_starting => {
                         app.watch_steam_starting(ui, Some((whose.0.clone(), whose.1.clone(), outcome.message.clone())));
                     }
-                    Ok(outcome) => app.note_ended(&whose.0, &whose.1, &outcome.message, false),
+                    Ok(outcome) => {
+                        app.note_ended(&whose.0, &whose.1, &outcome.message, false);
+                        // The browser chosen for web apps, now here: they open in it.
+                        app.browser_installed(&whose.0);
+                    }
                     Err(crumpet_fetch::Error::Cancelled) => {}
                     Err(e) => app.note_ended(&whose.0, &whose.1, &e.to_string(), true),
                 }

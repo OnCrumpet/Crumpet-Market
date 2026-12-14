@@ -1021,7 +1021,6 @@
  "Web app": "Application web",
  "Web apps": "Applications web",
  "Web apps open in Crumpet Browser, a browser for TVs, which is not on this device.": "Les applications web s’ouvrent dans Crumpet Browser, un navigateur pour TV, qui n’est pas sur cet appareil.",
- "Web apps open in a window of their own, like any other app, in a browser that can do that: Chrome, Chromium, Brave, Edge or Vivaldi. None of them is on this computer. Install Chromium for that, or add this anyway and it opens as a page in your usual browser.": "Les applications web s'ouvrent dans leur propre fenêtre, comme n'importe quelle application, dans un navigateur qui sait le faire : Chrome, Chromium, Brave, Edge ou Vivaldi. Aucun n'est sur cet ordinateur. Installez Chromium pour cela, ou ajoutez-la quand même et elle s'ouvrira comme une page dans votre navigateur habituel.",
  "Web browsers": "Navigateurs web",
  "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.": "Les sites web s’ouvrent dans Crumpet Browser, un navigateur pour TV. Il n’est pas encore sur cette TV : Crumpet Store l’installe en même temps.",
  "Welcome to Crumpet Store": "Bienvenue dans Crumpet Store",
@@ -2849,13 +2848,23 @@
  "installed size": "taille installée",
  "Comes from": "Provient de",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store le récupère uniquement aux adresses que nomme sa recette : {}.",
- "Opens in a window of its own": "S’ouvre dans sa propre fenêtre",
- "Opens in your browser": "S’ouvre dans votre navigateur",
  "Recipe": "Recette",
  "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} ne figure pas sur la liste des sites vérifiés à la main par Crumpet Store. Assurez-vous que c’est bien l’adresse voulue.",
  "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} est l’adresse propre du site : elle figure sur la liste des sites vérifiés à la main par Crumpet Store.",
  "{n} thing about it": [
   "{n} chose à savoir",
   "Les {n} choses à savoir"
- ]
+ ],
+ "Change the browser web apps open in": "Changer le navigateur des applis web",
+ "One not installed is installed for you, and your web apps open in it once it is in.": "Un navigateur non installé est installé pour vous, et vos applis web s’y ouvrent une fois qu’il est là.",
+ "Opens in {}": "S’ouvre dans {}",
+ "Web apps open in": "Les applis web s’ouvrent dans",
+ "in a tab": "dans un onglet",
+ "in a window of its own": "dans sa propre fenêtre",
+ "In a window of its own": "Dans sa propre fenêtre",
+ "Not installed": "Non installé",
+ "Your system's browser": "Navigateur de votre système",
+ "your browser": "votre navigateur",
+ "Google Chrome": "Google Chrome",
+ "Microsoft Edge": "Microsoft Edge"
 }

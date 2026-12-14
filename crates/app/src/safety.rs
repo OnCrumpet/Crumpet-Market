@@ -478,19 +478,22 @@ impl App {
             let (title, note) = split(&health);
             said.push((if store.get_health_state() == 3 { 2 } else { 1 }, 9, title, brief(&note), health));
         }
-        // Where a website opens: in Crumpet Browser on a TV; on a computer in the
-        // person's own browser, in a window of its own where that browser can give it
-        // one (see `install::find_app_browser`). "Opens in Crumpet Browser" on a
-        // computer said what does not happen.
+        // Where a website opens, said once: in Crumpet Browser on a TV; on a computer in
+        // the browser chosen for web apps (the system's own by default), in a window of
+        // its own where that browser gives it one, else in a tab (see `show_browsers`).
         if store.get_is_website() {
-            let opens = if self.opens_sites_in_browser() {
-                "Opens in Crumpet Browser"
-            } else if crumpet_fetch_install::install::find_app_browser(&self.dirs).is_some() {
-                "Opens in a window of its own"
+            if self.opens_sites_in_browser() {
+                said.push((1, 8, tr("Opens in Crumpet Browser"), tr("It is a website"), String::new()));
             } else {
-                "Opens in your browser"
-            };
-            said.push((1, 8, tr(opens), tr("It is a website"), String::new()));
+                let how = if store.get_web_browser_window() { "In a window of its own" } else { "In a tab" };
+                said.push((
+                    1,
+                    8,
+                    tr("Opens in {}").replacen("{}", &store.get_web_browser(), 1),
+                    tr(how),
+                    String::new(),
+                ));
+            }
         }
         // Most important first, and shown in that order: what is in the way; then
         // everything to know first; then what is good or plain, by its place. A

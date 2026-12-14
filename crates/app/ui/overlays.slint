@@ -2,7 +2,7 @@
 // before anything else.
 
 import { Theme } from "theme.slint";
-import { Store } from "types.slint";
+import { Store, BrowserChoice } from "types.slint";
 import { Button, Press } from "widgets.slint";
 
 // Short feedback that goes away by itself. Fills its parent; only the pill is drawn.
@@ -494,5 +494,70 @@ export component PictureOverlay inherits Rectangle {
         icon: @image-url("icons/forward.svg");
         label: @tr("Next picture");
         clicked => { root.step(1); }
+    }
+}
+
+// The browser a computer's web apps open in, to choose: the system's own, those here,
+// and the well-known ones that are not, which are installed when chosen.
+export component BrowserPicker inherits Rectangle {
+    background: #00000080;
+    TouchArea { clicked => { Store.browser-picker-open = false; } }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                Store.browser-picker-open = false;
+            }
+            accept
+        }
+    }
+    Rectangle {
+        width: min(420px, parent.width - 32px);
+        height: list.preferred-height;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        TouchArea { }
+        list := VerticalLayout {
+            padding: 18px;
+            spacing: 4px;
+            Text { text: @tr("Web apps open in"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
+            Text {
+                text: @tr("One not installed is installed for you, and your web apps open in it once it is in.");
+                color: Theme.text-dim;
+                font-size: Theme.text-small;
+                wrap: word-wrap;
+            }
+            Rectangle { height: 6px; }
+            for browser in Store.browsers : Rectangle {
+                height: 44px;
+                border-radius: Theme.corner;
+                background: browser.on ? Theme.accent.with-alpha(0.12) : row-press.has-hover ? Theme.surface-2 : transparent;
+                accessible-role: button;
+                accessible-label: browser.name + (browser.note != "" ? ", " + browser.note : "");
+                accessible-item-selected: browser.on;
+                accessible-action-default => { Store.pick-browser(browser.key); }
+                row-press := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { Store.pick-browser(browser.key); }
+                }
+                HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 10px;
+                    Text { text: browser.on ? "✓" : ""; width: 14px; color: Theme.accent; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
+                    Text { horizontal-stretch: 1; text: browser.name; color: Theme.text; font-size: Theme.text-body; font-weight: browser.on ? 700 : 400; vertical-alignment: center; }
+                    Text { text: browser.note; color: browser.installed ? Theme.text-dim : Theme.warn; font-size: Theme.text-small; vertical-alignment: center; }
+                }
+            }
+            Rectangle { height: 6px; }
+            HorizontalLayout {
+                alignment: end;
+                Button { text: @tr("Close"); clicked => { Store.browser-picker-open = false; } }
+            }
+        }
     }
 }

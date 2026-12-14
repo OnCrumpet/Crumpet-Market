@@ -1021,7 +1021,6 @@
  "Web app": "वेब ऐप",
  "Web apps": "वेब ऐप",
  "Web apps open in Crumpet Browser, a browser for TVs, which is not on this device.": "वेब ऐप Crumpet Browser में खुलते हैं, जो TV के लिए ब्राउज़र है और इस डिवाइस पर नहीं है।",
- "Web apps open in a window of their own, like any other app, in a browser that can do that: Chrome, Chromium, Brave, Edge or Vivaldi. None of them is on this computer. Install Chromium for that, or add this anyway and it opens as a page in your usual browser.": "वेब ऐप किसी भी दूसरे ऐप की तरह अपनी अलग विंडो में खुलते हैं, बशर्ते ब्राउज़र ऐसा कर सके: Chrome, Chromium, Brave, Edge या Vivaldi। इस कंप्यूटर पर इनमें से कोई नहीं है। इसके लिए Chromium इंस्टॉल करें, या इसे ऐसे ही जोड़ लें और यह आपके सामान्य ब्राउज़र में एक पेज की तरह खुलेगा।",
  "Web browsers": "वेब ब्राउज़र",
  "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.": "वेबसाइटें Crumpet Browser में खुलती हैं, जो TV के लिए ब्राउज़र है। यह अभी इस TV पर नहीं है, इसलिए Crumpet Store इसे इसके साथ इंस्टॉल करता है।",
  "Welcome to Crumpet Store": "Crumpet Store में आपका स्वागत है",
@@ -2849,13 +2848,23 @@
  "installed size": "इंस्टॉल आकार",
  "Comes from": "कहाँ से आता है",
  "Crumpet Store fetches it only from the addresses its recipe names: {}.": "Crumpet Store इसे केवल उन पतों से लाता है जो इसकी रेसिपी बताती है: {}।",
- "Opens in a window of its own": "अपनी अलग विंडो में खुलता है",
- "Opens in your browser": "आपके ब्राउज़र में खुलता है",
  "Recipe": "रेसिपी",
  "{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant.": "{} Crumpet Store की हाथ से जाँची गई साइटों की सूची में नहीं है। पक्का करें कि यह वही पता है जो आप चाहते थे।",
  "{} is the site's own address: it is on Crumpet Store's list of sites checked by hand.": "{} साइट का अपना पता है: यह Crumpet Store की हाथ से जाँची गई साइटों की सूची में है।",
  "{n} thing about it": [
   "इसके बारे में {n} बात",
   "इसके बारे में सभी {n} बातें"
- ]
+ ],
+ "Change the browser web apps open in": "वेब ऐप्स जिस ब्राउज़र में खुलते हैं उसे बदलें",
+ "One not installed is installed for you, and your web apps open in it once it is in.": "जो इंस्टॉल नहीं है वह आपके लिए इंस्टॉल हो जाता है, और आने के बाद आपके वेब ऐप्स उसी में खुलते हैं।",
+ "Opens in {}": "{} में खुलता है",
+ "Web apps open in": "वेब ऐप्स इसमें खुलते हैं",
+ "in a tab": "एक टैब में",
+ "in a window of its own": "अपनी अलग विंडो में",
+ "In a window of its own": "अपनी अलग विंडो में",
+ "Not installed": "इंस्टॉल नहीं",
+ "Your system's browser": "आपके सिस्टम का ब्राउज़र",
+ "your browser": "आपके ब्राउज़र",
+ "Google Chrome": "Google Chrome",
+ "Microsoft Edge": "Microsoft Edge"
 }

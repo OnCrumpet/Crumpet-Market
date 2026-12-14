@@ -242,6 +242,35 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
+            // Which browser web apps open in, on a computer (a TV opens them in Crumpet
+            // Browser): one not installed is installed when chosen.
+            if Store.settings-section == 0 && Store.can-choose-browser : SettingsCard {
+                title: @tr("Web apps open in");
+                Text {
+                    text: @tr("One not installed is installed for you, and your web apps open in it once it is in.");
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
+                // In rows of as many as fit, as the languages are.
+                property <length> room: min(root.width, root.widest) - 96px;
+                property <int> per-row: self.room >= 760px ? 3 : self.room >= 430px ? 2 : 1;
+                VerticalLayout {
+                    spacing: 8px;
+                    for r in Math.ceil(Store.browsers.length / parent.per-row) : HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        for i in per-row : ChoiceChip {
+                            property <int> at: r * per-row + i;
+                            visible: self.at < Store.browsers.length;
+                            width: self.visible ? self.preferred-width : 0;
+                            text: self.visible ? Store.browsers[self.at].name + (Store.browsers[self.at].note != "" ? "  ·  " + Store.browsers[self.at].note : "") : "";
+                            selected: self.visible && Store.browsers[self.at].on;
+                            clicked => { Store.pick-browser(Store.browsers[self.at].key); }
+                        }
+                    }
+                }
+            }
             if Store.settings-section == 0 : SettingsCard {
                 title: @tr("Appearance");
                 HorizontalLayout {
