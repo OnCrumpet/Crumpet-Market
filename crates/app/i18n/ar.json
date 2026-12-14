@@ -3080,24 +3080,14 @@
  "You chose it": "أنت اخترته",
  "On GOG for {}.": "على GOG لـ {}.",
  "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.": "التورنت يشاركه أناس آخرون ولا يفحصه أي متجر. يستطيع أي أحد أن يسميه أي اسم: اختر حسب اسمه وحجمه وعدد من يشاركونه.",
- "A torrent, shared by other people, not checked by any store": "تورنت، يشاركه أناس آخرون، لم يفحصه أي متجر",
  "Show torrent {}": "اعرض التورنت {}",
  "Shown: torrent {}": "معروض: التورنت {}",
  "Torrent": "تورنت",
  "Torrents of {}": "تورنتات {}",
  "Up and Down to choose. OK shows that torrent, Back closes.": "أعلى وأسفل للاختيار. OK يعرض ذلك التورنت، رجوع يغلق.",
- "shared by other people, checked by no store": "يشاركه أناس آخرون، لم يفحصه أي متجر",
  "Build {}": "إصدار {}",
  "Download torrent": "نزّل التورنت",
- "Shared by other people, not checked by any store": "يشاركها أناس آخرون، لم يفحصها أي متجر",
- "{n} torrent, shared by other people, not checked by any store": [
-  "تورنتات: {n}، يشاركها أناس آخرون، لم يفحصها أي متجر",
-  "تورنتات: {n}، يشاركها أناس آخرون، لم يفحصها أي متجر",
-  "تورنتات: {n}، يشاركها أناس آخرون، لم يفحصها أي متجر",
-  "تورنتات: {n}، يشاركها أناس آخرون، لم يفحصها أي متجر",
-  "تورنتات: {n}، يشاركها أناس آخرون، لم يفحصها أي متجر",
-  "تورنتات: {n}، يشاركها أناس آخرون، لم يفحصها أي متجر"
- ],
  "Search for {}": "ابحث عن {}",
- "What kind of thing it is": "أي نوع من الأشياء هو"
+ "What kind of thing it is": "أي نوع من الأشياء هو",
+ "Not checked by any store": "لم يفحصه أي متجر"
 }

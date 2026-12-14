@@ -2865,19 +2865,14 @@
  "You chose it": "你选择的",
  "On GOG for {}.": "在 GOG 上提供，适用于 {}。",
  "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.": "种子由其他人分享，没有任何商店检查过。任何人都可以随意给它起名：请根据名称、大小和分享人数来选择。",
- "A torrent, shared by other people, not checked by any store": "种子：由其他人分享，没有商店检查过",
  "Show torrent {}": "显示种子 {}",
  "Shown: torrent {}": "正在显示：种子 {}",
  "Torrent": "种子",
  "Torrents of {}": "{} 的种子",
  "Up and Down to choose. OK shows that torrent, Back closes.": "上下键选择。确定显示该种子，返回关闭。",
- "shared by other people, checked by no store": "由其他人分享，没有商店检查过",
  "Build {}": "版本 {}",
  "Download torrent": "下载种子",
- "Shared by other people, not checked by any store": "由其他人分享，没有商店检查过",
- "{n} torrent, shared by other people, not checked by any store": [
-  "种子：{n} 个，由其他人分享，没有商店检查过"
- ],
  "Search for {}": "搜索“{}”",
- "What kind of thing it is": "它是哪类东西"
+ "What kind of thing it is": "它是哪类东西",
+ "Not checked by any store": "未经任何商店检查"
 }

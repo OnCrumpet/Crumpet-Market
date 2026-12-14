@@ -100,10 +100,6 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "टोरेंट दूसरे लोग साझा करते हैं और कोई स्टोर इसकी जाँच नहीं करता। कोई भी इसे कोई भी नाम दे सकता है: इसके नाम, आकार और इसे साझा करने वालों की गिनती देखकर चुनें।"
 
-msgctxt "SourceTabs"
-msgid "A torrent, shared by other people, not checked by any store"
-msgstr "टोरेंट: दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-
 msgctxt "SettingsCards"
 msgid "API key"
 msgstr "API कुंजी"
@@ -4426,39 +4422,11 @@ msgctxt "TvShell"
 msgid "Torrent client"
 msgstr "टॉरेंट क्लाइंट"
 
-msgctxt "AppRow"
-msgid "Torrents"
-msgstr "टॉरेंट"
-
-msgctxt "CardFace"
-msgid "Torrents"
-msgstr "टॉरेंट"
-
-msgctxt "ResultRow"
-msgid "Torrents"
-msgstr "टॉरेंट"
-
 msgctxt "SettingsCards"
 msgid "Torrents"
 msgstr "टॉरेंट"
 
-msgctxt "TorrentChip"
-msgid "Torrents"
-msgstr "टॉरेंट"
-
-msgctxt "TorrentLine"
-msgid "Torrents"
-msgstr "टॉरेंट"
-
-msgctxt "TorrentsPanel"
-msgid "Torrents"
-msgstr "टॉरेंट"
-
 msgctxt "TvShell"
-msgid "Torrents"
-msgstr "टॉरेंट"
-
-msgctxt "TvTile"
 msgid "Torrents"
 msgstr "टॉरेंट"
 
@@ -5242,18 +5210,6 @@ msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "इस टीवी के लिए चुना गया"
 
-msgctxt "TorrentChip"
-msgid "shared by other people, checked by no store"
-msgstr "दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-
-msgctxt "TorrentLine"
-msgid "shared by other people, checked by no store"
-msgstr "दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-
-msgctxt "TvShell"
-msgid "shared by other people, checked by no store"
-msgstr "दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-
 msgctxt "TvShell"
 msgid "space"
 msgstr "स्पेस"
@@ -5361,24 +5317,6 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} जानने योग्य"
 msgstr[1] "{n} जानने योग्य"
-
-msgctxt "SourceTabs"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-msgstr[1] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-
-msgctxt "TorrentLine"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-msgstr[1] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-
-msgctxt "TvShell"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
-msgstr[1] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
 
 msgctxt "LibraryBody"
 msgid "{n} update available"

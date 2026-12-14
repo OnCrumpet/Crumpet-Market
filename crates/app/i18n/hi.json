@@ -2908,20 +2908,14 @@
  "You chose it": "आपने चुना",
  "On GOG for {}.": "GOG पर {} के लिए।",
  "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.": "टोरेंट दूसरे लोग साझा करते हैं और कोई स्टोर इसकी जाँच नहीं करता। कोई भी इसे कोई भी नाम दे सकता है: इसके नाम, आकार और इसे साझा करने वालों की गिनती देखकर चुनें।",
- "A torrent, shared by other people, not checked by any store": "टोरेंट: दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा",
  "Show torrent {}": "टोरेंट {} दिखाएँ",
  "Shown: torrent {}": "दिख रहा है: टोरेंट {}",
  "Torrent": "टोरेंट",
  "Torrents of {}": "{} के टोरेंट",
  "Up and Down to choose. OK shows that torrent, Back closes.": "चुनने के लिए ऊपर और नीचे। OK वह टोरेंट दिखाता है, वापस बंद करता है।",
- "shared by other people, checked by no store": "दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा",
  "Build {}": "बिल्ड {}",
  "Download torrent": "टोरेंट डाउनलोड करें",
- "Shared by other people, not checked by any store": "दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा",
- "{n} torrent, shared by other people, not checked by any store": [
-  "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा",
-  "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
- ],
  "Search for {}": "{} खोजें",
- "What kind of thing it is": "यह किस तरह की चीज़ है"
+ "What kind of thing it is": "यह किस तरह की चीज़ है",
+ "Not checked by any store": "किसी स्टोर ने जाँचा नहीं"
 }

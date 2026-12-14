@@ -96,8 +96,6 @@ export struct AppCard {
     more-sources: int,
     // Where another of them that works here costs less: "$17.99 on GOG". "" else.
     cheaper: string,
-    // Torrents are among its other sources (counted as one in `more-sources`).
-    torrents: bool,
     // Which source it comes from, as a place in `Theme.source-hues` (0 for none),
     // and the same for up to two of its other sources: their colours are the dots
     // beside the source's name.
@@ -690,9 +688,6 @@ export global Store {
     // The torrents of the app on the page, likeliest to work here first; and whether
     // the page is on one of them (its tab is open).
     in property <[TorrentChoice]> torrent-choices;
-    // The Torrents tab by itself (`torrents` 0 where there is none): on a phone it has
-    // a line of its own, never slid out of sight beyond the stores' tabs.
-    in property <SourceTab> torrent-tab;
     // What kind of thing the app on the page is, in a few words, the most telling
     // first ("Roguelite", "Hack and Slash"): from what its sources file it under.
     // Empty where they say nothing of the kind.

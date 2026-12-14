@@ -67,6 +67,12 @@ pub(crate) fn screenshot_after_script(
                         let position = slint::LogicalPosition::new(x.parse().unwrap_or(0.0), y.parse().unwrap_or(0.0));
                         window.dispatch_event(WindowEvent::PointerMoved { position });
                         window.dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -300.0 });
+                    } else if let Some((x, y)) = other.strip_prefix("sideways:").and_then(|p| p.split_once(',')) {
+                        // The same, sideways, to the right: a phone's row of sources
+                        // that slides.
+                        let position = slint::LogicalPosition::new(x.parse().unwrap_or(0.0), y.parse().unwrap_or(0.0));
+                        window.dispatch_event(WindowEvent::PointerMoved { position });
+                        window.dispatch_event(WindowEvent::PointerScrolled { position, delta_x: -300.0, delta_y: 0.0 });
                     } else if let Some(index) = other.strip_prefix("video:") {
                         ui.global::<Store>().invoke_play_video(index.parse().unwrap_or(0));
                     } else if let Some(section) = other.strip_prefix("section:") {

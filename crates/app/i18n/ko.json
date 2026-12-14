@@ -2865,19 +2865,14 @@
  "You chose it": "직접 선택함",
  "On GOG for {}.": "GOG에서 {}용으로 제공됩니다.",
  "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.": "토렌트는 다른 사람들이 공유하는 것으로, 어떤 스토어도 확인하지 않았습니다. 누구나 아무 이름이나 붙일 수 있으니 이름, 크기, 공유하는 사람 수를 보고 고르세요.",
- "A torrent, shared by other people, not checked by any store": "토렌트: 다른 사람들이 공유, 어떤 스토어도 확인 안 함",
  "Show torrent {}": "토렌트 {} 보기",
  "Shown: torrent {}": "표시 중: 토렌트 {}",
  "Torrent": "토렌트",
  "Torrents of {}": "{}의 토렌트",
  "Up and Down to choose. OK shows that torrent, Back closes.": "위아래로 고르세요. 확인은 그 토렌트를 보여 주고, 뒤로는 닫습니다.",
- "shared by other people, checked by no store": "다른 사람들이 공유, 어떤 스토어도 확인 안 함",
  "Build {}": "빌드 {}",
  "Download torrent": "토렌트 다운로드",
- "Shared by other people, not checked by any store": "다른 사람들이 공유, 어떤 스토어도 확인 안 함",
- "{n} torrent, shared by other people, not checked by any store": [
-  "토렌트 {n}개, 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
- ],
  "Search for {}": "'{}' 검색",
- "What kind of thing it is": "어떤 종류인지"
+ "What kind of thing it is": "어떤 종류인지",
+ "Not checked by any store": "어떤 스토어도 확인하지 않음"
 }

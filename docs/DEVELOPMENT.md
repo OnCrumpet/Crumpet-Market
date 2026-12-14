@@ -116,7 +116,7 @@ cargo run -p crumpet-store -- --demo --as android-tv --ui tv --size 1920x1080 \
     --script "down right ok" --screenshot tv.png --report tv.txt
 ```
 
-- `--script` replays keys (`up down left right ok back tab`), `click:X,Y`, `wheel:X,Y`, `text:WORD`,
+- `--script` replays keys (`up down left right ok back tab`), `click:X,Y`, `wheel:X,Y`, `sideways:X,Y`, `text:WORD`,
   `install:N`, `section:N` (a section of Settings, by its place among the chips) and `wait`,
   one step every quarter second.
 - `--report` writes what ended up on screen as `key=value` lines.

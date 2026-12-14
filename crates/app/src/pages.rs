@@ -615,13 +615,12 @@ impl App {
                 .iter()
                 .map(|group| {
                     let mut card = matched(&group.lead, self.card(&group.lead));
-                    // All its torrents are one more source, said as one (see the
-                    // Torrents tab on its page).
-                    // ("+N" counts the other stores; torrents have a chip of their own.)
+                    // "+N" counts its other sources, all its torrents as one (as its
+                    // page has one Torrents tab for them), like the AUR or GitHub.
                     let torrent = |app: &AppSummary| app.id.source == SourceKind::Torrent;
                     let stores = group.others.iter().filter(|other| !torrent(other)).count();
-                    card.more_sources = stores as i32;
-                    card.torrents = group.others.iter().any(torrent) && !torrent(&group.lead);
+                    let torrents = group.others.iter().any(torrent) && !torrent(&group.lead);
+                    card.more_sources = (stores + usize::from(torrents)) as i32;
                     // Only torrents, several: one result called what their names call
                     // it ("SuperTuxKart", not "SuperTuxKart 1.4 (2024) [Linux]"), marked
                     // "Torrents · 2".

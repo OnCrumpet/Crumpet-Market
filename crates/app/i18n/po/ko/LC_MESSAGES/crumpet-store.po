@@ -100,10 +100,6 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "토렌트는 다른 사람들이 공유하는 것으로, 어떤 스토어도 확인하지 않았습니다. 누구나 아무 이름이나 붙일 수 있으니 이름, 크기, 공유하는 사람 수를 보고 고르세요."
 
-msgctxt "SourceTabs"
-msgid "A torrent, shared by other people, not checked by any store"
-msgstr "토렌트: 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
-
 msgctxt "SettingsCards"
 msgid "API key"
 msgstr "API 키"
@@ -4423,39 +4419,11 @@ msgctxt "TvShell"
 msgid "Torrent client"
 msgstr "토렌트 클라이언트"
 
-msgctxt "AppRow"
-msgid "Torrents"
-msgstr "토렌트"
-
-msgctxt "CardFace"
-msgid "Torrents"
-msgstr "토렌트"
-
-msgctxt "ResultRow"
-msgid "Torrents"
-msgstr "토렌트"
-
 msgctxt "SettingsCards"
 msgid "Torrents"
 msgstr "토렌트"
 
-msgctxt "TorrentChip"
-msgid "Torrents"
-msgstr "토렌트"
-
-msgctxt "TorrentLine"
-msgid "Torrents"
-msgstr "토렌트"
-
-msgctxt "TorrentsPanel"
-msgid "Torrents"
-msgstr "토렌트"
-
 msgctxt "TvShell"
-msgid "Torrents"
-msgstr "토렌트"
-
-msgctxt "TvTile"
 msgid "Torrents"
 msgstr "토렌트"
 
@@ -5239,18 +5207,6 @@ msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "이 TV용으로 선택됨"
 
-msgctxt "TorrentChip"
-msgid "shared by other people, checked by no store"
-msgstr "다른 사람들이 공유, 어떤 스토어도 확인 안 함"
-
-msgctxt "TorrentLine"
-msgid "shared by other people, checked by no store"
-msgstr "다른 사람들이 공유, 어떤 스토어도 확인 안 함"
-
-msgctxt "TvShell"
-msgid "shared by other people, checked by no store"
-msgstr "다른 사람들이 공유, 어떤 스토어도 확인 안 함"
-
 msgctxt "TvShell"
 msgid "space"
 msgstr "스페이스"
@@ -5348,21 +5304,6 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "참고 {n}개"
-
-msgctxt "SourceTabs"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "토렌트 {n}개, 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
-
-msgctxt "TorrentLine"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "토렌트 {n}개, 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
-
-msgctxt "TvShell"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "토렌트 {n}개, 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
 
 msgctxt "LibraryBody"
 msgid "{n} update available"

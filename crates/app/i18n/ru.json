@@ -2951,21 +2951,14 @@
  "You chose it": "Вы выбрали это",
  "On GOG for {}.": "В GOG для {}.",
  "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.": "Торрент раздают другие люди, и ни один магазин его не проверяет. Любой может назвать его как угодно: выбирайте по названию, размеру и числу раздающих.",
- "A torrent, shared by other people, not checked by any store": "Торрент: раздают другие люди, ни один магазин не проверял",
  "Show torrent {}": "Показать торрент {}",
  "Shown: torrent {}": "Показан торрент {}",
  "Torrent": "Торрент",
  "Torrents of {}": "Торренты {}",
  "Up and Down to choose. OK shows that torrent, Back closes.": "Вверх и вниз — выбрать. OK показывает этот торрент, Назад закрывает.",
- "shared by other people, checked by no store": "раздают другие люди, ни один магазин не проверял",
  "Build {}": "Сборка {}",
  "Download torrent": "Скачать торрент",
- "Shared by other people, not checked by any store": "Раздают другие люди, ни один магазин не проверял",
- "{n} torrent, shared by other people, not checked by any store": [
-  "Торренты: {n}, раздают другие люди, ни один магазин не проверял",
-  "Торренты: {n}, раздают другие люди, ни один магазин не проверял",
-  "Торренты: {n}, раздают другие люди, ни один магазин не проверял"
- ],
  "Search for {}": "Искать «{}»",
- "What kind of thing it is": "Что это за вещь"
+ "What kind of thing it is": "Что это за вещь",
+ "Not checked by any store": "Не проверено ни одним магазином"
 }

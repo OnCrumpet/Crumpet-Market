@@ -100,10 +100,6 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "种子由其他人分享，没有任何商店检查过。任何人都可以随意给它起名：请根据名称、大小和分享人数来选择。"
 
-msgctxt "SourceTabs"
-msgid "A torrent, shared by other people, not checked by any store"
-msgstr "种子：由其他人分享，没有商店检查过"
-
 msgctxt "SettingsCards"
 msgid "API key"
 msgstr "API 密钥"
@@ -4423,39 +4419,11 @@ msgctxt "TvShell"
 msgid "Torrent client"
 msgstr "种子客户端"
 
-msgctxt "AppRow"
-msgid "Torrents"
-msgstr "种子"
-
-msgctxt "CardFace"
-msgid "Torrents"
-msgstr "种子"
-
-msgctxt "ResultRow"
-msgid "Torrents"
-msgstr "种子"
-
 msgctxt "SettingsCards"
 msgid "Torrents"
 msgstr "种子"
 
-msgctxt "TorrentChip"
-msgid "Torrents"
-msgstr "种子"
-
-msgctxt "TorrentLine"
-msgid "Torrents"
-msgstr "种子"
-
-msgctxt "TorrentsPanel"
-msgid "Torrents"
-msgstr "种子"
-
 msgctxt "TvShell"
-msgid "Torrents"
-msgstr "种子"
-
-msgctxt "TvTile"
 msgid "Torrents"
 msgstr "种子"
 
@@ -5239,18 +5207,6 @@ msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "为此电视选择"
 
-msgctxt "TorrentChip"
-msgid "shared by other people, checked by no store"
-msgstr "由其他人分享，没有商店检查过"
-
-msgctxt "TorrentLine"
-msgid "shared by other people, checked by no store"
-msgstr "由其他人分享，没有商店检查过"
-
-msgctxt "TvShell"
-msgid "shared by other people, checked by no store"
-msgstr "由其他人分享，没有商店检查过"
-
 msgctxt "TvShell"
 msgid "space"
 msgstr "空格"
@@ -5348,21 +5304,6 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} 项须知"
-
-msgctxt "SourceTabs"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "种子：{n} 个，由其他人分享，没有商店检查过"
-
-msgctxt "TorrentLine"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "种子：{n} 个，由其他人分享，没有商店检查过"
-
-msgctxt "TvShell"
-msgid "{n} torrent, shared by other people, not checked by any store"
-msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
-msgstr[0] "种子：{n} 个，由其他人分享，没有商店检查过"
 
 msgctxt "LibraryBody"
 msgid "{n} update available"

@@ -17,7 +17,6 @@
   "A synced folder's full path (empty to stop)",
   "A synced folder's full path, then Enter",
   "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.",
-  "A torrent, shared by other people, not checked by any store",
   "API key",
   "API key (saved)",
   "API key of Prowlarr or Jackett",
@@ -895,7 +894,6 @@
   "on {}",
   "out of 5",
   "picked for this TV",
-  "shared by other people, checked by no store",
   "space",
   "the description",
   "verified",
@@ -1065,10 +1063,6 @@
   [
    "{n} to know",
    "{n} to know"
-  ],
-  [
-   "{n} torrent, shared by other people, not checked by any store",
-   "Torrents: {n}, shared by other people, not checked by any store"
   ],
   [
    "{n} update",
@@ -1977,6 +1971,7 @@
   "None of this system's repositories has a package called “{}”.",
   "Not added. {}",
   "Not available here",
+  "Not checked by any store",
   "Not checked yet",
   "Not for this device",
   "Not installed",
@@ -2283,7 +2278,6 @@
   "Setting up ",
   "Share files with nearby devices over the local network.",
   "Share files with nearby devices.",
-  "Shared by other people, not checked by any store",
   "Shared in public",
   "Shooter",
   "Shooters selling well on GOG",

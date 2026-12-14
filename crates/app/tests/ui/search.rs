@@ -601,6 +601,15 @@ class made_up(object):
     assert_eq!(s.option_labels(), ["Torrent · any CPU"]);
     assert_eq!(s.store().get_app_sources().row_count(), 2);
     assert_eq!(s.store().get_app().popularity, "120 seeders · 4 leechers");
+    // Both are one tab, said as plainly as any store's: what a torrent is, is said
+    // inside it.
+    let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_list().iter().collect();
+    let tab = tabs.iter().find(|tab| tab.label == "Torrents").expect("one Torrents tab");
+    assert_eq!(
+        (tab.fact.as_str(), tab.torrents, tab.why.as_str(), tab.why_mark),
+        ("2", 2, "Not checked by any store", 0)
+    );
+    assert_eq!(s.store().get_torrent_choices().row_count(), 2);
 
     // In Family mode it is not asked: nothing says what on its site is for adults.
     s.store().invoke_set_family_mode(true);

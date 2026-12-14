@@ -555,7 +555,6 @@ impl App {
         let sources: Vec<crate::SourceChoice> = store.get_app_sources().iter().collect();
         if sources.len() < 2 {
             // A torrent by itself: its tab says what it is all the same.
-            store.set_torrent_tab(Default::default());
             match here.starts_with("torrent:") {
                 true => {
                     self.show_torrents(store, std::slice::from_ref(&here));
@@ -785,16 +784,16 @@ impl App {
                 fact: ids.len().to_string().into(),
                 was: Default::default(),
                 on,
-                why: crate::i18n::tr("Shared by other people, not checked by any store").into(),
-                why_mark: 2,
+                // (Said as plainly as any other's fact: what a torrent is, is said
+                // inside its tab.)
+                why: crate::i18n::tr("Not checked by any store").into(),
+                why_mark: 0,
                 torrents: ids.len() as i32,
             };
-            store.set_torrent_tab(tab.clone());
             all.push(tab);
         } else {
             store.set_torrent_choices(ModelRc::default());
             store.set_on_torrent(false);
-            store.set_torrent_tab(Default::default());
         }
         store.set_source_pick(all.iter().any(|tab| tab.on && tab.why_mark == 1));
         // The switch has room for four; the one the page is on is always among them.

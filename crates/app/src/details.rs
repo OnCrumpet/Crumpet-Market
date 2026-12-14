@@ -809,21 +809,30 @@ impl App {
     /// A torrent of an app a store lists is shown as that app: its name, its maker and
     /// what it is, from the store's entry. The torrent's own (its release name, the
     /// site it was found on as its "maker", "A torrent, 4.1 GB in all.") are in its
-    /// tab, its list and its button. [Only where a search listed the store's entry.]
+    /// tab, its list and its button.
     fn as_its_app(&self, card: &mut AppCard) {
         if !card.id.starts_with("torrent:") {
             return;
         }
+        let Some(member) = self
+            .sources_of(&card.id)
+            .into_iter()
+            .map(|(member, _)| member)
+            .find(|member| !member.starts_with("torrent:"))
+            .and_then(|member| AppId::parse(&member))
+        else {
+            return;
+        };
+        // Where a search listed the store's entry, it is shown at once.
         let listed = self.results.lock().unwrap().1.clone();
-        let store_entry =
-            self.sources_of(&card.id).into_iter().filter(|(member, _)| !member.starts_with("torrent:")).find_map(
-                |(member, _)| listed.iter().find(|app| app.id.to_string().eq_ignore_ascii_case(&member)).cloned(),
-            );
-        if let Some(app) = store_entry {
-            self.take_its_app(card, &app);
+        if let Some(app) = listed.iter().find(|app| app.id == member) {
+            self.take_its_app(card, app);
+        }
+        {
             // A search's line has less than the store's page (Steam's search names
-            // no maker): the page's own is asked for, and shown when it comes.
-            let (torrent, member) = (card.id.to_string(), app.id.clone());
+            // no maker), and a page opened by a link had no search: the page's own
+            // is asked for, and shown when it comes.
+            let torrent = card.id.to_string();
             if let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) {
                 me.job(
                     move |app| app.catalog().source_summary(&member).ok(),

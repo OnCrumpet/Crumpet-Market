@@ -2908,20 +2908,14 @@
  "You chose it": "L'hai scelto tu",
  "On GOG for {}.": "Su GOG per {}.",
  "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.": "Un torrent è condiviso da altre persone e non è controllato da nessuno store. Chiunque può chiamarlo come vuole: scegli in base al nome, alla dimensione e a quanti lo condividono.",
- "A torrent, shared by other people, not checked by any store": "Un torrent, condiviso da altre persone, non controllato da nessuno store",
  "Show torrent {}": "Mostra il torrent {}",
  "Shown: torrent {}": "Mostrato: torrent {}",
  "Torrent": "Torrent",
  "Torrents of {}": "Torrent di {}",
  "Up and Down to choose. OK shows that torrent, Back closes.": "Su e Giù per scegliere. OK mostra quel torrent, Indietro chiude.",
- "shared by other people, checked by no store": "condiviso da altre persone, non controllato da nessuno store",
  "Build {}": "Build {}",
  "Download torrent": "Scarica il torrent",
- "Shared by other people, not checked by any store": "Condivisi da altre persone, non controllati da nessuno store",
- "{n} torrent, shared by other people, not checked by any store": [
-  "{n} torrent, condiviso da altre persone, non controllato da nessuno store",
-  "Torrent: {n}, condivisi da altre persone, non controllati da nessuno store"
- ],
  "Search for {}": "Cerca {}",
- "What kind of thing it is": "Che genere di cosa è"
+ "What kind of thing it is": "Che genere di cosa è",
+ "Not checked by any store": "Non controllato da nessuno store"
 }

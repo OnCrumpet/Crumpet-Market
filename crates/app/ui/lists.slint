@@ -51,36 +51,6 @@ export component TagChips inherits HorizontalLayout {
     }
 }
 
-// Torrents among an app's sources, or a card that is only torrents, as a chip of its
-// own: their colour, their mark and the word, beside the store's chip and never in it,
-// so that a torrent is not taken for a store at a glance.
-export component TorrentChip inherits Rectangle {
-    in property <length> font-size: Theme.text-small;
-    in property <bool> on-picture;
-    in property <string> text: @tr("Torrents");
-    // Its mark alone, where a tile has room for no more (a TV's, beside the store's
-    // chip): the TV's preview of the tile says it in words.
-    in property <bool> mark-only;
-    height: root.font-size * 1.85;
-    width: row.preferred-width;
-    border-radius: self.height / 2;
-    background: root.on-picture ? #0b0d12d0 : Theme.torrent.with-alpha(0.14);
-    border-width: 1px;
-    border-color: Theme.torrent;
-    accessible-role: AccessibleRole.text;
-    accessible-label: root.text + ", " + @tr("shared by other people, checked by no store");
-    row := HorizontalLayout {
-        padding-left: root.font-size * 0.55;
-        padding-right: root.font-size * 0.75;
-        spacing: root.font-size * 0.35;
-        VerticalLayout {
-            alignment: center;
-            Image { source: @image-url("icons/torrent.svg"); colorize: root.on-picture ? #ff8fe3 : Theme.torrent; width: root.font-size; height: root.font-size; accessible-role: none; }
-        }
-        if !root.mark-only : Text { text: root.text; color: root.on-picture ? #ff8fe3 : Theme.torrent; font-size: root.font-size; font-weight: 700; vertical-alignment: center; accessible-role: none; }
-    }
-}
-
 // Where an app comes from: its source's colour and name, with a dot for each other
 // source that has it too and how many there are. Joined to it, in a stronger shade
 // of the same colour, one word for what the app was made for, where that is worth
@@ -139,8 +109,8 @@ export component SourceChip inherits Rectangle {
             }
         }
         Text {
-            // "Flathub +2": the name of the one it is shown from, and how many other
-            // stores (torrents have a chip of their own: `TorrentChip`).
+            // "Flathub +2": the name of the one it is shown from, and how many others
+            // (all of an app's torrents count as one).
             text: app.source + (app.more-sources > 0 ? " +" + app.more-sources : "");
             color: root.on-picture ? white : Theme.text;
             font-size: root.font-size;
@@ -1423,27 +1393,17 @@ export component CardFace inherits VerticalLayout {
     top-line := HorizontalLayout {
         spacing: 8px;
         Rectangle {
-            property <bool> led-by-torrent: root.app.source-hue == Theme.torrent-hue;
-            property <length> torrent-w: root.app.torrents ? tchip.preferred-width + 6px : 0px;
             horizontal-stretch: 1;
             min-width: 0px;
             height: chip.height;
             // The chip as long as its words: the corner's pill gives way (see `room`).
             chip := SourceChip {
                 x: 0;
-                width: min(self.preferred-width, parent.width - parent.torrent-w);
+                width: min(self.preferred-width, parent.width);
                 app: root.app;
                 font-size: root.small;
                 ring: root.ring;
-                visible: root.app.source-hue > 0 && !parent.led-by-torrent;
-            }
-            // Torrents among its sources: their own chip, beside the store's.
-            tchip := TorrentChip {
-                x: parent.led-by-torrent ? 0 : chip.width + 6px;
-                font-size: root.small;
-                mark-only: root.narrow && !parent.led-by-torrent;
-                text: parent.led-by-torrent ? root.app.source : @tr("Torrents");
-                visible: root.app.torrents || parent.led-by-torrent;
+                visible: root.app.source-hue > 0;
             }
         }
         CornerPill { app: root.app; font-size: root.small; narrow: root.narrow; room: top-line.width - chip.preferred-width - 8px; }
@@ -1593,19 +1553,14 @@ export component AppRow inherits Rectangle {
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
             HorizontalLayout {
                 spacing: 8px;
-                if app.source-hue > 0 && app.source-hue != Theme.torrent-hue : SourceChip {
+                if app.source-hue > 0 : SourceChip {
                     app: root.app;
                     font-size: Theme.text-tiny;
                     ring: root.background;
                     // Room for the figures beside it; a long name is cut short first.
                     max-width: 150px;
                 }
-                // Torrents: a chip of their own, beside the store's.
-                if app.torrents || app.source-hue == Theme.torrent-hue : TorrentChip {
-                    font-size: Theme.text-tiny;
-                    text: app.source-hue == Theme.torrent-hue ? app.source : @tr("Torrents");
-                }
-                Popularity { app: root.app; brief: app.torrents || app.cheaper != ""; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
+                Popularity { app: root.app; brief: app.cheaper != ""; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
                 // (Where another of its sources costs less: "$17.99 on GOG".)
                 if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; vertical-alignment: center; }
                 Price { app: root.app; font-size: Theme.text-body; }
@@ -1708,13 +1663,7 @@ export component ResultRow inherits Rectangle {
             }
             HorizontalLayout {
                 alignment: end;
-                spacing: 5px;
-                if root.app.source-hue > 0 && root.app.source-hue != Theme.torrent-hue : SourceChip { app: root.app; font-size: Theme.text-tiny; ring: root.background; }
-                // Torrents: a chip of their own, beside the store's.
-                if root.app.torrents || root.app.source-hue == Theme.torrent-hue : TorrentChip {
-                    font-size: Theme.text-tiny;
-                    text: root.app.source-hue == Theme.torrent-hue ? root.app.source : @tr("Torrents");
-                }
+                SourceChip { app: root.app; font-size: Theme.text-tiny; ring: root.background; visible: root.app.source-hue > 0; }
             }
         }
     }

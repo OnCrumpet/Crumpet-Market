@@ -2865,19 +2865,14 @@
  "You chose it": "あなたが選択",
  "On GOG for {}.": "GOG で {} 向けに提供。",
  "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.": "トレントはほかの人が共有するもので、どのストアも確認していません。誰でも好きな名前を付けられます。名前、サイズ、共有している人数で選んでください。",
- "A torrent, shared by other people, not checked by any store": "トレント：ほかの人が共有、どのストアも未確認",
  "Show torrent {}": "トレント {} を表示",
  "Shown: torrent {}": "表示中：トレント {}",
  "Torrent": "トレント",
  "Torrents of {}": "{} のトレント",
  "Up and Down to choose. OK shows that torrent, Back closes.": "上下で選択。OK でそのトレントを表示、戻るで閉じます。",
- "shared by other people, checked by no store": "ほかの人が共有、どのストアも未確認",
  "Build {}": "ビルド {}",
  "Download torrent": "トレントをダウンロード",
- "Shared by other people, not checked by any store": "ほかの人が共有、どのストアも未確認",
- "{n} torrent, shared by other people, not checked by any store": [
-  "トレント：{n} 件、ほかの人が共有、どのストアも未確認"
- ],
  "Search for {}": "「{}」を検索",
- "What kind of thing it is": "どんな種類のものか"
+ "What kind of thing it is": "どんな種類のものか",
+ "Not checked by any store": "どのストアも確認していません"
 }

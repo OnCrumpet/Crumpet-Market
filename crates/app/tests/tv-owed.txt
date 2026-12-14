@@ -79,5 +79,4 @@ browser-picker-open = the same
 can-choose-browser = the same (false on a TV)
 pick-browser = the same
 look-at-browsers = the same
-torrent-tab = the Torrents tab is among the source tabs on a TV, as on a desk (the phone gives it a line of its own)
 # ---- owed ----
