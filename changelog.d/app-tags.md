@@ -5,3 +5,6 @@
   tags, in your language; GOG's its genres and tags; Flathub's its categories and
   keywords; a project's its topics. Words that say nothing of its kind
   ("Singleplayer", "Great Soundtrack") are left out.
+- A GOG game's page has its tags even where GOG's catalogue leaves it out; a
+  project's topics leave out its own name, and short words read as written ("TV").
+  On Today's picks the words stand white on a dark ground on any banner.

@@ -5302,7 +5302,9 @@ export component TvShell inherits Rectangle {
                 // by a maximum, so its room is.
                 Rectangle {
                     // (One line where the words for its kind take the other.)
-                    height: Store.preview-line == "" ? 0 : (head-low || Store.preview-tags.length > 0 ? 20 : 40) * u;
+                    // (None where the words for its kind are shown: the two ran into
+                    // the line under them.)
+                    height: Store.preview-line == "" || Store.preview-tags.length > 0 ? 0 : (head-low ? 20 : 40) * u;
                     clip: true;
                     Text { y: 0; width: parent.width; height: parent.height; text: Store.preview-line; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; overflow: elide; vertical-alignment: TextVerticalAlignment.top; }
                 }
