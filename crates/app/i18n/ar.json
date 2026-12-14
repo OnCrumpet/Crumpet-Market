@@ -1961,7 +1961,6 @@
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat to refuse Proton.": "يفيد AreWeAntiCheatYet بأنها لا تعمل على Linux لأن صانعيها ضبطوا نظام مكافحة الغش فيها ليرفض Proton.",
  "AreWeAntiCheatYet reports that it does not work on Linux because its anti-cheat ({}) does not support Proton.": "يفيد AreWeAntiCheatYet بأنها لا تعمل على Linux لأن نظام مكافحة الغش فيها ({}) لا يدعم Proton.",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat ({}) to refuse Proton.": "يفيد AreWeAntiCheatYet بأنها لا تعمل على Linux لأن صانعيها ضبطوا نظام مكافحة الغش فيها ({}) ليرفض Proton.",
- "Steam says it also needs: {}.": "تقول Steam إنه يحتاج أيضًا إلى: {}.",
  "Valve reports that it does not work on SteamOS or Linux because its anti-cheat is not supported.": "تفيد Valve بأنها لا تعمل على SteamOS أو Linux لأن نظام مكافحة الغش فيها غير مدعوم.",
  "Valve tested it on SteamOS, its own Linux, and found that it does not work.": "اختبرتها Valve على SteamOS، نظام Linux الخاص بها، ووجدت أنها لا تعمل.",
  "Valve tested it on SteamOS, its own Linux, and found that it works.": "اختبرتها Valve على SteamOS، نظام Linux الخاص بها، ووجدت أنها تعمل.",
@@ -3037,5 +3036,10 @@
  "Your system's browser": "متصفح نظامك",
  "your browser": "متصفحك",
  "Google Chrome": "Google Chrome",
- "Microsoft Edge": "Microsoft Edge"
+ "Microsoft Edge": "Microsoft Edge",
+ "{} account needed": "يلزم حساب {}",
+ "Played through {}": "يُلعب عبر {}",
+ "Steam says so": "بحسب Steam",
+ "Steam says this game also needs an account with {}, and is played through {}.": "بحسب Steam، تحتاج هذه اللعبة أيضًا إلى حساب {} وتُلعب عبر {}.",
+ "Steam says this game also needs an account with {}.": "بحسب Steam، تحتاج هذه اللعبة أيضًا إلى حساب {}."
 }

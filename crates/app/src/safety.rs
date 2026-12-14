@@ -478,6 +478,24 @@ impl App {
             let (title, note) = split(&health);
             said.push((if store.get_health_state() == 3 { 2 } else { 1 }, 9, title, brief(&note), health));
         }
+        // Another company's account the game needs as well as its store, and the
+        // launcher it plays through, as Steam says: "Ubisoft account needed · Played
+        // through Ubisoft Connect". (Its page is among the page's links.)
+        let needs = self.also_needs.lock().unwrap().clone().filter(|(id, _)| *id == shown_id);
+        if let Some((_, needs)) = needs {
+            let title = tr("{} account needed").replacen("{}", &needs.account, 1);
+            let note = match &needs.launcher {
+                Some(launcher) => tr("Played through {}").replacen("{}", launcher, 1),
+                None => tr("Steam says so"),
+            };
+            let more = match &needs.launcher {
+                Some(launcher) => tr("Steam says this game also needs an account with {}, and is played through {}.")
+                    .replacen("{}", &needs.account, 1)
+                    .replacen("{}", launcher, 1),
+                None => tr("Steam says this game also needs an account with {}.").replacen("{}", &needs.account, 1),
+            };
+            said.push((2, 3, title, note, more));
+        }
         // Where a website opens, said once: on a TV here, in Crumpet Browser; on a
         // computer beside the button, with the way to change it (see `BrowserLine`).
         if store.get_is_website() && self.opens_sites_in_browser() {

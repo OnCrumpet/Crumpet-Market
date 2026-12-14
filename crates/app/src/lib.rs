@@ -366,6 +366,11 @@ pub struct App {
     /// and how sure: 2 from a catalog's listing of it, 1 from its README's title (see
     /// `details::spoken_name`).
     spoken_names: Mutex<HashMap<String, (u8, String)>>,
+    /// What the open page's game needs as well as its store, by the page's app id:
+    /// another company's account, and the launcher it plays through (Steam says so).
+    /// Kept apart from the page's details, which the column beside the button may be
+    /// drawn while they are held.
+    also_needs: Mutex<Option<(String, crumpet_fetch::model::AlsoNeeds)>>,
     /// The window is closed and the store is in the system tray.
     in_tray: std::sync::atomic::AtomicBool,
     /// "Finish the updates now?" has been asked since the window was last opened.

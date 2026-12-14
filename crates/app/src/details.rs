@@ -588,6 +588,14 @@ impl App {
         if let Some(page) = blocked.as_ref().and_then(|blocked| blocked.page.as_ref()) {
             links.push(PageLink { label: l("Anti-cheat report"), url: page.as_str().into() });
         }
+        // The launcher another company's game plays through, a press away (see
+        // `show_glance`, which says that it is needed).
+        let needs = details.summary.also_needs.clone();
+        if let Some((launcher, page)) = needs.as_ref().and_then(|needs| needs.launcher.clone().zip(needs.page.clone()))
+        {
+            links.push(PageLink { label: launcher.into(), url: page.into() });
+        }
+        *self.also_needs.lock().unwrap() = needs.map(|needs| (details.summary.id.to_string(), needs));
         store.set_links(ModelRc::new(VecModel::from(links)));
         // The app's own page where it is downloaded from, always a press away.
         let distro = self.platform.read().unwrap().linux.as_ref().map(|linux| linux.distro.clone()).unwrap_or_default();

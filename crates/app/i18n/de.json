@@ -1913,7 +1913,6 @@
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat to refuse Proton.": "Laut AreWeAntiCheatYet funktioniert es unter Linux nicht, weil seine Macher sein Anti-Cheat so eingestellt haben, dass es Proton ablehnt.",
  "AreWeAntiCheatYet reports that it does not work on Linux because its anti-cheat ({}) does not support Proton.": "Laut AreWeAntiCheatYet funktioniert es unter Linux nicht, weil sein Anti-Cheat ({}) Proton nicht unterstützt.",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat ({}) to refuse Proton.": "Laut AreWeAntiCheatYet funktioniert es unter Linux nicht, weil seine Macher sein Anti-Cheat ({}) so eingestellt haben, dass es Proton ablehnt.",
- "Steam says it also needs: {}.": "Laut Steam wird außerdem benötigt: {}.",
  "Valve reports that it does not work on SteamOS or Linux because its anti-cheat is not supported.": "Laut Valve funktioniert es unter SteamOS und Linux nicht, weil sein Anti-Cheat nicht unterstützt wird.",
  "Valve tested it on SteamOS, its own Linux, and found that it does not work.": "Valve hat es unter SteamOS, seinem eigenen Linux, getestet und festgestellt, dass es nicht funktioniert.",
  "Valve tested it on SteamOS, its own Linux, and found that it works.": "Valve hat es unter SteamOS, seinem eigenen Linux, getestet und festgestellt, dass es funktioniert.",
@@ -2865,5 +2864,10 @@
  "Your system's browser": "Browser deines Systems",
  "your browser": "deinem Browser",
  "Google Chrome": "Google Chrome",
- "Microsoft Edge": "Microsoft Edge"
+ "Microsoft Edge": "Microsoft Edge",
+ "{} account needed": "{}-Konto nötig",
+ "Played through {}": "Gespielt über {}",
+ "Steam says so": "Sagt Steam",
+ "Steam says this game also needs an account with {}, and is played through {}.": "Laut Steam braucht dieses Spiel auch ein Konto bei {} und wird über {} gespielt.",
+ "Steam says this game also needs an account with {}.": "Laut Steam braucht dieses Spiel auch ein Konto bei {}."
 }
