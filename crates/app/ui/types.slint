@@ -798,6 +798,14 @@ export global Store {
     // Its opening, for where it is shown folded: up to a line that introduces a list,
     // a list or a heading (see `text::about_lead`). Empty where that is all of it.
     in property <string> about-lead;
+    // The artwork for the top of the page (see `details::load_art`): a wide picture
+    // that fills it and fades into the page, and a game's tall cover, shown in place
+    // of its icon. Empty where the source has none.
+    in property <image> hero;
+    // It is a store's key art, to stand behind the app's name; else a picture with
+    // words of its own (a project's social preview), to stand above it.
+    in property <bool> hero-behind;
+    in property <image> poster;
     // Pictures of the app found in its README.
     in property <[image]> screenshots;
     // Trailers, shown ahead of the pictures. Playing one hands it to a video player.

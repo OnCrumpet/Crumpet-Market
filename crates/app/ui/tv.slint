@@ -5615,6 +5615,20 @@ export component TvShell inherits Rectangle {
             // ---- the top of the page, which stays put: what it is, where it is from,
             // the one main button, how well liked it is; and at a glance on the right,
             // whether it will run here and how safe it is ----
+            // A store's key art behind the top of the page (see `details::load_art`),
+            // within the safe margins: darkest behind the name, fading into the page.
+            if Store.hero.width > 0 && Store.hero-behind && !root.slim : Rectangle {
+                x: margin - 16 * u;
+                y: 0;
+                width: parent.width - 2 * margin + 32 * u;
+                height: top.preferred-height + 24 * u;
+                border-radius: 12 * u;
+                clip: true;
+                Image { width: parent.width; height: parent.height; source: Store.hero; image-fit: cover; opacity: 0.9; accessible-role: none; }
+                Rectangle { background: @linear-gradient(90deg, Theme.bg.with-alpha(0.94) 0%, Theme.bg.with-alpha(0.78) 45%, Theme.bg.with-alpha(0.45) 100%); }
+                // (Gone by the source tabs and the button: they stand on the page.)
+                Rectangle { background: @linear-gradient(180deg, Theme.bg.with-alpha(0) 20%, Theme.bg.with-alpha(0.75) 45%, Theme.bg 62%); }
+            }
             top := VerticalLayout {
                 x: margin;
                 y: 4 * u;
@@ -5640,12 +5654,22 @@ export component TvShell inherits Rectangle {
                         spacing: 8 * u;
                         alignment: start;
                         HorizontalLayout {
-                            height: 58 * u;
+                            height: Store.poster.width > 0 ? 114 * u : 58 * u;
                             spacing: 14 * u;
                             alignment: start;
                             // A game's wide art whole, not the square cut from its middle.
+                            // A game's tall cover, where its store has one, in place of its
+                            // icon and larger.
+                            if Store.poster.width > 0 : Rectangle {
+                                width: 76 * u;
+                                height: 114 * u;
+                                border-radius: 8 * u;
+                                background: Theme.surface-2;
+                                clip: true;
+                                Image { width: parent.width; height: parent.height; source: Store.poster; image-fit: cover; accessible-role: none; }
+                            }
                             // (And a GitHub project's own wide picture, where it has one.)
-                            AppIcon {
+                            if Store.poster.width == 0 : AppIcon {
                                 property <image> art: Store.wide-picture(Store.app.id, Store.pictures-tick);
                                 property <image> shown: self.art.width > 0 ? self.art : Store.app.icon;
                                 initials: Store.app.initials;

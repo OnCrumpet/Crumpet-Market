@@ -548,8 +548,13 @@ export component DesktopShell inherits Rectangle {
                     Appear {
                         shown: !Store.details-open && Store.page == 1;
                         Flickable {
+                            // A column on a wide screen, as an app's page is: at most
+                            // 1240 wide and nine tenths of the window.
+                            property <length> side: max(32px, (self.width - min(1240px, self.width * 0.9)) / 2);
                             VerticalLayout {
                                 padding: 32px;
+                                padding-left: parent.side;
+                                padding-right: parent.side;
                                 padding-top: 14px;
                                 spacing: 14px;
                                 alignment: start;

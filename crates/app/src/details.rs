@@ -205,6 +205,8 @@ impl App {
         show_links(&store);
         store.set_about(SharedString::new());
         store.set_about_lead(SharedString::new());
+        store.set_hero(slint::Image::default());
+        store.set_poster(slint::Image::default());
         show_links(&store);
         store.set_screenshots(ModelRc::default());
         store.set_videos(ModelRc::default());
@@ -369,6 +371,7 @@ impl App {
                         app.load_safety(about_id.clone(), generation);
                         app.load_similar(generation);
                         app.load_news(generation);
+                        app.load_art(about_id.clone(), generation);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {
@@ -983,6 +986,79 @@ impl App {
                     store.set_add_on_to(card);
                 }
                 app.load_pictures(ui);
+            },
+        );
+    }
+
+    /// The artwork for the top of the page, after the page itself (nothing waits on
+    /// it): a wide picture to fill the top (Steam's library hero, GOG's background, a
+    /// GitHub project's own social preview), and a game's tall cover to stand in place
+    /// of its icon. From the source the page is on, else from another source of the
+    /// same app that has it. Each kept like any picture, and fetched once.
+    pub(crate) fn load_art(self: &Arc<Self>, id: AppId, generation: u64) {
+        let others: Vec<AppId> =
+            self.sources_of(&id.to_string()).iter().filter_map(|(member, _)| AppId::parse(member)).collect();
+        self.job(
+            move |app| {
+                let catalog = app.catalog();
+                let http = catalog.http();
+                let icons = app.dirs.cache.join("icons");
+                let mut art = crumpet_fetch::model::Art::default();
+                // Whether the wide picture is a store's key art, to stand behind the
+                // name, or a picture with words of its own (a project's social preview),
+                // to stand above it.
+                let mut behind = false;
+                for source in std::iter::once(&id).chain(others.iter().filter(|other| **other != id)) {
+                    let found = catalog.page_art(source);
+                    let fetched = |url: Option<String>, kind: &str| {
+                        let key = format!("{}.{kind}", crumpet_fetch::icons::app_key(source));
+                        url.and_then(|url| {
+                            crumpet_fetch::icons::fetch_picture(http.as_ref(), &icons, &key, &url, 8 * 1024 * 1024)
+                                .ok()
+                                .flatten()
+                        })
+                    };
+                    let mut hero = fetched(found.hero, "hero");
+                    if art.hero.is_none() && hero.is_some() {
+                        behind = true;
+                    }
+                    // A GitHub project: its own social preview, where it has one.
+                    if hero.is_none() && source.source == SourceKind::GitHub {
+                        hero = crumpet_fetch::icons::fetch_wide_picture(
+                            http.as_ref(),
+                            &icons,
+                            &crumpet_fetch::icons::app_key(source),
+                            source,
+                        );
+                    }
+                    let poster = fetched(found.poster, "poster");
+                    if art.hero.is_none() {
+                        art.hero = hero.map(|path| path.display().to_string());
+                    }
+                    if art.poster.is_none() {
+                        art.poster = poster.map(|path| path.display().to_string());
+                    }
+                    if art.hero.is_some() && art.poster.is_some() {
+                        break;
+                    }
+                }
+                // Decoded here, off the interface's thread: the hero at up to a screen's
+                // size, the cover at a size its slot is drawn at.
+                let hero = art.hero.as_deref().and_then(|path| decode_screenshot(std::path::Path::new(path)));
+                let poster = art
+                    .poster
+                    .as_deref()
+                    .and_then(|path| crate::pictures::decode_pixels(std::path::Path::new(path), 360));
+                (hero, poster, behind)
+            },
+            move |app, ui, (hero, poster, behind)| {
+                if app.details_generation.load(Ordering::SeqCst) != generation {
+                    return;
+                }
+                let store = ui.global::<Store>();
+                store.set_hero(hero.map(slint::Image::from_rgba8).unwrap_or_default());
+                store.set_hero_behind(behind);
+                store.set_poster(poster.map(slint::Image::from_rgba8).unwrap_or_default());
             },
         );
     }
