@@ -191,6 +191,37 @@ export struct Brief {
     text: string,
 }
 
+// Where something said about an app was borrowed from: the place's name, the page
+// it is on, the terms it is shown under and where they are written, and how the app
+// was matched to it ("By its Steam app id").
+export struct Credit {
+    source: string,
+    link: string,
+    licence: string,
+    licence-link: string,
+    how: string,
+}
+
+// A fact about an app from another place than its store ("Publisher", "Devolver
+// Digital"), with that place named beside it. A page it opens at, where it is one
+// (HowLongToBeat's): "" for none.
+export struct FactRow {
+    name: string,
+    value: string,
+    link: string,
+    credit: Credit,
+}
+
+// One thing an app might be, for "Which of these is it?": its name, a line about it
+// ("2020 video game"), and its page to look at.
+export struct MatchChoice {
+    name: string,
+    line: string,
+    link: string,
+    // It is the one the page shows now.
+    shown: bool,
+}
+
 // One line of an app's technical details, for those who ask: what it is and its
 // value, which can be copied where someone would want to paste it elsewhere.
 export struct Detail {
@@ -826,6 +857,23 @@ export global Store {
     // Its opening, for where it is shown folded: up to a line that introduces a list,
     // a list or a heading (see `text::about_lead`). Empty where that is all of it.
     in property <string> about-lead;
+    // What Wikipedia says of it, with its credit (see `borrowed.rs`): "" where it
+    // says nothing, or nothing could be tied to the app.
+    in property <string> borrowed-about;
+    in property <Credit> borrowed-about-credit;
+    // What other places say of it (Wikidata's publisher, series, age ratings, the
+    // store's word on cloud saves), each credited; and every place borrowed from,
+    // once each, for the end of About.
+    in property <[FactRow]> borrowed-facts;
+    in property <[Credit]> credits;
+    // How it was tied to what they say, where only by its name and one more fact
+    // ("By its name and the year it came out"); "" where by an id, or not at all.
+    in property <string> matched-by;
+    // What it might be, where nothing was sure, for the person to say: at most three,
+    // and the one shown where it was matched by name. Empty where there is nothing to
+    // choose. `picker-open` while "Which of these is it?" is open.
+    in property <[MatchChoice]> match-choices;
+    in-out property <bool> picker-open;
     // The artwork for the top of the page (see `details::load_art`): a wide picture
     // that fills it and fades into the page, and a game's tall cover, shown in place
     // of its icon. Empty where the source has none.
@@ -1475,6 +1523,8 @@ export global Store {
     callback clear-cache();
     callback clear-recent();
     callback open-url(string);
+    // The person says which of `match-choices` it is, or -1 for none of them.
+    callback choose-match(int);
     callback dismiss-toast();
     callback dismiss-welcome();
     callback view-store-update();

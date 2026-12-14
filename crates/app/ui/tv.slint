@@ -1995,6 +1995,10 @@ export component TvShell inherits Rectangle {
     property <int> c-tech: Store.technical.length > 0 ? 1 : 0;
     property <int> c-home: Store.homepage != "" ? 1 : 0;
     property <int> c-rem: Store.removal-link != "" ? 1 : 0;
+    // "Which of these is it?" (or "Not this one?"), and every place something on the
+    // page was borrowed from: under About, as on a desk.
+    property <int> c-pick: Store.matched-by != "" || Store.match-choices.length > 0 ? 1 : 0;
+    property <int> c-cred: Store.credits.length > 0 ? 1 : 0;
     property <int> c-skip: root.is-update && Store.in-library ? 1 : 0;
     // (Connecting Steam, for a Steam game's reviews, is beside the reviews: see
     // `rv-connect`.)
@@ -2043,7 +2047,9 @@ export component TvShell inherits Rectangle {
     property <int> o-rem: root.o-links + Store.links.length;
     // Then the files not made for this device, to download all the same; and last,
     // what comes with a GOG game the person owns, to download.
-    property <int> o-hid: root.o-rem + root.c-rem;
+    property <int> o-pick: root.o-rem + root.c-rem;
+    property <int> o-cred: root.o-pick + root.c-pick;
+    property <int> o-hid: root.o-cred + root.c-cred;
     property <int> o-ext: root.o-hid + Store.hidden.length;
     property <int> m-count: root.o-ext + Store.extras.length;
     // Where a row is drawn: 44 apart, with room for each group's heading above it.
@@ -2167,8 +2173,19 @@ export component TvShell inherits Rectangle {
             Store.open-url(Store.links[root.m - root.o-links].url);
         } else if (root.m == root.o-rem && root.c-rem > 0) {
             Store.open-url(Store.removal-link);
+        } else if (root.m == root.o-pick && root.c-pick > 0) {
+            root.which-at = 0;
+            Store.picker-open = true;
+        } else if (root.m == root.o-cred && root.c-cred > 0) {
+            root.cred-at = 0;
+            root.cred-open = true;
         }
     }
+    // "Which of these is it?", full screen: `which-at` is the row the remote is on,
+    // the last being "None of these". And the credits, likewise.
+    property <int> which-at: 0;
+    property <bool> cred-open: false;
+    property <int> cred-at: 0;
     function same-ok() {
         if (Store.same-state == 3) {
             Store.same-open = false;
@@ -3235,6 +3252,10 @@ export component TvShell inherits Rectangle {
                     // tab, goes up to the tabs; then leaves the page.
                     if (root.log-up) {
                         root.log-up = false;
+                    } else if (Store.picker-open) {
+                        Store.picker-open = false;
+                    } else if (root.cred-open) {
+                        root.cred-open = false;
                     } else if (root.all-open) {
                         root.all-open = false;
                     } else if (root.src-open) {
@@ -3281,6 +3302,24 @@ export component TvShell inherits Rectangle {
                         } else {
                             root.log-up = false;
                         }
+                    }
+                } else if (Store.picker-open) {
+                    // Which it is: Up and Down, OK says the one the remote is on.
+                    if (event.text == Key.DownArrow) {
+                        root.which-at = min(Store.match-choices.length, root.which-at + 1);
+                    } else if (event.text == Key.UpArrow) {
+                        root.which-at = max(0, root.which-at - 1);
+                    } else if (event.text == Key.Return || event.text == " ") {
+                        Store.choose-match(root.which-at < Store.match-choices.length ? root.which-at : -1);
+                    }
+                } else if (root.cred-open) {
+                    // The credits: Up and Down, OK opens the place's page.
+                    if (event.text == Key.DownArrow) {
+                        root.cred-at = min(Store.credits.length - 1, root.cred-at + 1);
+                    } else if (event.text == Key.UpArrow) {
+                        root.cred-at = max(0, root.cred-at - 1);
+                    } else if (event.text == Key.Return || event.text == " ") {
+                        Store.open-url(Store.credits[root.cred-at].link);
                     }
                 } else if (root.all-open && !root.story-open) {
                     // Everything known of it: Up and Down; OK tells the one the
@@ -7408,6 +7447,23 @@ export component TvShell inherits Rectangle {
                         name: @tr("Yours? Ask the Internet Archive to remove it") + "  ↗";
                         clicked => { root.m = root.o-rem; root.sec-go(8); root.more-ok(); }
                     }
+                    if root.c-pick > 0 : TvMoreRow {
+                        u: root.u;
+                        y: root.more-y(root.o-pick);
+                        width: parent.width;
+                        focused: root.sec == 8 && root.m == root.o-pick;
+                        name: Store.matched-by != "" ? @tr("Not this one?") : @tr("Which of these is it?");
+                        note: Store.matched-by != "" ? @tr("How it was found: {}", Store.matched-by) : @tr("Other places know more than one thing by this name.");
+                        clicked => { root.m = root.o-pick; root.sec-go(8); root.more-ok(); }
+                    }
+                    if root.c-cred > 0 : TvMoreRow {
+                        u: root.u;
+                        y: root.more-y(root.o-cred);
+                        width: parent.width;
+                        focused: root.sec == 8 && root.m == root.o-cred;
+                        name: @tr("Credits");
+                        clicked => { root.m = root.o-cred; root.sec-go(8); root.more-ok(); }
+                    }
                     if root.c-skip > 0 : TvMoreRow {
                         u: root.u;
                         y: root.more-y(root.o-skip);
@@ -7512,6 +7568,29 @@ export component TvShell inherits Rectangle {
                             focused: root.sec == 8 && root.m == root.o-rem && root.zone != 1;
                             clicked => { root.m = root.o-rem; root.sec-go(8); root.more-ok(); }
                         }
+                        if root.c-pick > 0 : TvButton {
+                            u: root.u;
+                            text: Store.matched-by != "" ? @tr("Not this one?") : @tr("Which of these is it?");
+                            focused: root.sec == 8 && root.m == root.o-pick && root.zone != 1;
+                            clicked => { root.m = root.o-pick; root.sec-go(8); root.more-ok(); }
+                        }
+                        if root.c-cred > 0 : TvButton {
+                            u: root.u;
+                            text: @tr("Credits");
+                            focused: root.sec == 8 && root.m == root.o-cred && root.zone != 1;
+                            clicked => { root.m = root.o-cred; root.sec-go(8); root.more-ok(); }
+                        }
+                    }
+                    // What Wikipedia says of it, credited.
+                    if Store.borrowed-about != "" : VerticalLayout {
+                        spacing: 6 * u;
+                        Text { text: @tr("From {}", Store.borrowed-about-credit.source); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                        Rectangle {
+                            height: min(wiki4.preferred-height, 110 * u);
+                            clip: true;
+                            wiki4 := Text { y: 0; width: parent.width; text: Store.borrowed-about; color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; vertical-alignment: TextVerticalAlignment.top; }
+                        }
+                        Text { text: Store.borrowed-about-credit.source + "  ·  " + Store.borrowed-about-credit.licence; color: Theme.text-dim; font-size: 10.5 * u; }
                     }
                 }
                 VerticalLayout {
@@ -7537,6 +7616,8 @@ export component TvShell inherits Rectangle {
                     // Licences installing it accepts for the person, with where to read
                     // them (asked about, with each to open, before the first install).
                     for agreement in Store.app-agreements : TvFact { u: root.u; narrow: true; name: @tr("Licence you accept"); value: agreement.label + "  ·  " + agreement.url; }
+                    // What other places say of it, each with where it is from.
+                    for fact in Store.borrowed-facts : TvFact { u: root.u; narrow: true; name: fact.name; value: fact.value + "  ·  " + fact.credit.source; }
                     Rectangle { height: 20 * u; }
                 }
             }
@@ -7553,7 +7634,7 @@ export component TvShell inherits Rectangle {
           }
 
             // ---- on top of the page: a review in full, a picture large, the description opened ----
-            if root.reading || root.viewer || root.about-open || root.writing || root.more || root.src-open || root.all-open || root.log-up || root.post-open || root.story-open : Rectangle {
+            if root.reading || root.viewer || root.about-open || root.writing || root.more || root.src-open || root.all-open || root.log-up || root.post-open || root.story-open || Store.picker-open || root.cred-open : Rectangle {
                 x: 0;
                 y: 0;
                 width: parent.width;
@@ -7941,6 +8022,50 @@ export component TvShell inherits Rectangle {
                     TvButton { u: root.u; text: @tr("Close"); focused: root.log-btn == 0; clicked => { root.log-up = false; } }
                     TvButton { u: root.u; text: @tr("Save to a file"); focused: root.log-btn == 1; clicked => { Store.save-install-log(); } }
                 }
+            }
+            // ---- which of these it is, full screen ----
+            if Store.picker-open : VerticalLayout {
+                x: margin;
+                y: 14 * u;
+                width: min(980 * u, parent.width - 2 * margin);
+                spacing: 8 * u;
+                alignment: start;
+                Text { text: @tr("Which of these is it?"); color: Theme.text; font-size: 16 * u; font-weight: 700; }
+                Text { text: @tr("Other places know more than one thing by this name. What the page says of it goes by your choice."); color: Theme.text-dim; font-size: 12.5 * u; wrap: word-wrap; }
+                for choice[i] in Store.match-choices : TvMoreRow {
+                    u: root.u;
+                    width: parent.width;
+                    focused: root.which-at == i;
+                    name: (choice.shown ? "●  " : "○  ") + choice.name;
+                    note: choice.line + (choice.shown ? (choice.line != "" ? "   ·   " : "") + @tr("shown now") : "");
+                    clicked => { Store.choose-match(i); }
+                }
+                TvMoreRow {
+                    u: root.u;
+                    width: parent.width;
+                    focused: root.which-at == Store.match-choices.length;
+                    name: "○  " + @tr("None of these");
+                    clicked => { Store.choose-match(-1); }
+                }
+                Text { text: @tr("Up and Down to choose. OK says it is that one, Back closes."); color: Theme.text-dim; font-size: 12 * u; }
+            }
+            // ---- every place something on the page was borrowed from ----
+            if root.cred-open : VerticalLayout {
+                x: margin;
+                y: 14 * u;
+                width: min(980 * u, parent.width - 2 * margin);
+                spacing: 8 * u;
+                alignment: start;
+                Text { text: @tr("Credits"); color: Theme.text; font-size: 16 * u; font-weight: 700; }
+                for credit[i] in Store.credits : TvMoreRow {
+                    u: root.u;
+                    width: parent.width;
+                    focused: root.cred-at == i;
+                    name: credit.source + "  ↗";
+                    note: (credit.licence != "" ? credit.licence + "   ·   " : "") + credit.how;
+                    clicked => { Store.open-url(credit.link); }
+                }
+                Text { text: @tr("Up and Down to choose. OK opens its page, Back closes."); color: Theme.text-dim; font-size: 12 * u; }
             }
             // ---- the app's torrents, to choose one: what a torrent is first ----
             if root.src-open && root.src-torrents : VerticalLayout {

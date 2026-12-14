@@ -416,6 +416,7 @@ impl App {
                         app.load_news(generation);
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
+                        app.load_borrowed(about_id.clone(), generation);
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {

@@ -2,7 +2,7 @@
 // before anything else.
 
 import { Theme } from "theme.slint";
-import { Store, BrowserChoice } from "types.slint";
+import { Store, BrowserChoice, MatchChoice } from "types.slint";
 import { Button, Press } from "widgets.slint";
 
 // Short feedback that goes away by itself. Fills its parent; only the pill is drawn.
@@ -557,6 +557,109 @@ export component BrowserPicker inherits Rectangle {
             HorizontalLayout {
                 alignment: end;
                 Button { text: @tr("Close"); clicked => { Store.browser-picker-open = false; } }
+            }
+        }
+    }
+}
+
+// "Which of these is it?": what other places know by the app's name, for the person
+// to say which it is, or that it is none of them. What About says of it then goes
+// by that (see `borrowed.rs`).
+export component MatchPicker inherits Rectangle {
+    background: #00000080;
+    TouchArea { clicked => { Store.picker-open = false; } }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                Store.picker-open = false;
+            }
+            accept
+        }
+    }
+    Rectangle {
+        width: min(460px, parent.width - 32px);
+        height: list.preferred-height;
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        accessible-role: AccessibleRole.groupbox;
+        accessible-label: @tr("Which of these is it?");
+        TouchArea { }
+        list := VerticalLayout {
+            padding: 18px;
+            spacing: 4px;
+            Text { text: @tr("Which of these is it?"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
+            Text {
+                text: @tr("Other places know more than one thing by this name. What the page says of it goes by your choice.");
+                color: Theme.text-dim;
+                font-size: Theme.text-small;
+                wrap: word-wrap;
+            }
+            Rectangle { height: 6px; }
+            for choice[i] in Store.match-choices : Rectangle {
+                height: max(48px, choice-words.preferred-height + 12px);
+                border-radius: Theme.corner;
+                background: choice.shown ? Theme.accent.with-alpha(0.12) : choice-press.has-hover ? Theme.surface-2 : transparent;
+                accessible-role: button;
+                accessible-label: choice.name + (choice.line != "" ? ", " + choice.line : "") + (choice.shown ? ", " + @tr("shown now") : "");
+                accessible-item-selected: choice.shown;
+                accessible-action-default => { Store.choose-match(i); }
+                choice-press := Press {
+                    ring-radius: Theme.corner;
+                    clicked => { Store.choose-match(i); }
+                }
+                choice-words := HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    spacing: 10px;
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 2px;
+                        horizontal-stretch: 1;
+                        Text { text: choice.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+                        if choice.line != "" || choice.shown : Text { text: choice.line + (choice.shown ? (choice.line != "" ? "  ·  " : "") + @tr("shown now") : ""); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                    }
+                    // Its page, to look at before saying.
+                    if choice.link != "" : VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: look-words.preferred-width + 12px;
+                            height: 28px;
+                            border-radius: Theme.corner-small;
+                            background: look-press.has-hover ? Theme.surface-2 : transparent;
+                            accessible-role: button;
+                            accessible-label: @tr("Look at {}", choice.name);
+                            accessible-action-default => { Store.open-url(choice.link); }
+                            look-press := Press {
+                                ring-radius: Theme.corner-small;
+                                clicked => { Store.open-url(choice.link); }
+                            }
+                            look-words := Text { text: @tr("Look") + "  ↗"; color: Theme.accent; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+                        }
+                    }
+                }
+            }
+            Rectangle {
+                height: 44px;
+                border-radius: Theme.corner;
+                background: none-press.has-hover ? Theme.surface-2 : transparent;
+                accessible-role: button;
+                accessible-label: @tr("None of these");
+                accessible-action-default => { Store.choose-match(-1); }
+                none-press := Press {
+                    ring-radius: Theme.corner;
+                    clicked => { Store.choose-match(-1); }
+                }
+                Text { x: 12px; text: @tr("None of these"); color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+            }
+            Rectangle { height: 6px; }
+            HorizontalLayout {
+                alignment: end;
+                Button { text: @tr("Close"); clicked => { Store.picker-open = false; } }
             }
         }
     }

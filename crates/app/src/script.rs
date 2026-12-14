@@ -118,6 +118,27 @@ pub(crate) fn screenshot_after_script(
                             }
                             "queued" => store.set_queued(true),
                             // The choice of browser for web apps, open.
+                            // "Which of these is it?": open, with what other places
+                            // know by the app's name; or the page matched by name
+                            // only, saying so. (Made-up candidates.)
+                            "unsure" | "by-name" => {
+                                let one = |name: &str, line: &str, shown: bool| crate::MatchChoice {
+                                    name: name.into(),
+                                    line: line.into(),
+                                    link: "https://www.wikidata.org/wiki/Q57711434".into(), // (not shown)
+                                    shown,
+                                };
+                                let choices = match state {
+                                    "unsure" => vec![one("Hades", "2020 video game", false), one("Hades", "1997 video game", false)], // (not shown)
+                                    _ => vec![one("Hades", "2020 video game", true)], // (not shown)
+                                };
+                                store.set_match_choices(slint::ModelRc::new(slint::VecModel::from(choices)));
+                                if state == "by-name" {
+                                    store.set_matched_by(crate::i18n::tr("By its name and the year it came out").into());
+                                } else {
+                                    store.set_picker_open(true);
+                                }
+                            }
                             "browsers" => {
                                 store.invoke_look_at_browsers();
                                 store.set_browser_picker_open(true);

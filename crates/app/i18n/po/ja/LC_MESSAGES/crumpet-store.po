@@ -832,6 +832,10 @@ msgctxt "DetailsBody"
 msgid "Close"
 msgstr "閉じる"
 
+msgctxt "MatchPicker"
+msgid "Close"
+msgstr "閉じる"
+
 msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "閉じる"
@@ -1019,6 +1023,14 @@ msgstr "価格の国"
 msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "価格の国"
+
+msgctxt "CreditsPanel"
+msgid "Credits"
+msgstr "クレジット"
+
+msgctxt "TvShell"
+msgid "Credits"
+msgstr "クレジット"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place."
@@ -1324,6 +1336,10 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Store asks for no access to your account."
 msgstr "サインインしなくてもすべて使えますが、その場合 GitHub はネットワーク全体で 1 時間に 60 回のリクエストしか許可しないため、数回の検索で使い切ることがあります。サインインすると 5,000 回に増えます。Crumpet Store がアカウントへのアクセスを求めることはありません。"
 
+msgctxt "FactsPanel"
+msgid "Facts"
+msgstr "データ"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "ファミリー"
@@ -1496,6 +1512,14 @@ msgctxt "TvShell"
 msgid "From its makers"
 msgstr "開発元より"
 
+msgctxt "CreditMark"
+msgid "From {0}: {1}. Open it there"
+msgstr "{0} より：{1}。そこで開く"
+
+msgctxt "DetailsBody"
+msgid "From {}"
+msgstr "{} から"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "{} から"
@@ -1640,6 +1664,14 @@ msgstr "Windows アプリの動かし方"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "ビルド方法"
+
+msgctxt "FactsPanel"
+msgid "How it was found: {}"
+msgstr "見つけ方：{}"
+
+msgctxt "TvShell"
+msgid "How it was found: {}"
+msgstr "見つけ方：{}"
 
 msgctxt "VideoControls"
 msgid "How loud the video is"
@@ -2050,6 +2082,14 @@ msgctxt "TvShell"
 msgid "Log"
 msgstr "ログ"
 
+msgctxt "MatchPicker"
+msgid "Look"
+msgstr "見る"
+
+msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "{} を見る"
+
 msgctxt "SettingsCards"
 msgid "Look for updates while Crumpet Store stays open"
 msgstr "Crumpet Store を開いている間に更新を確認"
@@ -2246,6 +2286,14 @@ msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "いいえ、違います"
 
+msgctxt "MatchPicker"
+msgid "None of these"
+msgstr "どれでもない"
+
+msgctxt "TvShell"
+msgid "None of these"
+msgstr "どれでもない"
+
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Store shows it first and asks, then lists it here to read again."
 msgstr "まだありません。インストールがあなたに代わってライセンスを承諾する場合（winget、または Proton で設定する Windows プログラム）、Crumpet Store はまずそれを見せて確認し、ここに一覧して読み返せるようにします。"
@@ -2301,6 +2349,14 @@ msgstr "ここではプレイできません"
 msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "おすすめしない"
+
+msgctxt "FactsPanel"
+msgid "Not this one?"
+msgstr "これではない？"
+
+msgctxt "TvShell"
+msgid "Not this one?"
+msgstr "これではない？"
 
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
@@ -2578,11 +2634,19 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{}を開く"
 
+msgctxt "CreditsPanel"
+msgid "Open {}"
+msgstr "{}を開く"
+
 msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "{}を開く"
 
 msgctxt "DetailsBody"
+msgid "Open {}"
+msgstr "{}を開く"
+
+msgctxt "FactLine"
 msgid "Open {}"
 msgstr "{}を開く"
 
@@ -2625,6 +2689,22 @@ msgstr "またはフォルダーのフルパスを入力して Enter キーを�
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "ほかのデバイス"
+
+msgctxt "FactsPanel"
+msgid "Other places know more than one thing by this name."
+msgstr "この名前のものはほかのサイトに複数あります。"
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name."
+msgstr "この名前のものはほかのサイトに複数あります。"
+
+msgctxt "MatchPicker"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "この名前のものはほかのサイトに複数あります。ページの内容はあなたの選択に従います。"
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "この名前のものはほかのサイトに複数あります。ページの内容はあなたの選択に従います。"
 
 msgctxt "TvShell"
 msgid "Other ways"
@@ -3005,6 +3085,10 @@ msgstr "続きを読む"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "{} の続きを読む"
+
+msgctxt "CreditsPanel"
+msgid "Read {}"
+msgstr "{} を読む"
 
 msgctxt "DetailsBody"
 msgid "Read {}"
@@ -4516,6 +4600,14 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "上下でリストを移動します。OK で選択中の設定を変更します。左はセクションの一覧です。"
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK opens its page, Back closes."
+msgstr "上下で選び、OK でそのページを開き、戻るで閉じます。"
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK says it is that one, Back closes."
+msgstr "上下で選び、OK でそれだと伝え、戻るで閉じます。"
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows that torrent, Back closes."
 msgstr "上下で選択。OK でそのトレントを表示、戻るで閉じます。"
 
@@ -4967,6 +5059,18 @@ msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{} の入手先"
 
+msgctxt "FactsPanel"
+msgid "Which of these is it?"
+msgstr "どれですか？"
+
+msgctxt "MatchPicker"
+msgid "Which of these is it?"
+msgstr "どれですか？"
+
+msgctxt "TvShell"
+msgid "Which of these is it?"
+msgstr "どれですか？"
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "Windows アプリ"
@@ -5206,6 +5310,14 @@ msgstr "5 点満点"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "このテレビ向けに選択"
+
+msgctxt "MatchPicker"
+msgid "shown now"
+msgstr "いま表示中"
+
+msgctxt "TvShell"
+msgid "shown now"
+msgstr "いま表示中"
 
 msgctxt "TvShell"
 msgid "space"

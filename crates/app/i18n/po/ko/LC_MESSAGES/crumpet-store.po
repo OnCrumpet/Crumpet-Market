@@ -832,6 +832,10 @@ msgctxt "DetailsBody"
 msgid "Close"
 msgstr "닫기"
 
+msgctxt "MatchPicker"
+msgid "Close"
+msgstr "닫기"
+
 msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "닫기"
@@ -1019,6 +1023,14 @@ msgstr "가격 기준 국가"
 msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "가격 기준 국가"
+
+msgctxt "CreditsPanel"
+msgid "Credits"
+msgstr "출처"
+
+msgctxt "TvShell"
+msgid "Credits"
+msgstr "출처"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place."
@@ -1324,6 +1336,10 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Store asks for no access to your account."
 msgstr "로그인하지 않아도 모두 작동하지만, 그러면 GitHub는 네트워크 전체에 시간당 60회의 요청만 허용하며 검색 몇 번으로 다 쓸 수 있습니다. 로그인하면 5,000회로 늘어납니다. Crumpet Store는 계정에 대한 어떤 접근 권한도 요청하지 않습니다."
 
+msgctxt "FactsPanel"
+msgid "Facts"
+msgstr "정보"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "가족"
@@ -1496,6 +1512,14 @@ msgctxt "TvShell"
 msgid "From its makers"
 msgstr "제작자 소식"
 
+msgctxt "CreditMark"
+msgid "From {0}: {1}. Open it there"
+msgstr "{0}에서: {1}. 거기서 열기"
+
+msgctxt "DetailsBody"
+msgid "From {}"
+msgstr "{} 제공"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "{} 제공"
@@ -1640,6 +1664,14 @@ msgstr "Windows 앱 실행 방식"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "빌드 방식"
+
+msgctxt "FactsPanel"
+msgid "How it was found: {}"
+msgstr "찾은 방법: {}"
+
+msgctxt "TvShell"
+msgid "How it was found: {}"
+msgstr "찾은 방법: {}"
 
 msgctxt "VideoControls"
 msgid "How loud the video is"
@@ -2050,6 +2082,14 @@ msgctxt "TvShell"
 msgid "Log"
 msgstr "기록"
 
+msgctxt "MatchPicker"
+msgid "Look"
+msgstr "보기"
+
+msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "{} 보기"
+
 msgctxt "SettingsCards"
 msgid "Look for updates while Crumpet Store stays open"
 msgstr "Crumpet Store가 열려 있는 동안 업데이트 확인"
@@ -2246,6 +2286,14 @@ msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "아니요, 아닙니다"
 
+msgctxt "MatchPicker"
+msgid "None of these"
+msgstr "모두 아님"
+
+msgctxt "TvShell"
+msgid "None of these"
+msgstr "모두 아님"
+
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Store shows it first and asks, then lists it here to read again."
 msgstr "아직 없습니다. 설치가 대신 라이선스에 동의하는 경우(winget, 또는 Proton으로 설정하는 Windows 프로그램) Crumpet Store가 먼저 보여 주고 묻습니다. 그다음 다시 읽을 수 있도록 여기에 나열합니다."
@@ -2301,6 +2349,14 @@ msgstr "여기서는 플레이할 수 없음"
 msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "추천하지 않음"
+
+msgctxt "FactsPanel"
+msgid "Not this one?"
+msgstr "이게 아닌가요?"
+
+msgctxt "TvShell"
+msgid "Not this one?"
+msgstr "이게 아닌가요?"
 
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
@@ -2578,11 +2634,19 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{} 열기"
 
+msgctxt "CreditsPanel"
+msgid "Open {}"
+msgstr "{} 열기"
+
 msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "{} 열기"
 
 msgctxt "DetailsBody"
+msgid "Open {}"
+msgstr "{} 열기"
+
+msgctxt "FactLine"
 msgid "Open {}"
 msgstr "{} 열기"
 
@@ -2625,6 +2689,22 @@ msgstr "또는 폴더의 전체 경로를 입력하고 Enter를 누르세요"
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "다른 기기"
+
+msgctxt "FactsPanel"
+msgid "Other places know more than one thing by this name."
+msgstr "다른 곳에서는 이 이름으로 둘 이상을 알고 있습니다."
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name."
+msgstr "다른 곳에서는 이 이름으로 둘 이상을 알고 있습니다."
+
+msgctxt "MatchPicker"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "다른 곳에서는 이 이름으로 둘 이상을 알고 있습니다. 페이지에 나오는 내용은 선택에 따릅니다."
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "다른 곳에서는 이 이름으로 둘 이상을 알고 있습니다. 페이지에 나오는 내용은 선택에 따릅니다."
 
 msgctxt "TvShell"
 msgid "Other ways"
@@ -3005,6 +3085,10 @@ msgstr "나머지 읽기"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "{} 나머지 읽기"
+
+msgctxt "CreditsPanel"
+msgid "Read {}"
+msgstr "{} 읽기"
 
 msgctxt "DetailsBody"
 msgid "Read {}"
@@ -4516,6 +4600,14 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "위와 아래로 목록을 이동합니다. 확인은 강조된 설정을 바꿉니다. 왼쪽은 섹션 목록입니다."
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK opens its page, Back closes."
+msgstr "위아래로 고르고, OK로 그 페이지를 열고, 뒤로로 닫습니다."
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK says it is that one, Back closes."
+msgstr "위아래로 고르고, OK로 그것이라고 알리고, 뒤로로 닫습니다."
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows that torrent, Back closes."
 msgstr "위아래로 고르세요. 확인은 그 토렌트를 보여 주고, 뒤로는 닫습니다."
 
@@ -4967,6 +5059,18 @@ msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{}을(를) 받을 수 있는 곳"
 
+msgctxt "FactsPanel"
+msgid "Which of these is it?"
+msgstr "어느 것인가요?"
+
+msgctxt "MatchPicker"
+msgid "Which of these is it?"
+msgstr "어느 것인가요?"
+
+msgctxt "TvShell"
+msgid "Which of these is it?"
+msgstr "어느 것인가요?"
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "Windows 앱"
@@ -5206,6 +5310,14 @@ msgstr "5점 만점"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "이 TV용으로 선택됨"
+
+msgctxt "MatchPicker"
+msgid "shown now"
+msgstr "지금 보이는 것"
+
+msgctxt "TvShell"
+msgid "shown now"
+msgstr "지금 보이는 것"
 
 msgctxt "TvShell"
 msgid "space"

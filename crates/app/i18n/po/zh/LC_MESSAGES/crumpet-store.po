@@ -832,6 +832,10 @@ msgctxt "DetailsBody"
 msgid "Close"
 msgstr "关闭"
 
+msgctxt "MatchPicker"
+msgid "Close"
+msgstr "关闭"
+
 msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "关闭"
@@ -1019,6 +1023,14 @@ msgstr "价格所用的国家/地区"
 msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "价格所用的国家/地区"
+
+msgctxt "CreditsPanel"
+msgid "Credits"
+msgstr "致谢"
+
+msgctxt "TvShell"
+msgid "Credits"
+msgstr "致谢"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place."
@@ -1324,6 +1336,10 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Store asks for no access to your account."
 msgstr "不登录也能使用全部功能，但 GitHub 对你的整个网络每小时只允许 60 次请求，搜索几次就可能用完。登录后可提高到 5,000 次。Crumpet Store 不要求访问你的账户。"
 
+msgctxt "FactsPanel"
+msgid "Facts"
+msgstr "资料"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "家庭"
@@ -1496,6 +1512,14 @@ msgctxt "TvShell"
 msgid "From its makers"
 msgstr "来自开发者"
 
+msgctxt "CreditMark"
+msgid "From {0}: {1}. Open it there"
+msgstr "来自 {0}：{1}。在那里打开"
+
+msgctxt "DetailsBody"
+msgid "From {}"
+msgstr "来自 {}"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "来自 {}"
@@ -1640,6 +1664,14 @@ msgstr "Windows 应用的运行方式"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "构建方式"
+
+msgctxt "FactsPanel"
+msgid "How it was found: {}"
+msgstr "匹配方式：{}"
+
+msgctxt "TvShell"
+msgid "How it was found: {}"
+msgstr "匹配方式：{}"
 
 msgctxt "VideoControls"
 msgid "How loud the video is"
@@ -2050,6 +2082,14 @@ msgctxt "TvShell"
 msgid "Log"
 msgstr "日志"
 
+msgctxt "MatchPicker"
+msgid "Look"
+msgstr "查看"
+
+msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "查看 {}"
+
 msgctxt "SettingsCards"
 msgid "Look for updates while Crumpet Store stays open"
 msgstr "Crumpet Store 保持打开时检查更新"
@@ -2246,6 +2286,14 @@ msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "不，我不是"
 
+msgctxt "MatchPicker"
+msgid "None of these"
+msgstr "都不是"
+
+msgctxt "TvShell"
+msgid "None of these"
+msgstr "都不是"
+
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Store shows it first and asks, then lists it here to read again."
 msgstr "暂无。当某次安装会替你接受许可（winget，或通过 Proton 设置的 Windows 程序）时，Crumpet Store 会先展示并询问，然后列在这里供你再次阅读。"
@@ -2301,6 +2349,14 @@ msgstr "此处无法游玩"
 msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "不推荐"
+
+msgctxt "FactsPanel"
+msgid "Not this one?"
+msgstr "不是这个？"
+
+msgctxt "TvShell"
+msgid "Not this one?"
+msgstr "不是这个？"
 
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
@@ -2578,11 +2634,19 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "打开{}"
 
+msgctxt "CreditsPanel"
+msgid "Open {}"
+msgstr "打开{}"
+
 msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "打开{}"
 
 msgctxt "DetailsBody"
+msgid "Open {}"
+msgstr "打开{}"
+
+msgctxt "FactLine"
 msgid "Open {}"
 msgstr "打开{}"
 
@@ -2625,6 +2689,22 @@ msgstr "或输入文件夹的完整路径并按 Enter"
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "其他设备"
+
+msgctxt "FactsPanel"
+msgid "Other places know more than one thing by this name."
+msgstr "其他网站上有不止一个同名的东西。"
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name."
+msgstr "其他网站上有不止一个同名的东西。"
+
+msgctxt "MatchPicker"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "其他网站上有不止一个同名的东西。页面上关于它的内容以你的选择为准。"
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "其他网站上有不止一个同名的东西。页面上关于它的内容以你的选择为准。"
 
 msgctxt "TvShell"
 msgid "Other ways"
@@ -3005,6 +3085,10 @@ msgstr "阅读全文"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "阅读全文：{}"
+
+msgctxt "CreditsPanel"
+msgid "Read {}"
+msgstr "阅读 {}"
 
 msgctxt "DetailsBody"
 msgid "Read {}"
@@ -4516,6 +4600,14 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "上下键在列表中移动。确定键更改高亮的设置。左键是分区列表。"
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK opens its page, Back closes."
+msgstr "上下键选择。确定打开其页面，返回关闭。"
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK says it is that one, Back closes."
+msgstr "上下键选择。确定表示就是这个，返回关闭。"
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows that torrent, Back closes."
 msgstr "上下键选择。确定显示该种子，返回关闭。"
 
@@ -4967,6 +5059,18 @@ msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "从哪里获取 {}"
 
+msgctxt "FactsPanel"
+msgid "Which of these is it?"
+msgstr "是哪一个？"
+
+msgctxt "MatchPicker"
+msgid "Which of these is it?"
+msgstr "是哪一个？"
+
+msgctxt "TvShell"
+msgid "Which of these is it?"
+msgstr "是哪一个？"
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "Windows 应用"
@@ -5206,6 +5310,14 @@ msgstr "满分 5 分"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "为此电视选择"
+
+msgctxt "MatchPicker"
+msgid "shown now"
+msgstr "当前显示"
+
+msgctxt "TvShell"
+msgid "shown now"
+msgstr "当前显示"
 
 msgctxt "TvShell"
 msgid "space"

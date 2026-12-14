@@ -2,7 +2,7 @@
 // button that installs it, its files and versions, ratings, and writing a review.
 
 import { Theme } from "theme.slint";
-import { Brief, Detail, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
+import { Brief, Credit, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { TagChips } from "lists.slint";
@@ -363,6 +363,147 @@ export component InfoRow inherits Rectangle {
         wrap: word-wrap;
         horizontal-alignment: right;
         vertical-alignment: center;
+    }
+}
+
+// Where a borrowed fact is from, beside it: the place's name, which opens the page
+// the fact is on. Small, so that it credits without taking the eye.
+component CreditMark inherits Rectangle {
+    in property <Credit> credit;
+    width: mark-words.preferred-width + 8px;
+    height: 22px;
+    border-radius: Theme.corner-small;
+    background: mark-press.has-hover ? Theme.surface-2 : transparent;
+    accessible-role: button;
+    accessible-label: @tr("From {0}: {1}. Open it there", root.credit.source, root.credit.how);
+    accessible-action-default => { Store.open-url(root.credit.link); }
+    mark-press := Press {
+        ring-radius: Theme.corner-small;
+        enabled: root.credit.link != "";
+        clicked => { Store.open-url(root.credit.link); }
+    }
+    mark-words := Text {
+        text: root.credit.source + (root.credit.link != "" ? " ↗" : "");
+        color: Theme.text-dim;
+        font-size: Theme.text-tiny;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+}
+
+// A fact from another place than the app's store, as a row of About's Facts: its
+// name, its value (a page to open, where it is one), and where it is from.
+component FactLine inherits Rectangle {
+    in property <FactRow> fact;
+    height: max(34px, v.preferred-height + 14px);
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
+    HorizontalLayout {
+        spacing: 10px;
+        Text { width: 130px; text: root.fact.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; accessible-role: none; }
+        Rectangle {
+            horizontal-stretch: 1;
+            accessible-role: text;
+            accessible-label: root.fact.link != "" ? "" : root.fact.name + ": " + root.fact.value;
+            v := Text {
+                width: parent.width;
+                text: root.fact.value + (root.fact.link != "" ? "  ↗" : "");
+                color: root.fact.link != "" ? Theme.accent : Theme.text;
+                font-size: Theme.text-body;
+                font-weight: root.fact.link != "" ? 600 : 400;
+                wrap: word-wrap;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+                accessible-role: none;
+            }
+            // A page to open (HowLongToBeat's): pressed, it opens there.
+            if root.fact.link != "" : Rectangle {
+                accessible-role: button;
+                accessible-label: @tr("Open {}", root.fact.value) + " (" + root.fact.name + ")";
+                accessible-action-default => { Store.open-url(root.fact.link); }
+                Press {
+                    mouse-cursor: pointer;
+                    clicked => { Store.open-url(root.fact.link); }
+                }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            CreditMark { credit: root.fact.credit; }
+        }
+    }
+}
+
+// What other places say of the app, under About: Wikidata's facts, each credited,
+// and, where it was tied to them only by its name, how, with the way to say it is
+// not that one; where it could not be tied at all, the way to say which it is.
+component FactsPanel inherits VerticalLayout {
+    spacing: 0px;
+    Text { text: @tr("Facts"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+    Rectangle { height: 6px; }
+    for fact in Store.borrowed-facts : FactLine { fact: fact; }
+    if Store.matched-by != "" || Store.match-choices.length > 0 : HorizontalLayout {
+        padding-top: 8px;
+        spacing: 10px;
+        alignment: start;
+        Text {
+            text: Store.matched-by != "" ? @tr("How it was found: {}", Store.matched-by) : @tr("Other places know more than one thing by this name.");
+            color: Theme.text-dim;
+            font-size: Theme.text-small;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+        Rectangle {
+            width: pick-words.preferred-width + 12px;
+            height: 28px;
+            border-radius: Theme.corner-small;
+            background: pick-press.has-hover ? Theme.surface-2 : transparent;
+            accessible-role: button;
+            accessible-label: pick-words.text;
+            accessible-action-default => { Store.picker-open = true; }
+            pick-press := Press {
+                ring-radius: Theme.corner-small;
+                clicked => { Store.picker-open = true; }
+            }
+            pick-words := Text { text: Store.matched-by != "" ? @tr("Not this one?") : @tr("Which of these is it?"); color: Theme.accent; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+        }
+    }
+}
+
+// Every place something on the page was borrowed from, once each, at the end of
+// About: its name and page, the terms it is shown under, and how the app was tied
+// to it. Wikipedia's licence asks for this; so does fairness to the rest.
+component CreditsPanel inherits VerticalLayout {
+    spacing: 6px;
+    Text { text: @tr("Credits"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+    for credit in Store.credits : HorizontalLayout {
+        spacing: 6px;
+        alignment: start;
+        Rectangle {
+            width: source-words.preferred-width;
+            height: 22px;
+            accessible-role: button;
+            accessible-label: @tr("Open {}", credit.source);
+            accessible-action-default => { Store.open-url(credit.link); }
+            Press {
+                mouse-cursor: pointer;
+                clicked => { Store.open-url(credit.link); }
+            }
+            source-words := Text { text: credit.source + " ↗"; color: Theme.accent; font-size: Theme.text-small; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+        }
+        if credit.licence != "" : Rectangle {
+            width: licence-words.preferred-width;
+            height: 22px;
+            accessible-role: button;
+            accessible-label: @tr("Read {}", credit.licence);
+            accessible-action-default => { Store.open-url(credit.licence-link); }
+            Press {
+                mouse-cursor: pointer;
+                clicked => { Store.open-url(credit.licence-link); }
+            }
+            licence-words := Text { text: "·  " + credit.licence; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; accessible-role: none; }
+        }
+        Text { text: "·  " + credit.how; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; wrap: word-wrap; }
     }
 }
 
@@ -3051,6 +3192,20 @@ export component DetailsBody inherits Rectangle {
                 Clamped { text: Store.about; folded: Store.about-lead; what: @tr("the description"); key: Store.app.id; }
             }
 
+            // What Wikipedia says of it, credited: under About; and on the Overview
+            // where its store says nothing of its own.
+            if (root.tab == 4 || (root.tab == 0 && Store.about == "")) && (Store.borrowed-about != "") : VerticalLayout {
+                spacing: 8px;
+                Text { text: @tr("From {}", Store.borrowed-about-credit.source); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+                Clamped { text: Store.borrowed-about; folded: ""; what: @tr("the description"); key: Store.app.id + " borrowed"; }
+                HorizontalLayout {
+                    spacing: 4px;
+                    alignment: start;
+                    CreditMark { credit: Store.borrowed-about-credit; }
+                    Text { text: "·  " + Store.borrowed-about-credit.licence; color: Theme.text-dim; font-size: Theme.text-tiny; vertical-alignment: center; }
+                }
+            }
+
             // Someone who has not installed it reads what it is first.
             if root.tab == 8 && (Store.notes != "" && Store.installed-version == "") : WhatsNew { }
 
@@ -3361,6 +3516,9 @@ export component DetailsBody inherits Rectangle {
                 }
             }
 
+            // What other places say of it, each credited.
+            if root.tab == 4 && (Store.borrowed-facts.length > 0 || Store.matched-by != "" || Store.match-choices.length > 0) : FactsPanel { }
+
             if root.tab == 4 && (Store.app.source != "" && !Store.details-loading && !Store.is-website) : SamePanel { }
 
             if root.tab == 4 && (!compact) : HorizontalLayout {
@@ -3404,6 +3562,9 @@ export component DetailsBody inherits Rectangle {
                     clicked => { Store.open-url(link.url); }
                 }
             }
+
+            // Last, every place something on the page was borrowed from.
+            if root.tab == 4 && (Store.credits.length > 0) : CreditsPanel { }
 
         }
     }

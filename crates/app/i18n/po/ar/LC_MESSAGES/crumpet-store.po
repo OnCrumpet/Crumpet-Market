@@ -832,6 +832,10 @@ msgctxt "DetailsBody"
 msgid "Close"
 msgstr "إغلاق"
 
+msgctxt "MatchPicker"
+msgid "Close"
+msgstr "إغلاق"
+
 msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "إغلاق"
@@ -1019,6 +1023,14 @@ msgstr "بلد الأسعار"
 msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "بلد الأسعار"
+
+msgctxt "CreditsPanel"
+msgid "Credits"
+msgstr "المصادر"
+
+msgctxt "TvShell"
+msgid "Credits"
+msgstr "المصادر"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place."
@@ -1324,6 +1336,10 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Store asks for no access to your account."
 msgstr "كل شيء يعمل دون تسجيل الدخول، لكن GitHub يسمح حينها بـ 60 طلبًا فقط في الساعة لشبكتك كلها، وقد تستنفدها بضع عمليات بحث. تسجيل الدخول يرفع الحد إلى 5,000. لا يطلب Crumpet Store أي وصول إلى حسابك."
 
+msgctxt "FactsPanel"
+msgid "Facts"
+msgstr "حقائق"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "العائلة"
@@ -1496,6 +1512,14 @@ msgctxt "TvShell"
 msgid "From its makers"
 msgstr "من صانعيه"
 
+msgctxt "CreditMark"
+msgid "From {0}: {1}. Open it there"
+msgstr "من {0}: {1}. افتحه هناك"
+
+msgctxt "DetailsBody"
+msgid "From {}"
+msgstr "من {}"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "من {}"
@@ -1645,6 +1669,14 @@ msgstr "كيف تعمل تطبيقات Windows"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "كيف يُبنى"
+
+msgctxt "FactsPanel"
+msgid "How it was found: {}"
+msgstr "كيف وُجد: {}"
+
+msgctxt "TvShell"
+msgid "How it was found: {}"
+msgstr "كيف وُجد: {}"
 
 msgctxt "VideoControls"
 msgid "How loud the video is"
@@ -2060,6 +2092,14 @@ msgctxt "TvShell"
 msgid "Log"
 msgstr "السجل"
 
+msgctxt "MatchPicker"
+msgid "Look"
+msgstr "عرض"
+
+msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "عرض {}"
+
 msgctxt "SettingsCards"
 msgid "Look for updates while Crumpet Store stays open"
 msgstr "البحث عن تحديثات ما دام Crumpet Store مفتوحًا"
@@ -2256,6 +2296,14 @@ msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "لا، لست كذلك"
 
+msgctxt "MatchPicker"
+msgid "None of these"
+msgstr "لا شيء من هذه"
+
+msgctxt "TvShell"
+msgid "None of these"
+msgstr "لا شيء من هذه"
+
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Store shows it first and asks, then lists it here to read again."
 msgstr "لا شيء بعد. عندما يقبل تثبيتٌ ترخيصًا نيابةً عنك (winget، أو برنامج Windows يُعَدّ عبر Proton)، يعرضه Crumpet Store أولًا ويسأل، ثم يُدرجه هنا لتقرأه مجددًا."
@@ -2311,6 +2359,14 @@ msgstr "لا يمكن لعبها هنا"
 msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "لا يُنصح به"
+
+msgctxt "FactsPanel"
+msgid "Not this one?"
+msgstr "ليس هذا؟"
+
+msgctxt "TvShell"
+msgid "Not this one?"
+msgstr "ليس هذا؟"
 
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
@@ -2588,11 +2644,19 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "افتح {}"
 
+msgctxt "CreditsPanel"
+msgid "Open {}"
+msgstr "افتح {}"
+
 msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "افتح {}"
 
 msgctxt "DetailsBody"
+msgid "Open {}"
+msgstr "افتح {}"
+
+msgctxt "FactLine"
 msgid "Open {}"
 msgstr "افتح {}"
 
@@ -2635,6 +2699,22 @@ msgstr "أو اكتب المسار الكامل لمجلد واضغط Enter"
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "أجهزة أخرى"
+
+msgctxt "FactsPanel"
+msgid "Other places know more than one thing by this name."
+msgstr "تعرف مواقع أخرى أكثر من شيء بهذا الاسم."
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name."
+msgstr "تعرف مواقع أخرى أكثر من شيء بهذا الاسم."
+
+msgctxt "MatchPicker"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "تعرف مواقع أخرى أكثر من شيء بهذا الاسم. ما تقوله الصفحة عنه يتبع اختيارك."
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "تعرف مواقع أخرى أكثر من شيء بهذا الاسم. ما تقوله الصفحة عنه يتبع اختيارك."
 
 msgctxt "TvShell"
 msgid "Other ways"
@@ -3015,6 +3095,10 @@ msgstr "اقرأ البقية"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "اقرأ بقية {}"
+
+msgctxt "CreditsPanel"
+msgid "Read {}"
+msgstr "اقرأ {}"
 
 msgctxt "DetailsBody"
 msgid "Read {}"
@@ -4531,6 +4615,14 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "أعلى وأسفل للتنقل في القائمة. موافق يغيّر الإعداد المحدد. يسار لقائمة الأقسام."
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK opens its page, Back closes."
+msgstr "للأعلى وللأسفل للاختيار. موافق يفتح صفحته، ورجوع يغلق."
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK says it is that one, Back closes."
+msgstr "للأعلى وللأسفل للاختيار. موافق يقول إنه هو، ورجوع يغلق."
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows that torrent, Back closes."
 msgstr "أعلى وأسفل للاختيار. OK يعرض ذلك التورنت، رجوع يغلق."
 
@@ -4982,6 +5074,18 @@ msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "من أين تحصل على {}"
 
+msgctxt "FactsPanel"
+msgid "Which of these is it?"
+msgstr "أيّ هذه هو؟"
+
+msgctxt "MatchPicker"
+msgid "Which of these is it?"
+msgstr "أيّ هذه هو؟"
+
+msgctxt "TvShell"
+msgid "Which of these is it?"
+msgstr "أيّ هذه هو؟"
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "تطبيقات Windows"
@@ -5221,6 +5325,14 @@ msgstr "من 5"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "مختار لهذا التلفاز"
+
+msgctxt "MatchPicker"
+msgid "shown now"
+msgstr "معروض الآن"
+
+msgctxt "TvShell"
+msgid "shown now"
+msgstr "معروض الآن"
 
 msgctxt "TvShell"
 msgid "space"

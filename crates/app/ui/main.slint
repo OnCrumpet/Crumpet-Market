@@ -3,7 +3,7 @@ import { Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow,
 import { DesktopShell } from "desktop.slint";
 import { MobileShell } from "mobile.slint";
 import { TvShell } from "tv.slint";
-import { BrowserPicker, GateOverlay, PictureOverlay, VideoOverlay } from "overlays.slint";
+import { BrowserPicker, GateOverlay, MatchPicker, PictureOverlay, VideoOverlay } from "overlays.slint";
 // Chinese, Japanese and Korean, for a system that has no font for them: Noto Sans CJK
 // (SIL Open Font License, see fonts/NotoSansCJK-LICENSE.txt), cut down to the
 // characters Crumpet Store's own text uses (scripts/cjk-font.py makes it again).
@@ -89,6 +89,13 @@ export component AppWindow inherits Window {
     // The browser a computer's web apps open in, to choose (a TV opens them in
     // Crumpet Browser).
     if effective != Shell.tv && Store.browser-picker-open : BrowserPicker {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+    }
+    // "Which of these is it?", from an app's About (the TV draws its own).
+    if effective != Shell.tv && Store.picker-open : MatchPicker {
         x: 0;
         y: 0;
         width: parent.width;

@@ -950,3 +950,75 @@ fn a_videos_controls_fade_while_it_plays_and_come_back_at_a_touch() {
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(3_500));
     assert!(!s.store().get_video_chrome());
 }
+
+/// What other places say of an app is shown under About, each fact with where it is
+/// from and every place once in Credits; matched only by its name, the page says so
+/// and offers "Which of these is it?", on a desk, a phone and a TV.
+#[test]
+fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
+    use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds};
+    use crumpet_fetch::meta::wikipedia::About;
+    use crumpet_fetch::meta::{Credit, Matched, Meta};
+    let credit = |source: &str, licence: &str, matched: Matched| Credit {
+        source: source.to_string(),
+        link: format!("https://example.org/{source}"),
+        licence: licence.to_string(),
+        licence_link: "https://example.org/licence".to_string(),
+        matched,
+        by: String::new(),
+    };
+    let found = Meta {
+        identity: Some(Identity {
+            item: "Q1".to_string(),
+            name: "Lumen".to_string(),
+            description: "image viewer".to_string(),
+            developers: vec!["Lumen Labs".to_string()],
+            publishers: vec!["Lumen Press".to_string()],
+            released: String::new(),
+            series: Vec::new(),
+            website: String::new(),
+            ratings: vec![AgeRating { board: "PEGI".to_string(), rating: "PEGI 3".to_string(), age: Some(3) }],
+            how_long_to_beat: String::new(),
+            ids: OtherIds::default(),
+            wikipedia: Default::default(),
+            game: false,
+            credit: credit("Wikidata", "CC0 1.0", Matched::NameAndDeveloper),
+        }),
+        about: Some(About {
+            text: "Lumen is an image viewer.".to_string(),
+            title: "Lumen".to_string(),
+            language: "en".to_string(),
+            credit: credit("Wikipedia", "CC BY-SA 4.0", Matched::Wikidata),
+        }),
+        ..Meta::default()
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
+        let facts: Vec<String> =
+            s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+        assert_eq!(facts, ["Publisher: Lumen Press", "PEGI: PEGI 3"], "{shell:?}");
+        let credits: Vec<String> = s.store().get_credits().iter().map(|c| c.source.to_string()).collect();
+        assert_eq!(credits, ["Wikipedia", "Wikidata"], "{shell:?}");
+        assert_eq!(s.store().get_matched_by(), "By its name and developer", "{shell:?}");
+        assert_eq!(s.store().get_match_choices().row_count(), 1, "{shell:?}: the one shown, to say it is not");
+        if shell == Shell::Tv {
+            continue;
+        }
+        // (A phone's tab row slides; About is out of sight beyond its edge.)
+        if shell == Shell::Desktop {
+            s.activate("About");
+            assert!(s.has("Publisher: Lumen Press"), "{shell:?}");
+            assert!(s.has("From Wikidata: By its name and developer. Open it there"), "{shell:?}");
+            assert!(s.has("Open Wikipedia") && s.has("Read CC BY-SA 4.0"), "{shell:?}: the credits");
+            s.activate("Not this one?");
+        } else {
+            s.store().set_picker_open(true);
+        }
+        assert!(s.store().get_picker_open(), "{shell:?}");
+        assert!(s.has("Lumen, image viewer, shown now") && s.has("None of these"), "{shell:?}");
+        s.activate("None of these");
+        assert!(!s.store().get_picker_open(), "{shell:?}: said, it closes");
+    }
+}

@@ -832,6 +832,10 @@ msgctxt "DetailsBody"
 msgid "Close"
 msgstr "Закрыть"
 
+msgctxt "MatchPicker"
+msgid "Close"
+msgstr "Закрыть"
+
 msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "Закрыть"
@@ -1019,6 +1023,14 @@ msgstr "Страна для цен"
 msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "Страна для цен"
+
+msgctxt "CreditsPanel"
+msgid "Credits"
+msgstr "Источники"
+
+msgctxt "TvShell"
+msgid "Credits"
+msgstr "Источники"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place."
@@ -1324,6 +1336,10 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Store asks for no access to your account."
 msgstr "Всё работает и без входа, но тогда GitHub разрешает лишь 60 запросов в час на всю вашу сеть, а их могут исчерпать несколько поисков. После входа лимит вырастет до 5000. Crumpet Store не просит доступа к вашему аккаунту."
 
+msgctxt "FactsPanel"
+msgid "Facts"
+msgstr "Факты"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "Семья"
@@ -1496,6 +1512,14 @@ msgctxt "TvShell"
 msgid "From its makers"
 msgstr "От авторов"
 
+msgctxt "CreditMark"
+msgid "From {0}: {1}. Open it there"
+msgstr "Из {0}: {1}. Открыть там"
+
+msgctxt "DetailsBody"
+msgid "From {}"
+msgstr "Из {}"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "Из {}"
@@ -1642,6 +1666,14 @@ msgstr "Как запускаются приложения Windows"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "Как оно собирается"
+
+msgctxt "FactsPanel"
+msgid "How it was found: {}"
+msgstr "Как найдено: {}"
+
+msgctxt "TvShell"
+msgid "How it was found: {}"
+msgstr "Как найдено: {}"
 
 msgctxt "VideoControls"
 msgid "How loud the video is"
@@ -2054,6 +2086,14 @@ msgctxt "TvShell"
 msgid "Log"
 msgstr "Журнал"
 
+msgctxt "MatchPicker"
+msgid "Look"
+msgstr "Посмотреть"
+
+msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "Посмотреть {}"
+
 msgctxt "SettingsCards"
 msgid "Look for updates while Crumpet Store stays open"
 msgstr "Искать обновления, пока Crumpet Store открыт"
@@ -2250,6 +2290,14 @@ msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "Нет"
 
+msgctxt "MatchPicker"
+msgid "None of these"
+msgstr "Ничего из этого"
+
+msgctxt "TvShell"
+msgid "None of these"
+msgstr "Ничего из этого"
+
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Store shows it first and asks, then lists it here to read again."
 msgstr "Пока нет. Когда установка принимает лицензию за вас (winget или программа Windows, настроенная через Proton), Crumpet Store сначала показывает её и спрашивает, а затем перечисляет здесь, чтобы её можно было перечитать."
@@ -2305,6 +2353,14 @@ msgstr "Здесь не запустится"
 msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "Не рекомендует"
+
+msgctxt "FactsPanel"
+msgid "Not this one?"
+msgstr "Не то?"
+
+msgctxt "TvShell"
+msgid "Not this one?"
+msgstr "Не то?"
 
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
@@ -2582,11 +2638,19 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
 
+msgctxt "CreditsPanel"
+msgid "Open {}"
+msgstr "Открыть {}"
+
 msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "Открыть {}"
 
 msgctxt "DetailsBody"
+msgid "Open {}"
+msgstr "Открыть {}"
+
+msgctxt "FactLine"
 msgid "Open {}"
 msgstr "Открыть {}"
 
@@ -2629,6 +2693,22 @@ msgstr "Или введите полный путь к папке и нажми�
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "Другие устройства"
+
+msgctxt "FactsPanel"
+msgid "Other places know more than one thing by this name."
+msgstr "Другие сайты знают под этим названием больше одного."
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name."
+msgstr "Другие сайты знают под этим названием больше одного."
+
+msgctxt "MatchPicker"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "Другие сайты знают под этим названием больше одного. То, что страница скажет о нём, зависит от вашего выбора."
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "Другие сайты знают под этим названием больше одного. То, что страница скажет о нём, зависит от вашего выбора."
 
 msgctxt "TvShell"
 msgid "Other ways"
@@ -3009,6 +3089,10 @@ msgstr "Читать дальше"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "Читать дальше: {}"
+
+msgctxt "CreditsPanel"
+msgid "Read {}"
+msgstr "Прочитать: {}"
 
 msgctxt "DetailsBody"
 msgid "Read {}"
@@ -4522,6 +4606,14 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "Вверх и Вниз перемещают по списку. OK меняет выделенную настройку. Влево — список разделов."
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK opens its page, Back closes."
+msgstr "Вверх и вниз — выбрать. OK открывает страницу, «Назад» закрывает."
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK says it is that one, Back closes."
+msgstr "Вверх и вниз — выбрать. OK говорит, что это оно, «Назад» закрывает."
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows that torrent, Back closes."
 msgstr "Вверх и вниз — выбрать. OK показывает этот торрент, Назад закрывает."
 
@@ -4973,6 +5065,18 @@ msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "Где получить {}"
 
+msgctxt "FactsPanel"
+msgid "Which of these is it?"
+msgstr "Что из этого?"
+
+msgctxt "MatchPicker"
+msgid "Which of these is it?"
+msgstr "Что из этого?"
+
+msgctxt "TvShell"
+msgid "Which of these is it?"
+msgstr "Что из этого?"
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "Приложения Windows"
@@ -5212,6 +5316,14 @@ msgstr "из 5"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "выбрано для этого телевизора"
+
+msgctxt "MatchPicker"
+msgid "shown now"
+msgstr "показано сейчас"
+
+msgctxt "TvShell"
+msgid "shown now"
+msgstr "показано сейчас"
 
 msgctxt "TvShell"
 msgid "space"

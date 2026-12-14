@@ -832,6 +832,10 @@ msgctxt "DetailsBody"
 msgid "Close"
 msgstr "बंद करें"
 
+msgctxt "MatchPicker"
+msgid "Close"
+msgstr "बंद करें"
+
 msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "बंद करें"
@@ -1019,6 +1023,14 @@ msgstr "कीमतों के लिए देश"
 msgctxt "TvShell"
 msgid "Country for prices"
 msgstr "कीमतों के लिए देश"
+
+msgctxt "CreditsPanel"
+msgid "Credits"
+msgstr "श्रेय"
+
+msgctxt "TvShell"
+msgid "Credits"
+msgstr "श्रेय"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place."
@@ -1324,6 +1336,10 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Store asks for no access to your account."
 msgstr "साइन इन किए बिना भी सब कुछ चलता है, पर तब GitHub आपके पूरे नेटवर्क के लिए घंटे में सिर्फ़ 60 अनुरोध देता है, जो कुछ ही खोजों में खत्म हो सकते हैं। साइन इन करने पर यह 5,000 हो जाता है। Crumpet Store आपके खाते की कोई पहुँच नहीं माँगता।"
 
+msgctxt "FactsPanel"
+msgid "Facts"
+msgstr "तथ्य"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "परिवार"
@@ -1496,6 +1512,14 @@ msgctxt "TvShell"
 msgid "From its makers"
 msgstr "इसके निर्माताओं की ओर से"
 
+msgctxt "CreditMark"
+msgid "From {0}: {1}. Open it there"
+msgstr "{0} से: {1}. वहाँ खोलें"
+
+msgctxt "DetailsBody"
+msgid "From {}"
+msgstr "{} से"
+
 msgctxt "SourceTabs"
 msgid "From {}"
 msgstr "{} से"
@@ -1641,6 +1665,14 @@ msgstr "Windows ऐप कैसे चलते हैं"
 msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "यह कैसे बनता है"
+
+msgctxt "FactsPanel"
+msgid "How it was found: {}"
+msgstr "कैसे मिला: {}"
+
+msgctxt "TvShell"
+msgid "How it was found: {}"
+msgstr "कैसे मिला: {}"
 
 msgctxt "VideoControls"
 msgid "How loud the video is"
@@ -2052,6 +2084,14 @@ msgctxt "TvShell"
 msgid "Log"
 msgstr "लॉग"
 
+msgctxt "MatchPicker"
+msgid "Look"
+msgstr "देखें"
+
+msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "{} देखें"
+
 msgctxt "SettingsCards"
 msgid "Look for updates while Crumpet Store stays open"
 msgstr "Crumpet Store खुला रहने तक अपडेट खोजें"
@@ -2248,6 +2288,14 @@ msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "नहीं"
 
+msgctxt "MatchPicker"
+msgid "None of these"
+msgstr "इनमें से कोई नहीं"
+
+msgctxt "TvShell"
+msgid "None of these"
+msgstr "इनमें से कोई नहीं"
+
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Store shows it first and asks, then lists it here to read again."
 msgstr "अभी कोई नहीं। जब कोई इंस्टॉल आपकी ओर से लाइसेंस स्वीकार करता है (winget, या Proton के ज़रिए सेट किया गया Windows प्रोग्राम), तो Crumpet Store पहले उसे दिखाकर पूछता है, फिर दोबारा पढ़ने के लिए उसे यहाँ सूचीबद्ध करता है।"
@@ -2303,6 +2351,14 @@ msgstr "यहाँ खेला नहीं जा सकता"
 msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "अनुशंसित नहीं"
+
+msgctxt "FactsPanel"
+msgid "Not this one?"
+msgstr "यह नहीं?"
+
+msgctxt "TvShell"
+msgid "Not this one?"
+msgstr "यह नहीं?"
 
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
@@ -2580,11 +2636,19 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
 
+msgctxt "CreditsPanel"
+msgid "Open {}"
+msgstr "{} खोलें"
+
 msgctxt "DetailRow"
 msgid "Open {}"
 msgstr "{} खोलें"
 
 msgctxt "DetailsBody"
+msgid "Open {}"
+msgstr "{} खोलें"
+
+msgctxt "FactLine"
 msgid "Open {}"
 msgstr "{} खोलें"
 
@@ -2627,6 +2691,22 @@ msgstr "या फ़ोल्डर का पूरा पाथ लिखे�
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "दूसरे डिवाइस"
+
+msgctxt "FactsPanel"
+msgid "Other places know more than one thing by this name."
+msgstr "दूसरी जगहें इस नाम से एक से ज़्यादा चीज़ें जानती हैं।"
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name."
+msgstr "दूसरी जगहें इस नाम से एक से ज़्यादा चीज़ें जानती हैं।"
+
+msgctxt "MatchPicker"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "दूसरी जगहें इस नाम से एक से ज़्यादा चीज़ें जानती हैं। पेज इसके बारे में जो कहता है वह आपकी पसंद से तय होता है।"
+
+msgctxt "TvShell"
+msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
+msgstr "दूसरी जगहें इस नाम से एक से ज़्यादा चीज़ें जानती हैं। पेज इसके बारे में जो कहता है वह आपकी पसंद से तय होता है।"
 
 msgctxt "TvShell"
 msgid "Other ways"
@@ -3007,6 +3087,10 @@ msgstr "बाक़ी पढ़ें"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "{} का बाक़ी हिस्सा पढ़ें"
+
+msgctxt "CreditsPanel"
+msgid "Read {}"
+msgstr "{} पढ़ें"
 
 msgctxt "DetailsBody"
 msgid "Read {}"
@@ -4519,6 +4603,14 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "ऊपर और नीचे से सूची में चलें। OK हाइलाइट की गई सेटिंग बदलता है। बायाँ अनुभागों की सूची है।"
 
 msgctxt "TvShell"
+msgid "Up and Down to choose. OK opens its page, Back closes."
+msgstr "चुनने के लिए ऊपर और नीचे। OK उसका पेज खोलता है, Back बंद करता है।"
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK says it is that one, Back closes."
+msgstr "चुनने के लिए ऊपर और नीचे। OK बताता है कि यही है, Back बंद करता है।"
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows that torrent, Back closes."
 msgstr "चुनने के लिए ऊपर और नीचे। OK वह टोरेंट दिखाता है, वापस बंद करता है।"
 
@@ -4970,6 +5062,18 @@ msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{} कहाँ से लें"
 
+msgctxt "FactsPanel"
+msgid "Which of these is it?"
+msgstr "इनमें से यह कौन-सा है?"
+
+msgctxt "MatchPicker"
+msgid "Which of these is it?"
+msgstr "इनमें से यह कौन-सा है?"
+
+msgctxt "TvShell"
+msgid "Which of these is it?"
+msgstr "इनमें से यह कौन-सा है?"
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "Windows ऐप"
@@ -5209,6 +5313,14 @@ msgstr "5 में से"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "इस टीवी के लिए चुना गया"
+
+msgctxt "MatchPicker"
+msgid "shown now"
+msgstr "अभी दिखाया गया"
+
+msgctxt "TvShell"
+msgid "shown now"
+msgstr "अभी दिखाया गया"
 
 msgctxt "TvShell"
 msgid "space"

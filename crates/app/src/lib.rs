@@ -49,6 +49,7 @@ mod wiring;
 
 // What the pages show.
 mod achievements;
+mod borrowed;
 mod cards;
 mod details;
 mod device;
@@ -570,6 +571,9 @@ pub struct App {
     /// The torrents joined to an app whose page was opened by itself, not from a
     /// search, by its id: asked once each (see `find_page_torrents`).
     page_torrents: Mutex<HashMap<String, Vec<AppSummary>>>,
+    /// The app "Which of these is it?" is about, and the Wikidata items behind its
+    /// choices, in their order (see `borrowed::choose_match`).
+    match_items: Mutex<(String, Vec<String>)>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,
