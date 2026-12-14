@@ -626,6 +626,16 @@ export component SettingsCards inherits Rectangle {
             }
 
             if Store.settings-section == 2 : SettingsCard {
+                title: @tr("Best here");
+                ToggleRow {
+                    title: @tr("Always pick the lowest price");
+                    about: SettingsWords.lowest-price;
+                    checked: Store.lowest-price;
+                    toggled(on) => { Store.set-lowest-price(on); }
+                }
+            }
+
+            if Store.settings-section == 2 : SettingsCard {
                 title: @tr("Country for prices");
                 property <int> per-row: compact ? (root.width < 450px ? 2 : 3) : 6;
                 Text { text: SettingsWords.country; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }

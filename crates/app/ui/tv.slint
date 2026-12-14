@@ -1379,7 +1379,9 @@ export component TvShell inherits Rectangle {
     property <int> r-recs: root.r-arch + 1 + root.c-arch2;
     property <int> all-row: root.r-recs + 1;
     property <int> r-pre: root.all-row + 1;
-    property <int> country-row: root.r-pre + 1;
+    // Best here: the lowest price, or the safest (as on a desk, before the country).
+    property <int> r-cheap: root.r-pre + 1;
+    property <int> country-row: root.r-cheap + 1;
     // Privacy.
     property <int> r-ratings: root.country-row + 1;
     // Whether trailers play here, with Cisco's OpenH264.
@@ -3033,6 +3035,8 @@ export component TvShell inherits Rectangle {
                         Store.set-check-on-start(!Store.check-updates-on-start);
                     } else if (root.sys-row == root.r-pre) {
                         Store.set-prereleases(!Store.include-prereleases);
+                    } else if (root.sys-row == root.r-cheap) {
+                        Store.set-lowest-price(!Store.lowest-price);
                     } else if (root.sys-row == root.r-desk) {
                         Store.set-interface(1);
                     } else if (root.sys-row == root.r-recs) {
@@ -4420,6 +4424,14 @@ export component TvShell inherits Rectangle {
                         on: Store.include-prereleases;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-pre;
                         clicked => { Store.set-prereleases(!Store.include-prereleases); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Best here: always pick the lowest price");
+                        explain: SettingsWords.lowest-price;
+                        on: Store.lowest-price;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-cheap;
+                        clicked => { Store.set-lowest-price(!Store.lowest-price); }
                     }
                     Text { text: @tr("Country for prices"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
                     TvSetting {

@@ -336,6 +336,10 @@ msgctxt "TvShell"
 msgid "Always"
 msgstr "常に"
 
+msgctxt "SettingsCards"
+msgid "Always pick the lowest price"
+msgstr "常に最も安い価格を選ぶ"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{} 用のアドオンです。本体がなければ役に立ちません。"
@@ -343,6 +347,10 @@ msgstr "{} 用のアドオンです。本体がなければ役に立ちません
 msgctxt "TvShell"
 msgid "An add-on for {}. It needs that game to be of any use."
 msgstr "{} の追加コンテンツです。利用にはそのゲームが必要です。"
+
+msgctxt "SettingsWords"
+msgid "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system."
+msgstr "複数の場所から入手できるアプリは、そのうち 1 つを「ここで最適」と示します。通常は安全のために最も多くのことをしている場所で、同等なら安い方です。これをオンにすると、このデバイスで動くものの中で最も安い場所になります。すでに持っている、またはインストールした場所は引き続き最優先で、Windows 版がこのシステム向けの版より先になることはありません。"
 
 msgctxt "DetailsBody"
 msgid "And {} more in the folder."
@@ -492,6 +500,10 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "このデバイスに最適"
 
+msgctxt "SettingsCards"
+msgid "Best here"
+msgstr "ここで最適"
+
 msgctxt "SourceTabs"
 msgid "Best here"
 msgstr "ここで最適"
@@ -499,6 +511,10 @@ msgstr "ここで最適"
 msgctxt "TvShell"
 msgid "Best here"
 msgstr "ここで最適"
+
+msgctxt "TvShell"
+msgid "Best here: always pick the lowest price"
+msgstr "ここで最適：常に最も安い価格を選ぶ"
 
 msgctxt "ResultOrder"
 msgid "Best match"

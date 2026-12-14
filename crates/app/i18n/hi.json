@@ -2875,5 +2875,9 @@
  "Reviewed before it is listed": "सूची में आने से पहले जाँचा जाता है",
  "Reviewed, and updated with your system": "जाँचा हुआ, और आपके सिस्टम के साथ अपडेट होता है",
  "Yours here": "यहाँ आपका है",
- "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "यह स्रोत सबसे पहले दिखाया गया है क्योंकि यह आपकी सुरक्षा के लिए ज़्यादा करता है: यह अपनी सूची की जाँच करता है, ऐप्स को सैंडबॉक्स में रखता है, या आपके सिस्टम के साथ अपडेट होता है। खोज में कोई दूसरा ऊपर था।"
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "यह स्रोत सबसे पहले दिखाया गया है क्योंकि यह आपकी सुरक्षा के लिए ज़्यादा करता है: यह अपनी सूची की जाँच करता है, ऐप्स को सैंडबॉक्स में रखता है, या आपके सिस्टम के साथ अपडेट होता है। खोज में कोई दूसरा ऊपर था।",
+ "Always pick the lowest price": "हमेशा सबसे कम दाम चुनें",
+ "Best here: always pick the lowest price": "यहाँ सबसे अच्छा: हमेशा सबसे कम दाम चुनें",
+ "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.": "जो ऐप एक से ज़्यादा जगह से मिलता है, उनमें से एक को यहाँ सबसे अच्छा बताया जाता है: आमतौर पर वह जो आपकी सुरक्षा के लिए सबसे ज़्यादा करता है, और दो बराबर हों तो सस्ता वाला। इसे चालू करने पर, यह इस डिवाइस पर चलने वालों में सबसे सस्ता होता है। जहाँ यह पहले से आपका है या जहाँ से इंस्टॉल किया, वह अब भी पहले आता है, और Windows संस्करण कभी इस सिस्टम के लिए बने संस्करण से पहले नहीं आता।",
+ "The lowest price": "सबसे कम दाम"
 }

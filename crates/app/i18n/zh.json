@@ -2832,5 +2832,9 @@
  "Reviewed before it is listed": "上架前经过审核",
  "Reviewed, and updated with your system": "已审核，并随系统更新",
  "Yours here": "在这里归你所有",
- "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "这个来源排在最前，因为它更能保护你：它会审核所列内容、把应用放在沙盒中，或随系统一起更新。另一个来源在搜索中排得更靠前。"
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "这个来源排在最前，因为它更能保护你：它会审核所列内容、把应用放在沙盒中，或随系统一起更新。另一个来源在搜索中排得更靠前。",
+ "Always pick the lowest price": "总是选择最低价格",
+ "Best here: always pick the lowest price": "此处最佳：总是选择最低价格",
+ "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.": "一个应用来自多个地方时，会把其中一个标为“此处最佳”：通常是最能保护你安全的那个，两个相当时选更便宜的。开启后，它是能在此设备上运行的来源中最便宜的。你已拥有或已从中安装的来源仍然排在最前，Windows 版本也永远不会排在为此系统制作的版本之前。",
+ "The lowest price": "最低价格"
 }

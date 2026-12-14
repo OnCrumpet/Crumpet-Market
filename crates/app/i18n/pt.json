@@ -2875,5 +2875,9 @@
  "Reviewed before it is listed": "Revisto antes de ser listado",
  "Reviewed, and updated with your system": "Revisto e atualizado com o seu sistema",
  "Yours here": "Aqui é seu",
- "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "Esta fonte aparece primeiro porque faz mais pela sua segurança: revê o que disponibiliza, isola as apps ou é atualizada com o seu sistema. Outra surgiu mais acima na pesquisa."
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "Esta fonte aparece primeiro porque faz mais pela sua segurança: revê o que disponibiliza, isola as apps ou é atualizada com o seu sistema. Outra surgiu mais acima na pesquisa.",
+ "Always pick the lowest price": "Escolher sempre o preço mais baixo",
+ "Best here: always pick the lowest price": "A melhor aqui: escolher sempre o preço mais baixo",
+ "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.": "Uma app que vem de mais de um sítio marca um deles como A melhor aqui: normalmente o que mais faz pela sua segurança e, entre dois iguais, o mais barato. Com isto ligado, é o mais barato dos que funcionam neste dispositivo. Um onde já a tem ou de onde a instalou continua em primeiro, e uma versão para Windows nunca vem antes de uma feita para este sistema.",
+ "The lowest price": "O preço mais baixo"
 }

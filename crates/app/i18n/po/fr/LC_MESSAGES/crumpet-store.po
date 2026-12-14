@@ -336,6 +336,10 @@ msgctxt "TvShell"
 msgid "Always"
 msgstr "Toujours"
 
+msgctxt "SettingsCards"
+msgid "Always pick the lowest price"
+msgstr "Toujours choisir le prix le plus bas"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "Un module complémentaire pour {}. Il ne sert à rien sans elle."
@@ -343,6 +347,10 @@ msgstr "Un module complémentaire pour {}. Il ne sert à rien sans elle."
 msgctxt "TvShell"
 msgid "An add-on for {}. It needs that game to be of any use."
 msgstr "Une extension pour {}. Elle nécessite ce jeu pour servir à quelque chose."
+
+msgctxt "SettingsWords"
+msgid "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system."
+msgstr "Une app proposée à plusieurs endroits en marque un comme La meilleure ici : d'habitude celui qui protège le mieux, le moins cher de deux équivalents. Avec ceci activé, c'est le moins cher de ceux qui fonctionnent sur cet appareil. Celui où vous la possédez déjà ou d'où vous l'avez installée passe toujours en premier, et une version Windows ne passe jamais avant une version faite pour ce système."
 
 msgctxt "DetailsBody"
 msgid "And {} more in the folder."
@@ -492,6 +500,10 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "Idéal pour cet appareil"
 
+msgctxt "SettingsCards"
+msgid "Best here"
+msgstr "La meilleure ici"
+
 msgctxt "SourceTabs"
 msgid "Best here"
 msgstr "La meilleure ici"
@@ -499,6 +511,10 @@ msgstr "La meilleure ici"
 msgctxt "TvShell"
 msgid "Best here"
 msgstr "La meilleure ici"
+
+msgctxt "TvShell"
+msgid "Best here: always pick the lowest price"
+msgstr "La meilleure ici : toujours choisir le prix le plus bas"
 
 msgctxt "ResultOrder"
 msgid "Best match"

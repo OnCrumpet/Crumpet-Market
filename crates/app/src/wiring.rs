@@ -630,6 +630,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
         app.refresh_settings(ui);
     });
+    on!(on_set_lowest_price, |app, ui, on| {
+        app.update_state(ui, |state| state.settings.best_lowest_price = on);
+        app.refresh_settings(ui);
+        // (The page open now says it at once.)
+        app.show_source_tabs(&ui.global::<Store>());
+    });
     on!(on_set_prereleases, |app, ui, enabled| {
         app.update_state(ui, |state| state.settings.include_prereleases = enabled);
         app.rebuild_catalog();

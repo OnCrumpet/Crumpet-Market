@@ -2918,5 +2918,9 @@
  "Reviewed before it is listed": "Проверяется перед публикацией",
  "Reviewed, and updated with your system": "Проверено и обновляется вместе с системой",
  "Yours here": "Здесь оно ваше",
- "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "Этот источник показан первым, потому что он лучше бережёт вас: проверяет то, что предлагает, держит приложения в песочнице или обновляется вместе с системой. Другой стоял выше в поиске."
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "Этот источник показан первым, потому что он лучше бережёт вас: проверяет то, что предлагает, держит приложения в песочнице или обновляется вместе с системой. Другой стоял выше в поиске.",
+ "Always pick the lowest price": "Всегда выбирать самую низкую цену",
+ "Best here: always pick the lowest price": "Лучшее здесь: всегда выбирать самую низкую цену",
+ "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.": "Если приложение есть в нескольких местах, одно из них отмечено как «Лучшее здесь»: обычно то, что больше всего делает для вашей безопасности, а из двух равных — более дешёвое. Если это включено, это самое дешёвое из тех, что работают на этом устройстве. То, где оно у вас уже есть или откуда установлено, по-прежнему идёт первым, а версия для Windows никогда не идёт раньше версии, сделанной для этой системы.",
+ "The lowest price": "Самая низкая цена"
 }

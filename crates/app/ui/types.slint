@@ -1100,6 +1100,8 @@ export global Store {
     // --- settings ---------------------------------------------------------------
     in property <int> theme-mode;
     in property <bool> include-prereleases;
+    // "Best here" is the cheapest source that works here.
+    in property <bool> lowest-price;
     in property <bool> show-ratings;
     // Trailers play in Crumpet Store's own window, with Cisco's OpenH264 (not on Android, where
     // another player always has them), and whether that is switched on.
@@ -1397,6 +1399,7 @@ export global Store {
     // Look again at which browsers are here (when the choice is opened).
     callback look-at-browsers();
     callback set-prereleases(bool);
+    callback set-lowest-price(bool);
     callback set-ratings(bool);
     callback set-openh264(bool);
     // Crumpet Store's licence and the notices it owes, opened as a file.

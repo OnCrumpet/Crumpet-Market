@@ -28,6 +28,9 @@ pub struct Settings {
     pub recipe_votes: Vec<String>,
     /// Offer pre-releases (betas, release candidates) as if they were stable.
     pub include_prereleases: bool,
+    /// "Best here" is the cheapest of an app's sources that work here, not the one
+    /// that does most to keep the person safe (see `crumpet_fetch::safety::best_here`).
+    pub best_lowest_price: bool,
     /// Which torrent client torrents go to: empty for Crumpet Store's own (where it has
     /// one: not on Android), `system` for whichever program the device opens
     /// magnet links with, or `qbittorrent` for the person's qBittorrent, at the

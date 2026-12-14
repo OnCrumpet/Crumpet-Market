@@ -2832,5 +2832,9 @@
  "Reviewed before it is listed": "올리기 전에 검토됨",
  "Reviewed, and updated with your system": "검토되고 시스템과 함께 업데이트됨",
  "Yours here": "여기서 보유 중",
- "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "이 출처가 먼저 표시되는 이유는 더 안전하기 때문입니다: 올리는 것을 검토하고, 앱을 샌드박스에서 실행하거나, 시스템과 함께 업데이트됩니다. 검색에서는 다른 출처가 더 위에 있었습니다."
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "이 출처가 먼저 표시되는 이유는 더 안전하기 때문입니다: 올리는 것을 검토하고, 앱을 샌드박스에서 실행하거나, 시스템과 함께 업데이트됩니다. 검색에서는 다른 출처가 더 위에 있었습니다.",
+ "Always pick the lowest price": "항상 가장 낮은 가격 선택",
+ "Best here: always pick the lowest price": "여기서 최적: 항상 가장 낮은 가격 선택",
+ "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.": "여러 곳에서 받을 수 있는 앱은 그중 하나를 여기서 최적으로 표시합니다. 보통 안전을 위해 가장 많은 일을 하는 곳이며, 비슷하면 더 싼 곳입니다. 이 설정을 켜면 이 기기에서 작동하는 곳 중 가장 싼 곳이 됩니다. 이미 가지고 있거나 설치한 곳이 여전히 먼저이며, Windows 버전이 이 시스템용 버전보다 앞서지는 않습니다.",
+ "The lowest price": "가장 낮은 가격"
 }

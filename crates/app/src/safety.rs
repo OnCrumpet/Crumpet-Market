@@ -595,25 +595,41 @@ impl App {
                 && !unusable.contains(&id.to_lowercase())
         };
         // Which source is really best for this device, whichever the page is on (it
-        // opens on the one the person chose): the one the app is installed from, then
-        // the one they own it at; then one that reviews what it lists and keeps it in a
-        // sandbox, then one that reviews it; then one the system's own updates keep up
-        // to date; then what a search said (installs it for you, Crumpet Store's pick);
-        // never a Windows version through Proton where another is made for here, nor
-        // one with nothing for this device. Ties go to the one found first. Each by
-        // what its Safety facts say of it (see `safety::of_source`).
-        let best_reason = |id: &str| -> Option<(i32, &'static str)> {
-            let parsed = AppId::parse(id)?;
-            let kind = parsed.source;
-            if unusable.contains(&id.to_lowercase()) {
-                return None;
+        // opens on the one the person chose), as Fetch decides it (see
+        // `safety::best_here`): the one the app is installed from, then the one they
+        // own it at; then the one that does most to keep them safe, the cheaper
+        // between two alike; or, where they asked for it, the cheapest of those that
+        // work here. Never a Windows version through Proton where another is made for
+        // here, nor one with nothing for this device.
+        let lowest_price = self.state.lock().unwrap().settings.best_lowest_price;
+        let candidates: Vec<safety::Candidate> = sources
+            .iter()
+            .map(|source| {
+                let id = source.id.to_string();
+                let parsed = AppId::parse(&id);
+                let kind = parsed.as_ref().map(|id| id.source);
+                safety::Candidate {
+                    kind,
+                    installed: self.state.lock().unwrap().installed(&id).is_some(),
+                    owned: parsed.as_ref().is_some_and(|id| self.owns(id)),
+                    unusable: unusable.contains(&id.to_lowercase()),
+                    through_proton: !native(&id) && through_proton(kind),
+                    picked: picks.contains_key(&id),
+                    price: kept.get(&id.to_lowercase()).map(|(price, _)| price.clone()).unwrap_or_default(),
+                }
+            })
+            .collect();
+        // Why, in the few words a tab has room for.
+        let reason = |at: usize, because: safety::BestBecause| -> &'static str {
+            use safety::BestBecause as B;
+            match because {
+                B::Installed => return "Installed from here",
+                B::Owned => return "Yours here",
+                B::LowestPrice => return "The lowest price",
+                B::Merit => {}
             }
-            if self.state.lock().unwrap().installed(id).is_some() {
-                return Some((10_000, "Installed from here"));
-            }
-            if self.owns(&parsed) {
-                return Some((9_000, "Yours here"));
-            }
+            let id = sources[at].id.to_string();
+            let Some(kind) = AppId::parse(&id).map(|id| id.source) else { return "" };
             let facts = safety::of_source(kind, &system);
             let good = |about: About| facts.iter().any(|fact| fact.about == about && fact.mark == Mark::Good);
             let (reviewed, sandboxed) = (good(About::Review), good(About::Access));
@@ -628,10 +644,7 @@ impl App {
                     | SourceKind::MacAppStore
                     | SourceKind::GooglePlay
             );
-            // (By the same measure as decides which source leads wherever an app is
-            // shown once for all of them: see `safety::merit`.)
-            let mut score = safety::merit(kind);
-            let mut why = if reviewed && sandboxed {
+            if reviewed && sandboxed {
                 "Reviewed and sandboxed"
             } else if reviewed && with_system {
                 "Reviewed, and updated with your system"
@@ -639,38 +652,14 @@ impl App {
                 "Reviewed before it is listed"
             } else if sandboxed {
                 "Kept apart from your files"
+            } else if let Some(said) = picks.get(&id) {
+                short(said)
             } else {
-                ""
-            };
-            if good(About::Updates) {
-                score += 10;
+                "The closest match, and the most used"
             }
-            let picked = picks.get(id).map(|said| short(said));
-            if let Some(said) = picked {
-                score += 20;
-                if why.is_empty() {
-                    why = said;
-                }
-            }
-            if !native(id) && through_proton(Some(kind)) {
-                score -= 300;
-            }
-            if why.is_empty() {
-                why = "The closest match, and the most used";
-            }
-            Some((score, why))
         };
-        let best: Option<(String, &'static str)> = {
-            let mut scored: Vec<(i32, usize, String, &'static str)> = sources
-                .iter()
-                .enumerate()
-                .filter_map(|(n, source)| {
-                    best_reason(&source.id).map(|(score, why)| (score, n, source.id.to_string(), why))
-                })
-                .collect();
-            scored.sort_by_key(|(score, n, ..)| (-score, *n));
-            scored.into_iter().next().map(|(_, _, id, why)| (id, why))
-        };
+        let best: Option<(String, &'static str)> = safety::best_here(&candidates, lowest_price)
+            .map(|(at, because)| (sources[at].id.to_string(), reason(at, because)));
         let mut tabs: Vec<(u8, crate::SourceTab)> = sources
             .iter()
             .map(|source| {

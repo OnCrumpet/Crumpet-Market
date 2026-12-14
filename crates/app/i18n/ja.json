@@ -2832,5 +2832,9 @@
  "Reviewed before it is listed": "掲載前に審査",
  "Reviewed, and updated with your system": "審査済みで、システムと一緒に更新",
  "Yours here": "ここで所有",
- "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "この入手元が最初に表示されるのは、より安全だからです：掲載するものを審査し、アプリをサンドボックスで動かすか、システムと一緒に更新されます。検索では別の入手元が上位でした。"
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "この入手元が最初に表示されるのは、より安全だからです：掲載するものを審査し、アプリをサンドボックスで動かすか、システムと一緒に更新されます。検索では別の入手元が上位でした。",
+ "Always pick the lowest price": "常に最も安い価格を選ぶ",
+ "Best here: always pick the lowest price": "ここで最適：常に最も安い価格を選ぶ",
+ "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.": "複数の場所から入手できるアプリは、そのうち 1 つを「ここで最適」と示します。通常は安全のために最も多くのことをしている場所で、同等なら安い方です。これをオンにすると、このデバイスで動くものの中で最も安い場所になります。すでに持っている、またはインストールした場所は引き続き最優先で、Windows 版がこのシステム向けの版より先になることはありません。",
+ "The lowest price": "最も安い価格"
 }

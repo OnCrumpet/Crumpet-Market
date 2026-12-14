@@ -3047,5 +3047,9 @@
  "Reviewed before it is listed": "تتم مراجعته قبل إدراجه",
  "Reviewed, and updated with your system": "تمت مراجعته، ويُحدَّث مع نظامك",
  "Yours here": "ملكك هنا",
- "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "يظهر هذا المصدر أولًا لأنه يحميك أكثر: يراجع ما يدرجه، أو يعزل التطبيقات، أو يُحدَّث مع نظامك. جاء مصدر آخر أعلى في البحث."
+ "This source is shown first because it does more to keep you safe: it reviews what it lists, keeps apps in a sandbox, or is updated with your system. Another came higher in the search.": "يظهر هذا المصدر أولًا لأنه يحميك أكثر: يراجع ما يدرجه، أو يعزل التطبيقات، أو يُحدَّث مع نظامك. جاء مصدر آخر أعلى في البحث.",
+ "Always pick the lowest price": "اختر دائمًا أقل سعر",
+ "Best here: always pick the lowest price": "الأفضل هنا: اختر دائمًا أقل سعر",
+ "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.": "التطبيق المتوفر في أكثر من مكان يُعلِّم أحدها بأنه الأفضل هنا: عادةً الذي يفعل أكثر لحمايتك، والأرخص بين اثنين متكافئين. مع تشغيل هذا، يكون الأرخص بين ما يعمل على هذا الجهاز. ما تملكه بالفعل أو ثبّتّه منه يأتي أولًا دائمًا، ولا يأتي إصدار Windows أبدًا قبل إصدار مصنوع لهذا النظام.",
+ "The lowest price": "أقل سعر"
 }
