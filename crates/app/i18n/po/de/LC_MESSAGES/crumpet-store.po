@@ -92,6 +92,18 @@ msgctxt "SettingsCards"
 msgid "A synced folder's full path, then Enter"
 msgstr "Vollständiger Pfad eines synchronisierten Ordners, dann Eingabe"
 
+msgctxt "TorrentsPanel"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "Ein Torrent wird von anderen Leuten geteilt und von keinem Store geprüft. Jeder kann ihn beliebig benennen: Wähle nach Name, Größe und danach, wie viele ihn teilen."
+
+msgctxt "TvShell"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "Ein Torrent wird von anderen Leuten geteilt und von keinem Store geprüft. Jeder kann ihn beliebig benennen: Wähle nach Name, Größe und danach, wie viele ihn teilen."
+
+msgctxt "SourceTabs"
+msgid "A torrent, shared by other people, not checked by any store"
+msgstr "Ein Torrent, von anderen Leuten geteilt, von keinem Store geprüft"
+
 msgctxt "SettingsCards"
 msgid "API key"
 msgstr "API-Schlüssel"
@@ -3744,6 +3756,14 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "Die Sicherheitsdetails anzeigen"
 
+msgctxt "TorrentsPanel"
+msgid "Show torrent {}"
+msgstr "Torrent {} zeigen"
+
+msgctxt "TvShell"
+msgid "Show torrent {}"
+msgstr "Torrent {} zeigen"
+
 msgctxt "UpdatesBanner"
 msgid "Show updates"
 msgstr "Updates anzeigen"
@@ -3773,6 +3793,14 @@ msgstr "{} im Ordner anzeigen"
 msgctxt "TvShell"
 msgid "Show {} in its folder"
 msgstr "{} im Ordner anzeigen"
+
+msgctxt "TorrentsPanel"
+msgid "Shown: torrent {}"
+msgstr "Gezeigt: Torrent {}"
+
+msgctxt "TvShell"
+msgid "Shown: torrent {}"
+msgstr "Gezeigt: Torrent {}"
 
 msgctxt "TvShell"
 msgid "Sign in"
@@ -4378,6 +4406,14 @@ msgctxt "TvPicksBanner"
 msgid "Today’s picks"
 msgstr "Tipps des Tages"
 
+msgctxt "SourceTabs"
+msgid "Torrent"
+msgstr "Torrent"
+
+msgctxt "TvShell"
+msgid "Torrent"
+msgstr "Torrent"
+
 msgctxt "SettingsCards"
 msgid "Torrent client"
 msgstr "Torrent-Client"
@@ -4390,9 +4426,21 @@ msgctxt "SettingsCards"
 msgid "Torrents"
 msgstr "Torrents"
 
+msgctxt "TorrentsPanel"
+msgid "Torrents"
+msgstr "Torrents"
+
 msgctxt "TvShell"
 msgid "Torrents"
 msgstr "Torrents"
+
+msgctxt "TorrentsPanel"
+msgid "Torrents of {}"
+msgstr "Torrents von {}"
+
+msgctxt "TvShell"
+msgid "Torrents of {}"
+msgstr "Torrents von {}"
 
 msgctxt "TrailerMark"
 msgid "Trailer"
@@ -4473,6 +4521,10 @@ msgstr "Inoffiziell"
 msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "Hoch und Runter bewegen durch die Liste. OK ändert die markierte Einstellung. Links führt zur Liste der Abschnitte."
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK shows that torrent, Back closes."
+msgstr "Hoch und Runter zum Wählen. OK zeigt diesen Torrent, Zurück schließt."
 
 msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows the page from there, Back closes."
@@ -5159,12 +5211,28 @@ msgid "picked for this TV"
 msgstr "für diesen Fernseher ausgewählt"
 
 msgctxt "TvShell"
+msgid "shared by other people, checked by no store"
+msgstr "von anderen Leuten geteilt, von keinem Store geprüft"
+
+msgctxt "TvShell"
 msgid "space"
 msgstr "Leertaste"
 
 msgctxt "DetailsBody"
 msgid "the description"
 msgstr "Beschreibung"
+
+msgctxt "SourceChip"
+msgid "torrents"
+msgstr "Torrents"
+
+msgctxt "TvPicksBanner"
+msgid "torrents"
+msgstr "Torrents"
+
+msgctxt "TvShell"
+msgid "torrents"
+msgstr "Torrents"
 
 msgctxt "DetailsBody"
 msgid "verified"
@@ -5265,6 +5333,18 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} Hinweis"
 msgstr[1] "{n} Hinweise"
+
+msgctxt "SourceTabs"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "{n} Torrent, von anderen Leuten geteilt, von keinem Store geprüft"
+msgstr[1] "Torrents: {n}, von anderen Leuten geteilt, von keinem Store geprüft"
+
+msgctxt "TvShell"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "{n} Torrent, von anderen Leuten geteilt, von keinem Store geprüft"
+msgstr[1] "Torrents: {n}, von anderen Leuten geteilt, von keinem Store geprüft"
 
 msgctxt "LibraryBody"
 msgid "{n} update available"

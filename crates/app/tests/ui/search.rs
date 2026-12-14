@@ -412,7 +412,7 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
     // It has a page of its own, under the name the link gave it.
     assert!(s.store().get_details_open());
     assert_eq!(s.store().get_app().id, format!("torrent:{hash}").as_str());
-    assert_eq!((s.store().get_app().name.as_str(), s.store().get_app().source.as_str()), ("Example Image", "Torrents"));
+    assert_eq!((s.store().get_app().name.as_str(), s.store().get_app().source.as_str()), ("Example Image", "Torrent"));
     assert_eq!(s.option_labels(), ["Torrent · any CPU"]);
     // The page says what a torrent is and is not.
     let said: Vec<String> = s.store().get_safety().iter().map(|fact| fact.text.to_string()).collect();
@@ -427,7 +427,7 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
     // and the page says how far it has got.
     s.store().invoke_install(0);
     assert_eq!((s.store().get_gate(), s.store().get_gate_title().as_str()), (1, "Your first torrent"));
-    assert_eq!(s.store().get_gate_yes(), "Download");
+    assert_eq!(s.store().get_gate_yes(), "Download torrent");
     assert_eq!(s.store().get_torrent_status(), "", "nothing is fetched before the answer");
     s.store().invoke_gate_answer(true);
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
@@ -591,7 +591,7 @@ class made_up(object):
     let results: Vec<AppCard> = s.store().get_results().iter().collect();
     let found = results.iter().find(|card| card.name == "Harbor Image 5").expect("the plugin's result is listed");
     assert_eq!(found.id, "torrent:00000000000000000000000000000000000000bb");
-    assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrents", "Made Up Site"));
+    assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrent", "Made Up Site"));
     // Another torrent of the same title is one more source on that card, not a card of
     // its own.
     assert!(!results.iter().any(|card| card.name == "Harbor Image 4"));
@@ -604,14 +604,14 @@ class made_up(object):
     // In Family mode it is not asked: nothing says what on its site is for adults.
     s.store().invoke_set_family_mode(true);
     s.store().invoke_search("harbor".into());
-    assert!(!s.store().get_results().iter().any(|card| card.source == "Torrents"));
+    assert!(!s.store().get_results().iter().any(|card| card.source == "Torrent"));
     s.store().invoke_set_family_mode(false);
 
     // Removed, it is asked no more.
     s.store().invoke_remove_torrent_plugin("made_up".into());
     assert_eq!(s.store().get_torrent_plugins().row_count(), 0);
     s.store().invoke_search("harbor".into());
-    assert!(!s.store().get_results().iter().any(|card| card.source == "Torrents"));
+    assert!(!s.store().get_results().iter().any(|card| card.source == "Torrent"));
 }
 
 /// The person's qBittorrent as their torrent client: Settings says whether it
@@ -648,7 +648,7 @@ fn qbittorrent_takes_torrents_searches_and_says_how_far_it_is() {
     s.store().invoke_search("harbor".into());
     let results: Vec<AppCard> = s.store().get_results().iter().collect();
     let found = results.iter().find(|card| card.name == "Harbor Charts 2").expect("found by qBittorrent");
-    assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrents", "charts.example"));
+    assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrent", "charts.example"));
 
     // Pressing Download hands it over, and the page says how far it has got.
     s.app.open(&s.ui, &found.id);
@@ -683,7 +683,7 @@ fn prowlarr_or_jackett_is_asked_when_searching() {
     let names = |s: &Session| -> Vec<String> {
         s.store().invoke_search("harbor".into());
         let results: Vec<AppCard> = s.store().get_results().iter().collect();
-        let found = results.iter().filter(|card| card.source == "Torrents");
+        let found = results.iter().filter(|card| card.source == "Torrent");
         found.map(|card| format!("{} ({})", card.name, card.author)).collect()
     };
     assert!(names(&s).is_empty(), "nothing is asked until one is given");

@@ -92,6 +92,18 @@ msgctxt "SettingsCards"
 msgid "A synced folder's full path, then Enter"
 msgstr "किसी सिंक फ़ोल्डर का पूरा पथ, फिर Enter"
 
+msgctxt "TorrentsPanel"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "टोरेंट दूसरे लोग साझा करते हैं और कोई स्टोर इसकी जाँच नहीं करता। कोई भी इसे कोई भी नाम दे सकता है: इसके नाम, आकार और इसे साझा करने वालों की गिनती देखकर चुनें।"
+
+msgctxt "TvShell"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "टोरेंट दूसरे लोग साझा करते हैं और कोई स्टोर इसकी जाँच नहीं करता। कोई भी इसे कोई भी नाम दे सकता है: इसके नाम, आकार और इसे साझा करने वालों की गिनती देखकर चुनें।"
+
+msgctxt "SourceTabs"
+msgid "A torrent, shared by other people, not checked by any store"
+msgstr "टोरेंट: दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
+
 msgctxt "SettingsCards"
 msgid "API key"
 msgstr "API कुंजी"
@@ -3744,6 +3756,14 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "सुरक्षा विवरण दिखाएँ"
 
+msgctxt "TorrentsPanel"
+msgid "Show torrent {}"
+msgstr "टोरेंट {} दिखाएँ"
+
+msgctxt "TvShell"
+msgid "Show torrent {}"
+msgstr "टोरेंट {} दिखाएँ"
+
 msgctxt "UpdatesBanner"
 msgid "Show updates"
 msgstr "अपडेट दिखाएँ"
@@ -3773,6 +3793,14 @@ msgstr "{} को उसके फ़ोल्डर में दिखाए�
 msgctxt "TvShell"
 msgid "Show {} in its folder"
 msgstr "{} को उसके फ़ोल्डर में दिखाएँ"
+
+msgctxt "TorrentsPanel"
+msgid "Shown: torrent {}"
+msgstr "दिख रहा है: टोरेंट {}"
+
+msgctxt "TvShell"
+msgid "Shown: torrent {}"
+msgstr "दिख रहा है: टोरेंट {}"
 
 msgctxt "TvShell"
 msgid "Sign in"
@@ -4378,6 +4406,14 @@ msgctxt "TvPicksBanner"
 msgid "Today’s picks"
 msgstr "आज की पसंद"
 
+msgctxt "SourceTabs"
+msgid "Torrent"
+msgstr "टोरेंट"
+
+msgctxt "TvShell"
+msgid "Torrent"
+msgstr "टोरेंट"
+
 msgctxt "SettingsCards"
 msgid "Torrent client"
 msgstr "टॉरेंट क्लाइंट"
@@ -4390,9 +4426,21 @@ msgctxt "SettingsCards"
 msgid "Torrents"
 msgstr "टॉरेंट"
 
+msgctxt "TorrentsPanel"
+msgid "Torrents"
+msgstr "टॉरेंट"
+
 msgctxt "TvShell"
 msgid "Torrents"
 msgstr "टॉरेंट"
+
+msgctxt "TorrentsPanel"
+msgid "Torrents of {}"
+msgstr "{} के टोरेंट"
+
+msgctxt "TvShell"
+msgid "Torrents of {}"
+msgstr "{} के टोरेंट"
 
 msgctxt "TrailerMark"
 msgid "Trailer"
@@ -4473,6 +4521,10 @@ msgstr "अनौपचारिक"
 msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "ऊपर और नीचे से सूची में चलें। OK हाइलाइट की गई सेटिंग बदलता है। बायाँ अनुभागों की सूची है।"
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK shows that torrent, Back closes."
+msgstr "चुनने के लिए ऊपर और नीचे। OK वह टोरेंट दिखाता है, वापस बंद करता है।"
 
 msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows the page from there, Back closes."
@@ -5159,12 +5211,28 @@ msgid "picked for this TV"
 msgstr "इस टीवी के लिए चुना गया"
 
 msgctxt "TvShell"
+msgid "shared by other people, checked by no store"
+msgstr "दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
+
+msgctxt "TvShell"
 msgid "space"
 msgstr "स्पेस"
 
 msgctxt "DetailsBody"
 msgid "the description"
 msgstr "विवरण"
+
+msgctxt "SourceChip"
+msgid "torrents"
+msgstr "टोरेंट"
+
+msgctxt "TvPicksBanner"
+msgid "torrents"
+msgstr "टोरेंट"
+
+msgctxt "TvShell"
+msgid "torrents"
+msgstr "टोरेंट"
 
 msgctxt "DetailsBody"
 msgid "verified"
@@ -5265,6 +5333,18 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} जानने योग्य"
 msgstr[1] "{n} जानने योग्य"
+
+msgctxt "SourceTabs"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
+msgstr[1] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
+
+msgctxt "TvShell"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
+msgstr[1] "{n} टोरेंट, दूसरे लोग साझा करते हैं, किसी स्टोर ने नहीं जाँचा"
 
 msgctxt "LibraryBody"
 msgid "{n} update available"

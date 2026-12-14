@@ -615,7 +615,13 @@ impl App {
                 .iter()
                 .map(|group| {
                     let mut card = matched(&group.lead, self.card(&group.lead));
-                    card.more_sources = group.others.len() as i32;
+                    // All its torrents are one more source, said as one (see the
+                    // Torrents tab on its page).
+                    let torrent = |app: &AppSummary| app.id.source == SourceKind::Torrent;
+                    let stores = group.others.iter().filter(|other| !torrent(other)).count();
+                    let torrents = group.others.iter().any(torrent);
+                    card.more_sources = (stores + usize::from(torrents)) as i32;
+                    card.torrents = torrents && !torrent(&group.lead);
                     card.more_hues = crate::cards::other_hues(group.lead.id.source, &group.others);
                     card.cheaper = cheaper(group);
                     card

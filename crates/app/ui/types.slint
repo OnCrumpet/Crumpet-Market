@@ -96,6 +96,8 @@ export struct AppCard {
     more-sources: int,
     // Where another of them that works here costs less: "$17.99 on GOG". "" else.
     cheaper: string,
+    // Torrents are among its other sources (counted as one in `more-sources`).
+    torrents: bool,
     // Which source it comes from, as a place in `Theme.source-hues` (0 for none),
     // and the same for up to two of its other sources: their colours are the dots
     // beside the source's name.
@@ -538,6 +540,19 @@ export struct SourceTab {
     // is why Crumpet Store shows it first (1) or a caution (2).
     why: string,
     why-mark: int,
+    // All the app's torrents, as one tab: how many (0 for a store's tab).
+    torrents: int,
+}
+
+// One torrent of an app, in the list of them its Torrents tab opens.
+export struct TorrentChoice {
+    id: string,
+    // Its release name, as its indexer has it.
+    name: string,
+    // "24.9 MB · 12 seeders · 3 Dec 2026 · Made Up Site · v2.1 · Windows".
+    facts: string,
+    // The one the page is on.
+    on: bool,
 }
 
 // A browser a computer's web apps can open in, as the choice of them shows it.
@@ -668,6 +683,10 @@ export global Store {
     // `source-list`. Empty where there is one source: nothing to switch.
     in property <[SourceTab]> source-tabs;
     in property <[SourceTab]> source-list;
+    // The torrents of the app on the page, likeliest to work here first; and whether
+    // the page is on one of them (its tab is open).
+    in property <[TorrentChoice]> torrent-choices;
+    in property <bool> on-torrent;
     in property <int> source-more;
     // Which of `source-tabs` the page is showing.
     in property <int> source-at;

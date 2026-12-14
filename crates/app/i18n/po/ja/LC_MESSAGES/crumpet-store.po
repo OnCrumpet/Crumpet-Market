@@ -92,6 +92,18 @@ msgctxt "SettingsCards"
 msgid "A synced folder's full path, then Enter"
 msgstr "同期フォルダーのフルパスを入れて Enter"
 
+msgctxt "TorrentsPanel"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "トレントはほかの人が共有するもので、どのストアも確認していません。誰でも好きな名前を付けられます。名前、サイズ、共有している人数で選んでください。"
+
+msgctxt "TvShell"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "トレントはほかの人が共有するもので、どのストアも確認していません。誰でも好きな名前を付けられます。名前、サイズ、共有している人数で選んでください。"
+
+msgctxt "SourceTabs"
+msgid "A torrent, shared by other people, not checked by any store"
+msgstr "トレント：ほかの人が共有、どのストアも未確認"
+
 msgctxt "SettingsCards"
 msgid "API key"
 msgstr "API キー"
@@ -3742,6 +3754,14 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "セキュリティの詳細を表示"
 
+msgctxt "TorrentsPanel"
+msgid "Show torrent {}"
+msgstr "トレント {} を表示"
+
+msgctxt "TvShell"
+msgid "Show torrent {}"
+msgstr "トレント {} を表示"
+
 msgctxt "UpdatesBanner"
 msgid "Show updates"
 msgstr "アップデートを表示"
@@ -3770,6 +3790,14 @@ msgstr "{} をフォルダーで表示"
 msgctxt "TvShell"
 msgid "Show {} in its folder"
 msgstr "{} をフォルダーで表示"
+
+msgctxt "TorrentsPanel"
+msgid "Shown: torrent {}"
+msgstr "表示中：トレント {}"
+
+msgctxt "TvShell"
+msgid "Shown: torrent {}"
+msgstr "表示中：トレント {}"
 
 msgctxt "TvShell"
 msgid "Sign in"
@@ -4375,6 +4403,14 @@ msgctxt "TvPicksBanner"
 msgid "Today’s picks"
 msgstr "今日のおすすめ"
 
+msgctxt "SourceTabs"
+msgid "Torrent"
+msgstr "トレント"
+
+msgctxt "TvShell"
+msgid "Torrent"
+msgstr "トレント"
+
 msgctxt "SettingsCards"
 msgid "Torrent client"
 msgstr "トレントクライアント"
@@ -4387,9 +4423,21 @@ msgctxt "SettingsCards"
 msgid "Torrents"
 msgstr "トレント"
 
+msgctxt "TorrentsPanel"
+msgid "Torrents"
+msgstr "トレント"
+
 msgctxt "TvShell"
 msgid "Torrents"
 msgstr "トレント"
+
+msgctxt "TorrentsPanel"
+msgid "Torrents of {}"
+msgstr "{} のトレント"
+
+msgctxt "TvShell"
+msgid "Torrents of {}"
+msgstr "{} のトレント"
 
 msgctxt "TrailerMark"
 msgid "Trailer"
@@ -4470,6 +4518,10 @@ msgstr "非公式"
 msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "上下でリストを移動します。OK で選択中の設定を変更します。左はセクションの一覧です。"
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK shows that torrent, Back closes."
+msgstr "上下で選択。OK でそのトレントを表示、戻るで閉じます。"
 
 msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows the page from there, Back closes."
@@ -5156,12 +5208,28 @@ msgid "picked for this TV"
 msgstr "このテレビ向けに選択"
 
 msgctxt "TvShell"
+msgid "shared by other people, checked by no store"
+msgstr "ほかの人が共有、どのストアも未確認"
+
+msgctxt "TvShell"
 msgid "space"
 msgstr "スペース"
 
 msgctxt "DetailsBody"
 msgid "the description"
 msgstr "説明"
+
+msgctxt "SourceChip"
+msgid "torrents"
+msgstr "トレント"
+
+msgctxt "TvPicksBanner"
+msgid "torrents"
+msgstr "トレント"
+
+msgctxt "TvShell"
+msgid "torrents"
+msgstr "トレント"
 
 msgctxt "DetailsBody"
 msgid "verified"
@@ -5252,6 +5320,16 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "注意点 {n} 件"
+
+msgctxt "SourceTabs"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "トレント：{n} 件、ほかの人が共有、どのストアも未確認"
+
+msgctxt "TvShell"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "トレント：{n} 件、ほかの人が共有、どのストアも未確認"
 
 msgctxt "LibraryBody"
 msgid "{n} update available"

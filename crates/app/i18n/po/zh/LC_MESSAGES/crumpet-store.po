@@ -92,6 +92,18 @@ msgctxt "SettingsCards"
 msgid "A synced folder's full path, then Enter"
 msgstr "同步文件夹的完整路径，然后按 Enter"
 
+msgctxt "TorrentsPanel"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "种子由其他人分享，没有任何商店检查过。任何人都可以随意给它起名：请根据名称、大小和分享人数来选择。"
+
+msgctxt "TvShell"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "种子由其他人分享，没有任何商店检查过。任何人都可以随意给它起名：请根据名称、大小和分享人数来选择。"
+
+msgctxt "SourceTabs"
+msgid "A torrent, shared by other people, not checked by any store"
+msgstr "种子：由其他人分享，没有商店检查过"
+
 msgctxt "SettingsCards"
 msgid "API key"
 msgstr "API 密钥"
@@ -3742,6 +3754,14 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "显示安全详情"
 
+msgctxt "TorrentsPanel"
+msgid "Show torrent {}"
+msgstr "显示种子 {}"
+
+msgctxt "TvShell"
+msgid "Show torrent {}"
+msgstr "显示种子 {}"
+
 msgctxt "UpdatesBanner"
 msgid "Show updates"
 msgstr "显示更新"
@@ -3770,6 +3790,14 @@ msgstr "在文件夹中显示 {}"
 msgctxt "TvShell"
 msgid "Show {} in its folder"
 msgstr "在文件夹中显示 {}"
+
+msgctxt "TorrentsPanel"
+msgid "Shown: torrent {}"
+msgstr "正在显示：种子 {}"
+
+msgctxt "TvShell"
+msgid "Shown: torrent {}"
+msgstr "正在显示：种子 {}"
 
 msgctxt "TvShell"
 msgid "Sign in"
@@ -4375,6 +4403,14 @@ msgctxt "TvPicksBanner"
 msgid "Today’s picks"
 msgstr "今日推荐"
 
+msgctxt "SourceTabs"
+msgid "Torrent"
+msgstr "种子"
+
+msgctxt "TvShell"
+msgid "Torrent"
+msgstr "种子"
+
 msgctxt "SettingsCards"
 msgid "Torrent client"
 msgstr "种子客户端"
@@ -4387,9 +4423,21 @@ msgctxt "SettingsCards"
 msgid "Torrents"
 msgstr "种子"
 
+msgctxt "TorrentsPanel"
+msgid "Torrents"
+msgstr "种子"
+
 msgctxt "TvShell"
 msgid "Torrents"
 msgstr "种子"
+
+msgctxt "TorrentsPanel"
+msgid "Torrents of {}"
+msgstr "{} 的种子"
+
+msgctxt "TvShell"
+msgid "Torrents of {}"
+msgstr "{} 的种子"
 
 msgctxt "TrailerMark"
 msgid "Trailer"
@@ -4470,6 +4518,10 @@ msgstr "非官方"
 msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "上下键在列表中移动。确定键更改高亮的设置。左键是分区列表。"
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK shows that torrent, Back closes."
+msgstr "上下键选择。确定显示该种子，返回关闭。"
 
 msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows the page from there, Back closes."
@@ -5156,12 +5208,28 @@ msgid "picked for this TV"
 msgstr "为此电视选择"
 
 msgctxt "TvShell"
+msgid "shared by other people, checked by no store"
+msgstr "由其他人分享，没有商店检查过"
+
+msgctxt "TvShell"
 msgid "space"
 msgstr "空格"
 
 msgctxt "DetailsBody"
 msgid "the description"
 msgstr "简介"
+
+msgctxt "SourceChip"
+msgid "torrents"
+msgstr "种子"
+
+msgctxt "TvPicksBanner"
+msgid "torrents"
+msgstr "种子"
+
+msgctxt "TvShell"
+msgid "torrents"
+msgstr "种子"
 
 msgctxt "DetailsBody"
 msgid "verified"
@@ -5252,6 +5320,16 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} 项须知"
+
+msgctxt "SourceTabs"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "种子：{n} 个，由其他人分享，没有商店检查过"
+
+msgctxt "TvShell"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "种子：{n} 个，由其他人分享，没有商店检查过"
 
 msgctxt "LibraryBody"
 msgid "{n} update available"

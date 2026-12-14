@@ -78,7 +78,12 @@ impl App {
         let hue = source.map_or(card.source_hue, crate::cards::source_hue);
         let mut chips = Vec::new();
         if !card.source.is_empty() {
-            chips.push(PreviewChip { text: card.source.clone(), tone: tone::PLAIN, hue });
+            // (And torrents among its sources, said: "Steam · torrents".)
+            let text = match card.torrents {
+                true => format!("{} · {}", card.source, l("torrents")).into(),
+                false => card.source.clone(),
+            };
+            chips.push(PreviewChip { text, tone: tone::PLAIN, hue });
         }
         // A tile that opens a whole list ("See all 10"): what it opens, and nothing more.
         if card.id.starts_with(crate::cards::CATEGORY_CARD) {

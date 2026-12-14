@@ -1600,14 +1600,18 @@ component SourceTabs inherits HorizontalLayout {
     spacing: 4px;
     height: 34px;
     for source[i] in Store.source-tabs : Rectangle {
+        // All the app's torrents, as one tab that looks like no store's: their own
+        // colour, their own mark, and the word, so that a torrent is never taken
+        // for a store at a glance.
+        property <bool> torrents: source.torrents > 0;
         width: tab-words.preferred-width + 24px;
         border-top-left-radius: 9px;
         border-top-right-radius: 9px;
-        background: source.on ? root.band : tab-press.has-hover ? Theme.surface-2 : transparent;
+        background: source.on ? root.band : self.torrents ? Theme.torrent.with-alpha(tab-press.has-hover ? 0.18 : 0.1) : tab-press.has-hover ? Theme.surface-2 : transparent;
         border-width: source.on ? 0px : 1px;
-        border-color: Theme.stroke;
+        border-color: self.torrents ? Theme.torrent : Theme.stroke;
         accessible-role: tab;
-        accessible-label: source.on ? @tr("Installing from {}", source.label) : @tr("Switch to {}", source.label);
+        accessible-label: self.torrents ? @tr("{n} torrent, shared by other people, not checked by any store" | "Torrents: {n}, shared by other people, not checked by any store" % source.torrents) : source.on ? @tr("Installing from {}", source.label) : @tr("Switch to {}", source.label);
         accessible-item-selected: source.on;
         accessible-action-default => { Store.switch-source(source.id); }
         if source.on : Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[source.hue]; }
@@ -1623,13 +1627,27 @@ component SourceTabs inherits HorizontalLayout {
             x: 12px;
             width: self.preferred-width;
             spacing: 7px;
-            VerticalLayout {
+            if !(source.torrents > 0) : VerticalLayout {
                 alignment: center;
                 Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[source.hue]; }
             }
-            Text { text: source.label; color: source.on ? Theme.text : Theme.text-dim; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
+            if (source.torrents > 0) : VerticalLayout {
+                alignment: center;
+                Image { source: @image-url("icons/torrent.svg"); colorize: Theme.torrent; width: 15px; height: 15px; accessible-role: none; }
+            }
+            Text { text: source.label; color: (source.torrents > 0) ? Theme.torrent : source.on ? Theme.text : Theme.text-dim; font-size: Theme.text-body; font-weight: (source.torrents > 0) ? 700 : 600; vertical-alignment: center; }
             if source.was != "" : Text { text: source.was; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
-            if source.fact != "" : Text { text: source.fact; color: source.was != "" ? Theme.ok : Theme.text-dim; font-size: Theme.text-body; font-weight: source.was != "" ? 700 : 400; vertical-alignment: center; }
+            if (source.torrents > 0) : VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: max(18px, count-words.preferred-width + 10px);
+                    height: 18px;
+                    border-radius: 9px;
+                    background: Theme.torrent;
+                    count-words := Text { text: source.fact; color: Theme.dark ? #1b0216 : white; font-size: Theme.text-tiny; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                }
+            }
+            if source.fact != "" && !(source.torrents > 0) : Text { text: source.fact; color: source.was != "" ? Theme.ok : Theme.text-dim; font-size: Theme.text-body; font-weight: source.was != "" ? 700 : 400; vertical-alignment: center; }
             if source.why-mark == 1 : VerticalLayout {
                 alignment: center;
                 Rectangle {
@@ -1669,18 +1687,91 @@ component SourceTabs inherits HorizontalLayout {
         border-top-right-radius: 9px;
         background: root.band;
         accessible-role: text;
-        accessible-label: @tr("Comes from {}", Store.app.source);
+        accessible-label: Store.on-torrent ? @tr("A torrent, shared by other people, not checked by any store") : @tr("Comes from {}", Store.app.source);
         Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[Store.app.source-hue]; }
         from-words := HorizontalLayout {
             x: 12px;
             width: self.preferred-width;
             spacing: 7px;
-            VerticalLayout {
+            if !Store.on-torrent : VerticalLayout {
                 alignment: center;
                 Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[Store.app.source-hue]; }
             }
-            Text { text: @tr("From {}", Store.app.source); color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+            if Store.on-torrent : VerticalLayout {
+                alignment: center;
+                Image { source: @image-url("icons/torrent.svg"); colorize: Theme.torrent; width: 15px; height: 15px; accessible-role: none; }
+            }
+            Text { text: Store.on-torrent ? @tr("Torrent") : @tr("From {}", Store.app.source); color: Store.on-torrent ? Theme.torrent : Theme.text; font-size: Theme.text-body; font-weight: Store.on-torrent ? 700 : 600; vertical-alignment: center; accessible-role: none; }
             if Store.app.version != "" && !Store.is-website : Text { text: Store.app.version; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; accessible-role: none; }
+        }
+    }
+}
+
+// The app's torrents, under their tab: a line on what a torrent is, then each with
+// its release name and what its indexer said of it; pressed, the page shows that one.
+component TorrentsPanel inherits Rectangle {
+    border-radius: Theme.corner-large;
+    background: Theme.torrent.with-alpha(0.07);
+    border-width: 1px;
+    border-color: Theme.torrent.with-alpha(0.6);
+    height: body.preferred-height;
+    accessible-role: list;
+    accessible-label: @tr("Torrents of {}", Store.app.name);
+    body := VerticalLayout {
+        padding: 14px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            VerticalLayout {
+                alignment: center;
+                Image { source: @image-url("icons/torrent.svg"); colorize: Theme.torrent; width: 18px; height: 18px; accessible-role: none; }
+            }
+            Text { text: @tr("Torrents"); color: Theme.torrent; font-size: Theme.text-label; font-weight: 800; vertical-alignment: center; }
+        }
+        Text {
+            text: @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.");
+            color: Theme.text;
+            font-size: Theme.text-body;
+            wrap: word-wrap;
+        }
+        for choice[i] in Store.torrent-choices : Rectangle {
+            height: row.preferred-height;
+            border-radius: Theme.corner;
+            background: choice.on ? Theme.torrent.with-alpha(0.14) : pick.has-hover ? Theme.surface-2 : transparent;
+            accessible-role: button;
+            accessible-label: (choice.on ? @tr("Shown: torrent {}", choice.name) : @tr("Show torrent {}", choice.name)) + ". " + choice.facts;
+            accessible-item-selected: choice.on;
+            accessible-action-default => { Store.switch-source(choice.id); }
+            pick := Press {
+                ring-radius: Theme.corner;
+                clicked => {
+                    if (!choice.on) {
+                        Store.switch-source(choice.id);
+                    }
+                }
+            }
+            row := HorizontalLayout {
+                padding: 8px;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 14px;
+                        height: 14px;
+                        border-radius: 7px;
+                        border-width: 2px;
+                        border-color: Theme.torrent;
+                        Rectangle { width: 6px; height: 6px; border-radius: 3px; background: choice.on ? Theme.torrent : transparent; }
+                    }
+                }
+                VerticalLayout {
+                    spacing: 2px;
+                    horizontal-stretch: 1;
+                    Text { text: choice.name; color: Theme.text; font-size: Theme.text-body; font-weight: choice.on ? 700 : 600; overflow: elide; accessible-role: none; }
+                    Text { text: choice.facts; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                }
+            }
         }
     }
 }
@@ -2442,6 +2533,9 @@ export component DetailsBody inherits Rectangle {
                     clicked => { Store.pick-review-store(place.id); }
                 }
             }
+            // On a torrent, its Torrents tab open: what a torrent is, in a line, then
+            // every torrent of the app to choose from, the one shown marked.
+            if root.tab == 0 && Store.on-torrent && Store.torrent-choices.length > 0 : TorrentsPanel { }
             // Whether it can be used here, straight under the button that would install
             // it, before anything else: not for this device, something needed first
             // (and the way to it), a caution about the file offered.

@@ -62,8 +62,9 @@ export component SourceChip inherits Rectangle {
             }
         }
         Text {
-            // "Flathub +2": the name of the one it is shown from, and how many others.
-            text: app.source + (app.more-sources > 0 ? " +" + app.more-sources : "");
+            // "Flathub +2": the name of the one it is shown from, and how many others;
+            // "Steam +1 · torrents" where torrents are among them, said in words.
+            text: app.source + (app.more-sources > 0 ? " +" + app.more-sources : "") + (app.torrents ? " · " + @tr("torrents") : "");
             color: root.on-picture ? white : Theme.text;
             font-size: root.font-size;
             font-weight: 600;

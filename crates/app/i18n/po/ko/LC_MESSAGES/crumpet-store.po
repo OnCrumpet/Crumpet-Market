@@ -92,6 +92,18 @@ msgctxt "SettingsCards"
 msgid "A synced folder's full path, then Enter"
 msgstr "동기화 폴더의 전체 경로를 입력하고 Enter"
 
+msgctxt "TorrentsPanel"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "토렌트는 다른 사람들이 공유하는 것으로, 어떤 스토어도 확인하지 않았습니다. 누구나 아무 이름이나 붙일 수 있으니 이름, 크기, 공유하는 사람 수를 보고 고르세요."
+
+msgctxt "TvShell"
+msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
+msgstr "토렌트는 다른 사람들이 공유하는 것으로, 어떤 스토어도 확인하지 않았습니다. 누구나 아무 이름이나 붙일 수 있으니 이름, 크기, 공유하는 사람 수를 보고 고르세요."
+
+msgctxt "SourceTabs"
+msgid "A torrent, shared by other people, not checked by any store"
+msgstr "토렌트: 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
+
 msgctxt "SettingsCards"
 msgid "API key"
 msgstr "API 키"
@@ -3742,6 +3754,14 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "보안 세부 정보 보기"
 
+msgctxt "TorrentsPanel"
+msgid "Show torrent {}"
+msgstr "토렌트 {} 보기"
+
+msgctxt "TvShell"
+msgid "Show torrent {}"
+msgstr "토렌트 {} 보기"
+
 msgctxt "UpdatesBanner"
 msgid "Show updates"
 msgstr "업데이트 표시"
@@ -3770,6 +3790,14 @@ msgstr "{}을(를) 폴더에서 보기"
 msgctxt "TvShell"
 msgid "Show {} in its folder"
 msgstr "{}을(를) 폴더에서 보기"
+
+msgctxt "TorrentsPanel"
+msgid "Shown: torrent {}"
+msgstr "표시 중: 토렌트 {}"
+
+msgctxt "TvShell"
+msgid "Shown: torrent {}"
+msgstr "표시 중: 토렌트 {}"
 
 msgctxt "TvShell"
 msgid "Sign in"
@@ -4375,6 +4403,14 @@ msgctxt "TvPicksBanner"
 msgid "Today’s picks"
 msgstr "오늘의 추천"
 
+msgctxt "SourceTabs"
+msgid "Torrent"
+msgstr "토렌트"
+
+msgctxt "TvShell"
+msgid "Torrent"
+msgstr "토렌트"
+
 msgctxt "SettingsCards"
 msgid "Torrent client"
 msgstr "토렌트 클라이언트"
@@ -4387,9 +4423,21 @@ msgctxt "SettingsCards"
 msgid "Torrents"
 msgstr "토렌트"
 
+msgctxt "TorrentsPanel"
+msgid "Torrents"
+msgstr "토렌트"
+
 msgctxt "TvShell"
 msgid "Torrents"
 msgstr "토렌트"
+
+msgctxt "TorrentsPanel"
+msgid "Torrents of {}"
+msgstr "{}의 토렌트"
+
+msgctxt "TvShell"
+msgid "Torrents of {}"
+msgstr "{}의 토렌트"
 
 msgctxt "TrailerMark"
 msgid "Trailer"
@@ -4470,6 +4518,10 @@ msgstr "비공식"
 msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "위와 아래로 목록을 이동합니다. 확인은 강조된 설정을 바꿉니다. 왼쪽은 섹션 목록입니다."
+
+msgctxt "TvShell"
+msgid "Up and Down to choose. OK shows that torrent, Back closes."
+msgstr "위아래로 고르세요. 확인은 그 토렌트를 보여 주고, 뒤로는 닫습니다."
 
 msgctxt "TvShell"
 msgid "Up and Down to choose. OK shows the page from there, Back closes."
@@ -5156,12 +5208,28 @@ msgid "picked for this TV"
 msgstr "이 TV용으로 선택됨"
 
 msgctxt "TvShell"
+msgid "shared by other people, checked by no store"
+msgstr "다른 사람들이 공유, 어떤 스토어도 확인 안 함"
+
+msgctxt "TvShell"
 msgid "space"
 msgstr "스페이스"
 
 msgctxt "DetailsBody"
 msgid "the description"
 msgstr "설명"
+
+msgctxt "SourceChip"
+msgid "torrents"
+msgstr "토렌트"
+
+msgctxt "TvPicksBanner"
+msgid "torrents"
+msgstr "토렌트"
+
+msgctxt "TvShell"
+msgid "torrents"
+msgstr "토렌트"
 
 msgctxt "DetailsBody"
 msgid "verified"
@@ -5252,6 +5320,16 @@ msgctxt "SafetyTally"
 msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "참고 {n}개"
+
+msgctxt "SourceTabs"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "토렌트 {n}개, 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
+
+msgctxt "TvShell"
+msgid "{n} torrent, shared by other people, not checked by any store"
+msgid_plural "Torrents: {n}, shared by other people, not checked by any store"
+msgstr[0] "토렌트 {n}개, 다른 사람들이 공유, 어떤 스토어도 확인 안 함"
 
 msgctxt "LibraryBody"
 msgid "{n} update available"

@@ -368,7 +368,7 @@ component TvPicksBanner inherits Rectangle {
                 }
                 src := Text {
                     x: 24 * u;
-                    text: app.source + (app.more-sources > 0 ? " +" + app.more-sources : "");
+                    text: app.source + (app.more-sources > 0 ? " +" + app.more-sources : "") + (app.torrents ? " · " + @tr("torrents") : "");
                     color: white;
                     font-size: 12 * u;
                     font-weight: 600;
@@ -1726,6 +1726,8 @@ export component TvShell inherits Rectangle {
     // Every source there is, each with what sets it apart: opened from "N more",
     // or with OK on the source the page is already on.
     property <bool> src-open: false;
+    // The list open is the app's torrents (its Torrents tab), not its sources.
+    property <bool> src-torrents: false;
     property <int> src-pick: 0;
     // The main button is the next sensible step, whatever that is. Something the
     // app needs first, which the store can install (Steam, for a Steam game), is
@@ -2581,6 +2583,12 @@ export component TvShell inherits Rectangle {
     }
     function seg-press(held: bool) {
         if (root.seg >= Store.source-tabs.length) {
+            root.src-torrents = false;
+            root.src-pick = 0;
+            root.src-open = true;
+        } else if (Store.source-tabs[root.seg].torrents > 0) {
+            // All the app's torrents: OK lists them, to choose one.
+            root.src-torrents = true;
             root.src-pick = 0;
             root.src-open = true;
         } else if (Store.source-tabs[root.seg].on) {
@@ -3255,6 +3263,20 @@ export component TvShell inherits Rectangle {
                     } else if (event.text == Key.Return || event.text == " ") {
                         root.story-at = root.all-pick;
                         root.story-open = true;
+                    }
+                } else if (root.src-open && root.src-torrents) {
+                    // The app's torrents: Up and Down, OK shows the one the remote is on.
+                    if (event.text == Key.DownArrow) {
+                        root.src-pick = min(Store.torrent-choices.length - 1, root.src-pick + 1);
+                    } else if (event.text == Key.UpArrow) {
+                        root.src-pick = max(0, root.src-pick - 1);
+                    } else if (event.text == Key.Return || event.text == " ") {
+                        root.src-open = false;
+                        if (!Store.torrent-choices[root.src-pick].on) {
+                            root.switching = true;
+                            root.tab-for = Store.torrent-choices[root.src-pick].id;
+                            Store.switch-source(Store.torrent-choices[root.src-pick].id);
+                        }
                     }
                 } else if (root.src-open) {
                     // Every source there is: Up and Down, OK takes the one the
@@ -5779,14 +5801,19 @@ export component TvShell inherits Rectangle {
                                 height: 30 * u;
                                 for source[i] in Store.source-tabs : Rectangle {
                                     property <bool> focused: root.on-switch && root.seg == i;
+                                    // All the app's torrents, as one tab like no store's
+                                    // (see the desk's `SourceTabs`).
+                                    property <bool> torrents: source.torrents > 0;
                                     y: source.on ? 0 : 3 * u;
                                     height: parent.height - self.y;
                                     width: seg-words.preferred-width + 22 * u;
                                     border-top-left-radius: 7 * u;
                                     border-top-right-radius: 7 * u;
-                                    background: source.on ? Theme.surface-2 : Theme.surface;
+                                    background: source.on ? Theme.surface-2 : self.torrents ? Theme.torrent.with-alpha(0.14) : Theme.surface;
+                                    border-width: self.torrents && !source.on ? 1 * u : 0;
+                                    border-color: Theme.torrent;
                                     accessible-role: button;
-                                    accessible-label: source.on ? @tr("From {}", source.label) : @tr("Show it from {}", source.label);
+                                    accessible-label: self.torrents ? @tr("{n} torrent, shared by other people, not checked by any store" | "Torrents: {n}, shared by other people, not checked by any store" % source.torrents) : source.on ? @tr("From {}", source.label) : @tr("Show it from {}", source.label);
                                     accessible-item-selected: source.on;
                                     accessible-action-default => {
                                         root.sec-go(0);
@@ -5807,11 +5834,25 @@ export component TvShell inherits Rectangle {
                                         x: 11 * u;
                                         width: self.preferred-width;
                                         spacing: 6 * u;
-                                        VerticalLayout {
+                                        if !(source.torrents > 0) : VerticalLayout {
                                             alignment: center;
                                             Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: Theme.source-hues[source.hue]; }
                                         }
-                                        Text { text: source.label; color: source.on ? Theme.text : Theme.text-dim; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
+                                        if (source.torrents > 0) : VerticalLayout {
+                                            alignment: center;
+                                            Image { source: @image-url("icons/torrent.svg"); colorize: Theme.torrent; width: 13 * u; height: 13 * u; accessible-role: none; }
+                                        }
+                                        Text { text: source.label; color: (source.torrents > 0) ? Theme.torrent : source.on ? Theme.text : Theme.text-dim; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
+                                        if (source.torrents > 0) : VerticalLayout {
+                                            alignment: center;
+                                            Rectangle {
+                                                width: max(16 * u, tv-count.preferred-width + 9 * u);
+                                                height: 16 * u;
+                                                border-radius: 8 * u;
+                                                background: Theme.torrent;
+                                                tv-count := Text { text: source.fact; color: Theme.dark ? #1b0216 : white; font-size: 10 * u; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+                                            }
+                                        }
                                         // A price before a sale, struck through, then what it is now.
                                         if source.was != "" : Text {
                                             text: source.was;
@@ -5820,7 +5861,7 @@ export component TvShell inherits Rectangle {
                                             vertical-alignment: center;
                                             Rectangle { y: parent.height / 2; height: 1 * u; background: Theme.text-dim; }
                                         }
-                                        if source.fact != "" : Text { text: source.fact; color: source.was != "" ? Theme.ok : Theme.text-dim; font-size: 12 * u; font-weight: source.was != "" ? 700 : 500; vertical-alignment: center; }
+                                        if source.fact != "" && !(source.torrents > 0) : Text { text: source.fact; color: source.was != "" ? Theme.ok : Theme.text-dim; font-size: 12 * u; font-weight: source.was != "" ? 700 : 500; vertical-alignment: center; }
                                         // The one Crumpet Store would pick is marked on its own tab.
                                         if source.why-mark == 1 : VerticalLayout {
                                             alignment: center;
@@ -5847,11 +5888,13 @@ export component TvShell inherits Rectangle {
                                     accessible-role: button;
                                     accessible-label: @tr("{n} more source" | "{n} more sources" % Store.source-more);
                                     accessible-action-default => {
+                                        root.src-torrents = false;
                                         root.src-pick = 0;
                                         root.src-open = true;
                                     }
                                     TouchArea {
                                         clicked => {
+                                            root.src-torrents = false;
                                             root.src-pick = 0;
                                             root.src-open = true;
                                         }
@@ -5872,11 +5915,13 @@ export component TvShell inherits Rectangle {
                                     accessible-role: button;
                                     accessible-label: @tr("Compare");
                                     accessible-action-default => {
+                                        root.src-torrents = false;
                                         root.src-pick = 0;
                                         root.src-open = true;
                                     }
                                     TouchArea {
                                         clicked => {
+                                            root.src-torrents = false;
                                             root.src-pick = 0;
                                             root.src-open = true;
                                         }
@@ -5896,11 +5941,17 @@ export component TvShell inherits Rectangle {
                                         x: 11 * u;
                                         width: self.preferred-width;
                                         spacing: 6 * u;
-                                        VerticalLayout {
+                                        if !Store.on-torrent : VerticalLayout {
                                             alignment: center;
                                             Rectangle { width: 7 * u; height: 7 * u; border-radius: 3.5 * u; background: Theme.source-hues[Store.app.source-hue]; }
                                         }
-                                        Text { text: @tr("From {}", Store.app.source); color: Theme.text; font-size: 12 * u; font-weight: 600; vertical-alignment: center; }
+                                        if Store.on-torrent : VerticalLayout {
+                                            alignment: center;
+                                            Image { source: @image-url("icons/torrent.svg"); colorize: Theme.torrent; width: 13 * u; height: 13 * u; accessible-role: none; }
+                                        }
+                                        // (A torrent says what it is, in so many words.)
+                                        Text { text: Store.on-torrent ? @tr("Torrent") : @tr("From {}", Store.app.source); color: Store.on-torrent ? Theme.torrent : Theme.text; font-size: 12 * u; font-weight: Store.on-torrent ? 800 : 600; vertical-alignment: center; }
+                                        if Store.on-torrent : Text { text: @tr("shared by other people, checked by no store"); color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; }
                                         // (A website has no version: "web" stood here.)
                                         if Store.app.version != "" && !Store.is-website : Text { text: Store.app.version; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; }
                                     }
@@ -7125,7 +7176,7 @@ export component TvShell inherits Rectangle {
                                 if card.icon.width == 0 : Text { text: card.initials; color: white; font-size: 18 * u; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                             }
                             Text { x: 8 * u; y: 57 * u; width: parent.width - 16 * u; text: card.name; color: Theme.text; font-size: 11.5 * u; font-weight: 700; overflow: elide; }
-                            Text { x: 8 * u; y: 74 * u; width: parent.width - 16 * u; text: card.source + (card.more-sources > 0 ? "  +" + card.more-sources : ""); color: Theme.text-dim; font-size: 10 * u; overflow: elide; }
+                            Text { x: 8 * u; y: 74 * u; width: parent.width - 16 * u; text: card.source + (card.more-sources > 0 ? "  +" + card.more-sources : "") + (card.torrents ? " · " + @tr("torrents") : ""); color: Theme.text-dim; font-size: 10 * u; overflow: elide; }
                             Rectangle { border-radius: 7 * u; border-width: parent.focused ? 2.5 * u : 0; border-color: Theme.focus; }
                         }
                     }
@@ -7853,8 +7904,53 @@ export component TvShell inherits Rectangle {
                     TvButton { u: root.u; text: @tr("Save to a file"); focused: root.log-btn == 1; clicked => { Store.save-install-log(); } }
                 }
             }
+            // ---- the app's torrents, to choose one: what a torrent is first ----
+            if root.src-open && root.src-torrents : VerticalLayout {
+                x: margin;
+                y: 14 * u;
+                width: min(980 * u, parent.width - 2 * margin);
+                spacing: 8 * u;
+                alignment: start;
+                HorizontalLayout {
+                    spacing: 8 * u;
+                    alignment: start;
+                    VerticalLayout {
+                        alignment: center;
+                        Image { source: @image-url("icons/torrent.svg"); colorize: Theme.torrent; width: 18 * u; height: 18 * u; accessible-role: none; }
+                    }
+                    Text { text: @tr("Torrents of {}", Store.app.name); color: Theme.torrent; font-size: 16 * u; font-weight: 800; overflow: elide; }
+                }
+                Text { text: @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."); color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; }
+                Rectangle {
+                    height: min(Store.torrent-choices.length, 7) * 50 * u;
+                    clip: true;
+                    Rectangle {
+                        y: -max(0, root.src-pick - 5) * 50 * u;
+                        height: Store.torrent-choices.length * 50 * u;
+                        animate y { duration: Theme.quick; }
+                        for choice[i] in Store.torrent-choices : TvMoreRow {
+                            u: root.u;
+                            y: i * 50 * u;
+                            width: parent.width;
+                            focused: i == root.src-pick;
+                            name: (choice.on ? "●  " : "○  ") + choice.name;
+                            note: choice.facts;
+                            accessible-label: (choice.on ? @tr("Shown: torrent {}", choice.name) : @tr("Show torrent {}", choice.name)) + ". " + choice.facts;
+                            clicked => {
+                                root.src-open = false;
+                                if (!choice.on) {
+                                    root.switching = true;
+                                    root.tab-for = choice.id;
+                                    Store.switch-source(choice.id);
+                                }
+                            }
+                        }
+                    }
+                }
+                Text { text: @tr("Up and Down to choose. OK shows that torrent, Back closes."); color: Theme.text-dim; font-size: 12 * u; }
+            }
             // ---- every source there is, and what sets each apart ----
-            if root.src-open : VerticalLayout {
+            if root.src-open && !root.src-torrents : VerticalLayout {
                 x: margin;
                 y: 14 * u;
                 width: min(860 * u, parent.width - 2 * margin);

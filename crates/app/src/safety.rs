@@ -543,6 +543,16 @@ impl App {
         let here = store.get_app().id.to_string();
         let sources: Vec<crate::SourceChoice> = store.get_app_sources().iter().collect();
         if sources.len() < 2 {
+            // A torrent by itself: its tab says what it is all the same.
+            match here.starts_with("torrent:") {
+                true => {
+                    self.show_torrents(store, std::slice::from_ref(&here));
+                }
+                false => {
+                    store.set_torrent_choices(ModelRc::default());
+                    store.set_on_torrent(false);
+                }
+            }
             store.set_source_tabs(ModelRc::default());
             store.set_source_list(ModelRc::default());
             store.set_source_more(0);
@@ -739,12 +749,38 @@ impl App {
                     on: source.on,
                     why: why.into(),
                     why_mark: mark,
+                    torrents: 0,
                 };
                 (rank, tab)
             })
             .collect();
         tabs.sort_by_key(|(rank, _)| *rank);
-        let all: Vec<crate::SourceTab> = tabs.into_iter().map(|(_, tab)| tab).collect();
+        let mut all: Vec<crate::SourceTab> = tabs.into_iter().map(|(_, tab)| tab).collect();
+        // All its torrents are one tab, "Torrents", after the stores': inside it the
+        // person chooses which (see `show_torrents`). One tab for each, they looked
+        // like so many stores.
+        let torrent = |tab: &crate::SourceTab| tab.id.starts_with("torrent:");
+        let ids: Vec<String> = all.iter().filter(|tab| torrent(tab)).map(|tab| tab.id.to_string()).collect();
+        if !ids.is_empty() {
+            let choices = self.show_torrents(store, &ids);
+            let on = all.iter().any(|tab| torrent(tab) && tab.on);
+            all.retain(|tab| !torrent(tab));
+            let shown = choices.iter().find(|choice| choice.on).or(choices.first());
+            all.push(crate::SourceTab {
+                id: shown.map(|choice| choice.id.clone()).unwrap_or_default(),
+                label: crate::i18n::tr("Torrents").into(),
+                hue: crate::cards::source_hue(SourceKind::Torrent),
+                fact: ids.len().to_string().into(),
+                was: Default::default(),
+                on,
+                why: crate::i18n::tr("Shared by other people, not checked by any store").into(),
+                why_mark: 2,
+                torrents: ids.len() as i32,
+            });
+        } else {
+            store.set_torrent_choices(ModelRc::default());
+            store.set_on_torrent(false);
+        }
         store.set_source_pick(all.iter().any(|tab| tab.on && tab.why_mark == 1));
         // The switch has room for four; the one the page is on is always among them.
         // Where their names run long (another language's, or a repository's own),
@@ -768,7 +804,8 @@ impl App {
             // With three or more, only the one shown says its fact: four prices or
             // versions in a row are no longer read, and would not fit.
             if all.len() > 2 {
-                for tab in shown.iter_mut().filter(|tab| !tab.on) {
+                // (But the Torrents tab's count, which is what it says.)
+                for tab in shown.iter_mut().filter(|tab| !tab.on && tab.torrents == 0) {
                     tab.fact = Default::default();
                     tab.was = Default::default();
                 }
@@ -787,6 +824,60 @@ impl App {
         store.set_source_list(ModelRc::new(VecModel::from(all)));
         self.show_glance(store);
         self.ask_source_prices(store);
+    }
+
+    /// The app's torrents as its Torrents tab lists them, likeliest to work here first
+    /// (made for this system, a version named), then those most people share; each
+    /// with what its indexer said of it. Returned in that order; the first is the one
+    /// the tab opens on.
+    fn show_torrents(&self, store: &Store, ids: &[String]) -> Vec<crate::TorrentChoice> {
+        let here = store.get_app().id.to_string();
+        let os = self.platform.read().unwrap().os;
+        let mut found: Vec<(u8, u64, crate::TorrentChoice)> = ids
+            .iter()
+            .map(|id| {
+                let key = id.strip_prefix("torrent:").unwrap_or(id);
+                let known = crumpet_fetch::torrent::remembered(key);
+                let name = known.as_ref().map(|t| t.name.clone()).unwrap_or_else(|| key.to_string());
+                let release = crumpet_fetch::torrent_match::parse(&name);
+                let seeds = known.as_ref().and_then(|t| t.seeds).unwrap_or(0);
+                let mut facts: Vec<String> = Vec::new();
+                if let Some(size) = known.as_ref().map(|t| t.size).filter(|size| *size > 0) {
+                    facts.push(crumpet_fetch::model::human_size(size));
+                }
+                if let Some(seeds) = known.as_ref().and_then(|t| t.seeds) {
+                    facts.push(crate::i18n::trn("{n} seeder", "{n} seeders", seeds as usize));
+                }
+                if let Some(when) = known.as_ref().and_then(|t| t.published).filter(|when| *when > 0) {
+                    facts.push(crumpet_fetch::model::date_from_unix(when));
+                }
+                if let Some(site) = known.as_ref().map(|t| t.site.clone()).filter(|site| !site.is_empty()) {
+                    facts.push(site);
+                }
+                // ("v2.1", or "Build 12345" in the person's words.)
+                if let Some(version) = &release.version {
+                    facts.push(match version.starts_with(|c: char| c.is_ascii_digit()) {
+                        true => format!("v{version}"),
+                        false => crate::i18n::tr(version),
+                    });
+                }
+                if let Some(platform) = release.platform {
+                    facts.push(platform.label().to_string());
+                }
+                let choice = crate::TorrentChoice {
+                    id: id.into(),
+                    name: name.into(),
+                    facts: facts.join("  ·  ").into(),
+                    on: id.eq_ignore_ascii_case(&here),
+                };
+                (crumpet_fetch::torrent_match::likelihood(&choice.name, os), seeds, choice)
+            })
+            .collect();
+        found.sort_by_key(|(likely, seeds, _)| (std::cmp::Reverse(*likely), std::cmp::Reverse(*seeds)));
+        let choices: Vec<crate::TorrentChoice> = found.into_iter().map(|(_, _, choice)| choice).collect();
+        store.set_on_torrent(here.starts_with("torrent:"));
+        store.set_torrent_choices(ModelRc::new(VecModel::from(choices.clone())));
+        choices
     }
 
     /// What a page's stores charge, where no list has said it yet: opened from GOG,

@@ -2906,5 +2906,21 @@
  "Through Wikidata": "Über Wikidata",
  "Tracks or reports your activity, even if that can be turned off": "Verfolgt oder meldet deine Aktivität, auch wenn sich das abschalten lässt",
  "You chose it": "Von dir gewählt",
- "On GOG for {}.": "Auf GOG für {}."
+ "On GOG for {}.": "Auf GOG für {}.",
+ "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it.": "Ein Torrent wird von anderen Leuten geteilt und von keinem Store geprüft. Jeder kann ihn beliebig benennen: Wähle nach Name, Größe und danach, wie viele ihn teilen.",
+ "A torrent, shared by other people, not checked by any store": "Ein Torrent, von anderen Leuten geteilt, von keinem Store geprüft",
+ "Show torrent {}": "Torrent {} zeigen",
+ "Shown: torrent {}": "Gezeigt: Torrent {}",
+ "Torrent": "Torrent",
+ "Torrents of {}": "Torrents von {}",
+ "Up and Down to choose. OK shows that torrent, Back closes.": "Hoch und Runter zum Wählen. OK zeigt diesen Torrent, Zurück schließt.",
+ "shared by other people, checked by no store": "von anderen Leuten geteilt, von keinem Store geprüft",
+ "torrents": "Torrents",
+ "Build {}": "Build {}",
+ "Download torrent": "Torrent herunterladen",
+ "Shared by other people, not checked by any store": "Von anderen Leuten geteilt, von keinem Store geprüft",
+ "{n} torrent, shared by other people, not checked by any store": [
+  "{n} Torrent, von anderen Leuten geteilt, von keinem Store geprüft",
+  "Torrents: {n}, von anderen Leuten geteilt, von keinem Store geprüft"
+ ]
 }

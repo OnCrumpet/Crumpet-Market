@@ -453,7 +453,11 @@ impl App {
             summary: i18n::exact(&app.summary).into(),
             whole: SharedString::new(),
             // A repository package says which repository; the rest say which service.
-            source: l(app.origin.clone().unwrap_or_else(|| app.id.source.label().to_string())),
+            // (A torrent says it is one, by itself: never a store's name.)
+            source: match app.id.source {
+                SourceKind::Torrent => l("Torrent"),
+                _ => l(app.origin.clone().unwrap_or_else(|| app.id.source.label().to_string())),
+            },
             // As its page's button will say: a file that is only fetched is downloaded.
             download_only: app.id.source == SourceKind::Torrent
                 || app.categories.contains(&"systems")
@@ -495,6 +499,7 @@ impl App {
             size: app.installed_size.or(app.space).map(crumpet_fetch::model::human_size).unwrap_or_default().into(),
             more_sources: 0,
             cheaper: SharedString::new(),
+            torrents: false,
             source_hue: source_hue(app.id.source),
             more_hues: ModelRc::default(),
             recent: false,
@@ -563,6 +568,7 @@ impl App {
             stat: SharedString::new(),
             more_sources: 0,
             cheaper: SharedString::new(),
+            torrents: false,
             source_hue: hue_of(&app.id),
             more_hues: ModelRc::default(),
             recent: false,
@@ -628,6 +634,7 @@ impl App {
             stat: l(stat),
             more_sources: 0,
             cheaper: SharedString::new(),
+            torrents: false,
             source_hue: hue_of(&favourite.id),
             more_hues: ModelRc::default(),
             recent: false,

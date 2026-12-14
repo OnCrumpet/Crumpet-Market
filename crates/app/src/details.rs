@@ -766,6 +766,17 @@ impl App {
                     let host = crumpet_fetch::recipe::host_of(&option.asset.url).unwrap_or_default();
                     row.host = host.trim_start_matches("www.").into();
                 }
+                // A torrent's button says who has it as well as its size: "Download
+                // torrent · 24.9 MB · 12 seeders".
+                if details.summary.id.source == SourceKind::Torrent {
+                    if let Some(seeds) = details.summary.popularity {
+                        let seeders = crate::i18n::trn("{n} seeder", "{n} seeders", seeds as usize);
+                        row.size = match row.size.is_empty() {
+                            true => seeders.into(),
+                            false => format!("{}  ·  {seeders}", row.size).into(),
+                        };
+                    }
+                }
                 row
             })
             .collect();
