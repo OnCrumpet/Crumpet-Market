@@ -651,6 +651,7 @@ impl App {
                     Ok(outcome) => {
                         app.note_ended(&whose.0, &whose.1, &outcome.message, false);
                         // The browser chosen for web apps, now here: they open in it.
+                        #[cfg(not(target_os = "android"))]
                         app.browser_installed(&whose.0);
                     }
                     Err(crumpet_fetch::Error::Cancelled) => {}

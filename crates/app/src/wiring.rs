@@ -399,7 +399,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         OWN_PICTURE.with(|kept| *kept.borrow_mut() = Some((own.clone(), picture)));
     }
     app.note_self(&ui);
+    #[cfg(not(target_os = "android"))]
     app.apply_web_browser();
+    #[cfg(not(target_os = "android"))]
     app.show_browsers(&ui.global::<Store>());
     app.say_how_settings_opened(&ui, &opened);
     app.scan_installed(&ui);
@@ -593,6 +595,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_play_video, |app, ui, index| { app.play_video(ui, index) });
     on!(on_watch_news, |app, ui, index| { app.watch_news(ui, index) });
     on!(on_stop_video, |app, ui| { app.stop_video(ui) });
+    #[cfg(not(target_os = "android"))]
     on!(on_video_activity, |app, ui| { app.video_activity(ui) });
     on!(on_add_torrent_plugin, |app, ui, from| { app.request_setting(ui, Change::AddPlugin(from.into())) });
     on!(on_set_torrent_client, |app, ui, which| { app.set_torrent_client(ui, which) });
@@ -634,7 +637,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         on!(on_set_video_volume, |app, ui, volume| { app.set_video_volume(ui, volume) });
     }
     on!(on_download_hidden, |app, ui, index| { app.download_hidden(ui, index) });
+    #[cfg(not(target_os = "android"))]
     on!(on_pick_browser, |app, ui, key| { app.pick_browser(ui, key.as_str()) });
+    #[cfg(not(target_os = "android"))]
     on!(on_look_at_browsers, |app, ui| { app.show_browsers(&ui.global::<Store>()) });
     on!(on_set_theme, |app, ui, mode| {
         let name = ["system", "light", "dark"].get(mode as usize).copied().unwrap_or("system");
