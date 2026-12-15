@@ -1004,6 +1004,14 @@ msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "复制{}"
 
+msgctxt "SettingsCards"
+msgid "Copyright and takedowns"
+msgstr "版权与下架"
+
+msgctxt "TvShell"
+msgid "Copyright and takedowns"
+msgstr "版权与下架"
+
 msgctxt "SettingsWords"
 msgid "Copyright © the Crumpet Store contributors. Crumpet Store is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
 msgstr "Copyright © Crumpet Store 贡献者。Crumpet Store 是自由软件：你可以依照 GNU 通用公共许可证第 3 版分享和修改它。它不提供任何担保。"
@@ -1075,6 +1083,10 @@ msgstr "Crumpet Store 没有打开其中任何文件。打开之前，请确认�
 msgctxt "TvShell"
 msgid "Crumpet Store has opened none of it. Check that it is what you expected before you open anything."
 msgstr "Crumpet Store 没有打开其中任何文件。打开之前，请确认它是你想要的。"
+
+msgctxt "TvShell"
+msgid "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there."
+msgstr "Crumpet Store 不托管任何内容。此页面说明它显示的内容来自哪里，以及如何在那里要求删除。"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store installs updates to your apps as it finds them. Updates that need your password or open an installer still wait for you in the Library. Each app's page can say otherwise for that app."
@@ -1693,9 +1705,13 @@ msgctxt "SourceRow"
 msgid "How safe is {}?"
 msgstr "{} 安全吗？"
 
-msgctxt "DetailsBody"
-msgid "How to ask the Internet Archive to remove this"
-msgstr "如何请求 Internet Archive 移除此内容"
+msgctxt "TorrentsPanel"
+msgid "How to have it removed"
+msgstr "如何要求删除"
+
+msgctxt "TvShell"
+msgid "How to have it removed"
+msgstr "如何要求删除"
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Store adds none. The key is kept in Crumpet Store's settings file on this device."
@@ -5051,6 +5067,14 @@ msgctxt "SettingsCards"
 msgid "Where apps come from"
 msgstr "应用来源"
 
+msgctxt "TorrentsPanel"
+msgid "Where it came from"
+msgstr "来源"
+
+msgctxt "TvShell"
+msgid "Where it came from"
+msgstr "来源"
+
 msgctxt "SettingsCards"
 msgid "Where sign-ins are kept"
 msgstr "登录信息保存在哪里"
@@ -5258,14 +5282,6 @@ msgstr "你在 GOG 上的游戏"
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "与 GOG 上的游戏一起归你所有。每一项都会保存到你的下载文件夹。"
-
-msgctxt "DetailsBody"
-msgid "Yours? Ask the Internet Archive to remove it"
-msgstr "这是你的？请 Internet Archive 移除它"
-
-msgctxt "TvShell"
-msgid "Yours? Ask the Internet Archive to remove it"
-msgstr "这是你的？请 Internet Archive 移除它"
 
 msgctxt "TvShell"
 msgid "an older one"

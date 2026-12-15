@@ -1913,6 +1913,36 @@ component SourceTabs inherits HorizontalLayout {
     }
 }
 
+// A plain fact under the torrents, its value a page to open where it has one.
+component OriginLine inherits Rectangle {
+    in property <string> name;
+    in property <string> value;
+    in property <string> link;
+    height: max(34px, v.preferred-height + 14px);
+    accessible-role: button;
+    accessible-label: root.name + ": " + root.value;
+    accessible-action-default => { Store.open-url(root.link); }
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
+    if root.link != "" : Press {
+        mouse-cursor: pointer;
+        clicked => { Store.open-url(root.link); }
+    }
+    Text { x: 0; width: 170px; height: parent.height; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; accessible-role: none; }
+    v := Text {
+        x: 180px;
+        width: parent.width - 180px;
+        height: parent.height;
+        text: root.value + (root.link != "" ? "  ↗" : "");
+        color: root.link != "" ? Theme.accent : Theme.text;
+        font-size: Theme.text-body;
+        font-weight: root.link != "" ? 600 : 400;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        wrap: word-wrap;
+        accessible-role: none;
+    }
+}
+
 // The app's torrents, under their tab: a note on what a torrent is, in the page's own
 // notice (as "Made for Windows" is), then each with its release name and what its
 // indexer said of it; pressed, the page shows that one.
@@ -1969,6 +1999,13 @@ component TorrentsPanel inherits VerticalLayout {
                 }
             }
         }
+    }
+    // Where it came from, and how whoever owns it has it removed: there, since
+    // Crumpet Store hosts nothing (see docs/COPYRIGHT.md).
+    if Store.torrent-found-on != "" || Store.removal-link != "" : VerticalLayout {
+        spacing: 0px;
+        if Store.torrent-found-on != "" : OriginLine { name: @tr("Where it came from"); value: Store.torrent-found-on; link: Store.torrent-found-page; }
+        if Store.removal-link != "" : OriginLine { name: @tr("How to have it removed"); value: Store.removal-label; link: Store.removal-link; }
     }
 }
 
@@ -2751,15 +2788,6 @@ export component DetailsBody inherits Rectangle {
             // (Not where the main button already says it: "Install Steam" beside
             // "Steam is not installed on this device." said one thing twice.)
             if root.tab == 0 && Store.warning != "" && Store.helper-label == "" : Callout { text: Store.warning; }
-            if Store.removal-link != "" : HorizontalLayout {
-                alignment: start;
-                Button {
-                    text: @tr("Yours? Ask the Internet Archive to remove it") + "  ↗";
-                    primary: false;
-                    accessible-label: @tr("How to ask the Internet Archive to remove this");
-                    clicked => { Store.open-url(Store.removal-link); }
-                }
-            }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && Store.need-note != "" && !root.main-helper : Callout { text: Store.need-note; }
             if root.tab == 0 && (Store.unavailable != "" && !root.main-helper) : Callout { text: Store.unavailable; font-size: Theme.text-label; }

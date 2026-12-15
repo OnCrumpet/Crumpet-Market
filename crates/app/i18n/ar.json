@@ -1618,9 +1618,7 @@
  "Crumpet Store only downloads it. Nothing in it is opened or installed.": "Crumpet Store ينزّله فقط. لا يُفتح ولا يُثبَّت أي شيء منه.",
  "Operating systems": "أنظمة التشغيل",
  "The torrent comes from {}, and every piece is checked against it as it arrives.": "التورنت يأتي من {}، وتُفحص كل قطعة مقابله عند وصولها.",
- "How to ask the Internet Archive to remove this": "كيف تطلب من Internet Archive إزالة هذا",
  "Search the Internet Archive": "البحث في Internet Archive",
- "Yours? Ask the Internet Archive to remove it": "هل هو ملكك؟ اطلب من Internet Archive إزالته",
  "{}. It is in your app menu.": "{}. تجده في قائمة التطبيقات.",
  "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Store marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share.": "يشمل البحث أيضًا البرامج التي يقدمها Internet Archive عبر التورنت، حيث وسمها من رفعها بترخيص لمشاركتها. يعلّم Crumpet Store كل واحد منها بعبارة «وسمه الرافع بأنه حر المشاركة»: لا أحد يتحقق من هذا الوسم، وبعضها ليس ملك الرافع.",
  "Its uploader tagged it as free to share ({}). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Store.": "وسمه الرافع بأنه حر المشاركة ({}). لم يتحقق أحد من هذا الوسم. يحتفظ به Internet Archive وليس Crumpet Store.",
@@ -3154,5 +3152,12 @@
   "{n} ثغرات معروفة في الإصدار {}",
   "{n} ثغرة معروفة في الإصدار {}",
   "{n} ثغرة معروفة في الإصدار {}"
- ]
+ ],
+ "Ask {}, on its page": "اطلب ذلك من {}، على صفحته",
+ "Copyright and takedowns": "حقوق النشر والإزالة",
+ "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there.": "لا يستضيف Crumpet Store أي شيء. تقول هذه الصفحة من أين يأتي ما يعرضه، وكيف تُطلب إزالته هناك.",
+ "Crumpet Store's page on copyright": "صفحة Crumpet Store عن حقوق النشر",
+ "How to have it removed": "كيف تُطلب إزالته",
+ "The Internet Archive's removal page": "صفحة الإزالة في Internet Archive",
+ "Where it came from": "من أين جاء"
 }

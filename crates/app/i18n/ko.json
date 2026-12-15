@@ -1558,9 +1558,7 @@
  "Crumpet Store only downloads it. Nothing in it is opened or installed.": "Crumpet Store는 내려받기만 합니다. 그 안의 어떤 것도 열거나 설치하지 않습니다.",
  "Operating systems": "운영 체제",
  "The torrent comes from {}, and every piece is checked against it as it arrives.": "토렌트는 {}에서 제공하며, 도착하는 모든 조각을 그것과 대조해 확인합니다.",
- "How to ask the Internet Archive to remove this": "Internet Archive에 삭제를 요청하는 방법",
  "Search the Internet Archive": "Internet Archive 검색",
- "Yours? Ask the Internet Archive to remove it": "내 것인가요? Internet Archive에 삭제 요청",
  "{}. It is in your app menu.": "{}. 앱 메뉴에 있습니다.",
  "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Store marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share.": "검색은 Internet Archive가 토렌트로 제공하는 소프트웨어 중 올린 사람이 공유 라이선스를 표시한 것도 포함합니다. Crumpet Store는 각각을 \"올린 사람이 자유 공유로 표시\"라고 표시합니다. 이 표시는 아무도 확인하지 않으며, 일부는 올린 사람의 것이 아닙니다.",
  "Its uploader tagged it as free to share ({}). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Store.": "올린 사람이 자유롭게 공유할 수 있다고 표시했습니다({}). 이 표시는 아무도 확인하지 않았습니다. Crumpet Store가 아니라 Internet Archive가 보관합니다.",
@@ -2929,5 +2927,12 @@
  ],
  "{n} known vulnerability in version {}": [
   "버전 {}에 알려진 취약점 {n}개"
- ]
+ ],
+ "Ask {}, on its page": "{}의 페이지에서 요청",
+ "Copyright and takedowns": "저작권 및 삭제 요청",
+ "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there.": "Crumpet Store는 아무것도 호스팅하지 않습니다. 이 페이지는 보여 주는 내용이 어디서 오는지, 그리고 그곳에서 삭제를 요청하는 방법을 알려 줍니다.",
+ "Crumpet Store's page on copyright": "Crumpet Store의 저작권 페이지",
+ "How to have it removed": "삭제를 요청하는 방법",
+ "The Internet Archive's removal page": "Internet Archive의 삭제 페이지",
+ "Where it came from": "출처"
 }

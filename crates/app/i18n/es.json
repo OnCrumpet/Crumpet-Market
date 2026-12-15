@@ -1570,9 +1570,7 @@
  "Crumpet Store only downloads it. Nothing in it is opened or installed.": "Crumpet Store solo lo descarga. No se abre ni se instala nada de su contenido.",
  "Operating systems": "Sistemas operativos",
  "The torrent comes from {}, and every piece is checked against it as it arrives.": "El torrent viene de {}, y cada pieza se comprueba con él al llegar.",
- "How to ask the Internet Archive to remove this": "Cómo pedir a Internet Archive que retire esto",
  "Search the Internet Archive": "Buscar en Internet Archive",
- "Yours? Ask the Internet Archive to remove it": "¿Es tuyo? Pide a Internet Archive que lo retire",
  "{}. It is in your app menu.": "{}. Está en tu menú de apps.",
  "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Store marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share.": "Una búsqueda también abarca el software que Internet Archive ofrece por torrent, cuando quien lo subió lo etiquetó con una licencia para compartirlo. Crumpet Store marca cada uno como «Etiquetado como libre de compartir por quien lo subió»: nadie comprueba la etiqueta, y parte de ello no es de quien lo subió.",
  "Its uploader tagged it as free to share ({}). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Store.": "Quien lo subió lo etiquetó como libre de compartir ({}). Nadie ha comprobado esa etiqueta. Lo guarda Internet Archive, no Crumpet Store.",
@@ -2974,5 +2972,12 @@
  "{n} known vulnerability in version {}": [
   "{n} vulnerabilidad conocida en la versión {}",
   "{n} vulnerabilidades conocidas en la versión {}"
- ]
+ ],
+ "Ask {}, on its page": "Pedírselo a {}, en su página",
+ "Copyright and takedowns": "Derechos de autor y retiradas",
+ "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there.": "Crumpet Store no aloja nada. Esta página dice de dónde viene lo que muestra y cómo pedir que se retire allí.",
+ "Crumpet Store's page on copyright": "La página de Crumpet Store sobre derechos de autor",
+ "How to have it removed": "Cómo pedir que se retire",
+ "The Internet Archive's removal page": "La página de retiradas del Internet Archive",
+ "Where it came from": "De dónde viene"
 }

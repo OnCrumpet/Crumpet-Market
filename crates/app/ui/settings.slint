@@ -1284,7 +1284,10 @@ export component SettingsCards inherits Rectangle {
                 }
                 HorizontalLayout {
                     alignment: start;
+                    spacing: 8px;
                     Button { text: @tr("Licences and notices"); primary: false; clicked => { Store.open-licences(); } }
+                    // Where what it shows comes from, and how to have it removed there.
+                    Button { text: @tr("Copyright and takedowns") + "  ↗"; primary: false; clicked => { Store.open-copyright(); } }
                 }
                 if Store.plays-trailers : Text {
                     text: @tr("OpenH264 Video Codec provided by Cisco Systems, Inc.");

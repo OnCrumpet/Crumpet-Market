@@ -194,6 +194,9 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   only: the torrents makers publish for their own software, the Internet Archive
   (below, on until you switch it off), and what you add yourself. In Family mode it
   finds none but the makers' own.
+- Crumpet Store hosts nothing. If you own something it shows and want it removed,
+  [docs/COPYRIGHT.md](docs/COPYRIGHT.md) says where it comes from and how to have it
+  removed there. Each torrent's tab says where it came from too.
 - To search for torrents, add search plugins made for qBittorrent in Settings: each
   is a small program for one site, written by somebody else and chosen by you. What
   they find shows in a search beside everything else. They need Python, and on Linux

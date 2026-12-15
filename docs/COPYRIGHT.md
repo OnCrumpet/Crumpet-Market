@@ -1,0 +1,57 @@
+# Copyright and takedowns
+
+This page is for anyone who owns something shown in Crumpet Store and wants it gone.
+
+## What Crumpet Store is
+
+Crumpet Store is a program that runs on the person's own device. It hosts nothing.
+It runs no index, keeps no list of torrents, and ships no torrent site and no search
+plugin. Everything it shows, it reads at the moment from one of these:
+
+- **The stores and package sources it supports** (Steam, GOG, Flathub, GitHub and the
+  others below), through their public pages and interfaces.
+- **The Internet Archive**, for software its uploaders tagged with a licence to share
+  it under. This search can be switched off.
+- **Sources the person sets up themselves:** search plugins made for qBittorrent,
+  their own Prowlarr or Jackett, their own qBittorrent, and lists of apps of their own.
+  Crumpet Store adds none of these. Which sites they search is decided in them.
+- **A magnet link or a torrent file** the person brings.
+
+Taking something out of Crumpet Store therefore means taking it out where it comes
+from. Once it is gone there, Crumpet Store no longer finds it.
+
+## Having something removed where it comes from
+
+Each page in Crumpet Store says where its app comes from. A torrent's page or an
+Internet Archive item's page says this in its Torrents tab: "Where it came from" links
+to the page it was found on, and "How to have it removed" links to that place's way
+of doing it.
+
+| Where it comes from | How to have it removed |
+|---|---|
+| **A torrent** found by a search plugin, Prowlarr, Jackett or qBittorrent | The site it was found on. Its page in Crumpet Store links to the page it was found at. |
+| **The Internet Archive** | [The Internet Archive's removal page](https://help.archive.org/help/how-do-i-request-to-remove-something-from-archive-org/) |
+| **Steam** | [Valve's copyright notice form](https://steamcommunity.com/dmca/create/) |
+| **GOG** | GOG's Infringing Content and Copyright Policy, on [GOG's support site](https://support.gog.com/hc/articles/212632089) |
+| **Flathub** | Flathub's admins, at admins@flathub.org |
+| **Snap Store** | "Report a Snap Store violation" on the snap's own page at snapcraft.io |
+| **F-Droid** | [F-Droid's take-down requests](https://f-droid.org/en/docs/Take-Down_Requests) |
+| **GitHub**, and winget's and Homebrew's lists, which are kept on GitHub | [GitHub's DMCA takedown policy](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy) |
+| **GitLab** | [GitLab's content removal guidelines](https://handbook.gitlab.com/handbook/legal/dmca/) |
+| **Codeberg** | The contacts in [Codeberg's imprint](https://codeberg.org/Codeberg/org/src/branch/main/Imprint.md) |
+| **Microsoft Store** | [Microsoft's infringement notices](https://www.microsoft.com/en-us/legal/intellectualproperty/infringement) |
+| **Mac App Store** | [Apple's App Store notices](https://www.apple.com/legal/internet-services/itunes/appstorenotices/) |
+| **Google Play** | [Google's form to report content for legal reasons](https://support.google.com/legal/answer/3110420) |
+| **The AUR** | A deletion request on the package's page at aur.archlinux.org |
+| **A system's own packages** (pacman, apt, dnf, zypper) | The distribution that packages it |
+| **A website**, or an app from its maker's own site | The site itself, or whoever hosts it |
+| **A list of apps the person added** | Whoever publishes that list |
+
+## Crumpet Store's own code
+
+Crumpet Store's code is on GitHub. A notice about the code itself goes through
+[GitHub's DMCA process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy)
+([its form](https://github.com/contact/dmca)).
+
+[Links checked on 2026-12-14. GOG's support site turned away the check, so its link
+is as GOG's own terms give it, not opened.]

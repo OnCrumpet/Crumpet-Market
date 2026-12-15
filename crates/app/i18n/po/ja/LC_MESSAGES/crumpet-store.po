@@ -1004,6 +1004,14 @@ msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "{}をコピー"
 
+msgctxt "SettingsCards"
+msgid "Copyright and takedowns"
+msgstr "著作権と削除"
+
+msgctxt "TvShell"
+msgid "Copyright and takedowns"
+msgstr "著作権と削除"
+
 msgctxt "SettingsWords"
 msgid "Copyright © the Crumpet Store contributors. Crumpet Store is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
 msgstr "Copyright © Crumpet Store の貢献者。Crumpet Store はフリーソフトウェアです。GNU 一般公衆利用許諾書 第 3 版に従って共有・改変できます。一切の保証はありません。"
@@ -1075,6 +1083,10 @@ msgstr "Crumpet Store はどれも開いていません。何かを開く前に�
 msgctxt "TvShell"
 msgid "Crumpet Store has opened none of it. Check that it is what you expected before you open anything."
 msgstr "Crumpet Store はどれも開いていません。何かを開く前に、期待どおりのものか確認してください。"
+
+msgctxt "TvShell"
+msgid "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there."
+msgstr "Crumpet Store は何もホストしていません。このページでは、表示している内容がどこから来ているか、そこで削除を求める方法を説明しています。"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store installs updates to your apps as it finds them. Updates that need your password or open an installer still wait for you in the Library. Each app's page can say otherwise for that app."
@@ -1693,9 +1705,13 @@ msgctxt "SourceRow"
 msgid "How safe is {}?"
 msgstr "{} はどのくらい安全ですか？"
 
-msgctxt "DetailsBody"
-msgid "How to ask the Internet Archive to remove this"
-msgstr "Internet Archive に削除を依頼する方法"
+msgctxt "TorrentsPanel"
+msgid "How to have it removed"
+msgstr "削除を求める方法"
+
+msgctxt "TvShell"
+msgid "How to have it removed"
+msgstr "削除を求める方法"
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Store adds none. The key is kept in Crumpet Store's settings file on this device."
@@ -5051,6 +5067,14 @@ msgctxt "SettingsCards"
 msgid "Where apps come from"
 msgstr "アプリの提供元"
 
+msgctxt "TorrentsPanel"
+msgid "Where it came from"
+msgstr "入手元"
+
+msgctxt "TvShell"
+msgid "Where it came from"
+msgstr "入手元"
+
 msgctxt "SettingsCards"
 msgid "Where sign-ins are kept"
 msgstr "サインイン情報の保存場所"
@@ -5258,14 +5282,6 @@ msgstr "GOG にあるあなたのゲーム"
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "GOG のゲームに付いてくるものです。それぞれダウンロードフォルダーに保存されます。"
-
-msgctxt "DetailsBody"
-msgid "Yours? Ask the Internet Archive to remove it"
-msgstr "あなたのものですか？Internet Archive に削除を依頼"
-
-msgctxt "TvShell"
-msgid "Yours? Ask the Internet Archive to remove it"
-msgstr "あなたのものですか？Internet Archive に削除を依頼"
 
 msgctxt "TvShell"
 msgid "an older one"

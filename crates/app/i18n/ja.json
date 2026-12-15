@@ -1558,9 +1558,7 @@
  "Crumpet Store only downloads it. Nothing in it is opened or installed.": "Crumpet Store はダウンロードするだけです。中身を開いたりインストールしたりはしません。",
  "Operating systems": "オペレーティングシステム",
  "The torrent comes from {}, and every piece is checked against it as it arrives.": "トレントは {} から提供され、届いたピースはすべてそれと照合されます。",
- "How to ask the Internet Archive to remove this": "Internet Archive に削除を依頼する方法",
  "Search the Internet Archive": "Internet Archive を検索",
- "Yours? Ask the Internet Archive to remove it": "あなたのものですか？Internet Archive に削除を依頼",
  "{}. It is in your app menu.": "{}。 アプリメニューにあります。",
  "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Store marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share.": "検索は、Internet Archive がトレントで提供しているソフトウェアのうち、アップロードした人が共有用のライセンスを付けたものも対象にします。Crumpet Store はそれぞれに「アップロード者が共有自由と表示」と表示します。この表示を確認する人はおらず、中にはアップロードした人のものではないものもあります。",
  "Its uploader tagged it as free to share ({}). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Store.": "アップロードした人が共有自由と表示しています（{}）。この表示は誰も確認していません。保管しているのは Internet Archive で、Crumpet Store ではありません。",
@@ -2929,5 +2927,12 @@
  ],
  "{n} known vulnerability in version {}": [
   "バージョン {} に既知の脆弱性 {n} 件"
- ]
+ ],
+ "Ask {}, on its page": "{} のページで依頼する",
+ "Copyright and takedowns": "著作権と削除",
+ "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there.": "Crumpet Store は何もホストしていません。このページでは、表示している内容がどこから来ているか、そこで削除を求める方法を説明しています。",
+ "Crumpet Store's page on copyright": "Crumpet Store の著作権ページ",
+ "How to have it removed": "削除を求める方法",
+ "The Internet Archive's removal page": "Internet Archive の削除ページ",
+ "Where it came from": "入手元"
 }

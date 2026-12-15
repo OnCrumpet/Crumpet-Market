@@ -1582,9 +1582,7 @@
  "Crumpet Store only downloads it. Nothing in it is opened or installed.": "Crumpet Store только скачивает его. Ничего из него не открывается и не устанавливается.",
  "Operating systems": "Операционные системы",
  "The torrent comes from {}, and every piece is checked against it as it arrives.": "Торрент получен от {}, и каждая часть сверяется с ним по мере поступления.",
- "How to ask the Internet Archive to remove this": "Как попросить Internet Archive удалить это",
  "Search the Internet Archive": "Искать в Internet Archive",
- "Yours? Ask the Internet Archive to remove it": "Это ваше? Попросите Internet Archive удалить",
  "{}. It is in your app menu.": "{}. Оно в вашем меню приложений.",
  "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Store marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share.": "Поиск охватывает и программы, которые Internet Archive раздаёт через торренты, если загрузивший пометил их лицензией на распространение. Crumpet Store помечает каждую как «Помечено загрузившим как свободное для распространения»: эту пометку никто не проверяет, и часть этого загрузившему не принадлежит.",
  "Its uploader tagged it as free to share ({}). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Store.": "Загрузивший пометил это как свободное для распространения ({}). Эту пометку никто не проверял. Это хранит Internet Archive, а не Crumpet Store.",
@@ -3019,5 +3017,12 @@
   "{n} известная уязвимость в версии {}",
   "{n} известные уязвимости в версии {}",
   "{n} известных уязвимостей в версии {}"
- ]
+ ],
+ "Ask {}, on its page": "Попросить {}, на его странице",
+ "Copyright and takedowns": "Авторские права и удаление",
+ "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there.": "Crumpet Store ничего не размещает. На этой странице сказано, откуда берётся то, что он показывает, и как добиться удаления там.",
+ "Crumpet Store's page on copyright": "Страница Crumpet Store об авторском праве",
+ "How to have it removed": "Как добиться удаления",
+ "The Internet Archive's removal page": "Страница удаления Internet Archive",
+ "Where it came from": "Откуда это"
 }

@@ -1570,9 +1570,7 @@
  "Crumpet Store only downloads it. Nothing in it is opened or installed.": "Crumpet Store इसे सिर्फ़ डाउनलोड करता है। इसकी कोई चीज़ खोली या इंस्टॉल नहीं की जाती।",
  "Operating systems": "ऑपरेटिंग सिस्टम",
  "The torrent comes from {}, and every piece is checked against it as it arrives.": "टॉरेंट {} से आता है, और हर टुकड़ा आते ही उससे जाँचा जाता है।",
- "How to ask the Internet Archive to remove this": "Internet Archive से इसे हटाने को कैसे कहें",
  "Search the Internet Archive": "Internet Archive में खोजें",
- "Yours? Ask the Internet Archive to remove it": "आपका है? Internet Archive से हटाने को कहें",
  "{}. It is in your app menu.": "{}। यह आपके ऐप मेन्यू में है।",
  "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Store marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share.": "खोज में वह सॉफ़्टवेयर भी शामिल है जो Internet Archive टॉरेंट से देता है, जहाँ अपलोड करने वाले ने उस पर साझा करने का लाइसेंस टैग किया हो। Crumpet Store हर एक पर \"अपलोड करने वाले ने साझा करने योग्य टैग किया\" लिखता है: इस टैग को कोई नहीं जाँचता, और उसमें से कुछ अपलोड करने वाले का अपना नहीं है।",
  "Its uploader tagged it as free to share ({}). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Store.": "अपलोड करने वाले ने इसे साझा करने योग्य टैग किया है ({})। इस टैग को किसी ने जाँचा नहीं है। इसे Internet Archive रखता है, Crumpet Store नहीं।",
@@ -2974,5 +2972,12 @@
  "{n} known vulnerability in version {}": [
   "संस्करण {} में {n} ज्ञात कमज़ोरी",
   "संस्करण {} में {n} ज्ञात कमज़ोरियाँ"
- ]
+ ],
+ "Ask {}, on its page": "{} से, उसके पेज पर कहें",
+ "Copyright and takedowns": "कॉपीराइट और हटाना",
+ "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there.": "Crumpet Store कुछ भी होस्ट नहीं करता। यह पेज बताता है कि जो वह दिखाता है वह कहाँ से आता है, और उसे वहाँ कैसे हटवाएँ।",
+ "Crumpet Store's page on copyright": "कॉपीराइट पर Crumpet Store का पेज",
+ "How to have it removed": "इसे कैसे हटवाएँ",
+ "The Internet Archive's removal page": "Internet Archive का हटाने वाला पेज",
+ "Where it came from": "यह कहाँ से आया"
 }

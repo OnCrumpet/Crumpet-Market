@@ -1004,6 +1004,14 @@ msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "{} 복사"
 
+msgctxt "SettingsCards"
+msgid "Copyright and takedowns"
+msgstr "저작권 및 삭제 요청"
+
+msgctxt "TvShell"
+msgid "Copyright and takedowns"
+msgstr "저작권 및 삭제 요청"
+
 msgctxt "SettingsWords"
 msgid "Copyright © the Crumpet Store contributors. Crumpet Store is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
 msgstr "Copyright © Crumpet Store 기여자. Crumpet Store는 자유 소프트웨어입니다. GNU 일반 공중 사용 허가서 3판에 따라 공유하고 수정할 수 있습니다. 어떠한 보증도 없습니다."
@@ -1075,6 +1083,10 @@ msgstr "Crumpet Store는 아무것도 열지 않았습니다. 무엇이든 열�
 msgctxt "TvShell"
 msgid "Crumpet Store has opened none of it. Check that it is what you expected before you open anything."
 msgstr "Crumpet Store는 아무것도 열지 않았습니다. 무엇이든 열기 전에 기대한 것이 맞는지 확인하세요."
+
+msgctxt "TvShell"
+msgid "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there."
+msgstr "Crumpet Store는 아무것도 호스팅하지 않습니다. 이 페이지는 보여 주는 내용이 어디서 오는지, 그리고 그곳에서 삭제를 요청하는 방법을 알려 줍니다."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store installs updates to your apps as it finds them. Updates that need your password or open an installer still wait for you in the Library. Each app's page can say otherwise for that app."
@@ -1693,9 +1705,13 @@ msgctxt "SourceRow"
 msgid "How safe is {}?"
 msgstr "{}은(는) 얼마나 안전한가요?"
 
-msgctxt "DetailsBody"
-msgid "How to ask the Internet Archive to remove this"
-msgstr "Internet Archive에 삭제를 요청하는 방법"
+msgctxt "TorrentsPanel"
+msgid "How to have it removed"
+msgstr "삭제를 요청하는 방법"
+
+msgctxt "TvShell"
+msgid "How to have it removed"
+msgstr "삭제를 요청하는 방법"
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Store adds none. The key is kept in Crumpet Store's settings file on this device."
@@ -5051,6 +5067,14 @@ msgctxt "SettingsCards"
 msgid "Where apps come from"
 msgstr "앱을 가져오는 곳"
 
+msgctxt "TorrentsPanel"
+msgid "Where it came from"
+msgstr "출처"
+
+msgctxt "TvShell"
+msgid "Where it came from"
+msgstr "출처"
+
 msgctxt "SettingsCards"
 msgid "Where sign-ins are kept"
 msgstr "로그인 정보가 보관되는 곳"
@@ -5258,14 +5282,6 @@ msgstr "GOG의 내 게임"
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "GOG에서 게임과 함께 받은 것입니다. 각각 다운로드 폴더에 저장됩니다."
-
-msgctxt "DetailsBody"
-msgid "Yours? Ask the Internet Archive to remove it"
-msgstr "내 것인가요? Internet Archive에 삭제 요청"
-
-msgctxt "TvShell"
-msgid "Yours? Ask the Internet Archive to remove it"
-msgstr "내 것인가요? Internet Archive에 삭제 요청"
 
 msgctxt "TvShell"
 msgid "an older one"

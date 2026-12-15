@@ -1558,9 +1558,7 @@
  "Crumpet Store only downloads it. Nothing in it is opened or installed.": "Crumpet Store 只下载它，不会打开或安装其中任何内容。",
  "Operating systems": "操作系统",
  "The torrent comes from {}, and every piece is checked against it as it arrives.": "种子来自 {}，每一块到达时都会据此校验。",
- "How to ask the Internet Archive to remove this": "如何请求 Internet Archive 移除此内容",
  "Search the Internet Archive": "搜索 Internet Archive",
- "Yours? Ask the Internet Archive to remove it": "这是你的？请 Internet Archive 移除它",
  "{}. It is in your app menu.": "{}。 它在你的应用菜单中。",
  "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Store marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share.": "搜索也会涵盖 Internet Archive 通过种子提供的软件（仅限上传者标注了共享许可的）。Crumpet Store 把每一项标为“上传者标注为可自由分享”：没有人核实这一标注，其中有些并不属于上传者。",
  "Its uploader tagged it as free to share ({}). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Store.": "上传者将其标注为可自由分享（{}）。没有人核实过这一标注。它由 Internet Archive 保存，而不是 Crumpet Store。",
@@ -2929,5 +2927,12 @@
  ],
  "{n} known vulnerability in version {}": [
   "{} 版本中有 {n} 个已知漏洞"
- ]
+ ],
+ "Ask {}, on its page": "在 {} 的页面上提出",
+ "Copyright and takedowns": "版权与下架",
+ "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there.": "Crumpet Store 不托管任何内容。此页面说明它显示的内容来自哪里，以及如何在那里要求删除。",
+ "Crumpet Store's page on copyright": "Crumpet Store 的版权页面",
+ "How to have it removed": "如何要求删除",
+ "The Internet Archive's removal page": "Internet Archive 的删除页面",
+ "Where it came from": "来源"
 }

@@ -615,6 +615,12 @@ class made_up(object):
     );
     // A torrent has no price, on its page or its button.
     assert_eq!(s.store().get_app().price, "");
+    // Inside its tab, where it came from, and how whoever owns it has it removed:
+    // at the site it was found on.
+    assert_eq!(s.store().get_torrent_found_on(), "Made Up Site");
+    assert_eq!(s.store().get_torrent_found_page(), "https://made-up.example/1");
+    assert_eq!(s.store().get_removal_link(), "https://made-up.example/1");
+    assert_eq!(s.store().get_removal_label(), "Ask Made Up Site, on its page");
     assert_eq!(s.store().get_torrent_choices().row_count(), 2);
 
     // In Family mode it is not asked: nothing says what on its site is for adults.
@@ -775,6 +781,12 @@ fn the_internet_archive_is_searched_and_says_whose_word_the_tag_is() {
         crumpet_fetch::source::torrent::rights_note(&silent),
         "Its uploader stated no rights for it: nobody has said it may be shared. It is held by the Internet Archive, not by Crumpet Store."
     );
+    // Inside its tab, where it came from and how to have it removed: at the Archive.
+    s.app.open(&s.ui, &id);
+    assert_eq!(s.store().get_torrent_found_on(), "Internet Archive");
+    assert!(s.store().get_torrent_found_page().starts_with("https://archive.org/details/"));
+    assert_eq!(s.store().get_removal_link(), crumpet_fetch::archive::REMOVAL);
+    assert!(s.has("How to have it removed: The Internet Archive's removal page"));
     // That part can be switched off by itself.
     s.store().invoke_set_archive_search(true, false);
     assert!(s.saved().settings.archive_stated_only && found(&s).len() == 1);

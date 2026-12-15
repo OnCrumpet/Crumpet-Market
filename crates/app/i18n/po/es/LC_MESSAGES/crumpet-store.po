@@ -1004,6 +1004,14 @@ msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "Copiar {}"
 
+msgctxt "SettingsCards"
+msgid "Copyright and takedowns"
+msgstr "Derechos de autor y retiradas"
+
+msgctxt "TvShell"
+msgid "Copyright and takedowns"
+msgstr "Derechos de autor y retiradas"
+
 msgctxt "SettingsWords"
 msgid "Copyright © the Crumpet Store contributors. Crumpet Store is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."
 msgstr "Copyright © los colaboradores de Crumpet Store. Crumpet Store es software libre: puedes compartirlo y modificarlo según la Licencia Pública General de GNU, versión 3. Se ofrece sin ninguna garantía."
@@ -1075,6 +1083,10 @@ msgstr "Crumpet Store no ha abierto nada. Comprueba que es lo que esperabas ante
 msgctxt "TvShell"
 msgid "Crumpet Store has opened none of it. Check that it is what you expected before you open anything."
 msgstr "Crumpet Store no ha abierto nada. Comprueba que es lo que esperabas antes de abrir nada."
+
+msgctxt "TvShell"
+msgid "Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there."
+msgstr "Crumpet Store no aloja nada. Esta página dice de dónde viene lo que muestra y cómo pedir que se retire allí."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Store installs updates to your apps as it finds them. Updates that need your password or open an installer still wait for you in the Library. Each app's page can say otherwise for that app."
@@ -1694,9 +1706,13 @@ msgctxt "SourceRow"
 msgid "How safe is {}?"
 msgstr "¿Es seguro {}?"
 
-msgctxt "DetailsBody"
-msgid "How to ask the Internet Archive to remove this"
-msgstr "Cómo pedir a Internet Archive que retire esto"
+msgctxt "TorrentsPanel"
+msgid "How to have it removed"
+msgstr "Cómo pedir que se retire"
+
+msgctxt "TvShell"
+msgid "How to have it removed"
+msgstr "Cómo pedir que se retire"
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Store adds none. The key is kept in Crumpet Store's settings file on this device."
@@ -5054,6 +5070,14 @@ msgctxt "SettingsCards"
 msgid "Where apps come from"
 msgstr "De dónde vienen las apps"
 
+msgctxt "TorrentsPanel"
+msgid "Where it came from"
+msgstr "De dónde viene"
+
+msgctxt "TvShell"
+msgid "Where it came from"
+msgstr "De dónde viene"
+
 msgctxt "SettingsCards"
 msgid "Where sign-ins are kept"
 msgstr "Dónde se guardan los inicios de sesión"
@@ -5261,14 +5285,6 @@ msgstr "Tuyos en GOG"
 msgctxt "ExtrasPanel"
 msgid "Yours with the game on GOG. Each is saved to your downloads folder."
 msgstr "Tuyo con el juego en GOG. Cada uno se guarda en tu carpeta de descargas."
-
-msgctxt "DetailsBody"
-msgid "Yours? Ask the Internet Archive to remove it"
-msgstr "¿Es tuyo? Pide a Internet Archive que lo retire"
-
-msgctxt "TvShell"
-msgid "Yours? Ask the Internet Archive to remove it"
-msgstr "¿Es tuyo? Pide a Internet Archive que lo retire"
 
 msgctxt "TvShell"
 msgid "an older one"

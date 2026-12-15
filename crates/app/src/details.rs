@@ -261,13 +261,15 @@ impl App {
         store.set_torrent_detail(SharedString::new());
         store.set_torrent_files(ModelRc::default());
         store.set_torrent_files_more(0);
-        // One from the Internet Archive leads to the Archive's page for having
-        // something removed, for whoever holds the rights to it.
-        let archived = id
-            .strip_prefix("torrent:")
-            .and_then(crumpet_fetch::torrent::remembered)
-            .is_some_and(|torrent| !torrent.rights.is_empty());
-        store.set_removal_link(if archived { crumpet_fetch::archive::REMOVAL.into() } else { SharedString::new() });
+        // A torrent says, inside its tab, where it came from and how whoever owns it
+        // has it removed: there, since Crumpet Store hosts nothing (see
+        // docs/COPYRIGHT.md).
+        let origin = id.strip_prefix("torrent:").map(|key| origin_of(crumpet_fetch::torrent::remembered(key).as_ref()));
+        let (found_on, found_page, removal, removal_label) = origin.unwrap_or_default();
+        store.set_torrent_found_on(found_on.into());
+        store.set_torrent_found_page(found_page.into());
+        store.set_removal_link(removal.into());
+        store.set_removal_label(removal_label.into());
         store.set_safety(ModelRc::default());
         store.set_verdict(ModelRc::default());
         // Folded behind their short line, but where the facts are the point (a
@@ -1591,6 +1593,30 @@ impl App {
 }
 
 /// What only some people ask of an app, as rows for the page's technical details:
+/// Where a torrent came from, and how whoever owns it has it removed: (the site it
+/// was found on, its page there, the page for removal, its label). One from the
+/// Internet Archive goes to the Archive's removal page; one a site listed, to its
+/// page on that site; one the person brought, to Crumpet Store's page on copyright.
+fn origin_of(torrent: Option<&crumpet_fetch::torrent::Torrent>) -> (String, String, String, String) {
+    let archived = torrent.is_some_and(|torrent| !torrent.rights.is_empty());
+    let site = torrent.map(|torrent| torrent.site.clone()).unwrap_or_default();
+    let page = torrent.map(|torrent| torrent.page.clone()).unwrap_or_default();
+    if archived {
+        let site = if site.is_empty() { "Internet Archive".to_string() } else { site }; // (not shown)
+        return (
+            site,
+            page,
+            crumpet_fetch::archive::REMOVAL.to_string(),
+            l("The Internet Archive's removal page").to_string(),
+        );
+    }
+    if !site.is_empty() && !page.is_empty() {
+        let label = l(format!("Ask {site}, on its page")).to_string();
+        return (site, page.clone(), page, label);
+    }
+    (site, page, crate::device::COPYRIGHT.to_string(), l("Crumpet Store's page on copyright").to_string())
+}
+
 /// the exact version and licence, the file and its checksum, where it is filed.
 fn technical(
     summary: &AppSummary,

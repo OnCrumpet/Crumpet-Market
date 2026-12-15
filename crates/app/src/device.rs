@@ -50,6 +50,9 @@ impl SystemPart {
     }
 }
 
+/// Crumpet Store's page on copyright and takedowns.
+pub(crate) const COPYRIGHT: &str = "https://github.com/OnCrumpet/Crumpet-Store/blob/main/docs/COPYRIGHT.md"; // (not shown)
+
 impl App {
     /// Put the system's details and the last look for updates on screen. `state` is
     /// what is going on right now: 0 for "as last found", 1 checking, 4 installing.
@@ -587,6 +590,12 @@ impl App {
         if let Err(e) = (self.opener)(std::path::Path::new(&file)) {
             self.toast(ui, &e.to_string(), true);
         }
+    }
+
+    /// Crumpet Store's page on copyright and takedowns: where what it shows comes from,
+    /// and how to have it removed there.
+    pub fn open_copyright(&self, ui: &AppWindow) {
+        self.open_address(ui, COPYRIGHT);
     }
 
     /// Crumpet Store's licence and the notices owed to everything it is built from and the
