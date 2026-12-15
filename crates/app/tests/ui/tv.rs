@@ -404,7 +404,7 @@ fn the_tv_layout_has_a_way_back_that_a_remote_can_reach() {
     press(Key::Return);
     assert_eq!(ui.get_effective(), Shell::Desktop);
     assert_eq!(
-        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "market", true))
             .settings
             .interface,
         "desktop"
@@ -725,7 +725,7 @@ fn a_browser_that_cannot_be_started_does_not_stop_a_gog_sign_in() {
     assert!(dirs.config.join("gog-session").join("cookies").exists(), "the store's own window was used");
     assert!(store.get_gog_signed_in(), "{}", store.get_toast());
     // The Crumpet Browser that was fetched for it is in the library all the same.
-    assert!(State::load(&crumpet_market::state::Files::of(&dirs.config, "store", true))
+    assert!(State::load(&crumpet_market::state::Files::of(&dirs.config, "market", true))
         .library
         .iter()
         .any(|app| app.id == "github:OnCrumpet/Crumpet-Browser"));

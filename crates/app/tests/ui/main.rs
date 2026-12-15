@@ -415,7 +415,7 @@ impl Session {
     fn saved(&self) -> State {
         State::load(&crumpet_market::state::Files::of(
             self.state_file.parent().unwrap().parent().unwrap(),
-            "store",
+            "market",
             true,
         ))
     }

@@ -9,11 +9,11 @@
 # (Debian and Ubuntu: at-spi2-core python3-gi gir1.2-atspi-2.0). Nothing of the
 # person's own is touched: the app runs in a throw-away home, in demo mode.
 # PYTHON=path names the Python that has them, where it is not the first on the PATH.
-# CRUMPET_STORE=path/to/crumpet-market checks another build (default: target/debug/crumpet-market).
+# CRUMPET_MARKET=path/to/crumpet-market checks another build (default: target/debug/crumpet-market).
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-store=${CRUMPET_STORE:-$root/target/debug/crumpet-market}
+store=${CRUMPET_MARKET:-$root/target/debug/crumpet-market}
 
 if [ "${1:-}" != "--inside" ]; then
     [ -x "$store" ] || { echo "No program at $store: run 'cargo build -p crumpet-market' first." >&2; exit 1; }

@@ -140,8 +140,8 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
         config: root.join("config"),
         desktop: None,
     };
-    std::fs::create_dir_all(dirs.config.join("store")).unwrap();
-    let state = dirs.config.join("store").join("demo-settings.json");
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+    let state = dirs.config.join("market").join("demo-settings.json");
     std::fs::write(&state, r#"{"settings":{"welcomed":true}}"#).unwrap();
     let start = |language: Option<&str>| {
         let options = Options {

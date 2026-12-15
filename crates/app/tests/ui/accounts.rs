@@ -544,7 +544,7 @@ fn a_gog_key_that_cannot_be_kept_is_not_a_sign_in() {
     store.invoke_gog_signin();
     assert!(!store.get_gog_signed_in(), "{}", store.get_toast());
     assert!(store.get_toast().starts_with("Could not sign in to GOG:"), "{}", store.get_toast());
-    assert!(State::load(&crumpet_market::state::Files::of(&dirs.config, "store", true)).shared.gog.is_none());
+    assert!(State::load(&crumpet_market::state::Files::of(&dirs.config, "market", true)).shared.gog.is_none());
 }
 
 #[test]

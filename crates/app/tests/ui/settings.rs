@@ -183,7 +183,7 @@ fn the_layout_chosen_in_settings_is_remembered_and_switches_at_once() {
     assert_eq!(ui.get_effective(), Shell::Desktop);
     assert_eq!(store.get_device_name(), "This Linux computer");
     assert_eq!(
-        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "market", true))
             .settings
             .interface,
         "desktop"
@@ -208,7 +208,7 @@ fn the_layout_chosen_in_settings_is_remembered_and_switches_at_once() {
     assert_eq!((wide.get_effective(), wide.global::<Store>().get_interface_mode()), (Shell::Mobile, 3));
     assert_eq!(wide.global::<Store>().get_device_name(), "This Linux computer");
     assert_eq!(
-        State::load(&crumpet_market::state::Files::of(wide_state.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(wide_state.parent().unwrap().parent().unwrap(), "market", true))
             .settings
             .interface,
         "phone"
@@ -229,7 +229,7 @@ fn a_controller_on_an_ordinary_desktop_gets_one_question() {
     store.invoke_answer_tv(false);
     assert!(!store.get_ask_tv());
     let saved =
-        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "market", true))
             .settings;
     assert!(saved.asked_about_tv && saved.interface.is_empty());
 
@@ -243,7 +243,7 @@ fn a_controller_on_an_ordinary_desktop_gets_one_question() {
     yes.global::<Store>().invoke_answer_tv(true);
     assert_eq!(yes.get_effective(), Shell::Tv);
     assert_eq!(
-        State::load(&crumpet_market::state::Files::of(yes_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(yes_file.parent().unwrap().parent().unwrap(), "market", true))
             .settings
             .interface,
         "tv"
@@ -330,13 +330,13 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     init_backend();
     let root = temp_root();
     let dirs = dirs_in(&root);
-    std::fs::create_dir_all(dirs.config.join("store")).unwrap();
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     std::fs::write(
-        dirs.config.join("store").join("demo-settings.json"),
+        dirs.config.join("market").join("demo-settings.json"),
         r#"{"settings":{"welcomed":true,"warned_sources":["github"]}}"#,
     )
     .unwrap();
-    let state_file = dirs.config.join("store").join("demo-settings.json");
+    let state_file = dirs.config.join("market").join("demo-settings.json");
     // The folder chooser: answers with whatever the test last put here.
     let answer: Arc<Mutex<crumpet_market::Picked>> = Arc::new(Mutex::new(crumpet_market::Picked::Cancelled));
     let asked: Arc<Mutex<usize>> = Arc::default();
@@ -357,7 +357,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     let (ui, app) = build(&options).unwrap();
     let store = ui.global::<Store>();
     let saved = || {
-        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "market", true))
             .settings
     };
 
@@ -464,8 +464,8 @@ fn moving_about_makes_quiet_sounds_that_can_be_switched_off() {
     use crumpet_market::sound::Sound;
     init_backend();
     let dirs = dirs_in(&temp_root());
-    std::fs::create_dir_all(dirs.config.join("store")).unwrap();
-    let state_file = dirs.config.join("store").join("demo-settings.json");
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+    let state_file = dirs.config.join("market").join("demo-settings.json");
     std::fs::write(&state_file, r#"{"settings":{"welcomed":true}}"#).unwrap();
     let heard: Arc<Mutex<Vec<Sound>>> = Arc::default();
     let record = heard.clone();
@@ -498,7 +498,7 @@ fn moving_about_makes_quiet_sounds_that_can_be_switched_off() {
     // Switched off, there is silence, and it is remembered.
     store.invoke_set_sounds(false);
     assert!(
-        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "market", true))
             .settings
             .mute_sounds
             && !store.get_sounds()
@@ -531,9 +531,13 @@ fn the_kind_of_app_offered_first_can_be_chosen_in_settings() {
     // Asked for, the AppImage leads; it is remembered; Automatic puts things back.
     store.invoke_set_prefer_kind(2);
     assert_eq!(
-        State::load(&crumpet_market::state::Files::of(s.state_file.parent().unwrap().parent().unwrap(), "store", true))
-            .settings
-            .prefer_kind,
+        State::load(&crumpet_market::state::Files::of(
+            s.state_file.parent().unwrap().parent().unwrap(),
+            "market",
+            true
+        ))
+        .settings
+        .prefer_kind,
         "appimage"
     );
     s.app.open(&s.ui, id);
@@ -783,8 +787,8 @@ impl crumpet_fetch_accounts::secrets::Vault for PretendKeyring {
 fn a_sign_in_moves_from_the_settings_file_into_the_keyring_and_settings_says_so() {
     init_backend();
     let dirs = dirs_in(&temp_root());
-    let file = dirs.config.join("store").join("demo-settings.json");
-    std::fs::create_dir_all(dirs.config.join("store")).unwrap();
+    let file = dirs.config.join("market").join("demo-settings.json");
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     std::fs::write(&file, r#"{"settings":{"welcomed":true,"github_token":"token-from-before"}}"#).unwrap();
     let keyring = Arc::new(PretendKeyring::default());
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {

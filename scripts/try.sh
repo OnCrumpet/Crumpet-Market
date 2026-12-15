@@ -12,13 +12,13 @@
 # second run starts where the first left off. Remove it to start clean:
 #   rm -rf "${TMPDIR:-/tmp}/crumpet-market-try"
 #
-# Needs xvfb-run. CRUMPET_STORE=path/to/crumpet-market runs another build (default: target/debug/crumpet-market).
+# Needs xvfb-run. CRUMPET_MARKET=path/to/crumpet-market runs another build (default: target/debug/crumpet-market).
 set -eu
 
 [ $# -ge 1 ] || { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 out=$1; shift
 root=$(cd "$(dirname "$0")/.." && pwd)
-store=${CRUMPET_STORE:-$root/target/debug/crumpet-market}
+store=${CRUMPET_MARKET:-$root/target/debug/crumpet-market}
 home=${TMPDIR:-/tmp}/crumpet-market-try
 [ -x "$store" ] || { echo "No program at $store: run 'cargo build -p crumpet-market' first." >&2; exit 1; }
 command -v xvfb-run >/dev/null || { echo "xvfb-run is not installed." >&2; exit 1; }

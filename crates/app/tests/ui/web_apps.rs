@@ -121,8 +121,8 @@ fn a_web_app_opens_in_the_browser_chosen_for_web_apps_and_one_not_here_is_instal
 fn on_a_computer_a_web_app_opens_in_the_persons_own_browser() {
     init_backend();
     let dirs = dirs_in(&temp_root());
-    std::fs::create_dir_all(dirs.config.join("store")).unwrap();
-    std::fs::write(dirs.config.join("store").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#).unwrap();
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+    std::fs::write(dirs.config.join("market").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#).unwrap();
     let opened: Arc<Mutex<Vec<String>>> = Arc::default();
     let record = opened.clone();
     let options = Options {

@@ -17,7 +17,7 @@ scripts/try.sh <out.png> [options for crumpet-market]
 Put the picture in the scratch folder, then **read the picture** and the `.txt`
 report written beside it (what was on screen, as `key=value` lines).
 
-It runs `target/debug/crumpet-market`. `CRUMPET_STORE=path/to/crumpet-market` in the
+It runs `target/debug/crumpet-market`. `CRUMPET_MARKET=path/to/crumpet-market` in the
 environment runs another build (a release build, say); `scripts/screen-reader.sh`
 takes the same. The throw-away home is `${TMPDIR:-/tmp}/crumpet-market-try`, kept
 between runs: remove it to start clean.

@@ -341,8 +341,8 @@ fn updating_bilby_itself_repoints_its_menu_entry_and_offers_to_restart() {
         init_backend();
         crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
         let dirs = dirs_in(&temp_root());
-        std::fs::create_dir_all(dirs.config.join("store")).unwrap();
-        std::fs::write(dirs.config.join("store").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#)
+        std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+        std::fs::write(dirs.config.join("market").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#)
             .unwrap();
         let started: Arc<Mutex<Vec<PathBuf>>> = Arc::default();
         let record = started.clone();
@@ -425,7 +425,7 @@ fn updating_bilby_itself_repoints_its_menu_entry_and_offers_to_restart() {
 
     // An older copy started later, from a shortcut that still points at it, finds the
     // newer one the store placed and hands over to it. The newer one does not.
-    let state = State::load(&crumpet_market::state::Files::of(&dirs.config, "store", true));
+    let state = State::load(&crumpet_market::state::Files::of(&dirs.config, "market", true));
     let newer = crumpet_market::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running));
     assert_eq!(newer.as_ref(), Some(&launched[0]));
     assert_eq!(
@@ -466,12 +466,12 @@ fn updating_bilby_from_the_library_also_asks_to_restart() {
     init_backend();
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let dirs = dirs_in(&temp_root());
-    std::fs::create_dir_all(dirs.config.join("store")).unwrap();
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     let started: Arc<Mutex<Vec<PathBuf>>> = Arc::default();
     let record = started.clone();
     let find = |seed: Option<&str>, store_app: &str| {
         std::fs::write(
-            dirs.config.join("store").join("demo-settings.json"),
+            dirs.config.join("market").join("demo-settings.json"),
             seed.unwrap_or(r#"{"settings":{"welcomed":true}}"#),
         )
         .unwrap();

@@ -101,7 +101,7 @@ scripts/screen-reader.sh
 ```
 
 The last is not part of `cargo test`: on Linux it runs the built program
-(`target/debug/crumpet-market`, or the one `CRUMPET_STORE=path` names) and asks for its
+(`target/debug/crumpet-market`, or the one `CRUMPET_MARKET=path` names) and asks for its
 buttons as a screen reader would.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) says how changes are reviewed and how the code
@@ -125,7 +125,7 @@ cargo run -p crumpet-market -- --demo --as android-tv --ui tv --size 1920x1080 \
 - Without a display, run it under `xvfb-run` with `SLINT_BACKEND=winit-software`.
   `scripts/try.sh out.png --demo ...` does that with a throw-away home, so nothing of
   your own is touched, and writes the report beside the picture. It runs
-  `target/debug/crumpet-market`, or the build `CRUMPET_STORE=path` names.
+  `target/debug/crumpet-market`, or the build `CRUMPET_MARKET=path` names.
 
 In the demo catalog the made-up authors have no pictures, so tiles show initials until
 an app's page has been opened once and its logo cached.
