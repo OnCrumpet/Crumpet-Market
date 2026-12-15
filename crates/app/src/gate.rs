@@ -17,6 +17,9 @@ pub(crate) enum Guarded {
     /// Not a guard: the first install from a source where nobody checks what is
     /// published, and its short name. The question is whether to go on.
     FirstFrom(i32, String),
+    /// Not a guard: the person's first torrent download, and the question is whether
+    /// what they download is shared with others.
+    ShareFirst(i32),
     Remove(String),
     /// Not a guard: the app changed hands since it was installed, and the question
     /// is whether to install it all the same.
@@ -285,6 +288,25 @@ impl App {
             }
             return;
         }
+        let sharing = match &*self.pending.lock().unwrap() {
+            Some(Guarded::ShareFirst(index)) => Some(*index),
+            _ => None,
+        };
+        if let Some(index) = sharing {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            // Either answer is the answer: asked once, and the download goes ahead.
+            self.update_state(ui, |state| {
+                state.settings.torrent_share = yes;
+                state.settings.torrent_share_asked = true;
+            });
+            if let Some(client) = &self.torrents {
+                client.share_by_default(yes);
+            }
+            self.show_torrent_client(ui);
+            self.install(ui, index);
+            return;
+        }
         let accepting = match &*self.pending.lock().unwrap() {
             Some(Guarded::Accept(index, owed)) => Some((*index, owed.clone())),
             _ => None,
@@ -517,6 +539,7 @@ impl App {
             | Guarded::PlainHttp(..)
             | Guarded::Changed(..)
             | Guarded::FirstFrom(..)
+            | Guarded::ShareFirst(..)
             | Guarded::Accept(..) => {}
         }
     }

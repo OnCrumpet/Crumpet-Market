@@ -332,13 +332,94 @@ impl App {
         self.show_torrent_client(ui);
     }
 
-    /// Crumpet Store's own client keeps sharing a torrent once all of it is here, or stops.
+    /// Crumpet Store's own client shares the torrents the person made no choice for,
+    /// or sends nothing of them to anyone.
     pub fn set_torrent_share(&self, ui: &AppWindow, share: bool) {
-        self.update_state(ui, |state| state.settings.torrent_share = share);
+        self.update_state(ui, |state| {
+            state.settings.torrent_share = share;
+            state.settings.torrent_share_asked = true;
+        });
         if let Some(client) = &self.torrents {
-            client.share_when_done(share);
+            client.share_by_default(share);
         }
         self.show_torrent_client(ui);
+        self.show_sharing(ui);
+    }
+
+    /// Before the first torrent Crumpet Store's own client downloads: whether what
+    /// the person downloads is shared with others. Asked once; neither answer is
+    /// the one the keyboard starts on but "Don't share". True while it is asked.
+    pub(crate) fn asks_to_share(&self, ui: &AppWindow, index: i32) -> bool {
+        if self.state().settings.torrent_share_asked || self.own_torrents().is_none() {
+            return false;
+        }
+        let is_torrent = {
+            let current = self.current.lock().unwrap();
+            current
+                .release()
+                .and_then(|release| release.options.get(index.max(0) as usize))
+                .is_some_and(|option| option.plan.action == crumpet_fetch_install::install::Action::Torrent)
+        };
+        if !is_torrent {
+            return false;
+        }
+        self.ask(
+            ui,
+            1,
+            "Share what you download?",
+            "A torrent comes from other people who share it. Shared, others can download it from this device while it arrives and once it is here. Not shared, Crumpet Store sends nothing of it to anyone. Some clients send less to one that shares nothing back, so it may download more slowly. Either way, the others sharing it see this device's address on the internet while it downloads. You can change this for each torrent on its page, and for new ones in Settings.",
+            Guarded::ShareFirst(index),
+        );
+        let store = ui.global::<Store>();
+        store.set_gate_no(l("Don't share"));
+        store.set_gate_yes(l("Share"));
+        true
+    }
+
+    /// Whether the torrent on the page is shared, with a switch for it where
+    /// Crumpet Store's own client fetches it; where another client does, that it decides.
+    pub(crate) fn show_sharing(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let key = store.get_app().id.to_string();
+        let torrent = key.starts_with("torrent:"); // (not shown)
+        let settings = self.state().settings;
+        let (state, note) = match (torrent, settings.torrent_client.as_str(), self.own_torrents()) {
+            (false, ..) => (0, ""),
+            (true, "", Some(client)) => {
+                let shared = client.sharing(&key).unwrap_or(settings.torrent_share);
+                (if shared { 2 } else { 1 }, "")
+            }
+            (true, "qbittorrent", _) => (0, "qBittorrent decides whether this torrent is shared."),
+            (true, ..) => (0, "The torrent app on this device decides whether this torrent is shared."),
+        };
+        store.set_torrent_sharing(state);
+        store.set_torrent_sharing_note(l(note));
+    }
+
+    /// Share the torrent on the page, or never send any of it to anyone.
+    pub fn set_torrent_sharing(&self, ui: &AppWindow, share: bool) {
+        let key = ui.global::<Store>().get_app().id.to_string();
+        self.set_download_sharing(ui, &key, share);
+        self.show_sharing(ui);
+    }
+
+    /// Share one of the torrents Crumpet Store's own client has (`key`), or not.
+    pub fn set_download_sharing(&self, ui: &AppWindow, key: &str, share: bool) {
+        let Some(client) = self.own_torrents() else { return };
+        // (Moving it between the two sessions looks over what is there: off the
+        // window's thread.)
+        let key = key.to_string();
+        let moved = client.clone();
+        if self.inline {
+            if let Err(e) = moved.set_sharing(&key, share) {
+                self.toast(ui, &e.to_string(), true);
+            }
+        } else {
+            std::thread::spawn(move || {
+                let _ = moved.set_sharing(&key, share);
+            });
+        }
+        self.toast(ui, if share { "Shared with others" } else { "Not shared: nothing of it is sent to anyone" }, false);
     }
 
     /// Show in the Library every torrent Crumpet Store's own client has, and look again in
@@ -361,7 +442,13 @@ impl App {
                 };
                 let figures = torrent_figures(&progress);
                 let status = l(said).to_string();
+                let shared = self.torrents.as_ref().and_then(|client| client.sharing(&key));
                 Download {
+                    sharing: match shared {
+                        None => 0,
+                        Some(false) => 1,
+                        Some(true) => 2,
+                    },
                     name: if progress.name.is_empty() { known.unwrap_or(key.clone()) } else { progress.name.clone() }
                         .into(),
                     id: key.into(),

@@ -66,6 +66,8 @@ PUT_TOGETHER = [
     # A word on a tile for an app its source calls deprecated.
     "Deprecated",
     "today", "yesterday",
+    # The answers to whether to share what one downloads (see torrents.rs).
+    "Don't share", "Share",
     # How bad a known vulnerability is, as its advisory says (see borrowed.rs).
     "critical", "high", "moderate", "low",
     # What kind of match found a search's result, in a word on its card.

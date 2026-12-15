@@ -1918,18 +1918,6 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "Tieni il mio elenco in una cartella sincronizzata"
 
-msgctxt "SettingsWords"
-msgid "Keep sharing a torrent with others after it has downloaded. Off, it is shared only while it downloads, as every torrent is."
-msgstr "Continua a condividere un torrent con gli altri dopo averlo scaricato. Disattivato, viene condiviso solo mentre si scarica, come ogni torrent."
-
-msgctxt "SettingsCards"
-msgid "Keep sharing after a download"
-msgstr "Continua a condividere dopo un download"
-
-msgctxt "TvShell"
-msgid "Keep sharing after a download"
-msgstr "Continua a condividere dopo un download"
-
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "Mantieni i salvataggi del cloud"
@@ -2380,6 +2368,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "Non consigliato"
 
+msgctxt "ActivityBox"
+msgid "Not shared"
+msgstr "Non condiviso"
+
 msgctxt "FactsPanel"
 msgid "Not this one?"
 msgstr "Non è questo?"
@@ -2411,6 +2403,10 @@ msgstr "Non è stato ancora annotato nulla."
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Store's takes any room yet."
 msgstr "Niente di Crumpet Store occupa ancora spazio."
+
+msgctxt "TvShell"
+msgid "Nothing of it is sent to anyone"
+msgstr "Non ne viene inviato nulla a nessuno"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -2743,6 +2739,18 @@ msgstr "Altri modi"
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "Altri modi per usare {}"
+
+msgctxt "SettingsWords"
+msgid "Others can download a torrent from this device while it arrives and once it is here. Off, nothing of it is sent to anyone; some clients send less to one that shares nothing back, so it may download more slowly. Each torrent's page can say otherwise for that one."
+msgstr "Altri possono scaricare un torrent da questo dispositivo mentre arriva e quando è qui. Disattivato, non ne viene inviato nulla a nessuno; alcuni client inviano meno a chi non condivide nulla in cambio, quindi potrebbe scaricarsi più lentamente. La pagina di ogni torrent può dire altro per quello."
+
+msgctxt "TvShell"
+msgid "Others can download it from this device"
+msgstr "Altri possono scaricarlo da questo dispositivo"
+
+msgctxt "TorrentsPanel"
+msgid "Others can download it from this device while it arrives and once it is here. Off, nothing of it is sent to anyone."
+msgstr "Altri possono scaricarlo da questo dispositivo mentre arriva e quando è qui. Disattivato, non ne viene inviato nulla a nessuno."
 
 msgctxt "DetailsBody"
 msgid "Overview"
@@ -3731,6 +3739,38 @@ msgstr "Impostazioni"
 msgctxt "TvShell"
 msgid "Settings"
 msgstr "Impostazioni"
+
+msgctxt "GateOverlay"
+msgid "Share"
+msgstr "Condividi"
+
+msgctxt "TvShell"
+msgid "Share"
+msgstr "Condividi"
+
+msgctxt "SettingsCards"
+msgid "Share the torrents you download"
+msgstr "Condividi i torrent che scarichi"
+
+msgctxt "TvShell"
+msgid "Share the torrents you download"
+msgstr "Condividi i torrent che scarichi"
+
+msgctxt "TorrentsPanel"
+msgid "Share this torrent"
+msgstr "Condividi questo torrent"
+
+msgctxt "TvShell"
+msgid "Share this torrent"
+msgstr "Condividi questo torrent"
+
+msgctxt "ActivityBox"
+msgid "Share {} with others"
+msgstr "Condividi {} con altri"
+
+msgctxt "ActivityBox"
+msgid "Shared"
+msgstr "Condiviso"
 
 msgctxt "SettingsCards"
 msgid "Show Crumpet Store in the app menu"

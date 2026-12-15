@@ -1033,8 +1033,11 @@ fn a_torrent_download_shows_on_a_tv() {
         assert!(known.iter().any(|(title, note)| (title.as_str(), note.as_str()) == wanted), "{wanted:?} in {known:?}");
     }
     s.store().invoke_install(0);
-    if s.store().get_gate() != 0 {
-        s.store().invoke_gate_answer(true);
+    // (The first time: a word on torrents, and whether to share what it downloads.)
+    for _ in 0..2 {
+        if s.store().get_gate() != 0 {
+            s.store().invoke_gate_answer(true);
+        }
     }
     assert_eq!(s.store().get_torrent_status(), "Downloading: 50%");
     assert!(s.store().get_torrent_detail().contains("People connected: 7"));

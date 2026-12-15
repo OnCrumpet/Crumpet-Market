@@ -1917,18 +1917,6 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "リストを同期フォルダーに置く"
 
-msgctxt "SettingsWords"
-msgid "Keep sharing a torrent with others after it has downloaded. Off, it is shared only while it downloads, as every torrent is."
-msgstr "ダウンロードが終わった後もトレントを他の人と共有し続けます。オフの場合、どのトレントもそうであるように、ダウンロード中だけ共有されます。"
-
-msgctxt "SettingsCards"
-msgid "Keep sharing after a download"
-msgstr "ダウンロード後も共有を続ける"
-
-msgctxt "TvShell"
-msgid "Keep sharing after a download"
-msgstr "ダウンロード後も共有を続ける"
-
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "クラウドのセーブデータを残す"
@@ -2378,6 +2366,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "おすすめしない"
 
+msgctxt "ActivityBox"
+msgid "Not shared"
+msgstr "共有していません"
+
 msgctxt "FactsPanel"
 msgid "Not this one?"
 msgstr "これではない？"
@@ -2409,6 +2401,10 @@ msgstr "まだ何も記録されていません。"
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Store's takes any room yet."
 msgstr "Crumpet Store のものはまだ容量を使っていません。"
+
+msgctxt "TvShell"
+msgid "Nothing of it is sent to anyone"
+msgstr "その一部も誰にも送りません"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -2741,6 +2737,18 @@ msgstr "ほかの方法"
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "{} のほかの使い方"
+
+msgctxt "SettingsWords"
+msgid "Others can download a torrent from this device while it arrives and once it is here. Off, nothing of it is sent to anyone; some clients send less to one that shares nothing back, so it may download more slowly. Each torrent's page can say otherwise for that one."
+msgstr "届いている間も届いた後も、ほかの人がこのデバイスからトレントをダウンロードできます。オフにすると、その一部も誰にも送りません。何も共有し返さない相手には送る量を減らすクライアントもあるため、遅くなることがあります。トレントごとにそのページで変えられます。"
+
+msgctxt "TvShell"
+msgid "Others can download it from this device"
+msgstr "ほかの人がこのデバイスからダウンロードできます"
+
+msgctxt "TorrentsPanel"
+msgid "Others can download it from this device while it arrives and once it is here. Off, nothing of it is sent to anyone."
+msgstr "届いている間も届いた後も、ほかの人がこのデバイスからダウンロードできます。オフにすると、その一部も誰にも送りません。"
 
 msgctxt "DetailsBody"
 msgid "Overview"
@@ -3729,6 +3737,38 @@ msgstr "設定"
 msgctxt "TvShell"
 msgid "Settings"
 msgstr "設定"
+
+msgctxt "GateOverlay"
+msgid "Share"
+msgstr "共有する"
+
+msgctxt "TvShell"
+msgid "Share"
+msgstr "共有する"
+
+msgctxt "SettingsCards"
+msgid "Share the torrents you download"
+msgstr "ダウンロードしたトレントを共有"
+
+msgctxt "TvShell"
+msgid "Share the torrents you download"
+msgstr "ダウンロードしたトレントを共有"
+
+msgctxt "TorrentsPanel"
+msgid "Share this torrent"
+msgstr "このトレントを共有"
+
+msgctxt "TvShell"
+msgid "Share this torrent"
+msgstr "このトレントを共有"
+
+msgctxt "ActivityBox"
+msgid "Share {} with others"
+msgstr "{} をほかの人と共有"
+
+msgctxt "ActivityBox"
+msgid "Shared"
+msgstr "共有中"
 
 msgctxt "SettingsCards"
 msgid "Show Crumpet Store in the app menu"

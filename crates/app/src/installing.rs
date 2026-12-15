@@ -141,6 +141,11 @@ impl App {
         if self.warns_before_first_install(ui, index) {
             return;
         }
+        // The first torrent Crumpet Store's own client downloads: whether to share
+        // what it downloads, asked once.
+        if self.asks_to_share(ui, index) {
+            return;
+        }
         // Licences it accepts for the person: read and accepted first, once each.
         if self.asks_to_accept(ui, index) {
             return;

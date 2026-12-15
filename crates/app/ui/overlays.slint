@@ -153,6 +153,13 @@ export component GateOverlay inherits Rectangle {
             // an arrow moves between the two, Return or Space answers, Y and N say
             // which, and Escape steps back. Nothing else goes past the question.
             if Store.gate == 1 : answers := FocusScope {
+                // A question asked straight after another (one answered, the next
+                // put) starts again on its first answer, never the last one's.
+                property <string> question: Store.gate-title;
+                changed question => {
+                    root.link-at = -1;
+                    no.focus();
+                }
                 key-pressed(event) => {
                     if (event.text == Key.Escape) {
                         Store.gate-cancel();
@@ -193,9 +200,9 @@ export component GateOverlay inherits Rectangle {
                     }
                     yes := Button {
                         text: Store.gate-yes;
-                        // Asked whether the person is an adult, neither answer is drawn
-                        // as the one expected.
-                        primary: Store.gate-yes != @tr("Yes, I am 18 or over");
+                        // Asked whether the person is an adult, or whether to share what
+                        // they download, neither answer is drawn as the one expected.
+                        primary: Store.gate-yes != @tr("Yes, I am 18 or over") && Store.gate-yes != @tr("Share");
                         clicked => { Store.gate-answer(true); }
                     }
                 }

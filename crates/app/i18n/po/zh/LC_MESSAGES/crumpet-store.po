@@ -1917,18 +1917,6 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "将我的列表保存在同步文件夹中"
 
-msgctxt "SettingsWords"
-msgid "Keep sharing a torrent with others after it has downloaded. Off, it is shared only while it downloads, as every torrent is."
-msgstr "下载完成后继续与他人分享种子。关闭时，只在下载期间分享，所有种子都是如此。"
-
-msgctxt "SettingsCards"
-msgid "Keep sharing after a download"
-msgstr "下载后继续分享"
-
-msgctxt "TvShell"
-msgid "Keep sharing after a download"
-msgstr "下载后继续分享"
-
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "保留云端存档"
@@ -2378,6 +2366,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "不推荐"
 
+msgctxt "ActivityBox"
+msgid "Not shared"
+msgstr "未分享"
+
 msgctxt "FactsPanel"
 msgid "Not this one?"
 msgstr "不是这个？"
@@ -2409,6 +2401,10 @@ msgstr "还没有记录。"
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Store's takes any room yet."
 msgstr "Crumpet Store 的内容尚未占用任何空间。"
+
+msgctxt "TvShell"
+msgid "Nothing of it is sent to anyone"
+msgstr "不会发送任何部分给任何人"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -2741,6 +2737,18 @@ msgstr "其他方式"
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "使用 {} 的其他方式"
+
+msgctxt "SettingsWords"
+msgid "Others can download a torrent from this device while it arrives and once it is here. Off, nothing of it is sent to anyone; some clients send less to one that shares nothing back, so it may download more slowly. Each torrent's page can say otherwise for that one."
+msgstr "别人可以在种子下载期间和下载完成后从这台设备下载。关闭时，不会发送任何部分给任何人；有些客户端会少给不回馈分享的一方，所以下载可能会更慢。每个种子的页面可以单独设置。"
+
+msgctxt "TvShell"
+msgid "Others can download it from this device"
+msgstr "别人可以从这台设备下载"
+
+msgctxt "TorrentsPanel"
+msgid "Others can download it from this device while it arrives and once it is here. Off, nothing of it is sent to anyone."
+msgstr "别人可以在它下载期间和下载完成后从这台设备下载。关闭时，不会发送任何部分给任何人。"
 
 msgctxt "DetailsBody"
 msgid "Overview"
@@ -3729,6 +3737,38 @@ msgstr "设置"
 msgctxt "TvShell"
 msgid "Settings"
 msgstr "设置"
+
+msgctxt "GateOverlay"
+msgid "Share"
+msgstr "分享"
+
+msgctxt "TvShell"
+msgid "Share"
+msgstr "分享"
+
+msgctxt "SettingsCards"
+msgid "Share the torrents you download"
+msgstr "分享你下载的种子"
+
+msgctxt "TvShell"
+msgid "Share the torrents you download"
+msgstr "分享你下载的种子"
+
+msgctxt "TorrentsPanel"
+msgid "Share this torrent"
+msgstr "分享这个种子"
+
+msgctxt "TvShell"
+msgid "Share this torrent"
+msgstr "分享这个种子"
+
+msgctxt "ActivityBox"
+msgid "Share {} with others"
+msgstr "与他人分享 {}"
+
+msgctxt "ActivityBox"
+msgid "Shared"
+msgstr "已分享"
 
 msgctxt "SettingsCards"
 msgid "Show Crumpet Store in the app menu"

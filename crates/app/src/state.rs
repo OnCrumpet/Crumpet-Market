@@ -48,8 +48,12 @@ pub struct Settings {
     /// had chosen it.)
     pub archive_off: bool,
     pub archive_unstated: bool,
-    /// Crumpet Store's own client keeps sharing a torrent after all of it is here.
+    /// Crumpet Store's own client shares a torrent the person made no choice for:
+    /// while it downloads and once it is here. Off, nothing of it is sent to anyone.
+    /// (Each torrent's own choice is the client's to keep.)
     pub torrent_share: bool,
+    /// The person was asked, before their first torrent download, whether to share.
+    pub torrent_share_asked: bool,
     pub qbittorrent_address: String,
     pub qbittorrent_name: String,
     /// The first-run explanation was read and dismissed.

@@ -3,7 +3,7 @@
 
 import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { TagChips } from "lists.slint";
 
@@ -2000,6 +2000,14 @@ component TorrentsPanel inherits VerticalLayout {
             }
         }
     }
+    // Whether it is shared with others, for this one torrent; or who decides that.
+    if Store.torrent-sharing > 0 : ToggleRow {
+        about: @tr("Others can download it from this device while it arrives and once it is here. Off, nothing of it is sent to anyone.");
+        title: @tr("Share this torrent");
+        checked: Store.torrent-sharing == 2;
+        toggled(on) => { Store.set-torrent-sharing(on); }
+    }
+    if Store.torrent-sharing-note != "" : Text { text: Store.torrent-sharing-note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
     // Where it came from, and how whoever owns it has it removed: there, since
     // Crumpet Store hosts nothing (see docs/COPYRIGHT.md).
     if Store.torrent-found-on != "" || Store.removal-link != "" : VerticalLayout {

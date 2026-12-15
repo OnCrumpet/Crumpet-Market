@@ -177,6 +177,9 @@ export struct TorrentFile {
 // One torrent Crumpet Store's own client has: what it is, how far it is in words, from 0
 // to 1 (-1 when it is not arriving), and where it is once all of it is here.
 export struct Download {
+    // Whether it is shared with others: 0 not said (another client decides), 1 not
+    // shared, 2 shared.
+    sharing: int,
     id: string,
     name: string,
     status: string,
@@ -272,6 +275,8 @@ export struct ActivityRow {
     kind: int,
     // For a download that is all here: where it is.
     place: string,
+    // For a download: whether it is shared with others (see `Download.sharing`).
+    sharing: int,
 }
 
 // Something an app's makers wrote for the people who use it: its title, when and
@@ -820,6 +825,14 @@ export global Store {
     in property <string> torrent-found-on;
     in property <string> torrent-found-page;
     in property <string> removal-link;
+    // On a torrent's page, whether it is shared with others (Crumpet Store's own
+    // client fetching it): 0 no switch, 1 not shared, 2 shared; and, where another
+    // client decides, a line saying so ("" else).
+    in property <int> torrent-sharing;
+    in property <string> torrent-sharing-note;
+    callback set-torrent-sharing(bool);
+    // The same for one of the downloads in the Library, by its id.
+    callback set-download-sharing(string, bool);
     in property <string> removal-label;
     // Crumpet Store's page on copyright and takedowns, opened from Settings › About.
     callback open-copyright();

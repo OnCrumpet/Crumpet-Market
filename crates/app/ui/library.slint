@@ -3,7 +3,7 @@
 
 import { Theme } from "theme.slint";
 import { LibraryRow, Store } from "types.slint";
-import { AppIcon, Button, Busy, ConfirmButton, ProgressBar, EmptyState, Press } from "widgets.slint";
+import { AppIcon, Button, Busy, ConfirmButton, ProgressBar, EmptyState, Press, Toggle } from "widgets.slint";
 import { AppRow } from "lists.slint";
 import { InfoRow } from "details.slint";
 
@@ -473,6 +473,17 @@ component ActivityBox inherits Rectangle {
                     alignment: center;
                     HorizontalLayout {
                         spacing: 8px;
+                        // Shared with others, or nothing of it sent to anyone: for this
+                        // one torrent.
+                        if row.sharing > 0 : VerticalLayout {
+                            alignment: center;
+                            Toggle {
+                                checked: row.sharing == 2;
+                                label: @tr("Share {} with others", row.name);
+                                toggled(on) => { Store.set-download-sharing(row.id, on); }
+                            }
+                        }
+                        if row.sharing > 0 : Text { text: row.sharing == 2 ? @tr("Shared") : @tr("Not shared"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
                         if row.place != "" : Button {
                             text: @tr("Show in folder");
                             primary: false;

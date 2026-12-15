@@ -604,6 +604,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.request_setting(ui, Change::ArchiveSearch(on, unstated))
     });
     on!(on_set_torrent_share, |app, ui, share| { app.set_torrent_share(ui, share) });
+    on!(on_set_torrent_sharing, |app, ui, share| { app.set_torrent_sharing(ui, share) });
+    on!(on_set_download_sharing, |app, ui, key, share| {
+        app.set_download_sharing(ui, &key, share);
+        app.show_downloads(ui);
+    });
     on!(on_show_torrent_files, |app, ui| { app.show_torrent_files(ui) });
     on!(on_show_download_files, |app, ui, place| { app.show_download_files(ui, &place) });
     on!(on_forget_download, |app, ui, id| { app.forget_download(ui, &id) });
@@ -1079,7 +1084,7 @@ fn own_torrent_client(
     {
         use crumpet_fetch::torrent::Client;
         let client = Arc::new(crumpet_fetch_install::torrent_client::Own::new(&folders.0, &folders.1));
-        client.share_when_done(share);
+        client.share_by_default(share);
         // What was being fetched when Crumpet Store was last closed goes on, apart from
         // the window opening: where there was nothing, nothing is started.
         let resumed = client.clone();

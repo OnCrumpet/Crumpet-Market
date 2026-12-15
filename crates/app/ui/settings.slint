@@ -435,7 +435,7 @@ export component SettingsCards inherits Rectangle {
                     }
                     ToggleRow {
                         about: SettingsWords.keep-sharing;
-                        label: @tr("Keep sharing after a download");
+                        label: @tr("Share the torrents you download");
                         checked: Store.torrent-share;
                         toggled(on) => { Store.set-torrent-share(on); }
                     }

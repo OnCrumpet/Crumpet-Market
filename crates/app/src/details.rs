@@ -413,6 +413,8 @@ impl App {
                         if id.starts_with("torrent:") || fetching {
                             app.watch_torrent(ui, &id);
                         }
+                        // Whether it is shared, with the switch for it.
+                        app.show_sharing(ui);
                         app.load_safety(about_id.clone(), generation);
                         app.load_similar(generation);
                         app.load_news(generation);

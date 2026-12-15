@@ -430,7 +430,18 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
     assert_eq!(s.store().get_gate_yes(), "Download torrent");
     assert_eq!(s.store().get_torrent_status(), "", "nothing is fetched before the answer");
     s.store().invoke_gate_answer(true);
+    // And, the first time, whether to share what it downloads: not sharing is where
+    // the keyboard starts, and either answer is the answer.
+    assert_eq!(s.store().get_gate_title(), "Share what you download?");
+    assert_eq!((s.store().get_gate_no().as_str(), s.store().get_gate_yes().as_str()), ("Don't share", "Share"));
+    assert!(s.store().get_gate_text().contains("may download more slowly"));
+    s.store().invoke_gate_answer(false);
+    assert!(s.saved().settings.torrent_share_asked && !s.saved().settings.torrent_share);
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+    // Not shared, as answered; switched for this one torrent on its page.
+    assert_eq!(s.store().get_torrent_sharing(), 1);
+    s.store().invoke_set_torrent_sharing(true);
+    assert_eq!(s.store().get_torrent_sharing(), 2);
     assert_eq!(s.store().get_install_message(), "Crumpet Store is downloading it.");
     assert_eq!(s.store().get_torrent_status(), "Downloading: 50%");
     assert_eq!(s.store().get_torrent_progress(), 0.5);
@@ -463,6 +474,10 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
     let downloads: Vec<(String, String)> =
         s.store().get_downloads().iter().map(|d| (d.name.to_string(), d.status.to_string())).collect();
     assert_eq!(downloads, [("A torrent".to_string(), "Downloaded to /home/you/Downloads/bilby/A torrent".to_string())]);
+    // Shared, as chosen on its page; switched off again from the Library.
+    assert_eq!(s.store().get_downloads().row_data(0).unwrap().sharing, 2);
+    s.click("Share A torrent with others");
+    assert_eq!(s.store().get_downloads().row_data(0).unwrap().sharing, 1);
     s.click("Show A torrent in its folder");
     assert_eq!(s.opened.lock().unwrap().len(), 1);
     s.opened.lock().unwrap().clear();
@@ -836,8 +851,11 @@ fn a_program_a_torrent_brought_is_installed_only_when_asked_and_confirmed() {
     s.store().invoke_search(format!("magnet:?xt=urn:btih:{hash}&dn=Tool%20pack").into());
     assert_eq!(s.option_labels(), ["Torrent · any CPU"], "before it is downloaded, only the torrent");
     s.store().invoke_install(0);
-    if s.store().get_gate() != 0 {
-        s.store().invoke_gate_answer(true);
+    // (The first time: a word on torrents, and whether to share what it downloads.)
+    for _ in 0..2 {
+        if s.store().get_gate() != 0 {
+            s.store().invoke_gate_answer(true);
+        }
     }
     // All here: the page now also offers the program, first, and names it.
     assert_eq!(s.option_labels(), ["AppImage · x86_64", "Torrent · any CPU"]);

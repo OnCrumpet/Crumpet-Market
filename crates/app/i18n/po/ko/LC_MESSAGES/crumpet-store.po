@@ -1917,18 +1917,6 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "내 목록을 동기화 폴더에 보관"
 
-msgctxt "SettingsWords"
-msgid "Keep sharing a torrent with others after it has downloaded. Off, it is shared only while it downloads, as every torrent is."
-msgstr "내려받은 뒤에도 토렌트를 다른 사람과 계속 공유합니다. 끄면 모든 토렌트가 그렇듯 내려받는 동안에만 공유됩니다."
-
-msgctxt "SettingsCards"
-msgid "Keep sharing after a download"
-msgstr "다운로드 후 계속 공유"
-
-msgctxt "TvShell"
-msgid "Keep sharing after a download"
-msgstr "다운로드 후 계속 공유"
-
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "클라우드 저장 파일 유지"
@@ -2378,6 +2366,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "추천하지 않음"
 
+msgctxt "ActivityBox"
+msgid "Not shared"
+msgstr "공유하지 않음"
+
 msgctxt "FactsPanel"
 msgid "Not this one?"
 msgstr "이게 아닌가요?"
@@ -2409,6 +2401,10 @@ msgstr "아직 기록된 것이 없습니다."
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Store's takes any room yet."
 msgstr "Crumpet Store의 것은 아직 공간을 차지하지 않습니다."
+
+msgctxt "TvShell"
+msgid "Nothing of it is sent to anyone"
+msgstr "어떤 부분도 누구에게도 보내지 않습니다"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -2741,6 +2737,18 @@ msgstr "다른 방법"
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "{}을(를) 사용하는 다른 방법"
+
+msgctxt "SettingsWords"
+msgid "Others can download a torrent from this device while it arrives and once it is here. Off, nothing of it is sent to anyone; some clients send less to one that shares nothing back, so it may download more slowly. Each torrent's page can say otherwise for that one."
+msgstr "받는 동안과 받은 뒤에 다른 사람이 이 기기에서 토렌트를 내려받을 수 있습니다. 끄면 어떤 부분도 누구에게도 보내지 않습니다. 아무것도 돌려주지 않는 쪽에는 덜 보내는 클라이언트도 있어서 더 느릴 수 있습니다. 토렌트마다 그 페이지에서 따로 정할 수 있습니다."
+
+msgctxt "TvShell"
+msgid "Others can download it from this device"
+msgstr "다른 사람이 이 기기에서 내려받을 수 있음"
+
+msgctxt "TorrentsPanel"
+msgid "Others can download it from this device while it arrives and once it is here. Off, nothing of it is sent to anyone."
+msgstr "받는 동안과 받은 뒤에 다른 사람이 이 기기에서 내려받을 수 있습니다. 끄면 어떤 부분도 누구에게도 보내지 않습니다."
 
 msgctxt "DetailsBody"
 msgid "Overview"
@@ -3729,6 +3737,38 @@ msgstr "설정"
 msgctxt "TvShell"
 msgid "Settings"
 msgstr "설정"
+
+msgctxt "GateOverlay"
+msgid "Share"
+msgstr "공유"
+
+msgctxt "TvShell"
+msgid "Share"
+msgstr "공유"
+
+msgctxt "SettingsCards"
+msgid "Share the torrents you download"
+msgstr "내려받은 토렌트 공유"
+
+msgctxt "TvShell"
+msgid "Share the torrents you download"
+msgstr "내려받은 토렌트 공유"
+
+msgctxt "TorrentsPanel"
+msgid "Share this torrent"
+msgstr "이 토렌트 공유"
+
+msgctxt "TvShell"
+msgid "Share this torrent"
+msgstr "이 토렌트 공유"
+
+msgctxt "ActivityBox"
+msgid "Share {} with others"
+msgstr "{}을(를) 다른 사람과 공유"
+
+msgctxt "ActivityBox"
+msgid "Shared"
+msgstr "공유 중"
 
 msgctxt "SettingsCards"
 msgid "Show Crumpet Store in the app menu"

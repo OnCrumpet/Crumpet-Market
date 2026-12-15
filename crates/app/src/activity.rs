@@ -86,6 +86,7 @@ impl App {
                 progress,
                 state: 0,
                 kind: 0,
+                sharing: 0,
                 place: Default::default(),
             });
         }
@@ -99,6 +100,7 @@ impl App {
                 progress: store.get_system_progress(),
                 state: 0,
                 kind: 1,
+                sharing: 0,
                 place: Default::default(),
             });
         }
@@ -112,6 +114,7 @@ impl App {
                 progress: download.progress,
                 state: 0,
                 kind: 2,
+                sharing: download.sharing,
                 place: Default::default(),
             });
         }
@@ -124,6 +127,7 @@ impl App {
                 progress: -1.0,
                 state: 4,
                 kind: 0,
+                sharing: 0,
                 place: Default::default(),
             });
         }
@@ -136,6 +140,7 @@ impl App {
                 progress: -1.0,
                 state: 1,
                 kind: 0,
+                sharing: 0,
                 place: Default::default(),
             });
         }
@@ -149,6 +154,7 @@ impl App {
                 progress: -1.0,
                 state: 2,
                 kind: 2,
+                sharing: download.sharing,
                 place: download.place,
             });
         }
@@ -165,6 +171,7 @@ impl App {
                 progress: -1.0,
                 state: if ended.failed { 3 } else { 2 },
                 kind: 0,
+                sharing: 0,
                 place: Default::default(),
             });
         }
