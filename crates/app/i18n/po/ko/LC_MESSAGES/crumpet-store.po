@@ -5611,6 +5611,14 @@ msgctxt "TvShell"
 msgid "{} more"
 msgstr "{}개 더"
 
+msgctxt "TorrentsPanel"
+msgid "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it."
+msgstr "{}이(가) 자체 다운로드의 이 토렌트를 자기 사이트에 게시합니다. 도착하는 모든 조각은 이것과 대조됩니다."
+
+msgctxt "TvShell"
+msgid "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it."
+msgstr "{}이(가) 자체 다운로드의 이 토렌트를 자기 사이트에 게시합니다. 도착하는 모든 조각은 이것과 대조됩니다."
+
 msgctxt "SafetyPanel"
 msgid "{} security details"
 msgstr "{} 보안 세부 정보"

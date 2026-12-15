@@ -3008,5 +3008,14 @@
  "Smallest": "Più piccoli",
  "Through Proton": "Tramite Proton",
  "Updated": "Aggiornato",
- "{}: see it in full below": "{}: vedilo per intero più sotto"
+ "{}: see it in full below": "{}: vedilo per intero più sotto",
+ "Official, from {}": "Ufficiale, da {}",
+ "Official · {}": "Ufficiale · {}",
+ "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.": "{} pubblica questo torrent del proprio download, sul proprio sito. Ogni pezzo che arriva viene verificato con esso.",
+ "An official torrent from {}, {} in all.": "Un torrent ufficiale di {}, {} in tutto.",
+ "{} made this torrent of its own download. Nobody else reviews what is in it.": "{} ha creato questo torrent del proprio download. Nessun altro controlla cosa contiene.",
+ "{} builds it.": "{} lo compila.",
+ "Every piece is checked against {}'s torrent as it arrives.": "Ogni pezzo viene verificato con il torrent di {} quando arriva.",
+ "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store lo ha letto dall'elenco dei torrent di {} stessa.",
+ "An official torrent is fetched over https only.": "Un torrent ufficiale si scarica solo via https."
 }

@@ -491,6 +491,7 @@ impl App {
             through_proton: linux && app.id.source == SourceKind::Winget,
             picked: false,
             price: app.price.clone().unwrap_or_default(),
+            official: app.id.source == SourceKind::Torrent && app.verified,
         };
         let mut cheapest_first: std::collections::HashSet<String> = std::collections::HashSet::new();
         if state.settings.best_lowest_price {
@@ -624,8 +625,12 @@ impl App {
                     // Only torrents, several: one result called what their names call
                     // it ("SuperTuxKart", not "SuperTuxKart 1.4 (2024) [Linux]"), marked
                     // "Torrents · 2".
+                    // (A maker's own are already called what they are of: "Arch Linux".)
                     if torrent(&group.lead) && !group.others.is_empty() && stores == 0 {
-                        let title = crumpet_fetch::torrent_match::parse(&group.lead.name).name;
+                        let title = match group.lead.verified {
+                            true => group.lead.name.clone(),
+                            false => crumpet_fetch::torrent_match::parse(&group.lead.name).name,
+                        };
                         if !title.is_empty() {
                             card.initials = initials(&title).into();
                             card.name = title.into();
@@ -1199,6 +1204,13 @@ impl App {
             self.as_its_app(&mut card);
             if (card.name.clone(), card.author.clone()) != before {
                 store.set_app(card);
+            }
+            // And what kind of thing it is, which the package's repository gives no
+            // word of ("Arcade Game", "Race" from Flathub's entry).
+            if store.get_app_tags().row_count() == 0 && members.len() > 1 {
+                if let (Some(me), Some(own)) = (self.me.get().and_then(std::sync::Weak::upgrade), AppId::parse(&id)) {
+                    me.load_tags(own, self.details_generation.load(std::sync::atomic::Ordering::SeqCst));
+                }
             }
         }
 

@@ -3188,5 +3188,14 @@
  "Smallest": "الأصغر",
  "Through Proton": "عبر Proton",
  "Updated": "حُدِّث",
- "{}: see it in full below": "{}: اطّلع عليه كاملًا أدناه"
+ "{}: see it in full below": "{}: اطّلع عليه كاملًا أدناه",
+ "Official, from {}": "رسمي، من {}",
+ "Official · {}": "رسمي · {}",
+ "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.": "تنشر {} هذا التورنت لتنزيلها الخاص، على موقعها. يُتحقق من كل جزء يصل مقابله.",
+ "An official torrent from {}, {} in all.": "تورنت رسمي من {}، {} إجمالًا.",
+ "{} made this torrent of its own download. Nobody else reviews what is in it.": "صنعت {} هذا التورنت لتنزيلها الخاص. لا يراجع أحد غيرها ما فيه.",
+ "{} builds it.": "تبنيه {}.",
+ "Every piece is checked against {}'s torrent as it arrives.": "يُتحقق من كل جزء عند وصوله مقابل تورنت {}.",
+ "Crumpet Store read it from {}'s own list of its torrents.": "قرأه Crumpet Store من قائمة {} الخاصة بتورنتاتها.",
+ "An official torrent is fetched over https only.": "يُجلب التورنت الرسمي عبر https فقط."
 }

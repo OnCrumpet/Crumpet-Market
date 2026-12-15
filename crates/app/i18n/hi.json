@@ -3008,5 +3008,14 @@
  "Smallest": "सबसे छोटे",
  "Through Proton": "Proton के ज़रिए",
  "Updated": "अपडेट",
- "{}: see it in full below": "{}: पूरा नीचे देखें"
+ "{}: see it in full below": "{}: पूरा नीचे देखें",
+ "Official, from {}": "आधिकारिक, {} से",
+ "Official · {}": "आधिकारिक · {}",
+ "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.": "{} अपने ही डाउनलोड का यह टोरेंट अपनी साइट पर प्रकाशित करता है। आने वाला हर टुकड़ा इससे जाँचा जाता है।",
+ "An official torrent from {}, {} in all.": "{} का एक आधिकारिक टोरेंट, कुल {}।",
+ "{} made this torrent of its own download. Nobody else reviews what is in it.": "{} ने अपने ही डाउनलोड का यह टोरेंट बनाया। इसमें क्या है, इसकी समीक्षा और कोई नहीं करता।",
+ "{} builds it.": "{} इसे बनाता है।",
+ "Every piece is checked against {}'s torrent as it arrives.": "हर टुकड़ा आते ही {} के टोरेंट से जाँचा जाता है।",
+ "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store ने इसे {} की अपनी टोरेंट सूची से पढ़ा।",
+ "An official torrent is fetched over https only.": "आधिकारिक टोरेंट केवल https से लाया जाता है।"
 }

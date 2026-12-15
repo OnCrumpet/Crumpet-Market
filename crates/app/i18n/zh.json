@@ -2963,5 +2963,14 @@
  "Smallest": "最小",
  "Through Proton": "通过 Proton",
  "Updated": "更新于",
- "{}: see it in full below": "{}：在下方查看全部"
+ "{}: see it in full below": "{}：在下方查看全部",
+ "Official, from {}": "官方，来自 {}",
+ "Official · {}": "官方 · {}",
+ "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.": "{} 在自己的网站上发布了其官方下载的这个种子。收到的每个分块都会与它核对。",
+ "An official torrent from {}, {} in all.": "来自 {} 的官方种子，共 {}。",
+ "{} made this torrent of its own download. Nobody else reviews what is in it.": "{} 用自己的下载制作了这个种子。其内容没有其他人审查。",
+ "{} builds it.": "由 {} 构建。",
+ "Every piece is checked against {}'s torrent as it arrives.": "每个分块到达时都会与 {} 的种子核对。",
+ "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store 从 {} 自己的种子列表中读取了它。",
+ "An official torrent is fetched over https only.": "官方种子只通过 https 获取。"
 }

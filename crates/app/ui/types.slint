@@ -623,6 +623,8 @@ export struct TorrentChoice {
     origin-said: string,
     // The licence its Internet Archive uploader stated ("CC BY-SA 4.0"), "" else.
     licence: string,
+    // For its maker's own torrent, its badge: "Official · Debian"; "" else.
+    official: string,
 }
 
 // A browser a computer's web apps can open in, as the choice of them shows it.
@@ -857,6 +859,8 @@ export global Store {
     // copyright). "" for anything that is no torrent.
     in property <string> torrent-found-on;
     in property <string> torrent-found-page;
+    // The maker whose own torrent the page's is ("Debian"), "" for any other.
+    in property <string> torrent-official;
     in property <string> removal-link;
     // On a torrent's page, whether it is shared with others (Crumpet Store's own
     // client fetching it): 0 no switch, 1 not shared, 2 shared; and, where another

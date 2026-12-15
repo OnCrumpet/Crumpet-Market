@@ -1944,18 +1944,12 @@ component OriginLine inherits Rectangle {
 }
 
 // The app's torrents, under their tab: a note on what a torrent is, in the page's own
-// notice (as "Made for Windows" is), then each with its release name and what its
-// indexer said of it; pressed, the page shows that one.
-// The app's torrents, under their tab: a note on what a torrent is, in the page's own
-// notice (as "Made for Windows" is), then each with its release name and what its
-// indexer said of it; pressed, the page shows that one.
-// The app's torrents, under their tab: a note on what a torrent is, in the page's own
 // notice (as "Made for Windows" is); which are listed and in what order; then each
 // with where it came from, its release name, what it is for and what its indexer
 // said of it. Pressed, the page shows that one.
 component TorrentsPanel inherits VerticalLayout {
     spacing: 10px;
-    Callout { text: @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."); }
+    Callout { text: Store.torrent-official != "" ? @tr("{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.", Store.torrent-official) : @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."); }
     // For this device or all of them, and in what order.
     if Store.torrents-all > 1 : VerticalLayout {
         spacing: 6px;
@@ -1992,7 +1986,7 @@ component TorrentsPanel inherits VerticalLayout {
                 border-radius: Theme.corner;
                 background: choice.on ? Theme.surface-2 : pick.has-hover ? Theme.surface-2 : transparent;
                 accessible-role: button;
-                accessible-label: (choice.on ? @tr("Shown: torrent {}", choice.name) : @tr("Show torrent {}", choice.name)) + ". " + choice.origin-said + (choice.system-label != "" ? ". " + choice.system-label : "") + (choice.version != "" ? ". " + choice.version : "") + (choice.licence != "" ? ". " + choice.licence : "") + ". " + choice.facts;
+                accessible-label: (choice.on ? @tr("Shown: torrent {}", choice.name) : @tr("Show torrent {}", choice.name)) + ". " + choice.origin-said + (choice.system-label != "" ? ". " + choice.system-label : "") + (choice.version != "" ? ". " + choice.version : "") + (choice.licence != "" ? ". " + choice.licence : "") + (choice.facts != "" ? ". " + choice.facts : "");
                 accessible-item-selected: choice.on;
                 accessible-action-default => { Store.switch-source(choice.id); }
                 pick := Press {
@@ -2025,9 +2019,10 @@ component TorrentsPanel inherits VerticalLayout {
                         spacing: 3px;
                         horizontal-stretch: 1;
                         Text { text: choice.name; color: Theme.text; font-size: Theme.text-body; font-weight: choice.on ? 700 : 600; overflow: elide; accessible-role: none; }
-                        if choice.system-label != "" || choice.version != "" || choice.licence != "" : HorizontalLayout {
+                        if choice.official != "" || choice.system-label != "" || choice.version != "" || choice.licence != "" : HorizontalLayout {
                             spacing: 5px;
                             alignment: start;
+                            if choice.official != "" : TorrentChip { text: choice.official; official: true; }
                             if choice.system-label != "" : TorrentChip { text: choice.system-label; system: choice.system; }
                             if choice.version != "" : TorrentChip { text: choice.version; }
                             if choice.licence != "" : TorrentChip { text: choice.licence; }

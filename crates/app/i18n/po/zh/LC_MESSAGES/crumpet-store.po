@@ -5611,6 +5611,14 @@ msgctxt "TvShell"
 msgid "{} more"
 msgstr "另外 {} 个"
 
+msgctxt "TorrentsPanel"
+msgid "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it."
+msgstr "{} 在自己的网站上发布了其官方下载的这个种子。收到的每个分块都会与它核对。"
+
+msgctxt "TvShell"
+msgid "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it."
+msgstr "{} 在自己的网站上发布了其官方下载的这个种子。收到的每个分块都会与它核对。"
+
 msgctxt "SafetyPanel"
 msgid "{} security details"
 msgstr "{} 的安全详情"

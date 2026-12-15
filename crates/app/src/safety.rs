@@ -649,6 +649,10 @@ impl App {
                     through_proton: !native(&id) && through_proton(kind),
                     picked: picks.contains_key(&id),
                     price: kept.get(&id.to_lowercase()).map(|(price, _)| price.clone()).unwrap_or_default(),
+                    official: id
+                        .strip_prefix("torrent:")
+                        .and_then(crumpet_fetch::torrent::remembered)
+                        .is_some_and(|torrent| !torrent.official.is_empty()),
                 }
             })
             .collect();
@@ -906,8 +910,12 @@ impl App {
                 if published > 0 {
                     facts.push(crumpet_fetch::model::date_from_unix(published));
                 }
+                // (A maker's own says whose it is on its badge.)
+                let official = known.as_ref().map(|t| t.official.clone()).unwrap_or_default();
                 if let Some(site) = known.as_ref().map(|t| t.site.clone()).filter(|site| !site.is_empty()) {
-                    facts.push(site);
+                    if official.is_empty() {
+                        facts.push(site);
+                    }
                 }
                 // ("v2.1", or "Build 12345" in the person's words.)
                 let version =
@@ -947,7 +955,9 @@ impl App {
                     .then(|| plugins.join(format!("{plugin}.png")))
                     .filter(|png| png.is_file())
                     .and_then(|png| slint::Image::load_from_path(&png).ok());
-                let (origin_kind, origin_said) = if archived {
+                let (origin_kind, origin_said) = if !official.is_empty() {
+                    (3, crate::i18n::tr("Official, from {}").replacen("{}", &official, 1))
+                } else if archived {
                     (2, crate::i18n::tr("From the Internet Archive"))
                 } else {
                     let kind = if icon.is_some() { 1 } else { 0 };
@@ -972,6 +982,10 @@ impl App {
                     origin_icon: icon.unwrap_or_default(),
                     origin_said: origin_said.into(),
                     licence: licence.into(),
+                    official: match official.is_empty() {
+                        true => slint::SharedString::new(),
+                        false => crate::i18n::tr("Official · {}").replacen("{}", &official, 1).into(),
+                    },
                 };
                 Listed { fit, seeds, size, published, version: release.version, choice }
             })
@@ -1167,7 +1181,9 @@ impl App {
                 .release()
                 .and_then(|release| release.options.get(index.max(0) as usize))
                 .is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent);
-            if only_fetched && id.source != crumpet_fetch::model::SourceKind::Torrent {
+            // (So is its maker's own torrent, which is its download: see `official`.)
+            let makers = id.source != crumpet_fetch::model::SourceKind::Torrent || details.summary.verified;
+            if only_fetched && makers {
                 return false;
             }
             // A program a torrent brought is asked about every time, not once:

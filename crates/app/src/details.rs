@@ -270,6 +270,8 @@ impl App {
         store.set_torrent_found_page(found_page.into());
         store.set_removal_link(removal.into());
         store.set_removal_label(removal_label.into());
+        let official = id.strip_prefix("torrent:").and_then(crumpet_fetch::torrent::remembered).map(|t| t.official);
+        store.set_torrent_official(official.unwrap_or_default().into());
         store.set_safety(ModelRc::default());
         store.set_verdict(ModelRc::default());
         // Folded behind their short line, but where the facts are the point (a
@@ -820,18 +822,6 @@ impl App {
     pub(crate) fn as_its_app(&self, card: &mut AppCard) {
         let Some(own) = AppId::parse(&card.id) else { return };
         let torrent = own.source == SourceKind::Torrent;
-        // The source that describes the app best: a store's or a catalog's own entry
-        // before a project page, and both before a system's package, whose
-        // repository knows little of it (pacman's named "extra" as its maker).
-        let described = |kind: SourceKind| match kind {
-            SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Aur => 2,
-            SourceKind::GitHub
-            | SourceKind::GitLab
-            | SourceKind::Codeberg
-            | SourceKind::Winget
-            | SourceKind::Homebrew => 1,
-            _ => 0,
-        };
         if !torrent && described(own.source) < 2 {
             return;
         }
@@ -844,9 +834,10 @@ impl App {
             .min_by_key(|member| described(member.source))
         else {
             // A torrent of nothing a store lists: no maker is known (the site it was
-            // found on is said inside its tab). A package with nothing better
-            // described keeps its own.
-            if torrent {
+            // found on is said inside its tab), but for a maker's own, which is its
+            // maker's. A package with nothing better described keeps its own.
+            let official = crumpet_fetch::torrent::remembered(&own.key).is_some_and(|t| !t.official.is_empty());
+            if torrent && !official {
                 card.author = SharedString::new();
             }
             return;
@@ -1250,15 +1241,23 @@ impl App {
     /// same app that has it. Each kept like any picture, and fetched once.
     /// What kind of thing it is, in a few words, for the top of its page (see
     /// `Catalog::tags_of`): from the source the page is on, else (a torrent, a
-    /// project that says nothing of it) from another of the app's sources.
+    /// project that says nothing of it) from another of the app's sources, the one
+    /// that describes it best first. A system's package goes by that one before its
+    /// own, as its name and maker do (see `as_its_app`).
     pub(crate) fn load_tags(self: &Arc<Self>, id: AppId, generation: u64) {
-        let others: Vec<AppId> =
+        let mut others: Vec<AppId> =
             self.sources_of(&id.to_string()).iter().filter_map(|(member, _)| AppId::parse(member)).collect();
+        others.retain(|other| *other != id && other.source != SourceKind::Torrent);
+        others.sort_by_key(|other| described(other.source));
+        match described(id.source) < 2 {
+            true => others.insert(0, id.clone()),
+            false => others.push(id.clone()),
+        }
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                std::iter::once(&id)
-                    .chain(others.iter().filter(|other| **other != id && other.source != SourceKind::Torrent))
+                others
+                    .iter()
                     .filter(|source| source.source != SourceKind::Torrent)
                     .map(|source| catalog.tags_of(source))
                     .find(|tags| !tags.is_empty())
@@ -1625,6 +1624,18 @@ impl App {
     pub fn stop_video(&self, _ui: &AppWindow) {}
 }
 
+/// How little a source describes an app: a store's or a catalog's own entry (0)
+/// before a project page (1), and both before a system's package (2), whose
+/// repository knows little of it (pacman's named "extra" as its maker, and gives it
+/// no kind of thing).
+fn described(kind: SourceKind) -> u8 {
+    match kind {
+        SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Aur => 2,
+        SourceKind::GitHub | SourceKind::GitLab | SourceKind::Codeberg | SourceKind::Winget | SourceKind::Homebrew => 1,
+        _ => 0,
+    }
+}
+
 /// What only some people ask of an app, as rows for the page's technical details:
 /// Where a torrent came from, and how whoever owns it has it removed: (the site it
 /// was found on, its page there, the page for removal, its label). One from the
@@ -1632,6 +1643,11 @@ impl App {
 /// page on that site; one the person brought, to Crumpet Store's page on copyright.
 fn origin_of(torrent: Option<&crumpet_fetch::torrent::Torrent>) -> (String, String, String, String) {
     let archived = torrent.is_some_and(|torrent| !torrent.rights.is_empty());
+    // A maker's own torrent is its download: its own page about its torrents, and
+    // nobody else's to have removed.
+    if let Some(torrent) = torrent.filter(|torrent| !torrent.official.is_empty()) {
+        return (torrent.official.clone(), torrent.page.clone(), String::new(), String::new());
+    }
     let site = torrent.map(|torrent| torrent.site.clone()).unwrap_or_default();
     let page = torrent.map(|torrent| torrent.page.clone()).unwrap_or_default();
     if archived {

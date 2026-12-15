@@ -2963,5 +2963,14 @@
  "Smallest": "小さい順",
  "Through Proton": "Proton 経由",
  "Updated": "更新",
- "{}: see it in full below": "{}：下で詳しく見る"
+ "{}: see it in full below": "{}：下で詳しく見る",
+ "Official, from {}": "公式、{} から",
+ "Official · {}": "公式 · {}",
+ "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.": "{} は自らのダウンロードのこのトレントを、自分のサイトで公開しています。届く各ピースはこれと照合されます。",
+ "An official torrent from {}, {} in all.": "{} の公式トレント、合計 {}。",
+ "{} made this torrent of its own download. Nobody else reviews what is in it.": "{} が自らのダウンロードからこのトレントを作りました。中身をほかの誰かが審査することはありません。",
+ "{} builds it.": "{} がビルドしています。",
+ "Every piece is checked against {}'s torrent as it arrives.": "各ピースは届いた時点で {} のトレントと照合されます。",
+ "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store はこれを {} 自身のトレント一覧から読み取りました。",
+ "An official torrent is fetched over https only.": "公式トレントは https でのみ取得します。"
 }

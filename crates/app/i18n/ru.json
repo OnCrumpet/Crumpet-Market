@@ -3053,5 +3053,14 @@
  "Smallest": "Самые маленькие",
  "Through Proton": "Через Proton",
  "Updated": "Обновлено",
- "{}: see it in full below": "{}: подробно ниже"
+ "{}: see it in full below": "{}: подробно ниже",
+ "Official, from {}": "Официальный, от {}",
+ "Official · {}": "Официальный · {}",
+ "{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.": "{} публикует этот торрент своей загрузки на собственном сайте. Каждая полученная часть сверяется с ним.",
+ "An official torrent from {}, {} in all.": "Официальный торрент от {}, всего {}.",
+ "{} made this torrent of its own download. Nobody else reviews what is in it.": "{} создал этот торрент из своей загрузки. Никто другой не проверяет его содержимое.",
+ "{} builds it.": "{} собирает его.",
+ "Every piece is checked against {}'s torrent as it arrives.": "Каждая часть по прибытии сверяется с торрентом {}.",
+ "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store взял его из собственного списка торрентов {}.",
+ "An official torrent is fetched over https only.": "Официальный торрент загружается только по https."
 }

@@ -1277,3 +1277,40 @@ class made_up_kart(object):
     s.store().invoke_set_torrent_sort(0);
     s.store().invoke_set_torrent_filter(0);
 }
+
+/// A system's makers' own torrents are found by naming the maker (the demo's
+/// made-up Harbor Linux), shown as one app under its name and made by it, each
+/// marked as its own, trusted as its download and not as a torrent from anywhere,
+/// and with nothing to have removed. On a desk, a phone and a TV.
+#[test]
+fn a_makers_own_torrents_are_found_by_its_name_and_trusted_as_its_download() {
+    for (preset, shell) in
+        [("linux-x64-arch", Shell::Desktop), ("linux-x64-arch", Shell::Mobile), ("linux-tv", Shell::Tv)]
+    {
+        let s = start(preset, shell);
+        s.store().invoke_search("harbor linux".into());
+        let results: Vec<String> = s.store().get_results().iter().map(|card| card.name.to_string()).collect();
+        let card = s.store().get_results().iter().find(|card| card.name == "Harbor Linux");
+        let card = card.unwrap_or_else(|| panic!("{preset}: {results:?}"));
+        s.app.open(&s.ui, &card.id);
+        assert_eq!(
+            (s.store().get_app().name.as_str(), s.store().get_app().author.as_str()),
+            ("Harbor Linux", "Harbor Linux")
+        );
+        let choices: Vec<crumpet_store::TorrentChoice> = s.store().get_torrent_choices().iter().collect();
+        assert_eq!(choices.len(), 2, "{preset}: both of its images");
+        for choice in &choices {
+            assert_eq!(choice.origin_kind, 3, "{preset}");
+            assert_eq!(choice.official, "Official · Harbor Linux");
+            assert_eq!(choice.origin_said, "Official, from Harbor Linux");
+            assert!(!choice.facts.contains("Harbor Linux"), "{preset}: said once, on its badge: {}", choice.facts);
+        }
+        assert_eq!(s.store().get_torrent_official(), "Harbor Linux");
+        assert_eq!(s.store().get_torrent_found_on(), "Harbor Linux");
+        assert_eq!(s.store().get_torrent_found_page(), "https://harbor-linux.example/torrents/");
+        assert_eq!(s.store().get_removal_link(), "", "{preset}: nobody else's to have removed");
+        let verdict: Vec<String> = s.store().get_verdict().iter().map(|said| said.text.to_string()).collect();
+        assert!(verdict.iter().any(|said| said == "Publisher confirmed"), "{preset}: {verdict:?}");
+        assert!(!verdict.iter().any(|said| said == "Not reviewed"), "{preset}: {verdict:?}");
+    }
+}

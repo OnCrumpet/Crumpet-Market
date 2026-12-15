@@ -257,7 +257,12 @@ impl App {
         let indexers = self.indexers().filter(|_| torrents_on && long_enough);
         // And the Internet Archive, unless the person switched that off.
         let archive = (!settings.archive_off && torrents_on && long_enough).then_some(settings.archive_unstated);
+        // And the torrents a system's makers publish of their own downloads, where
+        // the search names one ("debian"): also in Family mode, since each is its
+        // maker's download by another road, not something a site lists.
+        let official = torrents_on && !crumpet_fetch::official::named_in(&query, self.catalog().official).is_empty();
         let asked = plugins.len()
+            + usize::from(official)
             + usize::from(qbittorrent.is_some())
             + usize::from(indexers.is_some())
             + usize::from(archive.is_some());
@@ -270,6 +275,17 @@ impl App {
                     let found = crumpet_fetch::archive::search(http.as_ref(), &asked, unstated).unwrap_or_default();
                     crumpet_fetch::source::torrent::archive_as_apps(&found, 20)
                 },
+                move |app, ui, found| {
+                    if app.search_generation.load(Ordering::SeqCst) == generation {
+                        app.add_late_results(ui, &shown, found);
+                    }
+                },
+            );
+        }
+        if official {
+            let (asked, shown) = (query.clone(), query.clone());
+            self.job(
+                move |app| app.catalog().search_official(&asked, &app.dirs.cache.join("official-torrents")),
                 move |app, ui, found| {
                     if app.search_generation.load(Ordering::SeqCst) == generation {
                         app.add_late_results(ui, &shown, found);

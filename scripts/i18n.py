@@ -41,6 +41,8 @@ LANGUAGES = {
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
     "Makers' websites",
+    # A maker's own torrent's badge in the Torrents list.
+    "Official · {}",
     # Under the two figures beside an app's main button, and where a log was saved.
     "reviews on {}", "stars on {}", "votes on {}", "installs a month", "downloads", "recommend it",
     "sharing it", "downloading it", "Saved to {}", "Made for this system",

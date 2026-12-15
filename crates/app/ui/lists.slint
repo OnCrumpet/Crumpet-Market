@@ -1926,11 +1926,13 @@ export component OriginMark inherits Rectangle {
 export component TorrentChip inherits Rectangle {
     in property <string> text;
     in property <int> system;
+    // Its maker's own torrent's badge, in the colour that says all is well.
+    in property <bool> official;
     in property <length> font-size: Theme.text-tiny;
     height: words.preferred-height + 4px;
     width: words.preferred-width + 12px;
     border-radius: Theme.corner-small;
-    background: root.system > 0 ? Theme.system-tints[root.system].with-alpha(Theme.dark ? 0.26 : 0.2) : Theme.surface-2;
+    background: root.official ? Theme.ok.with-alpha(Theme.dark ? 0.3 : 0.18) : root.system > 0 ? Theme.system-tints[root.system].with-alpha(Theme.dark ? 0.26 : 0.2) : Theme.surface-2;
     accessible-role: none;
     words := Text { text: root.text; color: Theme.text; font-size: root.font-size; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
 }

@@ -104,6 +104,9 @@ impl App {
         let unread = id
             .strip_prefix("torrent:")
             .and_then(torrent::remembered)
+            // (A maker's own was read when it was found, and keeps its file's
+            // address only to hand that file to a client.)
+            .filter(|found| found.file_sha256.is_empty())
             .map(|found| found.file)
             .filter(|file| !file.is_empty());
         match unread {
