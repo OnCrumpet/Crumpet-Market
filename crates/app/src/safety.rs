@@ -880,6 +880,7 @@ impl App {
             })
             .collect();
         store.set_source_list(ModelRc::new(VecModel::from(listed)));
+        self.show_prices_tab(store, None);
         self.show_glance(store);
         self.ask_source_prices(store);
     }

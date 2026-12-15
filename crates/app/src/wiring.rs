@@ -733,6 +733,17 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         };
         app.send_review(ui, draft)
     });
+    // The person's own SteamGridDB and IsThereAnyDeal keys: kept like the other sign-ins.
+    on!(on_save_game_key, |app, ui, which, key| {
+        let key = key.trim().to_string();
+        let cleared = key.is_empty();
+        app.update_state(ui, |state| match which {
+            0 => state.sign_ins.steamgriddb_key = key,
+            _ => state.sign_ins.itad_key = key,
+        });
+        app.refresh_settings(ui);
+        app.toast(ui, if cleared { "Key forgotten" } else { "Key saved on this device" }, false);
+    });
     on!(on_save_token, |app, ui, token| {
         let token = token.trim().to_string();
         let cleared = token.is_empty();

@@ -1012,6 +1012,43 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
+            // The person's own keys at two places that know about games.
+            if Store.settings-section == 4 : SettingsCard {
+                title: @tr("Your own keys for games");
+                Text { text: @tr("Each is optional, free from its site, and kept on this device with your other sign-ins."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                for place[i] in [
+                    { name: @tr("SteamGridDB key"), about: @tr("Artwork for a game that has none of its own."), kept: Store.has-steamgriddb-key },
+                    { name: @tr("IsThereAnyDeal key"), about: @tr("On a game's Prices tab, every authorised store's price and the lowest it has been."), kept: Store.has-itad-key },
+                ] : VerticalLayout {
+                    spacing: 4px;
+                    Text { text: place.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; }
+                    Text { text: place.about; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        key := TextField {
+                            horizontal-stretch: 1;
+                            placeholder: place.kept ? @tr("Paste a new key to replace it") : @tr("Paste a key");
+                            label: place.name;
+                            secret: true;
+                            accepted => { Store.save-game-key(i, self.text); self.text = ""; }
+                        }
+                        Button {
+                            text: @tr("Save");
+                            primary: false;
+                            enabled: key.text != "";
+                            accessible-label: @tr("Save {}", place.name);
+                            clicked => { Store.save-game-key(i, key.text); key.text = ""; }
+                        }
+                        if place.kept : Button {
+                            text: @tr("Forget");
+                            primary: false;
+                            accessible-label: @tr("Forget {}", place.name);
+                            clicked => { Store.save-game-key(i, ""); }
+                        }
+                    }
+                }
+            }
+
             if Store.settings-section == 5 && Store.windows-possible : SettingsCard {
                 title: @tr("Windows apps");
                 ToggleRow {

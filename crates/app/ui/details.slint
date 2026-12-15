@@ -1081,6 +1081,52 @@ component ExtrasPanel inherits VerticalLayout {
 
 // What is sold to add to a game, as its store lists it: each with its price, and
 // a page of its own one press away.
+// What a paid app costs at each store that sells it, and the lowest it has been: a
+// row each, the store first; pressed, the store's own tab here, or its page there.
+component PricesPanel inherits VerticalLayout {
+    spacing: 10px;
+    Text { text: @tr("Prices"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+    Text { text: @tr("What it costs at each store that sells it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    for row in Store.price-rows : Rectangle {
+        height: line.preferred-height;
+        border-radius: Theme.corner;
+        background: press.has-hover ? Theme.surface-2 : Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        accessible-role: button;
+        accessible-label: row.store + ": " + row.price + (row.was != "" ? ", " + @tr("was {}", row.was) : "") + (row.note != "" ? ". " + row.note : "");
+        accessible-action-default => { if (row.link != "") { Store.open-url(row.link); } else { Store.switch-source(row.id); } }
+        press := Press {
+            mouse-cursor: pointer;
+            ring-radius: Theme.corner;
+            clicked => { if (row.link != "") { Store.open-url(row.link); } else { Store.switch-source(row.id); } }
+        }
+        line := HorizontalLayout {
+            padding: 10px;
+            padding-left: 14px;
+            padding-right: 14px;
+            spacing: 10px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                Text { text: row.store + (row.link != "" ? "  ↗" : ""); color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; accessible-role: none; }
+                if row.note != "" : Text { text: row.note; color: Theme.text-dim; font-size: Theme.text-small; accessible-role: none; }
+            }
+            if row.was != "" : Text { text: row.was; color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; accessible-role: none; }
+            Text { text: row.price; color: row.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; accessible-role: none; }
+        }
+    }
+    if Store.price-lowest != "" : Text { text: Store.price-lowest; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+    if Store.price-seen != "" : Text { text: Store.price-seen; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+    if Store.price-credit.source != "" : HorizontalLayout { alignment: start; CreditMark { credit: Store.price-credit; } }
+    if Store.price-ask-key : Text {
+        text: @tr("With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.");
+        color: Theme.text-dim;
+        font-size: Theme.text-small;
+        wrap: word-wrap;
+    }
+}
+
 component AddOnsPanel inherits VerticalLayout {
     spacing: 10px;
     Text { text: @tr("Add-ons"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
@@ -2148,6 +2194,7 @@ export component DetailsBody inherits Rectangle {
             || (t == 8 && (Store.news.length > 0 || Store.notes != ""))
             || (t == 5 && root.has-manage)
             || (t == 6 && Store.achievements-summary != "")
+            || (t == 9 && Store.price-rows.length > 0)
             // (One file, one version, nothing left out: there is nothing to choose,
             // and what installing it does is told under Safety.)
             || (t == 1 && root.has-more && !root.only-one)
@@ -2750,6 +2797,7 @@ export component DetailsBody inherits Rectangle {
                         if root.tab-there(2) : TabWord { text: @tr("Safety"); on: root.tab == 2; clicked => { root.tab-go(2); } }
                         if root.tab-there(3) : TabWord { text: @tr("Reviews"); on: root.tab == 3; clicked => { root.tab-go(3); } }
                         if root.tab-there(8) : TabWord { text: @tr("News"); on: root.tab == 8; clicked => { root.tab-go(8); } }
+                        if root.tab-there(9) : TabWord { text: @tr("Prices"); count: Store.price-rows.length > 1 ? Store.price-rows.length : ""; on: root.tab == 9; clicked => { root.tab-go(9); } }
                         TabWord { text: @tr("About"); on: root.tab == 4; clicked => { root.tab-go(4); } }
                     }
                 }
@@ -3401,6 +3449,9 @@ export component DetailsBody inherits Rectangle {
 
             // What is sold to add to the game.
             if root.tab == 7 && (Store.add-ons.length > 0) : AddOnsPanel { }
+
+            // What it costs at each store, and the lowest it has been.
+            if root.tab == 9 && (Store.price-rows.length > 0) : PricesPanel { }
 
             // Which of its achievements the person has.
             if root.tab == 6 && (Store.achievements-summary != "") : AchievementsPanel { }

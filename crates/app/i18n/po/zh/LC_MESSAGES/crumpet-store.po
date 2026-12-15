@@ -436,6 +436,10 @@ msgctxt "TvQuestion"
 msgid "Are you using this on a TV?"
 msgstr "你是在电视上使用吗？"
 
+msgctxt "SettingsCards"
+msgid "Artwork for a game that has none of its own."
+msgstr "为没有自带图片的游戏提供图片。"
+
 msgctxt "DetailsBody"
 msgid "As in Settings (off)"
 msgstr "同设置（关）"
@@ -1324,6 +1328,10 @@ msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "下载保存到"
 
+msgctxt "SettingsCards"
+msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
+msgstr "每个都可选，在其网站上免费获取，并与你的其他登录信息一起保存在本设备上。"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "以前的日志"
@@ -1507,6 +1515,10 @@ msgstr "移除这个 Prowlarr 或 Jackett"
 msgctxt "TvShell"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "移除这个 Prowlarr 或 Jackett"
+
+msgctxt "SettingsCards"
+msgid "Forget {}"
+msgstr "忘记{}"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -1870,6 +1882,10 @@ msgid "Is this the same app as another listing?"
 msgstr "这和另一个条目是同一个应用吗？"
 
 msgctxt "SettingsCards"
+msgid "IsThereAnyDeal key"
+msgstr "IsThereAnyDeal 密钥"
+
+msgctxt "SettingsCards"
 msgid "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown."
 msgstr "它附带他人制作的列表：AreWeAntiCheatYet 的列表（MIT）、StevenBlack 的 hosts 及 Tiuxo 和 brijrajparmar27 的列表（CC BY 4.0）、Block List Project 的列表，以及 Google 的 Chrome UX Report（CC BY 4.0）。ProtonDB 的报告在显示时才会获取。"
 
@@ -2165,6 +2181,10 @@ msgstr "正在查找…"
 msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Store did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "在你的文件夹中查找不是由 Crumpet Store 安装的 AppImage。能说明更新来源的会加入你的资料库。它留在原处，更新时会覆盖原文件。"
+
+msgctxt "TvShell"
+msgid "Lowest"
+msgstr "最低"
 
 msgctxt "ResultOrder"
 msgid "Lowest price"
@@ -2574,6 +2594,10 @@ msgctxt "TvShell"
 msgid "On"
 msgstr "开"
 
+msgctxt "SettingsCards"
+msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
+msgstr "在游戏的“价格”标签页中，显示每家授权商店的价格和历史最低价。"
+
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "正在促销"
@@ -2858,9 +2882,17 @@ msgctxt "TvShell"
 msgid "Password to sign in to qBittorrent with"
 msgstr "登录 qBittorrent 的密码"
 
+msgctxt "SettingsCards"
+msgid "Paste a key"
+msgstr "粘贴密钥"
+
 msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Store lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
 msgstr "在搜索处粘贴磁力链接或种子文件地址，该种子就会有自己的页面。Crumpet Store 不自带任何种子网站：搜索只会找到开发者为自己软件发布的种子、Internet Archive 的种子（见下方，除非你关闭），以及你在这里添加的内容。在家庭模式下只会找到开发者自己发布的种子。"
+
+msgctxt "SettingsCards"
+msgid "Paste a new key to replace it"
+msgstr "粘贴新密钥以替换"
 
 msgctxt "SettingsCards"
 msgid "Paste a new token to replace it"
@@ -3052,6 +3084,14 @@ msgstr "价格"
 
 msgctxt "TvShell"
 msgid "Price"
+msgstr "价格"
+
+msgctxt "DetailsBody"
+msgid "Prices"
+msgstr "价格"
+
+msgctxt "PricesPanel"
+msgid "Prices"
 msgstr "价格"
 
 msgctxt "SettingsSections"
@@ -3529,6 +3569,10 @@ msgstr "保存到文件"
 msgctxt "SettingsCards"
 msgid "Save token"
 msgstr "保存令牌"
+
+msgctxt "SettingsCards"
+msgid "Save {}"
+msgstr "保存{}"
 
 msgctxt "SettingsCards"
 msgid "Saved"
@@ -4294,6 +4338,10 @@ msgstr "Steam 只接受拥有该游戏的人的评测。连接你的 Steam 账�
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Store never gets it."
 msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自己向 Steam 询问你拥有的游戏和时长，并保持登录，以便大约每天在后台更新一次。你的 Steam 登录留在那个窗口里：Crumpet Store 从不会拿到它。"
+
+msgctxt "SettingsCards"
+msgid "SteamGridDB key"
+msgstr "SteamGridDB 密钥"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -5119,6 +5167,10 @@ msgctxt "TvShell"
 msgid "What it brought"
 msgstr "下载内容"
 
+msgctxt "PricesPanel"
+msgid "What it costs at each store that sells it."
+msgstr "它在每家出售它的商店的价格。"
+
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "一步一步做了什么"
@@ -5271,6 +5323,10 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "愿望单"
 
+msgctxt "PricesPanel"
+msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
+msgstr "有了你自己的 IsThereAnyDeal 密钥（设置 › 账户），这里还会显示每家授权商店的价格和历史最低价。"
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "处理中"
@@ -5335,6 +5391,10 @@ msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "可能会要求你输入密码。完成前请保持设备开启。"
 
+msgctxt "TvShell"
+msgid "You saw"
+msgstr "你见过"
+
 msgctxt "SettingsCards"
 msgid "Your Windows apps"
 msgstr "你的 Windows 应用"
@@ -5350,6 +5410,10 @@ msgstr "你的应用库是空的"
 msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "您的应用列表"
+
+msgctxt "SettingsCards"
+msgid "Your own keys for games"
+msgstr "你自己的游戏密钥"
 
 msgctxt "SettingsCards"
 msgid "Your own sources"
@@ -5496,6 +5560,10 @@ msgid "verified"
 msgstr "已验证"
 
 msgctxt "Figures"
+msgid "was {}"
+msgstr "原价 {}"
+
+msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "原价 {}"
 

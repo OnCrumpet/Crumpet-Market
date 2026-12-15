@@ -436,6 +436,10 @@ msgctxt "TvQuestion"
 msgid "Are you using this on a TV?"
 msgstr "テレビでお使いですか？"
 
+msgctxt "SettingsCards"
+msgid "Artwork for a game that has none of its own."
+msgstr "自前の画像がないゲームの画像。"
+
 msgctxt "DetailsBody"
 msgid "As in Settings (off)"
 msgstr "設定どおり（オフ）"
@@ -1324,6 +1328,10 @@ msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "ダウンロードの保存先"
 
+msgctxt "SettingsCards"
+msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
+msgstr "どれも任意で、各サイトで無料で取得でき、ほかのサインインと一緒にこのデバイスに保存されます。"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "以前のログ"
@@ -1507,6 +1515,10 @@ msgstr "この Prowlarr または Jackett を削除"
 msgctxt "TvShell"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "この Prowlarr または Jackett を削除"
+
+msgctxt "SettingsCards"
+msgid "Forget {}"
+msgstr "{}を削除"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -1870,6 +1882,10 @@ msgid "Is this the same app as another listing?"
 msgstr "別の掲載と同じアプリですか？"
 
 msgctxt "SettingsCards"
+msgid "IsThereAnyDeal key"
+msgstr "IsThereAnyDeal のキー"
+
+msgctxt "SettingsCards"
 msgid "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown."
 msgstr "他の人が作ったリストを同梱しています：AreWeAntiCheatYet のもの（MIT）、StevenBlack の hosts と Tiuxo・brijrajparmar27 のリスト（CC BY 4.0）、Block List Project のもの、Google の Chrome UX Report（CC BY 4.0）。ProtonDB のレポートは表示する場所で取得します。"
 
@@ -2165,6 +2181,10 @@ msgstr "検索中…"
 msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Store did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "Crumpet Store がインストールしていない AppImage をフォルダーから探します。アップデートの入手先がわかるものはライブラリに追加されます。ファイルはそのままの場所に残り、アップデートで上書きされます。"
+
+msgctxt "TvShell"
+msgid "Lowest"
+msgstr "最安"
 
 msgctxt "ResultOrder"
 msgid "Lowest price"
@@ -2574,6 +2594,10 @@ msgctxt "TvShell"
 msgid "On"
 msgstr "オン"
 
+msgctxt "SettingsCards"
+msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
+msgstr "ゲームの「価格」タブに、各正規ストアの価格とこれまでの最安値を表示します。"
+
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "セール中"
@@ -2858,9 +2882,17 @@ msgctxt "TvShell"
 msgid "Password to sign in to qBittorrent with"
 msgstr "qBittorrent にサインインするパスワード"
 
+msgctxt "SettingsCards"
+msgid "Paste a key"
+msgstr "キーを貼り付け"
+
 msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Store lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
 msgstr "検索欄にマグネットリンクやトレントファイルのアドレスを貼り付けると、そのトレントに専用のページができます。Crumpet Store は独自のトレントサイトを持ちません。検索で見つかるのは、作者が自分のソフトウェア用に公開しているトレント、Internet Archive のもの（下記、オフにするまで）、ここで追加したものだけです。ファミリーモードでは作者自身のものだけになります。"
+
+msgctxt "SettingsCards"
+msgid "Paste a new key to replace it"
+msgstr "新しいキーを貼り付けて置き換え"
 
 msgctxt "SettingsCards"
 msgid "Paste a new token to replace it"
@@ -3052,6 +3084,14 @@ msgstr "価格"
 
 msgctxt "TvShell"
 msgid "Price"
+msgstr "価格"
+
+msgctxt "DetailsBody"
+msgid "Prices"
+msgstr "価格"
+
+msgctxt "PricesPanel"
+msgid "Prices"
 msgstr "価格"
 
 msgctxt "SettingsSections"
@@ -3529,6 +3569,10 @@ msgstr "ファイルに保存"
 msgctxt "SettingsCards"
 msgid "Save token"
 msgstr "トークンを保存"
+
+msgctxt "SettingsCards"
+msgid "Save {}"
+msgstr "{}を保存"
 
 msgctxt "SettingsCards"
 msgid "Saved"
@@ -4294,6 +4338,10 @@ msgstr "Steam はゲームを所有している人のレビューを受け付け
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Store never gets it."
 msgstr "Steam 自身のサインインページが小さなウィンドウで開きます。ウィンドウ自身が所有ゲームとプレイ時間を Steam に尋ね、サインインしたままになって、1 日に 1 回ほど見えないところで更新します。Steam のサインインはそのウィンドウの中にとどまり、Crumpet Store が受け取ることはありません。"
+
+msgctxt "SettingsCards"
+msgid "SteamGridDB key"
+msgstr "SteamGridDB のキー"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -5119,6 +5167,10 @@ msgctxt "TvShell"
 msgid "What it brought"
 msgstr "ダウンロードされたもの"
 
+msgctxt "PricesPanel"
+msgid "What it costs at each store that sells it."
+msgstr "販売している各ストアでの価格。"
+
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "何をしたか、順を追って"
@@ -5271,6 +5323,10 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "ウィッシュリスト"
 
+msgctxt "PricesPanel"
+msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
+msgstr "ご自身の IsThereAnyDeal のキーを「設定 › アカウント」で入れると、各正規ストアの価格とこれまでの最安値もここに表示されます。"
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "処理中"
@@ -5335,6 +5391,10 @@ msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "パスワードを求められることがあります。完了するまでデバイスの電源を切らないでください。"
 
+msgctxt "TvShell"
+msgid "You saw"
+msgstr "あなたが見た価格"
+
 msgctxt "SettingsCards"
 msgid "Your Windows apps"
 msgstr "あなたの Windows アプリ"
@@ -5350,6 +5410,10 @@ msgstr "ライブラリは空です"
 msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "アプリのリスト"
+
+msgctxt "SettingsCards"
+msgid "Your own keys for games"
+msgstr "ゲーム用の自分のキー"
 
 msgctxt "SettingsCards"
 msgid "Your own sources"
@@ -5496,6 +5560,10 @@ msgid "verified"
 msgstr "確認済み"
 
 msgctxt "Figures"
+msgid "was {}"
+msgstr "通常 {}"
+
+msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "通常 {}"
 

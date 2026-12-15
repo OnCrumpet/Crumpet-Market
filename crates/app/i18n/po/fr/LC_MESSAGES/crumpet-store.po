@@ -436,6 +436,10 @@ msgctxt "TvQuestion"
 msgid "Are you using this on a TV?"
 msgstr "Utilisez-vous Crumpet Store sur une TV ?"
 
+msgctxt "SettingsCards"
+msgid "Artwork for a game that has none of its own."
+msgstr "Des visuels pour un jeu qui n’en a pas."
+
 msgctxt "DetailsBody"
 msgid "As in Settings (off)"
 msgstr "Comme dans les réglages (désactivé)"
@@ -1324,6 +1328,10 @@ msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "Les téléchargements vont dans"
 
+msgctxt "SettingsCards"
+msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
+msgstr "Chacune est facultative, gratuite sur son site, et gardée sur cet appareil avec vos autres connexions."
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "Journaux précédents"
@@ -1507,6 +1515,10 @@ msgstr "Oublier ce Prowlarr ou Jackett"
 msgctxt "TvShell"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "Oublier ce Prowlarr ou Jackett"
+
+msgctxt "SettingsCards"
+msgid "Forget {}"
+msgstr "Oublier {}"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -1871,6 +1883,10 @@ msgid "Is this the same app as another listing?"
 msgstr "Est-ce la même application qu'une autre fiche ?"
 
 msgctxt "SettingsCards"
+msgid "IsThereAnyDeal key"
+msgstr "Clé IsThereAnyDeal"
+
+msgctxt "SettingsCards"
 msgid "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown."
 msgstr "Il contient des listes faites par d’autres : celle d’AreWeAntiCheatYet (MIT), les hosts de StevenBlack avec des listes de Tiuxo et brijrajparmar27 (CC BY 4.0), celle du Block List Project et le Chrome UX Report de Google (CC BY 4.0). Les rapports de ProtonDB sont demandés là où ils s’affichent."
 
@@ -2167,6 +2183,10 @@ msgstr "Recherche…"
 msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Store did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "Cherche dans vos dossiers les AppImages que Crumpet Store n’a pas installées. Celle qui indique d’où viennent ses mises à jour rejoint votre bibliothèque. Elle reste où elle est, et une mise à jour est écrite par-dessus."
+
+msgctxt "TvShell"
+msgid "Lowest"
+msgstr "Plus bas"
 
 msgctxt "ResultOrder"
 msgid "Lowest price"
@@ -2576,6 +2596,10 @@ msgctxt "TvShell"
 msgid "On"
 msgstr "Activé"
 
+msgctxt "SettingsCards"
+msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
+msgstr "Dans l’onglet Prix d’un jeu, le prix de chaque boutique autorisée et le plus bas qu’il ait été."
+
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "En promotion"
@@ -2860,9 +2884,17 @@ msgctxt "TvShell"
 msgid "Password to sign in to qBittorrent with"
 msgstr "Mot de passe pour se connecter à qBittorrent"
 
+msgctxt "SettingsCards"
+msgid "Paste a key"
+msgstr "Collez une clé"
+
 msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Store lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
 msgstr "Collez un lien magnet, ou l'adresse d'un fichier torrent, là où vous cherchez, et le torrent a sa propre page. Crumpet Store n'inclut aucun site de torrents : une recherche trouve les torrents que les auteurs publient pour leurs propres logiciels, ceux de l'Internet Archive (ci-dessous, jusqu'à ce que vous le désactiviez) et ce que vous ajoutez ici. En mode famille, elle ne trouve que ceux des auteurs."
+
+msgctxt "SettingsCards"
+msgid "Paste a new key to replace it"
+msgstr "Collez une nouvelle clé pour la remplacer"
 
 msgctxt "SettingsCards"
 msgid "Paste a new token to replace it"
@@ -3054,6 +3086,14 @@ msgstr "Prix"
 
 msgctxt "TvShell"
 msgid "Price"
+msgstr "Prix"
+
+msgctxt "DetailsBody"
+msgid "Prices"
+msgstr "Prix"
+
+msgctxt "PricesPanel"
+msgid "Prices"
 msgstr "Prix"
 
 msgctxt "SettingsSections"
@@ -3531,6 +3571,10 @@ msgstr "Enregistrer dans un fichier"
 msgctxt "SettingsCards"
 msgid "Save token"
 msgstr "Enregistrer le jeton"
+
+msgctxt "SettingsCards"
+msgid "Save {}"
+msgstr "Enregistrer {}"
 
 msgctxt "SettingsCards"
 msgid "Saved"
@@ -4297,6 +4341,10 @@ msgstr "Steam accepte les avis des personnes qui possèdent le jeu. Connectez vo
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Store never gets it."
 msgstr "La page de connexion de Steam s'ouvre dans une petite fenêtre. La fenêtre demande elle-même à Steam ce que vous possédez et vos heures, et reste connectée pour les mettre à jour environ une fois par jour, sans s'afficher. Votre connexion Steam reste dans cette fenêtre : Crumpet Store ne la reçoit jamais."
+
+msgctxt "SettingsCards"
+msgid "SteamGridDB key"
+msgstr "Clé SteamGridDB"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -5122,6 +5170,10 @@ msgctxt "TvShell"
 msgid "What it brought"
 msgstr "Ce qu'il contient"
 
+msgctxt "PricesPanel"
+msgid "What it costs at each store that sells it."
+msgstr "Ce qu’il coûte dans chaque boutique qui le vend."
+
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "Ce qu’elle a fait, pas à pas"
@@ -5274,6 +5326,10 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "Listes de souhaits"
 
+msgctxt "PricesPanel"
+msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
+msgstr "Avec votre propre clé IsThereAnyDeal, dans Réglages › Comptes, le prix de chaque boutique autorisée et le plus bas qu’il ait été s’affichent aussi ici."
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "En cours"
@@ -5338,6 +5394,10 @@ msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "Votre mot de passe peut vous être demandé. Laissez l’appareil allumé jusqu’à la fin."
 
+msgctxt "TvShell"
+msgid "You saw"
+msgstr "Vu par vous"
+
 msgctxt "SettingsCards"
 msgid "Your Windows apps"
 msgstr "Vos applications Windows"
@@ -5353,6 +5413,10 @@ msgstr "Votre bibliothèque est vide"
 msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "Votre liste d’applications"
+
+msgctxt "SettingsCards"
+msgid "Your own keys for games"
+msgstr "Vos propres clés pour les jeux"
 
 msgctxt "SettingsCards"
 msgid "Your own sources"
@@ -5499,6 +5563,10 @@ msgid "verified"
 msgstr "vérifié"
 
 msgctxt "Figures"
+msgid "was {}"
+msgstr "au lieu de {}"
+
+msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "au lieu de {}"
 

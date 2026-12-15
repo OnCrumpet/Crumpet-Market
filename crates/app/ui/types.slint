@@ -644,6 +644,18 @@ export struct BrowserChoice {
     on: bool,
 }
 
+// One store's price of an app, on its Prices tab: the store, its price now and
+// before a sale, a note ("Lowest there: $9.99"), and where to buy it (IsThereAnyDeal's
+// link, as it is) or the app's own tab at that store (`id`).
+export struct PriceRow {
+    store: string,
+    price: string,
+    was: string,
+    note: string,
+    link: string,
+    id: string,
+}
+
 export struct SourceChoice {
     // Its short name: "flathub", "steam".
     id: string,
@@ -865,6 +877,21 @@ export global Store {
     // copyright). "" for anything that is no torrent.
     in property <string> torrent-found-on;
     in property <string> torrent-found-page;
+    // The Prices tab of a paid app: each store's price (never a torrent's), the lowest
+    // it has been (IsThereAnyDeal's, with the person's own key), the lowest the
+    // person has seen it, where that is from, and whether to say a key would add
+    // every authorised store.
+    in property <[PriceRow]> price-rows;
+    in property <string> price-lowest;
+    in property <string> price-seen;
+    in property <Credit> price-credit;
+    in property <bool> price-ask-key;
+    // The person's own SteamGridDB and IsThereAnyDeal keys are kept (Settings ›
+    // Accounts); `save-game-key(0, …)` keeps SteamGridDB's, `(1, …)` IsThereAnyDeal's,
+    // and an empty key forgets it.
+    in property <bool> has-steamgriddb-key;
+    in property <bool> has-itad-key;
+    callback save-game-key(int, string);
     // The maker whose own torrent the page's is ("Debian"), "" for any other.
     in property <string> torrent-official;
     // Once all of it is here, what it was found to be against its maker's checksum:

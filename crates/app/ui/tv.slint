@@ -7688,7 +7688,11 @@ export component TvShell inherits Rectangle {
                     changed on => { if (self.on) { root.see(self.y, self.height); } }
                     if Store.app.source != "" : TvFact { u: root.u; narrow: true; name: @tr("From"); value: Store.app.source; }
                     if Store.app.author != "" && Store.app.author != Store.app.source : TvFact { u: root.u; narrow: true; name: @tr("Made by"); value: Store.app.author + (Store.app.verified ? " " + @tr("(confirmed by {})", Store.app.source) : ""); }
-                    if Store.app.price != "" : TvFact { u: root.u; narrow: true; name: @tr("Price"); value: @tr("{0} on {1}", Store.app.price, Store.app.source) + (Store.app.was != "" ? "  ·  " + @tr("was {}", Store.app.was) : ""); }
+                    if Store.app.price != "" && Store.price-rows.length == 0 : TvFact { u: root.u; narrow: true; name: @tr("Price"); value: @tr("{0} on {1}", Store.app.price, Store.app.source) + (Store.app.was != "" ? "  ·  " + @tr("was {}", Store.app.was) : ""); }
+                    // (Its prices at each store, as its Prices tab has them elsewhere.)
+                    for row in Store.price-rows : TvFact { u: root.u; narrow: true; name: row.store; value: row.price + (row.was != "" ? "  ·  " + @tr("was {}", row.was) : ""); }
+                    if Store.price-lowest != "" : TvFact { u: root.u; narrow: true; name: @tr("Lowest"); value: Store.price-lowest + "  ·  " + Store.price-credit.source; }
+                    if Store.price-seen != "" : TvFact { u: root.u; narrow: true; name: @tr("You saw"); value: Store.price-seen; }
                     if Store.app.downloads != "" : TvFact { u: root.u; narrow: true; name: @tr("Downloads"); value: Store.app.downloads + " " + Store.app.downloads-note; }
                     // (Not beside a rating: Steam's recommendations are its reviews.)
                     if Store.app.popularity != "" && Store.app.rating == "" : TvFact { u: root.u; narrow: true; name: @tr("Popularity"); value: @tr("{0} on {1}", Store.app.popularity, Store.app.source); }

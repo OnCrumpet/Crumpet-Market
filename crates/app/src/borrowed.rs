@@ -5,10 +5,10 @@
 //! Nothing here decides anything: not whether it is safe, not which source is best.
 
 use crate::i18n::{tr, trn};
-use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, Store};
+use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, PriceRow, Store};
 use crumpet_fetch::meta::{self, Ask, Choice, Known, Meta};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
-use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -48,7 +48,9 @@ impl App {
             country: self.country(),
             choices: meta::choices_file(&self.dirs.config),
             price_record: meta::price_record_file(&self.dirs.config),
-            ..Ask::default()
+            // The person's own keys, where they gave them: without, neither is asked.
+            steamgriddb_key: Some(self.state().sign_ins.steamgriddb_key.clone()).filter(|key| !key.trim().is_empty()),
+            itad_key: Some(self.state().sign_ins.itad_key.clone()).filter(|key| !key.trim().is_empty()),
         };
         // What was found before is shown straight away; nothing is asked for it.
         let kept = meta::kept(&dir, &known).unwrap_or_default();
@@ -107,6 +109,8 @@ impl App {
         store.set_matched_by(by_name.map(|how| tr(how.describe())).unwrap_or_default().into());
         store.set_match_choices(ModelRc::new(VecModel::from(choices_of(found))));
         show_safety(store, found);
+        self.show_prices_tab(store, Some(found));
+        self.fill_art(store, found);
         // What the glance beside the button says of it: known vulnerabilities, and
         // an end of support that has come (see `show_glance`).
         *self.borrowed.lock().unwrap() = (app.to_string(), found.clone());
@@ -132,6 +136,161 @@ impl App {
         let reports = trn("{n} report", "{n} reports", proton.reports as usize);
         let line = tr("ProtonDB: {}").replacen("{}", &format!("{}  ·  {reports}", tr(tier)), 1);
         Some((line, credit_of(&proton.credit)))
+    }
+
+    /// The Prices tab: what the app costs at each store that sells it, then, with the
+    /// person's own IsThereAnyDeal key, every authorised store's price and the lowest
+    /// it has been; and the lowest the person has seen it themselves. Stores only:
+    /// never a torrent, which has no price. Nothing for an app nobody sells.
+    pub(crate) fn show_prices_tab(&self, store: &Store, found: Option<&Meta>) {
+        let kept;
+        let found = match found {
+            Some(found) => found,
+            None => {
+                kept = self.borrowed.lock().unwrap().1.clone();
+                &kept
+            }
+        };
+        let shop = |id: &str| {
+            AppId::parse(id).is_some_and(|id| {
+                matches!(
+                    id.source,
+                    SourceKind::Steam
+                        | SourceKind::Gog
+                        | SourceKind::MicrosoftStore
+                        | SourceKind::MacAppStore
+                        | SourceKind::GooglePlay
+                )
+            })
+        };
+        // Each of the app's stores, at its price: as its tab says it.
+        let mut rows: Vec<PriceRow> = store
+            .get_source_list()
+            .iter()
+            .filter(|tab| {
+                shop(&tab.id) && !tab.fact.is_empty() && crumpet_fetch::safety::price_cents(&tab.fact).is_some()
+            })
+            .map(|tab| PriceRow {
+                store: tab.label.clone(),
+                price: tab.fact.clone(),
+                was: tab.was.clone(),
+                note: SharedString::new(),
+                link: SharedString::new(),
+                id: tab.id.clone(),
+            })
+            .collect();
+        // (An app at one store only has no tabs of its sources: its own price.)
+        let card = store.get_app();
+        if rows.is_empty() && shop(&card.id) && crumpet_fetch::safety::price_cents(&card.price).is_some() {
+            rows.push(PriceRow {
+                store: card.source.clone(),
+                price: card.price.clone(),
+                was: card.was.clone(),
+                note: SharedString::new(),
+                link: SharedString::new(),
+                id: card.id.clone(),
+            });
+        }
+        let mut credit = Credit::default();
+        let mut lowest = String::new();
+        if let Some(prices) = &found.prices {
+            credit = credit_of(&prices.credit);
+            for deal in &prices.deals {
+                let money = |m: &meta::prices::Money| format_money(m.hundredths, &m.currency);
+                rows.push(PriceRow {
+                    store: deal.store.clone().into(),
+                    price: money(&deal.price).into(),
+                    was: if deal.cut > 0 { money(&deal.regular).into() } else { SharedString::new() },
+                    note: deal
+                        .store_low
+                        .as_ref()
+                        .map(|low| tr("Lowest there: {}").replacen("{}", &money(low), 1))
+                        .unwrap_or_default()
+                        .into(),
+                    link: deal.link.clone().into(),
+                    id: SharedString::new(),
+                });
+            }
+            if let Some(low) = &prices.lowest_ever {
+                lowest = tr("Lowest it has been: {}").replacen(
+                    "{}",
+                    &format_money(low.price.hundredths, &low.price.currency),
+                    1,
+                );
+            }
+        }
+        let seen = found
+            .seen
+            .as_ref()
+            .map(|seen| {
+                tr("The lowest you have seen it was {}, on {}").replacen("{}", &seen.lowest, 1).replacen(
+                    "{}",
+                    &seen.lowest_on,
+                    1,
+                )
+            })
+            .unwrap_or_default();
+        let paid = rows.iter().any(|row| crumpet_fetch::safety::price_cents(&row.price).is_some_and(|cents| cents > 0));
+        if !paid {
+            rows.clear();
+        }
+        let ask_key = paid && found.prices.is_none() && self.state().sign_ins.itad_key.trim().is_empty();
+        store.set_price_rows(ModelRc::new(VecModel::from(rows)));
+        store.set_price_lowest(if paid { lowest.into() } else { SharedString::new() });
+        store.set_price_seen(if paid { seen.into() } else { SharedString::new() });
+        store.set_price_credit(credit);
+        store.set_price_ask_key(ask_key);
+    }
+
+    /// SteamGridDB's artwork, with the person's own key, where the game's page has
+    /// none of its own: its wide picture and its cover, fetched once and kept.
+    fn fill_art(&self, store: &Store, found: &Meta) {
+        let Some(art) = found.art.as_ref() else { return };
+        let (want_hero, want_poster) = (store.get_hero().size().width == 0, store.get_poster().size().width == 0);
+        if !(want_hero || want_poster) {
+            return;
+        }
+        let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        let (hero, poster) = (art.hero.as_ref().map(|p| p.url.clone()), art.poster.as_ref().map(|p| p.url.clone()));
+        let shown = store.get_app().id.to_string();
+        me.job(
+            move |app| {
+                let http = app.catalog().http();
+                let icons = app.dirs.cache.join("icons");
+                let key = format!("steamgriddb-{}", crumpet_fetch::http::url_encode(&shown));
+                let fetch = |url: Option<String>, kind: &str| {
+                    url.and_then(|url| {
+                        crumpet_fetch::icons::fetch_exactly(
+                            http.as_ref(),
+                            &icons,
+                            &format!("{key}.{kind}"),
+                            &url,
+                            8 * 1024 * 1024,
+                        )
+                        .ok()
+                        .flatten()
+                    })
+                };
+                let hero = fetch(hero.filter(|_| want_hero), "hero")
+                    .and_then(|path| crate::pictures::decode_pixels(&path, 1920));
+                let poster = fetch(poster.filter(|_| want_poster), "poster")
+                    .and_then(|path| crate::pictures::decode_pixels(&path, 360));
+                (shown, hero, poster)
+            },
+            |_, ui, (shown, hero, poster)| {
+                let store = ui.global::<Store>();
+                if store.get_app().id != shown.as_str() {
+                    return;
+                }
+                if let Some(hero) = hero.filter(|_| store.get_hero().size().width == 0) {
+                    store.set_hero(slint::Image::from_rgba8(hero));
+                    store.set_hero_behind(true);
+                }
+                if let Some(poster) = poster.filter(|_| store.get_poster().size().width == 0) {
+                    store.set_poster(slint::Image::from_rgba8(poster));
+                }
+            },
+        );
     }
 
     /// Keep what ProtonDB says of the page's game, where it is for this device: on
@@ -486,6 +645,19 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
 }
 
 /// Each place something was borrowed from, once, in the order the page shows them.
+/// An amount in a currency's own sign where it has a common one ("$19.99",
+/// "€19.99"), else after its code ("19.99 PLN").
+fn format_money(hundredths: u64, currency: &str) -> String {
+    let amount = format!("{}.{:02}", hundredths / 100, hundredths % 100);
+    match currency {
+        "USD" => format!("${amount}"),
+        "EUR" => format!("€{amount}"),
+        "GBP" => format!("£{amount}"),
+        "" => amount,
+        code => format!("{amount} {code}"),
+    }
+}
+
 pub(crate) fn credits_of(found: &Meta) -> Vec<Credit> {
     let mut credits: Vec<Credit> = Vec::new();
     let mut add = |credit: &meta::Credit| {
@@ -510,6 +682,19 @@ pub(crate) fn credits_of(found: &Meta) -> Vec<Credit> {
     }
     if let Some(anti) = &found.anti_features {
         add(&anti.credit);
+    }
+    // Where what players report (ProtonDB), the prices (IsThereAnyDeal) and the
+    // artwork (SteamGridDB) are from.
+    if let Some(proton) = &found.proton {
+        add(&proton.credit);
+    }
+    if let Some(prices) = &found.prices {
+        add(&prices.credit);
+    }
+    if let Some(art) = &found.art {
+        if let Some(picture) = art.hero.as_ref().or(art.poster.as_ref()) {
+            add(&picture.credit);
+        }
     }
     credits
 }

@@ -811,6 +811,12 @@ impl App {
         prices: Vec<crumpet_fetch_accounts::price_watch::Price>,
         new: Vec<crumpet_fetch_accounts::price_watch::Price>,
     ) {
+        // Kept, one a day, for a game's Prices tab: the lowest the person has seen it.
+        let record = crumpet_fetch::meta::price_record_file(&self.dirs.config);
+        let now = crate::state::now_unix();
+        for price in &prices {
+            let _ = crumpet_fetch::meta::prices::note(&record, &price.id, &price.price, now);
+        }
         *self.fav_prices.lock().unwrap() = prices.into_iter().map(|price| (price.id.clone(), price)).collect();
         self.refresh(ui);
         let said = match new.as_slice() {

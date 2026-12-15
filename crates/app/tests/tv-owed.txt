@@ -81,3 +81,7 @@ pick-browser = the same
 look-at-browsers = the same
 # ---- owed ----
 set-download-sharing = on a TV, a download is shared or not from its own page: Down to "Share this torrent" under its list of torrents
+save-game-key = a SteamGridDB or IsThereAnyDeal key is long to type with a remote: it is pasted on a desk or a phone, and a TV uses it from there
+has-steamgriddb-key = the same
+has-itad-key = the same
+price-ask-key = the same: the TV lists the prices it has, among the facts beside About

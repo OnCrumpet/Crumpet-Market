@@ -436,6 +436,10 @@ msgctxt "TvQuestion"
 msgid "Are you using this on a TV?"
 msgstr "هل تستخدم هذا على تلفاز؟"
 
+msgctxt "SettingsCards"
+msgid "Artwork for a game that has none of its own."
+msgstr "صور للعبة ليس لها صور خاصة بها."
+
 msgctxt "DetailsBody"
 msgid "As in Settings (off)"
 msgstr "كما في الإعدادات (متوقف)"
@@ -1324,6 +1328,10 @@ msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "تُحفظ التنزيلات في"
 
+msgctxt "SettingsCards"
+msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
+msgstr "كل منها اختياري، ومجاني من موقعه، ويُحفظ على هذا الجهاز مع تسجيلات دخولك الأخرى."
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "السجلات السابقة"
@@ -1507,6 +1515,10 @@ msgstr "نسيان Prowlarr أو Jackett هذا"
 msgctxt "TvShell"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "نسيان Prowlarr أو Jackett هذا"
+
+msgctxt "SettingsCards"
+msgid "Forget {}"
+msgstr "انسَ {}"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -1875,6 +1887,10 @@ msgid "Is this the same app as another listing?"
 msgstr "هل هذا هو التطبيق نفسه في إدراج آخر؟"
 
 msgctxt "SettingsCards"
+msgid "IsThereAnyDeal key"
+msgstr "مفتاح IsThereAnyDeal"
+
+msgctxt "SettingsCards"
 msgid "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown."
 msgstr "يتضمّن قوائم أعدّها آخرون: قائمة AreWeAntiCheatYet ‏(MIT)، وملفات hosts من StevenBlack مع قوائم Tiuxo وbrijrajparmar27 ‏(CC BY 4.0)، وقائمة Block List Project، وتقرير Chrome UX Report من Google ‏(CC BY 4.0). تُطلب تقارير ProtonDB حيث تُعرض."
 
@@ -2175,6 +2191,10 @@ msgstr "جارٍ البحث…"
 msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Store did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "يبحث في مجلداتك عن ملفات AppImage التي لم يثبّتها Crumpet Store. ما يذكر منها مصدر تحديثاته ينضم إلى مكتبتك. يبقى في مكانه، ويُكتب التحديث فوقه."
+
+msgctxt "TvShell"
+msgid "Lowest"
+msgstr "الأدنى"
 
 msgctxt "ResultOrder"
 msgid "Lowest price"
@@ -2584,6 +2604,10 @@ msgctxt "TvShell"
 msgid "On"
 msgstr "مفعّل"
 
+msgctxt "SettingsCards"
+msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
+msgstr "في تبويب الأسعار للعبة، سعر كل متجر معتمد وأدنى سعر بلغه."
+
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "معروض بتخفيض الآن"
@@ -2868,9 +2892,17 @@ msgctxt "TvShell"
 msgid "Password to sign in to qBittorrent with"
 msgstr "كلمة مرور تسجيل الدخول إلى qBittorrent"
 
+msgctxt "SettingsCards"
+msgid "Paste a key"
+msgstr "الصق مفتاحًا"
+
 msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Store lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
 msgstr "الصق رابط magnet أو عنوان ملف تورنت في مكان البحث، فتصبح للتورنت صفحة خاصة به. لا يضم Crumpet Store مواقع تورنت خاصة به: يعثر البحث على التورنت الذي ينشره الصانعون لبرامجهم، وعلى ما في Internet Archive (أدناه، ما لم توقفه)، وعلى ما تضيفه هنا. في وضع العائلة لا يعثر إلا على ما ينشره الصانعون."
+
+msgctxt "SettingsCards"
+msgid "Paste a new key to replace it"
+msgstr "الصق مفتاحًا جديدًا لاستبداله"
 
 msgctxt "SettingsCards"
 msgid "Paste a new token to replace it"
@@ -3063,6 +3095,14 @@ msgstr "السعر"
 msgctxt "TvShell"
 msgid "Price"
 msgstr "السعر"
+
+msgctxt "DetailsBody"
+msgid "Prices"
+msgstr "الأسعار"
+
+msgctxt "PricesPanel"
+msgid "Prices"
+msgstr "الأسعار"
 
 msgctxt "SettingsSections"
 msgid "Privacy"
@@ -3539,6 +3579,10 @@ msgstr "حفظ في ملف"
 msgctxt "SettingsCards"
 msgid "Save token"
 msgstr "حفظ الرمز"
+
+msgctxt "SettingsCards"
+msgid "Save {}"
+msgstr "احفظ {}"
 
 msgctxt "SettingsCards"
 msgid "Saved"
@@ -4309,6 +4353,10 @@ msgstr "يقبل Steam المراجعات ممن يملكون اللعبة. ار
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Store never gets it."
 msgstr "تُفتح صفحة تسجيل الدخول الخاصة بـ Steam في نافذة صغيرة. تسأل النافذة Steam بنفسها عمّا تملكه وعن ساعاتك، وتبقى مسجّلة الدخول لتحدّثها مرة في اليوم تقريبًا دون أن تظهر. يبقى تسجيل دخولك إلى Steam في تلك النافذة: لا يحصل عليه Crumpet Store أبدًا."
+
+msgctxt "SettingsCards"
+msgid "SteamGridDB key"
+msgstr "مفتاح SteamGridDB"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -5134,6 +5182,10 @@ msgctxt "TvShell"
 msgid "What it brought"
 msgstr "ما الذي جاء به"
 
+msgctxt "PricesPanel"
+msgid "What it costs at each store that sells it."
+msgstr "سعره في كل متجر يبيعه."
+
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "ما فعله، خطوة بخطوة"
@@ -5286,6 +5338,10 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "قوائم الرغبات"
 
+msgctxt "PricesPanel"
+msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
+msgstr "بمفتاحك الخاص من IsThereAnyDeal، في الإعدادات › الحسابات، يظهر هنا أيضًا سعر كل متجر معتمد وأدنى سعر بلغه."
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "قيد العمل"
@@ -5350,6 +5406,10 @@ msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "قد تُطلب منك كلمة المرور. أبقِ الجهاز يعمل حتى ينتهي هذا."
 
+msgctxt "TvShell"
+msgid "You saw"
+msgstr "ما رأيته"
+
 msgctxt "SettingsCards"
 msgid "Your Windows apps"
 msgstr "تطبيقات Windows الخاصة بك"
@@ -5365,6 +5425,10 @@ msgstr "مكتبتك فارغة"
 msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "قائمة تطبيقاتك"
+
+msgctxt "SettingsCards"
+msgid "Your own keys for games"
+msgstr "مفاتيحك الخاصة للألعاب"
 
 msgctxt "SettingsCards"
 msgid "Your own sources"
@@ -5511,6 +5575,10 @@ msgid "verified"
 msgstr "موثَّق"
 
 msgctxt "Figures"
+msgid "was {}"
+msgstr "كان {}"
+
+msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "كان {}"
 

@@ -193,6 +193,8 @@ impl App {
         });
         store.set_sync_folder(settings.sync_folder.as_str().into());
         store.set_has_token(!self.state().sign_ins.github_token.trim().is_empty());
+        store.set_has_steamgriddb_key(!self.state().sign_ins.steamgriddb_key.trim().is_empty());
+        store.set_has_itad_key(!self.state().sign_ins.itad_key.trim().is_empty());
         store.set_keys_in_file(self.keys_in_file);
         store.set_keys_in_keyring(self.keeper.all_in_keyring());
         store.set_keys_trouble(self.keeper.in_trouble());

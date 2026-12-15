@@ -1129,3 +1129,67 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
     let card = s.store().get_results().iter().find(|card| card.id == "steam:4100010").expect("found");
     assert_eq!(card.proton, "", "made for Linux");
 }
+
+/// A paid game's Prices tab: each store that sells it at its price, never a torrent;
+/// with the person's own IsThereAnyDeal key, every authorised store's price and the
+/// lowest it has been, credited; without one, a word on what a key would add. The
+/// keys are kept with the other sign-ins, and forgotten when emptied.
+#[test]
+fn a_paid_games_prices_tab_compares_stores_only() {
+    use crumpet_fetch::meta::prices::{Deal, Low, Money, Prices};
+    use crumpet_fetch::meta::{Credit, Matched, Meta};
+    let usd = |hundredths| Money { hundredths, currency: "USD".to_string() };
+    let prices = Prices {
+        deals: vec![Deal {
+            store: "Made-up Shop".to_string(),
+            price: usd(999),
+            regular: usd(1999),
+            cut: 50,
+            store_low: Some(usd(799)),
+            link: "https://isthereanydeal.example/deal".to_string(),
+        }],
+        lowest_ever: Some(Low { price: usd(599), store: String::new(), date: String::new() }),
+        lowest_year: None,
+        lowest_three_months: None,
+        credit: Credit {
+            source: "IsThereAnyDeal".to_string(),
+            link: "https://isthereanydeal.com/".to_string(),
+            licence: "IsThereAnyDeal's API terms".to_string(),
+            licence_link: "https://docs.isthereanydeal.com/".to_string(),
+            matched: Matched::SteamId,
+            by: String::new(),
+        },
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "steam:4100020");
+        s.app.show_borrowed(&s.store(), "steam:4100020", &Meta::default(), None);
+        let rows: Vec<String> =
+            s.store().get_price_rows().iter().map(|row| format!("{}={}", row.store, row.price)).collect();
+        assert!(rows.iter().any(|row| row.starts_with("Steam=$")), "{shell:?}: {rows:?}");
+        assert!(rows.iter().all(|row| !row.to_lowercase().contains("torrent")), "{shell:?}");
+        assert!(s.store().get_price_ask_key(), "{shell:?}: without a key, a word on what one adds");
+        let found = Meta { prices: Some(prices.clone()), ..Meta::default() };
+        s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
+        let rows: Vec<crumpet_store::PriceRow> = s.store().get_price_rows().iter().collect();
+        let shop = rows.iter().find(|row| row.store == "Made-up Shop").expect("IsThereAnyDeal's row");
+        assert_eq!((shop.price.as_str(), shop.was.as_str()), ("$9.99", "$19.99"));
+        assert_eq!(shop.note, "Lowest there: $7.99");
+        assert_eq!(shop.link, "https://isthereanydeal.example/deal");
+        assert_eq!(s.store().get_price_lowest(), "Lowest it has been: $5.99");
+        assert_eq!(s.store().get_price_credit().source, "IsThereAnyDeal");
+        assert!(!s.store().get_price_ask_key());
+    }
+    // A free app has no Prices tab.
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
+    s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &crumpet_fetch::meta::Meta::default(), None);
+    assert_eq!(s.store().get_price_rows().row_count(), 0);
+    // The keys, kept and forgotten.
+    s.store().invoke_save_game_key(1, " my-itad-key ".into());
+    assert!(s.store().get_has_itad_key() && !s.store().get_has_steamgriddb_key());
+    s.store().invoke_save_game_key(0, "grid-key".into());
+    assert!(s.store().get_has_steamgriddb_key());
+    s.store().invoke_save_game_key(1, "".into());
+    assert!(!s.store().get_has_itad_key());
+}

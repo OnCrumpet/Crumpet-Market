@@ -436,6 +436,10 @@ msgctxt "TvQuestion"
 msgid "Are you using this on a TV?"
 msgstr "क्या आप इसे TV पर इस्तेमाल कर रहे हैं?"
 
+msgctxt "SettingsCards"
+msgid "Artwork for a game that has none of its own."
+msgstr "उस गेम के लिए चित्र जिसके अपने नहीं हैं।"
+
 msgctxt "DetailsBody"
 msgid "As in Settings (off)"
 msgstr "सेटिंग्स के अनुसार (बंद)"
@@ -1324,6 +1328,10 @@ msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "डाउनलोड यहाँ जाते हैं"
 
+msgctxt "SettingsCards"
+msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
+msgstr "हर एक वैकल्पिक है, अपनी साइट पर मुफ़्त है, और इस डिवाइस पर आपके अन्य साइन-इन के साथ रखा जाता है।"
+
 msgctxt "SystemBody"
 msgid "Earlier logs"
 msgstr "पिछले लॉग"
@@ -1507,6 +1515,10 @@ msgstr "यह Prowlarr या Jackett हटाएँ"
 msgctxt "TvShell"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "यह Prowlarr या Jackett हटाएँ"
+
+msgctxt "SettingsCards"
+msgid "Forget {}"
+msgstr "{} भूलें"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -1871,6 +1883,10 @@ msgid "Is this the same app as another listing?"
 msgstr "क्या यह किसी दूसरी लिस्टिंग वाला ही ऐप है?"
 
 msgctxt "SettingsCards"
+msgid "IsThereAnyDeal key"
+msgstr "IsThereAnyDeal कुंजी"
+
+msgctxt "SettingsCards"
 msgid "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown."
 msgstr "इसमें दूसरों की बनाई सूचियाँ हैं: AreWeAntiCheatYet की (MIT), StevenBlack के hosts और उनमें Tiuxo व brijrajparmar27 की सूचियाँ (CC BY 4.0), Block List Project की, और Google की Chrome UX Report (CC BY 4.0)। ProtonDB की रिपोर्टें वहीं माँगी जाती हैं जहाँ वे दिखती हैं।"
 
@@ -2167,6 +2183,10 @@ msgstr "खोज रहा है…"
 msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Store did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "आपके फ़ोल्डरों में वे AppImage खोजता है जिन्हें Crumpet Store ने इंस्टॉल नहीं किया। जो बताता है कि उसके अपडेट कहाँ से आते हैं, वह आपकी लाइब्रेरी में जुड़ जाता है। वह जहाँ है वहीं रहता है, और अपडेट उसी के ऊपर लिखा जाता है।"
+
+msgctxt "TvShell"
+msgid "Lowest"
+msgstr "सबसे कम"
 
 msgctxt "ResultOrder"
 msgid "Lowest price"
@@ -2576,6 +2596,10 @@ msgctxt "TvShell"
 msgid "On"
 msgstr "चालू"
 
+msgctxt "SettingsCards"
+msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
+msgstr "किसी गेम के कीमतें टैब पर, हर अधिकृत स्टोर की कीमत और अब तक की सबसे कम कीमत।"
+
 msgctxt "SaleBanner"
 msgid "On sale now"
 msgstr "अभी सेल में"
@@ -2860,9 +2884,17 @@ msgctxt "TvShell"
 msgid "Password to sign in to qBittorrent with"
 msgstr "qBittorrent में साइन इन करने का पासवर्ड"
 
+msgctxt "SettingsCards"
+msgid "Paste a key"
+msgstr "कुंजी चिपकाएँ"
+
 msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Store lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
 msgstr "जहाँ आप खोजते हैं वहाँ मैग्नेट लिंक या टोरेंट फ़ाइल का पता चिपकाएँ, और उस टोरेंट का अपना पेज बन जाता है। Crumpet Store में अपनी कोई टोरेंट साइट नहीं है: खोज में केवल वे टोरेंट मिलते हैं जो निर्माता अपने सॉफ़्टवेयर के लिए प्रकाशित करते हैं, Internet Archive के टोरेंट (नीचे, जब तक आप बंद न करें) और जो आप यहाँ जोड़ते हैं। फ़ैमिली मोड में केवल निर्माताओं के अपने टोरेंट मिलते हैं।"
+
+msgctxt "SettingsCards"
+msgid "Paste a new key to replace it"
+msgstr "बदलने के लिए नई कुंजी चिपकाएँ"
 
 msgctxt "SettingsCards"
 msgid "Paste a new token to replace it"
@@ -3055,6 +3087,14 @@ msgstr "कीमत"
 msgctxt "TvShell"
 msgid "Price"
 msgstr "कीमत"
+
+msgctxt "DetailsBody"
+msgid "Prices"
+msgstr "कीमतें"
+
+msgctxt "PricesPanel"
+msgid "Prices"
+msgstr "कीमतें"
 
 msgctxt "SettingsSections"
 msgid "Privacy"
@@ -3531,6 +3571,10 @@ msgstr "फ़ाइल में सहेजें"
 msgctxt "SettingsCards"
 msgid "Save token"
 msgstr "टोकन सेव करें"
+
+msgctxt "SettingsCards"
+msgid "Save {}"
+msgstr "{} सहेजें"
 
 msgctxt "SettingsCards"
 msgid "Saved"
@@ -4297,6 +4341,10 @@ msgstr "Steam उन्हीं की समीक्षाएँ लेता
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Store never gets it."
 msgstr "Steam का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। विंडो खुद Steam से पूछती है कि आपके पास क्या है और आपके घंटे कितने हैं, और साइन इन रहती है ताकि उन्हें लगभग दिन में एक बार, बिना दिखे, अपडेट कर सके। आपका Steam साइन-इन उसी विंडो में रहता है: Crumpet Store को वह कभी नहीं मिलता।"
+
+msgctxt "SettingsCards"
+msgid "SteamGridDB key"
+msgstr "SteamGridDB कुंजी"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -5122,6 +5170,10 @@ msgctxt "TvShell"
 msgid "What it brought"
 msgstr "इसमें क्या आया"
 
+msgctxt "PricesPanel"
+msgid "What it costs at each store that sells it."
+msgstr "इसे बेचने वाले हर स्टोर पर इसकी कीमत।"
+
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "इसने क्या किया, क़दम दर क़दम"
@@ -5274,6 +5326,10 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "विशलिस्ट"
 
+msgctxt "PricesPanel"
+msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
+msgstr "सेटिंग्स › खाते में अपनी IsThereAnyDeal कुंजी देने पर, हर अधिकृत स्टोर की कीमत और अब तक की सबसे कम कीमत भी यहाँ दिखती है।"
+
 msgctxt "Busy"
 msgid "Working"
 msgstr "काम चल रहा है"
@@ -5338,6 +5394,10 @@ msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "आपसे पासवर्ड माँगा जा सकता है। पूरा होने तक डिवाइस चालू रखें।"
 
+msgctxt "TvShell"
+msgid "You saw"
+msgstr "आपने देखा"
+
 msgctxt "SettingsCards"
 msgid "Your Windows apps"
 msgstr "आपके Windows ऐप"
@@ -5353,6 +5413,10 @@ msgstr "आपकी लाइब्रेरी खाली है"
 msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "आपकी ऐप्स की सूची"
+
+msgctxt "SettingsCards"
+msgid "Your own keys for games"
+msgstr "गेम के लिए आपकी अपनी कुंजियाँ"
 
 msgctxt "SettingsCards"
 msgid "Your own sources"
@@ -5499,6 +5563,10 @@ msgid "verified"
 msgstr "सत्यापित"
 
 msgctxt "Figures"
+msgid "was {}"
+msgstr "पहले {}"
+
+msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "पहले {}"
 
