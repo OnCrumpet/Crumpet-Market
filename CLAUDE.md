@@ -61,6 +61,11 @@ If it can be seen or pressed, also look at it in the real app:
   (see its README), not a line in `CHANGELOG.md`: the release joins them.
 - Report honestly what was verified and what was not. Trying it in the real app
   counts; passing tests alone often do not.
+- **Words are checked for legal trouble.** Text on screen, comments, tests, demo data,
+  commit messages, changelogs and docs never present a source as a way to get paid
+  things free or to get round a shop, and never use pirated release names or groups
+  as examples. Torrents and other people's uploads are described for what they are.
+  Read new wording for this before committing.
 
 ## What needs the maintainer's word
 
