@@ -41,11 +41,13 @@ pub struct Settings {
     pub indexers_address: String,
     pub indexers_kind: String,
     /// A search also asks the Internet Archive for software whose uploader tagged
-    /// it with a licence to share it under, and for what its uploader stated no
-    /// rights for, each marked as which it is. The person can switch all of it
-    /// off, or only what has no rights stated.
+    /// it with a licence to share it under, marked as such; the person can switch
+    /// it off. What its uploader stated no rights for is shown only once the person
+    /// switches that on. (It was shown unless switched off, as `archive_stated_only`:
+    /// the new name starts off for everyone, since the old one could not say who
+    /// had chosen it.)
     pub archive_off: bool,
-    pub archive_stated_only: bool,
+    pub archive_unstated: bool,
     /// Crumpet Store's own client keeps sharing a torrent after all of it is here.
     pub torrent_share: bool,
     pub qbittorrent_address: String,

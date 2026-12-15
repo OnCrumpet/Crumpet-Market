@@ -215,12 +215,12 @@ impl App {
     pub fn set_archive_search(&self, ui: &AppWindow, on: bool, unstated: bool) {
         self.update_state(ui, |state| {
             state.settings.archive_off = !on;
-            state.settings.archive_stated_only = !unstated;
+            state.settings.archive_unstated = unstated;
         });
         let store = ui.global::<Store>();
         let settings = self.state().settings;
         store.set_archive_search(!settings.archive_off);
-        store.set_archive_unstated(!settings.archive_stated_only);
+        store.set_archive_unstated(settings.archive_unstated);
     }
 
     /// The person's Prowlarr or Jackett, once it has answered to its key.
@@ -245,7 +245,7 @@ impl App {
         store.set_indexers_has_key(!self.state().sign_ins.indexers_key.is_empty());
         store.set_indexers_connected(self.indexers().is_some());
         store.set_archive_search(!settings.archive_off);
-        store.set_archive_unstated(!settings.archive_stated_only);
+        store.set_archive_unstated(settings.archive_unstated);
     }
 
     /// Keep where the person's Prowlarr or Jackett is and its key, and ask it at

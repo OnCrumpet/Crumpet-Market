@@ -204,8 +204,8 @@ Each release lists a `SHA256SUMS` file to check a download against, and
 - A search also covers the software the Internet Archive offers by torrent, where its
   uploader tagged it with a licence to share it under. Each is marked "Uploader-tagged
   free to share": the tag is the uploader's word, and nobody checks it. What an
-  uploader stated no rights for is marked "Uploader stated no rights". Settings
-  switches either off.
+  uploader stated no rights for is left out unless you switch it on in Settings, and
+  is then marked "Uploader stated no rights". Settings switches the Archive off too.
 - If you run Prowlarr or Jackett, give Settings its address and API key and a search
   also asks it, with every site you set up there.
 - Another client can take them instead: the torrent app on the device, or your own

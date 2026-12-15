@@ -256,7 +256,7 @@ impl App {
         // And so does the person's Prowlarr or Jackett, with the sites set up in it.
         let indexers = self.indexers().filter(|_| torrents_on && long_enough);
         // And the Internet Archive, unless the person switched that off.
-        let archive = (!settings.archive_off && torrents_on && long_enough).then_some(!settings.archive_stated_only);
+        let archive = (!settings.archive_off && torrents_on && long_enough).then_some(settings.archive_unstated);
         let asked = plugins.len()
             + usize::from(qbittorrent.is_some())
             + usize::from(indexers.is_some())

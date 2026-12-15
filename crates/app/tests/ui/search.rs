@@ -758,9 +758,16 @@ fn the_internet_archive_is_searched_and_says_whose_word_the_tag_is() {
         let archive = results.iter().filter(|card| card.author == "Internet Archive");
         archive.map(|card| (card.name.to_string(), card.popularity.to_string())).collect()
     };
-    // From the start: what its uploader tagged with a licence, and what its
-    // uploader stated no rights for, each said as which it is.
-    assert!(s.store().get_archive_search() && s.store().get_archive_unstated());
+    // From the start: only what its uploader tagged with a licence, said so.
+    assert!(s.store().get_archive_search() && !s.store().get_archive_unstated());
+    assert_eq!(found(&s), [("Harbor Almanac".to_string(), "Uploader-tagged free to share".to_string())]);
+    // What its uploader stated no rights for, once the person switches it on, said
+    // as which it is.
+    s.store().invoke_set_archive_search(true, true);
+    if s.store().get_gate() != 0 {
+        s.store().invoke_gate_answer(true);
+    }
+    assert!(s.saved().settings.archive_unstated && s.store().get_archive_unstated());
     assert_eq!(
         found(&s),
         [
@@ -787,10 +794,13 @@ fn the_internet_archive_is_searched_and_says_whose_word_the_tag_is() {
     assert!(s.store().get_torrent_found_page().starts_with("https://archive.org/details/"));
     assert_eq!(s.store().get_removal_link(), crumpet_fetch::archive::REMOVAL);
     assert!(s.has("How to have it removed: The Internet Archive's removal page"));
-    // That part can be switched off by itself.
+    // That part can be switched off again by itself.
     s.store().invoke_set_archive_search(true, false);
-    assert!(s.saved().settings.archive_stated_only && found(&s).len() == 1);
+    assert!(!s.saved().settings.archive_unstated && found(&s).len() == 1);
     s.store().invoke_set_archive_search(true, true);
+    if s.store().get_gate() != 0 {
+        s.store().invoke_gate_answer(true);
+    }
     // In family mode it is not asked at all: it does not say what is for adults.
     s.store().invoke_set_family_mode(true);
     assert!(s.saved().settings.family_mode && found(&s).is_empty());
