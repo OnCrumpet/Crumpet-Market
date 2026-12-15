@@ -1,4 +1,4 @@
-//! Updates to apps and to Crumpet Store itself.
+//! Updates to apps and to Crumpet Market itself.
 
 use super::*;
 
@@ -254,7 +254,7 @@ fn an_app_that_was_given_the_stores_name_gets_its_own_back() {
     // listed as "Bilby", as the store was called. It is named after its repository.
     let seed = r#"{"settings":{"welcomed":true},"library":[
         {"id":"github:AndrewGBest/Longboard","name":"Bilby","version":"v0.3.0"},
-        {"id":"github:someone/another","name":"Crumpet Store","version":"v1.0.0"},
+        {"id":"github:someone/another","name":"Crumpet Market","version":"v1.0.0"},
         {"id":"github:lumen-labs/lumen","name":"Lumen","version":"v0.19.2"}]}"#;
     let s = start_as_store_with("linux-x64-debian", "github:kestrel-sh/kestrel", seed);
     let names: Vec<(String, String)> =
@@ -262,7 +262,7 @@ fn an_app_that_was_given_the_stores_name_gets_its_own_back() {
     assert!(names.contains(&("github:OnCrumpet/Crumpet-Browser".into(), "Crumpet-Browser".into())), "{names:?}");
     assert!(names.contains(&("github:someone/another".into(), "another".into())), "{names:?}");
     assert!(names.contains(&("github:lumen-labs/lumen".into(), "Lumen".into())));
-    assert_eq!(names.iter().filter(|(_, name)| name == "Crumpet Store").count(), 1, "the store itself, and only it");
+    assert_eq!(names.iter().filter(|(_, name)| name == "Crumpet Market").count(), 1, "the store itself, and only it");
 }
 
 #[test]
@@ -275,7 +275,7 @@ fn the_store_finds_its_own_updates_like_any_other_apps() {
     s.app.check_store_update(&s.ui);
     assert_eq!(s.store().get_store_update(), "v1.21.0");
     assert_eq!(s.store().get_toast(), "", "it does not interrupt");
-    let said = format!("Crumpet Store v1.21.0 is available. You have {}.", env!("CARGO_PKG_VERSION"));
+    let said = format!("Crumpet Market v1.21.0 is available. You have {}.", env!("CARGO_PKG_VERSION"));
     assert!(s.has(&said), "said in Settings");
 
     // The update is an ordinary app page: the file for this device, checksum and all.
@@ -368,7 +368,7 @@ fn updating_bilby_itself_repoints_its_menu_entry_and_offers_to_restart() {
         let (ui, app) = build(&options).unwrap();
         (ui, app, dirs, started, running)
     };
-    // A demo project standing in for Crumpet Store whose file for this system is an AppImage.
+    // A demo project standing in for Crumpet Market whose file for this system is an AppImage.
     let stand_in = ["github:tidewave/tidewave", "github:lumen-labs/lumen", "github:kestrel-sh/kestrel"]
         .into_iter()
         .find(|id| {
@@ -389,7 +389,7 @@ fn updating_bilby_itself_repoints_its_menu_entry_and_offers_to_restart() {
     app.open(&ui, stand_in);
     assert!(store.get_in_library() && !store.get_can_open());
 
-    // Updating it places the new file and points Crumpet Store's own menu entry at it.
+    // Updating it places the new file and points Crumpet Market's own menu entry at it.
     store.invoke_install(0);
     assert_eq!(store.get_install_state(), 2, "{}", store.get_install_message());
     assert!(store.get_install_message().contains("restart into it"), "{}", store.get_install_message());
@@ -401,12 +401,12 @@ fn updating_bilby_itself_repoints_its_menu_entry_and_offers_to_restart() {
         .flatten()
         .filter(|e| e.file_name().to_string_lossy().ends_with(".desktop"))
         .count();
-    assert_eq!(entries, 1, "one entry for Crumpet Store, not a second beside it");
+    assert_eq!(entries, 1, "one entry for Crumpet Market, not a second beside it");
     assert!(running.exists(), "the copy the person put there themselves is left alone");
 
     // It asks at once whether to restart into it; Later leaves things as they are.
     assert_eq!(store.get_gate(), 1);
-    assert_eq!((store.get_gate_no().as_str(), store.get_gate_yes().as_str()), ("Later", "Restart Crumpet Store now"));
+    assert_eq!((store.get_gate_no().as_str(), store.get_gate_yes().as_str()), ("Later", "Restart Crumpet Market now"));
     store.invoke_gate_answer(false);
     assert!(store.get_gate() == 0 && started.lock().unwrap().is_empty());
 
@@ -416,7 +416,7 @@ fn updating_bilby_itself_repoints_its_menu_entry_and_offers_to_restart() {
     assert!(store.get_can_open());
     store.invoke_launch();
     assert!(started.lock().unwrap().is_empty(), "nothing is started in the middle of an update");
-    assert_eq!(store.get_toast(), "Crumpet Store will restart when what is being installed has finished.");
+    assert_eq!(store.get_toast(), "Crumpet Market will restart when what is being installed has finished.");
     store.set_system_state(0);
     store.invoke_update_all();
     let launched = started.lock().unwrap().clone();
@@ -425,16 +425,16 @@ fn updating_bilby_itself_repoints_its_menu_entry_and_offers_to_restart() {
 
     // An older copy started later, from a shortcut that still points at it, finds the
     // newer one the store placed and hands over to it. The newer one does not.
-    let state = State::load(&crumpet_store::state::Files::of(&dirs.config, "store", true));
-    let newer = crumpet_store::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running));
+    let state = State::load(&crumpet_market::state::Files::of(&dirs.config, "store", true));
+    let newer = crumpet_market::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running));
     assert_eq!(newer.as_ref(), Some(&launched[0]));
     assert_eq!(
-        crumpet_store::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&launched[0])),
+        crumpet_market::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&launched[0])),
         None,
         "not to itself"
     );
     assert_eq!(
-        crumpet_store::newer_copy_in(&state, stand_in, &dirs, "999.0.0", Some(&running)),
+        crumpet_market::newer_copy_in(&state, stand_in, &dirs, "999.0.0", Some(&running)),
         None,
         "not to an older one"
     );
@@ -445,16 +445,16 @@ fn updating_bilby_itself_repoints_its_menu_entry_and_offers_to_restart() {
     assert_eq!(kept.sha256.len(), 64, "{kept:?}");
     let whole = std::fs::read(&launched[0]).unwrap();
     std::fs::write(&launched[0], &whole[..whole.len() / 2]).unwrap();
-    assert_eq!(crumpet_store::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running)), None, "cut short");
+    assert_eq!(crumpet_market::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running)), None, "cut short");
     std::fs::write(&launched[0], &whole).unwrap();
-    assert_eq!(crumpet_store::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running)), newer);
+    assert_eq!(crumpet_market::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running)), newer);
     let note = dirs.cache.join("own-copy-did-not-start");
     std::fs::write(&note, launched[0].to_string_lossy().as_bytes()).unwrap();
-    assert_eq!(crumpet_store::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running)), None, "failed before");
+    assert_eq!(crumpet_market::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running)), None, "failed before");
     std::fs::remove_file(&note).unwrap();
     std::fs::remove_file(&launched[0]).unwrap();
     assert_eq!(
-        crumpet_store::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running)),
+        crumpet_market::newer_copy_in(&state, stand_in, &dirs, "0.0.1", Some(&running)),
         None,
         "not to one that is gone"
     );
@@ -506,14 +506,14 @@ fn updating_bilby_from_the_library_also_asks_to_restart() {
     // The Library's own Update, with no app page open.
     app.update_app(&ui, stand_in);
     assert_eq!(store.get_gate(), 1, "the question comes up over the Library");
-    assert!(store.get_gate_text().contains("Restart Crumpet Store"), "{}", store.get_gate_text());
+    assert!(store.get_gate_text().contains("Restart Crumpet Market"), "{}", store.get_gate_text());
     store.invoke_gate_answer(true);
     let launched = started.lock().unwrap().clone();
     assert_eq!(launched.len(), 1, "Restart now starts the new copy");
     assert!(launched[0].starts_with(&dirs.applications));
 }
 
-/// The first time the window is closed the person is asked whether Crumpet Store stays in
+/// The first time the window is closed the person is asked whether Crumpet Market stays in
 /// the tray or closes; the answer is kept, and it is asked once.
 #[test]
 fn closing_the_window_asks_once_what_closing_means() {
@@ -526,9 +526,9 @@ fn closing_the_window_asks_once_what_closing_means() {
         assert_eq!(s.store().get_gate_title(), "When you close this window");
         assert_eq!(
             (s.store().get_gate_yes().as_str(), s.store().get_gate_no().as_str()),
-            ("Keep it in the tray", "Close Crumpet Store")
+            ("Keep it in the tray", "Close Crumpet Market")
         );
-        assert!(s.has("Keep it in the tray") && s.has("Close Crumpet Store"), "{shell:?}");
+        assert!(s.has("Keep it in the tray") && s.has("Close Crumpet Market"), "{shell:?}");
         // Put aside without an answer: nothing is decided, and it is asked again.
         s.store().invoke_gate_cancel();
         assert_eq!(s.store().get_gate(), 0);

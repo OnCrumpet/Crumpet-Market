@@ -1,6 +1,6 @@
-# Building, running and working on Crumpet Store
+# Building, running and working on Crumpet Market
 
-For what Crumpet Store is, start with the [README](../README.md). For why it is built the way
+For what Crumpet Market is, start with the [README](../README.md). For why it is built the way
 it is, see the [design notes](DESIGN.md).
 
 ## What you need
@@ -19,22 +19,22 @@ it is, see the [design notes](DESIGN.md).
 
 ```sh
 # The store, against the real sources
-cargo run --release -p crumpet-store
+cargo run --release -p crumpet-market
 
 # The store, with the offline demo catalog (made-up apps, nothing is installed)
-cargo run -p crumpet-store -- --demo
+cargo run -p crumpet-market -- --demo
 ```
 
 ### Try it as another device
 
-`--as <platform>` makes Crumpet Store behave as another device, which is the quickest way to
+`--as <platform>` makes Crumpet Market behave as another device, which is the quickest way to
 see what a phone, a TV or a Windows-on-Arm laptop would be offered.
 `crumpet-fetch --list-platforms` lists the choices.
 
 ```sh
-cargo run -p crumpet-store -- --demo --as android-tv --ui tv
-cargo run -p crumpet-store -- --demo --as windows-arm64
-cargo run -p crumpet-store -- --demo --as android-arm64 --ui mobile --size 412x892
+cargo run -p crumpet-market -- --demo --as android-tv --ui tv
+cargo run -p crumpet-market -- --demo --as windows-arm64
+cargo run -p crumpet-market -- --demo --as android-arm64 --ui mobile --size 412x892
 ```
 
 A demo or an `--as` run never looks at or changes the real system: the device page and
@@ -101,7 +101,7 @@ scripts/screen-reader.sh
 ```
 
 The last is not part of `cargo test`: on Linux it runs the built program
-(`target/debug/crumpet-store`, or the one `CRUMPET_STORE=path` names) and asks for its
+(`target/debug/crumpet-market`, or the one `CRUMPET_STORE=path` names) and asks for its
 buttons as a screen reader would.
 
 [CONTRIBUTING.md](../CONTRIBUTING.md) says how changes are reviewed and how the code
@@ -112,7 +112,7 @@ is written.
 The app can be driven by a script, which is how the screenshots are made:
 
 ```sh
-cargo run -p crumpet-store -- --demo --as android-tv --ui tv --size 1920x1080 \
+cargo run -p crumpet-market -- --demo --as android-tv --ui tv --size 1920x1080 \
     --script "down right ok" --screenshot tv.png --report tv.txt
 ```
 
@@ -125,7 +125,7 @@ cargo run -p crumpet-store -- --demo --as android-tv --ui tv --size 1920x1080 \
 - Without a display, run it under `xvfb-run` with `SLINT_BACKEND=winit-software`.
   `scripts/try.sh out.png --demo ...` does that with a throw-away home, so nothing of
   your own is touched, and writes the report beside the picture. It runs
-  `target/debug/crumpet-store`, or the build `CRUMPET_STORE=path` names.
+  `target/debug/crumpet-market`, or the build `CRUMPET_STORE=path` names.
 
 In the demo catalog the made-up authors have no pictures, so tiles show initials until
 an app's page has been opened once and its logo cached.
@@ -163,7 +163,7 @@ which is a repository of its own, taken here at a tag (the root `Cargo.toml` nam
 and says how to point Cargo at a copy beside this one to work on both).
 
 ```
-crates/app      crumpet-store, the window
+crates/app      crumpet-market, the window
   ui/types.slint                `Store`: everything the layouts show and can ask for
   ui/desktop.slint, mobile.slint, tv.slint    the three layouts
   ui/widgets.slint, lists.slint, details.slint, library.slint, settings.slint,
@@ -185,7 +185,7 @@ crates/app      crumpet-store, the window
   i18n/                         the translations (see CONTRIBUTING.md)
   tests/                        the interface tests (ui/), and parity.rs: every layout
                                 can do what the others can
-crates/signin   crumpet-store-signin: Fetch's sign-in window built as a program of its
+crates/signin   crumpet-market-signin: Fetch's sign-in window built as a program of its
                 own (`crumpet-fetch-signin`), which the store runs on Linux
 packaging/                    icons, the Linux menu entry and AppImage script, the macOS bundle
 changelog.d/                  one file per change waiting for the next release
@@ -194,7 +194,7 @@ scripts/i18n.py               gathers the interface's text for translating
 scripts/changelog.py          checks changelog.d, and joins it into CHANGELOG.md at a release
 scripts/try.sh                runs the real app without a display and takes a picture
 scripts/screen-reader.sh      checks that a screen reader (AT-SPI, as Orca uses) finds the app's buttons
-scripts/cjk-font.py           remakes the cut-down Chinese, Japanese and Korean font Crumpet Store carries
+scripts/cjk-font.py           remakes the cut-down Chinese, Japanese and Korean font Crumpet Market carries
 scripts/notices.py            lists the licences of everything the program is built from
 scripts/android-dex.sh        rebuilds the small Java part of the Android app
 
@@ -239,14 +239,14 @@ More to read:
 | | |
 |---|---|
 | [DESIGN.md](DESIGN.md) | The design, its trade-offs, and what is still open |
-| [COMPARISON.md](COMPARISON.md) | Crumpet Store next to other stores, feature by feature |
+| [COMPARISON.md](COMPARISON.md) | Crumpet Market next to other stores, feature by feature |
 | [ANDROID.md](ANDROID.md) | Building and running the Android package |
-| [BROWSER.md](BROWSER.md) | What Crumpet Store asks of Crumpet Browser on a TV |
+| [BROWSER.md](BROWSER.md) | What Crumpet Market asks of Crumpet Browser on a TV |
 | [OWN-SOURCES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/OWN-SOURCES.md) | The format of a list of apps on your own server (in Fetch) |
 | [RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md) | Recipes: how an app is fetched from its maker's website, and how they are shared (in Fetch) |
 | [RUN-RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RUN-RECIPES.md) | Run recipes: what a Windows program needs in order to run on Linux (in Fetch) |
 
-## Where Crumpet Store keeps things
+## Where Crumpet Market keeps things
 
 | | Linux | Windows | macOS |
 |---|---|---|---|
@@ -257,9 +257,9 @@ More to read:
 | Downloads | `~/Downloads/crumpet` | same | same |
 | AppImages | `~/Applications` | | |
 | Cache | `~/.cache/crumpet` | `%LOCALAPPDATA%\crumpet` | `~/Library/Caches/crumpet` |
-| Its own menu entry | `~/.local/share/applications/io.github.oncrumpet.store.desktop` | | |
+| Its own menu entry | `~/.local/share/applications/io.github.oncrumpet.market.desktop` | | |
 
 Only the Linux column has been tried. A demo keeps files of its own beside these
 (`demo-settings.json`, `demo-library.json`). Bilby's folders (`…/bilby`, as Crumpet
-Store was called until 0.5.2) are moved to these the first time Crumpet Store starts,
+Store was called until 0.5.2) are moved to these the first time Crumpet Market starts,
 and the one file Bilby kept (`state.json`) is shared out between the first two.

@@ -309,7 +309,7 @@ fn an_apps_sources_stay_with_it_and_a_tv_switches_with_one_button() {
     // knowing of it; the one the page is on is marked, and another is one press away.
     let line = s.store().get_sources_line().to_string();
     assert!(line.starts_with(here.label.as_str()) && line.contains(other.label.as_str()), "{line}");
-    let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_tabs().iter().collect();
+    let tabs: Vec<crumpet_market::SourceTab> = s.store().get_source_tabs().iter().collect();
     assert_eq!(tabs.len(), sources.len());
     assert!(tabs.iter().filter(|tab| tab.on).count() == 1 && tabs[s.store().get_source_at() as usize].on);
     assert!(s.has(&format!("From {}", here.label)));
@@ -417,13 +417,13 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
     // The page says what a torrent is and is not.
     let said: Vec<String> = s.store().get_safety().iter().map(|fact| fact.text.to_string()).collect();
     assert_eq!(said[0], "Nobody reviews a torrent. Anyone can make one and name it anything.");
-    assert_eq!(said[4], "Crumpet Store cannot update it. A newer version is another torrent.");
+    assert_eq!(said[4], "Crumpet Market cannot update it. A newer version is another torrent.");
     // It is written down, so the page is there the next time too.
     // (Among whatever other tests running beside this one have brought.)
     let kept = s.saved().shared.torrents.into_iter().find(|torrent| torrent.hash == hash).expect("written down");
     assert_eq!(kept.trackers, ["udp://tracker.example.org:1337"]);
 
-    // The first time, a word on what torrents are; then Crumpet Store's own client has it,
+    // The first time, a word on what torrents are; then Crumpet Market's own client has it,
     // and the page says how far it has got.
     s.store().invoke_install(0);
     assert_eq!((s.store().get_gate(), s.store().get_gate_title().as_str()), (1, "Your first torrent"));
@@ -442,7 +442,7 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
     assert_eq!(s.store().get_torrent_sharing(), 1);
     s.store().invoke_set_torrent_sharing(true);
     assert_eq!(s.store().get_torrent_sharing(), 2);
-    assert_eq!(s.store().get_install_message(), "Crumpet Store is downloading it.");
+    assert_eq!(s.store().get_install_message(), "Crumpet Market is downloading it.");
     assert_eq!(s.store().get_torrent_status(), "Downloading: 50%");
     assert_eq!(s.store().get_torrent_progress(), 0.5);
     // With how much is here, how fast it comes, how long is left and how many give it.
@@ -486,7 +486,7 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
     assert_eq!(s.store().get_toast(), "Taken off the list. What was downloaded is still in its folder.");
 
     // With the device's own torrent app chosen instead, the link is handed to it,
-    // and Crumpet Store has nothing to say about how far that has got.
+    // and Crumpet Market has nothing to say about how far that has got.
     s.store().invoke_set_torrent_client(1);
     assert_eq!(s.saved().settings.torrent_client, "system");
     s.app.open(&s.ui, &format!("torrent:{hash}"));
@@ -499,7 +499,7 @@ fn a_pasted_magnet_link_becomes_a_page_and_is_handed_to_a_torrent_client() {
         opened[0].to_string_lossy().starts_with(&format!("magnet:?xt=urn:btih:{hash}&dn=Example%20Image")),
         "{opened:?}"
     );
-    // Crumpet Store did not download it, so it is not in its library, and nothing was run.
+    // Crumpet Market did not download it, so it is not in its library, and nothing was run.
     assert!(s.saved().shared.library.is_empty());
     assert_eq!(s.saved().settings.warned_sources.iter().filter(|name| *name == "torrent").count(), 1);
 }
@@ -622,7 +622,7 @@ class made_up(object):
     assert_eq!(s.store().get_app().popularity, "120 seeders · 4 leechers");
     // Both are one tab, said as plainly as any store's: what a torrent is, is said
     // inside it.
-    let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_list().iter().collect();
+    let tabs: Vec<crumpet_market::SourceTab> = s.store().get_source_list().iter().collect();
     let tab = tabs.iter().find(|tab| tab.label == "Torrents").expect("one Torrents tab");
     // (Its count is on its tab; in the list of them all, the column of prices has
     // nothing for it.)
@@ -661,7 +661,7 @@ fn qbittorrent_takes_torrents_searches_and_says_how_far_it_is() {
     let s = start("linux-x64-arch", Shell::Desktop);
     s.store().set_page(3);
     s.store().set_settings_section(1);
-    assert_eq!(s.store().get_torrent_client(), 0, "Crumpet Store's own client, until another is chosen");
+    assert_eq!(s.store().get_torrent_client(), 0, "Crumpet Market's own client, until another is chosen");
     assert!(s.store().get_torrent_client_built_in());
     // Sharing after a download is off until asked for.
     assert!(!s.store().get_torrent_share());
@@ -797,13 +797,13 @@ fn the_internet_archive_is_searched_and_says_whose_word_the_tag_is() {
     let known = crumpet_fetch::torrent::remembered(id.strip_prefix("torrent:").unwrap()).unwrap();
     assert_eq!(
         crumpet_fetch::source::torrent::rights_note(&known),
-        "Its uploader tagged it as free to share (CC BY-SA 4.0). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Store."
+        "Its uploader tagged it as free to share (CC BY-SA 4.0). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Market."
     );
     let silent = s.store().get_results().iter().find(|card| card.name == "Harbor Quest").unwrap().id;
     let silent = crumpet_fetch::torrent::remembered(silent.strip_prefix("torrent:").unwrap()).unwrap();
     assert_eq!(
         crumpet_fetch::source::torrent::rights_note(&silent),
-        "Its uploader stated no rights for it: nobody has said it may be shared. It is held by the Internet Archive, not by Crumpet Store."
+        "Its uploader stated no rights for it: nobody has said it may be shared. It is held by the Internet Archive, not by Crumpet Market."
     );
     // Inside its tab, where it came from and how to have it removed: at the Archive.
     s.app.open(&s.ui, &id);
@@ -1121,7 +1121,7 @@ fn a_tv_narrows_search_results_by_kind_with_tiles() {
 }
 
 /// Flathub's website's Install button gives a `.flatpakref` (or an `appstream://` link):
-/// handed to Crumpet Store, it opens that app's page here, where it is installed as usual.
+/// handed to Crumpet Market, it opens that app's page here, where it is installed as usual.
 #[test]
 fn flathubs_install_links_open_the_apps_page() {
     let s = start("linux-x64-arch", Shell::Desktop);
@@ -1203,7 +1203,7 @@ fn best_here_is_the_best_source_for_this_device_whichever_the_page_is_on() {
     let s = start("linux-x64-arch", Shell::Desktop);
     s.app.search(&s.ui, "relay");
     s.app.open(&s.ui, "github:relay-app/relay");
-    let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_list().iter().collect();
+    let tabs: Vec<crumpet_market::SourceTab> = s.store().get_source_list().iter().collect();
     assert_eq!(tabs.iter().find(|tab| tab.on).map(|tab| tab.id.to_string()).as_deref(), Some("github:relay-app/relay"));
     let best = tabs.iter().find(|tab| tab.why_mark == 1).expect("one is best here");
     assert!(best.id.starts_with("pacman:") || best.id.starts_with("flathub:"), "{} ({})", best.id, best.why);
@@ -1213,7 +1213,7 @@ fn best_here_is_the_best_source_for_this_device_whichever_the_page_is_on() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
     s.app.search(&s.ui, "relay");
     s.app.open(&s.ui, "github:relay-app/relay");
-    let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_list().iter().collect();
+    let tabs: Vec<crumpet_market::SourceTab> = s.store().get_source_list().iter().collect();
     let best = tabs.iter().find(|tab| tab.why_mark == 1).expect("one is best here");
     assert_eq!((best.id.as_str(), best.why.as_str()), ("github:relay-app/relay", "Installed from here"));
 }
@@ -1256,7 +1256,7 @@ class made_up_kart(object):
     // For this device: the Linux build first, then Windows's through Proton.
     assert_eq!((s.store().get_torrents_here(), s.store().get_torrents_all()), (2, 4));
     assert_eq!(names(&s), ["Quay Kart 2.0 Linux x86_64", "Quay-Kart-2.0-win64"]);
-    let choices: Vec<crumpet_store::TorrentChoice> = s.store().get_torrent_choices().iter().collect();
+    let choices: Vec<crumpet_market::TorrentChoice> = s.store().get_torrent_choices().iter().collect();
     assert_eq!(choices[0].system_label, "Linux x86_64");
     assert_eq!(choices[1].system_label, "Windows x86_64  ·  Through Proton");
     assert_eq!((choices[0].version.as_str(), choices[0].origin_initials.as_str()), ("v2.0", "KS"));
@@ -1297,7 +1297,7 @@ fn a_makers_own_torrents_are_found_by_its_name_and_trusted_as_its_download() {
             (s.store().get_app().name.as_str(), s.store().get_app().author.as_str()),
             ("Harbor Linux", "Harbor Linux")
         );
-        let choices: Vec<crumpet_store::TorrentChoice> = s.store().get_torrent_choices().iter().collect();
+        let choices: Vec<crumpet_market::TorrentChoice> = s.store().get_torrent_choices().iter().collect();
         assert_eq!(choices.len(), 2, "{preset}: both of its images");
         for choice in &choices {
             assert_eq!(choice.origin_kind, 3, "{preset}");

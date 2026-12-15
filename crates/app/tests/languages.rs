@@ -1,11 +1,11 @@
-//! Crumpet Store in other languages: every language says everything, with the same things
+//! Crumpet Market in other languages: every language says everything, with the same things
 //! filled in, and the interface follows the one that is chosen.
 //!
 //! One test, in a file of its own: the language is one setting for the whole program.
 
 use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
-use crumpet_store::{build, i18n, Options, Shell, Store};
+use crumpet_market::{build, i18n, Options, Shell, Store};
 use i_slint_backend_testing::ElementHandle;
 use slint::{ComponentHandle, Model};
 use std::collections::BTreeMap;
@@ -99,7 +99,7 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
         }
         library.insert(*code, translated["Library"].as_str().unwrap().to_string());
         // What Slint reads was written from the same file.
-        let po = std::fs::read_to_string(folder().join("po").join(code).join("LC_MESSAGES").join("crumpet-store.po"))
+        let po = std::fs::read_to_string(folder().join("po").join(code).join("LC_MESSAGES").join("crumpet-market.po"))
             .unwrap();
         assert!(po.matches("\nmsgid ").count() > 350, "{code}: scripts/i18n.py has not been run");
     }
@@ -159,7 +159,7 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
         ui.show().unwrap();
         (ui, app)
     };
-    let shows = |ui: &crumpet_store::AppWindow, label: &str| {
+    let shows = |ui: &crumpet_market::AppWindow, label: &str| {
         ElementHandle::find_by_accessible_label(ui, label).next().is_some()
     };
 

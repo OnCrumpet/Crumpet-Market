@@ -183,7 +183,7 @@ fn the_layout_chosen_in_settings_is_remembered_and_switches_at_once() {
     assert_eq!(ui.get_effective(), Shell::Desktop);
     assert_eq!(store.get_device_name(), "This Linux computer");
     assert_eq!(
-        State::load(&crumpet_store::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
             .settings
             .interface,
         "desktop"
@@ -208,7 +208,7 @@ fn the_layout_chosen_in_settings_is_remembered_and_switches_at_once() {
     assert_eq!((wide.get_effective(), wide.global::<Store>().get_interface_mode()), (Shell::Mobile, 3));
     assert_eq!(wide.global::<Store>().get_device_name(), "This Linux computer");
     assert_eq!(
-        State::load(&crumpet_store::state::Files::of(wide_state.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(wide_state.parent().unwrap().parent().unwrap(), "store", true))
             .settings
             .interface,
         "phone"
@@ -229,7 +229,7 @@ fn a_controller_on_an_ordinary_desktop_gets_one_question() {
     store.invoke_answer_tv(false);
     assert!(!store.get_ask_tv());
     let saved =
-        State::load(&crumpet_store::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
             .settings;
     assert!(saved.asked_about_tv && saved.interface.is_empty());
 
@@ -243,7 +243,7 @@ fn a_controller_on_an_ordinary_desktop_gets_one_question() {
     yes.global::<Store>().invoke_answer_tv(true);
     assert_eq!(yes.get_effective(), Shell::Tv);
     assert_eq!(
-        State::load(&crumpet_store::state::Files::of(yes_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(yes_file.parent().unwrap().parent().unwrap(), "store", true))
             .settings
             .interface,
         "tv"
@@ -338,7 +338,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     .unwrap();
     let state_file = dirs.config.join("store").join("demo-settings.json");
     // The folder chooser: answers with whatever the test last put here.
-    let answer: Arc<Mutex<crumpet_store::Picked>> = Arc::new(Mutex::new(crumpet_store::Picked::Cancelled));
+    let answer: Arc<Mutex<crumpet_market::Picked>> = Arc::new(Mutex::new(crumpet_market::Picked::Cancelled));
     let asked: Arc<Mutex<usize>> = Arc::default();
     let (reply, count) = (answer.clone(), asked.clone());
     let options = Options {
@@ -357,7 +357,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     let (ui, app) = build(&options).unwrap();
     let store = ui.global::<Store>();
     let saved = || {
-        State::load(&crumpet_store::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
             .settings
     };
 
@@ -370,7 +370,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     assert!(saved().downloads_dir.is_empty());
     let chosen = root.join("my downloads");
     std::fs::create_dir_all(&chosen).unwrap();
-    *answer.lock().unwrap() = crumpet_store::Picked::Folder(chosen.clone());
+    *answer.lock().unwrap() = crumpet_market::Picked::Folder(chosen.clone());
     store.invoke_choose_downloads();
     assert_eq!(saved().downloads_dir, chosen.display().to_string());
     assert!(store.get_downloads_custom() && store.get_downloads_dir() == chosen.display().to_string().as_str());
@@ -394,14 +394,14 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     assert!(saved().ask_where);
     let once = root.join("just this once");
     std::fs::create_dir_all(&once).unwrap();
-    *answer.lock().unwrap() = crumpet_store::Picked::Folder(once.clone());
+    *answer.lock().unwrap() = crumpet_market::Picked::Folder(once.clone());
     app.open(&ui, "github:kestrel-sh/kestrel");
     store.invoke_install(0);
     assert_eq!(*asked.lock().unwrap(), before + 1);
     assert!(std::fs::read_dir(&once).unwrap().count() >= 1, "saved where the person said");
     assert!(saved().downloads_dir.is_empty(), "a one-off answer does not change the setting");
     // Backing out of the question cancels the download.
-    *answer.lock().unwrap() = crumpet_store::Picked::Cancelled;
+    *answer.lock().unwrap() = crumpet_market::Picked::Cancelled;
     app.open(&ui, "github:tidewave/tidewave");
     store.invoke_install(0);
     assert_eq!(store.get_install_state(), 0, "nothing was started");
@@ -461,7 +461,7 @@ fn a_list_on_the_persons_own_server_can_be_added_and_its_apps_installed() {
 
 #[test]
 fn moving_about_makes_quiet_sounds_that_can_be_switched_off() {
-    use crumpet_store::sound::Sound;
+    use crumpet_market::sound::Sound;
     init_backend();
     let dirs = dirs_in(&temp_root());
     std::fs::create_dir_all(dirs.config.join("store")).unwrap();
@@ -498,7 +498,7 @@ fn moving_about_makes_quiet_sounds_that_can_be_switched_off() {
     // Switched off, there is silence, and it is remembered.
     store.invoke_set_sounds(false);
     assert!(
-        State::load(&crumpet_store::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
             .settings
             .mute_sounds
             && !store.get_sounds()
@@ -531,7 +531,7 @@ fn the_kind_of_app_offered_first_can_be_chosen_in_settings() {
     // Asked for, the AppImage leads; it is remembered; Automatic puts things back.
     store.invoke_set_prefer_kind(2);
     assert_eq!(
-        State::load(&crumpet_store::state::Files::of(s.state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(s.state_file.parent().unwrap().parent().unwrap(), "store", true))
             .settings
             .prefer_kind,
         "appimage"
@@ -548,8 +548,8 @@ fn settings_say_what_each_source_does_to_keep_the_person_safe() {
     let s = start("linux-x64-arch", Shell::Desktop);
     s.store().set_page(3);
     s.store().set_settings_section(1);
-    let sources: Vec<crumpet_store::SourceChoice> = s.store().get_sources().iter().collect();
-    let safety: Vec<crumpet_store::SourceSafety> = s.store().get_sources_safety().iter().collect();
+    let sources: Vec<crumpet_market::SourceChoice> = s.store().get_sources().iter().collect();
+    let safety: Vec<crumpet_market::SourceSafety> = s.store().get_sources_safety().iter().collect();
     // One set of answers for each source, in the same order as the switches.
     assert_eq!(
         sources.iter().map(|source| source.id.to_string()).collect::<Vec<_>>(),
@@ -569,7 +569,7 @@ fn a_list_of_apps_goes_to_another_device_and_becomes_favourites_there() {
     first.app.open(&first.ui, "github:tidewave/tidewave");
     first.store().invoke_toggle_favourite();
     first.store().invoke_save_app_list();
-    let saved = first.dirs.downloads.join("crumpet-store-apps.json");
+    let saved = first.dirs.downloads.join("crumpet-market-apps.json");
     assert!(first.store().get_toast().starts_with("Your list of apps was saved to "), "{}", first.store().get_toast());
     let text = std::fs::read_to_string(&saved).unwrap();
     assert!(text.contains("github:kestrel-sh/kestrel") && !text.contains("warned_sources"), "no settings go with it");
@@ -595,7 +595,7 @@ fn a_list_of_apps_goes_to_another_device_and_becomes_favourites_there() {
     assert_eq!(second.store().get_toast(), "Everything on that list is already here.");
     std::fs::write(second.dirs.downloads.join("bilby-apps.json"), "{\"something\": 1}").unwrap();
     second.store().invoke_bring_in_app_list();
-    assert_eq!(second.store().get_toast(), "That file is not a list of apps saved by Crumpet Store or by winget.");
+    assert_eq!(second.store().get_toast(), "That file is not a list of apps saved by Crumpet Market or by winget.");
 }
 
 /// A list from a Windows computer (winget's export) brought to a Linux one: each app as
@@ -669,7 +669,7 @@ fn about_opens_bilbys_licence_and_what_it_owes_others() {
     let text = std::fs::read_to_string(&opened).unwrap();
     assert!(text.starts_with("                    GNU GENERAL PUBLIC LICENSE"), "the licence comes first");
     assert!(text.contains("# Third-party notices"), "then the notices");
-    assert!(s.has("Copyright © the Crumpet Store contributors. Crumpet Store is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."));
+    assert!(s.has("Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty."));
 }
 
 #[test]
@@ -805,10 +805,10 @@ fn a_sign_in_moves_from_the_settings_file_into_the_keyring_and_settings_says_so(
         store.set_settings_section(4);
         // (A TV's settings are walked with the remote; what they say there is looked
         // at in the real app.)
-        let said = "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Store's own files.";
+        let said = "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files.";
         assert!(shell == Shell::Tv || ElementHandle::find_by_accessible_label(&ui, said).next().is_some(), "{shell:?}");
         // By the time Settings says so it is true: the token left the file for the
-        // keyring as Crumpet Store started, not at some later save.
+        // keyring as Crumpet Market started, not at some later save.
         let written = std::fs::read_to_string(&file).unwrap();
         assert!(!written.contains("token-from-before"), "{shell:?}, at the start: {written}");
         store.invoke_set_sounds(false);
@@ -841,7 +841,7 @@ fn without_a_keyring_settings_says_so_and_offers_the_ones_this_system_can_instal
         store.set_page(3);
         store.set_settings_section(4);
         let warned =
-            "No keyring was found on this system, so Crumpet Store keeps your sign-ins in a private file that only \
+            "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only \
                       you can read. A keyring keeps them encrypted and opens with your login.";
         assert!(
             shell == Shell::Tv || ElementHandle::find_by_accessible_label(&ui, warned).next().is_some(),

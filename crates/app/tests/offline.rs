@@ -5,7 +5,7 @@ use crumpet_fetch::demo::{self, DemoHttp};
 use crumpet_fetch::http::{Http, Quota};
 use crumpet_fetch::{Catalog, Error, Platform, Result};
 use crumpet_fetch_install::install::Dirs;
-use crumpet_store::{build, App, AppWindow, CatalogFactory, Options, Shell, Store};
+use crumpet_market::{build, App, AppWindow, CatalogFactory, Options, Shell, Store};
 use slint::{ComponentHandle, Model};
 use std::path::Path;
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -79,6 +79,8 @@ fn start(seed: &str) -> Session {
         config: root.join("config"),
         desktop: None,
     };
+    // (Where Crumpet Store kept its settings, up to 0.9: Crumpet Market moves them to
+    // `market` at its first start, and every test here starts from that.)
     std::fs::create_dir_all(dirs.config.join("store")).unwrap();
     std::fs::write(dirs.config.join("store").join("demo-settings.json"), seed).unwrap();
     let mood = Arc::new(AtomicU8::new(ONLINE));
@@ -98,6 +100,8 @@ fn start(seed: &str) -> Session {
         ..Default::default()
     };
     let (ui, app) = build(&options).unwrap();
+    assert!(dirs.config.join("market").join("demo-settings.json").is_file(), "moved to the Market's folder");
+    assert!(!dirs.config.join("store").exists(), "once, and not left behind");
     ui.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
     ui.show().unwrap();
     Session { ui, app, mood, dirs }

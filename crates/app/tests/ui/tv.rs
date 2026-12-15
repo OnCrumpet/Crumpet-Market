@@ -233,7 +233,7 @@ fn on_a_linux_tv_a_website_is_added_and_opened_like_an_app() {
     s.app.open(&s.ui, "web:lichess.org");
     assert_eq!(s.store().get_app().name, "Lichess");
     assert!(
-        s.store().get_warning().contains("Crumpet Store installs it along with this"),
+        s.store().get_warning().contains("Crumpet Market installs it along with this"),
         "{}",
         s.store().get_warning()
     );
@@ -404,7 +404,7 @@ fn the_tv_layout_has_a_way_back_that_a_remote_can_reach() {
     press(Key::Return);
     assert_eq!(ui.get_effective(), Shell::Desktop);
     assert_eq!(
-        State::load(&crumpet_store::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
+        State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "store", true))
             .settings
             .interface,
         "desktop"
@@ -527,8 +527,9 @@ fn a_tv_remote_reads_reviews_and_picks_an_older_version() {
 fn on_a_tv_the_file_the_remote_is_on_says_what_is_different_about_its_security() {
     let s = start_with("linux-x64-fedora", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.app.open(&s.ui, "github:tidewave/tidewave");
-    let options: Vec<crumpet_store::OptionRow> = s.store().get_options().iter().collect();
-    let said = |row: &crumpet_store::OptionRow| row.safety.iter().map(|fact| fact.text.to_string()).collect::<Vec<_>>();
+    let options: Vec<crumpet_market::OptionRow> = s.store().get_options().iter().collect();
+    let said =
+        |row: &crumpet_market::OptionRow| row.safety.iter().map(|fact| fact.text.to_string()).collect::<Vec<_>>();
     assert_eq!((said(&options[0]).len(), said(&options[1]).len(), said(&options[2]).len()), (0, 1, 2));
     let checked = "✓  Checked against the publisher's SHA-256 after download";
     assert!(options[1].verified, "the demo's release publishes a SHA-256 for it");
@@ -555,7 +556,7 @@ fn on_a_tv_the_file_the_remote_is_on_says_what_is_different_about_its_security()
 fn a_tv_remote_can_switch_version_from_the_versions_list() {
     let s = start("linux-tv", Shell::Tv);
     s.app.open(&s.ui, "web:youtube.com");
-    let choices: Vec<crumpet_store::TvChoice> = s.store().get_tv_choices().iter().collect();
+    let choices: Vec<crumpet_market::TvChoice> = s.store().get_tv_choices().iter().collect();
     // Each row is an app's own name with a few words on what it is; the group says
     // what the rows are, once.
     assert!(choices.len() >= 2, "{}", choices.len());
@@ -724,7 +725,7 @@ fn a_browser_that_cannot_be_started_does_not_stop_a_gog_sign_in() {
     assert!(dirs.config.join("gog-session").join("cookies").exists(), "the store's own window was used");
     assert!(store.get_gog_signed_in(), "{}", store.get_toast());
     // The Crumpet Browser that was fetched for it is in the library all the same.
-    assert!(State::load(&crumpet_store::state::Files::of(&dirs.config, "store", true))
+    assert!(State::load(&crumpet_market::state::Files::of(&dirs.config, "store", true))
         .library
         .iter()
         .any(|app| app.id == "github:OnCrumpet/Crumpet-Browser"));
@@ -780,10 +781,10 @@ fn a_tv_app_page_is_sections_to_move_down_through_and_open() {
 fn links_in_a_description_are_found_for_the_remote() {
     let text = "Docs at https://example.org/docs. Chat (https://chat.example.org/room), again https://example.org/docs and http://old.example.net; not a link: https://nodot or ftp://x.y";
     assert_eq!(
-        crumpet_store::links_in(text),
+        crumpet_market::links_in(text),
         ["https://example.org/docs", "https://chat.example.org/room", "http://old.example.net"]
     );
-    assert!(crumpet_store::links_in("nothing here").is_empty());
+    assert!(crumpet_market::links_in("nothing here").is_empty());
 }
 
 /// On a TV only OK changes a setting: Right, pressed on the way somewhere, leaves it
@@ -886,10 +887,10 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
     if s.store().get_gate() != 0 {
         s.store().invoke_gate_answer(false);
     }
-    // Just below: how often to look while Crumpet Store stays open. OK goes round the choices.
+    // Just below: how often to look while Crumpet Market stays open. OK goes round the choices.
     let every = s.store().get_check_every();
     s.press(Key::DownArrow);
-    assert!(s.tv_on("Look for updates while Crumpet Store stays open"));
+    assert!(s.tv_on("Look for updates while Crumpet Market stays open"));
     s.press(Key::Return);
     assert_eq!(s.store().get_check_every(), (every + 1) % 4);
     // Under What is shown: whether to show what does not run here.
@@ -1144,7 +1145,7 @@ fn a_tv_chooses_a_run_recipe_and_says_whether_it_worked() {
     std::fs::write(folder.join("run"), "#!/bin/sh\n").unwrap();
     std::fs::write(
         folder.join("recipe"),
-        "# Written by Crumpet Store from the run recipe \"winspect\". Rewritten on every install.\n",
+        "# Written by Crumpet Market from the run recipe \"winspect\". Rewritten on every install.\n",
     )
     .unwrap();
     s.store().invoke_open("github:winspect/winspect".into());
@@ -1375,7 +1376,7 @@ fn what_a_phone_types_lands_where_the_keyboard_was_typing() {
 fn a_tvs_keyboard_lies_as_a_desks_does_and_a_phone_types_only_when_asked() {
     let s = start("linux-tv", Shell::Tv);
     let store = s.store();
-    let keys = |store: &Store| -> Vec<crumpet_store::OskKey> { store.get_osk_keys().iter().collect() };
+    let keys = |store: &Store| -> Vec<crumpet_market::OskKey> { store.get_osk_keys().iter().collect() };
     let labels = |store: &Store| -> Vec<String> { keys(store).iter().map(|key| key.label.to_string()).collect() };
     // A review's words.
     store.set_osk_target(2);
@@ -1411,7 +1412,7 @@ fn a_tvs_keyboard_lies_as_a_desks_does_and_a_phone_types_only_when_asked() {
     assert!(!keys(&store).iter().any(|key| key.phone));
 }
 
-/// The button a review is sent with says what it does: Crumpet Store posts to the
+/// The button a review is sent with says what it does: Crumpet Market posts to the
 /// open service itself; a store that takes a review only in its own box is opened,
 /// and the button says that, not "post".
 #[test]
@@ -1630,13 +1631,13 @@ fn a_source_to_browse_says_what_it_is_and_rows_that_did_not_change_are_kept() {
 
 #[test]
 fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
-    // The first start says what Crumpet Store is, once; OK has read it.
+    // The first start says what Crumpet Market is, once; OK has read it.
     let s = start_with("linux-tv", Shell::Tv, None);
-    assert!(s.store().get_show_welcome() && s.has("Welcome to Crumpet Store") && s.has("Got it"));
+    assert!(s.store().get_show_welcome() && s.has("Welcome to Crumpet Market") && s.has("Got it"));
     s.press(Key::DownArrow);
     assert!(s.store().get_show_welcome(), "nothing behind it is moved about meanwhile");
     s.press(Key::Return);
-    assert!(!s.store().get_show_welcome() && !s.has("Welcome to Crumpet Store"));
+    assert!(!s.store().get_show_welcome() && !s.has("Welcome to Crumpet Market"));
     assert!(s.saved().settings.welcomed);
     // A made-up catalog says so on a TV too.
     assert!(s.has("Demo catalog"));
@@ -1786,7 +1787,7 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
 
     // What its makers posted is under News: a card each, saying what sort of post
     // it is and what it carries; OK opens it to read, with the way to the whole.
-    let post = |kind: i32, title: &str, attached: &str| crumpet_store::NewsRow {
+    let post = |kind: i32, title: &str, attached: &str| crumpet_market::NewsRow {
         kind,
         title: title.into(),
         text: "Words of the post.".into(),
@@ -1817,7 +1818,7 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
     // Reviews: each store that has them is a row in its own terms. Steam asks
     // whether people recommend a game, so its figure is a share and each review
     // carries its verdict; and going down the list asks for more.
-    let row = |id: &str, name: &str, figure: &str, percent: bool, on: bool| crumpet_store::ReviewStore {
+    let row = |id: &str, name: &str, figure: &str, percent: bool, on: bool| crumpet_market::ReviewStore {
         id: id.into(),
         name: name.into(),
         figure: figure.into(),
@@ -1833,7 +1834,7 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
     store.set_review_word("Very positive".into());
     store.set_review_share(0.94);
     store.set_review_yes("960k recommend it".into());
-    let said = |verdict: i32, n: usize| crumpet_store::ReviewRow {
+    let said = |verdict: i32, n: usize| crumpet_market::ReviewRow {
         verdict,
         title: if verdict == 1 { "Recommended".into() } else { "Not recommended".into() },
         text: format!("What number {n} thought.").into(),

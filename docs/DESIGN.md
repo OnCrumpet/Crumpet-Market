@@ -1,6 +1,6 @@
-# Crumpet Store: design
+# Crumpet Market: design
 
-How Crumpet Store is built, and why. For what it does, start with the [README](../README.md);
+How Crumpet Market is built, and why. For what it does, start with the [README](../README.md);
 for building and running it, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## 1. What it is
@@ -15,7 +15,7 @@ One codebase, in Rust, with three interfaces: desktop (pointer and keyboard), ph
 
 ### Entirely on the device
 
-Crumpet Store is serverless and client-only: it has no server, no account, no telemetry and no
+Crumpet Market is serverless and client-only: it has no server, no account, no telemetry and no
 hosted catalog, and the design keeps the store itself that way. The app talks only to the sources
 themselves, and everything it remembers lives in two files on the device: its own
 settings and recent searches (`store/settings.json`), and the library every Crumpet
@@ -31,25 +31,25 @@ client shares (`library.json`). That one decision shapes the rest:
   readable only by their owner. Sign-ins are kept in the system's keyring where there
   is one, and then not in those files at all (`secrets`).
 
-Features that use a server of Crumpet Store's own may be added later. Those planned are an
-optional Crumpet Store account (added like the sign-ins to GitHub, Steam and GOG, with extra
-features, some free and some paid) and, to pay for Crumpet Store, affiliate links and sponsored
+Features that use a server of Crumpet Market's own may be added later. Those planned are an
+optional Crumpet Market account (added like the sign-ins to GitHub, Steam and GOG, with extra
+features, some free and some paid) and, to pay for Crumpet Market, affiliate links and sponsored
 apps, which Settings can switch off completely. They will be extras on top of this,
 never part of it:
 
 - Each is optional and can be switched off in Settings, and switched off it sends
   nothing.
 - The core (finding, installing and updating apps, the library, the settings) never
-  depends on one: with every such feature off, or the server gone, Crumpet Store works as it
+  depends on one: with every such feature off, or the server gone, Crumpet Market works as it
   does today.
 - Nothing the core needs moves onto a server: the catalog, the library and the
   settings stay on the device.
 
 ### Built on what works elsewhere
 
-Crumpet Store takes the patterns people already know from the stores they use:
+Crumpet Market takes the patterns people already know from the stores they use:
 
-| Idea | Familiar from | In Crumpet Store |
+| Idea | Familiar from | In Crumpet Market |
 |---|---|---|
 | A library that checks its sources for updates | Obtainium, F-Droid | Library page, badge, check at start-up |
 | "Update" and "Update all" that simply do it | Play Store, F-Droid | One-press updates from the Library, queued one at a time |
@@ -60,9 +60,9 @@ Crumpet Store takes the patterns people already know from the stores they use:
 | Show the steps before taking them | Linux package managers | "What will happen?" on every option |
 | Rows you move through, with the focused app described large | Android TV, Steam Big Picture | The TV interface |
 
-### Where Crumpet Store stands among other stores
+### Where Crumpet Market stands among other stores
 
-Komi Store and Obtainium showed that release pages can be a store. Crumpet Store builds on
+Komi Store and Obtainium showed that release pages can be a store. Crumpet Market builds on
 that idea and takes it further in four directions:
 
 - **Every source at once.** Release pages, Flathub, the Snap Store, the distribution's
@@ -75,7 +75,7 @@ that idea and takes it further in four directions:
 - **Rust throughout**, with the engine free of any interface code, so it also drives
   a command-line tool and compiles for Android and iOS.
 
-[COMPARISON.md](COMPARISON.md) sets Crumpet Store beside the others feature by feature.
+[COMPARISON.md](COMPARISON.md) sets Crumpet Market beside the others feature by feature.
 
 ## 2. Architecture
 
@@ -152,7 +152,7 @@ prints what was found.
 
 ## 4. Knowing the file (`asset.rs`) and deciding (`compat.rs`)
 
-A release page says nothing about which device a file is for, so Crumpet Store reads the file
+A release page says nothing about which device a file is for, so Crumpet Market reads the file
 name. The name is lower-cased and every run of punctuation becomes `_`, so whole
 tokens are matched (`_arm64_`, `_x86_64_`) and `darwin` is never mistaken for `win`.
 
@@ -199,27 +199,27 @@ and appears only on the systems it applies to:
 
 | Source | Windows | macOS | Linux | Android | How it installs |
 |---|:-:|:-:|:-:|:-:|---|
-| GitHub Releases | ✓ | ✓ | ✓ | ✓ | Crumpet Store fetches the file, checks it and installs it |
+| GitHub Releases | ✓ | ✓ | ✓ | ✓ | Crumpet Market fetches the file, checks it and installs it |
 | GitLab, Codeberg | ✓ | ✓ | ✓ | ✓ | The same |
 | Your own sources | ✓ | ✓ | ✓ | ✓ | The same, from a list on your own server |
-| Flathub | | | with Flatpak | | Crumpet Store runs Flatpak |
-| The distribution's repositories | | | pacman, apt, dnf, zypper | | Crumpet Store runs the package manager behind the system's password prompt |
-| AUR | | | Arch family | | Crumpet Store opens a terminal on the build |
-| Snap Store | | | with snapd | | Crumpet Store runs `snap install` |
-| winget | ✓ | | | | Crumpet Store runs `winget install` |
-| Homebrew casks | | ✓ | | | Crumpet Store fetches the publisher's own download and checks it against the cask's SHA-256; Homebrew itself is not needed |
-| F-Droid | | | | ✓ | Crumpet Store fetches the APK |
-| Steam | ✓ | ✓ | ✓ | | Crumpet Store hands over to the Steam app |
-| Mac App Store | | ✓ | | | Crumpet Store hands over to the App Store app |
-| Microsoft Store | ✓ | | | | Crumpet Store hands over to the Store app |
-| GOG | ✓ | ✓ | ✓ | | Crumpet Store opens the game's page on gog.com; a game the person owns it fetches and sets up itself |
-| Google Play | | | | ✓ | Crumpet Store hands over to Google Play |
+| Flathub | | | with Flatpak | | Crumpet Market runs Flatpak |
+| The distribution's repositories | | | pacman, apt, dnf, zypper | | Crumpet Market runs the package manager behind the system's password prompt |
+| AUR | | | Arch family | | Crumpet Market opens a terminal on the build |
+| Snap Store | | | with snapd | | Crumpet Market runs `snap install` |
+| winget | ✓ | | | | Crumpet Market runs `winget install` |
+| Homebrew casks | | ✓ | | | Crumpet Market fetches the publisher's own download and checks it against the cask's SHA-256; Homebrew itself is not needed |
+| F-Droid | | | | ✓ | Crumpet Market fetches the APK |
+| Steam | ✓ | ✓ | ✓ | | Crumpet Market hands over to the Steam app |
+| Mac App Store | | ✓ | | | Crumpet Market hands over to the App Store app |
+| Microsoft Store | ✓ | | | | Crumpet Market hands over to the Store app |
+| GOG | ✓ | ✓ | ✓ | | Crumpet Market opens the game's page on gog.com; a game the person owns it fetches and sets up itself |
+| Google Play | | | | ✓ | Crumpet Market hands over to Google Play |
 | Web apps | ✓ | ✓ | ✓ | | Adds the site among the device's apps |
 
 **One press, no commands.** A package from a distribution's repository, a snap or a
 winget package is installed when the button is pressed. What needs administrator
-rights runs through the desktop's own password prompt (`pkexec`), so Crumpet Store never
-sees the password. An AUR build asks questions as it goes, so Crumpet Store opens a terminal
+rights runs through the desktop's own password prompt (`pkexec`), so Crumpet Market never
+sees the password. An AUR build asks questions as it goes, so Crumpet Market opens a terminal
 on it.
 
 **Every source is asked at the same time.** A search takes as long as its slowest
@@ -301,9 +301,9 @@ Three bundled lists stand behind it:
 - **Some sixty thousand addresses of sites for adults**, so that one is recognised
   whether or not it is on the other lists, including an address typed by hand.
 
-**Crumpet Browser is fetched when it is needed.** Crumpet Store recognises Crumpet Browser however it was
+**Crumpet Browser is fetched when it is needed.** Crumpet Market recognises Crumpet Browser however it was
 installed (an AppImage, an unpacked folder, its Flatpak, or on the `PATH`). Where a
-website or a Steam sign-in on a TV needs it and it is not there, Crumpet Store installs it
+website or a Steam sign-in on a TV needs it and it is not there, Crumpet Market installs it
 first and carries on. The person is never sent to fetch something themselves.
 
 A web app's picture is the site's own (`icons::fetch_site`): the icon its front page
@@ -334,7 +334,7 @@ per project. So:
 
 Release files uploaded since June 2025 carry a SHA-256 digest
 ([GitHub changelog](https://github.blog/changelog/2025-06-03-releases-now-expose-digests-for-release-assets/)).
-Crumpet Store verifies it before anything is opened; a file that does not match is deleted
+Crumpet Market verifies it before anything is opened; a file that does not match is deleted
 and never run.
 
 ### AUR
@@ -345,12 +345,12 @@ a single request, because its results carry everything needed.
 
 An AUR package is a build recipe, not a program. It is modelled as a release with one
 file of the kind "AUR package", which the engine offers only on Arch-family systems.
-Crumpet Store opens a terminal on the build and says plainly that a recipe is code from its
+Crumpet Market opens a terminal on the build and says plainly that a recipe is code from its
 author, worth reading first. Out-of-date and unmaintained packages are marked.
 
 ### System repositories (`source/system.rs`)
 
-Crumpet Store reads what the system's own package manager already has on disk, rather than
+Crumpet Market reads what the system's own package manager already has on disk, rather than
 asking a web service per distribution:
 
 - **pacman**: `/var/lib/pacman/sync/<repo>.db` for every repository in `pacman.conf`.
@@ -372,7 +372,7 @@ shown, on the grounds that its packages could not be installed anyway.
 - Applications are ranked ahead of libraries, `-dev` and `-doc` packages.
 - What is installed comes from the package manager's own records, so a package shows
   "Installed" with its version, and "Update available" when there is a newer one.
-- These packages stay in the package manager's care: Crumpet Store installs them and leaves
+- These packages stay in the package manager's care: Crumpet Market installs them and leaves
   tracking and updating to the system, where it belongs.
 
 ### Flathub (`source/flathub.rs`)
@@ -381,57 +381,57 @@ Flathub is a source wherever Flatpak is set up. It supplies what release pages l
 an icon, screenshots, a description and the id that ratings are keyed by. Install
 runs `flatpak install`, Open runs `flatpak run`, and Remove runs `flatpak uninstall`.
 Flatpaks installed by anything else are recognised from Flatpak's own folders and can
-be opened from Crumpet Store.
+be opened from Crumpet Market.
 
 A `.flatpak` bundle on a release page is installed for the person's own account.
-Crumpet Store remembers which Flatpak it became, so its page offers Open and Remove like any
+Crumpet Market remembers which Flatpak it became, so its page offers Open and Remove like any
 other; the bundle itself never lands in the downloads folder and is discarded once
 Flatpak has taken the app out of it.
 
 ### Other stores, handed over to
 
-Some things can only be installed by the store that sells them. For those Crumpet Store is
+Some things can only be installed by the store that sells them. For those Crumpet Market is
 the front door: it finds the app, shows its price, pictures and ratings, and opens
 that store's own app on it (`steam://install/620`,
 `macappstore://apps.apple.com/app/id...`,
 `ms-windows-store://pdp/?ProductId=...`). Signing in, paying, downloading and
 updating stay with that store.
 
-For Steam, Crumpet Store reads the files Steam keeps beside its library to know what is
+For Steam, Crumpet Market reads the files Steam keeps beside its library to know what is
 installed, and offers Open. On Linux a Windows-only game is offered with a note that
 Steam runs it through Proton. On a device without Steam, a game's page offers
 "Install Steam" from whichever source this device has.
 
-Only links Crumpet Store built itself from a checked number are ever opened, and they are
+Only links Crumpet Market built itself from a checked number are ever opened, and they are
 checked again at the moment of opening.
 
 ### Signing in to Steam, to know what is owned (`steam_account.rs` in Fetch's accounts crate, and its `crates/signin`)
 
-Crumpet Store marks owned games as Owned in place of their price. Steam tells a signed-in
+Crumpet Market marks owned games as Owned in place of their price. Steam tells a signed-in
 browser what an account owns, so the person signs in on Steam's own page and that
-browser hands Crumpet Store one line: the account's number and the ids it owns. That line is
-all Crumpet Store keeps. Three ways are offered:
+browser hands Crumpet Market one line: the account's number and the ids it owns. That line is
+all Crumpet Market keeps. Three ways are offered:
 
-- **A QR code** (`steam_qr.rs`), on any device: Crumpet Store draws Steam's sign-in code, the
+- **A QR code** (`steam_qr.rs`), on any device: Crumpet Market draws Steam's sign-in code, the
   person scans it with the Steam app on their phone and approves there. On a TV the
   code fills the screen. The short-lived key Steam returns is used once, to ask what
   the account owns, and dropped; it is never stored, cached or written into a
   message, and tests hold it to that.
 - **Posting a review** on Steam or GOG uses the same small window (`crumpet-fetch-signin`'s
   `post`). Neither store takes a review from outside, only from a signed-in browser,
-  and that window is one. Crumpet Store writes the review into a file in the window's folder;
+  and that window is one. Crumpet Market writes the review into a file in the window's folder;
   the window, unseen while it is still signed in, goes to the store's page and a few
   lines run in that page send the review as the page's own form does. Back comes one
   word: posted, refused (with the store's reason), or failed. The cookie and the
-  session id stay in the web engine's storage in that folder and never reach Crumpet Store,
-  so the promise above holds: Crumpet Store holds nothing that could act as the account.
+  session id stay in the web engine's storage in that folder and never reach Crumpet Market,
+  so the promise above holds: Crumpet Market holds nothing that could act as the account.
   With nobody signed in, the window shows itself on the store's sign-in page first.
   [How each store's form sends a review was read from its own public page script.
   It has not been run signed in: a made-up review would sit on a real game's page.]
-- **A small window of Crumpet Store's own** (`crumpet-fetch-signin`), on a computer or phone layout,
+- **A small window of Crumpet Market's own** (`crumpet-fetch-signin`), on a computer or phone layout,
   built on the system's web engine. It goes to Steam's addresses and nowhere else,
   opens no other windows, and shows which site it is on in its title. On Linux it is
-  a separate program, so Crumpet Store itself starts on systems without WebKitGTK.
+  a separate program, so Crumpet Market itself starts on systems without WebKitGTK.
 - **Crumpet Browser**, on a TV, which a remote can drive. Crumpet Browser asks the person whether
   to share the list once they are signed in.
 
@@ -450,14 +450,14 @@ Things meant for adults are part of the catalog, kept apart rather than hidden:
   installing and removing. Making things stricter never needs it: anyone may switch
   Family mode on. It is a household lock, built to stop a child with the remote.
 
-What counts as adult is the sources' judgement, not Crumpet Store's: Steam's own descriptors
+What counts as adult is the sources' judgement, not Crumpet Market's: Steam's own descriptors
 for adult-only content, Flathub's content rating where it works out to 18, and the
 bundled list of adult sites. Each game's own page checks again, so a search that
 could not ask Steam still ends at a page that does.
 
 ### What an AppImage needs (`needs.rs`)
 
-Most AppImages load FUSE 2 to start, and many current systems ship only FUSE 3. Crumpet Store
+Most AppImages load FUSE 2 to start, and many current systems ship only FUSE 3. Crumpet Market
 finds this out before the app is opened and deals with it, in this order:
 
 1. The system's own package, where its package manager can install one.
@@ -485,7 +485,7 @@ is read as an ordinary file from the project, which leaves the API allowance alo
 ### Ratings and reviews (`ratings.rs`, `appstream.rs`)
 
 Ratings come from ODRS, the service behind the ratings in GNOME Software and KDE
-Discover. It publishes one file with every app's star counts, which Crumpet Store fetches at
+Discover. It publishes one file with every app's star counts, which Crumpet Market fetches at
 most once a day. Because everyone gets the same file, the service learns that this
 device uses ratings and nothing about which apps are looked at. Apps are matched by
 AppStream id: directly for Flathub, and for distribution packages and GitHub projects
@@ -493,7 +493,7 @@ through the catalog the distribution already keeps on disk. An app with fewer th
 five ratings shows none.
 
 Written reviews come from the same service, for apps it knows, up to eight, best
-first. A request for reviews names the app, so Crumpet Store sends as little as it can with
+first. A request for reviews names the app, so Crumpet Market sends as little as it can with
 it: no user id, a system name of "unknown" and no app version, where other stores
 send a hash of the user and machine. The Settings switch covers ratings and reviews
 together, says this in its description, and stops both.
@@ -526,14 +526,14 @@ zero as if it were a verdict.
   ([He et al.](https://arxiv.org/abs/2412.13459)). A star count with almost no
   downloads lowers an app's score a little for the same reason.
 
-Counting how many people use Crumpet Store itself would need telemetry, and is ruled out.
+Counting how many people use Crumpet Market itself would need telemetry, and is ruled out.
 
 ### The store's own updates
 
-Crumpet Store treats its own project (`STORE_REPOSITORY` in `catalog.rs`) as one more app.
+Crumpet Market treats its own project (`STORE_REPOSITORY` in `catalog.rs`) as one more app.
 At start-up it asks for the newest release with a file for this device and compares
 it with its own version. On Linux, where it is an AppImage, updating places the new
-copy, points the app-menu entry at it and offers "Restart Crumpet Store now / Later";
+copy, points the app-menu entry at it and offers "Restart Crumpet Market now / Later";
 an older copy that is started later hands over to the newer one. Elsewhere the
 update is offered as any app's is, and the system's installer takes the file. There
 is no separate updater and no update server: the same rules apply as for any app,
@@ -548,19 +548,19 @@ system's own installer checks.
 
 `.github/workflows/release.yml` builds every release: an AppImage for Linux, a
 program for Windows, a disk image for Apple-silicon Macs and a package for Android,
-named so that Crumpet Store's own classifier picks the right one
+named so that Crumpet Market's own classifier picks the right one
 (`the_stores_own_release_files_resolve_on_every_desktop`, in Fetch). The
 command-line tool is not among them: it comes with Crumpet Fetch's own releases.
 
 ## 6. Installing (`install/`)
 
 `plan()` is pure and can be shown before anything is downloaded; `execute()` carries
-it out. Crumpet Store never runs as administrator itself.
+it out. Crumpet Market never runs as administrator itself.
 
 | Kind | What happens |
 |---|---|
 | AppImage | Download, verify, mark executable, move to `~/Applications`, add to the app menu |
-| Flatpak, from Flathub or a bundle | Flatpak installs it; Crumpet Store opens and removes it through Flatpak |
+| Flatpak, from Flathub or a bundle | Flatpak installs it; Crumpet Market opens and removes it through Flatpak |
 | Distribution package, snap, winget | The package manager installs it, behind the system's password prompt where one is needed |
 | deb, rpm or pacman file from a release page | Download, verify, hand to the system's installer |
 | exe, msi, msix | Download, verify, open |
@@ -586,7 +586,7 @@ cancelled, and a failure leaves the old version untouched. "Update all" queues e
 waiting update and works through them one at a time.
 
 Open works for AppImages, Flatpaks, Steam games and web apps. Remove deletes what
-Crumpet Store placed, has Flatpak uninstall what Flatpak holds, and takes down the app-menu
+Crumpet Market placed, has Flatpak uninstall what Flatpak holds, and takes down the app-menu
 entry. Apps installed by anything else on the device are recognised and marked
 Installed.
 
@@ -596,14 +596,14 @@ the newest and the library shows the pending update straight away.
 
 ### Appearing among the device's apps
 
-An AppImage is one file, and nothing else puts it in the app menu. So Crumpet Store does:
+An AppImage is one file, and nothing else puts it in the app menu. So Crumpet Market does:
 every AppImage it places gets an entry with its own icon, and a new version replaces
-the entry. On its first real start Crumpet Store also writes its own entry
-(`~/.local/share/applications/io.github.oncrumpet.store.desktop`), pointing at the file it was started
+the entry. On its first real start Crumpet Market also writes its own entry
+(`~/.local/share/applications/io.github.oncrumpet.market.desktop`), pointing at the file it was started
 from, and corrects it if that file moves. Settings has a switch that removes the
 entry and keeps it away.
 
-This is why Crumpet Store ships as an AppImage and not as a Flatpak: a store has to run the
+This is why Crumpet Market ships as an AppImage and not as a Flatpak: a store has to run the
 system's package manager, start other programs and write app-menu entries, which is
 what a Flatpak's sandbox is designed to restrict.
 
@@ -639,7 +639,7 @@ asked for
 
 An app's page follows the order of the App Store and Google Play:
 
-| Part of the page | App Store / Google Play | Crumpet Store |
+| Part of the page | App Store / Google Play | Crumpet Market |
 |---|---|---|
 | Top | Icon, name, developer, one button | The same. The button says Install, Update or Open |
 | Key facts | Rating, size, age rating, chart position | Rating, price, downloads, size, last updated, and the licence as "Open source" or "Proprietary" |
@@ -689,8 +689,8 @@ requests an hour to 5,000.
 
 It uses GitHub's device flow
 ([GitHub docs](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow)):
-Crumpet Store shows a short code, the person enters it at `github.com/login/device` on any
-device, and Crumpet Store is handed a token. That suits a TV, where typing a token with a
+Crumpet Market shows a short code, the person enters it at `github.com/login/device` on any
+device, and Crumpet Market is handed a token. That suits a TV, where typing a token with a
 remote is not realistic, and it needs no server and no secret. The token is asked for
 with no permissions and is sent only to `api.github.com`. Sign out forgets it. A
 personal token can be pasted instead.
@@ -704,25 +704,25 @@ three steps, the first that applies:
 2. **The choice in Settings** (Layout: Automatic, Desktop, TV). It is remembered and
    switches at once. From the TV layout the way back is on the "This TV" page, where
    a remote can reach it.
-3. **What the device looks like.** Android says when it is a TV. Elsewhere, Crumpet Store
+3. **What the device looks like.** Android says when it is a TV. Elsewhere, Crumpet Market
    recognises the sessions people run on a TV: Plasma Bigscreen, Steam's big-screen
    session (gamescope) and Kodi.
 
-For an ordinary desktop shown on a television, Crumpet Store asks once when a game controller
+For an ordinary desktop shown on a television, Crumpet Market asks once when a game controller
 is attached: "Are you using this on a TV?". The answer is remembered.
 
 Choosing the TV layout is more than appearance: TV builds of apps are preferred, and
 websites open in Crumpet Browser.
 
-A game controller drives Crumpet Store as a remote does (`crates/app/src/gamepad.rs`): its
+A game controller drives Crumpet Market as a remote does (`crates/app/src/gamepad.rs`): its
 D-pad and left stick are the arrows, its lower button OK and its right one Back,
-handed to the window as the same key presses. Only while Crumpet Store's window is in front:
+handed to the window as the same key presses. Only while Crumpet Market's window is in front:
 a controller is read wherever the keyboard's attention is, and someone playing a
-game must not be moving about in Crumpet Store behind it. Not on Android.
+game must not be moving about in Crumpet Market behind it. Not on Android.
 
 ### The operating system's own updates (`os.rs`)
 
-KDE Discover and GNOME Software update the system as well as apps, and so does Crumpet Store.
+KDE Discover and GNOME Software update the system as well as apps, and so does Crumpet Market.
 
 **Where it lives.** The Library, already the place for "what needs updating", leads
 with a card for the system: its name, one line of status and an Update button. The
@@ -749,7 +749,7 @@ Rules it keeps:
   upgrade Arch does not support
   ([ArchWiki](https://wiki.archlinux.org/title/System_maintenance)). `checkupdates`
   looks in a private copy instead.
-- **Installing asks through the desktop's own password prompt.** Crumpet Store never sees the
+- **Installing asks through the desktop's own password prompt.** Crumpet Market never sees the
   password. A closed prompt is reported as "nothing was changed".
 - **The age of the lists is shown**, and "Check again" refreshes stale ones.
 - **A restart is called for** when the system says so, or when a newer kernel has
@@ -760,7 +760,7 @@ Rules it keeps:
 
 The TV interface follows Android TV's published guidance, and tvOS's where they agree:
 
-| Rule | Source | Crumpet Store |
+| Rule | Source | Crumpet Market |
 |---|---|---|
 | Keep content inside the overscan-safe area: 48dp at the sides, 27dp top and bottom | [Android TV layouts](https://developer.android.com/design/ui/tv/guides/styles/layouts) | Margins are exactly these; backgrounds run to the edge |
 | Everything reachable with the D-pad; Back goes to the previous place | [TV app quality](https://developer.android.com/docs/quality-guidelines/tv-app-quality) | Arrows, OK and Back do everything |
@@ -782,7 +782,7 @@ release; Left and Right move to older and newer ones. There is no legend of remo
 buttons: arrows, OK and Back do what they do on every TV.
 
 **The Back key.** Remotes send a key of their own for Back (`XF86Back`), which
-Slint's desktop backend does not pass on. Crumpet Store reads the window system's events
+Slint's desktop backend does not pass on. Crumpet Market reads the window system's events
 itself and turns it into Escape, and Select into Return. In the TV layout the right
 and "back" mouse buttons do the same, because air-mouse remotes send those.
 
@@ -796,28 +796,28 @@ physical remote, and the navigation above is the result of that feedback.
 
 Changing the system (its packages, a new release of it) needs the password of someone
 allowed to. The system's own prompt is a box nobody can type in with a remote. So in
-the TV layout Crumpet Store asks itself, with its on-screen keyboard, and hands the answer to
+the TV layout Crumpet Market asks itself, with its on-screen keyboard, and hands the answer to
 `sudo` through the helper `sudo -A` asks with: a small program that reads from a pipe
-Crumpet Store waits at. The password goes from the screen to `sudo` and nowhere else; only
+Crumpet Market waits at. The password goes from the screen to `sudo` and nowhere else; only
 the number of characters typed is shown or held by the interface. In the desktop
 layout the same stand-in runs the system's `pkexec` as before. It needs `sudo` and a
 person allowed to use it.
 
 ### Languages (`app/src/i18n.rs`, `scripts/i18n.py`)
 
-Crumpet Store comes in twelve languages: English, Spanish, French, German, Portuguese
+Crumpet Market comes in twelve languages: English, Spanish, French, German, Portuguese
 (Brazil), Italian, Russian, Chinese (Simplified), Japanese, Korean, Hindi and Arabic.
 It starts in the system's own where that is one of them, and Settings has the list
 (on a TV, a row that steps through it). The heading of that setting is always in
-English as well, so it can be found by someone who cannot read the language Crumpet Store
+English as well, so it can be found by someone who cannot read the language Crumpet Market
 is in. `--lang <code>` sets it for one run.
 
 Text is written once, in English, where it is used:
 
 - The interface's own text is `@tr("...")` in the `.slint` files. Slint builds the
-  translations into the program from `i18n/po/<language>/LC_MESSAGES/crumpet-store.po`.
+  translations into the program from `i18n/po/<language>/LC_MESSAGES/crumpet-market.po`.
 - What the code puts on screen (notices, errors, what an install did, the summaries
-  in the lists Crumpet Store carries) passes through `i18n::tr` on its way to the screen. A
+  in the lists Crumpet Market carries) passes through `i18n::tr` on its way to the screen. A
   message with something filled in ("Plex is in your library") is recognised by its
   pattern ("{} is in your library"), so the code that makes messages, Fetch's
   included, is unchanged and still speaks English to logs and tests.
@@ -902,7 +902,7 @@ there does not install other apps, and alternative marketplaces in the EU carry 
 apps Apple has notarised
 ([Apple support](https://support.apple.com/en-mide/118110)).
 
-So Crumpet Store on iOS is a **catalog and companion**: browse everything, see which projects
+So Crumpet Market on iOS is a **catalog and companion**: browse everything, see which projects
 publish an `.ipa`, and pass the file to the sideloading tool the person already
 uses. The desktop app offering "send to my phone" serves the same people from the
 other side.
@@ -923,7 +923,7 @@ Custom widgets were written for the store's own look, and release notes are show
 plain text.
 
 **Licence.** Slint is offered under GPLv3, a commercial licence, or a royalty-free
-licence for desktop, mobile and web applications. Crumpet Store is `GPL-3.0-only`: it is
+licence for desktop, mobile and web applications. Crumpet Market is `GPL-3.0-only`: it is
 unambiguous, it covers the TV as well as the desktop, and it suits a store that
 should stay open. The full text is in `LICENSE`, every crate declares it, and all 681
 dependencies were checked on 2026-11-21 for compatibility with it. Crumpet Fetch, the
@@ -934,23 +934,23 @@ that anyone can write another client for it.
 
 - **Downloads are verified** against the publisher's SHA-256 wherever the source
   provides one, before anything is opened. A file that does not match is deleted.
-- **Crumpet Store says where an app comes from.** Flathub, Steam, the Mac App Store and
+- **Crumpet Market says where an app comes from.** Flathub, Steam, the Mac App Store and
   distributions review what they carry; a release page is its author's own. Each
   app's page names its source, author, popularity and licence, and marks test
   versions, abandoned projects and out-of-date packages.
-- **A change of hands is noticed** (`guard.rs`). With each install Crumpet Store keeps who
+- **A change of hands is noticed** (`guard.rs`). With each install Crumpet Market keeps who
   published the app and, for a package built here, the hosts its build script
   downloads from and whether it runs a script on install. Before the next install
   these are set against what was kept; a difference is said on the page, asked about
   before going on, and never installed by an automatic update. It judges nothing: it
   makes sure the person is told.
-- **Crumpet Store never runs as administrator.** What needs those rights goes through the
-  system's own password prompt, and Crumpet Store never sees the password.
+- **Crumpet Market never runs as administrator.** What needs those rights goes through the
+  system's own password prompt, and Crumpet Market never sees the password.
 - **Names are not trusted.** File names are made safe before touching the file
   system, project names are validated before going into an address, and app-menu
   entries are escaped as the desktop specification requires, because all of these
   come from release authors.
-- **Only links Crumpet Store built are opened**, checked again at the moment of opening.
+- **Only links Crumpet Market built are opened**, checked again at the moment of opening.
 - **Secrets stay put.** A GitHub token goes to GitHub's API only; a Steam key is used
   once and dropped; other sign-ins are kept in the system's keyring where there is
   one; the settings and library files are private to their owner.
@@ -959,13 +959,13 @@ that anyone can write another client for it.
 
 1. On Android: trying the package on real phones and TVs.
 2. Signed releases for Windows and macOS.
-3. A package of Crumpet Store in the AUR.
+3. A package of Crumpet Market in the AUR.
 4. Regenerate the bundled starter list at build time, with file names, so Discover
    can say what would be installed before any request.
 5. Read an APK's own manifest after download, for exact processor and TV support,
    and ask Windows directly which processor it runs on (`IsWow64Process2`), for an
-   x64 build of Crumpet Store running on Windows on Arm.
-6. Moving to a distribution's next release from inside Crumpet Store (today Ubuntu's is
+   x64 build of Crumpet Market running on Windows on Arm.
+6. Moving to a distribution's next release from inside Crumpet Market (today Ubuntu's is
    announced, and its own upgrader does the moving).
 7. Top charts, and Open for packages the system installed.
 8. More sources: self-hosted Forgejo and Gitea, Nix; more of what winget lists for
@@ -974,5 +974,5 @@ that anyone can write another client for it.
 9. Languages: a native speaker's review of each, mirrored layout for Arabic, more
    languages.
 
-[COMPARISON.md](COMPARISON.md) sets Crumpet Store beside Komi Store, Obtainium, UniGetUI and
+[COMPARISON.md](COMPARISON.md) sets Crumpet Market beside Komi Store, Obtainium, UniGetUI and
 others, feature by feature.

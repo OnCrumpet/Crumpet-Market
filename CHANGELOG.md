@@ -1,9 +1,9 @@
 # Changelog
 
-What changed in each release, for people who use Crumpet Store (Bilby, up to 0.5.2).
-The newest is first. Versions follow [semantic versioning](https://semver.org); while
-Crumpet Store is at 0.x,
-any release may change how something works.
+What changed in each release, for people who use Crumpet Market (Crumpet Store, up to
+0.9.0, and Bilby, up to 0.5.2). The newest is first. Versions follow
+[semantic versioning](https://semver.org); while Crumpet Market is at 0.x, any release
+may change how something works.
 
 ## Unreleased
 

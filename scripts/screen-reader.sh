@@ -1,22 +1,22 @@
 #!/bin/sh
-# Check that a screen reader can see Crumpet Store: run the real app on a private session bus
+# Check that a screen reader can see Crumpet Market: run the real app on a private session bus
 # with the accessibility bus beside it, as Orca would find it, and look for a button
 # by the name a screen reader reads out.
 #
-#   scripts/screen-reader.sh                 (after cargo build -p crumpet-store)
+#   scripts/screen-reader.sh                 (after cargo build -p crumpet-market)
 #
 # Needs xvfb-run, dbus-run-session, at-spi2-core and Python with GObject's Atspi
 # (Debian and Ubuntu: at-spi2-core python3-gi gir1.2-atspi-2.0). Nothing of the
 # person's own is touched: the app runs in a throw-away home, in demo mode.
 # PYTHON=path names the Python that has them, where it is not the first on the PATH.
-# CRUMPET_STORE=path/to/crumpet-store checks another build (default: target/debug/crumpet-store).
+# CRUMPET_STORE=path/to/crumpet-market checks another build (default: target/debug/crumpet-market).
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-store=${CRUMPET_STORE:-$root/target/debug/crumpet-store}
+store=${CRUMPET_STORE:-$root/target/debug/crumpet-market}
 
 if [ "${1:-}" != "--inside" ]; then
-    [ -x "$store" ] || { echo "No program at $store: run 'cargo build -p crumpet-store' first." >&2; exit 1; }
+    [ -x "$store" ] || { echo "No program at $store: run 'cargo build -p crumpet-market' first." >&2; exit 1; }
     # What the check finds is said on 3; the programs' own chatter is left out.
     status=0
     timeout 120 dbus-run-session -- "$0" --inside 3>&1 >"${LOG:-/dev/null}" 2>&1 </dev/null || status=$?
@@ -54,7 +54,7 @@ sleep 1
 echo '{"settings":{"welcomed":true}}' > "$home/state.json"
 env -u WAYLAND_DISPLAY HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_CACHE_HOME="$home/.cache" \
     SLINT_BACKEND=winit-software timeout 90 xvfb-run -a "$store" --state "$home/state.json" --demo \
-    >"$home/crumpet-store.log" 2>&1 &
+    >"$home/crumpet-market.log" 2>&1 &
 started="$started $!"
 
 status=1
@@ -82,7 +82,7 @@ for i in range(desk.get_child_count()):
         continue
     seen = list(names(app))
     buttons = [name for role, name in seen if role == "button" and name]
-    print(f"Crumpet Store shows a screen reader {len(seen)} things, {len(buttons)} of them buttons.")
+    print(f"Crumpet Market shows a screen reader {len(seen)} things, {len(buttons)} of them buttons.")
     # A demo app's card, which opens its page, read out by the app's name.
     sys.exit(0 if "Tidewave" in buttons else 1)
 sys.exit(1)
@@ -104,5 +104,5 @@ for environ in /proc/[0-9]*/environ; do
     fi
 done
 rm -rf "$home"
-[ $status -eq 0 ] || echo "A screen reader could not find Crumpet Store's buttons." >&3
+[ $status -eq 0 ] || echo "A screen reader could not find Crumpet Market's buttons." >&3
 exit $status

@@ -1,10 +1,10 @@
 #!/bin/sh
-# Make Crumpet Store's disk image for macOS: the app, its licence and notices, and a link to
+# Make Crumpet Market's disk image for macOS: the app, its licence and notices, and a link to
 # the Applications folder to drag it onto.
 #
 #   packaging/macos/build-dmg.sh <program> <version> <notices> <out.dmg>
 #
-#   <program>   the built `crumpet-store` for macOS
+#   <program>   the built `crumpet-market` for macOS
 #   <version>   as in 0.3.1 (a leading "v" is dropped)
 #   <notices>   THIRD-PARTY-NOTICES.md, from scripts/notices.py
 #
@@ -18,20 +18,20 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-app="$work/dmg/Crumpet Store.app"
+app="$work/dmg/Crumpet Market.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp "$program" "$app/Contents/MacOS/crumpet-store"
+cp "$program" "$app/Contents/MacOS/crumpet-market"
 sed "s/__VERSION__/$version/g" "$root/packaging/macos/Info.plist" > "$app/Contents/Info.plist"
 
 # The icon in the sizes macOS asks for. An app without one still runs.
-mkdir "$work/crumpet-store.iconset"
+mkdir "$work/crumpet-market.iconset"
 for size in 16 32 128 256; do
-    sips -z $size $size "$root/packaging/crumpet-store.png" --out "$work/crumpet-store.iconset/icon_${size}x${size}.png" > /dev/null
-    sips -z $((size * 2)) $((size * 2)) "$root/packaging/crumpet-store.png" \
-        --out "$work/crumpet-store.iconset/icon_${size}x${size}@2x.png" > /dev/null
+    sips -z $size $size "$root/packaging/crumpet-market.png" --out "$work/crumpet-market.iconset/icon_${size}x${size}.png" > /dev/null
+    sips -z $((size * 2)) $((size * 2)) "$root/packaging/crumpet-market.png" \
+        --out "$work/crumpet-market.iconset/icon_${size}x${size}@2x.png" > /dev/null
 done
-cp "$root/packaging/crumpet-store.png" "$work/crumpet-store.iconset/icon_512x512.png"
-iconutil -c icns "$work/crumpet-store.iconset" -o "$app/Contents/Resources/crumpet-store.icns" || echo "no icon"
+cp "$root/packaging/crumpet-market.png" "$work/crumpet-market.iconset/icon_512x512.png"
+iconutil -c icns "$work/crumpet-market.iconset" -o "$app/Contents/Resources/crumpet-market.icns" || echo "no icon"
 
 # Not signed by a registered developer; this marks it as whole, which Apple silicon
 # requires before it will start anything.
@@ -49,7 +49,7 @@ room=$((megabytes * 4 / 3 + 32))
 # hdiutil also fails now and then on a busy machine for no reason of the image's: tried
 # three times.
 tries=0
-until hdiutil create -volname "Crumpet Store" -srcfolder "$work/dmg" -ov -format UDZO -size "${room}m" "$out"; do
+until hdiutil create -volname "Crumpet Market" -srcfolder "$work/dmg" -ov -format UDZO -size "${room}m" "$out"; do
     tries=$((tries + 1))
     [ "$tries" -lt 3 ] || { echo "hdiutil could not make the image" >&2; exit 1; }
     sleep 5

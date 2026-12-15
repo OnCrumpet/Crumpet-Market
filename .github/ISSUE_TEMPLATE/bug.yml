@@ -1,12 +1,12 @@
 name: Something is broken
-description: Crumpet Store did the wrong thing, crashed, or showed something that is not true.
+description: Crumpet Market did the wrong thing, crashed, or showed something that is not true.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
         Thank you for taking the time. One problem per report, please.
-        If an app is missing or Crumpet Store offers the wrong file for it, use the
+        If an app is missing or Crumpet Market offers the wrong file for it, use the
         "Wrong or missing app" form instead.
 
         This is the place for the app with the window. A problem with the
@@ -20,7 +20,7 @@ body:
     id: what
     attributes:
       label: What happened
-      description: What you did, what you expected, and what Crumpet Store did instead.
+      description: What you did, what you expected, and what Crumpet Market did instead.
       placeholder: |
         1. Opened the page for ...
         2. Pressed Install
@@ -30,8 +30,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Crumpet Store version
-      description: Shown at the bottom of Settings, or by `crumpet-store --version`.
+      label: Crumpet Market version
+      description: Shown at the bottom of Settings, or by `crumpet-market --version`.
       placeholder: 0.7.0
     validations:
       required: true
@@ -70,4 +70,4 @@ body:
     id: more
     attributes:
       label: Anything else
-      description: Screenshots, the message Crumpet Store showed, or what a terminal printed.
+      description: Screenshots, the message Crumpet Market showed, or what a terminal printed.

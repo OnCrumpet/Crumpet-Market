@@ -26,7 +26,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let mut platform = options.platform.clone().unwrap_or_else(Platform::detect);
     let detected = platform.form_factor;
     let mut dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
-    // What is kept about an unfinished download goes where only Crumpet Store writes, not
+    // What is kept about an unfinished download goes where only Crumpet Market writes, not
     // beside it in the downloads folder. (Each test has folders of its own.)
     if !options.inline {
         crumpet_fetch::http::keep_resume_notes_in(&dirs.cache.join("resume")); // (not shown)
@@ -669,7 +669,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
         app.refresh_settings(ui);
     });
-    // 0 only when Crumpet Store opens, then every hour, 4 hours, day.
+    // 0 only when Crumpet Market opens, then every hour, 4 hours, day.
     on!(on_set_check_every, |app, ui, choice| {
         let hours = [0, 1, 4, 24][choice.clamp(0, 3) as usize];
         app.update_state(ui, |state| state.settings.check_every_hours = Some(hours));
@@ -747,7 +747,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_save_token, |app, ui, token| {
         let token = token.trim().to_string();
         let cleared = token.is_empty();
-        // A token typed in may write or may not: Crumpet Store asks before it counts on it.
+        // A token typed in may write or may not: Crumpet Market asks before it counts on it.
         app.update_state(ui, |state| {
             state.sign_ins.github_token = token;
             state.settings.github_writes = false;
@@ -1084,7 +1084,7 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
     });
 }
 
-/// Crumpet Store's own torrent client: the real one, which fetches into the person's
+/// Crumpet Market's own torrent client: the real one, which fetches into the person's
 /// downloads folder, or one that fetches nothing for a demo or a preview of
 /// another device. There is none on Android. [Not built there yet.]
 fn own_torrent_client(
@@ -1100,7 +1100,7 @@ fn own_torrent_client(
         use crumpet_fetch::torrent::Client;
         let client = Arc::new(crumpet_fetch_install::torrent_client::Own::new(&folders.0, &folders.1));
         client.share_by_default(share);
-        // What was being fetched when Crumpet Store was last closed goes on, apart from
+        // What was being fetched when Crumpet Market was last closed goes on, apart from
         // the window opening: where there was nothing, nothing is started.
         let resumed = client.clone();
         std::thread::spawn(move || resumed.resume());

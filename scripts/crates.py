@@ -1,8 +1,8 @@
-"""Where a crate Crumpet Store is built from keeps its files, as Cargo says.
+"""Where a crate Crumpet Market is built from keeps its files, as Cargo says.
 
 Crumpet Fetch, the engine, is another repository: Cargo fetches it from a tag (or from
 a folder beside this one, with a `[patch]` while working on both). Its words are shown
-in Crumpet Store, so the scripts that gather them, and the notices and the font that
+in Crumpet Market, so the scripts that gather them, and the notices and the font that
 must cover them, read its files wherever Cargo put them.
 """
 

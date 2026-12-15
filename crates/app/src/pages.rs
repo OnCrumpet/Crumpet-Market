@@ -19,7 +19,7 @@ use std::sync::Arc;
 const PICKED_FROM_EACH_ROW: usize = 4;
 /// How many picks the top of the home page turns through in a day.
 const PICKS: usize = 5;
-/// The rows a TV's picks come from (Crumpet Store's own, by their titles): what was made
+/// The rows a TV's picks come from (Crumpet Market's own, by their titles): what was made
 /// for a TV, and things to watch and play. Its first row already keeps to those.
 const TV_PICKS_FROM: [&str; 4] = ["Made for TV", "Essentials", "Music and video", "Games"]; // (not shown)
 
@@ -121,11 +121,11 @@ impl App {
         self.ask_how_played();
         // The bundled starter list first, then the lists the sources keep themselves.
         let mut featured = self.catalog().featured();
-        // Crumpet Store is not recommended in Crumpet Store: whoever sees this page has it.
+        // Crumpet Market is not recommended in Crumpet Market: whoever sees this page has it.
         for row in &mut featured {
             row.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id));
         }
-        // Crumpet Store's own rows, before the sources' lists join them: what the pick of the
+        // Crumpet Market's own rows, before the sources' lists join them: what the pick of the
         // day is chosen from, so it is never simply what a store is selling this week.
         let own_rows = featured.clone();
         // What a row above already shows is not shown again further down: the same
@@ -205,7 +205,7 @@ impl App {
                 row.note = said.replace("{}", &from.join(", ")).into();
             }
         }
-        // Every other row says how it was made, under its title: Crumpet Store's own choice,
+        // Every other row says how it was made, under its title: Crumpet Market's own choice,
         // and whose lists joined it; or a source's own list, marked in its colour.
         let own: HashMap<&str, HashSet<String>> = own_rows
             .iter()
@@ -222,8 +222,8 @@ impl App {
             }
             let from = joined.iter().map(|label| i18n::tr(label)).collect::<Vec<_>>().join(", ");
             (row.note, row.marked) = match (mine.is_some(), joined.len()) {
-                (true, 0) => (l("Chosen by Crumpet Store, kept to what runs here"), false),
-                (true, _) => (l(format!("Chosen by Crumpet Store, then from {from}")), false),
+                (true, 0) => (l("Chosen by Crumpet Market, kept to what runs here"), false),
+                (true, _) => (l(format!("Chosen by Crumpet Market, then from {from}")), false),
                 (false, 1) => (l(format!("{from}’s own list, kept to what runs here")), true),
                 (false, _) => (l(format!("From {from}, kept to what runs here")), false),
             };
@@ -294,7 +294,7 @@ impl App {
         if !own_row && !featured.iter().any(|s| i18n::tr(&s.title) == store.get_category().as_str()) {
             store.set_category(SharedString::new());
         }
-        // The day's picks: from the first few of each of Crumpet Store's own rows (the names worth
+        // The day's picks: from the first few of each of Crumpet Market's own rows (the names worth
         // knowing, not the end of a long list), those not on the device already, a
         // different one first each day. Only when all of those are installed are they
         // among them.
@@ -920,7 +920,7 @@ impl App {
             }
             for (n, list) in lists.iter().enumerate() {
                 let order = l(&list.title);
-                // Crumpet Store's own picks are simply the category's; a source's list says whose
+                // Crumpet Market's own picks are simply the category's; a source's list says whose
                 // it is and in what order.
                 let title = match n {
                     0 if list.title == crumpet_fetch::catalog::Catalog::PICKS => l(&title),
@@ -1320,7 +1320,7 @@ impl App {
                         needed = None;
                         need_note = match self.fuse_staged.load(Ordering::SeqCst) {
                             true => "FUSE 2, which this app needs to run, has been added to this system and starts working after a restart.".to_string(),
-                            false => "This app needs FUSE 2 to run, which this system does not have. Crumpet Store will add it to your system for you; it starts working after a restart, which Crumpet Store will offer.".to_string(),
+                            false => "This app needs FUSE 2 to run, which this system does not have. Crumpet Market will add it to your system for you; it starts working after a restart, which Crumpet Market will offer.".to_string(),
                         };
                     }
                 }
@@ -1579,7 +1579,7 @@ impl App {
     pub fn load_anticheat(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
         // Only marked on Linux; a preview of another device makes do with the list
-        // that came with Crumpet Store.
+        // that came with Crumpet Market.
         if !self.real_device || self.platform.read().unwrap().os != crumpet_fetch::platform::Os::Linux {
             return;
         }

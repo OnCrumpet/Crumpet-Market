@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the CJK font Crumpet Store carries again, cut down to the characters its text uses.
+"""Make the CJK font Crumpet Market carries again, cut down to the characters its text uses.
 
     scripts/cjk-font.py <folder with NotoSansCJKsc-Regular.otf and -Bold.otf>
 
@@ -21,7 +21,7 @@ OUT = os.path.join(ROOT, "crates/app/ui/fonts")
 
 
 def characters():
-    """Every CJK character in Crumpet Store's own text, the whole of the CJK translations,
+    """Every CJK character in Crumpet Market's own text, the whole of the CJK translations,
     and the Latin letters and punctuation drawn beside them."""
     found = set()
     files = glob.glob(os.path.join(ROOT, "crates/app/i18n/*.json"))

@@ -11,8 +11,8 @@
 use crumpet_fetch::model::{AppId, AppSummary};
 use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
-use crumpet_store::state::State;
-use crumpet_store::{
+use crumpet_market::state::State;
+use crumpet_market::{
     build, App, AppCard, AppWindow, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice,
 };
 use i_slint_backend_testing::{ElementHandle, ElementRoot};
@@ -122,9 +122,9 @@ fn start_on(
     let awake: Arc<Mutex<Vec<bool>>> = Arc::default();
     let root = temp_root();
     let dirs = dirs_in(&root);
-    let state_file = dirs.config.join("store").join("demo-settings.json");
+    let state_file = dirs.config.join("market").join("demo-settings.json");
     if let Some(json) = seed {
-        std::fs::create_dir_all(dirs.config.join("store")).unwrap();
+        std::fs::create_dir_all(dirs.config.join("market")).unwrap();
         // `{root}` in a seed stands for this session's own folder.
         std::fs::write(&state_file, json.replace("{root}", &root.display().to_string())).unwrap();
     }
@@ -138,7 +138,7 @@ fn start_on(
         let told = serde_json::json!(["github", "gitlab", "codeberg", "aur", "own", "recipe"]);
         let settings = state.as_object_mut().unwrap().entry("settings").or_insert_with(|| serde_json::json!({}));
         settings.as_object_mut().unwrap().insert("warned_sources".to_string(), told);
-        std::fs::create_dir_all(dirs.config.join("store")).unwrap();
+        std::fs::create_dir_all(dirs.config.join("market")).unwrap();
         std::fs::write(&state_file, state.to_string()).unwrap();
     }
     // A stand-in for the password prompt: it notes what it was asked to run and succeeds.
@@ -413,7 +413,7 @@ impl Session {
     }
 
     fn saved(&self) -> State {
-        State::load(&crumpet_store::state::Files::of(
+        State::load(&crumpet_market::state::Files::of(
             self.state_file.parent().unwrap().parent().unwrap(),
             "store",
             true,
@@ -457,8 +457,8 @@ fn start_as_store_with(preset: &str, store_app: &str, seed: &str) -> Session {
     init_backend();
     let root = temp_root();
     let dirs = dirs_in(&root);
-    std::fs::create_dir_all(dirs.config.join("store")).unwrap();
-    std::fs::write(dirs.config.join("store").join("demo-settings.json"), seed).unwrap();
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+    std::fs::write(dirs.config.join("market").join("demo-settings.json"), seed).unwrap();
     let options = Options {
         demo: true,
         inline: true,
@@ -472,7 +472,7 @@ fn start_as_store_with(preset: &str, store_app: &str, seed: &str) -> Session {
     let (ui, app) = build(&options).unwrap();
     ui.window().set_size(slint::LogicalSize::new(1280.0, 2400.0));
     ui.show().unwrap();
-    let state_file = dirs.config.join("store").join("demo-settings.json");
+    let state_file = dirs.config.join("market").join("demo-settings.json");
     Session {
         ui,
         app,
@@ -560,8 +560,8 @@ fn start_unforced(preset: &str, seed: &str, controller: bool) -> (AppWindow, Arc
     // wait for every made-up picture to arrive step by step.
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let dirs = dirs_in(&temp_root());
-    let state_file = dirs.config.join("store").join("demo-settings.json");
-    std::fs::create_dir_all(dirs.config.join("store")).unwrap();
+    let state_file = dirs.config.join("market").join("demo-settings.json");
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     std::fs::write(&state_file, seed).unwrap();
     let options = Options {
         demo: true,

@@ -167,7 +167,7 @@ export component SettingsCards inherits Rectangle {
             alignment: start;
             if Store.settings-section == 0 : SettingsCard {
                 // In English as well, always: findable by someone who cannot read
-                // the language Crumpet Store is in.
+                // the language Crumpet Market is in.
                 title: @tr("Language") == "Language" ? "Language" : @tr("Language") + "  ·  Language";
                 // On a phone, one row that slides: two names in two writings side by side
                 // ("简体中文 · Chinese", "日本語 · Japanese") are wider than a small phone.
@@ -310,7 +310,7 @@ export component SettingsCards inherits Rectangle {
                 title: @tr("App menu");
                 ToggleRow {
                     about: SettingsWords.app-menu;
-                    label: @tr("Show Crumpet Store in the app menu");
+                    label: @tr("Show Crumpet Market in the app menu");
                     checked: Store.in-menu;
                     toggled(on) => { Store.set-in-menu(on); }
                 }
@@ -410,7 +410,7 @@ export component SettingsCards inherits Rectangle {
                     alignment: start;
                     spacing: 8px;
                     if Store.torrent-client-built-in : ChoiceChip {
-                        text: "Crumpet Store";
+                        text: "Crumpet Market";
                         selected: Store.torrent-client == 0;
                         clicked => { Store.set-torrent-client(0); }
                     }
@@ -721,7 +721,7 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 3 && Store.plays-trailers : SettingsCard {
                 title: @tr("Trailers");
                 ToggleRow {
-                    title: @tr("Play trailers in Crumpet Store");
+                    title: @tr("Play trailers in Crumpet Market");
                     about: SettingsWords.trailers;
                     checked: Store.openh264;
                     toggled(on) => { Store.set-openh264(on); }
@@ -739,7 +739,7 @@ export component SettingsCards inherits Rectangle {
                 VerticalLayout {
                     spacing: 0px;
                     PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
-                    PrivacyRow { compact: root.compact; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Store itself"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : PrivacyRow {
@@ -749,7 +749,7 @@ export component SettingsCards inherits Rectangle {
                     }
                 }
                 Text {
-                    text: @tr("Features that use a server of Crumpet Store's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them.");
+                    text: @tr("Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them.");
                     color: Theme.text-dim;
                     font-size: Theme.text-small;
                     wrap: word-wrap;
@@ -786,7 +786,7 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 4 && (Store.steam-available) : SettingsCard {
                 title: @tr("Steam");
                 Text {
-                    text: Store.steam-signed-in ? @tr("Signed in. Crumpet Store knows {} in your Steam library, marks them Owned, and shows how long you have played them.", Store.steam-summary) : Store.steam-state == 1 ? @tr("Sign in on Steam's page in the window that opened. Close it to stop.") : Store.steam-state == 2 ? @tr("Sign in on Steam's page in Crumpet Browser, then choose to share your library.") : Store.steam-state == 3 ? @tr("Scan this with the Steam app on your phone and approve the sign-in there.") : SettingsWords.steam;
+                    text: Store.steam-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Steam library, marks them Owned, and shows how long you have played them.", Store.steam-summary) : Store.steam-state == 1 ? @tr("Sign in on Steam's page in the window that opened. Close it to stop.") : Store.steam-state == 2 ? @tr("Sign in on Steam's page in Crumpet Browser, then choose to share your library.") : Store.steam-state == 3 ? @tr("Scan this with the Steam app on your phone and approve the sign-in there.") : SettingsWords.steam;
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
@@ -794,10 +794,10 @@ export component SettingsCards inherits Rectangle {
                 if Store.steam-signed-in && Store.steam-key-state != 0 : VerticalLayout {
                     spacing: 10px;
                     Text {
-                        text: Store.steam-key-state == 1 ? @tr("Keep your Steam hours and library up to date? Crumpet Store can keep a Steam Web API key for your account, made on Steam's own page. It reads what you own, how long you have played and which achievements you have. It cannot buy or sell anything or change your account, but whoever holds it can also see and decline your trade offers, so it is kept where your sign-ins are kept and nowhere else.")
-                            : Store.steam-key-state == 2 ? @tr("Steam asks you to accept its Web API terms before it makes a key. Crumpet Store then asks Steam for one, and you approve it in the Steam app on your phone.")
-                            : Store.steam-key-state == 3 ? @tr("Approve the request in the Steam app on your phone. Crumpet Store waits a few minutes.")
-                            : Store.steam-key-state == 4 ? @tr("Crumpet Store keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements.") + (Store.steam-key-note != "" ? " " + Store.steam-key-note : "")
+                        text: Store.steam-key-state == 1 ? @tr("Keep your Steam hours and library up to date? Crumpet Market can keep a Steam Web API key for your account, made on Steam's own page. It reads what you own, how long you have played and which achievements you have. It cannot buy or sell anything or change your account, but whoever holds it can also see and decline your trade offers, so it is kept where your sign-ins are kept and nowhere else.")
+                            : Store.steam-key-state == 2 ? @tr("Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone.")
+                            : Store.steam-key-state == 3 ? @tr("Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes.")
+                            : Store.steam-key-state == 4 ? @tr("Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements.") + (Store.steam-key-note != "" ? " " + Store.steam-key-note : "")
                             : Store.steam-key-note;
                         color: Store.steam-key-state == 5 ? Theme.warn : Theme.text-dim;
                         font-size: Theme.text-body;
@@ -837,7 +837,7 @@ export component SettingsCards inherits Rectangle {
                             alignment: center;
                             Button { text: @tr("Sign in in a browser"); primary: false; min-width: 200px; accessible-label: @tr("Sign in to Steam in a browser"); clicked => { Store.steam-signin(); } }
                         }
-                        Text { horizontal-stretch: 1; text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Store never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
+                        Text { horizontal-stretch: 1; text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
                     }
                 }
                 if Store.steam-state == 3 : HorizontalLayout {
@@ -876,7 +876,7 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 4 && (Store.gog-available) : SettingsCard {
                 title: @tr("GOG");
                 Text {
-                    text: Store.gog-signed-in ? @tr("Signed in. Crumpet Store knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 1 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : SettingsWords.gog;
+                    text: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : Store.gog-state == 1 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : SettingsWords.gog;
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
@@ -1204,7 +1204,7 @@ export component SettingsCards inherits Rectangle {
                     toggled(on) => { Store.set-pin-for-installs(on); }
                 }
                 Text {
-                    text: @tr("Crumpet Store goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all.");
+                    text: @tr("Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all.");
                     color: Theme.text-dim;
                     font-size: Theme.text-small;
                     wrap: word-wrap;
@@ -1227,7 +1227,7 @@ export component SettingsCards inherits Rectangle {
                 }
                 VerticalLayout {
                     spacing: 6px;
-                    Text { text: @tr("Look for updates while Crumpet Store stays open"); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                    Text { text: @tr("Look for updates while Crumpet Market stays open"); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
                     ChipRow {
                         height: 36px;
                         under: Theme.surface;
@@ -1262,7 +1262,7 @@ export component SettingsCards inherits Rectangle {
                     }
                 }
                 if Store.tray-available : ToggleRow {
-                    title: @tr("Keep Crumpet Store in the system tray when its window is closed");
+                    title: @tr("Keep Crumpet Market in the system tray when its window is closed");
                     about: SettingsWords.tray;
                     checked: Store.close-to-tray;
                     toggled(on) => { Store.set-close-to-tray(on); }
@@ -1277,7 +1277,7 @@ export component SettingsCards inherits Rectangle {
                         alignment: center;
                         horizontal-stretch: 1;
                         Text {
-                            text: @tr("Crumpet Store {0} is available. You have {1}.", Store.store-update, Store.app-version);
+                            text: @tr("Crumpet Market {0} is available. You have {1}.", Store.store-update, Store.app-version);
                             color: Theme.accent;
                             font-size: Theme.text-label;
                             font-weight: 600;
@@ -1293,10 +1293,10 @@ export component SettingsCards inherits Rectangle {
                 }
                 if Store.store-update == "" : HorizontalLayout {
                     alignment: start;
-                    Button { text: @tr("Check for a newer Crumpet Store"); primary: false; clicked => { Store.check-store-update(); } }
+                    Button { text: @tr("Check for a newer Crumpet Market"); primary: false; clicked => { Store.check-store-update(); } }
                 }
                 Text {
-                    text: @tr("Crumpet Store {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device.", Store.app-version);
+                    text: @tr("Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device.", Store.app-version);
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
@@ -1308,7 +1308,7 @@ export component SettingsCards inherits Rectangle {
                     wrap: word-wrap;
                 }
                 Text {
-                    text: @tr("Crumpet Store is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners.");
+                    text: @tr("Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners.");
                     color: Theme.text-dim;
                     font-size: Theme.text-small;
                     wrap: word-wrap;
@@ -1333,7 +1333,7 @@ export component SettingsCards inherits Rectangle {
                     wrap: word-wrap;
                 }
                 Text {
-                    text: @tr("Apps come from the sources listed above and are not reviewed by Crumpet Store. Install software you trust. Made with Slint.");
+                    text: @tr("Apps come from the sources listed above and are not reviewed by Crumpet Market. Install software you trust. Made with Slint.");
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
@@ -1426,13 +1426,13 @@ export component SettingsCards inherits Rectangle {
                     Text { width: compact ? 110px : 190px; text: room.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
                     Text { horizontal-stretch: 1; text: room.value; color: Theme.text-dim; font-size: Theme.text-body; wrap: char-wrap; }
                 }
-                if Store.storage-apps.length > 0 : Text { text: @tr("The largest apps Crumpet Store placed"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
+                if Store.storage-apps.length > 0 : Text { text: @tr("The largest apps Crumpet Market placed"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
                 for one in Store.storage-apps : HorizontalLayout {
                     spacing: 12px;
                     Text { width: compact ? 110px : 190px; text: one.name; color: Theme.text; font-size: Theme.text-body; overflow: elide; }
                     Text { horizontal-stretch: 1; text: one.value; color: Theme.text-dim; font-size: Theme.text-body; }
                 }
-                if Store.storage-measured && Store.storage-rooms.length == 0 : Text { text: @tr("Nothing of Crumpet Store's takes any room yet."); color: Theme.text-dim; font-size: Theme.text-body; }
+                if Store.storage-measured && Store.storage-rooms.length == 0 : Text { text: @tr("Nothing of Crumpet Market's takes any room yet."); color: Theme.text-dim; font-size: Theme.text-body; }
                 if Store.storage-left != "" : Text { text: Store.storage-left; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
                 HorizontalLayout {
                     spacing: 8px;
@@ -1441,7 +1441,7 @@ export component SettingsCards inherits Rectangle {
                         text: Store.storage-measuring ? @tr("Measuring…") : Store.storage-measured ? @tr("Measure again") : @tr("See what takes room");
                         primary: false;
                         enabled: !Store.storage-measuring;
-                        accessible-label: @tr("Measure what Crumpet Store's files take up");
+                        accessible-label: @tr("Measure what Crumpet Market's files take up");
                         clicked => { Store.measure-storage(); }
                     }
                     // Asked twice: these are files in the person's own folder.
@@ -1481,7 +1481,7 @@ export component SettingsCards inherits Rectangle {
                     Button { text: @tr("Stop"); primary: false; accessible-label: @tr("Stop keeping your list in that folder"); clicked => { Store.set-sync-folder(""); } }
                 }
                 if Store.sync-folder != "" && Store.sync-problem : Text {
-                    text: @tr("Crumpet Store cannot write to that folder just now. Your list will be written there again when the folder is back.");
+                    text: @tr("Crumpet Market cannot write to that folder just now. Your list will be written there again when the folder is back.");
                     color: Theme.warn;
                     font-size: Theme.text-small;
                     wrap: word-wrap;

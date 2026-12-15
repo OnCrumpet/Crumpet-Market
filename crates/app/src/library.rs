@@ -87,7 +87,7 @@ impl App {
                     }
                 }
                 app.give_web_apps_their_own_windows();
-                // On Android: an app Crumpet Store installed that has since been removed (from
+                // On Android: an app Crumpet Market installed that has since been removed (from
                 // Android's own settings, say) leaves the library.
                 #[cfg(target_os = "android")]
                 let gone: Vec<String> = app
@@ -682,7 +682,7 @@ impl App {
                             Error::Parse(_) => "an answer that could not be read".to_string(), // (not shown)
                             _ => "something else".to_string(),                           // (not shown)
                         };
-                        eprintln!("crumpet-store: GOG did not say how long a game was played: {why}");
+                        eprintln!("crumpet-market: GOG did not say how long a game was played: {why}");
                         app.store_played.lock().unwrap().remove(&key);
                     }
                 }
@@ -736,7 +736,7 @@ impl App {
 
     /// "3 h 20 min played  ·  Last played yesterday": how long something was played
     /// and when last. The longer of what its store says (Steam's own files, GOG's
-    /// answer) and what was counted here when it was started from Crumpet Store; nothing
+    /// answer) and what was counted here when it was started from Crumpet Market; nothing
     /// where neither knows of any.
     pub(crate) fn played_text(&self, id: &str) -> SharedString {
         let (played, last_played) = self.played_and_last(id);
@@ -803,7 +803,7 @@ impl App {
     }
 
     /// What the favourites cost now, on their tiles; and the person told of those
-    /// newly on sale: as a notice from the system while Crumpet Store is in the tray, else
+    /// newly on sale: as a notice from the system while Crumpet Market is in the tray, else
     /// on screen.
     pub fn show_prices(
         &self,
@@ -829,7 +829,7 @@ impl App {
             ),
         };
         if self.in_tray.load(Ordering::SeqCst) {
-            (self.notifier)("Crumpet Store", &crate::i18n::tr(&said));
+            (self.notifier)("Crumpet Market", &crate::i18n::tr(&said));
         } else {
             self.toast(ui, &said, false);
         }
@@ -866,7 +866,7 @@ impl App {
     }
 
     /// "Continue playing": the person's games, by when they were last played, newest
-    /// first: those in the library (Crumpet Store's own count, and what their store says) and
+    /// first: those in the library (Crumpet Market's own count, and what their store says) and
     /// those the Steam app installed (what Steam says). Each says how long it was
     /// played and when, and opens its page, where Open starts it. Nothing when no game
     /// has been played that anyone knows of.
@@ -1014,7 +1014,7 @@ impl App {
             }
         }
         for favourite in &state.favourites {
-            // Crumpet Store itself is on this device: it is what is showing this.
+            // Crumpet Market itself is on this device: it is what is showing this.
             let Some(id) = AppId::parse(&favourite.id)
                 .filter(|id| here.contains(&id.source) && !crumpet_fetch::model::is_itself(id))
             else {
@@ -1118,10 +1118,10 @@ impl App {
     }
 
     /// Apps the person has that Home's "Side by side" could start from, the likeliest
-    /// first: what Crumpet Store installed, then what came from another store (Flathub, a
+    /// first: what Crumpet Market installed, then what came from another store (Flathub, a
     /// Snap), then the system's own packages, which are as often parts of the desktop
     /// as apps anyone chose. Within each, a different one first each day, so the
-    /// table is not always about the same app. Crumpet Store itself is not one.
+    /// table is not always about the same app. Crumpet Market itself is not one.
     fn side_by_side_seeds(&self) -> Vec<(AppId, String)> {
         let state = self.state();
         let elsewhere = self.elsewhere.read().unwrap().apps.clone();
@@ -1254,7 +1254,7 @@ impl App {
             .sort_by_key(|(id, _)| std::cmp::Reverse(played.get(&id.to_string().to_lowercase()).map_or(0, |p| p.last)));
         games.truncate(ASKED);
         // And what the person installed from a code host, newest installed first: its
-        // makers' release notes are their news. Not Crumpet Store itself, whose own news is
+        // makers' release notes are their news. Not Crumpet Market itself, whose own news is
         // its update.
         let mut projects: Vec<&crate::state::InstalledApp> = state
             .library
@@ -1564,7 +1564,7 @@ impl App {
         })
     }
 
-    /// Measure Home's "Room on this device": the room left on the disk Crumpet Store keeps
+    /// Measure Home's "Room on this device": the room left on the disk Crumpet Market keeps
     /// its files on, and what each of the person's apps takes of its own (see
     /// `crate::room`). Again only when more of what is installed is known;
     /// reading folders takes a moment, so off the event loop.
@@ -1801,7 +1801,7 @@ impl App {
                 }
                 app.show_brought(ui, found.favourites);
                 // Noted only once they are among the favourites: a game noted and then
-                // not kept (Crumpet Store closed meanwhile) would never be brought.
+                // not kept (Crumpet Market closed meanwhile) would never be brought.
                 crumpet_fetch_accounts::wishlist::note(&list, &found.seen, &seen);
             },
         );
@@ -1832,7 +1832,7 @@ impl App {
         *self.prices_asked.lock().unwrap() = None;
         self.check_prices();
         if self.in_tray.load(Ordering::SeqCst) {
-            (self.notifier)("Crumpet Store", &crate::i18n::tr(&said));
+            (self.notifier)("Crumpet Market", &crate::i18n::tr(&said));
         } else {
             self.toast(ui, &said, false);
         }
@@ -1882,7 +1882,7 @@ impl App {
                             Error::Parse(_) => "an answer that could not be read".to_string(), // (not shown)
                             _ => "something else".to_string(),                           // (not shown)
                         };
-                        eprintln!("crumpet-store: GOG did not say what is on the wishlist: {why}");
+                        eprintln!("crumpet-market: GOG did not say what is on the wishlist: {why}");
                     }
                 }
             },
@@ -1891,7 +1891,7 @@ impl App {
 
     pub fn remove_from_library(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         if crate::updates::is_own(self.store_app.as_ref(), id) {
-            self.toast(ui, "That is Crumpet Store itself, which you are using. To remove it, delete its file.", true);
+            self.toast(ui, "That is Crumpet Market itself, which you are using. To remove it, delete its file.", true);
             return;
         }
         if self.needs_pin_to_install(&format!("remove:{id}")) {
@@ -2038,7 +2038,7 @@ impl App {
                 } else if silent > 0 {
                     app.toast(
                         ui,
-                        "The AppImages on this computer do not say where their updates come from, so Crumpet Store cannot look after them.",
+                        "The AppImages on this computer do not say where their updates come from, so Crumpet Market cannot look after them.",
                         false,
                     );
                 } else {

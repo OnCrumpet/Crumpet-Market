@@ -80,12 +80,12 @@ jobs:
       # while a release was being made.
       - name: macOS disk image
         if: runner.os == 'macOS'
-        run: sh packaging/macos/build-dmg.sh target/debug/crumpet-store 0.0.0 THIRD-PARTY-NOTICES.md "$RUNNER_TEMP/crumpet-store-ci.dmg"
+        run: sh packaging/macos/build-dmg.sh target/debug/crumpet-market 0.0.0 THIRD-PARTY-NOTICES.md "$RUNNER_TEMP/crumpet-market-ci.dmg"
       # A screen reader can find the app's buttons by their names (see the script).
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y at-spi2-core python3-gi gir1.2-atspi-2.0 dbus
-          cargo build -p crumpet-store
+          cargo build -p crumpet-market
           scripts/screen-reader.sh
         env:
           PYTHON: /usr/bin/python3
@@ -137,7 +137,7 @@ jobs:
       - run: cargo apk build --lib
         working-directory: crates/app
 
-  # Every dependency's licence can be combined with Crumpet Store's, none has a known security
+  # Every dependency's licence can be combined with Crumpet Market's, none has a known security
   # problem, and all come from crates.io (and Crumpet Fetch from its repository). The rules
   # are in deny.toml.
   dependencies:

@@ -1,10 +1,10 @@
-# Crumpet Store on Android
+# Crumpet Market on Android
 
 One package serves phones, tablets and TVs with a 64-bit ARM processor. It is the
 same Rust program as on a desktop, running inside a single Android activity, with the
 phone layout on a phone and the TV layout on a TV.
 
-Crumpet Store is a new app on Android (`io.github.oncrumpet.store`), installed beside
+Crumpet Market is a new app on Android (`io.github.oncrumpet.market`), installed beside
 Bilby, as it was called until 0.5.2, where that is there. Nothing comes across from
 Bilby: the library, the favourites and the settings start empty, and a sign-in is made
 again. (On a computer Bilby's folders are moved; Android keeps each app's files from
@@ -15,7 +15,7 @@ every other app.)
 | | State |
 |---|---|
 | Starting, searching, opening an app's page | Run for real in an Android 14 emulator |
-| F-Droid and Google Play as sources | Shown. Google Play is handed over to; Crumpet Store does not search it |
+| F-Droid and Google Play as sources | Shown. Google Play is handed over to; Crumpet Market does not search it |
 | Opening a link or another store's page | Through Android's own "view" request (`crates/app/src/android.rs`) |
 | Installing a downloaded `.apk` | Through Android's own installer, which asks the person each time. Run for real in an Android 14 emulator (an F-Droid app, start to "Installed") |
 | A real phone or an Android TV | Not tried |
@@ -62,11 +62,11 @@ committed so that building needs no Java. After changing the source, rebuild it 
 ## How it differs from the desktop program
 
 - The entry point is `android_main` in `crates/app/src/lib.rs`, not `main.rs`. It
-  names the folders Crumpet Store may use (the app's own storage) and builds the same
+  names the folders Crumpet Market may use (the app's own storage) and builds the same
   `Options` the desktop program does. **It is only compiled for Android**, so a
   change to `Options` or `Dirs` that compiles on a desktop can still break it; CI
   builds the Android library on every push to catch that.
-- There is no sign-in window, no system tray, and none of Crumpet Store's own torrent
+- There is no sign-in window, no system tray, and none of Crumpet Market's own torrent
   client. (The `crumpet-fetch` command is Crumpet Fetch's, and is not released for
   Android.)
 - There is no system keyring of the kind a desktop has: sign-ins are kept in the

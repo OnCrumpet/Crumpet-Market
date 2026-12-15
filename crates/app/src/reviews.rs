@@ -46,7 +46,7 @@ impl App {
                     },
                     // What a person wrote is shown as they wrote it. Only a
                     // store's own verdict in place of a title ("Recommended",
-                    // which comes without stars) is Crumpet Store's to translate: a
+                    // which comes without stars) is Crumpet Market's to translate: a
                     // title that began with "New" came out half translated.
                     title: match r.stars {
                         0 => l(r.title.as_str()),
@@ -332,9 +332,9 @@ impl App {
         ); // (not shown)
         store.set_review_titled(chosen.iter().any(|place| place.from_here || place.id == "gog")); // (not shown)
                                                                                                   // Named for where it goes, when it goes to one store's own pages: it is a
-                                                                                                  // post there, under the person's account, not something kept by Crumpet Store.
+                                                                                                  // post there, under the person's account, not something kept by Crumpet Market.
         let button = match chosen.as_slice() {
-            // One place, and Crumpet Store posts it there itself.
+            // One place, and Crumpet Market posts it there itself.
             [one] if one.account || one.from_here => i18n::tr(&format!("Post to {}", one.name)),
             // One place that takes a review only in its own box: the button says
             // that it opens that place, not that it posts.

@@ -703,7 +703,7 @@ pub(crate) const SITE_ICON: &str = "site:";
 
 /// Stands for "ask the project itself for its logo" (a GitHub project's README).
 pub(crate) const PROJECT_LOGO: &str = "project:";
-/// The same for a maker's website Crumpet Store lists (debian.org): its picture is
+/// The same for a maker's website Crumpet Market lists (debian.org): its picture is
 /// that site's own.
 pub(crate) const MAKER_SITE: &str = "maker:"; // (not shown)
 
@@ -751,7 +751,7 @@ impl App {
                         return None;
                     }
                     looks.insert(id.clone(), None);
-                    // A pick from Crumpet Store's own list knows only its name and words; its
+                    // A pick from Crumpet Market's own list knows only its name and words; its
                     // source is asked for the rest (what it costs, what people think).
                     // ("Free" is said of such a pick before its source is asked.)
                     let bare = card.rating.is_empty() && card.headline.is_empty();
@@ -817,7 +817,7 @@ impl App {
     /// notes (the GitHub release's text, the Mac App Store's "what's new"), and a
     /// picture, as a pick has. Asked for once for each app; nothing is said where the
     /// source has neither. [Flathub's release notes are not read: its listing gives
-    /// none to Crumpet Store today.]
+    /// none to Crumpet Market today.]
     fn load_update_look(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let big = store.get_sections().iter().find(|row| row.look == 2).and_then(|row| row.apps.row_data(0));
@@ -986,7 +986,7 @@ impl App {
                     // No address yet. A logo found on an earlier visit is used; otherwise
                     // the question stays open, because the address may still arrive.
                     // A website's picture comes from the site itself: only for one
-                    // Crumpet Store lists, or one on a page the person has before them. Not
+                    // Crumpet Market lists, or one on a page the person has before them. Not
                     // for an address typed into a search: the site would learn of it.
                     None if id.source == SourceKind::Web => {
                         let before_them = seen.contains(&id.to_string()) || on_a_page.contains(&id.to_string());
@@ -994,7 +994,7 @@ impl App {
                             wanted.push((own, id.clone(), Some(SITE_ICON.to_string())));
                         }
                     }
-                    // A maker's website on Crumpet Store's list, without a picture of
+                    // A maker's website on Crumpet Market's list, without a picture of
                     // its own in its recipe: the site's.
                     None if id.source == SourceKind::Recipe
                         && crumpet_fetch::icons::cached(&icons, &own).is_none()

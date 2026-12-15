@@ -89,7 +89,7 @@ impl App {
                 let mut waiting = gog_played::waiting(&file);
                 gog_played::note(&mut waiting, session.clone());
                 if let Err(e) = gog_played::keep_waiting(&file, &waiting) {
-                    eprintln!("crumpet-store: how long a GOG game was played could not be written down: {e}");
+                    eprintln!("crumpet-market: how long a GOG game was played could not be written down: {e}");
                 }
             }
         }
@@ -151,7 +151,7 @@ impl App {
                         _ => "something else".to_string(),                                    // (not shown)
                     };
                     eprintln!(
-                        "crumpet-store: GOG was not told how long a game was played, and is told next time: {why}"
+                        "crumpet-market: GOG was not told how long a game was played, and is told next time: {why}"
                     );
                 } else if again {
                     // (After a failure, a game that ended meanwhile waits with the

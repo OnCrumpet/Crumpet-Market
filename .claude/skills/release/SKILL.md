@@ -1,11 +1,11 @@
 ---
 name: release
-description: Release a new version of Crumpet Store - the Crumpet Fetch tag it is built on, changelog, version, CI, the Release workflow, and checking what was published. Only when the maintainer asks for a release.
+description: Release a new version of Crumpet Market - the Crumpet Fetch tag it is built on, changelog, version, CI, the Release workflow, and checking what was published. Only when the maintainer asks for a release.
 disable-model-invocation: true
 argument-hint: "[version, like 0.1.41; default: the next patch version]"
 ---
 
-# Release Crumpet Store
+# Release Crumpet Market
 
 Version asked for: `$ARGUMENTS` (if empty, the patch version after the one in
 `Cargo.toml`).
@@ -35,7 +35,7 @@ new version. So stop and say so at the first step that fails; never retry by del
    files, and any lines still under "Unreleased") under a new heading
    `## X.Y.Z (YYYY-MM-DD)` in `CHANGELOG.md` and removes the files, leaving the
    folder's README. Then read the new section: put related lines together, and compare
-   with `git log <last tag>..HEAD`, adding anything a person using Crumpet Store would
+   with `git log <last tag>..HEAD`, adding anything a person using Crumpet Market would
    notice that is missing, a newer Fetch among them where it changes what they see.
    This section becomes the release's notes.
 4. **Version.** Change `version` under `[workspace.package]` in `Cargo.toml`, then

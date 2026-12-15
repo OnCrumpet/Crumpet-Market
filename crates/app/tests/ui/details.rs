@@ -412,7 +412,7 @@ fn an_installs_log_is_on_the_apps_page_folded_away_until_asked_for() {
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     // It says what was fetched, from where, how it was checked and how it ended.
     let log = s.store().get_install_log().to_string();
-    assert!(log.starts_with("Tidewave · RPM package · x86_64\ngithub:tidewave/tidewave\nCrumpet Store "), "{log}");
+    assert!(log.starts_with("Tidewave · RPM package · x86_64\ngithub:tidewave/tidewave\nCrumpet Market "), "{log}");
     assert!(log.contains("\nFetching https://") && log.contains("SHA-256") && log.contains("\nDone: "), "{log}");
     // Not shown until asked for, under Manage.
     assert!(!s.store().get_log_open());
@@ -465,7 +465,7 @@ fn the_first_install_from_a_source_nobody_checks_is_explained_once() {
 
 #[test]
 fn an_apps_page_says_what_its_source_does_to_keep_the_person_safe() {
-    use crumpet_store::SafetyFact;
+    use crumpet_market::SafetyFact;
     let s = start("linux-x64-arch", Shell::Desktop);
     s.app.open(&s.ui, "github:tidewave/tidewave");
     let facts: Vec<SafetyFact> = s.store().get_safety().iter().collect();
@@ -474,7 +474,7 @@ fn an_apps_page_says_what_its_source_does_to_keep_the_person_safe() {
     assert_eq!((facts[0].mark, facts[0].text.as_str()), (2, "GitHub has no review process. Anyone can publish there."));
     assert_eq!(
         (facts[2].mark, facts[2].text.as_str()),
-        (0, "Crumpet Store checks that the download is the genuine file.")
+        (0, "Crumpet Market checks that the download is the genuine file.")
     );
     // The verdict is in view in a few words; the facts are one press below it.
     let verdict: Vec<(i32, String)> = s.store().get_verdict().iter().map(|b| (b.mark, b.text.to_string())).collect();
@@ -500,7 +500,7 @@ fn an_apps_page_says_what_its_source_does_to_keep_the_person_safe() {
     s.store().invoke_search("relay".into());
     let lead = s.store().get_results().iter().find(|card| card.more_sources >= 1).expect("relay has two sources");
     s.app.open(&s.ui, &lead.id);
-    let others: Vec<crumpet_store::SourceSafety> = s.store().get_other_sources().iter().collect();
+    let others: Vec<crumpet_market::SourceSafety> = s.store().get_other_sources().iter().collect();
     assert_eq!(others.len(), s.store().get_app_sources().row_count() - 1);
     assert_eq!(others[0].facts.row_count(), 5);
     assert!(!s.has("Use this source"));
@@ -518,20 +518,21 @@ fn the_safety_lines_follow_the_file_and_the_source_is_a_press_away() {
     let s = start_with("linux-x64-fedora", Shell::Desktop, unwarned);
     s.app.open(&s.ui, "github:tidewave/tidewave");
     assert_eq!(s.option_labels(), ["RPM package · x86_64", "AppImage · x86_64", "Portable archive · x86_64"]);
-    let said =
-        |facts: slint::ModelRc<crumpet_store::SafetyFact>| facts.iter().map(|f| f.text.to_string()).collect::<Vec<_>>();
+    let said = |facts: slint::ModelRc<crumpet_market::SafetyFact>| {
+        facts.iter().map(|f| f.text.to_string()).collect::<Vec<_>>()
+    };
     // The page speaks of the file its button installs: a package for the system.
     let page = said(s.store().get_safety());
     assert!(page[3].starts_with("Not sandboxed. Installing it needs administrator rights"), "{page:?}");
     // Each other file says only what would be different for it.
-    let options: Vec<crumpet_store::OptionRow> = s.store().get_options().iter().collect();
+    let options: Vec<crumpet_market::OptionRow> = s.store().get_options().iter().collect();
     assert!(said(options[0].safety.clone()).is_empty());
     assert_eq!(said(options[1].safety.clone()), ["Not sandboxed. It can access your files and anything else you can."]);
     assert_eq!(
         said(options[2].safety.clone()),
         [
             "Not sandboxed. It can access your files and anything else you can.",
-            "Crumpet Store downloads new versions. You unpack and run them yourself."
+            "Crumpet Market downloads new versions. You unpack and run them yourself."
         ]
     );
 
@@ -569,11 +570,11 @@ fn an_apps_page_says_whether_it_is_looked_after_and_keeps_the_fine_print_a_press
         s.store().get_technical().iter().map(|d| (d.name.to_string(), d.value.to_string(), d.copy)).collect();
     assert!(rows.contains(&("Exact licence".to_string(), "GPL-3.0-or-later".to_string(), false)), "{rows:?}");
     assert!(rows.contains(&(
-        "Known to Crumpet Store as".to_string(),
+        "Known to Crumpet Market as".to_string(),
         "flathub:io.quillpad.Quillpad".to_string(),
         true
     )));
-    assert!(s.has("Copy Known to Crumpet Store as"));
+    assert!(s.has("Copy Known to Crumpet Market as"));
     // A file with a published checksum shows it, to be copied.
     s.app.open(&s.ui, "github:tidewave/tidewave");
     let checksum = s.store().get_technical().iter().find(|d| d.name == "Checksum (SHA-256)").expect("a checksum");
@@ -588,7 +589,7 @@ fn an_apps_page_lists_similar_apps_to_weigh_against_it() {
         let similar: Vec<String> = s.store().get_similar().iter().map(|card| card.name.to_string()).collect();
         assert_eq!(similar, ["Sundial"], "{shell:?}: what Flathub files under the same kind");
         // This app first, then the other, by the same few facts.
-        let weighed: Vec<crumpet_store::Weighed> = s.store().get_weighed().iter().collect();
+        let weighed: Vec<crumpet_market::Weighed> = s.store().get_weighed().iter().collect();
         assert_eq!((weighed[0].name.as_str(), weighed[1].name.as_str()), ("Quillpad", "Sundial"));
         assert_eq!((weighed[1].licence.as_str(), weighed[1].price.as_str()), ("Open source", "Free"));
         assert_eq!(weighed[1].safety, "Reviewed by Flathub, Sandboxed");
@@ -725,7 +726,7 @@ fn a_game_blocked_here_leads_with_the_block() {
 
     // Its tile: the warning, and no button to install it from the list.
     card.name = "Blockedgame".into();
-    let section = crumpet_store::Section {
+    let section = crumpet_market::Section {
         title: "Test".into(),
         apps: slint::ModelRc::new(slint::VecModel::from(vec![card])),
         ..Default::default()
@@ -865,7 +866,7 @@ fn an_apps_page_has_its_sources_one_button_three_checks_and_tabs() {
         s.app.search(&s.ui, "relay");
         let lead = s.store().get_results().iter().find(|card| card.more_sources >= 1).expect("relay has two sources");
         s.app.open(&s.ui, &lead.id);
-        let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_tabs().iter().collect();
+        let tabs: Vec<crumpet_market::SourceTab> = s.store().get_source_tabs().iter().collect();
         assert_eq!(tabs.len(), 2, "{shell:?}");
         let (on, other) = if tabs[0].on { (&tabs[0], &tabs[1]) } else { (&tabs[1], &tabs[0]) };
         assert!(s.has(&format!("Installing from {}", on.label)), "{shell:?}");
@@ -914,7 +915,7 @@ fn a_page_opens_on_a_source_that_installs_here() {
         crumpet_fetch::merge::remember([&windows, &here]);
         s.app.open(&s.ui, "github:openfern/fern-launcher");
         assert_eq!(s.store().get_app().id, "github:glacier-tools/glacier", "{shell:?}: on to the one that installs");
-        let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_tabs().iter().collect();
+        let tabs: Vec<crumpet_market::SourceTab> = s.store().get_source_tabs().iter().collect();
         let ids: Vec<&str> = tabs.iter().map(|tab| tab.id.as_str()).collect();
         assert_eq!(
             ids,
@@ -1171,7 +1172,7 @@ fn a_paid_games_prices_tab_compares_stores_only() {
         assert!(s.store().get_price_ask_key(), "{shell:?}: without a key, a word on what one adds");
         let found = Meta { prices: Some(prices.clone()), ..Meta::default() };
         s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
-        let rows: Vec<crumpet_store::PriceRow> = s.store().get_price_rows().iter().collect();
+        let rows: Vec<crumpet_market::PriceRow> = s.store().get_price_rows().iter().collect();
         let shop = rows.iter().find(|row| row.store == "Made-up Shop").expect("IsThereAnyDeal's row");
         assert_eq!((shop.price.as_str(), shop.was.as_str()), ("$9.99", "$19.99"));
         assert_eq!(shop.note, "Lowest there: $7.99");

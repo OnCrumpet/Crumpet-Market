@@ -3,4 +3,4 @@
   says so where its content would be: until when, and "Sign in to GitHub" where
   that raises the limit. It goes by itself when the time is up, and what came up
   short is asked for again.
-- Crumpet Store asks GitHub once at start, not twice, without a sign-in.
+- Crumpet Market asks GitHub once at start, not twice, without a sign-in.

@@ -1,6 +1,6 @@
 //! What draws the window, and whether it has a graphics card to do it with.
 //!
-//! Crumpet Store is drawn by Skia, which uses the graphics card where it can and
+//! Crumpet Market is drawn by Skia, which uses the graphics card where it can and
 //! otherwise draws everything itself, on the processor. On a small TV box or in a
 //! virtual machine that second way is many times slower, and a page that glides on
 //! one device stutters on another with nothing to say why. So what was chosen is
@@ -86,7 +86,7 @@ fn has_graphics_device() -> bool {
 impl App {
     /// Say what is drawing the window, and leave out what it cannot do smoothly.
     pub(crate) fn show_drawing(&self, ui: &AppWindow, drawing: &Drawing) {
-        eprintln!("crumpet-store: drawn with {}", drawing.says);
+        eprintln!("crumpet-market: drawn with {}", drawing.says);
         // `CRUMPET_PLAIN` tries the plain look on a machine that has a graphics card.
         let slow = drawing.slow || std::env::var_os("CRUMPET_PLAIN").is_some(); // (not shown)
         self.slow_drawing.store(slow, Ordering::SeqCst);

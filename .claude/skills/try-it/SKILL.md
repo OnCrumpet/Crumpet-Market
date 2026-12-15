@@ -1,6 +1,6 @@
 ---
 name: try-it
-description: Run the real Crumpet Store app without a display and look at what it shows - to check a change to the interface, reproduce a report, or make a screenshot. Use after any change that can be seen or pressed.
+description: Run the real Crumpet Market app without a display and look at what it shows - to check a change to the interface, reproduce a report, or make a screenshot. Use after any change that can be seen or pressed.
 ---
 
 # Try it in the real app
@@ -10,16 +10,16 @@ Tests press buttons by name; they do not show that a page looks right. Use
 throw-away home, so nothing touches real settings or installs.
 
 ```sh
-cargo build -p crumpet-store
-scripts/try.sh <out.png> [options for crumpet-store]
+cargo build -p crumpet-market
+scripts/try.sh <out.png> [options for crumpet-market]
 ```
 
 Put the picture in the scratch folder, then **read the picture** and the `.txt`
 report written beside it (what was on screen, as `key=value` lines).
 
-It runs `target/debug/crumpet-store`. `CRUMPET_STORE=path/to/crumpet-store` in the
+It runs `target/debug/crumpet-market`. `CRUMPET_STORE=path/to/crumpet-market` in the
 environment runs another build (a release build, say); `scripts/screen-reader.sh`
-takes the same. The throw-away home is `${TMPDIR:-/tmp}/crumpet-store-try`, kept
+takes the same. The throw-away home is `${TMPDIR:-/tmp}/crumpet-market-try`, kept
 between runs: remove it to start clean.
 
 ## Useful options

@@ -7,7 +7,7 @@
   against the fill, and a long line ("Your system asks for your password…") goes
   onto a second line rather than being cut.
 - "Download checked" is said only where something from that source installs here,
-  and for Steam it says that Steam checks what it downloads (Crumpet Store
+  and for Steam it says that Steam checks what it downloads (Crumpet Market
   downloads nothing itself there).
 - Steam is rated in its own terms in the full-screen review reader, search rows,
   compare and a page's figures too ("87% · 1.0M reviews"), never in stars.

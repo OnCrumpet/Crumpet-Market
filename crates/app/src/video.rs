@@ -146,7 +146,7 @@ fn pictures(
     cisco: &Path,
 ) -> Result<(), String> {
     let track = hls::track(&fetch(http, folder, &list.init, stop)?)
-        .ok_or("its video is of a kind Crumpet Store cannot read")?;
+        .ok_or("its video is of a kind Crumpet Market cannot read")?;
     let read = pieces.into_iter().map(|bytes| {
         bytes.map(|bytes| {
             let samples = hls::samples(&track, &bytes);
@@ -169,7 +169,7 @@ fn decode(
 ) -> Result<(), String> {
     use openh264::formats::YUVSource;
     let Codec::H264 { sets, length_size, .. } = &track.codec else {
-        return Err("its video is of a kind Crumpet Store cannot decode".to_string());
+        return Err("its video is of a kind Crumpet Market cannot decode".to_string());
     };
     // The decoder is left to hold pictures back until their turn: a stream stores some
     // of them ahead of when they are shown, and one made to give up each picture at
@@ -235,9 +235,9 @@ fn sound(
     use symphonia_core::packet::PacketRef;
     use symphonia_core::units::{Duration as Ticks, Timestamp};
     let track = hls::track(&fetch(http, folder, &list.init, stop)?)
-        .ok_or("its sound is of a kind Crumpet Store cannot read")?;
+        .ok_or("its sound is of a kind Crumpet Market cannot read")?;
     let Codec::Aac { config, .. } = &track.codec else {
-        return Err("its sound is of a kind Crumpet Store cannot decode".to_string());
+        return Err("its sound is of a kind Crumpet Market cannot decode".to_string());
     };
     let mut settings = AudioCodecParameters::new();
     settings.for_codec(CODEC_ID_AAC).with_extra_data(config.clone().into_boxed_slice());
@@ -324,7 +324,7 @@ impl App {
             let outcome = (|| -> Result<(), String> {
                 if whole {
                     let file = fetch(http.as_ref(), &folder, &list, &stop_too)?;
-                    let clip = hls::clip(&file).ok_or("its video is of a kind Crumpet Store cannot read")?;
+                    let clip = hls::clip(&file).ok_or("its video is of a kind Crumpet Market cannot read")?;
                     length_too.store((clip.length() * 1000.0) as u64, Ordering::SeqCst);
                     // From the last whole picture at or before the moment asked for.
                     let (first, starts) = clip.start_at(from.as_secs_f32());
@@ -342,10 +342,10 @@ impl App {
                 }
                 let text = http.get(&list).map_err(|e| e.to_string())?;
                 let master = hls::master(&text, &list);
-                let size = hls::pick(&master.variants, view).ok_or("it is not a stream Crumpet Store can play")?;
+                let size = hls::pick(&master.variants, view).ok_or("it is not a stream Crumpet Market can play")?;
                 let read = |url: &str| -> Result<hls::Playlist, String> {
                     let text = http.get(url).map_err(|e| e.to_string())?;
-                    hls::playlist(&text, url).ok_or_else(|| "it is not a stream Crumpet Store can play".to_string())
+                    hls::playlist(&text, url).ok_or_else(|| "it is not a stream Crumpet Market can play".to_string())
                 };
                 let seen = read(&size.url)?;
                 length_too.store((seen.length() * 1000.0) as u64, Ordering::SeqCst);

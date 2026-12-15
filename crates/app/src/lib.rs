@@ -209,7 +209,7 @@ pub struct App {
     /// Running on the device it describes, not showing a preview of another: then the
     /// system's own language is the one to follow.
     real_device: bool,
-    /// The system asks for less motion (read once, as Crumpet Store starts; never in a
+    /// The system asks for less motion (read once, as Crumpet Market starts; never in a
     /// preview of another device).
     system_motion: bool,
     /// What the device was found to be, before any choice of layout was applied.
@@ -234,7 +234,7 @@ pub struct App {
     /// is written over it, or the library, PIN and Family mode in it would be lost.
     state_unreadable: Option<String>,
     state: Mutex<State>,
-    /// The shared library as its file had it when Crumpet Store last read or wrote
+    /// The shared library as its file had it when Crumpet Market last read or wrote
     /// it. Whatever the file has that differs is another client's doing
     /// (`crumpet-fetch` installing or removing something), and is taken in, not
     /// written over. (Locked after `state`, wherever both are.)
@@ -529,7 +529,7 @@ pub struct App {
     /// of app it described, where either applies (see `Catalog::search`); and whether
     /// what was meant was put ahead of what the words found.
     search_said: Mutex<(Option<String>, Option<String>, bool)>,
-    /// A newer Crumpet Store is in place and the person has yet to be asked about
+    /// A newer Crumpet Market is in place and the person has yet to be asked about
     /// restarting into it (its version), or has said yes while something was still
     /// being installed: both wait until nothing is.
     restart_to_ask: Mutex<Option<String>>,
@@ -554,7 +554,7 @@ pub struct App {
     recipe_pieces: Mutex<Option<(String, Vec<String>)>>,
     /// The list of downloads is being looked at again in a moment.
     watching_downloads: std::sync::atomic::AtomicBool,
-    /// Crumpet Store's own torrent client, where it has one (not on Android).
+    /// Crumpet Market's own torrent client, where it has one (not on Android).
     torrents: Option<Arc<dyn crumpet_fetch::torrent::Client>>,
     /// AUR packages waiting to be updated one after another ("Update all").
     aur_queue: Mutex<VecDeque<String>>,
@@ -648,7 +648,7 @@ pub struct App {
 }
 
 /// The store's icon, written beside its app-menu entry.
-const ICON_PNG: &[u8] = include_bytes!("../../../packaging/crumpet-store.png");
+const ICON_PNG: &[u8] = include_bytes!("../../../packaging/crumpet-market.png");
 
 impl App {
     fn catalog(&self) -> Arc<Catalog> {
@@ -707,7 +707,7 @@ impl App {
     }
 
     /// Look at the shared library's file, and take in what another Crumpet client
-    /// wrote to it while Crumpet Store was open: an app `crumpet-fetch` installed is
+    /// wrote to it while Crumpet Market was open: an app `crumpet-fetch` installed is
     /// in the Library page without a restart, and one it removed is gone from it.
     /// Costs one look at the file's date where nothing changed.
     pub fn look_at_library(&self, ui: &AppWindow) {
@@ -809,7 +809,7 @@ impl App {
 
 pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // The window says which app it belongs to, by the name of the store's own menu
-    // entry: the desktop then gives it Crumpet Store's icon (in the title bar, the task bar
+    // entry: the desktop then gives it Crumpet Market's icon (in the title bar, the task bar
     // and the window switcher) where it would otherwise show a stand-in.
     #[cfg(target_os = "linux")]
     let _ = slint::set_xdg_app_id(crumpet_fetch_install::install::SELF_ID);
@@ -830,11 +830,11 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // strand where it was. Only for the person's own store on their own device: not a
     // preview, a test, or a run told where to keep its files.
     if real && options.dirs.is_none() && options.state_file.is_none() && Dirs::for_current_user().move_from_bilby() {
-        eprintln!("crumpet-store: moved Bilby's settings, library, cache and downloads to Crumpet's folders");
+        eprintln!("crumpet-market: moved Bilby's settings, library, cache and downloads to Crumpet's folders");
     }
     // An older copy, started from a shortcut that still points at it, hands over to
     // the newer one the store has since placed, so an update is never undone by the
-    // way Crumpet Store happens to be opened.
+    // way Crumpet Market happens to be opened.
     if real {
         if let Some(newer) = newer_own_copy(&options) {
             let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
@@ -843,7 +843,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     }
-    // One Crumpet Store at a time: with one already running (in the system tray, perhaps),
+    // One Crumpet Market at a time: with one already running (in the system tray, perhaps),
     // this start tells it what was asked for and leaves.
     let mut later_starts = None;
     if real && options.dirs.is_none() && options.state_file.is_none() {
@@ -880,7 +880,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             });
         });
     }
-    // Downloads that were going when Crumpet Store was last closed go on by themselves
+    // Downloads that were going when Crumpet Market was last closed go on by themselves
     // (see `own_torrent_client`): once they have had a moment to start, the
     // Library lists them. (Also when a picture of the window is being taken.)
     if !options.demo && options.platform.is_none() && !options.inline {
@@ -901,7 +901,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             Some(ui) => {
                 closing.toast(
                     &ui,
-                    "Something is still being installed. Close Crumpet Store when it has finished.",
+                    "Something is still being installed. Close Crumpet Market when it has finished.",
                     true,
                 );
                 slint::CloseRequestResponse::KeepWindowShown
@@ -982,7 +982,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         });
     }
 
-    // What `crumpet-fetch` does to the library while Crumpet Store is open is seen
+    // What `crumpet-fetch` does to the library while Crumpet Market is open is seen
     // within a few seconds: a look at one file's date each time.
     let looking = slint::Timer::default();
     {
@@ -1051,20 +1051,23 @@ fn android_main(android_app: slint::android::AndroidApp) {
         ..Default::default()
     };
     if let Err(e) = run(options) {
-        eprintln!("crumpet-store: {e}");
+        eprintln!("crumpet-market: {e}");
     }
 }
 
-/// The store's two files: its own settings (`store/settings.json` in Crumpet's settings
-/// folder) and the library every Crumpet client shares (`library.json` there). The demo
-/// catalog gets files of its own, so that fictional apps never mix with real ones. The
-/// one file both were before becomes the store's own, and opening it shares the
-/// library out. A settings file named on the command line has its library beside it.
+/// The store's two files: its own settings (`market/settings.json` in Crumpet's
+/// settings folder) and the library every Crumpet client shares (`library.json`
+/// there). As Crumpet Store (up to 0.9) it kept its settings in `store`: moved to
+/// `market` once, at the first start, before anything is opened. The demo catalog gets
+/// files of its own, so that fictional apps never mix with real ones. The one file
+/// both were before becomes the store's own, and opening it shares the library out.
+/// A settings file named on the command line has its library beside it.
 pub(crate) fn files_of(options: &Options, dirs: &Dirs) -> Files {
     match &options.state_file {
         Some(named) => Files::beside(named),
         None => {
-            let files = Files::of(&dirs.config, "store", options.demo);
+            Files::move_client(&dirs.config, "store", "market"); // (not shown)
+            let files = Files::of(&dirs.config, "market", options.demo); // (not shown)
             files.take_over_the_old_file(&dirs.config, options.demo);
             files
         }

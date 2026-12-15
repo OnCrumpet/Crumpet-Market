@@ -1,6 +1,6 @@
-- A website and an app Crumpet Store fetches from its makers' site say where they
+- A website and an app Crumpet Market fetches from its makers' site say where they
   come from by address, on their tiles and tabs ("From netflix.com", "discord.com");
-  its Safety tab says whether that address is one Crumpet Store's own list of sites
+  its Safety tab says whether that address is one Crumpet Market's own list of sites
   vouches for, or which addresses the app's recipe fetches it from. A file fetched
   from a website says from which, and an app's page links to the recipe it is
   fetched by, to read exactly what it does.

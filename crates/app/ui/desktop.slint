@@ -224,7 +224,9 @@ export component DesktopShell inherits Rectangle {
                         spacing: 10px;
                         alignment: start;
                         Image { width: 28px; height: 28px; source: @image-url("icons/logo.svg"); accessible-role: none; }
-                        Text { text: "Crumpet Store"; color: Theme.text; font-size: 16px; font-weight: 700; vertical-alignment: center; }
+                        // (The brand beside the logo is "Market" alone: inside the Market, the
+                        // rest goes without saying. Its whole name is what a screen reader says.)
+                        Text { text: "Market"; accessible-label: "Crumpet Market"; color: Theme.text; font-size: 16px; font-weight: 700; vertical-alignment: center; } // (not shown)
                     }
                     NavItem {
                         label: @tr("Discover");

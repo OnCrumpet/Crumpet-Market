@@ -61,7 +61,7 @@ log-open = the last install's log is read in the opened description
 settings-section = the list of sections on the left of Settings (`set-at`)
 system-from = the system's page is a tab of its own, "This TV"
 
-steam-key-state = a Steam Web API key is had in Crumpet Store's own sign-in window, which a TV does not use (it signs in by code or Crumpet Browser)
+steam-key-state = a Steam Web API key is had in Crumpet Market's own sign-in window, which a TV does not use (it signs in by code or Crumpet Browser)
 steam-key-note = the same
 steam-key-answer = the same
 updates-names = the TV's top bar says how many, "Library · 2 updates", and its library has each by name, with "Update apps" above them
@@ -71,7 +71,7 @@ home-ended = the band "You have reached the end" that closes the home page, a ro
 home-end-note = the same band's second line (the row's note)
 app-family = tv-choices: the rows "Other ways to use it", first under the tab Files and versions
 app-family-name = the heading of those rows
-review-by-verdict = set only where Crumpet Store posts to Steam itself, in its sign-in window, which a TV does not have: there the words are copied and Steam's own page, opened, asks whether it is recommended
+review-by-verdict = set only where Crumpet Market posts to Steam itself, in its sign-in window, which a TV does not have: there the words are copied and Steam's own page, opened, asks whether it is recommended
 browsers = not on a TV: websites open in Crumpet Browser there, under the shared contract with it, whatever a computer's choice of browser is
 web-browser = the same
 web-browser-window = the same

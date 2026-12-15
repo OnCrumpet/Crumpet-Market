@@ -5,7 +5,7 @@
 //! else that would cut it off: the system's own "Shut down" and "Restart", going to
 //! sleep after a while with nobody pressing anything, a laptop's lid being closed.
 //! For as long as something is being installed the system is asked to hold off, and
-//! says so itself to whoever asks it to shut down ("Crumpet Store is installing
+//! says so itself to whoever asks it to shut down ("Crumpet Market is installing
 //! updates").
 
 use std::process::{Child, Command, Stdio};
@@ -51,7 +51,7 @@ fn hold() -> Option<Child> {
         let mut command = Command::new("systemd-inhibit");
         command.args([
             "--what=shutdown:sleep:idle:handle-lid-switch",
-            "--who=Crumpet Store",
+            "--who=Crumpet Market",
             "--why=Installing updates",
             "--mode=block",
             "cat",

@@ -1,6 +1,6 @@
-# Contributing to Crumpet Store
+# Contributing to Crumpet Market
 
-Thank you for wanting to help. Crumpet Store is young and has one maintainer, so small, clear
+Thank you for wanting to help. Crumpet Market is young and has one maintainer, so small, clear
 changes land fastest. This page says how to get one in.
 
 - [Ways to help](#ways-to-help)
@@ -18,11 +18,11 @@ changes land fastest. This page says how to get one in.
 
 You do not need to write Rust to be useful.
 
-- **Try it and say what happened.** Much of Crumpet Store is written and tested but has not
+- **Try it and say what happened.** Much of Crumpet Market is written and tested but has not
   been run on a real Windows PC, Mac, phone or TV. The
   [README](README.md#how-ready-is-it) lists what has been tried. A report that says
   "installing from winget worked on Windows 11" is as valuable as a bug.
-- **Report a wrong or missing app.** Crumpet Store works out which file fits a device from the
+- **Report a wrong or missing app.** Crumpet Market works out which file fits a device from the
   file's name. When it gets one wrong, [tell us](https://github.com/OnCrumpet/Crumpet-Store/issues/new/choose);
   the fix is usually one line and one test, made in
   [Crumpet Fetch](https://github.com/OnCrumpet/Crumpet-Fetch), the engine, where that
@@ -39,11 +39,11 @@ You do not need to write Rust to be useful.
   request.
 - **For a new feature, a new source or a change to how something looks:** open an
   issue or a [discussion](https://github.com/OnCrumpet/Crumpet-Store/discussions) first.
-  Crumpet Store leaves some things out on purpose (no account that is needed, no tracking, no
+  Crumpet Market leaves some things out on purpose (no account that is needed, no tracking, no
   list of approved apps), and it is serverless: the store works on the device alone. A
-  feature that would use a server of Crumpet Store's own must be optional, must be able to be
+  feature that would use a server of Crumpet Market's own must be optional, must be able to be
   switched off in Settings, and must leave everything else working without it. An
-  optional Crumpet Store account, affiliate links and sponsored apps are planned on those
+  optional Crumpet Market account, affiliate links and sponsored apps are planned on those
   terms (see [the README](README.md#what-may-come-later-and-what-will-not-change)).
   [The comparison](docs/COMPARISON.md) and
   [design notes](docs/DESIGN.md) explain the choices already made. It is quicker to
@@ -57,7 +57,7 @@ run the store against the demo catalog, how to see it as another device, and how
 drive it from a script. The short version:
 
 ```sh
-cargo run -p crumpet-store -- --demo          # the store, with made-up apps and no network
+cargo run -p crumpet-market -- --demo          # the store, with made-up apps and no network
 cargo test --workspace                # every test; none need the internet
 ```
 
@@ -104,7 +104,7 @@ rules a change is reviewed against.
   `Store` (`ui/types.slint`) and call its callbacks; the Rust side fills them in.
 - Anything that can be pressed can also be reached with Tab and pressed with Return.
   Use `Button`, or `Press` (`ui/widgets.slint`) where a bare `TouchArea` would go;
-  `cargo test -p crumpet-store --test ui tab_reaches` fails otherwise.
+  `cargo test -p crumpet-market --test ui tab_reaches` fails otherwise.
 - The pieces in `ui/widgets.slint` are the way to draw the usual things: `Button`
   (filled only with `primary: true`, for the one thing a page is for),
   `ConfirmButton` for what cannot be undone, `TextField`, `ToggleRow`, `Callout`.
@@ -142,12 +142,12 @@ rules a change is reviewed against.
 - Be honest about what has been tried. Where code was written from documentation and
   never run against the real thing, say so in square brackets, as the code already
   does: `[Run for real on Debian 13. Not tried on Arch.]`
-- Write "the person" for whoever is using Crumpet Store, and plain words throughout: the
+- Write "the person" for whoever is using Crumpet Market, and plain words throughout: the
   comments are read by people who do not know the code yet.
 
 ## Text in the interface
 
-Crumpet Store speaks twelve languages, and every sentence it can show must exist in all of
+Crumpet Market speaks twelve languages, and every sentence it can show must exist in all of
 them.
 
 - Use the words people already use: "Install", "Library", "Update". Say what a thing
@@ -178,7 +178,7 @@ script.
 - A fix for a wrongly chosen file is made in Fetch, and adds the file's name to its
   `crates/fetch/tests/corpus.rs`.
 - Something new that can be seen or pressed is built for all three layouts;
-  `cargo test -p crumpet-store --test parity` fails otherwise.
+  `cargo test -p crumpet-market --test parity` fails otherwise.
 - A change to the interface adds or extends a test in `crates/app/tests/ui/` that
   finds controls by their accessible label, the way a screen reader would.
 - CI runs the tests on Linux, Windows and macOS, and builds the Android app. Mark a
@@ -188,9 +188,9 @@ script.
 
 - One change per pull request. A fix and an unrelated tidy-up are two.
 - Write the commit subject as a short sentence about what is different for someone
-  using Crumpet Store: "A web app opens in front when Crumpet Browser is already running", not
+  using Crumpet Market: "A web app opens in front when Crumpet Browser is already running", not
   "fix focus bug". Put the reasoning in the body.
-- When the change is one a person using Crumpet Store would notice, add a small file to
+- When the change is one a person using Crumpet Market would notice, add a small file to
   [changelog.d](changelog.d/README.md) with the line as it should read in the
   changelog. A file of its own, not a line in `CHANGELOG.md`: two changes made at the
   same time then never conflict there.
@@ -201,8 +201,8 @@ script.
 
 ## Using AI tools
 
-You may use them; most of Crumpet Store was written with one, Anthropic's Claude, directed and
-tried by the maintainer (see [How Crumpet Store is made](README.md#how-crumpet-store-is-made)). The
+You may use them; most of Crumpet Market was written with one, Anthropic's Claude, directed and
+tried by the maintainer (see [How Crumpet Market is made](README.md#how-crumpet-market-is-made)). The
 same rule applies to everyone:
 
 - You are the author of what you submit. Read all of it, understand it, and be able
@@ -215,7 +215,7 @@ Pull requests that are plainly unread tool output will be closed.
 
 ## Licence
 
-Crumpet Store is licensed under [GPL-3.0-only](LICENSE). By contributing you agree that your
+Crumpet Market is licensed under [GPL-3.0-only](LICENSE). By contributing you agree that your
 contribution is under the same licence, and that you have the right to give it. There
 is no contributor agreement to sign.
 

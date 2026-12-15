@@ -1,10 +1,10 @@
 # Copyright and takedowns
 
-This page is for anyone who owns something shown in Crumpet Store and wants it gone.
+This page is for anyone who owns something shown in Crumpet Market and wants it gone.
 
-## What Crumpet Store is
+## What Crumpet Market is
 
-Crumpet Store is a program that runs on the person's own device. It hosts nothing.
+Crumpet Market is a program that runs on the person's own device. It hosts nothing.
 It runs no index, keeps no list of torrents, and ships no torrent site and no search
 plugin. Everything it shows, it reads at the moment from one of these:
 
@@ -14,22 +14,22 @@ plugin. Everything it shows, it reads at the moment from one of these:
   it under. This search can be switched off.
 - **Sources the person sets up themselves:** search plugins made for qBittorrent,
   their own Prowlarr or Jackett, their own qBittorrent, and lists of apps of their own.
-  Crumpet Store adds none of these. Which sites they search is decided in them.
+  Crumpet Market adds none of these. Which sites they search is decided in them.
 - **A magnet link or a torrent file** the person brings.
 
-Taking something out of Crumpet Store therefore means taking it out where it comes
-from. Once it is gone there, Crumpet Store no longer finds it.
+Taking something out of Crumpet Market therefore means taking it out where it comes
+from. Once it is gone there, Crumpet Market no longer finds it.
 
 ## Having something removed where it comes from
 
-Each page in Crumpet Store says where its app comes from. A torrent's page or an
+Each page in Crumpet Market says where its app comes from. A torrent's page or an
 Internet Archive item's page says this in its Torrents tab: "Where it came from" links
 to the page it was found on, and "How to have it removed" links to that place's way
 of doing it.
 
 | Where it comes from | How to have it removed |
 |---|---|
-| **A torrent** found by a search plugin, Prowlarr, Jackett or qBittorrent | The site it was found on. Its page in Crumpet Store links to the page it was found at. |
+| **A torrent** found by a search plugin, Prowlarr, Jackett or qBittorrent | The site it was found on. Its page in Crumpet Market links to the page it was found at. |
 | **The Internet Archive** | [The Internet Archive's removal page](https://help.archive.org/help/how-do-i-request-to-remove-something-from-archive-org/) |
 | **Steam** | [Valve's copyright notice form](https://steamcommunity.com/dmca/create/) |
 | **GOG** | GOG's Infringing Content and Copyright Policy, on [GOG's support site](https://support.gog.com/hc/articles/212632089) |
@@ -47,9 +47,9 @@ of doing it.
 | **A website**, or an app from its maker's own site | The site itself, or whoever hosts it |
 | **A list of apps the person added** | Whoever publishes that list |
 
-## Crumpet Store's own code
+## Crumpet Market's own code
 
-Crumpet Store's code is on GitHub. A notice about the code itself goes through
+Crumpet Market's code is on GitHub. A notice about the code itself goes through
 [GitHub's DMCA process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy)
 ([its form](https://github.com/contact/dmca)).
 

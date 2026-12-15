@@ -1426,8 +1426,8 @@ export component TvShell inherits Rectangle {
     property <int> n-wa: root.c-win * Store.windows-installed.length;
     // Family and adult content: six rows.
     property <int> r-fam: root.r-wa + 4 * root.n-wa;
-    // Updates: checking when Crumpet Store opens, updating by itself, finding apps already
-    // here, Crumpet Store's own version, and the system's own update logs and updater.
+    // Updates: checking when Crumpet Market opens, updating by itself, finding apps already
+    // here, Crumpet Market's own version, and the system's own update logs and updater.
     property <int> r-check: root.r-fam + 7;
     property <int> auto-row: root.r-check + 1;
     property <int> every-row: root.auto-row + 1;
@@ -1442,7 +1442,7 @@ export component TvShell inherits Rectangle {
     property <int> c-hand: Store.system-handoff != "" ? 1 : 0;
     property <int> r-hand: root.r-log + root.c-ilog;
     // Storage: the downloads folder, what is kept, the list of apps, and the files
-    // Crumpet Store downloaded (two rows each).
+    // Crumpet Market downloaded (two rows each).
     property <int> r-dl: root.r-hand + root.c-hand;
     property <int> r-ask: root.r-dl + 1;
     property <int> r-open: root.r-dl + 2;
@@ -1575,7 +1575,7 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row == root.r-sync) {
             root.type-setting(8, Store.sync-folder);
         } else if (root.sys-row == root.r-client) {
-            // Round the clients there are: Crumpet Store's own (where it has one), the
+            // Round the clients there are: Crumpet Market's own (where it has one), the
             // device's torrent app, qBittorrent.
             Store.set-torrent-client(Store.torrent-client == 2 ? (Store.torrent-client-built-in ? 0 : 1) : Store.torrent-client + 1);
         } else if (root.sys-row == root.r-share && root.c-share > 0) {
@@ -1737,7 +1737,7 @@ export component TvShell inherits Rectangle {
     // list; 0 on the filter, 1 on the order (Up from the first torrent).
     property <int> tor-ctl: -1;
     // Under the torrents: where the one shown came from, and how to have it removed.
-    // (First whether it is shared, where Crumpet Store's own client fetches it.)
+    // (First whether it is shared, where Crumpet Market's own client fetches it.)
     property <int> share-row: Store.torrent-sharing > 0 ? 1 : 0;
     property <int> origin-rows: root.share-row + (Store.torrent-found-on != "" ? 1 : 0) + (Store.removal-link != "" ? 1 : 0);
     property <int> src-pick: 0;
@@ -3924,7 +3924,8 @@ export component TvShell inherits Rectangle {
             height: 28 * u;
             spacing: 10 * u;
             Image { width: 20 * u; height: 20 * u; y: 4 * u; source: @image-url("icons/logo.svg"); accessible-role: none; }
-            Text { text: "Crumpet Store"; color: Theme.text; font-size: 14 * u; font-weight: 700; vertical-alignment: center; }
+            // ("Market" alone beside the logo, as on a desk; its whole name for a screen reader.)
+            Text { text: "Market"; accessible-label: "Crumpet Market"; color: Theme.text; font-size: 14 * u; font-weight: 700; vertical-alignment: center; } // (not shown)
             // A made-up catalog must never pass for the real one, on a TV either.
             if Store.demo : Rectangle {
                 y: 4 * u;
@@ -4385,7 +4386,7 @@ export component TvShell inherits Rectangle {
                     }
                     if root.c-menu > 0 : TvSetting {
                         u: root.u;
-                        label: @tr("Show Crumpet Store in the app menu");
+                        label: @tr("Show Crumpet Market in the app menu");
                         explain: SettingsWords.app-menu;
                         on: Store.in-menu;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-menu;
@@ -4442,7 +4443,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: @tr("Torrent client");
                         explain: Store.torrent-client == 0 ? SettingsWords.torrent-own : Store.torrent-client == 1 ? SettingsWords.torrent-system : SettingsWords.qbittorrent;
-                        value: Store.torrent-client == 0 ? "Crumpet Store" : Store.torrent-client == 1 ? @tr("The torrent app on this device") : "qBittorrent";
+                        value: Store.torrent-client == 0 ? "Crumpet Market" : Store.torrent-client == 1 ? @tr("The torrent app on this device") : "qBittorrent";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-client;
                         clicked => { root.sys-row = root.r-client; root.extra-ok(); }
                     }
@@ -4610,7 +4611,7 @@ export component TvShell inherits Rectangle {
                     }
                     if root.c-h264 > 0 : TvSetting {
                         u: root.u;
-                        label: @tr("Play trailers in Crumpet Store, with Cisco's OpenH264");
+                        label: @tr("Play trailers in Crumpet Market, with Cisco's OpenH264");
                         explain: SettingsWords.trailers;
                         on: Store.openh264;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-h264;
@@ -4632,14 +4633,14 @@ export component TvShell inherits Rectangle {
                         wrap: word-wrap;
                     }
                     Text {
-                        text: @tr("Crumpet Store has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address.");
+                        text: @tr("Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address.");
                         color: Theme.text-dim;
                         font-size: 12 * u;
                         wrap: word-wrap;
                     }
                     // What goes where, a line for each occasion, as Settings has it on a desk.
                     TvFact { u: root.u; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
-                    TvFact { u: root.u; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Store itself"); }
+                    TvFact { u: root.u; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
                     TvFact { u: root.u; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                     TvFact { u: root.u; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : TvFact { u: root.u; name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
@@ -4685,7 +4686,7 @@ export component TvShell inherits Rectangle {
                     }
                     if root.c-gog > 0 : TvSetting {
                         u: root.u;
-                        label: Store.gog-signed-in ? @tr("Signed in. Crumpet Store knows {} in your GOG library and marks them Owned.", Store.gog-summary) : "GOG";
+                        label: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : "GOG";
                         explain: SettingsWords.gog;
                         value: Store.gog-state != 0 ? @tr("Stop waiting") : Store.gog-signed-in ? (root.armed == root.r-gog ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to GOG");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-gog;
@@ -4727,7 +4728,7 @@ export component TvShell inherits Rectangle {
                     // Where sign-ins are kept. A file, because no keyring answered:
                     // said, with the keyrings to install a press away.
                     if Store.keys-in-file : Text {
-                        text: @tr("No keyring was found on this system, so Crumpet Store keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login.");
+                        text: @tr("No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login.");
                         color: Theme.warn;
                         font-size: 12 * u;
                         wrap: word-wrap;
@@ -4741,13 +4742,13 @@ export component TvShell inherits Rectangle {
                         clicked => { root.sys-row = root.r-keys; root.extra-ok(); }
                     }
                     if Store.keys-trouble : Text {
-                        text: @tr("Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Store is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read.");
+                        text: @tr("Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read.");
                         color: Theme.warn;
                         font-size: 12 * u;
                         wrap: word-wrap;
                     }
                     if Store.keys-in-keyring : Text {
-                        text: @tr("Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Store's own files.");
+                        text: @tr("Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files.");
                         color: Theme.text-dim;
                         font-size: 12 * u;
                         wrap: word-wrap;
@@ -4897,7 +4898,7 @@ export component TvShell inherits Rectangle {
                     Text { text: @tr("Updates"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
                     TvSetting {
                         u: root.u;
-                        label: @tr("Check for updates when Crumpet Store opens");
+                        label: @tr("Check for updates when Crumpet Market opens");
                         explain: SettingsWords.check-updates;
                         on: Store.check-updates-on-start;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-check;
@@ -4913,7 +4914,7 @@ export component TvShell inherits Rectangle {
                     }
                     TvSetting {
                         u: root.u;
-                        label: @tr("Look for updates while Crumpet Store stays open");
+                        label: @tr("Look for updates while Crumpet Market stays open");
                         explain: SettingsWords.tray;
                         value: Store.check-every == 0 ? @tr("Only when it opens") : Store.check-every == 1 ? @tr("Every hour") : Store.check-every == 2 ? @tr("Every 4 hours") : @tr("Every day");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.every-row;
@@ -4930,19 +4931,19 @@ export component TvShell inherits Rectangle {
                     }
                     TvSetting {
                         u: root.u;
-                        label: Store.store-update != "" ? @tr("Crumpet Store {0} is available. You have {1}", Store.store-update, Store.app-version) : "Crumpet Store " + Store.app-version;
+                        label: Store.store-update != "" ? @tr("Crumpet Market {0} is available. You have {1}", Store.store-update, Store.app-version) : "Crumpet Market " + Store.app-version;
                         value: Store.store-update != "" ? @tr("Update") : @tr("Check for updates");
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-store;
                         clicked => { Store.check-store-update(); }
                     }
                     Text {
-                        text: @tr("Copyright © the Crumpet Store contributors. Crumpet Store is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.");
+                        text: @tr("Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.");
                         color: Theme.text-dim;
                         font-size: 12 * u;
                         wrap: word-wrap;
                     }
-                    Text { text: @tr("Crumpet Store is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                    Text { text: @tr("Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                     TvSetting {
                         u: root.u;
                         label: @tr("Licences and notices");
@@ -4956,7 +4957,7 @@ export component TvShell inherits Rectangle {
                     TvSetting {
                         u: root.u;
                         label: @tr("Copyright and takedowns");
-                        explain: @tr("Crumpet Store hosts nothing. This page says where what it shows comes from, and how to have it removed there.");
+                        explain: @tr("Crumpet Market hosts nothing. This page says where what it shows comes from, and how to have it removed there.");
                         value: @tr("Open");
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-copy;
@@ -5189,7 +5190,7 @@ export component TvShell inherits Rectangle {
                         Text { text: @tr("Sign in to Steam"); color: Theme.text; font-size: 30 * u; font-weight: 800; }
                         Text { text: @tr("Open the Steam app on your phone, scan this code and approve the sign-in there."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
                         Text { text: Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.") : @tr("Waiting for the Steam app…"); color: Theme.accent; font-size: 15 * u; font-weight: 700; }
-                        Text { text: @tr("Steam gives Crumpet Store a key to your account. Crumpet Store uses it once to read what you own, then throws it away."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                        Text { text: @tr("Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                         Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; }
                     }
                 }
@@ -5390,7 +5391,7 @@ export component TvShell inherits Rectangle {
                     height: 4 * u;
                 }
                 if rows.length == 0 : Text {
-                    text: Store.searching ? @tr("Searching…") : root.on-library ? @tr("Apps you install with Crumpet Store show up here, and so do your favourites.") : @tr("Nothing for this TV yet. Press Up to search.");
+                    text: Store.searching ? @tr("Searching…") : root.on-library ? @tr("Apps you install with Crumpet Market show up here, and so do your favourites.") : @tr("Nothing for this TV yet. Press Up to search.");
                     wrap: word-wrap;
                     color: Theme.text-dim;
                     font-size: 14 * u;
@@ -6001,7 +6002,7 @@ export component TvShell inherits Rectangle {
                                             Rectangle { y: parent.height / 2; height: 1 * u; background: Theme.text-dim; }
                                         }
                                         if source.fact != "" : Text { text: source.fact; color: source.was != "" ? Theme.ok : Theme.text-dim; font-size: 12 * u; font-weight: source.was != "" ? 700 : 500; vertical-alignment: center; }
-                                        // The one Crumpet Store would pick is marked on its own tab.
+                                        // The one Crumpet Market would pick is marked on its own tab.
                                         if source.why-mark == 1 : VerticalLayout {
                                             alignment: center;
                                             Rectangle {
@@ -7157,7 +7158,7 @@ export component TvShell inherits Rectangle {
                 }
             }
             // ---- the things to press under this tab: one list, top to bottom ----
-            // How far a torrent is, while Crumpet Store's own client is fetching it.
+            // How far a torrent is, while Crumpet Market's own client is fetching it.
             if root.dtab == 5 && Store.torrent-progress >= 0 : ProgressBar { value: Store.torrent-progress; }
             // Leave to write in the person's GitHub name, asked once, here: the code
             // is typed at GitHub on a phone or a computer, and this page goes on by
@@ -7165,7 +7166,7 @@ export component TvShell inherits Rectangle {
             if root.dtab == 5 && Store.vote-state == 2 : VerticalLayout {
                 spacing: 6 * u;
                 Text {
-                    text: @tr("To post it for you, Crumpet Store needs your permission at GitHub, once. GitHub calls it access to public repositories: it is what writing an issue takes. Crumpet Store uses it only to send what you ask it to send.");
+                    text: @tr("To post it for you, Crumpet Market needs your permission at GitHub, once. GitHub calls it access to public repositories: it is what writing an issue takes. Crumpet Market uses it only to send what you ask it to send.");
                     color: Theme.text-dim;
                     font-size: 12 * u;
                     wrap: word-wrap;
@@ -7840,7 +7841,7 @@ export component TvShell inherits Rectangle {
                 if (Store.vote-state == 2 && !Store.same-open && !Store.recipes-open && !root.tech-open) || (Store.same-open && Store.same-state == 1) : VerticalLayout {
                     spacing: 6 * u;
                     Text {
-                        text: @tr("To post it for you, Crumpet Store needs your permission at GitHub, once. GitHub calls it access to public repositories: it is what writing an issue takes. Crumpet Store uses it only to send what you ask it to send.");
+                        text: @tr("To post it for you, Crumpet Market needs your permission at GitHub, once. GitHub calls it access to public repositories: it is what writing an issue takes. Crumpet Market uses it only to send what you ask it to send.");
                         color: Theme.text-dim;
                         font-size: 12 * u;
                         wrap: word-wrap;
@@ -7882,7 +7883,7 @@ export component TvShell inherits Rectangle {
                             y: i * 44 * u;
                             width: parent.width;
                             focused: i == root.rec-pick;
-                            name: (row.chosen ? "●  " : "○  ") + row.name + (row.usual ? "   ·   " + @tr("Crumpet Store's choice") : "");
+                            name: (row.chosen ? "●  " : "○  ") + row.name + (row.usual ? "   ·   " + @tr("Crumpet Market's choice") : "");
                             note: row.said;
                             clicked => {
                                 Store.choose-recipe(row.id);
@@ -7973,9 +7974,9 @@ export component TvShell inherits Rectangle {
                         }
                     }
                 }
-                // What a torrent brought, to read: Crumpet Store has opened none of it.
+                // What a torrent brought, to read: Crumpet Market has opened none of it.
                 if root.brought-open : Text {
-                    text: @tr("Crumpet Store has opened none of it. Check that it is what you expected before you open anything.");
+                    text: @tr("Crumpet Market has opened none of it. Check that it is what you expected before you open anything.");
                     color: Theme.text-dim;
                     font-size: 12 * u;
                     wrap: word-wrap;
@@ -7999,7 +8000,7 @@ export component TvShell inherits Rectangle {
 
                 // Saying it is the same app as another listing.
                 if Store.same-open && Store.same-state == 0 && Store.same-picked.id == "" : Text {
-                    text: @tr("When two listings are one app, Crumpet Store should show them as one. Find the other listing and Crumpet Store tells its makers for you.");
+                    text: @tr("When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you.");
                     color: Theme.text-dim;
                     font-size: 12 * u;
                     wrap: word-wrap;
@@ -8012,14 +8013,14 @@ export component TvShell inherits Rectangle {
                     wrap: word-wrap;
                 }
                 if Store.same-open && Store.same-picked.id != "" && Store.same-state == 0 : Text {
-                    text: @tr("Crumpet Store posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it.");
+                    text: @tr("Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it.");
                     color: Theme.text-dim;
                     font-size: 12 * u;
                     wrap: word-wrap;
                 }
                 if Store.same-open && (Store.same-state == 2 || Store.same-searching) : Busy { }
                 if Store.same-open && Store.same-state == 3 : Text {
-                    text: @tr("Sent to Crumpet Store's makers under your GitHub name. Thank you.");
+                    text: @tr("Sent to Crumpet Market's makers under your GitHub name. Thank you.");
                     color: Theme.text;
                     font-size: 14 * u;
                     wrap: word-wrap;
@@ -8756,7 +8757,7 @@ export component TvShell inherits Rectangle {
             spacing: 8 * u;
             Text { text: @tr("Your password is needed"); color: Theme.text; font-size: 24 * u; font-weight: 800; horizontal-alignment: center; }
             Text {
-                text: @tr("Changing the system needs the password you sign in to this device with. Crumpet Store passes it to the system and does not keep it.");
+                text: @tr("Changing the system needs the password you sign in to this device with. Crumpet Market passes it to the system and does not keep it.");
                 color: Theme.text-dim;
                 font-size: 12.5 * u;
                 wrap: word-wrap;
@@ -8962,7 +8963,7 @@ export component TvShell inherits Rectangle {
             }
         }
     }
-    // ---- the first start: what Crumpet Store is, said once, as on a desk and a phone ----
+    // ---- the first start: what Crumpet Market is, said once, as on a desk and a phone ----
     if Store.show-welcome && Store.gate == 0 : Rectangle {
         x: 0;
         y: 0;
@@ -8970,16 +8971,16 @@ export component TvShell inherits Rectangle {
         height: parent.height;
         background: Theme.bg;
         accessible-role: AccessibleRole.groupbox;
-        accessible-label: @tr("Welcome to Crumpet Store");
+        accessible-label: @tr("Welcome to Crumpet Market");
         TouchArea { }
         VerticalLayout {
             x: (parent.width - self.width) / 2;
             width: 640 * u;
             alignment: center;
             spacing: 14 * u;
-            Text { text: @tr("Welcome to Crumpet Store"); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
+            Text { text: @tr("Welcome to Crumpet Market"); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
             Text { text: "•  " + @tr("You are seeing apps for {}. Anything that cannot be installed on this device is hidden.", Store.platform-title); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-            Text { text: @tr("•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Store does not review them, so only install software you trust."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+            Text { text: @tr("•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
             Text { text: @tr("•  There is no account and no server of ours. Your library and settings stay in a file on this device."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
             HorizontalLayout {
                 alignment: start;

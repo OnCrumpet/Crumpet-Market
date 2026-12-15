@@ -1,4 +1,4 @@
-//! Everything Crumpet Store remembers, kept on the person's own device. There is no
+//! Everything Crumpet Market remembers, kept on the person's own device. There is no
 //! account and no server. Two files: the store's own (its settings and recent
 //! searches) and the library every Crumpet client shares (Crumpet Fetch's `Library`:
 //! what the person has, marked, and is signed in to). In memory they are one value,
@@ -17,7 +17,7 @@ pub const MAX_RECENT_SEARCHES: usize = 6;
 pub struct Settings {
     /// `system`, `light` or `dark`. Anything else is treated as `system`.
     pub theme: String,
-    /// The person allowed that sign-in to write in their name, so that Crumpet Store can
+    /// The person allowed that sign-in to write in their name, so that Crumpet Market can
     /// file a report for them (see `report`).
     pub github_writes: bool,
     /// The pairs of listings the person has reported as one app, so that none is
@@ -31,7 +31,7 @@ pub struct Settings {
     /// "Best here" is the cheapest of an app's sources that work here, not the one
     /// that does most to keep the person safe (see `crumpet_fetch::safety::best_here`).
     pub best_lowest_price: bool,
-    /// Which torrent client torrents go to: empty for Crumpet Store's own (where it has
+    /// Which torrent client torrents go to: empty for Crumpet Market's own (where it has
     /// one: not on Android), `system` for whichever program the device opens
     /// magnet links with, or `qbittorrent` for the person's qBittorrent, at the
     /// address and with the name and password that follow.
@@ -48,7 +48,7 @@ pub struct Settings {
     /// had chosen it.)
     pub archive_off: bool,
     pub archive_unstated: bool,
-    /// Crumpet Store's own client shares a torrent the person made no choice for:
+    /// Crumpet Market's own client shares a torrent the person made no choice for:
     /// while it downloads and once it is here. Off, nothing of it is sent to anyone.
     /// (Each torrent's own choice is the client's to keep.)
     pub torrent_share: bool,
@@ -127,7 +127,7 @@ pub struct Settings {
     /// Install updates to the library's apps as they are found, without being asked.
     /// Off unless the person switched it on. (An app may say otherwise for itself.)
     pub auto_update: bool,
-    /// How often to look for updates while Crumpet Store stays open (or in the tray), in hours;
+    /// How often to look for updates while Crumpet Market stays open (or in the tray), in hours;
     /// 0 only when it opens. Not chosen: every 4 hours where anything updates by
     /// itself, else only when it opens, as before there was a choice.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -353,7 +353,7 @@ impl State {
         self.library.iter().any(|app| self.updates_itself(app))
     }
 
-    /// How many hours between looks for updates while Crumpet Store stays open; 0 for only
+    /// How many hours between looks for updates while Crumpet Market stays open; 0 for only
     /// when it opens.
     pub fn check_every_hours(&self) -> u32 {
         self.settings.check_every_hours.unwrap_or(if self.any_updates_itself() { 4 } else { 0 })
@@ -614,10 +614,10 @@ mod tests {
     fn each_client_has_its_settings_and_all_share_the_library() {
         let config = std::env::temp_dir().join(format!("crumpet-files-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&config);
-        let files = Files::of(&config, "store", false);
-        assert_eq!(files.settings, config.join("store").join("settings.json"));
+        let files = Files::of(&config, "market", false);
+        assert_eq!(files.settings, config.join("market").join("settings.json"));
         assert_eq!(files.library, config.join("library.json"));
-        assert_eq!(Files::of(&config, "store", true).library, config.join("demo-library.json"));
+        assert_eq!(Files::of(&config, "market", true).library, config.join("demo-library.json"));
         // The one file there was before becomes the store's own, once.
         std::fs::create_dir_all(&config).unwrap();
         std::fs::write(config.join("state.json"), r#"{"library":[{"id":"aur:x","name":"x","version":"1"}]}"#).unwrap();
@@ -723,7 +723,7 @@ mod tests {
         state.record_install(app("github:a/one", "1"));
         state.record_install(app("github:a/two", "1"));
         assert!(!state.any_updates_itself());
-        assert_eq!(state.check_every_hours(), 0, "nothing updates itself: only when Crumpet Store opens");
+        assert_eq!(state.check_every_hours(), 0, "nothing updates itself: only when Crumpet Market opens");
         // One app, always, with the setting off.
         assert!(state.set_auto_update("github:A/One", Some(true)));
         assert!(state.updates_itself(state.installed("github:a/one").unwrap()));

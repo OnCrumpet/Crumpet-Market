@@ -9,7 +9,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 impl App {
-    /// A game's page was opened: where it is a Steam game the person owns and Crumpet Store
+    /// A game's page was opened: where it is a Steam game the person owns and Crumpet Market
     /// keeps a Steam Web API key for their account, Steam is asked which of its
     /// achievements they have. Asked each time the page is opened, so that one
     /// earned meanwhile is there.
@@ -59,7 +59,7 @@ impl App {
                             crumpet_fetch::Error::Network(_) => "the network".to_string(),              // (not shown)
                             _ => "an answer that could not be read".to_string(),                        // (not shown)
                         };
-                        eprintln!("crumpet-store: Steam did not say which achievements were earned: {why}");
+                        eprintln!("crumpet-market: Steam did not say which achievements were earned: {why}");
                     }
                 }
             },
@@ -108,7 +108,7 @@ impl App {
                             crumpet_fetch::Error::Network(_) => "the network".to_string(),              // (not shown)
                             _ => "an answer that could not be read".to_string(),                        // (not shown)
                         };
-                        eprintln!("crumpet-store: GOG did not say which achievements were earned: {why}");
+                        eprintln!("crumpet-market: GOG did not say which achievements were earned: {why}");
                     }
                 }
             },
@@ -238,7 +238,7 @@ pub(crate) fn clear_achievements(ui: &AppWindow) {
     store.set_achievements_hidden(SharedString::new());
 }
 
-/// A language of Crumpet Store's as GOG names it for its words (`de-DE`): English where GOG
+/// A language of Crumpet Market's as GOG names it for its words (`de-DE`): English where GOG
 /// has none of its own.
 fn gog_locale(code: &str) -> &'static str {
     match code {

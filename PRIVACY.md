@@ -1,44 +1,44 @@
 # Privacy
 
-Crumpet Store is an app store that runs entirely on your device. This is what that means for
+Crumpet Market is an app store that runs entirely on your device. This is what that means for
 what is known about you.
 
-## What Crumpet Store's makers learn
+## What Crumpet Market's makers learn
 
-Nothing. Crumpet Store has no server, no account and no tracking of its own, and sends
+Nothing. Crumpet Market has no server, no account and no tracking of its own, and sends
 nothing to the people who make it: no usage figures, no crash reports, no device id.
-There is nobody at Crumpet Store to ask for your data, because there is none.
+There is nobody at Crumpet Market to ask for your data, because there is none.
 
 That is how it is today. Three things are planned that would change it for those who
 use them, and none exists yet:
 
-- **An optional Crumpet Store account**, added in Settings like the sign-ins to GitHub, Steam
-  or GOG, with extra features, some free and some paid. Whoever makes one tells Crumpet Store
+- **An optional Crumpet Market account**, added in Settings like the sign-ins to GitHub, Steam
+  or GOG, with extra features, some free and some paid. Whoever makes one tells Crumpet Market
   what the account needs; whoever does not tells it nothing.
 - **Affiliate links.** Going to a store through one tells that store you came from
-  Crumpet Store.
+  Crumpet Market.
 - **Sponsored apps**: apps their makers paid to have shown.
 
 Affiliate links and sponsored apps can be switched off completely in Settings. Each of
 the three will have its own switch there and will be described on this page, with
 exactly what it sends and to whom, before it ships. With all of them off, and without
-an account, Crumpet Store works as it does today and its makers learn nothing.
+an account, Crumpet Market works as it does today and its makers learn nothing.
 
 ## What stays on your device
 
 Everything is kept in Crumpet's folder on your device (`~/.config/crumpet` on Linux),
 in files only you can read:
 
-- **Crumpet Store's own settings and your recent searches**, in `store/settings.json`
+- **Crumpet Market's own settings and your recent searches**, in `store/settings.json`
   there.
 - **Your library**, in `library.json`: the apps you installed, your favourites, the
   torrents you brought, the licences you accepted, and, if you signed in to Steam or
   GOG, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
 
-Uninstalling Crumpet Store and removing that folder removes them. On a computer where
-Bilby (as Crumpet Store was called until 0.5.2) was used, its folder is moved to
-Crumpet's the first time Crumpet Store starts. On Android, Crumpet Store is a new app
+Uninstalling Crumpet Market and removing that folder removes them. On a computer where
+Bilby (as Crumpet Market was called until 0.5.2) was used, its folder is moved to
+Crumpet's the first time Crumpet Market starts. On Android, Crumpet Market is a new app
 and brings nothing across from Bilby.
 
 Sign-ins (a GitHub sign-in, GOG's key to your account there, a Steam Web API key if you
@@ -55,9 +55,9 @@ Store without signing out does not: what is left is listed under "Crumpet" in yo
 keyring's own app (as "GitHub sign-in", "GOG sign-in" and so on), where it can be
 removed.
 
-## Whom Crumpet Store talks to, for you
+## Whom Crumpet Market talks to, for you
 
-To find, install and update apps, Crumpet Store talks directly to the stores and sites they
+To find, install and update apps, Crumpet Market talks directly to the stores and sites they
 come from, as a web browser would. Each of them sees your network address and what
 was asked of it, and its own privacy policy applies. The
 [README](README.md#your-privacy) lists every one, when, and what it learns; in short:
@@ -71,9 +71,9 @@ was asked of it, and its own privacy policy applies. The
   from or into a language: GitHub learns that a pack was fetched and for which two
   languages (the review itself is translated on your device and goes nowhere);
 - GitHub Pages, when you sign in to a store on a TV with your phone: your phone
-  opens a small page kept there for Crumpet Store. The page is sent nothing of yours; what
+  opens a small page kept there for Crumpet Market. The page is sent nothing of yours; what
   it hands your TV is sealed with a key shown only in the code on your TV's screen;
-- GOG's cloud, for a GOG game Crumpet Store runs through Proton that has cloud saves, when
+- GOG's cloud, for a GOG game Crumpet Market runs through Proton that has cloud saves, when
   you have signed in to GOG: the game's saves are sent there after it ends and
   brought from there before it starts, as GOG's own app does. Nothing is deleted
   there or on your device, and before a save is replaced on either side a copy of
@@ -93,7 +93,7 @@ was asked of it, and its own privacy policy applies. The
 - for a torrent, everyone else sharing it: they see your network address and which
   torrent you are fetching, in public;
 - Steam and GOG, for the games of theirs among your favourites that you do not have
-  yet: about every six hours while Crumpet Store is open, each is asked what those
+  yet: about every six hours while Crumpet Market is open, each is asked what those
   games cost now, so that you can be told when one goes on sale. The store learns
   which games (by its own numbers for them) and the country prices are asked for; no
   sign-in is sent with it;
@@ -102,7 +102,7 @@ was asked of it, and its own privacy policy applies. The
 
 ## Reviews
 
-A review written in Crumpet Store for an app the GNOME and KDE ratings service covers goes to
+A review written in Crumpet Market for an app the GNOME and KDE ratings service covers goes to
 that service, with the name you chose and a random number made on your device. To have
 your reviews removed, give the service that number (Settings › Privacy shows it), as
 [its privacy page](https://odrs.gnome.org/privacy) describes. A review posted on Steam

@@ -6,22 +6,22 @@ use super::*;
 fn first_run_explains_the_store_once() {
     let s = start_with("linux-x64-debian", Shell::Desktop, None);
     assert!(s.store().get_show_welcome());
-    assert!(s.has("Welcome to Crumpet Store"));
+    assert!(s.has("Welcome to Crumpet Market"));
     assert!(!s.has("View Tidewave"), "the welcome takes the picks' place");
     s.click("Got it");
     assert!(!s.store().get_show_welcome());
-    assert!(!s.has("Welcome to Crumpet Store"));
+    assert!(!s.has("Welcome to Crumpet Market"));
     assert!(s.has("View Tidewave"));
     assert!(s.saved().settings.welcomed);
 
     let saved = std::fs::read_to_string(&s.state_file).unwrap();
     let again = start_with("linux-x64-debian", Shell::Desktop, Some(&saved));
-    assert!(!again.has("Welcome to Crumpet Store"), "it does not come back");
+    assert!(!again.has("Welcome to Crumpet Market"), "it does not come back");
 
     let phone = start_with("android-arm64", Shell::Mobile, None);
-    assert!(phone.has("Welcome to Crumpet Store"));
+    assert!(phone.has("Welcome to Crumpet Market"));
     phone.click("Got it");
-    assert!(!phone.has("Welcome to Crumpet Store"));
+    assert!(!phone.has("Welcome to Crumpet Market"));
 }
 
 #[test]
@@ -180,7 +180,7 @@ fn a_damaged_state_file_does_not_stop_the_app() {
     assert_eq!(std::fs::read_to_string(&set_aside).unwrap(), "{{{ not json");
     let said = s.store().get_toast().to_string();
     assert!(
-        said.starts_with("Your settings file was damaged, so Crumpet Store started afresh.")
+        said.starts_with("Your settings file was damaged, so Crumpet Market started afresh.")
             && said.contains(&set_aside.display().to_string()),
         "{said}"
     );
@@ -336,7 +336,7 @@ fn a_tv_starts_on_the_picks() {
 }
 
 /// A list that costs megabytes to fetch (what F-Droid added lately) is not asked for
-/// when Crumpet Store starts: only once the person has come to the end of the home page, where
+/// when Crumpet Market starts: only once the person has come to the end of the home page, where
 /// it is then shown.
 #[test]
 fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
@@ -481,7 +481,7 @@ fn a_big_new_version_has_a_banner_and_a_small_one_does_not() {
         let s = start_with("linux-x64-fedora", shell, Some(seed));
         s.app.check_updates(&s.ui, false);
         let rows = if shell == Shell::Tv { s.store().get_tv_rows() } else { s.store().get_sections() };
-        let big: Vec<crumpet_store::Section> = rows.iter().filter(|row| row.look == 2).collect();
+        let big: Vec<crumpet_market::Section> = rows.iter().filter(|row| row.look == 2).collect();
         assert_eq!(big.len(), 1, "{shell:?}: Kestrel's 1.21 is a small step");
         assert_eq!((big[0].title.as_str(), big[0].note.as_str()), ("Tidewave 3.4.0 is out", "You have 2.8.0."));
         assert_eq!(big[0].apps.row_data(0).unwrap().id, "github:tidewave/tidewave");
@@ -513,10 +513,10 @@ fn a_big_new_version_has_a_banner_and_a_small_one_does_not() {
 fn rows_say_how_they_were_made_and_picks_come_back_between_them() {
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start("linux-x64-fedora", shell);
-        let rows: Vec<crumpet_store::Section> =
+        let rows: Vec<crumpet_market::Section> =
             if shell == Shell::Tv { s.store().get_tv_rows() } else { s.store().get_sections() }.iter().collect();
         // (A TV's own row of the sources to browse is no list of apps.)
-        let listed = |row: &&crumpet_store::Section| {
+        let listed = |row: &&crumpet_market::Section| {
             row.look == 0 && row.apps.row_count() > 0 && row.title != "Browse one source"
         };
         for row in rows.iter().filter(listed) {
@@ -527,12 +527,12 @@ fn rows_say_how_they_were_made_and_picks_come_back_between_them() {
         }
         // (A TV recommends no tools: its own row there is what was made for a TV.)
         let own_row = if shell == Shell::Tv { "Made for TV" } else { "Utilities" };
-        let own = rows.iter().find(|row| row.title == own_row).expect("Crumpet Store's own row");
-        // Crumpet Store's own choice, with whichever source's list of the same kind joined it.
-        assert!(own.note.starts_with("Chosen by Crumpet Store, "), "{shell:?}: {}", own.note);
+        let own = rows.iter().find(|row| row.title == own_row).expect("Crumpet Market's own row");
+        // Crumpet Market's own choice, with whichever source's list of the same kind joined it.
+        assert!(own.note.starts_with("Chosen by Crumpet Market, "), "{shell:?}: {}", own.note);
         assert!(!own.marked);
 
-        let again: Vec<&crumpet_store::Section> = rows.iter().filter(|row| row.look == 4).collect();
+        let again: Vec<&crumpet_market::Section> = rows.iter().filter(|row| row.look == 4).collect();
         if shell == Shell::Tv {
             assert!(again.is_empty(), "a TV's picks are a row of their own");
             continue;
@@ -556,7 +556,7 @@ fn what_is_being_installed_shows_on_home() {
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start("linux-x64-fedora", shell);
         assert!(!s.has("Activity: Kestrel"));
-        let row = crumpet_store::ActivityRow {
+        let row = crumpet_market::ActivityRow {
             id: "github:kestrel-sh/kestrel".into(),
             name: "Kestrel".into(),
             status: "Downloading…  40%".into(),

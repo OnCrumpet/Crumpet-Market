@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw Crumpet Store's icon and TV banner from the Crumpet brand's rules.
+"""Draw Crumpet Market's icon and TV banner from the Crumpet brand's rules.
 
     scripts/store-icon.py
 
@@ -10,8 +10,8 @@ This draws the Store's (Blueberry, a shopping cart carrying app tiles) the way t
 sheet does: the object is measured, scaled to the room it has, and moved until about
 7% of its ink is hidden behind the portal's left edge.
 
-Writes packaging/crumpet-store.svg (the full square, for platforms that shape icons
-themselves), packaging/crumpet-store.png (512 px, corners rounded at 22%, for
+Writes packaging/crumpet-market.svg (the full square, for platforms that shape icons
+themselves), packaging/crumpet-market.png (512 px, corners rounded at 22%, for
 desktops, which do not), the interface's own logo (crates/app/ui/icons/logo.svg),
 Android's launcher icon and its TV banner, and the README's banner (docs/social-preview.png,
 from the Discover screenshot). Needs
@@ -159,7 +159,7 @@ def banner(inner):
         '<rect width="320" height="180" fill="#ffe3c8"/>'
         f'<g transform="translate(22 54) scale(1.125)">{mark}</g>'
         '<text x="110" y="99" font-family="Rubik" font-weight="700" font-size="25" '
-        'letter-spacing="-0.75" fill="#2d2d2d">Crumpet Store</text></svg>'
+        'letter-spacing="-0.75" fill="#2d2d2d">Crumpet Market</text></svg>'
     )
 
 
@@ -191,7 +191,7 @@ def social(inner):
         '<clipPath id="shot"><rect x="600" y="110" width="760" height="496" rx="14"/></clipPath></defs>'
         '<rect width="1280" height="640" fill="url(#sky)"/>'
         f'<g transform="translate(80 132) scale(1.69)">{mark}</g>'
-        '<text x="210" y="205" font-family="Rubik" font-weight="700" font-size="52" letter-spacing="-1.5" fill="#eceef3">Crumpet Store</text>'
+        '<text x="210" y="205" font-family="Rubik" font-weight="700" font-size="52" letter-spacing="-1.5" fill="#eceef3">Crumpet Market</text>'
         f"{words}"
         f'<image x="600" y="110" width="794" height="496" clip-path="url(#shot)" xlink:href="data:image/png;base64,{picture}"/>'
         '<rect x="600" y="110" width="760" height="496" rx="14" fill="none" stroke="#2e3447" stroke-width="2"/></svg>'
@@ -201,13 +201,13 @@ def social(inner):
 def main():
     inner = solve()
     print(f"object starts {inner:.2f} units inside the portal; hidden {hidden_share(inner):.3f}")
-    with open(os.path.join(OUT, "crumpet-store.svg"), "w") as f:
+    with open(os.path.join(OUT, "crumpet-market.svg"), "w") as f:
         f.write(icon(inner, False) + "\n")
     # The store's own logo, drawn by the interface itself (beside its name, and as the
     # window's icon): rounded, as a desktop shows an icon.
     with open(os.path.join(ROOT, "crates/app/ui/icons/logo.svg"), "w") as f:
         f.write(icon(inner, True) + "\n")
-    render(icon(inner, True), os.path.join(OUT, "crumpet-store.png"), 512)
+    render(icon(inner, True), os.path.join(OUT, "crumpet-market.png"), 512)
     render(icon(inner, True), os.path.join(OUT, "android/res/mipmap-xxxhdpi/ic_launcher.png"), 192)
     render(banner(inner), os.path.join(OUT, "android/res/drawable-xhdpi/banner.png"), 320, 180)
     render(social(inner), os.path.join(ROOT, "docs/social-preview.png"), 1280, 640)

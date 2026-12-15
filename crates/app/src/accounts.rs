@@ -166,7 +166,7 @@ impl App {
         let outcome = crumpet_fetch::catalog::SearchOutcome { apps, ..Default::default() };
         self.show_search(ui, "", &outcome);
         store.set_search_note(crate::text::l(
-            "Keyring apps for this system. Crumpet Store uses one the next time it starts.",
+            "Keyring apps for this system. Crumpet Market uses one the next time it starts.",
         ));
     }
 
@@ -175,7 +175,7 @@ impl App {
     }
 
     /// The same, asking GitHub also for leave to write in the person's name when
-    /// `writes`: only ever at the moment they ask Crumpet Store to file something for them
+    /// `writes`: only ever at the moment they ask Crumpet Market to file something for them
     /// (see `same`), which is then sent as soon as the leave is given.
     pub(crate) fn github_signin_for(self: &Arc<Self>, ui: &AppWindow, writes: bool) {
         use crumpet_fetch_accounts::github_login::{self, Poll};
@@ -650,7 +650,7 @@ impl App {
                 match result {
                     Ok(Some(account)) => {
                         app.steam_signed_in(ui, account);
-                        // In Crumpet Store's own window: a key to keep the hours up to date
+                        // In Crumpet Market's own window: a key to keep the hours up to date
                         // can be had from Steam's page there, on the person's word.
                         if !via_browser {
                             app.offer_steam_key(ui);
@@ -728,7 +728,7 @@ impl App {
     /// long each game was played: as the browser sign-in did, in the same window, now
     /// unseen and still signed in. About once a day, and only where the person signed
     /// in that way on this device (the window keeps Steam's session in its own
-    /// folder). No key reaches Crumpet Store: the window asks, and hands on numbers.
+    /// folder). No key reaches Crumpet Market: the window asks, and hands on numbers.
     ///
     /// Where Steam no longer knows the sign-in, Settings says so, and nothing else is
     /// shown: the hours stay as they were.
@@ -819,7 +819,7 @@ impl App {
         let _ = std::fs::remove_file(self.steam_key_marker());
         let store = ui.global::<Store>();
         store.set_steam_key_state(5);
-        store.set_steam_key_note(crate::text::l("Steam no longer takes the key Crumpet Store kept, so it is forgotten. Your hours are still brought up to date each day while Steam keeps you signed in here."));
+        store.set_steam_key_note(crate::text::l("Steam no longer takes the key Crumpet Market kept, so it is forgotten. Your hours are still brought up to date each day while Steam keeps you signed in here."));
     }
 
     /// Sign in to Steam with a code: draw it, and wait for the person to scan it with
@@ -832,7 +832,7 @@ impl App {
         store.set_steam_qr_scanned(false);
         store.set_steam_state(3);
         self.job(
-            |app| steam_qr::start(app.catalog().http().as_ref(), "Crumpet Store"),
+            |app| steam_qr::start(app.catalog().http().as_ref(), "Crumpet Market"),
             move |app, ui, started| {
                 if app.steam_generation.load(Ordering::SeqCst) != generation {
                     return;
@@ -966,7 +966,7 @@ impl App {
         // it is in use).
         close_signin_window();
         // The key kept to keep the hours up to date goes too (taken away on Steam where
-        // Crumpet Store made it, in the window, before its session goes).
+        // Crumpet Market made it, in the window, before its session goes).
         let _ = std::fs::remove_file(self.dirs.config.join("steam-key-declined"));
         if self.steam_key_kept().is_some() {
             self.remove_steam_key(ui, true);

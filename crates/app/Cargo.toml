@@ -1,6 +1,8 @@
 [package]
-name = "crumpet-store"
-description = "An app store that only shows what runs on your device"
+name = "crumpet-market"
+description = "Crumpet Market: an app store of app stores, that only shows what runs on your device"
+keywords = ["app-store", "store", "flatpak", "steam", "package-manager"]
+categories = ["gui"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -16,7 +18,7 @@ workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "crumpet-store"
+name = "crumpet-market"
 path = "src/main.rs"
 
 [dependencies]
@@ -30,7 +32,7 @@ crumpet-fetch-install.workspace = true
 # the plain software renderer are kept for `SLINT_BACKEND=winit-femtovg` or
 # `winit-software`, which a person can set, and which tests and the docs' pictures use.]
 # On Linux, Skia needs the system's freetype and C++ library beside the fontconfig
-# Crumpet Store needed before; a desktop that has fontconfig has both.
+# Crumpet Market needed before; a desktop that has fontconfig has both.
 slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "renderer-femtovg", "renderer-skia", "accessibility"] }
 png = "0.18"
 # Translations are kept as JSON; the system says which language it is set to.
@@ -51,7 +53,7 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 # Remote controls send keys Slint does not pass on (Back, above all); this gives access
 # to the window system's own events so they can be translated.
 [target.'cfg(not(target_os = "android"))'.dependencies]
-# Crumpet Store's own torrent client. [Not built for Android yet.]
+# Crumpet Market's own torrent client. [Not built for Android yet.]
 crumpet-fetch-install = { workspace = true, features = ["torrents"] }
 # Sign-ins are kept in the system's keyring, which a phone does not have.
 crumpet-fetch-accounts = { workspace = true, features = ["keyring"] }
@@ -63,7 +65,7 @@ rodio = { version = "0.23", default-features = false, features = ["playback"] }
 gilrs = "0.11"
 # Playing a store's trailers in the store's own window (see src/video.rs): a decoder
 # for the pictures (H.264; Cisco's OpenH264) and one for the sound (AAC). Reading the
-# stream itself is Crumpet Store's own code (src/hls.rs).
+# stream itself is Crumpet Market's own code (src/hls.rs).
 # Loads Cisco's own build, fetched at run time (see crumpet_fetch::openh264): one
 # compiled in from source would not be covered by Cisco's H.264 licence.
 openh264 = { version = "0.9", default-features = false, features = ["libloading"] }
@@ -77,9 +79,9 @@ symphonia-codec-aac = "0.6"
 wayland-client = "0.31"
 wayland-backend = { version = "0.3", features = ["client_system"] }
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
-# Checking that an update of Crumpet Store itself was built by its own release workflow
+# Checking that an update of Crumpet Market itself was built by its own release workflow
 # (GitHub's build attestation, signed through Sigstore). Linux only: that is where
-# Crumpet Store updates itself, as an AppImage. Its cryptography (aws-lc) is built from C.
+# Crumpet Market updates itself, as an AppImage. Its cryptography (aws-lc) is built from C.
 sigstore-verify = { version = "0.18", default-features = false, features = ["aws-lc-rs"] }
 
 # The window for signing in to another store on its own page. On Linux it is a separate
@@ -97,7 +99,7 @@ i-slint-backend-testing = "=1.19.0"
 # Which control the keyboard is on (tests/ui: `Session::focused`): Slint's tests can
 # press keys but not ask where they went. The same version Slint itself uses.
 i-slint-core = "=1.19.0"
-# Reading which letters the CJK font Crumpet Store carries has (tests/cjk_font.rs). Already
+# Reading which letters the CJK font Crumpet Market carries has (tests/cjk_font.rs). Already
 # among Slint's own dependencies, at this version.
 skrifa = "0.50"
 
@@ -108,8 +110,8 @@ slint-build = "1.19"
 # APK serves phones, tablets and TVs: the launcher entry for a phone, and the one a
 # TV's home screen looks for.
 [package.metadata.android]
-package = "io.github.oncrumpet.store"
-apk_name = "crumpet-store"
+package = "io.github.oncrumpet.market"
+apk_name = "crumpet-market"
 # 64-bit ARM only: the drawing library underneath (Skia) comes ready-built for it and
 # not for 32-bit ARM, which some older phones and TV sticks still use. An emulator on
 # a PC is built for by naming its target: `--target x86_64-linux-android`.
@@ -143,12 +145,12 @@ name = "android.software.leanback"
 required = false
 
 [package.metadata.android.application]
-label = "Crumpet Store"
+label = "Crumpet Market"
 icon = "@mipmap/ic_launcher"
 banner = "@drawable/banner"
 
 [package.metadata.android.application.activity]
-label = "Crumpet Store"
+label = "Crumpet Market"
 launch_mode = "singleTask"
 config_changes = "orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
 

@@ -18,8 +18,8 @@ impl Http for Answers {
     }
 }
 
-/// Who built v0.2.1, which the kept record says: Crumpet Store's workflow, before it became
-/// Crumpet Store. Taken for it here, to check the record itself.
+/// Who built v0.2.1, which the kept record says: Crumpet Market's workflow, before it became
+/// Crumpet Market. Taken for it here, to check the record itself.
 fn bilbys(identity: &str) -> bool {
     identity.starts_with("https://github.com/AndrewGBest/Bilby/.github/workflows/release.yml@refs/")
 }
@@ -28,7 +28,7 @@ fn bilbys(identity: &str) -> bool {
 fn an_update_is_taken_only_when_the_stores_release_workflow_built_it() {
     let github = Answers(ANSWER);
     check_built_by(&github, "AndrewGBest/Bilby", Some(APPIMAGE), bilbys).unwrap();
-    // Built by Crumpet Store's old workflow, which is not where the store is built now.
+    // Built by Crumpet Market's old workflow, which is not where the store is built now.
     assert!(check(&github, "AndrewGBest/Bilby", Some(APPIMAGE)).is_err());
     // Another file, no checksum, or no record: not taken.
     let other = "0".repeat(64);

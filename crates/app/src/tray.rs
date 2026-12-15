@@ -1,4 +1,4 @@
-//! The icon in the system tray, where Crumpet Store waits when its window is closed.
+//! The icon in the system tray, where Crumpet Market waits when its window is closed.
 
 #[cfg(not(target_os = "android"))]
 use crate::pictures::own_icon;
@@ -71,7 +71,7 @@ pub(crate) fn set_up_tray(ui: &AppWindow, app: &Arc<App>) {
         // window comes back and says so instead.
         if let Some(ui) = weak.upgrade().filter(|ui| leaving.working(ui)) {
             bring_back(&ui, &leaving, None);
-            leaving.toast(&ui, "Something is still being installed. Quit Crumpet Store when it has finished.", true);
+            leaving.toast(&ui, "Something is still being installed. Quit Crumpet Market when it has finished.", true);
             return;
         }
         show_tray(false);
@@ -95,7 +95,7 @@ pub(crate) fn set_up_tray(ui: &AppWindow, app: &Arc<App>) {
         // With no icon in the tray, closing ends the program: not while something
         // is being installed, which that would cut off.
         if let Some(ui) = weak.upgrade().filter(|ui| closing.working(ui)) {
-            closing.toast(&ui, "Something is still being installed. Close Crumpet Store when it has finished.", true);
+            closing.toast(&ui, "Something is still being installed. Close Crumpet Market when it has finished.", true);
             return slint::CloseRequestResponse::KeepWindowShown;
         }
         slint::CloseRequestResponse::HideWindow

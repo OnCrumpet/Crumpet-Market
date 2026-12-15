@@ -5,7 +5,7 @@ use crumpet_fetch::demo::{self, DemoHttp};
 use crumpet_fetch::http::Http;
 use crumpet_fetch::{Catalog, Error, Platform, Result};
 use crumpet_fetch_install::install::Dirs;
-use crumpet_store::{build, App, AppWindow, CatalogFactory, Options, Shell, Store};
+use crumpet_market::{build, App, AppWindow, CatalogFactory, Options, Shell, Store};
 use slint::{ComponentHandle, Model};
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};

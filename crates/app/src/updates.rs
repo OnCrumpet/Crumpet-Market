@@ -1,4 +1,4 @@
-//! Keeping the library and Crumpet Store itself up to date, asked for or on their own.
+//! Keeping the library and Crumpet Market itself up to date, asked for or on their own.
 
 use crate::gate::Guarded;
 use crate::options::Options;
@@ -49,7 +49,7 @@ pub fn newer_copy_in(
     if !(placed && newer && program != Some(path.as_path())) {
         return None;
     }
-    // Handing over to a copy that cannot start would leave no Crumpet Store that
+    // Handing over to a copy that cannot start would leave no Crumpet Market that
     // opens at all: not to one that failed to start before, nor to a file that is
     // no longer what was put in place (the power went as it was written, say).
     let failed = std::fs::read_to_string(bad_copy_note(dirs)).is_ok_and(|bad| bad.trim() == path.to_string_lossy());
@@ -122,7 +122,7 @@ impl App {
     }
 
     /// How many updates the store had to leave for the person (a password, an
-    /// installer), and whether Crumpet Store or the device waits for a restart.
+    /// installer), and whether Crumpet Market or the device waits for a restart.
     pub(crate) fn left_for_the_person(&self, ui: &AppWindow) -> (usize, bool, bool) {
         let apps = {
             let updates = self.updates.lock().unwrap();
@@ -181,14 +181,14 @@ impl App {
                 plural(updates, "update")
             )
         } else if bilby {
-            "A newer Crumpet Store is installed. Restart Crumpet Store to start using it.".to_string()
+            "A newer Crumpet Market is installed. Restart Crumpet Market to start using it.".to_string()
         } else {
             "Updates installed. Restart this device to finish.".to_string()
         };
         if self.in_tray.load(Ordering::SeqCst) {
             let mut notified = self.notified.lock().unwrap();
             if *notified != said {
-                (self.notifier)("Crumpet Store", &i18n::tr(&said));
+                (self.notifier)("Crumpet Market", &i18n::tr(&said));
                 *notified = said;
             }
             return;
@@ -201,9 +201,9 @@ impl App {
             store.set_gate_no(l("Later"));
             store.set_gate_yes(l("Finish now"));
         } else if bilby {
-            self.ask(ui, 1, "Crumpet Store is updated", &said, Guarded::RestartStore);
+            self.ask(ui, 1, "Crumpet Market is updated", &said, Guarded::RestartStore);
             store.set_gate_no(l("Later"));
-            store.set_gate_yes(l("Restart Crumpet Store now"));
+            store.set_gate_yes(l("Restart Crumpet Market now"));
         } else {
             self.ask_restart_for_updates(ui);
         }
@@ -226,7 +226,7 @@ impl App {
     }
 
     /// Look for everything there is to update, as "update apps automatically" does when
-    /// the store opens and every few hours after: apps, Crumpet Store itself and the system.
+    /// the store opens and every few hours after: apps, Crumpet Market itself and the system.
     pub fn check_everything(self: &Arc<Self>, ui: &AppWindow) {
         self.check_updates(ui, false);
         self.check_store_update(ui);
@@ -266,7 +266,7 @@ impl App {
                 if self.unattended.swap(false, Ordering::SeqCst) {
                     self.offer_to_finish(ui);
                 }
-                // A restart into a newer Crumpet Store waited for the round to be over.
+                // A restart into a newer Crumpet Market waited for the round to be over.
                 self.when_idle(ui);
                 return;
             };
@@ -463,11 +463,12 @@ impl App {
             own.version == running || (placed && crumpet_fetch::version::is_newer(&own.version, &running))
         });
         // An earlier version could write the store's name over another app's when that
-        // app was updated from the Library: "Bilby", as the store was called then. Such
+        // app was updated from the Library: "Bilby" or "Crumpet Store", as the store was
+        // called then. Such
         // an entry gets its own name back.
         let own_id = id.to_string();
         let misnamed = |app: &InstalledApp| {
-            matches!(app.name.as_str(), "Bilby" | "Crumpet Store") // (not shown)
+            matches!(app.name.as_str(), "Bilby" | "Crumpet Store" | "Crumpet Market") // (not shown)
                 && !app.id.eq_ignore_ascii_case(&own_id)
                 && AppId::parse(&app.id).is_some_and(|id| {
                     id.source.is_forge()
@@ -503,7 +504,7 @@ impl App {
                     own.skipped_version.clear();
                 }
                 None => {
-                    let mut summary = AppSummary::new(id.clone(), "Crumpet Store");
+                    let mut summary = AppSummary::new(id.clone(), "Crumpet Market");
                     summary.author = "This store".to_string();
                     summary.summary = "The app store you are using.".to_string();
                     let mut own = InstalledApp::new(&summary, &running, "", "", now_unix());
@@ -514,23 +515,23 @@ impl App {
         });
     }
 
-    /// Look for a newer Crumpet Store because the person asked, and say what was found.
+    /// Look for a newer Crumpet Market because the person asked, and say what was found.
     pub fn check_store_update_now(self: &Arc<Self>, ui: &AppWindow) {
         let Some(id) = self.store_app.clone() else { return };
-        self.toast(ui, "Looking for a newer Crumpet Store…", false);
+        self.toast(ui, "Looking for a newer Crumpet Market…", false);
         self.job(
             move |app| app.catalog().check_update(&id, env!("CARGO_PKG_VERSION")),
             |app, ui, status| {
                 let have = env!("CARGO_PKG_VERSION");
                 let (version, message, bad) = match status {
                     UpdateStatus::Available { version, .. } => {
-                        let message = format!("Crumpet Store {version} is available. You have {have}.");
+                        let message = format!("Crumpet Market {version} is available. You have {have}.");
                         (version, message, false)
                     }
                     UpdateStatus::Unknown(why) => {
-                        (String::new(), format!("Could not look for a newer Crumpet Store: {why}"), true)
+                        (String::new(), format!("Could not look for a newer Crumpet Market: {why}"), true)
                     }
-                    _ => (String::new(), format!("Crumpet Store {have} is the newest version."), false),
+                    _ => (String::new(), format!("Crumpet Market {have} is the newest version."), false),
                 };
                 show_store_update(ui, version);
                 app.refresh(ui);
@@ -579,7 +580,7 @@ impl App {
             self.refresh(ui);
             self.toast(
                 ui,
-                "Kept at this version. Crumpet Store will not offer or install a newer one until you say so.",
+                "Kept at this version. Crumpet Market will not offer or install a newer one until you say so.",
                 false,
             );
         } else {
@@ -624,7 +625,7 @@ impl App {
     }
 
     /// Everything that was being installed has finished: what waited for that has
-    /// its turn. A restart into the new Crumpet Store the person already said yes to
+    /// its turn. A restart into the new Crumpet Market the person already said yes to
     /// happens now, and one they have yet to be asked about is asked now.
     pub(crate) fn when_idle(&self, ui: &AppWindow) {
         self.keep_awake(ui);
@@ -645,13 +646,13 @@ impl App {
             self.ask(
                 ui,
                 1,
-                "Crumpet Store is updated",
-                &format!("Crumpet Store {version} is installed. Restart Crumpet Store to start using it."),
+                "Crumpet Market is updated",
+                &format!("Crumpet Market {version} is installed. Restart Crumpet Market to start using it."),
                 Guarded::RestartStore,
             );
             let store = ui.global::<Store>();
             store.set_gate_no(l("Later"));
-            store.set_gate_yes(l("Restart Crumpet Store now"));
+            store.set_gate_yes(l("Restart Crumpet Market now"));
         }
     }
 
@@ -660,7 +661,7 @@ impl App {
     pub(crate) fn restart_into_new(&self, ui: &AppWindow) {
         if self.working(ui) {
             self.restart_when_idle.store(true, Ordering::SeqCst);
-            self.toast(ui, "Crumpet Store will restart when what is being installed has finished.", false);
+            self.toast(ui, "Crumpet Market will restart when what is being installed has finished.", false);
             return;
         }
         let Some(path) = self.self_new.lock().unwrap().clone() else { return };
@@ -668,18 +669,18 @@ impl App {
         let _ = std::fs::remove_file(instance::note(&self.dirs.cache));
         match (self.launcher)(&path) {
             Ok(()) => {
-                self.toast(ui, "Restarting into the new Crumpet Store…", false);
+                self.toast(ui, "Restarting into the new Crumpet Market…", false);
                 if !self.inline {
                     let _ = slint::quit_event_loop();
                 }
             }
             Err(e) => {
-                self.toast(ui, &format!("The new Crumpet Store is installed but could not be started: {e}"), true)
+                self.toast(ui, &format!("The new Crumpet Market is installed but could not be started: {e}"), true)
             }
         }
     }
 
-    /// A newer Crumpet Store is in place: restart into it now, or later? Asked once nothing
+    /// A newer Crumpet Market is in place: restart into it now, or later? Asked once nothing
     /// else is being installed, so that the answer cannot cut an update off.
     pub(crate) fn ask_restart_bilby(&self, ui: &AppWindow, version: &str) {
         *self.restart_to_ask.lock().unwrap() = Some(version.to_string());

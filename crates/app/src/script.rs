@@ -267,7 +267,7 @@ pub(crate) fn screenshot_after_script(
                                 store.set_reviews(slint::ModelRc::new(slint::VecModel::from(rows)));
                                 // Somewhere to leave one: the store's own page (its
                                 // words are copied and the page opened), or, with
-                                // `reviews-here`, the open service Crumpet Store
+                                // `reviews-here`, the open service Crumpet Market
                                 // posts to itself.
                                 let place = if state == "reviews-here" {
                                     crumpet_fetch::reviewing::open_place("org.example.Tidewave") // (not shown)

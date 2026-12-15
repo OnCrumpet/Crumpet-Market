@@ -30,7 +30,7 @@ impl App {
                 (tr("GitHub's limit for this hour is used up"), note, !signed_in)
             }
             Some(s) => (
-                tr("{} asked Crumpet Store to wait").replacen("{}", &s.source, 1),
+                tr("{} asked Crumpet Market to wait").replacen("{}", &s.source, 1),
                 tr("Apps from {} can't be looked up until {}.").replacen("{}", &s.source, 1).replacen(
                     "{}",
                     &clock(s.until),

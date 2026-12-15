@@ -63,7 +63,7 @@ pub(crate) fn tally(facts: &[Fact]) -> ModelRc<i32> {
 }
 
 /// Where a website, or an app fetched from its makers' site, comes from: a website's
-/// own address, checked against Crumpet Store's list of sites' addresses (a typed or
+/// own address, checked against Crumpet Market's list of sites' addresses (a typed or
 /// merely popular one is not on it); or the only addresses an app's recipe fetches it
 /// from (see `Recipe::allows`). `None` for any other source.
 fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
@@ -74,8 +74,8 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
             let host = summary.id.key.trim_start_matches("www.");
             let listed = crumpet_fetch::source::web::listed(&summary.id.key).is_some();
             let text = match listed {
-                true => tr("{} is the site's own address: it is on Crumpet Store's list of sites checked by hand."),
-                false => tr("{} is not on Crumpet Store's list of sites checked by hand. Make sure it is the address you meant."),
+                true => tr("{} is the site's own address: it is on Crumpet Market's list of sites checked by hand."),
+                false => tr("{} is not on Crumpet Market's list of sites checked by hand. Make sure it is the address you meant."),
             };
             Some(SafetyFact {
                 mark: if listed { 0 } else { 1 },
@@ -90,7 +90,7 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
             (!hosts.is_empty()).then(|| SafetyFact {
                 mark: 0,
                 about: 2,
-                text: tr("Crumpet Store fetches it only from the addresses its recipe names: {}.")
+                text: tr("Crumpet Market fetches it only from the addresses its recipe names: {}.")
                     .replacen("{}", &hosts.join(", "), 1)
                     .into(),
                 permissions: empty(),
@@ -251,7 +251,7 @@ impl App {
             // (Each is found by its words up to whatever is filled in: a version, say.)
             const OWN: [(&str, &str, &str, i32); 3] = [
                 (
-                    "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.",
+                    "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Market installs it along with this.",
                     "Needs Crumpet Browser",
                     "Installed along with this",
                     1,
@@ -406,7 +406,7 @@ impl App {
         // the few words that say what that means.
         let shown_id = store.get_app().id.to_string();
         let kind = AppId::parse(&shown_id).map(|id| id.source);
-        // A store that downloads it itself (Steam): Crumpet Store checks nothing.
+        // A store that downloads it itself (Steam): Crumpet Market checks nothing.
         let store_downloads = matches!(
             kind,
             Some(SourceKind::Steam | SourceKind::MacAppStore | SourceKind::MicrosoftStore | SourceKind::GooglePlay)
@@ -577,7 +577,7 @@ impl App {
 
     /// The open app's sources for the switch on its page (`Store.source-tabs` and
     /// the list of them all): the copy the person has first (installed, then owned),
-    /// then the one Crumpet Store would pick, then the rest as they were found. Each
+    /// then the one Crumpet Market would pick, then the rest as they were found. Each
     /// says the one thing about it worth weighing against the others: what it
     /// costs, or which version it has; and, for the list, what sets it apart.
     pub(crate) fn show_source_tabs(&self, store: &Store) {
@@ -621,7 +621,7 @@ impl App {
         let short = |why: &str| -> &'static str {
             use crumpet_fetch::merge::{Why, RECOMMENDED};
             if why == RECOMMENDED {
-                "Crumpet Store's pick for a system like this"
+                "Crumpet Market's pick for a system like this"
             } else if why == Why::Easier.sentence() {
                 "Installs it for you, with nothing to set up"
             } else if why == Why::Native.sentence() {

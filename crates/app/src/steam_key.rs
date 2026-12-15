@@ -1,12 +1,12 @@
 //! A Steam Web API key for the person's own account, kept to keep their hours and
 //! library up to date (see `crumpet_fetch_signin::apikey`).
 //!
-//! Offered once, after a sign-in in Crumpet Store's own window, and only taken on the
+//! Offered once, after a sign-in in Crumpet Market's own window, and only taken on the
 //! person's word: an existing key is read from Steam's page; where there is none,
-//! the person accepts Steam's Web API terms here, Crumpet Store asks Steam for one, and they
+//! the person accepts Steam's Web API terms here, Crumpet Market asks Steam for one, and they
 //! approve it in the Steam app on their phone. The key is kept in the system's
 //! keyring and nowhere else. Removed, or signed out, it is forgotten, and taken
-//! away on Steam too where Crumpet Store made it.
+//! away on Steam too where Crumpet Market made it.
 
 use crate::text::l;
 use crate::{App, AppWindow, Store};
@@ -19,7 +19,7 @@ use std::sync::Arc;
 /// Steam's Web API terms, for the person to read before accepting them.
 const TERMS: &str = "https://steamcommunity.com/dev/apiterms"; // (not shown)
 
-/// What the key's window said: the key (and whether Crumpet Store made it), or one word.
+/// What the key's window said: the key (and whether Crumpet Market made it), or one word.
 enum Answer {
     Key { key: String, made: bool },
     Word(String),
@@ -36,7 +36,7 @@ fn answer_of(line: &str) -> Option<Answer> {
 }
 
 impl App {
-    /// Where it is noted that a key is kept ("made" by Crumpet Store, or "read" from one the
+    /// Where it is noted that a key is kept ("made" by Crumpet Market, or "read" from one the
     /// person had): never the key itself, which is in the keyring.
     pub(crate) fn steam_key_marker(&self) -> PathBuf {
         self.dirs.config.join("steam-key") // (not shown)
@@ -46,7 +46,7 @@ impl App {
         self.dirs.config.join("steam-key-declined") // (not shown)
     }
 
-    /// Is a key kept, and did Crumpet Store make it?
+    /// Is a key kept, and did Crumpet Market make it?
     pub(crate) fn steam_key_kept(&self) -> Option<bool> {
         std::fs::read_to_string(self.steam_key_marker()).ok().map(|said| said.starts_with("made"))
     }
@@ -57,14 +57,14 @@ impl App {
         said.split_whitespace().nth(1).map(str::to_string)
     }
 
-    /// Where it is noted that a key Crumpet Store made is still to be taken away on Steam
+    /// Where it is noted that a key Crumpet Market made is still to be taken away on Steam
     /// (the store was closed, or Steam did not answer, when it was asked): tried
     /// again at the next start, and said in Settings until it is done.
     fn revoke_owed(&self) -> PathBuf {
         self.dirs.config.join("steam-key-revoke-owed") // (not shown)
     }
 
-    /// After a sign-in in Crumpet Store's own window: offered, once, unless a key is kept or
+    /// After a sign-in in Crumpet Market's own window: offered, once, unless a key is kept or
     /// the person said not now.
     pub fn offer_steam_key(&self, ui: &AppWindow) {
         if self.steam_key_kept().is_none() && !self.steam_key_declined().exists() {
@@ -135,11 +135,11 @@ impl App {
                             "refused" => (5, "Steam did not make a key. Try again later."),
                             "no-answer" if task == "steam-key-make" => (5, "It was not approved in time. Try again when you have your phone at hand."),
                             "closed" => (0, ""),
-                            _ => (5, "Steam's page was not as Crumpet Store expected. Nothing was changed."),
+                            _ => (5, "Steam's page was not as Crumpet Market expected. Nothing was changed."),
                         };
                         app.say_steam_key(ui, state, note);
                     }
-                    None => app.say_steam_key(ui, 5, "Steam's page was not as Crumpet Store expected. Nothing was changed."),
+                    None => app.say_steam_key(ui, 5, "Steam's page was not as Crumpet Market expected. Nothing was changed."),
                 }
             },
         );
@@ -167,7 +167,7 @@ impl App {
         self.refresh_steam_quietly(ui);
     }
 
-    /// The key is forgotten here, and, where Crumpet Store made it, taken away on Steam too
+    /// The key is forgotten here, and, where Crumpet Market made it, taken away on Steam too
     /// (in the window, signed in from before). `signing_out`: the window's own Steam
     /// session goes afterwards, once that is done.
     pub(crate) fn remove_steam_key(self: &Arc<Self>, ui: &AppWindow, signing_out: bool) {
@@ -192,7 +192,7 @@ impl App {
         self.revoke_steam_key(ui, signing_out);
     }
 
-    /// Ask Steam, in the window signed in from before, to take away the key Crumpet Store
+    /// Ask Steam, in the window signed in from before, to take away the key Crumpet Market
     /// made. Only Steam's own word that it is gone counts as done; anything else is
     /// said, and the asking is owed. `signing_out`: the window's own Steam session goes
     /// afterwards, unless the person has signed in again meanwhile.
@@ -213,7 +213,7 @@ impl App {
                     let _ = std::fs::remove_dir_all(app.dirs.config.join("steam-session"));
                 }
                 if !revoked {
-                    let note = "The key Crumpet Store made could not be taken away on Steam just now. Crumpet Store asks again next time it starts, or you can remove it on Steam's own page for it.";
+                    let note = "The key Crumpet Market made could not be taken away on Steam just now. Crumpet Market asks again next time it starts, or you can remove it on Steam's own page for it.";
                     if signing_out {
                         app.toast(ui, note, true);
                     } else {
@@ -224,7 +224,7 @@ impl App {
         );
     }
 
-    /// At start: a key Crumpet Store made that is still to be taken away on Steam is asked
+    /// At start: a key Crumpet Market made that is still to be taken away on Steam is asked
     /// for again, where the window's session is still there to ask with.
     pub fn settle_owed_revoke(self: &Arc<Self>, ui: &AppWindow) {
         if !self.revoke_owed().exists() {
@@ -235,12 +235,12 @@ impl App {
         } else if self.steam_key_kept().is_none() {
             // Nothing left to ask with: said once, and no longer owed.
             let _ = std::fs::remove_file(self.revoke_owed());
-            self.toast(ui, "A Steam Web API key Crumpet Store made may still be on your Steam account. You can remove it on Steam's own page for it.", true);
+            self.toast(ui, "A Steam Web API key Crumpet Market made may still be on your Steam account. You can remove it on Steam's own page for it.", true);
         }
     }
 
     /// A sign-in as another account than the kept key's: the key is not this one's.
-    /// Forgotten here (it is never used for another account), and, where Crumpet Store made
+    /// Forgotten here (it is never used for another account), and, where Crumpet Market made
     /// it, the person is told it may still be on the other account.
     pub(crate) fn key_for_another_account(self: &Arc<Self>, ui: &AppWindow, steamid: &str) {
         let Some(account) = self.steam_key_account() else { return };
@@ -253,7 +253,7 @@ impl App {
         // Said in Settings, beside the sign-in, where it stays to be read (the sign-in's
         // own word takes the place of a passing one).
         if made {
-            self.say_steam_key(ui, 5, "The Steam Web API key Crumpet Store made for the account signed in before is forgotten here. You can remove it on that account's Steam page for it.");
+            self.say_steam_key(ui, 5, "The Steam Web API key Crumpet Market made for the account signed in before is forgotten here. You can remove it on that account's Steam page for it.");
         } else {
             self.say_steam_key(ui, 0, "");
         }

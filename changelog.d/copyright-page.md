@@ -1,5 +1,5 @@
 - A page on copyright and takedowns (docs/COPYRIGHT.md, opened from Settings ›
-  About) says that Crumpet Store hosts nothing, where everything it shows comes
+  About) says that Crumpet Market hosts nothing, where everything it shows comes
   from, and how to have something removed where it is.
 - Inside a torrent's tab (one from the Internet Archive too), "Where it came from"
   names the site it was found on and opens its page there, and "How to have it

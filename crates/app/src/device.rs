@@ -50,7 +50,7 @@ impl SystemPart {
     }
 }
 
-/// Crumpet Store's page on copyright and takedowns.
+/// Crumpet Market's page on copyright and takedowns.
 pub(crate) const COPYRIGHT: &str = "https://github.com/OnCrumpet/Crumpet-Store/blob/main/docs/COPYRIGHT.md"; // (not shown)
 
 impl App {
@@ -114,7 +114,7 @@ impl App {
         let (state, headline) = match (state, &check) {
             (1, _) => (1, "Checking for updates…".to_string()),
             (4, _) => (4, "Installing updates…".to_string()),
-            // Begun earlier and still going (Crumpet Store was closed and opened again).
+            // Begun earlier and still going (Crumpet Market was closed and opened again).
             (_, Some(c)) if c.installing => (4, "Installing updates…".to_string()),
             (_, None) => (0, "Not checked yet".to_string()),
             // An update that was cut off comes before anything else can be installed.
@@ -257,7 +257,7 @@ impl App {
         );
     }
 
-    /// An update begun before Crumpet Store was opened is still being installed: look again
+    /// An update begun before Crumpet Market was opened is still being installed: look again
     /// every few seconds, without the page flickering, until it is over.
     pub(crate) fn watch_system(self: &Arc<Self>, ui: &AppWindow) {
         let (app, weak) = (self.clone(), ui.as_weak());
@@ -408,7 +408,7 @@ impl App {
                 // What came from the AUR waited for the system's own updates: both
                 // work through pacman, one at a time.
                 app.update_next_aur(ui);
-                // And a restart into a newer Crumpet Store waited for all of it.
+                // And a restart into a newer Crumpet Market waited for all of it.
                 app.when_idle(ui);
             },
         );
@@ -520,7 +520,7 @@ impl UpdateLog {
         if let Some(file) = file.as_mut() {
             let version = env!("CARGO_PKG_VERSION");
             let time = format!("{hours:02}:{minutes:02}:{seconds:02}"); // (not shown)
-            let head = format!("{what}. {day} {time} UTC. Crumpet Store {version}"); // (not shown)
+            let head = format!("{what}. {day} {time} UTC. Crumpet Market {version}"); // (not shown)
             let _ = writeln!(file, "{head}"); // (not shown)
         }
         let log = UpdateLog { lines: Vec::new(), file, path, shown: std::time::Instant::now(), inline, ui };
@@ -592,20 +592,20 @@ impl App {
         }
     }
 
-    /// Crumpet Store's page on copyright and takedowns: where what it shows comes from,
+    /// Crumpet Market's page on copyright and takedowns: where what it shows comes from,
     /// and how to have it removed there.
     pub fn open_copyright(&self, ui: &AppWindow) {
         self.open_address(ui, COPYRIGHT);
     }
 
-    /// Crumpet Store's licence and the notices owed to everything it is built from and the
+    /// Crumpet Market's licence and the notices owed to everything it is built from and the
     /// lists it carries, as a file the system opens. Where nothing here can open one
-    /// (a phone), the licence on Crumpet Store's own page.
+    /// (a phone), the licence on Crumpet Market's own page.
     pub fn open_licences(&self, ui: &AppWindow) {
         const LICENCE: &str = include_str!("../../../LICENSE");
         const NOTICES: &str = include_str!(concat!(env!("OUT_DIR"), "/notices.md"));
         const ONLINE: &str = "https://github.com/OnCrumpet/Crumpet-Store/blob/main/LICENSE"; // (not shown)
-        let file = self.dirs.cache.join("crumpet-store-licence-and-notices.txt"); // (not shown)
+        let file = self.dirs.cache.join("crumpet-market-licence-and-notices.txt"); // (not shown)
         let written = std::fs::create_dir_all(&self.dirs.cache)
             .and_then(|_| std::fs::write(&file, format!("{LICENCE}\n\n{NOTICES}")))
             .map_err(crumpet_fetch::Error::from);

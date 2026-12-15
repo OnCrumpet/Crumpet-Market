@@ -2,7 +2,7 @@
 # Run the real app without a display and without touching your own settings, and take
 # a picture of what it shows.
 #
-#   scripts/try.sh out.png [options for crumpet-store...]
+#   scripts/try.sh out.png [options for crumpet-market...]
 #
 #   scripts/try.sh home.png --demo --ui tv --size 1920x1080
 #   scripts/try.sh page.png --demo --open github:kestrel-sh/kestrel --script "wait wait ok"
@@ -10,17 +10,17 @@
 #
 # Everything the app writes goes into a throw-away home, kept between runs so that a
 # second run starts where the first left off. Remove it to start clean:
-#   rm -rf "${TMPDIR:-/tmp}/crumpet-store-try"
+#   rm -rf "${TMPDIR:-/tmp}/crumpet-market-try"
 #
-# Needs xvfb-run. CRUMPET_STORE=path/to/crumpet-store runs another build (default: target/debug/crumpet-store).
+# Needs xvfb-run. CRUMPET_STORE=path/to/crumpet-market runs another build (default: target/debug/crumpet-market).
 set -eu
 
 [ $# -ge 1 ] || { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 out=$1; shift
 root=$(cd "$(dirname "$0")/.." && pwd)
-store=${CRUMPET_STORE:-$root/target/debug/crumpet-store}
-home=${TMPDIR:-/tmp}/crumpet-store-try
-[ -x "$store" ] || { echo "No program at $store: run 'cargo build -p crumpet-store' first." >&2; exit 1; }
+store=${CRUMPET_STORE:-$root/target/debug/crumpet-market}
+home=${TMPDIR:-/tmp}/crumpet-market-try
+[ -x "$store" ] || { echo "No program at $store: run 'cargo build -p crumpet-market' first." >&2; exit 1; }
 command -v xvfb-run >/dev/null || { echo "xvfb-run is not installed." >&2; exit 1; }
 
 mkdir -p "$home"

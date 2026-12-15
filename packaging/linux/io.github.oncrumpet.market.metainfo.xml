@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Crumpet Market, as KDE Discover, GNOME Software and Flathub read it. "store" and
+     "app store" are in its summary and keywords on purpose: people search for those words. -->
+<component type="desktop-application">
+  <id>io.github.oncrumpet.market</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Crumpet Market</name>
+  <summary>App store for every app store</summary>
+  <summary xml:lang="de">App-Store für alle App-Stores</summary>
+  <summary xml:lang="es">Tienda de aplicaciones de todas las tiendas</summary>
+  <summary xml:lang="fr">La boutique d’applications de toutes les boutiques</summary>
+  <summary xml:lang="it">Il negozio di app di tutti i negozi</summary>
+  <summary xml:lang="pt">A loja de aplicativos de todas as lojas</summary>
+  <summary xml:lang="ru">Магазин приложений для всех магазинов</summary>
+  <summary xml:lang="zh">汇集所有应用商店的应用商店</summary>
+  <summary xml:lang="ja">すべてのアプリストアをまとめたアプリストア</summary>
+  <summary xml:lang="ko">모든 앱 스토어를 위한 앱 스토어</summary>
+  <summary xml:lang="hi">सभी ऐप स्टोर के लिए एक ऐप स्टोर</summary>
+  <summary xml:lang="ar">متجر التطبيقات لكل متاجر التطبيقات</summary>
+  <description>
+    <p>Crumpet Market is a free, open-source app store that brings Flathub, Steam, GOG, GitHub releases and other stores together in one place, and only shows apps that run on your device.</p>
+    <p>It works on Linux, Windows, macOS and Android, on a desktop, a phone or a TV, with no account and no tracking. (Formerly Crumpet Store, and before that Bilby.)</p>
+  </description>
+  <launchable type="desktop-id">io.github.oncrumpet.market.desktop</launchable>
+  <url type="homepage">https://github.com/OnCrumpet/Crumpet-Store</url>
+  <url type="bugtracker">https://github.com/OnCrumpet/Crumpet-Store/issues</url>
+  <developer id="io.github.oncrumpet"><name>Crumpet</name></developer>
+  <provides><binary>crumpet-market</binary></provides>
+  <categories><category>System</category><category>PackageManager</category></categories>
+  <keywords>
+    <keyword>store</keyword>
+    <keyword>app store</keyword>
+    <keyword>appstore</keyword>
+    <keyword>market</keyword>
+    <keyword>shop</keyword>
+    <keyword>software center</keyword>
+    <keyword>apps</keyword>
+    <keyword>games</keyword>
+    <keyword>install</keyword>
+    <keyword>update</keyword>
+    <keyword>flathub</keyword>
+    <keyword>flatpak</keyword>
+    <keyword>steam</keyword>
+    <keyword>gog</keyword>
+    <keyword>github</keyword>
+    <keyword>appimage</keyword>
+    <keyword xml:lang="de">Laden</keyword>
+    <keyword xml:lang="de">App-Laden</keyword>
+    <keyword xml:lang="de">Markt</keyword>
+    <keyword xml:lang="de">Software</keyword>
+    <keyword xml:lang="de">Spiele</keyword>
+    <keyword xml:lang="de">installieren</keyword>
+    <keyword xml:lang="de">aktualisieren</keyword>
+    <keyword xml:lang="es">tienda</keyword>
+    <keyword xml:lang="es">tienda de aplicaciones</keyword>
+    <keyword xml:lang="es">mercado</keyword>
+    <keyword xml:lang="es">programas</keyword>
+    <keyword xml:lang="es">juegos</keyword>
+    <keyword xml:lang="es">instalar</keyword>
+    <keyword xml:lang="es">actualizar</keyword>
+    <keyword xml:lang="fr">boutique</keyword>
+    <keyword xml:lang="fr">magasin</keyword>
+    <keyword xml:lang="fr">boutique d’applications</keyword>
+    <keyword xml:lang="fr">marché</keyword>
+    <keyword xml:lang="fr">logiciels</keyword>
+    <keyword xml:lang="fr">jeux</keyword>
+    <keyword xml:lang="fr">installer</keyword>
+    <keyword xml:lang="fr">mettre à jour</keyword>
+    <keyword xml:lang="it">negozio</keyword>
+    <keyword xml:lang="it">negozio di app</keyword>
+    <keyword xml:lang="it">mercato</keyword>
+    <keyword xml:lang="it">programmi</keyword>
+    <keyword xml:lang="it">giochi</keyword>
+    <keyword xml:lang="it">installare</keyword>
+    <keyword xml:lang="it">aggiornare</keyword>
+    <keyword xml:lang="pt">loja</keyword>
+    <keyword xml:lang="pt">loja de aplicativos</keyword>
+    <keyword xml:lang="pt">loja de apps</keyword>
+    <keyword xml:lang="pt">mercado</keyword>
+    <keyword xml:lang="pt">programas</keyword>
+    <keyword xml:lang="pt">jogos</keyword>
+    <keyword xml:lang="pt">instalar</keyword>
+    <keyword xml:lang="pt">atualizar</keyword>
+    <keyword xml:lang="ru">магазин</keyword>
+    <keyword xml:lang="ru">магазин приложений</keyword>
+    <keyword xml:lang="ru">маркет</keyword>
+    <keyword xml:lang="ru">программы</keyword>
+    <keyword xml:lang="ru">игры</keyword>
+    <keyword xml:lang="ru">установить</keyword>
+    <keyword xml:lang="ru">обновить</keyword>
+    <keyword xml:lang="zh">商店</keyword>
+    <keyword xml:lang="zh">应用商店</keyword>
+    <keyword xml:lang="zh">市场</keyword>
+    <keyword xml:lang="zh">软件</keyword>
+    <keyword xml:lang="zh">游戏</keyword>
+    <keyword xml:lang="zh">安装</keyword>
+    <keyword xml:lang="zh">更新</keyword>
+    <keyword xml:lang="ja">ストア</keyword>
+    <keyword xml:lang="ja">アプリストア</keyword>
+    <keyword xml:lang="ja">マーケット</keyword>
+    <keyword xml:lang="ja">ソフトウェア</keyword>
+    <keyword xml:lang="ja">ゲーム</keyword>
+    <keyword xml:lang="ja">インストール</keyword>
+    <keyword xml:lang="ja">アップデート</keyword>
+    <keyword xml:lang="ko">스토어</keyword>
+    <keyword xml:lang="ko">앱 스토어</keyword>
+    <keyword xml:lang="ko">마켓</keyword>
+    <keyword xml:lang="ko">소프트웨어</keyword>
+    <keyword xml:lang="ko">게임</keyword>
+    <keyword xml:lang="ko">설치</keyword>
+    <keyword xml:lang="ko">업데이트</keyword>
+    <keyword xml:lang="hi">स्टोर</keyword>
+    <keyword xml:lang="hi">ऐप स्टोर</keyword>
+    <keyword xml:lang="hi">बाज़ार</keyword>
+    <keyword xml:lang="hi">सॉफ़्टवेयर</keyword>
+    <keyword xml:lang="hi">गेम</keyword>
+    <keyword xml:lang="hi">इंस्टॉल</keyword>
+    <keyword xml:lang="hi">अपडेट</keyword>
+    <keyword xml:lang="ar">متجر</keyword>
+    <keyword xml:lang="ar">متجر تطبيقات</keyword>
+    <keyword xml:lang="ar">سوق</keyword>
+    <keyword xml:lang="ar">برامج</keyword>
+    <keyword xml:lang="ar">ألعاب</keyword>
+    <keyword xml:lang="ar">تثبيت</keyword>
+    <keyword xml:lang="ar">تحديث</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.10.0" date="2026-12-15"><description><p>Crumpet Store is now Crumpet Market.</p></description></release>
+  </releases>
+</component>

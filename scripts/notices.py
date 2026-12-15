@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Put together the notices owed to everything Crumpet Store is built from.
+"""Put together the notices owed to everything Crumpet Market is built from.
 
     python3 scripts/notices.py OUT.md
 
-Most of what Crumpet Store is made of is other people's code (some 700 crates, and the C
+Most of what Crumpet Market is made of is other people's code (some 700 crates, and the C
 inside a few of them), under licences that ask for their notice to travel with every
 copy: MIT, BSD, Apache-2.0, ISC and the like. And it carries lists other people made
 (see Crumpet Fetch's data/SOURCES.md), some of which ask for credit. This writes one file
 with all of it: each licence text the crates ship, once, with the crates under it,
 then the credits for the lists (Crumpet Fetch's data/NOTICES.md).
 
-Only what ships is listed: what Crumpet Store's programs depend on to run, not what builds
+Only what ships is listed: what Crumpet Market's programs depend on to run, not what builds
 or tests them. A release puts the file beside each program and into the program
 itself (see crates/app/build.rs); About opens it.
 
@@ -28,9 +28,10 @@ from crates import folder
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The programs a release carries.
-SHIPPED = ["crumpet-store", "crumpet-store-signin"]
-# Crumpet's own crates, whose licence is the one a release carries first.
-OURS = ("crumpet-store", "crumpet-fetch")
+SHIPPED = ["crumpet-market", "crumpet-market-signin"]
+# Crumpet's own crates: Crumpet Market's, under the licence a release carries first,
+# and Crumpet Fetch's, whose own notice (MIT OR Apache-2.0, from 0.10) follows it.
+OURS = ("crumpet-market", "crumpet-fetch")
 # A crate's own files that hold its licence or what it owes others.
 LICENCE_FILE = re.compile(r"^(licen[cs]e|copying|notice|copyright|unlicense)([-_.].*)?$", re.IGNORECASE)
 
@@ -61,8 +62,8 @@ def shipped(meta):
         for dep in nodes[here]["deps"]:
             if any(kind["kind"] is None for kind in dep["dep_kinds"]):
                 todo.append(dep["pkg"])
-    # Crumpet Store's own crates, and Crumpet Fetch's (from its repository), are under
-    # Crumpet Store's licence, which comes first in a release.
+    # Crumpet Market's own crates are under its licence, which comes first in a release;
+    # Crumpet Fetch's (from its repository) have a notice of their own (see `fetch`).
     return [by_id[i] for i in seen if by_id[i]["source"] is not None and not by_id[i]["name"].startswith(OURS)]
 
 
@@ -81,7 +82,7 @@ def texts_of(package):
 # them). A file that is there and not named here, or named here and not there, stops
 # the script: a licence text left out by an oversight is the thing to prevent.
 SKIA = [
-    ("skia.txt", "Skia, which Crumpet Store draws with (and skcms, which is part of it)"),
+    ("skia.txt", "Skia, which Crumpet Market draws with (and skcms, which is part of it)"),
     ("libpng.txt", "libpng, built into Skia"),
     ("libjpeg-turbo.txt", "libjpeg-turbo, built into Skia"),
     ("libjpeg-turbo-ijg.txt", "libjpeg-turbo: the Independent JPEG Group's own notes, which its licence points to"),
@@ -104,7 +105,7 @@ def inside_skia():
     parts = [
         "---",
         "",
-        "Crumpet Store draws with Skia, which comes ready-made with other libraries built into",
+        "Crumpet Market draws with Skia, which comes ready-made with other libraries built into",
         "it. These are their licences.",
         "",
     ]
@@ -132,10 +133,34 @@ def fonts():
     ]
 
 
+def fetch(meta):
+    """Crumpet Fetch's notice: under the MIT licence or the Apache licence 2.0 from
+    0.10, a copy of Crumpet Market carries Fetch's MIT notice (and the Apache
+    licence's text, which the MIT choice does not need, stays in Fetch's repository)."""
+    crates = sorted({f'{p["name"]} {p["version"]}' for p in meta["packages"] if p["name"].startswith("crumpet-fetch")})
+    root = os.path.dirname(os.path.dirname(folder("crumpet-fetch")))
+    path = os.path.join(root, "LICENSE-MIT")
+    if not os.path.isfile(path):
+        sys.exit(f"Crumpet Fetch's MIT notice is not at {path}")
+    with open(path, encoding="utf-8") as f:
+        text = f.read().strip()
+    return [
+        "---",
+        "",
+        "**" + ", ".join(crates) + "** (Crumpet Fetch: MIT OR Apache-2.0)",
+        "",
+        "```text",
+        text,
+        "```",
+        "",
+    ]
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    packages = sorted(shipped(metadata()), key=lambda p: (p["name"], p["version"]))
+    meta = metadata()
+    packages = sorted(shipped(meta), key=lambda p: (p["name"], p["version"]))
     # Each text once, with every crate that ships it.
     by_text = {}
     without = []
@@ -151,14 +176,15 @@ def main():
     parts = [
         "# Third-party notices",
         "",
-        "Crumpet Store is free software under the GNU General Public License, version 3 only (the",
+        "Crumpet Market is free software under the GNU General Public License, version 3 only (the",
         "`LICENSE` file beside this one), and comes with no warranty. It is built from the",
         "work of many others. Their licences ask for these notices to go with every copy.",
         "",
-        f"{len(packages)} crates are part of Crumpet Store's programs. Each licence text they carry",
+        f"{len(packages)} crates are part of Crumpet Market's programs. Each licence text they carry",
         "is given once, after the crates that carry it.",
         "",
     ]
+    parts += fetch(meta)
     for text, crates in sorted(by_text.items(), key=lambda item: item[1][0]):
         parts += ["---", "", "**" + ", ".join(crates) + "**", "", "```text", text, "```", ""]
     if without:

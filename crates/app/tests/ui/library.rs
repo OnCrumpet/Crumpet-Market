@@ -143,12 +143,12 @@ fn the_games_played_last_are_first_on_home() {
 #[test]
 fn what_the_person_saved_and_has_not_installed_is_near_the_top_of_home() {
     // Saved: one not installed, one installed, one only a Windows computer has, and
-    // Crumpet Store itself, which is on every device that shows this.
+    // Crumpet Market itself, which is on every device that shows this.
     let seed = r#"{"settings":{"welcomed":true},"favourites":[
         {"id":"github:lumen-labs/lumen","name":"Lumen"},
         {"id":"github:quill-editor/quill","name":"Quill"},
         {"id":"winget:Notepad++.Notepad++","name":"Notepad++"},
-        {"id":"github:andrewgbest/bilby","name":"Crumpet Store"}],
+        {"id":"github:andrewgbest/bilby","name":"Crumpet Market"}],
         "library":[{"id":"github:quill-editor/quill","name":"Quill","version":"1.0"}]}"#;
     // A TV recommends only what belongs on a TV, even of the person's own: Lumen is a
     // tool for a computer.
@@ -186,7 +186,7 @@ fn home_sets_apps_that_do_the_same_job_beside_one_the_person_has() {
         assert_eq!(row.look, 5);
         assert_eq!(row.note, "Apps that do the same job as one you have");
         // The one the person has first, then at least two to weigh against it.
-        let cards: Vec<crumpet_store::AppCard> = row.apps.iter().collect();
+        let cards: Vec<crumpet_market::AppCard> = row.apps.iter().collect();
         assert!(cards.len() >= 3, "{shell:?}: {}", cards.len());
         assert_eq!(cards[0].name, "Firefox");
         assert!(cards[0].installed, "{shell:?}");
@@ -305,7 +305,7 @@ fn apps_the_store_did_not_install_can_be_uninstalled() {
 #[test]
 fn the_library_shows_the_device_the_store_and_what_was_installed_some_other_way() {
     let s = start("linux-tv", Shell::Tv);
-    // A Flatpak and a Steam game that Crumpet Store had no part in.
+    // A Flatpak and a Steam game that Crumpet Market had no part in.
     let flatpak = s.dirs.flatpak_roots[0].join("app/org.example.Paint/current/active/export/share/applications");
     std::fs::create_dir_all(&flatpak).unwrap();
     std::fs::write(flatpak.join("org.example.Paint.desktop"), "[Desktop Entry]\nName=Paint Box\n").unwrap();
@@ -334,7 +334,7 @@ fn the_library_shows_the_device_the_store_and_what_was_installed_some_other_way(
     let running = format!("v{}", env!("CARGO_PKG_VERSION"));
     let noted =
         own.saved().shared.library.into_iter().find(|a| a.id == own_id).expect("the store is in its own library");
-    assert_eq!((noted.name.as_str(), noted.version.as_str()), ("Crumpet Store", running.as_str()));
+    assert_eq!((noted.name.as_str(), noted.version.as_str()), ("Crumpet Market", running.as_str()));
     assert!(own.store().get_library().iter().any(|row| row.card.id == own_id), "listed on the Library page");
     assert!(own.store().get_tv_library_rows().iter().any(|row| row.apps.iter().any(|c| c.id == own_id)));
     // It is marked installed wherever it is shown, and cannot be removed from its own library.
@@ -342,9 +342,9 @@ fn the_library_shows_the_device_the_store_and_what_was_installed_some_other_way(
     assert!(own.store().get_in_library());
     own.store().invoke_remove_from_library(own_id.into());
     assert!(own.saved().shared.library.iter().any(|a| a.id == own_id));
-    assert!(own.store().get_toast().contains("Crumpet Store itself"), "{}", own.store().get_toast());
+    assert!(own.store().get_toast().contains("Crumpet Market itself"), "{}", own.store().get_toast());
     own.store().invoke_check_store_update();
-    assert!(own.store().get_toast().contains("Crumpet Store"), "{}", own.store().get_toast());
+    assert!(own.store().get_toast().contains("Crumpet Market"), "{}", own.store().get_toast());
 }
 
 #[cfg(target_os = "linux")]
@@ -586,7 +586,7 @@ fn games_on_a_wishlist_join_the_favourites_once() {
     assert_eq!(s.store().get_toast(), "");
     assert_eq!(ids().len(), 3);
     // One at a time is said by its name.
-    let one = crumpet_store::state::Favourite {
+    let one = crumpet_market::state::Favourite {
         id: "steam:620".into(),
         name: "Portal 2".into(),
         author: String::new(),
@@ -737,7 +737,7 @@ fn a_posts_video_plays_here_or_opens_on_youtube() {
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start_with("linux-x64-debian", shell, Some(seed));
         s.app.open(&s.ui, "steam:4100010");
-        let posts: Vec<crumpet_store::NewsRow> = s.store().get_news().iter().collect();
+        let posts: Vec<crumpet_market::NewsRow> = s.store().get_news().iter().collect();
         let titles: Vec<&str> = posts.iter().map(|p| p.title.as_str()).collect();
         assert_eq!(
             titles,
@@ -839,7 +839,7 @@ fn a_projects_newest_release_is_news_from_its_makers() {
     let seed = r#"{"settings":{"welcomed":true},
         "library":[{"id":"github:tidewave/tidewave","name":"Tidewave","version":"3.0.0"}]}"#;
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
-    let posts: Vec<crumpet_store::HomeNews> = s.store().get_home_news().iter().collect();
+    let posts: Vec<crumpet_market::HomeNews> = s.store().get_home_news().iter().collect();
     let post = posts.iter().find(|post| post.app.id == "github:tidewave/tidewave").expect("no news of Tidewave");
     assert_eq!(post.title, "Version 3.4.0", "the tag's v is not the version's");
     assert!(!post.text.is_empty() && !post.text.contains("##"), "{}", post.text);

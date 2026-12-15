@@ -110,7 +110,7 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
     let s = start("linux-x64-debian", Shell::Desktop);
     s.store().set_page(3);
     s.click("Sign in to Steam in a browser");
-    // Offered once, after a sign-in in Crumpet Store's own window.
+    // Offered once, after a sign-in in Crumpet Market's own window.
     assert_eq!(s.store().get_steam_key_state(), 1);
     // Yes: the account has no key yet, so Steam's terms are shown to accept first.
     s.click("Keep them up to date");
@@ -136,7 +136,7 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
     let _ = std::fs::remove_file(session.join("asked-refresh"));
     s.app.refresh_steam_quietly(&s.ui);
     assert!(s.store().get_steam_note().is_empty());
-    // Signing out takes it away on Steam (Crumpet Store made it), and forgets it here.
+    // Signing out takes it away on Steam (Crumpet Market made it), and forgets it here.
     s.click("Sign out of Steam");
     s.click("Confirm signing out of Steam");
     assert!(!std::fs::read_to_string(s.dirs.config.join("secrets.json"))
@@ -144,7 +144,7 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
         .contains("0123456789ABCDEF"));
     assert!(!s.dirs.config.join("steam-key").exists());
     // Signed in again, with a key of the person's own already on Steam: read, and
-    // never taken away on Steam when removed (Crumpet Store did not make it).
+    // never taken away on Steam when removed (Crumpet Market did not make it).
     s.click("Sign in to Steam in a browser");
     std::fs::write(s.dirs.config.join("steam-session").join("has-a-key"), "").unwrap();
     s.click("Keep them up to date");
@@ -380,7 +380,7 @@ fn two_listings_are_reported_as_one_app_without_leaving_bilby() {
     let saved = s.saved().settings;
     assert!(saved.github_writes && s.saved().sign_ins.github_token == "demo-token");
     assert_eq!(s.store().get_same_state(), 3, "{}", s.store().get_toast());
-    assert_eq!(s.store().get_toast(), "Sent to Crumpet Store's makers under your GitHub name. Thank you.");
+    assert_eq!(s.store().get_toast(), "Sent to Crumpet Market's makers under your GitHub name. Thank you.");
     assert_eq!(saved.reported_same.len(), 1);
 
     // Said again, nothing is sent twice; and on another page the panel starts afresh.
@@ -389,7 +389,7 @@ fn two_listings_are_reported_as_one_app_without_leaving_bilby() {
     s.store().invoke_open(found[0].id.clone());
     assert!(!s.store().get_same_open() && s.store().get_same_state() == 0 && s.store().get_same_picked().id.is_empty());
 
-    // A token typed in by hand is not counted on to write: Crumpet Store asks first.
+    // A token typed in by hand is not counted on to write: Crumpet Market asks first.
     s.store().invoke_save_token("typed".into());
     assert!(!s.saved().settings.github_writes);
 }
@@ -436,7 +436,7 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     std::fs::write(folder.join("run"), "#!/bin/sh\n").unwrap();
     std::fs::write(
         folder.join("recipe"),
-        "# Written by Crumpet Store from the run recipe \"winspect\". Rewritten on every install.\n",
+        "# Written by Crumpet Market from the run recipe \"winspect\". Rewritten on every install.\n",
     )
     .unwrap();
     s.store().invoke_open("github:winspect/winspect".into());
@@ -523,7 +523,7 @@ impl crumpet_fetch_accounts::secrets::Vault for Refusing {
 }
 
 /// GOG's key could not be kept: the person is not signed in, and is told. Signed in
-/// without the key, Crumpet Store would say it can fetch their games and not be able to.
+/// without the key, Crumpet Market would say it can fetch their games and not be able to.
 #[test]
 fn a_gog_key_that_cannot_be_kept_is_not_a_sign_in() {
     init_backend();
@@ -544,7 +544,7 @@ fn a_gog_key_that_cannot_be_kept_is_not_a_sign_in() {
     store.invoke_gog_signin();
     assert!(!store.get_gog_signed_in(), "{}", store.get_toast());
     assert!(store.get_toast().starts_with("Could not sign in to GOG:"), "{}", store.get_toast());
-    assert!(State::load(&crumpet_store::state::Files::of(&dirs.config, "store", true)).shared.gog.is_none());
+    assert!(State::load(&crumpet_market::state::Files::of(&dirs.config, "store", true)).shared.gog.is_none());
 }
 
 #[test]

@@ -262,7 +262,7 @@ impl App {
         store.set_torrent_files(ModelRc::default());
         store.set_torrent_files_more(0);
         // A torrent says, inside its tab, where it came from and how whoever owns it
-        // has it removed: there, since Crumpet Store hosts nothing (see
+        // has it removed: there, since Crumpet Market hosts nothing (see
         // docs/COPYRIGHT.md).
         let origin = id.strip_prefix("torrent:").map(|key| origin_of(crumpet_fetch::torrent::remembered(key).as_ref()));
         let (found_on, found_page, removal, removal_label) = origin.unwrap_or_default();
@@ -413,7 +413,7 @@ impl App {
                         // And what is sold to add to it, or the game it adds to.
                         app.load_add_ons(ui);
                         // A torrent the chosen client already has: how far it has got.
-                        // (Its own page, or a project's that offers one Crumpet Store is fetching.)
+                        // (Its own page, or a project's that offers one Crumpet Market is fetching.)
                         let fetching = app.torrents.as_ref().is_some_and(|client| client.progress(&id).is_some());
                         if id.starts_with("torrent:") || fetching {
                             app.watch_torrent(ui, &id);
@@ -1017,7 +1017,7 @@ impl App {
             && self.opens_sites_in_browser()
             && install::find_tv_browser(&self.dirs).is_none()
         {
-            warnings.push("Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Store installs it along with this.".to_string());
+            warnings.push("Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Market installs it along with this.".to_string());
         }
         // What is no longer as it was when the person installed it comes first.
         let shown_id = details.summary.id.to_string();
@@ -1662,7 +1662,7 @@ fn described(kind: SourceKind) -> u8 {
 /// Where a torrent came from, and how whoever owns it has it removed: (the site it
 /// was found on, its page there, the page for removal, its label). One from the
 /// Internet Archive goes to the Archive's removal page; one a site listed, to its
-/// page on that site; one the person brought, to Crumpet Store's page on copyright.
+/// page on that site; one the person brought, to Crumpet Market's page on copyright.
 fn origin_of(torrent: Option<&crumpet_fetch::torrent::Torrent>) -> (String, String, String, String) {
     let archived = torrent.is_some_and(|torrent| !torrent.rights.is_empty());
     // A maker's own torrent is its download: its own page about its torrents, and
@@ -1685,7 +1685,7 @@ fn origin_of(torrent: Option<&crumpet_fetch::torrent::Torrent>) -> (String, Stri
         let label = l(format!("Ask {site}, on its page")).to_string();
         return (site, page.clone(), page, label);
     }
-    (site, page, crate::device::COPYRIGHT.to_string(), l("Crumpet Store's page on copyright").to_string())
+    (site, page, crate::device::COPYRIGHT.to_string(), l("Crumpet Market's page on copyright").to_string())
 }
 
 /// the exact version and licence, the file and its checksum, where it is filed.
@@ -1721,7 +1721,7 @@ fn technical(
     row(origin, summary.origin.clone().unwrap_or_default(), false);
     row("Downloads", [card.downloads.as_str(), card.downloads_note.as_str()].join(" ").trim().to_string(), false);
     row("Popularity", card.popularity.to_string(), false);
-    row("Known to Crumpet Store as", summary.id.to_string(), true);
+    row("Known to Crumpet Market as", summary.id.to_string(), true);
     // The recipe it is fetched by, to read exactly what it does, on GitHub.
     if summary.id.source == SourceKind::Recipe {
         if let Some(page) = crumpet_fetch::recipe::page_of(&summary.id.key) {

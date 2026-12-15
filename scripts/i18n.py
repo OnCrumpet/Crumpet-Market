@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crumpet Store's translations: gather the English, write what Slint reads.
+"""Crumpet Market's translations: gather the English, write what Slint reads.
 
     python3 scripts/i18n.py          gather, then write the .po files
     python3 scripts/i18n.py --check  the same, but fail if anything would change or
@@ -12,7 +12,7 @@ The English text is written once, where it is used:
 
 It is gathered into crates/app/i18n/en.json. Each other language is a file beside
 it, English text to translated text (a list of forms for text that counts things).
-From those, crates/app/i18n/po/<language>/LC_MESSAGES/crumpet-store.po is written for Slint (Slint looks for the package's own name),
+From those, crates/app/i18n/po/<language>/LC_MESSAGES/crumpet-market.po is written for Slint (Slint looks for the package's own name),
 which builds the translations into the program.
 """
 import glob, json, os, re, sys
@@ -51,7 +51,7 @@ PUT_TOGETHER = [
     # Under the figures in a TV's home preview (see preview.rs).
     "played", "since last played", "installed", "price", "installed size",
     # One of the things that take room, in Settings.
-    "Crumpet Store's cache",
+    "Crumpet Market's cache",
     # How many players a game's "runs on Linux" answer rests on.
     "{} players reported on it at ProtonDB.",
     # How another source of an app differs, and what an app costs where nothing does.
@@ -170,7 +170,7 @@ def rust_strings():
                 one_word = own and re.fullmatch(r"[A-Z][a-z]{2,}(…|\.)?", text)
                 # Commands, file contents and the like are not for people to read.
                 code = "\n" in text or re.search(r"[;=$<>|\\]|--|\./|^[a-z-]+ [a-z-]+ ", text)
-                if not (words or one_word) or code or text.startswith(("http", "/", "bilby ", "crumpet-store: ")):
+                if not (words or one_word) or code or text.startswith(("http", "/", "bilby ", "crumpet-market: ")):
                     continue
                 found.append(gap(text))
     return found
@@ -274,7 +274,7 @@ def main():
             problems.append(f"{code}: {len(missing)} not translated, {len(stale)} no longer used")
         if not os.path.exists(path):
             wanted[path] = "{}\n"
-        wanted[os.path.join(I18N, "po", code, "LC_MESSAGES", "crumpet-store.po")] = po_for(code, translations, interface)
+        wanted[os.path.join(I18N, "po", code, "LC_MESSAGES", "crumpet-market.po")] = po_for(code, translations, interface)
     changed = []
     for path, text in wanted.items():
         if not os.path.exists(path) or open(path, encoding="utf-8").read() != text:

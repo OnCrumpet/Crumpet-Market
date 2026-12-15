@@ -299,13 +299,13 @@ impl App {
         );
     }
 
-    /// Crumpet Store's own torrent client, where it is the one chosen: it is, unless the
-    /// person chose another, wherever Crumpet Store has one (not on Android).
+    /// Crumpet Market's own torrent client, where it is the one chosen: it is, unless the
+    /// person chose another, wherever Crumpet Market has one (not on Android).
     pub(crate) fn own_torrents(&self) -> Option<Arc<dyn crumpet_fetch::torrent::Client>> {
         self.state().settings.torrent_client.is_empty().then(|| self.torrents.clone()).flatten()
     }
 
-    /// Show in Settings which torrent client is chosen: 0 Crumpet Store's own, 1 the
+    /// Show in Settings which torrent client is chosen: 0 Crumpet Market's own, 1 the
     /// device's torrent app, 2 the person's qBittorrent.
     pub(crate) fn show_torrent_client(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
@@ -322,7 +322,7 @@ impl App {
         store.set_qbittorrent_has_password(!self.state().sign_ins.qbittorrent_password.is_empty());
     }
 
-    /// Torrents go to Crumpet Store's own client (0), the device's torrent app (1) or the
+    /// Torrents go to Crumpet Market's own client (0), the device's torrent app (1) or the
     /// person's qBittorrent (2).
     pub fn set_torrent_client(&self, ui: &AppWindow, which: i32) {
         let name = match which {
@@ -335,7 +335,7 @@ impl App {
         self.show_torrent_client(ui);
     }
 
-    /// Crumpet Store's own client shares the torrents the person made no choice for,
+    /// Crumpet Market's own client shares the torrents the person made no choice for,
     /// or sends nothing of them to anyone.
     pub fn set_torrent_share(&self, ui: &AppWindow, share: bool) {
         self.update_state(ui, |state| {
@@ -349,7 +349,7 @@ impl App {
         self.show_sharing(ui);
     }
 
-    /// Before the first torrent Crumpet Store's own client downloads: whether what
+    /// Before the first torrent Crumpet Market's own client downloads: whether what
     /// the person downloads is shared with others. Asked once; neither answer is
     /// the one the keyboard starts on but "Don't share". True while it is asked.
     pub(crate) fn asks_to_share(&self, ui: &AppWindow, index: i32) -> bool {
@@ -370,7 +370,7 @@ impl App {
             ui,
             1,
             "Share what you download?",
-            "A torrent comes from other people who share it. Shared, others can download it from this device while it arrives and once it is here. Not shared, Crumpet Store sends nothing of it to anyone. Some clients send less to one that shares nothing back, so it may download more slowly. Either way, the others sharing it see this device's address on the internet while it downloads. You can change this for each torrent on its page, and for new ones in Settings.",
+            "A torrent comes from other people who share it. Shared, others can download it from this device while it arrives and once it is here. Not shared, Crumpet Market sends nothing of it to anyone. Some clients send less to one that shares nothing back, so it may download more slowly. Either way, the others sharing it see this device's address on the internet while it downloads. You can change this for each torrent on its page, and for new ones in Settings.",
             Guarded::ShareFirst(index),
         );
         let store = ui.global::<Store>();
@@ -380,7 +380,7 @@ impl App {
     }
 
     /// Whether the torrent on the page is shared, with a switch for it where
-    /// Crumpet Store's own client fetches it; where another client does, that it decides.
+    /// Crumpet Market's own client fetches it; where another client does, that it decides.
     pub(crate) fn show_sharing(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let key = store.get_app().id.to_string();
@@ -406,7 +406,7 @@ impl App {
         self.show_sharing(ui);
     }
 
-    /// Share one of the torrents Crumpet Store's own client has (`key`), or not.
+    /// Share one of the torrents Crumpet Market's own client has (`key`), or not.
     pub fn set_download_sharing(&self, ui: &AppWindow, key: &str, share: bool) {
         let Some(client) = self.own_torrents() else { return };
         // (Moving it between the two sessions looks over what is there: off the
@@ -425,7 +425,7 @@ impl App {
         self.toast(ui, if share { "Shared with others" } else { "Not shared: nothing of it is sent to anyone" }, false);
     }
 
-    /// Show in the Library every torrent Crumpet Store's own client has, and look again in
+    /// Show in the Library every torrent Crumpet Market's own client has, and look again in
     /// a moment for as long as one of them is still arriving.
     pub(crate) fn show_downloads(self: &Arc<Self>, ui: &AppWindow) {
         let all = self.torrents.as_ref().map(|client| client.all()).unwrap_or_default();
@@ -526,7 +526,7 @@ impl App {
     }
 
     /// Delete what a torrent brought, once the person said to: it did not match what
-    /// its maker published. Only what Crumpet Store's own client put in the downloads
+    /// its maker published. Only what Crumpet Market's own client put in the downloads
     /// folder, and the torrent is taken off the list of downloads.
     pub(crate) fn delete_download(self: &Arc<Self>, ui: &AppWindow, hash: &str) {
         let place = torrent::remembered(hash).map(|found| found.place).unwrap_or_default();
@@ -535,7 +535,7 @@ impl App {
         // (Never the downloads folder itself, nor anything outside it.)
         let inside = !place.is_empty() && path.starts_with(&downloads) && path != downloads.as_path();
         if !inside {
-            self.toast(ui, "Crumpet Store did not put it there: delete it in its folder.", true);
+            self.toast(ui, "Crumpet Market did not put it there: delete it in its folder.", true);
             return;
         }
         let gone = match path.is_dir() {
@@ -650,7 +650,7 @@ impl App {
         );
     }
 
-    /// Say on a torrent's page how far the chosen client has got with it (Crumpet Store's
+    /// Say on a torrent's page how far the chosen client has got with it (Crumpet Market's
     /// own, or the person's qBittorrent), and look again every few seconds for as
     /// long as that page is open.
     /// `id` is the page's: a torrent's own, or an app's that offers one.
@@ -734,7 +734,7 @@ impl App {
                 }
                 // All of it here, wherever the client that fetched it put it: checked
                 // against its maker's checksum, once. (Where the person's device app
-                // has it instead, Crumpet Store is not told where it is.)
+                // has it instead, Crumpet Market is not told where it is.)
                 if let (true, false, Some(key)) = (progress.finished, progress.trouble, hash.strip_prefix("torrent:")) {
                     app.check_arrived(ui, key, &progress.path);
                 }
@@ -751,7 +751,9 @@ impl App {
                 }
                 store.set_torrent_offer(offer.as_str().into());
                 // The line under the button said it was on its way: now it is here.
-                if by_bilby && progress.finished && store.get_install_message() == l("Crumpet Store is downloading it.")
+                if by_bilby
+                    && progress.finished
+                    && store.get_install_message() == l("Crumpet Market is downloading it.")
                 {
                     store.set_install_message(l("Downloaded"));
                 }
@@ -762,7 +764,7 @@ impl App {
                 } else {
                     progress.done
                 });
-                // Crumpet Store's own files are on this device, and can be shown in their folder.
+                // Crumpet Market's own files are on this device, and can be shown in their folder.
                 let here = by_bilby && progress.finished && !progress.trouble;
                 store.set_torrent_place(if here { progress.path.as_str().into() } else { SharedString::new() });
                 // Looked at again in a moment, until it is all here. (A test asks once.)

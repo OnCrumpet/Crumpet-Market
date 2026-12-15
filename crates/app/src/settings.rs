@@ -159,7 +159,7 @@ pub(crate) fn make_catalog(
         adult_on_home: settings.adult_on_home,
         up_to_age: settings.family_age,
     });
-    // In the language Crumpet Store is being shown in, which is set before any catalog is made.
+    // In the language Crumpet Market is being shown in, which is set before any catalog is made.
     catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
     // Steam's own words in the same language as Flathub's.
     crumpet_fetch::source::steam::speak(i18n::language());
@@ -167,7 +167,7 @@ pub(crate) fn make_catalog(
 }
 
 /// The file a list of apps is saved to and brought in from, in the downloads folder.
-pub(crate) const APP_LIST: &str = "crumpet-store-apps.json"; // (not shown)
+pub(crate) const APP_LIST: &str = "crumpet-market-apps.json"; // (not shown)
 /// The name Bilby saved it under, before it became Crumpet Store: still brought in.
 const BILBYS_APP_LIST: &str = "bilby-apps.json"; // (not shown)
 
@@ -485,11 +485,11 @@ impl App {
         if self.state().settings.hide_from_menu {
             install::unregister_self(&self.dirs);
         } else if let Err(e) = install::register_self(&self.dirs, program, ICON_PNG) {
-            self.toast(ui, &format!("Could not add Crumpet Store to the app menu: {e}"), true);
+            self.toast(ui, &format!("Could not add Crumpet Market to the app menu: {e}"), true);
         }
     }
 
-    /// Change the language Crumpet Store is shown in. An empty code means the system's own.
+    /// Change the language Crumpet Market is shown in. An empty code means the system's own.
     pub fn set_language(self: &Arc<Self>, ui: &AppWindow, code: &str) {
         let known = code.is_empty() || i18n::languages().iter().any(|(known, _)| *known == code);
         if !known {
@@ -739,7 +739,7 @@ impl App {
         // Made now if it is not there (only now: see `sync::write`).
         if !folder.is_empty() {
             if let Err(e) = std::fs::create_dir_all(&folder) {
-                return self.toast(ui, &format!("Crumpet Store could not write to that folder: {e}"), true);
+                return self.toast(ui, &format!("Crumpet Market could not write to that folder: {e}"), true);
             }
         }
         ui.global::<Store>().set_sync_problem(false);
@@ -765,7 +765,7 @@ impl App {
                     );
                 }
             }
-            Err(e) => self.toast(ui, &format!("Crumpet Store could not write to that folder: {e}"), true),
+            Err(e) => self.toast(ui, &format!("Crumpet Market could not write to that folder: {e}"), true),
         }
     }
 
@@ -804,7 +804,7 @@ impl App {
         count > 0
     }
 
-    /// Read a list of apps from the downloads folder: one Crumpet Store saved on another
+    /// Read a list of apps from the downloads folder: one Crumpet Market saved on another
     /// device, or `winget export`'s file from a Windows computer (saved under the same
     /// name). Its apps become favourites here, each as this device has it, not library
     /// entries: they are not installed here yet ("Install them all" does that).
@@ -823,7 +823,7 @@ impl App {
             }
         };
         let Some(wanted) = crumpet_fetch_accounts::bundle::read(&text) else {
-            return self.toast(ui, "That file is not a list of apps saved by Crumpet Store or by winget.", true);
+            return self.toast(ui, "That file is not a list of apps saved by Crumpet Market or by winget.", true);
         };
         let platform = self.platform.read().unwrap().clone();
         let here = crumpet_fetch_accounts::bundle::for_here(wanted, &self.catalog().active_sources(), &platform);
@@ -857,7 +857,7 @@ impl App {
             Picked::Cancelled => {}
             Picked::NoDialog => self.toast(
                 ui,
-                "This system has no folder chooser Crumpet Store can call. Type the folder's path instead.",
+                "This system has no folder chooser Crumpet Market can call. Type the folder's path instead.",
                 true,
             ),
         }
@@ -953,14 +953,14 @@ impl App {
             Opened::SetAside(aside) => self.toast(
                 ui,
                 &format!(
-                    "Your settings file was damaged, so Crumpet Store started afresh. The old one is kept as {}.",
+                    "Your settings file was damaged, so Crumpet Market started afresh. The old one is kept as {}.",
                     aside.display()
                 ),
                 true,
             ),
             Opened::Unreadable(why) => self.toast(
                 ui,
-                &format!("Crumpet Store could not read your settings file ({why}). Nothing will be saved until it can, so that your library and settings in it are not lost."),
+                &format!("Crumpet Market could not read your settings file ({why}). Nothing will be saved until it can, so that your library and settings in it are not lost."),
                 true,
             ),
         }

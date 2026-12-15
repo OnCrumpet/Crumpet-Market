@@ -10,10 +10,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 pub(crate) const USAGE: &str = "\
-Crumpet Store - an app store that only shows what runs on your device
+Crumpet Market - an app store that only shows what runs on your device
 
 USAGE:
-    crumpet-store [OPTIONS] [a magnet link, or a .torrent file, to show the page of]
+    crumpet-market [OPTIONS] [a magnet link, or a .torrent file, to show the page of]
 
 OPTIONS:
     --ui <desktop|mobile|tv>   Force an interface (default: detected; desktop and mobile
@@ -240,7 +240,7 @@ impl Options {
                     o.settle_ms = value("--settle")?.parse().map_err(|_| "--settle expects milliseconds".to_string())?
                 }
                 "-h" | "--help" => return Err(USAGE.to_string()),
-                // A torrent the system hands over ("Open with Crumpet Store"): its page.
+                // A torrent the system hands over ("Open with Crumpet Market"): its page.
                 other if opens(other) => o.search = Some(handed(other)),
                 other => return Err(format!("unknown option \"{other}\"\n\n{USAGE}")),
             }
@@ -249,7 +249,7 @@ impl Options {
     }
 }
 
-/// Is this something handed to Crumpet Store to open, and not an option: a magnet link, a
+/// Is this something handed to Crumpet Market to open, and not an option: a magnet link, a
 /// torrent file or a Flathub app's `.flatpakref` by its place or its `file://`
 /// address, or one of Flathub's install links (`appstream://`, `flatpak+https://`)?
 fn opens(argument: &str) -> bool {
@@ -262,7 +262,7 @@ fn opens(argument: &str) -> bool {
 }
 
 /// What was handed over, as the search box takes it. A file is named in full: a
-/// Crumpet Store that is already running, and is told of it, may be in another folder.
+/// Crumpet Market that is already running, and is told of it, may be in another folder.
 fn handed(argument: &str) -> String {
     let small = argument.to_lowercase();
     if small.starts_with("magnet:?") || small.starts_with("appstream:") || small.starts_with("flatpak+https://") {
@@ -302,13 +302,13 @@ mod tests {
         assert!(Options::from_args(["--page", "nowhere"].map(String::from).into_iter()).is_err());
     }
 
-    /// What the system hands over when the person picks "Open with Crumpet Store".
+    /// What the system hands over when the person picks "Open with Crumpet Market".
     #[test]
     fn a_torrent_handed_over_is_shown() {
         let magnet = "magnet:?xt=urn:btih:c12fe1c06bba254a9dc9f519b335aa7c1367a88a&dn=Some%20Image";
         let o = Options::from_args([magnet].map(String::from).into_iter()).unwrap();
         assert_eq!(o.search.as_deref(), Some(magnet));
-        // A file is named in full, wherever Crumpet Store was started from.
+        // A file is named in full, wherever Crumpet Market was started from.
         let o = Options::from_args(["--demo", "Some Image.TORRENT"].map(String::from).into_iter()).unwrap();
         let named = std::path::PathBuf::from(o.search.unwrap());
         assert!(named.is_absolute() && named.ends_with("Some Image.TORRENT"), "{named:?}");
