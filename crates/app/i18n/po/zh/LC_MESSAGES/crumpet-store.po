@@ -308,6 +308,14 @@ msgctxt "SourceFilter"
 msgid "All"
 msgstr "全部"
 
+msgctxt "TorrentsPanel"
+msgid "All ({})"
+msgstr "全部（{}）"
+
+msgctxt "TvShell"
+msgid "All ({})"
+msgstr "全部（{}）"
+
 msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "全部类型"
@@ -503,6 +511,14 @@ msgstr "回到顶部"
 msgctxt "MobileShell"
 msgid "Back to top"
 msgstr "回到顶部"
+
+msgctxt "TorrentsPanel"
+msgid "Best fit"
+msgstr "最合适"
+
+msgctxt "TvShell"
+msgid "Best fit"
+msgstr "最合适"
 
 msgctxt "OptionCard"
 msgid "Best for this device"
@@ -1460,6 +1476,14 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "适用年龄：为较大儿童评级的内容也会被排除"
 
+msgctxt "TorrentsPanel"
+msgid "For this device ({})"
+msgstr "适合这台设备（{}）"
+
+msgctxt "TvShell"
+msgid "For this device ({})"
+msgstr "适合这台设备（{}）"
+
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "适合完全不想遮盖的人：成人内容会原样显示在其他内容之中，打开时也不再询问。"
@@ -2210,6 +2234,14 @@ msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "最受欢迎"
 
+msgctxt "TorrentsPanel"
+msgid "Most shared"
+msgstr "分享最多"
+
+msgctxt "TvShell"
+msgid "Most shared"
+msgstr "分享最多"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "名字"
@@ -2258,6 +2290,14 @@ msgctxt "TvShell"
 msgid "New version"
 msgstr "新版本"
 
+msgctxt "TorrentsPanel"
+msgid "Newest"
+msgstr "最新"
+
+msgctxt "TvShell"
+msgid "Newest"
+msgstr "最新"
+
 msgctxt "DetailsBody"
 msgid "News"
 msgstr "新闻"
@@ -2301,6 +2341,14 @@ msgstr "此系统上未找到密钥环，因此 Crumpet Store 将您的登录信
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "不，我不是"
+
+msgctxt "TorrentsPanel"
+msgid "None of them is made for this device: all are listed."
+msgstr "没有为这台设备制作的：已列出全部。"
+
+msgctxt "TvShell"
+msgid "None of them is made for this device: all are listed."
+msgstr "没有为这台设备制作的：已列出全部。"
 
 msgctxt "MatchPicker"
 msgid "None of these"
@@ -2431,12 +2479,24 @@ msgid "OK"
 msgstr "确定"
 
 msgctxt "TvShell"
+msgid "OK changes it"
+msgstr "确定以更改"
+
+msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "按 OK 或返回关闭。"
 
 msgctxt "TvShell"
 msgid "OK pauses · Left and Right move · Up and Down for sound · Back closes"
 msgstr "OK 暂停 · 左右键移动 · 上下键调节音量 · 返回键关闭"
+
+msgctxt "TvShell"
+msgid "OK shows all"
+msgstr "确定以显示全部"
+
+msgctxt "TvShell"
+msgid "OK shows only those for this device"
+msgstr "确定以只显示适合这台设备的"
 
 msgctxt "TvShell"
 msgid "OK: read the full review"
@@ -4131,6 +4191,14 @@ msgctxt "LibraryItem"
 msgid "Skip this version"
 msgstr "跳过此版本"
 
+msgctxt "TorrentsPanel"
+msgid "Smallest"
+msgstr "最小"
+
+msgctxt "TvShell"
+msgid "Smallest"
+msgstr "最小"
+
 msgctxt "SettingsWords"
 msgid "So that nothing is added to or taken off this device without it."
 msgstr "这样未经它许可，就无法在此设备上添加或移除任何东西。"
@@ -4144,6 +4212,14 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "有些游戏、应用和网站面向成人。它们会被单独存放：搜索时自成一栏，每一项在你选中前都保持遮盖，打开前还会请你确认已成年。"
 
 msgctxt "ResultOrder"
+msgid "Sort by"
+msgstr "排序方式"
+
+msgctxt "TorrentsPanel"
+msgid "Sort by"
+msgstr "排序方式"
+
+msgctxt "TvShell"
 msgid "Sort by"
 msgstr "排序方式"
 

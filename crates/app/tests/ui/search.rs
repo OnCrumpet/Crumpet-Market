@@ -1215,3 +1215,63 @@ fn best_here_is_the_best_source_for_this_device_whichever_the_page_is_on() {
     let best = tabs.iter().find(|tab| tab.why_mark == 1).expect("one is best here");
     assert_eq!((best.id.as_str(), best.why.as_str()), ("github:relay-app/relay", "Installed from here"));
 }
+
+/// The Torrents tab lists those made for this device first, and only those until all
+/// are asked for; each says what system it is for and where it came from; and the
+/// list is ordered as asked. The tab's count follows what is listed.
+#[test]
+fn an_apps_torrents_are_narrowed_to_this_device_and_ordered_as_asked() {
+    if crumpet_fetch::torrent_search::python().is_none() {
+        return;
+    }
+    let s = start("linux-x64-arch", Shell::Desktop);
+    let plugin = r#"
+from novaprinter import prettyPrinter
+
+class made_up_kart(object):
+    url = 'https://made-up-kart.example'
+    name = 'Kart Shelf'
+    supported_categories = {'all': '0', 'software': '1', 'games': '2'}
+
+    def search(self, what, cat='all'):
+        rows = [('Quay Kart 2.0 Linux x86_64', 700, 40, 1700000300), ('Quay-Kart-2.0-win64', 650, 90, 1700000200),
+                ('Quay Kart 2.0 macOS', 720, 10, 1700000100), ('Quay Kart 1.9 Android', 300, 5, 1700000400)]
+        for i, (name, mb, seeds, when) in enumerate(rows):
+            prettyPrinter({'link': 'magnet:?xt=urn:btih:%040x' % (0x9900 + i), 'name': name, 'size': str(mb) + ' MB',
+                           'seeds': seeds, 'leech': 0, 'engine_url': self.url, 'desc_link': self.url + '/%d' % i,
+                           'pub_date': when})
+"#;
+    let file = s.dirs.cache.join("made_up_kart.py");
+    std::fs::create_dir_all(&s.dirs.cache).unwrap();
+    std::fs::write(&file, plugin).unwrap();
+    s.store().invoke_add_torrent_plugin(file.to_string_lossy().as_ref().into());
+    s.store().invoke_gate_answer(true);
+    s.store().invoke_search("quay kart".into());
+    let first = s.store().get_results().iter().find(|card| card.name.contains("Quay")).expect("found").id;
+    s.app.open(&s.ui, &first);
+    let names =
+        |s: &Session| -> Vec<String> { s.store().get_torrent_choices().iter().map(|c| c.name.to_string()).collect() };
+    // For this device: the Linux build first, then Windows's through Proton.
+    assert_eq!((s.store().get_torrents_here(), s.store().get_torrents_all()), (2, 4));
+    assert_eq!(names(&s), ["Quay Kart 2.0 Linux x86_64", "Quay-Kart-2.0-win64"]);
+    let choices: Vec<crumpet_store::TorrentChoice> = s.store().get_torrent_choices().iter().collect();
+    assert_eq!(choices[0].system_label, "Linux x86_64");
+    assert_eq!(choices[1].system_label, "Windows x86_64  ·  Through Proton");
+    assert_eq!((choices[0].version.as_str(), choices[0].origin_initials.as_str()), ("v2.0", "KS"));
+    assert_eq!(choices[0].origin_said, "From Kart Shelf");
+    let tab =
+        |s: &Session| s.store().get_source_tabs().iter().find(|tab| tab.torrents > 0).map(|tab| tab.fact.to_string());
+    assert_eq!(tab(&s).as_deref(), Some("2"));
+    // All of them, and in the order asked for.
+    s.store().invoke_set_torrent_filter(1);
+    assert_eq!(names(&s).len(), 4);
+    assert_eq!(tab(&s).as_deref(), Some("4"));
+    s.store().invoke_set_torrent_sort(3);
+    assert_eq!(names(&s)[0], "Quay Kart 1.9 Android", "smallest first");
+    s.store().invoke_set_torrent_sort(1);
+    assert_eq!(names(&s)[0], "Quay-Kart-2.0-win64", "most shared first");
+    s.store().invoke_set_torrent_sort(2);
+    assert_eq!(names(&s)[0], "Quay Kart 1.9 Android", "newest first");
+    s.store().invoke_set_torrent_sort(0);
+    s.store().invoke_set_torrent_filter(0);
+}

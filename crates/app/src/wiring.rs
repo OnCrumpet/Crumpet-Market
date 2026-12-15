@@ -249,6 +249,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         priced: Mutex::new(Default::default()),
         source_prices_asked: Mutex::new(Default::default()),
         page_torrents: Mutex::new(HashMap::new()),
+        torrent_view: Mutex::new((0, 0)),
         match_items: Mutex::new(Default::default()),
         borrowed: Mutex::new(Default::default()),
         catalog_factory,
@@ -605,6 +606,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_set_torrent_share, |app, ui, share| { app.set_torrent_share(ui, share) });
     on!(on_set_torrent_sharing, |app, ui, share| { app.set_torrent_sharing(ui, share) });
+    on!(on_set_torrent_filter, |app, ui, filter| { app.set_torrent_view(&ui.global::<Store>(), Some(filter), None) });
+    on!(on_set_torrent_sort, |app, ui, sort| { app.set_torrent_view(&ui.global::<Store>(), None, Some(sort)) });
     on!(on_set_download_sharing, |app, ui, key, share| {
         app.set_download_sharing(ui, &key, share);
         app.show_downloads(ui);

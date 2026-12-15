@@ -5,7 +5,7 @@
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } from "types.slint";
 import { AppIcon, Busy, FadeIn, Marquee, ProgressBar, SafetyRows, SummaryLines } from "widgets.slint";
-import { CardFace, CardLook, CornerPill, Price, SourceChip, TagChips } from "lists.slint";
+import { CardFace, CardLook, CornerPill, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { VideoControls } from "overlays.slint";
 
@@ -1731,6 +1731,9 @@ export component TvShell inherits Rectangle {
     property <bool> src-open: false;
     // The list open is the app's torrents (its Torrents tab), not its sources.
     property <bool> src-torrents: false;
+    // Above the torrents, which are listed and in what order: -1 the remote is in the
+    // list; 0 on the filter, 1 on the order (Up from the first torrent).
+    property <int> tor-ctl: -1;
     // Under the torrents: where the one shown came from, and how to have it removed.
     // (First whether it is shared, where Crumpet Store's own client fetches it.)
     property <int> share-row: Store.torrent-sharing > 0 ? 1 : 0;
@@ -2639,6 +2642,7 @@ export component TvShell inherits Rectangle {
             // All the app's torrents: OK lists them, to choose one.
             root.src-torrents = true;
             root.src-pick = 0;
+            root.tor-ctl = -1;
             root.src-open = true;
         } else if (Store.source-tabs[root.seg].on) {
             // The source the page is on already: nothing to do.
@@ -3341,10 +3345,26 @@ export component TvShell inherits Rectangle {
                         root.story-at = root.all-pick;
                         root.story-open = true;
                     }
+                } else if (root.src-open && root.src-torrents && root.tor-ctl >= 0) {
+                    // Which are listed and in what order: sideways between the two, OK
+                    // changes the one the remote is on, Down goes back to the list.
+                    if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                        root.tor-ctl = 1 - root.tor-ctl;
+                    } else if (event.text == Key.DownArrow) {
+                        root.tor-ctl = -1;
+                        root.src-pick = 0;
+                    } else if ((event.text == Key.Return || event.text == " ") && root.tor-ctl == 0) {
+                        Store.set-torrent-filter(Store.torrent-filter == 0 ? 1 : 0);
+                    } else if (event.text == Key.Return || event.text == " ") {
+                        Store.set-torrent-sort(Store.torrent-sort == 3 ? 0 : Store.torrent-sort + 1);
+                    }
                 } else if (root.src-open && root.src-torrents) {
                     // The app's torrents: Up and Down, OK shows the one the remote is on;
-                    // then where it came from and how to have it removed, to open.
-                    if (event.text == Key.DownArrow) {
+                    // then where it came from and how to have it removed, to open. Up
+                    // from the first goes to which are listed and in what order.
+                    if (event.text == Key.UpArrow && root.src-pick == 0 && Store.torrents-all > 1) {
+                        root.tor-ctl = 0;
+                    } else if (event.text == Key.DownArrow) {
                         root.src-pick = min(Store.torrent-choices.length - 1 + root.origin-rows, root.src-pick + 1);
                     } else if (event.text == Key.UpArrow) {
                         root.src-pick = max(0, root.src-pick - 1);
@@ -8132,27 +8152,47 @@ export component TvShell inherits Rectangle {
                     Text { text: @tr("Torrents of {}", Store.app.name); color: Theme.text; font-size: 16 * u; font-weight: 700; overflow: elide; }
                 }
                 Text { text: @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."); color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; }
+                // Which are listed and in what order (Up from the first torrent).
+                if Store.torrents-all > 1 : HorizontalLayout {
+                    spacing: 10 * u;
+                    TvMoreRow {
+                        u: root.u;
+                        horizontal-stretch: 1;
+                        focused: root.tor-ctl == 0;
+                        name: Store.torrent-filter == 0 && !Store.torrents-none-here ? @tr("For this device ({})", Store.torrents-here) : @tr("All ({})", Store.torrents-all);
+                        note: Store.torrents-none-here ? @tr("None of them is made for this device: all are listed.") : Store.torrent-filter == 0 ? @tr("OK shows all") : @tr("OK shows only those for this device");
+                        clicked => { Store.set-torrent-filter(Store.torrent-filter == 0 ? 1 : 0); }
+                    }
+                    TvMoreRow {
+                        u: root.u;
+                        horizontal-stretch: 1;
+                        focused: root.tor-ctl == 1;
+                        name: @tr("Sort by") + ":  " + (Store.torrent-sort == 1 ? @tr("Most shared") : Store.torrent-sort == 2 ? @tr("Newest") : Store.torrent-sort == 3 ? @tr("Smallest") : @tr("Best fit"));
+                        note: @tr("OK changes it");
+                        clicked => { Store.set-torrent-sort(Store.torrent-sort == 3 ? 0 : Store.torrent-sort + 1); }
+                    }
+                }
                 Rectangle {
-                    height: min(Store.torrent-choices.length, 6) * 62 * u;
+                    height: min(Store.torrent-choices.length, 5) * 78 * u;
                     clip: true;
                     Rectangle {
                         // (Never past the last: the rows under the list are reached after it.)
-                        y: -min(max(0, root.src-pick - 4), max(0, Store.torrent-choices.length - 6)) * 62 * u;
-                        height: Store.torrent-choices.length * 62 * u;
+                        y: -min(max(0, root.src-pick - 3), max(0, Store.torrent-choices.length - 5)) * 78 * u;
+                        height: Store.torrent-choices.length * 78 * u;
                         animate y { duration: Theme.quick; }
                         // Each on two lines, as on a desk: its release name, then what its
                         // indexer said of it, never cut at the right.
                         for choice[i] in Store.torrent-choices : Rectangle {
-                            property <bool> focused: i == root.src-pick;
-                            y: i * 62 * u;
+                            property <bool> focused: i == root.src-pick && root.tor-ctl < 0;
+                            y: i * 78 * u;
                             width: parent.width;
-                            height: 56 * u;
+                            height: 72 * u;
                             border-radius: 10 * u;
                             background: self.focused ? Theme.surface-2 : Theme.surface;
                             border-width: self.focused ? 2 * u : 0.5 * u;
                             border-color: self.focused ? Theme.focus : Theme.stroke;
                             accessible-role: button;
-                            accessible-label: (choice.on ? @tr("Shown: torrent {}", choice.name) : @tr("Show torrent {}", choice.name)) + ". " + choice.facts;
+                            accessible-label: (choice.on ? @tr("Shown: torrent {}", choice.name) : @tr("Show torrent {}", choice.name)) + ". " + choice.origin-said + (choice.system-label != "" ? ". " + choice.system-label : "") + (choice.version != "" ? ". " + choice.version : "") + (choice.licence != "" ? ". " + choice.licence : "") + ". " + choice.facts;
                             accessible-item-selected: choice.chosen;
                             accessible-action-default => {
                                 root.src-open = false;
@@ -8189,9 +8229,20 @@ export component TvShell inherits Rectangle {
                                 }
                                 VerticalLayout {
                                     alignment: center;
-                                    spacing: 2 * u;
+                                    OriginMark { choice: choice; size: 30 * u; }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    spacing: 3 * u;
                                     horizontal-stretch: 1;
                                     Text { text: choice.name; color: Theme.text; font-size: 13 * u; font-weight: choice.chosen ? 700 : 600; overflow: elide; accessible-role: none; }
+                                    if choice.system-label != "" || choice.version != "" || choice.licence != "" : HorizontalLayout {
+                                        spacing: 6 * u;
+                                        alignment: start;
+                                        if choice.system-label != "" : TorrentChip { text: choice.system-label; system: choice.system; font-size: 11 * u; }
+                                        if choice.version != "" : TorrentChip { text: choice.version; font-size: 11 * u; }
+                                        if choice.licence != "" : TorrentChip { text: choice.licence; font-size: 11 * u; }
+                                    }
                                     Text { text: choice.facts; color: Theme.text-dim; font-size: 11.5 * u; overflow: elide; accessible-role: none; }
                                 }
                             }
@@ -8201,7 +8252,7 @@ export component TvShell inherits Rectangle {
                 if root.share-row > 0 : TvMoreRow {
                     u: root.u;
                     width: parent.width;
-                    focused: root.src-pick == Store.torrent-choices.length;
+                    focused: root.src-pick == Store.torrent-choices.length && root.tor-ctl < 0;
                     name: @tr("Share this torrent") + ":  " + (Store.torrent-sharing == 2 ? @tr("On") : @tr("Off"));
                     note: Store.torrent-sharing == 2 ? @tr("Others can download it from this device") : @tr("Nothing of it is sent to anyone");
                     clicked => { Store.set-torrent-sharing(Store.torrent-sharing != 2); }

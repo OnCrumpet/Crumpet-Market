@@ -2994,5 +2994,18 @@
  "Shared": "Compartido",
  "Shared with others": "Compartido con otros",
  "The torrent app on this device decides whether this torrent is shared.": "La app de torrents de este dispositivo decide si este torrent se comparte.",
- "qBittorrent decides whether this torrent is shared.": "qBittorrent decide si este torrent se comparte."
+ "qBittorrent decides whether this torrent is shared.": "qBittorrent decide si este torrent se comparte.",
+ "All ({})": "Todos ({})",
+ "Best fit": "Mejor ajuste",
+ "For this device ({})": "Para este dispositivo ({})",
+ "From a link you brought": "De un enlace que trajiste",
+ "From the Internet Archive": "Del Internet Archive",
+ "Most shared": "Más compartidos",
+ "Newest": "Más recientes",
+ "None of them is made for this device: all are listed.": "Ninguno está hecho para este dispositivo: se muestran todos.",
+ "OK changes it": "OK lo cambia",
+ "OK shows all": "OK muestra todos",
+ "OK shows only those for this device": "OK muestra solo los de este dispositivo",
+ "Smallest": "Más pequeños",
+ "Through Proton": "Mediante Proton"
 }

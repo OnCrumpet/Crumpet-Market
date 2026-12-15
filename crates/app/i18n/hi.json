@@ -2994,5 +2994,18 @@
  "Shared": "शेयर किया जा रहा",
  "Shared with others": "दूसरों के साथ शेयर किया जा रहा",
  "The torrent app on this device decides whether this torrent is shared.": "इस डिवाइस का टॉरेंट ऐप तय करता है कि यह टॉरेंट शेयर हो या नहीं।",
- "qBittorrent decides whether this torrent is shared.": "qBittorrent तय करता है कि यह टॉरेंट शेयर हो या नहीं।"
+ "qBittorrent decides whether this torrent is shared.": "qBittorrent तय करता है कि यह टॉरेंट शेयर हो या नहीं।",
+ "All ({})": "सभी ({})",
+ "Best fit": "सबसे उपयुक्त",
+ "For this device ({})": "इस डिवाइस के लिए ({})",
+ "From a link you brought": "आपके लाए लिंक से",
+ "From the Internet Archive": "Internet Archive से",
+ "Most shared": "सबसे ज़्यादा शेयर",
+ "Newest": "सबसे नए",
+ "None of them is made for this device: all are listed.": "कोई भी इस डिवाइस के लिए नहीं बना: सभी दिखाए गए हैं।",
+ "OK changes it": "OK से बदलें",
+ "OK shows all": "OK से सभी दिखाएँ",
+ "OK shows only those for this device": "OK से सिर्फ़ इस डिवाइस वाले दिखाएँ",
+ "Smallest": "सबसे छोटे",
+ "Through Proton": "Proton के ज़रिए"
 }

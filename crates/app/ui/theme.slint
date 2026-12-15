@@ -74,6 +74,14 @@ export global Theme {
     // rose, as far as there is room from Steam's and Flathub's. A magenta of their
     // own made them stand out from every other source; what a torrent is, is said
     // inside its tab.)
+    // Where a torrent in a list came from, as a circle of its site's initials: one of
+    // these by its name, so that a site always wears the same. Muted and deep, white
+    // letters read on each in either theme, and none near a source's colour
+    // (tests/contrast.rs checks both).
+    out property <[color]> origin-hues: [#3a4258, #085023, #955681, #4d4122, #5f2c5b, #9c5a4f, #5c6c9e, #2e805a];
+    // What system a torrent is for, as the tint of its chip, its name always on it:
+    // none, Linux, Windows, macOS, Android, iOS.
+    out property <[color]> system-tints: [#00000000, #d99a2b, #3d8fd6, #8e8e9c, #4fae6a, #9b7fd6];
     // The same, deep enough for white words over a banner darkened from them, in
     // either theme: a banner whose app's icon has no colour of its own takes these.
     out property <[color]> source-banners: [#00000000, #0d740a, #0996ad, #6a4d91, #137ce4, #016397, #c64d71, #3d7bc9, #64733b, #a28305, #d45e00, #815419, #3f4cc3, #a9281e, #719300, #146b6b, #105fd3, #2f7ec4, #7b2eb3, #1763c6, #6e7278, #6f9600, #7a333a];

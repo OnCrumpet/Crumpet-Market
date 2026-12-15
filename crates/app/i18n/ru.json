@@ -3039,5 +3039,18 @@
  "Shared": "Раздаётся",
  "Shared with others": "Раздаётся другим",
  "The torrent app on this device decides whether this torrent is shared.": "Приложение для торрентов на этом устройстве решает, раздаётся ли этот торрент.",
- "qBittorrent decides whether this torrent is shared.": "qBittorrent решает, раздаётся ли этот торрент."
+ "qBittorrent decides whether this torrent is shared.": "qBittorrent решает, раздаётся ли этот торрент.",
+ "All ({})": "Все ({})",
+ "Best fit": "Лучше подходят",
+ "For this device ({})": "Для этого устройства ({})",
+ "From a link you brought": "Из вашей ссылки",
+ "From the Internet Archive": "Из Internet Archive",
+ "Most shared": "Больше всего раздают",
+ "Newest": "Новые",
+ "None of them is made for this device: all are listed.": "Ни один не сделан для этого устройства: показаны все.",
+ "OK changes it": "OK меняет",
+ "OK shows all": "OK показывает все",
+ "OK shows only those for this device": "OK показывает только для этого устройства",
+ "Smallest": "Самые маленькие",
+ "Through Proton": "Через Proton"
 }

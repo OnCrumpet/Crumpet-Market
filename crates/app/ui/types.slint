@@ -597,12 +597,30 @@ export struct TorrentChoice {
     id: string,
     // Its release name, as its indexer has it.
     name: string,
-    // "24.9 MB · 12 seeders · 3 Dec 2026 · Made Up Site · v2.1 · Windows".
+    // "24.9 MB · 12 seeders · 3 Dec 2026 · Made Up Site".
     facts: string,
     // The one the page is on.
     on: bool,
     // The one its tab stands for: the page's, else the one the tab opens on.
     chosen: bool,
+    // What it is made for, as a chip: "Linux x86_64", "Windows · Through Proton";
+    // "" where nothing says. `system` picks its tint (see `Theme.system-tints`): 0
+    // none, 1 Linux, 2 Windows, 3 macOS, 4 Android, 5 iOS.
+    system-label: string,
+    system: int,
+    // Its version, as its name gives it ("v1.4"), "" where none.
+    version: string,
+    // Where it came from, as the mark that starts its row: 0 a circle of the site's
+    // initials in `Theme.origin-hues[origin-hue]`, 1 its search plugin's own icon,
+    // 2 the Internet Archive's mark, 3 its maker's own (an official torrent). And
+    // how a screen reader says it: "From Trial Tracker".
+    origin-kind: int,
+    origin-initials: string,
+    origin-hue: int,
+    origin-icon: image,
+    origin-said: string,
+    // The licence its Internet Archive uploader stated ("CC BY-SA 4.0"), "" else.
+    licence: string,
 }
 
 // A browser a computer's web apps can open in, as the choice of them shows it.
@@ -736,6 +754,19 @@ export global Store {
     // The torrents of the app on the page, likeliest to work here first; and whether
     // the page is on one of them (its tab is open).
     in property <[TorrentChoice]> torrent-choices;
+    // Above them, which are listed and in what order: 0 only those for this device
+    // (builds for another system or processor left out; on Linux a Windows build
+    // stays, through Proton), 1 all of them; and 0 best fit (then newest version,
+    // then most shared), 1 most shared, 2 newest, 3 smallest. With how many each
+    // filter holds, and whether none is made for this device (then all are shown,
+    // saying so).
+    in property <int> torrent-filter;
+    in property <int> torrent-sort;
+    in property <int> torrents-here;
+    in property <int> torrents-all;
+    in property <bool> torrents-none-here;
+    callback set-torrent-filter(int);
+    callback set-torrent-sort(int);
     // What kind of thing the app on the page is, in a few words, the most telling
     // first ("Roguelite", "Hack and Slash"): from what its sources file it under.
     // Empty where they say nothing of the kind.

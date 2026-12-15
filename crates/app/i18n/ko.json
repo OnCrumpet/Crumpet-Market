@@ -2949,5 +2949,18 @@
  "Shared": "공유 중",
  "Shared with others": "다른 사람과 공유 중",
  "The torrent app on this device decides whether this torrent is shared.": "이 기기의 토렌트 앱이 이 토렌트의 공유 여부를 정합니다.",
- "qBittorrent decides whether this torrent is shared.": "qBittorrent가 이 토렌트의 공유 여부를 정합니다."
+ "qBittorrent decides whether this torrent is shared.": "qBittorrent가 이 토렌트의 공유 여부를 정합니다.",
+ "All ({})": "전체 ({})",
+ "Best fit": "가장 잘 맞음",
+ "For this device ({})": "이 기기용 ({})",
+ "From a link you brought": "가져온 링크에서",
+ "From the Internet Archive": "Internet Archive에서",
+ "Most shared": "가장 많이 공유됨",
+ "Newest": "최신순",
+ "None of them is made for this device: all are listed.": "이 기기용은 없습니다: 모두 보여 줍니다.",
+ "OK changes it": "OK로 바꾸기",
+ "OK shows all": "OK로 모두 보기",
+ "OK shows only those for this device": "OK로 이 기기용만 보기",
+ "Smallest": "작은 순",
+ "Through Proton": "Proton을 통해"
 }

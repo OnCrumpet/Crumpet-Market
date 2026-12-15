@@ -782,18 +782,19 @@ impl App {
             let on = all.iter().any(|tab| torrent(tab) && tab.on);
             all.retain(|tab| !torrent(tab));
             let shown = choices.iter().find(|choice| choice.on).or(choices.first());
+            // (Its count is of those listed: for this device, unless all were asked for.)
             let tab = crate::SourceTab {
                 id: shown.map(|choice| choice.id.clone()).unwrap_or_default(),
                 label: crate::i18n::tr("Torrents").into(),
                 hue: crate::cards::source_hue(SourceKind::Torrent),
-                fact: ids.len().to_string().into(),
+                fact: choices.len().to_string().into(),
                 was: Default::default(),
                 on,
                 // (Said as plainly as any other's fact: what a torrent is, is said
                 // inside its tab.)
                 why: crate::i18n::tr("Not checked by any store").into(),
                 why_mark: 0,
-                torrents: ids.len() as i32,
+                torrents: choices.len() as i32,
             };
             all.push(tab);
         } else {
@@ -854,65 +855,168 @@ impl App {
         self.ask_source_prices(store);
     }
 
-    /// The app's torrents as its Torrents tab lists them, likeliest to work here first
-    /// (made for this system, a version named), then those most people share; each
-    /// with what its indexer said of it. Returned in that order; the first is the one
-    /// the tab opens on.
+    /// The app's torrents, for its Torrents tab: each with what it is made for, its
+    /// version and where it came from, narrowed to those for this device unless the
+    /// person asked for all (or none is), in the order asked for. What is returned
+    /// is what is listed: the tab's count and the torrent it opens on follow it.
     fn show_torrents(&self, store: &Store, ids: &[String]) -> Vec<crate::TorrentChoice> {
+        use crumpet_fetch::platform::Os;
         let here = store.get_app().id.to_string();
-        let os = self.platform.read().unwrap().os;
-        let mut found: Vec<(u8, u64, crate::TorrentChoice)> = ids
+        let (os, arch) = {
+            let platform = self.platform.read().unwrap();
+            (platform.os, platform.arch)
+        };
+        let (filter, sort) = *self.torrent_view.lock().unwrap();
+        let plugins = crate::torrents::plugins_folder(&self.dirs);
+        struct Listed {
+            fit: u8,
+            seeds: u64,
+            size: u64,
+            published: i64,
+            version: Option<String>,
+            choice: crate::TorrentChoice,
+        }
+        let all: Vec<Listed> = ids
             .iter()
             .map(|id| {
                 let key = id.strip_prefix("torrent:").unwrap_or(id);
                 let known = crumpet_fetch::torrent::remembered(key);
                 let name = known.as_ref().map(|t| t.name.clone()).unwrap_or_else(|| key.to_string());
+                let files = known.as_ref().map(|t| t.files.clone()).unwrap_or_default();
                 let release = crumpet_fetch::torrent_match::parse(&name);
+                let (system, built_for) = crumpet_fetch::torrent_match::made_for(&name, &files);
+                let fit = crumpet_fetch::torrent_match::fit(system, built_for, os, arch);
                 let seeds = known.as_ref().and_then(|t| t.seeds).unwrap_or(0);
+                let size = known.as_ref().map(|t| t.size).unwrap_or(0);
+                let published = known.as_ref().and_then(|t| t.published).unwrap_or(0);
                 let mut facts: Vec<String> = Vec::new();
-                if let Some(size) = known.as_ref().map(|t| t.size).filter(|size| *size > 0) {
+                if size > 0 {
                     facts.push(crumpet_fetch::model::human_size(size));
                 }
                 if let Some(seeds) = known.as_ref().and_then(|t| t.seeds) {
                     facts.push(crate::i18n::trn("{n} seeder", "{n} seeders", seeds as usize));
                 }
-                if let Some(when) = known.as_ref().and_then(|t| t.published).filter(|when| *when > 0) {
-                    facts.push(crumpet_fetch::model::date_from_unix(when));
+                if published > 0 {
+                    facts.push(crumpet_fetch::model::date_from_unix(published));
                 }
                 if let Some(site) = known.as_ref().map(|t| t.site.clone()).filter(|site| !site.is_empty()) {
                     facts.push(site);
                 }
                 // ("v2.1", or "Build 12345" in the person's words.)
-                if let Some(version) = &release.version {
-                    facts.push(match version.starts_with(|c: char| c.is_ascii_digit()) {
+                let version =
+                    release.version.clone().map(|version| match version.starts_with(|c: char| c.is_ascii_digit()) {
                         true => format!("v{version}"),
-                        false => crate::i18n::tr(version),
+                        false => crate::i18n::tr(&version),
                     });
+                // What it is made for, said in words: colour is never all of it.
+                let mut system_label = match (system, built_for) {
+                    (Some(os), Some(arch)) => format!("{} {}", os.label(), arch.label()),
+                    (Some(os), None) => os.label().to_string(),
+                    (None, Some(arch)) => arch.label().to_string(),
+                    (None, None) => String::new(),
+                };
+                if fit == 2 {
+                    system_label = format!("{system_label}  ·  {}", crate::i18n::tr("Through Proton"));
                 }
-                if let Some(platform) = release.platform {
-                    facts.push(platform.label().to_string());
-                }
+                let system_tone = match system {
+                    Some(Os::Linux) => 1,
+                    Some(Os::Windows) => 2,
+                    Some(Os::MacOs) => 3,
+                    Some(Os::Android) => 4,
+                    Some(Os::Ios) => 5,
+                    None => 0,
+                };
+                let site = known.as_ref().map(|t| t.site.clone()).unwrap_or_default();
+                let archived = known.as_ref().is_some_and(|t| !t.rights.is_empty());
+                let licence = known
+                    .as_ref()
+                    .map(|t| t.rights.clone())
+                    .filter(|rights| !rights.is_empty() && rights != crumpet_fetch::archive::UNSTATED)
+                    .unwrap_or_default();
+                // Its plugin's own icon, where the person put one beside it (as
+                // qBittorrent's plugins come with); no site is asked for one.
+                let plugin = known.as_ref().map(|t| t.plugin.clone()).unwrap_or_default();
+                let icon = (!plugin.is_empty())
+                    .then(|| plugins.join(format!("{plugin}.png")))
+                    .filter(|png| png.is_file())
+                    .and_then(|png| slint::Image::load_from_path(&png).ok());
+                let (origin_kind, origin_said) = if archived {
+                    (2, crate::i18n::tr("From the Internet Archive"))
+                } else {
+                    let kind = if icon.is_some() { 1 } else { 0 };
+                    let said = match site.is_empty() {
+                        true => crate::i18n::tr("From a link you brought"),
+                        false => crate::i18n::tr("From {}").replacen("{}", &site, 1),
+                    };
+                    (kind, said)
+                };
                 let choice = crate::TorrentChoice {
                     id: id.into(),
                     name: name.into(),
                     facts: facts.join("  ·  ").into(),
                     on: id.eq_ignore_ascii_case(&here),
                     chosen: id.eq_ignore_ascii_case(&here),
+                    system_label: system_label.into(),
+                    system: system_tone,
+                    version: version.clone().unwrap_or_default().into(),
+                    origin_kind,
+                    origin_initials: initials_of(&site).into(),
+                    origin_hue: hue_of(&site),
+                    origin_icon: icon.unwrap_or_default(),
+                    origin_said: origin_said.into(),
+                    licence: licence.into(),
                 };
-                (crumpet_fetch::torrent_match::likelihood(&choice.name, os), seeds, choice)
+                Listed { fit, seeds, size, published, version: release.version, choice }
             })
             .collect();
-        found.sort_by_key(|(likely, seeds, _)| (std::cmp::Reverse(*likely), std::cmp::Reverse(*seeds)));
-        let mut choices: Vec<crate::TorrentChoice> = found.into_iter().map(|(_, _, choice)| choice).collect();
-        // (Where the page is not on one: the one its tab opens on, the likeliest.)
+        let here_count = all.iter().filter(|listed| listed.fit > 0).count();
+        let none_here = here_count == 0 && !all.is_empty();
+        let mut shown: Vec<Listed> =
+            all.into_iter().filter(|listed| filter == 1 || none_here || listed.fit > 0 || listed.choice.on).collect();
+        let newer = |a: &Option<String>, b: &Option<String>| match (a, b) {
+            (Some(a), Some(b)) => crumpet_fetch::version::compare(b, a).unwrap_or(std::cmp::Ordering::Equal),
+            (Some(_), None) => std::cmp::Ordering::Less,
+            (None, Some(_)) => std::cmp::Ordering::Greater,
+            (None, None) => std::cmp::Ordering::Equal,
+        };
+        match sort {
+            1 => shown.sort_by_key(|listed| std::cmp::Reverse(listed.seeds)),
+            2 => shown.sort_by_key(|listed| std::cmp::Reverse(listed.published)),
+            3 => shown.sort_by_key(|listed| if listed.size == 0 { u64::MAX } else { listed.size }),
+            _ => shown.sort_by(|a, b| {
+                b.fit.cmp(&a.fit).then_with(|| newer(&a.version, &b.version)).then_with(|| b.seeds.cmp(&a.seeds))
+            }),
+        }
+        let mut choices: Vec<crate::TorrentChoice> = shown.into_iter().map(|listed| listed.choice).collect();
+        // (Where the page is not on one: the one its tab opens on, the first listed.)
         if !choices.iter().any(|choice| choice.chosen) {
             if let Some(first) = choices.first_mut() {
                 first.chosen = true;
             }
         }
+        store.set_torrent_filter(filter);
+        store.set_torrent_sort(sort);
+        store.set_torrents_here(here_count as i32);
+        store.set_torrents_all(ids.len() as i32);
+        store.set_torrents_none_here(none_here);
         store.set_on_torrent(here.starts_with("torrent:"));
         store.set_torrent_choices(ModelRc::new(VecModel::from(choices.clone())));
         choices
+    }
+
+    /// Narrow the Torrents tab's list (0 for this device, 1 all), or order it (0 best
+    /// fit, 1 most shared, 2 newest, 3 smallest): the tab is made again.
+    pub fn set_torrent_view(&self, store: &Store, filter: Option<i32>, sort: Option<i32>) {
+        {
+            let mut view = self.torrent_view.lock().unwrap();
+            if let Some(filter) = filter {
+                view.0 = filter.clamp(0, 1);
+            }
+            if let Some(sort) = sort {
+                view.1 = sort.clamp(0, 3);
+            }
+        }
+        self.show_source_tabs(store);
     }
 
     /// What a page's stores charge, where no list has said it yet: opened from GOG,
@@ -1151,4 +1255,25 @@ impl App {
             self.toast(ui, &e.to_string(), true);
         }
     }
+}
+
+/// A site's initials, for the circle that marks where a torrent came from: the first
+/// letters of its first two words ("Trial Tracker": "TT"), else its first two.
+fn initials_of(site: &str) -> String {
+    let words: Vec<&str> = site.split_whitespace().collect();
+    let letters: String = match words.as_slice() {
+        [one, two, ..] => one.chars().take(1).chain(two.chars().take(1)).collect(),
+        [one] => one.chars().take(2).collect(),
+        [] => "?".to_string(), // (not shown)
+    };
+    letters.to_uppercase()
+}
+
+/// Which of `Theme.origin-hues` a site wears: from its name, so always the same one.
+fn hue_of(site: &str) -> i32 {
+    let mut hash: u32 = 2166136261;
+    for byte in site.to_lowercase().bytes() {
+        hash = (hash ^ u32::from(byte)).wrapping_mul(16777619);
+    }
+    (hash % 8) as i32
 }

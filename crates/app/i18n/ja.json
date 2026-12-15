@@ -2949,5 +2949,18 @@
  "Shared": "共有中",
  "Shared with others": "ほかの人と共有中",
  "The torrent app on this device decides whether this torrent is shared.": "このトレントを共有するかは、このデバイスのトレントアプリが決めます。",
- "qBittorrent decides whether this torrent is shared.": "このトレントを共有するかは qBittorrent が決めます。"
+ "qBittorrent decides whether this torrent is shared.": "このトレントを共有するかは qBittorrent が決めます。",
+ "All ({})": "すべて（{}）",
+ "Best fit": "最適",
+ "For this device ({})": "このデバイス向け（{}）",
+ "From a link you brought": "あなたが持ち込んだリンクから",
+ "From the Internet Archive": "Internet Archive から",
+ "Most shared": "共有が多い順",
+ "Newest": "新しい順",
+ "None of them is made for this device: all are listed.": "このデバイス向けのものはありません：すべて表示しています。",
+ "OK changes it": "OK で切り替え",
+ "OK shows all": "OK ですべて表示",
+ "OK shows only those for this device": "OK でこのデバイス向けだけ表示",
+ "Smallest": "小さい順",
+ "Through Proton": "Proton 経由"
 }

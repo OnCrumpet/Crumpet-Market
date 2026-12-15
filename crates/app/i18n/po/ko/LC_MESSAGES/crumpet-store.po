@@ -308,6 +308,14 @@ msgctxt "SourceFilter"
 msgid "All"
 msgstr "전체"
 
+msgctxt "TorrentsPanel"
+msgid "All ({})"
+msgstr "전체 ({})"
+
+msgctxt "TvShell"
+msgid "All ({})"
+msgstr "전체 ({})"
+
 msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "모든 종류"
@@ -503,6 +511,14 @@ msgstr "맨 위로"
 msgctxt "MobileShell"
 msgid "Back to top"
 msgstr "맨 위로"
+
+msgctxt "TorrentsPanel"
+msgid "Best fit"
+msgstr "가장 잘 맞음"
+
+msgctxt "TvShell"
+msgid "Best fit"
+msgstr "가장 잘 맞음"
 
 msgctxt "OptionCard"
 msgid "Best for this device"
@@ -1460,6 +1476,14 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "연령: 더 나이 많은 아이용으로 등급이 매겨진 것도 제외됩니다"
 
+msgctxt "TorrentsPanel"
+msgid "For this device ({})"
+msgstr "이 기기용 ({})"
+
+msgctxt "TvShell"
+msgid "For this device ({})"
+msgstr "이 기기용 ({})"
+
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "아무것도 가리고 싶지 않은 분을 위한 설정입니다. 성인용 항목이 다른 항목과 함께 그대로 표시되고, 묻지 않고 열립니다."
@@ -2210,6 +2234,14 @@ msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "인기순"
 
+msgctxt "TorrentsPanel"
+msgid "Most shared"
+msgstr "가장 많이 공유됨"
+
+msgctxt "TvShell"
+msgid "Most shared"
+msgstr "가장 많이 공유됨"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "이름"
@@ -2258,6 +2290,14 @@ msgctxt "TvShell"
 msgid "New version"
 msgstr "새 버전"
 
+msgctxt "TorrentsPanel"
+msgid "Newest"
+msgstr "최신순"
+
+msgctxt "TvShell"
+msgid "Newest"
+msgstr "최신순"
+
 msgctxt "DetailsBody"
 msgid "News"
 msgstr "소식"
@@ -2301,6 +2341,14 @@ msgstr "이 시스템에서 키링을 찾지 못해 Crumpet Store는 로그인 �
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "아니요, 아닙니다"
+
+msgctxt "TorrentsPanel"
+msgid "None of them is made for this device: all are listed."
+msgstr "이 기기용은 없습니다: 모두 보여 줍니다."
+
+msgctxt "TvShell"
+msgid "None of them is made for this device: all are listed."
+msgstr "이 기기용은 없습니다: 모두 보여 줍니다."
 
 msgctxt "MatchPicker"
 msgid "None of these"
@@ -2431,12 +2479,24 @@ msgid "OK"
 msgstr "확인"
 
 msgctxt "TvShell"
+msgid "OK changes it"
+msgstr "OK로 바꾸기"
+
+msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "OK 또는 뒤로 가기로 닫습니다."
 
 msgctxt "TvShell"
 msgid "OK pauses · Left and Right move · Up and Down for sound · Back closes"
 msgstr "OK 일시정지 · 좌우 이동 · 상하 음량 · 뒤로 닫기"
+
+msgctxt "TvShell"
+msgid "OK shows all"
+msgstr "OK로 모두 보기"
+
+msgctxt "TvShell"
+msgid "OK shows only those for this device"
+msgstr "OK로 이 기기용만 보기"
 
 msgctxt "TvShell"
 msgid "OK: read the full review"
@@ -4131,6 +4191,14 @@ msgctxt "LibraryItem"
 msgid "Skip this version"
 msgstr "이 버전 건너뛰기"
 
+msgctxt "TorrentsPanel"
+msgid "Smallest"
+msgstr "작은 순"
+
+msgctxt "TvShell"
+msgid "Smallest"
+msgstr "작은 순"
+
 msgctxt "SettingsWords"
 msgid "So that nothing is added to or taken off this device without it."
 msgstr "PIN 없이는 이 기기에 아무것도 추가하거나 제거할 수 없게 합니다."
@@ -4144,6 +4212,14 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "일부 게임, 앱, 웹사이트는 성인용입니다. 이런 항목은 따로 관리됩니다. 검색에서는 별도 섹션에 표시되고, 선택하기 전까지 각각 가려져 있으며, 열기 전에 성인인지 확인합니다."
 
 msgctxt "ResultOrder"
+msgid "Sort by"
+msgstr "정렬"
+
+msgctxt "TorrentsPanel"
+msgid "Sort by"
+msgstr "정렬"
+
+msgctxt "TvShell"
 msgid "Sort by"
 msgstr "정렬"
 

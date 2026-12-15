@@ -3174,5 +3174,18 @@
  "Shared": "مُشارَك",
  "Shared with others": "مُشارَك مع الآخرين",
  "The torrent app on this device decides whether this torrent is shared.": "يقرر تطبيق التورنت على هذا الجهاز إن كان هذا التورنت يُشارَك.",
- "qBittorrent decides whether this torrent is shared.": "يقرر qBittorrent إن كان هذا التورنت يُشارَك."
+ "qBittorrent decides whether this torrent is shared.": "يقرر qBittorrent إن كان هذا التورنت يُشارَك.",
+ "All ({})": "الكل ({})",
+ "Best fit": "الأنسب",
+ "For this device ({})": "لهذا الجهاز ({})",
+ "From a link you brought": "من رابط جلبته",
+ "From the Internet Archive": "من Internet Archive",
+ "Most shared": "الأكثر مشاركة",
+ "Newest": "الأحدث",
+ "None of them is made for this device: all are listed.": "لا شيء منها مصنوع لهذا الجهاز: عُرضت كلها.",
+ "OK changes it": "موافق يغيّره",
+ "OK shows all": "موافق يعرض الكل",
+ "OK shows only those for this device": "موافق يعرض ما يناسب هذا الجهاز فقط",
+ "Smallest": "الأصغر",
+ "Through Proton": "عبر Proton"
 }

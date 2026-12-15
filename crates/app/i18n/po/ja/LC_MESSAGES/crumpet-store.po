@@ -308,6 +308,14 @@ msgctxt "SourceFilter"
 msgid "All"
 msgstr "すべて"
 
+msgctxt "TorrentsPanel"
+msgid "All ({})"
+msgstr "すべて（{}）"
+
+msgctxt "TvShell"
+msgid "All ({})"
+msgstr "すべて（{}）"
+
 msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "すべての種類"
@@ -503,6 +511,14 @@ msgstr "上に戻る"
 msgctxt "MobileShell"
 msgid "Back to top"
 msgstr "上に戻る"
+
+msgctxt "TorrentsPanel"
+msgid "Best fit"
+msgstr "最適"
+
+msgctxt "TvShell"
+msgid "Best fit"
+msgstr "最適"
 
 msgctxt "OptionCard"
 msgid "Best for this device"
@@ -1460,6 +1476,14 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "対象年齢：年上の子ども向けに区分されたものも除外します"
 
+msgctxt "TorrentsPanel"
+msgid "For this device ({})"
+msgstr "このデバイス向け（{}）"
+
+msgctxt "TvShell"
+msgid "For this device ({})"
+msgstr "このデバイス向け（{}）"
+
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "隠さずに表示したい方向けです。成人向けのものもほかのものと並んでそのまま表示され、確認なしで開きます。"
@@ -2210,6 +2234,14 @@ msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "人気順"
 
+msgctxt "TorrentsPanel"
+msgid "Most shared"
+msgstr "共有が多い順"
+
+msgctxt "TvShell"
+msgid "Most shared"
+msgstr "共有が多い順"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "名前"
@@ -2258,6 +2290,14 @@ msgctxt "TvShell"
 msgid "New version"
 msgstr "新バージョン"
 
+msgctxt "TorrentsPanel"
+msgid "Newest"
+msgstr "新しい順"
+
+msgctxt "TvShell"
+msgid "Newest"
+msgstr "新しい順"
+
 msgctxt "DetailsBody"
 msgid "News"
 msgstr "ニュース"
@@ -2301,6 +2341,14 @@ msgstr "このシステムにはキーリングが見つからなかったため
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "いいえ、違います"
+
+msgctxt "TorrentsPanel"
+msgid "None of them is made for this device: all are listed."
+msgstr "このデバイス向けのものはありません：すべて表示しています。"
+
+msgctxt "TvShell"
+msgid "None of them is made for this device: all are listed."
+msgstr "このデバイス向けのものはありません：すべて表示しています。"
 
 msgctxt "MatchPicker"
 msgid "None of these"
@@ -2431,12 +2479,24 @@ msgid "OK"
 msgstr "OK"
 
 msgctxt "TvShell"
+msgid "OK changes it"
+msgstr "OK で切り替え"
+
+msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "OK または戻るで閉じます。"
 
 msgctxt "TvShell"
 msgid "OK pauses · Left and Right move · Up and Down for sound · Back closes"
 msgstr "OK で一時停止 · 左右で移動 · 上下で音量 · 戻るで閉じる"
+
+msgctxt "TvShell"
+msgid "OK shows all"
+msgstr "OK ですべて表示"
+
+msgctxt "TvShell"
+msgid "OK shows only those for this device"
+msgstr "OK でこのデバイス向けだけ表示"
 
 msgctxt "TvShell"
 msgid "OK: read the full review"
@@ -4131,6 +4191,14 @@ msgctxt "LibraryItem"
 msgid "Skip this version"
 msgstr "このバージョンをスキップ"
 
+msgctxt "TorrentsPanel"
+msgid "Smallest"
+msgstr "小さい順"
+
+msgctxt "TvShell"
+msgid "Smallest"
+msgstr "小さい順"
+
 msgctxt "SettingsWords"
 msgid "So that nothing is added to or taken off this device without it."
 msgstr "PIN なしでは、このデバイスに何も追加・削除できないようにします。"
@@ -4144,6 +4212,14 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "ゲーム、アプリ、ウェブサイトの中には成人向けのものがあります。それらは分けて扱われます。検索では専用のセクションにまとめられ、選ぶまで隠して表示され、開く前に成人であることの確認を求められます。"
 
 msgctxt "ResultOrder"
+msgid "Sort by"
+msgstr "並べ替え"
+
+msgctxt "TorrentsPanel"
+msgid "Sort by"
+msgstr "並べ替え"
+
+msgctxt "TvShell"
 msgid "Sort by"
 msgstr "並べ替え"
 

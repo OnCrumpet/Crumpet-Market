@@ -201,3 +201,27 @@ fn each_source_has_a_colour_that_can_be_seen_and_told_apart() {
         }
     }
 }
+
+/// The circles that mark where a torrent came from: white initials read on each,
+/// and none is near a source's colour in either theme, so that a site is never taken
+/// for a store.
+#[test]
+fn a_torrent_sites_mark_reads_and_is_no_sources_colour() {
+    let theme = include_str!("../ui/theme.slint");
+    let origins = source_colours(theme, "origin-hues");
+    assert_eq!(origins.len(), 8);
+    let start = theme.find("<[color]> source-hues:").unwrap();
+    let both = &theme[start..start + theme[start..].find(';').unwrap()];
+    let (dark_half, light_half) = both.split_once("\n        :").unwrap();
+    let parse = |text: &str| source_colours(&format!("<[color]> x: {text};"), "x");
+    let sources: Vec<(u8, u8, u8)> =
+        [parse(dark_half), parse(light_half)].concat().into_iter().filter(|c| *c != (0, 0, 0)).collect();
+    for (at, origin) in origins.iter().enumerate() {
+        let ratio = contrast((255, 255, 255), *origin);
+        assert!(ratio >= 4.5, "white on origin colour {at} is {ratio:.2} to 1");
+        for source in &sources {
+            let gap = apart(*origin, *source);
+            assert!(gap >= 0.06, "origin colour {at} is only {gap:.3} from a source's {source:?}");
+        }
+    }
+}

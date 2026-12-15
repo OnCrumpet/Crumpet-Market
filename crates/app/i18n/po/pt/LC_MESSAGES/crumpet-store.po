@@ -308,6 +308,14 @@ msgctxt "SourceFilter"
 msgid "All"
 msgstr "Tudo"
 
+msgctxt "TorrentsPanel"
+msgid "All ({})"
+msgstr "Todos ({})"
+
+msgctxt "TvShell"
+msgid "All ({})"
+msgstr "Todos ({})"
+
 msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "Todos os tipos"
@@ -503,6 +511,14 @@ msgstr "Voltar ao topo"
 msgctxt "MobileShell"
 msgid "Back to top"
 msgstr "Voltar ao topo"
+
+msgctxt "TorrentsPanel"
+msgid "Best fit"
+msgstr "Melhor ajuste"
+
+msgctxt "TvShell"
+msgid "Best fit"
+msgstr "Melhor ajuste"
 
 msgctxt "OptionCard"
 msgid "Best for this device"
@@ -1460,6 +1476,14 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "Para idades: o que é classificado para crianças mais velhas também fica de fora"
 
+msgctxt "TorrentsPanel"
+msgid "For this device ({})"
+msgstr "Para este dispositivo ({})"
+
+msgctxt "TvShell"
+msgid "For this device ({})"
+msgstr "Para este dispositivo ({})"
+
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "Para quem não quer cobertura nenhuma: o conteúdo adulto é mostrado como é, no meio de todo o resto, e abre sem perguntar."
@@ -2212,6 +2236,14 @@ msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "Mais populares"
 
+msgctxt "TorrentsPanel"
+msgid "Most shared"
+msgstr "Mais compartilhados"
+
+msgctxt "TvShell"
+msgid "Most shared"
+msgstr "Mais compartilhados"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "Nome"
@@ -2260,6 +2292,14 @@ msgctxt "TvShell"
 msgid "New version"
 msgstr "Nova versão"
 
+msgctxt "TorrentsPanel"
+msgid "Newest"
+msgstr "Mais recentes"
+
+msgctxt "TvShell"
+msgid "Newest"
+msgstr "Mais recentes"
+
 msgctxt "DetailsBody"
 msgid "News"
 msgstr "Novidades"
@@ -2303,6 +2343,14 @@ msgstr "Nenhum chaveiro foi encontrado neste sistema, então o Crumpet Store gua
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "Não, não tenho"
+
+msgctxt "TorrentsPanel"
+msgid "None of them is made for this device: all are listed."
+msgstr "Nenhum é feito para este dispositivo: todos são mostrados."
+
+msgctxt "TvShell"
+msgid "None of them is made for this device: all are listed."
+msgstr "Nenhum é feito para este dispositivo: todos são mostrados."
 
 msgctxt "MatchPicker"
 msgid "None of these"
@@ -2433,12 +2481,24 @@ msgid "OK"
 msgstr "OK"
 
 msgctxt "TvShell"
+msgid "OK changes it"
+msgstr "OK muda"
+
+msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "OK ou Voltar para fechar."
 
 msgctxt "TvShell"
 msgid "OK pauses · Left and Right move · Up and Down for sound · Back closes"
 msgstr "OK pausa · Esquerda e Direita movem · Cima e Baixo para o som · Voltar fecha"
+
+msgctxt "TvShell"
+msgid "OK shows all"
+msgstr "OK mostra todos"
+
+msgctxt "TvShell"
+msgid "OK shows only those for this device"
+msgstr "OK mostra só os deste dispositivo"
 
 msgctxt "TvShell"
 msgid "OK: read the full review"
@@ -4134,6 +4194,14 @@ msgctxt "LibraryItem"
 msgid "Skip this version"
 msgstr "Pular esta versão"
 
+msgctxt "TorrentsPanel"
+msgid "Smallest"
+msgstr "Menores"
+
+msgctxt "TvShell"
+msgid "Smallest"
+msgstr "Menores"
+
 msgctxt "SettingsWords"
 msgid "So that nothing is added to or taken off this device without it."
 msgstr "Para que nada seja adicionado ou removido deste dispositivo sem ele."
@@ -4147,6 +4215,14 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "Alguns jogos, apps e sites são feitos para adultos. Eles ficam separados: em uma busca têm uma seção própria, cada um coberto até você escolhê-lo, e você precisa confirmar que é adulto antes de abrir um."
 
 msgctxt "ResultOrder"
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgctxt "TorrentsPanel"
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgctxt "TvShell"
 msgid "Sort by"
 msgstr "Ordenar por"
 

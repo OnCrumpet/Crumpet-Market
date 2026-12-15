@@ -1,7 +1,7 @@
 // An app as lists show it (a tile, a row), and the banners that sit above lists.
 
 import { Theme } from "theme.slint";
-import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store } from "types.slint";
+import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
 
 // What kind of thing an app is, in a few words ("Roguelite", "Hack and Slash"), as
@@ -1901,4 +1901,36 @@ export component SourceFilter inherits ChipRow {
         selected: Store.source-filter == source.id;
         clicked => { Store.filter-results(source.id); }
     }
+}
+
+// Where a torrent came from, as the mark that starts its row: its site's initials on
+// its own colour, its search plugin's own icon, the Internet Archive's mark (ours,
+// not their logo), or a maker's own torrent's check.
+export component OriginMark inherits Rectangle {
+    in property <TorrentChoice> choice;
+    in property <length> size: 26px;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    clip: true;
+    background: choice.origin-kind == 0 ? Theme.origin-hues[choice.origin-hue] : choice.origin-kind == 3 ? Theme.ok : Theme.surface-2;
+    accessible-role: none;
+    if choice.origin-kind == 0 : Text { text: choice.origin-initials; color: #ffffff; font-size: root.size * 0.4; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+    if choice.origin-kind == 1 : Image { width: root.size; height: root.size; source: choice.origin-icon; image-fit: cover; }
+    if choice.origin-kind == 2 : Image { width: root.size * 0.62; height: root.size * 0.62; source: @image-url("icons/archive.svg"); colorize: Theme.text-dim; }
+    if choice.origin-kind == 3 : Image { width: root.size * 0.62; height: root.size * 0.62; source: @image-url("icons/check.svg"); colorize: Theme.dark ? #0a1a12 : #ffffff; }
+}
+
+// A small fact about a torrent, as a chip: its system (in that system's tint, its
+// name always on it), its version, its licence.
+export component TorrentChip inherits Rectangle {
+    in property <string> text;
+    in property <int> system;
+    in property <length> font-size: Theme.text-tiny;
+    height: words.preferred-height + 4px;
+    width: words.preferred-width + 12px;
+    border-radius: Theme.corner-small;
+    background: root.system > 0 ? Theme.system-tints[root.system].with-alpha(Theme.dark ? 0.26 : 0.2) : Theme.surface-2;
+    accessible-role: none;
+    words := Text { text: root.text; color: Theme.text; font-size: root.font-size; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
 }

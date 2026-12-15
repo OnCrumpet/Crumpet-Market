@@ -2949,5 +2949,18 @@
  "Shared": "已分享",
  "Shared with others": "已与他人分享",
  "The torrent app on this device decides whether this torrent is shared.": "这台设备上的种子应用决定是否分享这个种子。",
- "qBittorrent decides whether this torrent is shared.": "由 qBittorrent 决定是否分享这个种子。"
+ "qBittorrent decides whether this torrent is shared.": "由 qBittorrent 决定是否分享这个种子。",
+ "All ({})": "全部（{}）",
+ "Best fit": "最合适",
+ "For this device ({})": "适合这台设备（{}）",
+ "From a link you brought": "来自你提供的链接",
+ "From the Internet Archive": "来自 Internet Archive",
+ "Most shared": "分享最多",
+ "Newest": "最新",
+ "None of them is made for this device: all are listed.": "没有为这台设备制作的：已列出全部。",
+ "OK changes it": "确定以更改",
+ "OK shows all": "确定以显示全部",
+ "OK shows only those for this device": "确定以只显示适合这台设备的",
+ "Smallest": "最小",
+ "Through Proton": "通过 Proton"
 }
