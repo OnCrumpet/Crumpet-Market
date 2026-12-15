@@ -1375,6 +1375,22 @@ export component WhyLine inherits HorizontalLayout {
     }
 }
 
+// How players report a Windows game runs through Proton, at ProtonDB: "ProtonDB
+// Gold", small, in words (its colour is never all of it).
+export component ProtonBadge inherits Rectangle {
+    in property <string> text;
+    in property <length> font-size: Theme.text-tiny;
+    height: words.preferred-height + 4px;
+    width: words.preferred-width + 10px;
+    border-radius: Theme.corner-small;
+    background: Theme.surface-2;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+    words := Text { text: root.text; color: Theme.text; font-size: root.font-size; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+}
+
 export component CardFace inherits VerticalLayout {
     in property <AppCard> app;
     in property <color> ring: Theme.surface;
@@ -1460,6 +1476,7 @@ export component CardFace inherits VerticalLayout {
     HorizontalLayout {
         spacing: 8px;
         Popularity { app: root.app; font-size: root.small; horizontal-stretch: 1; min-width: 0px; }
+        if app.proton != "" : VerticalLayout { alignment: center; ProtonBadge { text: app.proton; font-size: root.small * 0.9; } }
         // (Where another of its sources costs less: "$17.99 on GOG".)
         if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: root.small; font-weight: 600; vertical-alignment: center; }
         Price { app: root.app; font-size: root.body; }
@@ -1560,6 +1577,7 @@ export component AppRow inherits Rectangle {
                     // Room for the figures beside it; a long name is cut short first.
                     max-width: 150px;
                 }
+                if app.proton != "" : ProtonBadge { text: app.proton; }
                 Popularity { app: root.app; brief: app.cheaper != ""; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
                 // (Where another of its sources costs less: "$17.99 on GOG".)
                 if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; vertical-alignment: center; }
@@ -1664,6 +1682,10 @@ export component ResultRow inherits Rectangle {
             HorizontalLayout {
                 alignment: end;
                 SourceChip { app: root.app; font-size: Theme.text-tiny; ring: root.background; visible: root.app.source-hue > 0; }
+            }
+            if app.proton != "" : HorizontalLayout {
+                alignment: end;
+                ProtonBadge { text: app.proton; }
             }
         }
     }

@@ -3029,5 +3029,16 @@
  "Delete": "Apagar",
  "Deleted": "Apagado",
  "Crumpet Store did not put it there: delete it in its folder.": "O Crumpet Store não o pôs lá: apague-o na sua pasta.",
- "Crumpet Store fetches it from {}'s own website.": "O Crumpet Store obtém-no do próprio site de {}."
+ "Crumpet Store fetches it from {}'s own website.": "O Crumpet Store obtém-no do próprio site de {}.",
+ "{n} report": [
+  "{n} relato",
+  "{n} relatos"
+ ],
+ "ProtonDB {}": "ProtonDB {}",
+ "ProtonDB: {}": "ProtonDB: {}",
+ "Platinum": "Platina",
+ "Gold": "Ouro",
+ "Silver": "Prata",
+ "Bronze": "Bronze",
+ "Borked": "Avariado"
 }

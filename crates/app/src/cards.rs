@@ -3,11 +3,12 @@
 use crate::pictures::{large_picture_for, own_icon, picture_for};
 use crate::state::{Favourite, InstalledApp};
 use crate::text::{counted, initials, l, ratings_text};
-use crate::{i18n, App, AppCard, OptionRow, Store};
+use crate::{i18n, App, AppCard, AppWindow, OptionRow, Store};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{human_size, AppId, AppSummary, InstallOption, SourceKind};
 use crumpet_fetch_install::install::{self, Action};
 use slint::{Model, ModelRc, SharedString, VecModel};
+use std::sync::Arc;
 
 /// How a listing shows something for adults: the card as it is, but for its logo,
 /// which is covered, and what it says about itself, which gives way to a warning
@@ -237,6 +238,14 @@ pub(crate) const HOME_TOP_CARD: &str = "home:top"; // (not shown)
 pub(crate) const HOME_REFRESH_CARD: &str = "home:refresh"; // (not shown)
 /// The button of the banner that says GitHub's allowance is used up, on a TV.
 pub(crate) const LIMIT_SIGNIN_CARD: &str = "limit:signin"; // (not shown)
+/// ProtonDB's tier for each Steam game a card asked about ("Gold"), by its number:
+/// empty where it has none, or is being asked. For one run of the store.
+static PROTON: std::sync::Mutex<std::collections::BTreeMap<String, String>> =
+    std::sync::Mutex::new(std::collections::BTreeMap::new());
+/// The games whose cards wait for ProtonDB to be asked.
+static PROTON_WANTED: std::sync::Mutex<std::collections::BTreeSet<String>> =
+    std::sync::Mutex::new(std::collections::BTreeSet::new());
+
 /// A TV's tile that searches again for something searched for lately.
 pub(crate) const RECENT_CARD: &str = "recent:"; // (not shown)
 
@@ -266,7 +275,68 @@ impl App {
             card.more_sources = others.len() as i32;
             card.more_hues = hues_beside(app.id.source, others.into_iter());
         }
+        card.proton = self.proton_badge(app).into();
         card
+    }
+
+    /// The badge of a Windows game Steam runs here through Proton, on Linux:
+    /// "ProtonDB Gold", once ProtonDB has been asked (see `ask_proton`); asked for
+    /// next where it has not been.
+    fn proton_badge(&self, app: &AppSummary) -> String {
+        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        if !(linux && app.through_proton && app.id.source == SourceKind::Steam) {
+            return String::new();
+        }
+        match PROTON.lock().unwrap().get(&app.id.key) {
+            Some(tier) if !tier.is_empty() => i18n::tr("ProtonDB {}").replacen("{}", &i18n::tr(tier), 1),
+            Some(_) => String::new(),
+            None => {
+                PROTON_WANTED.lock().unwrap().insert(app.id.key.clone());
+                String::new()
+            }
+        }
+    }
+
+    /// Ask ProtonDB about the games whose cards are waiting for a badge, a few at a
+    /// time, each once in a run; the cards are drawn again when they are known.
+    pub(crate) fn ask_proton(self: &Arc<Self>, ui: &AppWindow) {
+        let wanted: Vec<String> = {
+            let mut wanted = PROTON_WANTED.lock().unwrap();
+            let asked: Vec<String> = wanted.iter().take(16).cloned().collect();
+            for key in &asked {
+                wanted.remove(key);
+            }
+            asked
+        };
+        if wanted.is_empty() {
+            return;
+        }
+        // (Marked as asked at once, so a card drawn meanwhile does not ask again.)
+        for key in &wanted {
+            PROTON.lock().unwrap().entry(key.clone()).or_default();
+        }
+        let _ = ui;
+        self.job(
+            move |app| {
+                let http = app.catalog().http();
+                wanted
+                    .into_iter()
+                    .map(|key| {
+                        let found = crumpet_fetch::meta::protondb::of_steam_game(http.as_ref(), &key).ok().flatten();
+                        let tier =
+                            found.map(|found| crumpet_fetch::meta::protondb::tier_label(&found.tier)).unwrap_or("");
+                        (key, tier.to_string())
+                    })
+                    .collect::<Vec<_>>()
+            },
+            move |app, ui, found| {
+                let news = found.iter().any(|(_, tier)| !tier.is_empty());
+                PROTON.lock().unwrap().extend(found);
+                if news {
+                    app.refresh(ui);
+                }
+            },
+        );
     }
 
     /// The card as it is, for the app's own page.
@@ -434,6 +504,7 @@ impl App {
         figures.truncate(2);
         let figure = |n: usize| figures.get(n).cloned().unwrap_or_default();
         AppCard {
+            proton: SharedString::new(),
             fig1: figure(0).0.into(),
             fig1_note: figure(0).1.into(),
             fig2: figure(1).0.into(),
@@ -519,6 +590,7 @@ impl App {
             _ => (app.version.clone(), false),
         };
         AppCard {
+            proton: SharedString::new(),
             // How it is played, where that is known of it (its store's list, or the
             // batch asked for what the person has: see `ask_how_played`).
             fit: AppId::parse(&app.id)
@@ -588,6 +660,7 @@ impl App {
         let state = self.state.lock().unwrap();
         let installed = state.installed(&favourite.id);
         AppCard {
+            proton: SharedString::new(),
             fit: AppId::parse(&favourite.id)
                 .map(|id| {
                     fit_code(&AppSummary::new(id, favourite.name.clone()), self.platform.read().unwrap().form_factor)

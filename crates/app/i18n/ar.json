@@ -3209,5 +3209,20 @@
  "Delete": "احذف",
  "Deleted": "حُذف",
  "Crumpet Store did not put it there: delete it in its folder.": "لم يضعه Crumpet Store هناك: احذفه من مجلده.",
- "Crumpet Store fetches it from {}'s own website.": "يجلبه Crumpet Store من موقع {} نفسه."
+ "Crumpet Store fetches it from {}'s own website.": "يجلبه Crumpet Store من موقع {} نفسه.",
+ "{n} report": [
+  "{n} تقرير",
+  "{n} تقرير",
+  "{n} تقريران",
+  "{n} تقارير",
+  "{n} تقريرًا",
+  "{n} تقرير"
+ ],
+ "ProtonDB {}": "ProtonDB {}",
+ "ProtonDB: {}": "ProtonDB: {}",
+ "Platinum": "بلاتيني",
+ "Gold": "ذهبي",
+ "Silver": "فضي",
+ "Bronze": "برونزي",
+ "Borked": "معطّل"
 }

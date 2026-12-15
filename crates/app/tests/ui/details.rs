@@ -1071,3 +1071,61 @@ fn a_known_vulnerability_is_said_under_safety_and_beside_the_button() {
         }
     }
 }
+
+/// A Windows game Steam runs through Proton, on Linux: ProtonDB's rating is inside
+/// "Runs well here" (credited, under the ODbL), and its card in a search has a
+/// small ProtonDB badge; which source is best here is not changed by it. Nothing
+/// of it on Windows, nor for a game made for Linux. On a desk, a phone and a TV.
+#[test]
+fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
+    use crumpet_fetch::meta::{protondb::Proton, Credit, Matched, Meta, ODBL};
+    let proton = Proton {
+        tier: "gold".to_string(),
+        trending: String::new(),
+        reports: 765,
+        credit: Credit {
+            source: "ProtonDB".to_string(),
+            link: "https://www.protondb.com/app/4100020".to_string(),
+            licence: ODBL.name.to_string(),
+            licence_link: ODBL.link.to_string(),
+            matched: Matched::SteamId,
+            by: String::new(),
+        },
+    };
+    let found = Meta { proton: Some(proton), ..Meta::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.store().invoke_search("copper road".into());
+        s.app.load_pictures(&s.ui);
+        let card = s.store().get_results().iter().find(|card| card.id == "steam:4100020").expect("found");
+        assert!(card.proton.starts_with("ProtonDB "), "{shell:?}: {}", card.proton);
+        s.app.open(&s.ui, "steam:4100020");
+        let tabs: Vec<String> =
+            s.store().get_source_list().iter().map(|tab| format!("{}={}", tab.id, tab.why_mark)).collect();
+        s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
+        let runs = s.store().get_glance_all().iter().find(|check| check.credit.source == "ProtonDB");
+        let runs = runs.unwrap_or_else(|| panic!("{shell:?}: inside the line on how it runs"));
+        assert!(runs.more.contains("ProtonDB: Gold  ·  765 reports"), "{shell:?}: {}", runs.more);
+        assert_eq!(
+            (runs.credit.licence.as_str(), runs.credit.link.as_str()),
+            ("ODbL 1.0", "https://www.protondb.com/app/4100020")
+        );
+        let after: Vec<String> =
+            s.store().get_source_list().iter().map(|tab| format!("{}={}", tab.id, tab.why_mark)).collect();
+        assert_eq!(tabs, after, "{shell:?}: best here is as it was");
+    }
+    // Not on Windows, where it runs as it is; nor for a game made for Linux.
+    let s = start("windows-x64", Shell::Desktop);
+    s.store().invoke_search("copper road".into());
+    s.app.load_pictures(&s.ui);
+    let card = s.store().get_results().iter().find(|card| card.id == "steam:4100020").expect("found");
+    assert_eq!(card.proton, "");
+    s.app.open(&s.ui, "steam:4100020");
+    s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
+    assert!(s.store().get_glance_all().iter().all(|check| check.credit.source.is_empty()));
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.store().invoke_search("hollow peaks".into());
+    s.app.load_pictures(&s.ui);
+    let card = s.store().get_results().iter().find(|card| card.id == "steam:4100010").expect("found");
+    assert_eq!(card.proton, "", "made for Linux");
+}

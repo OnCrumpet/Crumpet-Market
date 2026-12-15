@@ -2984,5 +2984,15 @@
  "Delete": "删除",
  "Deleted": "已删除",
  "Crumpet Store did not put it there: delete it in its folder.": "这不是 Crumpet Store 放在那里的：请在其文件夹中删除。",
- "Crumpet Store fetches it from {}'s own website.": "Crumpet Store 从 {} 自己的网站获取它。"
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store 从 {} 自己的网站获取它。",
+ "{n} report": [
+  "{n} 份报告"
+ ],
+ "ProtonDB {}": "ProtonDB {}",
+ "ProtonDB: {}": "ProtonDB：{}",
+ "Platinum": "白金",
+ "Gold": "金",
+ "Silver": "银",
+ "Bronze": "铜",
+ "Borked": "无法运行"
 }

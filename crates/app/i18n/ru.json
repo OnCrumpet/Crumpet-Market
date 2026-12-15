@@ -3074,5 +3074,17 @@
  "Delete": "Удалить",
  "Deleted": "Удалено",
  "Crumpet Store did not put it there: delete it in its folder.": "Его туда положил не Crumpet Store: удалите его в папке.",
- "Crumpet Store fetches it from {}'s own website.": "Crumpet Store загружает его с собственного сайта {}."
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store загружает его с собственного сайта {}.",
+ "{n} report": [
+  "{n} отзыв",
+  "{n} отзыва",
+  "{n} отзывов"
+ ],
+ "ProtonDB {}": "ProtonDB {}",
+ "ProtonDB: {}": "ProtonDB: {}",
+ "Platinum": "Платина",
+ "Gold": "Золото",
+ "Silver": "Серебро",
+ "Bronze": "Бронза",
+ "Borked": "Не работает"
 }

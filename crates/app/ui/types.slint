@@ -113,6 +113,9 @@ export struct AppCard {
     // For adults: in a listing this card is a cover, with nothing of the app on it.
     adult: bool,
     has-update: bool,
+    // A Windows game Steam runs here through Proton (on Linux only): how players
+    // report it runs at ProtonDB, as a small badge ("ProtonDB Gold"); "" else.
+    proton: string,
 }
 
 // What a pick at the top of the home page is shown with. A game's store has a wide
@@ -571,6 +574,9 @@ export struct Check {
     more: string,
     // Safety tells it in full further down (known vulnerabilities): the line leads there.
     below: bool,
+    // Where what it says is from, where that is another place than the source: how
+    // players report it runs at ProtonDB, inside "Runs well here".
+    credit: Credit,
 }
 
 // One source of the open app, as the switch on its page shows it.

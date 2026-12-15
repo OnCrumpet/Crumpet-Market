@@ -12,6 +12,10 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// What ProtonDB says of the game whose page is shown, by its id (see
+/// `App::keep_proton`).
+static PROTON_SHOWN: std::sync::Mutex<Option<(String, meta::protondb::Proton)>> = std::sync::Mutex::new(None);
+
 impl App {
     /// Ask other places about the app on the page, once it has opened: what was found
     /// before at once, then each part as it comes. `id` is the app the page is about
@@ -106,7 +110,42 @@ impl App {
         // What the glance beside the button says of it: known vulnerabilities, and
         // an end of support that has come (see `show_glance`).
         *self.borrowed.lock().unwrap() = (app.to_string(), found.clone());
+        self.keep_proton(app, found);
         self.show_glance(store);
+    }
+
+    /// What players report at ProtonDB of the page's game, on Linux and where Steam
+    /// runs it through Proton only: "ProtonDB: Gold · 765 reports", and its credit.
+    /// (It informs nothing else: which source is best here goes by Valve's word and
+    /// the sources' own, as before.)
+    pub(crate) fn proton_line(&self, shown: &str) -> Option<(String, Credit)> {
+        // (Kept when the page's borrowed facts were shown: the glance is drawn while
+        // the page's own details are held, and asks nothing of them.)
+        let (app, proton) = PROTON_SHOWN.lock().unwrap().clone()?;
+        if !app.eq_ignore_ascii_case(shown) {
+            return None;
+        }
+        let tier = meta::protondb::tier_label(&proton.tier);
+        if tier.is_empty() {
+            return None;
+        }
+        let reports = trn("{n} report", "{n} reports", proton.reports as usize);
+        let line = tr("ProtonDB: {}").replacen("{}", &format!("{}  ·  {reports}", tr(tier)), 1);
+        Some((line, credit_of(&proton.credit)))
+    }
+
+    /// Keep what ProtonDB says of the page's game, where it is for this device: on
+    /// Linux, and a game Steam runs here through Proton only.
+    fn keep_proton(&self, app: &str, found: &Meta) {
+        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        let through = {
+            let current = self.current.lock().unwrap();
+            current.details.as_ref().is_some_and(|details| {
+                details.summary.through_proton && details.summary.id.to_string().eq_ignore_ascii_case(app)
+            })
+        };
+        *PROTON_SHOWN.lock().unwrap() =
+            found.proton.clone().filter(|_| linux && through).map(|proton| (app.to_string(), proton));
     }
 
     /// What the glance says of what other places know of the app's safety, as

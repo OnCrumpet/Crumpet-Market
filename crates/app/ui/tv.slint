@@ -140,7 +140,8 @@ component TvTile inherits Rectangle {
                     Text {
                         horizontal-stretch: 1;
                         min-width: 0px;
-                        text: app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.summary;
+                        // (A Windows game Steam runs through Proton: ProtonDB's word first.)
+                        text: (app.proton != "" ? app.proton + "  ·  " : "") + (app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.summary);
                         color: #ffffffc8;
                         font-size: 12 * u;
                         overflow: elide;
@@ -7747,6 +7748,11 @@ export component TvShell inherits Rectangle {
                     color: Theme.text;
                     font-size: 15 * u;
                     wrap: word-wrap;
+                }
+                if Store.glance-all[root.story-at].credit.source != "" : Text {
+                    text: Store.glance-all[root.story-at].credit.source + "  ·  " + Store.glance-all[root.story-at].credit.licence;
+                    color: Theme.text-dim;
+                    font-size: 12 * u;
                 }
                 Text { text: @tr("OK or Back to close."); color: Theme.text-dim; font-size: 12 * u; }
             }

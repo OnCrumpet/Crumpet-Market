@@ -2791,8 +2791,10 @@ export component DetailsBody inherits Rectangle {
                 spacing: 10px;
                 Text { text: @tr("What is known about it"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
                 for check in Store.glance-all : Rectangle {
-                    height: line.preferred-height;
-                    line := CheckLine { width: parent.width; mark: check.mark; title: check.title; note: check.more != "" ? check.more : check.note; full: true; }
+                    height: line.preferred-height + (check.credit.source != "" ? 24px : 0px);
+                    line := CheckLine { y: 0; width: parent.width; height: self.preferred-height; mark: check.mark; title: check.title; note: check.more != "" ? check.more : check.note; full: true; }
+                    // (Where it is from, beside the person's words for it: ProtonDB's.)
+                    if check.credit.source != "" : CreditMark { x: 36px; y: line.height + 1px; credit: check.credit; }
                     // Told in full further down: pressed, the page goes there.
                     if check.below : Rectangle {
                         accessible-role: button;

@@ -2984,5 +2984,15 @@
  "Delete": "삭제",
  "Deleted": "삭제했습니다",
  "Crumpet Store did not put it there: delete it in its folder.": "Crumpet Store가 둔 것이 아닙니다. 해당 폴더에서 삭제하세요.",
- "Crumpet Store fetches it from {}'s own website.": "Crumpet Store는 이것을 {} 자체 웹사이트에서 가져옵니다."
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store는 이것을 {} 자체 웹사이트에서 가져옵니다.",
+ "{n} report": [
+  "보고 {n}건"
+ ],
+ "ProtonDB {}": "ProtonDB {}",
+ "ProtonDB: {}": "ProtonDB: {}",
+ "Platinum": "플래티넘",
+ "Gold": "골드",
+ "Silver": "실버",
+ "Bronze": "브론즈",
+ "Borked": "작동 안 함"
 }

@@ -3029,5 +3029,16 @@
  "Delete": "हटाएँ",
  "Deleted": "हटा दिया गया",
  "Crumpet Store did not put it there: delete it in its folder.": "Crumpet Store ने इसे वहाँ नहीं रखा: इसे इसके फ़ोल्डर में हटाएँ।",
- "Crumpet Store fetches it from {}'s own website.": "Crumpet Store इसे {} की अपनी वेबसाइट से लाता है।"
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store इसे {} की अपनी वेबसाइट से लाता है।",
+ "{n} report": [
+  "{n} रिपोर्ट",
+  "{n} रिपोर्ट"
+ ],
+ "ProtonDB {}": "ProtonDB {}",
+ "ProtonDB: {}": "ProtonDB: {}",
+ "Platinum": "प्लैटिनम",
+ "Gold": "गोल्ड",
+ "Silver": "सिल्वर",
+ "Bronze": "ब्रॉन्ज़",
+ "Borked": "खराब"
 }

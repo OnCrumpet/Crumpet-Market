@@ -1077,6 +1077,10 @@
    "{n} recommendations"
   ],
   [
+   "{n} report",
+   "{n} reports"
+  ],
+  [
    "{n} review",
    "{n} reviews"
   ],
@@ -1345,9 +1349,11 @@
   "Blocked on Linux",
   "Blogs of pictures, writing and fandom.",
   "Board and card",
+  "Borked",
   "Bottles",
   "Bought or saved, and not installed here yet",
   "Bringing your saves into step with GOG's cloud…",
+  "Bronze",
   "Browse one source",
   "Browse through the Tor network, so sites cannot tell who you are.",
   "Browsers built on Chromium",
@@ -1719,6 +1725,7 @@
   "Give your review a short title.",
   "Given to others: {}",
   "Go on only if you trust the change.",
+  "Gold",
   "Google Chrome",
   "Google Play",
   "Google Play has nothing called {}.",
@@ -2170,6 +2177,7 @@
   "Picked by Crumpet Store",
   "Plasma Bigscreen",
   "Platformers selling well on Steam",
+  "Platinum",
   "Play GameCube and Wii games.",
   "Play PSP games.",
   "Play PlayStation 2 games.",
@@ -2241,6 +2249,8 @@
   "Promotes other apps or add-ons that are not free",
   "Proprietary",
   "Proton as it comes. Most programs need nothing more.",
+  "ProtonDB {}",
+  "ProtonDB: {}",
   "Prowlarr answered with something that is not a list of results.",
   "Prowlarr or Jackett",
   "Publisher",
@@ -2402,6 +2412,7 @@
   "Signing in to GitHub raises it from 60 to 5,000 an hour.",
   "Signing in was declined at GitHub.",
   "Sigstore's keys could not be read.",
+  "Silver",
   "Simple terminal UI for git commands.",
   "Simulation",
   "Simulation games selling well on GOG",

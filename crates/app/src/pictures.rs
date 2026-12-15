@@ -900,6 +900,8 @@ impl App {
     /// each job, so whatever a job put on screen gets its pictures; owners already asked
     /// for are skipped, which is also what ends the chain.
     pub fn load_pictures(self: &Arc<Self>, ui: &AppWindow) {
+        // (And what players report of the Windows games among the cards shown.)
+        self.ask_proton(ui);
         self.load_pick_looks(ui);
         self.load_update_look(ui);
         self.load_yours();

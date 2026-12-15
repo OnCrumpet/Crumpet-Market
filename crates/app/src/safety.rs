@@ -325,6 +325,21 @@ impl App {
                 3 => (3, "Will not run here"),
                 _ => (2, "May not run here"),
             };
+            // What players report at ProtonDB, inside it, credited (see `proton_line`).
+            let runs = match self.proton_line(&store.get_app().id) {
+                // (Its source's own "2830 players reported on it at ProtonDB." gives
+                // way to ProtonDB's line, which says the same with its credit.)
+                Some((line, _)) => {
+                    let reported = crumpet_fetch::source::steam::REPORTED;
+                    let kept = match runs.find(reported) {
+                        // (The sentence starts after the one before it ends.)
+                        Some(at) => runs[..runs[..at].rfind(". ").map_or(0, |end| end + 1)].trim_end().to_string(),
+                        None => runs,
+                    };
+                    format!("{kept}\n\n{line}").trim_start().to_string()
+                }
+                None => runs,
+            };
             said.push((mark, 1, tr(kind), store.get_runs_brief().into(), runs));
         }
         // How well it suits the device in hand. (Violet for what works with a
@@ -537,11 +552,14 @@ impl App {
             _ => 2,
         };
         said.sort_by_key(|(mark, place, ..)| (class(*mark), *place));
+        let proton = self.proton_line(&store.get_app().id).map(|(_, credit)| credit).unwrap_or_default();
+        let runs_title = [tr("Runs well here"), tr("May not run here"), tr("Will not run here")];
         let all: Vec<crate::Check> = said
             .into_iter()
             .map(|(mark, _, title, note, more)| crate::Check {
                 mark,
                 below: below.contains(&title),
+                credit: if runs_title.contains(&title) { proton.clone() } else { Default::default() },
                 title: title.into(),
                 note: note.into(),
                 more: more.into(),
