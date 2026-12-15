@@ -439,8 +439,6 @@ component FactLine inherits Rectangle {
 // not that one; where it could not be tied at all, the way to say which it is.
 component FactsPanel inherits VerticalLayout {
     spacing: 0px;
-    Text { text: @tr("Facts"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
-    Rectangle { height: 6px; }
     for fact in Store.borrowed-facts : FactLine { fact: fact; }
     if Store.matched-by != "" || Store.match-choices.length > 0 : HorizontalLayout {
         padding-top: 8px;
@@ -1357,7 +1355,9 @@ component Figures inherits HorizontalLayout {
     if Store.app.rating != "" : StatCell { value: Store.app.rating-mark; caption: Store.app.rating-count; }
     if Store.app.price != "" : StatCell { value: Store.app.price; caption: Store.app.was != "" ? (Store.app.discount != "" ? Store.app.discount + "  ·  " : "") + @tr("was {}", Store.app.was) : @tr("on {}", Store.app.source); }
     if Store.app.downloads != "" : StatCell { value: Store.app.downloads; caption: Store.app.downloads-note; }
-    if Store.app.popularity != "" : StatCell { value: Store.app.popularity; caption: @tr("on {}", Store.app.source); }
+    // (Not beside a rating: Steam's recommendations are its reviews, said once, with
+    // the same count as beside the button.)
+    if Store.app.popularity != "" && Store.app.rating == "" : StatCell { value: Store.app.popularity; caption: @tr("on {}", Store.app.source); }
     if root.size != "" : StatCell { value: root.size; caption: @tr("download"); }
     // Not where the line on how well it is looked after says it already.
     if Store.release-age != "" && Store.health == "" : StatCell { value: Store.release-age; caption: @tr("last updated"); }
@@ -1891,7 +1891,7 @@ component SourceTabs inherits HorizontalLayout {
         list-words := Text { x: 12px; text: parent.words + "  ›"; color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
     }
     // One place: a tab that says so, with nothing to press.
-    if Store.source-tabs.length <= 1 && Store.app.source != "" : Rectangle {
+    if Store.source-tabs.length == 0 && Store.app.source != "" : Rectangle {
         width: from-words.preferred-width + 24px;
         border-top-left-radius: 9px;
         border-top-right-radius: 9px;
@@ -2265,7 +2265,8 @@ export component DetailsBody inherits Rectangle {
     // dimmed; else none, and the plain header as before.
     property <image> nothing;
     property <image> hero-shown: Store.hero.width > 0 ? Store.hero : Store.hero-backdrop.width > 0 ? Store.hero-backdrop : root.nothing;
-    property <bool> has-hero: root.hero-shown.width > 0 && root.tab == 0;
+    // (The same on every tab: the page does not jump when another is chosen.)
+    property <bool> has-hero: root.hero-shown.width > 0;
     property <length> hero-h: compact ? 190px : 340px;
     // Key art stands behind the name; a picture with words of its own, or a
     // screenshot, above it, so the two never run together.
@@ -2794,10 +2795,28 @@ export component DetailsBody inherits Rectangle {
             if root.tab == 2 && Store.glance-all.length > 0 : VerticalLayout {
                 spacing: 10px;
                 Text { text: @tr("What is known about it"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
-                for check in Store.glance-all : CheckLine { mark: check.mark; title: check.title; note: check.more != "" ? check.more : check.note; full: true; }
+                for check in Store.glance-all : Rectangle {
+                    height: line.preferred-height;
+                    line := CheckLine { width: parent.width; mark: check.mark; title: check.title; note: check.more != "" ? check.more : check.note; full: true; }
+                    // Told in full further down: pressed, the page goes there.
+                    if check.below : Rectangle {
+                        accessible-role: button;
+                        accessible-label: @tr("{}: see it in full below", check.title);
+                        accessible-action-default => { scroller.content-y = -max(0px, min(borrowed-safety.y - 8px, scroller.content-height - scroller.height)); }
+                        Press {
+                            mouse-cursor: pointer;
+                            ring-radius: Theme.corner-small;
+                            clicked => { scroller.content-y = -max(0px, min(borrowed-safety.y - 8px, scroller.content-height - scroller.height)); }
+                        }
+                    }
+                }
             }
             // What other places know of its safety, credited.
-            if root.tab == 2 && (Store.vulnerable != "" || Store.scorecard-line != "" || Store.borrowed-safety.length > 0) : BorrowedSafety { }
+            // (Always there, to be gone to from the list above; empty but for Safety.)
+            borrowed-safety := BorrowedSafety {
+                visible: root.tab == 2 && (Store.vulnerable != "" || Store.scorecard-line != "" || Store.borrowed-safety.length > 0);
+                height: self.visible ? self.preferred-height : 0px;
+            }
             // What installing it will do, where it comes one way only (where there
             // are several, each says so under Files and versions).
             if root.tab == 2 && root.only-one && !Store.details-loading : VerticalLayout {
@@ -3643,14 +3662,16 @@ export component DetailsBody inherits Rectangle {
             // in words for everyone. What only some people ask for (the exact
             // licence, the file, its checksum) is one press below it.
             // (Where it comes from, its price, licence and size are said near the top.)
-            if (root.tab == 4 || (root.tab == 0 && root.bare)) && ((Store.app.author != "" && Store.app.author != Store.app.source) || Store.release-date != "" || root.has-option || Store.app.installed-size != "" || Store.technical.length > 0) : VerticalLayout {
+            if (root.tab == 4 || (root.tab == 0 && root.bare)) && ((Store.app.author != "" && Store.app.author != Store.app.source) || Store.release-date != "" || root.has-option || Store.app.installed-size != "" || Store.technical.length > 0 || (root.tab == 4 && (Store.borrowed-facts.length > 0 || Store.matched-by != "" || Store.match-choices.length > 0))) : VerticalLayout {
                 spacing: 0px;
                 Text { text: @tr("Information"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
                 Rectangle { height: 6px; }
                 if Store.app.author != "" && Store.app.author != Store.app.source : InfoRow { name: @tr("Made by"); value: Store.app.author + (Store.app.verified ? " " + @tr("(confirmed by {})", Store.app.source) : ""); }
-                if Store.release-date != "" : InfoRow { name: @tr("Released"); value: Store.release-date; }
+                if Store.release-date != "" : InfoRow { name: Store.release-date-latest ? @tr("Updated") : @tr("Released"); value: Store.release-date; }
                 if root.has-option && !root.blocked : InfoRow { name: @tr("Works on"); value: Store.platform-title; }
                 if Store.app.installed-size != "" : InfoRow { name: @tr("Size once installed"); value: Store.app.installed-size; }
+                // What other places say of it, in the same list, each with where it is from.
+                if root.tab == 4 : FactsPanel { }
                 if Store.technical.length > 0 : Rectangle {
                     height: 38px;
                     accessible-role: button;
@@ -3676,8 +3697,6 @@ export component DetailsBody inherits Rectangle {
                 }
             }
 
-            // What other places say of it, each credited.
-            if root.tab == 4 && (Store.borrowed-facts.length > 0 || Store.matched-by != "" || Store.match-choices.length > 0) : FactsPanel { }
 
             if root.tab == 4 && (Store.app.source != "" && !Store.details-loading && !Store.is-website) : SamePanel { }
 

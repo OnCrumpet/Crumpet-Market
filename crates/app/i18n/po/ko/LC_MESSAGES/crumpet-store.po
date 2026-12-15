@@ -1364,10 +1364,6 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Store asks for no access to your account."
 msgstr "로그인하지 않아도 모두 작동하지만, 그러면 GitHub는 네트워크 전체에 시간당 60회의 요청만 허용하며 검색 몇 번으로 다 쓸 수 있습니다. 로그인하면 5,000회로 늘어납니다. Crumpet Store는 계정에 대한 어떤 접근 권한도 요청하지 않습니다."
 
-msgctxt "FactsPanel"
-msgid "Facts"
-msgstr "정보"
-
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "가족"
@@ -4867,6 +4863,14 @@ msgctxt "LibraryItem"
 msgid "Update {}"
 msgstr "{} 업데이트"
 
+msgctxt "DetailsBody"
+msgid "Updated"
+msgstr "업데이트"
+
+msgctxt "TvShell"
+msgid "Updated"
+msgstr "업데이트"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "업데이트"
@@ -5634,6 +5638,10 @@ msgstr "{}, 선택됨"
 msgctxt "DesktopShell"
 msgid "{}. Everything shown works here."
 msgstr "{}. 표시된 항목은 모두 이 기기에서 작동합니다."
+
+msgctxt "DetailsBody"
+msgid "{}: see it in full below"
+msgstr "{}: 아래에서 자세히 보기"
 
 msgctxt "TvShell"
 msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Store does not review them, so only install software you trust."

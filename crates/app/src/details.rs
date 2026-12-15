@@ -814,38 +814,61 @@ impl App {
     /// A torrent of an app a store lists is shown as that app: its name, its maker and
     /// what it is, from the store's entry. The torrent's own (its release name, the
     /// site it was found on as its "maker", "A torrent, 4.1 GB in all.") are in its
-    /// tab, its list and its button.
-    fn as_its_app(&self, card: &mut AppCard) {
-        if !card.id.starts_with("torrent:") {
+    /// tab, its list and its button. A system's package is named as the store names
+    /// it too ("SuperTuxKart" by "SuperTuxKart Team", not "supertuxkart" by nobody),
+    /// but keeps its own line about it: the page is that package's.
+    pub(crate) fn as_its_app(&self, card: &mut AppCard) {
+        let Some(own) = AppId::parse(&card.id) else { return };
+        let torrent = own.source == SourceKind::Torrent;
+        // The source that describes the app best: a store's or a catalog's own entry
+        // before a project page, and both before a system's package, whose
+        // repository knows little of it (pacman's named "extra" as its maker).
+        let described = |kind: SourceKind| match kind {
+            SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Aur => 2,
+            SourceKind::GitHub
+            | SourceKind::GitLab
+            | SourceKind::Codeberg
+            | SourceKind::Winget
+            | SourceKind::Homebrew => 1,
+            _ => 0,
+        };
+        if !torrent && described(own.source) < 2 {
             return;
         }
         let Some(member) = self
             .sources_of(&card.id)
             .into_iter()
-            .map(|(member, _)| member)
-            .find(|member| !member.starts_with("torrent:"))
-            .and_then(|member| AppId::parse(&member))
+            .filter_map(|(member, _)| AppId::parse(&member))
+            .filter(|member| member.source != SourceKind::Torrent)
+            .filter(|member| torrent || described(member.source) < described(own.source))
+            .min_by_key(|member| described(member.source))
         else {
+            // A torrent of nothing a store lists: no maker is known (the site it was
+            // found on is said inside its tab). A package with nothing better
+            // described keeps its own.
+            if torrent {
+                card.author = SharedString::new();
+            }
             return;
         };
         // Where a search listed the store's entry, it is shown at once.
         let listed = self.results.lock().unwrap().1.clone();
         if let Some(app) = listed.iter().find(|app| app.id == member) {
-            self.take_its_app(card, app);
+            self.take_its_app(card, app, torrent);
         }
         {
             // A search's line has less than the store's page (Steam's search names
             // no maker), and a page opened by a link had no search: the page's own
             // is asked for, and shown when it comes.
-            let torrent = card.id.to_string();
+            let page = card.id.to_string();
             if let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) {
                 me.job(
                     move |app| app.catalog().source_summary(&member).ok(),
                     move |app, ui, found| {
                         let store = ui.global::<Store>();
                         let mut shown = store.get_app();
-                        if let (Some(found), true) = (found, shown.id == torrent.as_str()) {
-                            app.take_its_app(&mut shown, &found);
+                        if let (Some(found), true) = (found, shown.id == page.as_str()) {
+                            app.take_its_app(&mut shown, &found, torrent);
                             store.set_app(shown);
                         }
                     },
@@ -854,16 +877,20 @@ impl App {
         }
     }
 
-    /// The name, maker and line about it of the store's entry, on a torrent's card.
-    fn take_its_app(&self, card: &mut AppCard, app: &AppSummary) {
+    /// The name and maker of the store's entry, on a torrent's or a package's card,
+    /// and on a torrent's (`whole`) its line about it too.
+    fn take_its_app(&self, card: &mut AppCard, app: &AppSummary, whole: bool) {
         let name = self.spoken_name(app).unwrap_or_else(|| app.name.clone());
         card.initials = initials(&name).into();
         card.name = name.into();
         // (Not a search's stand-in for a maker: "Steam".)
         if !app.author.is_empty() && app.author != app.id.source.label() {
             card.author = app.author.clone().into();
-        } else {
+        } else if whole {
             card.author = SharedString::new();
+        }
+        if !whole {
+            return;
         }
         if !app.summary.is_empty() {
             card.summary = app.summary.clone().into();
@@ -1025,7 +1052,11 @@ impl App {
         // the day is shown, and nothing is said of how long ago it was "updated".
         let a_shop = matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Steam);
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
-        store.set_release_date(date.into());
+        // Elsewhere the date is the newest version's, not when the app came out: said
+        // so. A torrent's own date is in its row in the list, not the app's.
+        let torrent = details.summary.id.source == SourceKind::Torrent;
+        store.set_release_date(if torrent { SharedString::new() } else { date.into() });
+        store.set_release_date_latest(!a_shop);
     }
 
     /// Fetch what the app's makers have written lately for the people who use it,

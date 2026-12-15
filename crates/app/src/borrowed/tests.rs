@@ -151,14 +151,17 @@ fn what_others_know_of_its_safety_is_said_plainly_and_credited() {
     );
     let notes: Vec<(String, String)> =
         safety_notes(&found).iter().map(|n| (n.title.to_string(), n.text.to_string())).collect();
-    assert_eq!(
-        notes[0],
-        (
-            "No longer supported".to_string(),
-            "Support for Lumen 1.4 ended on 2026-11-30. The newest is 2.0.".to_string()
-        )
-    );
-    assert_eq!(notes[1].0, "Tracks or reports your activity, even if that can be turned off");
+    // (Support that has ended is said among the things beside the button, not again.)
+    assert!(!notes.iter().any(|(title, _)| title == "No longer supported"));
+    assert_eq!(notes[0].0, "Tracks or reports your activity, even if that can be turned off");
     let named: Vec<String> = credits_of(&found).iter().map(|c| c.source.to_string()).collect();
     assert_eq!(named, ["OSV.dev", "OpenSSF Scorecard", "endoflife.date", "F-Droid"]);
+}
+
+/// A page's date that is its newest version's (VLC's, this year) does not hide when
+/// the app first came out.
+#[test]
+fn the_first_release_is_said_where_it_is_older_than_the_pages_date() {
+    let facts = facts_of(&found(Matched::SteamId), "Supergiant Games", "2026-09-17", None);
+    assert!(facts.iter().any(|f| f.name == "First released" && f.value == "2020-09-17"));
 }

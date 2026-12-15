@@ -1719,7 +1719,8 @@ export component TvShell inherits Rectangle {
     // shops' prices side by side, or which version each place has). `line` is which
     // of the two lines at the top the remote is on (0 the switch, 1 the buttons),
     // `seg` which source in the switch; one past the last is "N more".
-    property <bool> has-switch: Store.source-tabs.length > 1;
+    // (A page that is only torrents has their one tab, to open their list.)
+    property <bool> has-switch: Store.source-tabs.length > 1 || (Store.source-tabs.length == 1 && Store.source-tabs[0].torrents > 0);
     property <int> line: 1;
     property <int> seg: 0;
     property <bool> on-switch: root.sec == 0 && root.line == 0 && root.zone != 1 && !root.src-open && root.has-switch && !root.on-rel && !root.on-more && !root.on-tags;
@@ -7675,21 +7676,26 @@ export component TvShell inherits Rectangle {
                     if Store.app.author != "" && Store.app.author != Store.app.source : TvFact { u: root.u; narrow: true; name: @tr("Made by"); value: Store.app.author + (Store.app.verified ? " " + @tr("(confirmed by {})", Store.app.source) : ""); }
                     if Store.app.price != "" : TvFact { u: root.u; narrow: true; name: @tr("Price"); value: @tr("{0} on {1}", Store.app.price, Store.app.source) + (Store.app.was != "" ? "  ·  " + @tr("was {}", Store.app.was) : ""); }
                     if Store.app.downloads != "" : TvFact { u: root.u; narrow: true; name: @tr("Downloads"); value: Store.app.downloads + " " + Store.app.downloads-note; }
-                    if Store.app.popularity != "" : TvFact { u: root.u; narrow: true; name: @tr("Popularity"); value: @tr("{0} on {1}", Store.app.popularity, Store.app.source); }
+                    // (Not beside a rating: Steam's recommendations are its reviews.)
+                    if Store.app.popularity != "" && Store.app.rating == "" : TvFact { u: root.u; narrow: true; name: @tr("Popularity"); value: @tr("{0} on {1}", Store.app.popularity, Store.app.source); }
                     if Store.app.version != "" : TvFact { u: root.u; narrow: true; name: @tr("Version"); value: Store.app.version; }
                     if Store.played != "" : TvFact { u: root.u; narrow: true; name: @tr("Play time"); value: Store.played; }
-                    if Store.release-date != "" : TvFact { u: root.u; narrow: true; name: @tr("Released"); value: Store.release-date; }
+                    if Store.release-date != "" : TvFact { u: root.u; narrow: true; name: Store.release-date-latest ? @tr("Updated") : @tr("Released"); value: Store.release-date; }
                     if Store.release-age != "" : TvFact { u: root.u; narrow: true; name: @tr("Last update"); value: Store.release-age; }
                     if Store.license != "" : TvFact { u: root.u; narrow: true; name: @tr("Licence"); value: Store.license-kind != "" ? Store.license-kind : Store.license; }
                     if Store.source-notes != "" : Text { text: Store.source-notes; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                     if Store.options.length > 0 && Store.app.alert == "" : TvFact { u: root.u; narrow: true; name: @tr("Works on"); value: Store.platform-title; }
-                    if Store.options.length > 0 : TvFact { u: root.u; narrow: true; name: @tr("Kind of file"); value: Store.options[0].label; }
+                    // (Not for what a store installs itself: there is no file to speak of.)
+                    if Store.options.length > 0 && !Store.options[0].handover : TvFact { u: root.u; narrow: true; name: @tr("Kind of file"); value: Store.options[0].label; }
                     if Store.options.length > 0 && Store.options[0].size != "" : TvFact { u: root.u; narrow: true; name: @tr("Download size"); value: Store.options[0].size; }
                     // Licences installing it accepts for the person, with where to read
                     // them (asked about, with each to open, before the first install).
                     for agreement in Store.app-agreements : TvFact { u: root.u; narrow: true; name: @tr("Licence you accept"); value: agreement.label + "  ·  " + agreement.url; }
                     // What other places say of it, each with where it is from.
-                    for fact in Store.borrowed-facts : TvFact { u: root.u; narrow: true; name: fact.name; value: fact.value + "  ·  " + fact.credit.source; }
+                    // (Not a page to open, HowLongToBeat's: a TV cannot read it there.)
+                    for fact in Store.borrowed-facts : VerticalLayout {
+                        if fact.link == "" : TvFact { u: root.u; narrow: true; name: fact.name; value: fact.value + "  ·  " + fact.credit.source; }
+                    }
                     Rectangle { height: 20 * u; }
                 }
             }

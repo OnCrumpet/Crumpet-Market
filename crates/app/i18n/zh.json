@@ -2873,7 +2873,6 @@
  "Not checked by any store": "未经任何商店检查",
  "Cloud saves": "云存档",
  "Credits": "致谢",
- "Facts": "资料",
  "First released": "首次发行",
  "How it was found: {}": "匹配方式：{}",
  "From {0}: {1}. Open it there": "来自 {0}：{1}。在那里打开",
@@ -2962,5 +2961,7 @@
  "OK shows all": "确定以显示全部",
  "OK shows only those for this device": "确定以只显示适合这台设备的",
  "Smallest": "最小",
- "Through Proton": "通过 Proton"
+ "Through Proton": "通过 Proton",
+ "Updated": "更新于",
+ "{}: see it in full below": "{}：在下方查看全部"
 }

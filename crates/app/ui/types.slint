@@ -569,6 +569,8 @@ export struct Check {
     // The whole of it, for the list of everything known: `note` is the few words
     // that fit beside the button.
     more: string,
+    // Safety tells it in full further down (known vulnerabilities): the line leads there.
+    below: bool,
 }
 
 // One source of the open app, as the switch on its page shows it.
@@ -911,6 +913,9 @@ export global Store {
     // Why that is needed, in a sentence, when it is not obvious (an AppImage and FUSE).
     in property <string> need-note;
     in property <string> release-date;
+    // The date is the newest version's (a project, a package), not when the app came
+    // out (a shop's game): said as "Updated", not "Released".
+    in property <bool> release-date-latest;
     in property <string> release-age;
     in property <string> license;
     in property <string> notes;

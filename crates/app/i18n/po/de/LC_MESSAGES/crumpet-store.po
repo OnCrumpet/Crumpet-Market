@@ -1364,10 +1364,6 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Store asks for no access to your account."
 msgstr "Alles funktioniert auch ohne Anmeldung, aber GitHub erlaubt dann nur 60 Anfragen pro Stunde für dein ganzes Netzwerk – ein paar Suchen können das aufbrauchen. Mit Anmeldung sind es 5.000. Crumpet Store verlangt keinen Zugriff auf dein Konto."
 
-msgctxt "FactsPanel"
-msgid "Facts"
-msgstr "Fakten"
-
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "Familie"
@@ -4870,6 +4866,14 @@ msgctxt "LibraryItem"
 msgid "Update {}"
 msgstr "{} aktualisieren"
 
+msgctxt "DetailsBody"
+msgid "Updated"
+msgstr "Aktualisiert"
+
+msgctxt "TvShell"
+msgid "Updated"
+msgstr "Aktualisiert"
+
 msgctxt "SafetyRows"
 msgid "Updates"
 msgstr "Updates"
@@ -5649,6 +5653,10 @@ msgstr "{}, gewählt"
 msgctxt "DesktopShell"
 msgid "{}. Everything shown works here."
 msgstr "{}. Alles Gezeigte läuft hier."
+
+msgctxt "DetailsBody"
+msgid "{}: see it in full below"
+msgstr "{}: weiter unten ganz lesen"
 
 msgctxt "TvShell"
 msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Store does not review them, so only install software you trust."

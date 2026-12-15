@@ -2916,7 +2916,6 @@
  "Not checked by any store": "किसी स्टोर ने जाँचा नहीं",
  "Cloud saves": "क्लाउड सेव",
  "Credits": "श्रेय",
- "Facts": "तथ्य",
  "First released": "पहली बार रिलीज़",
  "How it was found: {}": "कैसे मिला: {}",
  "From {0}: {1}. Open it there": "{0} से: {1}. वहाँ खोलें",
@@ -3007,5 +3006,7 @@
  "OK shows all": "OK से सभी दिखाएँ",
  "OK shows only those for this device": "OK से सिर्फ़ इस डिवाइस वाले दिखाएँ",
  "Smallest": "सबसे छोटे",
- "Through Proton": "Proton के ज़रिए"
+ "Through Proton": "Proton के ज़रिए",
+ "Updated": "अपडेट",
+ "{}: see it in full below": "{}: पूरा नीचे देखें"
 }

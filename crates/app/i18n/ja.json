@@ -2873,7 +2873,6 @@
  "Not checked by any store": "どのストアも確認していません",
  "Cloud saves": "クラウドセーブ",
  "Credits": "クレジット",
- "Facts": "データ",
  "First released": "初リリース",
  "How it was found: {}": "見つけ方：{}",
  "From {0}: {1}. Open it there": "{0} より：{1}。そこで開く",
@@ -2962,5 +2961,7 @@
  "OK shows all": "OK ですべて表示",
  "OK shows only those for this device": "OK でこのデバイス向けだけ表示",
  "Smallest": "小さい順",
- "Through Proton": "Proton 経由"
+ "Through Proton": "Proton 経由",
+ "Updated": "更新",
+ "{}: see it in full below": "{}：下で詳しく見る"
 }

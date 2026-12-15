@@ -532,7 +532,9 @@ fn a_torrent_file_is_read_and_shown_with_what_is_in_it() {
     s.app.open(&s.ui, "torrent:00000000000000000000000000000000000000ab");
     assert_eq!(s.store().get_app().name, "My App");
     assert_eq!(s.store().get_app().popularity, "42 seeders · 3 leechers");
-    assert_eq!(s.store().get_app().author, "Site Example");
+    // (The site is no maker: it is said inside its Torrents tab.)
+    assert_eq!(s.store().get_app().author, "");
+    assert_eq!(s.store().get_torrent_found_on(), "Site Example");
     // A file that is no torrent says so and opens nothing.
     s.click("Back");
     std::fs::write(&file, "not one").unwrap();

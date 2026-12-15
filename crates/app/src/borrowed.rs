@@ -125,8 +125,10 @@ impl App {
             let note = tr("In version {}").replacen("{}", &security.version, 1);
             said.push((2, title, note, vulnerable_line(security)));
         }
+        // (Said here only, with where it is from: not again under Safety.)
         if let Some(support) = found.support.as_ref().filter(|support| support.ended) {
-            said.push((2, tr("No longer supported"), support_of(support), String::new()));
+            let whole = format!("{}  ·  {}", support_of(support), support.credit.source);
+            said.push((2, tr("No longer supported"), support_of(support), whole));
         }
         said
     }
@@ -335,7 +337,9 @@ fn support_of(support: &meta::eol::Support) -> String {
 /// Its end of support, and F-Droid's anti-features, each a note of its own.
 pub(crate) fn safety_notes(found: &Meta) -> Vec<CreditedNote> {
     let mut notes = Vec::new();
-    if let Some(support) = &found.support {
+    // (Support that has ended is among the few things beside the button, and in
+    // Safety's list of everything known: not said a third time.)
+    if let Some(support) = found.support.as_ref().filter(|support| !support.ended) {
         notes.push(CreditedNote {
             mark: if support.ended { 2 } else { 0 },
             title: if support.ended { tr("No longer supported") } else { tr("Supported") }.into(),
@@ -381,8 +385,9 @@ fn credit_of(credit: &meta::Credit) -> Credit {
 
 /// The facts About lists, in the order a person asks them: who made it (only where
 /// that is not what its store says, which the page already shows), who sold it, its
-/// series, when it first came out (where the store gives no date), what each rating
-/// board says, how long it takes, and whether its saves follow the person.
+/// series, when it first came out (where that is older than the page's own date),
+/// what each rating board says, how long it takes, and whether its saves follow the
+/// person.
 pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<(SourceKind, String)>) -> Vec<FactRow> {
     let mut facts = Vec::new();
     if let Some(identity) = &found.identity {
@@ -405,7 +410,15 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
         if !identity.series.is_empty() {
             facts.push(fact(tr("Series"), identity.series.join(", "), ""));
         }
-        if released.is_empty() && !identity.released.is_empty() {
+        // When it first came out, where that is older than the date the page gives
+        // (often its newest version's: VLC's "2026-09-17"), or the page gives none.
+        let year = |date: &str| date.get(..4).and_then(|year| year.parse::<u16>().ok());
+        let older = match (year(&identity.released), year(released)) {
+            (Some(first), Some(shown)) => first < shown,
+            (Some(_), None) => true,
+            _ => false,
+        };
+        if older {
             facts.push(fact(tr("First released"), identity.released.clone(), ""));
         }
         for rating in &identity.ratings {

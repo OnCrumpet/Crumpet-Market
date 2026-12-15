@@ -496,7 +496,13 @@ impl App {
         }
         // Known vulnerabilities in the version on offer, and an end of support that
         // has come, as other places say: told in full under Safety.
-        for (mark, title, note, more) in self.borrowed_glance(&shown_id) {
+        let borrowed = self.borrowed_glance(&shown_id);
+        // (Known vulnerabilities are told in full further down Safety: their line
+        // leads there. An end of support is said here only.)
+        let ended = tr("No longer supported");
+        let below: Vec<String> =
+            borrowed.iter().map(|(_, title, ..)| title.clone()).filter(|title| *title != ended).collect();
+        for (mark, title, note, more) in borrowed {
             said.push((mark, 9, title, note, more));
         }
         // Another company's account the game needs as well as its store, and the
@@ -535,6 +541,7 @@ impl App {
             .into_iter()
             .map(|(mark, _, title, note, more)| crate::Check {
                 mark,
+                below: below.contains(&title),
                 title: title.into(),
                 note: note.into(),
                 more: more.into(),

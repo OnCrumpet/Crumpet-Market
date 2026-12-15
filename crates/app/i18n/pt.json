@@ -2916,7 +2916,6 @@
  "Not checked by any store": "Não verificado por nenhuma loja",
  "Cloud saves": "Saves na nuvem",
  "Credits": "Créditos",
- "Facts": "Fatos",
  "First released": "Lançado pela primeira vez",
  "How it was found: {}": "Como foi encontrado: {}",
  "From {0}: {1}. Open it there": "De {0}: {1}. Abrir lá",
@@ -3007,5 +3006,7 @@
  "OK shows all": "OK mostra todos",
  "OK shows only those for this device": "OK mostra só os deste dispositivo",
  "Smallest": "Menores",
- "Through Proton": "Pelo Proton"
+ "Through Proton": "Pelo Proton",
+ "Updated": "Atualizado",
+ "{}: see it in full below": "{}: ver completo abaixo"
 }

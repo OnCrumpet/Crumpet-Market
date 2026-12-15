@@ -3088,7 +3088,6 @@
  "Not checked by any store": "لم يفحصه أي متجر",
  "Cloud saves": "حفظ في السحابة",
  "Credits": "المصادر",
- "Facts": "حقائق",
  "First released": "أول إصدار",
  "How it was found: {}": "كيف وُجد: {}",
  "From {0}: {1}. Open it there": "من {0}: {1}. افتحه هناك",
@@ -3187,5 +3186,7 @@
  "OK shows all": "موافق يعرض الكل",
  "OK shows only those for this device": "موافق يعرض ما يناسب هذا الجهاز فقط",
  "Smallest": "الأصغر",
- "Through Proton": "عبر Proton"
+ "Through Proton": "عبر Proton",
+ "Updated": "حُدِّث",
+ "{}: see it in full below": "{}: اطّلع عليه كاملًا أدناه"
 }

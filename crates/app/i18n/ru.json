@@ -2959,7 +2959,6 @@
  "Not checked by any store": "Не проверено ни одним магазином",
  "Cloud saves": "Облачные сохранения",
  "Credits": "Источники",
- "Facts": "Факты",
  "First released": "Впервые вышла",
  "How it was found: {}": "Как найдено: {}",
  "From {0}: {1}. Open it there": "Из {0}: {1}. Открыть там",
@@ -3052,5 +3051,7 @@
  "OK shows all": "OK показывает все",
  "OK shows only those for this device": "OK показывает только для этого устройства",
  "Smallest": "Самые маленькие",
- "Through Proton": "Через Proton"
+ "Through Proton": "Через Proton",
+ "Updated": "Обновлено",
+ "{}: see it in full below": "{}: подробно ниже"
 }

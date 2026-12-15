@@ -2873,7 +2873,6 @@
  "Not checked by any store": "어떤 스토어도 확인하지 않음",
  "Cloud saves": "클라우드 저장",
  "Credits": "출처",
- "Facts": "정보",
  "First released": "첫 출시",
  "How it was found: {}": "찾은 방법: {}",
  "From {0}: {1}. Open it there": "{0}에서: {1}. 거기서 열기",
@@ -2962,5 +2961,7 @@
  "OK shows all": "OK로 모두 보기",
  "OK shows only those for this device": "OK로 이 기기용만 보기",
  "Smallest": "작은 순",
- "Through Proton": "Proton을 통해"
+ "Through Proton": "Proton을 통해",
+ "Updated": "업데이트",
+ "{}: see it in full below": "{}: 아래에서 자세히 보기"
 }

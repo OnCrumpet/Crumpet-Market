@@ -1191,6 +1191,16 @@ impl App {
         store.set_next_source(next.into());
         store.set_app_sources(ModelRc::new(VecModel::from(choices)));
         self.show_source_comparison(&store);
+        // A package's page opened by a link learns of the store's entry only now: it
+        // is named as that names it from here. (A torrent's was named when it opened.)
+        if !id.starts_with("torrent:") {
+            let mut card = store.get_app();
+            let before = (card.name.clone(), card.author.clone());
+            self.as_its_app(&mut card);
+            if (card.name.clone(), card.author.clone()) != before {
+                store.set_app(card);
+            }
+        }
 
         // The app as one version of a service (VacuumTube, of YouTube): the versions
         // this device can use, to choose between.

@@ -1,5 +1,5 @@
 - An app's About says what other places know of it, each with where it is from:
-  Wikipedia's few lines about it, and Facts from Wikidata (its publisher, its series,
+  Wikipedia's few lines about it, and in its Information facts from Wikidata (its publisher, its series,
   when it first came out, what each rating board says, its page at HowLongToBeat),
   its developer where its store names another, and whether its saves are kept in
   Steam's or GOG's cloud. About ends with Credits: each place once, its licence, and
