@@ -2972,5 +2972,17 @@
  "{} builds it.": "{} がビルドしています。",
  "Every piece is checked against {}'s torrent as it arrives.": "各ピースは届いた時点で {} のトレントと照合されます。",
  "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store はこれを {} 自身のトレント一覧から読み取りました。",
- "An official torrent is fetched over https only.": "公式トレントは https でのみ取得します。"
+ "An official torrent is fetched over https only.": "公式トレントは https でのみ取得します。",
+ "Checking it against {}'s published checksum…": "{} が公開したチェックサムと照合しています…",
+ "Matches {}'s published checksum": "{} が公開したチェックサムと一致します",
+ "Doesn't match the published checksum: don't open it": "公開されたチェックサムと一致しません。開かないでください",
+ "Delete what it brought": "届いたものを削除",
+ "Delete what it brought: it does not match its maker's checksum": "届いたものを削除：作成元のチェックサムと一致しません",
+ "Delete what it brought?": "届いたものを削除しますか？",
+ "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.": "作成元が公開したものと一致しません。壊れているか、名乗っているものではない可能性があります。ファイルはこのデバイスから削除され、ダウンロードの一覧からも外されます。",
+ "Keep it": "残す",
+ "Delete": "削除",
+ "Deleted": "削除しました",
+ "Crumpet Store did not put it there: delete it in its folder.": "Crumpet Store が置いたものではありません。そのフォルダーで削除してください。",
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store はこれを {} 自身のウェブサイトから取得します。"
 }

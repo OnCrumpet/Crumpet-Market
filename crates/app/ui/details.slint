@@ -3310,6 +3310,14 @@ export component DetailsBody inherits Rectangle {
                 Text { text: Store.torrent-status; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
                 if Store.torrent-progress >= 0 : ProgressBar { value: Store.torrent-progress; }
                 if Store.torrent-detail != "" : Text { text: Store.torrent-detail; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                // Against its maker's checksum, once it is all here.
+                if Store.torrent-check > 0 : HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    if Store.torrent-check == 2 : Image { width: 16px; height: 16px; source: @image-url("icons/check.svg"); colorize: Theme.ok; accessible-role: none; }
+                    if Store.torrent-check == 3 : Text { text: "!"; color: Theme.bad; font-size: Theme.text-body; font-weight: 800; accessible-role: none; } // (not shown)
+                    Text { text: Store.torrent-check-said; color: Store.torrent-check == 3 ? Theme.bad : Store.torrent-check == 2 ? Theme.ok : Theme.text-dim; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+                }
                 // What it brought, said in plain words. None of it is opened here.
                 if Store.torrent-files.length > 0 : VerticalLayout {
                     spacing: 6px;
@@ -3343,6 +3351,12 @@ export component DetailsBody inherits Rectangle {
                         primary: false;
                         accessible-label: @tr("Show the downloaded files in their folder");
                         clicked => { Store.show-torrent-files(); }
+                    }
+                    if Store.torrent-check == 3 : Button {
+                        text: @tr("Delete what it brought");
+                        primary: false;
+                        accessible-label: @tr("Delete what it brought: it does not match its maker's checksum");
+                        clicked => { Store.ask-delete-download(); }
                     }
                     if Store.torrent-offer != "" : Button {
                         text: @tr("Install from what it brought");

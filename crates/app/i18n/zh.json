@@ -2972,5 +2972,17 @@
  "{} builds it.": "由 {} 构建。",
  "Every piece is checked against {}'s torrent as it arrives.": "每个分块到达时都会与 {} 的种子核对。",
  "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store 从 {} 自己的种子列表中读取了它。",
- "An official torrent is fetched over https only.": "官方种子只通过 https 获取。"
+ "An official torrent is fetched over https only.": "官方种子只通过 https 获取。",
+ "Checking it against {}'s published checksum…": "正在与 {} 公布的校验和核对…",
+ "Matches {}'s published checksum": "与 {} 公布的校验和一致",
+ "Doesn't match the published checksum: don't open it": "与公布的校验和不一致：请勿打开",
+ "Delete what it brought": "删除它带来的文件",
+ "Delete what it brought: it does not match its maker's checksum": "删除它带来的文件：与制作者的校验和不一致",
+ "Delete what it brought?": "删除它带来的文件？",
+ "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.": "它与制作者发布的内容不一致：可能已损坏，或并非其所称的内容。它的文件会从本设备删除，并从下载列表中移除。",
+ "Keep it": "保留",
+ "Delete": "删除",
+ "Deleted": "已删除",
+ "Crumpet Store did not put it there: delete it in its folder.": "这不是 Crumpet Store 放在那里的：请在其文件夹中删除。",
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store 从 {} 自己的网站获取它。"
 }

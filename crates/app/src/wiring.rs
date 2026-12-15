@@ -613,6 +613,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.show_downloads(ui);
     });
     on!(on_show_torrent_files, |app, ui| { app.show_torrent_files(ui) });
+    on!(on_ask_delete_download, |app, ui| { app.ask_delete_download(ui) });
     on!(on_show_download_files, |app, ui, place| { app.show_download_files(ui, &place) });
     on!(on_forget_download, |app, ui, id| { app.forget_download(ui, &id) });
     on!(on_connect_qbittorrent, |app, ui, address, name, password| {

@@ -3017,5 +3017,17 @@
  "{} builds it.": "{} इसे बनाता है।",
  "Every piece is checked against {}'s torrent as it arrives.": "हर टुकड़ा आते ही {} के टोरेंट से जाँचा जाता है।",
  "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store ने इसे {} की अपनी टोरेंट सूची से पढ़ा।",
- "An official torrent is fetched over https only.": "आधिकारिक टोरेंट केवल https से लाया जाता है।"
+ "An official torrent is fetched over https only.": "आधिकारिक टोरेंट केवल https से लाया जाता है।",
+ "Checking it against {}'s published checksum…": "{} के प्रकाशित चेकसम से जाँच हो रही है…",
+ "Matches {}'s published checksum": "{} के प्रकाशित चेकसम से मेल खाता है",
+ "Doesn't match the published checksum: don't open it": "प्रकाशित चेकसम से मेल नहीं खाता: इसे न खोलें",
+ "Delete what it brought": "जो यह लाया उसे हटाएँ",
+ "Delete what it brought: it does not match its maker's checksum": "जो यह लाया उसे हटाएँ: यह इसके निर्माता के चेकसम से मेल नहीं खाता",
+ "Delete what it brought?": "जो यह लाया उसे हटाएँ?",
+ "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.": "यह उससे मेल नहीं खाता जो इसके निर्माता ने प्रकाशित किया: यह खराब हो सकता है, या वह नहीं जो यह होने का दावा करता है। इसकी फ़ाइलें इस डिवाइस से हटा दी जाती हैं, और इसे डाउनलोड की सूची से हटा दिया जाता है।",
+ "Keep it": "रखें",
+ "Delete": "हटाएँ",
+ "Deleted": "हटा दिया गया",
+ "Crumpet Store did not put it there: delete it in its folder.": "Crumpet Store ने इसे वहाँ नहीं रखा: इसे इसके फ़ोल्डर में हटाएँ।",
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store इसे {} की अपनी वेबसाइट से लाता है।"
 }

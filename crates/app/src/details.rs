@@ -272,6 +272,9 @@ impl App {
         store.set_removal_label(removal_label.into());
         let official = id.strip_prefix("torrent:").and_then(crumpet_fetch::torrent::remembered).map(|t| t.official);
         store.set_torrent_official(official.unwrap_or_default().into());
+        let (state, said) = id.strip_prefix("torrent:").map(crate::torrents::check_state).unwrap_or_default();
+        store.set_torrent_check(state);
+        store.set_torrent_check_said(said.into());
         store.set_safety(ModelRc::default());
         store.set_verdict(ModelRc::default());
         // Folded behind their short line, but where the facts are the point (a

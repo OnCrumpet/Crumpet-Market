@@ -3017,5 +3017,17 @@
  "{} builds it.": "{} erstellt es.",
  "Every piece is checked against {}'s torrent as it arrives.": "Jedes Stück wird beim Eintreffen mit dem Torrent von {} geprüft.",
  "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store hat ihn aus der eigenen Liste der Torrents von {} gelesen.",
- "An official torrent is fetched over https only.": "Ein offizieller Torrent wird nur über https geladen."
+ "An official torrent is fetched over https only.": "Ein offizieller Torrent wird nur über https geladen.",
+ "Checking it against {}'s published checksum…": "Wird mit der veröffentlichten Prüfsumme von {} verglichen…",
+ "Matches {}'s published checksum": "Stimmt mit der veröffentlichten Prüfsumme von {} überein",
+ "Doesn't match the published checksum: don't open it": "Stimmt nicht mit der veröffentlichten Prüfsumme überein: nicht öffnen",
+ "Delete what it brought": "Löschen, was es gebracht hat",
+ "Delete what it brought: it does not match its maker's checksum": "Löschen, was es gebracht hat: Es stimmt nicht mit der Prüfsumme des Herstellers überein",
+ "Delete what it brought?": "Löschen, was es gebracht hat?",
+ "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.": "Es stimmt nicht mit dem überein, was der Hersteller veröffentlicht hat: Es kann beschädigt sein oder nicht das, was es vorgibt. Seine Dateien werden von diesem Gerät gelöscht, und es wird von der Liste der Downloads genommen.",
+ "Keep it": "Behalten",
+ "Delete": "Löschen",
+ "Deleted": "Gelöscht",
+ "Crumpet Store did not put it there: delete it in its folder.": "Crumpet Store hat es nicht dort abgelegt: Lösche es in seinem Ordner.",
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store lädt es von der eigenen Website von {}."
 }

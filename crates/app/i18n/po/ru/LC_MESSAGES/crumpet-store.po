@@ -1176,6 +1176,18 @@ msgctxt "TvShell"
 msgid "Dark"
 msgstr "Тёмная"
 
+msgctxt "DetailsBody"
+msgid "Delete what it brought"
+msgstr "Удалить то, что пришло"
+
+msgctxt "TvShell"
+msgid "Delete what it brought"
+msgstr "Удалить то, что пришло"
+
+msgctxt "DetailsBody"
+msgid "Delete what it brought: it does not match its maker's checksum"
+msgstr "Удалить то, что пришло: не совпадает с контрольной суммой создателя"
+
 msgctxt "DesktopShell"
 msgid "Demo catalog"
 msgstr "Демо-каталог"

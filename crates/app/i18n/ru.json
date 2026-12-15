@@ -3062,5 +3062,17 @@
  "{} builds it.": "{} собирает его.",
  "Every piece is checked against {}'s torrent as it arrives.": "Каждая часть по прибытии сверяется с торрентом {}.",
  "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store взял его из собственного списка торрентов {}.",
- "An official torrent is fetched over https only.": "Официальный торрент загружается только по https."
+ "An official torrent is fetched over https only.": "Официальный торрент загружается только по https.",
+ "Checking it against {}'s published checksum…": "Сверяется с контрольной суммой, опубликованной {}…",
+ "Matches {}'s published checksum": "Совпадает с контрольной суммой, опубликованной {}",
+ "Doesn't match the published checksum: don't open it": "Не совпадает с опубликованной контрольной суммой: не открывайте его",
+ "Delete what it brought": "Удалить то, что пришло",
+ "Delete what it brought: it does not match its maker's checksum": "Удалить то, что пришло: не совпадает с контрольной суммой создателя",
+ "Delete what it brought?": "Удалить то, что пришло?",
+ "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.": "Не совпадает с тем, что опубликовал создатель: файл может быть повреждён или быть не тем, за что себя выдаёт. Его файлы удаляются с этого устройства, а сам он убирается из списка загрузок.",
+ "Keep it": "Оставить",
+ "Delete": "Удалить",
+ "Deleted": "Удалено",
+ "Crumpet Store did not put it there: delete it in its folder.": "Его туда положил не Crumpet Store: удалите его в папке.",
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store загружает его с собственного сайта {}."
 }

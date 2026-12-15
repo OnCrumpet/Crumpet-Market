@@ -1176,6 +1176,18 @@ msgctxt "TvShell"
 msgid "Dark"
 msgstr "داكن"
 
+msgctxt "DetailsBody"
+msgid "Delete what it brought"
+msgstr "احذف ما جلبه"
+
+msgctxt "TvShell"
+msgid "Delete what it brought"
+msgstr "احذف ما جلبه"
+
+msgctxt "DetailsBody"
+msgid "Delete what it brought: it does not match its maker's checksum"
+msgstr "احذف ما جلبه: لا يطابق المجموع الاختباري لصانعه"
+
 msgctxt "DesktopShell"
 msgid "Demo catalog"
 msgstr "فهرس تجريبي"

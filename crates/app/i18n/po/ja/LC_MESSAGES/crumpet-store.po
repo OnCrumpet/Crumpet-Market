@@ -1176,6 +1176,18 @@ msgctxt "TvShell"
 msgid "Dark"
 msgstr "ダーク"
 
+msgctxt "DetailsBody"
+msgid "Delete what it brought"
+msgstr "届いたものを削除"
+
+msgctxt "TvShell"
+msgid "Delete what it brought"
+msgstr "届いたものを削除"
+
+msgctxt "DetailsBody"
+msgid "Delete what it brought: it does not match its maker's checksum"
+msgstr "届いたものを削除：作成元のチェックサムと一致しません"
+
 msgctxt "DesktopShell"
 msgid "Demo catalog"
 msgstr "デモカタログ"

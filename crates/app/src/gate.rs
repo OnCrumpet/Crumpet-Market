@@ -53,6 +53,9 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` accepts these agreements for the person,
     /// and the question is whether they accept them.
     Accept(i32, Vec<crumpet_fetch::agreements::Agreement>),
+    /// Not a guard: what this torrent (by its hash) brought does not match what its
+    /// maker published, and the question is whether to delete it.
+    DeleteDownload(String),
 }
 
 /// What goes on once the person has said to fetch an address over plain http.
@@ -307,6 +310,18 @@ impl App {
             self.install(ui, index);
             return;
         }
+        let deleting = match &*self.pending.lock().unwrap() {
+            Some(Guarded::DeleteDownload(hash)) => Some(hash.clone()),
+            _ => None,
+        };
+        if let Some(hash) = deleting {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                self.delete_download(ui, &hash);
+            }
+            return;
+        }
         let accepting = match &*self.pending.lock().unwrap() {
             Some(Guarded::Accept(index, owed)) => Some((*index, owed.clone())),
             _ => None,
@@ -540,6 +555,7 @@ impl App {
             | Guarded::Changed(..)
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)
+            | Guarded::DeleteDownload(..)
             | Guarded::Accept(..) => {}
         }
     }

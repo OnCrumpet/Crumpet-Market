@@ -1176,6 +1176,18 @@ msgctxt "TvShell"
 msgid "Dark"
 msgstr "गहरा"
 
+msgctxt "DetailsBody"
+msgid "Delete what it brought"
+msgstr "जो यह लाया उसे हटाएँ"
+
+msgctxt "TvShell"
+msgid "Delete what it brought"
+msgstr "जो यह लाया उसे हटाएँ"
+
+msgctxt "DetailsBody"
+msgid "Delete what it brought: it does not match its maker's checksum"
+msgstr "जो यह लाया उसे हटाएँ: यह इसके निर्माता के चेकसम से मेल नहीं खाता"
+
 msgctxt "DesktopShell"
 msgid "Demo catalog"
 msgstr "डेमो कैटलॉग"

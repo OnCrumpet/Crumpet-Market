@@ -2017,6 +2017,8 @@ export component TvShell inherits Rectangle {
     property <int> c-tfiles: Store.torrent-files.length > 0 ? 1 : 0;
     property <int> c-tplace: Store.torrent-place != "" ? 1 : 0;
     property <int> c-toffer: Store.torrent-offer != "" ? 1 : 0;
+    // (What it brought did not match its maker's checksum: a row to delete it.)
+    property <int> c-tdelete: Store.torrent-check == 3 ? 1 : 0;
     // In groups, each under its heading. This app as it is here: the game it is an
     // add-on to, its run recipe, "did it work?", keeping this version, passing over
     // the update that is waiting, connecting Steam for a Steam game's reviews, and
@@ -2037,7 +2039,7 @@ export component TvShell inherits Rectangle {
     property <int> c-remove: root.removable ? 1 : 0;
     // What its last install did, line by line: kept for when something went wrong.
     property <int> c-ilog: Store.install-log != "" ? 1 : 0;
-    property <int> o-ilog: root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer;
+    property <int> o-ilog: root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer + root.c-tdelete;
     property <int> o-remove: root.o-ilog + root.c-ilog;
     property <int> o-add: root.o-remove + root.c-remove;
     property <int> o-news: root.o-add + Store.add-ons.length;
@@ -2155,6 +2157,8 @@ export component TvShell inherits Rectangle {
             Store.show-torrent-files();
         } else if (root.m == root.o-tor + root.c-tfiles + root.c-tplace && root.c-toffer > 0) {
             Store.open(Store.torrent-offer);
+        } else if (root.m == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) {
+            Store.ask-delete-download();
         } else if (root.m >= root.o-add && root.m < root.o-news) {
             Store.open(Store.add-ons[root.m - root.o-add].id);
         } else if (root.m >= root.o-news && root.m < root.o-sim) {
@@ -6288,7 +6292,7 @@ export component TvShell inherits Rectangle {
                 // What must be said of it just now and has no place in the band: how
                 // a torrent is doing, and how the install that has just ended went.
                 if !root.slim && (Store.torrent-status != "" || Store.install-state == 2) : Text {
-                    text: Store.torrent-status != "" ? Store.torrent-status + (Store.torrent-detail != "" ? "   ·   " + Store.torrent-detail : "") : Store.install-message;
+                    text: Store.torrent-status != "" ? Store.torrent-status + (Store.torrent-detail != "" ? "   ·   " + Store.torrent-detail : "") + (Store.torrent-check > 0 ? "   ·   " + Store.torrent-check-said : "") : Store.install-message;
                     color: Theme.ok;
                     font-size: 12 * u;
                     font-weight: 700;
@@ -7602,6 +7606,15 @@ export component TvShell inherits Rectangle {
                         focused: root.sec == 8 && root.m == root.o-tor + root.c-tfiles + root.c-tplace;
                         name: @tr("Install from what it brought");
                         clicked => { root.m = root.o-tor + root.c-tfiles + root.c-tplace; root.sec-go(8); root.more-ok(); }
+                    }
+                    if root.c-tdelete > 0 : TvMoreRow {
+                        u: root.u;
+                        y: root.more-y(root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer);
+                        width: parent.width;
+                        focused: root.sec == 8 && root.m == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer;
+                        name: @tr("Delete what it brought");
+                        note: Store.torrent-check-said;
+                        clicked => { root.m = root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer; root.sec-go(8); root.more-ok(); }
                     }
                     for link[i] in Store.links : TvMoreRow {
                         u: root.u;

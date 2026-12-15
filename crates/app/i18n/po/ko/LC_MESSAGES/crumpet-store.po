@@ -1176,6 +1176,18 @@ msgctxt "TvShell"
 msgid "Dark"
 msgstr "어둡게"
 
+msgctxt "DetailsBody"
+msgid "Delete what it brought"
+msgstr "받은 것 삭제"
+
+msgctxt "TvShell"
+msgid "Delete what it brought"
+msgstr "받은 것 삭제"
+
+msgctxt "DetailsBody"
+msgid "Delete what it brought: it does not match its maker's checksum"
+msgstr "받은 것 삭제: 만든 곳의 체크섬과 일치하지 않습니다"
+
 msgctxt "DesktopShell"
 msgid "Demo catalog"
 msgstr "데모 카탈로그"

@@ -2972,5 +2972,17 @@
  "{} builds it.": "{}이(가) 빌드합니다.",
  "Every piece is checked against {}'s torrent as it arrives.": "모든 조각은 도착할 때 {}의 토렌트와 대조됩니다.",
  "Crumpet Store read it from {}'s own list of its torrents.": "Crumpet Store는 이것을 {} 자체의 토렌트 목록에서 읽었습니다.",
- "An official torrent is fetched over https only.": "공식 토렌트는 https로만 가져옵니다."
+ "An official torrent is fetched over https only.": "공식 토렌트는 https로만 가져옵니다.",
+ "Checking it against {}'s published checksum…": "{}이(가) 공개한 체크섬과 대조하는 중…",
+ "Matches {}'s published checksum": "{}이(가) 공개한 체크섬과 일치합니다",
+ "Doesn't match the published checksum: don't open it": "공개된 체크섬과 일치하지 않습니다. 열지 마세요",
+ "Delete what it brought": "받은 것 삭제",
+ "Delete what it brought: it does not match its maker's checksum": "받은 것 삭제: 만든 곳의 체크섬과 일치하지 않습니다",
+ "Delete what it brought?": "받은 것을 삭제할까요?",
+ "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.": "만든 곳이 공개한 것과 일치하지 않습니다. 손상되었거나 말하는 것과 다를 수 있습니다. 파일은 이 기기에서 삭제되고 다운로드 목록에서도 빠집니다.",
+ "Keep it": "그대로 두기",
+ "Delete": "삭제",
+ "Deleted": "삭제했습니다",
+ "Crumpet Store did not put it there: delete it in its folder.": "Crumpet Store가 둔 것이 아닙니다. 해당 폴더에서 삭제하세요.",
+ "Crumpet Store fetches it from {}'s own website.": "Crumpet Store는 이것을 {} 자체 웹사이트에서 가져옵니다."
 }

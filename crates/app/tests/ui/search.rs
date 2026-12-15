@@ -1314,3 +1314,46 @@ fn a_makers_own_torrents_are_found_by_its_name_and_trusted_as_its_download() {
         assert!(!verdict.iter().any(|said| said == "Not reviewed"), "{preset}: {verdict:?}");
     }
 }
+
+/// Once all of a maker's own torrent is here, what it brought is checked against
+/// what its maker published, and the page says so; one that does not match says
+/// not to open it, and what it brought can be deleted, after a question. (The
+/// demo's client fetches nothing: what it "brought" is taken to match. That a real
+/// file is hashed and compared is `official::check`'s test.)
+#[cfg(unix)]
+#[test]
+fn what_a_makers_torrent_brought_is_checked_and_can_be_deleted() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.store().invoke_search("harbor linux".into());
+    let card = s.store().get_results().iter().find(|card| card.name == "Harbor Linux").expect("found");
+    s.app.open(&s.ui, &card.id);
+    let id = s.store().get_app().id.to_string();
+    let hash = id.strip_prefix("torrent:").unwrap().to_string();
+    assert_eq!(s.store().get_torrent_check(), 0, "nothing to say before it is downloaded");
+    let folder = s.dirs.downloads.join("harbor-linux-3.1-amd64-netinst");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("harbor-linux-3.1-amd64-netinst.iso"), b"an image").unwrap();
+    let files = [("harbor-linux-3.1-amd64-netinst.iso".to_string(), 8u64)];
+    crumpet_fetch::demo::pretend_arrival(&id, &folder.to_string_lossy(), &files);
+    s.store().invoke_install(0);
+    for _ in 0..2 {
+        if s.store().get_gate() != 0 {
+            s.store().invoke_gate_answer(true);
+        }
+    }
+    assert_eq!(s.store().get_torrent_check(), 2, "{}", s.store().get_torrent_status());
+    assert_eq!(s.store().get_torrent_check_said(), "Matches Harbor Linux's published checksum");
+    // One that does not match: said, and deleted only when the person says so.
+    crumpet_fetch::torrent::note_checked(&hash, crumpet_fetch::torrent::DIFFERS);
+    s.app.open(&s.ui, &id);
+    assert_eq!(s.store().get_torrent_check(), 3);
+    assert_eq!(s.store().get_torrent_check_said(), "Doesn't match the published checksum: don't open it");
+    s.store().invoke_ask_delete_download();
+    assert_eq!(s.store().get_gate_title(), "Delete what it brought?");
+    s.store().invoke_gate_answer(false);
+    assert!(folder.is_dir(), "kept");
+    s.store().invoke_ask_delete_download();
+    s.store().invoke_gate_answer(true);
+    assert!(!folder.exists(), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_toast(), "Deleted");
+}

@@ -3197,5 +3197,17 @@
  "{} builds it.": "تبنيه {}.",
  "Every piece is checked against {}'s torrent as it arrives.": "يُتحقق من كل جزء عند وصوله مقابل تورنت {}.",
  "Crumpet Store read it from {}'s own list of its torrents.": "قرأه Crumpet Store من قائمة {} الخاصة بتورنتاتها.",
- "An official torrent is fetched over https only.": "يُجلب التورنت الرسمي عبر https فقط."
+ "An official torrent is fetched over https only.": "يُجلب التورنت الرسمي عبر https فقط.",
+ "Checking it against {}'s published checksum…": "يجري فحصه مقابل المجموع الاختباري الذي نشرته {}…",
+ "Matches {}'s published checksum": "يطابق المجموع الاختباري الذي نشرته {}",
+ "Doesn't match the published checksum: don't open it": "لا يطابق المجموع الاختباري المنشور: لا تفتحه",
+ "Delete what it brought": "احذف ما جلبه",
+ "Delete what it brought: it does not match its maker's checksum": "احذف ما جلبه: لا يطابق المجموع الاختباري لصانعه",
+ "Delete what it brought?": "أتحذف ما جلبه؟",
+ "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.": "لا يطابق ما نشره صانعه: ربما تلف، أو ليس ما يقول إنه هو. تُحذف ملفاته من هذا الجهاز، ويُزال من قائمة التنزيلات.",
+ "Keep it": "احتفظ به",
+ "Delete": "احذف",
+ "Deleted": "حُذف",
+ "Crumpet Store did not put it there: delete it in its folder.": "لم يضعه Crumpet Store هناك: احذفه من مجلده.",
+ "Crumpet Store fetches it from {}'s own website.": "يجلبه Crumpet Store من موقع {} نفسه."
 }

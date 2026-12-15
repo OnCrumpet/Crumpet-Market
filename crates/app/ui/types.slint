@@ -861,6 +861,12 @@ export global Store {
     in property <string> torrent-found-page;
     // The maker whose own torrent the page's is ("Debian"), "" for any other.
     in property <string> torrent-official;
+    // Once all of it is here, what it was found to be against its maker's checksum:
+    // 0 nothing to say, 1 being checked, 2 it matches, 3 it does not (and then
+    // `ask-delete-download` asks whether to delete it); and that in words.
+    in property <int> torrent-check;
+    in property <string> torrent-check-said;
+    callback ask-delete-download();
     in property <string> removal-link;
     // On a torrent's page, whether it is shared with others (Crumpet Store's own
     // client fetching it): 0 no switch, 1 not shared, 2 shared; and, where another

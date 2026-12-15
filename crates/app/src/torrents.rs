@@ -444,7 +444,11 @@ impl App {
                     _ => (format!("Downloading: {percent}%"), progress.done),
                 };
                 let figures = torrent_figures(&progress);
-                let status = l(said).to_string();
+                let mut status = l(said).to_string();
+                let (checked, check_said) = check_of(hash);
+                if checked > 0 {
+                    status = format!("{status}  ·  {check_said}");
+                }
                 let shared = self.torrents.as_ref().and_then(|client| client.sharing(&key));
                 Download {
                     sharing: match shared {
@@ -477,6 +481,105 @@ impl App {
                 }
             });
         }
+    }
+
+    /// All of a maker's own torrent is here, at `place`: what it brought is checked
+    /// against what its maker published (see `official::check`), away from the
+    /// interface (an image is gigabytes), once. A client that only pretends (the
+    /// demo's) brought nothing to check, and is taken to match.
+    pub(crate) fn check_arrived(self: &Arc<Self>, ui: &AppWindow, key: &str, place: &str) {
+        let Some(found) = torrent::remembered(key) else { return };
+        if !found.checked.is_empty() || found.official.is_empty() || place.is_empty() {
+            return;
+        }
+        if !CHECKING.lock().unwrap().insert(key.to_string()) {
+            return;
+        }
+        let pretends = self.own_torrents().is_some_and(|client| client.pretends());
+        let (key, place) = (key.to_string(), place.to_string());
+        self.show_check(ui);
+        self.job(
+            move |_| match pretends {
+                true => (!found.sums.is_empty()).then_some(torrent::MATCHES),
+                false => crumpet_fetch::official::check(&found, std::path::Path::new(&place)),
+            },
+            move |app, ui, checked| {
+                CHECKING.lock().unwrap().remove(&key);
+                if checked.is_some_and(|checked| torrent::note_checked(&key, checked)) {
+                    app.keep_torrents(ui);
+                }
+                app.show_check(ui);
+                app.show_downloads(ui);
+            },
+        );
+    }
+
+    /// What the page's torrent was found to be once it was all here: checking, its
+    /// maker's checksum matched, or not (and then a way to delete it). Nothing for
+    /// one with nothing to check it against.
+    pub(crate) fn show_check(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let id = store.get_app().id.to_string();
+        let (state, said) = id.strip_prefix("torrent:").map(check_of).unwrap_or_default();
+        store.set_torrent_check(state);
+        store.set_torrent_check_said(said.into());
+    }
+
+    /// Delete what a torrent brought, once the person said to: it did not match what
+    /// its maker published. Only what Crumpet Store's own client put in the downloads
+    /// folder, and the torrent is taken off the list of downloads.
+    pub(crate) fn delete_download(self: &Arc<Self>, ui: &AppWindow, hash: &str) {
+        let place = torrent::remembered(hash).map(|found| found.place).unwrap_or_default();
+        let path = std::path::Path::new(&place);
+        let downloads = self.dirs.downloads.clone();
+        // (Never the downloads folder itself, nor anything outside it.)
+        let inside = !place.is_empty() && path.starts_with(&downloads) && path != downloads.as_path();
+        if !inside {
+            self.toast(ui, "Crumpet Store did not put it there: delete it in its folder.", true);
+            return;
+        }
+        let gone = match path.is_dir() {
+            true => std::fs::remove_dir_all(path),
+            false => std::fs::remove_file(path),
+        };
+        if let Err(e) = gone {
+            self.toast(ui, &e.to_string(), true);
+            return;
+        }
+        // The client's own folder for it, left empty, goes too.
+        if let Some(folder) =
+            path.parent().filter(|folder| folder.starts_with(&downloads) && *folder != downloads.as_path())
+        {
+            let _ = std::fs::remove_dir(folder);
+        }
+        if let Some(client) = &self.torrents {
+            client.forget(&format!("torrent:{hash}"));
+            client.forget(hash);
+        }
+        let _ = torrent::arrived(hash, "", &[]);
+        self.keep_torrents(ui);
+        self.show_downloads(ui);
+        self.toast(ui, "Deleted", false);
+        let id = format!("torrent:{hash}");
+        if ui.global::<Store>().get_app().id == id.as_str() {
+            self.open(ui, &id);
+        }
+    }
+
+    /// Ask whether to delete what the page's torrent brought.
+    pub fn ask_delete_download(&self, ui: &AppWindow) {
+        let id = ui.global::<Store>().get_app().id.to_string();
+        let Some(hash) = id.strip_prefix("torrent:") else { return };
+        self.ask(
+            ui,
+            1,
+            "Delete what it brought?",
+            "It does not match what its maker published: it may be damaged, or not what it says it is. Its files are deleted from this device, and it is taken off the list of downloads.",
+            Guarded::DeleteDownload(hash.to_string()),
+        );
+        let store = ui.global::<Store>();
+        store.set_gate_no(l("Keep it"));
+        store.set_gate_yes(l("Delete"));
     }
 
     /// Take a torrent off the list of downloads: nothing more of it is fetched or
@@ -625,9 +728,17 @@ impl App {
                 if let (true, true, Some(key)) = (by_bilby, progress.finished, hash.strip_prefix("torrent:")) {
                     if torrent::arrived(key, &progress.path, &progress.files) {
                         app.keep_torrents(ui);
+                        app.check_arrived(ui, key, &progress.path);
                         return app.open(ui, &hash);
                     }
                 }
+                // All of it here, wherever the client that fetched it put it: checked
+                // against its maker's checksum, once. (Where the person's device app
+                // has it instead, Crumpet Store is not told where it is.)
+                if let (true, false, Some(key)) = (progress.finished, progress.trouble, hash.strip_prefix("torrent:")) {
+                    app.check_arrived(ui, key, &progress.path);
+                }
+                app.show_check(ui);
                 // Started from a project's or a recipe's page: the torrent has a
                 // page of its own, which is where what it brought is installed from.
                 let offer = match by_bilby && !progress.trouble && !hash.starts_with("torrent:") {
@@ -665,6 +776,30 @@ impl App {
                 }
             },
         );
+    }
+}
+
+/// The torrents whose files are being checked just now, by hash.
+static CHECKING: std::sync::Mutex<std::collections::BTreeSet<String>> =
+    std::sync::Mutex::new(std::collections::BTreeSet::new());
+
+/// The same, for a page about to be shown.
+pub(crate) fn check_state(hash: &str) -> (i32, String) {
+    check_of(hash)
+}
+
+/// What a torrent was found to be (see `App::show_check`): 0 nothing to say, 1
+/// being checked, 2 its maker's checksum matched, 3 it did not; and that in words.
+fn check_of(hash: &str) -> (i32, String) {
+    let Some(found) = torrent::remembered(hash) else { return (0, String::new()) };
+    let maker = found.official.clone();
+    if CHECKING.lock().unwrap().contains(hash) {
+        return (1, crate::i18n::tr("Checking it against {}'s published checksum…").replacen("{}", &maker, 1));
+    }
+    match found.checked.as_str() {
+        torrent::MATCHES => (2, crate::i18n::tr("Matches {}'s published checksum").replacen("{}", &maker, 1)),
+        torrent::DIFFERS => (3, crate::i18n::tr("Doesn't match the published checksum: don't open it")),
+        _ => (0, String::new()),
     }
 }
 
