@@ -11,7 +11,7 @@ tool=$2
 out=$3
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
-app="$dir/CrumpetStore.AppDir"
+app="$dir/CrumpetMarket.AppDir"
 mkdir -p "$app/usr/bin" "$app/usr/share/applications" "$app/usr/share/icons/hicolor/512x512/apps"
 cp "$binary" "$app/usr/bin/crumpet-market"
 chmod 755 "$app/usr/bin/crumpet-market"
