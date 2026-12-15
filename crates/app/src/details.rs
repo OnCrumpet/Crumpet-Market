@@ -933,6 +933,17 @@ impl App {
                     let host = crumpet_fetch::recipe::host_of(&option.asset.url).unwrap_or_default();
                     row.host = host.trim_start_matches("www.").into();
                 }
+                // A maker's torrent its site offers (debian.org's) names no size: the
+                // same torrent among the maker's own ones does, once a search found it.
+                let torrent = option.info.format == crumpet_fetch::asset::Format::Torrent;
+                if torrent && option.asset.size == 0 {
+                    let same = crumpet_fetch::torrent::all_remembered()
+                        .into_iter()
+                        .find(|known| known.file == option.asset.url && known.size > 0);
+                    if let Some(known) = same {
+                        row.size = crumpet_fetch::model::human_size(known.size).into();
+                    }
+                }
                 // A torrent's button says who has it as well as its size: "Download
                 // torrent · 24.9 MB · 12 seeders".
                 if details.summary.id.source == SourceKind::Torrent {
@@ -948,6 +959,14 @@ impl App {
             })
             .collect();
         store.set_options(ModelRc::new(VecModel::from(rows)));
+        // A torrent is never "Free", a maker's own included: its button says its size.
+        if options.first().is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent) {
+            let mut card = store.get_app();
+            if !card.price.is_empty() {
+                card.price = SharedString::new();
+                store.set_app(card);
+            }
+        }
         // Now that the kind of file is known: does this system have what it needs?
         self.show_app_sources(ui);
         store.set_hidden(ModelRc::new(VecModel::from(

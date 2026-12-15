@@ -1949,7 +1949,7 @@ component OriginLine inherits Rectangle {
 // said of it. Pressed, the page shows that one.
 component TorrentsPanel inherits VerticalLayout {
     spacing: 10px;
-    Callout { text: Store.torrent-official != "" ? @tr("{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.", Store.torrent-official) : @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."); }
+    Callout { text: Store.torrent-official != "" ? @tr("{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.", Store.torrent-official) : @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."); tone: Store.torrent-official != "" ? Theme.ok : Theme.warn; }
     // For this device or all of them, and in what order.
     if Store.torrents-all > 1 : VerticalLayout {
         spacing: 6px;

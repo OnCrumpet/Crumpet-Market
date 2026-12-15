@@ -703,6 +703,9 @@ pub(crate) const SITE_ICON: &str = "site:";
 
 /// Stands for "ask the project itself for its logo" (a GitHub project's README).
 pub(crate) const PROJECT_LOGO: &str = "project:";
+/// The same for a maker's website Crumpet Store lists (debian.org): its picture is
+/// that site's own.
+pub(crate) const MAKER_SITE: &str = "maker:"; // (not shown)
 
 /// What a pick is shown with: a game store's wide picture, else up to two of the
 /// source's screenshots (or a GitHub README's), else nothing, which leaves its icon.
@@ -989,6 +992,14 @@ impl App {
                             wanted.push((own, id.clone(), Some(SITE_ICON.to_string())));
                         }
                     }
+                    // A maker's website on Crumpet Store's list, without a picture of
+                    // its own in its recipe: the site's.
+                    None if id.source == SourceKind::Recipe
+                        && crumpet_fetch::icons::cached(&icons, &own).is_none()
+                        && requested.insert(own.clone()) =>
+                    {
+                        wanted.push((own, id.clone(), Some(MAKER_SITE.to_string())));
+                    }
                     None if requested.contains(&own) => {}
                     None => {
                         if id.source == SourceKind::Steam {
@@ -1091,6 +1102,15 @@ impl App {
                                 }
                                 Some(url) if url.is_empty() || url == SITE_ICON => {
                                     site_picture(http.as_ref(), &dir, &key, &id)
+                                }
+                                Some(url) if url == MAKER_SITE => {
+                                    let site = app.catalog().source_summary(&id).ok();
+                                    match site.and_then(|site| crumpet_fetch::recipe::host_of(&site.homepage)) {
+                                        Some(host) => {
+                                            crumpet_fetch::icons::fetch_site(http.as_ref(), &dir, &key, &host)
+                                        }
+                                        None => Ok(None),
+                                    }
                                 }
                                 Some(url) if url == PROJECT_LOGO => {
                                     crumpet_fetch::icons::fetch_project_logo(http.as_ref(), &dir, &key, &id)
