@@ -1673,6 +1673,14 @@ msgctxt "TvShell"
 msgid "How it was found: {}"
 msgstr "찾은 방법: {}"
 
+msgctxt "BorrowedSafety"
+msgid "How its project keeps house"
+msgstr "프로젝트 관리 상태"
+
+msgctxt "TvShell"
+msgid "How its project keeps house"
+msgstr "프로젝트 관리 상태"
+
 msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "동영상 음량"
@@ -1876,6 +1884,10 @@ msgstr "작동함"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "해당 개인정보 페이지"
+
+msgctxt "BorrowedSafety"
+msgid "Its weakest checks"
+msgstr "가장 약한 검사"
 
 msgctxt "TvShell"
 msgid "Its website"

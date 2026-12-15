@@ -1674,6 +1674,14 @@ msgctxt "TvShell"
 msgid "How it was found: {}"
 msgstr "कैसे मिला: {}"
 
+msgctxt "BorrowedSafety"
+msgid "How its project keeps house"
+msgstr "इसका प्रोजेक्ट कैसे संभाला जाता है"
+
+msgctxt "TvShell"
+msgid "How its project keeps house"
+msgstr "इसका प्रोजेक्ट कैसे संभाला जाता है"
+
 msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "वीडियो की आवाज़"
@@ -1877,6 +1885,10 @@ msgstr "चल गया"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "इसका गोपनीयता पेज"
+
+msgctxt "BorrowedSafety"
+msgid "Its weakest checks"
+msgstr "इसकी सबसे कमज़ोर जाँचें"
 
 msgctxt "TvShell"
 msgid "Its website"

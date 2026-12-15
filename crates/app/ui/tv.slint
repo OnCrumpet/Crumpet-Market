@@ -1939,7 +1939,9 @@ export component TvShell inherits Rectangle {
             : t == 4 ? (n == 0 ? 8 : n == 1 ? 4 : -1)
             : n != 0 ? -1 : t == 5 ? 8 : t == 6 ? 6 : t == 7 ? 11 : t == 8 ? 12 : 3;
     }
-    property <bool> has-safety: Store.safety.length > 0 || Store.runs != "" || Store.warning != "" || Store.health != "" || Store.need-note != "" || Store.source-page != "";
+    property <bool> has-safety: Store.safety.length > 0 || Store.runs != "" || Store.warning != "" || Store.health != "" || Store.need-note != "" || Store.source-page != "" || root.has-borrowed-safety;
+    // What other places know of its safety (see the desk's `BorrowedSafety`).
+    property <bool> has-borrowed-safety: Store.vulnerable != "" || Store.scorecard-line != "" || Store.borrowed-safety.length > 0;
     // (What can be done with something not yet installed, its run recipe say, is
     // under Overview: Manage is for what the person has.)
     // (What is sold to add to it and what its makers wrote have tabs of their own,
@@ -7048,6 +7050,42 @@ export component TvShell inherits Rectangle {
                     wrap: word-wrap;
                 }
                 if Store.source-notes != "" : Text { text: Store.source-notes; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                // What other places know of it: known vulnerabilities first, then how
+                // its project keeps house, its support, its anti-features; each with
+                // where it is from (and every place in About's credits).
+                if Store.vulnerable != "" : Text {
+                    text: (Store.vulnerable-any ? "⚠ " : "✓ ") + Store.vulnerable + "  ·  " + Store.vulnerable-credit.source;
+                    color: Store.vulnerable-any ? Theme.warn : Theme.ok;
+                    font-size: 12.5 * u;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                if Store.vulnerable-line != "" : Text { text: Store.vulnerable-line; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                for advisory in Store.vulnerabilities : Text {
+                    text: advisory.title + (advisory.text != "" ? "  —  " + advisory.text : "");
+                    color: advisory.mark == 2 ? Theme.warn : Theme.text-dim;
+                    font-size: 12 * u;
+                    wrap: word-wrap;
+                }
+                if Store.scorecard-line != "" : Text {
+                    text: @tr("How its project keeps house") + ":  " + Store.scorecard-credit.source + ", " + Store.scorecard-line;
+                    color: Theme.text;
+                    font-size: 12 * u;
+                    font-weight: 700;
+                    wrap: word-wrap;
+                }
+                for check in Store.scorecard-weakest : Text {
+                    text: (check.mark == 2 ? "⚠ " : "") + check.title + "  ·  " + check.text;
+                    color: check.mark == 2 ? Theme.warn : Theme.text-dim;
+                    font-size: 12 * u;
+                    wrap: word-wrap;
+                }
+                for note in Store.borrowed-safety : Text {
+                    text: (note.mark == 0 ? "✓ " : note.mark == 2 ? "⚠ " : "") + note.title + (note.text != "" ? "  —  " + note.text : "") + "  ·  " + note.credit.source;
+                    color: note.mark == 0 ? Theme.ok : note.mark == 2 ? Theme.warn : Theme.text-dim;
+                    font-size: 12 * u;
+                    wrap: word-wrap;
+                }
                 // (Where there is a page to open, its button below has the outline instead.)
                 if Store.safety.length > 0 : TvHeading { u: root.u; text: @tr("{} security details", Store.app.source); focused: root.sec == 5 && Store.source-page == ""; }
                 if Store.safety.length > 0 : SafetyRows { facts: Store.safety; font-size: 12 * u; }

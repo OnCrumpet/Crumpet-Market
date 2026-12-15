@@ -574,6 +574,9 @@ pub struct App {
     /// The app "Which of these is it?" is about, and the Wikidata items behind its
     /// choices, in their order (see `borrowed::choose_match`).
     match_items: Mutex<(String, Vec<String>)>,
+    /// What other places were last found to say of an app, by its id: for the glance
+    /// beside its button (see `borrowed::borrowed_glance`).
+    borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,

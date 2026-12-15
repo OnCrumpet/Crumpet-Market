@@ -125,3 +125,40 @@ fn which_of_these_is_it_offers_only_what_is_unsure() {
     assert!(!choices[0].shown);
     assert_eq!(items_of(&unsure), ["Q1", "Q2"]);
 }
+
+/// Known vulnerabilities are said with how bad the worst is and what fixes them all;
+/// Scorecard by its three weakest checks, in words; its end of support and each
+/// anti-feature as a note; every place in the credits once.
+#[test]
+fn what_others_know_of_its_safety_is_said_plainly_and_credited() {
+    let found = made_up_safety();
+    let security = found.security.as_ref().unwrap();
+    assert_eq!(vulnerable_line(security), "The worst is high. Version 1.4.3 fixes them all.");
+    let mut unfixed = security.clone();
+    unfixed.advisories[1].fixed.clear();
+    assert_eq!(vulnerable_line(&unfixed), "The worst is high. Not all of them are fixed in a version yet.");
+    let weak: Vec<(String, String, i32)> = weakest(found.scorecard.as_ref().unwrap())
+        .iter()
+        .map(|n| (n.title.to_string(), n.text.to_string(), n.mark))
+        .collect();
+    assert_eq!(
+        weak,
+        [
+            ("Releases signed".to_string(), "0 out of 10".to_string(), 2),
+            ("Changes looked at by a second person".to_string(), "2 out of 10".to_string(), 2),
+            ("Says how to report a problem".to_string(), "4 out of 10".to_string(), 1),
+        ]
+    );
+    let notes: Vec<(String, String)> =
+        safety_notes(&found).iter().map(|n| (n.title.to_string(), n.text.to_string())).collect();
+    assert_eq!(
+        notes[0],
+        (
+            "No longer supported".to_string(),
+            "Support for Lumen 1.4 ended on 2026-11-30. The newest is 2.0.".to_string()
+        )
+    );
+    assert_eq!(notes[1].0, "Tracks or reports your activity, even if that can be turned off");
+    let named: Vec<String> = credits_of(&found).iter().map(|c| c.source.to_string()).collect();
+    assert_eq!(named, ["OSV.dev", "OpenSSF Scorecard", "endoflife.date", "F-Droid"]);
+}

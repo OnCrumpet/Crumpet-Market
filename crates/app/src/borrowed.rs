@@ -4,8 +4,8 @@
 //! them, in About, with a credit beside each and a list of every place at its end.
 //! Nothing here decides anything: not whether it is safe, not which source is best.
 
-use crate::i18n::tr;
-use crate::{App, AppWindow, Credit, FactRow, MatchChoice, Store};
+use crate::i18n::{tr, trn};
+use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, Store};
 use crumpet_fetch::meta::{self, Ask, Choice, Known, Meta};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -102,6 +102,33 @@ impl App {
         let by_name = found.identity.as_ref().map(|identity| identity.credit.matched).filter(|how| how.by_name());
         store.set_matched_by(by_name.map(|how| tr(how.describe())).unwrap_or_default().into());
         store.set_match_choices(ModelRc::new(VecModel::from(choices_of(found))));
+        show_safety(store, found);
+        // What the glance beside the button says of it: known vulnerabilities, and
+        // an end of support that has come (see `show_glance`).
+        *self.borrowed.lock().unwrap() = (app.to_string(), found.clone());
+        self.show_glance(store);
+    }
+
+    /// What the glance says of what other places know of the app's safety, as
+    /// (mark, title, note, the whole of it): known vulnerabilities in the version on
+    /// offer, and its end of support once that has come. Nothing else of theirs:
+    /// the rest is under Safety.
+    pub(crate) fn borrowed_glance(&self, shown: &str) -> Vec<(i32, String, String, String)> {
+        let (app, found) = self.borrowed.lock().unwrap().clone();
+        let mut said = Vec::new();
+        if !app.eq_ignore_ascii_case(shown) {
+            return said;
+        }
+        if let Some(security) = found.security.as_ref().filter(|security| !security.advisories.is_empty()) {
+            let n = security.advisories.len();
+            let title = trn("{n} known vulnerability", "{n} known vulnerabilities", n);
+            let note = tr("In version {}").replacen("{}", &security.version, 1);
+            said.push((2, title, note, vulnerable_line(security)));
+        }
+        if let Some(support) = found.support.as_ref().filter(|support| support.ended) {
+            said.push((2, tr("No longer supported"), support_of(support), String::new()));
+        }
+        said
     }
 
     /// The person says which of the candidates the app is (`index`), or none of them
@@ -142,6 +169,203 @@ fn clear(store: &Store) {
     store.set_matched_by(SharedString::new());
     store.set_match_choices(ModelRc::default());
     store.set_picker_open(false);
+    show_safety(store, &Meta::default());
+}
+
+/// Safety's part of what was found: vulnerabilities, Scorecard, support, anti-features.
+fn show_safety(store: &Store, found: &Meta) {
+    let notes = |notes: Vec<CreditedNote>| ModelRc::new(VecModel::from(notes));
+    match &found.security {
+        Some(security) => {
+            let n = security.advisories.len();
+            let head = match n {
+                0 => tr("No known vulnerabilities in version {}"),
+                _ => trn("{n} known vulnerability in version {}", "{n} known vulnerabilities in version {}", n),
+            };
+            store.set_vulnerable(head.replacen("{}", &security.version, 1).into());
+            store.set_vulnerable_any(n > 0);
+            store.set_vulnerable_line(if n > 0 { vulnerable_line(security) } else { String::new() }.into());
+            store.set_vulnerable_credit(credit_of(&security.credit));
+            store.set_vulnerabilities(notes(security.advisories.iter().map(advisory_note).collect()));
+        }
+        None => {
+            store.set_vulnerable(SharedString::new());
+            store.set_vulnerable_any(false);
+            store.set_vulnerable_line(SharedString::new());
+            store.set_vulnerable_credit(Credit::default());
+            store.set_vulnerabilities(ModelRc::default());
+        }
+    }
+    match &found.scorecard {
+        Some(card) => {
+            let line = tr("{} out of 10, scanned {}")
+                .replacen("{}", &format!("{:.1}", card.score), 1)
+                .replacen("{}", &card.date, 1);
+            store.set_scorecard_line(line.into());
+            store.set_scorecard_credit(credit_of(&card.credit));
+            store.set_scorecard_weakest(notes(weakest(card)));
+        }
+        None => {
+            store.set_scorecard_line(SharedString::new());
+            store.set_scorecard_credit(Credit::default());
+            store.set_scorecard_weakest(ModelRc::default());
+        }
+    }
+    store.set_borrowed_safety(notes(safety_notes(found)));
+}
+
+/// How bad they are and what fixes them: "The worst is high. Version 1.4.3 fixes
+/// them all." Or that some are not fixed in any version yet.
+pub(crate) fn vulnerable_line(security: &meta::security::Security) -> String {
+    let rank = |severity: &str| match severity.to_lowercase().as_str() {
+        "critical" => 4,
+        "high" => 3,
+        "moderate" | "medium" => 2,
+        "low" => 1,
+        _ => 0,
+    };
+    let mut line = Vec::new();
+    if let Some(worst) =
+        security.advisories.iter().map(|a| a.severity.as_str()).max_by_key(|s| rank(s)).filter(|s| rank(s) > 0)
+    {
+        line.push(tr("The worst is {}.").replacen("{}", &severity_word(worst), 1));
+    }
+    let unfixed = security.advisories.iter().any(|advisory| advisory.fixed.is_empty());
+    let fixed = security
+        .advisories
+        .iter()
+        .map(|advisory| advisory.fixed.as_str())
+        .filter(|fixed| !fixed.is_empty())
+        .max_by(|a, b| crumpet_fetch::version::compare(a, b).unwrap_or(std::cmp::Ordering::Equal));
+    match (unfixed, fixed) {
+        (false, Some(fixed)) => line.push(tr("Version {} fixes them all.").replacen("{}", fixed, 1)),
+        _ => line.push(tr("Not all of them are fixed in a version yet.")),
+    }
+    line.join(" ")
+}
+
+/// A severity as the page says it.
+fn severity_word(severity: &str) -> String {
+    match severity.to_lowercase().as_str() {
+        "critical" => tr("critical"),
+        "high" => tr("high"),
+        "moderate" | "medium" => tr("moderate"),
+        "low" => tr("low"),
+        _ => severity.to_string(),
+    }
+}
+
+/// One advisory, as a note: its id and how bad, what it is, and what fixes it.
+fn advisory_note(advisory: &meta::security::Advisory) -> CreditedNote {
+    let bad = matches!(advisory.severity.to_lowercase().as_str(), "critical" | "high");
+    let title = match advisory.severity.is_empty() {
+        true => advisory.id.clone(),
+        false => format!("{}  ·  {}", advisory.id, severity_word(&advisory.severity)),
+    };
+    let mut text = advisory.summary.trim().to_string();
+    if !advisory.fixed.is_empty() {
+        text = format!("{text} {}", tr("Fixed in {}.").replacen("{}", &advisory.fixed, 1)).trim().to_string();
+    }
+    CreditedNote {
+        mark: if bad { 2 } else { 1 },
+        title: title.into(),
+        text: text.into(),
+        link: advisory.credit.link.clone().into(),
+        credit: credit_of(&advisory.credit),
+    }
+}
+
+/// Scorecard's three weakest checks of those kept, each in plain words with its score.
+pub(crate) fn weakest(card: &meta::scorecard::Scorecard) -> Vec<CreditedNote> {
+    let mut scored: Vec<(&meta::scorecard::Check, u8)> =
+        card.checks.iter().filter_map(|check| check.score.map(|score| (check, score))).collect();
+    scored.sort_by_key(|(_, score)| *score);
+    scored
+        .into_iter()
+        .filter(|(_, score)| *score < 10)
+        .take(3)
+        .map(|(check, score)| CreditedNote {
+            mark: if score <= 3 {
+                2
+            } else if score <= 6 {
+                1
+            } else {
+                0
+            },
+            title: check_words(&check.name).into(),
+            text: tr("{} out of 10").replacen("{}", &score.to_string(), 1).into(),
+            link: SharedString::new(),
+            credit: credit_of(&card.credit),
+        })
+        .collect()
+}
+
+/// What one of Scorecard's checks asks, in words for anyone.
+fn check_words(name: &str) -> String {
+    // (Scorecard's names, compared in lower case: never shown.)
+    match name.to_ascii_lowercase().as_str() {
+        "maintained" => tr("Still worked on"),
+        "code-review" => tr("Changes looked at by a second person"),
+        "signed-releases" => tr("Releases signed"),
+        "dangerous-workflow" => tr("Its automation cannot be turned against it"),
+        "vulnerabilities" => tr("No known vulnerabilities left open"),
+        "binary-artifacts" => tr("No files in its code that cannot be read"),
+        "security-policy" => tr("Says how to report a problem"),
+        _ => name.to_string(),
+    }
+}
+
+/// Its support, in a sentence: until when, or since when not.
+fn support_of(support: &meta::eol::Support) -> String {
+    let which = format!("{} {}", support.product, support.cycle);
+    let mut text = match (support.ended, support.ends.is_empty()) {
+        (true, false) => tr("Support for {} ended on {}.").replacen("{}", &which, 1).replacen("{}", &support.ends, 1),
+        (true, true) => tr("Support for {} has ended.").replacen("{}", &which, 1),
+        (false, false) => {
+            tr("Support for {} lasts until {}.").replacen("{}", &which, 1).replacen("{}", &support.ends, 1)
+        }
+        (false, true) => tr("{} is supported.").replacen("{}", &which, 1),
+    };
+    if support.ended && !support.newest_cycle.is_empty() && support.newest_cycle != support.cycle {
+        text = format!("{text} {}", tr("The newest is {}.").replacen("{}", &support.newest_cycle, 1));
+    }
+    text
+}
+
+/// Its end of support, and F-Droid's anti-features, each a note of its own.
+pub(crate) fn safety_notes(found: &Meta) -> Vec<CreditedNote> {
+    let mut notes = Vec::new();
+    if let Some(support) = &found.support {
+        notes.push(CreditedNote {
+            mark: if support.ended { 2 } else { 0 },
+            title: if support.ended { tr("No longer supported") } else { tr("Supported") }.into(),
+            text: support_of(support).into(),
+            link: SharedString::new(),
+            credit: credit_of(&support.credit),
+        });
+    }
+    if let Some(anti) = &found.anti_features {
+        if anti.found.is_empty() {
+            notes.push(CreditedNote {
+                mark: 0,
+                title: tr("No anti-features").into(),
+                text: tr("F-Droid lists none for it.").into(),
+                link: SharedString::new(),
+                credit: credit_of(&anti.credit),
+            });
+        }
+        for feature in &anti.found {
+            let risk = matches!(feature.id.as_str(), "KnownVuln" | "DisabledAlgorithm" | "NoSourceSince"); // (not shown)
+            notes.push(CreditedNote {
+                mark: if risk { 2 } else { 1 },
+                title: tr(&feature.meaning).into(),
+                text: feature.detail.clone().into(),
+                link: SharedString::new(),
+                credit: credit_of(&anti.credit),
+            });
+        }
+    }
+    notes
 }
 
 /// A credit as the page shows it.
@@ -223,6 +447,18 @@ pub(crate) fn credits_of(found: &Meta) -> Vec<Credit> {
     if let Some(identity) = &found.identity {
         add(&identity.credit);
     }
+    if let Some(security) = &found.security {
+        add(&security.credit);
+    }
+    if let Some(card) = &found.scorecard {
+        add(&card.credit);
+    }
+    if let Some(support) = &found.support {
+        add(&support.credit);
+    }
+    if let Some(anti) = &found.anti_features {
+        add(&anti.credit);
+    }
     credits
 }
 
@@ -263,6 +499,76 @@ fn items_of(found: &Meta) -> Vec<String> {
         .filter(|identity| identity.credit.matched.by_name())
         .map(|identity| identity.item.clone())
         .collect()
+}
+
+/// What other places might say of an app's safety, made up, for a picture of all of
+/// it at once (`--script show:vulnerable`). Not one of these is real.
+pub(crate) fn made_up_safety() -> Meta {
+    use meta::{antifeatures, eol, scorecard, security, Matched};
+    let credit = |source: &str, link: &str, licence: &str| meta::Credit {
+        source: source.to_string(),
+        link: link.to_string(),
+        licence: licence.to_string(),
+        licence_link: String::new(),
+        matched: Matched::Repository,
+        by: String::new(),
+    };
+    let osv = credit("OSV.dev", "https://osv.dev/", "CC BY 4.0"); // (not shown)
+    let advisory = |id: &str, summary: &str, severity: &str, fixed: &str| security::Advisory {
+        id: id.to_string(),
+        aliases: Vec::new(),
+        summary: summary.to_string(),
+        severity: severity.to_string(),
+        fixed: fixed.to_string(),
+        credit: meta::Credit { link: format!("https://osv.dev/vulnerability/{id}"), ..osv.clone() }, // (not shown)
+    };
+    let check =
+        |name: &str, score: u8| scorecard::Check { name: name.to_string(), score: Some(score), reason: String::new() };
+    Meta {
+        security: Some(security::Security {
+            version: "1.4.2".to_string(), // (not shown)
+            asked: Vec::new(),
+            advisories: vec![
+                advisory("GHSA-xxxx-0001", "A crafted image file can run code when it is opened.", "high", "1.4.3"), // (not shown)
+                advisory(
+                    "GHSA-xxxx-0002",
+                    "Thumbnails of private files are kept in a shared folder.", // (not shown)
+                    "moderate",
+                    "1.4.3",
+                ), // (not shown)
+            ],
+            credit: osv,
+        }),
+        scorecard: Some(scorecard::Scorecard {
+            score: 5.4,
+            date: "2026-12-07".to_string(), // (not shown)
+            checks: vec![
+                check("Maintained", 10), // (not shown)
+                check("Code-Review", 2),
+                check("Signed-Releases", 0),
+                check("Security-Policy", 4),
+            ],
+            credit: credit("OpenSSF Scorecard", "https://scorecard.dev/", "CDLA-Permissive-2.0"), // (not shown)
+        }),
+        support: Some(eol::Support {
+            product: "Lumen".to_string(), // (not shown)
+            cycle: "1.4".to_string(),     // (not shown)
+            ended: true,
+            ends: "2026-11-30".to_string(),       // (not shown)
+            latest_in_cycle: "1.4.3".to_string(), // (not shown)
+            newest_cycle: "2.0".to_string(),      // (not shown)
+            credit: credit("endoflife.date", "https://endoflife.date/", "MIT"), // (not shown)
+        }),
+        anti_features: Some(antifeatures::AntiFeatures {
+            found: vec![antifeatures::AntiFeature {
+                id: "Tracking".to_string(), // (not shown)
+                meaning: "Tracks or reports your activity, even if that can be turned off".to_string(), // (not shown)
+                detail: "Sends crash reports unless they are turned off.".to_string(), // (not shown)
+            }],
+            credit: credit("F-Droid", "https://f-droid.org/", "AGPL-3.0"), // (not shown)
+        }),
+        ..Meta::default()
+    }
 }
 
 #[cfg(test)]

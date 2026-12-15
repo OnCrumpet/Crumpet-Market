@@ -2893,5 +2893,41 @@
  "Up and Down to choose. OK opens its page, Back closes.": "위아래로 고르고, OK로 그 페이지를 열고, 뒤로로 닫습니다.",
  "Up and Down to choose. OK says it is that one, Back closes.": "위아래로 고르고, OK로 그것이라고 알리고, 뒤로로 닫습니다.",
  "Which of these is it?": "어느 것인가요?",
- "shown now": "지금 보이는 것"
+ "shown now": "지금 보이는 것",
+ "Changes looked at by a second person": "변경 사항을 다른 사람이 검토",
+ "F-Droid lists none for it.": "F-Droid는 아무것도 표시하지 않습니다.",
+ "Fixed in {}.": "{}에서 수정됨.",
+ "How its project keeps house": "프로젝트 관리 상태",
+ "In version {}": "버전 {}",
+ "Its automation cannot be turned against it": "자동화가 악용될 수 없음",
+ "Its weakest checks": "가장 약한 검사",
+ "No anti-features": "안티 기능 없음",
+ "No files in its code that cannot be read": "코드에 읽을 수 없는 파일 없음",
+ "No known vulnerabilities in version {}": "버전 {}에 알려진 취약점 없음",
+ "No known vulnerabilities left open": "열린 알려진 취약점 없음",
+ "No longer supported": "더 이상 지원되지 않음",
+ "Not all of them are fixed in a version yet.": "아직 모두가 어느 버전에서 수정되지는 않았습니다.",
+ "Releases signed": "릴리스 서명됨",
+ "Says how to report a problem": "문제 신고 방법을 알려 줌",
+ "Still worked on": "계속 개발 중",
+ "Support for {} ended on {}.": "{} 지원은 {}에 끝났습니다.",
+ "Support for {} has ended.": "{} 지원이 끝났습니다.",
+ "Support for {} lasts until {}.": "{} 지원은 {}까지입니다.",
+ "Supported": "지원됨",
+ "The newest is {}.": "최신은 {}입니다.",
+ "The worst is {}.": "가장 심각한 것은 {}입니다.",
+ "Version {} fixes them all.": "버전 {}에서 모두 수정됩니다.",
+ "critical": "심각",
+ "high": "높음",
+ "low": "낮음",
+ "moderate": "중간",
+ "{} is supported.": "{}은(는) 지원됩니다.",
+ "{} out of 10": "10점 중 {}점",
+ "{} out of 10, scanned {}": "10점 중 {}점, {}에 검사",
+ "{n} known vulnerability": [
+  "알려진 취약점 {n}개"
+ ],
+ "{n} known vulnerability in version {}": [
+  "버전 {}에 알려진 취약점 {n}개"
+ ]
 }

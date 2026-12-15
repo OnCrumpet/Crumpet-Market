@@ -2893,5 +2893,41 @@
  "Up and Down to choose. OK opens its page, Back closes.": "上下键选择。确定打开其页面，返回关闭。",
  "Up and Down to choose. OK says it is that one, Back closes.": "上下键选择。确定表示就是这个，返回关闭。",
  "Which of these is it?": "是哪一个？",
- "shown now": "当前显示"
+ "shown now": "当前显示",
+ "Changes looked at by a second person": "改动经第二个人审阅",
+ "F-Droid lists none for it.": "F-Droid 未列出任何一项。",
+ "Fixed in {}.": "已在 {} 中修复。",
+ "How its project keeps house": "项目维护得如何",
+ "In version {}": "在 {} 版本中",
+ "Its automation cannot be turned against it": "其自动化流程无法被利用",
+ "Its weakest checks": "最薄弱的几项检查",
+ "No anti-features": "没有反功能",
+ "No files in its code that cannot be read": "代码中没有无法阅读的文件",
+ "No known vulnerabilities in version {}": "{} 版本中没有已知漏洞",
+ "No known vulnerabilities left open": "没有未修复的已知漏洞",
+ "No longer supported": "已不再受支持",
+ "Not all of them are fixed in a version yet.": "并非所有漏洞都已在某个版本中修复。",
+ "Releases signed": "发布版本已签名",
+ "Says how to report a problem": "说明了如何报告问题",
+ "Still worked on": "仍在开发",
+ "Support for {} ended on {}.": "{} 的支持已于 {} 结束。",
+ "Support for {} has ended.": "{} 的支持已结束。",
+ "Support for {} lasts until {}.": "{} 的支持持续到 {}。",
+ "Supported": "受支持",
+ "The newest is {}.": "最新的是 {}。",
+ "The worst is {}.": "最严重的是{}。",
+ "Version {} fixes them all.": "{} 版本修复了全部漏洞。",
+ "critical": "严重",
+ "high": "高",
+ "low": "低",
+ "moderate": "中",
+ "{} is supported.": "{} 受支持。",
+ "{} out of 10": "{} 分（满分 10）",
+ "{} out of 10, scanned {}": "{} 分（满分 10），扫描于 {}",
+ "{n} known vulnerability": [
+  "{n} 个已知漏洞"
+ ],
+ "{n} known vulnerability in version {}": [
+  "{} 版本中有 {n} 个已知漏洞"
+ ]
 }

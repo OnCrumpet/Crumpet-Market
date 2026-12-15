@@ -2893,5 +2893,41 @@
  "Up and Down to choose. OK opens its page, Back closes.": "上下で選び、OK でそのページを開き、戻るで閉じます。",
  "Up and Down to choose. OK says it is that one, Back closes.": "上下で選び、OK でそれだと伝え、戻るで閉じます。",
  "Which of these is it?": "どれですか？",
- "shown now": "いま表示中"
+ "shown now": "いま表示中",
+ "Changes looked at by a second person": "変更を別の人が確認",
+ "F-Droid lists none for it.": "F-Droid は何も挙げていません。",
+ "Fixed in {}.": "{} で修正済み。",
+ "How its project keeps house": "プロジェクトの管理状況",
+ "In version {}": "バージョン {}",
+ "Its automation cannot be turned against it": "自動化の仕組みを悪用されない",
+ "Its weakest checks": "最も弱いチェック",
+ "No anti-features": "アンチ機能なし",
+ "No files in its code that cannot be read": "コードに読めないファイルがない",
+ "No known vulnerabilities in version {}": "バージョン {} に既知の脆弱性はありません",
+ "No known vulnerabilities left open": "未修正の既知の脆弱性がない",
+ "No longer supported": "サポート終了",
+ "Not all of them are fixed in a version yet.": "まだすべてがいずれかのバージョンで修正されてはいません。",
+ "Releases signed": "リリースに署名あり",
+ "Says how to report a problem": "問題の報告方法を示している",
+ "Still worked on": "開発が続いている",
+ "Support for {} ended on {}.": "{} のサポートは {} に終了しました。",
+ "Support for {} has ended.": "{} のサポートは終了しました。",
+ "Support for {} lasts until {}.": "{} のサポートは {} まで続きます。",
+ "Supported": "サポート中",
+ "The newest is {}.": "最新は {} です。",
+ "The worst is {}.": "最も深刻なのは{}です。",
+ "Version {} fixes them all.": "バージョン {} ですべて修正されます。",
+ "critical": "緊急",
+ "high": "高",
+ "low": "低",
+ "moderate": "中",
+ "{} is supported.": "{} はサポート中です。",
+ "{} out of 10": "10 点中 {} 点",
+ "{} out of 10, scanned {}": "10 点中 {} 点、{} に検査",
+ "{n} known vulnerability": [
+  "既知の脆弱性 {n} 件"
+ ],
+ "{n} known vulnerability in version {}": [
+  "バージョン {} に既知の脆弱性 {n} 件"
+ ]
 }

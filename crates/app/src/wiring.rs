@@ -250,6 +250,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_prices_asked: Mutex::new(Default::default()),
         page_torrents: Mutex::new(HashMap::new()),
         match_items: Mutex::new(Default::default()),
+        borrowed: Mutex::new(Default::default()),
         catalog_factory,
         host,
         system,

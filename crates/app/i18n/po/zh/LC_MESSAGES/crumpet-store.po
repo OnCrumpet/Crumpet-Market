@@ -1673,6 +1673,14 @@ msgctxt "TvShell"
 msgid "How it was found: {}"
 msgstr "匹配方式：{}"
 
+msgctxt "BorrowedSafety"
+msgid "How its project keeps house"
+msgstr "项目维护得如何"
+
+msgctxt "TvShell"
+msgid "How its project keeps house"
+msgstr "项目维护得如何"
+
 msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "视频音量"
@@ -1876,6 +1884,10 @@ msgstr "可以运行"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "其隐私页面"
+
+msgctxt "BorrowedSafety"
+msgid "Its weakest checks"
+msgstr "最薄弱的几项检查"
 
 msgctxt "TvShell"
 msgid "Its website"

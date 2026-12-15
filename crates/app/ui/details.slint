@@ -2,7 +2,7 @@
 // button that installs it, its files and versions, ratings, and writing a review.
 
 import { Theme } from "theme.slint";
-import { Brief, Credit, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
+import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { TagChips } from "lists.slint";
@@ -468,6 +468,90 @@ component FactsPanel inherits VerticalLayout {
             pick-words := Text { text: Store.matched-by != "" ? @tr("Not this one?") : @tr("Which of these is it?"); color: Theme.accent; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
         }
     }
+}
+
+// Something another place says of the app's safety: its mark, what it is, the
+// line about it, and where it is from; pressed, its page opens where it has one.
+component NoteLine inherits HorizontalLayout {
+    in property <CreditedNote> note;
+    // Its place named beside it (not where a heading over several names it once).
+    in property <bool> credited: true;
+    spacing: 10px;
+    VerticalLayout {
+        alignment: start;
+        padding-top: 1px;
+        SafetyMark { mark: root.note.mark; size: 20px; }
+    }
+    Rectangle {
+        horizontal-stretch: 1;
+        height: words.preferred-height;
+        accessible-role: text;
+        accessible-label: root.note.link != "" ? "" : root.note.title + (root.note.text != "" ? ". " + root.note.text : "");
+        words := VerticalLayout {
+            spacing: 2px;
+            Text { text: root.note.title + (root.note.link != "" ? "  ↗" : ""); color: root.note.link != "" ? Theme.accent : Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+            if root.note.text != "" : Text { text: root.note.text; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+        }
+        // Its page, where it has one (an advisory's): pressed, it opens there.
+        if root.note.link != "" : Rectangle {
+            accessible-role: button;
+            accessible-label: root.note.title + (root.note.text != "" ? ". " + root.note.text : "");
+            accessible-action-default => { Store.open-url(root.note.link); }
+            Press {
+                ring-radius: Theme.corner-small;
+                clicked => { Store.open-url(root.note.link); }
+            }
+        }
+    }
+    if root.credited : VerticalLayout {
+        alignment: start;
+        CreditMark { credit: root.note.credit; }
+    }
+}
+
+// What other places know of the app's safety, under Safety, after what its own
+// source says: first what is known to be wrong with the version on offer, then how
+// its project keeps house (OpenSSF Scorecard), then its end of support and F-Droid's
+// anti-features. Facts to weigh: none of them changes the verdict.
+component BorrowedSafety inherits VerticalLayout {
+    spacing: 12px;
+    if Store.vulnerable != "" : Rectangle {
+        border-radius: Theme.corner-large;
+        background: Store.vulnerable-any ? Theme.warn.with-alpha(0.08) : Theme.surface;
+        border-width: 1px;
+        border-color: Store.vulnerable-any ? Theme.warn.with-alpha(0.5) : Theme.stroke;
+        height: card.preferred-height;
+        card := VerticalLayout {
+            padding: 14px;
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    SafetyMark { mark: Store.vulnerable-any ? 2 : 0; size: 22px; }
+                }
+                Text { horizontal-stretch: 1; text: Store.vulnerable; color: Store.vulnerable-any ? Theme.warn : Theme.text; font-size: Theme.text-label; font-weight: 700; vertical-alignment: center; wrap: word-wrap; }
+                VerticalLayout {
+                    alignment: center;
+                    CreditMark { credit: Store.vulnerable-credit; }
+                }
+            }
+            if Store.vulnerable-line != "" : Text { text: Store.vulnerable-line; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+            for advisory in Store.vulnerabilities : NoteLine { note: advisory; credited: false; }
+        }
+    }
+    if Store.scorecard-line != "" : VerticalLayout {
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            Text { horizontal-stretch: 1; text: @tr("How its project keeps house"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; vertical-alignment: center; wrap: word-wrap; }
+            CreditMark { credit: Store.scorecard-credit; }
+        }
+        Text { text: Store.scorecard-credit.source + ":  " + Store.scorecard-line; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+        if Store.scorecard-weakest.length > 0 : Text { text: @tr("Its weakest checks"); color: Theme.text-dim; font-size: Theme.text-tiny; }
+        for check in Store.scorecard-weakest : NoteLine { note: check; credited: false; }
+    }
+    for note in Store.borrowed-safety : NoteLine { note: note; }
 }
 
 // Every place something on the page was borrowed from, once each, at the end of
@@ -2629,6 +2713,8 @@ export component DetailsBody inherits Rectangle {
                 Text { text: @tr("What is known about it"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; }
                 for check in Store.glance-all : CheckLine { mark: check.mark; title: check.title; note: check.more != "" ? check.more : check.note; full: true; }
             }
+            // What other places know of its safety, credited.
+            if root.tab == 2 && (Store.vulnerable != "" || Store.scorecard-line != "" || Store.borrowed-safety.length > 0) : BorrowedSafety { }
             // What installing it will do, where it comes one way only (where there
             // are several, each says so under Files and versions).
             if root.tab == 2 && root.only-one && !Store.details-loading : VerticalLayout {

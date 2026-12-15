@@ -1673,6 +1673,14 @@ msgctxt "TvShell"
 msgid "How it was found: {}"
 msgstr "見つけ方：{}"
 
+msgctxt "BorrowedSafety"
+msgid "How its project keeps house"
+msgstr "プロジェクトの管理状況"
+
+msgctxt "TvShell"
+msgid "How its project keeps house"
+msgstr "プロジェクトの管理状況"
+
 msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "動画の音量"
@@ -1876,6 +1884,10 @@ msgstr "動いた"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "そのプライバシーページ"
+
+msgctxt "BorrowedSafety"
+msgid "Its weakest checks"
+msgstr "最も弱いチェック"
 
 msgctxt "TvShell"
 msgid "Its website"

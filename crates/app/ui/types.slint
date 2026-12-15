@@ -212,6 +212,18 @@ export struct FactRow {
     credit: Credit,
 }
 
+// Something about an app's safety that another place says, credited: a known
+// vulnerability, one of OpenSSF Scorecard's checks, its end of support, one of
+// F-Droid's anti-features. `mark` as a `SafetyFact`'s: 0 a protection, 1 worth
+// knowing, 2 a risk. A page about it, where there is one: "" for none.
+export struct CreditedNote {
+    mark: int,
+    title: string,
+    text: string,
+    link: string,
+    credit: Credit,
+}
+
 // One thing an app might be, for "Which of these is it?": its name, a line about it
 // ("2020 video game"), and its page to look at.
 export struct MatchChoice {
@@ -874,6 +886,21 @@ export global Store {
     // choose. `picker-open` while "Which of these is it?" is open.
     in property <[MatchChoice]> match-choices;
     in-out property <bool> picker-open;
+    // What other places know of its safety (see `borrowed.rs`), for Safety: known
+    // vulnerabilities in the version on offer, said in a line ("2 known
+    // vulnerabilities in version 1.4.2", or none known), a line on how bad and what
+    // fixes them, and each one; OpenSSF Scorecard's summary and its weakest checks;
+    // then its end of support and F-Droid's anti-features, one note each. "" and
+    // empty where nothing was looked up. None of it changes the safety verdict.
+    in property <string> vulnerable;
+    in property <bool> vulnerable-any;
+    in property <string> vulnerable-line;
+    in property <Credit> vulnerable-credit;
+    in property <[CreditedNote]> vulnerabilities;
+    in property <string> scorecard-line;
+    in property <Credit> scorecard-credit;
+    in property <[CreditedNote]> scorecard-weakest;
+    in property <[CreditedNote]> borrowed-safety;
     // The artwork for the top of the page (see `details::load_art`): a wide picture
     // that fills it and fades into the page, and a game's tall cover, shown in place
     // of its icon. Empty where the source has none.

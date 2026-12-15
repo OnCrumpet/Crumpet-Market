@@ -292,6 +292,13 @@ pub(crate) fn screenshot_after_script(
                                 store.set_home_ended(true);
                                 app.refresh(&ui);
                             }
+                            // What other places say of its safety, all at once: two
+                            // known vulnerabilities, a middling Scorecard, its end of
+                            // support, an anti-feature. (Made up.)
+                            "vulnerable" => {
+                                let shown = store.get_app().id.to_string();
+                                app.show_borrowed(&store, &shown, &crate::borrowed::made_up_safety(), None);
+                            }
                             "loading" => store.set_details_loading(true),
                             "error" => store.set_details_error(GONE.into()),
                             _ => eprintln!("unknown state \"{state}\""),

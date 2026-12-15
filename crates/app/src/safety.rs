@@ -494,6 +494,11 @@ impl App {
             let (title, note) = split(&health);
             said.push((if store.get_health_state() == 3 { 2 } else { 1 }, 9, title, brief(&note), health));
         }
+        // Known vulnerabilities in the version on offer, and an end of support that
+        // has come, as other places say: told in full under Safety.
+        for (mark, title, note, more) in self.borrowed_glance(&shown_id) {
+            said.push((mark, 9, title, note, more));
+        }
         // Another company's account the game needs as well as its store, and the
         // launcher it plays through, as Steam says: "Ubisoft account needed · Played
         // through Ubisoft Connect". (Its page is among the page's links.)

@@ -1674,6 +1674,14 @@ msgctxt "TvShell"
 msgid "How it was found: {}"
 msgstr "Como foi encontrado: {}"
 
+msgctxt "BorrowedSafety"
+msgid "How its project keeps house"
+msgstr "Como o projeto é cuidado"
+
+msgctxt "TvShell"
+msgid "How its project keeps house"
+msgstr "Como o projeto é cuidado"
+
 msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "Volume do vídeo"
@@ -1877,6 +1885,10 @@ msgstr "Funcionou"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "A página de privacidade dele"
+
+msgctxt "BorrowedSafety"
+msgid "Its weakest checks"
+msgstr "Suas verificações mais fracas"
 
 msgctxt "TvShell"
 msgid "Its website"

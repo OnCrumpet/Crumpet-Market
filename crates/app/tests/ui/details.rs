@@ -1022,3 +1022,52 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         assert!(!s.store().get_picker_open(), "{shell:?}: said, it closes");
     }
 }
+
+/// A known vulnerability in the version on offer is said under Safety, credited, and
+/// among the few things beside the main button; the verdict on the source stays.
+#[test]
+fn a_known_vulnerability_is_said_under_safety_and_beside_the_button() {
+    use crumpet_fetch::meta::security::{Advisory, Security};
+    use crumpet_fetch::meta::{Credit, Matched, Meta};
+    let credit = Credit {
+        source: "OSV.dev".to_string(),
+        link: "https://osv.dev/".to_string(),
+        licence: "CC BY 4.0".to_string(),
+        licence_link: String::new(),
+        matched: Matched::Repository,
+        by: String::new(),
+    };
+    let found = Meta {
+        security: Some(Security {
+            version: "2.1.0".to_string(),
+            asked: Vec::new(),
+            advisories: vec![Advisory {
+                id: "GHSA-test-0001".to_string(),
+                aliases: Vec::new(),
+                summary: "A crafted file can crash it.".to_string(),
+                severity: "high".to_string(),
+                fixed: "2.1.1".to_string(),
+                credit: credit.clone(),
+            }],
+            credit,
+        }),
+        ..Meta::default()
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        let verdict: Vec<String> = s.store().get_verdict().iter().map(|b| b.text.to_string()).collect();
+        let id = s.store().get_app().id.to_string();
+        s.app.show_borrowed(&s.store(), &id, &found, None);
+        assert_eq!(s.store().get_vulnerable(), "1 known vulnerability in version 2.1.0", "{shell:?}");
+        assert_eq!(s.store().get_vulnerable_line(), "The worst is high. Version 2.1.1 fixes them all.", "{shell:?}");
+        let glance: Vec<String> = s.store().get_glance_all().iter().map(|c| c.title.to_string()).collect();
+        assert!(glance.contains(&"1 known vulnerability".to_string()), "{shell:?}: {glance:?}");
+        let after: Vec<String> = s.store().get_verdict().iter().map(|b| b.text.to_string()).collect();
+        assert_eq!(verdict, after, "{shell:?}: the verdict is the source's own");
+        if shell == Shell::Desktop {
+            s.activate("Safety");
+            assert!(s.has("GHSA-test-0001  ·  high. A crafted file can crash it. Fixed in 2.1.1."), "{shell:?}");
+        }
+    }
+}
