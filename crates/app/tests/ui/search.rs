@@ -593,6 +593,8 @@ class made_up(object):
     assert_eq!(found.id, "torrent:00000000000000000000000000000000000000bb");
     // Both torrents of it are one result, said as one source: "Torrents · 2".
     assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrents  ·  2", "Made Up Site"));
+    // Never "Free": a torrent has no price.
+    assert_eq!(found.price, "");
     // Another torrent of the same title is one more source on that card, not a card of
     // its own.
     assert!(!results.iter().any(|card| card.name == "Harbor Image 4"));
@@ -605,10 +607,14 @@ class made_up(object):
     // inside it.
     let tabs: Vec<crumpet_store::SourceTab> = s.store().get_source_list().iter().collect();
     let tab = tabs.iter().find(|tab| tab.label == "Torrents").expect("one Torrents tab");
+    // (Its count is on its tab; in the list of them all, the column of prices has
+    // nothing for it.)
     assert_eq!(
         (tab.fact.as_str(), tab.torrents, tab.why.as_str(), tab.why_mark),
-        ("2", 2, "Not checked by any store", 0)
+        ("", 2, "Not checked by any store", 0)
     );
+    // A torrent has no price, on its page or its button.
+    assert_eq!(s.store().get_app().price, "");
     assert_eq!(s.store().get_torrent_choices().row_count(), 2);
 
     // In Family mode it is not asked: nothing says what on its site is for adults.

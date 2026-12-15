@@ -840,7 +840,16 @@ impl App {
         store.set_source_at(shown_tabs.iter().position(|tab| tab.on).unwrap_or(0) as i32);
         store.set_source_more(all.len().saturating_sub(room) as i32);
         store.set_source_tabs(ModelRc::new(VecModel::from(shown_tabs)));
-        store.set_source_list(ModelRc::new(VecModel::from(all)));
+        // (In the list of them all, the Torrents row has nothing in the column of
+        // prices: its tab's count is no price.)
+        let listed: Vec<crate::SourceTab> = all
+            .into_iter()
+            .map(|tab| match tab.torrents > 0 {
+                true => crate::SourceTab { fact: slint::SharedString::new(), ..tab },
+                false => tab,
+            })
+            .collect();
+        store.set_source_list(ModelRc::new(VecModel::from(listed)));
         self.show_glance(store);
         self.ask_source_prices(store);
     }

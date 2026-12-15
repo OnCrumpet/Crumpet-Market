@@ -1491,8 +1491,12 @@ impl App {
             line: line.into(),
             name: card.name.clone(),
             rating,
-            // No price at a source means nothing there costs anything.
-            price: if card.price.is_empty() { l("Free") } else { card.price.clone() },
+            // No price at a source means nothing there costs anything. (A torrent has
+            // no price at all.)
+            price: match card.price.is_empty() && !card.id.starts_with("torrent:") {
+                true => l("Free"),
+                false => card.price.clone(),
+            },
             licence,
             safety: safety.into(),
             source: card.source.clone(),
