@@ -1790,7 +1790,9 @@ component MainBar inherits Rectangle {
     in property <string> label;
     callback clicked;
     height: 44px;
-    min-width: 180px;
+    // Its words and its note whole: squeezed by what stood beside it, it read
+    // "Downloadi…" beside "Log ›". (With its padding and the room between them.)
+    min-width: max(180px, words.preferred-width + aside.preferred-width + 48px);
     border-radius: Theme.corner;
     clip: root.progress >= 0;
     background: !root.enabled ? Theme.surface : root.primary ? (ta.pressed ? Theme.accent.darker(15%) : ta.has-hover ? Theme.accent.brighter(8%) : Theme.accent) : (ta.has-hover ? Theme.surface : Theme.bg);
@@ -1835,7 +1837,7 @@ component MainBar inherits Rectangle {
         padding-left: 18px;
         padding-right: 16px;
         spacing: 14px;
-        Text {
+        words := Text {
             horizontal-stretch: 1;
             text: root.text;
             color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent : Theme.text;
@@ -1844,7 +1846,8 @@ component MainBar inherits Rectangle {
             vertical-alignment: center;
             overflow: elide;
         }
-        if root.note != "" : Text {
+        // (Always there, empty where there is no note, so that its width is known.)
+        aside := Text {
             text: root.note;
             color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(0.78) : Theme.text-dim;
             font-size: Theme.text-small;
@@ -2319,6 +2322,11 @@ export component DetailsBody inherits Rectangle {
     }
     // In the band, where the two figures are otherwise: a word on what is going
     // on, when something is.
+    // Where the main button has others beside it (Pause and Cancel, Try again and the
+    // log), the word on what is going on has a line of its own under them: beside
+    // them, it was cut where the checks' card begins ("It carries on if you leave
+    // this p…"). On a phone it always has.
+    property <bool> says-below: root.tight || root.s1 != 0;
     property <string> band-says: Store.details-error != "" ? Store.details-error
         : root.locked ? @tr("It will finish first: stopping now could leave the system half-changed.")
         : root.going ? @tr("It carries on if you leave this page.")
@@ -2585,7 +2593,8 @@ export component DetailsBody inherits Rectangle {
                                     accessible-label: root.second-label(root.s2);
                                     clicked => { root.second-press(root.s2); }
                                 }
-                                if !root.tight : Rectangle { width: 1px; background: Theme.stroke; }
+                                // (Only where something follows it: the figures, or the word beside.)
+                                if !root.tight && (root.band-says == "" || !root.says-below) : Rectangle { width: 1px; background: Theme.stroke; }
                                 if !root.tight && root.band-says == "" && Store.app.fig1 != "" : BandStat { value: Store.app.fig1; caption: Store.app.fig1-note; }
                                 if !root.tight && root.band-says == "" && Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
                                 if !root.tight && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine {
@@ -2599,7 +2608,7 @@ export component DetailsBody inherits Rectangle {
                                     wrap: word-wrap;
                                     vertical-alignment: center;
                                 }
-                                if !root.tight && root.band-says != "" : Text {
+                                if !root.says-below && root.band-says != "" : Text {
                                     width: 220px;
                                     text: root.band-says;
                                     color: root.failed && !root.going ? Theme.bad : root.locked || Store.details-error != "" ? Theme.warn : Theme.text-dim;
@@ -2643,7 +2652,7 @@ export component DetailsBody inherits Rectangle {
                                 font-size: Theme.text-small;
                                 wrap: word-wrap;
                             }
-                            if root.tight && root.band-says != "" : Text {
+                            if root.says-below && root.band-says != "" : Text {
                                 text: root.band-says;
                                 color: root.failed && !root.going ? Theme.bad : root.locked || Store.details-error != "" ? Theme.warn : Theme.text-dim;
                                 font-size: Theme.text-small;
