@@ -357,3 +357,91 @@ fn a_tile_has_no_buttons_of_its_own() {
         }
     }
 }
+
+/// The bar of an install under way has its words whole: the main button keeps the
+/// room for its own words and its "Log ›", nothing in the bar runs into another
+/// thing or under the card of checks beside it, and the word on what is going on
+/// has a line of its own under the buttons. At 1280, 1600 and 2560 wide, downloading,
+/// installing, paused and waiting. (With the typeface CI has, DejaVu Sans, wider than
+/// Inter: it was "Downloadi…" and "It carries on if you leave this p…" there.)
+#[test]
+fn an_installs_bar_has_its_words_whole_beside_its_buttons() {
+    type Rect = (f32, f32, f32, f32);
+    let rect = |e: &ElementHandle| {
+        let (at, size) = (e.absolute_position(), e.size());
+        (at.x, at.y, at.x + size.width, at.y + size.height)
+    };
+    let apart = |a: Rect, b: Rect| a.2 <= b.0 + 0.5 || b.2 <= a.0 + 0.5 || a.3 <= b.1 + 0.5 || b.3 <= a.1 + 0.5;
+    // (The main button is named by its words: the one holds the other.)
+    let holds = |a: Rect, b: Rect| a.0 <= b.0 + 0.5 && a.1 <= b.1 + 0.5 && b.2 <= a.2 + 0.5 && b.3 <= a.3 + 0.5;
+    // (1180 as well: the window on the desktop where it was seen cut.)
+    for width in [1180.0, 1280.0, 1600.0, 2560.0] {
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 800.0));
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        let store = s.store();
+        let stages = [
+            (1, "", false, "Downloading  ·  39%", "It carries on if you leave this page."),
+            (1, "Installing…", false, "Installing…", "It carries on if you leave this page."),
+            (4, "", false, "Paused  ·  39%", "It carries on from where it stopped."),
+            (0, "", true, "Queued  ·  waiting its turn", "It starts when the download before it has finished."),
+        ];
+        for (state, step, queued, words, says) in stages {
+            store.set_install_index(0);
+            store.set_install_state(state);
+            store.set_install_step(step.into());
+            store.set_queued(queued);
+            store.set_install_progress(0.39);
+            store.set_install_live("Fetching it…".into());
+            let what = format!("{width} wide, {words}");
+            // The card of checks beside the bar: where its lines are, and the room
+            // around them.
+            let card: Vec<Rect> = store
+                .get_glance()
+                .iter()
+                .flat_map(|check| s.labelled(check.title.as_str()))
+                .map(|e| rect(&e))
+                .collect();
+            assert!(!card.is_empty(), "{what}: the checks are beside the bar");
+            let card = card.iter().fold((f32::MAX, f32::MAX, 0.0f32, 0.0f32), |a, r| {
+                (a.0.min(r.0 - 16.0), a.1.min(r.1 - 12.0), a.2.max(r.2), a.3.max(r.3 + 12.0))
+            });
+            // What the bar holds: its words, its note, its buttons, and what it says.
+            let mut bar: Vec<(String, Rect)> = Vec::new();
+            for label in [words, says] {
+                let found = s.labelled(label);
+                assert!(!found.is_empty(), "{what}: {label:?} is on the page");
+                bar.extend(found.iter().map(|e| (label.to_string(), rect(e))));
+            }
+            // The main button's words have the room they take: no typeface sets a
+            // line of letters, spaces and figures narrower than about 0.4 of its size
+            // a letter (Inter takes 0.55, DejaVu Sans 0.6), and cut it was 105 px for
+            // "Downloading  ·  39%". (A test cannot ask a text how wide it would be.)
+            let narrowest = s.labelled(words).iter().map(|e| e.size().width).fold(f32::MAX, f32::min);
+            let least = words.chars().count() as f32 * 15.0 * 0.4;
+            assert!(narrowest >= least, "{what}: the main button's words have {narrowest} px, cut short of {least}");
+            for e in
+                s.ui.root_element()
+                    .query_descendants()
+                    .match_accessible_role(slint::private_unstable_api::re_exports::AccessibleRole::Button)
+                    .find_all()
+            {
+                let label = e.accessible_label().unwrap_or_default().to_string();
+                let second = ["Pause downloading", "Cancel", "Resume", "Queued · take it out"];
+                if second.iter().any(|start| label.starts_with(start)) {
+                    bar.push((label, rect(&e)));
+                }
+            }
+            for (label, r) in &bar {
+                assert!(r.2 <= width + 0.5, "{what}: {label:?} ends at {}, past the window", r.2);
+                assert!(apart(*r, card), "{what}: {label:?} ({r:?}) runs under the checks ({card:?})");
+            }
+            for (i, (a, ra)) in bar.iter().enumerate() {
+                for (b, rb) in &bar[i + 1..] {
+                    let inside = holds(*ra, *rb) || holds(*rb, *ra);
+                    assert!(inside || apart(*ra, *rb), "{what}: {a:?} ({ra:?}) runs into {b:?} ({rb:?})");
+                }
+            }
+        }
+    }
+}

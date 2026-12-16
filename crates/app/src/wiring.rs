@@ -36,6 +36,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // The made-up catalog and a preview of another device never look at what is
     // really on this computer: not at its Flatpaks either, which would otherwise
     // turn up in a made-up library, even a phone's. (A test brings folders of its own.)
+    // The demo's pretend downloads, slowed for a picture of one under way (each of its
+    // steps, in milliseconds): `CRUMPET_DEMO_STEP_MS=400 scripts/try.sh … --demo`.
+    if options.demo {
+        let step = std::env::var("CRUMPET_DEMO_STEP_MS").ok().and_then(|ms| ms.parse().ok()); // (not shown)
+        if let Some(step) = step {
+            crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(step, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
     if (options.demo || options.platform.is_some()) && options.dirs.is_none() {
         dirs.flatpak_roots = vec![dirs.cache.join("no-flatpaks")]; // (not shown)
     }
