@@ -7,6 +7,324 @@ may change how something works.
 
 ## Unreleased
 
+## 0.10.0 (2026-12-15)
+
+- Crumpet Store is now Crumpet Market: it gathers many stores the way a market
+  gathers stalls. Next to its logo it says just "Market". Its settings move to
+  their new folder by themselves at the first start, its menu entry takes the
+  place of Crumpet Store's, and it is still found by searching for "store" or "app
+  store" in a desktop's app menu and app centres, in every language it speaks. On
+  Android it is a new app beside Crumpet Store, and starts afresh: Android keeps
+  each app's settings to itself, so Crumpet Store's stay with it until it is
+  removed.
+- A search shows only the Internet Archive's software whose uploader stated a
+  licence to share it under, marked "Uploader-tagged free to share". What its
+  uploader stated no rights for is left out unless you switch it on in Settings ›
+  Sources › Torrents; that switch now starts off for everyone.
+- A page on copyright and takedowns (docs/COPYRIGHT.md, opened from Settings ›
+  About) says that Crumpet Market hosts nothing, where everything it shows comes
+  from, and how to have something removed where it is.
+- Inside a torrent's tab (one from the Internet Archive too), "Where it came from"
+  names the site it was found on and opens its page there, and "How to have it
+  removed" opens the Internet Archive's removal page, the site's page, or that page
+  on copyright. The Internet Archive's removal button is no longer under the main
+  button.
+- Searching for a system by its name puts its maker's own first (Debian's page
+  from debian.org before a project anyone called "Debian"), with the picture from
+  its maker's website, and a maker's website says in its checks that it comes
+  from that maker. A torrent's button never says "Free", a maker's own included:
+  it says the torrent's size.
+- Once all of an official torrent is here, what it brought is checked against
+  the checksum its maker published: "Matches Debian's published checksum", or
+  "Doesn't match the published checksum: don't open it" with a way to delete it
+  (it asks first). Said on its page and in the Library, on a desk, a phone and a
+  TV, for Crumpet Market's own client and for qBittorrent where it says where it put
+  the files. The makers' signatures over their checksum lists are not checked yet.
+- Searching for Debian, Ubuntu, Fedora, Arch Linux or Kali finds the torrents each
+  publishes of its own downloads, for this device's processor, read from its own
+  site. Each is marked "Official · Debian" with a green check, made by its maker,
+  and trusted as its download is: before any torrent from a search site, by the
+  usual rules beside the app's other sources. Only a torrent its maker's checksum
+  list names (or, for Arch, gives the hash of) is listed, and the torrent file is
+  checked again before a client is given it. Debian's join the Debian page its
+  website has, under its Torrents tab.
+- An app's About has one Information list, with what Wikidata knows among its own
+  lines. The date of its newest version is called "Updated" ("Released" stays for a
+  shop's game), and "First released" is added where Wikidata knows of an earlier
+  year. Reviews are counted once, as at the top of the page.
+- The picture across the top of a game's page stays there on every tab.
+- A page that only a torrent has is one tab and names no maker: the site it was
+  found on is said in that tab. A torrent of an app a store lists keeps the app's
+  maker, and its own date is in its row only.
+- A system package's page is named as the store names the app, with its maker
+  ("SuperTuxKart" by "SuperTuxKart Team", "Arcade Game", "Race"); a repository
+  such as "extra" is never named as one.
+- Safety says once that a version is no longer supported, with where that is
+  from, and its short line leads to the detail below.
+- On a TV, a store's game says nothing of its kind of file, and About leaves out
+  the HowLongToBeat page, which a TV has no way to open.
+- A paid app's page has a Prices tab: what it costs at each store that sells it
+  (never a torrent), the lowest the person has seen it cost where it is a
+  favourite, and, with their own IsThereAnyDeal key, every authorised store's
+  price and the lowest it has been, credited to IsThereAnyDeal. On a TV, the same
+  prices are among the facts beside About.
+- Settings › Accounts takes the person's own SteamGridDB and IsThereAnyDeal keys,
+  kept with their other sign-ins. With a SteamGridDB key, a game that has no
+  artwork of its own gets SteamGridDB's. About › Credits names ProtonDB,
+  IsThereAnyDeal and SteamGridDB where they gave something.
+- On Linux, a Windows game that Steam runs through Proton says how players report
+  it runs at ProtonDB, inside "Runs well here": "ProtonDB: Gold · 765 reports",
+  credited to ProtonDB under the ODbL with a link. Its card in a search or a list
+  has a small "ProtonDB Gold" badge. On a desk, a phone and a TV (there in words).
+  Which source is best here is decided as before.
+- An app's Torrents tab lists those made for this device, "For this device (2)", until
+  you ask for "All (4)"; on Linux a Windows build stays, marked "Through Proton". Where
+  none is made for this device, all are listed, saying so. The tab's count, and the
+  torrent it opens on, follow what is listed. It is ordered by best fit (then the
+  newest version, then the most shared), or most shared, newest or smallest.
+- Each torrent says what system and processor it is for ("Linux x86_64", from its
+  name, or from its files' endings once those are known), its version, and where it
+  came from: a circle of its site's initials in that site's own colour, its search
+  plugin's own icon where one sits beside it, or the Internet Archive's mark, with
+  the licence its uploader stated. A screen reader says where it is from ("From" and the site's name).
+- Before your first torrent download, Crumpet Market asks once whether to share what
+  you download, and says what each answer means. "Don't share" is where the keyboard
+  starts. Not shared now means nothing of it is ever sent to anyone, also while it
+  downloads (it may download more slowly). Before, every torrent was shared while it
+  downloaded.
+- Each torrent has its own "Share this torrent" switch, inside its Torrents tab and
+  on its row in the Library. Settings keeps the choice for new torrents. With
+  qBittorrent, or the device's own torrent app, the page says that program decides.
+- An app's About says what other places know of it, each with where it is from:
+  Wikipedia's few lines about it, and in its Information facts from Wikidata (its publisher, its series,
+  when it first came out, what each rating board says, its page at HowLongToBeat),
+  its developer where its store names another, and whether its saves are kept in
+  Steam's or GOG's cloud. About ends with Credits: each place once, its licence, and
+  how the app was matched to it. Where its store says nothing of its own, the
+  Overview has Wikipedia's lines. On a desk, a phone and a TV.
+- Matched only by its name, About says so, with "Not this one?"; where other places
+  know more than one thing by its name, "Which of these is it?" lists them and "None
+  of these". What you choose is kept, and the page goes by it.
+- An app's Safety says what other places know of it, each with where it is from:
+  known vulnerabilities in the version on offer, from OSV.dev and GitHub's
+  advisories ("2 known vulnerabilities in version 1.4.2", how bad the worst is, the
+  version that fixes them all, and each one, to open); how its project keeps house,
+  by OpenSSF Scorecard's score and its three weakest checks in plain words; when
+  support for its version ends or ended, from endoflife.date; and F-Droid's
+  anti-features. None of it changes the verdict on the source.
+- Known vulnerabilities, and support that has ended, are also among the few things
+  beside the main button. On a desk, a phone and a TV.
+- A torrent is never said to be "Free": it is a way to download files other people
+  share, not something offered at a price. No price stands on a torrent's result,
+  card, TV preview or button ("Download torrent · 4.1 GB · 951 seeders"), and
+  torrents are left out of sorting by price (after everything priced), "Free only",
+  Best here's price, the lowest-price setting, "$17.99 on GOG", and the price column
+  of the list of sources.
+- What kind of thing an app is, in a few words ("Roguelike", "Roguelite", "Hack and
+  Slash"), stands under its name on its page and on Today's picks, on a desk, a
+  phone and a TV, and on a TV's preview of the tile the remote is on. Pressing one
+  searches for it; on a TV it is reached with Up. Steam's words are its players'
+  tags, in your language; GOG's its genres and tags; Flathub's its categories and
+  keywords; a project's its topics. Words that say nothing of its kind
+  ("Singleplayer", "Great Soundtrack") are left out.
+- A GOG game's page has its tags even where GOG's catalogue leaves it out; a
+  project's topics leave out its own name, and short words read as written ("TV").
+  On Today's picks the words stand white on a dark ground on any banner.
+- A torrent is offered as a source of an app only on evidence: its name read as a
+  release name names the app and its size, year, maker or system agrees, or its
+  indexer gave the app's id. Otherwise it is a search result of its own.
+- All of an app's torrents are one tab, "Torrents" and how many, that looks like
+  any other source's. Inside it, a note says what a torrent is, and each is listed
+  with its size, seeders, date, indexer, version and system, the likeliest to work
+  here first, to choose from; on a TV the list opens with OK.
+- In a search and on a card, an app's torrents count as one more source in its
+  "+N"; a torrent by itself says "Torrent", and several torrents of one thing are
+  one result under its name, "Torrents · 4". Its button says "Download torrent ·
+  7.8 GB · 412 seeders", to a screen reader as well.
+- A torrent of an app keeps the app's name, maker and description on its page; the
+  site it was found on is said in its list.
+- An app's page opened by itself, not from a search, gets its Torrents tab too where
+  a torrent indexer is set up: a few seconds after the page, at the end of its tabs,
+  with nothing else on it moving.
+- A setting, "Best here: always pick the lowest price" (off unless switched on),
+  makes Best here the cheapest of an app's sources that work on this device. One
+  installed or already owned still comes first, and a Windows version never comes
+  before one made for the system. Without it, the cheaper of two sources alike
+  is Best here.
+- With it on, a search leads an app with that cheapest source too; with it off, an
+  app's line says where another of its sources costs less ("$17.99 on GOG").
+- An app's page shows each store's price whichever source it was opened from: a
+  game opened from GOG showed none.
+- A GOG game is rated the same in a search and on its page, and a GOG line in a
+  search says which systems it is for.
+- A GOG game's summary is what the game is, not GOG's offers about it (The Witcher
+  3's was its rewards for playing through GOG GALAXY).
+- The lines beside an app's button say their short line whole ("GOG has no Linux
+  version of it"), the rest staying in the notice under the tabs, and a long name
+  runs to two lines on a phone. A card's description that does not fit ends in "…".
+- The column beside an app's button stands with its foot level with the band's, the
+  band running on under it, on a desk and on a TV.
+- A Steam game's players' verdict is the same number in a search and on its page.
+- A TV counts every file under Files and versions, as a desk does.
+- Today's picks draw an app's icon behind the words soft instead of in squares.
+- A game's page has its store's artwork across the top, fading into the page, and its
+  cover in place of its icon. An app without artwork has its first wide screenshot
+  behind the header instead, softened to colour. On a wide screen an app's page and
+  search results are a column, never stretched across it.
+- "Best here" sits on the source that is best for this device, whichever was opened:
+  the one an app is installed from or owned at, then one that reviews it and keeps it
+  in a sandbox (Flathub), then one the system's updates keep up to date, and says
+  why. The page still opens on the source chosen. A search result and Similar apps
+  show an app from that same best source.
+- A Steam game's description keeps its headings on lines of their own: it read
+  "BUILD YOUR OWN VIKING LEGENDBecome Eivor…".
+- A Steam game that needs another company's account says so beside its button, and
+  how it is played: "Ubisoft account needed · Played through Ubisoft Connect", "EA
+  account needed · Played through EA app". The launcher's page is among the page's
+  links.
+- On a computer a website's page says which browser it opens in, and how ("Opens in
+  Firefox · in a tab"), with a way to change it there and in Settings. A browser that
+  is not installed can be chosen: Crumpet Market installs it, and web apps open in it
+  once it is in. Nothing has to be installed first any more ("Install Chromium").
+- The few things beside an app's button are as tall as they are, at the top.
+- A website and an app Crumpet Market fetches from its makers' site say where they
+  come from by address, on their tiles and tabs ("From netflix.com", "discord.com");
+  its Safety tab says whether that address is one Crumpet Market's own list of sites
+  vouches for, or which addresses the app's recipe fetches it from. A file fetched
+  from a website says from which, and an app's page links to the recipe it is
+  fetched by, to read exactly what it does.
+- A website's page on a computer says where it opens (in your browser, or in a window
+  of its own), not "Opens in Crumpet Browser", which only a TV does; and "Needs Crumpet
+  Browser" on a TV is a plain fact, not a warning.
+- "1 thing about it", not "All 1 things about it", in every language; and the few
+  things beside an app's button sit at the top of their column.
+- A project from GitHub and the same app on Flathub or the AUR are one app: its page
+  offers every source of it, and calls it by the name people know it by ("Heroic",
+  not "HeroicGamesLauncher"). Similar apps list another app once, from whichever
+  source.
+- What an app is, shown folded (a TV's "What it is", About before "Read more"),
+  stops before a line that only says a list follows ("Heroic is built with Web
+  Technologies:").
+- "Similar apps" (and a TV's "More like this") no longer lists the app itself from
+  another source: Heroic's GitHub page listed Heroic from Flathub and from the AUR.
+- What a GitHub project is, read from its README, leaves out the README's rows of
+  links (in Markdown or HTML), its choice of languages, its table of contents and a
+  heading that only says "About" or the app's name again: LocalSend's said
+  "Homepage • Discord • GitHub • Codeberg" and "English (Default) •".
+- A GitHub project whose makers set a picture of their own for it (its "social
+  preview") shows that picture first among its screenshots. Everywhere else, its
+  tiles and its page's header among them, it keeps its icon. A see-through one is
+  set on a plate so its lettering reads.
+- GOG games show as the same wide picture tiles as Steam games on a TV, with their
+  key art, and a sale's "−50%" on such a picture has a solid ground of its own.
+- A tile's name cut short scrolls slowly into view while the remote is on it (or the
+  mouse over it), and back, until the focus leaves. With "reduce motion" on it shows
+  its whole name on as many lines as it takes instead.
+- The same for an add-on's and a news post's title, the checks beside an app's main
+  button, and a row's line under its title on a TV; moving words fade at the edge
+  they are hidden behind.
+- A playing video's controls, its hint and its close button fade away three seconds
+  after the last thing you did, leaving the picture alone, and come straight back at
+  a key, a move of the mouse, a click or a touch; while it is paused they stay. On a
+  TV the first press of an arrow only brings them back; OK and Back act at once. The
+  mouse's pointer hides with them.
+- On a TV, a website is TV ready where Crumpet Browser shows it in its own TV
+  interface (YouTube: "Its TV interface, in Crumpet Browser"), and TV workable
+  otherwise ("Crumpet Browser drives it with a remote"), as the browser's own site
+  profiles say.
+- On a TV, the games on sale are chosen right on the home page: the remote moves
+  along them inside the "On sale now" banner (each with its picture, the usual price
+  struck through, the price now and the discount), the preview above shows the one
+  it is on with its price, and OK opens its page. "See all" at the end opens the
+  whole list.
+- On a TV, the app the remote is on is shown above the rows with its picture (a
+  game's art whole, an icon on a plate of its colour), coloured chips for where it
+  is from, how it suits a TV and whether you have it or an update waits, a line
+  about it, and a few figures picked by why it is there: time played and days since
+  for a game you have, its rating, place in a ranked row and price for one you do
+  not, the new version for an update, stars, downloads and newest version for a
+  project on GitHub.
+- A GitHub project's description no longer carries its README's badges and their
+  addresses as text.
+- Steam games' descriptions are in your language where Steam has them.
+- A game's page shows its wide picture whole at the top, not a square cut from its
+  middle.
+- On a TV, the words on a button that is filling up as something downloads read
+  against the fill, and a long line ("Your system asks for your password…") goes
+  onto a second line rather than being cut.
+- "Download checked" is said only where something from that source installs here,
+  and for Steam it says that Steam checks what it downloads (Crumpet Market
+  downloads nothing itself there).
+- Steam is rated in its own terms in the full-screen review reader, search rows,
+  compare and a page's figures too ("87% · 1.0M reviews"), never in stars.
+- "Best here" never marks a source already installed or one with nothing for this
+  device, and an app installed from a source is not called "Not available here"
+  there.
+- While Steam starts, its button says so and nothing else; what Steam does next is
+  said once Steam has the address.
+- Flathub apps and GOG games say how well they suit a TV from what their makers
+  declare: Kodi is TV ready (a remote), SuperTuxKart and GOG's games with controller
+  support TV workable. An app Flathub calls fit for a phone is a phone's app there.
+- "See it in Steam" (and installing or playing with Steam) when Steam is not running
+  starts Steam and opens the game's page once Steam is ready; the button says
+  "Starting Steam…" meanwhile. Steam dropped the page while it started.
+- An app shown from a source with no picture of its own (Kodi from its makers'
+  website) shows the picture another source of it has, on its page and its cards,
+  instead of its initials.
+- Steam games are rated as Steam rates them, on every tile, list and page: "87% ·
+  139k reviews", the share of players who recommend it, never stars made from it.
+- Continue playing says how long and when in a few words that fit on a tile in every
+  language ("100 hours · 47 days ago"); the whole sentence is above the row and on
+  the game's page.
+- Games known from your library or account say how they are played (Balatro: TV, as
+  Steam's own tiles say), asked of Steam once a run for all of them together; a
+  favourite does too.
+- On a game's picture, the "TV" or "Desk" part of a tile's source label has a solid
+  ground, so the picture's lettering no longer shows through it.
+- The end of Home goes on through each store's many lists in turn, each named for
+  what it is ("Strategy games selling well on Steam", "New on GOG", "Popular on
+  Flathub: Graphics", "Popular on GitHub: Password managers", the Snap Store's and
+  F-Droid's sections), the kinds of app you have first, instead of the same three
+  lists numbered over and over. A list followed further says which part of it a
+  row is ("101–150"). On a TV, Flathub's games and its audio and video come first,
+  so its rows are no longer all left out for not suiting a TV.
+- A project's logo, an owner's picture and a Flathub icon are asked for again after a
+  week, and replaced when they changed (Crumpet Browser kept its old skateboard
+  logo). Asking costs next to nothing when nothing changed; the old picture stays
+  until a new one has arrived.
+- When a store says to stop asking for a while (GitHub's 60 requests an hour without
+  a sign-in, above all), Home says so among its rows, and a page left short by it
+  says so where its content would be: until when, and "Sign in to GitHub" where
+  that raises the limit. It goes by itself when the time is up, and what came up
+  short is asked for again.
+- Crumpet Market asks GitHub once at start, not twice, without a sign-in.
+- A page opens on a source that installs on this device: one with nothing for it
+  (or a Windows version, where the app is also made for this system) is never the
+  first, wherever the page was opened from, and is listed after the others. The one
+  made for this system is marked "Best here"; a Windows version says it runs
+  through Proton.
+- Windows programs that come as an .msi (1Password from winget, for one) install
+  through Proton like other Windows programs. One only in Windows' app package
+  format (MSIX) says that Proton cannot install it.
+- Home's "News from apps you have" shows each post as a card of the same size side by
+  side: who and when, its title, how it starts and its picture. Pressing one opens
+  the app's page at its News, where the whole post is. A patch's whole list of fixes
+  no longer makes a card as tall as the page, nor squeezes the next to a sliver.
+- "New on Steam" tiles say what each game is, who made it and what players think of
+  it, as other tiles do.
+- A game opened at its GOG copy says how well it suits a TV as its Steam copy does,
+  once Steam has been asked about it, without being opened again.
+- A video in a game's news has a "Watch" button of its own. Steam's own short clips
+  play in Crumpet Market's window; a YouTube video is opened on YouTube itself (on a
+  TV, in Crumpet Browser), and its card has YouTube's mark, so nobody expects it to
+  play in the store. "Read it there" still opens the post.
+- A game sold on GOG has its changelog as news: each version's notes, newest first.
+- News is the game's, not the shop's: a game on Steam and on GOG has both stores'
+  news on whichever tab is open, each post saying where it came from.
+- The line under an app's name that says what it is wraps once before it is cut,
+  and where two lines are still not enough it ends with "Read more", which opens
+  the whole description (on a TV, Up from the sources reaches it).
+
 ## 0.9.0 (2026-12-12)
 
 - A game says how well it suits a TV the same from every shop that sells it: a
