@@ -1831,7 +1831,9 @@ export component Welcome inherits Rectangle {
     VerticalLayout {
         padding: compact ? 14px : 20px;
         spacing: 8px;
-        Text { text: @tr("Welcome to Crumpet Market"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+        // Wrapped: on the narrowest phone, in a wider typeface than Inter, the heading
+        // on one line was wider than the screen and pushed the page out with it.
+        Text { text: @tr("Welcome to Crumpet Market"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; wrap: word-wrap; }
         Text {
             text: "•  " + @tr("You are seeing apps for {}. Anything that cannot be installed on this device is hidden.", Store.platform-title);
             color: Theme.text;
