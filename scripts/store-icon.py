@@ -165,7 +165,7 @@ def banner(inner):
 
 def social(inner):
     """The README's banner and GitHub's link preview (1280 x 640): the icon, the name
-    and what the store is, beside the Discover page (docs/screenshots/desktop-discover.png,
+    and what it is (the app store for every app store), beside the Discover page (docs/screenshots/desktop-discover.png,
     taken first)."""
     import base64
 
@@ -176,12 +176,11 @@ def social(inner):
     words = "".join(
         f'<text x="80" y="{y}" font-family="Rubik" font-weight="{w}" font-size="{size}" fill="{c}">{t}</text>'
         for y, w, size, c, t in [
-            (310, 700, 44, "#eceef3", "One store for all your"),
-            (362, 700, 44, "#eceef3", "software, wherever it"),
-            (414, 700, 44, "#eceef3", "comes from."),
-            (488, 400, 25, "#aab2c5", "Stores · packages · releases · torrents"),
-            (524, 400, 25, "#aab2c5", "Tells you how safe each source is"),
-            (560, 400, 25, "#aab2c5", "Linux · Windows · macOS · Android · TV"),
+            (318, 700, 48, "#eceef3", "The app store for"),
+            (376, 700, 48, "#eceef3", "every app store."),
+            (466, 400, 25, "#aab2c5", "Flathub · Steam · GOG · GitHub and more"),
+            (502, 400, 25, "#aab2c5", "Only what runs on your device"),
+            (538, 400, 25, "#aab2c5", "Linux · Windows · macOS · Android · TV"),
         ]
     )
     return (
@@ -191,7 +190,8 @@ def social(inner):
         '<clipPath id="shot"><rect x="600" y="110" width="760" height="496" rx="14"/></clipPath></defs>'
         '<rect width="1280" height="640" fill="url(#sky)"/>'
         f'<g transform="translate(80 132) scale(1.69)">{mark}</g>'
-        '<text x="210" y="205" font-family="Rubik" font-weight="700" font-size="52" letter-spacing="-1.5" fill="#eceef3">Crumpet Market</text>'
+        # (Smaller than the line under it: at 52 the longer name ran under the window.)
+        '<text x="210" y="203" font-family="Rubik" font-weight="700" font-size="46" letter-spacing="-1.3" fill="#eceef3">Crumpet Market</text>'
         f"{words}"
         f'<image x="600" y="110" width="794" height="496" clip-path="url(#shot)" xlink:href="data:image/png;base64,{picture}"/>'
         '<rect x="600" y="110" width="760" height="496" rx="14" fill="none" stroke="#2e3447" stroke-width="2"/></svg>'
