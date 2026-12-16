@@ -23,14 +23,14 @@ You do not need to write Rust to be useful.
   [README](README.md#how-ready-is-it) lists what has been tried. A report that says
   "installing from winget worked on Windows 11" is as valuable as a bug.
 - **Report a wrong or missing app.** Crumpet Market works out which file fits a device from the
-  file's name. When it gets one wrong, [tell us](https://github.com/OnCrumpet/Crumpet-Store/issues/new/choose);
+  file's name. When it gets one wrong, [tell us](https://github.com/OnCrumpet/Crumpet-Market/issues/new/choose);
   the fix is usually one line and one test, made in
   [Crumpet Fetch](https://github.com/OnCrumpet/Crumpet-Fetch), the engine, where that
   is decided.
 - **Check a translation.** The eleven translations have not been read by native
   speakers. See [Text in the interface](#text-in-the-interface).
 - **Fix something.** Issues labelled
-  [good first issue](https://github.com/OnCrumpet/Crumpet-Store/labels/good%20first%20issue)
+  [good first issue](https://github.com/OnCrumpet/Crumpet-Market/labels/good%20first%20issue)
   are small and self-contained.
 
 ## Before you start
@@ -38,7 +38,7 @@ You do not need to write Rust to be useful.
 - **For a bug fix, a wrong file choice or a translation:** go ahead and open a pull
   request.
 - **For a new feature, a new source or a change to how something looks:** open an
-  issue or a [discussion](https://github.com/OnCrumpet/Crumpet-Store/discussions) first.
+  issue or a [discussion](https://github.com/OnCrumpet/Crumpet-Market/discussions) first.
   Crumpet Market leaves some things out on purpose (no account that is needed, no tracking, no
   list of approved apps), and it is serverless: the store works on the device alone. A
   feature that would use a server of Crumpet Market's own must be optional, must be able to be

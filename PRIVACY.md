@@ -110,5 +110,5 @@ or GOG is under your account there, and is removed there.
 
 ## Questions
 
-Open an issue at https://github.com/OnCrumpet/Crumpet-Store/issues. For anything you would
+Open an issue at https://github.com/OnCrumpet/Crumpet-Market/issues. For anything you would
 rather not say in public, see [SECURITY.md](SECURITY.md).

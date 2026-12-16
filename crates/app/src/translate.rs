@@ -166,14 +166,18 @@ fn pieces_of(sentence: &str) -> Vec<&str> {
 
 /// The list of packs there are to fetch: Crumpet Market's copies of Mozilla's models.
 pub const PACKS_LIST: &str =
-    "https://raw.githubusercontent.com/OnCrumpet/Crumpet-Store-Language-Packs/published/index.json"; // (not shown)
+    "https://raw.githubusercontent.com/OnCrumpet/Crumpet-Market-Language-Packs/published/index.json"; // (not shown)
 
 /// The only place a pack's files are fetched from: that repository's releases, under
 /// the name it had when Crumpet Market was Bilby (the published list still says so;
 /// GitHub sends those addresses on to where it is now) ...
 const PACKS_FROM: &str = "https://github.com/AndrewGBest/bilby-language-packs/releases/download/"; // (not shown)
-/// ... or where it is now, under OnCrumpet (see `moved`).
-const PACKS_FROM_MOVED: &str = "https://github.com/OnCrumpet/Crumpet-Store-Language-Packs/releases/download/"; // (not shown)
+/// ... or under OnCrumpet (see `moved`): by the name it had while Crumpet Market was
+/// Crumpet Store, which lists published then still give, and by its name now.
+const PACKS_FROM_MOVED: [&str; 2] = [
+    "https://github.com/OnCrumpet/Crumpet-Store-Language-Packs/releases/download/", // (not shown)
+    "https://github.com/OnCrumpet/Crumpet-Market-Language-Packs/releases/download/", // (not shown)
+];
 
 /// A language as the packs name it, for one of Crumpet Market's own codes: the same, but
 /// that Chinese is named by its writing there, and Crumpet Market's is the simplified one.
@@ -242,7 +246,7 @@ fn described_properly(pack: &Offered) -> bool {
             && file
                 .url
                 .strip_prefix(PACKS_FROM)
-                .or_else(|| file.url.strip_prefix(PACKS_FROM_MOVED))
+                .or_else(|| PACKS_FROM_MOVED.iter().find_map(|from| file.url.strip_prefix(from)))
                 .is_some_and(|rest| rest.split_once('/').is_some_and(|(release, name)| plain(release) && plain(name)))
             && (1..=kinds[kind].2).contains(&file.unpacked_size)
             && (1..=kinds[kind].2).contains(&file.size)

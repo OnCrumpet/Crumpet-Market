@@ -51,7 +51,7 @@ impl SystemPart {
 }
 
 /// Crumpet Market's page on copyright and takedowns.
-pub(crate) const COPYRIGHT: &str = "https://github.com/OnCrumpet/Crumpet-Store/blob/main/docs/COPYRIGHT.md"; // (not shown)
+pub(crate) const COPYRIGHT: &str = "https://github.com/OnCrumpet/Crumpet-Market/blob/main/docs/COPYRIGHT.md"; // (not shown)
 
 impl App {
     /// Put the system's details and the last look for updates on screen. `state` is
@@ -604,7 +604,7 @@ impl App {
     pub fn open_licences(&self, ui: &AppWindow) {
         const LICENCE: &str = include_str!("../../../LICENSE");
         const NOTICES: &str = include_str!(concat!(env!("OUT_DIR"), "/notices.md"));
-        const ONLINE: &str = "https://github.com/OnCrumpet/Crumpet-Store/blob/main/LICENSE"; // (not shown)
+        const ONLINE: &str = "https://github.com/OnCrumpet/Crumpet-Market/blob/main/LICENSE"; // (not shown)
         let file = self.dirs.cache.join("crumpet-market-licence-and-notices.txt"); // (not shown)
         let written = std::fs::create_dir_all(&self.dirs.cache)
             .and_then(|_| std::fs::write(&file, format!("{LICENCE}\n\n{NOTICES}")))

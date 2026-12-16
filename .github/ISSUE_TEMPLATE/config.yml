@@ -1,10 +1,10 @@
 blank_issues_enabled: false
 contact_links:
   - name: Ask a question
-    url: https://github.com/OnCrumpet/Crumpet-Store/discussions/categories/q-a
+    url: https://github.com/OnCrumpet/Crumpet-Market/discussions/categories/q-a
     about: How to do something with Crumpet Market, or whether something is meant to work.
   - name: Suggest an idea
-    url: https://github.com/OnCrumpet/Crumpet-Store/discussions/categories/ideas
+    url: https://github.com/OnCrumpet/Crumpet-Market/discussions/categories/ideas
     about: An idea that is not yet a concrete request. Talk it over first.
   - name: The crumpet-fetch command, or how software is found and installed
     url: https://github.com/OnCrumpet/Crumpet-Fetch/issues
@@ -16,5 +16,5 @@ contact_links:
     url: https://github.com/OnCrumpet/Crumpet-Fetch-Run-Recipes/issues
     about: A shared run recipe that is wrong or missing. Crumpet Market can also file this for you from the app's page.
   - name: Report a security problem
-    url: https://github.com/OnCrumpet/Crumpet-Store/security/advisories/new
+    url: https://github.com/OnCrumpet/Crumpet-Market/security/advisories/new
     about: Privately, so that it can be fixed before it is public. See SECURITY.md.

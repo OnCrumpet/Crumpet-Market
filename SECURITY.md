@@ -7,7 +7,7 @@ matter. Reports are welcome and taken seriously.
 
 **Please do not open a public issue.** Use GitHub's private reporting instead:
 
-1. Go to the repository's [Security tab](https://github.com/OnCrumpet/Crumpet-Store/security).
+1. Go to the repository's [Security tab](https://github.com/OnCrumpet/Crumpet-Market/security).
 2. Choose **Report a vulnerability**.
 3. Say what you found, how to reproduce it, and which version and system you used.
 
@@ -87,5 +87,9 @@ Every release file comes with a `SHA256SUMS` file and a signed record of where i
 built, which you can check with GitHub's tool:
 
 ```sh
-gh attestation verify crumpet-market-v0.6.0-x86_64.AppImage --repo OnCrumpet/Crumpet-Store
+gh attestation verify crumpet-market-v0.10.1-x86_64.AppImage --repo OnCrumpet/Crumpet-Market
 ```
+
+Releases up to 0.10.0 were built while the repository was called Crumpet-Store,
+and their records name it so: check those with `--repo OnCrumpet/Crumpet-Store`.
+[Not tried for a release after the rename: 0.10.1 is not out yet.]
