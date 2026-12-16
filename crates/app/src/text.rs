@@ -50,7 +50,12 @@ pub(crate) fn without_summary(about: &str, summary: &str) -> String {
 /// The opening of a README as plain text: what the project says it is, without the
 /// title (the page already shows it), badges, pictures, tables or code samples.
 pub(crate) fn plain_about(markdown: &str) -> String {
-    const LIMIT: usize = 900;
+    // All of it, where a person asks to read all of it ("Show all", a TV's "Read
+    // more": the folded page shows `about_lead`). Cut only where it is longer than any
+    // description is, so that a whole manual pasted into a README is not laid out at
+    // once. (At 900, as it was, a game's description stopped after its first feature
+    // with a lone "…".)
+    const LIMIT: usize = 20_000;
     let mut kept = Vec::new();
     let (mut in_code, mut title_dropped) = (false, false);
     // The project's name, from its title, for a heading that only says it again.
@@ -119,7 +124,7 @@ pub(crate) fn plain_about(markdown: &str) -> String {
         }
     }
     let kept: Vec<String> = kept.iter().map(|line| without_reference_badges(line)).collect();
-    let text = plain_notes(&kept.join("\n"));
+    let text = plain_up_to(&kept.join("\n"), LIMIT * 4);
     if text.chars().count() <= LIMIT {
         return text;
     }
@@ -368,6 +373,12 @@ pub(crate) fn brief_notes(markdown: &str) -> String {
 }
 
 pub(crate) fn plain_notes(markdown: &str) -> String {
+    plain_up_to(markdown, 2400)
+}
+
+/// The same, cut after about `most` bytes: release notes are shown short, and a
+/// description whole (see `plain_about`).
+fn plain_up_to(markdown: &str, most: usize) -> String {
     let mut out = String::new();
     let mut blank_run = 0;
     for line in markdown.lines() {
@@ -392,7 +403,7 @@ pub(crate) fn plain_notes(markdown: &str) -> String {
         }
         out.push_str(&text);
         out.push('\n');
-        if out.len() > 2400 {
+        if out.len() > most {
             out.push('…');
             break;
         }
@@ -654,10 +665,15 @@ mod tests {
         let readme = "<p align=\"center\"><img src=\"logo.png\"></p>\n\n# Thing\n\n[![build](b.svg)](ci)\n\nThing does **one** job well.\n\n## Install\n\n```sh\ncurl evil | sh\n```\n\n| a | b |\n|---|---|\n\n- Fast\n- See the [docs](https://x.invalid)\n";
         let about = plain_about(readme);
         assert_eq!(about, "Thing does one job well.\n\nInstall\n\n•  Fast\n•  See the docs");
-        let long = format!("# T\n\n{}", "A sentence of filler text here.\n\n".repeat(80));
+        // A long description is all there (a game's, of some 6,000 letters)...
+        let game = format!("# T\n\n{}", "A sentence of filler text here.\n\n".repeat(200));
+        assert!(!plain_about(&game).ends_with('…'));
+        assert_eq!(plain_about(&game).matches("here.").count(), 200);
+        // ... and only one longer than any description is cut.
+        let long = format!("# T\n\n{}", "A sentence of filler text here.\n\n".repeat(1000));
         let cut = plain_about(&long);
         assert!(
-            cut.chars().count() <= 902 && cut.ends_with("here.\n…"),
+            cut.chars().count() <= 20_002 && cut.ends_with("here.\n…"),
             "cut at a line end: {:?}",
             &cut[cut.len() - 20..]
         );
