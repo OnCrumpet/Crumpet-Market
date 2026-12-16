@@ -526,6 +526,7 @@
  "Nothing featured for this device yet": "아직 이 기기용 추천 항목이 없습니다",
  "Nothing for adults is shown anywhere, not even covered, and none of it can be opened.": "성인용 항목은 가려진 상태로도 어디에도 표시되지 않으며, 열 수도 없습니다.",
  "Nothing for this TV yet. Press Up to search.": "아직 이 TV용 항목이 없습니다. 위쪽 버튼을 눌러 검색하세요.",
+ "Nothing on this computer opens links of this kind.": "이 컴퓨터에는 이런 종류의 링크를 여는 프로그램이 없습니다.",
  "Nothing was changed: the password prompt was closed or refused.": "아무것도 바뀌지 않았습니다. 비밀번호 창이 닫혔거나 거부되었습니다.",
  "Nothing was found at {}": "{}에서 아무것도 찾지 못했습니다",
  "Nothing was installed: the password prompt was closed or refused.": "아무것도 설치되지 않았습니다. 비밀번호 창이 닫혔거나 거부되었습니다.",
@@ -827,6 +828,8 @@
  "Steam approved the sign-in but did not give what is needed to read your library.": "Steam이 로그인을 승인했지만 라이브러리를 읽는 데 필요한 정보를 주지 않았습니다.",
  "Steam asks whether to uninstall {}": "Steam에서 {} 제거 여부를 묻고 있습니다",
  "Steam could not be reached to read your library.": "라이브러리를 읽기 위해 Steam에 연결할 수 없습니다.",
+ "Steam could not be started from here: it is not installed as a program or as a Flatpak, and nothing on this computer opens Steam links. Install Steam, or start it yourself and find the game there.": "여기서 Steam을 시작할 수 없습니다. Steam이 프로그램으로도 Flatpak으로도 설치되어 있지 않고, 이 컴퓨터에는 Steam 링크를 여는 프로그램이 없습니다. Steam을 설치하거나, 직접 Steam을 시작해서 그곳에서 게임을 찾으세요.",
+ "Steam could not be started from here: it stopped straight away. Start Steam yourself, then try again.": "여기서 Steam을 시작할 수 없습니다. 바로 종료되었습니다. 직접 Steam을 시작한 다음 다시 시도하세요.",
  "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away.": "Steam이 Crumpet Market에 계정 키를 줍니다. Crumpet Market는 보유 목록을 읽는 데 한 번만 쓰고 버립니다.",
  "Steam has nothing under number {}.": "Steam에 {}번에 해당하는 항목이 없습니다.",
  "Steam is not installed on this device.": "이 기기에 Steam이 설치되어 있지 않습니다.",
@@ -2775,7 +2778,6 @@
  "{n} review": [
   "리뷰 {n}개"
  ],
- "Could not start Steam: {}": "Steam을 시작할 수 없습니다: {}",
  "Opened in Steam": "Steam에서 열었습니다",
  "Starting Steam…": "Steam 시작 중…",
  "{} checks what it downloads": "{}이(가) 내려받는 것을 확인합니다",

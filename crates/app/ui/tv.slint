@@ -6240,7 +6240,9 @@ export component TvShell inherits Rectangle {
                                         font-size: 11 * u;
                                         wrap: word-wrap;
                                         overflow: elide;
-                                        vertical-alignment: center;
+                                        // From its start where it is longer than the band: centred, a
+                                        // long reason showed only its middle ("Flatpak, and nothing…").
+                                        vertical-alignment: self.preferred-height > self.height ? TextVerticalAlignment.top : TextVerticalAlignment.center;
                                     }
                                 }
                             }
