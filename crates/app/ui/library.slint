@@ -168,6 +168,12 @@ export component SystemCard inherits Rectangle {
                 alignment: center;
                 Button { primary: Store.system-packages == 0; text: @tr("Update firmware"); clicked => { Store.firmware-update(); } }
             }
+            // What the updater says, while it is at work and after: the log of the
+            // last update, a press from the Library.
+            if !compact && Store.system-log != "" : VerticalLayout {
+                alignment: center;
+                Button { text: @tr("Show log"); primary: false; accessible-label: @tr("Show the update log"); clicked => { Store.system-log-open = true; } }
+            }
             if !compact : VerticalLayout {
                 alignment: center;
                 Button { text: @tr("System details"); primary: false; clicked => { Store.system-from = 3; Store.page = 4; } }
@@ -186,6 +192,7 @@ export component SystemCard inherits Rectangle {
         }
         if compact && Store.system-state == 3 && Store.system-packages > 0 : Button { primary: true; text: @tr("Update system"); clicked => { Store.system-update(); } }
         if compact && Store.system-state == 3 && Store.system-firmware > 0 : Button { primary: Store.system-packages == 0; text: @tr("Update firmware"); clicked => { Store.firmware-update(); } }
+        if compact && Store.system-log != "" : Button { text: @tr("Show log"); primary: false; accessible-label: @tr("Show the update log"); clicked => { Store.system-log-open = true; } }
         if compact : Button { text: @tr("System details"); primary: false; clicked => { Store.system-from = 3; Store.page = 4; } }
     }
 }
@@ -196,7 +203,6 @@ export component SystemBody inherits Rectangle {
     in property <length> widest: 100000px;
     in property <bool> compact;
     property <bool> all-updates: false;
-    property <bool> show-log: false;
     property <int> shown: root.all-updates ? Store.system-updates.length : min(Store.system-updates.length, 8);
     Flickable {
         VerticalLayout {
@@ -313,9 +319,10 @@ export component SystemBody inherits Rectangle {
                     alignment: start;
                     spacing: 8px;
                     Button {
-                        text: root.show-log ? @tr("Hide what the updater said") : @tr("Show what the updater said");
+                        text: @tr("Show log");
                         primary: false;
-                        clicked => { root.show-log = !root.show-log; }
+                        accessible-label: @tr("Show the update log");
+                        clicked => { Store.system-log-open = true; }
                     }
                     if Store.system-log-file != "" : Button {
                         text: @tr("Open the full log");
@@ -335,12 +342,6 @@ export component SystemBody inherits Rectangle {
                     color: Theme.text-dim;
                     font-size: Theme.text-small;
                     wrap: word-wrap;
-                }
-                if root.show-log : Rectangle {
-                    border-radius: Theme.corner;
-                    background: Theme.surface;
-                    height: log.preferred-height + 24px;
-                    log := Text { x: 12px; y: 12px; width: parent.width - 24px; text: Store.system-log; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
                 }
             }
 
@@ -422,6 +423,17 @@ component ActivityBox inherits Rectangle {
                         color: row.state == 3 ? Theme.bad : row.state == 2 ? Theme.ok : Theme.text-dim;
                         font-size: Theme.text-small;
                         wrap: word-wrap;
+                    }
+                }
+                // The system's own update: what it is saying, as it says it.
+                if row.kind == 1 : VerticalLayout {
+                    alignment: center;
+                    Button {
+                        text: @tr("Show log");
+                        primary: false;
+                        font-size: Theme.text-small;
+                        accessible-label: @tr("Show the update log");
+                        clicked => { Store.system-log-open = true; }
                     }
                 }
                 // Only the install under way can be stopped from here: it is the

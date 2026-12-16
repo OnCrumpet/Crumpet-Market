@@ -671,3 +671,119 @@ export component MatchPicker inherits Rectangle {
         }
     }
 }
+
+// What a system or firmware update printed, as it prints it: over the page, on a desk
+// and a phone. The newest line stays in sight while the person has not scrolled up to
+// read what came before; scrolled up, it stays where they are.
+export component SystemLogPanel inherits Rectangle {
+    in property <bool> compact;
+    background: #00000080;
+    TouchArea { clicked => { Store.system-log-open = false; } }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                Store.system-log-open = false;
+            }
+            accept
+        }
+    }
+    property <bool> copied;
+    // Following the end: true until the person scrolls away from it.
+    property <bool> follow: true;
+    Rectangle {
+        width: compact ? parent.width : min(900px, parent.width - 48px);
+        height: compact ? parent.height : min(680px, parent.height - 48px);
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        border-radius: compact ? 0 : Theme.corner-large;
+        background: Theme.surface;
+        border-width: compact ? 0 : 1px;
+        border-color: Theme.stroke;
+        TouchArea { }
+        VerticalLayout {
+            padding: compact ? 14px : 18px;
+            spacing: 10px;
+            HorizontalLayout {
+                spacing: 10px;
+                Text {
+                    horizontal-stretch: 1;
+                    text: Store.system-log-title != "" ? Store.system-log-title : @tr("Update log");
+                    color: Theme.text;
+                    font-size: Theme.text-field;
+                    font-weight: 700;
+                    overflow: elide;
+                    vertical-alignment: center;
+                }
+                if Store.system-state == 4 : Text { text: @tr("Still going"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
+            }
+            if Store.system-log-error != "" : Rectangle {
+                border-radius: Theme.corner;
+                background: Theme.bad.with-alpha(0.12);
+                height: error.preferred-height + 20px;
+                accessible-role: text;
+                accessible-label: Store.system-log-error;
+                error := Text { x: 12px; y: 10px; width: parent.width - 24px; text: Store.system-log-error; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+            }
+            lines := Flickable {
+                vertical-stretch: 1;
+                content-height: max(self.height, shown.preferred-height + 24px);
+                // Kept at the end while following; the person scrolling away stops it.
+                changed content-height => {
+                    if (root.follow) {
+                        self.content-y = min(0px, self.height - self.content-height);
+                    }
+                }
+                flicked => { root.follow = self.content-y <= self.height - self.content-height + 4px; }
+                Rectangle { background: Theme.bg; border-radius: Theme.corner; }
+                shown := TextInput {
+                    x: 12px;
+                    y: 12px;
+                    width: lines.width - 24px;
+                    text: Store.system-log;
+                    read-only: true;
+                    single-line: false;
+                    wrap: char-wrap;
+                    color: Theme.text;
+                    font-family: Theme.mono;
+                    font-size: Theme.text-small;
+                    accessible-label: @tr("Update log");
+                }
+            }
+            if Store.system-log-file != "" : Text {
+                text: @tr("All of it is kept in {}", Store.system-log-file);
+                color: Theme.text-dim;
+                font-size: Theme.text-small;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Button {
+                    text: root.copied ? @tr("Copied") : @tr("Copy log");
+                    primary: false;
+                    clicked => {
+                        shown.select-all();
+                        shown.copy();
+                        shown.clear-selection();
+                        root.copied = true;
+                    }
+                }
+                if Store.system-log-file != "" : Button {
+                    text: @tr("Open log file");
+                    primary: false;
+                    accessible-label: @tr("Open the file with everything the updater said");
+                    clicked => { Store.open-system-log(); }
+                }
+                if !compact : Button {
+                    text: @tr("Earlier logs");
+                    primary: false;
+                    accessible-label: @tr("Open the folder of update logs");
+                    clicked => { Store.open-system-logs(); }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Button { text: @tr("Close"); primary: true; clicked => { Store.system-log-open = false; } }
+            }
+        }
+    }
+}

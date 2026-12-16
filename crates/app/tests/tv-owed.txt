@@ -58,6 +58,7 @@ results-found = tiles in the row "Sort and narrow" (`sort:`, `free:`, `source:` 
 set-free-only = tiles in the row "Sort and narrow" (`sort:`, `free:`, `source:` in src/cards.rs)
 source-filter = tiles in the row "Sort and narrow" (`sort:`, `free:`, `source:` in src/cards.rs)
 log-open = the last install's log is read in the opened description
+open-system-log = a TV shows the update's log itself, the whole screen (`system-log-open`), with where its file is written under it: a file opened on a TV is of no use from the sofa
 settings-section = the list of sections on the left of Settings (`set-at`)
 system-from = the system's page is a tab of its own, "This TV"
 

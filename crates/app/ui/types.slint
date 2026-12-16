@@ -1300,10 +1300,18 @@ export global Store {
     // While installing (state 4): how far it has got, 0 to 1, and what it is on now.
     in property <float> system-progress;
     in property <string> system-step;
-    // What the updater printed the last time it ran.
+    // What the updater printed the last time it ran: its last few thousand lines,
+    // as they come.
     in property <string> system-log;
     // The file all of it is written to, as it comes ("" where there is none).
     in property <string> system-log-file;
+    // What that run was ("Updating the system", "Updating the firmware").
+    in property <string> system-log-title;
+    // How it went wrong, where it did ("" while it goes, and where it went well).
+    in property <string> system-log-error;
+    // The log is open over the page: asked for ("Show log"), or opened by itself when
+    // the update failed.
+    in-out property <bool> system-log-open;
     callback open-system-log();
     callback open-system-logs();
 

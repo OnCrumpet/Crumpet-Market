@@ -316,6 +316,14 @@ msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "모든 종류"
 
+msgctxt "SystemLogPanel"
+msgid "All of it is kept in {}"
+msgstr "전체 내용은 {}에 보관됩니다"
+
+msgctxt "TvShell"
+msgid "All of it is kept in {}"
+msgstr "전체 내용은 {}에 보관됩니다"
+
 msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "모든 출처"
@@ -856,6 +864,10 @@ msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "닫기"
 
+msgctxt "SystemLogPanel"
+msgid "Close"
+msgstr "닫기"
+
 msgctxt "TvShell"
 msgid "Close"
 msgstr "닫기"
@@ -996,6 +1008,10 @@ msgctxt "DetailRow"
 msgid "Copied"
 msgstr "복사됨"
 
+msgctxt "SystemLogPanel"
+msgid "Copied"
+msgstr "복사됨"
+
 msgctxt "CommandBox"
 msgid "Copy"
 msgstr "복사"
@@ -1011,6 +1027,10 @@ msgstr "복사하고 열기"
 msgctxt "CommandBox"
 msgid "Copy command"
 msgstr "명령어 복사"
+
+msgctxt "SystemLogPanel"
+msgid "Copy log"
+msgstr "로그 복사"
 
 msgctxt "DetailsBody"
 msgid "Copy the log"
@@ -1329,6 +1349,10 @@ msgid "Each is optional, free from its site, and kept on this device with your o
 msgstr "모두 선택 사항이며 각 사이트에서 무료로 받을 수 있고, 다른 로그인과 함께 이 기기에 보관됩니다."
 
 msgctxt "SystemBody"
+msgid "Earlier logs"
+msgstr "이전 로그"
+
+msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "이전 로그"
 
@@ -1691,10 +1715,6 @@ msgstr "다른 출처 숨기기"
 msgctxt "VerdictLine"
 msgid "Hide the security details"
 msgstr "보안 세부 정보 숨기기"
-
-msgctxt "SystemBody"
-msgid "Hide what the updater said"
-msgstr "업데이트 프로그램 출력 숨기기"
 
 msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
@@ -2714,6 +2734,10 @@ msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "{} 링크 열기"
 
+msgctxt "SystemLogPanel"
+msgid "Open log file"
+msgstr "로그 파일 열기"
+
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "해당 페이지 열기"
@@ -2730,11 +2754,15 @@ msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
 msgstr "업데이트 프로그램의 출력 전체가 담긴 파일 열기"
 
-msgctxt "TvShell"
+msgctxt "SystemLogPanel"
 msgid "Open the file with everything the updater said"
 msgstr "업데이트 프로그램의 출력 전체가 담긴 파일 열기"
 
 msgctxt "SystemBody"
+msgid "Open the folder of update logs"
+msgstr "업데이트 로그 폴더 열기"
+
+msgctxt "SystemLogPanel"
 msgid "Open the folder of update logs"
 msgstr "업데이트 로그 폴더 열기"
 
@@ -4006,6 +4034,22 @@ msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "{} 접기"
 
+msgctxt "ActivityBox"
+msgid "Show log"
+msgstr "로그 보기"
+
+msgctxt "SystemBody"
+msgid "Show log"
+msgstr "로그 보기"
+
+msgctxt "SystemCard"
+msgid "Show log"
+msgstr "로그 보기"
+
+msgctxt "TvShell"
+msgid "Show log"
+msgstr "로그 보기"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "성능 수치 표시"
@@ -4038,6 +4082,22 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "보안 세부 정보 보기"
 
+msgctxt "ActivityBox"
+msgid "Show the update log"
+msgstr "업데이트 로그 보기"
+
+msgctxt "SystemBody"
+msgid "Show the update log"
+msgstr "업데이트 로그 보기"
+
+msgctxt "SystemCard"
+msgid "Show the update log"
+msgstr "업데이트 로그 보기"
+
+msgctxt "TvShell"
+msgid "Show the update log"
+msgstr "업데이트 로그 보기"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "토렌트 {} 보기"
@@ -4057,10 +4117,6 @@ msgstr "권리 표시가 없는 것 보기"
 msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "권리 표시가 없는 것 보기"
-
-msgctxt "SystemBody"
-msgid "Show what the updater said"
-msgstr "업데이트 프로그램 출력 보기"
 
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
@@ -4374,6 +4430,10 @@ msgstr "Steam의 자체 로그인 페이지가 작은 창에서 열립니다. �
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB 키"
+
+msgctxt "SystemLogPanel"
+msgid "Still going"
+msgstr "아직 진행 중"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -4840,6 +4900,10 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "위와 아래로 목록을 이동합니다. 확인은 강조된 설정을 바꿉니다. 왼쪽은 섹션 목록입니다."
 
 msgctxt "TvShell"
+msgid "Up and Down read through it, OK goes to its end, Back closes it."
+msgstr "위아래 키로 읽고, 확인 키로 끝으로 가고, 뒤로 키로 닫습니다."
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK opens its page, Back closes."
 msgstr "위아래로 고르고, OK로 그 페이지를 열고, 뒤로로 닫습니다."
 
@@ -4946,6 +5010,14 @@ msgstr "펌웨어 업데이트"
 msgctxt "TvShell"
 msgid "Update firmware"
 msgstr "펌웨어 업데이트"
+
+msgctxt "SystemLogPanel"
+msgid "Update log"
+msgstr "업데이트 로그"
+
+msgctxt "TvShell"
+msgid "Update log"
+msgstr "업데이트 로그"
 
 msgctxt "SystemBody"
 msgid "Update system"
