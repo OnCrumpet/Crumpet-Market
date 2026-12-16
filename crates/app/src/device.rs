@@ -325,8 +325,16 @@ impl App {
         let (weak, inline) = (self.ui.clone(), self.inline);
         self.job(
             move |app| {
-                let what = "Updating the system"; // (not shown)
-                let mut log = UpdateLog::start(&app.dirs, what, inline, weak.clone());
+                // (The file's own heading, in English, and its name.)
+                let (what, kind) = match part {
+                    SystemPart::Firmware => ("Updating the firmware", "firmware-update"), // (not shown)
+                    _ => ("Updating the system", "system-update"),                        // (not shown)
+                };
+                let title = match part {
+                    SystemPart::Firmware => l("Updating the firmware"),
+                    _ => l("Updating the system"),
+                };
+                let mut log = UpdateLog::start(&app.dirs, what, kind, title.to_string(), inline, weak.clone());
                 let mut progress = crumpet_fetch_install::os::Progress::new(waiting);
                 let mut shown = (-1, String::new());
                 let mut said = |line: &str| {
@@ -390,19 +398,22 @@ impl App {
                 match result {
                     // Said to have worked, and something is still waiting: said so, not
                     // "up to date" over a list that has not changed.
-                    Ok(()) if left > 0 => app.toast(
-                        ui,
-                        &format!(
-                            "{} could not be installed. The details show what the updater said.",
+                    Ok(()) if left > 0 => {
+                        let said = format!(
+                            "{} could not be installed. The log shows what the updater said.",
                             plural(left, "update")
-                        ),
-                        true,
-                    ),
+                        );
+                        app.toast(ui, &said, true);
+                        app.show_update_failed(ui, &said);
+                    }
                     Ok(()) if restart => app.toast(ui, "Updates installed. Restart this device to finish.", false),
                     // (The firmware, or the system's own, is still to do: not "up to date".)
                     Ok(()) if others > 0 => app.toast(ui, "Updates installed.", false),
                     Ok(()) => app.toast(ui, "The system is up to date.", false),
-                    Err(e) => app.toast(ui, &e.to_string(), true),
+                    Err(e) => {
+                        app.toast(ui, &e.to_string(), true);
+                        app.show_update_failed(ui, &e.to_string());
+                    }
                 }
                 app.offer_to_finish(ui);
                 // What came from the AUR waited for the system's own updates: both
@@ -427,7 +438,8 @@ impl App {
         self.job(
             move |app| {
                 let what = "Repairing after an update that was cut off"; // (not shown)
-                let mut log = UpdateLog::start(&app.dirs, what, inline, weak.clone());
+                let title = l("Repairing after an update that was cut off").to_string();
+                let mut log = UpdateLog::start(&app.dirs, what, "system-update", title, inline, weak.clone()); // (not shown)
                 let result = crumpet_fetch_install::os::repair(app.host.as_ref(), repair, &mut |line| log.line(line));
                 log.end(&result);
                 (
@@ -444,10 +456,15 @@ impl App {
                 match result {
                     // Said to have worked, and it is still as it was: said so.
                     Ok(()) if still => {
-                        app.toast(ui, "The repair did not put it right. The details show what it said.", true)
+                        let said = "The repair did not put it right. The log shows what it said.";
+                        app.toast(ui, said, true);
+                        app.show_update_failed(ui, said);
                     }
                     Ok(()) => app.toast(ui, "Repaired. Updates can be installed again.", false),
-                    Err(e) => app.toast(ui, &e.to_string(), true),
+                    Err(e) => {
+                        app.toast(ui, &e.to_string(), true);
+                        app.show_update_failed(ui, &e.to_string());
+                    }
                 }
                 app.offer_to_finish(ui);
                 app.when_idle(ui);
@@ -470,9 +487,50 @@ impl App {
     }
 }
 
+/// Where the logs of system and firmware updates are kept: with Crumpet Market's
+/// own settings and library, where clearing caches does not take them.
+pub(crate) fn logs_folder(dirs: &crumpet_fetch_install::install::Dirs) -> std::path::PathBuf {
+    dirs.config.join("market").join("logs") // (not shown)
+}
+
+/// Up to 0.10 the logs were kept with the cache: moved to their own folder, once.
+fn move_old_logs(dirs: &crumpet_fetch_install::install::Dirs, folder: &std::path::Path) {
+    let old = dirs.cache.join("logs");
+    let Ok(files) = std::fs::read_dir(&old) else { return };
+    for file in files.flatten() {
+        let name = file.file_name();
+        if name.to_string_lossy().starts_with("system-update-") && !folder.join(&name).exists() {
+            let _ = std::fs::rename(file.path(), folder.join(&name));
+        }
+    }
+    let _ = std::fs::remove_dir(&old);
+}
+
+/// What an updater prints that is not for the log: a password or a token in an
+/// address it names (a repository behind a sign-in, `https://name:secret@host/`).
+/// The rest is as it was printed. (pkexec asks for the password in its own window,
+/// and the tools are not handed one: nothing else secret passes through here.)
+pub(crate) fn without_secrets(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(at) = rest.find("://") {
+        out.push_str(&rest[..at + 3]);
+        rest = &rest[at + 3..];
+        // The address's own part, up to where it ends.
+        let end =
+            rest.find(|c: char| c.is_whitespace() || matches!(c, '/' | '"' | '\'' | '<' | '>')).unwrap_or(rest.len());
+        if let Some(sign) = rest[..end].rfind('@') {
+            out.push_str("…@"); // (not shown)
+            rest = &rest[sign + 1..];
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 /// What a system update prints, kept as it comes: all of it in a file of its own,
-/// for the person to open or send to someone, and the end of it on the system's
-/// page while the update is still going.
+/// for the person to open or send to someone, and its last few thousand lines on
+/// screen while the update is still going (`Store.system-log`).
 pub(crate) struct UpdateLog {
     lines: Vec<String>,
     file: Option<std::fs::File>,
@@ -482,20 +540,24 @@ pub(crate) struct UpdateLog {
     ui: slint::Weak<AppWindow>,
 }
 
-/// How many of the last lines the page shows. The file has them all.
-const SHOWN_LINES: usize = 300;
+/// How many of the last lines are shown. The file has them all.
+const SHOWN_LINES: usize = 2000;
 
 impl UpdateLog {
-    /// Begin a log, in a new file named for the moment. Older ones are kept, up to
-    /// ten. Where the file cannot be made, the update goes on without one.
+    /// Begin a log, in a new file named for the moment and for what it is (`kind`:
+    /// "system-update", "firmware-update"). The last ten of each kind are kept. Where
+    /// the file cannot be made, the update goes on without one. `title` is what the
+    /// person is shown it was.
     pub(crate) fn start(
         dirs: &crumpet_fetch_install::install::Dirs,
         what: &str,
+        kind: &str,
+        title: String,
         inline: bool,
         ui: slint::Weak<AppWindow>,
     ) -> UpdateLog {
         use std::io::Write;
-        let folder = dirs.cache.join("logs");
+        let folder = logs_folder(dirs);
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|since| since.as_secs() as i64)
@@ -503,14 +565,16 @@ impl UpdateLog {
         let day = crumpet_fetch::model::date_from_unix(now);
         let clock = now.rem_euclid(86_400);
         let (hours, minutes, seconds) = (clock / 3600, clock % 3600 / 60, clock % 60);
-        let path = folder.join(format!("system-update-{day}-{hours:02}{minutes:02}{seconds:02}.log")); // (not shown)
+        let path = folder.join(format!("{kind}-{day}-{hours:02}{minutes:02}{seconds:02}.log")); // (not shown)
         let _ = std::fs::create_dir_all(&folder);
+        move_old_logs(dirs, &folder);
+        let mine = format!("{kind}-"); // (not shown)
         let mut kept: Vec<_> = std::fs::read_dir(&folder)
             .into_iter()
             .flatten()
             .flatten()
             .map(|file| file.path())
-            .filter(|file| file.file_name().is_some_and(|name| name.to_string_lossy().starts_with("system-update-")))
+            .filter(|file| file.file_name().is_some_and(|name| name.to_string_lossy().starts_with(&mine)))
             .collect();
         kept.sort();
         for old in kept.iter().rev().skip(9) {
@@ -524,6 +588,7 @@ impl UpdateLog {
             let _ = writeln!(file, "{head}"); // (not shown)
         }
         let log = UpdateLog { lines: Vec::new(), file, path, shown: std::time::Instant::now(), inline, ui };
+        log.begin(title);
         log.show(String::from(" "));
         log
     }
@@ -531,12 +596,18 @@ impl UpdateLog {
     /// One more line the updater printed.
     pub(crate) fn line(&mut self, text: &str) {
         use std::io::Write;
+        let text = without_secrets(text);
+        let text = text.as_str();
         if let Some(file) = self.file.as_mut() {
             // Written through at once: it is there to read if the update stops badly.
             let _ = writeln!(file, "{text}");
             let _ = file.flush();
         }
         self.lines.push(text.to_string());
+        // The last few thousand are what is shown and copied: the file has them all.
+        if self.lines.len() > 2 * SHOWN_LINES {
+            self.lines.drain(..SHOWN_LINES);
+        }
         // The page follows along, a couple of times a second at most.
         if self.inline || self.shown.elapsed() >= std::time::Duration::from_millis(400) {
             self.shown = std::time::Instant::now();
@@ -561,25 +632,47 @@ impl UpdateLog {
         self.lines[from..].join("\n")
     }
 
-    fn show(&self, text: String) {
-        let file = if self.file.is_some() { self.path.to_string_lossy().into_owned() } else { String::new() };
-        let set = move |ui: AppWindow| {
-            let store = ui.global::<Store>();
-            store.set_system_log(text.as_str().into());
-            store.set_system_log_file(file.as_str().into());
-        };
+    /// What it is, on screen, and nothing said yet of how it went.
+    fn begin(&self, title: String) {
+        self.on_screen(move |store| {
+            store.set_system_log_title(title.as_str().into());
+            store.set_system_log_error(SharedString::new());
+        });
+    }
+
+    /// Change what is on screen, from whichever thread the update runs on.
+    fn on_screen(&self, change: impl FnOnce(&Store) + Send + 'static) {
         if self.inline {
             if let Some(ui) = self.ui.upgrade() {
-                set(ui);
+                change(&ui.global::<Store>());
             }
         } else {
             let weak = self.ui.clone();
             let _ = slint::invoke_from_event_loop(move || {
                 if let Some(ui) = weak.upgrade() {
-                    set(ui);
+                    change(&ui.global::<Store>());
                 }
             });
         }
+    }
+
+    fn show(&self, text: String) {
+        let file = if self.file.is_some() { self.path.to_string_lossy().into_owned() } else { String::new() };
+        self.on_screen(move |store| {
+            store.set_system_log(text.as_str().into());
+            store.set_system_log_file(file.as_str().into());
+        });
+    }
+}
+
+impl App {
+    /// An update of the system went wrong: what went wrong, over its log, opened by
+    /// itself, so that what the updater said is in front of the person and not a
+    /// button away.
+    pub(crate) fn show_update_failed(&self, ui: &AppWindow, said: &str) {
+        let store = ui.global::<Store>();
+        store.set_system_log_error(l(said));
+        store.set_system_log_open(true);
     }
 }
 
@@ -616,7 +709,7 @@ impl App {
 
     /// Open the folder the logs of system updates are kept in.
     pub fn open_system_logs(&self, ui: &AppWindow) {
-        let folder = self.dirs.cache.join("logs");
+        let folder = logs_folder(&self.dirs);
         let opened =
             std::fs::create_dir_all(&folder).map_err(crumpet_fetch::Error::from).and_then(|_| (self.opener)(&folder));
         if let Err(e) = opened {

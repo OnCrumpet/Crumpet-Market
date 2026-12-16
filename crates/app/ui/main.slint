@@ -3,7 +3,7 @@ import { Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow,
 import { DesktopShell } from "desktop.slint";
 import { MobileShell } from "mobile.slint";
 import { TvShell } from "tv.slint";
-import { BrowserPicker, GateOverlay, MatchPicker, PictureOverlay, VideoOverlay } from "overlays.slint";
+import { BrowserPicker, GateOverlay, MatchPicker, PictureOverlay, SystemLogPanel, VideoOverlay } from "overlays.slint";
 // Chinese, Japanese and Korean, for a system that has no font for them: Noto Sans CJK
 // (SIL Open Font License, see fonts/NotoSansCJK-LICENSE.txt), cut down to the
 // characters Crumpet Market's own text uses (scripts/cjk-font.py makes it again).
@@ -100,6 +100,15 @@ export component AppWindow inherits Window {
         y: 0;
         width: parent.width;
         height: parent.height;
+    }
+    // What a system or firmware update printed, as it prints it (the TV draws its
+    // own, the whole screen).
+    if effective != Shell.tv && Store.system-log-open : SystemLogPanel {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        compact: effective == Shell.mobile;
     }
     // A question that stands in front of everything (the TV draws its own).
     if effective != Shell.tv && Store.gate != 0 : GateOverlay {

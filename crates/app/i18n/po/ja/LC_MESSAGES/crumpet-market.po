@@ -320,6 +320,14 @@ msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "すべての種類"
 
+msgctxt "SystemLogPanel"
+msgid "All of it is kept in {}"
+msgstr "すべて {} に保存されています"
+
+msgctxt "TvShell"
+msgid "All of it is kept in {}"
+msgstr "すべて {} に保存されています"
+
 msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "すべての提供元"
@@ -860,6 +868,10 @@ msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "閉じる"
 
+msgctxt "SystemLogPanel"
+msgid "Close"
+msgstr "閉じる"
+
 msgctxt "TvShell"
 msgid "Close"
 msgstr "閉じる"
@@ -1000,6 +1012,10 @@ msgctxt "DetailRow"
 msgid "Copied"
 msgstr "コピーしました"
 
+msgctxt "SystemLogPanel"
+msgid "Copied"
+msgstr "コピーしました"
+
 msgctxt "CommandBox"
 msgid "Copy"
 msgstr "コピー"
@@ -1015,6 +1031,10 @@ msgstr "コピーして開く"
 msgctxt "CommandBox"
 msgid "Copy command"
 msgstr "コマンドをコピー"
+
+msgctxt "SystemLogPanel"
+msgid "Copy log"
+msgstr "ログをコピー"
 
 msgctxt "DetailsBody"
 msgid "Copy the log"
@@ -1333,6 +1353,10 @@ msgid "Each is optional, free from its site, and kept on this device with your o
 msgstr "どれも任意で、各サイトで無料で取得でき、ほかのサインインと一緒にこのデバイスに保存されます。"
 
 msgctxt "SystemBody"
+msgid "Earlier logs"
+msgstr "以前のログ"
+
+msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前のログ"
 
@@ -1695,10 +1719,6 @@ msgstr "ほかの提供元を隠す"
 msgctxt "VerdictLine"
 msgid "Hide the security details"
 msgstr "セキュリティの詳細を隠す"
-
-msgctxt "SystemBody"
-msgid "Hide what the updater said"
-msgstr "アップデーターの出力を隠す"
 
 msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
@@ -2710,6 +2730,10 @@ msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "リンク {} を開く"
 
+msgctxt "SystemLogPanel"
+msgid "Open log file"
+msgstr "ログファイルを開く"
+
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "そのページを開く"
@@ -2726,11 +2750,15 @@ msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
 msgstr "アップデーターの出力をすべて含むファイルを開く"
 
-msgctxt "TvShell"
+msgctxt "SystemLogPanel"
 msgid "Open the file with everything the updater said"
 msgstr "アップデーターの出力をすべて含むファイルを開く"
 
 msgctxt "SystemBody"
+msgid "Open the folder of update logs"
+msgstr "更新ログのフォルダーを開く"
+
+msgctxt "SystemLogPanel"
 msgid "Open the folder of update logs"
 msgstr "更新ログのフォルダーを開く"
 
@@ -3986,6 +4014,22 @@ msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "{} の表示を減らす"
 
+msgctxt "ActivityBox"
+msgid "Show log"
+msgstr "ログを表示"
+
+msgctxt "SystemBody"
+msgid "Show log"
+msgstr "ログを表示"
+
+msgctxt "SystemCard"
+msgid "Show log"
+msgstr "ログを表示"
+
+msgctxt "TvShell"
+msgid "Show log"
+msgstr "ログを表示"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "パフォーマンス表示を出す"
@@ -4018,6 +4062,22 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "セキュリティの詳細を表示"
 
+msgctxt "ActivityBox"
+msgid "Show the update log"
+msgstr "更新のログを表示"
+
+msgctxt "SystemBody"
+msgid "Show the update log"
+msgstr "更新のログを表示"
+
+msgctxt "SystemCard"
+msgid "Show the update log"
+msgstr "更新のログを表示"
+
+msgctxt "TvShell"
+msgid "Show the update log"
+msgstr "更新のログを表示"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "トレント {} を表示"
@@ -4037,10 +4097,6 @@ msgstr "権利の記載がないものを表示"
 msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "権利の記載がないものを表示"
-
-msgctxt "SystemBody"
-msgid "Show what the updater said"
-msgstr "アップデーターの出力を表示"
 
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
@@ -4342,6 +4398,10 @@ msgstr "Steam 自身のサインインページが小さなウィンドウで開
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB のキー"
+
+msgctxt "SystemLogPanel"
+msgid "Still going"
+msgstr "まだ実行中"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -4800,6 +4860,10 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "上下でリストを移動します。OK で選択中の設定を変更します。左はセクションの一覧です。"
 
 msgctxt "TvShell"
+msgid "Up and Down read through it, OK goes to its end, Back closes it."
+msgstr "上下キーで読み進め、OK で最後へ、戻るで閉じます。"
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK opens its page, Back closes."
 msgstr "上下で選び、OK でそのページを開き、戻るで閉じます。"
 
@@ -4906,6 +4970,14 @@ msgstr "ファームウェアをアップデート"
 msgctxt "TvShell"
 msgid "Update firmware"
 msgstr "ファームウェアをアップデート"
+
+msgctxt "SystemLogPanel"
+msgid "Update log"
+msgstr "更新のログ"
+
+msgctxt "TvShell"
+msgid "Update log"
+msgstr "更新のログ"
 
 msgctxt "SystemBody"
 msgid "Update system"

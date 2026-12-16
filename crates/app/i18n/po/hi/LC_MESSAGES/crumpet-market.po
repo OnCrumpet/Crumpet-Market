@@ -320,6 +320,14 @@ msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "सभी प्रकार"
 
+msgctxt "SystemLogPanel"
+msgid "All of it is kept in {}"
+msgstr "पूरा लॉग {} में रखा है"
+
+msgctxt "TvShell"
+msgid "All of it is kept in {}"
+msgstr "पूरा लॉग {} में रखा है"
+
 msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "सभी स्रोत"
@@ -860,6 +868,10 @@ msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "बंद करें"
 
+msgctxt "SystemLogPanel"
+msgid "Close"
+msgstr "बंद करें"
+
 msgctxt "TvShell"
 msgid "Close"
 msgstr "बंद करें"
@@ -1000,6 +1012,10 @@ msgctxt "DetailRow"
 msgid "Copied"
 msgstr "कॉपी हुआ"
 
+msgctxt "SystemLogPanel"
+msgid "Copied"
+msgstr "कॉपी हुआ"
+
 msgctxt "CommandBox"
 msgid "Copy"
 msgstr "कॉपी करें"
@@ -1015,6 +1031,10 @@ msgstr "कॉपी करें और खोलें"
 msgctxt "CommandBox"
 msgid "Copy command"
 msgstr "कमांड कॉपी करें"
+
+msgctxt "SystemLogPanel"
+msgid "Copy log"
+msgstr "लॉग कॉपी करें"
 
 msgctxt "DetailsBody"
 msgid "Copy the log"
@@ -1333,6 +1353,10 @@ msgid "Each is optional, free from its site, and kept on this device with your o
 msgstr "हर एक वैकल्पिक है, अपनी साइट पर मुफ़्त है, और इस डिवाइस पर आपके अन्य साइन-इन के साथ रखा जाता है।"
 
 msgctxt "SystemBody"
+msgid "Earlier logs"
+msgstr "पिछले लॉग"
+
+msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "पिछले लॉग"
 
@@ -1695,10 +1719,6 @@ msgstr "अन्य स्रोत छिपाएँ"
 msgctxt "VerdictLine"
 msgid "Hide the security details"
 msgstr "सुरक्षा विवरण छिपाएँ"
-
-msgctxt "SystemBody"
-msgid "Hide what the updater said"
-msgstr "अपडेटर का संदेश छिपाएँ"
 
 msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
@@ -2712,6 +2732,10 @@ msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "लिंक {} खोलें"
 
+msgctxt "SystemLogPanel"
+msgid "Open log file"
+msgstr "लॉग फ़ाइल खोलें"
+
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "वह पेज खोलें"
@@ -2728,11 +2752,15 @@ msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
 msgstr "वह फ़ाइल खोलें जिसमें अपडेटर की पूरी बात है"
 
-msgctxt "TvShell"
+msgctxt "SystemLogPanel"
 msgid "Open the file with everything the updater said"
 msgstr "वह फ़ाइल खोलें जिसमें अपडेटर की पूरी बात है"
 
 msgctxt "SystemBody"
+msgid "Open the folder of update logs"
+msgstr "अपडेट लॉग का फ़ोल्डर खोलें"
+
+msgctxt "SystemLogPanel"
 msgid "Open the folder of update logs"
 msgstr "अपडेट लॉग का फ़ोल्डर खोलें"
 
@@ -3988,6 +4016,22 @@ msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "{} कम दिखाएँ"
 
+msgctxt "ActivityBox"
+msgid "Show log"
+msgstr "लॉग दिखाएँ"
+
+msgctxt "SystemBody"
+msgid "Show log"
+msgstr "लॉग दिखाएँ"
+
+msgctxt "SystemCard"
+msgid "Show log"
+msgstr "लॉग दिखाएँ"
+
+msgctxt "TvShell"
+msgid "Show log"
+msgstr "लॉग दिखाएँ"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "प्रदर्शन के आँकड़े दिखाएँ"
@@ -4020,6 +4064,22 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "सुरक्षा विवरण दिखाएँ"
 
+msgctxt "ActivityBox"
+msgid "Show the update log"
+msgstr "अपडेट का लॉग दिखाएँ"
+
+msgctxt "SystemBody"
+msgid "Show the update log"
+msgstr "अपडेट का लॉग दिखाएँ"
+
+msgctxt "SystemCard"
+msgid "Show the update log"
+msgstr "अपडेट का लॉग दिखाएँ"
+
+msgctxt "TvShell"
+msgid "Show the update log"
+msgstr "अपडेट का लॉग दिखाएँ"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "टोरेंट {} दिखाएँ"
@@ -4039,10 +4099,6 @@ msgstr "बिना बताए अधिकार वाली चीज़�
 msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "बिना बताए अधिकार वाली चीज़ें दिखाएँ"
-
-msgctxt "SystemBody"
-msgid "Show what the updater said"
-msgstr "अपडेटर का संदेश दिखाएँ"
 
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
@@ -4345,6 +4401,10 @@ msgstr "Steam का अपना साइन-इन पेज एक छोट
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB कुंजी"
+
+msgctxt "SystemLogPanel"
+msgid "Still going"
+msgstr "अभी चल रहा है"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -4803,6 +4863,10 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "ऊपर और नीचे से सूची में चलें। OK हाइलाइट की गई सेटिंग बदलता है। बायाँ अनुभागों की सूची है।"
 
 msgctxt "TvShell"
+msgid "Up and Down read through it, OK goes to its end, Back closes it."
+msgstr "ऊपर और नीचे से पढ़ें, OK अंत पर ले जाता है, Back बंद करता है।"
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK opens its page, Back closes."
 msgstr "चुनने के लिए ऊपर और नीचे। OK उसका पेज खोलता है, Back बंद करता है।"
 
@@ -4909,6 +4973,14 @@ msgstr "फ़र्मवेयर अपडेट करें"
 msgctxt "TvShell"
 msgid "Update firmware"
 msgstr "फ़र्मवेयर अपडेट करें"
+
+msgctxt "SystemLogPanel"
+msgid "Update log"
+msgstr "अपडेट का लॉग"
+
+msgctxt "TvShell"
+msgid "Update log"
+msgstr "अपडेट का लॉग"
 
 msgctxt "SystemBody"
 msgid "Update system"

@@ -31,16 +31,105 @@ fn the_system_s_updates_are_in_the_library_and_on_their_own_page() {
     assert!(!s.has("Update system"), "nothing left to press");
     // All of what the updater said is in a file of its own, which a button opens.
     let file = std::path::PathBuf::from(s.store().get_system_log_file().to_string());
-    assert!(file.starts_with(s.dirs.cache.join("logs")), "{file:?}");
+    let logs = s.dirs.config.join("market").join("logs");
+    assert!(file.starts_with(&logs), "with the settings, where clearing caches leaves it: {file:?}");
     let written = std::fs::read_to_string(&file).unwrap();
     assert!(written.starts_with("Updating the system. ") && written.contains("Updating through pacman"), "{written}");
     assert!(written.trim_end().ends_with("[finished]"), "{written}");
     s.click("Open the file with everything the updater said");
     assert_eq!(s.opened.lock().unwrap().last(), Some(&file));
     s.click("Open the folder of update logs");
-    assert_eq!(s.opened.lock().unwrap().last(), Some(&s.dirs.cache.join("logs")));
+    assert_eq!(s.opened.lock().unwrap().last(), Some(&logs));
     s.store().set_page(2);
     assert!(!s.has("Update system") && s.has("Up to date"));
+}
+
+/// A system update that fails opens its log by itself, with what went wrong over it,
+/// on a desk, a phone and a TV. All of it is kept in a file with the settings, less a
+/// password an address carried; the log can be shown again from the Library and
+/// closed, with Back on a TV.
+#[test]
+fn a_failed_system_update_opens_its_log_and_keeps_all_of_it_in_a_file() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let machine = || {
+        let mut host = crumpet_fetch_install::os::demo_host(&platform);
+        // (Not the demo's own transcript of a run that went well.)
+        host.tool_lines.clear();
+        host.install_lines = vec![
+            ":: Synchronizing package databases...".to_string(),
+            ":: Retrieving packages from https://maintainer:hunter2@mirror.example.org/core ...".to_string(),
+            "(3/7) upgrading linux".to_string(),
+            "error: failed to commit transaction (conflicting files)".to_string(),
+            "Errors occurred, no packages were upgraded.".to_string(),
+        ];
+        host.install_code = 1;
+        Arc::new(host)
+    };
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start_on("linux-x64-arch", shell, seed, Some(machine()));
+        s.app.check_system(&s.ui, false);
+        s.app.update_system(&s.ui);
+        assert!(s.store().get_system_log_open(), "{shell:?}: open by itself");
+        assert_eq!(s.store().get_system_log_title(), "Updating the system");
+        let error = s.store().get_system_log_error();
+        assert!(error.contains("pacman"), "{shell:?}: says what failed: {error}");
+        let log = s.store().get_system_log();
+        assert!(log.contains("conflicting files"), "{log}");
+        assert!(log.contains("https://…@mirror.example.org/core") && !log.contains("hunter2"), "{log}");
+        let file = std::path::PathBuf::from(s.store().get_system_log_file().to_string());
+        assert!(file.starts_with(s.dirs.config.join("market").join("logs")), "{file:?}");
+        assert!(file.file_name().unwrap().to_string_lossy().starts_with("system-update-"), "{file:?}");
+        let written = std::fs::read_to_string(&file).unwrap();
+        assert!(written.contains("conflicting files") && !written.contains("hunter2"), "{written}");
+        assert!(written.trim_end().lines().last().unwrap().starts_with("[stopped]"), "{written}");
+        // Closed, and shown again from the Library.
+        if shell == Shell::Tv {
+            assert!(s.has("Update log") || s.has("Updating the system"), "the whole screen");
+            s.press(Key::Escape);
+            assert!(!s.store().get_system_log_open(), "Back closes it");
+            s.store().set_page(2);
+            assert!(s.has("Show log"), "on the Library's line for the system");
+            s.click("Show log");
+        } else {
+            s.click("Close");
+            assert!(!s.store().get_system_log_open());
+            s.store().set_page(2);
+            s.click("Show the update log");
+        }
+        assert!(s.store().get_system_log_open(), "{shell:?}: again from the Library");
+    }
+}
+
+/// Firmware has logs of its own, named for it, and a run's old logs go: ten of each
+/// kind are kept.
+#[test]
+fn firmware_has_its_own_logs_and_ten_of_each_are_kept() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    let logs = s.dirs.config.join("market").join("logs");
+    std::fs::create_dir_all(&logs).unwrap();
+    for day in 1..=12 {
+        std::fs::write(logs.join(format!("system-update-2026-11-{day:02}-120000.log")), "old").unwrap();
+    }
+    // Where 0.10 kept them: moved over.
+    std::fs::create_dir_all(s.dirs.cache.join("logs")).unwrap();
+    std::fs::write(s.dirs.cache.join("logs").join("system-update-2026-10-01-120000.log"), "older").unwrap();
+    s.app.check_system(&s.ui, false);
+    s.app.update_firmware(&s.ui);
+    assert_eq!(s.store().get_system_log_title(), "Updating the firmware");
+    let file = std::path::PathBuf::from(s.store().get_system_log_file().to_string());
+    assert!(file.file_name().unwrap().to_string_lossy().starts_with("firmware-update-"), "{file:?}");
+    let named = |kind: &str| {
+        std::fs::read_dir(&logs)
+            .unwrap()
+            .flatten()
+            .filter(|f| f.file_name().to_string_lossy().starts_with(kind))
+            .count()
+    };
+    assert_eq!((named("firmware-update-"), named("system-update-")), (1, 13), "the system's are left alone");
+    s.app.update_system(&s.ui);
+    assert_eq!(named("system-update-"), 10, "ten of them: the newest");
+    assert!(!s.dirs.cache.join("logs").exists(), "the old folder is gone");
 }
 
 #[test]

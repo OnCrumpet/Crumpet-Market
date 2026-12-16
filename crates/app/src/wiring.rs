@@ -423,6 +423,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // The TV interface is designed dark; elsewhere the saved preference applies.
     let theme = options.theme.clone().unwrap_or_else(|| app.state().settings.theme);
     ui.global::<Theme>().set_mode(if shell == Shell::Tv { 2 } else { theme_mode(&theme) });
+    ui.global::<Theme>().set_mono(crate::drawing::monospace().into());
     app.refresh(&ui);
     // A sign-in read from the settings file moves into the keyring now, not at some
     // later save: what Settings says of where sign-ins are kept is then true.

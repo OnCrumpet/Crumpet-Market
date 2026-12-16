@@ -320,6 +320,14 @@ msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "Все виды"
 
+msgctxt "SystemLogPanel"
+msgid "All of it is kept in {}"
+msgstr "Полностью он хранится в {}"
+
+msgctxt "TvShell"
+msgid "All of it is kept in {}"
+msgstr "Полностью он хранится в {}"
+
 msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "Все источники"
@@ -860,6 +868,10 @@ msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "Закрыть"
 
+msgctxt "SystemLogPanel"
+msgid "Close"
+msgstr "Закрыть"
+
 msgctxt "TvShell"
 msgid "Close"
 msgstr "Закрыть"
@@ -1000,6 +1012,10 @@ msgctxt "DetailRow"
 msgid "Copied"
 msgstr "Скопировано"
 
+msgctxt "SystemLogPanel"
+msgid "Copied"
+msgstr "Скопировано"
+
 msgctxt "CommandBox"
 msgid "Copy"
 msgstr "Копировать"
@@ -1015,6 +1031,10 @@ msgstr "Скопировать и открыть"
 msgctxt "CommandBox"
 msgid "Copy command"
 msgstr "Копировать команду"
+
+msgctxt "SystemLogPanel"
+msgid "Copy log"
+msgstr "Скопировать журнал"
 
 msgctxt "DetailsBody"
 msgid "Copy the log"
@@ -1333,6 +1353,10 @@ msgid "Each is optional, free from its site, and kept on this device with your o
 msgstr "Каждый необязателен, бесплатен на своём сайте и хранится на этом устройстве вместе с другими входами."
 
 msgctxt "SystemBody"
+msgid "Earlier logs"
+msgstr "Прежние журналы"
+
+msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Прежние журналы"
 
@@ -1695,10 +1719,6 @@ msgstr "Скрыть другие источники"
 msgctxt "VerdictLine"
 msgid "Hide the security details"
 msgstr "Скрыть сведения о безопасности"
-
-msgctxt "SystemBody"
-msgid "Hide what the updater said"
-msgstr "Скрыть вывод программы обновления"
 
 msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
@@ -2714,6 +2734,10 @@ msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "Открыть ссылку {}"
 
+msgctxt "SystemLogPanel"
+msgid "Open log file"
+msgstr "Открыть файл журнала"
+
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "Открыть эту страницу"
@@ -2730,11 +2754,15 @@ msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
 msgstr "Открыть файл со всем, что сообщила программа обновления"
 
-msgctxt "TvShell"
+msgctxt "SystemLogPanel"
 msgid "Open the file with everything the updater said"
 msgstr "Открыть файл со всем, что сообщила программа обновления"
 
 msgctxt "SystemBody"
+msgid "Open the folder of update logs"
+msgstr "Открыть папку журналов обновлений"
+
+msgctxt "SystemLogPanel"
 msgid "Open the folder of update logs"
 msgstr "Открыть папку журналов обновлений"
 
@@ -3990,6 +4018,22 @@ msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "Свернуть: {}"
 
+msgctxt "ActivityBox"
+msgid "Show log"
+msgstr "Показать журнал"
+
+msgctxt "SystemBody"
+msgid "Show log"
+msgstr "Показать журнал"
+
+msgctxt "SystemCard"
+msgid "Show log"
+msgstr "Показать журнал"
+
+msgctxt "TvShell"
+msgid "Show log"
+msgstr "Показать журнал"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "Показывать показатели производительности"
@@ -4022,6 +4066,22 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "Показать сведения о безопасности"
 
+msgctxt "ActivityBox"
+msgid "Show the update log"
+msgstr "Показать журнал обновления"
+
+msgctxt "SystemBody"
+msgid "Show the update log"
+msgstr "Показать журнал обновления"
+
+msgctxt "SystemCard"
+msgid "Show the update log"
+msgstr "Показать журнал обновления"
+
+msgctxt "TvShell"
+msgid "Show the update log"
+msgstr "Показать журнал обновления"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "Показать торрент {}"
@@ -4041,10 +4101,6 @@ msgstr "Показывать то, для чего права не указан�
 msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "Показывать то, для чего права не указаны"
-
-msgctxt "SystemBody"
-msgid "Show what the updater said"
-msgstr "Показать вывод программы обновления"
 
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
@@ -4348,6 +4404,10 @@ msgstr "Страница входа Steam открывается в неболь
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "Ключ SteamGridDB"
+
+msgctxt "SystemLogPanel"
+msgid "Still going"
+msgstr "Ещё идёт"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -4806,6 +4866,10 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "Вверх и Вниз перемещают по списку. OK меняет выделенную настройку. Влево — список разделов."
 
 msgctxt "TvShell"
+msgid "Up and Down read through it, OK goes to its end, Back closes it."
+msgstr "Вверх и Вниз прокручивают его, ОК переходит в конец, Назад закрывает."
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK opens its page, Back closes."
 msgstr "Вверх и вниз — выбрать. OK открывает страницу, «Назад» закрывает."
 
@@ -4912,6 +4976,14 @@ msgstr "Обновить прошивку"
 msgctxt "TvShell"
 msgid "Update firmware"
 msgstr "Обновить прошивку"
+
+msgctxt "SystemLogPanel"
+msgid "Update log"
+msgstr "Журнал обновления"
+
+msgctxt "TvShell"
+msgid "Update log"
+msgstr "Журнал обновления"
 
 msgctxt "SystemBody"
 msgid "Update system"

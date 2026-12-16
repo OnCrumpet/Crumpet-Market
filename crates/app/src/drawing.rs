@@ -83,6 +83,31 @@ fn has_graphics_device() -> bool {
     })
 }
 
+/// The name of the system's own fixed-width typeface: what fontconfig gives for
+/// "monospace" on Linux, the one each other system ships. (Slint takes a typeface by
+/// name: asked for "monospace", it found none of that name and drew the ordinary one.)
+/// [Tried on Linux; the Windows, macOS and Android names are those systems' own
+/// fixed-width fonts' names, not tried there.]
+pub(crate) fn monospace() -> String {
+    if cfg!(target_os = "windows") {
+        return "Consolas".to_string(); // (not shown)
+    }
+    if cfg!(target_os = "macos") {
+        return "Menlo".to_string(); // (not shown)
+    }
+    // (Android names its fixed-width family "monospace" in its own list of fonts.)
+    if cfg!(target_os = "android") {
+        return "monospace".to_string(); // (not shown)
+    }
+    std::process::Command::new("fc-match")
+        .args(["-f", "%{family[0]}", "monospace"]) // (not shown)
+        .output()
+        .ok()
+        .map(|said| String::from_utf8_lossy(&said.stdout).trim().to_string())
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| "DejaVu Sans Mono".to_string()) // (not shown)
+}
+
 impl App {
     /// Say what is drawing the window, and leave out what it cannot do smoothly.
     pub(crate) fn show_drawing(&self, ui: &AppWindow, drawing: &Drawing) {

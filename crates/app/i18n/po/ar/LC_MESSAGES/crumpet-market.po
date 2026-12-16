@@ -320,6 +320,14 @@ msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "كل الأنواع"
 
+msgctxt "SystemLogPanel"
+msgid "All of it is kept in {}"
+msgstr "يُحفظ كاملًا في {}"
+
+msgctxt "TvShell"
+msgid "All of it is kept in {}"
+msgstr "يُحفظ كاملًا في {}"
+
 msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "كل المصادر"
@@ -860,6 +868,10 @@ msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "إغلاق"
 
+msgctxt "SystemLogPanel"
+msgid "Close"
+msgstr "إغلاق"
+
 msgctxt "TvShell"
 msgid "Close"
 msgstr "إغلاق"
@@ -1000,6 +1012,10 @@ msgctxt "DetailRow"
 msgid "Copied"
 msgstr "تم النسخ"
 
+msgctxt "SystemLogPanel"
+msgid "Copied"
+msgstr "تم النسخ"
+
 msgctxt "CommandBox"
 msgid "Copy"
 msgstr "نسخ"
@@ -1015,6 +1031,10 @@ msgstr "نسخ وفتح"
 msgctxt "CommandBox"
 msgid "Copy command"
 msgstr "نسخ الأمر"
+
+msgctxt "SystemLogPanel"
+msgid "Copy log"
+msgstr "نسخ السجل"
 
 msgctxt "DetailsBody"
 msgid "Copy the log"
@@ -1333,6 +1353,10 @@ msgid "Each is optional, free from its site, and kept on this device with your o
 msgstr "كل منها اختياري، ومجاني من موقعه، ويُحفظ على هذا الجهاز مع تسجيلات دخولك الأخرى."
 
 msgctxt "SystemBody"
+msgid "Earlier logs"
+msgstr "السجلات السابقة"
+
+msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "السجلات السابقة"
 
@@ -1695,10 +1719,6 @@ msgstr "إخفاء المصادر الأخرى"
 msgctxt "VerdictLine"
 msgid "Hide the security details"
 msgstr "إخفاء تفاصيل الأمان"
-
-msgctxt "SystemBody"
-msgid "Hide what the updater said"
-msgstr "إخفاء ما قاله المحدِّث"
 
 msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
@@ -2720,6 +2740,10 @@ msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "فتح الرابط {}"
 
+msgctxt "SystemLogPanel"
+msgid "Open log file"
+msgstr "فتح ملف السجل"
+
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "فتح تلك الصفحة"
@@ -2736,11 +2760,15 @@ msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
 msgstr "افتح الملف الذي يحوي كل ما قاله برنامج التحديث"
 
-msgctxt "TvShell"
+msgctxt "SystemLogPanel"
 msgid "Open the file with everything the updater said"
 msgstr "افتح الملف الذي يحوي كل ما قاله برنامج التحديث"
 
 msgctxt "SystemBody"
+msgid "Open the folder of update logs"
+msgstr "افتح مجلد سجلات التحديث"
+
+msgctxt "SystemLogPanel"
 msgid "Open the folder of update logs"
 msgstr "افتح مجلد سجلات التحديث"
 
@@ -3996,6 +4024,22 @@ msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "عرض أقل من {}"
 
+msgctxt "ActivityBox"
+msgid "Show log"
+msgstr "عرض السجل"
+
+msgctxt "SystemBody"
+msgid "Show log"
+msgstr "عرض السجل"
+
+msgctxt "SystemCard"
+msgid "Show log"
+msgstr "عرض السجل"
+
+msgctxt "TvShell"
+msgid "Show log"
+msgstr "عرض السجل"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "إظهار أرقام الأداء"
@@ -4028,6 +4072,22 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "إظهار تفاصيل الأمان"
 
+msgctxt "ActivityBox"
+msgid "Show the update log"
+msgstr "عرض سجل التحديث"
+
+msgctxt "SystemBody"
+msgid "Show the update log"
+msgstr "عرض سجل التحديث"
+
+msgctxt "SystemCard"
+msgid "Show the update log"
+msgstr "عرض سجل التحديث"
+
+msgctxt "TvShell"
+msgid "Show the update log"
+msgstr "عرض سجل التحديث"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "اعرض التورنت {}"
@@ -4047,10 +4107,6 @@ msgstr "إظهار ما لم تُذكر له حقوق"
 msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "إظهار ما لم تُذكر له حقوق"
-
-msgctxt "SystemBody"
-msgid "Show what the updater said"
-msgstr "إظهار ما قاله المحدِّث"
 
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
@@ -4357,6 +4413,10 @@ msgstr "تُفتح صفحة تسجيل الدخول الخاصة بـ Steam في
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "مفتاح SteamGridDB"
+
+msgctxt "SystemLogPanel"
+msgid "Still going"
+msgstr "لا يزال جاريًا"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -4815,6 +4875,10 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "أعلى وأسفل للتنقل في القائمة. موافق يغيّر الإعداد المحدد. يسار لقائمة الأقسام."
 
 msgctxt "TvShell"
+msgid "Up and Down read through it, OK goes to its end, Back closes it."
+msgstr "للقراءة استخدم الأعلى والأسفل، وزر موافق للانتقال إلى النهاية، وزر الرجوع للإغلاق."
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK opens its page, Back closes."
 msgstr "للأعلى وللأسفل للاختيار. موافق يفتح صفحته، ورجوع يغلق."
 
@@ -4921,6 +4985,14 @@ msgstr "تحديث البرامج الثابتة"
 msgctxt "TvShell"
 msgid "Update firmware"
 msgstr "تحديث البرامج الثابتة"
+
+msgctxt "SystemLogPanel"
+msgid "Update log"
+msgstr "سجل التحديث"
+
+msgctxt "TvShell"
+msgid "Update log"
+msgstr "سجل التحديث"
 
 msgctxt "SystemBody"
 msgid "Update system"

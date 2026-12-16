@@ -320,6 +320,14 @@ msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "Todos os tipos"
 
+msgctxt "SystemLogPanel"
+msgid "All of it is kept in {}"
+msgstr "Tudo fica guardado em {}"
+
+msgctxt "TvShell"
+msgid "All of it is kept in {}"
+msgstr "Tudo fica guardado em {}"
+
 msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "Todas as fontes"
@@ -860,6 +868,10 @@ msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "Fechar"
 
+msgctxt "SystemLogPanel"
+msgid "Close"
+msgstr "Fechar"
+
 msgctxt "TvShell"
 msgid "Close"
 msgstr "Fechar"
@@ -1000,6 +1012,10 @@ msgctxt "DetailRow"
 msgid "Copied"
 msgstr "Copiado"
 
+msgctxt "SystemLogPanel"
+msgid "Copied"
+msgstr "Copiado"
+
 msgctxt "CommandBox"
 msgid "Copy"
 msgstr "Copiar"
@@ -1015,6 +1031,10 @@ msgstr "Copiar e abrir"
 msgctxt "CommandBox"
 msgid "Copy command"
 msgstr "Copiar comando"
+
+msgctxt "SystemLogPanel"
+msgid "Copy log"
+msgstr "Copiar registro"
 
 msgctxt "DetailsBody"
 msgid "Copy the log"
@@ -1333,6 +1353,10 @@ msgid "Each is optional, free from its site, and kept on this device with your o
 msgstr "Cada uma é opcional, gratuita no seu site, e fica guardada neste dispositivo com as suas outras sessões."
 
 msgctxt "SystemBody"
+msgid "Earlier logs"
+msgstr "Registros anteriores"
+
+msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Registros anteriores"
 
@@ -1695,10 +1719,6 @@ msgstr "Ocultar as outras fontes"
 msgctxt "VerdictLine"
 msgid "Hide the security details"
 msgstr "Ocultar os detalhes de segurança"
-
-msgctxt "SystemBody"
-msgid "Hide what the updater said"
-msgstr "Ocultar o que o atualizador disse"
 
 msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
@@ -2712,6 +2732,10 @@ msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "Abrir o link {}"
 
+msgctxt "SystemLogPanel"
+msgid "Open log file"
+msgstr "Abrir arquivo de registro"
+
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "Abrir essa página"
@@ -2728,11 +2752,15 @@ msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
 msgstr "Abrir o arquivo com tudo o que o atualizador disse"
 
-msgctxt "TvShell"
+msgctxt "SystemLogPanel"
 msgid "Open the file with everything the updater said"
 msgstr "Abrir o arquivo com tudo o que o atualizador disse"
 
 msgctxt "SystemBody"
+msgid "Open the folder of update logs"
+msgstr "Abrir a pasta de registros de atualização"
+
+msgctxt "SystemLogPanel"
 msgid "Open the folder of update logs"
 msgstr "Abrir a pasta de registros de atualização"
 
@@ -3988,6 +4016,22 @@ msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "Mostrar menos de {}"
 
+msgctxt "ActivityBox"
+msgid "Show log"
+msgstr "Ver registro"
+
+msgctxt "SystemBody"
+msgid "Show log"
+msgstr "Ver registro"
+
+msgctxt "SystemCard"
+msgid "Show log"
+msgstr "Ver registro"
+
+msgctxt "TvShell"
+msgid "Show log"
+msgstr "Ver registro"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "Mostrar dados de desempenho"
@@ -4020,6 +4064,22 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "Mostrar os detalhes de segurança"
 
+msgctxt "ActivityBox"
+msgid "Show the update log"
+msgstr "Ver o registro da atualização"
+
+msgctxt "SystemBody"
+msgid "Show the update log"
+msgstr "Ver o registro da atualização"
+
+msgctxt "SystemCard"
+msgid "Show the update log"
+msgstr "Ver o registro da atualização"
+
+msgctxt "TvShell"
+msgid "Show the update log"
+msgstr "Ver o registro da atualização"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "Mostrar o torrent {}"
@@ -4039,10 +4099,6 @@ msgstr "Mostrar o que não tem direitos informados"
 msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "Mostrar o que não tem direitos informados"
-
-msgctxt "SystemBody"
-msgid "Show what the updater said"
-msgstr "Mostrar o que o atualizador disse"
 
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
@@ -4345,6 +4401,10 @@ msgstr "A página de login do próprio Steam abre em uma janela pequena. A próp
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "Chave do SteamGridDB"
+
+msgctxt "SystemLogPanel"
+msgid "Still going"
+msgstr "Ainda em andamento"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -4803,6 +4863,10 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "Cima e Baixo percorrem a lista. OK altera a configuração destacada. Esquerda é a lista de seções."
 
 msgctxt "TvShell"
+msgid "Up and Down read through it, OK goes to its end, Back closes it."
+msgstr "Cima e Baixo percorrem o texto, OK vai ao fim, Voltar fecha."
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK opens its page, Back closes."
 msgstr "Cima e Baixo para escolher. OK abre a página, Voltar fecha."
 
@@ -4909,6 +4973,14 @@ msgstr "Atualizar firmware"
 msgctxt "TvShell"
 msgid "Update firmware"
 msgstr "Atualizar firmware"
+
+msgctxt "SystemLogPanel"
+msgid "Update log"
+msgstr "Registro da atualização"
+
+msgctxt "TvShell"
+msgid "Update log"
+msgstr "Registro da atualização"
 
 msgctxt "SystemBody"
 msgid "Update system"

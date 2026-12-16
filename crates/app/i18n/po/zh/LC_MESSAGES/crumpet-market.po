@@ -320,6 +320,14 @@ msgctxt "KindFilter"
 msgid "All kinds"
 msgstr "全部类型"
 
+msgctxt "SystemLogPanel"
+msgid "All of it is kept in {}"
+msgstr "完整内容保存在 {}"
+
+msgctxt "TvShell"
+msgid "All of it is kept in {}"
+msgstr "完整内容保存在 {}"
+
 msgctxt "SourceBrowser"
 msgid "All sources"
 msgstr "所有来源"
@@ -860,6 +868,10 @@ msgctxt "PictureOverlay"
 msgid "Close"
 msgstr "关闭"
 
+msgctxt "SystemLogPanel"
+msgid "Close"
+msgstr "关闭"
+
 msgctxt "TvShell"
 msgid "Close"
 msgstr "关闭"
@@ -1000,6 +1012,10 @@ msgctxt "DetailRow"
 msgid "Copied"
 msgstr "已复制"
 
+msgctxt "SystemLogPanel"
+msgid "Copied"
+msgstr "已复制"
+
 msgctxt "CommandBox"
 msgid "Copy"
 msgstr "复制"
@@ -1015,6 +1031,10 @@ msgstr "复制并打开"
 msgctxt "CommandBox"
 msgid "Copy command"
 msgstr "复制命令"
+
+msgctxt "SystemLogPanel"
+msgid "Copy log"
+msgstr "复制日志"
 
 msgctxt "DetailsBody"
 msgid "Copy the log"
@@ -1333,6 +1353,10 @@ msgid "Each is optional, free from its site, and kept on this device with your o
 msgstr "每个都可选，在其网站上免费获取，并与你的其他登录信息一起保存在本设备上。"
 
 msgctxt "SystemBody"
+msgid "Earlier logs"
+msgstr "以前的日志"
+
+msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前的日志"
 
@@ -1695,10 +1719,6 @@ msgstr "隐藏其他来源"
 msgctxt "VerdictLine"
 msgid "Hide the security details"
 msgstr "隐藏安全详情"
-
-msgctxt "SystemBody"
-msgid "Hide what the updater said"
-msgstr "隐藏更新程序的输出"
 
 msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
@@ -2710,6 +2730,10 @@ msgctxt "TvShell"
 msgid "Open link {}"
 msgstr "打开链接 {}"
 
+msgctxt "SystemLogPanel"
+msgid "Open log file"
+msgstr "打开日志文件"
+
 msgctxt "GitHubLeave"
 msgid "Open that page"
 msgstr "打开该页面"
@@ -2726,11 +2750,15 @@ msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
 msgstr "打开包含更新程序全部输出的文件"
 
-msgctxt "TvShell"
+msgctxt "SystemLogPanel"
 msgid "Open the file with everything the updater said"
 msgstr "打开包含更新程序全部输出的文件"
 
 msgctxt "SystemBody"
+msgid "Open the folder of update logs"
+msgstr "打开更新日志文件夹"
+
+msgctxt "SystemLogPanel"
 msgid "Open the folder of update logs"
 msgstr "打开更新日志文件夹"
 
@@ -3986,6 +4014,22 @@ msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "收起 {}"
 
+msgctxt "ActivityBox"
+msgid "Show log"
+msgstr "显示日志"
+
+msgctxt "SystemBody"
+msgid "Show log"
+msgstr "显示日志"
+
+msgctxt "SystemCard"
+msgid "Show log"
+msgstr "显示日志"
+
+msgctxt "TvShell"
+msgid "Show log"
+msgstr "显示日志"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "显示性能数据"
@@ -4018,6 +4062,22 @@ msgctxt "VerdictLine"
 msgid "Show the security details"
 msgstr "显示安全详情"
 
+msgctxt "ActivityBox"
+msgid "Show the update log"
+msgstr "显示更新日志"
+
+msgctxt "SystemBody"
+msgid "Show the update log"
+msgstr "显示更新日志"
+
+msgctxt "SystemCard"
+msgid "Show the update log"
+msgstr "显示更新日志"
+
+msgctxt "TvShell"
+msgid "Show the update log"
+msgstr "显示更新日志"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "显示种子 {}"
@@ -4037,10 +4097,6 @@ msgstr "显示未注明权利的内容"
 msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "显示未注明权利的内容"
-
-msgctxt "SystemBody"
-msgid "Show what the updater said"
-msgstr "显示更新程序的输出"
 
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
@@ -4342,6 +4398,10 @@ msgstr "Steam 自己的登录页面会在一个小窗口中打开。该窗口自
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB 密钥"
+
+msgctxt "SystemLogPanel"
+msgid "Still going"
+msgstr "仍在进行"
 
 msgctxt "ActivityBox"
 msgid "Stop"
@@ -4800,6 +4860,10 @@ msgid "Up and Down move through the list. OK changes the highlighted setting. Le
 msgstr "上下键在列表中移动。确定键更改高亮的设置。左键是分区列表。"
 
 msgctxt "TvShell"
+msgid "Up and Down read through it, OK goes to its end, Back closes it."
+msgstr "用上下键阅读，确定键跳到末尾，返回键关闭。"
+
+msgctxt "TvShell"
 msgid "Up and Down to choose. OK opens its page, Back closes."
 msgstr "上下键选择。确定打开其页面，返回关闭。"
 
@@ -4906,6 +4970,14 @@ msgstr "更新固件"
 msgctxt "TvShell"
 msgid "Update firmware"
 msgstr "更新固件"
+
+msgctxt "SystemLogPanel"
+msgid "Update log"
+msgstr "更新日志"
+
+msgctxt "TvShell"
+msgid "Update log"
+msgstr "更新日志"
 
 msgctxt "SystemBody"
 msgid "Update system"

@@ -1190,6 +1190,9 @@ export component TvShell inherits Rectangle {
     property <int> zone: 0;
     property <int> tab: 0;
     property <int> lib-act: 0;
+    // How far down the update's log is read, and how far it goes (see its view).
+    property <length> log-scroll: 0;
+    property <length> log-max: 0;
     // The library has two lines of buttons, as a desk's has: the system's (its
     // name, what waits for it, "Update system", "Update firmware", "Restart now" or
     // "Repair") and, under it, the apps' ("Update all", "Update apps", "Check for
@@ -1211,7 +1214,9 @@ export component TvShell inherits Rectangle {
     property <bool> lib-sys-upd: Store.system-supported && root.lib-sys-doing && Store.system-packages > 0;
     property <bool> lib-sys-fw: Store.system-supported && root.lib-sys-doing && Store.system-firmware > 0;
     property <bool> lib-sys-restart: Store.system-supported && (Store.system-restart || Store.system-repair) && Store.system-state != 1 && Store.system-state != 4;
-    property <int> lib-sys-n: (root.lib-sys-upd ? 1 : 0) + (root.lib-sys-fw ? 1 : 0) + (root.lib-sys-restart ? 1 : 0);
+    // And the log of the last update, while it runs and after: last on the line.
+    property <bool> lib-sys-log: Store.system-supported && Store.system-log != "";
+    property <int> lib-sys-n: (root.lib-sys-upd ? 1 : 0) + (root.lib-sys-fw ? 1 : 0) + (root.lib-sys-restart ? 1 : 0) + (root.lib-sys-log ? 1 : 0);
     // How many buttons the line the remote is on has, less one.
     property <int> lib-last: root.lib-line == 0 ? root.lib-sys-n - 1 : root.lib-leads;
     changed lib-last => { root.lib-act = max(0, min(root.lib-act, root.lib-last)); }
@@ -1243,6 +1248,9 @@ export component TvShell inherits Rectangle {
                 if (root.lib-can-update && Store.system-state == 3) { Store.system-update(); }
             } else if (root.lib-sys-fw && root.lib-act == (root.lib-sys-upd ? 1 : 0)) {
                 if (root.lib-can-update && Store.system-state == 3) { Store.firmware-update(); }
+            } else if (root.lib-sys-log && root.lib-act == root.lib-sys-n - 1) {
+                root.log-scroll = 0;
+                Store.system-log-open = true;
             } else if (Store.system-repair) {
                 Store.system-repair-now();
             } else {
@@ -1440,7 +1448,8 @@ export component TvShell inherits Rectangle {
     property <int> r-copy: root.r-lic + 1;
     property <int> r-log: root.r-copy + 1;
     property <int> c-hand: Store.system-handoff != "" ? 1 : 0;
-    property <int> r-hand: root.r-log + root.c-ilog;
+    // (Two rows where the system has a log: it on the screen, and the folder of them.)
+    property <int> r-hand: root.r-log + root.c-log;
     // Storage: the downloads folder, what is kept, the list of apps, and the files
     // Crumpet Market downloaded (two rows each).
     property <int> r-dl: root.r-hand + root.c-hand;
@@ -1644,9 +1653,10 @@ export component TvShell inherits Rectangle {
             } else {
                 Store.forget-download(Store.downloads[Math.floor((root.sys-row - root.r-dls) / 2)].id);
             }
-        } else if (root.sys-row == root.r-log && root.c-ilog > 0) {
-            Store.open-system-log();
-        } else if (root.sys-row == root.r-log + 1 && root.c-ilog > 0) {
+        } else if (root.sys-row == root.r-log && root.c-log > 0) {
+            root.log-scroll = 0;
+            Store.system-log-open = true;
+        } else if (root.sys-row == root.r-log + 1 && root.c-log > 0) {
             Store.open-system-logs();
         } else if (root.sys-row == root.r-hand && root.c-hand > 0) {
             Store.system-handoff-open();
@@ -1683,7 +1693,9 @@ export component TvShell inherits Rectangle {
     property <int> sys-updates: (root.sys-upd ? 1 : 0) + (root.sys-fw ? 1 : 0);
     property <int> sys-leads: root.sys-updates + (root.sys-can-restart ? 1 : 0);
     property <bool> sys-lead: root.sys-leads > 0;
-    property <int> sys-last: !Store.system-supported || sys-working ? 0 : root.sys-leads + 1;
+    // The last update's log, just before the way out: while it runs, and after.
+    property <bool> sys-log: Store.system-supported && Store.system-log != "";
+    property <int> sys-last: (!Store.system-supported || sys-working ? 0 : root.sys-leads + 1) + (root.sys-log ? 1 : 0);
     changed sys-last => { root.sys-act = min(root.sys-act, root.sys-last); }
     property <bool> busy: Store.install-state == 1;
     property <bool> is-update: Store.installed-version != "" && Store.installed-version != "installed" && Store.app.version != "" && Store.newer(Store.app.id, Store.app.version, Store.installed-version);
@@ -2859,6 +2871,21 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
+            if (Store.system-log-open && Store.gate == 0) {
+                // The update's log fills the screen: Up and Down read through it, Back
+                // closes it.
+                if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
+                    Store.system-log-open = false;
+                } else if (event.text == Key.DownArrow) {
+                    root.log-scroll = min(root.log-max, root.log-scroll + 150 * root.u);
+                } else if (event.text == Key.UpArrow) {
+                    root.log-scroll = max(0, root.log-scroll - 150 * root.u);
+                } else if (event.text == Key.Return || event.text == " ") {
+                    // OK goes to its end, where an update says how it ended.
+                    root.log-scroll = root.log-max;
+                }
+                return accept;
+            }
             if (Store.gate != 0) {
                 // A question fills the screen: every key is its answer, or Back.
                 if (event.text == Key.Escape || event.text == Key.Back) {
@@ -3225,6 +3252,9 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.Return || event.text == " ") {
                     if (root.sys-act == root.sys-last) {
                         Store.set-interface(1);
+                    } else if (root.sys-log && root.sys-act == root.sys-last - 1) {
+                        root.log-scroll = 0;
+                        Store.system-log-open = true;
                     } else if (root.sys-upd && root.sys-act == 0) {
                         Store.system-update();
                     } else if (root.sys-fw && root.sys-act == (root.sys-upd ? 1 : 0)) {
@@ -4050,7 +4080,7 @@ export component TvShell inherits Rectangle {
                 if Store.system-detail != "" : Text { text: Store.system-detail; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                 if Store.system-restart : Text { text: @tr("Restart this TV to finish updating."); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
                 if Store.system-note != "" : Text { text: Store.system-note; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
-                // No button for it with a remote: where the file is, for whoever wants it.
+                // Where the file is, for whoever wants it (the log itself is "Show log").
                 if Store.system-log-file != "" : Text { text: @tr("What the updater said is kept in {}", Store.system-log-file); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                 if Store.system-state == 4 : VerticalLayout {
                     spacing: 5 * u;
@@ -4128,6 +4158,16 @@ export component TvShell inherits Rectangle {
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-leads;
                         clicked => { Store.system-check(); }
                     }
+                    if root.sys-leads < 2 && root.sys-log : TvButton {
+                        u: root.u;
+                        text: @tr("Show log");
+                        primary: false;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last - 1;
+                        clicked => {
+                            root.log-scroll = 0;
+                            Store.system-log-open = true;
+                        }
+                    }
                     if root.sys-leads < 2 : TvButton {
                         u: root.u;
                         text: @tr("Desktop layout");
@@ -4160,6 +4200,16 @@ export component TvShell inherits Rectangle {
                         primary: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-leads;
                         clicked => { Store.system-check(); }
+                    }
+                    if root.sys-log : TvButton {
+                        u: root.u;
+                        text: @tr("Show log");
+                        primary: false;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-last - 1;
+                        clicked => {
+                            root.log-scroll = 0;
+                            Store.system-log-open = true;
+                        }
                     }
                     TvButton {
                         u: root.u;
@@ -4964,14 +5014,14 @@ export component TvShell inherits Rectangle {
                         clicked => { Store.open-copyright(); }
                     }
                     if Store.plays-trailers : Text { text: @tr("OpenH264 Video Codec provided by Cisco Systems, Inc."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-                    if root.c-ilog > 0 : TvSetting {
+                    if root.c-log > 0 : TvSetting {
                         u: root.u;
-                        label: @tr("Open the file with everything the updater said");
+                        label: @tr("Show the update log");
                         value: "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-log;
                         clicked => { root.sys-row = root.r-log; root.extra-ok(); }
                     }
-                    if root.c-ilog > 0 : TvSetting {
+                    if root.c-log > 0 : TvSetting {
                         u: root.u;
                         label: @tr("Open the folder of update logs");
                         value: "›";
@@ -5481,13 +5531,23 @@ export component TvShell inherits Rectangle {
                             u: root.u;
                             text: Store.system-repair ? @tr("Repair") : @tr("Restart now");
                             primary: Store.system-repair || (!root.lib-sys-upd && !root.lib-sys-fw);
-                            focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == root.lib-sys-n - 1;
+                            focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == root.lib-sys-n - 1 - (root.lib-sys-log ? 1 : 0);
                             clicked => {
                                 if (Store.system-repair) {
                                     Store.system-repair-now();
                                 } else {
                                     Store.system-restart-now();
                                 }
+                            }
+                        }
+                        if root.lib-sys-log : TvButton {
+                            u: root.u;
+                            text: @tr("Show log");
+                            primary: false;
+                            focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == root.lib-sys-n - 1;
+                            clicked => {
+                                root.log-scroll = 0;
+                                Store.system-log-open = true;
                             }
                         }
                     }
@@ -7068,7 +7128,7 @@ export component TvShell inherits Rectangle {
                         }
                         Text { horizontal-stretch: 1; text: step; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                     }
-                    if Store.options[root.steps-of].command != "" : Text { text: Store.options[root.steps-of].command; color: Theme.text-dim; font-size: 10.5 * u; font-family: "monospace"; wrap: word-wrap; }
+                    if Store.options[root.steps-of].command != "" : Text { text: Store.options[root.steps-of].command; color: Theme.text-dim; font-size: 10.5 * u; font-family: Theme.mono; wrap: word-wrap; }
                 }
             }
             // ---- safety, the rest: what the source itself says, in full ----
@@ -7917,7 +7977,7 @@ export component TvShell inherits Rectangle {
                             text: Store.options[root.steps-of].command;
                             color: Theme.text;
                             font-size: 12 * u;
-                            font-family: "monospace";
+                            font-family: Theme.mono;
                             wrap: char-wrap;
                         }
                     }
@@ -8116,7 +8176,7 @@ export component TvShell inherits Rectangle {
                         text: Store.install-live != "" ? Store.install-live : Store.install-log != "" ? Store.install-log : @tr("Nothing has been written down yet.");
                         color: Theme.text;
                         font-size: 11 * u;
-                        font-family: "monospace";
+                        font-family: Theme.mono;
                         wrap: word-wrap;
                     }
                 }
@@ -8653,7 +8713,7 @@ export component TvShell inherits Rectangle {
                         if Store.install-log != "" : Text {
                             text: Store.install-log;
                             color: Theme.text-dim;
-                            font-family: "monospace";
+                            font-family: Theme.mono;
                             font-size: 12 * u;
                             wrap: word-wrap;
                             accessible-role: text;
@@ -8991,6 +9051,101 @@ export component TvShell inherits Rectangle {
             }
         }
     }
+    // ---- what a system or firmware update printed: the whole screen, read with the remote ----
+    if Store.system-log-open && Store.gate == 0 : Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Theme.bg;
+        accessible-role: AccessibleRole.groupbox;
+        accessible-label: Store.system-log-title != "" ? Store.system-log-title : @tr("Update log");
+        TouchArea { }
+        // How far it goes. While the update runs, its end stays in sight, unless the
+        // person went up to read (then they stay where they are).
+        property <length> log-max: max(0, log-lines.preferred-height - log-view.height + 24 * u);
+        init => {
+            root.log-max = self.log-max;
+            root.log-scroll = Store.system-state == 4 ? self.log-max : root.log-scroll;
+        }
+        changed log-max => {
+            if (Store.system-state == 4 && root.log-scroll >= root.log-max - 1px) {
+                root.log-scroll = self.log-max;
+            }
+            root.log-max = self.log-max;
+        }
+        Text {
+            x: margin;
+            y: 30 * u;
+            width: parent.width - 2 * margin;
+            text: Store.system-log-title != "" ? Store.system-log-title : @tr("Update log");
+            color: Theme.text;
+            font-size: 26 * u;
+            font-weight: 800;
+            overflow: elide;
+        }
+        if Store.system-log-error != "" : Text {
+            x: margin;
+            y: 70 * u;
+            width: parent.width - 2 * margin;
+            text: Store.system-log-error;
+            color: Theme.bad;
+            font-size: 14 * u;
+            wrap: word-wrap;
+            overflow: elide;
+            height: 40 * u;
+        }
+        log-view := Rectangle {
+            x: margin;
+            y: 116 * u;
+            width: parent.width - 2 * margin;
+            height: parent.height - self.y - 74 * u;
+            border-radius: 10 * u;
+            background: Theme.surface;
+            clip: true;
+            log-lines := Text {
+                x: 16 * u;
+                y: 12 * u - min(root.log-scroll, root.log-max);
+                width: parent.width - 32 * u;
+                text: Store.system-log;
+                color: Theme.text;
+                font-family: Theme.mono;
+                font-size: 11 * u;
+                wrap: char-wrap;
+                accessible-role: text;
+                accessible-label: @tr("Update log");
+                accessible-value: self.text;
+            }
+            if root.log-max > 0 : Rectangle {
+                x: parent.width - 6 * u;
+                y: (parent.height - self.height) * min(root.log-scroll, root.log-max) / max(1px, root.log-max);
+                width: 4 * u;
+                height: max(30 * u, parent.height * parent.height / (parent.height + root.log-max));
+                border-radius: 2 * u;
+                background: Theme.text-dim.with-alpha(0.55);
+            }
+        }
+        // How to read it with the remote, then where all of it is (a long path,
+        // cut where it must be: the keys come first).
+        Text {
+            x: margin;
+            y: parent.height - 64 * u;
+            width: parent.width - 2 * margin;
+            text: @tr("Up and Down read through it, OK goes to its end, Back closes it.");
+            color: Theme.text;
+            font-size: 12 * u;
+            overflow: elide;
+        }
+        if Store.system-log-file != "" : Text {
+            x: margin;
+            y: parent.height - 40 * u;
+            width: parent.width - 2 * margin;
+            text: @tr("All of it is kept in {}", Store.system-log-file);
+            color: Theme.text-dim;
+            font-size: 11 * u;
+            overflow: elide;
+        }
+    }
     // ---- a question in front of everything: "are you 18 or over?", or the PIN ----
     if Store.gate != 0 : Rectangle {
         x: 0;
@@ -9067,7 +9222,9 @@ export component TvShell inherits Rectangle {
             Text { text: @tr("Back cancels."); color: Theme.text-dim; font-size: 12 * u; horizontal-alignment: center; }
         }
     }
-    if Store.toast != "" : Rectangle {
+    // (Not over the update's log: it lies where the log's keys and file are said,
+    // and the log says how the update went.)
+    if Store.toast != "" && !Store.system-log-open : Rectangle {
         x: (parent.width - self.width) / 2;
         // Clear of the bottom safe margin.
         y: parent.height - top - 34 * u;

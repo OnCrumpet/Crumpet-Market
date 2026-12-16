@@ -103,8 +103,10 @@ impl App {
         self.job(
             move |app| {
                 let what = format!("Updating {}", pending.name); // (not shown)
-                let mut log = crate::device::UpdateLog::start(&app.dirs, &what, inline, weak.clone());
-                // Looked over first, as before any change to the system (`os::preflight`).
+                let title = crate::text::l(format!("Updating {}", pending.name)).to_string();
+                let mut log =
+                    crate::device::UpdateLog::start(&app.dirs, &what, "system-update", title, inline, weak.clone()); // (not shown)
+                                                                                                                     // Looked over first, as before any change to the system (`os::preflight`).
                 let one = std::slice::from_ref(&pending);
                 let result = os::preflight(app.host.as_ref(), &app.system, one, true).and_then(|notes| {
                     notes.iter().for_each(|note| log.line(&crate::i18n::tr(note)));
@@ -120,13 +122,17 @@ impl App {
                 let left = app.outside_update(&id).is_some();
                 app.refresh(ui);
                 match result {
-                    Ok(()) if left => app.toast(
-                        ui,
-                        &format!("{name} could not be updated. The system's details show what the updater said."),
-                        true,
-                    ),
+                    Ok(()) if left => {
+                        let said = format!("{name} could not be updated. The log shows what the updater said.");
+                        app.toast(ui, &said, true);
+                        app.show_update_failed(ui, &said);
+                    }
                     Ok(()) => app.toast(ui, &format!("{name} updated"), false),
-                    Err(e) => app.toast(ui, &format!("{name} was not updated. {e}"), true),
+                    Err(e) => {
+                        let said = format!("{name} was not updated. {e}");
+                        app.toast(ui, &said, true);
+                        app.show_update_failed(ui, &said);
+                    }
                 }
                 app.offer_to_finish(ui);
                 app.when_idle(ui);
