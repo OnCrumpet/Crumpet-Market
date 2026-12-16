@@ -526,6 +526,7 @@
  "Nothing featured for this device yet": "暂时没有适合此设备的精选内容",
  "Nothing for adults is shown anywhere, not even covered, and none of it can be opened.": "任何地方都不显示成人内容，连遮盖的也没有，而且都无法打开。",
  "Nothing for this TV yet. Press Up to search.": "暂时没有适合这台电视的内容。按上键搜索。",
+ "Nothing on this computer opens links of this kind.": "这台电脑上没有能打开这类链接的程序。",
  "Nothing was changed: the password prompt was closed or refused.": "未做任何更改：密码提示被关闭或拒绝。",
  "Nothing was found at {}": "在 {} 未找到任何内容",
  "Nothing was installed: the password prompt was closed or refused.": "未安装任何内容：密码提示被关闭或拒绝。",
@@ -826,6 +827,8 @@
  "Steam approved the sign-in but did not give what is needed to read your library.": "Steam 批准了登录，但没有提供读取你的库所需的信息。",
  "Steam asks whether to uninstall {}": "Steam 正在询问是否卸载 {}",
  "Steam could not be reached to read your library.": "无法连接 Steam 以读取你的库。",
+ "Steam could not be started from here: it is not installed as a program or as a Flatpak, and nothing on this computer opens Steam links. Install Steam, or start it yourself and find the game there.": "无法从这里启动 Steam：它既没有作为程序安装，也没有作为 Flatpak 安装，这台电脑上也没有能打开 Steam 链接的程序。请安装 Steam，或自己打开 Steam 并在那里找到这款游戏。",
+ "Steam could not be started from here: it stopped straight away. Start Steam yourself, then try again.": "无法从这里启动 Steam：它一启动就退出了。请自己打开 Steam，然后再试一次。",
  "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away.": "Steam 会给 Crumpet Market 一把访问你账户的密钥。Crumpet Market 只用它读取一次你拥有的内容，随后丢弃。",
  "Steam has nothing under number {}.": "Steam 上没有编号为 {} 的内容。",
  "Steam is not installed on this device.": "此设备上未安装 Steam。",
@@ -2778,7 +2781,6 @@
  "{n} review": [
   "{n} 篇评测"
  ],
- "Could not start Steam: {}": "无法启动 Steam：{}",
  "Opened in Steam": "已在 Steam 中打开",
  "Starting Steam…": "正在启动 Steam…",
  "{} checks what it downloads": "{} 会检查它下载的内容",

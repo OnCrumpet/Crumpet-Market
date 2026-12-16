@@ -526,6 +526,7 @@
  "Nothing featured for this device yet": "このデバイス向けのおすすめはまだありません",
  "Nothing for adults is shown anywhere, not even covered, and none of it can be opened.": "成人向けのものは、隠した状態でもどこにも表示されず、開くこともできません。",
  "Nothing for this TV yet. Press Up to search.": "このテレビ向けのものはまだありません。上を押して検索できます。",
+ "Nothing on this computer opens links of this kind.": "このコンピューターには、この種類のリンクを開けるものがありません。",
  "Nothing was changed: the password prompt was closed or refused.": "何も変更されませんでした。パスワードの入力画面が閉じられたか、拒否されました。",
  "Nothing was found at {}": "{} には何も見つかりませんでした",
  "Nothing was installed: the password prompt was closed or refused.": "何もインストールされませんでした。パスワードの入力画面が閉じられたか、拒否されました。",
@@ -826,6 +827,8 @@
  "Steam approved the sign-in but did not give what is needed to read your library.": "Steam はサインインを承認しましたが、ライブラリの読み取りに必要なものを渡しませんでした。",
  "Steam asks whether to uninstall {}": "Steam が {} をアンインストールするか確認しています",
  "Steam could not be reached to read your library.": "ライブラリを読み取るために Steam に接続できませんでした。",
+ "Steam could not be started from here: it is not installed as a program or as a Flatpak, and nothing on this computer opens Steam links. Install Steam, or start it yourself and find the game there.": "ここから Steam を起動できませんでした。Steam がプログラムとしても Flatpak としてもインストールされておらず、このコンピューターには Steam のリンクを開けるものがありません。Steam をインストールするか、自分で Steam を起動してそこでゲームを探してください。",
+ "Steam could not be started from here: it stopped straight away. Start Steam yourself, then try again.": "ここから Steam を起動できませんでした。すぐに終了してしまいました。自分で Steam を起動してから、もう一度お試しください。",
  "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away.": "Steam は Crumpet Market にアカウントのキーを渡します。Crumpet Market はそれを一度だけ使って持っているものを読み取り、その後破棄します。",
  "Steam has nothing under number {}.": "Steam には番号 {} のものがありません。",
  "Steam is not installed on this device.": "このデバイスには Steam がインストールされていません。",
@@ -2778,7 +2781,6 @@
  "{n} review": [
   "レビュー {n} 件"
  ],
- "Could not start Steam: {}": "Steam を起動できませんでした：{}",
  "Opened in Steam": "Steam で開きました",
  "Starting Steam…": "Steam を起動しています…",
  "{} checks what it downloads": "{} がダウンロードを確認します",
