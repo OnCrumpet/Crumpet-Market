@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/social-preview.png" width="880" alt="Banner: Crumpet Market, one store for all your software, wherever it comes from, beside its Discover page">
+  <img src="docs/social-preview.png" width="880" alt="Banner: Crumpet Market, the app store for every app store, beside its Discover page">
 </p>
 
 <h1 align="center">
@@ -20,8 +20,8 @@ and no tracking. (Formerly Crumpet Store, and before that Bilby.)
 </p>
 
 <p align="center">
-  <a href="https://github.com/OnCrumpet/Crumpet-Store/releases/latest"><img src="https://img.shields.io/github/v/release/OnCrumpet/Crumpet-Store?label=release" alt="Latest release"></a>
-  <a href="https://github.com/OnCrumpet/Crumpet-Store/actions/workflows/ci.yml"><img src="https://github.com/OnCrumpet/Crumpet-Store/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/OnCrumpet/Crumpet-Market/releases/latest"><img src="https://img.shields.io/github/v/release/OnCrumpet/Crumpet-Market?label=release" alt="Latest release"></a>
+  <a href="https://github.com/OnCrumpet/Crumpet-Market/actions/workflows/ci.yml"><img src="https://github.com/OnCrumpet/Crumpet-Market/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--only-blue" alt="Licence: GPL-3.0-only"></a>
 </p>
 
