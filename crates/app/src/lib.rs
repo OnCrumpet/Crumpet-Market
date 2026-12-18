@@ -293,6 +293,9 @@ pub struct App {
     /// What the open page needs first, being installed from that page (Steam, for a
     /// Steam game): its id, and the page's.
     helper_install: Mutex<Option<(String, String)>>,
+    /// Flatpaks that Flatpak has been asked to remove and is still removing (their
+    /// app ids): not offered to open or to uninstall meanwhile, though still on disk.
+    leaving: Mutex<HashSet<String>>,
     /// The app pages left by opening another from them, the last on top: Back goes
     /// to it, not out of the pages altogether.
     page_back: Mutex<Vec<String>>,
@@ -815,11 +818,6 @@ impl App {
 }
 
 pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
-    // The window says which app it belongs to, by the name of the store's own menu
-    // entry: the desktop then gives it Crumpet Market's icon (in the title bar, the task bar
-    // and the window switcher) where it would otherwise show a stand-in.
-    #[cfg(target_os = "linux")]
-    let _ = slint::set_xdg_app_id(crumpet_fetch_install::install::SELF_ID);
     // An AppImage says where its file is. A demo, a preview of another device or a
     // screenshot run is not a real start and adds nothing to the app menu.
     let real = !options.demo && options.platform.is_none() && options.screenshot.is_none();
@@ -863,6 +861,16 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     let (ui, app) = build(&options)?;
+    // The window says which app it belongs to, by the name of the store's own menu
+    // entry: the desktop then gives it Crumpet Market's icon (in the title bar, the task bar
+    // and the window switcher) where it would otherwise show a stand-in. (Said once
+    // the interface is made and before its window is shown: said first of all, as it
+    // was, there was nothing yet to say it to, it failed without a word, and a
+    // Wayland desktop showed the stand-in.)
+    #[cfg(target_os = "linux")]
+    if let Err(e) = slint::set_xdg_app_id(crumpet_fetch_install::install::SELF_ID) {
+        eprintln!("crumpet-market: the window could not be given its app id: {e}");
+    }
     #[cfg(not(target_os = "android"))]
     translate_remote_keys(&ui, &app);
     if let Some(listener) = later_starts {

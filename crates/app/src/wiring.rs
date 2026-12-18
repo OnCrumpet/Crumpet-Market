@@ -226,6 +226,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         install_started: Mutex::new(None),
         installing: Mutex::new(None),
         helper_install: Mutex::new(None),
+        leaving: Mutex::new(std::collections::HashSet::new()),
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
@@ -434,6 +435,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let theme = options.theme.clone().unwrap_or_else(|| app.state().settings.theme);
     ui.global::<Theme>().set_mode(if shell == Shell::Tv { 2 } else { theme_mode(&theme) });
     ui.global::<Theme>().set_mono(crate::drawing::monospace().into());
+    // What Steam says as it is started is kept among the logs, for when it does not
+    // come up (on the device itself: a made-up one starts nothing).
+    if app.real_device && !options.demo {
+        let out = crate::device::logs_folder(&app.dirs).join("steam-start.out"); // (not shown)
+        install::steam_link::keep_start_output(out);
+    }
     app.refresh(&ui);
     // A sign-in read from the settings file moves into the keyring now, not at some
     // later save: what Settings says of where sign-ins are kept is then true.

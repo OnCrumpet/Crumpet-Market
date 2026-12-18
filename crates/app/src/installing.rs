@@ -106,17 +106,18 @@ impl App {
         );
     }
 
-    /// Is Steam missing from this device? On Linux, by what could start it (its own
-    /// program, its Flatpak): a Steam installed and never started has no library of
-    /// games yet, and a folder of Steam's name with no Steam to start (Proton's) did
-    /// not mean there was one. Elsewhere, and for a made-up device, by its library.
+    /// Is Steam missing from this device? By what could start it (its own program, its
+    /// Flatpak: `steam::installed_here`), on the device itself: a Steam installed and
+    /// never started has no library of games yet, and a folder of Steam's name with no
+    /// Steam to start (Proton's) did not mean there was one. For a made-up device, and
+    /// a test's, by its library.
     pub(crate) fn lacks_steam(&self) -> bool {
         let os = self.platform.read().unwrap().os;
         if let Some(libraries) = &self.steam_libraries {
             return libraries.is_empty();
         }
-        if os == Os::Linux && self.real_device {
-            return !install::steam_link::installed();
+        if self.real_device {
+            return !crumpet_fetch::source::steam::installed_here(os);
         }
         crumpet_fetch::source::steam::default_libraries(os).is_empty()
     }
@@ -685,6 +686,12 @@ impl App {
                 }
                 Ok(outcome)
                 });
+                // Steam was started and did not come up: what it said goes into this
+                // log ("See the log" on the page), and into a file among Market's own.
+                let mut lines = lines;
+                if result.is_err() && work_option.asset.url.starts_with("steam://") {
+                    lines.extend(app.keep_steam_start());
+                }
                 app.keep_install_log(&log_id, &log_title, &lines);
                 result
             },
@@ -703,6 +710,8 @@ impl App {
                 // What a page needed first, installed from that page: done, and that
                 // page, still open, offers now what it waited for.
                 let finished = details.summary.id.to_string();
+                // (Installed again: no longer on its way out.)
+                app.leaving.lock().unwrap().remove(&details.summary.id.key.to_lowercase());
                 let helper_done = {
                     let mut helper = app.helper_install.lock().unwrap();
                     let this = helper.as_ref().is_some_and(|(id, _)| id.eq_ignore_ascii_case(&finished));
@@ -1130,7 +1139,7 @@ impl App {
 impl App {
     /// Where the notes of an app's last install are kept: one small file each, with
     /// the pictures and other things that can be fetched again.
-    fn install_log_path(&self, id: &AppId) -> std::path::PathBuf {
+    pub(crate) fn install_log_path(&self, id: &AppId) -> std::path::PathBuf {
         self.dirs.cache.join("logs").join(format!("{}.log", crumpet_fetch::icons::app_key(id)))
     }
 

@@ -210,6 +210,10 @@ impl App {
         }
         // A Flatpak is run by Flatpak, whoever installed it.
         if let Some(app_id) = id.strip_prefix("flathub:") {
+            // (Being removed: still on disk for a moment, and not to be started.)
+            if self.leaving.lock().unwrap().contains(&app_id.to_lowercase()) {
+                return None;
+            }
             // (An add-on from Flathub has nothing to start: no Open for it.)
             return crumpet_fetch::source::flathub::can_be_started(&self.dirs.flatpak_roots, app_id)
                 .then(|| self.dirs.flatpak.clone());
@@ -478,7 +482,10 @@ impl App {
         }
         let Some(app) = AppId::parse(&id) else { return false };
         match app.source {
-            SourceKind::Flathub => crumpet_fetch::source::flathub::is_installed(&self.dirs.flatpak_roots, &app.key),
+            SourceKind::Flathub => {
+                !self.leaving.lock().unwrap().contains(&app.key.to_lowercase())
+                    && crumpet_fetch::source::flathub::is_installed(&self.dirs.flatpak_roots, &app.key)
+            }
             SourceKind::Steam => {
                 self.elsewhere.read().unwrap().apps.iter().any(|(known, _)| known.eq_ignore_ascii_case(&id))
             }
@@ -487,6 +494,39 @@ impl App {
                     && install::removal(&app, &self.platform.read().unwrap()).is_some()
             }
         }
+    }
+
+    /// Flatpak has been asked to remove `app_id` and does so by itself, after this
+    /// returns: until it is gone the app is still on disk, and a page that looked now
+    /// would offer to open it and to uninstall it again. So it is not offered
+    /// meanwhile, and when it is gone the page that is open on it is shown again, as
+    /// it is then. [Watched for ten minutes at most; the wait is not made in a test.]
+    pub(crate) fn flatpak_leaving(self: &Arc<Self>, app_id: &str) {
+        self.leaving.lock().unwrap().insert(app_id.to_lowercase());
+        if self.inline {
+            return;
+        }
+        let (weak, roots, key) = (self.ui.clone(), self.dirs.flatpak_roots.clone(), app_id.to_string());
+        let app = self.clone();
+        std::thread::spawn(move || {
+            let began = std::time::Instant::now();
+            while crumpet_fetch::source::flathub::is_installed(&roots, &key)
+                && began.elapsed() < std::time::Duration::from_secs(600)
+            {
+                std::thread::sleep(std::time::Duration::from_secs(1));
+            }
+            let _ = slint::invoke_from_event_loop(move || {
+                app.leaving.lock().unwrap().remove(&key.to_lowercase());
+                let Some(ui) = weak.upgrade() else { return };
+                let store = ui.global::<Store>();
+                let page = format!("flathub:{key}"); // (not shown)
+                app.scan_installed(&ui);
+                if store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&page) {
+                    app.open_again(&ui, &page);
+                }
+                app.refresh(&ui);
+            });
+        });
     }
 
     /// Take an app off the device that the store did not put there. Flatpak and Steam
@@ -507,6 +547,7 @@ impl App {
                 let args = ["uninstall", "--noninteractive", "--assumeyes", app_id.key.as_str()].map(String::from);
                 match (self.runner)(&self.dirs.flatpak, &args) {
                     Ok(()) => {
+                        self.flatpak_leaving(&app_id.key);
                         forget(self);
                         if shown.id == id {
                             store.set_installed_version(SharedString::new());
@@ -1940,7 +1981,10 @@ impl App {
         if let Some(app_id) = id.strip_prefix("flathub:").or(bundled) {
             let args = ["uninstall", "--noninteractive", "--assumeyes", app_id].map(String::from);
             message = match (self.runner)(&self.dirs.flatpak, &args) {
-                Ok(()) => format!("Uninstalling {}…", entry.name),
+                Ok(()) => {
+                    self.flatpak_leaving(app_id);
+                    format!("Uninstalling {}…", entry.name)
+                }
                 Err(_) => {
                     format!("{} removed from your library. Flatpak could not be started to uninstall it.", entry.name)
                 }
@@ -1953,6 +1997,11 @@ impl App {
             // last install went is no longer what the page is about.
             store.set_in_library(false);
             store.set_install_log(SharedString::new());
+        }
+        // (And the log of the install that is now undone: kept, it kept the page's
+        // Manage tab there with nothing in it but that.)
+        if let Some(app_id) = AppId::parse(id) {
+            let _ = std::fs::remove_file(self.install_log_path(&app_id));
         }
         self.refresh(ui);
         self.toast(ui, &message, false);
