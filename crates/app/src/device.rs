@@ -410,12 +410,10 @@ impl App {
                     // Said to have worked, and something is still waiting: said so, not
                     // "up to date" over a list that has not changed.
                     Ok(()) if left > 0 => {
-                        let said = format!(
-                            "{} could not be installed. The log shows what the updater said.",
-                            plural(left, "update")
-                        );
+                        // (One line; the log, which opens with it, has what the updater said.)
+                        let said = format!("{} could not be installed.", plural(left, "update"));
                         app.toast(ui, &said, true);
-                        app.show_update_failed(ui, &crumpet_fetch::told::Told::new(said.clone()));
+                        app.show_update_failed(ui, &crumpet_fetch::told::Told::new(said.clone()).with_log());
                     }
                     Ok(()) if restart => app.toast(ui, "Updates installed. Restart this device to finish.", false),
                     // (The firmware, or the system's own, is still to do: not "up to date".)

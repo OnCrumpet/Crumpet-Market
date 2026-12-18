@@ -566,14 +566,14 @@ impl App {
                         self.refresh(ui);
                         self.toast(ui, &format!("Uninstalling {name}…"), false);
                     }
-                    Err(e) => self.toast(ui, &format!("{name} could not be uninstalled: {e}"), true),
+                    Err(e) => self.toast(ui, &crate::problems::not_uninstalled(&e, &name), true),
                 }
             }
             SourceKind::Steam => {
                 // Steam removes its own games, and asks first.
                 match (self.opener)(std::path::Path::new(&format!("steam://uninstall/{}", app_id.key))) {
                     Ok(()) => self.toast(ui, &format!("Steam asks whether to uninstall {name}"), false),
-                    Err(e) => self.toast(ui, &format!("{name} could not be uninstalled: {e}"), true),
+                    Err(e) => self.toast(ui, &crate::problems::not_uninstalled(&e, &name), true),
                 }
             }
             _ => self.uninstall_with_system(ui, &app_id, &name),
@@ -622,7 +622,7 @@ impl App {
                         app.toast(ui, &format!("{name} uninstalled"), false);
                     }
                     Err(Error::Cancelled) => app.toast(ui, &format!("{name} was not uninstalled"), false),
-                    Err(e) => app.toast(ui, &format!("{name} could not be uninstalled: {e}"), true),
+                    Err(e) => app.toast(ui, &crate::problems::not_uninstalled(&e, &name), true),
                 }
                 app.scan_installed(ui);
                 app.refresh(ui);
