@@ -83,7 +83,12 @@ impl App {
     /// at a time with GOG's other keys, as they are swapped (see `gog_working_key`).
     pub(crate) fn gog_saves_key(&self, client: &Client) -> crumpet_fetch::Result<Cloud> {
         let _one_at_a_time = self.gog_renewing.lock().unwrap_or_else(|e| e.into_inner());
-        let signed_out = || Error::Unsupported("Sign in to GOG in Settings to keep your saves in GOG's cloud.".into());
+        let signed_out = || {
+            use crumpet_fetch::told::{Account, Action, Told};
+            Error::from(
+                Told::new("Sign in to GOG to keep your saves in GOG's cloud.").action(Action::SignIn(Account::Gog)),
+            )
+        };
         let lasting = self.keeper.take(crumpet_fetch_accounts::secrets::GOG).ok_or_else(signed_out)?;
         let (access, user) = gog_saves::game_key(self.catalog().http().as_ref(), client, &lasting)?;
         Ok(Cloud { access, user, client: client.clone() })

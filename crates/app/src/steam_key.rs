@@ -131,7 +131,7 @@ impl App {
                             "none" => (2, ""),
                             "needs-authenticator" => (5, "Steam makes a key only for accounts that use Steam Guard in the Steam app on a phone. Your hours are still brought up to date each day while Steam keeps you signed in here."),
                             "not-allowed" => (5, "Steam does not make a key for this account: it asks for a confirmed email address and some money spent on Steam. Your hours are still brought up to date each day while Steam keeps you signed in here."),
-                            "signed-out" => (5, "Steam's page asked for a sign-in. Sign in to Steam again, then try once more."),
+                            "signed-out" => (5, "Sign in to Steam again, then try once more."),
                             "refused" => (5, "Steam did not make a key. Try again later."),
                             "no-answer" if task == "steam-key-make" => (5, "It was not approved in time. Try again when you have your phone at hand."),
                             "closed" => (0, ""),

@@ -284,7 +284,7 @@ impl App {
         // louder, since nothing is lost but how fresh the hours are.
         let stale = steam.is_some() && self.steam_refreshed().is_some_and(|(_, outcome)| outcome == "nobody");
         store.set_steam_note(if stale {
-            l("Steam no longer knows this device's sign-in, so your hours are as of the last one. Sign in again to bring them up to date.")
+            l("Sign in to Steam again to update your hours.")
         } else {
             SharedString::new()
         });
@@ -1044,7 +1044,7 @@ impl App {
             }
             Change::PinForInstalls(on) => {
                 if on && self.state().settings.pin_hash.is_empty() {
-                    self.toast(ui, "Set a PIN first", true);
+                    self.toast(ui, "Set a PIN first.", true);
                 } else {
                     self.update_state(ui, |state| state.settings.pin_for_installs = on);
                 }

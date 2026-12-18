@@ -246,7 +246,7 @@ impl App {
         // Handing over to a store that is not on this device would hand over to
         // nothing: the person is taken to the page that installs that store instead.
         if action == Some(Action::OpenStore) && store.get_app().id.starts_with("steam:") && self.lacks_steam() {
-            self.toast(ui, "Steam is not installed on this device. Install it first.", true);
+            self.toast(ui, "Install Steam first.", true);
             // Where this device can get Steam from, its page is opened.
             let needed = store.get_helper_id().to_string();
             if !needed.is_empty() {
@@ -292,7 +292,7 @@ impl App {
     /// to click through, FUSE put in first) are left for their own page.
     pub fn install_favourites(self: &Arc<Self>, ui: &AppWindow) {
         if self.needs_pin_to_install("install:favourites") {
-            return self.toast(ui, "A PIN is needed to install apps on this device: install each from its page.", true);
+            return self.toast(ui, "Install each app from its page: this device asks for the PIN each time.", true);
         }
         let state = self.state();
         let wanted: Vec<(AppId, String, bool)> = state

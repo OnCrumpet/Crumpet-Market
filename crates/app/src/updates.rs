@@ -553,7 +553,7 @@ impl App {
         // Letting an app install with nobody asked is what the PIN is for, here as in
         // Settings: with one set, "always" is chosen there, PIN in hand.
         if auto == Some(true) && !self.state().settings.pin_hash.is_empty() && !self.state().settings.auto_update {
-            return self.toast(ui, "A PIN guards this device: switch automatic updates on in Settings first.", true);
+            return self.toast(ui, "Switch on automatic updates in Settings first.", true);
         }
         let mut known = false;
         self.update_state(ui, |state| known = state.set_auto_update(&id, auto));

@@ -193,7 +193,6 @@ impl App {
 
     #[cfg(target_os = "linux")]
     fn start_galaxy(self: &Arc<Self>) -> crumpet_fetch::Result<()> {
-        use crumpet_fetch::error::Error;
         use std::sync::atomic::Ordering;
         // One start at a time; a game that comes while one is under way is served by it.
         let finishing = {
@@ -218,7 +217,7 @@ impl App {
         // Every game it was for ended, or the person signed out, while it started.
         if galaxy.games.is_empty() || self.gog_generation.load(Ordering::SeqCst) != generation {
             running.stop();
-            return Err(Error::Unsupported("Sign in to GOG in Settings.".into()));
+            return Err(sign_in_first());
         }
         galaxy.running = Some(running);
         galaxy.given = Some(given);
@@ -245,7 +244,7 @@ impl App {
         // The working key first: having it may swap the lasting key for a new one,
         // and Comet must be given the one that works now.
         let access = self.gog_working_key(std::time::Duration::from_secs(30 * 60), false)?;
-        let signed_out = || Error::Unsupported("Sign in to GOG in Settings.".into());
+        let signed_out = sign_in_first;
         let lasting = self.keeper.take(crumpet_fetch_accounts::secrets::GOG).ok_or_else(signed_out)?;
         let user = self.gog.read().unwrap().as_ref().map(|account| account.user.clone()).ok_or_else(signed_out)?;
         let known = self.galaxy().name.clone().filter(|(of, _)| *of == generation);
@@ -279,4 +278,11 @@ impl App {
     fn start_galaxy(self: &Arc<Self>) -> crumpet_fetch::Result<()> {
         Err(crumpet_fetch::error::Error::Unsupported("Comet is not made for this system.".into()))
     }
+}
+
+/// GOG is not signed in to, and what was asked for needs it.
+#[cfg(target_os = "linux")]
+fn sign_in_first() -> crumpet_fetch::error::Error {
+    use crumpet_fetch::told::{Account, Action, Told};
+    Told::new("Sign in to GOG first.").action(Action::SignIn(Account::Gog)).into()
 }
