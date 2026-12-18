@@ -2078,6 +2078,10 @@ msgctxt "TvShell"
 msgid "Last update"
 msgstr "آخر تحديث"
 
+msgctxt "SystemCard"
+msgid "Later"
+msgstr "لاحقًا"
+
 msgctxt "SettingsCards"
 msgid "Layout"
 msgstr "التخطيط"
@@ -3476,7 +3480,19 @@ msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "الإبلاغ إلى Internet Archive"
 
+msgctxt "SystemCard"
+msgid "Restart later"
+msgstr "إعادة التشغيل لاحقًا"
+
 msgctxt "SystemBody"
+msgid "Restart now"
+msgstr "إعادة التشغيل الآن"
+
+msgctxt "SystemCard"
+msgid "Restart now"
+msgstr "إعادة التشغيل الآن"
+
+msgctxt "SystemLogPanel"
 msgid "Restart now"
 msgstr "إعادة التشغيل الآن"
 
@@ -3491,6 +3507,18 @@ msgstr "أعد تشغيل هذا التلفاز لإكمال التحديث."
 msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "أعد تشغيل هذا الجهاز للإكمال: شيء تم تحديثه ما زال يعمل بإصداره القديم."
+
+msgctxt "SystemCard"
+msgid "Restart to finish updating"
+msgstr "أعد التشغيل لإكمال التحديث"
+
+msgctxt "SystemLogPanel"
+msgid "Restart to finish updating"
+msgstr "أعد التشغيل لإكمال التحديث"
+
+msgctxt "TvShell"
+msgid "Restart to finish updating"
+msgstr "أعد التشغيل لإكمال التحديث"
 
 msgctxt "DesktopShell"
 msgid "Results"

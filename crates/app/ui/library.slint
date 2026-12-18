@@ -179,6 +179,32 @@ export component SystemCard inherits Rectangle {
                 Button { text: @tr("System details"); primary: false; clicked => { Store.system-from = 3; Store.page = 4; } }
             }
         }
+        // Updated, and something of it is still running as it was (a new kernel):
+        // said here, where the update was started, with the button that finishes it.
+        // A message that is gone in four seconds was all there was.
+        if !compact && Store.system-restart && !Store.system-restart-later && Store.system-state != 1 && Store.system-state != 4 : HorizontalLayout {
+            spacing: 10px;
+            Text {
+                horizontal-stretch: 1;
+                text: @tr("Restart to finish updating");
+                color: Theme.warn;
+                font-size: Theme.text-body;
+                vertical-alignment: center;
+                wrap: word-wrap;
+            }
+            Button { primary: Store.system-state != 3; text: @tr("Restart now"); clicked => { Store.system-restart-now(); } }
+            Button { primary: false; text: @tr("Later"); accessible-label: @tr("Restart later"); clicked => { Store.system-restart-later = true; } }
+        }
+        // (On a phone the words have a line to themselves, the buttons the next.)
+        if compact && Store.system-restart && !Store.system-restart-later && Store.system-state != 1 && Store.system-state != 4 : VerticalLayout {
+            spacing: 8px;
+            Text { text: @tr("Restart to finish updating"); color: Theme.warn; font-size: Theme.text-body; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 10px;
+                Button { horizontal-stretch: 1; primary: Store.system-state != 3; text: @tr("Restart now"); clicked => { Store.system-restart-now(); } }
+                Button { horizontal-stretch: 1; primary: false; text: @tr("Later"); accessible-label: @tr("Restart later"); clicked => { Store.system-restart-later = true; } }
+            }
+        }
         // An update started from this page is seen to be going from this page.
         if Store.system-state == 4 : VerticalLayout {
             spacing: 6px;
@@ -400,120 +426,125 @@ component ActivityBox inherits Rectangle {
                 clear := Text { text: @tr("Clear finished"); color: Theme.accent; font-size: Theme.text-small; font-weight: 600; vertical-alignment: center; }
             }
         }
+        // (The system's own update is not said twice on this page: its card, just
+        // below, has its bar, its words and its log. The card at the foot of the
+        // side bar still has it, for every other page.)
         for row[i] in Store.activity : VerticalLayout {
-            spacing: 6px;
-            HorizontalLayout {
-                spacing: 10px;
-                VerticalLayout {
-                    horizontal-stretch: 1;
-                    spacing: 2px;
-                    Rectangle {
-                        height: name.preferred-height;
-                        accessible-role: button;
-                        accessible-label: @tr("Open {}", row.name);
-                        accessible-action-default => { Store.open(row.id); }
-                        Press {
-                            mouse-cursor: pointer;
-                            clicked => { Store.open(row.id); }
+            if row.kind != 1 || !Store.system-supported : VerticalLayout {
+                spacing: 6px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 2px;
+                        Rectangle {
+                            height: name.preferred-height;
+                            accessible-role: button;
+                            accessible-label: @tr("Open {}", row.name);
+                            accessible-action-default => { Store.open(row.id); }
+                            Press {
+                                mouse-cursor: pointer;
+                                clicked => { Store.open(row.id); }
+                            }
+                            name := Text { x: 0; width: parent.width; text: row.name; color: Theme.text; font-size: Theme.text-label; font-weight: 600; overflow: elide; }
                         }
-                        name := Text { x: 0; width: parent.width; text: row.name; color: Theme.text; font-size: Theme.text-label; font-weight: 600; overflow: elide; }
+                        Text {
+                            text: (row.state == 2 ? "✓  " : "") + row.status;
+                            color: row.state == 3 ? Theme.bad : row.state == 2 ? Theme.ok : Theme.text-dim;
+                            font-size: Theme.text-small;
+                            wrap: word-wrap;
+                        }
                     }
-                    Text {
-                        text: (row.state == 2 ? "✓  " : "") + row.status;
-                        color: row.state == 3 ? Theme.bad : row.state == 2 ? Theme.ok : Theme.text-dim;
-                        font-size: Theme.text-small;
-                        wrap: word-wrap;
-                    }
-                }
-                // The system's own update: what it is saying, as it says it.
-                if row.kind == 1 : VerticalLayout {
-                    alignment: center;
-                    Button {
-                        text: @tr("Show log");
-                        primary: false;
-                        font-size: Theme.text-small;
-                        accessible-label: @tr("Show the update log");
-                        clicked => { Store.system-log-open = true; }
-                    }
-                }
-                // Only the install under way can be stopped from here: it is the
-                // first of them, and there is one at a time.
-                if i == 0 && Store.activity-install : VerticalLayout {
-                    alignment: center;
-                    HorizontalLayout {
-                        spacing: 8px;
+                    // The system's own update: what it is saying, as it says it.
+                    if row.kind == 1 : VerticalLayout {
+                        alignment: center;
                         Button {
-                            text: @tr("Pause");
+                            text: @tr("Show log");
                             primary: false;
                             font-size: Theme.text-small;
-                            accessible-label: @tr("Pause downloading {}", row.name);
-                            clicked => { Store.pause-install(); }
-                        }
-                        Button {
-                            text: @tr("Stop");
-                            primary: false;
-                            font-size: Theme.text-small;
-                            accessible-label: @tr("Stop {}", row.name);
-                            clicked => { Store.cancel-install(); }
+                            accessible-label: @tr("Show the update log");
+                            clicked => { Store.system-log-open = true; }
                         }
                     }
-                }
-                // Paused partway: carried on from where it stopped, or let go.
-                if row.state == 4 : VerticalLayout {
-                    alignment: center;
-                    HorizontalLayout {
-                        spacing: 8px;
-                        Button {
-                            text: @tr("Resume");
-                            primary: true;
-                            font-size: Theme.text-small;
-                            accessible-label: @tr("Resume downloading {}", row.name);
-                            clicked => { Store.resume-install(row.id); }
-                        }
-                        Button {
-                            text: @tr("Cancel");
-                            primary: false;
-                            font-size: Theme.text-small;
-                            accessible-label: @tr("Cancel downloading {}", row.name);
-                            clicked => { Store.discard-paused(row.id); }
-                        }
-                    }
-                }
-                // A download: where it is once it is here, and off the list (or
-                // stopped, while it is still arriving).
-                if row.kind == 2 : VerticalLayout {
-                    alignment: center;
-                    HorizontalLayout {
-                        spacing: 8px;
-                        // Shared with others, or nothing of it sent to anyone: for this
-                        // one torrent.
-                        if row.sharing > 0 : VerticalLayout {
-                            alignment: center;
-                            Toggle {
-                                checked: row.sharing == 2;
-                                label: @tr("Share {} with others", row.name);
-                                toggled(on) => { Store.set-download-sharing(row.id, on); }
+                    // Only the install under way can be stopped from here: it is the
+                    // first of them, and there is one at a time.
+                    if i == 0 && Store.activity-install : VerticalLayout {
+                        alignment: center;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Button {
+                                text: @tr("Pause");
+                                primary: false;
+                                font-size: Theme.text-small;
+                                accessible-label: @tr("Pause downloading {}", row.name);
+                                clicked => { Store.pause-install(); }
+                            }
+                            Button {
+                                text: @tr("Stop");
+                                primary: false;
+                                font-size: Theme.text-small;
+                                accessible-label: @tr("Stop {}", row.name);
+                                clicked => { Store.cancel-install(); }
                             }
                         }
-                        if row.sharing > 0 : Text { text: row.sharing == 2 ? @tr("Shared") : @tr("Not shared"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
-                        if row.place != "" : Button {
-                            text: @tr("Show in folder");
-                            primary: false;
-                            font-size: Theme.text-small;
-                            accessible-label: @tr("Show {} in its folder", row.name);
-                            clicked => { Store.show-download-files(row.place); }
+                    }
+                    // Paused partway: carried on from where it stopped, or let go.
+                    if row.state == 4 : VerticalLayout {
+                        alignment: center;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Button {
+                                text: @tr("Resume");
+                                primary: true;
+                                font-size: Theme.text-small;
+                                accessible-label: @tr("Resume downloading {}", row.name);
+                                clicked => { Store.resume-install(row.id); }
+                            }
+                            Button {
+                                text: @tr("Cancel");
+                                primary: false;
+                                font-size: Theme.text-small;
+                                accessible-label: @tr("Cancel downloading {}", row.name);
+                                clicked => { Store.discard-paused(row.id); }
+                            }
                         }
-                        Button {
-                            text: row.place != "" ? @tr("Clear") : @tr("Stop");
-                            primary: false;
-                            font-size: Theme.text-small;
-                            accessible-label: row.place != "" ? @tr("Take {} off the list", row.name) : @tr("Stop downloading {}", row.name);
-                            clicked => { Store.forget-download(row.id); }
+                    }
+                    // A download: where it is once it is here, and off the list (or
+                    // stopped, while it is still arriving).
+                    if row.kind == 2 : VerticalLayout {
+                        alignment: center;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            // Shared with others, or nothing of it sent to anyone: for this
+                            // one torrent.
+                            if row.sharing > 0 : VerticalLayout {
+                                alignment: center;
+                                Toggle {
+                                    checked: row.sharing == 2;
+                                    label: @tr("Share {} with others", row.name);
+                                    toggled(on) => { Store.set-download-sharing(row.id, on); }
+                                }
+                            }
+                            if row.sharing > 0 : Text { text: row.sharing == 2 ? @tr("Shared") : @tr("Not shared"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
+                            if row.place != "" : Button {
+                                text: @tr("Show in folder");
+                                primary: false;
+                                font-size: Theme.text-small;
+                                accessible-label: @tr("Show {} in its folder", row.name);
+                                clicked => { Store.show-download-files(row.place); }
+                            }
+                            Button {
+                                text: row.place != "" ? @tr("Clear") : @tr("Stop");
+                                primary: false;
+                                font-size: Theme.text-small;
+                                accessible-label: row.place != "" ? @tr("Take {} off the list", row.name) : @tr("Stop downloading {}", row.name);
+                                clicked => { Store.forget-download(row.id); }
+                            }
                         }
                     }
                 }
+                if row.state == 0 && row.progress >= 0 : ProgressBar { value: row.progress; }
             }
-            if row.state == 0 && row.progress >= 0 : ProgressBar { value: row.progress; }
         }
     }
 }
@@ -546,7 +577,7 @@ export component LibraryBody inherits Rectangle {
             spacing: 12px;
             alignment: start;
             // What the store is doing right now, and how the last installs ended.
-            if Store.activity.length > 0 : ActivityBox { compact: root.compact; }
+            if Store.activity-listed > 0 : ActivityBox { compact: root.compact; }
             // The system itself comes first: it is the update that matters most.
             if Store.system-supported : SystemCard { compact: root.compact; }
             // Torrents Crumpet Market's own client is fetching, or has fetched.

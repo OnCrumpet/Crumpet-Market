@@ -2074,6 +2074,10 @@ msgctxt "TvShell"
 msgid "Last update"
 msgstr "Letzte Aktualisierung"
 
+msgctxt "SystemCard"
+msgid "Later"
+msgstr "Später"
+
 msgctxt "SettingsCards"
 msgid "Layout"
 msgstr "Ansicht"
@@ -3468,7 +3472,19 @@ msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "Dem Internet Archive melden"
 
+msgctxt "SystemCard"
+msgid "Restart later"
+msgstr "Später neu starten"
+
 msgctxt "SystemBody"
+msgid "Restart now"
+msgstr "Jetzt neu starten"
+
+msgctxt "SystemCard"
+msgid "Restart now"
+msgstr "Jetzt neu starten"
+
+msgctxt "SystemLogPanel"
 msgid "Restart now"
 msgstr "Jetzt neu starten"
 
@@ -3483,6 +3499,18 @@ msgstr "Starte diesen Fernseher neu, um das Update abzuschließen."
 msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "Starte dieses Gerät neu, um abzuschließen: Etwas, das aktualisiert wurde, läuft noch in der alten Version."
+
+msgctxt "SystemCard"
+msgid "Restart to finish updating"
+msgstr "Neu starten, um das Update abzuschließen"
+
+msgctxt "SystemLogPanel"
+msgid "Restart to finish updating"
+msgstr "Neu starten, um das Update abzuschließen"
+
+msgctxt "TvShell"
+msgid "Restart to finish updating"
+msgstr "Neu starten, um das Update abzuschließen"
 
 msgctxt "DesktopShell"
 msgid "Results"

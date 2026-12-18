@@ -2073,6 +2073,10 @@ msgctxt "TvShell"
 msgid "Last update"
 msgstr "마지막 업데이트"
 
+msgctxt "SystemCard"
+msgid "Later"
+msgstr "나중에"
+
 msgctxt "SettingsCards"
 msgid "Layout"
 msgstr "레이아웃"
@@ -3466,7 +3470,19 @@ msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "Internet Archive에 신고"
 
+msgctxt "SystemCard"
+msgid "Restart later"
+msgstr "나중에 다시 시작"
+
 msgctxt "SystemBody"
+msgid "Restart now"
+msgstr "지금 다시 시작"
+
+msgctxt "SystemCard"
+msgid "Restart now"
+msgstr "지금 다시 시작"
+
+msgctxt "SystemLogPanel"
 msgid "Restart now"
 msgstr "지금 다시 시작"
 
@@ -3481,6 +3497,18 @@ msgstr "업데이트를 마치려면 이 TV를 다시 시작하세요."
 msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "마치려면 이 기기를 다시 시작하세요. 업데이트된 항목 중 일부가 아직 이전 버전으로 실행 중입니다."
+
+msgctxt "SystemCard"
+msgid "Restart to finish updating"
+msgstr "다시 시작해 업데이트 완료"
+
+msgctxt "SystemLogPanel"
+msgid "Restart to finish updating"
+msgstr "다시 시작해 업데이트 완료"
+
+msgctxt "TvShell"
+msgid "Restart to finish updating"
+msgstr "다시 시작해 업데이트 완료"
 
 msgctxt "DesktopShell"
 msgid "Results"

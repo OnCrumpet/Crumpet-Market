@@ -71,7 +71,8 @@ fn a_failed_system_update_opens_its_log_and_keeps_all_of_it_in_a_file() {
         s.app.check_system(&s.ui, false);
         s.app.update_system(&s.ui);
         assert!(s.store().get_system_log_open(), "{shell:?}: open by itself");
-        assert_eq!(s.store().get_system_log_title(), "Updating the system");
+        // Its heading says how it ended, not that it is still going.
+        assert_eq!(s.store().get_system_log_title(), "The update stopped");
         let error = s.store().get_system_log_error();
         assert!(error.contains("pacman"), "{shell:?}: says what failed: {error}");
         let log = s.store().get_system_log();
@@ -116,7 +117,7 @@ fn firmware_has_its_own_logs_and_ten_of_each_are_kept() {
     std::fs::write(s.dirs.cache.join("logs").join("system-update-2026-10-01-120000.log"), "older").unwrap();
     s.app.check_system(&s.ui, false);
     s.app.update_firmware(&s.ui);
-    assert_eq!(s.store().get_system_log_title(), "Updating the firmware");
+    assert_eq!(s.store().get_system_log_title(), "Firmware updated");
     let file = std::path::PathBuf::from(s.store().get_system_log_file().to_string());
     assert!(file.file_name().unwrap().to_string_lossy().starts_with("firmware-update-"), "{file:?}");
     let named = |kind: &str| {

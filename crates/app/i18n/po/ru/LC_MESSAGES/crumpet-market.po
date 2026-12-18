@@ -2075,6 +2075,10 @@ msgctxt "TvShell"
 msgid "Last update"
 msgstr "Последнее обновление"
 
+msgctxt "SystemCard"
+msgid "Later"
+msgstr "Позже"
+
 msgctxt "SettingsCards"
 msgid "Layout"
 msgstr "Интерфейс"
@@ -3470,7 +3474,19 @@ msgctxt "UploadsNotice"
 msgid "Report to the Internet Archive"
 msgstr "Сообщить в Internet Archive"
 
+msgctxt "SystemCard"
+msgid "Restart later"
+msgstr "Перезагрузить позже"
+
 msgctxt "SystemBody"
+msgid "Restart now"
+msgstr "Перезагрузить сейчас"
+
+msgctxt "SystemCard"
+msgid "Restart now"
+msgstr "Перезагрузить сейчас"
+
+msgctxt "SystemLogPanel"
 msgid "Restart now"
 msgstr "Перезагрузить сейчас"
 
@@ -3485,6 +3501,18 @@ msgstr "Перезагрузите телевизор, чтобы заверши
 msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "Перезагрузите устройство, чтобы завершить: что-то из обновлённого всё ещё работает в старой версии."
+
+msgctxt "SystemCard"
+msgid "Restart to finish updating"
+msgstr "Перезагрузите, чтобы завершить обновление"
+
+msgctxt "SystemLogPanel"
+msgid "Restart to finish updating"
+msgstr "Перезагрузите, чтобы завершить обновление"
+
+msgctxt "TvShell"
+msgid "Restart to finish updating"
+msgstr "Перезагрузите, чтобы завершить обновление"
 
 msgctxt "DesktopShell"
 msgid "Results"
