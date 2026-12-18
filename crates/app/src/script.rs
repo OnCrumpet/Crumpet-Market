@@ -301,7 +301,7 @@ pub(crate) fn screenshot_after_script(
                             }
                             "loading" => store.set_details_loading(true),
                             "error" => store.set_details_error(GONE.into()),
-                            _ => eprintln!("unknown state \"{state}\""),
+                            _ => eprintln!("unknown state \"{state}\""), // (not shown)
                         }
                         app.show_glance(&store);
                     } else if other == "pause" {

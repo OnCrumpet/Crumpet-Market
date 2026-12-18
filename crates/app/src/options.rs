@@ -185,7 +185,7 @@ impl Options {
                         "desktop" => Shell::Desktop,
                         "mobile" => Shell::Mobile,
                         "tv" => Shell::Tv,
-                        other => return Err(format!("unknown interface \"{other}\" (desktop, mobile, tv)")),
+                        other => return Err(format!("unknown interface \"{other}\" (desktop, mobile, tv)")), // (not shown)
                     })
                 }
                 "--as" => {
@@ -197,7 +197,7 @@ impl Options {
                         None => (name.clone(), false),
                     };
                     let mut platform = Platform::preset(&preset)
-                        .ok_or_else(|| format!("unknown platform \"{name}\". Known: {}", PRESETS.join(", ")))?;
+                        .ok_or_else(|| format!("unknown platform \"{name}\". Known: {}", PRESETS.join(", ")))?; // (not shown)
                     if let Some(linux) = platform.linux.as_mut().filter(|_| windows) {
                         linux.windows = true;
                     }
@@ -214,8 +214,8 @@ impl Options {
                         "system" => 4,
                         other => {
                             return Err(format!(
-                                "unknown page \"{other}\" (discover, search, library, settings, system)"
-                            ))
+                                "unknown page \"{other}\" (discover, search, library, settings, system)" // (not shown)
+                            ));
                         }
                     })
                 }
@@ -223,7 +223,8 @@ impl Options {
                 "--theme" => {
                     let v = value("--theme")?;
                     if !["system", "light", "dark"].contains(&v.as_str()) {
-                        return Err(format!("unknown theme \"{v}\" (system, light, dark)"));
+                        let said = format!("unknown theme \"{v}\" (system, light, dark)"); // (not shown)
+                        return Err(said);
                     }
                     o.theme = Some(v);
                 }
