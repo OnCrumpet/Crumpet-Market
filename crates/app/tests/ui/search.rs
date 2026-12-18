@@ -603,8 +603,11 @@ class made_up(object):
         s.store().get_toast()
     );
 
-    // A search now also asks the plugin.
+    // A search now also asks the plugin. What it finds is under the Torrents
+    // filter, not among everything.
     s.store().invoke_search("harbor".into());
+    assert!(!s.store().get_results().iter().any(|card| card.name == "Harbor Image 5"));
+    s.store().invoke_filter_results("torrent".into());
     let results: Vec<AppCard> = s.store().get_results().iter().collect();
     let found = results.iter().find(|card| card.name == "Harbor Image 5").expect("the plugin's result is listed");
     assert_eq!(found.id, "torrent:00000000000000000000000000000000000000bb");
@@ -685,6 +688,7 @@ fn qbittorrent_takes_torrents_searches_and_says_how_far_it_is() {
 
     // What the plugins installed in it find joins a search, under its site's name.
     s.store().invoke_search("harbor".into());
+    s.store().invoke_filter_results("torrent".into());
     let results: Vec<AppCard> = s.store().get_results().iter().collect();
     let found = results.iter().find(|card| card.name == "Harbor Charts 2").expect("found by qBittorrent");
     assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrent", "charts.example"));
@@ -721,6 +725,7 @@ fn prowlarr_or_jackett_is_asked_when_searching() {
     s.store().set_settings_section(1);
     let names = |s: &Session| -> Vec<String> {
         s.store().invoke_search("harbor".into());
+        s.store().invoke_filter_results("torrent".into());
         let results: Vec<AppCard> = s.store().get_results().iter().collect();
         let found = results.iter().filter(|card| card.source == "Torrent");
         found.map(|card| format!("{} ({})", card.name, card.author)).collect()
@@ -764,20 +769,31 @@ fn prowlarr_or_jackett_is_asked_when_searching() {
     assert!(names(&s).is_empty());
 }
 
-/// The Internet Archive is searched unless the person switches it off, and each
-/// result says whose word its tag is.
+/// The Internet Archive is searched only once the person switches that on; what
+/// it has is under the Torrents filter, never among everything, and each result
+/// says that it is somebody's upload which nobody checked.
 #[test]
-fn the_internet_archive_is_searched_and_says_whose_word_the_tag_is() {
+fn the_internet_archive_is_searched_only_when_asked_and_says_nobody_checked() {
     let s = start("linux-x64-arch", Shell::Desktop);
     let found = |s: &Session| -> Vec<(String, String)> {
         s.store().invoke_search("harbor almanac".into());
+        let of_archive = |card: &AppCard| card.author == "Internet Archive";
+        assert!(!s.store().get_results().iter().any(|card| of_archive(&card)), "none of it among everything");
+        s.store().invoke_filter_results("torrent".into());
         let results: Vec<AppCard> = s.store().get_results().iter().collect();
-        let archive = results.iter().filter(|card| card.author == "Internet Archive");
+        let archive = results.iter().filter(|card| of_archive(card));
         archive.map(|card| (card.name.to_string(), card.popularity.to_string())).collect()
     };
-    // From the start: only what its uploader tagged with a licence, said so.
-    assert!(s.store().get_archive_search() && !s.store().get_archive_unstated());
-    assert_eq!(found(&s), [("Harbor Almanac".to_string(), "Uploader-tagged free to share".to_string())]);
+    // From the start it is not asked at all.
+    assert!(!s.store().get_archive_search() && !s.store().get_archive_unstated());
+    assert!(found(&s).is_empty());
+    // Switched on: what its uploader marked with a licence, said to be unchecked.
+    s.store().invoke_set_archive_search(true, false);
+    if s.store().get_gate() != 0 {
+        s.store().invoke_gate_answer(true);
+    }
+    assert!(s.saved().settings.archive_on && s.store().get_archive_search());
+    assert_eq!(found(&s), [("Harbor Almanac".to_string(), "Someone's upload, not checked".to_string())]);
     // What its uploader stated no rights for, once the person switches it on, said
     // as which it is.
     s.store().invoke_set_archive_search(true, true);
@@ -788,7 +804,7 @@ fn the_internet_archive_is_searched_and_says_whose_word_the_tag_is() {
     assert_eq!(
         found(&s),
         [
-            ("Harbor Almanac".to_string(), "Uploader-tagged free to share".to_string()),
+            ("Harbor Almanac".to_string(), "Someone's upload, not checked".to_string()),
             ("Harbor Quest".to_string(), "Uploader stated no rights".to_string())
         ]
     );
@@ -797,7 +813,7 @@ fn the_internet_archive_is_searched_and_says_whose_word_the_tag_is() {
     let known = crumpet_fetch::torrent::remembered(id.strip_prefix("torrent:").unwrap()).unwrap();
     assert_eq!(
         crumpet_fetch::source::torrent::rights_note(&known),
-        "Its uploader tagged it as free to share (CC BY-SA 4.0). Nobody has checked that tag. It is held by the Internet Archive, not by Crumpet Market."
+        "Its uploader marked it “CC BY-SA 4.0”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market."
     );
     let silent = s.store().get_results().iter().find(|card| card.name == "Harbor Quest").unwrap().id;
     let silent = crumpet_fetch::torrent::remembered(silent.strip_prefix("torrent:").unwrap()).unwrap();
@@ -830,7 +846,7 @@ fn the_internet_archive_is_searched_and_says_whose_word_the_tag_is() {
     assert_eq!(found(&s).len(), 2);
     // Switched off, nothing is asked of it.
     s.store().invoke_set_archive_search(false, true);
-    assert!(s.saved().settings.archive_off && found(&s).is_empty());
+    assert!(!s.saved().settings.archive_on && found(&s).is_empty());
 }
 
 /// After a torrent has downloaded, a file in it that the store can install is
@@ -1249,6 +1265,7 @@ class made_up_kart(object):
     s.store().invoke_add_torrent_plugin(file.to_string_lossy().as_ref().into());
     s.store().invoke_gate_answer(true);
     s.store().invoke_search("quay kart".into());
+    s.store().invoke_filter_results("torrent".into());
     let first = s.store().get_results().iter().find(|card| card.name.contains("Quay")).expect("found").id;
     s.app.open(&s.ui, &first);
     let names =

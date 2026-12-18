@@ -72,10 +72,6 @@ msgctxt "TvShell"
 msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
 msgstr "Рецепт запуска — это то, что, как выяснили другие, нужно этой программе для Windows, чтобы работать здесь. Тот, о котором достаточно людей с системой вроде вашей говорят, что он работает, применяется без вопросов; любой другой можно выбрать самому."
 
-msgctxt "SettingsWords"
-msgid "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Market marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share."
-msgstr "Поиск охватывает и программы, которые Internet Archive раздаёт через торренты, если загрузивший пометил их лицензией на распространение. Crumpet Market помечает каждую как «Помечено загрузившим как свободное для распространения»: эту пометку никто не проверяет, и часть этого загрузившему не принадлежит."
-
 msgctxt "ReviewForm"
 msgid "A short title"
 msgstr "Короткий заголовок"
@@ -2810,6 +2806,10 @@ msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "Другие устройства"
 
+msgctxt "SettingsWords"
+msgid "Other people's uploads on the Internet Archive. Not checked by Crumpet Market."
+msgstr "То, что другие люди загрузили в Internet Archive. Crumpet Market это не проверял."
+
 msgctxt "FactsPanel"
 msgid "Other places know more than one thing by this name."
 msgstr "Другие сайты знают под этим названием больше одного."
@@ -2891,8 +2891,8 @@ msgid "Paste a key"
 msgstr "Вставьте ключ"
 
 msgctxt "SettingsWords"
-msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
-msgstr "Вставьте magnet-ссылку или адрес торрент-файла в поле поиска, и у торрента будет своя страница. Своих торрент-сайтов в Crumpet Market нет: поиск находит торренты, которые авторы публикуют для своих программ, торренты Internet Archive (ниже, пока вы их не отключите) и то, что вы добавите здесь. В семейном режиме он находит только торренты авторов."
+msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own."
+msgstr "Вставьте magnet-ссылку или адрес торрент-файла в поле поиска, и у торрента будет своя страница. Своих торрент-сайтов в Crumpet Market нет: поиск находит торренты, которые авторы публикуют для своих программ и то, что вы добавите здесь. В семейном режиме он находит только торренты авторов."
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"
