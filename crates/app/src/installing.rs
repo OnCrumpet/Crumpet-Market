@@ -438,6 +438,7 @@ impl App {
         // are left as they are.
         let on_page = store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
         if on_page || !queued {
+            self.show_problem(&store, None);
             store.set_install_index(index);
             store.set_install_state(1);
             store.set_install_message(SharedString::new());
@@ -956,7 +957,11 @@ impl App {
                             app.toast(ui, &format!("Update failed: {e}"), true);
                         } else {
                             store.set_install_state(3);
-                            store.set_install_message(l(e.to_string()));
+                            // In its parts: the line, the reason, and what would put
+                            // it right (see `problems`).
+                            let told = e.told(store.get_app().name.as_str());
+                            store.set_install_message(l(told.summary.as_str()));
+                            app.show_problem(&store, Some(told));
                             // First among what is worth knowing of it now.
                             app.show_glance(&store);
                         }

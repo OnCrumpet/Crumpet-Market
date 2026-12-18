@@ -316,7 +316,13 @@ impl App {
         }
         // The last install of it stopped short.
         if store.get_install_state() == 3 {
-            said.push((3, -2, tr("The install stopped"), tr("It did not finish"), store.get_install_message().into()));
+            // (The line, and under it the reason where Fetch gave one.)
+            let problem = store.get_install_problem();
+            let whole = match problem.detail.is_empty() {
+                true => store.get_install_message().to_string(),
+                false => format!("{} {}", store.get_install_message(), problem.detail),
+            };
+            said.push((3, -2, tr("The install stopped"), tr("It did not finish"), whole));
         }
         let runs = store.get_runs().to_string();
         if !runs.is_empty() {

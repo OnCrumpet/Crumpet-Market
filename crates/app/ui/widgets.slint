@@ -2,7 +2,7 @@
 // field, progress and the marks that say something is happening or done.
 
 import { Theme } from "theme.slint";
-import { Store, SafetyFact, SafetyPermission } from "types.slint";
+import { Store, SafetyFact, SafetyPermission, Problem } from "types.slint";
 
 export component AppIcon inherits Rectangle {
     in property <string> initials;
@@ -557,6 +557,45 @@ export component Callout inherits Rectangle {
         font-size: root.font-size;
         wrap: word-wrap;
         vertical-alignment: center;
+    }
+}
+
+// Something that did not work, the same wherever it is said: one short line, the
+// button that would put it right, and "More info" for the reason, which opens in
+// place. (The long sentences that had to say all three were cut off beside a
+// button, or gone with a message after seven seconds.)
+export component ProblemLine inherits VerticalLayout {
+    in property <Problem> problem;
+    property <bool> more;
+    callback act();
+    spacing: 8px;
+    Text {
+        text: root.problem.summary;
+        color: Theme.bad;
+        font-size: Theme.text-body;
+        wrap: word-wrap;
+        accessible-role: AccessibleRole.text;
+    }
+    if root.problem.action-label != "" || root.problem.detail != "" : HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        if root.problem.action-label != "" : Button {
+            primary: true;
+            text: root.problem.action-label;
+            clicked => { root.act(); }
+        }
+        if root.problem.detail != "" : Button {
+            primary: false;
+            text: root.more ? @tr("Less info") : @tr("More info");
+            clicked => { root.more = !root.more; }
+        }
+    }
+    if root.more && root.problem.detail != "" : Text {
+        text: root.problem.detail;
+        color: Theme.text-dim;
+        font-size: Theme.text-small;
+        wrap: word-wrap;
+        accessible-role: AccessibleRole.text;
     }
 }
 

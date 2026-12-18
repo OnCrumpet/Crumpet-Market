@@ -273,6 +273,47 @@ fn a_tile_opens_its_page_and_the_page_installs() {
     assert_eq!(s.saved().shared.library[0].id, "github:kestrel-sh/kestrel");
 }
 
+/// An install that failed is told in its parts on every layout: one short line by
+/// the button, the reason for whoever asks ("More info" on a desk and a phone, the
+/// Safety card on a TV), and a log. The tool's own words are never the line.
+#[test]
+#[cfg(unix)]
+fn a_failed_install_says_a_short_line_and_keeps_the_reason_for_whoever_asks() {
+    use std::os::unix::fs::PermissionsExt;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        // pacman, through the password prompt, ends with an error and says why.
+        std::fs::write(&s.dirs.elevate, "#!/bin/sh\necho 'error: target not found: swiftkernel' >&2\nexit 1\n")
+            .unwrap();
+        std::fs::set_permissions(&s.dirs.elevate, std::fs::Permissions::from_mode(0o755)).unwrap();
+        s.app.open(&s.ui, "pacman:swiftkernel");
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_install_state(), 3, "{shell:?}");
+        let problem = s.store().get_install_problem();
+        assert_eq!(problem.summary, "swiftkernel could not be installed.", "{shell:?}");
+        assert_eq!(problem.detail, "pacman said: error: target not found: swiftkernel", "{shell:?}");
+        // "Try again" is the page's own main button: no second one beside the line.
+        assert!(problem.log && problem.action_label.is_empty(), "{shell:?}");
+        assert_eq!(s.store().get_install_message(), "swiftkernel could not be installed.");
+        if shell != Shell::Tv {
+            assert!(s.has("swiftkernel could not be installed."), "{shell:?}: the line is on the page");
+            assert!(!s.has(problem.detail.as_str()), "{shell:?}: the reason waits to be asked for");
+            s.click("More info");
+            assert!(s.has(problem.detail.as_str()), "{shell:?}: and opens in place");
+        }
+        // The list of everything known of it has both, on every layout.
+        let known: Vec<crumpet_market::Check> = s.store().get_glance_all().iter().collect();
+        let stopped =
+            known.iter().find(|check| check.title == "The install stopped").expect("said among what is known");
+        assert!(stopped.more.contains("could not be installed.") && stopped.more.contains("pacman said:"), "{shell:?}");
+        // Trying again clears it while the new try is under way or done.
+        std::fs::write(&s.dirs.elevate, "#!/bin/sh\nexit 0\n").unwrap();
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_install_state(), 2, "{shell:?}");
+        assert_eq!(s.store().get_install_problem().summary, "", "{shell:?}");
+    }
+}
+
 #[test]
 fn a_repository_package_installs_with_one_press() {
     let s = start("linux-x64-arch", Shell::Desktop);

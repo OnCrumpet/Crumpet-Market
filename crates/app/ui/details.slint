@@ -3,7 +3,7 @@
 
 import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { OriginMark, TagChips, TorrentChip } from "lists.slint";
 
@@ -2336,6 +2336,7 @@ export component DetailsBody inherits Rectangle {
         : root.waiting ? @tr("It starts when the download before it has finished.")
         : root.failed ? Store.install-message
         : root.main-off && Store.unavailable != "" ? Store.unavailable : "";
+    property <bool> problem-here: root.failed && !root.going && Store.details-error == "" && Store.install-problem.summary != "";
     property <color> band-colour: Theme.surface-2;
     // The artwork that fills the top of the page and fades into it: the store's own
     // wide picture (see `details::load_art`), else the first screenshot that is wide,
@@ -2654,7 +2655,14 @@ export component DetailsBody inherits Rectangle {
                                 font-size: Theme.text-small;
                                 wrap: word-wrap;
                             }
-                            if root.says-below && root.band-says != "" : Text {
+                            // An install that failed is told in its parts: the line,
+                            // the button that would put it right, and the reason for
+                            // whoever asks. (Everything else said here is one line.)
+                            if root.says-below && root.problem-here : ProblemLine {
+                                problem: Store.install-problem;
+                                act => { Store.problem-action(); }
+                            }
+                            if root.says-below && root.band-says != "" && !root.problem-here : Text {
                                 text: root.band-says;
                                 color: root.failed && !root.going ? Theme.bad : root.locked || Store.details-error != "" ? Theme.warn : Theme.text-dim;
                                 font-size: Theme.text-small;
