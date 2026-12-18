@@ -808,7 +808,20 @@ impl App {
                                         version.as_str().into()
                                     });
                                 }
-                                app.toast(ui, &format!("{} is installed", details.summary.name), false);
+                                // What is installed is looked at again: until then the
+                                // page knows no menu entry to open it by, and offered
+                                // "Reinstall" with no Open and no Uninstall (seen with
+                                // pacman's Steam, and with apt's VLC on a Debian).
+                                app.scan_installed(ui);
+                                // By the name its page has ("Steam"), not its package's
+                                // ("steam").
+                                let shown = store.get_app();
+                                let name = if on_page && !shown.name.is_empty() {
+                                    shown.name.to_string()
+                                } else {
+                                    asked_name.clone()
+                                };
+                                app.toast(ui, &format!("{name} is installed"), false);
                                 app.start_queued(ui);
                                 return app.update_next(ui);
                             }
