@@ -285,7 +285,7 @@ fn repeats_section(heading: &str, name: &str) -> bool {
     let name = name.trim().to_lowercase();
     let it = |rest: &str| rest == "it" || !name.is_empty() && rest == name;
     matches!(said.as_str(), "about" | "description" | "overview" | "introduction")
-        || said.strip_prefix("what is ").is_some_and(it)
+        || said.strip_prefix("what is ").is_some_and(it) // (not shown)
         || said.strip_prefix("what's ").is_some_and(it)
         || said.strip_prefix("about ").is_some_and(it)
         || !name.is_empty() && said == name
