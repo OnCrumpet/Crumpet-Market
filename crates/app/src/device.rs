@@ -666,6 +666,46 @@ impl UpdateLog {
 }
 
 impl App {
+    /// What Steam printed when it was last started and did not come up, less any
+    /// secret in an address: as lines for the install's log, and kept in a file of its
+    /// own among the logs (`steam-start-<date-time>.log`, the last ten). Nothing where
+    /// it printed nothing.
+    pub(crate) fn keep_steam_start(&self) -> Vec<String> {
+        use std::io::Write;
+        let folder = logs_folder(&self.dirs);
+        let raw = folder.join("steam-start.out"); // (not shown)
+        let said = std::fs::read_to_string(&raw).unwrap_or_default();
+        let _ = std::fs::remove_file(&raw);
+        let said: Vec<String> = said.lines().map(without_secrets).filter(|line| !line.trim().is_empty()).collect();
+        if said.is_empty() {
+            return Vec::new();
+        }
+        let now = now_unix() as i64;
+        let day = crumpet_fetch::model::date_from_unix(now);
+        let clock = now.rem_euclid(86_400);
+        let name = format!("steam-start-{day}-{:02}{:02}{:02}.log", clock / 3600, clock % 3600 / 60, clock % 60); // (not shown)
+        let mut kept: Vec<_> = std::fs::read_dir(&folder)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|file| file.path())
+            .filter(|file| file.file_name().is_some_and(|name| name.to_string_lossy().starts_with("steam-start-")))
+            .collect();
+        kept.sort();
+        for old in kept.iter().rev().skip(9) {
+            let _ = std::fs::remove_file(old);
+        }
+        let path = folder.join(name);
+        if let Ok(mut file) = std::fs::File::create(&path) {
+            let _ = writeln!(file, "{}", said.join("\n"));
+        }
+        // (A line of the log, which is in English as the tools' own lines are.)
+        let head = format!("What Steam said as it was started (kept in {}):", path.display()); // (not shown)
+        let mut lines = vec![head];
+        lines.extend(said);
+        lines
+    }
+
     /// An update of the system went wrong: what went wrong, over its log, opened by
     /// itself, so that what the updater said is in front of the person and not a
     /// button away.
