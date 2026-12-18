@@ -2225,7 +2225,9 @@ export component DetailsBody inherits Rectangle {
             || (t == 9 && Store.price-rows.length > 0)
             // (One file, one version, nothing left out: there is nothing to choose,
             // and what installing it does is told under Safety.)
-            || (t == 1 && root.has-more && !root.only-one)
+            // (Nor where every choice is another store's to carry out: its page there
+            // is beside the button.)
+            || (t == 1 && root.has-more && !root.only-one && !Store.handoff-only)
             || (t == 2 && !Store.details-loading && (Store.glance-all.length > 0 || Store.safety.length > 0 || Store.verdict.length > 0))
             || (t == 3 && (Store.reviews.length > 0 || Store.app.rating-spread.length > 0 || Store.review-places.length > 0 || Store.is-steam || Store.review-stores.length > 1));
     }
@@ -2273,7 +2275,7 @@ export component DetailsBody inherits Rectangle {
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // what it needs first), 6 its page at its source (there is nothing to install),
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : root.main-off && Store.source-page != "" ? 6 : 0;
+    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     property <int> s2: root.going && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     pure function second-text(kind: int) -> string {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");

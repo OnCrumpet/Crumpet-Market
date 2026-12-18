@@ -692,7 +692,14 @@ impl App {
                 if result.is_err() && work_option.asset.url.starts_with("steam://") {
                     lines.extend(app.keep_steam_start());
                 }
-                app.keep_install_log(&log_id, &log_title, &lines);
+                // Handed to another store, and it took it: nothing was installed here,
+                // and a log of that would give the page a Manage tab holding only the
+                // hand-over, as if the game were here. (One that failed is kept.)
+                if result.is_ok() && work_option.plan.action == Action::OpenStore {
+                    let _ = std::fs::remove_file(app.install_log_path(&log_id));
+                } else {
+                    app.keep_install_log(&log_id, &log_title, &lines);
+                }
                 result
             },
             move |app, ui, result| {

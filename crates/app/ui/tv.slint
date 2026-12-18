@@ -1854,7 +1854,7 @@ export component TvShell inherits Rectangle {
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // what it needs first), 6 its page at its source (there is nothing to install).
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.busy ? (root.locked ? 0 : 2) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : root.main-off && Store.source-page != "" ? 6 : 0;
+    property <int> s1: root.busy ? (root.locked ? 0 : 2) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     property <int> s2: root.busy && !root.locked ? 3 : root.paused ? 4 : 0;
     property <int> n-second: (root.s1 != 0 ? 1 : 0) + (root.s2 != 0 ? 1 : 0);
     property <int> last-act: root.n-second;
@@ -1914,7 +1914,7 @@ export component TvShell inherits Rectangle {
             || (t == 5 && root.removable && root.o-add > 0)
             // (Achievements are the person's own: where there are any, the game is theirs.)
             || (t == 6 && root.has-ach)
-            || (t == 1 && (root.has-files || root.m-count > root.o-hid))
+            || (t == 1 && (root.has-files || root.m-count > root.o-hid) && !Store.handoff-only)
             || (t == 2 && !Store.details-loading)
             || (t == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0));
     }
