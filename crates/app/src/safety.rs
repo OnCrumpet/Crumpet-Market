@@ -721,7 +721,11 @@ impl App {
                 let id = source.id.to_string();
                 let parsed = AppId::parse(&id);
                 let kind = parsed.as_ref().map(|id| id.source);
-                let installed = self.state.lock().unwrap().installed(&id).is_some();
+                // Installed by Crumpet Market, or found on the device as that source's
+                // (the system's own package, a Flatpak put there by other means): a
+                // package pacman had just installed stood unmarked beside the Flatpak.
+                let installed = self.state.lock().unwrap().installed(&id).is_some()
+                    || self.elsewhere.read().unwrap().ids.contains(&id.to_ascii_lowercase());
                 let owned = parsed.as_ref().is_some_and(|id| self.owns(id));
                 let pick = best.as_ref().filter(|(best, _)| *best == id).map(|(_, why)| *why);
                 let nothing_here = unusable.contains(&id.to_lowercase());

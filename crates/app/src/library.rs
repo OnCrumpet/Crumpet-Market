@@ -121,6 +121,8 @@ impl App {
                 if store.get_details_open() {
                     app.show_aur_installed(&store);
                     app.show_outside_update(&store);
+                    // And which of its sources it is installed from.
+                    app.show_source_tabs(&store);
                 }
             },
         );
@@ -601,6 +603,12 @@ impl App {
                     Ok(_) => {
                         if store.get_app().id == id.as_str() {
                             store.set_installed_version(SharedString::new());
+                            store.set_install_log(SharedString::new());
+                        }
+                        // (The log of the install that is now undone goes too: kept,
+                        // it kept the page's Manage tab there with nothing else in it.)
+                        if let Some(gone) = AppId::parse(&id) {
+                            let _ = std::fs::remove_file(app.install_log_path(&gone));
                         }
                         app.toast(ui, &format!("{name} uninstalled"), false);
                     }
