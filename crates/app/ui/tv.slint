@@ -4575,7 +4575,7 @@ export component TvShell inherits Rectangle {
                         clicked => { root.sys-row = root.r-ix + 3; root.extra-ok(); }
                     }
                     if Store.indexers-status != "" : Text { text: Store.indexers-status; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-                    if !Store.torrent-search-ready : Text { text: @tr("Plugins need Python, which is not installed on this device."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                    if !Store.torrent-search-ready : Text { text: @tr("Install Python to use search plugins."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                     for plugin[i] in Store.torrent-plugins : TvSetting {
                         u: root.u;
                         label: @tr("Remove the plugin {}", plugin);
@@ -4935,8 +4935,9 @@ export component TvShell inherits Rectangle {
                     }
                     TvSetting {
                         u: root.u;
-                        label: Store.has-pin ? @tr("Ask for the PIN to install or remove apps") : @tr("Ask for the PIN to install or remove apps (set a PIN first)");
-                        explain: SettingsWords.pin-installs;
+                        // (The switch keeps its name; what it waits for is said under it.)
+                        label: @tr("Ask for the PIN to install or remove apps");
+                        explain: Store.has-pin ? SettingsWords.pin-installs : @tr("Set a PIN first to switch this on.");
                         on: Store.pin-for-installs;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-fam + 5;
                     }

@@ -468,10 +468,6 @@ msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "安装或移除应用时要求输入 PIN"
 
-msgctxt "TvShell"
-msgid "Ask for the PIN to install or remove apps (set a PIN first)"
-msgstr "安装或移除应用时要求输入 PIN（请先设置 PIN）"
-
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "每次下载都询问保存位置"
@@ -2322,14 +2318,6 @@ msgctxt "TvShell"
 msgid "Name to sign in to qBittorrent with"
 msgstr "登录 qBittorrent 的用户名"
 
-msgctxt "SettingsCards"
-msgid "Needs GameMode, which is not on this device. Install it and this starts working."
-msgstr "需要 GameMode，而此设备上没有。安装后即可生效。"
-
-msgctxt "SettingsCards"
-msgid "Needs MangoHud, which is not on this device. Install it and this starts working."
-msgstr "需要 MangoHud，而此设备上没有。安装后即可生效。"
-
 msgctxt "DetailsBody"
 msgid "Never"
 msgstr "从不"
@@ -3057,14 +3045,6 @@ msgstr "首次播放预告片"
 msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "首次播放预告片"
-
-msgctxt "SettingsCards"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "插件需要 Python，而此设备上未安装。"
-
-msgctxt "TvShell"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "插件需要 Python，而此设备上未安装。"
 
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
@@ -4422,10 +4402,6 @@ msgstr "Steam 要求你先接受其 Web API 条款才能创建密钥。然后 Cr
 msgctxt "TvShell"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam 会给 Crumpet Market 一把访问你账户的密钥。Crumpet Market 只用它读取一次你拥有的内容，随后丢弃。"
-
-msgctxt "DetailsBody"
-msgid "Steam takes reviews from people who own the game. Connect your Steam account so Crumpet Market knows which games are yours."
-msgstr "Steam 只接受拥有该游戏的人的评测。连接你的 Steam 账户，让 Crumpet Market 知道哪些游戏是你的。"
 
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."

@@ -468,10 +468,6 @@ msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "PIN abfragen, um Apps zu installieren oder zu entfernen"
 
-msgctxt "TvShell"
-msgid "Ask for the PIN to install or remove apps (set a PIN first)"
-msgstr "PIN abfragen, um Apps zu installieren oder zu entfernen (zuerst PIN festlegen)"
-
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "Bei jedem Download nach dem Speicherort fragen"
@@ -2324,14 +2320,6 @@ msgctxt "TvShell"
 msgid "Name to sign in to qBittorrent with"
 msgstr "Name für die Anmeldung bei qBittorrent"
 
-msgctxt "SettingsCards"
-msgid "Needs GameMode, which is not on this device. Install it and this starts working."
-msgstr "Benötigt GameMode, das nicht auf diesem Gerät ist. Installiere es, dann funktioniert dies."
-
-msgctxt "SettingsCards"
-msgid "Needs MangoHud, which is not on this device. Install it and this starts working."
-msgstr "Benötigt MangoHud, das nicht auf diesem Gerät ist. Installiere es, dann funktioniert dies."
-
 msgctxt "DetailsBody"
 msgid "Never"
 msgstr "Nie"
@@ -3059,14 +3047,6 @@ msgstr "Zum ersten Mal einen Trailer abspielen"
 msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "Zum ersten Mal einen Trailer abspielen"
-
-msgctxt "SettingsCards"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "Plugins brauchen Python, das auf diesem Gerät nicht installiert ist."
-
-msgctxt "TvShell"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "Plugins brauchen Python, das auf diesem Gerät nicht installiert ist."
 
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
@@ -4425,10 +4405,6 @@ msgstr "Steam möchte, dass du seine Web-API-Bedingungen annimmst, bevor es eine
 msgctxt "TvShell"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam gibt Crumpet Market einen Schlüssel zu deinem Konto. Crumpet Market nutzt ihn einmal, um zu lesen, was du besitzt, und verwirft ihn dann."
-
-msgctxt "DetailsBody"
-msgid "Steam takes reviews from people who own the game. Connect your Steam account so Crumpet Market knows which games are yours."
-msgstr "Steam nimmt Rezensionen von Menschen an, denen das Spiel gehört. Verbinde dein Steam-Konto, damit Crumpet Market weiß, welche Spiele dir gehören."
 
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."

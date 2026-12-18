@@ -468,10 +468,6 @@ msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "アプリのインストールや削除のときに PIN を確認"
 
-msgctxt "TvShell"
-msgid "Ask for the PIN to install or remove apps (set a PIN first)"
-msgstr "アプリのインストールや削除のときに PIN を確認（先に PIN を設定してください）"
-
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "ダウンロードのたびに保存先を確認"
@@ -2322,14 +2318,6 @@ msgctxt "TvShell"
 msgid "Name to sign in to qBittorrent with"
 msgstr "qBittorrent にサインインする名前"
 
-msgctxt "SettingsCards"
-msgid "Needs GameMode, which is not on this device. Install it and this starts working."
-msgstr "GameMode が必要ですが、このデバイスにはありません。インストールすると使えるようになります。"
-
-msgctxt "SettingsCards"
-msgid "Needs MangoHud, which is not on this device. Install it and this starts working."
-msgstr "MangoHud が必要ですが、このデバイスにはありません。インストールすると使えるようになります。"
-
 msgctxt "DetailsBody"
 msgid "Never"
 msgstr "しない"
@@ -3057,14 +3045,6 @@ msgstr "初めて予告編を再生するとき"
 msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "初めて予告編を再生するとき"
-
-msgctxt "SettingsCards"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "プラグインには Python が必要ですが、このデバイスにはインストールされていません。"
-
-msgctxt "TvShell"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "プラグインには Python が必要ですが、このデバイスにはインストールされていません。"
 
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
@@ -4422,10 +4402,6 @@ msgstr "Steam はキーを作成する前に Web API 規約への同意を求め
 msgctxt "TvShell"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam は Crumpet Market にアカウントのキーを渡します。Crumpet Market はそれを一度だけ使って持っているものを読み取り、その後破棄します。"
-
-msgctxt "DetailsBody"
-msgid "Steam takes reviews from people who own the game. Connect your Steam account so Crumpet Market knows which games are yours."
-msgstr "Steam はゲームを所有している人のレビューを受け付けます。Steam アカウントを接続すると、Crumpet Market がどのゲームをお持ちか把握できます。"
 
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."

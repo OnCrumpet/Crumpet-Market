@@ -468,10 +468,6 @@ msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "앱을 설치하거나 제거할 때 PIN 요청"
 
-msgctxt "TvShell"
-msgid "Ask for the PIN to install or remove apps (set a PIN first)"
-msgstr "앱을 설치하거나 제거할 때 PIN 요청(먼저 PIN을 설정하세요)"
-
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "다운로드할 때마다 저장 위치 묻기"
@@ -2322,14 +2318,6 @@ msgctxt "TvShell"
 msgid "Name to sign in to qBittorrent with"
 msgstr "qBittorrent에 로그인할 이름"
 
-msgctxt "SettingsCards"
-msgid "Needs GameMode, which is not on this device. Install it and this starts working."
-msgstr "GameMode가 필요한데 이 기기에 없습니다. 설치하면 작동합니다."
-
-msgctxt "SettingsCards"
-msgid "Needs MangoHud, which is not on this device. Install it and this starts working."
-msgstr "MangoHud가 필요한데 이 기기에 없습니다. 설치하면 작동합니다."
-
 msgctxt "DetailsBody"
 msgid "Never"
 msgstr "안 함"
@@ -3057,14 +3045,6 @@ msgstr "예고편을 처음 재생할 때"
 msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "예고편을 처음 재생할 때"
-
-msgctxt "SettingsCards"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "플러그인에는 Python이 필요한데, 이 기기에 설치되어 있지 않습니다."
-
-msgctxt "TvShell"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "플러그인에는 Python이 필요한데, 이 기기에 설치되어 있지 않습니다."
 
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
@@ -4422,10 +4402,6 @@ msgstr "Steam은 키를 만들기 전에 Web API 약관에 동의하도록 요�
 msgctxt "TvShell"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam이 Crumpet Market에 계정 키를 줍니다. Crumpet Market는 보유 목록을 읽는 데 한 번만 쓰고 버립니다."
-
-msgctxt "DetailsBody"
-msgid "Steam takes reviews from people who own the game. Connect your Steam account so Crumpet Market knows which games are yours."
-msgstr "Steam은 게임을 보유한 사람의 리뷰만 받습니다. Steam 계정을 연결하면 Crumpet Market가 어떤 게임이 사용자의 것인지 알 수 있습니다."
 
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
