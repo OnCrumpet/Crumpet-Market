@@ -314,6 +314,50 @@ fn a_failed_install_says_a_short_line_and_keeps_the_reason_for_whoever_asks() {
     }
 }
 
+/// An install that fails while its page is not open (here: "Install them all") is
+/// said in a short message with "Show", which opens the page; the page then says
+/// why, as it would have. On a TV the message has no button: the page is opened
+/// from the app's card.
+#[test]
+#[cfg(unix)]
+fn an_install_that_failed_elsewhere_is_one_press_from_its_page() {
+    use std::os::unix::fs::PermissionsExt;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let wanted = r#"{"settings":{"welcomed":true},
+            "favourites":[{"id":"flathub:io.quillpad.Quillpad","name":"Quillpad"}]}"#;
+        let s = start_with("linux-x64-arch", shell, Some(wanted));
+        // Flatpak ends with an error and says why.
+        std::fs::create_dir_all(s.dirs.flatpak.parent().unwrap()).unwrap();
+        std::fs::write(&s.dirs.flatpak, "#!/bin/sh\necho 'error: No space left on device' >&2\nexit 1\n").unwrap();
+        std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+        s.store().invoke_install_favourites();
+        // One line, with no error glued after the name.
+        assert_eq!(s.store().get_toast(), "Quillpad could not be installed.", "{shell:?}");
+        assert!(s.store().get_toast_is_error());
+        assert_eq!(s.store().get_toast_opens(), "flathub:io.quillpad.Quillpad", "{shell:?}");
+        assert!(!s.store().get_details_open());
+        match shell {
+            Shell::Tv => s.app.open(&s.ui, "flathub:io.quillpad.Quillpad"),
+            _ => s.click("Show what happened"),
+        }
+        assert!(s.store().get_details_open(), "{shell:?}");
+        assert_eq!(s.store().get_app().id, "flathub:io.quillpad.Quillpad");
+        if shell != Shell::Tv {
+            assert_eq!(s.store().get_toast(), "", "{shell:?}: the message has done its work");
+        }
+        // The page says what the message could not.
+        assert_eq!(s.store().get_install_state(), 3, "{shell:?}");
+        let problem = s.store().get_install_problem();
+        assert_eq!(problem.summary, "Quillpad could not be installed.");
+        assert_eq!(problem.detail, "Flatpak said: error: No space left on device");
+        // An ordinary message has no such button.
+        s.store().invoke_close_details();
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert_eq!(s.store().get_install_state(), 0, "{shell:?}: and another app's page says nothing of it");
+        assert_eq!(s.store().get_install_problem().summary, "");
+    }
+}
+
 #[test]
 fn a_repository_package_installs_with_one_press() {
     let s = start("linux-x64-arch", Shell::Desktop);

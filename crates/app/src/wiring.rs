@@ -228,6 +228,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         helper_install: Mutex::new(None),
         news_kept: Mutex::new(std::collections::VecDeque::new()),
         problem: Mutex::new(None),
+        failed_away: Mutex::new(std::collections::HashMap::new()),
         leaving: Mutex::new(std::collections::HashSet::new()),
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),

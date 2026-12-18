@@ -1511,6 +1511,9 @@ export global Store {
     // --- feedback ---------------------------------------------------------------
     in property <string> toast;
     in property <bool> toast-is-error;
+    // The app the message is about, where there is more to see on its page than a
+    // message can say (why its install failed): "Show" opens it. "" else.
+    in property <string> toast-opens;
 
     callback search(string);
     // Out of a search and back to Home: the box emptied, the results put away.

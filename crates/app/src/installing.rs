@@ -364,10 +364,6 @@ impl App {
                 });
                 let count = ready.len();
                 app.download_queue.lock().unwrap().extend(ready);
-                if app.installing.lock().unwrap().is_none() {
-                    app.start_queued(ui);
-                }
-                app.show_activity(ui);
                 let mut said = match count {
                     0 => "None of them can be installed with nobody there.".to_string(),
                     n => format!("Installing {}, one after another.", plural(n, "app")),
@@ -375,6 +371,10 @@ impl App {
                 if !left.is_empty() {
                     said = format!("{said} Open these to install them: {}.", left.join(", "));
                 }
+                if app.installing.lock().unwrap().is_none() {
+                    app.start_queued(ui);
+                }
+                app.show_activity(ui);
                 app.toast(ui, &said, false);
             },
         );
@@ -437,6 +437,7 @@ impl App {
         // From the queue, the page that is open may be some other app's: its buttons
         // are left as they are.
         let on_page = store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
+        self.failed_away.lock().unwrap().remove(&details.summary.id.to_string().to_lowercase());
         if on_page || !queued {
             self.show_problem(&store, None);
             store.set_install_index(index);
@@ -759,7 +760,9 @@ impl App {
                         app.browser_installed(&whose.0);
                     }
                     Err(crumpet_fetch::Error::Cancelled) => {}
-                    Err(e) => app.note_ended(&whose.0, &whose.1, &e.to_string(), true),
+                    // (The line Fetch tells, about this app by name: the list has no
+                    // room for more, and its page has the rest.)
+                    Err(e) => app.note_ended(&whose.0, &whose.1, &e.told(&whose.1).summary, true),
                 }
                 // Said in the Activity list at once, whichever way the rest of this
                 // goes: a hand-over to another store ends here with nothing more to
@@ -947,8 +950,13 @@ impl App {
                         let then = crate::gate::AfterPlainHttp::Install(index);
                         app.ask_plain_http(ui, &option.asset.url, &host, Some(checked), then);
                     }
+                    // Its page is not open: said in a line, with the way to the page,
+                    // where the reason, the button for it and the log are. (The whole
+                    // error after the name was cut off, and gone in seven seconds.)
                     Err(e) if !on_page => {
-                        app.toast(ui, &format!("{} could not be installed: {e}", details.summary.name), true);
+                        let id = details.summary.id.to_string();
+                        app.failed_away.lock().unwrap().insert(id.to_lowercase(), e.told(&asked_name));
+                        app.toast_about(ui, &format!("{asked_name} could not be installed."), &id);
                     }
                     Err(e) => {
                         if updating_in_place {
