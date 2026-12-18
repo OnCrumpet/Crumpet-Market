@@ -514,7 +514,9 @@ fn nothing_is_updated_by_itself_on_the_battery_or_to_a_new_release() {
     s.app.check_system(&s.ui, false);
     s.app.update_system(&s.ui);
     assert!(ran(&host).is_empty());
-    assert!(s.store().get_toast().contains("The battery is at 12%"), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_toast(), "Plug this device in before updating.");
+    let why = s.store().get_system_log_error();
+    assert!(why.contains("The battery is at 12%"), "the figure is with the log: {why}");
     assert_eq!(s.store().get_system_headline(), "1 update available", "still waiting");
 
     // A whole new release: offered, never begun by itself.

@@ -415,15 +415,18 @@ impl App {
                             plural(left, "update")
                         );
                         app.toast(ui, &said, true);
-                        app.show_update_failed(ui, &said);
+                        app.show_update_failed(ui, &crumpet_fetch::told::Told::new(said.clone()));
                     }
                     Ok(()) if restart => app.toast(ui, "Updates installed. Restart this device to finish.", false),
                     // (The firmware, or the system's own, is still to do: not "up to date".)
                     Ok(()) if others > 0 => app.toast(ui, "Updates installed.", false),
                     Ok(()) => app.toast(ui, "The system is up to date.", false),
+                    // The line as a message; in the log's panel, the line and what
+                    // is under it (how full the battery is, how much room is left).
                     Err(e) => {
-                        app.toast(ui, &e.to_string(), true);
-                        app.show_update_failed(ui, &e.to_string());
+                        let told = e.told("");
+                        app.toast(ui, &told.summary, true);
+                        app.show_update_failed(ui, &told);
                     }
                 }
                 app.offer_to_finish(ui);
@@ -469,12 +472,15 @@ impl App {
                     Ok(()) if still => {
                         let said = "The repair did not put it right. The log shows what it said.";
                         app.toast(ui, said, true);
-                        app.show_update_failed(ui, said);
+                        app.show_update_failed(ui, &crumpet_fetch::told::Told::new(said));
                     }
                     Ok(()) => app.toast(ui, "Repaired. Updates can be installed again.", false),
+                    // The line as a message; in the log's panel, the line and what
+                    // is under it (how full the battery is, how much room is left).
                     Err(e) => {
-                        app.toast(ui, &e.to_string(), true);
-                        app.show_update_failed(ui, &e.to_string());
+                        let told = e.told("");
+                        app.toast(ui, &told.summary, true);
+                        app.show_update_failed(ui, &told);
                     }
                 }
                 app.offer_to_finish(ui);
@@ -727,9 +733,13 @@ impl App {
     /// An update of the system went wrong: what went wrong, over its log, opened by
     /// itself, so that what the updater said is in front of the person and not a
     /// button away.
-    pub(crate) fn show_update_failed(&self, ui: &AppWindow, said: &str) {
+    pub(crate) fn show_update_failed(&self, ui: &AppWindow, told: &crumpet_fetch::told::Told) {
         let store = ui.global::<Store>();
-        store.set_system_log_error(l(said));
+        let said = match told.detail.is_empty() {
+            true => l(told.summary.as_str()).to_string(),
+            false => format!("{} {}", l(told.summary.as_str()), l(told.detail.as_str())),
+        };
+        store.set_system_log_error(said.into());
         store.set_system_log_open(true);
     }
 }

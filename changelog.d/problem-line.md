@@ -10,3 +10,9 @@
   after you have gone elsewhere) is said in one short message with "Show", which
   opens the app's page; the page then says why and offers the way on. The message
   used to carry the whole error after the app's name, cut off, for seven seconds.
+- What something needs first is said as the thing to do, with a button for it
+  where Crumpet Market can do it: "Sign in to GOG to install this game.", "Free
+  some room before updating." with "See what takes room", "Plug this device in
+  before updating.", "Install the game first." for extra content. The figures
+  (how full the battery is, how much room is wanted) are under "More info" or
+  with the update's log.
