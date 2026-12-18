@@ -370,8 +370,9 @@ impl App {
             match known.as_ref().map(|torrent| torrent.rights.as_str()).unwrap_or("") {
                 "" => {}
                 crumpet_fetch::archive::UNSTATED => popularity = i18n::tr("Uploader stated no rights"),
-                // Whose word it is comes first: the tag is the uploader's, and unchecked.
-                _ => popularity = i18n::tr("Uploader-tagged free to share"),
+                // Whatever its uploader marked it with: that is the uploader's word,
+                // which nobody checked, and is not passed on as a licence.
+                _ => popularity = i18n::tr("Someone's upload, not checked"),
             }
             let leech = known.and_then(|torrent| torrent.leech);
             if let Some(n) = leech.filter(|n| *n > 0) {

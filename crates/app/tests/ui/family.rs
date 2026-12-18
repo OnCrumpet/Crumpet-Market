@@ -198,7 +198,7 @@ fn a_pin_guards_the_settings_adult_content_and_installs() {
     s.store().invoke_set_archive_search(true, false);
     assert_eq!(s.store().get_gate(), 2);
     s.store().invoke_gate_cancel();
-    assert!(s.saved().settings.archive_off);
+    assert!(!s.saved().settings.archive_on);
 
     // Removing the PIN needs the PIN, and takes the install lock with it.
     s.store().invoke_remove_pin();
