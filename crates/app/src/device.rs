@@ -671,8 +671,14 @@ impl App {
     /// own among the logs (`steam-start-<date-time>.log`, the last ten). Nothing where
     /// it printed nothing.
     pub(crate) fn keep_steam_start(&self) -> Vec<String> {
+        steam_start_kept(&logs_folder(&self.dirs), now_unix() as i64)
+    }
+}
+
+/// The work of `App::keep_steam_start`, in `folder` at the moment `now`.
+pub(crate) fn steam_start_kept(folder: &std::path::Path, now: i64) -> Vec<String> {
+    {
         use std::io::Write;
-        let folder = logs_folder(&self.dirs);
         let raw = folder.join("steam-start.out"); // (not shown)
         let said = std::fs::read_to_string(&raw).unwrap_or_default();
         let _ = std::fs::remove_file(&raw);
@@ -680,11 +686,10 @@ impl App {
         if said.is_empty() {
             return Vec::new();
         }
-        let now = now_unix() as i64;
         let day = crumpet_fetch::model::date_from_unix(now);
         let clock = now.rem_euclid(86_400);
         let name = format!("steam-start-{day}-{:02}{:02}{:02}.log", clock / 3600, clock % 3600 / 60, clock % 60); // (not shown)
-        let mut kept: Vec<_> = std::fs::read_dir(&folder)
+        let mut kept: Vec<_> = std::fs::read_dir(folder)
             .into_iter()
             .flatten()
             .flatten()
@@ -705,7 +710,9 @@ impl App {
         lines.extend(said);
         lines
     }
+}
 
+impl App {
     /// An update of the system went wrong: what went wrong, over its log, opened by
     /// itself, so that what the updater said is in front of the person and not a
     /// button away.
@@ -755,5 +762,39 @@ impl App {
         if let Err(e) = opened {
             self.toast(ui, &e.to_string(), true);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// What Steam said as a start failed is kept among the logs, in a file named for
+    /// the moment, less a password an address carried, the last ten of them; and
+    /// the same lines are given for the install's own log.
+    #[test]
+    fn what_steam_said_is_kept_with_the_logs_without_secrets() {
+        let folder = std::env::temp_dir().join(format!("crumpet-steam-start-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).unwrap();
+        for day in 1..=12 {
+            std::fs::write(folder.join(format!("steam-start-2026-11-{day:02}-120000.log")), "old").unwrap();
+        }
+        assert!(super::steam_start_kept(&folder, 1_797_000_000).is_empty(), "nothing said, nothing kept");
+        let said = "bwrap: Can't find source path /run/user/1000/doc\nfetching https://me:hunter2@example.org/x\n";
+        std::fs::write(folder.join("steam-start.out"), said).unwrap();
+        let lines = super::steam_start_kept(&folder, 1_797_000_000);
+        assert!(lines[0].starts_with("What Steam said as it was started (kept in "), "{lines:?}");
+        assert_eq!(lines[1], "bwrap: Can't find source path /run/user/1000/doc");
+        assert_eq!(lines[2], "fetching https://…@example.org/x");
+        assert!(!folder.join("steam-start.out").exists(), "what was read is put away");
+        let mut kept: Vec<String> = std::fs::read_dir(&folder)
+            .unwrap()
+            .flatten()
+            .map(|f| f.file_name().to_string_lossy().into_owned())
+            .collect();
+        kept.sort();
+        assert_eq!(kept.len(), 10, "{kept:?}");
+        let newest = std::fs::read_to_string(folder.join(kept.last().unwrap())).unwrap();
+        assert!(newest.contains("bwrap") && !newest.contains("hunter2"), "{newest}");
+        let _ = std::fs::remove_dir_all(&folder);
     }
 }

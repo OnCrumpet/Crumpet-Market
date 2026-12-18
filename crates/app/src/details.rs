@@ -82,6 +82,55 @@ pub(crate) fn show_links(store: &Store) {
     store.set_about_links(ModelRc::new(VecModel::from(links)));
 }
 
+/// The posts as the page shows them: what sort each is, who said it and when, and
+/// what it carries.
+fn news_rows(news: crate::NewsFound) -> Vec<NewsRow> {
+    news.into_iter()
+        .map(|(from, one, picture)| {
+            use crumpet_fetch::model::NewsKind;
+            let youtube = one.video_is_youtube();
+            // Steam's own clip plays here; only an address on Steam's
+            // servers is taken for one.
+            let here = !one.video_url.is_empty()
+                && !youtube
+                && crumpet_fetch::source::steam::clan_file(&one.video_url).is_some();
+            let watch = if youtube || here { one.video_url.clone() } else { String::new() };
+            let attached = match (watch.is_empty(), youtube, one.pictures) {
+                (false, true, _) => crate::l("YouTube video").to_string(),
+                (false, false, _) => crate::l("video").to_string(),
+                (true, _, 0) => String::new(),
+                (true, _, n) => crate::i18n::trn("{n} picture", "{n} pictures", n),
+            };
+            let title = match (one.title.is_empty(), one.version.is_empty()) {
+                (true, false) => crate::l(format!("Version {}", one.version)).to_string(),
+                _ => one.title,
+            };
+            NewsRow {
+                title: title.into(),
+                meta: [from, one.by, crate::text::said_date(&one.date)]
+                    .into_iter()
+                    .filter(|part| !part.is_empty())
+                    .collect::<Vec<_>>()
+                    .join("  ·  ")
+                    .into(),
+                text: one.text.into(),
+                link: one.link.into(),
+                kind: match one.kind {
+                    NewsKind::Update => 0,
+                    NewsKind::Announcement => 1,
+                    NewsKind::Event => 2,
+                },
+                pictured: picture.is_some(),
+                video: !watch.is_empty() && picture.is_some(),
+                picture: picture.map(slint::Image::from_rgba8).unwrap_or_default(),
+                watch_here: here,
+                watch: watch.into(),
+                attached: attached.into(),
+            }
+        })
+        .collect()
+}
+
 impl App {
     /// Open an app's page. A thing known at several sources opens on the one the
     /// person has (see `lead_of`); [`App::switch_source`] opens the one named.
@@ -332,6 +381,7 @@ impl App {
         store.set_links(ModelRc::default());
         store.set_source_page(SharedString::new());
         store.set_options(ModelRc::default());
+        store.set_handoff_only(false);
         store.set_hidden(ModelRc::default());
         // Still being downloaded from an earlier visit to this page: it shows.
         // Under way, or paused partway (4: its page offers to resume).
@@ -975,6 +1025,10 @@ impl App {
             })
             .collect();
         store.set_options(ModelRc::new(VecModel::from(rows)));
+        // Every choice hands over to another store (a Steam game: "Install with Steam",
+        // its page there): none of them is a file or a version to choose between.
+        let handoffs = |o: &crumpet_fetch::model::InstallOption| o.plan.action == install::Action::OpenStore;
+        store.set_handoff_only(!options.is_empty() && options.iter().all(handoffs));
         // A torrent is never "Free", a maker's own included: its button says its size.
         if options.first().is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent) {
             let mut card = store.get_app();
@@ -1092,6 +1146,13 @@ impl App {
     /// once the page is usable. Extra: without an answer the page has no such part.
     pub(crate) fn load_news(self: &Arc<Self>, generation: u64) {
         let Some(id) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.id.clone()) else { return };
+        // Looked at a moment ago (Back to this page): what was found then is shown at
+        // once, and what is found now takes its place when it arrives.
+        let key = id.to_string().to_lowercase();
+        let kept = self.news_kept.lock().unwrap().iter().find(|(known, _)| *known == key).map(|(_, news)| news.clone());
+        if let (Some(news), Some(ui)) = (kept, self.ui.upgrade()) {
+            ui.global::<Store>().set_news(ModelRc::new(VecModel::from(news_rows(news))));
+        }
         self.job(
             move |app| {
                 // News is the software's, not a shop's: a game on Steam and on GOG has
@@ -1160,51 +1221,16 @@ impl App {
                 if app.details_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
-                let rows: Vec<NewsRow> = news
-                    .into_iter()
-                    .map(|(from, one, picture)| {
-                        use crumpet_fetch::model::NewsKind;
-                        let youtube = one.video_is_youtube();
-                        // Steam's own clip plays here; only an address on Steam's
-                        // servers is taken for one.
-                        let here = !one.video_url.is_empty()
-                            && !youtube
-                            && crumpet_fetch::source::steam::clan_file(&one.video_url).is_some();
-                        let watch = if youtube || here { one.video_url.clone() } else { String::new() };
-                        let attached = match (watch.is_empty(), youtube, one.pictures) {
-                            (false, true, _) => crate::l("YouTube video").to_string(),
-                            (false, false, _) => crate::l("video").to_string(),
-                            (true, _, 0) => String::new(),
-                            (true, _, n) => crate::i18n::trn("{n} picture", "{n} pictures", n),
-                        };
-                        let title = match (one.title.is_empty(), one.version.is_empty()) {
-                            (true, false) => crate::l(format!("Version {}", one.version)).to_string(),
-                            _ => one.title,
-                        };
-                        NewsRow {
-                            title: title.into(),
-                            meta: [from, one.by, crate::text::said_date(&one.date)]
-                                .into_iter()
-                                .filter(|part| !part.is_empty())
-                                .collect::<Vec<_>>()
-                                .join("  ·  ")
-                                .into(),
-                            text: one.text.into(),
-                            link: one.link.into(),
-                            kind: match one.kind {
-                                NewsKind::Update => 0,
-                                NewsKind::Announcement => 1,
-                                NewsKind::Event => 2,
-                            },
-                            pictured: picture.is_some(),
-                            video: !watch.is_empty() && picture.is_some(),
-                            picture: picture.map(slint::Image::from_rgba8).unwrap_or_default(),
-                            watch_here: here,
-                            watch: watch.into(),
-                            attached: attached.into(),
-                        }
-                    })
-                    .collect();
+                // Kept for a while, for when the page is opened again (the last 12).
+                {
+                    let mut kept = app.news_kept.lock().unwrap();
+                    kept.retain(|(known, _)| *known != key);
+                    kept.push_back((key.clone(), news.clone()));
+                    while kept.len() > 12 {
+                        kept.pop_front();
+                    }
+                }
+                let rows = news_rows(news);
                 ui.global::<Store>().set_news(ModelRc::new(VecModel::from(rows)));
             },
         );

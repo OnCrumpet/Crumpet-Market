@@ -1256,3 +1256,19 @@ fn what_a_page_needs_first_is_installed_without_leaving_it() {
     assert!(s.saved().library.iter().any(|app| app.id == "github:relay-app/relay"), "it is installed");
     assert_eq!(s.store().get_install_state(), 0, "the page's own app is not said to be installing");
 }
+
+/// Where every choice hands over to another store (a Steam game with Steam here),
+/// its page there is a button beside the main one, and there is no tab of files and
+/// versions: none of the choices is a file. On a desk, a phone and a TV.
+#[test]
+fn a_game_another_store_installs_has_its_store_page_beside_the_button_and_no_files_tab() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-fedora", shell);
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert!(s.has("Files and versions"), "{shell:?}: a tab of files, as it has several");
+        assert!(!s.has("Store page"), "{shell:?}");
+        s.store().set_handoff_only(true);
+        assert!(!s.has("Files and versions"), "{shell:?}: no tab of files for hand-overs");
+        assert!(s.has("Store page"), "{shell:?}: its page at the store, beside the button");
+    }
+}

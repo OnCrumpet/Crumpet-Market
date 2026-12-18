@@ -226,6 +226,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         install_started: Mutex::new(None),
         installing: Mutex::new(None),
         helper_install: Mutex::new(None),
+        news_kept: Mutex::new(std::collections::VecDeque::new()),
         leaving: Mutex::new(std::collections::HashSet::new()),
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),

@@ -293,6 +293,10 @@ pub struct App {
     /// What the open page needs first, being installed from that page (Steam, for a
     /// Steam game): its id, and the page's.
     helper_install: Mutex<Option<(String, String)>>,
+    /// What the makers of the last few apps looked at had posted, as it was fetched:
+    /// a page opened again (Back to it) has its News at once, not when it has been
+    /// fetched a second time.
+    news_kept: Mutex<VecDeque<(String, NewsFound)>>,
     /// Flatpaks that Flatpak has been asked to remove and is still removing (their
     /// app ids): not offered to open or to uninstall meanwhile, though still on disk.
     leaving: Mutex<HashSet<String>>,
@@ -816,6 +820,10 @@ impl App {
         });
     }
 }
+
+/// News as fetched for a page: where each post is from, the post, and its picture.
+pub(crate) type NewsFound =
+    Vec<(String, crumpet_fetch::model::News, Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>)>;
 
 pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // An AppImage says where its file is. A demo, a preview of another device or a

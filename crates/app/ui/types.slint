@@ -1158,6 +1158,9 @@ export global Store {
     // Set when nothing in the app's releases fits this machine.
     in property <string> unavailable;
     in property <[OptionRow]> options;
+    // Every one of them hands over to another store (a Steam game): the page has
+    // "Store page" beside its button, and no tab of files and versions.
+    in property <bool> handoff-only;
     in property <[HiddenRow]> hidden;
     // Version in the library or installed by the system's package manager, "" when neither.
     in property <string> installed-version;
