@@ -1205,6 +1205,7 @@
  "{} is no longer queued": "{} 已不在队列中",
  "{} is not available on {}": "{} 在 {} 上不可用",
  "{} is queued. It starts when {} has finished.": "{} 已加入队列，将在 {} 完成后开始。",
+ "{} is still on this device": "{} 仍在此设备上",
  "{} is taking it from here. Come back when it has finished.": "{} 正在接手处理。完成后再回来。",
  "{} is xz-compressed, which is not supported yet": "{} 采用 xz 压缩，尚不支持",
  "{} minutes ago": "{} 分钟前",

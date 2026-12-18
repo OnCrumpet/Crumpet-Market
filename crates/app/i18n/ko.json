@@ -1205,6 +1205,7 @@
  "{} is no longer queued": "{}이(가) 대기열에서 빠졌습니다",
  "{} is not available on {}": "{1}에서는 {0}을(를) 사용할 수 없습니다",
  "{} is queued. It starts when {} has finished.": "{}이(가) 대기열에 추가되었습니다. {}이(가) 끝나면 시작합니다.",
+ "{} is still on this device": "{}이(가) 아직 이 기기에 있습니다",
  "{} is taking it from here. Come back when it has finished.": "이제 {}이(가) 이어서 처리합니다. 끝나면 돌아오세요.",
  "{} is xz-compressed, which is not supported yet": "{}은(는) xz로 압축되어 있으며, 아직 지원되지 않습니다",
  "{} minutes ago": "{}분 전",

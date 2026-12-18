@@ -1213,6 +1213,7 @@
  "{} is no longer queued": "{} अब कतार में नहीं है",
  "{} is not available on {}": "{1} पर {0} उपलब्ध नहीं है",
  "{} is queued. It starts when {} has finished.": "{} कतार में है। {} पूरा होते ही यह शुरू होगा।",
+ "{} is still on this device": "{} अब भी इस डिवाइस पर है",
  "{} is taking it from here. Come back when it has finished.": "अब आगे का काम {} कर रहा है। पूरा होने पर वापस आएँ।",
  "{} is xz-compressed, which is not supported yet": "{} xz से कंप्रेस है, जो अभी समर्थित नहीं है",
  "{} minutes ago": "{} मिनट पहले",

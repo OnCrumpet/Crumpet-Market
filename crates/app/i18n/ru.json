@@ -1221,6 +1221,7 @@
  "{} is no longer queued": "{} больше не в очереди",
  "{} is not available on {}": "{}: недоступно в {}",
  "{} is queued. It starts when {} has finished.": "{} в очереди. Загрузка начнётся, когда завершится {}.",
+ "{} is still on this device": "{} всё ещё на этом устройстве",
  "{} is taking it from here. Come back when it has finished.": "Дальше всё сделает {}. Вернитесь, когда закончится.",
  "{} is xz-compressed, which is not supported yet": "{}: сжатие xz пока не поддерживается",
  "{} minutes ago": "{} мин назад",

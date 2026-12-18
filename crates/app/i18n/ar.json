@@ -1245,6 +1245,7 @@
  "{} is no longer queued": "لم يعد {} في قائمة الانتظار",
  "{} is not available on {}": "{} غير متوفر على {}",
  "{} is queued. It starts when {} has finished.": "{} في قائمة الانتظار. سيبدأ عند انتهاء {}.",
+ "{} is still on this device": "{} ما زال على هذا الجهاز",
  "{} is taking it from here. Come back when it has finished.": "{} يتولى الأمر من هنا. عُد عند انتهائه.",
  "{} is xz-compressed, which is not supported yet": "{} مضغوط بصيغة xz، وهي غير مدعومة بعد",
  "{} minutes ago": "قبل {} دقائق",
