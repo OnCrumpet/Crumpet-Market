@@ -1204,6 +1204,7 @@
  "{} is no longer queued": "{} を待機列から外しました",
  "{} is not available on {}": "{} は {} では利用できません",
  "{} is queued. It starts when {} has finished.": "{} を待機列に追加しました。{} が終わると始まります。",
+ "{} is still on this device": "{} はまだこのデバイスにあります",
  "{} is taking it from here. Come back when it has finished.": "ここからは {} が引き継ぎます。完了したら戻ってきてください。",
  "{} is xz-compressed, which is not supported yet": "{} は xz 圧縮されており、まだ対応していません",
  "{} minutes ago": "{} 分前",

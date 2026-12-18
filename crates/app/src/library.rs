@@ -576,13 +576,29 @@ impl App {
         let later = removal.command.contains("rpm-ostree");
         self.toast(ui, &format!("Uninstalling {name}…"), false);
         let (id, name) = (app_id.to_string(), name.to_string());
+        // The system's own package manager is asked afterwards whether it is gone:
+        // its tool can end well and leave the package (held back, or put back by
+        // something that needs it), and the page must not say otherwise. (On the
+        // person's own device only: a demonstration's packages never change.)
+        // [Not tried: no test has a package manager whose packages go; on a real
+        // Arch or Debian this was not run.]
+        let asked = app_id.clone();
+        let system = self.real_device
+            && matches!(app_id.source, SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper);
         self.job(
-            move |app| install::remove_with(&removal, &app.dirs),
-            move |app, ui, result| {
+            move |app| {
+                install::remove_with(&removal, &app.dirs)?;
+                let still = system
+                    && !later
+                    && app.catalog().source_summary(&asked).is_ok_and(|now| now.installed_version.is_some());
+                Ok(still)
+            },
+            move |app, ui, result: Result<bool, Error>| {
                 let store = ui.global::<Store>();
                 match result {
-                    Ok(()) if later => app.toast(ui, &format!("{name} will be gone after a restart"), false),
-                    Ok(()) => {
+                    Ok(true) => app.toast(ui, &format!("{name} is still on this device"), true),
+                    Ok(_) if later => app.toast(ui, &format!("{name} will be gone after a restart"), false),
+                    Ok(_) => {
                         if store.get_app().id == id.as_str() {
                             store.set_installed_version(SharedString::new());
                         }

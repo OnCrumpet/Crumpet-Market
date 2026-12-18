@@ -1212,6 +1212,7 @@
  "{} is no longer queued": "{} não está mais na fila",
  "{} is not available on {}": "{} não está disponível em {}",
  "{} is queued. It starts when {} has finished.": "{} está na fila. Começa quando {} terminar.",
+ "{} is still on this device": "{} ainda está neste dispositivo",
  "{} is taking it from here. Come back when it has finished.": "{} assume a partir daqui. Volte quando terminar.",
  "{} is xz-compressed, which is not supported yet": "{} é compactado com xz, o que ainda não é compatível",
  "{} minutes ago": "há {} minutos",
