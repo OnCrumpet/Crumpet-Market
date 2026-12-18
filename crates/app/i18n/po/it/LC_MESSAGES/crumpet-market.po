@@ -996,6 +996,10 @@ msgctxt "TvShell"
 msgid "Connect your Steam account"
 msgstr "Collega il tuo account Steam"
 
+msgctxt "DetailsBody"
+msgid "Connect your Steam account to review this game."
+msgstr "Collega il tuo account Steam per recensire questo gioco."
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "Copiato"
@@ -1802,6 +1806,22 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "Installa"
 
+msgctxt "SettingsCards"
+msgid "Install GameMode to use this."
+msgstr "Installa GameMode per usarlo."
+
+msgctxt "SettingsCards"
+msgid "Install MangoHud to use this."
+msgstr "Installa MangoHud per usarlo."
+
+msgctxt "SettingsCards"
+msgid "Install Python to use search plugins."
+msgstr "Installa Python per usare i plugin di ricerca."
+
+msgctxt "TvShell"
+msgid "Install Python to use search plugins."
+msgstr "Installa Python per usare i plugin di ricerca."
+
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "Installa di nuovo"
@@ -1865,6 +1885,14 @@ msgstr "Installata"
 msgctxt "DetailsBody"
 msgid "Installed  ·  {}"
 msgstr "Installata  ·  {}"
+
+msgctxt "DetailsBody"
+msgid "Installed from {}"
+msgstr "Installato da {}"
+
+msgctxt "TvShell"
+msgid "Installed from {}"
+msgstr "Installato da {}"
 
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
@@ -2102,6 +2130,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "Sinistra e destra per cambiare"
 
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "Meno info"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "Libreria"
@@ -2279,6 +2311,10 @@ msgstr "Mobile"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "Altro su {}"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "Più info"
 
 msgctxt "TvShell"
 msgid "More like this"
@@ -3873,6 +3909,10 @@ msgid "Set a PIN below so that it cannot simply be switched off."
 msgstr "Imposta un PIN qui sotto, così non può essere semplicemente disattivata."
 
 msgctxt "TvShell"
+msgid "Set a PIN first to switch this on."
+msgstr "Prima imposta un PIN per attivarlo."
+
+msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "Imposta un PIN per proteggere queste impostazioni, i contenuti per adulti e le nuove fonti"
 
@@ -3927,6 +3967,10 @@ msgstr "Condividi {} con altri"
 msgctxt "ActivityBox"
 msgid "Shared"
 msgstr "Condiviso"
+
+msgctxt "Toast"
+msgid "Show"
+msgstr "Vedi"
 
 msgctxt "SettingsCards"
 msgid "Show Crumpet Market in the app menu"
@@ -4107,6 +4151,10 @@ msgstr "Mostra il torrent {}"
 msgctxt "UpdatesBanner"
 msgid "Show updates"
 msgstr "Mostra aggiornamenti"
+
+msgctxt "Toast"
+msgid "Show what happened"
+msgstr "Vedi cos'è successo"
 
 msgctxt "SettingsCards"
 msgid "Show what has no rights stated"

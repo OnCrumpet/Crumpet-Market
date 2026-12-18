@@ -996,6 +996,10 @@ msgctxt "TvShell"
 msgid "Connect your Steam account"
 msgstr "Steam 계정 연결"
 
+msgctxt "DetailsBody"
+msgid "Connect your Steam account to review this game."
+msgstr "이 게임을 리뷰하려면 Steam 계정을 연결하세요."
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "복사됨"
@@ -1801,6 +1805,22 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "설치"
 
+msgctxt "SettingsCards"
+msgid "Install GameMode to use this."
+msgstr "사용하려면 GameMode를 설치하세요."
+
+msgctxt "SettingsCards"
+msgid "Install MangoHud to use this."
+msgstr "사용하려면 MangoHud를 설치하세요."
+
+msgctxt "SettingsCards"
+msgid "Install Python to use search plugins."
+msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
+
+msgctxt "TvShell"
+msgid "Install Python to use search plugins."
+msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
+
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "다시 설치"
@@ -1864,6 +1884,14 @@ msgstr "설치됨"
 msgctxt "DetailsBody"
 msgid "Installed  ·  {}"
 msgstr "설치됨  ·  {}"
+
+msgctxt "DetailsBody"
+msgid "Installed from {}"
+msgstr "{}에서 설치됨"
+
+msgctxt "TvShell"
+msgid "Installed from {}"
+msgstr "{}에서 설치됨"
 
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
@@ -2101,6 +2129,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "좌우로 변경"
 
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "간단히"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "라이브러리"
@@ -2277,6 +2309,10 @@ msgstr "모바일"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "자세히"
 
 msgctxt "TvShell"
 msgid "More like this"
@@ -3871,6 +3907,10 @@ msgid "Set a PIN below so that it cannot simply be switched off."
 msgstr "간단히 끌 수 없도록 아래에서 PIN을 설정하세요."
 
 msgctxt "TvShell"
+msgid "Set a PIN first to switch this on."
+msgstr "켜려면 먼저 PIN을 설정하세요."
+
+msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "PIN을 설정해 이 설정, 성인 콘텐츠, 새 소스를 보호하기"
 
@@ -3925,6 +3965,10 @@ msgstr "{}을(를) 다른 사람과 공유"
 msgctxt "ActivityBox"
 msgid "Shared"
 msgstr "공유 중"
+
+msgctxt "Toast"
+msgid "Show"
+msgstr "보기"
 
 msgctxt "SettingsCards"
 msgid "Show Crumpet Market in the app menu"
@@ -4105,6 +4149,10 @@ msgstr "토렌트 {} 보기"
 msgctxt "UpdatesBanner"
 msgid "Show updates"
 msgstr "업데이트 표시"
+
+msgctxt "Toast"
+msgid "Show what happened"
+msgstr "무슨 일인지 보기"
 
 msgctxt "SettingsCards"
 msgid "Show what has no rights stated"
