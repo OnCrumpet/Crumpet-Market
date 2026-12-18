@@ -29,6 +29,20 @@ fn label(action: &Action) -> &'static str {
     }
 }
 
+/// The one line for an app that could not be taken off the device. Where Fetch
+/// told it as that already (the tool failed, the password was not given), its line,
+/// about this app. Anything else is "{name} could not be uninstalled."; the reason
+/// goes to the terminal, since a message has no room for a second sentence and
+/// glued after a colon it read as "…could not be uninstalled: it gave no reason".
+pub(crate) fn not_uninstalled(error: &crumpet_fetch::Error, name: &str) -> String {
+    let told = error.told(name);
+    if matches!(error, crumpet_fetch::Error::Told(_)) {
+        return told.summary;
+    }
+    eprintln!("crumpet-market: {name} was not uninstalled: {}", told.summary); // (not shown)
+    format!("{name} could not be uninstalled.")
+}
+
 impl App {
     /// Say on the app's page why its install stopped, or (with `None`) say nothing.
     pub(crate) fn show_problem(&self, store: &Store, told: Option<Told>) {
