@@ -225,6 +225,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         same_asked: Mutex::new(String::new()),
         install_started: Mutex::new(None),
         installing: Mutex::new(None),
+        helper_install: Mutex::new(None),
+        page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
@@ -534,6 +536,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_open_at, |app, ui, id, tab| { app.open_at(ui, &id, tab) });
     on!(on_switch_source, |app, ui, id| { app.choose_source(ui, &id) });
     on!(on_close_details, |app, ui| { app.close_details(ui) });
+    on!(on_details_back, |app, ui| { app.details_back(ui) });
+    on!(on_install_helper, |app, ui| { app.install_helper(ui) });
     on!(on_retry_details, |app, ui| {
         let id = app.current.lock().unwrap().id.clone();
         if !id.is_empty() {

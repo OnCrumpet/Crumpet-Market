@@ -2260,7 +2260,7 @@ export component DetailsBody inherits Rectangle {
     property <bool> has-own: root.has-option || root.outside || root.open-instead;
     // Nothing to press: it cannot be had on this device.
     property <bool> main-off: !root.main-helper && !root.need-base && !root.has-own && Store.details-error == "" && !root.going && !root.paused && !root.waiting;
-    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
+    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing Steam  ·  {}%", round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
     // What pressing it installs or costs, at its right end. (Of what it needs
     // first, nothing: its size is not known until its own page is asked.)
     property <string> main-size: root.has-option ? root.best.size : "";
@@ -2315,7 +2315,7 @@ export component DetailsBody inherits Rectangle {
         } else if (root.need-base) {
             Store.open(Store.add-on-to.id);
         } else if (root.main-helper) {
-            Store.open(Store.helper-id);
+            Store.install-helper();
         } else {
             root.act();
         }
@@ -2576,7 +2576,7 @@ export component DetailsBody inherits Rectangle {
                                     text: root.main-text;
                                     note: root.main-note;
                                     label: root.main-label;
-                                    progress: root.going || (root.paused && Store.install-progress > 0) ? Store.install-progress : -1;
+                                    progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
                                     primary: !root.main-off && !root.going && !root.paused && !root.waiting && !Store.details-loading;
                                     enabled: !root.main-off && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                                     clicked => { root.press-main(); }
@@ -3355,7 +3355,8 @@ export component DetailsBody inherits Rectangle {
                 }
             }
 
-            if root.tab == 5 && (Store.can-uninstall) : HorizontalLayout {
+            // Installed by the store, or by something else it can ask to take it off.
+            if root.tab == 5 && (Store.can-uninstall || Store.in-library) : HorizontalLayout {
                 alignment: start;
                 // Asked twice, and only for the app it was first asked about.
                 ConfirmButton {
@@ -3863,7 +3864,7 @@ export component DetailsBody inherits Rectangle {
                 text: root.main-text;
                 note: root.compact ? "" : root.main-note;
                 label: root.main-label;
-                progress: root.going || (root.paused && Store.install-progress > 0) ? Store.install-progress : -1;
+                progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
                 primary: !root.main-off && !root.going && !root.paused && !root.waiting;
                 enabled: !root.main-off && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                 clicked => { root.press-main(); }

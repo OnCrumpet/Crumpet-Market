@@ -290,6 +290,12 @@ pub struct App {
     /// The app being downloaded and installed right now, if any: its id and name. Its
     /// page shows how far that has got however often it is left and come back to.
     installing: Mutex<Option<(String, String)>>,
+    /// What the open page needs first, being installed from that page (Steam, for a
+    /// Steam game): its id, and the page's.
+    helper_install: Mutex<Option<(String, String)>>,
+    /// The app pages left by opening another from them, the last on top: Back goes
+    /// to it, not out of the pages altogether.
+    page_back: Mutex<Vec<String>>,
     /// The TV's on-screen keyboard: which face is up and which key is highlighted.
     osk: Mutex<osk::Model>,
     /// While a TV's keyboard is up: the page a phone on the home network can type

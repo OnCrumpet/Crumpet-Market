@@ -1949,6 +1949,10 @@ impl App {
         let store = ui.global::<Store>();
         if store.get_app().id == id {
             store.set_installed_version(SharedString::new());
+            // Gone from the library: its page has nothing left to manage, and how its
+            // last install went is no longer what the page is about.
+            store.set_in_library(false);
+            store.set_install_log(SharedString::new());
         }
         self.refresh(ui);
         self.toast(ui, &message, false);

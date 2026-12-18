@@ -123,7 +123,7 @@ export component DesktopShell inherits Rectangle {
     // One step back: out of an app's page, or from the device page to where it was opened.
     function back() {
         if (Store.details-open) {
-            Store.close-details();
+            Store.details-back();
         } else if (Store.page == 4) {
             Store.page = Store.system-from;
         } else if (Store.page == 1) {

@@ -1874,6 +1874,14 @@ msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "I programmi di installazione e gli altri file scaricati da Crumpet Market vengono salvati qui. Le app composte da un solo file (AppImage) vengono poi spostate nella cartella Applications della tua cartella home; pacchetti, Flatpak e app degli store vanno dove li mette il sistema."
 
+msgctxt "DetailsBody"
+msgid "Installing Steam  ·  {}%"
+msgstr "Installazione di Steam  ·  {}%"
+
+msgctxt "TvShell"
+msgid "Installing Steam  ·  {}%"
+msgstr "Installazione di Steam  ·  {}%"
+
 msgctxt "SourceTabs"
 msgid "Installing from {}"
 msgstr "Installazione da {}"

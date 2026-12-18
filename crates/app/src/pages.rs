@@ -1277,8 +1277,7 @@ impl App {
         if id.starts_with("steam:") {
             use crumpet_fetch::source::steam;
             let platform = self.platform.read().unwrap().clone();
-            let libraries = self.steam_libraries.clone().unwrap_or_else(|| steam::default_libraries(platform.os));
-            if libraries.is_empty() {
+            if self.lacks_steam() {
                 if let Some(steam_app) = steam::steam_itself(&platform, &available) {
                     helper = (steam_app.to_string(), "Install Steam".to_string());
                 }

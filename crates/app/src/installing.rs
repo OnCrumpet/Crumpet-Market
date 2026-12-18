@@ -106,10 +106,76 @@ impl App {
         );
     }
 
-    /// Is Steam missing from this device? (It has no library of games anywhere.)
+    /// Is Steam missing from this device? On Linux, by what could start it (its own
+    /// program, its Flatpak): a Steam installed and never started has no library of
+    /// games yet, and a folder of Steam's name with no Steam to start (Proton's) did
+    /// not mean there was one. Elsewhere, and for a made-up device, by its library.
     pub(crate) fn lacks_steam(&self) -> bool {
         let os = self.platform.read().unwrap().os;
-        self.steam_libraries.clone().unwrap_or_else(|| crumpet_fetch::source::steam::default_libraries(os)).is_empty()
+        if let Some(libraries) = &self.steam_libraries {
+            return libraries.is_empty();
+        }
+        if os == Os::Linux && self.real_device {
+            return !install::steam_link::installed();
+        }
+        crumpet_fetch::source::steam::default_libraries(os).is_empty()
+    }
+
+    /// Install what the open page needs first (Steam, for a Steam game), from where
+    /// this device gets it, without leaving the page: its button shows how far it has
+    /// got, and once it is in, the page offers what it waited for ("Install with
+    /// Steam"). Something else being installed: its own page, as before, to install
+    /// it from there in turn.
+    pub fn install_helper(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let helper = store.get_helper_id().to_string();
+        let page = store.get_app().id.to_string();
+        let Some(helper_id) = AppId::parse(&helper) else { return };
+        if store.get_helper_going() {
+            return;
+        }
+        if self.installing.lock().unwrap().is_some() || store.get_install_state() == 1 {
+            return self.open(ui, &helper);
+        }
+        store.set_helper_going(true);
+        store.set_install_progress(0.0);
+        *self.helper_install.lock().unwrap() = Some((helper.clone(), page));
+        self.job(
+            move |app| {
+                let catalog = app.catalog();
+                let details = catalog.details(&helper_id).map_err(|e| e.to_string())?;
+                let seen = catalog.seen_now(&details.summary);
+                Ok::<_, String>((details, seen))
+            },
+            move |app, ui, result| {
+                let store = ui.global::<Store>();
+                let fail = |why: String| {
+                    store.set_helper_going(false);
+                    app.helper_install.lock().unwrap().take();
+                    app.toast(ui, &format!("Steam could not be installed: {why}"), true);
+                };
+                let (details, seen) = match result {
+                    Ok(found) => found,
+                    Err(e) => return fail(e),
+                };
+                // Its first file is the one its own page leads with: best here.
+                let Some(release) = details.release.clone().filter(|r| !r.options.is_empty()) else {
+                    return fail(crate::i18n::tr("it has no file for this device"));
+                };
+                let waiting = Waiting {
+                    option: release.options[0].clone(),
+                    version: release.version.clone(),
+                    index: 0,
+                    name: details.summary.name.clone(),
+                    folder: None,
+                    requirement: None,
+                    lacks_fuse: false,
+                    seen: Some(seen),
+                    details,
+                };
+                app.start_install(ui, waiting, true);
+            },
+        );
     }
 
     /// Is this the app being downloaded right now?
@@ -634,6 +700,27 @@ impl App {
                 let updating_in_place = !store.get_updating_id().is_empty();
                 store.set_updating_id(SharedString::new());
                 *app.installing.lock().unwrap() = None;
+                // What a page needed first, installed from that page: done, and that
+                // page, still open, offers now what it waited for.
+                let finished = details.summary.id.to_string();
+                let helper_done = {
+                    let mut helper = app.helper_install.lock().unwrap();
+                    let this = helper.as_ref().is_some_and(|(id, _)| id.eq_ignore_ascii_case(&finished));
+                    if this {
+                        helper.take()
+                    } else {
+                        None
+                    }
+                };
+                if let Some((_, page)) = helper_done {
+                    store.set_helper_going(false);
+                    if let Err(e) = &result {
+                        app.toast(ui, &format!("Steam could not be installed: {e}"), true);
+                    }
+                    if store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&page) {
+                        app.open_again(ui, &page);
+                    }
+                }
                 // Is its page the one that is open? If the person has moved on to
                 // another app's, that page is not the place to say how this one went.
                 let on_page = store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());

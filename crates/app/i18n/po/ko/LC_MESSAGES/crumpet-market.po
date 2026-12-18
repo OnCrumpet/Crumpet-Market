@@ -1873,6 +1873,14 @@ msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Crumpet Market가 다운로드하는 설치 파일과 기타 파일이 여기에 저장됩니다. 파일 하나로 실행되는 앱(AppImage)은 이후 홈 폴더의 Applications 폴더로 옮겨지고, 패키지, Flatpak, 스토어 앱은 시스템이 정한 위치에 설치됩니다."
 
+msgctxt "DetailsBody"
+msgid "Installing Steam  ·  {}%"
+msgstr "Steam 설치 중  ·  {}%"
+
+msgctxt "TvShell"
+msgid "Installing Steam  ·  {}%"
+msgstr "Steam 설치 중  ·  {}%"
+
 msgctxt "SourceTabs"
 msgid "Installing from {}"
 msgstr "{}에서 설치 중"
