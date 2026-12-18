@@ -125,13 +125,13 @@ impl App {
                     Ok(()) if left => {
                         let said = format!("{name} could not be updated. The log shows what the updater said.");
                         app.toast(ui, &said, true);
-                        app.show_update_failed(ui, &said);
+                        app.show_update_failed(ui, &crumpet_fetch::told::Told::new(said.clone()));
                     }
                     Ok(()) => app.toast(ui, &format!("{name} updated"), false),
                     Err(e) => {
                         let said = format!("{name} was not updated. {e}");
                         app.toast(ui, &said, true);
-                        app.show_update_failed(ui, &said);
+                        app.show_update_failed(ui, &crumpet_fetch::told::Told::new(said.clone()));
                     }
                 }
                 app.offer_to_finish(ui);

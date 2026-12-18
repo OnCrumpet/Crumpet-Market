@@ -18,17 +18,14 @@ fn label(action: &Action) -> &'static str {
         Action::Restart => "Restart now",
         Action::Install(Helper::Steam) => "Install Steam",
         Action::SignIn(Account::GitHub) => "Sign in to GitHub",
+        Action::SignIn(Account::Gog) => "Sign in to GOG",
+        Action::SignIn(Account::Steam) => "Sign in to Steam",
+        Action::FreeRoom => "See what takes room",
+        Action::OpenPage(_) => "Open its page",
         Action::OpenAddress(_) => "Open its page",
         Action::OpenFolder(_) => "Open its folder",
         // [Not given a button yet: what each needs is not built here.]
-        Action::None
-        | Action::TryAgain
-        | Action::Install(_)
-        | Action::SignIn(_)
-        | Action::AllowInstalls
-        | Action::FreeRoom
-        | Action::OpenPage(_)
-        | Action::Settings(_) => "",
+        Action::None | Action::TryAgain | Action::Install(_) | Action::AllowInstalls | Action::Settings(_) => "",
     }
 }
 
@@ -66,6 +63,15 @@ impl App {
             Action::Restart => self.ask_restart_for_updates(ui),
             Action::Install(Helper::Steam) => self.install_helper(ui),
             Action::SignIn(Account::GitHub) => self.github_signin(ui),
+            Action::SignIn(Account::Gog) => self.gog_signin(ui),
+            Action::SignIn(Account::Steam) => self.steam_signin(ui),
+            // Settings › Storage, which lists what takes room and can clear it.
+            Action::FreeRoom => {
+                self.close_details(ui);
+                store.set_settings_section(8);
+                store.set_page(3);
+            }
+            Action::OpenPage(id) => self.open(ui, &id.to_string()),
             Action::OpenAddress(address) => {
                 if let Err(e) = (self.opener)(std::path::Path::new(&address)) {
                     self.toast(ui, &e.to_string(), true);

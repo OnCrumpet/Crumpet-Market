@@ -523,7 +523,7 @@ impl App {
                 return Ok(access.clone());
             }
         }
-        let signed_out = || Error::Unsupported("Sign in to GOG in Settings to install the games you own there.".into());
+        let signed_out = crumpet_fetch_install::said::sign_in_to_gog;
         let lasting = self.keeper.take(secrets::GOG).ok_or_else(signed_out)?;
         let keys = gog_account::renew(self.catalog().http().as_ref(), &lasting)?;
         // Signed out, or in as someone else, while GOG was being asked: these keys
