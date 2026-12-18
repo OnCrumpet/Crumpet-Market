@@ -996,6 +996,10 @@ msgctxt "TvShell"
 msgid "Connect your Steam account"
 msgstr "Steam アカウントを接続"
 
+msgctxt "DetailsBody"
+msgid "Connect your Steam account to review this game."
+msgstr "このゲームをレビューするには、Steam アカウントを接続してください。"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "コピーしました"
@@ -1801,6 +1805,22 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "インストール"
 
+msgctxt "SettingsCards"
+msgid "Install GameMode to use this."
+msgstr "これを使うには GameMode をインストールしてください。"
+
+msgctxt "SettingsCards"
+msgid "Install MangoHud to use this."
+msgstr "これを使うには MangoHud をインストールしてください。"
+
+msgctxt "SettingsCards"
+msgid "Install Python to use search plugins."
+msgstr "検索プラグインを使うには Python をインストールしてください。"
+
+msgctxt "TvShell"
+msgid "Install Python to use search plugins."
+msgstr "検索プラグインを使うには Python をインストールしてください。"
+
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "再インストール"
@@ -1864,6 +1884,14 @@ msgstr "インストール済み"
 msgctxt "DetailsBody"
 msgid "Installed  ·  {}"
 msgstr "インストール済み  ·  {}"
+
+msgctxt "DetailsBody"
+msgid "Installed from {}"
+msgstr "{} からインストール済み"
+
+msgctxt "TvShell"
+msgid "Installed from {}"
+msgstr "{} からインストール済み"
 
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
@@ -2101,6 +2129,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "左右で変更"
 
+msgctxt "ProblemLine"
+msgid "Less info"
+msgstr "詳細を隠す"
+
 msgctxt "DesktopShell"
 msgid "Library"
 msgstr "ライブラリ"
@@ -2277,6 +2309,10 @@ msgstr "モバイル"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} の詳細"
+
+msgctxt "ProblemLine"
+msgid "More info"
+msgstr "詳細を表示"
 
 msgctxt "TvShell"
 msgid "More info"
@@ -3883,6 +3919,10 @@ msgid "Set a PIN below so that it cannot simply be switched off."
 msgstr "簡単にオフにできないよう、下で PIN を設定してください。"
 
 msgctxt "TvShell"
+msgid "Set a PIN first to switch this on."
+msgstr "オンにするには、先に PIN を設定してください。"
+
+msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "PIN を設定して、これらの設定、成人向けコンテンツ、新しい入手元を守る"
 
@@ -3937,6 +3977,10 @@ msgstr "{} をほかの人と共有"
 msgctxt "ActivityBox"
 msgid "Shared"
 msgstr "共有中"
+
+msgctxt "Toast"
+msgid "Show"
+msgstr "表示"
 
 msgctxt "SettingsCards"
 msgid "Show Crumpet Market in the app menu"
@@ -4125,6 +4169,10 @@ msgstr "トレント {} を表示"
 msgctxt "UpdatesBanner"
 msgid "Show updates"
 msgstr "アップデートを表示"
+
+msgctxt "Toast"
+msgid "Show what happened"
+msgstr "何が起きたかを表示"
 
 msgctxt "SettingsCards"
 msgid "Show what has no rights stated"
