@@ -953,6 +953,10 @@ export global Store {
     in property <[TvChoice]> tv-choices;
     in property <string> helper-id;
     in property <string> helper-label;
+    // It is being installed from this page ("Install Steam"), how far in
+    // `install-progress`: the page stays, and offers what it waited for after.
+    in property <bool> helper-going;
+    callback install-helper();
     // Why that is needed, in a sentence, when it is not obvious (an AppImage and FUSE).
     in property <string> need-note;
     in property <string> release-date;
@@ -1558,6 +1562,8 @@ export global Store {
     in-out property <int> home-top-tick;
     callback home-refresh();
     callback close-details();
+    // Back from an app's page: to the page it was opened from, else out of them.
+    callback details-back();
     callback retry-details();
     callback select-version(int);
     callback install(int);

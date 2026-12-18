@@ -1834,7 +1834,7 @@ export component TvShell inherits Rectangle {
     property <bool> main-off: !root.main-helper && !root.need-base && root.main-action == "" && Store.details-error == "";
     // (While something is coming down, stopped or waiting, the bar is its progress.)
     property <bool> main-going: root.busy || root.paused || root.waiting;
-    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-error != "" && Store.limit-signin ? @tr("Sign in to GitHub") : Store.details-error != "" ? @tr("Try again") : root.busy ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || root.has-ach ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.main-action;
+    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-error != "" && Store.limit-signin ? @tr("Sign in to GitHub") : Store.details-error != "" ? @tr("Try again") : root.busy ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing Steam  ·  {}%", round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || root.has-ach ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.main-action;
     // Beside it, at most two more, by what they do: 1 open the app (an update is
     // the main step), 2 pause and 3 cancel what is coming down (while stopping is
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
@@ -2754,7 +2754,7 @@ export component TvShell inherits Rectangle {
         } else if (root.need-base) {
             Store.open(Store.add-on-to.id);
         } else if (root.main-helper) {
-            Store.open(Store.helper-id);
+            Store.install-helper();
         } else {
             root.press-own();
         }
@@ -3337,7 +3337,7 @@ export component TvShell inherits Rectangle {
                         root.c-bot = 0;
                         root.c-extra = 0;
                     } else {
-                        Store.close-details();
+                        Store.details-back();
                     }
                 } else if (root.log-up) {
                     // The log: sideways between Close and saving it to a file.
@@ -6189,7 +6189,7 @@ export component TvShell inherits Rectangle {
                                         bar: true;
                                         text: root.main-text;
                                         note: root.main-note;
-                                        progress: root.busy || (root.paused && Store.install-progress > 0) ? Store.install-progress : -1;
+                                        progress: root.busy || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
                                         still: root.paused;
                                         primary: !root.main-off && !root.main-going;
                                         enabled: !root.main-off;

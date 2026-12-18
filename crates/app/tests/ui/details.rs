@@ -1194,3 +1194,65 @@ fn a_paid_games_prices_tab_compares_stores_only() {
     s.store().invoke_save_game_key(1, "".into());
     assert!(!s.store().get_has_itad_key());
 }
+
+/// Back from a page opened from another page goes back to that one, then out of the
+/// pages: on a desk with Escape, on a phone with its Back button, on a TV with Back.
+#[test]
+fn back_returns_to_the_page_another_was_opened_from() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-fedora", shell);
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.app.open(&s.ui, "github:relay-app/relay");
+        assert_eq!(s.store().get_app().id, "github:relay-app/relay");
+        match shell {
+            Shell::Mobile => s.click("Back"),
+            _ => s.press(Key::Escape),
+        }
+        assert!(s.store().get_details_open(), "{shell:?}: still on a page");
+        assert_eq!(s.store().get_app().id, "github:tidewave/tidewave", "{shell:?}: the one it was opened from");
+        match shell {
+            Shell::Mobile => s.click("Back"),
+            _ => s.press(Key::Escape),
+        }
+        assert!(!s.store().get_details_open(), "{shell:?}: then out of the pages");
+        // A page opened afresh (from a list) starts with no way back but out.
+        s.app.open(&s.ui, "github:relay-app/relay");
+        s.app.close_details(&s.ui);
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.app.details_back(&s.ui);
+        assert!(!s.store().get_details_open(), "{shell:?}: closing forgets the way back");
+    }
+}
+
+/// An app the store installed can be uninstalled from its own page's Manage tab,
+/// asked twice as in the Library; then the tab goes, with the app.
+#[test]
+fn an_app_the_store_installed_is_uninstalled_from_its_page() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    s.click("Tidewave");
+    s.click("Files and versions");
+    s.click("Install AppImage · x86_64");
+    assert_eq!(s.saved().library.len(), 1);
+    s.click("Manage");
+    s.click("Uninstall Tidewave");
+    s.click("Confirm uninstalling Tidewave");
+    assert!(s.saved().library.is_empty(), "uninstalled");
+    assert!(!s.dirs.applications.join("Tidewave-3.4.0-x86_64.AppImage").exists(), "its file is gone");
+    assert!(!s.has("Manage"), "nothing left to manage");
+}
+
+/// What a page needs first is installed from that page, which stays open and is
+/// shown again once it is in. (Here a demo app stands in for Steam, which the demo
+/// catalog does not have.)
+#[test]
+fn what_a_page_needs_first_is_installed_without_leaving_it() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.store().set_helper_id("github:relay-app/relay".into());
+    s.store().invoke_install_helper();
+    assert_eq!(s.store().get_app().id, "github:tidewave/tidewave", "the page stays");
+    assert!(s.store().get_details_open());
+    assert!(!s.store().get_helper_going(), "done");
+    assert!(s.saved().library.iter().any(|app| app.id == "github:relay-app/relay"), "it is installed");
+    assert_eq!(s.store().get_install_state(), 0, "the page's own app is not said to be installing");
+}

@@ -101,7 +101,7 @@ export component MobileShell inherits Rectangle {
                 return accept;
             }
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.details-open) {
-                Store.close-details();
+                Store.details-back();
                 return accept;
             }
             // And the device page, back to the page it was opened from.
@@ -128,9 +128,9 @@ export component MobileShell inherits Rectangle {
                     width: 48px;
                     accessible-role: button;
                     accessible-label: @tr("Back");
-                    accessible-action-default => { Store.close-details(); }
+                    accessible-action-default => { Store.details-back(); }
                     Press {
-                        clicked => { Store.close-details(); }
+                        clicked => { Store.details-back(); }
                     }
                     Image { source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; }
                 }
@@ -500,7 +500,7 @@ export component MobileShell inherits Rectangle {
                         label: @tr("Search");
                         icon: @image-url("icons/search.svg");
                         active: Store.page == 1;
-                        clicked => { Store.page = 1; }
+                        clicked => { Store.close-details(); Store.page = 1; }
                     }
                     Tab {
                         label: @tr("Library");
@@ -509,14 +509,16 @@ export component MobileShell inherits Rectangle {
                         // with an update, whoever installed it. Else one, for the system's own.
                         badge: Store.updates-waiting > 0 ? Store.updates-waiting : (Store.system-state == 3 ? 1 : 0);
                         active: Store.page == 2 || (Store.page == 4 && Store.system-from == 2);
-                        clicked => { Store.page = 2; }
+                        clicked => { Store.close-details(); Store.page = 2; }
                     }
                     Tab {
                         label: @tr("Settings");
                         icon: @image-url("icons/settings.svg");
                         active: Store.page == 3 || (Store.page == 4 && Store.system-from == 3);
                         // Settings opens on General, whichever section was open before.
+                        // (A tab leaves the pages, and the way back through them, as on a desk.)
                         clicked => {
+                            Store.close-details();
                             Store.settings-section = 0;
                             Store.page = 3;
                         }

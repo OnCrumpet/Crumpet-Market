@@ -86,6 +86,22 @@ impl App {
     /// Open an app's page. A thing known at several sources opens on the one the
     /// person has (see `lead_of`); [`App::switch_source`] opens the one named.
     pub fn open(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        // Opened from another app's page: Back comes back to that one.
+        let store = ui.global::<Store>();
+        let here = store.get_app().id.to_string();
+        if store.get_details_open() && AppId::parse(id).is_some() && !here.is_empty() && !here.eq_ignore_ascii_case(id)
+        {
+            let mut back = self.page_back.lock().unwrap();
+            back.push(here);
+            // (A long walk from page to page keeps its last steps.)
+            let over = back.len().saturating_sub(20);
+            back.drain(..over);
+        }
+        self.open_again(ui, id);
+    }
+
+    /// Open a page without remembering the one left: Back, and a page shown again.
+    pub(crate) fn open_again(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         ui.global::<Store>().set_opened_at_for(SharedString::new());
         let lead = self.lead_of(id);
         // The store chose this source, not the person: if it turns out to have
@@ -1573,7 +1589,19 @@ impl App {
         self.show_safety(ui);
     }
 
+    /// Back, from an app's page: to the page it was opened from, where it was opened
+    /// from one; else out of the pages.
+    pub fn details_back(self: &Arc<Self>, ui: &AppWindow) {
+        let before = self.page_back.lock().unwrap().pop();
+        match before {
+            Some(id) => self.open_again(ui, &id),
+            None => self.close_details(ui),
+        }
+    }
+
     pub fn close_details(&self, ui: &AppWindow) {
+        // Out of the pages altogether (a tab, a search): the way back goes with them.
+        self.page_back.lock().unwrap().clear();
         // Invalidate any details request still in flight.
         self.details_generation.fetch_add(1, Ordering::SeqCst);
         ui.global::<Store>().set_details_open(false);

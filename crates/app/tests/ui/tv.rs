@@ -1782,8 +1782,24 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
     s.press(Key::RightArrow);
     s.press(Key::Return);
     assert_eq!(store.get_app().id, "github:kestrel-sh/kestrel", "the add-on's own page");
+    // Back is the page it was opened from. (Its add-ons were made up above, and are
+    // not there when the page is asked for again.)
     s.press(Key::Escape);
+    assert_eq!(store.get_app().id, "github:tidewave/tidewave", "back on the page it came from");
+    assert!(store.get_details_open());
+    // And the remote is at home on it: on its row of tabs (the tab it was under is
+    // gone with the made-up add-ons), from where every tab is a few presses away.
+    for _ in 0..12 {
+        if s.has("What is known about it") {
+            break;
+        }
+        s.press(Key::RightArrow);
+    }
+    assert!(s.has("What is known about it"), "Safety is reached after coming back");
+    // (A page opened afresh for what follows.)
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.app.open(&s.ui, "github:tidewave/tidewave");
+    let store = s.store();
 
     // What its makers posted is under News: a card each, saying what sort of post
     // it is and what it carries; OK opens it to read, with the way to the whole.
@@ -1800,9 +1816,14 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
         post(1, "A word from us", "video"),
     ])));
     s.press(Key::DownArrow);
-    while !s.has("A word from us") {
+    // (So many presses at most: a tab that is never reached fails, and does not spin.)
+    for _ in 0..12 {
+        if s.has("A word from us") {
+            break;
+        }
         s.press(Key::RightArrow);
     }
+    assert!(s.has("A word from us"), "News is one of the tabs");
     assert!(s.has("New version") && s.has("Announcement"));
     s.press(Key::DownArrow);
     s.press(Key::RightArrow);
