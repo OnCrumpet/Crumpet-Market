@@ -189,6 +189,12 @@ impl App {
             return Some((id.to_string(), path));
         }
         let twin = self.same_app_here(id, name)?;
+        // Another source of this very page is not this source: its tab opens it,
+        // and this one offers what its own source can do. (A page on pacman's
+        // Steam said "Open" for the Flatpak, straight after pacman's was removed.)
+        if self.sources_of(id).iter().any(|(member, _)| member.eq_ignore_ascii_case(&twin)) {
+            return None;
+        }
         let path = self.launchable(&twin)?;
         Some((twin, path))
     }

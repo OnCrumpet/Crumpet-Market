@@ -1230,6 +1230,9 @@ export global Store {
     in property <string> install-message;
     // The same, when it failed, in its parts; and the press of its button.
     in property <Problem> install-problem;
+    // The source this app is installed from, where the page is on another source
+    // of it that is not installed ("Flathub"): said beside that source's Install.
+    in property <string> installed-elsewhere;
     callback problem-action();
     // What an install that goes in steps is doing right now ("Building it…"). Empty
     // for a plain download.
