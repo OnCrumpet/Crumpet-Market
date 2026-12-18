@@ -392,7 +392,19 @@ impl App {
         } else {
             0
         };
+        // Its last install failed while this page was not open (an "Update all", or
+        // the person had gone elsewhere): the page says so now, as it would have,
+        // with the button that would put it right. "Show" on the message leads here.
+        let failed = self.failed_away.lock().unwrap().get(&id.to_lowercase()).cloned().filter(|_| state == 0);
+        let state = if failed.is_some() { 3 } else { state };
         store.set_install_state(state);
+        match failed {
+            Some(told) => {
+                store.set_install_message(crate::text::l(told.summary.as_str()));
+                self.show_problem(&store, Some(told));
+            }
+            None => self.show_problem(&store, None),
+        }
         store.set_install_locked(state == 1 && self.install_changes_system.load(Ordering::SeqCst));
         if state == 4 {
             store.set_install_index(0);
@@ -985,6 +997,9 @@ impl App {
             1
         } else if self.is_paused(&shown) {
             4
+        } else if self.failed_away.lock().unwrap().contains_key(&shown.to_lowercase()) {
+            // (Its last install failed while the page was shut: still said.)
+            3
         } else {
             0
         });

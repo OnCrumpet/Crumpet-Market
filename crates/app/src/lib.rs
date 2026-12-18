@@ -300,6 +300,9 @@ pub struct App {
     news_kept: Mutex<VecDeque<(String, NewsFound)>>,
     /// Why the install on the open page stopped, as Fetch told it: what its button does.
     problem: Mutex<Option<crumpet_fetch::told::Told>>,
+    /// Installs that failed while their page was not open, by id in small letters:
+    /// said on the page when it is opened next.
+    failed_away: Mutex<HashMap<String, crumpet_fetch::told::Told>>,
     /// Flatpaks that Flatpak has been asked to remove and is still removing (their
     /// app ids): not offered to open or to uninstall meanwhile, though still on disk.
     leaving: Mutex<HashSet<String>>,
@@ -805,8 +808,16 @@ impl App {
 
     fn toast(&self, ui: &AppWindow, message: &str, is_error: bool) {
         let store = ui.global::<Store>();
+        // Something that failed, with the way to its page, is not written over by
+        // word that something else went well: it stays its seven seconds, or until
+        // it is pressed. (What went well is in the Library's Activity list.)
+        if !is_error && !store.get_toast_opens().is_empty() && !store.get_toast().is_empty() {
+            return;
+        }
         store.set_toast(l(message));
         store.set_toast_is_error(is_error);
+        // (Only `toast_about` gives a message a page to show: set after this.)
+        store.set_toast_opens(SharedString::new());
         let generation = self.toast_generation.fetch_add(1, Ordering::SeqCst) + 1;
         if self.inline || self.toasts_stay {
             return;
@@ -821,6 +832,16 @@ impl App {
                 }
             }
         });
+    }
+}
+
+impl App {
+    /// A message about an app whose page says more than a message can: why its
+    /// install failed, with the button that would put it right and its log. The
+    /// message carries "Show", which opens that page.
+    pub(crate) fn toast_about(&self, ui: &AppWindow, message: &str, id: &str) {
+        self.toast(ui, message, true);
+        ui.global::<Store>().set_toast_opens(id.into());
     }
 }
 

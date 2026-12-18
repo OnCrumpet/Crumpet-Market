@@ -12,7 +12,7 @@ export component Toast inherits Rectangle {
     Rectangle {
         x: (root.width - self.width) / 2;
         y: root.height - self.height - root.bottom + (root.shown ? 0px : 14px);
-        width: min(root.width - 32px, label.preferred-width + 60px);
+        width: min(root.width - 32px, label.preferred-width + 60px + (Store.toast-opens != "" ? show.preferred-width + 28px : 0px));
         height: 44px;
         border-radius: 22px;
         background: Theme.text;
@@ -25,9 +25,36 @@ export component Toast inherits Rectangle {
         TouchArea {
             clicked => { Store.dismiss-toast(); }
         }
+        // Where the message is about something whose page says more ("VLC could
+        // not be installed."): one press from the message to that page.
+        if Store.toast-opens != "" : Rectangle {
+            x: parent.width - self.width - 8px;
+            y: 6px;
+            width: show.preferred-width + 24px;
+            height: 32px;
+            border-radius: 16px;
+            background: Theme.bg.with-alpha(0.16);
+            accessible-role: button;
+            accessible-label: @tr("Show what happened");
+            accessible-action-default => { Store.open(Store.toast-opens); Store.dismiss-toast(); }
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => { Store.open(Store.toast-opens); Store.dismiss-toast(); }
+            }
+        }
+        show := Text {
+            visible: Store.toast-opens != "";
+            x: parent.width - self.preferred-width - 20px;
+            height: parent.height;
+            text: @tr("Show");
+            color: Theme.bg;
+            font-size: Theme.text-body;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
         label := Text {
             x: 20px;
-            width: parent.width - 40px;
+            width: parent.width - 40px - (Store.toast-opens != "" ? show.preferred-width + 28px : 0px);
             text: Store.toast;
             color: Store.toast-is-error ? (Theme.dark ? #b3261e : #ffb4ab) : Theme.bg;
             font-size: Theme.text-body;
