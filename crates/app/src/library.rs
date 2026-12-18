@@ -326,7 +326,10 @@ impl App {
                     &browser.program,
                     &browser.args(&[format!("--url={}", crumpet_fetch::source::web::address(host))]),
                 ),
-                None => Err(Error::Unsupported("Crumpet Browser is no longer on this device.".into())),
+                None => Err(crumpet_fetch::told::Told::new("Install Crumpet Browser to open this.")
+                    .detail("Crumpet Browser is no longer on this device.")
+                    .action(crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Browser))
+                    .into()),
             }
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])

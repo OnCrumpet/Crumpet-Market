@@ -271,9 +271,9 @@ pub fn offered(list: &str) -> Result<Vec<Offered>> {
     }
     let list: List = serde_json::from_str(list)?;
     if list.format != 1 {
-        return Err(Error::Unsupported(
-            "The list of language packs is in a newer form than this Crumpet Market reads.".to_string(),
-        ));
+        return Err(crumpet_fetch::told::Told::new("Update Crumpet Market to translate this.")
+            .detail("The list of language packs is in a newer form than this version reads.")
+            .into());
     }
     Ok(list
         .packs
