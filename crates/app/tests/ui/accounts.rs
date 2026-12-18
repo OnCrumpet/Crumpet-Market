@@ -46,7 +46,7 @@ fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
     std::fs::write(s.dirs.config.join("steam-session").join("signed-out"), "").unwrap();
     s.app.refresh_steam_quietly(&s.ui);
     assert!(s.store().get_steam_signed_in() && s.saved().shared.steam.unwrap().owned.len() == 4);
-    assert!(s.store().get_steam_note().contains("Sign in again"), "{}", s.store().get_steam_note());
+    assert_eq!(s.store().get_steam_note(), "Sign in to Steam again to update your hours.");
     assert!(s.has(s.store().get_steam_note().as_str()));
     // Signing in again is offered there, and takes the note away.
     std::fs::remove_file(s.dirs.config.join("steam-session").join("signed-out")).unwrap();

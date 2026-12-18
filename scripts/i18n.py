@@ -41,6 +41,9 @@ LANGUAGES = {
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
     "Makers' websites",
+    # The first row of Home and its chip, which Crumpet Fetch names in one word
+    # (`essentials::rows`): it stood in English in every language.
+    "Essentials",
     # A maker's own torrent's badge in the Torrents list.
     "Official · {}",
     # ProtonDB's tiers, as its pages write them (see `meta::protondb::tier_label`).
