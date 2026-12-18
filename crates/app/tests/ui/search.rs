@@ -1234,6 +1234,48 @@ fn best_here_is_the_best_source_for_this_device_whichever_the_page_is_on() {
     assert_eq!((best.id.as_str(), best.why.as_str()), ("github:relay-app/relay", "Installed from here"));
 }
 
+/// One app from two sources: each source's tab says and offers only what is true
+/// of that source. The tab of a source it is not installed from says Install, and
+/// that it is installed from the other, so nobody installs twice by accident; a
+/// page asked for by a source's own id opens on that source.
+#[test]
+#[cfg(unix)]
+fn each_sources_tab_offers_only_its_own_and_says_where_it_is_installed_from() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:relay-app/relay","name":"Relay","version":"0.1.0"}]}"#;
+        let s = start_with("linux-x64-arch", shell, Some(seed));
+        s.app.search(&s.ui, "relay");
+        let tabs = |s: &Session| -> Vec<crumpet_market::SourceTab> { s.store().get_source_list().iter().collect() };
+        // Asked for as the card has it, the page opens on the source that is installed.
+        s.app.open(&s.ui, "github:relay-app/relay");
+        let other =
+            tabs(&s).iter().find(|tab| tab.id.starts_with("pacman:")).expect("pacman has it too").id.to_string();
+        s.app.open(&s.ui, &other);
+        assert_eq!(s.store().get_app().id, "github:relay-app/relay", "{shell:?}: the one the person has");
+        assert_eq!(s.store().get_installed_elsewhere(), "", "{shell:?}");
+        s.store().invoke_close_details();
+        // Asked for by that source's own id (`--open`), it opens on that source.
+        s.app.open_named(&s.ui, &other);
+        assert_eq!(s.store().get_app().id.as_str(), other, "{shell:?}: the source that was named");
+        // Which is not installed: nothing to open or remove from here, and it says
+        // where the app is installed from.
+        assert_eq!(s.store().get_installed_version(), "", "{shell:?}");
+        assert!(!s.store().get_can_open() && !s.store().get_can_uninstall(), "{shell:?}");
+        assert_eq!(s.store().get_installed_elsewhere(), "GitHub", "{shell:?}");
+        let on = tabs(&s).into_iter().find(|tab| tab.on).unwrap();
+        assert_ne!(on.fact, "Installed", "{shell:?}");
+        assert_eq!(tabs(&s).iter().find(|tab| tab.id == "github:relay-app/relay").unwrap().fact, "Installed");
+        // Installed from this source as well: now this tab is its own, and says so.
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_install_state(), 2, "{shell:?}: {}", s.store().get_install_message());
+        assert!(!s.store().get_installed_version().is_empty(), "{shell:?}");
+        // The other source's tab still has what is its own.
+        s.store().invoke_switch_source("github:relay-app/relay".into());
+        assert_eq!(s.store().get_installed_version(), "0.1.0", "{shell:?}");
+        assert_eq!(s.store().get_installed_elsewhere(), "", "{shell:?}");
+    }
+}
+
 /// The Torrents tab lists those made for this device first, and only those until all
 /// are asked for; each says what system it is for and where it came from; and the
 /// list is ordered as asked. The tab's count follows what is listed.

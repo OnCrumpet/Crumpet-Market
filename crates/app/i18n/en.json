@@ -320,6 +320,7 @@
   "Install them all",
   "Installed",
   "Installed  ·  {}",
+  "Installed from {}",
   "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them.",
   "Installing Steam  ·  {}%",
   "Installing from {}",

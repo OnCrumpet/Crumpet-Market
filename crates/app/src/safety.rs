@@ -602,6 +602,7 @@ impl App {
             }
             store.set_source_tabs(ModelRc::default());
             store.set_source_list(ModelRc::default());
+            store.set_installed_elsewhere(Default::default());
             store.set_source_more(0);
             store.set_source_pick(false);
             self.show_glance(store);
@@ -877,6 +878,13 @@ impl App {
             room -= 1;
             shown_tabs = fitted(room);
         }
+        // The page is on a source it is not installed from, and another has it: said,
+        // so that nobody installs a second copy without meaning to. (Each tab offers
+        // only what its own source can do: this one says Install.)
+        let installed = crate::i18n::tr("Installed");
+        let here = all.iter().any(|tab| tab.on && tab.fact == installed.as_str());
+        let elsewhere = all.iter().find(|tab| !tab.on && tab.fact == installed.as_str()).filter(|_| !here);
+        store.set_installed_elsewhere(elsewhere.map(|tab| tab.label.clone()).unwrap_or_default());
         store.set_source_at(shown_tabs.iter().position(|tab| tab.on).unwrap_or(0) as i32);
         store.set_source_more(all.len().saturating_sub(room) as i32);
         store.set_source_tabs(ModelRc::new(VecModel::from(shown_tabs)));

@@ -1828,7 +1828,8 @@ export component TvShell inherits Rectangle {
         : root.paused ? @tr("It carries on from where it stopped.")
         : root.waiting ? @tr("It starts when the download before it has finished.")
         : root.failed ? Store.install-message
-        : root.main-off && Store.unavailable != "" ? Store.unavailable : "";
+        : root.main-off && Store.unavailable != "" ? Store.unavailable
+        : Store.installed-elsewhere != "" ? @tr("Installed from {}", Store.installed-elsewhere) : "";
     property <bool> main-helper: root.has-helper && !root.busy && !root.paused && !root.waiting && !root.need-base && !root.open-instead && Store.details-error == "";
     // Nothing to press: it cannot be had on this device.
     property <bool> main-off: !root.main-helper && !root.need-base && root.main-action == "" && Store.details-error == "";

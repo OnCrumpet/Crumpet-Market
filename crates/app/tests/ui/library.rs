@@ -509,7 +509,7 @@ fn each_app_updates_by_itself_or_not() {
     s.click("Manage");
     s.click("Always");
     assert_eq!(s.saved().shared.library[0].auto_update, None, "not without the PIN's say");
-    assert!(s.store().get_toast().contains("PIN"), "{}", s.store().get_toast());
+    assert_eq!(s.store().get_toast(), "Switch on automatic updates in Settings first.");
 
     // How often to look: offered in Settings, kept.
     s.store().invoke_set_check_every(3);

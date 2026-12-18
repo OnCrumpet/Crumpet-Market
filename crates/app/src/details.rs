@@ -135,6 +135,29 @@ impl App {
     /// Open an app's page. A thing known at several sources opens on the one the
     /// person has (see `lead_of`); [`App::switch_source`] opens the one named.
     pub fn open(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        // From results narrowed to one source, the person asked for that source's:
+        // its page is on that source (see `open_named`).
+        let store = ui.global::<Store>();
+        let narrowed = *self.result_filter.lock().unwrap();
+        let from_results = store.get_page() == 1 && !store.get_details_open();
+        if from_results && narrowed.is_some() && AppId::parse(id).map(|id| id.source) == narrowed {
+            return self.open_named(ui, id);
+        }
+        self.remember_page_left(ui, id);
+        self.open_again(ui, id);
+    }
+
+    /// Open an app's page on the source that was named: an id given when Crumpet
+    /// Market was started (`--open pacman:steam`), or a result under one source's
+    /// filter. It opened on whichever source was installed, which is not what was
+    /// asked for: the others are a tab away, marked.
+    pub fn open_named(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        self.remember_page_left(ui, id);
+        ui.global::<Store>().set_opened_at_for(SharedString::new());
+        self.choose_source(ui, id);
+    }
+
+    fn remember_page_left(&self, ui: &AppWindow, id: &str) {
         // Opened from another app's page: Back comes back to that one.
         let store = ui.global::<Store>();
         let here = store.get_app().id.to_string();
@@ -146,7 +169,6 @@ impl App {
             let over = back.len().saturating_sub(20);
             back.drain(..over);
         }
-        self.open_again(ui, id);
     }
 
     /// Open a page without remembering the one left: Back, and a page shown again.

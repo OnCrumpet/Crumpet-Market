@@ -919,7 +919,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                     }
                     let id =
                         AppId::from_user_input(target).map(|id| id.to_string()).unwrap_or_else(|| target.to_string());
-                    app.open(&ui, &id);
+                    app.open_named(&ui, &id);
                 } else if let Some(query) = message.strip_prefix("search ") {
                     ui.global::<Store>().set_query(query.into());
                     app.search(&ui, query);
@@ -983,7 +983,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.open_torrent_file(&ui, target);
         } else {
             let id = AppId::from_user_input(target).map(|id| id.to_string()).unwrap_or_else(|| target.clone());
-            app.open(&ui, &id);
+            app.open_named(&ui, &id);
         }
     }
     app.load_ratings(&ui);

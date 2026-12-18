@@ -88,3 +88,10 @@ has-itad-key = the same
 price-ask-key = the same: the TV lists the prices it has, among the facts beside About
 activity-listed = a TV's Library has no Activity box beside the system's row: the update is said once there already
 system-restart-later = "Restart now" is one button on the system's row, which the remote passes by: there is nothing to put off
+
+# ---- said another way on a TV, though the TV layout uses the same names ----
+# install-problem: a TV has no "More info" beside a failed install. The line is under
+#   the buttons, the main button itself takes what would put it right ("Update
+#   system"), and the reason is on the page's Safety card ("The install stopped"),
+#   which is one press Right from the main button and OK to open.
+#   [The count of presses was read off the layout, not tried with a remote.]
