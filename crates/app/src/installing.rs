@@ -741,7 +741,11 @@ impl App {
                 }
                 // Is its page the one that is open? If the person has moved on to
                 // another app's, that page is not the place to say how this one went.
-                let on_page = store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
+                // Nor is a page that has been shut: the last app shown stays on
+                // record behind Home or the Library, and a failure was "said" on a
+                // page nobody was looking at, with no message at all.
+                let on_page = store.get_details_open()
+                    && store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
                 // How it ended is kept for the Activity list, whatever page is open.
                 // (One the person stopped is not an ending worth keeping.)
                 let whose = (details.summary.id.to_string(), app.name_on_page(&store, &details.summary));
