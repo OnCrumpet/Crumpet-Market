@@ -562,6 +562,17 @@ export struct SourceSafety {
 }
 
 // One of the few things an app's page says at a glance, beside its main button:
+// Something that did not work, as Crumpet Fetch tells it (see its `told`): one short
+// line, the rest for whoever asks, and what would put it right as the words for a
+// button ("" where the page's own button, "Try again", is the way on, or where
+// there is nothing to press). `log` says there is a log worth reading.
+export struct Problem {
+    summary: string,
+    detail: string,
+    action-label: string,
+    log: bool,
+}
+
 // a mark (0 good, 1 a plain fact, 2 worth knowing first, 3 in the way, 4 for
 // information: it works, with a reservation), two or three
 // words, and one quiet line under them.
@@ -1211,6 +1222,9 @@ export global Store {
     in property <int> install-index;
     in property <float> install-progress;
     in property <string> install-message;
+    // The same, when it failed, in its parts; and the press of its button.
+    in property <Problem> install-problem;
+    callback problem-action();
     // What an install that goes in steps is doing right now ("Building it…"). Empty
     // for a plain download.
     in property <string> install-step;

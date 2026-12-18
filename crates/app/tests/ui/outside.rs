@@ -66,7 +66,7 @@ fn its_page_offers_the_update_and_says_when_it_did_not_go_in() {
     s.click("Update harbor");
     assert_eq!(host.streamed.lock().unwrap().len(), 1);
     let said = s.store().get_toast().to_string();
-    assert!(said.starts_with("harbor was not updated.") && said.contains("password prompt was closed"), "{said}");
+    assert!(said.starts_with("harbor was not updated.") && said.contains("the password wasn't given"), "{said}");
     assert!(s.store().get_toast_is_error());
 
     // An app that is not on the device, or has nothing waiting, has no such offer.

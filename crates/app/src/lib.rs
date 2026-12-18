@@ -38,6 +38,7 @@ mod hls;
 mod limits;
 mod options;
 mod preview;
+mod problems;
 #[cfg(target_os = "linux")]
 mod provenance;
 mod room;
@@ -297,6 +298,8 @@ pub struct App {
     /// a page opened again (Back to it) has its News at once, not when it has been
     /// fetched a second time.
     news_kept: Mutex<VecDeque<(String, NewsFound)>>,
+    /// Why the install on the open page stopped, as Fetch told it: what its button does.
+    problem: Mutex<Option<crumpet_fetch::told::Told>>,
     /// Flatpaks that Flatpak has been asked to remove and is still removing (their
     /// app ids): not offered to open or to uninstall meanwhile, though still on disk.
     leaving: Mutex<HashSet<String>>,

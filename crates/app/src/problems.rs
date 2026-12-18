@@ -1,0 +1,82 @@
+//! Showing what did not work as Crumpet Fetch tells it (`crumpet_fetch::told`): a
+//! short line, the reason for whoever asks, and the button that would put it right.
+//! Fetch decides all three; here they are given words in the person's language and
+//! the button is made to do what it says.
+
+use crate::text::l;
+use crate::{App, AppWindow, Problem, Store};
+use crumpet_fetch::told::{Account, Action, Helper, Told};
+use slint::ComponentHandle;
+use std::sync::Arc;
+
+/// The words on the button for what would put it right. None where the page's own
+/// main button already is the way on ("Try again"), or where there is nothing to press.
+fn label(action: &Action) -> &'static str {
+    match action {
+        Action::UpdateSystem => "Update system",
+        Action::Repair => "Repair",
+        Action::Restart => "Restart now",
+        Action::Install(Helper::Steam) => "Install Steam",
+        Action::SignIn(Account::GitHub) => "Sign in to GitHub",
+        Action::OpenAddress(_) => "Open its page",
+        Action::OpenFolder(_) => "Open its folder",
+        // [Not given a button yet: what each needs is not built here.]
+        Action::None
+        | Action::TryAgain
+        | Action::Install(_)
+        | Action::SignIn(_)
+        | Action::AllowInstalls
+        | Action::FreeRoom
+        | Action::OpenPage(_)
+        | Action::Settings(_) => "",
+    }
+}
+
+impl App {
+    /// Say on the app's page why its install stopped, or (with `None`) say nothing.
+    pub(crate) fn show_problem(&self, store: &Store, told: Option<Told>) {
+        let shown = match &told {
+            Some(told) => Problem {
+                summary: l(told.summary.as_str()),
+                detail: if told.detail.is_empty() { Default::default() } else { l(told.detail.as_str()) },
+                action_label: match label(&told.action) {
+                    "" => Default::default(),
+                    words => l(words),
+                },
+                log: told.log,
+            },
+            None => Problem::default(),
+        };
+        store.set_install_problem(shown);
+        *self.problem.lock().unwrap() = told;
+    }
+
+    /// The button beside what did not work was pressed: do what it says.
+    pub fn problem_action(self: &Arc<Self>, ui: &AppWindow) {
+        let Some(told) = self.problem.lock().unwrap().clone() else { return };
+        let store = ui.global::<Store>();
+        match told.action {
+            // Begun at once, and seen to be going where its bar and its log are.
+            Action::UpdateSystem => {
+                self.close_details(ui);
+                store.set_page(2);
+                self.update_system(ui);
+            }
+            Action::Repair => self.repair_system(ui),
+            Action::Restart => self.ask_restart_for_updates(ui),
+            Action::Install(Helper::Steam) => self.install_helper(ui),
+            Action::SignIn(Account::GitHub) => self.github_signin(ui),
+            Action::OpenAddress(address) => {
+                if let Err(e) = (self.opener)(std::path::Path::new(&address)) {
+                    self.toast(ui, &e.to_string(), true);
+                }
+            }
+            Action::OpenFolder(folder) => {
+                if let Err(e) = (self.opener)(&folder) {
+                    self.toast(ui, &e.to_string(), true);
+                }
+            }
+            _ => {}
+        }
+    }
+}
