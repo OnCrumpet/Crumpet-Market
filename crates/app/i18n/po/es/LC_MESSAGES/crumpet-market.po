@@ -2074,6 +2074,10 @@ msgctxt "TvShell"
 msgid "Last update"
 msgstr "Última actualización"
 
+msgctxt "SystemCard"
+msgid "Later"
+msgstr "Más tarde"
+
 msgctxt "SettingsCards"
 msgid "Layout"
 msgstr "Diseño"
@@ -3456,7 +3460,19 @@ msgctxt "TvShell"
 msgid "Repair"
 msgstr "Reparar"
 
+msgctxt "SystemCard"
+msgid "Restart later"
+msgstr "Reiniciar más tarde"
+
 msgctxt "SystemBody"
+msgid "Restart now"
+msgstr "Reiniciar ahora"
+
+msgctxt "SystemCard"
+msgid "Restart now"
+msgstr "Reiniciar ahora"
+
+msgctxt "SystemLogPanel"
 msgid "Restart now"
 msgstr "Reiniciar ahora"
 
@@ -3471,6 +3487,18 @@ msgstr "Reinicia este televisor para terminar la actualización."
 msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "Reinicia este dispositivo para terminar: algo que se actualizó sigue funcionando en su versión anterior."
+
+msgctxt "SystemCard"
+msgid "Restart to finish updating"
+msgstr "Reinicia para terminar la actualización"
+
+msgctxt "SystemLogPanel"
+msgid "Restart to finish updating"
+msgstr "Reinicia para terminar la actualización"
+
+msgctxt "TvShell"
+msgid "Restart to finish updating"
+msgstr "Reinicia para terminar la actualización"
 
 msgctxt "DesktopShell"
 msgid "Results"

@@ -9084,6 +9084,18 @@ export component TvShell inherits Rectangle {
             font-weight: 800;
             overflow: elide;
         }
+        // How it ended, where it leaves something to do. (The button for it is on
+        // the system's row, where this panel closes to.)
+        if Store.system-log-error == "" && Store.system-restart && Store.system-state != 1 && Store.system-state != 4 : Text {
+            x: margin;
+            y: 70 * u;
+            width: parent.width - 2 * margin;
+            text: @tr("Restart to finish updating");
+            color: Theme.warn;
+            font-size: 14 * u;
+            overflow: elide;
+            height: 40 * u;
+        }
         if Store.system-log-error != "" : Text {
             x: margin;
             y: 70 * u;

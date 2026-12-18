@@ -750,6 +750,19 @@ export component SystemLogPanel inherits Rectangle {
                     accessible-label: @tr("Update log");
                 }
             }
+            // How it ends, where the person is reading: what is left to do.
+            if Store.system-restart && Store.system-state != 1 && Store.system-state != 4 : HorizontalLayout {
+                spacing: 10px;
+                Text {
+                    horizontal-stretch: 1;
+                    text: @tr("Restart to finish updating");
+                    color: Theme.warn;
+                    font-size: Theme.text-body;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+                Button { primary: false; text: @tr("Restart now"); clicked => { Store.system-restart-now(); } }
+            }
             if Store.system-log-file != "" : Text {
                 text: @tr("All of it is kept in {}", Store.system-log-file);
                 color: Theme.text-dim;

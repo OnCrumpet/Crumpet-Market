@@ -2074,6 +2074,10 @@ msgctxt "TvShell"
 msgid "Last update"
 msgstr "पिछला अपडेट"
 
+msgctxt "SystemCard"
+msgid "Later"
+msgstr "बाद में"
+
 msgctxt "SettingsCards"
 msgid "Layout"
 msgstr "लेआउट"
@@ -3456,7 +3460,19 @@ msgctxt "TvShell"
 msgid "Repair"
 msgstr "मरम्मत करें"
 
+msgctxt "SystemCard"
+msgid "Restart later"
+msgstr "बाद में रीस्टार्ट करें"
+
 msgctxt "SystemBody"
+msgid "Restart now"
+msgstr "अभी रीस्टार्ट करें"
+
+msgctxt "SystemCard"
+msgid "Restart now"
+msgstr "अभी रीस्टार्ट करें"
+
+msgctxt "SystemLogPanel"
 msgid "Restart now"
 msgstr "अभी रीस्टार्ट करें"
 
@@ -3471,6 +3487,18 @@ msgstr "अपडेट पूरा करने के लिए यह TV र
 msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "पूरा करने के लिए यह डिवाइस रीस्टार्ट करें: जो अपडेट हुआ उसका कुछ हिस्सा अब भी पुराने वर्शन में चल रहा है।"
+
+msgctxt "SystemCard"
+msgid "Restart to finish updating"
+msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
+
+msgctxt "SystemLogPanel"
+msgid "Restart to finish updating"
+msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
+
+msgctxt "TvShell"
+msgid "Restart to finish updating"
+msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
 
 msgctxt "DesktopShell"
 msgid "Results"

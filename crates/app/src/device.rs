@@ -392,6 +392,17 @@ impl App {
                 let left = check.pending.iter().filter(|p| part.takes(p.manager)).count();
                 let others = check.pending.len() - left;
                 *app.system_check.lock().unwrap() = Some(check);
+                // The log says how it ended, in its heading: it went on saying
+                // "Updating the system" over an update that was done.
+                let ended = match (&result, part) {
+                    (Err(_), _) => l("The update stopped"),
+                    (Ok(()), SystemPart::Firmware) => l("Firmware updated"),
+                    (Ok(()), _) => l("System updated"),
+                };
+                let store = ui.global::<Store>();
+                store.set_system_log_title(ended);
+                // (And a restart put off before is asked for again after this one.)
+                store.set_system_restart_later(false);
                 app.show_system(ui, 0, if log.is_empty() { " " } else { &log });
                 // The Library's card and the top bar say what is waiting now.
                 app.refresh(ui);

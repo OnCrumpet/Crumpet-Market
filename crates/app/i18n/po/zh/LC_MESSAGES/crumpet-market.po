@@ -2073,6 +2073,10 @@ msgctxt "TvShell"
 msgid "Last update"
 msgstr "上次更新"
 
+msgctxt "SystemCard"
+msgid "Later"
+msgstr "稍后"
+
 msgctxt "SettingsCards"
 msgid "Layout"
 msgstr "布局"
@@ -3454,7 +3458,19 @@ msgctxt "TvShell"
 msgid "Repair"
 msgstr "修复"
 
+msgctxt "SystemCard"
+msgid "Restart later"
+msgstr "稍后重启"
+
 msgctxt "SystemBody"
+msgid "Restart now"
+msgstr "立即重启"
+
+msgctxt "SystemCard"
+msgid "Restart now"
+msgstr "立即重启"
+
+msgctxt "SystemLogPanel"
 msgid "Restart now"
 msgstr "立即重启"
 
@@ -3469,6 +3485,18 @@ msgstr "重启这台电视以完成更新。"
 msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "重启此设备以完成更新：有些已更新的程序仍在以旧版本运行。"
+
+msgctxt "SystemCard"
+msgid "Restart to finish updating"
+msgstr "重启以完成更新"
+
+msgctxt "SystemLogPanel"
+msgid "Restart to finish updating"
+msgstr "重启以完成更新"
+
+msgctxt "TvShell"
+msgid "Restart to finish updating"
+msgstr "重启以完成更新"
 
 msgctxt "DesktopShell"
 msgid "Results"

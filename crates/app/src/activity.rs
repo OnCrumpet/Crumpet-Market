@@ -177,6 +177,8 @@ impl App {
         }
         store.set_activity_install(self.installing.lock().unwrap().is_some());
         store.set_activity_running(under_way);
+        let beside = rows.iter().filter(|row| row.kind != 1 || !store.get_system_supported()).count();
+        store.set_activity_listed(beside as i32);
         store.set_activity(ModelRc::new(VecModel::from(rows)));
     }
 }

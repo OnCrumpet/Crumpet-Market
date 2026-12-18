@@ -1229,6 +1229,9 @@ export global Store {
     // many of them are under way or waiting.
     in property <[ActivityRow]> activity;
     in property <int> activity-running;
+    // How many of them the Library lists under Activity: all but the system's own
+    // update, which has its card there.
+    in property <int> activity-listed;
     // The first of them is an install, which can be stopped.
     in property <bool> activity-install;
     callback clear-activity();
@@ -1298,6 +1301,9 @@ export global Store {
     in property <[SystemUpdate]> system-updates;
     // Something already installed needs a restart to take effect.
     in property <bool> system-restart;
+    // The person said "Later" to restarting: the Library's card stops asking until
+    // the next update has been installed. (System details goes on saying it.)
+    in-out property <bool> system-restart-later;
     // While installing (state 4): how far it has got, 0 to 1, and what it is on now.
     in property <float> system-progress;
     in property <string> system-step;
