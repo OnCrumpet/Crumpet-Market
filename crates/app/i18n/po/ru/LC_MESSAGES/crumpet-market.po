@@ -468,10 +468,6 @@ msgctxt "TvShell"
 msgid "Ask for the PIN to install or remove apps"
 msgstr "Запрашивать PIN для установки и удаления приложений"
 
-msgctxt "TvShell"
-msgid "Ask for the PIN to install or remove apps (set a PIN first)"
-msgstr "Запрашивать PIN для установки и удаления приложений (сначала задайте PIN)"
-
 msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "Спрашивать, куда сохранять каждую загрузку"
@@ -2334,14 +2330,6 @@ msgctxt "TvShell"
 msgid "Name to sign in to qBittorrent with"
 msgstr "Имя для входа в qBittorrent"
 
-msgctxt "SettingsCards"
-msgid "Needs GameMode, which is not on this device. Install it and this starts working."
-msgstr "Нужен GameMode, которого нет на этом устройстве. Установите его, и это заработает."
-
-msgctxt "SettingsCards"
-msgid "Needs MangoHud, which is not on this device. Install it and this starts working."
-msgstr "Нужен MangoHud, которого нет на этом устройстве. Установите его, и это заработает."
-
 msgctxt "DetailsBody"
 msgid "Never"
 msgstr "Никогда"
@@ -3065,14 +3053,6 @@ msgstr "Первое воспроизведение трейлера"
 msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "Первое воспроизведение трейлера"
-
-msgctxt "SettingsCards"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "Плагинам нужен Python, который не установлен на этом устройстве."
-
-msgctxt "TvShell"
-msgid "Plugins need Python, which is not installed on this device."
-msgstr "Плагинам нужен Python, который не установлен на этом устройстве."
 
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
@@ -4460,10 +4440,6 @@ msgstr "Перед созданием ключа Steam просит принят
 msgctxt "TvShell"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."
 msgstr "Steam выдаёт Crumpet Market ключ к вашему аккаунту. Crumpet Market использует его один раз, чтобы прочитать список ваших игр, и сразу удаляет."
-
-msgctxt "DetailsBody"
-msgid "Steam takes reviews from people who own the game. Connect your Steam account so Crumpet Market knows which games are yours."
-msgstr "Steam принимает обзоры от тех, у кого есть игра. Подключите аккаунт Steam, чтобы Crumpet Market знал, какие игры ваши."
 
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."

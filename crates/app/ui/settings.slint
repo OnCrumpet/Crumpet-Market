@@ -493,7 +493,7 @@ export component SettingsCards inherits Rectangle {
                     }
                 }
                 if !Store.torrent-search-ready : Text {
-                    text: @tr("Plugins need Python, which is not installed on this device.");
+                    text: @tr("Install Python to use search plugins.");
                     color: Theme.warn;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
@@ -1081,13 +1081,13 @@ export component SettingsCards inherits Rectangle {
                 }
                 ToggleRow {
                     title: @tr("Show performance figures");
-                    about: Store.has-mangohud ? SettingsWords.performance : @tr("Needs MangoHud, which is not on this device. Install it and this starts working.");
+                    about: Store.has-mangohud ? SettingsWords.performance : @tr("Install MangoHud to use this.");
                     checked: Store.windows-overlay;
                     toggled(on) => { Store.set-windows-overlay(on); }
                 }
                 ToggleRow {
                     title: @tr("Use GameMode");
-                    about: Store.has-gamemode ? SettingsWords.gamemode : @tr("Needs GameMode, which is not on this device. Install it and this starts working.");
+                    about: Store.has-gamemode ? SettingsWords.gamemode : @tr("Install GameMode to use this.");
                     checked: Store.windows-gamemode;
                     toggled(on) => { Store.set-windows-gamemode(on); }
                 }
