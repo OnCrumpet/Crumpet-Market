@@ -917,7 +917,7 @@ impl App {
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
             Change::Source(_, on) => !on,
             Change::ArchiveSearch(on, unstated) => {
-                (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
+                (!on || settings.archive_on) && (!unstated || settings.archive_unstated)
             }
             Change::SetPin
             | Change::RemovePin

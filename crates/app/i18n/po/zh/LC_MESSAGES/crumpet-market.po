@@ -72,10 +72,6 @@ msgctxt "TvShell"
 msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
 msgstr "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，就会直接使用它；其他配方由你自己选择。"
 
-msgctxt "SettingsWords"
-msgid "A search also covers the software the Internet Archive offers by torrent, where its uploader tagged it with a licence to share it under. Crumpet Market marks each \"Uploader-tagged free to share\": nobody checks the tag, and some of it is not the uploader's to share."
-msgstr "搜索也会涵盖 Internet Archive 通过种子提供的软件（仅限上传者标注了共享许可的）。Crumpet Market 把每一项标为“上传者标注为可自由分享”：没有人核实这一标注，其中有些并不属于上传者。"
-
 msgctxt "ReviewForm"
 msgid "A short title"
 msgstr "简短的标题"
@@ -2806,6 +2802,10 @@ msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "其他设备"
 
+msgctxt "SettingsWords"
+msgid "Other people's uploads on the Internet Archive. Not checked by Crumpet Market."
+msgstr "其他人上传到 Internet Archive 的内容。Crumpet Market 未作检查。"
+
 msgctxt "FactsPanel"
 msgid "Other places know more than one thing by this name."
 msgstr "其他网站上有不止一个同名的东西。"
@@ -2887,8 +2887,8 @@ msgid "Paste a key"
 msgstr "粘贴密钥"
 
 msgctxt "SettingsWords"
-msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
-msgstr "在搜索处粘贴磁力链接或种子文件地址，该种子就会有自己的页面。Crumpet Market 不自带任何种子网站：搜索只会找到开发者为自己软件发布的种子、Internet Archive 的种子（见下方，除非你关闭），以及你在这里添加的内容。在家庭模式下只会找到开发者自己发布的种子。"
+msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own."
+msgstr "在搜索处粘贴磁力链接或种子文件地址，该种子就会有自己的页面。Crumpet Market 不自带任何种子网站：搜索只会找到开发者为自己软件发布的种子，以及你在这里添加的内容。在家庭模式下只会找到开发者自己发布的种子。"
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"

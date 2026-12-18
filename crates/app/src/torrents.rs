@@ -217,12 +217,12 @@ impl App {
     /// The Internet Archive is searched too (and what names no licence with it).
     pub fn set_archive_search(&self, ui: &AppWindow, on: bool, unstated: bool) {
         self.update_state(ui, |state| {
-            state.settings.archive_off = !on;
+            state.settings.archive_on = on;
             state.settings.archive_unstated = unstated;
         });
         let store = ui.global::<Store>();
         let settings = self.state().settings;
-        store.set_archive_search(!settings.archive_off);
+        store.set_archive_search(settings.archive_on);
         store.set_archive_unstated(settings.archive_unstated);
     }
 
@@ -247,7 +247,7 @@ impl App {
         store.set_indexers_address(settings.indexers_address.clone().as_str().into());
         store.set_indexers_has_key(!self.state().sign_ins.indexers_key.is_empty());
         store.set_indexers_connected(self.indexers().is_some());
-        store.set_archive_search(!settings.archive_off);
+        store.set_archive_search(settings.archive_on);
         store.set_archive_unstated(settings.archive_unstated);
     }
 

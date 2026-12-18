@@ -10,8 +10,8 @@ plugin. Everything it shows, it reads at the moment from one of these:
 
 - **The stores and package sources it supports** (Steam, GOG, Flathub, GitHub and the
   others below), through their public pages and interfaces.
-- **The Internet Archive**, for software its uploaders tagged with a licence to share
-  it under. This search can be switched off.
+- **The Internet Archive**, for the software people uploaded there, only where the
+  person has switched that search on. It is off otherwise.
 - **Sources the person sets up themselves:** search plugins made for qBittorrent,
   their own Prowlarr or Jackett, their own qBittorrent, and lists of apps of their own.
   Crumpet Market adds none of these. Which sites they search is decided in them.
