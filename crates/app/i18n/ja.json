@@ -3214,5 +3214,6 @@
  "Steam is downloading it  ·  {}%": "Steam がダウンロード中  ·  {}%",
  "Waiting for Steam to start it…": "Steam が始めるのを待っています…",
  "{} is uninstalled": "{} をアンインストールしました",
- "Sign in to Steam in Settings to see what you own.": "持っているものを見るには、設定で Steam にサインインしてください。"
+ "Sign in to Steam in Settings to see what you own.": "持っているものを見るには、設定で Steam にサインインしてください。",
+ "Its page is open in Steam.": "ページを Steam で開きました。"
 }

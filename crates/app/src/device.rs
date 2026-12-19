@@ -597,7 +597,7 @@ impl UpdateLog {
         }
         let mut file = std::fs::File::create(&path).ok();
         if let Some(file) = file.as_mut() {
-            let version = env!("CARGO_PKG_VERSION");
+            let version = crate::shown_version();
             let time = format!("{hours:02}:{minutes:02}:{seconds:02}"); // (not shown)
             let head = format!("{what}. {day} {time} UTC. Crumpet Market {version}"); // (not shown)
             let _ = writeln!(file, "{head}"); // (not shown)

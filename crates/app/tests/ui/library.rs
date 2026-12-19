@@ -987,6 +987,14 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     s.app.open(&s.ui, "steam:4100010");
     assert!(s.store().get_steam_owned_unknown());
     assert!(s.has("Sign in to Steam in Settings to see what you own."));
+    // "See it in Steam" opens its page there: nothing is installed, and the Activity
+    // list keeps no row for it.
+    s.store().invoke_install(0);
+    let opened: Vec<String> = s.opened.lock().unwrap().iter().map(|p| p.display().to_string()).collect();
+    assert_eq!(opened, ["steam://store/4100010"]);
+    assert_eq!(s.store().get_toast(), "Its page is open in Steam.");
+    assert!(!s.store().get_activity().iter().any(|row| row.id == "steam:4100010"), "no Activity row");
+    s.opened.lock().unwrap().clear();
     // Signed in, a game the account owns is installed with Steam.
     s.store().set_details_open(false);
     s.store().set_page(3);
