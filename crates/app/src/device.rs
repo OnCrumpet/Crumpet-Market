@@ -51,7 +51,7 @@ impl SystemPart {
 }
 
 /// Crumpet Market's page on copyright and takedowns.
-pub(crate) const COPYRIGHT: &str = "https://github.com/OnCrumpet/Crumpet-Store/blob/main/docs/COPYRIGHT.md"; // (not shown)
+pub(crate) const COPYRIGHT: &str = "https://github.com/OnCrumpet/Crumpet-Market/blob/main/docs/COPYRIGHT.md"; // (not shown)
 
 impl App {
     /// Put the system's details and the last look for updates on screen. `state` is
