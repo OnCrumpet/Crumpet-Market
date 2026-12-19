@@ -1266,6 +1266,11 @@ fn a_tv_has_the_settings_the_other_layouts_have() {
     let archive = s.store().get_archive_search();
     s.press(Key::Return);
     assert!(s.store().get_archive_unstated() != unstated || s.store().get_archive_search() != archive);
+    // Under it, where whoever owns something there has it taken down.
+    s.tv_down_to("Copyright and takedowns");
+    s.press(Key::Return);
+    let opened = s.opened.lock().unwrap().last().cloned().unwrap_or_default();
+    assert!(opened.to_string_lossy().ends_with("/docs/COPYRIGHT.md"), "{opened:?}");
 }
 
 /// Back goes up one level at a time: from a setting to the list of sections, and only

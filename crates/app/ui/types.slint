@@ -627,7 +627,8 @@ export struct TorrentChoice {
     origin-hue: int,
     origin-icon: image,
     origin-said: string,
-    // The licence its Internet Archive uploader stated ("CC BY-SA 4.0"), "" else.
+    // What its Internet Archive uploader marked it with, said as the uploader's word
+    // ("Marked by the uploader as CC BY-SA 4.0"), "" else.
     licence: string,
     // For its maker's own torrent, its badge: "Official · Debian"; "" else.
     official: string,
@@ -776,6 +777,11 @@ export global Store {
     // The torrents of the app on the page, likeliest to work here first; and whether
     // the page is on one of them (its tab is open).
     in property <[TorrentChoice]> torrent-choices;
+    // Whether any of them is somebody's upload to the Internet Archive (not a maker's
+    // own): the tab then says first that Crumpet Market hosts none of it, and where
+    // a rights holder reports one (the Archive's own copyright page, `archive-report-link`).
+    in property <bool> torrent-uploads;
+    in property <string> archive-report-link;
     // Above them, which are listed and in what order: 0 only those for this device
     // (builds for another system or processor left out; on Linux a Windows build
     // stays, through Proton), 1 all of them; and 0 best fit (then newest version,

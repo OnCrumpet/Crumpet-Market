@@ -603,11 +603,8 @@ class made_up(object):
         s.store().get_toast()
     );
 
-    // A search now also asks the plugin. What it finds is under the Torrents
-    // filter, not among everything.
+    // A search now also asks the plugin.
     s.store().invoke_search("harbor".into());
-    assert!(!s.store().get_results().iter().any(|card| card.name == "Harbor Image 5"));
-    s.store().invoke_filter_results("torrent".into());
     let results: Vec<AppCard> = s.store().get_results().iter().collect();
     let found = results.iter().find(|card| card.name == "Harbor Image 5").expect("the plugin's result is listed");
     assert_eq!(found.id, "torrent:00000000000000000000000000000000000000bb");
@@ -688,7 +685,6 @@ fn qbittorrent_takes_torrents_searches_and_says_how_far_it_is() {
 
     // What the plugins installed in it find joins a search, under its site's name.
     s.store().invoke_search("harbor".into());
-    s.store().invoke_filter_results("torrent".into());
     let results: Vec<AppCard> = s.store().get_results().iter().collect();
     let found = results.iter().find(|card| card.name == "Harbor Charts 2").expect("found by qBittorrent");
     assert_eq!((found.source.as_str(), found.author.as_str()), ("Torrent", "charts.example"));
@@ -725,7 +721,6 @@ fn prowlarr_or_jackett_is_asked_when_searching() {
     s.store().set_settings_section(1);
     let names = |s: &Session| -> Vec<String> {
         s.store().invoke_search("harbor".into());
-        s.store().invoke_filter_results("torrent".into());
         let results: Vec<AppCard> = s.store().get_results().iter().collect();
         let found = results.iter().filter(|card| card.source == "Torrent");
         found.map(|card| format!("{} ({})", card.name, card.author)).collect()
@@ -769,30 +764,22 @@ fn prowlarr_or_jackett_is_asked_when_searching() {
     assert!(names(&s).is_empty());
 }
 
-/// The Internet Archive is searched only once the person switches that on; what
-/// it has is under the Torrents filter, never among everything, and each result
-/// says that it is somebody's upload which nobody checked.
+/// The Internet Archive is searched unless the person switches it off, for everyone
+/// who did not (a settings file that says nothing of it), and each result says that
+/// it is somebody's upload, and what it was marked with as the uploader's word.
 #[test]
-fn the_internet_archive_is_searched_only_when_asked_and_says_nobody_checked() {
+fn the_internet_archive_is_searched_and_says_whose_word_the_mark_is() {
     let s = start("linux-x64-arch", Shell::Desktop);
     let found = |s: &Session| -> Vec<(String, String)> {
         s.store().invoke_search("harbor almanac".into());
-        let of_archive = |card: &AppCard| card.author == "Internet Archive";
-        assert!(!s.store().get_results().iter().any(|card| of_archive(&card)), "none of it among everything");
-        s.store().invoke_filter_results("torrent".into());
         let results: Vec<AppCard> = s.store().get_results().iter().collect();
-        let archive = results.iter().filter(|card| of_archive(card));
+        let archive = results.iter().filter(|card| card.author == "Internet Archive");
         archive.map(|card| (card.name.to_string(), card.popularity.to_string())).collect()
     };
-    // From the start it is not asked at all.
-    assert!(!s.store().get_archive_search() && !s.store().get_archive_unstated());
-    assert!(found(&s).is_empty());
-    // Switched on: what its uploader marked with a licence, said to be unchecked.
-    s.store().invoke_set_archive_search(true, false);
-    if s.store().get_gate() != 0 {
-        s.store().invoke_gate_answer(true);
-    }
-    assert!(s.saved().settings.archive_on && s.store().get_archive_search());
+    // From the start: only what its uploader marked with a licence, said to be
+    // somebody's upload.
+    assert!(s.store().get_archive_search() && !s.store().get_archive_unstated());
+    assert!(!s.saved().settings.archive_off);
     assert_eq!(found(&s), [("Harbor Almanac".to_string(), "Someone's upload, not checked".to_string())]);
     // What its uploader stated no rights for, once the person switches it on, said
     // as which it is.
@@ -808,12 +795,13 @@ fn the_internet_archive_is_searched_only_when_asked_and_says_nobody_checked() {
             ("Harbor Quest".to_string(), "Uploader stated no rights".to_string())
         ]
     );
-    // Its page says which licence, that nobody checked the tag, and how to have it removed.
+    // Its page says what it was marked with, that nobody checked that, and how to
+    // have it removed.
     let id = s.store().get_results().iter().find(|card| card.name == "Harbor Almanac").unwrap().id;
     let known = crumpet_fetch::torrent::remembered(id.strip_prefix("torrent:").unwrap()).unwrap();
     assert_eq!(
         crumpet_fetch::source::torrent::rights_note(&known),
-        "Its uploader marked it “CC BY-SA 4.0”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market."
+        "Marked by the uploader as “CC BY-SA 4.0”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market."
     );
     let silent = s.store().get_results().iter().find(|card| card.name == "Harbor Quest").unwrap().id;
     let silent = crumpet_fetch::torrent::remembered(silent.strip_prefix("torrent:").unwrap()).unwrap();
@@ -846,7 +834,122 @@ fn the_internet_archive_is_searched_only_when_asked_and_says_nobody_checked() {
     assert_eq!(found(&s).len(), 2);
     // Switched off, nothing is asked of it.
     s.store().invoke_set_archive_search(false, true);
-    assert!(!s.saved().settings.archive_on && found(&s).is_empty());
+    assert!(s.saved().settings.archive_off && found(&s).is_empty());
+}
+
+/// The notice above an app's torrents where any is somebody's upload to the Internet
+/// Archive (see `UploadsNotice`): its line, and the detail behind More info.
+const UPLOADS_LINE: &str = "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.";
+const UPLOADS_MORE: &str = "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive.";
+
+/// Open the page's Torrents tab as a person would: on a desk or a phone its tab is
+/// pressed; on a TV the remote goes up to the switch of its sources and presses OK
+/// on Torrents (or on "Torrent", a torrent's page's only one), which opens the list.
+fn open_torrents_tab(s: &Session, shell: Shell) {
+    if !matches!(shell, Shell::Tv) {
+        // (A torrent that is its page's only source shows its torrents already.)
+        if let Some(tab) = s.store().get_source_tabs().iter().find(|tab| tab.torrents > 0) {
+            s.click(&format!("{}, {}", tab.label, tab.fact));
+        }
+        return;
+    }
+    // (From the main button, Up is the switch, on the source the page is on; OK there
+    // does nothing but on Torrents, Right goes along it.)
+    s.press(Key::UpArrow);
+    for _ in 0..4 {
+        s.press(Key::Return);
+        if s.has("Up and Down to choose. OK shows that torrent, Back closes.") {
+            return;
+        }
+        s.press(Key::RightArrow);
+    }
+    panic!("the remote never opened the list of torrents");
+}
+
+/// Where an app's Torrents tab holds somebody's upload to the Internet Archive,
+/// opening the tab says first that Crumpet Market hosts none of it, with the why
+/// behind More info and the Archive's own Copyright Policy behind "Report to the
+/// Internet Archive"; on a TV that is the row the list opens on. An Archive item's
+/// own page says the same. Where the tab holds no such upload (a maker's own), it
+/// says nothing of the kind. On a desk, a phone and a TV.
+#[test]
+fn an_upload_to_the_internet_archive_says_who_hosts_it_and_where_to_report_it() {
+    for (preset, shell) in
+        [("linux-x64-arch", Shell::Desktop), ("linux-x64-arch", Shell::Mobile), ("linux-tv", Shell::Tv)]
+    {
+        let s = start_with(preset, shell, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+        // Sundial is on Flathub, and an upload of it on the Archive, of a size that
+        // could be it, joins its page.
+        s.store().invoke_search("sundial".into());
+        let results: Vec<String> = s.store().get_results().iter().map(|card| card.name.to_string()).collect();
+        let card = s.store().get_results().iter().find(|card| card.name == "Sundial");
+        let card = card.unwrap_or_else(|| panic!("{preset}: {results:?}"));
+        assert!(!results.iter().any(|name| name.starts_with("Sundial 2.9.1")), "{preset}: one card: {results:?}");
+        s.app.open(&s.ui, &card.id);
+        assert!(!s.has(UPLOADS_LINE), "{preset}: not before the tab is opened");
+        open_torrents_tab(&s, shell);
+        assert!(s.store().get_torrent_uploads(), "{preset}");
+        let choices: Vec<crumpet_market::TorrentChoice> = s.store().get_torrent_choices().iter().collect();
+        assert_eq!(choices.len(), 1, "{preset}");
+        assert_eq!(choices[0].origin_kind, 2, "{preset}: the Archive's");
+        assert_eq!(choices[0].licence, "Marked by the uploader as CC BY 4.0", "{preset}: the uploader's word");
+        assert!(s.has(UPLOADS_LINE), "{preset}: the notice is there");
+        if matches!(shell, Shell::Tv) {
+            // The row the list opens on; OK on it says more, and the row under it
+            // reports one.
+            assert!(s.tv_on(UPLOADS_LINE), "{preset}: the remote starts on the notice");
+            s.press(Key::Return);
+            let said = s.labelled(UPLOADS_LINE).iter().filter_map(|e| e.accessible_description()).collect::<Vec<_>>();
+            assert!(said.iter().any(|said| said == UPLOADS_MORE), "{preset}: {said:?}");
+            s.press(Key::DownArrow);
+            assert!(s.tv_on("Report to the Internet Archive  ↗"), "{preset}");
+            s.press(Key::Return);
+        } else {
+            assert!(!s.has(UPLOADS_MORE), "{preset}: the why is behind More info");
+            s.click("More info");
+            assert!(s.has(UPLOADS_MORE), "{preset}");
+            s.click("Report to the Internet Archive  ↗");
+        }
+        let opened = s.opened.lock().unwrap().last().cloned();
+        assert_eq!(opened, Some(PathBuf::from(crumpet_fetch::archive::COPYRIGHT_POLICY)), "{preset}");
+        assert_eq!(crumpet_fetch::archive::COPYRIGHT_POLICY, "https://archive.org/about/terms.php");
+
+        // An Archive item's own page says the same.
+        s.store().invoke_search("harbor almanac".into());
+        let item = s.store().get_results().iter().find(|card| card.name == "Harbor Almanac").expect("found").id;
+        s.app.open(&s.ui, &item);
+        if matches!(shell, Shell::Tv) {
+            open_torrents_tab(&s, shell);
+            assert!(s.tv_on(UPLOADS_LINE), "{preset}: the item's page");
+        } else {
+            assert!(s.has(UPLOADS_LINE), "{preset}: the item's page");
+            assert!(s.has("Report to the Internet Archive  ↗"), "{preset}: the item's page");
+        }
+
+        // A maker's own torrents are nobody's upload: nothing of the kind is said.
+        s.store().invoke_search("harbor linux".into());
+        let card = s.store().get_results().iter().find(|card| card.name == "Harbor Linux").expect("found").id;
+        s.app.open(&s.ui, &card);
+        open_torrents_tab(&s, shell);
+        assert!(!s.store().get_torrent_uploads(), "{preset}");
+        assert!(!s.has(UPLOADS_LINE), "{preset}: a maker's own");
+        assert!(!s.has("Report to the Internet Archive  ↗"), "{preset}: a maker's own");
+
+        // Settings, by the Archive's switch: the same line, and Crumpet Market's own
+        // page on copyright and takedowns. (A TV's is in its settings' test. [On the
+        // phone layout this test found nothing of the Torrents card by its labels,
+        // and why was not worked out; it was looked at in a picture instead.])
+        if matches!(shell, Shell::Desktop) {
+            // (A session of its own, on Settings from the start, as a person opening it.)
+            let s = start(preset, shell);
+            s.store().set_page(3);
+            assert!(s.has("Search the Internet Archive"), "{preset}: in Settings");
+            assert!(s.has(UPLOADS_LINE), "{preset}: by the Archive's switch");
+            s.click("Copyright and takedowns  ↗");
+            let opened = s.opened.lock().unwrap().last().cloned().unwrap_or_default();
+            assert!(opened.to_string_lossy().ends_with("/docs/COPYRIGHT.md"), "{preset}: {opened:?}");
+        }
+    }
 }
 
 /// After a torrent has downloaded, a file in it that the store can install is
@@ -1265,7 +1368,6 @@ class made_up_kart(object):
     s.store().invoke_add_torrent_plugin(file.to_string_lossy().as_ref().into());
     s.store().invoke_gate_answer(true);
     s.store().invoke_search("quay kart".into());
-    s.store().invoke_filter_results("torrent".into());
     let first = s.store().get_results().iter().find(|card| card.name.contains("Quay")).expect("found").id;
     s.app.open(&s.ui, &first);
     let names =

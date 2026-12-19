@@ -195,22 +195,28 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   address) gets a page like any app's, and **Download** fetches it with Crumpet Market's own
   torrent client into your downloads folder, saying how far it has got. Nothing in
   a torrent is opened or run by Crumpet Market without asking.
-- Crumpet Market adds no torrent sites of its own. A search finds the torrents
-  makers publish for their own software, and what you add yourself. In Family mode
-  it finds only the makers' own. Among all results only a maker's own torrents are
-  shown; everything else is under the Torrents filter.
+- Crumpet Market adds no torrent sites of its own. A search finds torrents in three places
+  only: the torrents makers publish for their own software, the Internet Archive
+  (below, on until you switch it off), and what you add yourself. In Family mode it
+  finds none but the makers' own.
 - Crumpet Market hosts nothing. If you own something it shows and want it removed,
   [docs/COPYRIGHT.md](docs/COPYRIGHT.md) says where it comes from and how to have it
-  removed there. Each torrent's tab says where it came from too.
+  removed there. Each torrent's tab says where it came from too, and an app whose
+  Torrents tab holds an upload to the Internet Archive says first that Crumpet Market
+  doesn't host it, with **Report to the Internet Archive**, which opens the Archive's
+  own [Copyright Policy](https://archive.org/about/terms.php).
 - To search for torrents, add search plugins made for qBittorrent in Settings: each
   is a small program for one site, written by somebody else and chosen by you. What
   they find shows in a search beside everything else. They need Python, and on Linux
   they are run shut in, with the network and none of your files.
-- The Internet Archive's software can be searched too, once you switch that on in
-  Settings. It is other people's uploads, which nobody checks: each is marked
-  "Someone's upload, not checked", whatever its uploader marked it with. What an
-  uploader stated no rights for is left out unless you switch that on as well, and
-  is then marked "Uploader stated no rights".
+- A search also covers the software the Internet Archive offers by torrent. The
+  Archive is a non-profit library, and what it holds is other people's uploads:
+  each is marked "Someone's upload, not checked", and what its uploader marked it
+  with is said as the uploader's word ("Marked by the uploader as CC BY-SA 4.0"),
+  never as a licence, since uploaders can get that wrong or misuse the service. What
+  an uploader stated no rights for is left out unless you switch it on in Settings,
+  and is then marked "Uploader stated no rights". Settings switches the Archive off
+  too.
 - If you run Prowlarr or Jackett, give Settings its address and API key and a search
   also asks it, with every site you set up there.
 - Another client can take them instead: the torrent app on the device, or your own
@@ -324,7 +330,7 @@ Each source only appears on devices it applies to. A Windows user never sees the
 | **Google Play** | Android | An app's own page: rating, installs and price, for a pasted link and for about 75 well-known apps found by name. Google forbids programs from using its search, so Crumpet Market does not search Google Play. Crumpet Market hands over to Google Play |
 | **Codeberg** | Windows, macOS, Linux | Projects by link and from the home page. Codeberg is turning away searches at the moment |
 | **Makers' websites** | Everywhere | Apps that are on no store, fetched from where their maker publishes them by following a shared recipe ([how recipes work, and how to write one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md)) |
-| **Torrents** | Windows, macOS, Linux | The ones you bring (a magnet link or a `.torrent` file), the Internet Archive's software (once switched on), and what search plugins, Prowlarr, Jackett or qBittorrent you add find. Handed to your torrent client. Only a torrent its maker publishes is offered on an app's page; every other is a result of its own, under the Torrents filter, and its page says that anyone can name a torrent anything |
+| **Torrents** | Windows, macOS, Linux | The ones you bring (a magnet link or a `.torrent` file), the Internet Archive's software (on unless switched off), and what search plugins, Prowlarr, Jackett or qBittorrent you add find. Handed to your torrent client. A torrent whose title names an app, with one more fact that agrees (a size that could be it, its year, its maker, its system), is offered in that app's Torrents tab as one more source of it, never the first; a maker's own comes first there, and the tab says that anyone can name a torrent anything |
 | **Your own sources** | Everywhere | A list of apps on your own server or storage, added by its address ([how to publish one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/OWN-SOURCES.md)) |
 | **Web apps** | Everywhere | Websites added like apps: about ninety well-known ones recommended, a thousand more found by name, and any address you type. They open in your own browser, or in Crumpet Browser on a Linux TV |
 
@@ -339,7 +345,7 @@ requests carry:
 | When you | Crumpet Market contacts | It learns |
 |---|---|---|
 | Search or open an app | Every source switched on for your device (a search), or that app's source (opening it) | What you searched for or opened, and your network address, as with any website |
-| Search | The Internet Archive, once switched on (Settings › Sources › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
+| Search | The Internet Archive, unless switched off (Settings › Sources › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
 | See prices | The stores that sell (Steam, GOG, Microsoft, Apple, Google Play) | The country prices are asked for: the one chosen in Settings, or this device's |
 | Keep a Steam or GOG game among your favourites | Steam or GOG, a minute after Crumpet Market opens and then about every six hours while it is open | Which of its games are asked about (the store's own numbers for them, up to fifty in one request) and the country prices are asked for, so that Crumpet Market can tell you when one goes on sale. No sign-in is sent with it, and a game you already have is not asked about |
 | Open a Steam game | ProtonDB, besides Steam | Which game (its Steam number), to say how well it runs on Linux |

@@ -420,7 +420,6 @@
  "Its owner has archived this project: it is no longer maintained.": "Der Besitzer hat dieses Projekt archiviert: Es wird nicht mehr gepflegt.",
  "Its page in Steam": "Die Seite in Steam",
  "Its page on Steam's website": "Die Seite auf der Steam-Website",
- "Its uploader marked it “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "Wer es hochgeladen hat, hat es mit „{}“ gekennzeichnet. Niemand hat das geprüft, und vielleicht darf diese Person es gar nicht teilen. Es liegt beim Internet Archive, nicht bei Crumpet Market.",
  "Jellyfin media client for Android TV and Fire TV.": "Jellyfin-Medienclient für Android TV und Fire TV.",
  "Keep Crumpet Market in the system tray when its window is closed": "Crumpet Market im Infobereich behalten, wenn das Fenster geschlossen wird",
  "Keep this layout": "Diese Ansicht behalten",
@@ -582,7 +581,6 @@
  "Or sign in to Steam in a browser (Crumpet Browser)": "Oder im Browser bei Steam anmelden (Crumpet Browser)",
  "Or type a folder's full path and press Enter": "Oder gib den vollständigen Pfad eines Ordners ein und drücke Enter",
  "Other devices": "Andere Geräte",
- "Other people's uploads on the Internet Archive. Not checked by Crumpet Market.": "Uploads anderer Leute im Internet Archive. Von Crumpet Market nicht geprüft.",
  "Other ways to use {}": "Andere Wege, {} zu nutzen",
  "Owned": "In Besitz",
  "PIN": "PIN",
@@ -591,7 +589,6 @@
  "Pacman packages need an Arch based system": "Pacman-Pakete brauchen ein System auf Basis von Arch",
  "Paint and draw.": "Malen und zeichnen.",
  "Paramount, CBS and Nickelodeon by subscription.": "Paramount, CBS und Nickelodeon im Abo.",
- "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own.": "Füge dort, wo du suchst, einen Magnet-Link oder die Adresse einer Torrent-Datei ein, und der Torrent bekommt eine eigene Seite. Crumpet Market bringt keine eigenen Torrent-Seiten mit: Eine Suche findet die Torrents, die Hersteller für ihre eigene Software veröffentlichen und was du hier hinzufügst. Im Familienmodus findet sie nur die der Hersteller.",
  "Paste a new token to replace it": "Neues Token einfügen, um es zu ersetzen",
  "Paste a token": "Token einfügen",
  "Performance figures": "Leistungswerte",
@@ -3060,5 +3057,12 @@
  "What it costs at each store that sells it.": "Was es in jedem Shop kostet, der es verkauft.",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "Mit deinem eigenen IsThereAnyDeal-Schlüssel (Einstellungen › Konten) stehen hier auch der Preis jedes autorisierten Shops und der niedrigste, den es je hatte.",
  "You saw": "Von dir gesehen",
- "Your own keys for games": "Deine eigenen Schlüssel für Spiele"
+ "Your own keys for games": "Deine eigenen Schlüssel für Spiele",
+ "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.": "Uploads anderer Leute im Internet Archive. Crumpet Market hostet sie nicht.",
+ "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive.": "Das Internet Archive ist eine gemeinnützige Bibliothek, und Crumpet Market zeigt nur, was es bewahrt. Wer hochlädt, wählt die Kennzeichnung selbst und kann sich irren oder den Dienst missbrauchen. Rechteinhaber beantragen die Entfernung beim Internet Archive.",
+ "Report to the Internet Archive": "Dem Internet Archive melden",
+ "Marked by the uploader as {}": "Von der hochladenden Person als {} gekennzeichnet",
+ "More info": "Mehr Infos",
+ "Marked by the uploader as “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "Wer es hochgeladen hat, hat es mit „{}“ gekennzeichnet. Niemand hat das geprüft, und vielleicht darf diese Person es gar nicht teilen. Es liegt beim Internet Archive, nicht bei Crumpet Market.",
+ "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own.": "Füge dort, wo du suchst, einen Magnet-Link oder die Adresse einer Torrent-Datei ein, und der Torrent bekommt eine eigene Seite. Crumpet Market bringt keine eigenen Torrent-Seiten mit: Eine Suche findet die Torrents, die Hersteller für ihre eigene Software veröffentlichen, die des Internet Archive (unten, bis du es ausschaltest) und was du hier hinzufügst. Im Familienmodus findet sie nur die der Hersteller."
 }

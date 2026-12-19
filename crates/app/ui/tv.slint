@@ -889,6 +889,8 @@ component TvMoreRow inherits Rectangle {
     border-color: focused ? Theme.focus : Theme.stroke;
     accessible-role: button;
     accessible-label: root.name;
+    // (The row the remote is on is the one a screen reader is told is selected.)
+    accessible-item-selected: root.focused;
     accessible-action-default => { root.clicked(); }
     TouchArea {
         clicked => { root.clicked(); }
@@ -1379,7 +1381,9 @@ export component TvShell inherits Rectangle {
     property <int> r-arch: root.r-pladd + 1;
     property <int> c-arch2: Store.archive-search ? 1 : 0;
     // What is shown.
-    property <int> r-recs: root.r-arch + 1 + root.c-arch2;
+    // (Then where a rights holder has something taken down.)
+    property <int> r-arch-copy: root.r-arch + 1 + root.c-arch2;
+    property <int> r-recs: root.r-arch-copy + 1;
     property <int> all-row: root.r-recs + 1;
     property <int> r-pre: root.all-row + 1;
     // Best here: the lowest price, or the safest (as on a desk, before the country).
@@ -1612,6 +1616,8 @@ export component TvShell inherits Rectangle {
             Store.set-archive-search(!Store.archive-search, Store.archive-unstated);
         } else if (root.sys-row == root.r-arch + 1 && root.c-arch2 > 0) {
             Store.set-archive-search(true, !Store.archive-unstated);
+        } else if (root.sys-row == root.r-arch-copy) {
+            Store.open-copyright();
         } else if (root.sys-row >= root.r-own && root.sys-row < root.r-ownadd) {
             if (root.confirmed(root.sys-row)) {
                 Store.remove-own-source(Store.own-sources[root.sys-row - root.r-own].id);
@@ -1721,7 +1727,11 @@ export component TvShell inherits Rectangle {
     // of the two lines at the top the remote is on (0 the switch, 1 the buttons),
     // `seg` which source in the switch; one past the last is "N more".
     // (A page that is only torrents has their one tab, to open their list.)
-    property <bool> has-switch: Store.source-tabs.length > 1 || (Store.source-tabs.length == 1 && Store.source-tabs[0].torrents > 0);
+    // A torrent's page that is its only source (an Internet Archive item's, a link the
+    // person brought): its one tab, "Torrent", still opens the list of its torrents,
+    // with where it came from and how to have it removed under it.
+    property <bool> lone-torrent: Store.source-tabs.length == 0 && Store.on-torrent && Store.torrent-choices.length > 0;
+    property <bool> has-switch: Store.source-tabs.length > 1 || (Store.source-tabs.length == 1 && Store.source-tabs[0].torrents > 0) || root.lone-torrent;
     property <int> line: 1;
     property <int> seg: 0;
     property <bool> on-switch: root.sec == 0 && root.line == 0 && root.zone != 1 && !root.src-open && root.has-switch && !root.on-rel && !root.on-more && !root.on-tags;
@@ -1734,8 +1744,12 @@ export component TvShell inherits Rectangle {
     // The list open is the app's torrents (its Torrents tab), not its sources.
     property <bool> src-torrents: false;
     // Above the torrents, which are listed and in what order: -1 the remote is in the
-    // list; 0 on the filter, 1 on the order (Up from the first torrent).
+    // list; 0 on the filter, 1 on the order (Up from the first torrent). Above those,
+    // where any is somebody's upload to the Internet Archive, the notice on it, which
+    // the list opens on: 2 the notice itself (OK says more, `tor-more`), 3 the way to
+    // report one to the Archive.
     property <int> tor-ctl: -1;
+    property <bool> tor-more: false;
     // Under the torrents: where the one shown came from, and how to have it removed.
     // (First whether it is shared, where Crumpet Market's own client fetches it.)
     property <int> share-row: Store.torrent-sharing > 0 ? 1 : 0;
@@ -2640,15 +2654,16 @@ export component TvShell inherits Rectangle {
         }
     }
     function seg-press(held: bool) {
-        if (root.seg >= Store.source-tabs.length) {
-            root.src-torrents = false;
-            root.src-pick = 0;
-            root.src-open = true;
-        } else if (Store.source-tabs[root.seg].torrents > 0) {
+        if (root.lone-torrent || (root.seg < Store.source-tabs.length && Store.source-tabs[root.seg].torrents > 0)) {
             // All the app's torrents: OK lists them, to choose one.
             root.src-torrents = true;
             root.src-pick = 0;
-            root.tor-ctl = -1;
+            root.tor-ctl = Store.torrent-uploads ? 2 : -1;
+            root.tor-more = false;
+            root.src-open = true;
+        } else if (root.seg >= Store.source-tabs.length) {
+            root.src-torrents = false;
+            root.src-pick = 0;
             root.src-open = true;
         } else if (Store.source-tabs[root.seg].on) {
             // The source the page is on already: nothing to do.
@@ -3351,10 +3366,29 @@ export component TvShell inherits Rectangle {
                         root.story-at = root.all-pick;
                         root.story-open = true;
                     }
+                } else if (root.src-open && root.src-torrents && root.tor-ctl >= 2) {
+                    // The notice on somebody's uploads, first: OK on it says more, OK
+                    // on the row under it opens the Archive's page for reporting one;
+                    // Down goes on to the list.
+                    if (event.text == Key.DownArrow && root.tor-ctl == 2) {
+                        root.tor-ctl = 3;
+                    } else if (event.text == Key.DownArrow) {
+                        root.tor-ctl = Store.torrents-all > 1 ? 0 : -1;
+                        root.src-pick = 0;
+                    } else if (event.text == Key.UpArrow) {
+                        root.tor-ctl = 2;
+                    } else if ((event.text == Key.Return || event.text == " ") && root.tor-ctl == 2) {
+                        root.tor-more = !root.tor-more;
+                    } else if (event.text == Key.Return || event.text == " ") {
+                        Store.open-url(Store.archive-report-link);
+                    }
                 } else if (root.src-open && root.src-torrents && root.tor-ctl >= 0) {
                     // Which are listed and in what order: sideways between the two, OK
-                    // changes the one the remote is on, Down goes back to the list.
-                    if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                    // changes the one the remote is on, Down goes back to the list, Up
+                    // to the notice on uploads where there is one.
+                    if (event.text == Key.UpArrow && Store.torrent-uploads) {
+                        root.tor-ctl = 3;
+                    } else if (event.text == Key.LeftArrow || event.text == Key.RightArrow) {
                         root.tor-ctl = 1 - root.tor-ctl;
                     } else if (event.text == Key.DownArrow) {
                         root.tor-ctl = -1;
@@ -3370,6 +3404,8 @@ export component TvShell inherits Rectangle {
                     // from the first goes to which are listed and in what order.
                     if (event.text == Key.UpArrow && root.src-pick == 0 && Store.torrents-all > 1) {
                         root.tor-ctl = 0;
+                    } else if (event.text == Key.UpArrow && root.src-pick == 0 && Store.torrent-uploads) {
+                        root.tor-ctl = 3;
                     } else if (event.text == Key.DownArrow) {
                         root.src-pick = min(Store.torrent-choices.length - 1 + root.origin-rows, root.src-pick + 1);
                     } else if (event.text == Key.UpArrow) {
@@ -4553,6 +4589,14 @@ export component TvShell inherits Rectangle {
                         on: Store.archive-unstated;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-arch + 1;
                         clicked => { root.sys-row = root.r-arch + 1; root.extra-ok(); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Copyright and takedowns");
+                        explain: SettingsWords.archive;
+                        value: @tr("Open");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-arch-copy;
+                        clicked => { root.sys-row = root.r-arch-copy; root.extra-ok(); }
                     }
                     Rectangle { height: 4 * u; }
                     Text { text: @tr("What is shown"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
@@ -6044,7 +6088,7 @@ export component TvShell inherits Rectangle {
                                 }
                                 // They all fit: the line ends with the way to set them
                                 // side by side, the same list with what sets each apart.
-                                if root.has-switch && Store.source-more == 0 : Rectangle {
+                                if root.has-switch && !root.lone-torrent && Store.source-more == 0 : Rectangle {
                                     property <bool> focused: root.on-switch && root.seg == Store.source-tabs.length;
                                     y: 5 * u;
                                     height: parent.height - 9 * u;
@@ -6069,7 +6113,7 @@ export component TvShell inherits Rectangle {
                                     compare-words := Text { x: 10 * u; text: @tr("Compare") + "  ›"; color: Theme.text-dim; font-size: 12 * u; font-weight: 600; vertical-alignment: center; }
                                 }
                                 // One place: a tab that says so, with nothing to press.
-                                if !root.has-switch && Store.app.source != "" : Rectangle {
+                                if (!root.has-switch || root.lone-torrent) && Store.app.source != "" : Rectangle {
                                     width: from-words.preferred-width + 22 * u;
                                     border-top-left-radius: 7 * u;
                                     border-top-right-radius: 7 * u;
@@ -6089,6 +6133,7 @@ export component TvShell inherits Rectangle {
                                         // (A website has no version: "web" stood here.)
                                         if Store.app.version != "" && !Store.is-website : Text { text: Store.app.version; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; }
                                     }
+                                    if root.lone-torrent && root.on-switch : Rectangle { border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; border-width: 2 * u; border-color: Theme.focus; }
                                 }
                             }
                             // The band: the one main button, a wide bar that says at its
@@ -8180,6 +8225,41 @@ export component TvShell inherits Rectangle {
                     spacing: 8 * u;
                     alignment: start;
                     Text { text: @tr("Torrents of {}", Store.app.name); color: Theme.text; font-size: 16 * u; font-weight: 700; overflow: elide; }
+                }
+                // Where any is somebody's upload to the Internet Archive, first: that
+                // Crumpet Market hosts none of it, and where a rights holder reports one.
+                if Store.torrent-uploads : Rectangle {
+                    property <bool> focused: root.tor-ctl == 2;
+                    height: notice.preferred-height;
+                    border-radius: 10 * u;
+                    background: Theme.warn.with-alpha(self.focused ? 0.18 : 0.1);
+                    border-width: self.focused ? 2 * u : 0;
+                    border-color: Theme.focus;
+                    accessible-role: button;
+                    accessible-label: @tr("Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.");
+                    accessible-description: root.tor-more ? @tr("The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive.") : "";
+                    accessible-item-selected: self.focused;
+                    accessible-action-default => { root.tor-more = !root.tor-more; }
+                    TouchArea {
+                        clicked => { root.tor-more = !root.tor-more; }
+                    }
+                    notice := VerticalLayout {
+                        padding: 12 * u;
+                        spacing: 6 * u;
+                        HorizontalLayout {
+                            spacing: 12 * u;
+                            Text { text: @tr("Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."); color: Theme.text; font-size: 13 * u; font-weight: 600; wrap: word-wrap; horizontal-stretch: 1; accessible-role: none; }
+                            Text { text: root.tor-more ? @tr("Show less") : @tr("More info"); color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; accessible-role: none; }
+                        }
+                        if root.tor-more : Text { text: @tr("The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."); color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; accessible-role: none; }
+                    }
+                }
+                if Store.torrent-uploads : TvMoreRow {
+                    u: root.u;
+                    width: parent.width;
+                    focused: root.tor-ctl == 3;
+                    name: @tr("Report to the Internet Archive") + "  ↗";
+                    clicked => { Store.open-url(Store.archive-report-link); }
                 }
                 Text { text: Store.torrent-official != "" ? @tr("{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.", Store.torrent-official) : @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."); color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; }
                 // Which are listed and in what order (Up from the first torrent).

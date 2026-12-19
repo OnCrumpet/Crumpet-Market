@@ -10,8 +10,12 @@ plugin. Everything it shows, it reads at the moment from one of these:
 
 - **The stores and package sources it supports** (Steam, GOG, Flathub, GitHub and the
   others below), through their public pages and interfaces.
-- **The Internet Archive**, for the software people uploaded there, only where the
-  person has switched that search on. It is off otherwise.
+- **The Internet Archive**, a non-profit library, for the software people uploaded
+  there. Its search is on unless the person switches it off. Crumpet Market shows
+  what the Archive holds and hosts none of it: each item is somebody's upload, marked
+  by its uploader (with a licence, or with none), and uploaders can mark something
+  wrongly or misuse the service. Crumpet Market says so above the Torrents tab of
+  every app that has such an upload, and on the item's own page.
 - **Sources the person sets up themselves:** search plugins made for qBittorrent,
   their own Prowlarr or Jackett, their own qBittorrent, and lists of apps of their own.
   Crumpet Market adds none of these. Which sites they search is decided in them.
@@ -30,7 +34,7 @@ of doing it.
 | Where it comes from | How to have it removed |
 |---|---|
 | **A torrent** found by a search plugin, Prowlarr, Jackett or qBittorrent | The site it was found on. Its page in Crumpet Market links to the page it was found at. |
-| **The Internet Archive** | [The Internet Archive's removal page](https://help.archive.org/help/how-do-i-request-to-remove-something-from-archive-org/) |
+| **The Internet Archive** | The Internet Archive's Copyright Agent, as its [Copyright Policy](https://archive.org/about/terms.php) says (also linked from its [removal page](https://help.archive.org/help/how-do-i-request-to-remove-something-from-archive-org/)). "Report to the Internet Archive", above such an app's Torrents and on the item's page, opens that policy. |
 | **Steam** | [Valve's copyright notice form](https://steamcommunity.com/dmca/create/) |
 | **GOG** | GOG's Infringing Content and Copyright Policy, on [GOG's support site](https://support.gog.com/hc/articles/212632089) |
 | **Flathub** | Flathub's admins, at admins@flathub.org |
@@ -53,5 +57,5 @@ Crumpet Market's code is on GitHub. A notice about the code itself goes through
 [GitHub's DMCA process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy)
 ([its form](https://github.com/contact/dmca)).
 
-[Links checked on 2026-12-14. GOG's support site turned away the check, so its link
+[Links checked on 2026-12-14; the Internet Archive's on 2026-12-19. GOG's support site turned away the check, so its link
 is as GOG's own terms give it, not opened.]

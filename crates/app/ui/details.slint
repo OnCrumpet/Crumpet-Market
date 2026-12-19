@@ -1989,12 +1989,35 @@ component OriginLine inherits Rectangle {
     }
 }
 
+// Before the torrents, where any is somebody's upload to the Internet Archive: that
+// Crumpet Market hosts none of it, and where whoever owns one has it taken down (the
+// Archive itself, as docs/COPYRIGHT.md says). The why behind More info.
+component UploadsNotice inherits Rectangle {
+    property <bool> more: false;
+    height: body.preferred-height;
+    border-radius: Theme.corner;
+    background: Theme.warn.with-alpha(0.1);
+    body := VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        Text { text: @tr("Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."); color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+        if root.more : Text { text: @tr("The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            Button { text: @tr("Report to the Internet Archive") + "  ↗"; clicked => { Store.open-url(Store.archive-report-link); } }
+            Button { text: root.more ? @tr("Show less") : @tr("More info"); clicked => { root.more = !root.more; } }
+        }
+    }
+}
+
 // The app's torrents, under their tab: a note on what a torrent is, in the page's own
 // notice (as "Made for Windows" is); which are listed and in what order; then each
 // with where it came from, its release name, what it is for and what its indexer
 // said of it. Pressed, the page shows that one.
 component TorrentsPanel inherits VerticalLayout {
     spacing: 10px;
+    if Store.torrent-uploads : UploadsNotice { }
     Callout { text: Store.torrent-official != "" ? @tr("{} publishes this torrent of its own download, on its own site. Every piece that arrives is checked against it.", Store.torrent-official) : @tr("A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."); tone: Store.torrent-official != "" ? Theme.ok : Theme.warn; }
     // For this device or all of them, and in what order.
     if Store.torrents-all > 1 : VerticalLayout {

@@ -424,7 +424,6 @@
  "Its owner has archived this project: it is no longer maintained.": "أرشف مالكه هذا المشروع: لم يعد يُصان.",
  "Its page in Steam": "صفحته في Steam",
  "Its page on Steam's website": "صفحته على موقع Steam",
- "Its uploader marked it “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "وسمه رافعه بـ«{}». لم يتحقق أحد من ذلك، وقد لا يكون من حق رافعه مشاركته. يحتفظ به Internet Archive وليس Crumpet Market.",
  "Jellyfin media client for Android TV and Fire TV.": "عميل وسائط Jellyfin لـ Android TV و Fire TV.",
  "Keep Crumpet Market in the system tray when its window is closed": "إبقاء Crumpet Market في علبة النظام عند إغلاق نافذته",
  "Keep this layout": "الإبقاء على هذا التخطيط",
@@ -590,7 +589,6 @@
  "Or sign in to Steam in a browser (Crumpet Browser)": "أو سجّل الدخول إلى Steam في متصفح (Crumpet Browser)",
  "Or type a folder's full path and press Enter": "أو اكتب المسار الكامل لمجلد واضغط Enter",
  "Other devices": "أجهزة أخرى",
- "Other people's uploads on the Internet Archive. Not checked by Crumpet Market.": "ما رفعه آخرون إلى Internet Archive. لم يفحصه Crumpet Market.",
  "Other ways to use {}": "طرق أخرى لاستخدام {}",
  "Owned": "مملوكة",
  "PIN": "PIN",
@@ -599,7 +597,6 @@
  "Pacman packages need an Arch based system": "حزم Pacman تحتاج إلى نظام مبني على Arch",
  "Paint and draw.": "لوّن وارسم.",
  "Paramount, CBS and Nickelodeon by subscription.": "Paramount و CBS و Nickelodeon باشتراك.",
- "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own.": "الصق رابط magnet أو عنوان ملف تورنت في مكان البحث، فتصبح للتورنت صفحة خاصة به. لا يضم Crumpet Market مواقع تورنت خاصة به: يعثر البحث على التورنت الذي ينشره الصانعون لبرامجهم، وعلى ما تضيفه هنا. في وضع العائلة لا يعثر إلا على ما ينشره الصانعون.",
  "Paste a new token to replace it": "الصق رمزًا جديدًا لاستبداله",
  "Paste a token": "لصق رمز",
  "Performance figures": "أرقام الأداء",
@@ -3244,5 +3241,12 @@
  "What it costs at each store that sells it.": "سعره في كل متجر يبيعه.",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "بمفتاحك الخاص من IsThereAnyDeal، في الإعدادات › الحسابات، يظهر هنا أيضًا سعر كل متجر معتمد وأدنى سعر بلغه.",
  "You saw": "ما رأيته",
- "Your own keys for games": "مفاتيحك الخاصة للألعاب"
+ "Your own keys for games": "مفاتيحك الخاصة للألعاب",
+ "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.": "ما رفعه آخرون إلى Internet Archive. لا يستضيفه Crumpet Market.",
+ "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive.": "Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive.",
+ "Report to the Internet Archive": "الإبلاغ إلى Internet Archive",
+ "Marked by the uploader as {}": "وسمه رافعه بـ{}",
+ "More info": "معلومات أكثر",
+ "Marked by the uploader as “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "وسمه رافعه بـ«{}». لم يتحقق أحد من ذلك، وقد لا يكون من حق رافعه مشاركته. يحتفظ به Internet Archive وليس Crumpet Market.",
+ "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own.": "الصق رابط magnet أو عنوان ملف تورنت في مكان البحث، فتصبح للتورنت صفحة خاصة به. لا يضم Crumpet Market مواقع تورنت خاصة به: يعثر البحث على التورنت الذي ينشره الصانعون لبرامجهم، وعلى ما في Internet Archive (أدناه، ما لم توقفه)، وعلى ما تضيفه هنا. في وضع العائلة لا يعثر إلا على ما ينشره الصانعون."
 }
