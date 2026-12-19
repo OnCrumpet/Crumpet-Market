@@ -331,6 +331,11 @@ export component SettingsCards inherits Rectangle {
                     Text { horizontal-stretch: 1; text: @tr("Set up Flatpak to get apps from Flathub."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
                     VerticalLayout { alignment: center; Button { text: @tr("Set up Flatpak"); clicked => { Store.set-up("flatpak"); } } }
                 }
+                if Store.can-turn-on-flathub : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Turn on Flathub for more apps."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Turn on"); accessible-label: @tr("Turn on Flathub"); clicked => { Store.set-up("flathub"); } } }
+                }
                 if Store.can-set-up-snapd : HorizontalLayout {
                     spacing: 12px;
                     Text { horizontal-stretch: 1; text: @tr("Set up snapd to get apps from the Snap Store."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }

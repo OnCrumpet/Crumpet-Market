@@ -5023,6 +5023,26 @@ msgctxt "TvShell"
 msgid "Try again"
 msgstr "重试"
 
+msgctxt "SettingsCards"
+msgid "Turn on"
+msgstr "开启"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub"
+msgstr "开启 Flathub"
+
+msgctxt "TvShell"
+msgid "Turn on Flathub"
+msgstr "开启 Flathub"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub for more apps."
+msgstr "开启 Flathub 以获取更多应用。"
+
+msgctxt "TvShell"
+msgid "Turn on Flathub for more apps."
+msgstr "开启 Flathub 以获取更多应用。"
+
 msgctxt "VideoControls"
 msgid "Turn the sound off"
 msgstr "关闭声音"

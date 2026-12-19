@@ -1413,7 +1413,8 @@ export component TvShell inherits Rectangle {
     property <int> r-setup: root.src-first + Store.sources.length;
     property <int> c-flatpak: Store.can-set-up-flatpak ? 1 : 0;
     property <int> c-snapd: Store.can-set-up-snapd ? 1 : 0;
-    property <int> r-kind: root.r-setup + root.c-flatpak + root.c-snapd;
+    property <int> c-flathub-on: Store.can-turn-on-flathub ? 1 : 0;
+    property <int> r-kind: root.r-setup + root.c-flatpak + root.c-snapd + root.c-flathub-on;
     property <int> r-own: root.r-kind + 1;
     property <int> r-ownadd: root.r-own + Store.own-sources.length;
     // Android app repositories, where this device installs Android apps: a switch
@@ -1684,7 +1685,9 @@ export component TvShell inherits Rectangle {
             root.type-setting(6, "");
         } else if (root.sys-row == root.r-setup && root.c-flatpak > 0) {
             Store.set-up("flatpak");
-        } else if (root.sys-row == root.r-setup + root.c-flatpak && root.c-snapd > 0) {
+        } else if (root.sys-row == root.r-setup + root.c-flatpak && root.c-flathub-on > 0) {
+            Store.set-up("flathub");
+        } else if (root.sys-row == root.r-setup + root.c-flatpak + root.c-flathub-on && root.c-snapd > 0) {
             Store.set-up("snapd");
         } else if (root.sys-row >= root.r-repo && root.sys-row < root.r-repo-rm) {
             Store.switch-repository(Store.repositories[root.sys-row - root.r-repo].id, !Store.repositories[root.sys-row - root.r-repo].on);
@@ -4573,13 +4576,21 @@ export component TvShell inherits Rectangle {
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-setup;
                         clicked => { root.sys-row = root.r-setup; root.extra-ok(); }
                     }
+                    if Store.can-turn-on-flathub : TvSetting {
+                        u: root.u;
+                        label: @tr("Turn on Flathub");
+                        explain: @tr("Turn on Flathub for more apps.");
+                        value: "›";
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-setup + root.c-flatpak;
+                        clicked => { root.sys-row = root.r-setup + root.c-flatpak; root.extra-ok(); }
+                    }
                     if Store.can-set-up-snapd : TvSetting {
                         u: root.u;
                         label: @tr("Set up snapd");
                         explain: @tr("Set up snapd to get apps from the Snap Store.");
                         value: "›";
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-setup + root.c-flatpak;
-                        clicked => { root.sys-row = root.r-setup + root.c-flatpak; root.extra-ok(); }
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-setup + root.c-flatpak + root.c-flathub-on;
+                        clicked => { root.sys-row = root.r-setup + root.c-flatpak + root.c-flathub-on; root.extra-ok(); }
                     }
                     TvSetting {
                         u: root.u;

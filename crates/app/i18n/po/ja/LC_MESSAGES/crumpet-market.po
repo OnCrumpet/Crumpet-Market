@@ -5023,6 +5023,26 @@ msgctxt "TvShell"
 msgid "Try again"
 msgstr "もう一度試す"
 
+msgctxt "SettingsCards"
+msgid "Turn on"
+msgstr "オンにする"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub"
+msgstr "Flathub をオンにする"
+
+msgctxt "TvShell"
+msgid "Turn on Flathub"
+msgstr "Flathub をオンにする"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub for more apps."
+msgstr "Flathub をオンにすると、さらに多くのアプリが使えます。"
+
+msgctxt "TvShell"
+msgid "Turn on Flathub for more apps."
+msgstr "Flathub をオンにすると、さらに多くのアプリが使えます。"
+
 msgctxt "VideoControls"
 msgid "Turn the sound off"
 msgstr "音を消す"

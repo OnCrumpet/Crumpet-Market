@@ -3251,5 +3251,10 @@
  "This would add {} as a software source.": "これは {} をソフトウェアソースとして追加します。",
  "{} would add {} as a software source.": "{} は {} をソフトウェアソースとして追加します。",
  "Connect this device to the internet, then try again. {} said: {}": "このデバイスをインターネットにつないでから、もう一度お試しください。{} の表示: {}",
- "No internet connection.": "インターネットに接続されていません。"
+ "No internet connection.": "インターネットに接続されていません。",
+ "Turn on": "オンにする",
+ "Turn on Flathub": "Flathub をオンにする",
+ "Turn on Flathub for more apps.": "Flathub をオンにすると、さらに多くのアプリが使えます。",
+ "Flathub is on. Its apps are searched now.": "Flathub をオンにしました。そのアプリも検索されます。",
+ "Turning on Flathub…": "Flathub をオンにしています…"
 }

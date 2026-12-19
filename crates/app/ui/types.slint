@@ -1775,7 +1775,10 @@ export global Store {
     // from this system's own packages, and are not yet.
     in property <bool> can-set-up-flatpak;
     in property <bool> can-set-up-snapd;
-    // Set one of them up: "flatpak" or "snapd".
+    // Flathub is set up but turned off (stock Fedora): turning it on is offered,
+    // with `set-up("flathub")`.
+    in property <bool> can-turn-on-flathub;
+    // Set one of them up: "flatpak" or "snapd"; or "flathub", to turn Flathub on.
     callback set-up(string);
     // Restart now, to finish what an app needs (asked first).
     callback restart-for-app();

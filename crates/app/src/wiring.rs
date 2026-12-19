@@ -874,7 +874,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_restart_for_app, |app, ui| { app.ask_restart(ui, &ui.global::<Store>().get_app().name) });
     on!(on_set_up, |app, ui, what| {
         use crumpet_fetch::told::Helper;
-        app.set_up(ui, if what == "snapd" { Helper::Snapd } else { Helper::Flatpak })
+        match what.as_str() {
+            "flathub" => app.turn_on_flathub(ui),
+            "snapd" => app.set_up(ui, Helper::Snapd),
+            _ => app.set_up(ui, Helper::Flatpak),
+        }
     });
     on!(on_unfold_repositories, |app, ui| {
         app.repositories_unfolded.lock().unwrap().0 = true;

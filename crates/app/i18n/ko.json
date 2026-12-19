@@ -3251,5 +3251,10 @@
  "This would add {} as a software source.": "이것은 {}를 소프트웨어 소스로 추가합니다.",
  "{} would add {} as a software source.": "{}은(는) {}를 소프트웨어 소스로 추가합니다.",
  "Connect this device to the internet, then try again. {} said: {}": "이 기기를 인터넷에 연결한 뒤 다시 시도하세요. {}의 메시지: {}",
- "No internet connection.": "인터넷에 연결되어 있지 않습니다."
+ "No internet connection.": "인터넷에 연결되어 있지 않습니다.",
+ "Turn on": "켜기",
+ "Turn on Flathub": "Flathub 켜기",
+ "Turn on Flathub for more apps.": "더 많은 앱을 보려면 Flathub를 켜세요.",
+ "Flathub is on. Its apps are searched now.": "Flathub가 켜졌습니다. 이제 그 앱도 검색됩니다.",
+ "Turning on Flathub…": "Flathub를 켜는 중…"
 }

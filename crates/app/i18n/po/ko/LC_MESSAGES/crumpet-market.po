@@ -5023,6 +5023,26 @@ msgctxt "TvShell"
 msgid "Try again"
 msgstr "다시 시도"
 
+msgctxt "SettingsCards"
+msgid "Turn on"
+msgstr "켜기"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub"
+msgstr "Flathub 켜기"
+
+msgctxt "TvShell"
+msgid "Turn on Flathub"
+msgstr "Flathub 켜기"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub for more apps."
+msgstr "더 많은 앱을 보려면 Flathub를 켜세요."
+
+msgctxt "TvShell"
+msgid "Turn on Flathub for more apps."
+msgstr "더 많은 앱을 보려면 Flathub를 켜세요."
+
 msgctxt "VideoControls"
 msgid "Turn the sound off"
 msgstr "소리 끄기"
