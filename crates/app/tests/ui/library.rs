@@ -50,6 +50,11 @@ fn a_package_that_sets_up_its_makers_software_source_is_asked_about_first() {
     s.store().invoke_gate_answer(true);
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     assert_eq!(s.saved().shared.library[0].package, "apt:larkspur");
+    // Its maker's source brings its updates with the system's: said, with nothing
+    // to choose about it here.
+    s.click("Manage");
+    assert!(s.has("Updates with your system, from apt.larkspur.example."));
+    assert!(!s.has("Updates by itself"));
     // A yes is for that install only.
     s.store().invoke_install(0);
     assert_eq!(s.store().get_gate(), 1, "asked again");

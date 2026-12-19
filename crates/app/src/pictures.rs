@@ -1105,13 +1105,26 @@ impl App {
                                 Some(url) if url.is_empty() || url == SITE_ICON => {
                                     site_picture(http.as_ref(), &dir, &key, &id)
                                 }
+                                // Its recipe's own picture where it names one: a card can
+                                // come without it (a list that knows only the app's id), and
+                                // the site's root is then often its company's, not the
+                                // app's (Google's "G" for Chrome, from www.google.com).
                                 Some(url) if url == MAKER_SITE => {
                                     let site = app.catalog().source_summary(&id).ok();
-                                    match site.and_then(|site| crumpet_fetch::recipe::host_of(&site.homepage)) {
-                                        Some(host) => {
+                                    let named = site.as_ref().and_then(|site| site.icon_url.clone());
+                                    match (named, site.and_then(|site| crumpet_fetch::recipe::host_of(&site.homepage)))
+                                    {
+                                        (Some(url), _) => crumpet_fetch::icons::fetch_picture(
+                                            http.as_ref(),
+                                            &dir,
+                                            &key,
+                                            &url,
+                                            2 * 1024 * 1024,
+                                        ),
+                                        (None, Some(host)) => {
                                             crumpet_fetch::icons::fetch_site(http.as_ref(), &dir, &key, &host)
                                         }
-                                        None => Ok(None),
+                                        (None, None) => Ok(None),
                                     }
                                 }
                                 Some(url) if url == PROJECT_LOGO => {

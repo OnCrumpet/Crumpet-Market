@@ -3132,6 +3132,30 @@ msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "Pressione OK para digitar"
 
+msgctxt "SettingsCards"
+msgid "Press again to forget it"
+msgstr "Pressione de novo para esquecer"
+
+msgctxt "LibraryItem"
+msgid "Press again to remove"
+msgstr "Pressione de novo para remover"
+
+msgctxt "SettingsCards"
+msgid "Press again to remove"
+msgstr "Pressione de novo para remover"
+
+msgctxt "SettingsCards"
+msgid "Press again to remove them"
+msgstr "Pressione de novo para removê-los"
+
+msgctxt "SettingsCards"
+msgid "Press again to sign out"
+msgstr "Pressione de novo para sair"
+
+msgctxt "DetailsBody"
+msgid "Press again to uninstall"
+msgstr "Pressione de novo para desinstalar"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "Escolha anterior"
@@ -3315,30 +3339,6 @@ msgstr "Ler {}"
 msgctxt "TvShell"
 msgid "Reading"
 msgstr "Leitura"
-
-msgctxt "SettingsCards"
-msgid "Really forget it?"
-msgstr "Esquecer mesmo?"
-
-msgctxt "SettingsCards"
-msgid "Really remove them?"
-msgstr "Remover mesmo?"
-
-msgctxt "LibraryItem"
-msgid "Really remove?"
-msgstr "Remover mesmo?"
-
-msgctxt "SettingsCards"
-msgid "Really remove?"
-msgstr "Remover mesmo?"
-
-msgctxt "SettingsCards"
-msgid "Really sign out?"
-msgstr "Sair mesmo?"
-
-msgctxt "DetailsBody"
-msgid "Really uninstall?"
-msgstr "Desinstalar mesmo?"
 
 msgctxt "DesktopShell"
 msgid "Recent"
