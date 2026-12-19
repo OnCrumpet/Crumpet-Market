@@ -353,7 +353,8 @@ pub(crate) fn picture_sizes(ui: &AppWindow) -> Sizes {
             (32.0 * unit, 60.0 * unit, 150.0 * unit, 120.0 * unit)
         }
         Shell::Mobile => (48.0 * scale, 64.0 * scale, 96.0 * scale, 48.0 * scale),
-        _ => (44.0 * scale, 88.0 * scale, 132.0 * scale, 44.0 * scale),
+        // A desk's tile is about 180 high, and a game's art fills it (`AppTile`).
+        _ => (44.0 * scale, 88.0 * scale, 132.0 * scale, 180.0 * scale),
     };
     let edge = |size: f32, most: u32| (size.round() as u32).clamp(24, most);
     Sizes { small: edge(small, 256), top: edge(top, 512), pick: edge(pick, 1024), wide: edge(wide, 512) }
@@ -1464,8 +1465,12 @@ mod tests {
         // An icon is an icon, and a layout with no such tiles treats art as one.
         let logo = save("logo.png", 256, 256);
         assert_eq!(first_edge(&logo, tv).0, 64);
-        let desk = Sizes { small: 44, top: 88, pick: 132, wide: 44 };
-        assert_eq!(first_edge(&capsule, desk).0, 44);
+        let phone = Sizes { small: 48, top: 64, pick: 96, wide: 48 };
+        assert_eq!(first_edge(&capsule, phone).0, 48);
+        // A desk's tile is a game's art too, about 180 high: decoded at that, whole.
+        let desk = Sizes { small: 44, top: 88, pick: 132, wide: 180 };
+        assert_eq!(first_edge(&capsule, desk), (180, true));
+        assert_eq!(first_edge(&logo, desk).0, 44, "an app's icon stays an icon's size");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

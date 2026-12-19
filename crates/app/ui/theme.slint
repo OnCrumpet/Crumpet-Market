@@ -94,6 +94,13 @@ export global Theme {
     // either theme: a banner whose app's icon has no colour of its own takes these.
     out property <[color]> source-banners: [#00000000, #0d740a, #0996ad, #6a4d91, #137ce4, #016397, #c64d71, #3d7bc9, #64733b, #a28305, #d45e00, #815419, #3f4cc3, #a9281e, #719300, #146b6b, #105fd3, #2f7ec4, #7b2eb3, #1763c6, #6e7278, #a83892, #7a333a, #2496a6];
 
+    // Under a game's art on a desk's tile: a foot that is dark in either theme, as the
+    // art around it is, and the words on it (tests/contrast.rs checks them).
+    out property <color> art-foot: #07090d;
+    out property <color> art-words: #ffffff;
+    out property <color> art-dim: #ffffffc8;
+    out property <color> art-sale: #7be3b0;
+
     // The TV's own colours: a TV is always dark, so these have one value each.
     // Its backdrop, from the top of the screen down, and the fade under its top bar.
     out property <color> tv-sky-top: #151a26;
