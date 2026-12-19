@@ -32,6 +32,10 @@ pub enum Change {
     AddPlugin(String),
     /// A list of apps on somebody's server.
     AddOwnSource(String),
+    /// An Android app repository, by a link to it.
+    AddRepository(String),
+    /// One of the Android app repositories switched on or off, by its id.
+    Repository(String, bool),
     /// qBittorrent at an address, with a name and password.
     ConnectQbittorrent(String, String, String),
     /// Prowlarr or Jackett at an address, with its key.
@@ -150,6 +154,7 @@ pub(crate) fn make_catalog(
             .map(|own| crumpet_fetch::source::own::Added { name: own.name.clone(), url: own.url.clone() })
             .collect(),
     );
+    catalog.use_repositories(&settings.repositories.for_fetch());
     catalog.use_torrent_plugins(crate::torrents::plugins_folder(dirs), dirs.cache.join("qbt"));
     // (The made-up demo catalog has it off already: the list names real apps.)
     catalog.essentials = catalog.essentials && !settings.hide_essentials;
@@ -265,6 +270,22 @@ impl App {
                 })
                 .collect::<Vec<_>>(),
         )));
+        // Android's app repositories, where Android apps are installed.
+        let android = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android;
+        store.set_repositories_here(android);
+        let repositories: Vec<crate::RepositoryRow> = crumpet_fetch::fdroid::listed(&settings.repositories.for_fetch())
+            .into_iter()
+            .map(|listed| crate::RepositoryRow {
+                id: listed.id.as_str().into(),
+                name: listed.name.as_str().into(),
+                about: l(listed.about.as_str()),
+                on: listed.on,
+                added: !listed.built_in,
+            })
+            .collect();
+        let added: Vec<crate::RepositoryRow> = repositories.iter().filter(|row| row.added).cloned().collect();
+        store.set_repositories_added(ModelRc::new(VecModel::from(added)));
+        store.set_repositories(ModelRc::new(VecModel::from(repositories)));
         store.set_family_mode(settings.family_mode);
         store.set_family_age(i32::from(settings.family_age.unwrap_or(0)));
         store.set_adult_on_home(settings.adult_on_home);
@@ -643,6 +664,115 @@ impl App {
         );
     }
 
+    /// Fetch and check the repository a link names, and ask whether to add it: its
+    /// name, how many apps it has, the warning and, under it, its key. One that is
+    /// built in is switched on instead.
+    pub fn look_at_repository(self: &Arc<Self>, ui: &AppWindow, link: &str) {
+        let link = link.trim().to_string();
+        if link.is_empty() {
+            return;
+        }
+        self.toast(ui, "Looking at that repository…", false);
+        self.job(
+            move |app| app.catalog().look_at_repository(&link),
+            move |app, ui, looked| match looked {
+                Ok(offer) => {
+                    if let Some(id) = offer.built_in {
+                        app.catalog().forget_repository(&offer);
+                        app.switch_repository(ui, id, true);
+                        return;
+                    }
+                    // The key is shown whole before the person decides: on a link that
+                    // named none, comparing it with the repository's own page is the
+                    // only check there is. Each part is a whole text of its own.
+                    let apps = match offer.apps {
+                        1 => crate::i18n::tr("It has 1 app."),
+                        n => crate::i18n::tr(&format!("It has {n} apps.")),
+                    };
+                    let text =
+                        format!("{apps} {}\n\n{}", crate::i18n::tr(&offer.warning), crate::i18n::tr(&offer.detail));
+                    let title = format!("Add {}?", offer.name);
+                    *app.repository_offer.lock().unwrap() = Some(offer);
+                    app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
+                    let store = ui.global::<Store>();
+                    store.set_gate_text(text.into());
+                    store.set_gate_no(l("Cancel"));
+                    store.set_gate_yes(l("Add"));
+                }
+                Err(e) => {
+                    let told = e.told("");
+                    app.toast(ui, &told.summary, true);
+                }
+            },
+        );
+    }
+
+    /// The person answered whether to add the repository they were shown.
+    pub(crate) fn answer_repository(self: &Arc<Self>, ui: &AppWindow, yes: bool) {
+        let Some(offer) = self.repository_offer.lock().unwrap().take() else { return };
+        if !yes {
+            self.catalog().forget_repository(&offer);
+            return;
+        }
+        let added = offer.accept();
+        self.update_state(ui, |state| {
+            state.settings.repositories.added.retain(|kept| kept.address != added.address);
+            state.settings.repositories.added.push(crate::state::AddedRepository {
+                name: added.name.clone(),
+                address: added.address.clone(),
+                fingerprint: added.fingerprint.clone(),
+                on: true,
+            });
+        });
+        self.repositories_changed(ui);
+        self.toast(ui, &format!("Added {}", offer.name), false);
+    }
+
+    /// One of the repositories switched on or off.
+    pub fn switch_repository(self: &Arc<Self>, ui: &AppWindow, id: &str, on: bool) {
+        let listed = crumpet_fetch::fdroid::listed(&self.state().settings.repositories.for_fetch());
+        let Some(this) = listed.into_iter().find(|listed| listed.id == id) else { return };
+        self.update_state(ui, |state| {
+            let repositories = &mut state.settings.repositories;
+            match this.built_in {
+                true => {
+                    repositories.switched.retain(|(known, _)| known != id);
+                    repositories.switched.push((id.to_string(), on));
+                }
+                false => {
+                    let address = this.address.trim_end_matches('/');
+                    for added in
+                        repositories.added.iter_mut().filter(|added| added.address.trim_end_matches('/') == address)
+                    {
+                        added.on = on;
+                    }
+                }
+            }
+        });
+        self.repositories_changed(ui);
+    }
+
+    /// Take a repository the person added away. What was installed from it stays.
+    pub fn remove_repository(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        let listed = crumpet_fetch::fdroid::listed(&self.state().settings.repositories.for_fetch());
+        let Some(this) = listed.into_iter().find(|listed| listed.id == id && !listed.built_in) else { return };
+        let address = this.address.trim_end_matches('/').to_string();
+        self.update_state(ui, |state| {
+            state.settings.repositories.added.retain(|added| added.address.trim_end_matches('/') != address)
+        });
+        self.repositories_changed(ui);
+        self.toast(ui, &format!("{} removed", this.name), false);
+    }
+
+    /// The repositories changed: the catalog uses them as they are now.
+    fn repositories_changed(self: &Arc<Self>, ui: &AppWindow) {
+        self.rebuild_catalog();
+        self.collections.lock().unwrap().clear();
+        self.load_collections(ui);
+        self.refresh_settings(ui);
+        self.refresh(ui);
+    }
+
     /// Take one of the person's own sources away. What was installed from it stays.
     pub fn remove_own_source(self: &Arc<Self>, ui: &AppWindow, url: &str) {
         let url = url.to_string();
@@ -915,7 +1045,7 @@ impl App {
             // A younger age hides more; no age, or an older one, lets more in.
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
-            Change::Source(_, on) => !on,
+            Change::Source(_, on) | Change::Repository(_, on) => !on,
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
             }
@@ -923,6 +1053,7 @@ impl App {
             | Change::RemovePin
             | Change::AddPlugin(_)
             | Change::AddOwnSource(_)
+            | Change::AddRepository(_)
             | Change::ConnectQbittorrent(..)
             | Change::ConnectIndexers(..) => false,
         };
@@ -986,6 +1117,8 @@ impl App {
         match change {
             Change::AddPlugin(from) => return self.add_torrent_plugin(ui, &from),
             Change::AddOwnSource(address) => return self.add_own_source(ui, &address),
+            Change::AddRepository(link) => return self.look_at_repository(ui, &link),
+            Change::Repository(id, on) => return self.switch_repository(ui, &id, on),
             Change::ConnectQbittorrent(address, name, password) => {
                 return self.connect_qbittorrent(ui, &address, &name, &password)
             }

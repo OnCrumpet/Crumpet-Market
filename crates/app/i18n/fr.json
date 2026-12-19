@@ -3230,5 +3230,18 @@
  "This is a demonstration, or a preview of another device, which keeps no repositories.": "Ceci est une démo, ou un aperçu d’un autre appareil, qui ne conserve aucun dépôt.",
  "Whoever runs {} decides what is in it. Crumpet Market checks that each download is the file the repository's signed list names, and nothing about the apps themselves. Its key's fingerprint is {}. The link named no key, so this is the one the repository showed just now. Compare it with the one on the repository's own page before you add it.": "Qui gère {} décide de ce qu’il contient. Crumpet Market vérifie que chaque téléchargement est bien le fichier indiqué par la liste signée du dépôt, et rien des applications elles-mêmes. L’empreinte de sa clé est {}. Le lien n’indiquait aucune clé : voici donc celle que le dépôt vient de montrer. Comparez-la avec celle de la page du dépôt lui-même avant de l’ajouter.",
  "{} is uninstalled, but a file in this folder still names {} as a place to install software from.": "{} est désinstallé, mais un fichier de ce dossier indique encore {} comme emplacement d’où installer des logiciels.",
- "{} uninstalled. Remove {} from your software sources.": "{} désinstallé. Retirez {} de vos sources de logiciels."
+ "{} uninstalled. Remove {} from your software sources.": "{} désinstallé. Retirez {} de vos sources de logiciels.",
+ "Add this repository": "Ajouter ce dépôt",
+ "Android app repositories": "Dépôts d’applications Android",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "Les applications Android peuvent aussi venir de dépôts au format de F-Droid, chacun tenu par quelqu’un d’autre : un projet pour ses propres applications, ou une personne qui en rassemble beaucoup. Activez-en un et ses applications sont cherchées et affichées sous son propre nom. Chacun indique qui a compilé ses applications. Pour en ajouter un autre, collez le lien de sa propre page.",
+ "Confirm removing the repository {}": "Confirmer la suppression du dépôt {}",
+ "Link to a repository": "Lien vers un dépôt",
+ "Remove the repository {}": "Supprimer le dépôt {}",
+ "Use {}": "Utiliser {}",
+ "Add {}?": "Ajouter {} ?",
+ "Added {}": "{} ajouté",
+ "It has 1 app.": "Il contient 1 application.",
+ "It has {} apps.": "Il contient {} applications.",
+ "Looking at that repository…": "Examen de ce dépôt…",
+ "{} removed": "{} supprimé"
 }

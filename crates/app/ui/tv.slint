@@ -1411,7 +1411,15 @@ export component TvShell inherits Rectangle {
     property <int> r-kind: root.src-first + Store.sources.length;
     property <int> r-own: root.r-kind + 1;
     property <int> r-ownadd: root.r-own + Store.own-sources.length;
-    property <int> r-client: root.r-ownadd + 1;
+    // Android app repositories, where this device installs Android apps: a switch
+    // for each, a row to remove each one the person added (those come last), and a
+    // row to add one by its link.
+    property <int> r-repo: root.r-ownadd + 1;
+    property <int> c-repo: Store.repositories-here ? Store.repositories.length : 0;
+    property <int> c-repo-added: Store.repositories-here ? Store.repositories-added.length : 0;
+    property <int> r-repo-rm: root.r-repo + root.c-repo;
+    property <int> r-repo-add: root.r-repo-rm + root.c-repo-added;
+    property <int> r-client: root.r-repo-add + (Store.repositories-here ? 1 : 0);
     property <int> c-share: Store.torrent-client == 0 ? 1 : 0;
     property <int> r-share: root.r-client + 1;
     property <int> c-qb: Store.torrent-client == 2 ? 4 : 0;
@@ -1572,6 +1580,8 @@ export component TvShell inherits Rectangle {
             root.ix-key = Store.tv-typed;
         } else if (root.typing == 6 && Store.tv-typed != "") {
             Store.add-own-source(Store.tv-typed);
+        } else if (root.typing == 9 && Store.tv-typed != "") {
+            Store.add-repository(Store.tv-typed);
         } else if (root.typing == 7 && Store.tv-typed != "") {
             Store.add-torrent-plugin(Store.tv-typed);
         } else if (root.typing == 8) {
@@ -1667,6 +1677,14 @@ export component TvShell inherits Rectangle {
             }
         } else if (root.sys-row == root.r-ownadd) {
             root.type-setting(6, "");
+        } else if (root.sys-row >= root.r-repo && root.sys-row < root.r-repo-rm) {
+            Store.switch-repository(Store.repositories[root.sys-row - root.r-repo].id, !Store.repositories[root.sys-row - root.r-repo].on);
+        } else if (root.sys-row >= root.r-repo-rm && root.sys-row < root.r-repo-add) {
+            if (root.confirmed(root.sys-row)) {
+                Store.remove-repository(Store.repositories-added[root.sys-row - root.r-repo-rm].id);
+            }
+        } else if (root.sys-row == root.r-repo-add && Store.repositories-here) {
+            root.type-setting(9, "");
         } else if (root.sys-row == root.r-gm && root.c-win > 0) {
             Store.set-windows-gamemode(!Store.windows-gamemode);
         } else if (root.sys-row == root.r-gm + 1 && root.c-win > 0) {
@@ -4580,6 +4598,37 @@ export component TvShell inherits Rectangle {
                         value: @tr("Address of a list of apps");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-ownadd;
                         clicked => { root.sys-row = root.r-ownadd; root.extra-ok(); }
+                    }
+                    if Store.repositories-here : Text { text: @tr("Android app repositories"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
+                    if Store.repositories-here : repo-rows := VerticalLayout {
+                        spacing: 7 * u;
+                        for repo[i] in Store.repositories : TvSetting {
+                            u: root.u;
+                            lift: repo-rows.y;
+                            label: repo.name;
+                            explain: repo.about;
+                            on: repo.on;
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo + i;
+                            clicked => { root.sys-row = root.r-repo + i; root.extra-ok(); }
+                        }
+                        for repo[i] in Store.repositories-added : TvSetting {
+                            u: root.u;
+                            lift: repo-rows.y;
+                            label: @tr("Remove the repository {}", repo.name);
+                            explain: repo.about;
+                            waiting: root.armed == root.r-repo-rm + i;
+                            value: root.armed == root.r-repo-rm + i ? @tr("Press OK again") : "›";
+                            focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo-rm + i;
+                            clicked => { root.sys-row = root.r-repo-rm + i; root.extra-ok(); }
+                        }
+                    }
+                    if Store.repositories-here : TvSetting {
+                        u: root.u;
+                        label: @tr("Add this repository");
+                        explain: SettingsWords.repositories;
+                        value: @tr("Link to a repository");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo-add;
+                        clicked => { root.sys-row = root.r-repo-add; root.extra-ok(); }
                     }
                     Text { text: @tr("Torrents"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
                     TvSetting {
@@ -9030,7 +9079,7 @@ export component TvShell inherits Rectangle {
             spacing: 8 * u;
             alignment: start;
             Text {
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("Address of a list of apps") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("Address of a list of apps") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 9 ? @tr("Link to a repository") : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;

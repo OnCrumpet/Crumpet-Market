@@ -3230,5 +3230,18 @@
  "This is a demonstration, or a preview of another device, which keeps no repositories.": "Das ist die Demo oder die Vorschau eines anderen Geräts, und darin gibt es keine Repositorys.",
  "Whoever runs {} decides what is in it. Crumpet Market checks that each download is the file the repository's signed list names, and nothing about the apps themselves. Its key's fingerprint is {}. The link named no key, so this is the one the repository showed just now. Compare it with the one on the repository's own page before you add it.": "Wer {} betreibt, entscheidet, was darin ist. Crumpet Market prüft, ob jeder Download die Datei ist, die die signierte Liste des Repositorys nennt, aber nichts an den Apps selbst. Der Fingerabdruck seines Schlüssels ist {}. Der Link nannte keinen Schlüssel, daher ist dies der, den das Repository gerade gezeigt hat. Vergleiche ihn vor dem Hinzufügen mit dem auf der eigenen Seite des Repositorys.",
  "{} is uninstalled, but a file in this folder still names {} as a place to install software from.": "{} ist deinstalliert, aber eine Datei in diesem Ordner nennt {} noch als Ort, von dem Software installiert wird.",
- "{} uninstalled. Remove {} from your software sources.": "{} deinstalliert. Entferne {} aus deinen Softwarequellen."
+ "{} uninstalled. Remove {} from your software sources.": "{} deinstalliert. Entferne {} aus deinen Softwarequellen.",
+ "Add this repository": "Dieses Repository hinzufügen",
+ "Android app repositories": "Repositorys für Android-Apps",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "Android-Apps können auch aus Repositorys im Format von F-Droid kommen, die jeweils jemand anderes betreibt: ein Projekt für seine eigenen Apps oder eine Person, die viele sammelt. Schalte eines ein, und seine Apps werden durchsucht und unter seinem eigenen Namen gezeigt. Jedes sagt, wer seine Apps gebaut hat. Um ein weiteres hinzuzufügen, füge den Link von seiner eigenen Seite ein.",
+ "Confirm removing the repository {}": "Entfernen des Repositorys {} bestätigen",
+ "Link to a repository": "Link zu einem Repository",
+ "Remove the repository {}": "Repository {} entfernen",
+ "Use {}": "{} verwenden",
+ "Add {}?": "{} hinzufügen?",
+ "Added {}": "{} hinzugefügt",
+ "It has 1 app.": "Es hat 1 App.",
+ "It has {} apps.": "Es hat {} Apps.",
+ "Looking at that repository…": "Sehe mir dieses Repository an…",
+ "{} removed": "{} entfernt"
 }

@@ -471,6 +471,64 @@ fn a_list_on_the_persons_own_server_can_be_added_and_its_apps_installed() {
 }
 
 #[test]
+fn android_app_repositories_are_switched_on_and_off_and_one_added_can_be_removed() {
+    // One the person added by a link before, with the key it was signed with then.
+    let seed = r#"{"settings":{"repositories":{"added":[{"name":"Example Apps",
+        "address":"https://apps.example.org/fdroid/repo",
+        "fingerprint":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","on":true}]}},
+        "library":[{"id":"repo:izzyondroid/org.example.notes","name":"Notes","version":"1.0"}]}"#;
+
+    // Not offered where Android apps are not installed.
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    assert!(!s.store().get_repositories_here());
+
+    let s = start_with("android-arm64", Shell::Desktop, Some(seed));
+    assert!(s.store().get_repositories_here());
+    let rows: Vec<_> = s.store().get_repositories().iter().collect();
+    let row = |id: &str| rows.iter().find(|row| row.id == id).cloned();
+    // Each by its own name, never as F-Droid; F-Droid itself is a source of its own.
+    let izzy = row("izzyondroid").expect("IzzyOnDroid is listed");
+    assert_eq!((izzy.name.as_str(), izzy.on, izzy.added), ("IzzyOnDroid", true, false));
+    assert!(row("f-droid").is_none(), "F-Droid is switched with the other sources");
+    assert!(!row("guardian-project").unwrap().on, "off until the person chooses it");
+    let added = rows.last().unwrap();
+    assert_eq!(
+        (added.name.as_str(), added.about.as_str(), added.on, added.added),
+        ("Example Apps", "A repository you added", true, true)
+    );
+    assert_eq!(s.store().get_repositories_added().row_count(), 1, "only that one can be removed");
+    // What was installed from one is said to be from it by its name.
+    let card =
+        s.store().get_library().iter().find(|row| row.card.id == "repo:izzyondroid/org.example.notes").unwrap().card;
+    assert_eq!(card.source, "IzzyOnDroid");
+
+    // Switched on and off, and the choice is kept.
+    s.store().invoke_switch_repository("guardian-project".into(), true);
+    s.store().invoke_switch_repository("izzyondroid".into(), false);
+    let kept = s.saved().settings.repositories;
+    assert!(kept.switched.contains(&("guardian-project".to_string(), true)));
+    assert!(kept.switched.contains(&("izzyondroid".to_string(), false)));
+    let on = |id: &str| s.store().get_repositories().iter().find(|row| row.id == id).unwrap().on;
+    assert!(on("guardian-project") && !on("izzyondroid"));
+    let id = added.id.to_string();
+    s.store().invoke_switch_repository(id.clone().into(), false);
+    assert!(!s.saved().settings.repositories.added[0].on);
+
+    // A built-in one cannot be removed; the added one can, and is gone.
+    s.store().invoke_remove_repository("izzyondroid".into());
+    assert!(row("izzyondroid").is_some() && s.saved().settings.repositories.added.len() == 1);
+    s.store().invoke_remove_repository(id.into());
+    assert!(s.saved().settings.repositories.added.is_empty());
+    assert_eq!(s.store().get_repositories_added().row_count(), 0);
+    assert_eq!(s.store().get_toast(), "Example Apps removed");
+
+    // The demo keeps no repositories: adding one says so, and nothing is kept.
+    s.store().invoke_add_repository("https://apps.example.org/fdroid/repo?fingerprint=00".into());
+    assert_eq!(s.store().get_toast(), "Add repositories in Crumpet Market on your own device.");
+    assert!(s.saved().settings.repositories.added.is_empty());
+}
+
+#[test]
 fn moving_about_makes_quiet_sounds_that_can_be_switched_off() {
     use crumpet_market::sound::Sound;
     init_backend();

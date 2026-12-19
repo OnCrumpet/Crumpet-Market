@@ -193,10 +193,11 @@ impl App {
         // saying how many there are and from where; a TV shows the row with the same line.
         for (row, list) in home.iter_mut().zip(&featured) {
             if list.title == "On sale" {
-                let mut from: Vec<&str> = Vec::new();
+                let mut from: Vec<String> = Vec::new();
                 for app in &list.apps {
-                    if !from.contains(&app.id.source.label()) {
-                        from.push(app.id.source.label());
+                    let name = crate::cards::summary_source_name(app);
+                    if !from.contains(&name) {
+                        from.push(name);
                     }
                 }
                 let said =
@@ -213,9 +214,9 @@ impl App {
             .collect();
         for (row, list) in home.iter_mut().zip(&featured).filter(|(row, _)| row.note.is_empty()) {
             let mine = own.get(list.title.as_str());
-            let mut joined: Vec<&str> = Vec::new();
+            let mut joined: Vec<String> = Vec::new();
             for app in &list.apps {
-                let label = app.id.source.label();
+                let label = crate::cards::summary_source_name(app);
                 if !mine.is_some_and(|ids| ids.contains(&app.id.to_string())) && !joined.contains(&label) {
                     joined.push(label);
                 }

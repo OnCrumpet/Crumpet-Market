@@ -1209,7 +1209,10 @@ impl App {
                 let many = members.len() > 1;
                 let mut news: Vec<(String, crumpet_fetch::model::News)> = Vec::new();
                 for (member, label) in &members {
-                    let label = if label.is_empty() { member.source.label().to_string() } else { label.clone() };
+                    let label = match label.is_empty() {
+                        true => crate::cards::source_name(&member.to_string(), &app.state().settings.repositories),
+                        false => label.clone(),
+                    };
                     let mut said = catalog.news(member);
                     // A project on a code host says what it has to say in its release
                     // notes: its newest release is its news.

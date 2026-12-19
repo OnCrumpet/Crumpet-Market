@@ -3414,5 +3414,18 @@
  "This is a demonstration, or a preview of another device, which keeps no repositories.": "هذا هو الوضع التجريبي، أو معاينة لجهاز آخر، ولا يحتفظ بأي مستودعات.",
  "Whoever runs {} decides what is in it. Crumpet Market checks that each download is the file the repository's signed list names, and nothing about the apps themselves. Its key's fingerprint is {}. The link named no key, so this is the one the repository showed just now. Compare it with the one on the repository's own page before you add it.": "من يدير {} هو من يقرر ما فيه. يتحقق Crumpet Market من أن كل تنزيل هو الملف الذي تذكره القائمة الموقّعة للمستودع، ولا يتحقق من أي شيء في التطبيقات نفسها. بصمة مفتاحه هي {}. لم يذكر الرابط أي مفتاح، لذا هذا هو المفتاح الذي عرضه المستودع للتو. قارنه بالمفتاح الموجود في صفحة المستودع نفسه قبل إضافته.",
  "{} is uninstalled, but a file in this folder still names {} as a place to install software from.": "أُزيل تثبيت {}، لكن ملفًا في هذا المجلد لا يزال يذكر {} مكانًا لتثبيت البرامج منه.",
- "{} uninstalled. Remove {} from your software sources.": "أُزيل تثبيت {}. أزل {} من مصادر البرامج لديك."
+ "{} uninstalled. Remove {} from your software sources.": "أُزيل تثبيت {}. أزل {} من مصادر البرامج لديك.",
+ "Add this repository": "إضافة هذا المستودع",
+ "Android app repositories": "مستودعات تطبيقات Android",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "يمكن أن تأتي تطبيقات Android أيضًا من مستودعات بتنسيق F-Droid، يديرها كل منها شخص آخر: مشروع لتطبيقاته، أو شخص يجمع تطبيقات كثيرة. فعّل واحدًا فتُبحث تطبيقاته وتُعرض باسمه. ويذكر كل مستودع من بنى تطبيقاته. لإضافة مستودع آخر، الصق الرابط من صفحته.",
+ "Confirm removing the repository {}": "تأكيد إزالة المستودع {}",
+ "Link to a repository": "رابط إلى مستودع",
+ "Remove the repository {}": "إزالة المستودع {}",
+ "Use {}": "استخدام {}",
+ "Add {}?": "هل تريد إضافة {}؟",
+ "Added {}": "تمت إضافة {}",
+ "It has 1 app.": "فيه تطبيق واحد.",
+ "It has {} apps.": "عدد التطبيقات فيه: {}.",
+ "Looking at that repository…": "جارٍ فحص ذلك المستودع…",
+ "{} removed": "تمت إزالة {}"
 }

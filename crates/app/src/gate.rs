@@ -27,6 +27,9 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` sets up its maker's own software source,
     /// and the question is whether to go on.
     AddsSource(i32),
+    /// Not a guard: the Android app repository a link named was fetched and checked,
+    /// and the question is whether to add it (the offer is `App::repository_offer`).
+    AddRepository,
     /// Not a guard: FUSE was added and the question is whether to restart now.
     Restart,
     /// Not a guard: translating the review at this place needs a language pack that
@@ -250,6 +253,10 @@ impl App {
     /// The person stepped back from the question: nothing happens.
     pub fn gate_cancel(&self, ui: &AppWindow) {
         *self.pending.lock().unwrap() = None;
+        // What was fetched to look at a repository the person then did not add.
+        if let Some(offer) = self.repository_offer.lock().unwrap().take() {
+            self.catalog().forget_repository(&offer);
+        }
         self.forget_answers();
         *self.new_pin.lock().unwrap() = None;
         self.close_gate(ui);
@@ -425,6 +432,12 @@ impl App {
             }
             return;
         }
+        if matches!(*self.pending.lock().unwrap(), Some(Guarded::AddRepository)) {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            self.answer_repository(ui, yes);
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::UpdateSystem)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -572,6 +585,7 @@ impl App {
             | Guarded::PlainHttp(..)
             | Guarded::Changed(..)
             | Guarded::AddsSource(..)
+            | Guarded::AddRepository
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)

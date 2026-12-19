@@ -3184,5 +3184,18 @@
  "This is a demonstration, or a preview of another device, which keeps no repositories.": "这是演示，或另一台设备的预览，不保存任何仓库。",
  "Whoever runs {} decides what is in it. Crumpet Market checks that each download is the file the repository's signed list names, and nothing about the apps themselves. Its key's fingerprint is {}. The link named no key, so this is the one the repository showed just now. Compare it with the one on the repository's own page before you add it.": "{} 里有什么，由运营它的人决定。Crumpet Market 会检查每个下载是否是仓库签名列表中所列的文件，但不检查应用本身的任何方面。其密钥指纹为 {}。链接中没有指明密钥，所以这是该仓库刚刚给出的密钥。添加之前，请将它与仓库自己页面上的密钥进行比对。",
  "{} is uninstalled, but a file in this folder still names {} as a place to install software from.": "{} 已卸载，但此文件夹中的一个文件仍将 {} 列为安装软件的来源。",
- "{} uninstalled. Remove {} from your software sources.": "已卸载 {}。请从你的软件源中移除 {}。"
+ "{} uninstalled. Remove {} from your software sources.": "已卸载 {}。请从你的软件源中移除 {}。",
+ "Add this repository": "添加此软件库",
+ "Android app repositories": "Android 应用软件库",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "Android 应用也可以来自 F-Droid 格式的软件库，每个都由别人运营：可能是某个项目发布自己的应用，也可能是某人收集了许多应用。打开一个软件库，它的应用就会被搜索，并以它自己的名称显示。每个软件库都会说明应用由谁构建。要添加其他软件库，请粘贴它自己页面上的链接。",
+ "Confirm removing the repository {}": "确认移除软件库 {}",
+ "Link to a repository": "软件库的链接",
+ "Remove the repository {}": "移除软件库 {}",
+ "Use {}": "使用 {}",
+ "Add {}?": "添加 {}？",
+ "Added {}": "已添加 {}",
+ "It has 1 app.": "其中有 1 个应用。",
+ "It has {} apps.": "其中有 {} 个应用。",
+ "Looking at that repository…": "正在查看该软件库…",
+ "{} removed": "已移除 {}"
 }
