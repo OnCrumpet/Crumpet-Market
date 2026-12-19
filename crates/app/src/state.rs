@@ -40,15 +40,13 @@ pub struct Settings {
     /// its API key, and which of them it turned out to be (see `indexers::Kind`).
     pub indexers_address: String,
     pub indexers_kind: String,
-    /// A search also asks the Internet Archive for software, once the person has
-    /// switched that on (`archive_on`): what is there is other people's uploads,
-    /// which nobody checks, so nothing of it is shown unasked. What its uploader
-    /// stated no rights for is shown only once the person switches that on too.
-    /// (`archive_off` is the switch as it was, on unless switched off: it is read
-    /// from an older file and no longer looked at, so that everyone starts with the
-    /// Archive not searched.)
+    /// A search also asks the Internet Archive for software marked by its uploader
+    /// with a licence, each result marked as somebody's upload; the person can switch
+    /// it off. What its uploader stated no rights for is shown only once the person
+    /// switches that on. (It was shown unless switched off, as `archive_stated_only`:
+    /// the new name starts off for everyone, since the old one could not say who
+    /// had chosen it.)
     pub archive_off: bool,
-    pub archive_on: bool,
     pub archive_unstated: bool,
     /// Crumpet Market's own client shares a torrent the person made no choice for:
     /// while it downloads and once it is here. Off, nothing of it is sent to anyone.

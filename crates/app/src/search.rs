@@ -255,8 +255,8 @@ impl App {
         let qbittorrent = qbittorrent.filter(|_| torrents_on);
         // And so does the person's Prowlarr or Jackett, with the sites set up in it.
         let indexers = self.indexers().filter(|_| torrents_on && long_enough);
-        // And the Internet Archive, where the person switched that on.
-        let archive = (settings.archive_on && torrents_on && long_enough).then_some(settings.archive_unstated);
+        // And the Internet Archive, unless the person switched that off.
+        let archive = (!settings.archive_off && torrents_on && long_enough).then_some(settings.archive_unstated);
         // And the torrents a system's makers publish of their own downloads, where
         // the search names one ("debian"): also in Family mode, since each is its
         // maker's download by another road, not something a site lists.
