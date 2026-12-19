@@ -3227,5 +3227,8 @@
  "Turn on Flathub": "Flathub をオンにする",
  "Turn on Flathub for more apps.": "Flathub をオンにすると、さらに多くのアプリが使えます。",
  "Flathub is on. Its apps are searched now.": "Flathub をオンにしました。そのアプリも検索されます。",
- "Turning on Flathub…": "Flathub をオンにしています…"
+ "Turning on Flathub…": "Flathub をオンにしています…",
+ "Turn on Flathub to get this.": "これを入手するには Flathub をオンにしてください。",
+ "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak が Fedora Flatpaks からダウンロードして確認します",
+ "From Fedora Flatpaks, which this system has on.": "このシステムで有効な Fedora Flatpaks から。"
 }

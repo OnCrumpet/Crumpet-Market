@@ -3319,5 +3319,8 @@
  "Turn on Flathub": "Включить Flathub",
  "Turn on Flathub for more apps.": "Включите Flathub, чтобы получить больше приложений.",
  "Flathub is on. Its apps are searched now.": "Flathub включён. Теперь ищутся и его приложения.",
- "Turning on Flathub…": "Включаем Flathub…"
+ "Turning on Flathub…": "Включаем Flathub…",
+ "Turn on Flathub to get this.": "Включите Flathub, чтобы получить это.",
+ "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak загружает его из Fedora Flatpaks и проверяет",
+ "From Fedora Flatpaks, which this system has on.": "Из Fedora Flatpaks, включённого в этой системе."
 }

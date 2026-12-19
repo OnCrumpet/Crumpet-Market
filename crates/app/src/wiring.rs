@@ -382,6 +382,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         ended: Mutex::new(std::collections::VecDeque::new()),
         corner_failed: Mutex::new(None),
         steam_coming: Mutex::default(),
+        page_reason: Mutex::default(),
         steam_watching: Default::default(),
         leftovers: Mutex::new(Vec::new()),
         guard: Mutex::new(None),

@@ -3273,5 +3273,8 @@
  "Turn on Flathub": "Flathub चालू करें",
  "Turn on Flathub for more apps.": "और ऐप्स के लिए Flathub चालू करें।",
  "Flathub is on. Its apps are searched now.": "Flathub चालू है। अब इसके ऐप्स खोजे जाते हैं।",
- "Turning on Flathub…": "Flathub चालू किया जा रहा है…"
+ "Turning on Flathub…": "Flathub चालू किया जा रहा है…",
+ "Turn on Flathub to get this.": "इसे पाने के लिए Flathub चालू करें।",
+ "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak इसे Fedora Flatpaks से डाउनलोड करके जाँचता है",
+ "From Fedora Flatpaks, which this system has on.": "Fedora Flatpaks से, जो इस सिस्टम पर चालू है।"
 }

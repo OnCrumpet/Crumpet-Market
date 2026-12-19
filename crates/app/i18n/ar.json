@@ -3457,5 +3457,8 @@
  "Turn on Flathub": "تشغيل Flathub",
  "Turn on Flathub for more apps.": "شغّل Flathub لمزيد من التطبيقات.",
  "Flathub is on. Its apps are searched now.": "Flathub يعمل. يُبحث في تطبيقاته الآن.",
- "Turning on Flathub…": "جارٍ تشغيل Flathub…"
+ "Turning on Flathub…": "جارٍ تشغيل Flathub…",
+ "Turn on Flathub to get this.": "شغّل Flathub للحصول على هذا.",
+ "Flatpak downloads it from Fedora Flatpaks and checks it": "يُنزّله Flatpak من Fedora Flatpaks ويتحقق منه",
+ "From Fedora Flatpaks, which this system has on.": "من Fedora Flatpaks، المفعّل على هذا النظام."
 }

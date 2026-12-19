@@ -92,6 +92,10 @@ fn removal(store_managed: bool, id: &str) -> &'static str {
     }
 }
 
+/// The main button's "what it needs first" where that is turning Flathub on, not
+/// installing a package (see `App::install_helper`).
+pub(crate) const TURN_ON_FLATHUB: &str = "turn-on:flathub"; // (not shown)
+
 impl App {
     /// Discover, the TV rows and the library all depend on the same data; redraw them
     /// together so "Installed" and "Update" markers never disagree between pages.
@@ -1341,24 +1345,33 @@ impl App {
                 }
             }
         }
-        // Not for this device until Flatpak (or snapd, on Ubuntu) is set up: setting it
-        // up is the main button, from this system's own packages.
+        // Not for this device until a source it needs is set up or turned on (Flatpak,
+        // snapd on Ubuntu, a Flathub that is off): doing that is the main button. Which
+        // reasons have a way out, and which, is Fetch's to say (`compat::fix_for`).
         let mut helper_name = "Steam";
         if helper.0.is_empty() {
-            use crumpet_fetch::compat::{NO_FLATPAK, NO_SNAPD};
-            use crumpet_fetch::told::Helper;
-            let unavailable = store.get_unavailable();
+            use crumpet_fetch::told::{Action, Helper, Switched};
+            // (Kept apart from `current`, which the page's own drawing holds while it
+            // asks for this: locked again here, the two waited on each other for good.)
+            let reason = self.page_reason.lock().unwrap().clone();
             let platform = self.platform.read().unwrap().clone();
-            for (said, what, label, name) in [
-                (NO_FLATPAK, Helper::Flatpak, "Set up Flatpak", "Flatpak"),
-                (NO_SNAPD, Helper::Snapd, "Set up snapd", "snapd"),
-            ] {
-                if unavailable == l(said) {
+            match reason.as_deref().and_then(crumpet_fetch::compat::fix_for) {
+                Some(Action::Install(what @ (Helper::Flatpak | Helper::Snapd))) => {
                     if let Some(package) = crumpet_fetch_install::needs::set_up_package(&platform, what) {
+                        let (label, name) = match what {
+                            Helper::Snapd => ("Set up snapd", "snapd"),
+                            _ => ("Set up Flatpak", "Flatpak"),
+                        };
                         helper = (package.to_string(), label.to_string());
                         helper_name = name;
                     }
                 }
+                // (Nothing to install: the button turns it on. See `install_helper`.)
+                Some(Action::TurnOn(Switched::Flathub)) => {
+                    helper = (TURN_ON_FLATHUB.to_string(), "Turn on Flathub".to_string());
+                    helper_name = "Flathub"; // (not shown)
+                }
+                _ => {}
             }
         }
         // (A web app on a computer needs nothing first: it opens in the browser chosen

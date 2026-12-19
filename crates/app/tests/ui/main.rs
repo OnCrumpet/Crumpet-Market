@@ -265,7 +265,14 @@ fn start_on(
             }))
         })),
         host,
-        steam_libraries: STEAM_LIBRARY.with(|libraries| libraries.borrow().clone()),
+        steam_libraries: STEAM_LIBRARY.with(|libraries| {
+            let given = libraries.borrow().clone();
+            // A test's own Steam is here, whatever the computer it runs on has.
+            if given.is_some() {
+                crumpet_fetch::source::steam::assume_installed(Some(true));
+            }
+            given
+        }),
         awake: Some({
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
