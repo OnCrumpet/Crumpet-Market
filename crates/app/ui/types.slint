@@ -1522,6 +1522,10 @@ export global Store {
     in property <bool> repositories-here;
     // Those of them the person added, which can be taken away again.
     in property <[RepositoryRow]> repositories-added;
+    // Those a desk and a phone list (the ones in use, until the person asks for the
+    // rest), and how many more there are.
+    in property <[RepositoryRow]> repositories-shown;
+    in property <int> repositories-folded;
     in property <bool> family-mode;
     in property <bool> adult-on-home;
     // Adult things shown as they are: no cover, no question.
@@ -1754,6 +1758,8 @@ export global Store {
     callback add-repository(string);
     callback switch-repository(string, bool);
     callback remove-repository(string);
+    // List every repository, not only those in use.
+    callback unfold-repositories();
     // Make a sound: 0 the highlight moved, 1 a press, 2 stepping back, 3 a switch.
     callback play(int);
     callback set-sounds(bool);

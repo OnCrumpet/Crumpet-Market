@@ -2232,6 +2232,10 @@ msgctxt "TvShell"
 msgid "Link to a repository"
 msgstr "رابط إلى مستودع"
 
+msgctxt "SettingsCards"
+msgid "List every repository"
+msgstr "عرض كل المستودعات"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "جارٍ تحميل الفيديو…"
@@ -2375,6 +2379,10 @@ msgstr "معلومات أكثر"
 msgctxt "TvShell"
 msgid "More like this"
 msgstr "المزيد مثل هذا"
+
+msgctxt "SettingsCards"
+msgid "More repositories ({})"
+msgstr "مستودعات أخرى ({})"
 
 msgctxt "ResultOrder"
 msgid "Most popular"

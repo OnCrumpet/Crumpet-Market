@@ -3243,5 +3243,7 @@
  "It has 1 app.": "Tem 1 app.",
  "It has {} apps.": "Tem {} apps.",
  "Looking at that repository…": "Verificando esse repositório…",
- "{} removed": "{} removido"
+ "{} removed": "{} removido",
+ "More repositories ({})": "Mais repositórios ({})",
+ "List every repository": "Mostrar todos os repositórios"
 }

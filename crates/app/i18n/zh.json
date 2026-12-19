@@ -3197,5 +3197,7 @@
  "It has 1 app.": "其中有 1 个应用。",
  "It has {} apps.": "其中有 {} 个应用。",
  "Looking at that repository…": "正在查看该软件库…",
- "{} removed": "已移除 {}"
+ "{} removed": "已移除 {}",
+ "More repositories ({})": "更多软件库（{}）",
+ "List every repository": "列出所有软件库"
 }

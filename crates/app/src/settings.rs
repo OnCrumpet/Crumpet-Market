@@ -285,6 +285,17 @@ impl App {
             .collect();
         let added: Vec<crate::RepositoryRow> = repositories.iter().filter(|row| row.added).cloned().collect();
         store.set_repositories_added(ModelRc::new(VecModel::from(added)));
+        // A desk's and a phone's list: those in use, until the person asks for the rest.
+        // Nineteen built-in ones made the section long on a phone for the one or two
+        // most people use. (A TV moves through its rows one at a time: it lists all.)
+        let (unfolded, touched) = self.repositories_unfolded.lock().unwrap().clone();
+        let shown: Vec<crate::RepositoryRow> = repositories
+            .iter()
+            .filter(|row| unfolded || row.on || row.added || touched.contains(row.id.as_str()))
+            .cloned()
+            .collect();
+        store.set_repositories_folded((repositories.len() - shown.len()) as i32);
+        store.set_repositories_shown(ModelRc::new(VecModel::from(shown)));
         store.set_repositories(ModelRc::new(VecModel::from(repositories)));
         store.set_family_mode(settings.family_mode);
         store.set_family_age(i32::from(settings.family_age.unwrap_or(0)));
@@ -732,6 +743,7 @@ impl App {
     pub fn switch_repository(self: &Arc<Self>, ui: &AppWindow, id: &str, on: bool) {
         let listed = crumpet_fetch::fdroid::listed(&self.state().settings.repositories.for_fetch());
         let Some(this) = listed.into_iter().find(|listed| listed.id == id) else { return };
+        self.repositories_unfolded.lock().unwrap().1.insert(id.to_string());
         self.update_state(ui, |state| {
             let repositories = &mut state.settings.repositories;
             match this.built_in {

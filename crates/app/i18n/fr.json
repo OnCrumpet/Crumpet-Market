@@ -3243,5 +3243,7 @@
  "It has 1 app.": "Il contient 1 application.",
  "It has {} apps.": "Il contient {} applications.",
  "Looking at that repository…": "Examen de ce dépôt…",
- "{} removed": "{} supprimé"
+ "{} removed": "{} supprimé",
+ "More repositories ({})": "Plus de dépôts ({})",
+ "List every repository": "Afficher tous les dépôts"
 }

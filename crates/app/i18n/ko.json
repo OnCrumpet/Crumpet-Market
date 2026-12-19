@@ -3197,5 +3197,7 @@
  "It has 1 app.": "앱이 1개 있습니다.",
  "It has {} apps.": "앱이 {}개 있습니다.",
  "Looking at that repository…": "해당 저장소를 확인하는 중…",
- "{} removed": "{}을(를) 제거했습니다"
+ "{} removed": "{}을(를) 제거했습니다",
+ "More repositories ({})": "저장소 더 보기({})",
+ "List every repository": "모든 저장소 보기"
 }

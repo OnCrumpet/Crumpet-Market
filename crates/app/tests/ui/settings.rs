@@ -497,6 +497,13 @@ fn android_app_repositories_are_switched_on_and_off_and_one_added_can_be_removed
         ("Example Apps", "A repository you added", true, true)
     );
     assert_eq!(s.store().get_repositories_added().row_count(), 1, "only that one can be removed");
+    // A desk and a phone list those in use, and the rest on asking.
+    let shown: Vec<String> = s.store().get_repositories_shown().iter().map(|row| row.name.to_string()).collect();
+    assert_eq!(shown, ["IzzyOnDroid", "Example Apps"]);
+    assert_eq!(s.store().get_repositories_folded() as usize, rows.len() - 2);
+    s.store().invoke_unfold_repositories();
+    assert_eq!(s.store().get_repositories_shown().row_count(), rows.len());
+    assert_eq!(s.store().get_repositories_folded(), 0);
     // What was installed from one is said to be from it by its name.
     let card =
         s.store().get_library().iter().find(|row| row.card.id == "repo:izzyondroid/org.example.notes").unwrap().card;

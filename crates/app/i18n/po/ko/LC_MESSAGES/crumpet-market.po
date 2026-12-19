@@ -2222,6 +2222,10 @@ msgctxt "TvShell"
 msgid "Link to a repository"
 msgstr "저장소 링크"
 
+msgctxt "SettingsCards"
+msgid "List every repository"
+msgstr "모든 저장소 보기"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "동영상을 불러오는 중…"
@@ -2365,6 +2369,10 @@ msgstr "자세히"
 msgctxt "TvShell"
 msgid "More like this"
 msgstr "비슷한 것 더 보기"
+
+msgctxt "SettingsCards"
+msgid "More repositories ({})"
+msgstr "저장소 더 보기({})"
 
 msgctxt "ResultOrder"
 msgid "Most popular"

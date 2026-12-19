@@ -2222,6 +2222,10 @@ msgctxt "TvShell"
 msgid "Link to a repository"
 msgstr "软件库的链接"
 
+msgctxt "SettingsCards"
+msgid "List every repository"
+msgstr "列出所有软件库"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "正在加载视频…"
@@ -2365,6 +2369,10 @@ msgstr "更多信息"
 msgctxt "TvShell"
 msgid "More like this"
 msgstr "更多类似的"
+
+msgctxt "SettingsCards"
+msgid "More repositories ({})"
+msgstr "更多软件库（{}）"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
