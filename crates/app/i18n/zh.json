@@ -3259,5 +3259,8 @@
  "Turning on Flathub…": "正在开启 Flathub…",
  "Turn on Flathub to get this.": "开启 Flathub 即可获取。",
  "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak 从 Fedora Flatpaks 下载并检查它",
- "From Fedora Flatpaks, which this system has on.": "来自本系统已开启的 Fedora Flatpaks。"
+ "From Fedora Flatpaks, which this system has on.": "来自本系统已开启的 Fedora Flatpaks。",
+ "Couldn't check for updates: no internet connection.": "无法检查更新：没有互联网连接。",
+ "Not installed: Windows' permission wasn't given.": "未安装：没有给予 Windows 许可。",
+ "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows 询问是否允许安装，但未被允许。请重试，并在 Windows 询问时选择“是”。"
 }

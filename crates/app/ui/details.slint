@@ -2303,7 +2303,9 @@ export component DetailsBody inherits Rectangle {
         } else if (kind == 8) {
             Store.install(0);
         } else if (kind == 9) {
+            // The log itself, open: not only the link that would open it.
             root.log-up = true;
+            Store.log-open = true;
         }
     }
     function press-main() {

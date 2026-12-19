@@ -396,6 +396,12 @@ impl App {
             move |app, ui, statuses| {
                 let available = statuses.iter().filter(|s| matches!(s, UpdateStatus::Available { .. })).count();
                 let failed = statuses.iter().filter(|s| matches!(s, UpdateStatus::Unknown(_))).count();
+                // Not one could be asked, for want of the internet: said as that.
+                let offline = failed > 0
+                    && statuses.iter().all(|s| match s {
+                        UpdateStatus::Unknown(why) => crate::updates::sounds_offline(why),
+                        _ => true,
+                    });
                 {
                     let mut updates = app.updates.lock().unwrap();
                     let state = app.state();
@@ -418,6 +424,7 @@ impl App {
                 app.refresh(ui);
                 if announce {
                     let message = match (available, failed) {
+                        (0, _) if offline => "Couldn't check for updates: no internet connection.".to_string(),
                         (0, 0) => "Everything is up to date".to_string(),
                         (0, f) => format!("Couldn't check {}", plural(f, "app")),
                         (n, _) => format!("{} available", plural(n, "update")),
@@ -711,6 +718,14 @@ pub(crate) fn is_own(own: Option<&AppId>, id: &str) -> bool {
         Some(base) => OWN_NAMES.iter().any(|name| id.eq_ignore_ascii_case(&format!("{base}{name}"))),
         None => id.eq_ignore_ascii_case(&own),
     }
+}
+
+/// Does why something could not be asked mean there was no internet? By the words
+/// Fetch uses for it (`told::NO_INTERNET`, and "Check your internet connection"
+/// where a host could not be reached).
+pub(crate) fn sounds_offline(why: &str) -> bool {
+    const UNREACHED: &str = "Check your internet connection"; // (not shown)
+    why.contains(crumpet_fetch::told::NO_INTERNET) || why.contains(UNREACHED)
 }
 
 #[cfg(test)]

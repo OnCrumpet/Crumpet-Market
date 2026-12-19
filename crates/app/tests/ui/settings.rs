@@ -589,6 +589,45 @@ fn moving_about_makes_quiet_sounds_that_can_be_switched_off() {
     assert_eq!(*heard.lock().unwrap(), [Sound::Toggle]);
 }
 
+/// Andrew's rule: on a TV the sounds are on (quietly) from the start; on a desk and a
+/// phone they are off until the person switches them on, and their choice is kept.
+#[test]
+fn sounds_start_on_only_on_a_tv_and_a_choice_is_kept() {
+    use crumpet_market::sound::Sound;
+    for (preset, shell, on) in [
+        ("linux-tv", Shell::Tv, true),
+        ("linux-x64-arch", Shell::Desktop, false),
+        ("android-arm64", Shell::Mobile, false),
+    ] {
+        init_backend();
+        let dirs = dirs_in(&temp_root());
+        std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+        let state_file = dirs.config.join("market").join("demo-settings.json");
+        std::fs::write(&state_file, r#"{"settings":{"welcomed":true}}"#).unwrap();
+        let heard: Arc<Mutex<Vec<Sound>>> = Arc::default();
+        let record = heard.clone();
+        let options = Options {
+            demo: true,
+            inline: true,
+            platform: Platform::preset(preset),
+            shell: Some(shell),
+            dirs: Some(dirs.clone()),
+            heard: Some(Arc::new(move |sound| record.lock().unwrap().push(sound))),
+            ..Default::default()
+        };
+        let (ui, app) = build(&options).unwrap();
+        let store = ui.global::<Store>();
+        assert_eq!(store.get_sounds(), on, "{shell:?}");
+        app.play(Sound::Move);
+        assert_eq!(heard.lock().unwrap().is_empty(), !on, "{shell:?}");
+        // Switched the other way, it stays so.
+        store.invoke_set_sounds(!on);
+        assert_eq!(store.get_sounds(), !on, "{shell:?}");
+        let kept = State::load(&crumpet_market::state::Files::of(&dirs.config, "market", true)).settings.sounds;
+        assert_eq!(kept, Some(!on), "{shell:?}");
+    }
+}
+
 #[test]
 fn the_kind_of_app_offered_first_can_be_chosen_in_settings() {
     let s = start("linux-x64-arch", Shell::Desktop);

@@ -3305,5 +3305,8 @@
  "Turning on Flathub…": "Flathub चालू किया जा रहा है…",
  "Turn on Flathub to get this.": "इसे पाने के लिए Flathub चालू करें।",
  "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak इसे Fedora Flatpaks से डाउनलोड करके जाँचता है",
- "From Fedora Flatpaks, which this system has on.": "Fedora Flatpaks से, जो इस सिस्टम पर चालू है।"
+ "From Fedora Flatpaks, which this system has on.": "Fedora Flatpaks से, जो इस सिस्टम पर चालू है।",
+ "Couldn't check for updates: no internet connection.": "अपडेट जाँचे नहीं जा सके: इंटरनेट कनेक्शन नहीं है।",
+ "Not installed: Windows' permission wasn't given.": "इंस्टॉल नहीं हुआ: Windows की अनुमति नहीं दी गई।",
+ "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows ने इंस्टॉल की अनुमति माँगी थी, और अनुमति नहीं दी गई। दोबारा कोशिश करें, और Windows के पूछने पर हाँ कहें।"
 }

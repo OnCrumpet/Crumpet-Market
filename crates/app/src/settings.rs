@@ -204,7 +204,7 @@ impl App {
         store.set_keys_in_keyring(self.keeper.all_in_keyring());
         store.set_keys_trouble(self.keeper.in_trouble());
         store.set_keyring_apps(self.keys_in_file && !self.keyrings_to_offer().is_empty());
-        store.set_sounds(!settings.mute_sounds);
+        store.set_sounds(settings.sounds_on(ui.get_effective()));
         store.set_language_packs(self.language_packs_line().into());
         store.set_gamepad(!settings.ignore_gamepad);
         store.set_wishlists(!settings.leave_wishlists);
@@ -1045,9 +1045,19 @@ impl App {
         self.toast(ui, &format!("Downloads now go to {}", self.downloads_folder().display()), false);
     }
 
+    /// The layout in use, where the window is there to ask (a TV's otherwise, when
+    /// the device is one).
+    pub(crate) fn shell_now(&self) -> crate::Shell {
+        match self.ui.upgrade() {
+            Some(ui) => ui.get_effective(),
+            None if self.platform.read().unwrap().form_factor == FormFactor::Tv => crate::Shell::Tv,
+            None => crate::Shell::Desktop,
+        }
+    }
+
     /// Make one of the quiet sounds of moving about, unless they are switched off.
     pub fn play(&self, sound: sound::Sound) {
-        if self.state.lock().unwrap().settings.mute_sounds {
+        if !self.state.lock().unwrap().settings.sounds_on(self.shell_now()) {
             return;
         }
         if let Some(heard) = &self.heard {

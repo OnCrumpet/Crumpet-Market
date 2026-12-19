@@ -3305,5 +3305,8 @@
  "Turning on Flathub…": "Attivazione di Flathub…",
  "Turn on Flathub to get this.": "Attiva Flathub per averlo.",
  "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak lo scarica da Fedora Flatpaks e lo controlla",
- "From Fedora Flatpaks, which this system has on.": "Da Fedora Flatpaks, attivo su questo sistema."
+ "From Fedora Flatpaks, which this system has on.": "Da Fedora Flatpaks, attivo su questo sistema.",
+ "Couldn't check for updates: no internet connection.": "Impossibile cercare aggiornamenti: nessuna connessione a internet.",
+ "Not installed: Windows' permission wasn't given.": "Non installato: il permesso di Windows non è stato dato.",
+ "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows ha chiesto se consentire l’installazione e non è stata consentita. Riprova e rispondi sì quando Windows lo chiede."
 }

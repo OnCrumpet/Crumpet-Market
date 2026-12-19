@@ -862,7 +862,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_translate_review, |app, ui, index| { app.translate_review(ui, index) });
     on!(on_remove_language_packs, |app, ui| { app.remove_language_packs(ui) });
     on!(on_set_sounds, |app, ui, on| {
-        app.update_state(ui, |state| state.settings.mute_sounds = !on);
+        app.update_state(ui, |state| {
+            state.settings.sounds = Some(on);
+            state.settings.mute_sounds = !on;
+        });
         app.refresh_settings(ui);
         // Switching them on is heard at once; switching them off, of course, is not.
         app.play(sound::Sound::Toggle);

@@ -3351,5 +3351,8 @@
  "Turning on Flathub…": "Включаем Flathub…",
  "Turn on Flathub to get this.": "Включите Flathub, чтобы получить это.",
  "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak загружает его из Fedora Flatpaks и проверяет",
- "From Fedora Flatpaks, which this system has on.": "Из Fedora Flatpaks, включённого в этой системе."
+ "From Fedora Flatpaks, which this system has on.": "Из Fedora Flatpaks, включённого в этой системе.",
+ "Couldn't check for updates: no internet connection.": "Не удалось проверить обновления: нет подключения к интернету.",
+ "Not installed: Windows' permission wasn't given.": "Не установлено: Windows не получила разрешения.",
+ "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows спросила, разрешить ли установку, и её не разрешили. Повторите попытку и ответьте «Да», когда Windows спросит."
 }

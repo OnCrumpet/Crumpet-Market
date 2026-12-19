@@ -96,8 +96,13 @@ pub struct Settings {
     /// Sources the person has been told about before a first install from them (that
     /// nobody checks what is published there), by the same short names.
     pub warned_sources: Vec<String>,
-    /// No sounds as the person moves about. They are on, and quiet, unless this is set.
+    /// No sounds as the person moves about: set where they switched them off (kept
+    /// from before `sounds` was).
     pub mute_sounds: bool,
+    /// The sounds of moving about, as the person chose: `None` until they do, and
+    /// then each layout has its own default (see `Settings::sounds_on`).
+    #[serde(default)]
+    pub sounds: Option<bool>,
     /// A game controller is not read. It is, unless this is set: for whoever has
     /// something else turning their controller into key presses already (Steam does,
     /// for one), where every press would count twice.
@@ -163,6 +168,18 @@ pub struct Settings {
     pub pin_salt: String,
     /// Ask for the PIN before installing or removing anything.
     pub pin_for_installs: bool,
+}
+
+impl Settings {
+    /// Are the sounds of moving about on, in `shell`? As the person chose; else on
+    /// (quietly) on a TV and off on a desk and a phone, until they are switched on
+    /// (Andrew's rule, 2026-12-14). One switched off before stays off.
+    pub fn sounds_on(&self, shell: crate::Shell) -> bool {
+        match self.sounds {
+            Some(on) => on,
+            None => !self.mute_sounds && shell == crate::Shell::Tv,
+        }
+    }
 }
 
 /// The person's choices of Android app repositories (see `crumpet_fetch::fdroid`).
