@@ -3205,5 +3205,8 @@
  "The Snap Store's apps are searched now: snapd is set up.": "Snap Store のアプリも検索されるようになりました。snapd を設定しました。",
  "{} could not be installed: {}": "{} をインストールできませんでした: {}",
  "{} is set up already, or isn't set up this way here.": "{} はすでに設定済みか、ここではこの方法で設定できません。",
- "{} isn't in this system's software sources.": "{} はこのシステムのソフトウェアソースにありません。"
+ "{} isn't in this system's software sources.": "{} はこのシステムのソフトウェアソースにありません。",
+ "Needs Flatpak": "Flatpak が必要",
+ "Needs snapd": "snapd が必要",
+ "This sets it up first": "先にこれを設定します"
 }

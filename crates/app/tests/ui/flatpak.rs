@@ -204,4 +204,9 @@ fn a_page_with_only_a_flatpak_offers_to_set_up_flatpak() {
     assert_eq!(store.get_unavailable(), "Install Flatpak to get this.");
     assert_eq!(store.get_helper_id(), "apt:flatpak");
     assert_eq!(store.get_helper_label(), "Set up Flatpak", "the main button");
+    // What is known of it says the same: it needs Flatpak, not that it cannot be had.
+    let glance: Vec<(String, String)> =
+        store.get_glance_all().iter().map(|c| (c.title.to_string(), c.note.to_string())).collect();
+    assert!(glance.contains(&("Needs Flatpak".to_string(), "This sets it up first".to_string())), "{glance:?}");
+    assert!(!glance.iter().any(|(title, _)| title == "Not available here"), "{glance:?}");
 }

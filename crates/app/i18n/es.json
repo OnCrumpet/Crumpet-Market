@@ -3251,5 +3251,8 @@
  "The Snap Store's apps are searched now: snapd is set up.": "Ahora se buscan las apps de la Snap Store: snapd está configurado.",
  "{} could not be installed: {}": "No se pudo instalar {}: {}",
  "{} is set up already, or isn't set up this way here.": "{} ya está configurado, o aquí no se configura así.",
- "{} isn't in this system's software sources.": "{} no está en las fuentes de software de este sistema."
+ "{} isn't in this system's software sources.": "{} no está en las fuentes de software de este sistema.",
+ "Needs Flatpak": "Necesita Flatpak",
+ "Needs snapd": "Necesita snapd",
+ "This sets it up first": "Esto lo configura primero"
 }

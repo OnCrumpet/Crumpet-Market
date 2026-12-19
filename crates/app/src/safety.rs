@@ -469,11 +469,17 @@ impl App {
         // (Installed from this source already: there is nothing to install, and its
         // page says what there is to do with it instead.)
         let installed_here = !store.get_installed_version().is_empty();
-        if !unavailable.is_empty() && !installed_here {
-            said.push((3, 0, tr("Not available here"), brief(&unavailable), unavailable));
+        let helper = store.get_helper_label().to_string();
+        // Only Flatpak or snapd is missing, and the button sets it up: not a "no",
+        // but what it needs first (see below).
+        let set_up = helper == tr("Set up Flatpak") || helper == tr("Set up snapd");
+        if !unavailable.is_empty() && !installed_here && !set_up {
+            said.push((3, 0, tr("Not available here"), brief(&unavailable), unavailable.clone()));
         }
         let mut needs = store.get_need_note().to_string();
-        let helper = store.get_helper_label().to_string();
+        if set_up && needs.is_empty() {
+            needs = unavailable.clone();
+        }
         let warned = store.get_warning().to_string();
         let mut warnings: Vec<&str> = warned.split('\n').filter(|line| !line.trim().is_empty()).collect();
         // What it needs first, and the page's word on why, are one thing to know.
@@ -486,10 +492,15 @@ impl App {
                 tr("Needs Steam")
             } else if helper == tr("Install Chromium") {
                 tr("Needs Chromium")
+            } else if helper == tr("Set up Flatpak") {
+                tr("Needs Flatpak")
+            } else if helper == tr("Set up snapd") {
+                tr("Needs snapd")
             } else {
                 tr("Needed first")
             };
-            said.push((2, 0, title, tr("This installs it first"), needs));
+            let line = if set_up { tr("This sets it up first") } else { tr("This installs it first") };
+            said.push((2, 0, title, line, needs));
         } else if !needs.is_empty() {
             // The whole of it: the line, and what More info says on its page.
             let more = store.get_need_more().to_string();

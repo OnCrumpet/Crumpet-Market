@@ -3205,5 +3205,8 @@
  "The Snap Store's apps are searched now: snapd is set up.": "이제 Snap Store 앱도 검색됩니다. snapd를 설정했습니다.",
  "{} could not be installed: {}": "{}을(를) 설치하지 못했습니다: {}",
  "{} is set up already, or isn't set up this way here.": "{}은(는) 이미 설정되어 있거나 여기서는 이 방법으로 설정할 수 없습니다.",
- "{} isn't in this system's software sources.": "이 시스템의 소프트웨어 소스에 {}이(가) 없습니다."
+ "{} isn't in this system's software sources.": "이 시스템의 소프트웨어 소스에 {}이(가) 없습니다.",
+ "Needs Flatpak": "Flatpak 필요",
+ "Needs snapd": "snapd 필요",
+ "This sets it up first": "이것이 먼저 설정합니다"
 }
