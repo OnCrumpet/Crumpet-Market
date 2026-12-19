@@ -60,6 +60,27 @@ fn a_package_that_sets_up_its_makers_software_source_is_asked_about_first() {
     assert_eq!(s.store().get_gate(), 1, "asked again");
 }
 
+/// The same, where the maker's recipe does not say so (a shared list from before
+/// recipes said it): the package's own files say which source, the person is asked
+/// about it by name, and yes installs the package already downloaded.
+#[test]
+fn a_package_whose_recipe_does_not_name_its_source_is_asked_about_by_what_it_sets_up() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open(&s.ui, "recipe:bramble");
+    assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
+    s.store().invoke_install(0);
+    assert_eq!(
+        (s.store().get_gate(), s.store().get_gate_title().as_str()),
+        (1, "Add apt.bramble.example as a software source?"),
+        "{:?}",
+        s.store().get_install_message()
+    );
+    assert_ne!(s.store().get_install_state(), 3, "not a failure");
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+    assert_eq!(s.saved().shared.library[0].package, "apt:bramble");
+}
+
 #[test]
 fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
     let s = start("linux-x64-debian", Shell::Desktop);

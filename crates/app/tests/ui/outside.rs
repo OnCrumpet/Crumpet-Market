@@ -210,6 +210,15 @@ fn the_page_of_an_app_installed_another_way_opens_it() {
     std::fs::create_dir_all(&entries).unwrap();
     std::fs::write(entries.join("sh.kestrel.Kestrel.desktop"), "[Desktop Entry]\nName=Kestrel\n").unwrap();
     looked(&s);
+    // On the home page its card is the copy that is here, not the project's.
+    let cards: Vec<String> = s
+        .store()
+        .get_sections()
+        .iter()
+        .flat_map(|row| row.apps.iter().map(|c| c.id.to_string()).collect::<Vec<_>>())
+        .collect();
+    assert!(cards.iter().any(|id| id == "flathub:sh.kestrel.Kestrel"), "{cards:?}");
+    assert!(!cards.iter().any(|id| id == "github:kestrel-sh/kestrel"), "{cards:?}");
     s.app.open(&s.ui, "github:kestrel-sh/kestrel");
     assert!(s.store().get_can_open());
     s.click("Open");

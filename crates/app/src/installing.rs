@@ -1124,6 +1124,15 @@ impl App {
                         app.failed_away.lock().unwrap().insert(id.to_lowercase(), e.told(&asked_name));
                         app.toast_about(ui, &format!("{asked_name} could not be installed."), &id);
                     }
+                    // Its package sets up its maker's own software source, which its page
+                    // did not name: asked, as if the page had said so.
+                    Err(crumpet_fetch::Error::Told(told))
+                        if !updating_in_place && matches!(told.action, crumpet_fetch::told::Action::AllowSource(_)) =>
+                    {
+                        if let crumpet_fetch::told::Action::AllowSource(host) = &told.action {
+                            app.ask_about_found_source(ui, index, host);
+                        }
+                    }
                     Err(e) => {
                         if updating_in_place {
                             // There is no app page open to show the message on.
@@ -1594,5 +1603,30 @@ impl App {
             app.toast(&ui, &format!("{name} is uninstalled"), false);
         });
         drop(timer);
+    }
+}
+
+impl App {
+    /// The package of option `index` would set up `host` as a software source, which
+    /// its page did not name (a recipe from before recipes said so): its page now
+    /// names it, and the person is asked as for any package that does (see `install`).
+    /// The package already downloaded is used for the install that follows.
+    pub(crate) fn ask_about_found_source(self: &Arc<Self>, ui: &AppWindow, index: i32, host: &str) {
+        let store = ui.global::<Store>();
+        store.set_install_state(0);
+        {
+            let mut current = self.current.lock().unwrap();
+            let selected = current.selected;
+            let Some(details) = current.details.as_mut() else { return };
+            let release = match selected {
+                Some(at) => details.versions.get_mut(at),
+                None => details.release.as_mut(),
+            };
+            let Some(option) = release.and_then(|release| release.options.get_mut(index.max(0) as usize)) else {
+                return;
+            };
+            option.asset.adds_source = Some(host.to_string());
+        }
+        self.install(ui, index);
     }
 }

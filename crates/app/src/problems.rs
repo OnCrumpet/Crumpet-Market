@@ -28,6 +28,8 @@ fn label(action: &Action) -> &'static str {
         Action::OpenFolder(_) => "Open its folder",
         // [Not given a button yet: what each needs is not built here.]
         Action::None | Action::TryAgain | Action::Install(_) | Action::AllowInstalls | Action::Settings(_) => "",
+        // (Asked as a question at once: see `installing::ask_about_found_source`.)
+        Action::AllowSource(_) => "",
     }
 }
 

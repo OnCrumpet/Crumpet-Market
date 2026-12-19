@@ -3244,5 +3244,10 @@
  "Waiting for Steam to start it…": "正在等待 Steam 开始…",
  "{} is uninstalled": "已卸载 {}",
  "Sign in to Steam in Settings to see what you own.": "在设置中登录 Steam，即可看到你拥有的内容。",
- "Its page is open in Steam.": "已在 Steam 中打开它的页面。"
+ "Its page is open in Steam.": "已在 Steam 中打开它的页面。",
+ "It runs outside the snap sandbox, with the access you have": "它在 snap 沙盒之外运行，拥有你的访问权限",
+ "It runs outside the snap sandbox.": "它在 snap 沙盒之外运行。",
+ "Its package sets up {}, its maker's own, as a place this system installs and updates software from. Its page did not say so, so Crumpet Market asks first.": "它的软件包会把其开发者自己的 {} 设为本系统安装和更新软件的来源。它的页面没有说明这一点，所以 Crumpet Market 会先询问。",
+ "This would add {} as a software source.": "这会把 {} 添加为软件源。",
+ "{} would add {} as a software source.": "{} 会把 {} 添加为软件源。"
 }
