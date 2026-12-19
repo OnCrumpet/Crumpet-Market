@@ -193,17 +193,19 @@ fn a_game_known_only_by_its_number_gets_its_picture_and_large_things_are_drawn_l
     let icons = s.dirs.cache.join("icons");
     assert!(icons.join("app-steam-4100010.png").is_file(), "the installed game's picture was fetched");
     assert!(icons.join("app-steam-4100020.png").is_file(), "the favourite's picture was fetched");
+    // A game's art is decoded at the size a desk's tile draws it, about 180 high, so
+    // that the tile is never a blur first.
     let installed = store.get_everything().iter().find(|row| row.card.id == "steam:4100010").unwrap();
-    assert_eq!(installed.card.icon.size().height, 44, "drawn in the library");
+    assert_eq!(installed.card.icon.size().height, 180, "drawn in the library");
     let favourite = store.get_favourites().iter().find(|card| card.id == "steam:4100020").unwrap();
-    assert_eq!(favourite.icon.size().height, 44, "favourites are looked through for pictures too");
+    assert_eq!(favourite.icon.size().height, 180, "favourites are looked through for pictures too");
 
-    // What a layout draws larger than a tile asks for the picture at that size: a
-    // wide picture keeps its shape, so that it can be shown whole.
+    // What a layout draws no larger than that is drawn from the same pixels; a wide
+    // picture keeps its shape, so that it can be shown whole.
     let top = store.invoke_picture_at("steam:4100010".into(), installed.card.icon.clone(), 1, 0);
-    assert_eq!(top.size().height, 88);
+    assert_eq!(top.size().height, 180);
     let largest = store.invoke_picture_at("steam:4100010".into(), installed.card.icon.clone(), 2, 0);
-    assert_eq!(largest.size().height, 132);
+    assert_eq!(largest.size().height, 180);
     assert!(largest.size().width > largest.size().height, "a game's art is wide: {:?}", largest.size());
     // An app with no picture, or one kept covered, stays as its tile has it.
     let none = store.invoke_picture_at("github:lumen-labs/lumen".into(), slint::Image::default(), 2, 0);

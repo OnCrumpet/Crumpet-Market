@@ -227,3 +227,24 @@ fn a_torrent_sites_mark_reads_and_is_no_sources_colour() {
         }
     }
 }
+
+/// The words on the dark foot under a game's art on a desk's tile: its name, its
+/// rating (laid on at the strength its colour gives) and a sale price, the same in
+/// either theme.
+#[test]
+fn the_words_under_a_games_art_can_be_read() {
+    let theme = include_str!("../ui/theme.slint");
+    let one = |name: &str| {
+        let line = theme.lines().find(|line| line.contains(&format!("<color> {name}:"))).unwrap();
+        let hex = &line[line.find('#').unwrap() + 1..];
+        let part = |at: usize| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
+        let alpha = if hex.len() >= 8 && hex.as_bytes()[6].is_ascii_hexdigit() { part(6) } else { 255 };
+        ((part(0), part(2), part(4)), alpha as f64 / 255.0)
+    };
+    let (foot, _) = one("art-foot");
+    for name in ["art-words", "art-dim", "art-sale"] {
+        let (words, strength) = one(name);
+        let ratio = contrast(over(words, foot, strength), foot);
+        assert!(ratio >= 4.5, "{name} on the foot under a game's art is {ratio:.2} to 1");
+    }
+}

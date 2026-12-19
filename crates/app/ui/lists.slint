@@ -1516,7 +1516,55 @@ export component AppTile inherits Rectangle {
             }
         }
     }
-    CardFace { app: root.app; ring: root.background; active: ta.has-hover; }
+    // A game with wide art (a Steam capsule, a GOG banner) is its art, as on a TV:
+    // the picture fills the tile and a dark foot under it carries the name. An app's
+    // card stays as it is. The source's chip is in the foot, beside the rating:
+    // laid on the picture it covered the game's own lettering.
+    property <bool> wide: app.icon.height > 0 && app.icon.width > app.icon.height * 1.3;
+    if !root.wide : CardFace { app: root.app; ring: root.background; active: ta.has-hover; }
+    if root.wide : Rectangle {
+        x: 3px;
+        y: 3px;
+        width: parent.width - 6px;
+        height: parent.height - 6px;
+        border-radius: 11px;
+        clip: true;
+        // The whole tile, cut to fill it, as in the design chosen; the foot lies over its
+        // lower part.
+        Image {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            height: parent.height;
+            source: Store.picture-at(app.id, app.icon, 3, Store.pictures-tick);
+            image-fit: cover;
+        }
+        Rectangle { y: parent.height - 52px - self.height; height: 34px; background: @linear-gradient(180deg, Theme.art-foot.with-alpha(0) 0%, Theme.art-foot 100%); }
+        Rectangle { y: parent.height - self.height; height: 52px; background: Theme.art-foot; }
+        // What is new about it (on sale, installed, an update), at the top right.
+        HorizontalLayout {
+            x: 10px;
+            y: 10px;
+            width: parent.width - 20px;
+            height: 24px;
+            alignment: end;
+            CornerPill { app: root.app; font-size: Theme.text-small; on-picture: true; }
+        }
+        VerticalLayout {
+            x: 12px;
+            width: parent.width - 24px;
+            y: parent.height - self.height - 8px;
+            height: self.preferred-height;
+            spacing: 2px;
+            Text { text: app.name; color: Theme.art-words; font-size: 16px; font-weight: 700; overflow: elide; }
+            HorizontalLayout {
+                spacing: 8px;
+                if root.app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; on-picture: true; ring: Theme.art-foot; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: app.rating != "" ? app.rating-said : app.summary; color: Theme.art-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
+                if app.price != "" : Text { text: app.price; color: app.was != "" ? Theme.art-sale : Theme.art-words; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
+            }
+        }
+    }
 }
 
 // A row in the phone's lists. Rows sit together in one panel, divided by a hairline,
