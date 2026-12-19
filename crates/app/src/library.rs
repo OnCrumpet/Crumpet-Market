@@ -347,6 +347,8 @@ impl App {
     }
 
     /// The window system answered (or took too long to): start what was waiting, once.
+    /// (Android starts apps its own way: nothing waits there.)
+    #[cfg(not(target_os = "android"))]
     pub(crate) fn launch_granted(self: &Arc<Self>, ui: &AppWindow, token: Option<String>) {
         if !self.launch_waiting.swap(false, Ordering::SeqCst) {
             return;
@@ -640,9 +642,14 @@ impl App {
                 }
             }
             SourceKind::Steam => {
-                // Steam removes its own games, and asks first.
+                // Steam removes its own games, and asks first: handed the address the
+                // way an install is (straight to Steam, waiting for it to start), and
+                // followed until its manifest of the game is gone.
                 match (self.opener)(std::path::Path::new(&format!("steam://uninstall/{}", app_id.key))) {
-                    Ok(()) => self.toast(ui, &format!("Steam asks whether to uninstall {name}"), false),
+                    Ok(()) => {
+                        self.toast(ui, &format!("Steam asks whether to uninstall {name}"), false);
+                        self.watch_steam_uninstall(ui, id, &name);
+                    }
                     Err(e) => self.toast(ui, &crate::problems::not_uninstalled(&e, &name), true),
                 }
             }
@@ -2115,6 +2122,18 @@ impl App {
         });
         // Not the store's own: something else put it on the device.
         let Some(entry) = removed else { return self.uninstall_outside(ui, id) };
+        // A Steam game the library kept: Steam itself still has it, and is asked to
+        // take it off, as for one the store found there. (Only out of the library,
+        // the page went on saying it was installed, and nothing reached Steam.)
+        let steam_has_it = AppId::parse(id).is_some_and(|app_id| {
+            let os = self.platform.read().unwrap().os;
+            let libraries =
+                self.steam_libraries.clone().unwrap_or_else(|| crumpet_fetch::source::steam::default_libraries(os));
+            app_id.source == SourceKind::Steam && crumpet_fetch::source::steam::is_installed(&libraries, &app_id.key)
+        });
+        if steam_has_it {
+            return self.uninstall_outside(ui, id);
+        }
         // What is known of updates for it goes, and for anything that left with it.
         self.updates.lock().unwrap().remove(id);
         for id in &with_it {

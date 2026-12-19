@@ -2,7 +2,10 @@
 
 #[cfg(not(target_os = "android"))]
 use crate::pictures::own_icon;
-use crate::{instance, App, AppWindow, Store, StoreTray};
+use crate::{App, AppWindow, StoreTray};
+// (What only the tray of a computer uses: Android has none.)
+#[cfg(not(target_os = "android"))]
+use crate::{instance, Store};
 use slint::ComponentHandle;
 use std::sync::Arc;
 
@@ -21,7 +24,8 @@ pub(crate) fn show_tray(on: bool) {
     });
 }
 
-/// Is the store's icon in the system tray right now?
+/// Is the store's icon in the system tray right now? (Android has no tray.)
+#[cfg(not(target_os = "android"))]
 pub(crate) fn tray_showing() -> bool {
     TRAY.with(|tray| tray.borrow().as_ref().is_some_and(|tray| tray.get_kept()))
 }
@@ -42,6 +46,9 @@ pub(crate) fn bring_back(ui: &AppWindow, app: &Arc<App>, token: Option<&str>) {
         // Still open, behind something else (a TV's home screen).
         #[cfg(target_os = "linux")]
         crate::activation::wayland_activation(ui, |activation| activation.activate(token));
+        // (Elsewhere the window is only shown: nothing takes the token.)
+        #[cfg(not(target_os = "linux"))]
+        let _ = token;
     }
     app.window_opened(ui);
 }

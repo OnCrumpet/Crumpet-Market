@@ -4275,6 +4275,10 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "表示中：トレント {}"
 
+msgctxt "DetailsBody"
+msgid "Sign in"
+msgstr "サインイン"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "サインイン"
@@ -4323,9 +4327,21 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "GitHub にサインインして 1 時間あたりの検索回数を増やす"
 
+msgctxt "DetailsBody"
+msgid "Sign in to Steam"
+msgstr "Steam にサインイン"
+
 msgctxt "TvShell"
 msgid "Sign in to Steam"
 msgstr "Steam にサインイン"
+
+msgctxt "DetailsBody"
+msgid "Sign in to Steam in Settings to see what you own."
+msgstr "持っているものを見るには、設定で Steam にサインインしてください。"
+
+msgctxt "TvShell"
+msgid "Sign in to Steam in Settings to see what you own."
+msgstr "持っているものを見るには、設定で Steam にサインインしてください。"
 
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"

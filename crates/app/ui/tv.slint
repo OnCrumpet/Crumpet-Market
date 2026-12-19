@@ -2084,9 +2084,9 @@ export component TvShell inherits Rectangle {
     property <int> c-pick: Store.matched-by != "" || Store.match-choices.length > 0 ? 1 : 0;
     property <int> c-cred: Store.credits.length > 0 ? 1 : 0;
     property <int> c-skip: root.is-update && Store.in-library ? 1 : 0;
-    // (Connecting Steam, for a Steam game's reviews, is beside the reviews: see
-    // `rv-connect`.)
-    property <int> c-steam: 0;
+    // Signing in to Steam, where a paid game's page cannot say whether it is owned.
+    // (For a Steam game's reviews it is beside the reviews: see `rv-connect`.)
+    property <int> c-steam: Store.steam-owned-unknown ? 1 : 0;
     property <bool> rv-connect: Store.is-steam && !Store.steam-signed-in;
     property <int> c-tfiles: Store.torrent-files.length > 0 ? 1 : 0;
     property <int> c-tplace: Store.torrent-place != "" ? 1 : 0;
@@ -7765,8 +7765,8 @@ export component TvShell inherits Rectangle {
                         y: root.more-y(root.o-steam);
                         width: parent.width;
                         focused: root.sec == 8 && root.m == root.o-steam;
-                        name: @tr("Connect your Steam account");
-                        note: @tr("Reviews are written by people who own the game, on Steam.");
+                        name: @tr("Sign in to Steam");
+                        note: @tr("Sign in to Steam in Settings to see what you own.");
                         clicked => { root.m = root.o-steam; root.sec-go(8); root.more-ok(); }
                     }
                     for row[i] in Store.hidden : TvMoreRow {

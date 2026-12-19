@@ -18,7 +18,9 @@ USAGE:
 OPTIONS:
     --ui <desktop|mobile|tv>   Force an interface (default: detected; desktop and mobile
                                also switch with the window width)
-    --as <platform>            Preview the store as another machine (crumpet-fetch --list-platforms)
+    --as <platform>            Preview the store as another machine (crumpet-fetch --list-platforms);
+                               <platform>+noflatpak for one without Flatpak
+    --steam-library <folder>   Take this folder for Steam's library, as though Steam were here
     --demo                     Built-in fictional catalog, no network
     --open <id or link>        Start on an app's page (github:owner/repo, aur:package, URL)
     --search <words>           Start with a search
@@ -212,6 +214,8 @@ impl Options {
                     o.platform = Some(platform);
                 }
                 "--open" => o.open = Some(value("--open")?),
+                // A folder that stands for Steam's library: as though Steam were here.
+                "--steam-library" => o.steam_libraries = Some(vec![PathBuf::from(value("--steam-library")?)]),
                 "--search" => o.search = Some(value("--search")?),
                 "--page" => {
                     o.page = Some(match value("--page")?.as_str() {

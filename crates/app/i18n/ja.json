@@ -3209,5 +3209,10 @@
  "Needs snapd": "snapd が必要",
  "This sets it up first": "先にこれを設定します",
  "This removes it from your apps.": "アプリ一覧から外します。",
- "{} removed from your apps": "{} をアプリ一覧から外しました"
+ "{} removed from your apps": "{} をアプリ一覧から外しました",
+ "Installed by Steam": "Steam がインストールしました",
+ "Steam is downloading it  ·  {}%": "Steam がダウンロード中  ·  {}%",
+ "Waiting for Steam to start it…": "Steam が始めるのを待っています…",
+ "{} is uninstalled": "{} をアンインストールしました",
+ "Sign in to Steam in Settings to see what you own.": "持っているものを見るには、設定で Steam にサインインしてください。"
 }

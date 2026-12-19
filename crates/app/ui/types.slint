@@ -1422,6 +1422,9 @@ export global Store {
     in property <string> reviews-from;
     // Go to where the Steam account is connected (Settings, Accounts).
     callback connect-steam();
+    // A Steam game that costs money, Steam is on this device and Crumpet Market is not
+    // signed in to it: whether the person owns it is not known, which is said.
+    in property <bool> steam-owned-unknown;
     // "312 games and tools", when signed in.
     in property <string> steam-summary;
     // Said when Steam, asked again unseen, no longer knew the sign-in; "" otherwise.

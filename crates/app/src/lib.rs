@@ -34,6 +34,8 @@ slint::include_modules!();
 mod browsers;
 #[cfg(not(target_os = "android"))]
 mod gamepad;
+// (Only trailers use it, and Android plays none: see `video`.)
+#[cfg(not(target_os = "android"))]
 mod hls;
 mod limits;
 mod options;
@@ -506,6 +508,7 @@ pub struct App {
     #[cfg(not(target_os = "android"))]
     player: std::sync::OnceLock<sound::Player>,
     /// Never play through the speakers: a test, or a run that only takes a picture.
+    #[cfg(not(target_os = "android"))]
     silent: bool,
     /// How an address is opened in the person's browser. Tests record it instead.
     browser: Browser,
@@ -515,6 +518,7 @@ pub struct App {
     /// A newer copy of the store itself, placed and ready to be restarted into.
     self_new: Mutex<Option<PathBuf>>,
     /// Open was pressed and the app is started once the window system has answered.
+    #[cfg(not(target_os = "android"))]
     launch_waiting: AtomicBool,
     /// Crumpet Browser, just installed on the way to something that needs it, waiting to be
     /// written into the library.
@@ -565,6 +569,12 @@ pub struct App {
     /// An install that failed while its page was not open: its id, its name and the
     /// line that says so, for the corner of every page until that page is opened.
     corner_failed: Mutex<Option<(String, String, String)>>,
+    /// Games handed to Steam to install, still coming: their id, name, how far
+    /// Steam's manifest says it has got (below 0 where it has not begun), and when
+    /// they were handed over (see `watch_steam_install`). And whether they are
+    /// being watched.
+    steam_coming: Mutex<Vec<installing::SteamComing>>,
+    steam_watching: std::sync::atomic::AtomicBool,
     /// For the app on the page: what is true of its publisher and build now, and
     /// what of that is different from when the person last installed it (see
     /// `crumpet_fetch::guard`). By the app's id.

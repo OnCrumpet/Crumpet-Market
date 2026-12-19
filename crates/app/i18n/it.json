@@ -3255,5 +3255,10 @@
  "Needs snapd": "Richiede snapd",
  "This sets it up first": "Questo lo configura prima",
  "This removes it from your apps.": "Questo la toglie dalle tue app.",
- "{} removed from your apps": "{} tolta dalle tue app"
+ "{} removed from your apps": "{} tolta dalle tue app",
+ "Installed by Steam": "Installato da Steam",
+ "Steam is downloading it  ·  {}%": "Steam lo sta scaricando  ·  {}%",
+ "Waiting for Steam to start it…": "In attesa che Steam lo avvii…",
+ "{} is uninstalled": "{} è disinstallato",
+ "Sign in to Steam in Settings to see what you own.": "Accedi a Steam nelle Impostazioni per vedere cosa possiedi."
 }

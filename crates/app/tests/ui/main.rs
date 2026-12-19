@@ -265,6 +265,7 @@ fn start_on(
             }))
         })),
         host,
+        steam_libraries: STEAM_LIBRARY.with(|libraries| libraries.borrow().clone()),
         awake: Some({
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
@@ -282,6 +283,12 @@ fn start_on(
     ui.window().set_size(slint::LogicalSize::new(w, h));
     ui.show().unwrap();
     Session { ui, app, dirs, state_file, opened, web_opened, notified, awake }
+}
+
+thread_local! {
+    /// Steam's libraries for the next store this test starts: its own stand-in folder,
+    /// where it writes Steam's manifests. (Unset: wherever Steam keeps them here.)
+    static STEAM_LIBRARY: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
 }
 
 /// A store that has been opened before (the first-run welcome is out of the way).

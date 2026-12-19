@@ -381,6 +381,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         program_confirmed: Mutex::new(None),
         ended: Mutex::new(std::collections::VecDeque::new()),
         corner_failed: Mutex::new(None),
+        steam_coming: Mutex::default(),
+        steam_watching: Default::default(),
         leftovers: Mutex::new(Vec::new()),
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),
@@ -398,10 +400,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         heard: options.heard.clone(),
         #[cfg(not(target_os = "android"))]
         player: std::sync::OnceLock::new(),
+        #[cfg(not(target_os = "android"))]
         silent: options.inline || options.screenshot.is_some(),
         browser: options.browser.clone().unwrap_or_else(|| Arc::new(install::open_url)),
         picker: options.picker.clone().unwrap_or_else(|| Arc::new(system_picker)),
         self_new: Mutex::new(None),
+        #[cfg(not(target_os = "android"))]
         launch_waiting: AtomicBool::new(false),
         fetched: Mutex::new(None),
         pending: Mutex::new(None),
