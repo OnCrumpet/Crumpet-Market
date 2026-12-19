@@ -2538,7 +2538,6 @@
  "Repair": "Ripara",
  "An earlier update did not finish": "Un aggiornamento precedente non è terminato",
  "An earlier update was cut off and left pacman locked. Repair removes the lock.": "Un aggiornamento precedente è stato interrotto e ha lasciato pacman bloccato. Ripara rimuove il blocco.",
- "An earlier update was cut off before it finished, and has to be finished first.": "Un aggiornamento precedente è stato interrotto prima della fine e va completato per primo.",
  "An earlier update was cut off before it finished. Repair lets it finish.": "Un aggiornamento precedente è stato interrotto prima della fine. Ripara gli permette di terminare.",
  "Another updater is running ({}). Wait for it to finish, then try again.": "È in esecuzione un altro programma di aggiornamento ({}). Attendi che finisca, poi riprova.",
  "It will finish first: stopping the system's package manager half way could leave the system broken.": "Prima finirà: fermare a metà il gestore dei pacchetti del sistema potrebbe lasciare il sistema danneggiato.",
@@ -3308,5 +3307,17 @@
  "From Fedora Flatpaks, which this system has on.": "Da Fedora Flatpaks, attivo su questo sistema.",
  "Couldn't check for updates: no internet connection.": "Impossibile cercare aggiornamenti: nessuna connessione a internet.",
  "Not installed: Windows' permission wasn't given.": "Non installato: il permesso di Windows non è stato dato.",
- "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows ha chiesto se consentire l’installazione e non è stata consentita. Riprova e rispondi sì quando Windows lo chiede."
+ "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows ha chiesto se consentire l’installazione e non è stata consentita. Riprova e rispondi sì quando Windows lo chiede.",
+ "1 update was left half-installed.": "1 aggiornamento è rimasto installato a metà.",
+ "A software source could not be read, and stops every update.": "Una fonte di software non è leggibile e blocca tutti gli aggiornamenti.",
+ "An earlier update did not finish.": "Un aggiornamento precedente non è finito.",
+ "It has to be finished before anything else is installed or updated. Repair finishes it.": "Deve finire prima di installare o aggiornare altro. Ripara lo finisce.",
+ "Repair finishes what can be finished.": "Ripara finisce ciò che si può finire.",
+ "Switch it off": "Disattivala",
+ "That is not a software source that can be switched off here.": "Non è una fonte di software che si possa disattivare qui.",
+ "The source could not be switched off (code {}).": "Impossibile disattivare la fonte (codice {}).",
+ "The source is switched off.": "La fonte è disattivata.",
+ "The source: {}. It may have moved or ended. Switch it off to update the rest.": "La fonte: {}. Forse è stata spostata o chiusa. Disattivala per aggiornare il resto.",
+ "What stopped it: {} Repair finishes what can be finished.": "Cosa l’ha fermato: {} Ripara finisce ciò che si può finire.",
+ "{} updates were left half-installed.": "{} aggiornamenti sono rimasti installati a metà."
 }

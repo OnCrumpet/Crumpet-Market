@@ -543,9 +543,13 @@ impl App {
         // card and the page agree.
         let mut cheapest_first: std::collections::HashSet<String> = std::collections::HashSet::new();
         let lowest_price = state.settings.best_lowest_price;
+        // (On a TV, never to one a TV's list leaves out: the app vanished from it.)
+        let on_tv = self.platform.read().unwrap().form_factor == FormFactor::Tv;
         for group in groups.iter_mut().filter(|group| !group.others.is_empty()) {
             let all: Vec<crumpet_fetch::safety::Candidate> = group.members().map(&candidate).collect();
-            if let Some((at, _)) = crumpet_fetch::safety::best_here(&all, lowest_price).filter(|(at, _)| *at > 0) {
+            let best = crumpet_fetch::safety::best_here(&all, lowest_price).filter(|(at, _)| *at > 0);
+            let best = best.filter(|(at, _)| !on_tv || group.others[at - 1].suits_tv() || !group.lead.suits_tv());
+            if let Some((at, _)) = best {
                 std::mem::swap(&mut group.lead, &mut group.others[at - 1]);
                 if lowest_price {
                     cheapest_first.insert(group.lead.id.to_string());

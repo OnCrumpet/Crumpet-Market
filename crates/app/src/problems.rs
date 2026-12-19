@@ -31,6 +31,7 @@ fn label(action: &Action) -> &'static str {
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",
         Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => "Turn on Flathub",
+        Action::SwitchOffSource(_) => "Switch it off",
     }
 }
 
@@ -83,6 +84,7 @@ impl App {
             Action::Install(Helper::Steam) => self.install_helper(ui),
             Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => self.set_up(ui, helper),
             Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => self.turn_on_flathub(ui),
+            Action::SwitchOffSource(file) => self.switch_off_source(ui, &file),
             Action::SignIn(Account::GitHub) => self.github_signin(ui),
             Action::SignIn(Account::Gog) => self.gog_signin(ui),
             Action::SignIn(Account::Steam) => self.steam_signin(ui),
@@ -105,5 +107,22 @@ impl App {
             }
             _ => {}
         }
+    }
+
+    /// Switch off the software source that stops every update (see
+    /// `os::switch_off_source`), then look at the system again.
+    pub(crate) fn switch_off_source(self: &Arc<Self>, _ui: &AppWindow, file: &str) {
+        let file = file.to_string();
+        self.job(
+            move |app| crumpet_fetch_install::os::switch_off_source(app.host.as_ref(), &file),
+            |app, ui, done| match done {
+                Ok(()) => {
+                    app.show_problem(&ui.global::<Store>(), None);
+                    app.toast(ui, "The source is switched off.", false);
+                    app.check_system(ui, true);
+                }
+                Err(e) => app.toast(ui, &e.told("").summary, true),
+            },
+        );
     }
 }

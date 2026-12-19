@@ -399,7 +399,11 @@ fn what_a_cut_off_update_left_is_said_and_repaired() {
         let s = start_on("linux-x64-debian", shell, seed, Some(host.clone()));
         s.app.check_system(&s.ui, false);
         assert_eq!(s.store().get_system_headline(), "An earlier update did not finish", "{shell:?}");
-        assert!(s.store().get_system_detail().starts_with("An earlier update was cut off before it finished."));
+        assert!(
+            s.store().get_system_detail().starts_with("An earlier update was cut off before it finished."),
+            "{}",
+            s.store().get_system_detail()
+        );
         s.store().set_page(4);
         // Repair comes first: updating is offered again once it is done.
         assert!(s.has("Repair") && !s.has("Update system"), "{shell:?}");

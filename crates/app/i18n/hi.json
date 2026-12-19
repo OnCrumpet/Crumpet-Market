@@ -2538,7 +2538,6 @@
  "Repair": "मरम्मत करें",
  "An earlier update did not finish": "पिछला अपडेट पूरा नहीं हुआ",
  "An earlier update was cut off and left pacman locked. Repair removes the lock.": "पिछला अपडेट बीच में रुक गया और pacman को लॉक छोड़ गया। ‘मरम्मत करें’ लॉक हटा देता है।",
- "An earlier update was cut off before it finished, and has to be finished first.": "पिछला अपडेट पूरा होने से पहले रुक गया था, और पहले उसे पूरा करना होगा।",
  "An earlier update was cut off before it finished. Repair lets it finish.": "पिछला अपडेट पूरा होने से पहले रुक गया था। ‘मरम्मत करें’ उसे पूरा होने देता है।",
  "Another updater is running ({}). Wait for it to finish, then try again.": "कोई दूसरा अपडेटर चल रहा है ({})। उसके पूरा होने तक रुकें, फिर दोबारा कोशिश करें।",
  "It will finish first: stopping the system's package manager half way could leave the system broken.": "यह पहले पूरा होगा: सिस्टम के पैकेज मैनेजर को बीच में रोकने से सिस्टम ख़राब हो सकता है।",
@@ -3308,5 +3307,17 @@
  "From Fedora Flatpaks, which this system has on.": "Fedora Flatpaks से, जो इस सिस्टम पर चालू है।",
  "Couldn't check for updates: no internet connection.": "अपडेट जाँचे नहीं जा सके: इंटरनेट कनेक्शन नहीं है।",
  "Not installed: Windows' permission wasn't given.": "इंस्टॉल नहीं हुआ: Windows की अनुमति नहीं दी गई।",
- "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows ने इंस्टॉल की अनुमति माँगी थी, और अनुमति नहीं दी गई। दोबारा कोशिश करें, और Windows के पूछने पर हाँ कहें।"
+ "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows ने इंस्टॉल की अनुमति माँगी थी, और अनुमति नहीं दी गई। दोबारा कोशिश करें, और Windows के पूछने पर हाँ कहें।",
+ "1 update was left half-installed.": "1 अपडेट आधा इंस्टॉल रह गया।",
+ "A software source could not be read, and stops every update.": "एक सॉफ़्टवेयर स्रोत पढ़ा नहीं जा सका, और वह हर अपडेट रोकता है।",
+ "An earlier update did not finish.": "पिछला अपडेट पूरा नहीं हुआ।",
+ "It has to be finished before anything else is installed or updated. Repair finishes it.": "कुछ और इंस्टॉल या अपडेट करने से पहले इसे पूरा होना होगा। मरम्मत इसे पूरा करती है।",
+ "Repair finishes what can be finished.": "मरम्मत वह पूरा करती है जो पूरा हो सकता है।",
+ "Switch it off": "बंद करें",
+ "That is not a software source that can be switched off here.": "यह ऐसा सॉफ़्टवेयर स्रोत नहीं जिसे यहाँ बंद किया जा सके।",
+ "The source could not be switched off (code {}).": "स्रोत बंद नहीं किया जा सका (कोड {})।",
+ "The source is switched off.": "स्रोत बंद कर दिया गया।",
+ "The source: {}. It may have moved or ended. Switch it off to update the rest.": "स्रोत: {}। शायद यह कहीं चला गया या बंद हो गया। बाकी अपडेट करने के लिए इसे बंद करें।",
+ "What stopped it: {} Repair finishes what can be finished.": "इसे किसने रोका: {} मरम्मत वह पूरा करती है जो पूरा हो सकता है।",
+ "{} updates were left half-installed.": "{} अपडेट आधे इंस्टॉल रह गए।"
 }

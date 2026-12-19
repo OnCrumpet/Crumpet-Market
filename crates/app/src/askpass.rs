@@ -147,6 +147,19 @@ impl crumpet_fetch_install::os::Host for AskingHost {
     fn run(&self, program: &str, args: &[&str]) -> crumpet_fetch::Result<crumpet_fetch_install::os::Output> {
         self.inner.run(program, args)
     }
+    // (Every method passed on, the ones with a default too: without these two the
+    // check for a cut-off update saw an empty dpkg journal, and never offered Repair.)
+    fn run_briefly(
+        &self,
+        program: &str,
+        args: &[&str],
+        seconds: u64,
+    ) -> crumpet_fetch::Result<crumpet_fetch_install::os::Output> {
+        self.inner.run_briefly(program, args, seconds)
+    }
+    fn list(&self, folder: &str) -> Vec<String> {
+        self.inner.list(folder)
+    }
     fn stream(&self, program: &str, args: &[&str], line: &mut dyn FnMut(&str)) -> crumpet_fetch::Result<i32> {
         let elevate = self.elevate.to_string_lossy().into_owned();
         match (program, args.first().copied()) {

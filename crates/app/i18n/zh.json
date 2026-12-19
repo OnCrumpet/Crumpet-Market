@@ -2500,7 +2500,6 @@
  "Repair": "修复",
  "An earlier update did not finish": "之前的更新未完成",
  "An earlier update was cut off and left pacman locked. Repair removes the lock.": "之前的更新被中断，使 pacman 处于锁定状态。“修复”会移除该锁。",
- "An earlier update was cut off before it finished, and has to be finished first.": "之前的更新在完成前被中断，必须先将其完成。",
  "An earlier update was cut off before it finished. Repair lets it finish.": "之前的更新在完成前被中断。“修复”会让它完成。",
  "Another updater is running ({}). Wait for it to finish, then try again.": "另一个更新程序正在运行（{}）。请等它完成后再试。",
  "It will finish first: stopping the system's package manager half way could leave the system broken.": "它会先完成：中途停止系统的软件包管理器可能会损坏系统。",
@@ -3262,5 +3261,17 @@
  "From Fedora Flatpaks, which this system has on.": "来自本系统已开启的 Fedora Flatpaks。",
  "Couldn't check for updates: no internet connection.": "无法检查更新：没有互联网连接。",
  "Not installed: Windows' permission wasn't given.": "未安装：没有给予 Windows 许可。",
- "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows 询问是否允许安装，但未被允许。请重试，并在 Windows 询问时选择“是”。"
+ "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows 询问是否允许安装，但未被允许。请重试，并在 Windows 询问时选择“是”。",
+ "1 update was left half-installed.": "有 1 个更新没有装完。",
+ "A software source could not be read, and stops every update.": "无法读取某个软件源，所有更新都因此停下。",
+ "An earlier update did not finish.": "之前的一次更新没有完成。",
+ "It has to be finished before anything else is installed or updated. Repair finishes it.": "必须先完成它，才能安装或更新其他内容。修复会完成它。",
+ "Repair finishes what can be finished.": "修复会完成能完成的部分。",
+ "Switch it off": "关闭它",
+ "That is not a software source that can be switched off here.": "这不是可以在这里关闭的软件源。",
+ "The source could not be switched off (code {}).": "无法关闭该软件源（代码 {}）。",
+ "The source is switched off.": "该软件源已关闭。",
+ "The source: {}. It may have moved or ended. Switch it off to update the rest.": "软件源：{}。它可能已经移动或停止。关闭它即可更新其余内容。",
+ "What stopped it: {} Repair finishes what can be finished.": "中断原因：{} 修复会完成能完成的部分。",
+ "{} updates were left half-installed.": "有 {} 个更新没有装完。"
 }

@@ -2576,7 +2576,6 @@
  "Repair": "Исправить",
  "An earlier update did not finish": "Предыдущее обновление не завершилось",
  "An earlier update was cut off and left pacman locked. Repair removes the lock.": "Предыдущее обновление было прервано и оставило pacman заблокированным. «Исправить» снимает блокировку.",
- "An earlier update was cut off before it finished, and has to be finished first.": "Предыдущее обновление было прервано до завершения, и сначала его нужно завершить.",
  "An earlier update was cut off before it finished. Repair lets it finish.": "Предыдущее обновление было прервано до завершения. «Исправить» даёт ему завершиться.",
  "Another updater is running ({}). Wait for it to finish, then try again.": "Работает другая программа обновления ({}). Дождитесь её завершения и попробуйте снова.",
  "It will finish first: stopping the system's package manager half way could leave the system broken.": "Сначала оно завершится: остановка системного менеджера пакетов на полпути может сломать систему.",
@@ -3354,5 +3353,17 @@
  "From Fedora Flatpaks, which this system has on.": "Из Fedora Flatpaks, включённого в этой системе.",
  "Couldn't check for updates: no internet connection.": "Не удалось проверить обновления: нет подключения к интернету.",
  "Not installed: Windows' permission wasn't given.": "Не установлено: Windows не получила разрешения.",
- "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows спросила, разрешить ли установку, и её не разрешили. Повторите попытку и ответьте «Да», когда Windows спросит."
+ "Windows asked whether to allow the install, and it was not allowed. Try again, and say yes when Windows asks.": "Windows спросила, разрешить ли установку, и её не разрешили. Повторите попытку и ответьте «Да», когда Windows спросит.",
+ "1 update was left half-installed.": "1 обновление установлено не до конца.",
+ "A software source could not be read, and stops every update.": "Не удаётся прочитать источник программ, и он останавливает все обновления.",
+ "An earlier update did not finish.": "Прошлое обновление не завершилось.",
+ "It has to be finished before anything else is installed or updated. Repair finishes it.": "Его нужно завершить, прежде чем устанавливать или обновлять что-то ещё. «Исправить» завершит его.",
+ "Repair finishes what can be finished.": "«Исправить» завершит то, что можно завершить.",
+ "Switch it off": "Отключить",
+ "That is not a software source that can be switched off here.": "Этот источник программ нельзя отключить здесь.",
+ "The source could not be switched off (code {}).": "Не удалось отключить источник (код {}).",
+ "The source is switched off.": "Источник отключён.",
+ "The source: {}. It may have moved or ended. Switch it off to update the rest.": "Источник: {}. Возможно, он переехал или закрыт. Отключите его, чтобы обновить остальное.",
+ "What stopped it: {} Repair finishes what can be finished.": "Что остановило: {} «Исправить» завершит то, что можно завершить.",
+ "{} updates were left half-installed.": "Обновлений, установленных не до конца: {}."
 }
