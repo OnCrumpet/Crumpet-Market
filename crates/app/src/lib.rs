@@ -562,6 +562,9 @@ pub struct App {
     leftovers: Mutex<Vec<(PathBuf, u64)>>,
     /// How the last few installs of this sitting ended, newest first.
     ended: Mutex<VecDeque<activity::Ended>>,
+    /// An install that failed while its page was not open: its id, its name and the
+    /// line that says so, for the corner of every page until that page is opened.
+    corner_failed: Mutex<Option<(String, String, String)>>,
     /// For the app on the page: what is true of its publisher and build now, and
     /// what of that is different from when the person last installed it (see
     /// `crumpet_fetch::guard`). By the app's id.

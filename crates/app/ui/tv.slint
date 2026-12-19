@@ -4,7 +4,7 @@
 // surface and a 1080p or 4K desktop window.
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } from "types.slint";
-import { AppIcon, Busy, FadeIn, Marquee, ProgressBar, SafetyRows, SummaryLines } from "widgets.slint";
+import { AppIcon, Busy, EmptyingLine, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SummaryLines, Waiting } from "widgets.slint";
 import { CardFace, CardLook, CornerPill, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { VideoControls } from "overlays.slint";
@@ -711,6 +711,8 @@ component TvSetting inherits Rectangle {
     in property <bool> inert;
     in property <bool> focused;
     in property <length> u;
+    // It waits for a second OK: a line under it empties while it does.
+    in property <bool> waiting;
     callback clicked;
     height: 26 * u;
     border-radius: 8 * u;
@@ -734,6 +736,13 @@ component TvSetting inherits Rectangle {
         spacing: 12 * u;
         Text { horizontal-stretch: 1; text: root.label; color: Theme.text; font-size: 12 * u; vertical-alignment: center; overflow: elide; }
         Text { text: root.value != "" ? root.value : root.on ? @tr("On") : @tr("Off"); font-family: root.value-font; color: root.inert ? Theme.text-dim : root.value != "" ? Theme.accent : root.on ? Theme.ok : Theme.text-dim; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
+    }
+    EmptyingLine {
+        running: root.waiting;
+        x: 10 * u;
+        y: root.height - self.height - 2 * u;
+        width: root.width - 20 * u;
+        height: 2 * u;
     }
 }
 
@@ -881,6 +890,8 @@ component TvMoreRow inherits Rectangle {
     in property <bool> focused;
     in property <string> name;
     in property <string> note;
+    // It waits for a second OK: a line under it empties while it does.
+    in property <bool> waiting;
     callback clicked;
     height: 40 * u;
     border-radius: 10 * u;
@@ -899,6 +910,13 @@ component TvMoreRow inherits Rectangle {
         spacing: 12 * u;
         Text { text: root.name; color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
         if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; horizontal-alignment: right; overflow: elide; max-width: 380 * u; }
+    }
+    EmptyingLine {
+        running: root.waiting;
+        x: 14 * u;
+        y: root.height - self.height - 3 * u;
+        width: root.width - 28 * u;
+        height: 2 * u;
     }
 }
 
@@ -1282,10 +1300,20 @@ export component TvShell inherits Rectangle {
     }
     // The entry of the top bar to the left or right of the focused one.
     pure function tab-left() -> int {
-        root.tab == 4 ? 3 : root.tab == 3 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
+        root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
     }
     pure function tab-right() -> int {
-        root.tab == 0 ? 1 : root.tab == 1 ? (root.has-cats ? 5 : 3) : root.tab == 5 ? 3 : 4
+        root.tab == 0 ? 1 : root.tab == 1 ? (root.has-cats ? 5 : 3) : root.tab == 5 ? 3 : root.tab == 3 ? 4 : root.corner-here ? 9 : 4
+    }
+    // What is being installed, or failed to install away from its page, in the
+    // corner: the last entry of the top bar, one Right past This TV, whose OK opens
+    // that app's page. Drawn in the corner of the screen, where a desk's and a
+    // phone's are. Gone while the remote is on it: back to This TV.
+    property <bool> corner-here: Store.corner-id != "" && !(Store.details-open && Store.app.id == Store.corner-id);
+    changed corner-here => {
+        if (!root.corner-here && root.tab == 9) {
+            root.tab = 4;
+        }
     }
     // Back from what a search found, or from a category in full: to the page of
     // categories if it came from there, else Home.
@@ -1311,6 +1339,12 @@ export component TvShell inherits Rectangle {
     }
     // Go where the focused entry of the top bar leads.
     function activate-tab() {
+        // The corner: the app's page it is about.
+        if (root.tab == 9) {
+            root.zone = 0;
+            Store.open(Store.corner-id);
+            return;
+        }
         // From an app's page, the page is put away first.
         if (Store.details-open) {
             Store.close-details();
@@ -1498,7 +1532,7 @@ export component TvShell inherits Rectangle {
         return false;
     }
     Timer {
-        interval: 5s;
+        interval: Waiting.for-second-press;
         running: root.armed >= 0;
         triggered => { root.armed = -1; }
     }
@@ -2696,8 +2730,14 @@ export component TvShell inherits Rectangle {
             root.gate-count = 0;
         }
     }
-    // Remove asks twice: the first OK only arms it.
+    // Remove asks twice: the first OK only arms it, for as long as a desk's button
+    // waits.
     property <bool> remove-armed: false;
+    Timer {
+        interval: Waiting.for-second-press;
+        running: root.remove-armed;
+        triggered => { root.remove-armed = false; }
+    }
     changed last-act => { root.act = min(root.act, root.last-act); }
     // What is coming down has the remote on Pause, not on a bar that does nothing;
     // and when it is done, on the main button again.
@@ -4009,6 +4049,17 @@ export component TvShell inherits Rectangle {
             }
         }
 
+        if root.corner-here : InstallCorner {
+            u: root.u * 0.9;
+            x: parent.width - self.width - margin;
+            y: parent.height - self.height - root.bottom;
+            focused: root.zone == 1 && root.tab == 9;
+            clicked => {
+                root.tab = 9;
+                root.activate-tab();
+            }
+        }
+
         // ---- search: the first thing on Home, wide and plain, one press above the apps ----
         Rectangle {
             property <bool> pointed: root.zone == 1 && root.tab == 2 && !Store.details-open;
@@ -4481,6 +4532,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: @tr("Remove the source {}", own.label);
                         explain: SettingsWords.own-sources;
+                        waiting: root.armed == root.r-own + i;
                         value: root.armed == root.r-own + i ? @tr("Press OK again") : "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-own + i;
                         clicked => { root.sys-row = root.r-own + i; root.extra-ok(); }
@@ -4571,6 +4623,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: @tr("Forget this Prowlarr or Jackett");
                         explain: SettingsWords.indexers;
+                        waiting: root.armed == root.r-ix + 3;
                         value: root.armed == root.r-ix + 3 ? @tr("Press OK again") : "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-ix + 3;
                         clicked => { root.sys-row = root.r-ix + 3; root.extra-ok(); }
@@ -4581,6 +4634,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: @tr("Remove the plugin {}", plugin);
                         explain: SettingsWords.plugins;
+                        waiting: root.armed == root.r-pl + i;
                         value: root.armed == root.r-pl + i ? @tr("Press OK again") : "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-pl + i;
                         clicked => { root.sys-row = root.r-pl + i; root.extra-ok(); }
@@ -4705,6 +4759,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: Store.has-token ? @tr("Signed in to GitHub") : Store.signin-state != 0 ? @tr("Signing in to GitHub…") : @tr("Sign in to GitHub for more searches an hour");
                         explain: SettingsWords.github;
+                        waiting: root.armed == root.r-github;
                         value: Store.has-token ? (root.armed == root.r-github ? @tr("Press OK again") : @tr("Sign out")) : Store.signin-state != 0 ? @tr("Cancel") : @tr("Sign in");
                         on: Store.has-token;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-github;
@@ -4727,6 +4782,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: Store.steam-signed-in ? (Store.steam-note != "" ? @tr("Signed in to Steam  ·  sign in again to update your hours") : @tr("Signed in to Steam  ·  {}", Store.steam-summary)) : Store.steam-state == 3 ? @tr("Scan the code with the Steam app on your phone") : Store.steam-state != 0 ? @tr("Sign in on Steam's page in Crumpet Browser, then share your library") : @tr("Sign in to Steam with a QR code, to see what you own");
                         explain: SettingsWords.steam-phone;
+                        waiting: root.armed == root.r-steam;
                         value: Store.steam-state != 0 ? @tr("Cancel") : Store.steam-signed-in && Store.steam-note != "" ? @tr("Show code") : Store.steam-signed-in ? (root.armed == root.r-steam ? @tr("Press OK again") : @tr("Sign out")) : @tr("Show code");
                         on: Store.steam-signed-in;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-steam;
@@ -4743,6 +4799,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: Store.gog-signed-in ? @tr("Signed in. Crumpet Market knows {} in your GOG library and marks them Owned.", Store.gog-summary) : "GOG";
                         explain: SettingsWords.gog;
+                        waiting: root.armed == root.r-gog;
                         value: Store.gog-state != 0 ? @tr("Stop waiting") : Store.gog-signed-in ? (root.armed == root.r-gog ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to GOG");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-gog;
                         clicked => { root.sys-row = root.r-gog; root.extra-ok(); }
@@ -5119,6 +5176,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         label: @tr("Remove those installers");
                         explain: SettingsWords.room;
+                        waiting: root.armed == root.r-left;
                         value: root.armed == root.r-left ? @tr("Press OK again") : "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-left;
                         clicked => { root.sys-row = root.r-left; root.extra-ok(); }
@@ -7445,6 +7503,7 @@ export component TvShell inherits Rectangle {
                         focused: root.sec == 8 && root.m == root.o-remove;
                         name: root.remove-armed ? @tr("Press OK again to remove {} from this TV", Store.app.name) : Store.in-library ? @tr("Remove") : @tr("Uninstall");
                         note: root.remove-armed ? @tr("Confirm") : "";
+                        waiting: root.remove-armed;
                         clicked => { root.m = root.o-remove; root.sec-go(8); root.more-ok(); }
                     }
                     if root.c-base > 0 : TvMoreRow {

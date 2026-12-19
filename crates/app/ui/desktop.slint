@@ -3,7 +3,7 @@
 // Ctrl+K or Ctrl+F jumps to search, Escape goes back, Tab walks through everything.
 import { Theme } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
-import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner } from "widgets.slint";
+import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
 import { ActivityStrip, OnePick, AppTile, ResultRow, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -290,6 +290,11 @@ export component DesktopShell inherits Rectangle {
                             Text { text: Store.activity[0].status; color: Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
                             ProgressBar { value: Store.activity[0].progress; height: 4px; }
                         }
+                    }
+                    // Or an install that failed while its page was not open, until it is.
+                    if Store.activity-running == 0 && Store.corner-failed && !(Store.details-open && Store.app.id == Store.corner-id) : InstallCorner {
+                        width: parent.width;
+                        clicked => { Store.open(Store.corner-id); }
                     }
                     if Store.demo : Rectangle {
                         height: 30px;

@@ -285,10 +285,40 @@ export component Button inherits Rectangle {
     }
 }
 
+// How long a second press is waited for, shown as a line that empties: where it is
+// gone, the button asks again from the start. (It used to turn back with no sign, and
+// on a Debian it was taken for a button that did nothing.)
+export global Waiting {
+    out property <duration> for-second-press: 5s;
+}
+
+// The line under something that waits for a second press: full when it starts to
+// wait, empty when it stops. Drawn only while `running`.
+export component EmptyingLine inherits Rectangle {
+    in property <bool> running;
+    in property <color> line: Theme.bad;
+    property <duration> began;
+    changed running => {
+        if (self.running) {
+            self.began = animation-tick();
+        }
+    }
+    init => { self.began = animation-tick(); }
+    height: 3px;
+    background: transparent;
+    if root.running : Rectangle {
+        x: 0;
+        width: root.width * max(0, 1 - (animation-tick() - root.began) / Waiting.for-second-press);
+        height: root.height;
+        border-radius: root.height / 2;
+        background: root.line;
+    }
+}
+
 // A button for what cannot be taken back: remove, uninstall, sign out, forget a key.
 // The first press asks ("Press again to remove"), the second does it. Left alone for a few
-// seconds, or when what it is about changes, it asks nothing again, so a press long
-// after, or on another app's page, does not act.
+// seconds (a line under its words empties meanwhile), or when what it is about changes,
+// it asks nothing again, so a press long after, or on another app's page, does not act.
 export component ConfirmButton inherits Button {
     // What it says before and after the first press: "Remove", "Press again to remove".
     in property <string> label;
@@ -320,9 +350,16 @@ export component ConfirmButton inherits Button {
         }
     }
     Timer {
-        interval: 5s;
+        interval: Waiting.for-second-press;
         running: root.armed;
         triggered => { root.asked = false; }
+    }
+    // How long it still waits, under the words.
+    EmptyingLine {
+        running: root.armed;
+        x: root.border-radius;
+        y: root.height - self.height - 4px;
+        width: root.width - 2 * root.border-radius;
     }
 }
 
@@ -1085,3 +1122,43 @@ export component Marquee {
       }
     }
 }
+
+// What is being installed, or what failed to install away from its page, in a corner
+// of every page, so that leaving an app's page mid-install does not lose it from view;
+// pressed, it opens that app's page. One component for the phone and the TV: `u` is
+// one unit of its sizes (a phone's pixel, a TV's unit).
+export component InstallCorner inherits Rectangle {
+    in property <length> u: 1px;
+    in property <bool> focused;
+    callback clicked;
+    width: 232 * root.u;
+    height: col.preferred-height;
+    border-radius: 12 * root.u;
+    background: Theme.surface;
+    border-width: root.focused ? 2 * root.u : 1 * root.u;
+    border-color: root.focused ? Theme.focus : Store.corner-failed ? Theme.bad : Theme.stroke;
+    drop-shadow-blur: 12 * root.u;
+    drop-shadow-color: #00000040;
+    accessible-role: button;
+    accessible-label: Store.corner-name + " " + Store.corner-status;
+    accessible-action-default => { root.clicked(); }
+    TouchArea { clicked => { root.clicked(); } }
+    col := VerticalLayout {
+        padding: 10 * root.u;
+        padding-left: 12 * root.u;
+        padding-right: 12 * root.u;
+        spacing: 4 * root.u;
+        Text {
+            text: Store.corner-name;
+            color: Store.corner-failed ? Theme.bad : Theme.text;
+            font-size: 13 * root.u;
+            font-weight: 600;
+            wrap: word-wrap;
+            max-height: 2 * 13 * 1.4 * root.u;
+            overflow: elide;
+        }
+        Text { text: Store.corner-status; color: Theme.text-dim; font-size: 11 * root.u; overflow: elide; }
+        if !Store.corner-failed : ProgressBar { value: max(0, Store.corner-progress); height: 4 * root.u; }
+    }
+}
+

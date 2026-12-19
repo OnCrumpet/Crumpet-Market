@@ -380,6 +380,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         watching_downloads: std::sync::atomic::AtomicBool::new(false),
         program_confirmed: Mutex::new(None),
         ended: Mutex::new(std::collections::VecDeque::new()),
+        corner_failed: Mutex::new(None),
         leftovers: Mutex::new(Vec::new()),
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),

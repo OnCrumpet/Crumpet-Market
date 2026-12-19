@@ -1259,6 +1259,15 @@ export global Store {
     // The first of them is an install, which can be stopped.
     in property <bool> activity-install;
     callback clear-activity();
+    // The corner of every page: the app being installed (or the first waiting its
+    // turn), or else the one whose install failed while its page was not open, until
+    // that page is opened. `corner-id` is "" for nothing. `corner-progress` is below
+    // 0 where it is not known.
+    in property <string> corner-id;
+    in property <string> corner-name;
+    in property <string> corner-status;
+    in property <float> corner-progress;
+    in property <bool> corner-failed;
     // The person's apps and favourites as a file to carry to another device, and
     // such a file brought in here. Both in the downloads folder.
     // What the store's own things take on the device, once asked for: each kind
