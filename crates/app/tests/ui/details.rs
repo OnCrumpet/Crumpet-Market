@@ -316,8 +316,8 @@ fn a_failed_install_says_a_short_line_and_keeps_the_reason_for_whoever_asks() {
 
 /// An install that fails while its page is not open (here: "Install them all") is
 /// said in a short message with "Show", which opens the page; the page then says
-/// why, as it would have. On a TV the message has no button: the page is opened
-/// from the app's card.
+/// why, as it would have. On a TV the message has no button: the corner card, one
+/// press right of This TV, opens it.
 #[test]
 #[cfg(unix)]
 fn an_install_that_failed_elsewhere_is_one_press_from_its_page() {
@@ -336,10 +336,15 @@ fn an_install_that_failed_elsewhere_is_one_press_from_its_page() {
         assert!(s.store().get_toast_is_error());
         assert_eq!(s.store().get_toast_opens(), "flathub:io.quillpad.Quillpad", "{shell:?}");
         assert!(!s.store().get_details_open());
+        // And in the corner of every page (the desk's sidebar), until its page is seen:
+        // the way to it on a TV, where the message has no button.
+        let corner = "Quillpad could not be installed. Open its page to see why.";
+        assert!(s.store().get_corner_failed() && s.has(corner), "{shell:?}");
         match shell {
-            Shell::Tv => s.app.open(&s.ui, "flathub:io.quillpad.Quillpad"),
+            Shell::Tv => s.click(corner),
             _ => s.click("Show what happened"),
         }
+        assert!(!s.has(corner) && s.store().get_corner_id().is_empty(), "{shell:?}: seen, so gone");
         assert!(s.store().get_details_open(), "{shell:?}");
         assert_eq!(s.store().get_app().id, "flathub:io.quillpad.Quillpad");
         if shell != Shell::Tv {

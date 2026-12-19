@@ -2,7 +2,7 @@
 // install button on the best option. Built for touch.
 import { Theme } from "theme.slint";
 import { Store } from "types.slint";
-import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, LimitBanner } from "widgets.slint";
+import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
 import { ActivityStrip, OnePick, AppRow, RowPanel, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -526,6 +526,14 @@ export component MobileShell inherits Rectangle {
                 }
             }
         }
+    }
+    // What is being installed, or failed to install away from its page: in the corner
+    // of every page but its own, one press from it.
+    // (Home has a strip of its own for what is under way at its top.)
+    if Store.corner-id != "" && !(Store.details-open && Store.app.id == Store.corner-id) && !(Store.page == 0 && !Store.details-open && !Store.corner-failed) : InstallCorner {
+        x: parent.width - self.width - 12px;
+        y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom;
+        clicked => { Store.open(Store.corner-id); }
     }
     Toast { bottom: Store.details-open ? 24px + root.inset-bottom : 84px + root.inset-bottom; }
 }

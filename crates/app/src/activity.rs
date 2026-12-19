@@ -18,6 +18,14 @@ pub(crate) struct Ended {
     pub failed: bool,
 }
 
+/// What happened to an install, told in one place ([`App::install_event`]): the
+/// Activity list, the corner of every page and, later, the sound that goes with it
+/// all hear of it from there.
+pub(crate) enum InstallEvent<'a> {
+    Started,
+    Ended { said: &'a str, failed: bool },
+}
+
 /// How many endings are kept: the last few of this sitting.
 const KEPT: usize = 8;
 
@@ -35,10 +43,44 @@ pub(crate) fn tick(ui: &AppWindow) {
     if store.get_install_step().is_empty() && progress > 0.01 {
         row.status = l(format!("Downloading…  {}%", (progress * 100.0).round() as u32));
     }
+    // And the corner, which shows the same install.
+    if store.get_corner_id() == row.id && !store.get_corner_failed() {
+        store.set_corner_progress(row.progress);
+        store.set_corner_status(row.status.clone());
+    }
     rows.set_row_data(0, row);
 }
 
 impl App {
+    /// An install started or ended. Everything that tells the person of it hears it
+    /// here: the Activity list, and the corner of every page, which keeps a failure
+    /// that happened away from its page until that page is opened. [A sound for an
+    /// install's end is to be played from here too; there is none yet.]
+    pub(crate) fn install_event(&self, ui: &AppWindow, id: &str, name: &str, event: InstallEvent) {
+        let store = ui.global::<Store>();
+        let on_page = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(id);
+        match event {
+            InstallEvent::Started => {
+                let _ = self.corner_failed.lock().unwrap().take_if(|(failed, _, _)| failed.eq_ignore_ascii_case(id));
+            }
+            InstallEvent::Ended { said, failed } => {
+                self.note_ended(id, name, said, failed);
+                if failed && !on_page {
+                    *self.corner_failed.lock().unwrap() = Some((id.to_string(), name.to_string(), said.to_string()));
+                }
+            }
+        }
+        self.show_activity(ui);
+    }
+
+    /// The page of an app is open: a failure the corner kept for it has been seen.
+    pub(crate) fn corner_seen(&self, ui: &AppWindow, id: &str) {
+        let seen = self.corner_failed.lock().unwrap().take_if(|(failed, _, _)| failed.eq_ignore_ascii_case(id));
+        if seen.is_some() {
+            self.show_activity(ui);
+        }
+    }
+
     /// Keep how an install ended, newest first, for the Activity list.
     pub(crate) fn note_ended(&self, id: &str, name: &str, said: &str, failed: bool) {
         let mut ended = self.ended.lock().unwrap();
@@ -174,6 +216,30 @@ impl App {
                 sharing: 0,
                 place: Default::default(),
             });
+        }
+        // The corner of every page: the first app under way, or else the install that
+        // failed while its page was not open. (The system's update has its own card.)
+        let first = rows.iter().take(under_way as usize).find(|row| row.kind == 0);
+        let failed = self.corner_failed.lock().unwrap().clone();
+        match (first, failed) {
+            (Some(row), _) => {
+                store.set_corner_id(row.id.clone());
+                store.set_corner_name(row.name.clone());
+                store.set_corner_status(row.status.clone());
+                store.set_corner_progress(row.progress);
+                store.set_corner_failed(false);
+            }
+            (None, Some((id, _, said))) => {
+                store.set_corner_id(id.as_str().into());
+                store.set_corner_name(l(said.as_str()));
+                store.set_corner_status(l("Open its page to see why."));
+                store.set_corner_progress(-1.0);
+                store.set_corner_failed(true);
+            }
+            (None, None) => {
+                store.set_corner_id(Default::default());
+                store.set_corner_failed(false);
+            }
         }
         store.set_activity_install(self.installing.lock().unwrap().is_some());
         store.set_activity_running(under_way);

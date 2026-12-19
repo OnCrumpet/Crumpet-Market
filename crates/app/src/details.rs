@@ -419,6 +419,8 @@ impl App {
         // the person had gone elsewhere): the page says so now, as it would have,
         // with the button that would put it right. "Show" on the message leads here.
         let failed = self.failed_away.lock().unwrap().get(&id.to_lowercase()).cloned().filter(|_| state == 0);
+        // (Seen here, so no longer kept in the corner of every page.)
+        self.corner_seen(ui, id);
         let state = if failed.is_some() { 3 } else { state };
         store.set_install_state(state);
         match failed {

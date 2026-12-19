@@ -1,6 +1,7 @@
 //! Downloading and installing: the button, the queue, what an app needs first, and
 //! reporting how it went.
 
+use crate::activity::InstallEvent;
 use crate::cards::HIDDEN_BASE;
 use crate::gate::Guarded;
 use crate::options::Picked;
@@ -474,6 +475,7 @@ impl App {
         store.set_install_progress(0.0);
         store.set_install_live(SharedString::new());
         *self.installing.lock().unwrap() = Some((details.summary.id.to_string(), asked_name.clone()));
+        self.install_event(ui, &details.summary.id.to_string(), &asked_name, InstallEvent::Started);
         let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
         *self.cancel_install.lock().unwrap() = cancel.clone();
         // A package manager at work (a package, or a package file handed to it) is
@@ -797,7 +799,8 @@ impl App {
                         app.watch_steam_starting(ui, Some((whose.0.clone(), whose.1.clone(), outcome.message.clone())));
                     }
                     Ok(outcome) => {
-                        app.note_ended(&whose.0, &whose.1, &outcome.message, false);
+                        let event = InstallEvent::Ended { said: &outcome.message, failed: false };
+                        app.install_event(ui, &whose.0, &whose.1, event);
                         // The browser chosen for web apps, now here: they open in it.
                         #[cfg(not(target_os = "android"))]
                         app.browser_installed(&whose.0);
@@ -805,7 +808,10 @@ impl App {
                     Err(crumpet_fetch::Error::Cancelled) => {}
                     // (The line Fetch tells, about this app by name: the list has no
                     // room for more, and its page has the rest.)
-                    Err(e) => app.note_ended(&whose.0, &whose.1, &e.told(&whose.1).summary, true),
+                    Err(e) => {
+                        let said = e.told(&whose.1).summary;
+                        app.install_event(ui, &whose.0, &whose.1, InstallEvent::Ended { said: &said, failed: true });
+                    }
                 }
                 // Said in the Activity list at once, whichever way the rest of this
                 // goes: a hand-over to another store ends here with nothing more to
@@ -1303,7 +1309,7 @@ impl App {
                 match &then {
                     // What Steam does now, where the install would have said it.
                     Some((id, name, said)) => {
-                        app.note_ended(id, name, said, false);
+                        app.install_event(&ui, id, name, InstallEvent::Ended { said, failed: false });
                         let store = ui.global::<Store>();
                         if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
                             store.set_install_state(2);

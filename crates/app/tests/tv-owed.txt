@@ -89,6 +89,11 @@ price-ask-key = the same: the TV lists the prices it has, among the facts beside
 activity-listed = a TV's Library has no Activity box beside the system's row: the update is said once there already
 system-restart-later = "Restart now" is one button on the system's row, which the remote passes by: there is nothing to put off
 
+corner-name = drawn by the shared InstallCorner (widgets.slint), which the TV puts in the corner of the screen as the top bar's last entry, one Right past This TV
+corner-status = (as corner-name)
+corner-progress = (as corner-name)
+corner-failed = (as corner-name)
+
 # ---- said another way on a TV, though the TV layout uses the same names ----
 # install-problem: a TV has no "More info" beside a failed install. The line is under
 #   the buttons, the main button itself takes what would put it right ("Update
