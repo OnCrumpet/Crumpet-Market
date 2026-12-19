@@ -210,3 +210,45 @@ fn a_page_with_only_a_flatpak_offers_to_set_up_flatpak() {
     assert!(glance.contains(&("Needs Flatpak".to_string(), "This sets it up first".to_string())), "{glance:?}");
     assert!(!glance.iter().any(|(title, _)| title == "Not available here"), "{glance:?}");
 }
+
+/// Stock Fedora ships Flathub turned off: its apps are not offered (they could not
+/// be installed), and Settings offers to turn it on, with the system's password.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_turned_off_flathub_is_not_offered_and_can_be_turned_on() {
+    use std::os::unix::fs::PermissionsExt;
+    init_backend();
+    let dirs = dirs_in(&temp_root());
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+    std::fs::write(dirs.config.join("market").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#).unwrap();
+    let repo = dirs.flatpak_roots[0].join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    std::fs::write(
+        repo.join("config"),
+        "[remote \"fedora\"]\nurl=oci+https://registry.fedoraproject.org\n\n[remote \"flathub\"]\nurl=https://dl.flathub.org/repo/\nxa.disable=true\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(dirs.elevate.parent().unwrap()).unwrap();
+    let log = dirs.elevate.with_extension("log");
+    std::fs::write(&dirs.elevate, format!("#!/bin/sh\necho \"$@\" >> '{}'\n", log.display())).unwrap();
+    std::fs::set_permissions(&dirs.elevate, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let options = Options {
+        demo: true,
+        inline: true,
+        platform: Some(Platform::preset("linux-x64-fedora").unwrap()),
+        shell: Some(Shell::Desktop),
+        dirs: Some(dirs.clone()),
+        ..Default::default()
+    };
+    let (ui, app) = build(&options).unwrap();
+    let store = ui.global::<Store>();
+    assert!(store.get_can_turn_on_flathub(), "offered");
+    app.search(&ui, "notes");
+    assert!(!store.get_results().iter().any(|c| c.id.starts_with("flathub:")), "nothing from a Flathub that is off");
+    store.invoke_set_up("flathub".into());
+    let ran = std::fs::read_to_string(&log).unwrap_or_default();
+    assert!(
+        ran.contains("fedora-third-party enable") || ran.contains("flatpak remote-modify --enable flathub"),
+        "{ran:?}"
+    );
+}

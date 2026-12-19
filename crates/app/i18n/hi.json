@@ -3268,5 +3268,10 @@
  "This would add {} as a software source.": "यह {} को सॉफ़्टवेयर स्रोत के रूप में जोड़ेगा।",
  "{} would add {} as a software source.": "{} {} को सॉफ़्टवेयर स्रोत के रूप में जोड़ेगा।",
  "Connect this device to the internet, then try again. {} said: {}": "इस डिवाइस को इंटरनेट से जोड़ें, फिर दोबारा कोशिश करें। {} ने कहा: {}",
- "No internet connection.": "इंटरनेट कनेक्शन नहीं है।"
+ "No internet connection.": "इंटरनेट कनेक्शन नहीं है।",
+ "Turn on": "चालू करें",
+ "Turn on Flathub": "Flathub चालू करें",
+ "Turn on Flathub for more apps.": "और ऐप्स के लिए Flathub चालू करें।",
+ "Flathub is on. Its apps are searched now.": "Flathub चालू है। अब इसके ऐप्स खोजे जाते हैं।",
+ "Turning on Flathub…": "Flathub चालू किया जा रहा है…"
 }

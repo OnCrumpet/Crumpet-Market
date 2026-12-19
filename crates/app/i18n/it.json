@@ -3268,5 +3268,10 @@
  "This would add {} as a software source.": "Questo aggiungerebbe {} come fonte di software.",
  "{} would add {} as a software source.": "{} aggiungerebbe {} come fonte di software.",
  "Connect this device to the internet, then try again. {} said: {}": "Collega questo dispositivo a internet, poi riprova. {} ha detto: {}",
- "No internet connection.": "Nessuna connessione a internet."
+ "No internet connection.": "Nessuna connessione a internet.",
+ "Turn on": "Attiva",
+ "Turn on Flathub": "Attiva Flathub",
+ "Turn on Flathub for more apps.": "Attiva Flathub per avere più app.",
+ "Flathub is on. Its apps are searched now.": "Flathub è attivo. Ora si cercano anche le sue app.",
+ "Turning on Flathub…": "Attivazione di Flathub…"
 }

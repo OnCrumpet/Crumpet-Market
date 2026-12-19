@@ -278,6 +278,10 @@ impl App {
             let can = |helper| crumpet_fetch_install::needs::set_up_package(&platform, helper).is_some();
             store.set_can_set_up_flatpak(can(Helper::Flatpak));
             store.set_can_set_up_snapd(can(Helper::Snapd));
+            let flatpak = platform.linux.as_ref().is_some_and(|linux| linux.flatpak);
+            store.set_can_turn_on_flathub(
+                flatpak && crumpet_fetch::source::flathub::Flathub::turned_off(&self.dirs.flatpak_roots),
+            );
         }
         // Android's app repositories, where Android apps are installed.
         let android = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android;

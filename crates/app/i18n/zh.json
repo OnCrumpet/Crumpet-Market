@@ -3222,5 +3222,10 @@
  "This would add {} as a software source.": "这会把 {} 添加为软件源。",
  "{} would add {} as a software source.": "{} 会把 {} 添加为软件源。",
  "Connect this device to the internet, then try again. {} said: {}": "请将此设备连接到互联网，然后重试。{} 显示：{}",
- "No internet connection.": "没有互联网连接。"
+ "No internet connection.": "没有互联网连接。",
+ "Turn on": "开启",
+ "Turn on Flathub": "开启 Flathub",
+ "Turn on Flathub for more apps.": "开启 Flathub 以获取更多应用。",
+ "Flathub is on. Its apps are searched now.": "Flathub 已开启。现在也会搜索其中的应用。",
+ "Turning on Flathub…": "正在开启 Flathub…"
 }

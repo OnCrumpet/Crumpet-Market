@@ -4986,6 +4986,26 @@ msgctxt "TvShell"
 msgid "Try again"
 msgstr "Riprova"
 
+msgctxt "SettingsCards"
+msgid "Turn on"
+msgstr "Attiva"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub"
+msgstr "Attiva Flathub"
+
+msgctxt "TvShell"
+msgid "Turn on Flathub"
+msgstr "Attiva Flathub"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub for more apps."
+msgstr "Attiva Flathub per avere più app."
+
+msgctxt "TvShell"
+msgid "Turn on Flathub for more apps."
+msgstr "Attiva Flathub per avere più app."
+
 msgctxt "VideoControls"
 msgid "Turn the sound off"
 msgstr "Disattiva l'audio"

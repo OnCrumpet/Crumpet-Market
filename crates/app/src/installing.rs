@@ -1630,3 +1630,26 @@ impl App {
         self.install(ui, index);
     }
 }
+
+impl App {
+    /// Turn on Flathub where the system ships it turned off (stock Fedora), with the
+    /// system's password; then it is searched like any source (see
+    /// `install::turn_on_flathub`).
+    pub(crate) fn turn_on_flathub(self: &Arc<Self>, ui: &AppWindow) {
+        self.toast(ui, "Turning on Flathub…", false);
+        self.job(
+            |app| crumpet_fetch_install::install::turn_on_flathub(&app.dirs),
+            |app, ui, done| {
+                if let Err(e) = done {
+                    return app.toast(ui, &e.told("Flathub").summary, true); // (not shown)
+                }
+                app.rebuild_catalog();
+                app.collections.lock().unwrap().clear();
+                app.load_collections(ui);
+                app.refresh_settings(ui);
+                app.refresh(ui);
+                app.toast(ui, "Flathub is on. Its apps are searched now.", false);
+            },
+        );
+    }
+}

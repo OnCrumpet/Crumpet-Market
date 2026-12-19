@@ -4989,6 +4989,26 @@ msgctxt "TvShell"
 msgid "Try again"
 msgstr "Повторить"
 
+msgctxt "SettingsCards"
+msgid "Turn on"
+msgstr "Включить"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub"
+msgstr "Включить Flathub"
+
+msgctxt "TvShell"
+msgid "Turn on Flathub"
+msgstr "Включить Flathub"
+
+msgctxt "SettingsCards"
+msgid "Turn on Flathub for more apps."
+msgstr "Включите Flathub, чтобы получить больше приложений."
+
+msgctxt "TvShell"
+msgid "Turn on Flathub for more apps."
+msgstr "Включите Flathub, чтобы получить больше приложений."
+
 msgctxt "VideoControls"
 msgid "Turn the sound off"
 msgstr "Выключить звук"

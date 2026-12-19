@@ -3314,5 +3314,10 @@
  "This would add {} as a software source.": "Это добавит {} как источник программ.",
  "{} would add {} as a software source.": "{} добавит {} как источник программ.",
  "Connect this device to the internet, then try again. {} said: {}": "Подключите это устройство к интернету и повторите попытку. {} сообщает: {}",
- "No internet connection.": "Нет подключения к интернету."
+ "No internet connection.": "Нет подключения к интернету.",
+ "Turn on": "Включить",
+ "Turn on Flathub": "Включить Flathub",
+ "Turn on Flathub for more apps.": "Включите Flathub, чтобы получить больше приложений.",
+ "Flathub is on. Its apps are searched now.": "Flathub включён. Теперь ищутся и его приложения.",
+ "Turning on Flathub…": "Включаем Flathub…"
 }

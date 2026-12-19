@@ -3452,5 +3452,10 @@
  "This would add {} as a software source.": "سيضيف هذا {} مصدرًا للبرامج.",
  "{} would add {} as a software source.": "سيضيف {} ‏{} مصدرًا للبرامج.",
  "Connect this device to the internet, then try again. {} said: {}": "صِل هذا الجهاز بالإنترنت، ثم حاول مرة أخرى. قال {}: {}",
- "No internet connection.": "لا يوجد اتصال بالإنترنت."
+ "No internet connection.": "لا يوجد اتصال بالإنترنت.",
+ "Turn on": "تشغيل",
+ "Turn on Flathub": "تشغيل Flathub",
+ "Turn on Flathub for more apps.": "شغّل Flathub لمزيد من التطبيقات.",
+ "Flathub is on. Its apps are searched now.": "Flathub يعمل. يُبحث في تطبيقاته الآن.",
+ "Turning on Flathub…": "جارٍ تشغيل Flathub…"
 }
