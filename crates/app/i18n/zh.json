@@ -419,7 +419,6 @@
  "Its owner has archived this project: it is no longer maintained.": "所有者已将此项目归档：不再维护。",
  "Its page in Steam": "它在 Steam 中的页面",
  "Its page on Steam's website": "它在 Steam 网站上的页面",
- "Its uploader marked it “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "上传者将其标记为“{}”。没有人核实过，上传者也可能无权分享。它由 Internet Archive 保存，而非 Crumpet Market。",
  "Jellyfin media client for Android TV and Fire TV.": "适用于 Android TV 和 Fire TV 的 Jellyfin 媒体客户端。",
  "Keep Crumpet Market in the system tray when its window is closed": "关闭窗口后让 Crumpet Market 留在系统托盘",
  "Keep this layout": "保留此布局",
@@ -580,7 +579,6 @@
  "Or sign in to Steam in a browser (Crumpet Browser)": "或在浏览器（Crumpet Browser）中登录 Steam",
  "Or type a folder's full path and press Enter": "或输入文件夹的完整路径并按 Enter",
  "Other devices": "其他设备",
- "Other people's uploads on the Internet Archive. Not checked by Crumpet Market.": "其他人上传到 Internet Archive 的内容。Crumpet Market 未作检查。",
  "Other ways to use {}": "使用 {} 的其他方式",
  "Owned": "已拥有",
  "PIN": "PIN",
@@ -589,7 +587,6 @@
  "Pacman packages need an Arch based system": "Pacman 软件包需要基于 Arch 的系统",
  "Paint and draw.": "绘画和涂鸦。",
  "Paramount, CBS and Nickelodeon by subscription.": "订阅观看 Paramount、CBS 和 Nickelodeon。",
- "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own.": "在搜索处粘贴磁力链接或种子文件地址，该种子就会有自己的页面。Crumpet Market 不自带任何种子网站：搜索只会找到开发者为自己软件发布的种子，以及你在这里添加的内容。在家庭模式下只会找到开发者自己发布的种子。",
  "Paste a new token to replace it": "粘贴新令牌以替换",
  "Paste a token": "粘贴令牌",
  "Performance figures": "性能数据",
@@ -3014,5 +3011,12 @@
  "What it costs at each store that sells it.": "它在每家出售它的商店的价格。",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "有了你自己的 IsThereAnyDeal 密钥（设置 › 账户），这里还会显示每家授权商店的价格和历史最低价。",
  "You saw": "你见过",
- "Your own keys for games": "你自己的游戏密钥"
+ "Your own keys for games": "你自己的游戏密钥",
+ "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.": "他人上传到 Internet Archive 的内容。Crumpet Market 不托管这些内容。",
+ "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive.": "Internet Archive 是一家非营利图书馆，Crumpet Market 只是显示它所收藏的内容。上传者自行选择给上传内容的标记，可能会标错，也可能滥用该服务。权利人应向 Internet Archive 提出下架请求。",
+ "Report to the Internet Archive": "向 Internet Archive 举报",
+ "Marked by the uploader as {}": "上传者标记为 {}",
+ "More info": "更多信息",
+ "Marked by the uploader as “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "上传者将其标记为“{}”。没有人核实过，上传者也可能无权分享。它由 Internet Archive 保存，而非 Crumpet Market。",
+ "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own.": "在搜索处粘贴磁力链接或种子文件地址，该种子就会有自己的页面。Crumpet Market 不自带任何种子网站：搜索只会找到开发者为自己软件发布的种子、Internet Archive 的种子（见下方，除非你关闭），以及你在这里添加的内容。在家庭模式下只会找到开发者自己发布的种子。"
 }

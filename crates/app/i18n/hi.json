@@ -420,7 +420,6 @@
  "Its owner has archived this project: it is no longer maintained.": "इसके मालिक ने यह प्रोजेक्ट आर्काइव कर दिया है: अब इसका रखरखाव नहीं होता।",
  "Its page in Steam": "Steam में इसका पेज",
  "Its page on Steam's website": "Steam की वेबसाइट पर इसका पेज",
- "Its uploader marked it “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "अपलोड करने वाले ने इसे “{}” चिह्नित किया है। किसी ने इसकी जाँच नहीं की है, और हो सकता है इसे साझा करना अपलोड करने वाले का अधिकार न हो। यह Internet Archive के पास है, Crumpet Market के पास नहीं।",
  "Jellyfin media client for Android TV and Fire TV.": "Android TV और Fire TV के लिए Jellyfin मीडिया क्लाइंट।",
  "Keep Crumpet Market in the system tray when its window is closed": "विंडो बंद होने पर Crumpet Market को सिस्टम ट्रे में रखें",
  "Keep this layout": "यही लेआउट रखें",
@@ -582,7 +581,6 @@
  "Or sign in to Steam in a browser (Crumpet Browser)": "या ब्राउज़र (Crumpet Browser) में Steam में साइन इन करें",
  "Or type a folder's full path and press Enter": "या फ़ोल्डर का पूरा पाथ लिखें और Enter दबाएँ",
  "Other devices": "दूसरे डिवाइस",
- "Other people's uploads on the Internet Archive. Not checked by Crumpet Market.": "Internet Archive पर दूसरे लोगों के अपलोड। Crumpet Market ने इन्हें जाँचा नहीं है।",
  "Other ways to use {}": "{} इस्तेमाल करने के अन्य तरीके",
  "Owned": "आपके पास है",
  "PIN": "PIN",
@@ -591,7 +589,6 @@
  "Pacman packages need an Arch based system": "Pacman पैकेज के लिए Arch आधारित सिस्टम चाहिए",
  "Paint and draw.": "पेंट और ड्रॉ करें।",
  "Paramount, CBS and Nickelodeon by subscription.": "सदस्यता पर Paramount, CBS और Nickelodeon।",
- "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own.": "जहाँ आप खोजते हैं वहाँ मैग्नेट लिंक या टोरेंट फ़ाइल का पता चिपकाएँ, और उस टोरेंट का अपना पेज बन जाता है। Crumpet Market में अपनी कोई टोरेंट साइट नहीं है: खोज में केवल वे टोरेंट मिलते हैं जो निर्माता अपने सॉफ़्टवेयर के लिए प्रकाशित करते हैं और जो आप यहाँ जोड़ते हैं। फ़ैमिली मोड में केवल निर्माताओं के अपने टोरेंट मिलते हैं।",
  "Paste a new token to replace it": "बदलने के लिए नया टोकन पेस्ट करें",
  "Paste a token": "टोकन पेस्ट करें",
  "Performance figures": "प्रदर्शन के आँकड़े",
@@ -3060,5 +3057,12 @@
  "What it costs at each store that sells it.": "इसे बेचने वाले हर स्टोर पर इसकी कीमत।",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "सेटिंग्स › खाते में अपनी IsThereAnyDeal कुंजी देने पर, हर अधिकृत स्टोर की कीमत और अब तक की सबसे कम कीमत भी यहाँ दिखती है।",
  "You saw": "आपने देखा",
- "Your own keys for games": "गेम के लिए आपकी अपनी कुंजियाँ"
+ "Your own keys for games": "गेम के लिए आपकी अपनी कुंजियाँ",
+ "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.": "Internet Archive पर किसी और के अपलोड। Crumpet Market इन्हें होस्ट नहीं करता।",
+ "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive.": "Internet Archive एक गैर-लाभकारी पुस्तकालय है, और Crumpet Market बस वही दिखाता है जो उसके पास है। अपलोड करने वाले खुद तय करते हैं कि अपलोड पर क्या चिह्न लगाएँ, और वे गलती कर सकते हैं या सेवा का दुरुपयोग कर सकते हैं। अधिकार धारक हटाने का अनुरोध Internet Archive के पास दर्ज करते हैं।",
+ "Report to the Internet Archive": "Internet Archive को रिपोर्ट करें",
+ "Marked by the uploader as {}": "अपलोड करने वाले ने {} चिह्नित किया",
+ "More info": "और जानकारी",
+ "Marked by the uploader as “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "अपलोड करने वाले ने इसे “{}” चिह्नित किया है। किसी ने इसकी जाँच नहीं की है, और हो सकता है इसे साझा करना अपलोड करने वाले का अधिकार न हो। यह Internet Archive के पास है, Crumpet Market के पास नहीं।",
+ "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own.": "जहाँ आप खोजते हैं वहाँ मैग्नेट लिंक या टोरेंट फ़ाइल का पता चिपकाएँ, और उस टोरेंट का अपना पेज बन जाता है। Crumpet Market में अपनी कोई टोरेंट साइट नहीं है: खोज में केवल वे टोरेंट मिलते हैं जो निर्माता अपने सॉफ़्टवेयर के लिए प्रकाशित करते हैं, Internet Archive के टोरेंट (नीचे, जब तक आप बंद न करें) और जो आप यहाँ जोड़ते हैं। फ़ैमिली मोड में केवल निर्माताओं के अपने टोरेंट मिलते हैं।"
 }

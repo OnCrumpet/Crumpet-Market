@@ -2251,6 +2251,14 @@ msgid "More about {}"
 msgstr "关于 {} 的更多内容"
 
 msgctxt "TvShell"
+msgid "More info"
+msgstr "更多信息"
+
+msgctxt "UploadsNotice"
+msgid "More info"
+msgstr "更多信息"
+
+msgctxt "TvShell"
 msgid "More like this"
 msgstr "更多类似的"
 
@@ -2802,10 +2810,6 @@ msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "其他设备"
 
-msgctxt "SettingsWords"
-msgid "Other people's uploads on the Internet Archive. Not checked by Crumpet Market."
-msgstr "其他人上传到 Internet Archive 的内容。Crumpet Market 未作检查。"
-
 msgctxt "FactsPanel"
 msgid "Other places know more than one thing by this name."
 msgstr "其他网站上有不止一个同名的东西。"
@@ -2887,8 +2891,8 @@ msgid "Paste a key"
 msgstr "粘贴密钥"
 
 msgctxt "SettingsWords"
-msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own."
-msgstr "在搜索处粘贴磁力链接或种子文件地址，该种子就会有自己的页面。Crumpet Market 不自带任何种子网站：搜索只会找到开发者为自己软件发布的种子，以及你在这里添加的内容。在家庭模式下只会找到开发者自己发布的种子。"
+msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
+msgstr "在搜索处粘贴磁力链接或种子文件地址，该种子就会有自己的页面。Crumpet Market 不自带任何种子网站：搜索只会找到开发者为自己软件发布的种子、Internet Archive 的种子（见下方，除非你关闭），以及你在这里添加的内容。在家庭模式下只会找到开发者自己发布的种子。"
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"
@@ -3417,6 +3421,14 @@ msgstr "修复"
 msgctxt "TvShell"
 msgid "Repair"
 msgstr "修复"
+
+msgctxt "TvShell"
+msgid "Report to the Internet Archive"
+msgstr "向 Internet Archive 举报"
+
+msgctxt "UploadsNotice"
+msgid "Report to the Internet Archive"
+msgstr "向 Internet Archive 举报"
 
 msgctxt "SystemBody"
 msgid "Restart now"
@@ -3982,6 +3994,14 @@ msgctxt "Clamped"
 msgid "Show less"
 msgstr "收起"
 
+msgctxt "TvShell"
+msgid "Show less"
+msgstr "收起"
+
+msgctxt "UploadsNotice"
+msgid "Show less"
+msgstr "收起"
+
 msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "收起 {}"
@@ -4263,6 +4283,18 @@ msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "有些游戏、应用和网站面向成人。它们会被单独存放：搜索时自成一栏，每一项在你选中前都保持遮盖，打开前还会请你确认已成年。"
 
+msgctxt "SettingsWords"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "他人上传到 Internet Archive 的内容。Crumpet Market 不托管这些内容。"
+
+msgctxt "TvShell"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "他人上传到 Internet Archive 的内容。Crumpet Market 不托管这些内容。"
+
+msgctxt "UploadsNotice"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "他人上传到 Internet Archive 的内容。Crumpet Market 不托管这些内容。"
+
 msgctxt "ResultOrder"
 msgid "Sort by"
 msgstr "排序方式"
@@ -4518,6 +4550,14 @@ msgstr "告诉 GOG 你玩了多久"
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "密码不正确。请重试。"
+
+msgctxt "TvShell"
+msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
+msgstr "Internet Archive 是一家非营利图书馆，Crumpet Market 只是显示它所收藏的内容。上传者自行选择给上传内容的标记，可能会标错，也可能滥用该服务。权利人应向 Internet Archive 提出下架请求。"
+
+msgctxt "UploadsNotice"
+msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
+msgstr "Internet Archive 是一家非营利图书馆，Crumpet Market 只是显示它所收藏的内容。上传者自行选择给上传内容的标记，可能会标错，也可能滥用该服务。权利人应向 Internet Archive 提出下架请求。"
 
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."

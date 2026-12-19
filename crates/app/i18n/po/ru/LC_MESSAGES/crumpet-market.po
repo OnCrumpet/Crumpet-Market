@@ -2255,6 +2255,14 @@ msgid "More about {}"
 msgstr "Подробнее о {}"
 
 msgctxt "TvShell"
+msgid "More info"
+msgstr "Подробнее"
+
+msgctxt "UploadsNotice"
+msgid "More info"
+msgstr "Подробнее"
+
+msgctxt "TvShell"
 msgid "More like this"
 msgstr "Похожие"
 
@@ -2806,10 +2814,6 @@ msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "Другие устройства"
 
-msgctxt "SettingsWords"
-msgid "Other people's uploads on the Internet Archive. Not checked by Crumpet Market."
-msgstr "То, что другие люди загрузили в Internet Archive. Crumpet Market это не проверял."
-
 msgctxt "FactsPanel"
 msgid "Other places know more than one thing by this name."
 msgstr "Другие сайты знают под этим названием больше одного."
@@ -2891,8 +2895,8 @@ msgid "Paste a key"
 msgstr "Вставьте ключ"
 
 msgctxt "SettingsWords"
-msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own."
-msgstr "Вставьте magnet-ссылку или адрес торрент-файла в поле поиска, и у торрента будет своя страница. Своих торрент-сайтов в Crumpet Market нет: поиск находит торренты, которые авторы публикуют для своих программ и то, что вы добавите здесь. В семейном режиме он находит только торренты авторов."
+msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
+msgstr "Вставьте magnet-ссылку или адрес торрент-файла в поле поиска, и у торрента будет своя страница. Своих торрент-сайтов в Crumpet Market нет: поиск находит торренты, которые авторы публикуют для своих программ, торренты Internet Archive (ниже, пока вы их не отключите) и то, что вы добавите здесь. В семейном режиме он находит только торренты авторов."
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"
@@ -3421,6 +3425,14 @@ msgstr "Исправить"
 msgctxt "TvShell"
 msgid "Repair"
 msgstr "Исправить"
+
+msgctxt "TvShell"
+msgid "Report to the Internet Archive"
+msgstr "Сообщить в Internet Archive"
+
+msgctxt "UploadsNotice"
+msgid "Report to the Internet Archive"
+msgstr "Сообщить в Internet Archive"
 
 msgctxt "SystemBody"
 msgid "Restart now"
@@ -3986,6 +3998,14 @@ msgctxt "Clamped"
 msgid "Show less"
 msgstr "Свернуть"
 
+msgctxt "TvShell"
+msgid "Show less"
+msgstr "Свернуть"
+
+msgctxt "UploadsNotice"
+msgid "Show less"
+msgstr "Свернуть"
+
 msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "Свернуть: {}"
@@ -4269,6 +4289,18 @@ msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "Некоторые игры, приложения и сайты предназначены для взрослых. Они показываются отдельно: в поиске у них свой раздел, каждый результат скрыт, пока вы его не выберете, а перед открытием вас попросят подтвердить, что вы взрослый."
 
+msgctxt "SettingsWords"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "Загрузки других людей в Internet Archive. Crumpet Market их не размещает."
+
+msgctxt "TvShell"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "Загрузки других людей в Internet Archive. Crumpet Market их не размещает."
+
+msgctxt "UploadsNotice"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "Загрузки других людей в Internet Archive. Crumpet Market их не размещает."
+
 msgctxt "ResultOrder"
 msgid "Sort by"
 msgstr "Сортировка"
@@ -4524,6 +4556,14 @@ msgstr "Сообщать GOG, сколько вы играете"
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "Неверный пароль. Попробуйте ещё раз."
+
+msgctxt "TvShell"
+msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
+msgstr "Internet Archive — некоммерческая библиотека, а Crumpet Market только показывает то, что в ней хранится. Пометку выбирает тот, кто загрузил файл, и он может ошибиться или злоупотребить сервисом. Правообладатели подают запросы на удаление в Internet Archive."
+
+msgctxt "UploadsNotice"
+msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
+msgstr "Internet Archive — некоммерческая библиотека, а Crumpet Market только показывает то, что в ней хранится. Пометку выбирает тот, кто загрузил файл, и он может ошибиться или злоупотребить сервисом. Правообладатели подают запросы на удаление в Internet Archive."
 
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."

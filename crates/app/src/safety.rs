@@ -591,6 +591,7 @@ impl App {
                 }
                 false => {
                     store.set_torrent_choices(ModelRc::default());
+                    store.set_torrent_uploads(false);
                     store.set_on_torrent(false);
                 }
             }
@@ -828,6 +829,7 @@ impl App {
             all.push(tab);
         } else {
             store.set_torrent_choices(ModelRc::default());
+            store.set_torrent_uploads(false);
             store.set_on_torrent(false);
         }
         store.set_source_pick(all.iter().any(|tab| tab.on && tab.why_mark == 1));
@@ -966,6 +968,8 @@ impl App {
                     .as_ref()
                     .map(|t| t.rights.clone())
                     .filter(|rights| !rights.is_empty() && rights != crumpet_fetch::archive::UNSTATED)
+                    // The uploader's word, never passed on as a licence.
+                    .map(|rights| crate::i18n::tr("Marked by the uploader as {}").replacen("{}", &rights, 1))
                     .unwrap_or_default();
                 // Its plugin's own icon, where the person put one beside it (as
                 // qBittorrent's plugins come with); no site is asked for one.
@@ -1009,6 +1013,9 @@ impl App {
                 Listed { fit, seeds, size, published, version: release.version, choice }
             })
             .collect();
+        // Somebody's upload to the Internet Archive among them, listed or not (see
+        // `TorrentChoice::origin_kind`: 2 is the Archive's, and never a maker's own).
+        let uploads = all.iter().any(|listed| listed.choice.origin_kind == 2);
         let here_count = all.iter().filter(|listed| listed.fit > 0).count();
         let none_here = here_count == 0 && !all.is_empty();
         let mut shown: Vec<Listed> =
@@ -1027,6 +1034,9 @@ impl App {
                 b.fit.cmp(&a.fit).then_with(|| newer(&a.version, &b.version)).then_with(|| b.seeds.cmp(&a.seeds))
             }),
         }
+        // A maker's own first, in every order: it is the maker's download, the rest
+        // anybody's.
+        shown.sort_by_key(|listed| listed.choice.official.is_empty());
         let mut choices: Vec<crate::TorrentChoice> = shown.into_iter().map(|listed| listed.choice).collect();
         // (Where the page is not on one: the one its tab opens on, the first listed.)
         if !choices.iter().any(|choice| choice.chosen) {
@@ -1040,6 +1050,8 @@ impl App {
         store.set_torrents_all(ids.len() as i32);
         store.set_torrents_none_here(none_here);
         store.set_on_torrent(here.starts_with("torrent:"));
+        store.set_torrent_uploads(uploads);
+        store.set_archive_report_link(crumpet_fetch::archive::COPYRIGHT_POLICY.into());
         store.set_torrent_choices(ModelRc::new(VecModel::from(choices.clone())));
         choices
     }

@@ -419,7 +419,6 @@
  "Its owner has archived this project: it is no longer maintained.": "所有者がこのプロジェクトをアーカイブしました。メンテナンスは終了しています。",
  "Its page in Steam": "Steam 内のページ",
  "Its page on Steam's website": "Steam ウェブサイトのページ",
- "Its uploader marked it “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "アップロードした人が「{}」と表示しています。誰も確認しておらず、その人に共有する権利がない場合もあります。保管しているのは Internet Archive で、Crumpet Market ではありません。",
  "Jellyfin media client for Android TV and Fire TV.": "Android TV と Fire TV 用の Jellyfin メディアクライアント。",
  "Keep Crumpet Market in the system tray when its window is closed": "ウィンドウを閉じても Crumpet Market をシステムトレイに残す",
  "Keep this layout": "このレイアウトのまま使う",
@@ -580,7 +579,6 @@
  "Or sign in to Steam in a browser (Crumpet Browser)": "またはブラウザー（Crumpet Browser）で Steam にサインイン",
  "Or type a folder's full path and press Enter": "またはフォルダーのフルパスを入力して Enter キーを押してください",
  "Other devices": "ほかのデバイス",
- "Other people's uploads on the Internet Archive. Not checked by Crumpet Market.": "Internet Archive に他の人がアップロードしたものです。Crumpet Market は確認していません。",
  "Other ways to use {}": "{} のほかの使い方",
  "Owned": "所有済み",
  "PIN": "PIN",
@@ -589,7 +587,6 @@
  "Pacman packages need an Arch based system": "pacman パッケージには Arch 系のシステムが必要です",
  "Paint and draw.": "絵を描く。",
  "Paramount, CBS and Nickelodeon by subscription.": "パラマウント、CBS、ニコロデオンをサブスクリプションで。",
- "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own.": "検索欄にマグネットリンクやトレントファイルのアドレスを貼り付けると、そのトレントに専用のページができます。Crumpet Market は独自のトレントサイトを持ちません。検索で見つかるのは、作者が自分のソフトウェア用に公開しているトレントと、ここで追加したものだけです。ファミリーモードでは作者自身のものだけになります。",
  "Paste a new token to replace it": "新しいトークンを貼り付けて置き換える",
  "Paste a token": "トークンを貼り付け",
  "Performance figures": "パフォーマンス表示",
@@ -3014,5 +3011,12 @@
  "What it costs at each store that sells it.": "販売している各ストアでの価格。",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "ご自身の IsThereAnyDeal のキーを「設定 › アカウント」で入れると、各正規ストアの価格とこれまでの最安値もここに表示されます。",
  "You saw": "あなたが見た価格",
- "Your own keys for games": "ゲーム用の自分のキー"
+ "Your own keys for games": "ゲーム用の自分のキー",
+ "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.": "Internet Archive への誰かのアップロードです。Crumpet Market はこれらをホストしていません。",
+ "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive.": "Internet Archive は非営利の図書館で、Crumpet Market はそこに保管されているものを表示するだけです。アップロードに付ける表示はアップロードした人が選ぶもので、間違えたりサービスを悪用したりすることがあります。権利者は Internet Archive に削除を申し立てます。",
+ "Report to the Internet Archive": "Internet Archive に報告",
+ "Marked by the uploader as {}": "アップロードした人の表示: {}",
+ "More info": "詳細を表示",
+ "Marked by the uploader as “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "アップロードした人が「{}」と表示しています。誰も確認しておらず、その人に共有する権利がない場合もあります。保管しているのは Internet Archive で、Crumpet Market ではありません。",
+ "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own.": "検索欄にマグネットリンクやトレントファイルのアドレスを貼り付けると、そのトレントに専用のページができます。Crumpet Market は独自のトレントサイトを持ちません。検索で見つかるのは、作者が自分のソフトウェア用に公開しているトレント、Internet Archive のもの（下記、オフにするまで）、ここで追加したものだけです。ファミリーモードでは作者自身のものだけになります。"
 }

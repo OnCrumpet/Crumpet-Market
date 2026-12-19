@@ -541,6 +541,12 @@ export component SettingsCards inherits Rectangle {
                     checked: Store.archive-unstated;
                     toggled(on) => { Store.set-archive-search(true, on); }
                 }
+                // Where a rights holder has something taken down: at the Archive, as
+                // Crumpet Market's page on copyright says.
+                HorizontalLayout {
+                    alignment: start;
+                    Button { text: @tr("Copyright and takedowns") + "  ↗"; primary: false; clicked => { Store.open-copyright(); } }
+                }
                 // The person's own Prowlarr or Jackett, searched as well.
                 Text { text: @tr("Prowlarr or Jackett"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; }
                 Text {

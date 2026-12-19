@@ -419,7 +419,6 @@
  "Its owner has archived this project: it is no longer maintained.": "소유자가 이 프로젝트를 보관 처리했습니다. 더 이상 관리되지 않습니다.",
  "Its page in Steam": "Steam 내 페이지",
  "Its page on Steam's website": "Steam 웹사이트 내 페이지",
- "Its uploader marked it “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "올린 사람이 “{}”(으)로 표시했습니다. 아무도 확인하지 않았으며, 올린 사람에게 공유할 권리가 없을 수도 있습니다. Crumpet Market이 아니라 Internet Archive가 보관합니다.",
  "Jellyfin media client for Android TV and Fire TV.": "Android TV와 Fire TV용 Jellyfin 미디어 클라이언트.",
  "Keep Crumpet Market in the system tray when its window is closed": "창을 닫아도 Crumpet Market를 시스템 트레이에 유지",
  "Keep this layout": "이 레이아웃 유지",
@@ -580,7 +579,6 @@
  "Or sign in to Steam in a browser (Crumpet Browser)": "또는 브라우저(Crumpet Browser)에서 Steam에 로그인",
  "Or type a folder's full path and press Enter": "또는 폴더의 전체 경로를 입력하고 Enter를 누르세요",
  "Other devices": "다른 기기",
- "Other people's uploads on the Internet Archive. Not checked by Crumpet Market.": "다른 사람들이 Internet Archive에 올린 것입니다. Crumpet Market이 확인하지 않았습니다.",
  "Other ways to use {}": "{}을(를) 사용하는 다른 방법",
  "Owned": "보유 중",
  "PIN": "PIN",
@@ -589,7 +587,6 @@
  "Pacman packages need an Arch based system": "Pacman 패키지에는 Arch 기반 시스템이 필요합니다",
  "Paint and draw.": "그림을 그리고 칠합니다.",
  "Paramount, CBS and Nickelodeon by subscription.": "Paramount, CBS, Nickelodeon 구독 서비스.",
- "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own.": "검색창에 마그넷 링크나 토렌트 파일 주소를 붙여 넣으면 그 토렌트의 페이지가 생깁니다. Crumpet Market에는 자체 토렌트 사이트가 없습니다. 검색으로 찾는 것은 제작자가 자기 소프트웨어용으로 공개한 토렌트와 여기서 추가한 것뿐입니다. 가족 모드에서는 제작자의 것만 찾습니다.",
  "Paste a new token to replace it": "바꾸려면 새 토큰을 붙여 넣으세요",
  "Paste a token": "토큰 붙여 넣기",
  "Performance figures": "성능 수치",
@@ -3014,5 +3011,12 @@
  "What it costs at each store that sells it.": "판매하는 각 스토어에서의 가격.",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "설정 › 계정에 자신의 IsThereAnyDeal 키를 넣으면 공식 판매처별 가격과 역대 최저가도 여기에 표시됩니다.",
  "You saw": "내가 본 가격",
- "Your own keys for games": "게임용 내 키"
+ "Your own keys for games": "게임용 내 키",
+ "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them.": "누군가 Internet Archive에 올린 것입니다. Crumpet Market는 이를 호스팅하지 않습니다.",
+ "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive.": "Internet Archive는 비영리 도서관이며, Crumpet Market는 그곳이 보관한 것을 보여 줄 뿐입니다. 올린 것에 붙는 표시는 올린 사람이 고르며, 잘못 표시하거나 서비스를 악용할 수도 있습니다. 권리자는 Internet Archive에 삭제를 요청합니다.",
+ "Report to the Internet Archive": "Internet Archive에 신고",
+ "Marked by the uploader as {}": "올린 사람의 표시: {}",
+ "More info": "자세히",
+ "Marked by the uploader as “{}”. Nobody has checked that, and it may not be the uploader's to share. It is held by the Internet Archive, not by Crumpet Market.": "올린 사람이 “{}”(으)로 표시했습니다. 아무도 확인하지 않았으며, 올린 사람에게 공유할 권리가 없을 수도 있습니다. Crumpet Market이 아니라 Internet Archive가 보관합니다.",
+ "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own.": "검색창에 마그넷 링크나 토렌트 파일 주소를 붙여 넣으면 그 토렌트의 페이지가 생깁니다. Crumpet Market에는 자체 토렌트 사이트가 없습니다. 검색으로 찾는 것은 제작자가 자기 소프트웨어용으로 공개한 토렌트, Internet Archive의 토렌트(아래, 끄기 전까지), 여기서 추가한 것뿐입니다. 가족 모드에서는 제작자의 것만 찾습니다."
 }

@@ -2253,6 +2253,14 @@ msgid "More about {}"
 msgstr "Altro su {}"
 
 msgctxt "TvShell"
+msgid "More info"
+msgstr "Più info"
+
+msgctxt "UploadsNotice"
+msgid "More info"
+msgstr "Più info"
+
+msgctxt "TvShell"
 msgid "More like this"
 msgstr "Altri simili"
 
@@ -2804,10 +2812,6 @@ msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "Altri dispositivi"
 
-msgctxt "SettingsWords"
-msgid "Other people's uploads on the Internet Archive. Not checked by Crumpet Market."
-msgstr "Ciò che altre persone hanno caricato sull'Internet Archive. Non verificato da Crumpet Market."
-
 msgctxt "FactsPanel"
 msgid "Other places know more than one thing by this name."
 msgstr "Altri siti conoscono più di una cosa con questo nome."
@@ -2889,8 +2893,8 @@ msgid "Paste a key"
 msgstr "Incolla una chiave"
 
 msgctxt "SettingsWords"
-msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, and what you add here. In Family mode it finds only the makers' own."
-msgstr "Incolla un link magnet, o l'indirizzo di un file torrent, dove cerchi, e il torrent ha una pagina tutta sua. Crumpet Market non include siti di torrent propri: una ricerca trova i torrent che gli autori pubblicano per il proprio software e ciò che aggiungi qui. In modalità famiglia trova solo quelli degli autori."
+msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
+msgstr "Incolla un link magnet, o l'indirizzo di un file torrent, dove cerchi, e il torrent ha una pagina tutta sua. Crumpet Market non include siti di torrent propri: una ricerca trova i torrent che gli autori pubblicano per il proprio software, quelli dell'Internet Archive (sotto, finché non lo disattivi) e ciò che aggiungi qui. In modalità famiglia trova solo quelli degli autori."
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"
@@ -3419,6 +3423,14 @@ msgstr "Ripara"
 msgctxt "TvShell"
 msgid "Repair"
 msgstr "Ripara"
+
+msgctxt "TvShell"
+msgid "Report to the Internet Archive"
+msgstr "Segnala all'Internet Archive"
+
+msgctxt "UploadsNotice"
+msgid "Report to the Internet Archive"
+msgstr "Segnala all'Internet Archive"
 
 msgctxt "SystemBody"
 msgid "Restart now"
@@ -3984,6 +3996,14 @@ msgctxt "Clamped"
 msgid "Show less"
 msgstr "Mostra meno"
 
+msgctxt "TvShell"
+msgid "Show less"
+msgstr "Mostra meno"
+
+msgctxt "UploadsNotice"
+msgid "Show less"
+msgstr "Mostra meno"
+
 msgctxt "Clamped"
 msgid "Show less of {}"
 msgstr "Mostra meno: {}"
@@ -4266,6 +4286,18 @@ msgctxt "SettingsWords"
 msgid "Some games, apps and websites are meant for adults. They are kept apart: in a search they have a section of their own, each one covered until you choose it, and you are asked to confirm you are an adult before one opens."
 msgstr "Alcuni giochi, app e siti web sono destinati agli adulti. Vengono tenuti separati: nelle ricerche hanno una sezione a parte, ciascuno oscurato finché non lo scegli, e prima di aprirne uno ti viene chiesto di confermare che sei maggiorenne."
 
+msgctxt "SettingsWords"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "Caricamenti di altre persone sull'Internet Archive. Crumpet Market non li ospita."
+
+msgctxt "TvShell"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "Caricamenti di altre persone sull'Internet Archive. Crumpet Market non li ospita."
+
+msgctxt "UploadsNotice"
+msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
+msgstr "Caricamenti di altre persone sull'Internet Archive. Crumpet Market non li ospita."
+
 msgctxt "ResultOrder"
 msgid "Sort by"
 msgstr "Ordina per"
@@ -4521,6 +4553,14 @@ msgstr "Comunicare a GOG quanto tempo giochi"
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "Password errata. Riprova."
+
+msgctxt "TvShell"
+msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
+msgstr "L'Internet Archive è una biblioteca senza scopo di lucro, e Crumpet Market mostra solo ciò che conserva. Chi carica sceglie il contrassegno da dare a un caricamento, e può sbagliare o fare un uso improprio del servizio. I titolari dei diritti chiedono la rimozione all'Internet Archive."
+
+msgctxt "UploadsNotice"
+msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
+msgstr "L'Internet Archive è una biblioteca senza scopo di lucro, e Crumpet Market mostra solo ciò che conserva. Chi carica sceglie il contrassegno da dare a un caricamento, e può sbagliare o fare un uso improprio del servizio. I titolari dei diritti chiedono la rimozione all'Internet Archive."
 
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
