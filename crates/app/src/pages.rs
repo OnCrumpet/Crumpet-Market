@@ -607,25 +607,13 @@ impl App {
         let cards: Vec<AppCard> = match filter {
             // Narrowed to one source, each entry is shown as that source has it.
             // (With no word of its other sources: the person asked for this one's.)
-            Some(kind) if kind != SourceKind::Torrent => results
+            Some(kind) => results
                 .iter()
                 .filter(|app| app.id.source == kind)
                 .map(|app| AppCard { more_sources: 0, more_hues: ModelRc::default(), ..matched(app, self.card(app)) })
                 .collect(),
-            // Among everything, a torrent is shown only where it is its maker's own
-            // (Debian's of Debian). What other people uploaded or shared is under
-            // the Torrents filter, for whoever asks for it there: one result for
-            // each thing, however many torrents there are of it.
-            narrowed => groups
+            None => groups
                 .iter()
-                .filter(|group| {
-                    let torrent = group.lead.id.source == SourceKind::Torrent;
-                    if narrowed.is_some() {
-                        torrent
-                    } else {
-                        !torrent || group.lead.verified
-                    }
-                })
                 .map(|group| {
                     let mut card = matched(&group.lead, self.card(&group.lead));
                     // "+N" counts its other sources, all its torrents as one (as its
