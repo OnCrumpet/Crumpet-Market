@@ -68,6 +68,47 @@ pub(crate) fn once_each(cards: Vec<AppCard>) -> Vec<AppCard> {
 }
 
 impl App {
+    /// Which of the sources `app` is known at its page would call Best here (see
+    /// `safety::best_here`): the one it is installed from, then one the person owns,
+    /// then what is made for this system over a Windows version, and so on. `None`
+    /// where that is `app` itself or nothing else is known. So that a card leads
+    /// with what its page leads with: a tile said "winget +1" for RetroArch, whose
+    /// page then picked Ubuntu's own package; Firefox from the snap was shown as
+    /// "Flathub · Installed".
+    pub(crate) fn best_known_source(&self, app: &AppSummary) -> Option<AppId> {
+        let own = app.id.to_string();
+        let members: Vec<AppId> = merge::sources_of(&own).iter().filter_map(|m| AppId::parse(&m.id)).collect();
+        if members.len() < 2 {
+            return None;
+        }
+        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        let unusable = self.unusable.lock().unwrap().clone();
+        let kept = self.source_facts.lock().unwrap().clone();
+        let lowest_price = self.state.lock().unwrap().settings.best_lowest_price;
+        let candidates: Vec<crumpet_fetch::safety::Candidate> = members
+            .iter()
+            .map(|id| {
+                let text = id.to_string();
+                let lower = text.to_lowercase();
+                crumpet_fetch::safety::Candidate {
+                    kind: Some(id.source),
+                    installed: self.state.lock().unwrap().installed(&text).is_some()
+                        || self.elsewhere.read().unwrap().ids.contains(&lower)
+                        || (lower == own.to_lowercase() && app.installed_version.is_some()),
+                    owned: self.owns(id),
+                    unusable: unusable.contains(&lower),
+                    through_proton: linux && id.source == SourceKind::Winget,
+                    picked: false,
+                    price: kept.get(&lower).map(|(price, _)| price.clone()).unwrap_or_default(),
+                    official: false,
+                }
+            })
+            .collect();
+        let (at, _) = crumpet_fetch::safety::best_here(&candidates, lowest_price)?;
+        let best = members.get(at)?;
+        (!best.to_string().eq_ignore_ascii_case(&own)).then(|| best.clone())
+    }
+
     /// Where what was found to be one app is kept between runs.
     fn known_sources_file(&self) -> std::path::PathBuf {
         self.dirs.cache.join("known-sources.json")

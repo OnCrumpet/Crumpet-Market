@@ -141,6 +141,29 @@ impl App {
         // Crumpet Market's own rows, before the sources' lists join them: what the pick of the
         // day is chosen from, so it is never simply what a store is selling this week.
         let own_rows = featured.clone();
+        // Each app of Crumpet Market's own rows from the source its page would lead
+        // with, where it is known at several. (A store's own lists stay that store's.)
+        for row in &mut featured {
+            for app in &mut row.apps {
+                // Installed from another source than the one the row names (Firefox from
+                // the snap, where the row has Flathub's): that copy, the one that is here.
+                let id = app.id.to_string();
+                let here_as = (self.state.lock().unwrap().installed(&id).is_none()
+                    && !self.elsewhere.read().unwrap().ids.contains(&id.to_ascii_lowercase()))
+                .then(|| self.same_app_here(&id, &app.name))
+                .flatten()
+                .and_then(|other| AppId::parse(&other));
+                if let Some(best) = here_as.or_else(|| self.best_known_source(app)) {
+                    let mut moved = app.clone();
+                    moved.id = best;
+                    moved.installed_version = None;
+                    moved.price = None;
+                    moved.discount = None;
+                    moved.popularity = None;
+                    *app = moved;
+                }
+            }
+        }
         // What a row above already shows is not shown again further down: the same
         // few well-known apps would otherwise fill the start of every list.
         // Nor is the same thing from another source: a game high on both Steam's and
@@ -511,12 +534,16 @@ impl App {
             price: app.price.clone().unwrap_or_default(),
             official: app.id.source == SourceKind::Torrent && app.verified,
         };
+        // And otherwise too: each result leads with the source its page calls Best
+        // here (Ubuntu's own RetroArch over winget's, run through Proton), so that the
+        // card and the page agree.
         let mut cheapest_first: std::collections::HashSet<String> = std::collections::HashSet::new();
-        if state.settings.best_lowest_price {
-            for group in groups.iter_mut().filter(|group| !group.others.is_empty()) {
-                let all: Vec<crumpet_fetch::safety::Candidate> = group.members().map(&candidate).collect();
-                if let Some((at, _)) = crumpet_fetch::safety::best_here(&all, true).filter(|(at, _)| *at > 0) {
-                    std::mem::swap(&mut group.lead, &mut group.others[at - 1]);
+        let lowest_price = state.settings.best_lowest_price;
+        for group in groups.iter_mut().filter(|group| !group.others.is_empty()) {
+            let all: Vec<crumpet_fetch::safety::Candidate> = group.members().map(&candidate).collect();
+            if let Some((at, _)) = crumpet_fetch::safety::best_here(&all, lowest_price).filter(|(at, _)| *at > 0) {
+                std::mem::swap(&mut group.lead, &mut group.others[at - 1]);
+                if lowest_price {
                     cheapest_first.insert(group.lead.id.to_string());
                 }
             }

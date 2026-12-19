@@ -823,6 +823,12 @@ impl App {
         ));
         store.set_is_website(details.summary.id.source == SourceKind::Web);
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
+        // By its name too, now that it is known: opened by its id alone (from a link,
+        // or a list whose card shows another source of it), the page had no name to
+        // find a copy installed another way by.
+        if !store.get_can_open() {
+            store.set_can_open(self.to_start(&details.summary.id.to_string(), &details.summary.name).is_some());
+        }
         // Whether the person owns a paid Steam game is known only through the sign-in
         // here: with Steam on the device and no sign-in, "See it in Steam · $8.99"
         // could be a game they have played for years. Said, with the way to sign in.
