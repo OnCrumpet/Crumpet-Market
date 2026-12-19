@@ -1087,7 +1087,9 @@ export component Marquee {
         : 0px;
     min-width: 0px;
     horizontal-stretch: 1;
-    preferred-height: root.whole ? label.preferred-height : probe.preferred-height;
+    // Shown whole (where nothing may move), at most two lines: a long name wrapped
+    // to three pushed the card's last line out over its edge on a TV.
+    preferred-height: root.whole ? min(label.preferred-height, 2 * probe.preferred-height) : probe.preferred-height;
     min-height: self.preferred-height;
     probe := Text { visible: false; text: root.text; font-size: root.font-size; font-weight: root.font-weight; }
     Rectangle {
@@ -1105,7 +1107,7 @@ export component Marquee {
         horizontal-alignment: root.moving ? left : root.horizontal-alignment;
         vertical-alignment: center;
         wrap: root.whole ? word-wrap : no-wrap;
-        overflow: root.moving || root.whole ? clip : elide;
+        overflow: root.moving ? clip : elide;
       }
       // (At rest it ends with "…" and has no fade.)
       if root.moving && root.offset > 1px : Rectangle {

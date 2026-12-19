@@ -155,9 +155,12 @@ fn the_tv_has_a_library_page_and_a_home_that_is_the_store() {
     assert_eq!(s.store().get_page(), 2);
     // One app has an update: "Update apps" is there for it, with nothing else waiting.
     assert!(s.has("Update apps") && s.has("Check again") && !s.has("Update all"));
+    // It opens on its rows, not on a button one OK would start an update with: Up
+    // reaches the buttons; from there Down goes to the device's own row, Down again
+    // to the apps, OK opens the first.
+    assert!(!s.tv_on("Update apps"));
+    s.press(Key::UpArrow);
     assert!(s.tv_on("Update apps"));
-    // The library's buttons have the focus; Down goes to the device's own row, Down
-    // again to the apps, OK opens the first.
     s.press(Key::DownArrow);
     s.press(Key::DownArrow);
     s.press(Key::Return);
@@ -1575,8 +1578,10 @@ fn the_tv_library_has_the_systems_buttons_and_the_apps_on_lines_of_their_own() {
     for button in ["Update system", "Update firmware", "Restart now", "Update all", "Check again"] {
         assert!(s.has(button), "{button}");
     }
-    // The system's line first, left to right; then the line under it; then the apps.
-    assert!(s.tv_on("Update system"));
+    // It opens on the apps, so that one OK never starts a system update; above them
+    // the system's line first, left to right; then the line under it.
+    assert!(!s.tv_on("Update system"), "not on the system's update");
+    s.tv_up_to("Update system");
     s.press(Key::RightArrow);
     assert!(s.tv_on("Update firmware"));
     s.press(Key::RightArrow);
@@ -1967,4 +1972,31 @@ fn a_tv_says_what_removing_a_package_takes_while_it_asks() {
     assert!(s.has("Press OK again to remove Lumen from this TV"));
     assert!(s.has(short));
     assert!(s.has("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."));
+}
+
+/// On a TV, a Flatpak installed from its page is removed from its Manage tab with
+/// the remote: OK asks, OK again has Flatpak uninstall it.
+#[test]
+#[cfg(unix)]
+fn a_tv_removes_a_flatpak_from_its_manage_tab_with_the_remote() {
+    let s = start("linux-tv", Shell::Tv);
+    let _log = fake_flatpak(&s);
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    s.activate("Manage");
+    // Down to the last of its rows, which is Remove.
+    for _ in 0..8 {
+        s.press(Key::DownArrow);
+    }
+    assert!(s.has("Remove"), "offered");
+    s.press(Key::Return);
+    assert!(s.has("Press OK again to remove Quillpad from this TV"), "asked first");
+    s.press(Key::Return);
+    let ran = s.web_opened.lock().unwrap().clone();
+    assert!(
+        ran.iter().any(|(_, args)| args == "uninstall --noninteractive --assumeyes io.quillpad.Quillpad"),
+        "Flatpak is asked to uninstall it: {ran:?}"
+    );
 }
