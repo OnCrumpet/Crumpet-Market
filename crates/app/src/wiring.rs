@@ -387,6 +387,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_accepted: Mutex::new(None),
         repository_offer: Mutex::new(None),
         repositories_unfolded: Mutex::default(),
+        proton: Mutex::default(),
         recipe_pieces: Mutex::new(None),
         restart_when_idle: std::sync::atomic::AtomicBool::new(false),
         torrents: own_torrent_client(pretend, &torrent_folders, torrent_share),
