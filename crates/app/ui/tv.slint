@@ -1254,12 +1254,13 @@ export component TvShell inherits Rectangle {
             root.zone = 0;
         }
     }
-    // Into the library: on its buttons, the system's first where it has any to
-    // press, so that the two lines are met in the order they are read.
+    // Into the library: on its first app, so that one OK never starts a system
+    // update ("Update system" had the remote as the library opened); Up reaches the
+    // buttons. With no apps, on its buttons, the system's first.
     function enter-library() {
         root.lib-act = 0;
         root.lib-line = root.lib-sys-n > 0 ? 0 : 1;
-        root.zone = root.lib-has-actions ? 2 : Store.tv-library-rows.length > 0 ? 0 : 1;
+        root.zone = Store.tv-library-rows.length > 0 ? 0 : root.lib-has-actions ? 2 : 1;
     }
     // OK on one of the library's buttons.
     function lib-press() {
@@ -4108,17 +4109,6 @@ export component TvShell inherits Rectangle {
                 current: root.on-system;
                 focused: root.zone == 1 && root.tab == 4 && !search.has-focus;
                 attention: Store.system-state == 3;
-            }
-        }
-
-        if root.corner-here : InstallCorner {
-            u: root.u * 0.9;
-            x: parent.width - self.width - margin;
-            y: parent.height - self.height - root.bottom;
-            focused: root.zone == 1 && root.tab == 9;
-            clicked => {
-                root.tab = 9;
-                root.activate-tab();
             }
         }
 
@@ -9024,6 +9014,19 @@ export component TvShell inherits Rectangle {
                     font-size: 12 * u;
                     wrap: word-wrap;
                 }
+            }
+        }
+
+        // The corner last of all, so that it is drawn over the page: drawn first,
+        // only its bar showed from under the rows of apps.
+        if root.corner-here : InstallCorner {
+            u: root.u * 0.9;
+            x: parent.width - self.width - margin;
+            y: parent.height - self.height - root.bottom;
+            focused: root.zone == 1 && root.tab == 9;
+            clicked => {
+                root.tab = 9;
+                root.activate-tab();
             }
         }
     }

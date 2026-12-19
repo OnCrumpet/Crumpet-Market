@@ -3295,5 +3295,7 @@
  "It runs outside the snap sandbox.": "Funziona fuori dalla sandbox di snap.",
  "Its package sets up {}, its maker's own, as a place this system installs and updates software from. Its page did not say so, so Crumpet Market asks first.": "Il suo pacchetto configura {}, quella del suo autore, come luogo da cui questo sistema installa e aggiorna software. La sua pagina non lo diceva, quindi Crumpet Market chiede prima.",
  "This would add {} as a software source.": "Questo aggiungerebbe {} come fonte di software.",
- "{} would add {} as a software source.": "{} aggiungerebbe {} come fonte di software."
+ "{} would add {} as a software source.": "{} aggiungerebbe {} come fonte di software.",
+ "Connect this device to the internet, then try again. {} said: {}": "Collega questo dispositivo a internet, poi riprova. {} ha detto: {}",
+ "No internet connection.": "Nessuna connessione a internet."
 }
