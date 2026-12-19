@@ -152,6 +152,9 @@ impl App {
         let store = ui.global::<Store>();
         let helper = store.get_helper_id().to_string();
         let page = store.get_app().id.to_string();
+        if helper == crate::pages::TURN_ON_FLATHUB {
+            return self.turn_on_flathub(ui);
+        }
         self.install_helper_for(ui, helper, page);
     }
 
@@ -1643,12 +1646,20 @@ impl App {
                 if let Err(e) = done {
                     return app.toast(ui, &e.told("Flathub").summary, true); // (not shown)
                 }
+                if let Some(linux) = app.platform.write().unwrap().linux.as_mut() {
+                    linux.flathub_off = false;
+                }
                 app.rebuild_catalog();
                 app.collections.lock().unwrap().clear();
                 app.load_collections(ui);
                 app.refresh_settings(ui);
                 app.refresh(ui);
                 app.toast(ui, "Flathub is on. Its apps are searched now.", false);
+                // The page that waited for it offers the app itself now.
+                let store = ui.global::<Store>();
+                if store.get_details_open() && store.get_app().id.starts_with("flathub:") {
+                    app.open_again(ui, &store.get_app().id);
+                }
             },
         );
     }

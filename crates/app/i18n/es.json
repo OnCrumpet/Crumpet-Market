@@ -3302,5 +3302,8 @@
  "Turn on Flathub": "Activar Flathub",
  "Turn on Flathub for more apps.": "Activa Flathub para tener más apps.",
  "Flathub is on. Its apps are searched now.": "Flathub está activado. Ahora se buscan sus apps.",
- "Turning on Flathub…": "Activando Flathub…"
+ "Turning on Flathub…": "Activando Flathub…",
+ "Turn on Flathub to get this.": "Activa Flathub para obtener esto.",
+ "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak lo descarga de Fedora Flatpaks y lo comprueba",
+ "From Fedora Flatpaks, which this system has on.": "De Fedora Flatpaks, que este sistema tiene activado."
 }

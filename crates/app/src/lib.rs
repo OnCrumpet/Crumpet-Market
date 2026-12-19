@@ -584,6 +584,9 @@ pub struct App {
     /// they were handed over (see `watch_steam_install`). And whether they are
     /// being watched.
     steam_coming: Mutex<Vec<installing::SteamComing>>,
+    /// Why the open page's app is not for this device, as Fetch said it (in English):
+    /// the main button may be the way out of it (see `compat::fix_for`).
+    page_reason: Mutex<Option<String>>,
     steam_watching: std::sync::atomic::AtomicBool,
     /// For the app on the page: what is true of its publisher and build now, and
     /// what of that is different from when the person last installed it (see

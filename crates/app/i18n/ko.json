@@ -3256,5 +3256,8 @@
  "Turn on Flathub": "Flathub 켜기",
  "Turn on Flathub for more apps.": "더 많은 앱을 보려면 Flathub를 켜세요.",
  "Flathub is on. Its apps are searched now.": "Flathub가 켜졌습니다. 이제 그 앱도 검색됩니다.",
- "Turning on Flathub…": "Flathub를 켜는 중…"
+ "Turning on Flathub…": "Flathub를 켜는 중…",
+ "Turn on Flathub to get this.": "이것을 받으려면 Flathub를 켜세요.",
+ "Flatpak downloads it from Fedora Flatpaks and checks it": "Flatpak이 Fedora Flatpaks에서 받아 확인합니다",
+ "From Fedora Flatpaks, which this system has on.": "이 시스템에서 켜져 있는 Fedora Flatpaks에서."
 }

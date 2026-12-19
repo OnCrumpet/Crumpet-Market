@@ -328,6 +328,7 @@ impl App {
         store.set_details_open(true);
         store.set_details_error(SharedString::new());
         store.set_unavailable(SharedString::new());
+        *self.page_reason.lock().unwrap() = None;
         store.set_warning(SharedString::new());
         store.set_notes(SharedString::new());
         show_links(&store);
@@ -805,6 +806,7 @@ impl App {
         });
         store.set_source_page(source_page.unwrap_or_default().into());
         store.set_unavailable(l(details.unavailable_reason.clone().unwrap_or_default()));
+        *self.page_reason.lock().unwrap() = details.unavailable_reason.clone();
         store.set_versions(ModelRc::new(VecModel::from(
             details.versions.iter().map(|r| SharedString::from(&r.version)).collect::<Vec<_>>(),
         )));
