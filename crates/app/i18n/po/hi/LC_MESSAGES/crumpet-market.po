@@ -4838,10 +4838,6 @@ msgctxt "TvShell"
 msgid "This TV"
 msgstr "यह TV"
 
-msgctxt "LibraryItem"
-msgid "This deletes the app's file from your Applications folder."
-msgstr "इससे ऐप की फ़ाइल आपके Applications फ़ोल्डर से मिट जाती है।"
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "यह डिवाइस"
@@ -4857,10 +4853,6 @@ msgstr "यह डिवाइस: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "यह डिवाइस: {}"
-
-msgctxt "LibraryItem"
-msgid "This only forgets the app here. To uninstall it, use your system's software manager."
-msgstr "इससे ऐप सिर्फ़ यहाँ से भुलाया जाता है। उसे अनइंस्टॉल करने के लिए अपने सिस्टम का सॉफ़्टवेयर मैनेजर इस्तेमाल करें।"
 
 msgctxt "TvShell"
 msgid "Title"

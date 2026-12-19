@@ -1366,7 +1366,6 @@
  "{} no longer has a file for this device": "{} में अब इस डिवाइस के लिए फ़ाइल नहीं है",
  "{} players reported on it at ProtonDB.": "ProtonDB पर {} खिलाड़ियों ने इसके बारे में बताया है।",
  "{} publishes its own apps here. Nobody else reviews them.": "{} यहाँ अपने ऐप खुद प्रकाशित करता है। कोई और उनकी समीक्षा नहीं करता।",
- "{} removed from this TV's app list": "{} इस TV की ऐप सूची से हटाया गया",
  "{} removed from your library": "{} आपकी लाइब्रेरी से हटाया गया",
  "{} removed from your library. Flatpak could not be started to uninstall it.": "{} आपकी लाइब्रेरी से हटाया गया। इसे अनइंस्टॉल करने के लिए Flatpak शुरू नहीं हो सका।",
  "{} said: {}": "{} ने कहा: {}",
@@ -3254,5 +3253,7 @@
  "{} isn't in this system's software sources.": "{} इस सिस्टम के सॉफ़्टवेयर स्रोतों में नहीं है।",
  "Needs Flatpak": "Flatpak चाहिए",
  "Needs snapd": "snapd चाहिए",
- "This sets it up first": "यह पहले उसे सेट अप करता है"
+ "This sets it up first": "यह पहले उसे सेट अप करता है",
+ "This removes it from your apps.": "यह इसे आपके ऐप्स से हटा देता है।",
+ "{} removed from your apps": "{} आपके ऐप्स से हटाया गया"
 }

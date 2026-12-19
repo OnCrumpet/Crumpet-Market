@@ -4841,10 +4841,6 @@ msgctxt "TvShell"
 msgid "This TV"
 msgstr "Этот телевизор"
 
-msgctxt "LibraryItem"
-msgid "This deletes the app's file from your Applications folder."
-msgstr "Файл приложения будет удалён из вашей папки Applications."
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "Это устройство"
@@ -4860,10 +4856,6 @@ msgstr "Это устройство: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "Это устройство: {}"
-
-msgctxt "LibraryItem"
-msgid "This only forgets the app here. To uninstall it, use your system's software manager."
-msgstr "Приложение будет лишь забыто здесь. Чтобы удалить его, воспользуйтесь менеджером программ вашей системы."
 
 msgctxt "TvShell"
 msgid "Title"

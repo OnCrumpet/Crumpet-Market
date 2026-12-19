@@ -1398,7 +1398,6 @@
  "{} no longer has a file for this device": "لم يعد لـ {} ملف لهذا الجهاز",
  "{} players reported on it at ProtonDB.": "أبلغ عنه {} لاعبًا على ProtonDB.",
  "{} publishes its own apps here. Nobody else reviews them.": "ينشر {} تطبيقاته الخاصة هنا. لا أحد غيره يراجعها.",
- "{} removed from this TV's app list": "أُزيل {} من قائمة تطبيقات هذا التلفاز",
  "{} removed from your library": "أُزيل {} من مكتبتك",
  "{} removed from your library. Flatpak could not be started to uninstall it.": "أُزيل {} من مكتبتك. تعذّر تشغيل Flatpak لإلغاء تثبيته.",
  "{} said: {}": "قال {}: {}",
@@ -3438,5 +3437,7 @@
  "{} isn't in this system's software sources.": "{} غير موجود في مصادر البرامج لهذا النظام.",
  "Needs Flatpak": "يحتاج Flatpak",
  "Needs snapd": "يحتاج snapd",
- "This sets it up first": "هذا يُعدّه أولاً"
+ "This sets it up first": "هذا يُعدّه أولاً",
+ "This removes it from your apps.": "هذا يزيله من تطبيقاتك.",
+ "{} removed from your apps": "أُزيل {} من تطبيقاتك"
 }

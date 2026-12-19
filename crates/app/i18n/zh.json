@@ -1358,7 +1358,6 @@
  "{} no longer has a file for this device": "{} 已没有适用于此设备的文件",
  "{} players reported on it at ProtonDB.": "已有 {} 位玩家在 ProtonDB 上报告。",
  "{} publishes its own apps here. Nobody else reviews them.": "{} 在这里发布自己的应用。没有其他人审核它们。",
- "{} removed from this TV's app list": "{} 已从这台电视的应用列表中移除",
  "{} removed from your library": "{} 已从你的应用库中移除",
  "{} removed from your library. Flatpak could not be started to uninstall it.": "{} 已从你的应用库中移除。无法启动 Flatpak 来卸载它。",
  "{} said: {}": "{} 的输出：{}",
@@ -3208,5 +3207,7 @@
  "{} isn't in this system's software sources.": "此系统的软件源中没有 {}。",
  "Needs Flatpak": "需要 Flatpak",
  "Needs snapd": "需要 snapd",
- "This sets it up first": "这会先设置它"
+ "This sets it up first": "这会先设置它",
+ "This removes it from your apps.": "这会把它从你的应用中移除。",
+ "{} removed from your apps": "已从你的应用中移除 {}"
 }

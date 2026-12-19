@@ -1358,7 +1358,6 @@
  "{} no longer has a file for this device": "{} にはこのデバイス用のファイルがなくなりました",
  "{} players reported on it at ProtonDB.": "ProtonDB では {} 人のプレイヤーが報告しています。",
  "{} publishes its own apps here. Nobody else reviews them.": "{} が自身のアプリをここで公開しています。ほかの誰も審査していません。",
- "{} removed from this TV's app list": "{} をこのテレビのアプリ一覧から削除しました",
  "{} removed from your library": "{} をライブラリから削除しました",
  "{} removed from your library. Flatpak could not be started to uninstall it.": "{} をライブラリから削除しました。アンインストールのための Flatpak を起動できませんでした。",
  "{} said: {}": "{} の出力：{}",
@@ -3208,5 +3207,7 @@
  "{} isn't in this system's software sources.": "{} はこのシステムのソフトウェアソースにありません。",
  "Needs Flatpak": "Flatpak が必要",
  "Needs snapd": "snapd が必要",
- "This sets it up first": "先にこれを設定します"
+ "This sets it up first": "先にこれを設定します",
+ "This removes it from your apps.": "アプリ一覧から外します。",
+ "{} removed from your apps": "{} をアプリ一覧から外しました"
 }

@@ -4835,10 +4835,6 @@ msgctxt "TvShell"
 msgid "This TV"
 msgstr "이 TV"
 
-msgctxt "LibraryItem"
-msgid "This deletes the app's file from your Applications folder."
-msgstr "Applications 폴더에서 앱 파일을 삭제합니다."
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "이 기기"
@@ -4854,10 +4850,6 @@ msgstr "이 기기: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "이 기기: {}"
-
-msgctxt "LibraryItem"
-msgid "This only forgets the app here. To uninstall it, use your system's software manager."
-msgstr "여기에서 앱 기록만 지웁니다. 앱을 제거하려면 시스템의 소프트웨어 관리자를 사용하세요."
 
 msgctxt "TvShell"
 msgid "Title"

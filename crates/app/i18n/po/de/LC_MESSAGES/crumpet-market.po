@@ -4838,10 +4838,6 @@ msgctxt "TvShell"
 msgid "This TV"
 msgstr "Dieser Fernseher"
 
-msgctxt "LibraryItem"
-msgid "This deletes the app's file from your Applications folder."
-msgstr "Dadurch wird die Datei der App aus deinem Ordner „Applications“ gelöscht."
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "Dieses Gerät"
@@ -4857,10 +4853,6 @@ msgstr "Dieses Gerät: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "Dieses Gerät: {}"
-
-msgctxt "LibraryItem"
-msgid "This only forgets the app here. To uninstall it, use your system's software manager."
-msgstr "Die App wird nur hier vergessen. Zum Deinstallieren nutze die Softwareverwaltung deines Systems."
 
 msgctxt "TvShell"
 msgid "Title"

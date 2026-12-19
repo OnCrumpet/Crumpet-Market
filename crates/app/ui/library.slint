@@ -123,7 +123,7 @@ component LibraryItem inherits Rectangle {
         }
         if updating : ProgressBar { value: Store.install-progress; }
         if root.confirm : Text {
-            text: entry.store-managed ? @tr("This deletes the app's file from your Applications folder.") : @tr("This only forgets the app here. To uninstall it, use your system's software manager.");
+            text: entry.removal;
             color: Theme.text-dim;
             font-size: Theme.text-small;
             wrap: word-wrap;

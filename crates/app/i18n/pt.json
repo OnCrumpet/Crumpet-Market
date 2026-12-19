@@ -1366,7 +1366,6 @@
  "{} no longer has a file for this device": "{} não tem mais um arquivo para este dispositivo",
  "{} players reported on it at ProtonDB.": "{} jogadores relataram sobre ele no ProtonDB.",
  "{} publishes its own apps here. Nobody else reviews them.": "{} publica aqui os próprios apps. Ninguém mais os analisa.",
- "{} removed from this TV's app list": "{} removido da lista de apps desta TV",
  "{} removed from your library": "{} removido da sua biblioteca",
  "{} removed from your library. Flatpak could not be started to uninstall it.": "{} removido da sua biblioteca. Não foi possível iniciar o Flatpak para desinstalá-lo.",
  "{} said: {}": "{} disse: {}",
@@ -3254,5 +3253,7 @@
  "{} isn't in this system's software sources.": "{} não está nas fontes de software deste sistema.",
  "Needs Flatpak": "Precisa do Flatpak",
  "Needs snapd": "Precisa do snapd",
- "This sets it up first": "Isto o configura primeiro"
+ "This sets it up first": "Isto o configura primeiro",
+ "This removes it from your apps.": "Isto o remove dos seus apps.",
+ "{} removed from your apps": "{} removido dos seus apps"
 }

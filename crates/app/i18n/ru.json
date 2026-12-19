@@ -1374,7 +1374,6 @@
  "{} no longer has a file for this device": "{}: больше нет файла для этого устройства",
  "{} players reported on it at ProtonDB.": "Отчётов игроков на ProtonDB: {}.",
  "{} publishes its own apps here. Nobody else reviews them.": "{} публикует здесь собственные приложения. Больше их никто не проверяет.",
- "{} removed from this TV's app list": "{}: убрано из списка приложений этого телевизора",
  "{} removed from your library": "{}: убрано из вашей библиотеки",
  "{} removed from your library. Flatpak could not be started to uninstall it.": "{}: убрано из вашей библиотеки. Не удалось запустить Flatpak, чтобы удалить приложение.",
  "{} said: {}": "{} сообщил: {}",
@@ -3300,5 +3299,7 @@
  "{} isn't in this system's software sources.": "{} нет в источниках программ этой системы.",
  "Needs Flatpak": "Нужен Flatpak",
  "Needs snapd": "Нужен snapd",
- "This sets it up first": "Это сначала настроит его"
+ "This sets it up first": "Это сначала настроит его",
+ "This removes it from your apps.": "Это уберёт его из ваших приложений.",
+ "{} removed from your apps": "{} убрано из ваших приложений"
 }

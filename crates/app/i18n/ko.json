@@ -1358,7 +1358,6 @@
  "{} no longer has a file for this device": "{}에 더 이상 이 기기용 파일이 없습니다",
  "{} players reported on it at ProtonDB.": "ProtonDB에 플레이어 {}명이 보고했습니다.",
  "{} publishes its own apps here. Nobody else reviews them.": "{}이(가) 여기에 자체 앱을 올립니다. 다른 누구도 검토하지 않습니다.",
- "{} removed from this TV's app list": "{}을(를) 이 TV의 앱 목록에서 제거했습니다",
  "{} removed from your library": "{}을(를) 라이브러리에서 제거했습니다",
  "{} removed from your library. Flatpak could not be started to uninstall it.": "{}을(를) 라이브러리에서 제거했습니다. 제거하기 위한 Flatpak을 시작할 수 없었습니다.",
  "{} said: {}": "{}의 출력: {}",
@@ -3208,5 +3207,7 @@
  "{} isn't in this system's software sources.": "이 시스템의 소프트웨어 소스에 {}이(가) 없습니다.",
  "Needs Flatpak": "Flatpak 필요",
  "Needs snapd": "snapd 필요",
- "This sets it up first": "이것이 먼저 설정합니다"
+ "This sets it up first": "이것이 먼저 설정합니다",
+ "This removes it from your apps.": "앱 목록에서 제거합니다.",
+ "{} removed from your apps": "{}을(를) 앱 목록에서 제거했습니다"
 }
