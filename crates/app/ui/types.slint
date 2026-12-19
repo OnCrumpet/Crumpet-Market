@@ -989,6 +989,10 @@ export global Store {
     callback install-helper();
     // Why that is needed, in a sentence, when it is not obvious (an AppImage and FUSE).
     in property <string> need-note;
+    // What "More info" says under it, and whether its button is "Restart now" (what
+    // it needs is in, and works from the next restart).
+    in property <string> need-more;
+    in property <bool> need-restart;
     in property <string> release-date;
     // The date is the newest version's (a project, a package), not when the app came
     // out (a shop's game): said as "Updated", not "Released".
@@ -1760,6 +1764,8 @@ export global Store {
     callback remove-repository(string);
     // List every repository, not only those in use.
     callback unfold-repositories();
+    // Restart now, to finish what an app needs (asked first).
+    callback restart-for-app();
     // Make a sound: 0 the highlight moved, 1 a press, 2 stepping back, 3 a switch.
     callback play(int);
     callback set-sounds(bool);

@@ -403,7 +403,7 @@ impl App {
             let layering = if lacks_fuse { self.layering.clone() } else { None };
             // Already added and waiting on a restart: starting it now would only fail.
             if layering.is_some() && self.fuse_staged.load(Ordering::SeqCst) {
-                self.ask_restart(ui);
+                self.ask_restart(ui, &store.get_app().name);
                 return;
             }
             let said = match (lacks_fuse, &requirement) {
@@ -502,7 +502,7 @@ impl App {
                 move |app, ui, started: crumpet_fetch::Result<Option<PathBuf>>| match started {
                     Ok(None) if app.fuse_just_staged.swap(false, Ordering::SeqCst) => {
                         app.show_app_sources(ui);
-                        app.ask_restart(ui);
+                        app.ask_restart(ui, &app_name);
                     }
                     // It runs from its folder now: the library and the menu follow.
                     Ok(Some(program)) => {

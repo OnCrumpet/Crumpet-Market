@@ -865,6 +865,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_add_repository, |app, ui, link| { app.request_setting(ui, Change::AddRepository(link.into())) });
     on!(on_switch_repository, |app, ui, id, on| { app.request_setting(ui, Change::Repository(id.into(), on)) });
     on!(on_remove_repository, |app, ui, id| { app.remove_repository(ui, &id) });
+    on!(on_restart_for_app, |app, ui| { app.ask_restart(ui, &ui.global::<Store>().get_app().name) });
     on!(on_unfold_repositories, |app, ui| {
         app.repositories_unfolded.lock().unwrap().0 = true;
         app.refresh_settings(ui);

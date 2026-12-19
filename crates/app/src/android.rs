@@ -169,9 +169,17 @@ pub fn install_apk(apk: &std::path::Path) -> Result<()> {
                         .unwrap_or_default();
                     // Trouble asking for the words must not hide what the number says.
                     env.exception_clear();
+                    // No room: the way on is to make some, one press away.
+                    if other == 6 {
+                        use crumpet_fetch::told::{Action, Told, NAME};
+                        return Ok(Err(Told::new(format!("Free some room to install {NAME}."))
+                            .plain("Free some room to install this.")
+                            .detail("Android says there is not enough room on the device.")
+                            .action(Action::FreeRoom)
+                            .into()));
+                    }
                     return Ok(Err(Error::Unsupported(match other {
                         5 => "An app of the same name, signed by someone else, is already installed.".to_string(),
-                        6 => "There is not enough room on the device to install it.".to_string(),
                         7 => "Android says it is not made for this device.".to_string(),
                         _ if !said.is_empty() => format!("Android could not install it: {said}"),
                         _ => format!("Android could not install it (status {other})."),

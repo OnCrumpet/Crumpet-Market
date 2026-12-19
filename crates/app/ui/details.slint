@@ -2176,6 +2176,8 @@ export component DetailsBody inherits Rectangle {
     property <bool> only-hidden: Store.versions.length <= 1 && !root.has-option && Store.hidden.length > 0;
     property <bool> only-one: Store.versions.length <= 1 && Store.options.length == 1 && Store.hidden.length == 0;
     property <OptionRow> best: Store.options[0];
+    // The note on what it needs first has its More info open.
+    property <bool> need-more-open: false;
     property <bool> busy: Store.install-state == 1;
     property <bool> mine: Store.install-index == 0 && Store.install-state != 0;
     // "installed" alone means the system has it but did not say which version.
@@ -2944,7 +2946,29 @@ export component DetailsBody inherits Rectangle {
             // "Steam is not installed on this device." said one thing twice.)
             if root.tab == 0 && Store.warning != "" && Store.helper-label == "" : Callout { text: Store.warning; }
             // (Where the main button is the thing needed, it has said so.)
-            if root.tab == 0 && Store.need-note != "" && !root.main-helper : Callout { text: Store.need-note; }
+            if root.tab == 0 && Store.need-note != "" && !root.main-helper : VerticalLayout {
+                spacing: 8px;
+                Callout { text: Store.need-note; }
+                if Store.need-more != "" || Store.need-restart : HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    if Store.need-restart : Button {
+                        primary: true;
+                        text: @tr("Restart now");
+                        clicked => { Store.restart-for-app(); }
+                    }
+                    if Store.need-more != "" : Button {
+                        text: root.need-more-open ? @tr("Less info") : @tr("More info");
+                        clicked => { root.need-more-open = !root.need-more-open; }
+                    }
+                }
+                if root.need-more-open && Store.need-more != "" : Text {
+                    text: Store.need-more;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
+            }
             if root.tab == 0 && (Store.unavailable != "" && !root.main-helper) : Callout { text: Store.unavailable; font-size: Theme.text-label; }
             // Not for this device: what does the same job comes right after saying so.
             if root.tab == 0 && (Store.similar.length > 0 && Store.unavailable != "") : SimilarPanel { compact: root.compact; }

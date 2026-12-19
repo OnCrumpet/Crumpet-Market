@@ -3548,6 +3548,10 @@ msgctxt "SystemCard"
 msgid "Restart later"
 msgstr "Riavvia più tardi"
 
+msgctxt "DetailsBody"
+msgid "Restart now"
+msgstr "Riavvia ora"
+
 msgctxt "SystemBody"
 msgid "Restart now"
 msgstr "Riavvia ora"

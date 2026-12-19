@@ -1290,6 +1290,12 @@ impl App {
         // An AppImage on a system that lacks what AppImages need to start: said before
         // it is downloaded, with the package that provides it one press away.
         let mut need_note = String::new();
+        let mut need_more = String::new();
+        // "Restart now", where what it needs is in and waits for a restart.
+        let mut need_restart = false;
+        // It needs FUSE, whether or not there is anything to say: unpacked, it is
+        // one of the steps.
+        let mut lacks = false;
         let mut needed = None;
         // The store's own page: it is running, so its kind of file starts here. It is
         // never unpacked or given a requirement on the way to updating itself.
@@ -1312,16 +1318,32 @@ impl App {
                     placed.as_deref(),
                     &in_repositories,
                 ) {
-                    need_note = need.why;
+                    let name = store.get_app().name.to_string();
+                    let named = |text: &str| i18n::tr(&text.replace(crumpet_fetch_install::needs::NAME, &name));
+                    lacks = true;
+                    need_note = named(&need.why);
+                    need_more = named(&need.detail);
+                    // Unpacked to run without it: said among its steps, not warned of.
+                    if need.package.is_none() && self.layering.is_none() {
+                        self.add_step(&store, "AppImage", crumpet_fetch_install::needs::UNPACKED);
+                    }
                     // Installed along with the app, or just before it is opened: the
                     // person is told, not sent to fetch it.
                     needed = need.package;
                     // A read-only system takes it on top of its image, from a restart on.
                     if self.layering.is_some() {
                         needed = None;
-                        need_note = match self.fuse_staged.load(Ordering::SeqCst) {
-                            true => "FUSE 2, which this app needs to run, has been added to this system and starts working after a restart.".to_string(),
-                            false => "This app needs FUSE 2 to run, which this system does not have. Crumpet Market will add it to your system for you; it starts working after a restart, which Crumpet Market will offer.".to_string(),
+                        (need_note, need_more, need_restart) = match self.fuse_staged.load(Ordering::SeqCst) {
+                            true => (
+                                named("Restart this device to run {name}."),
+                                i18n::tr("FUSE 2, which this app needs, has been added and starts working after a restart."),
+                                true,
+                            ),
+                            false => (
+                                named("{name} needs FUSE. Crumpet Market adds it, then asks you to restart."),
+                                i18n::tr("FUSE 2, which this app needs, is added to this system's image. It starts working after a restart, which Crumpet Market offers once it is added."),
+                                false,
+                            ),
                         };
                     }
                 }
@@ -1329,11 +1351,15 @@ impl App {
         }
         // Kept for installing: choosing the AppImage from the list of files still gets
         // what it needs. The notice itself is only for when the AppImage is the choice.
-        self.lacks_fuse.store(!need_note.is_empty(), Ordering::SeqCst);
+        self.lacks_fuse.store(lacks, Ordering::SeqCst);
         if another_kind {
             need_note.clear();
+            need_more.clear();
+            need_restart = false;
         }
-        store.set_need_note(l(need_note));
+        store.set_need_note(need_note.into());
+        store.set_need_more(need_more.into());
+        store.set_need_restart(need_restart);
         *self.needed.lock().unwrap() = needed;
         // The same choices as rows for the TV, in two groups that each say what they
         // are: other apps for the service, then other places to get this one.
@@ -1353,6 +1379,23 @@ impl App {
         store.set_tv_choices(ModelRc::new(VecModel::from(rows)));
         store.set_helper_id(helper.0.into());
         store.set_helper_label(l(helper.1));
+    }
+
+    /// One more step, said last, for each of the page's files of a kind ("AppImage"):
+    /// what Crumpet Market does about this system that the file's plan cannot know.
+    fn add_step(&self, store: &Store, kind: &str, step: &str) {
+        let options = store.get_options();
+        let step = l(step);
+        for at in 0..options.row_count() {
+            let Some(mut option) = options.row_data(at) else { continue };
+            let mut steps: Vec<SharedString> = option.steps.iter().collect();
+            if !option.label.contains(kind) || steps.contains(&step) {
+                continue;
+            }
+            steps.push(step.clone());
+            option.steps = ModelRc::new(VecModel::from(steps));
+            options.set_row_data(at, option);
+        }
     }
 
     /// Fetch the lists the sources keep (what is popular on Flathub and the like) and
