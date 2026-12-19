@@ -30,6 +30,7 @@ fn label(action: &Action) -> &'static str {
         Action::None | Action::TryAgain | Action::Install(_) | Action::AllowInstalls | Action::Settings(_) => "",
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",
+        Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => "Turn on Flathub",
     }
 }
 
@@ -81,6 +82,7 @@ impl App {
             Action::Restart => self.ask_restart_for_updates(ui),
             Action::Install(Helper::Steam) => self.install_helper(ui),
             Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => self.set_up(ui, helper),
+            Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => self.turn_on_flathub(ui),
             Action::SignIn(Account::GitHub) => self.github_signin(ui),
             Action::SignIn(Account::Gog) => self.gog_signin(ui),
             Action::SignIn(Account::Steam) => self.steam_signin(ui),
