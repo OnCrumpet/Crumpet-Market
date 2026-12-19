@@ -335,9 +335,12 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-small;
                     wrap: word-wrap;
                 }
-                HorizontalLayout {
-                    spacing: 8px;
-                    alignment: start;
+                // A row that slides where it is wider than the page: four chips side by
+                // side are wider than a phone, and a row that cannot shrink pushed every
+                // card of the section past the screen's edge.
+                ChipRow {
+                    height: 32px;
+                    under: Theme.surface;
                     ChoiceChip { text: @tr("Automatic"); selected: Store.prefer-kind == 0; clicked => { Store.set-prefer-kind(0); } }
                     ChoiceChip { text: @tr("Flatpak"); selected: Store.prefer-kind == 1; clicked => { Store.set-prefer-kind(1); } }
                     ChoiceChip { text: @tr("AppImage"); selected: Store.prefer-kind == 2; clicked => { Store.set-prefer-kind(2); } }
@@ -406,9 +409,10 @@ export component SettingsCards inherits Rectangle {
                 }
                 // Which client the torrents go to.
                 Text { text: @tr("Torrent client"); color: Theme.text; font-size: Theme.text-label; font-weight: 600; }
-                HorizontalLayout {
-                    alignment: start;
-                    spacing: 8px;
+                // (A row that slides, as the kind of app's above.)
+                ChipRow {
+                    height: 32px;
+                    under: Theme.surface;
                     if Store.torrent-client-built-in : ChoiceChip {
                         text: "Crumpet Market";
                         selected: Store.torrent-client == 0;
