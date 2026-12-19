@@ -185,7 +185,7 @@ fn each_source_has_a_colour_that_can_be_seen_and_told_apart() {
         ("openSUSE", [linux, &[8]].concat()),
         ("Windows", vec![1, 3, 9, 10, 12, 15, 17, 18, 20, 21, 22]),
         ("a Mac", vec![1, 3, 9, 10, 11, 15, 16, 18, 20, 21, 22]),
-        ("Android", vec![1, 3, 9, 10, 14, 19, 20, 22, 23]),
+        ("Android", vec![1, 3, 9, 10, 14, 19, 20, 21, 22, 23]),
     ];
     for (which, hues, ..) in &themes {
         for (device, sources) in &devices {
