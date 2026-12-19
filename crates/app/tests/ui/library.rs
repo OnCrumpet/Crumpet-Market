@@ -961,3 +961,75 @@ fn what_the_command_does_to_the_library_meanwhile_is_kept_and_shown() {
     s.app.remove_from_library(&s.ui, "github:lumen-labs/lumen");
     assert_eq!(ids(&Library::open(&file).0), ["github:someone/another"]);
 }
+
+/// Steam's manifest of a game, as Steam writes it: `flags` 1026 while it is coming,
+/// 4 once it is all there.
+fn steam_manifest(library: &std::path::Path, id: &str, name: &str, flags: u32, done: u64, of: u64) {
+    let text = format!(
+        "\"AppState\"\n{{\n\t\"appid\"\t\t\"{id}\"\n\t\"name\"\t\t\"{name}\"\n\t\"StateFlags\"\t\t\"{flags}\"\n\t\"BytesToDownload\"\t\t\"{of}\"\n\t\"BytesDownloaded\"\t\t\"{done}\"\n}}\n"
+    );
+    std::fs::write(library.join(format!("appmanifest_{id}.acf")), text).unwrap();
+}
+
+/// A game handed to Steam to install: how far Steam has got is shown as it goes, in
+/// the Activity list and the corner, and once Steam says it is all there it is among
+/// what is installed, without a restart. Uninstalled from its page: Steam is asked,
+/// and once Steam has taken it off, the store says so.
+#[test]
+fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninstalled() {
+    let library = temp_root().join("steamapps");
+    std::fs::create_dir_all(&library).unwrap();
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library.clone()]));
+    let s = start("linux-x64-arch", Shell::Desktop);
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+    // A game that costs money, Steam is here and the store is not signed in to it:
+    // whether it is owned is not known, and the page says how to know.
+    s.app.open(&s.ui, "steam:4100010");
+    assert!(s.store().get_steam_owned_unknown());
+    assert!(s.has("Sign in to Steam in Settings to see what you own."));
+    // Signed in, a game the account owns is installed with Steam.
+    s.store().set_details_open(false);
+    s.store().set_page(3);
+    s.click("Sign in to Steam in a browser");
+    let mut account = s.saved().shared.steam.unwrap();
+    account.owned = vec![4_100_010];
+    s.app.steam_signed_in(&s.ui, account);
+    s.app.open(&s.ui, "steam:4100010");
+    assert!(!s.store().get_steam_owned_unknown(), "signed in: known");
+    s.store().invoke_install(0);
+    let opened: Vec<String> = s.opened.lock().unwrap().iter().map(|p| p.display().to_string()).collect();
+    assert!(opened.iter().any(|p| p == "steam://install/4100010"), "{opened:?} {:?}", s.store().get_toast());
+    let row = |s: &Session| s.store().get_activity().iter().find(|row| row.id == "steam:4100010");
+    assert_eq!(row(&s).map(|row| row.status.to_string()).as_deref(), Some("Waiting for Steam to start it…"));
+
+    // Steam has begun: a quarter of it is here.
+    steam_manifest(&library, "4100010", "Hollow Peaks", 1026, 2_000, 8_000);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(3));
+    let coming = row(&s).expect("still listed while it comes");
+    assert_eq!(coming.status, "Steam is downloading it  ·  25%");
+    assert!((coming.progress - 0.25).abs() < 0.01);
+    assert_eq!(s.store().get_corner_id(), "steam:4100010", "the corner shows it");
+    assert_eq!(s.store().get_install_message(), "Steam is downloading it  ·  25%", "and its page");
+
+    // All there.
+    steam_manifest(&library, "4100010", "Hollow Peaks", 4, 8_000, 8_000);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(3));
+    assert_eq!(s.store().get_toast(), "Hollow Peaks is installed");
+    assert_eq!(row(&s).map(|row| row.state), Some(2), "done");
+    assert_eq!(s.store().get_corner_id(), "", "the corner is free again");
+    assert!(
+        s.store().get_everything().iter().any(|row| row.card.id == "steam:4100010"),
+        "in the library without a restart"
+    );
+
+    // Uninstalled from its page: Steam is asked, and once it is gone the store says so.
+    s.app.open(&s.ui, "steam:4100010");
+    s.app.remove_from_library(&s.ui, "steam:4100010");
+    let opened: Vec<String> = s.opened.lock().unwrap().iter().map(|p| p.display().to_string()).collect();
+    assert!(opened.iter().any(|p| p == "steam://uninstall/4100010"), "{opened:?}");
+    assert_eq!(s.store().get_toast(), "Steam asks whether to uninstall Hollow Peaks");
+    std::fs::remove_file(library.join("appmanifest_4100010.acf")).unwrap();
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(3));
+    assert_eq!(s.store().get_toast(), "Hollow Peaks is uninstalled");
+    assert!(!s.store().get_everything().iter().any(|row| row.card.id == "steam:4100010"), "gone from the library");
+}

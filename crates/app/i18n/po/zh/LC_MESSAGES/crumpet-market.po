@@ -4295,6 +4295,10 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "正在显示：种子 {}"
 
+msgctxt "DetailsBody"
+msgid "Sign in"
+msgstr "登录"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "登录"
@@ -4343,9 +4347,21 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "登录 GitHub，每小时可搜索更多次"
 
+msgctxt "DetailsBody"
+msgid "Sign in to Steam"
+msgstr "登录 Steam"
+
 msgctxt "TvShell"
 msgid "Sign in to Steam"
 msgstr "登录 Steam"
+
+msgctxt "DetailsBody"
+msgid "Sign in to Steam in Settings to see what you own."
+msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
+
+msgctxt "TvShell"
+msgid "Sign in to Steam in Settings to see what you own."
+msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
 
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"

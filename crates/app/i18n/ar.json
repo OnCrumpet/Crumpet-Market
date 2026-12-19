@@ -3468,5 +3468,10 @@
  "Needs snapd": "يحتاج snapd",
  "This sets it up first": "هذا يُعدّه أولاً",
  "This removes it from your apps.": "هذا يزيله من تطبيقاتك.",
- "{} removed from your apps": "أُزيل {} من تطبيقاتك"
+ "{} removed from your apps": "أُزيل {} من تطبيقاتك",
+ "Installed by Steam": "ثبّته Steam",
+ "Steam is downloading it  ·  {}%": "يُنزّله Steam  ·  {}%",
+ "Waiting for Steam to start it…": "بانتظار أن يبدأه Steam…",
+ "{} is uninstalled": "أُزيل تثبيت {}",
+ "Sign in to Steam in Settings to see what you own.": "سجّل الدخول إلى Steam في الإعدادات لترى ما تملكه."
 }

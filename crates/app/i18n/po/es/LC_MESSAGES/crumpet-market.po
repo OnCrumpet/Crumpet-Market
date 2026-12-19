@@ -4298,6 +4298,10 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Mostrado: torrent {}"
 
+msgctxt "DetailsBody"
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "Iniciar sesión"
@@ -4346,9 +4350,21 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Inicia sesión en GitHub para tener más búsquedas por hora"
 
+msgctxt "DetailsBody"
+msgid "Sign in to Steam"
+msgstr "Iniciar sesión en Steam"
+
 msgctxt "TvShell"
 msgid "Sign in to Steam"
 msgstr "Iniciar sesión en Steam"
+
+msgctxt "DetailsBody"
+msgid "Sign in to Steam in Settings to see what you own."
+msgstr "Inicia sesión en Steam en Ajustes para ver lo que tienes."
+
+msgctxt "TvShell"
+msgid "Sign in to Steam in Settings to see what you own."
+msgstr "Inicia sesión en Steam en Ajustes para ver lo que tienes."
 
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"

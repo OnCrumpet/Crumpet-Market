@@ -3330,5 +3330,10 @@
  "Needs snapd": "Нужен snapd",
  "This sets it up first": "Это сначала настроит его",
  "This removes it from your apps.": "Это уберёт его из ваших приложений.",
- "{} removed from your apps": "{} убрано из ваших приложений"
+ "{} removed from your apps": "{} убрано из ваших приложений",
+ "Installed by Steam": "Установлено через Steam",
+ "Steam is downloading it  ·  {}%": "Steam загружает его  ·  {}%",
+ "Waiting for Steam to start it…": "Ждём, когда Steam начнёт…",
+ "{} is uninstalled": "{} удалено",
+ "Sign in to Steam in Settings to see what you own.": "Войдите в Steam в настройках, чтобы увидеть, что у вас есть."
 }

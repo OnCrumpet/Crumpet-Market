@@ -342,6 +342,7 @@ impl App {
         store.set_videos(ModelRc::default());
         self.videos.lock().unwrap().clear();
         store.set_is_steam(id.starts_with("steam:"));
+        store.set_steam_owned_unknown(false);
         store.set_torrent_status(SharedString::new());
         store.set_torrent_progress(-1.0);
         store.set_torrent_place(SharedString::new());
@@ -809,6 +810,16 @@ impl App {
         ));
         store.set_is_website(details.summary.id.source == SourceKind::Web);
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
+        // Whether the person owns a paid Steam game is known only through the sign-in
+        // here: with Steam on the device and no sign-in, "See it in Steam · $8.99"
+        // could be a game they have played for years. Said, with the way to sign in.
+        let paid = details.summary.price.as_deref().is_some_and(|price| price.chars().any(|c| c.is_ascii_digit()));
+        let unknown = details.summary.id.source == SourceKind::Steam
+            && paid
+            && !self.lacks_steam()
+            && self.steam.read().unwrap().is_none()
+            && details.summary.installed_version.is_none();
+        store.set_steam_owned_unknown(unknown);
         // What the system's package manager has, when the store's own library has nothing.
         if store.get_installed_version().is_empty() {
             store.set_installed_version(details.summary.installed_version.clone().unwrap_or_default().into());

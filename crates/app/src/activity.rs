@@ -132,6 +132,19 @@ impl App {
                 place: Default::default(),
             });
         }
+        // Games Steam is installing, as its own records say.
+        for coming in self.steam_coming.lock().unwrap().iter() {
+            rows.push(ActivityRow {
+                id: coming.id.as_str().into(),
+                name: coming.name.as_str().into(),
+                status: l(coming.status()),
+                progress: coming.progress,
+                state: 0,
+                kind: 0,
+                sharing: 0,
+                place: Default::default(),
+            });
+        }
         // The system's own update.
         if store.get_system_state() == 4 {
             let step = store.get_system_step();

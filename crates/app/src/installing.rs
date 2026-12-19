@@ -943,6 +943,11 @@ impl App {
                                 if option.plan.action == Action::Torrent && on_page {
                                     app.watch_torrent(ui, &details.summary.id.to_string());
                                 }
+                                // Steam installs it: how far it has got is read from Steam's
+                                // own records, until it is there.
+                                if option.asset.url.starts_with("steam://install/") {
+                                    app.watch_steam_install(ui, &details.summary.id.to_string(), &details.summary.name);
+                                }
                                 app.start_queued(ui);
                                 return app.update_next(ui);
                             }
@@ -1428,6 +1433,161 @@ impl App {
             }
         });
         // (The timer keeps itself while it runs: it holds `kept`.)
+        drop(timer);
+    }
+}
+
+/// A game handed to Steam to install, until Steam says it is there.
+#[derive(Debug, Clone)]
+pub(crate) struct SteamComing {
+    pub id: String,
+    pub name: String,
+    /// How far, 0 to 1; below 0 until Steam has begun (its own install question may
+    /// still be open).
+    pub progress: f32,
+    pub since: std::time::Instant,
+}
+
+impl SteamComing {
+    /// What is said of it, in the Activity list, the corner and on its page.
+    pub fn status(&self) -> String {
+        match self.progress {
+            p if p < 0.0 => "Waiting for Steam to start it…".to_string(),
+            p => format!("Steam is downloading it  ·  {}%", (p * 100.0).floor() as u32),
+        }
+    }
+}
+
+/// How long a game handed to Steam may go without Steam beginning it, before it is
+/// taken to be one the person said no to in Steam's own install question.
+const STEAM_NEVER_BEGAN: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+
+impl App {
+    /// Follow a game Steam was asked to install: every two seconds Steam's manifest
+    /// of it is read (see `steam::ManifestState`), its progress shown in the Activity
+    /// list, the corner and its page, and once Steam says it is wholly there it joins
+    /// what is installed, without a restart.
+    /// [Progress read from manifests as Steam wrote them on a Debian VM; followed for
+    /// real only with stand-in manifests.]
+    pub(crate) fn watch_steam_install(self: &Arc<Self>, ui: &AppWindow, id: &str, name: &str) {
+        {
+            let mut coming = self.steam_coming.lock().unwrap();
+            coming.retain(|known| !known.id.eq_ignore_ascii_case(id));
+            coming.push(SteamComing {
+                id: id.to_string(),
+                name: name.to_string(),
+                progress: -1.0,
+                since: std::time::Instant::now(),
+            });
+        }
+        self.steam_install_tick(ui);
+        if self.steam_watching.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let weak = ui.as_weak();
+        let app = self.clone();
+        let timer = Rc::new(slint::Timer::default());
+        let kept = timer.clone();
+        timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(2), move || {
+            let Some(ui) = weak.upgrade() else { return kept.stop() };
+            if !app.steam_install_tick(&ui) {
+                app.steam_watching.store(false, Ordering::SeqCst);
+                kept.stop();
+            }
+        });
+        drop(timer);
+    }
+
+    /// Read Steam's manifests of the games coming, and say how each stands. Whether
+    /// any is still coming.
+    pub(crate) fn steam_install_tick(self: &Arc<Self>, ui: &AppWindow) -> bool {
+        use crumpet_fetch::source::steam;
+        let os = self.platform.read().unwrap().os;
+        let libraries = self.steam_libraries.clone().unwrap_or_else(|| steam::default_libraries(os));
+        let mut arrived: Vec<SteamComing> = Vec::new();
+        let left = {
+            let mut coming = self.steam_coming.lock().unwrap();
+            coming.retain_mut(|game| {
+                let key = AppId::parse(&game.id).map(|id| id.key).unwrap_or_default();
+                match steam::manifest_state(&libraries, &key) {
+                    Some(state) if state.installed => {
+                        arrived.push(game.clone());
+                        false
+                    }
+                    Some(state) => {
+                        game.progress = state.progress().map_or(0.0, |done| done as f32 / 1000.0);
+                        true
+                    }
+                    None => game.since.elapsed() < STEAM_NEVER_BEGAN,
+                }
+            });
+            coming.clone()
+        };
+        let store = ui.global::<Store>();
+        let open = if store.get_details_open() { store.get_app().id.to_string() } else { String::new() };
+        for game in &left {
+            if game.id.eq_ignore_ascii_case(&open) {
+                store.set_install_state(2);
+                store.set_install_message(l(game.status()));
+            }
+        }
+        if !arrived.is_empty() {
+            self.scan_installed(ui);
+            for game in &arrived {
+                self.note_ended(&game.id, &game.name, "Installed by Steam", false);
+                self.toast(ui, &format!("{} is installed", game.name), false);
+                if game.id.eq_ignore_ascii_case(&open) {
+                    self.open_again(ui, &game.id);
+                }
+            }
+            self.refresh(ui);
+        }
+        self.show_activity(ui);
+        !left.is_empty()
+    }
+}
+
+/// How long Steam's question whether to uninstall a game is waited on.
+const STEAM_UNINSTALL_WAIT: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+
+impl App {
+    /// Steam was asked to uninstall `id`: once its manifest of the game is gone, what
+    /// is installed is looked at again and its page, if open, says so. (Said no to in
+    /// Steam, it stays as it was.)
+    pub(crate) fn watch_steam_uninstall(self: &Arc<Self>, ui: &AppWindow, id: &str, name: &str) {
+        use crumpet_fetch::source::steam;
+        let Some(key) = AppId::parse(id).map(|id| id.key) else { return };
+        let (id, name) = (id.to_string(), name.to_string());
+        let since = std::time::Instant::now();
+        let weak = ui.as_weak();
+        let app = self.clone();
+        let timer = Rc::new(slint::Timer::default());
+        let kept = timer.clone();
+        timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(2), move || {
+            let Some(ui) = weak.upgrade() else { return kept.stop() };
+            let os = app.platform.read().unwrap().os;
+            let libraries = app.steam_libraries.clone().unwrap_or_else(|| steam::default_libraries(os));
+            if steam::manifest_state(&libraries, &key).is_some() {
+                if since.elapsed() > STEAM_UNINSTALL_WAIT {
+                    kept.stop();
+                }
+                return;
+            }
+            kept.stop();
+            {
+                let mut known = app.elsewhere.write().unwrap();
+                known.apps.retain(|(known, _)| !known.eq_ignore_ascii_case(&id));
+                known.ids.remove(&id.to_ascii_lowercase());
+            }
+            app.scan_installed(&ui);
+            let store = ui.global::<Store>();
+            if store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+                store.set_installed_version(slint::SharedString::new());
+                app.open_again(&ui, &id);
+            }
+            app.refresh(&ui);
+            app.toast(&ui, &format!("{name} is uninstalled"), false);
+        });
         drop(timer);
     }
 }
