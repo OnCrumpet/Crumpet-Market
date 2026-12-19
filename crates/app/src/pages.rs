@@ -494,7 +494,9 @@ impl App {
         )));
         // One app from several sources is one result; its page offers the sources.
         let mut groups = crumpet_fetch::merge::group(results.clone());
-        // (Grouping also keeps what it found for every other page: `merge::remember`.)
+        // (Grouping also keeps what it found for every other page: `merge::remember`;
+        // and for the next run.)
+        self.keep_known_sources();
         // Each as its page has it (see `safety::best_here`): where the person asked
         // for the lowest price, the cheapest of its sources that works here leads.
         let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;

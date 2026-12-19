@@ -68,6 +68,37 @@ pub(crate) fn once_each(cards: Vec<AppCard>) -> Vec<AppCard> {
 }
 
 impl App {
+    /// Where what was found to be one app is kept between runs.
+    fn known_sources_file(&self) -> std::path::PathBuf {
+        self.dirs.cache.join("known-sources.json")
+    }
+
+    /// Take back what earlier runs found to be one app (see `merge::restore`): a page
+    /// opened from the Library before any search still has every source it was
+    /// found at. (A demonstration keeps nothing.)
+    pub(crate) fn restore_known_sources(&self) {
+        if !self.real_device {
+            return;
+        }
+        let kept = std::fs::read_to_string(self.known_sources_file()).ok();
+        if let Some(groups) = kept.and_then(|text| serde_json::from_str::<Vec<Vec<merge::Member>>>(&text).ok()) {
+            merge::restore(groups);
+        }
+    }
+
+    /// Keep what has been found to be one app so far, for the next run.
+    pub(crate) fn keep_known_sources(&self) {
+        if !self.real_device {
+            return;
+        }
+        let Ok(text) = serde_json::to_string(&merge::known()) else { return };
+        let file = self.known_sources_file();
+        let fresh = file.with_extension("json.new");
+        if std::fs::write(&fresh, text).is_ok() {
+            let _ = std::fs::rename(&fresh, &file);
+        }
+    }
+
     /// Every source the same software is known at, as `(id, what to call it)`; empty
     /// where there is only the one.
     pub(crate) fn sources_of(&self, id: &str) -> Vec<(String, String)> {

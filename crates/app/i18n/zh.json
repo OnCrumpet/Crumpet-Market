@@ -3243,5 +3243,6 @@
  "Steam is downloading it  ·  {}%": "Steam 正在下载  ·  {}%",
  "Waiting for Steam to start it…": "正在等待 Steam 开始…",
  "{} is uninstalled": "已卸载 {}",
- "Sign in to Steam in Settings to see what you own.": "在设置中登录 Steam，即可看到你拥有的内容。"
+ "Sign in to Steam in Settings to see what you own.": "在设置中登录 Steam，即可看到你拥有的内容。",
+ "Its page is open in Steam.": "已在 Steam 中打开它的页面。"
 }

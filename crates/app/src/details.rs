@@ -343,6 +343,19 @@ impl App {
         self.videos.lock().unwrap().clear();
         store.set_is_steam(id.starts_with("steam:"));
         store.set_steam_owned_unknown(false);
+        // Taken off in Steam itself since it was last looked for: no longer marked
+        // installed beside its other sources ("Steam · Installed" stood beside
+        // "Install with Steam").
+        if let Some(key) = id.strip_prefix("steam:") {
+            let os = self.platform.read().unwrap().os;
+            let libraries =
+                self.steam_libraries.clone().unwrap_or_else(|| crumpet_fetch::source::steam::default_libraries(os));
+            if !crumpet_fetch::source::steam::is_installed(&libraries, key) {
+                let mut known = self.elsewhere.write().unwrap();
+                known.apps.retain(|(known, _)| !known.eq_ignore_ascii_case(id));
+                known.ids.remove(&id.to_ascii_lowercase());
+            }
+        }
         store.set_torrent_status(SharedString::new());
         store.set_torrent_progress(-1.0);
         store.set_torrent_place(SharedString::new());

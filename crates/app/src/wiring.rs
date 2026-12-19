@@ -145,7 +145,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     store.set_adaptive(adaptive);
     store.set_ask_tv(ask_tv);
     store.set_demo(options.demo);
-    store.set_app_version(env!("CARGO_PKG_VERSION").into());
+    store.set_app_version(crate::shown_version().into());
     store.set_platform_title(l(platform.title()));
     store.set_device_name(l(platform.friendly()));
     let mut facts = platform.facts();
@@ -427,6 +427,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     #[cfg(not(target_os = "android"))]
     app.show_browsers(&ui.global::<Store>());
     app.say_how_settings_opened(&ui, &opened);
+    app.restore_known_sources();
     app.scan_installed(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
     *app.gog.write().unwrap() = app.state().shared.gog;

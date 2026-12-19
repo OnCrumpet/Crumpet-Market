@@ -1960,6 +1960,7 @@
   "Its package sets up a place this system installs and updates software from. Crumpet Market installs such a package only when its page says so first.",
   "Its package sets up {} as a place this system installs and updates software from. Crumpet Market installs such a package only when its page says so first.",
   "Its page in Steam",
+  "Its page is open in Steam.",
   "Its page on Steam's website",
   "Its pictures and description stay hidden until you say so. Are you 18 or over?",
   "Its publisher is now listed as {}. It was {} when you installed it.",

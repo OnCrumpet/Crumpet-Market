@@ -579,6 +579,9 @@ impl App {
         let inline = self.inline;
         let weak = self.ui.clone();
         let work_option = option.clone();
+        // Only the game's page in Steam is opened ("See it in Steam"): nothing is
+        // installed, and the Activity list keeps no row for it.
+        let page_only = option.asset.url.starts_with("steam://store/");
         // What it needs first (FUSE, for an AppImage) is installed first, as part of this.
         let layering = if lacks_fuse { self.layering.clone() } else { None };
         let log_id = details.summary.id.clone();
@@ -899,9 +902,11 @@ impl App {
                 // (What Steam does next is said once Steam has the address.)
                 let steam_starting = result.is_ok() && install::steam_link::waiting();
                 match &result {
+                    Ok(_) if steam_starting && page_only => app.watch_steam_starting(ui, None),
                     Ok(outcome) if steam_starting => {
                         app.watch_steam_starting(ui, Some((whose.0.clone(), whose.1.clone(), outcome.message.clone())));
                     }
+                    Ok(outcome) if page_only => app.toast(ui, &outcome.message, false),
                     Ok(outcome) => {
                         let event = InstallEvent::Ended { said: &outcome.message, failed: false };
                         app.install_event(ui, &whose.0, &whose.1, event);
@@ -1343,7 +1348,7 @@ impl App {
             return;
         }
         let platform = self.platform.read().unwrap().title();
-        let head = format!("{title}\n{id}\nCrumpet Market {} on {platform}\n\n", env!("CARGO_PKG_VERSION")); // (not shown)
+        let head = format!("{title}\n{id}\nCrumpet Market {} on {platform}\n\n", crate::shown_version()); // (not shown)
         let path = self.install_log_path(id);
         let _ = path.parent().map(std::fs::create_dir_all);
         let _ = std::fs::write(path, format!("{head}{}\n", lines.join("\n")));
