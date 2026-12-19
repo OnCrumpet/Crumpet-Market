@@ -1921,14 +1921,6 @@ msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Crumpet Market 下载的安装程序和其他文件保存在这里。单文件运行的应用（AppImage）随后会移到主文件夹下的 Applications 文件夹；软件包、Flatpak 和商店应用则放在系统指定的位置。"
 
-msgctxt "DetailsBody"
-msgid "Installing Steam  ·  {}%"
-msgstr "正在安装 Steam  ·  {}%"
-
-msgctxt "TvShell"
-msgid "Installing Steam  ·  {}%"
-msgstr "正在安装 Steam  ·  {}%"
-
 msgctxt "SourceTabs"
 msgid "Installing from {}"
 msgstr "正在从 {} 安装"
@@ -1944,6 +1936,14 @@ msgstr "正在安装 {}"
 msgctxt "TvShell"
 msgid "Installing {}"
 msgstr "正在安装 {}"
+
+msgctxt "DetailsBody"
+msgid "Installing {}  ·  {}%"
+msgstr "正在安装 {}  ·  {}%"
+
+msgctxt "TvShell"
+msgid "Installing {}  ·  {}%"
+msgstr "正在安装 {}  ·  {}%"
 
 msgctxt "SamePanel"
 msgid "Is this the same app as another listing?"
@@ -3985,6 +3985,38 @@ msgstr "请先设置 PIN，再开启此项。"
 msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "设置 PIN 码来保护这些设置、成人内容和新来源"
+
+msgctxt "SettingsCards"
+msgid "Set up Flatpak"
+msgstr "设置 Flatpak"
+
+msgctxt "TvShell"
+msgid "Set up Flatpak"
+msgstr "设置 Flatpak"
+
+msgctxt "SettingsCards"
+msgid "Set up Flatpak to get apps from Flathub."
+msgstr "设置 Flatpak 即可获取 Flathub 上的应用。"
+
+msgctxt "TvShell"
+msgid "Set up Flatpak to get apps from Flathub."
+msgstr "设置 Flatpak 即可获取 Flathub 上的应用。"
+
+msgctxt "SettingsCards"
+msgid "Set up snapd"
+msgstr "设置 snapd"
+
+msgctxt "TvShell"
+msgid "Set up snapd"
+msgstr "设置 snapd"
+
+msgctxt "SettingsCards"
+msgid "Set up snapd to get apps from the Snap Store."
+msgstr "设置 snapd 即可获取 Snap Store 上的应用。"
+
+msgctxt "TvShell"
+msgid "Set up snapd to get apps from the Snap Store."
+msgstr "设置 snapd 即可获取 Snap Store 上的应用。"
 
 msgctxt "RecipePanel"
 msgid "Set up with: {}"

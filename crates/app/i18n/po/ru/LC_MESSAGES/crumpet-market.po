@@ -1923,14 +1923,6 @@ msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Здесь сохраняются установщики и другие файлы, которые загружает Crumpet Market. Приложения из одного файла (AppImage) затем перемещаются в папку Applications в вашей домашней папке; пакеты, Flatpak и приложения из магазинов попадают туда, куда их помещает система."
 
-msgctxt "DetailsBody"
-msgid "Installing Steam  ·  {}%"
-msgstr "Установка Steam  ·  {}%"
-
-msgctxt "TvShell"
-msgid "Installing Steam  ·  {}%"
-msgstr "Установка Steam  ·  {}%"
-
 msgctxt "SourceTabs"
 msgid "Installing from {}"
 msgstr "Устанавливается из {}"
@@ -1946,6 +1938,14 @@ msgstr "Установка {}"
 msgctxt "TvShell"
 msgid "Installing {}"
 msgstr "Установка {}"
+
+msgctxt "DetailsBody"
+msgid "Installing {}  ·  {}%"
+msgstr "Установка {}  ·  {}%"
+
+msgctxt "TvShell"
+msgid "Installing {}  ·  {}%"
+msgstr "Установка {}  ·  {}%"
 
 msgctxt "SamePanel"
 msgid "Is this the same app as another listing?"
@@ -3989,6 +3989,38 @@ msgstr "Чтобы включить это, сначала задайте PIN."
 msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "Задайте PIN-код, чтобы защитить эти настройки, контент для взрослых и новые источники"
+
+msgctxt "SettingsCards"
+msgid "Set up Flatpak"
+msgstr "Настроить Flatpak"
+
+msgctxt "TvShell"
+msgid "Set up Flatpak"
+msgstr "Настроить Flatpak"
+
+msgctxt "SettingsCards"
+msgid "Set up Flatpak to get apps from Flathub."
+msgstr "Настройте Flatpak, чтобы получать приложения из Flathub."
+
+msgctxt "TvShell"
+msgid "Set up Flatpak to get apps from Flathub."
+msgstr "Настройте Flatpak, чтобы получать приложения из Flathub."
+
+msgctxt "SettingsCards"
+msgid "Set up snapd"
+msgstr "Настроить snapd"
+
+msgctxt "TvShell"
+msgid "Set up snapd"
+msgstr "Настроить snapd"
+
+msgctxt "SettingsCards"
+msgid "Set up snapd to get apps from the Snap Store."
+msgstr "Настройте snapd, чтобы получать приложения из Snap Store."
+
+msgctxt "TvShell"
+msgid "Set up snapd to get apps from the Snap Store."
+msgstr "Настройте snapd, чтобы получать приложения из Snap Store."
 
 msgctxt "RecipePanel"
 msgid "Set up with: {}"
