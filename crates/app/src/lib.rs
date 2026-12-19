@@ -574,6 +574,8 @@ pub struct App {
     change_accepted: Mutex<Option<String>>,
     /// The person said yes to the software source this app's package sets up, for
     /// the install that is about to happen.
+    /// The Android app repository being asked about, until the person answers.
+    repository_offer: Mutex<Option<crumpet_fetch::fdroid::Offer>>,
     source_accepted: Mutex<Option<String>>,
     /// For the app on the page, by its id: the winetricks pieces of the run recipe an
     /// install would follow, once read (whose licences an install accepts).

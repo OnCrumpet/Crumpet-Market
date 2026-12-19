@@ -393,6 +393,51 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
+            if Store.settings-section == 1 && Store.repositories-here : SettingsCard {
+                title: @tr("Android app repositories");
+                Text {
+                    text: SettingsWords.repositories;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                for repo in Store.repositories : HorizontalLayout {
+                    spacing: 12px;
+                    ToggleRow {
+                        horizontal-stretch: 1;
+                        title: repo.name;
+                        about: repo.about;
+                        checked: repo.on;
+                        label: @tr("Use {}", repo.name);
+                        toggled(on) => { Store.switch-repository(repo.id, on); }
+                    }
+                    if repo.added : VerticalLayout {
+                        alignment: center;
+                        ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove the repository {}", repo.name); ask-name: @tr("Confirm removing the repository {}", repo.name); about: repo.id; confirmed => { Store.remove-repository(repo.id); } }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    repo-input := TextField {
+                        horizontal-stretch: 1;
+                        placeholder: "https://example.org/fdroid/repo?fingerprint=…";
+                        label: @tr("Link to a repository");
+                        accepted => {
+                            Store.add-repository(self.text);
+                            self.text = "";
+                        }
+                    }
+                    Button {
+                        text: @tr("Add");
+                        accessible-label: @tr("Add this repository");
+                        clicked => {
+                            Store.add-repository(repo-input.text);
+                            repo-input.text = "";
+                        }
+                    }
+                }
+            }
+
             if Store.settings-section == 1 : SettingsCard {
                 title: @tr("Torrents");
                 Text {

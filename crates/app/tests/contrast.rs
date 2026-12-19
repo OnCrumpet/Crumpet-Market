@@ -126,7 +126,7 @@ fn each_source_has_a_colour_that_can_be_seen_and_told_apart() {
         ("light", parse(light_half), colour(theme, "surface")[0], colour(theme, "bg")[0], colour(theme, "text")[0]),
         ("dark", parse(dark_half), colour(theme, "surface")[1], colour(theme, "bg")[1], colour(theme, "text")[1]),
     ];
-    const NAMES: [&str; 23] = [
+    const NAMES: [&str; 24] = [
         "none",
         "GitHub",
         "Flathub",
@@ -150,6 +150,7 @@ fn each_source_has_a_colour_that_can_be_seen_and_told_apart() {
         "own sources",
         "makers' websites",
         "torrents",
+        "Android app repositories",
     ];
     for (which, hues, surface, bg, text) in &themes {
         assert_eq!(hues.len(), NAMES.len(), "{which}: one colour for each source");
@@ -174,7 +175,8 @@ fn each_source_has_a_colour_that_can_be_seen_and_told_apart() {
     }
     // The sources one device can have together stay apart. The system's own package
     // manager is one of pacman (with the AUR), apt, dnf or zypper; winget's programs
-    // run on Linux too, under Wine; F-Droid and Google Play are only on Android.
+    // run on Linux too, under Wine; F-Droid, Google Play and the repositories in
+    // F-Droid's format are only on Android.
     let linux: &[usize] = &[1, 2, 3, 9, 10, 11, 12, 13, 15, 18, 20, 21, 22];
     let devices: [(&str, Vec<usize>); 7] = [
         ("Arch Linux", [linux, &[4, 5]].concat()),
@@ -183,7 +185,7 @@ fn each_source_has_a_colour_that_can_be_seen_and_told_apart() {
         ("openSUSE", [linux, &[8]].concat()),
         ("Windows", vec![1, 3, 9, 10, 12, 15, 17, 18, 20, 21, 22]),
         ("a Mac", vec![1, 3, 9, 10, 11, 15, 16, 18, 20, 21, 22]),
-        ("Android", vec![1, 3, 9, 10, 14, 19, 20, 22]),
+        ("Android", vec![1, 3, 9, 10, 14, 19, 20, 22, 23]),
     ];
     for (which, hues, ..) in &themes {
         for (device, sources) in &devices {

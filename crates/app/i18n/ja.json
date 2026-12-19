@@ -3169,5 +3169,18 @@
  "What it costs at each store that sells it.": "販売している各ストアでの価格。",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "ご自身の IsThereAnyDeal のキーを「設定 › アカウント」で入れると、各正規ストアの価格とこれまでの最安値もここに表示されます。",
  "You saw": "あなたが見た価格",
- "Your own keys for games": "ゲーム用の自分のキー"
+ "Your own keys for games": "ゲーム用の自分のキー",
+ "Add this repository": "このリポジトリを追加",
+ "Android app repositories": "Android アプリのリポジトリ",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "Android アプリは F-Droid 形式のリポジトリからも入手できます。どれも他の誰かが運営しています。自分のアプリを配るプロジェクトのこともあれば、多くのアプリを集める個人のこともあります。オンにすると、そのアプリが検索され、そのリポジトリ自身の名前で表示されます。どのリポジトリも、アプリを誰がビルドしたかを示します。ほかのリポジトリを追加するには、そのリポジトリのページにあるリンクを貼り付けてください。",
+ "Confirm removing the repository {}": "リポジトリ {} の削除を確認",
+ "Link to a repository": "リポジトリへのリンク",
+ "Remove the repository {}": "リポジトリ {} を削除",
+ "Use {}": "{} を使う",
+ "Add {}?": "{} を追加しますか？",
+ "Added {}": "{} を追加しました",
+ "It has 1 app.": "アプリが 1 個あります。",
+ "It has {} apps.": "アプリが {} 個あります。",
+ "Looking at that repository…": "そのリポジトリを確認中…",
+ "{} removed": "{} を削除しました"
 }

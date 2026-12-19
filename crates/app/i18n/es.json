@@ -3215,5 +3215,18 @@
  "What it costs at each store that sells it.": "Lo que cuesta en cada tienda que lo vende.",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "Con tu propia clave de IsThereAnyDeal, en Ajustes › Cuentas, aquí también se muestran el precio de cada tienda autorizada y el más bajo que ha tenido.",
  "You saw": "Lo que viste",
- "Your own keys for games": "Tus propias claves para juegos"
+ "Your own keys for games": "Tus propias claves para juegos",
+ "Add this repository": "Añadir este repositorio",
+ "Android app repositories": "Repositorios de apps de Android",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "Las apps de Android también pueden venir de repositorios con el formato de F-Droid, cada uno gestionado por otra persona: un proyecto para sus propias apps o alguien que reúne muchas. Activa uno y sus apps se buscan y se muestran con su propio nombre. Cada uno dice quién compiló sus apps. Para añadir otro, pega el enlace de su propia página.",
+ "Confirm removing the repository {}": "Confirmar la eliminación del repositorio {}",
+ "Link to a repository": "Enlace a un repositorio",
+ "Remove the repository {}": "Quitar el repositorio {}",
+ "Use {}": "Usar {}",
+ "Add {}?": "¿Añadir {}?",
+ "Added {}": "{} añadido",
+ "It has 1 app.": "Tiene 1 app.",
+ "It has {} apps.": "Tiene {} apps.",
+ "Looking at that repository…": "Revisando ese repositorio…",
+ "{} removed": "{} quitado"
 }

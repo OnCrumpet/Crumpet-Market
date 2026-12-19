@@ -3261,5 +3261,18 @@
  "What it costs at each store that sells it.": "Сколько оно стоит в каждом магазине, где продаётся.",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "С вашим собственным ключом IsThereAnyDeal (Настройки › Аккаунты) здесь показываются и цены всех официальных магазинов, и самая низкая цена за всё время.",
  "You saw": "Вы видели",
- "Your own keys for games": "Ваши ключи для игр"
+ "Your own keys for games": "Ваши ключи для игр",
+ "Add this repository": "Добавить этот репозиторий",
+ "Android app repositories": "Репозитории приложений Android",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "Приложения для Android могут поступать и из репозиториев в формате F-Droid, каждый из которых ведёт кто-то другой: проект для своих приложений или человек, собирающий многие. Включите репозиторий, и его приложения будут искаться и показываться под его собственным названием. Каждый указывает, кто собрал его приложения. Чтобы добавить другой, вставьте ссылку с его собственной страницы.",
+ "Confirm removing the repository {}": "Подтвердить удаление репозитория {}",
+ "Link to a repository": "Ссылка на репозиторий",
+ "Remove the repository {}": "Удалить репозиторий {}",
+ "Use {}": "Использовать {}",
+ "Add {}?": "Добавить {}?",
+ "Added {}": "{} добавлен",
+ "It has 1 app.": "В нём 1 приложение.",
+ "It has {} apps.": "Приложений в нём: {}.",
+ "Looking at that repository…": "Проверяем этот репозиторий…",
+ "{} removed": "{} удалён"
 }

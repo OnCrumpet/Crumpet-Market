@@ -213,6 +213,14 @@ msgid "Add this plugin"
 msgstr "यह प्लगइन जोड़ें"
 
 msgctxt "SettingsCards"
+msgid "Add this repository"
+msgstr "यह रिपॉज़िटरी जोड़ें"
+
+msgctxt "TvShell"
+msgid "Add this repository"
+msgstr "यह रिपॉज़िटरी जोड़ें"
+
+msgctxt "SettingsCards"
 msgid "Add this source"
 msgstr "यह स्रोत जोड़ें"
 
@@ -379,6 +387,18 @@ msgstr "और {} फ़ोल्डर में हैं।"
 msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "और {} फ़ोल्डर में हैं।"
+
+msgctxt "SettingsCards"
+msgid "Android app repositories"
+msgstr "Android ऐप रिपॉज़िटरी"
+
+msgctxt "TvShell"
+msgid "Android app repositories"
+msgstr "Android ऐप रिपॉज़िटरी"
+
+msgctxt "SettingsWords"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
+msgstr "Android ऐप F-Droid के प्रारूप वाली रिपॉज़िटरी से भी आ सकते हैं, जिनमें से हर एक कोई और चलाता है: कोई प्रोजेक्ट अपने ही ऐप के लिए, या कोई व्यक्ति जो कई ऐप इकट्ठा करता है। किसी एक को चालू करें और उसके ऐप खोजे जाते हैं और उसी के नाम से दिखाए जाते हैं। हर एक बताती है कि उसके ऐप किसने बनाए। कोई और जोड़ने के लिए, उसके अपने पेज से लिंक चिपकाएँ।"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -939,6 +959,10 @@ msgstr "इंस्टॉलर हटाने की पुष्टि क�
 msgctxt "SettingsCards"
 msgid "Confirm removing the plugin {}"
 msgstr "प्लगइन {} हटाने की पुष्टि करें"
+
+msgctxt "SettingsCards"
+msgid "Confirm removing the repository {}"
+msgstr "रिपॉज़िटरी {} हटाने की पुष्टि करें"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the source {}"
@@ -2191,6 +2215,14 @@ msgstr "हल्का"
 msgctxt "TvShell"
 msgid "Light"
 msgstr "हल्का"
+
+msgctxt "SettingsCards"
+msgid "Link to a repository"
+msgstr "किसी रिपॉज़िटरी का लिंक"
+
+msgctxt "TvShell"
+msgid "Link to a repository"
+msgstr "किसी रिपॉज़िटरी का लिंक"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -3455,6 +3487,14 @@ msgstr "प्लगइन {} हटाएँ"
 msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "प्लगइन {} हटाएँ"
+
+msgctxt "SettingsCards"
+msgid "Remove the repository {}"
+msgstr "रिपॉज़िटरी {} हटाएँ"
+
+msgctxt "TvShell"
+msgid "Remove the repository {}"
+msgstr "रिपॉज़िटरी {} हटाएँ"
 
 msgctxt "SettingsCards"
 msgid "Remove the source {}"
@@ -5133,6 +5173,10 @@ msgstr "सामान्य फ़ोल्डर इस्तेमाल क
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "यह स्रोत इस्तेमाल करें"
+
+msgctxt "SettingsCards"
+msgid "Use {}"
+msgstr "{} का उपयोग करें"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

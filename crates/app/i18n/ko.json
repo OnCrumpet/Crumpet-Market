@@ -3169,5 +3169,18 @@
  "What it costs at each store that sells it.": "판매하는 각 스토어에서의 가격.",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "설정 › 계정에 자신의 IsThereAnyDeal 키를 넣으면 공식 판매처별 가격과 역대 최저가도 여기에 표시됩니다.",
  "You saw": "내가 본 가격",
- "Your own keys for games": "게임용 내 키"
+ "Your own keys for games": "게임용 내 키",
+ "Add this repository": "이 저장소 추가",
+ "Android app repositories": "Android 앱 저장소",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "Android 앱은 F-Droid 형식의 저장소에서도 받을 수 있으며, 각 저장소는 다른 누군가가 운영합니다. 자기 앱을 내는 프로젝트일 수도 있고, 많은 앱을 모으는 사람일 수도 있습니다. 하나를 켜면 그 앱들이 검색되고 그 저장소의 이름으로 표시됩니다. 각 저장소는 앱을 누가 빌드했는지 알려 줍니다. 다른 저장소를 추가하려면 그 저장소 페이지의 링크를 붙여 넣으세요.",
+ "Confirm removing the repository {}": "저장소 {} 제거 확인",
+ "Link to a repository": "저장소 링크",
+ "Remove the repository {}": "저장소 {} 제거",
+ "Use {}": "{} 사용",
+ "Add {}?": "{}을(를) 추가할까요?",
+ "Added {}": "{}을(를) 추가했습니다",
+ "It has 1 app.": "앱이 1개 있습니다.",
+ "It has {} apps.": "앱이 {}개 있습니다.",
+ "Looking at that repository…": "해당 저장소를 확인하는 중…",
+ "{} removed": "{}을(를) 제거했습니다"
 }

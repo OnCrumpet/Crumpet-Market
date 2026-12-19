@@ -41,9 +41,7 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Homebrew => 11,
         SourceKind::Winget => 12,
         SourceKind::Snap => 13,
-        // Repositories in F-Droid's own format (IzzyOnDroid, makers' own) are marked
-        // as F-Droid's are, until they have a page of their own here.
-        SourceKind::FDroid | SourceKind::Repo => 14,
+        SourceKind::FDroid => 14,
         SourceKind::Steam => 15,
         SourceKind::MacAppStore => 16,
         SourceKind::MicrosoftStore => 17,
@@ -52,6 +50,33 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Own => 20,
         SourceKind::Recipe => 21,
         SourceKind::Torrent => 22,
+        // Repositories in F-Droid's format (IzzyOnDroid, makers' own): each is a source
+        // of its own, so not in F-Droid's colour.
+        SourceKind::Repo => 23,
+    }
+}
+
+/// What the source an app id names is called on its card: an Android app
+/// repository by its own name ("IzzyOnDroid", or the name one the person added gave
+/// itself), never by the kind's; the rest by their kind's name. The repositories are
+/// the person's, passed in, since a caller may already hold the state.
+pub(crate) fn source_name(id: &str, repositories: &crate::state::Repositories) -> String {
+    let Some(id) = AppId::parse(id) else { return String::new() };
+    if id.source == SourceKind::Repo {
+        let repository = id.key.split_once('/').map_or("", |(repository, _)| repository);
+        let listed = crumpet_fetch::fdroid::listed(&repositories.for_fetch());
+        if let Some(listed) = listed.into_iter().find(|listed| listed.id == repository) {
+            return listed.name;
+        }
+    }
+    id.source.label().to_string()
+}
+
+/// A found app's source, said the same way, from what the app says of itself.
+pub(crate) fn summary_source_name(app: &AppSummary) -> String {
+    match (app.id.source, app.origin.as_deref()) {
+        (SourceKind::Repo, Some(origin)) if !origin.trim().is_empty() => origin.to_string(),
+        _ => app.id.source.label().to_string(),
     }
 }
 
@@ -592,6 +617,7 @@ impl App {
             Some(UpdateStatus::Available { version, .. }) => (format!("{} → {version}", app.version), true),
             _ => (app.version.clone(), false),
         };
+        let source = source_name(&app.id, &self.state.lock().unwrap().settings.repositories);
         AppCard {
             proton: SharedString::new(),
             // How it is played, where that is known of it (its store's list, or the
@@ -604,7 +630,7 @@ impl App {
             author: app.author.as_str().into(),
             summary: i18n::exact(&app.summary).into(),
             whole: SharedString::new(),
-            source: l(AppId::parse(&app.id).map(|id| id.source.label()).unwrap_or("")),
+            source: l(source),
             download_only: false,
             badge: l(&app.label),
             version: version.into(),
@@ -674,7 +700,7 @@ impl App {
             author: favourite.author.as_str().into(),
             summary: i18n::exact(&favourite.summary).into(),
             whole: SharedString::new(),
-            source: l(AppId::parse(&favourite.id).map(|id| id.source.label()).unwrap_or("")),
+            source: l(source_name(&favourite.id, &state.settings.repositories)),
             download_only: false,
             badge: SharedString::new(),
             version: installed.map(|a| a.version.clone()).unwrap_or_default().into(),

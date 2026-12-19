@@ -213,6 +213,14 @@ msgid "Add this plugin"
 msgstr "添加此插件"
 
 msgctxt "SettingsCards"
+msgid "Add this repository"
+msgstr "添加此软件库"
+
+msgctxt "TvShell"
+msgid "Add this repository"
+msgstr "添加此软件库"
+
+msgctxt "SettingsCards"
 msgid "Add this source"
 msgstr "添加此来源"
 
@@ -379,6 +387,18 @@ msgstr "文件夹中还有 {} 个。"
 msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "文件夹中还有 {} 个。"
+
+msgctxt "SettingsCards"
+msgid "Android app repositories"
+msgstr "Android 应用软件库"
+
+msgctxt "TvShell"
+msgid "Android app repositories"
+msgstr "Android 应用软件库"
+
+msgctxt "SettingsWords"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
+msgstr "Android 应用也可以来自 F-Droid 格式的软件库，每个都由别人运营：可能是某个项目发布自己的应用，也可能是某人收集了许多应用。打开一个软件库，它的应用就会被搜索，并以它自己的名称显示。每个软件库都会说明应用由谁构建。要添加其他软件库，请粘贴它自己页面上的链接。"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -939,6 +959,10 @@ msgstr "确认删除这些安装包"
 msgctxt "SettingsCards"
 msgid "Confirm removing the plugin {}"
 msgstr "确认移除插件 {}"
+
+msgctxt "SettingsCards"
+msgid "Confirm removing the repository {}"
+msgstr "确认移除软件库 {}"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the source {}"
@@ -2189,6 +2213,14 @@ msgstr "浅色"
 msgctxt "TvShell"
 msgid "Light"
 msgstr "浅色"
+
+msgctxt "SettingsCards"
+msgid "Link to a repository"
+msgstr "软件库的链接"
+
+msgctxt "TvShell"
+msgid "Link to a repository"
+msgstr "软件库的链接"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -3453,6 +3485,14 @@ msgstr "移除插件 {}"
 msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "移除插件 {}"
+
+msgctxt "SettingsCards"
+msgid "Remove the repository {}"
+msgstr "移除软件库 {}"
+
+msgctxt "TvShell"
+msgid "Remove the repository {}"
+msgstr "移除软件库 {}"
 
 msgctxt "SettingsCards"
 msgid "Remove the source {}"
@@ -5130,6 +5170,10 @@ msgstr "使用默认文件夹"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "使用此来源"
+
+msgctxt "SettingsCards"
+msgid "Use {}"
+msgstr "使用 {}"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

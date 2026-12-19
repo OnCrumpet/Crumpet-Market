@@ -213,6 +213,14 @@ msgid "Add this plugin"
 msgstr "이 플러그인 추가"
 
 msgctxt "SettingsCards"
+msgid "Add this repository"
+msgstr "이 저장소 추가"
+
+msgctxt "TvShell"
+msgid "Add this repository"
+msgstr "이 저장소 추가"
+
+msgctxt "SettingsCards"
 msgid "Add this source"
 msgstr "이 소스 추가"
 
@@ -379,6 +387,18 @@ msgstr "폴더에 {}개 더 있습니다."
 msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "폴더에 {}개 더 있습니다."
+
+msgctxt "SettingsCards"
+msgid "Android app repositories"
+msgstr "Android 앱 저장소"
+
+msgctxt "TvShell"
+msgid "Android app repositories"
+msgstr "Android 앱 저장소"
+
+msgctxt "SettingsWords"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
+msgstr "Android 앱은 F-Droid 형식의 저장소에서도 받을 수 있으며, 각 저장소는 다른 누군가가 운영합니다. 자기 앱을 내는 프로젝트일 수도 있고, 많은 앱을 모으는 사람일 수도 있습니다. 하나를 켜면 그 앱들이 검색되고 그 저장소의 이름으로 표시됩니다. 각 저장소는 앱을 누가 빌드했는지 알려 줍니다. 다른 저장소를 추가하려면 그 저장소 페이지의 링크를 붙여 넣으세요."
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -939,6 +959,10 @@ msgstr "설치 파일 삭제 확인"
 msgctxt "SettingsCards"
 msgid "Confirm removing the plugin {}"
 msgstr "플러그인 {} 제거 확인"
+
+msgctxt "SettingsCards"
+msgid "Confirm removing the repository {}"
+msgstr "저장소 {} 제거 확인"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the source {}"
@@ -2189,6 +2213,14 @@ msgstr "밝게"
 msgctxt "TvShell"
 msgid "Light"
 msgstr "밝게"
+
+msgctxt "SettingsCards"
+msgid "Link to a repository"
+msgstr "저장소 링크"
+
+msgctxt "TvShell"
+msgid "Link to a repository"
+msgstr "저장소 링크"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -3453,6 +3485,14 @@ msgstr "플러그인 {} 제거"
 msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "플러그인 {} 제거"
+
+msgctxt "SettingsCards"
+msgid "Remove the repository {}"
+msgstr "저장소 {} 제거"
+
+msgctxt "TvShell"
+msgid "Remove the repository {}"
+msgstr "저장소 {} 제거"
 
 msgctxt "SettingsCards"
 msgid "Remove the source {}"
@@ -5130,6 +5170,10 @@ msgstr "기본 폴더 사용"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "이 출처 사용"
+
+msgctxt "SettingsCards"
+msgid "Use {}"
+msgstr "{} 사용"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

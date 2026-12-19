@@ -3399,5 +3399,18 @@
  "What it costs at each store that sells it.": "سعره في كل متجر يبيعه.",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "بمفتاحك الخاص من IsThereAnyDeal، في الإعدادات › الحسابات، يظهر هنا أيضًا سعر كل متجر معتمد وأدنى سعر بلغه.",
  "You saw": "ما رأيته",
- "Your own keys for games": "مفاتيحك الخاصة للألعاب"
+ "Your own keys for games": "مفاتيحك الخاصة للألعاب",
+ "Add this repository": "إضافة هذا المستودع",
+ "Android app repositories": "مستودعات تطبيقات Android",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "يمكن أن تأتي تطبيقات Android أيضًا من مستودعات بتنسيق F-Droid، يديرها كل منها شخص آخر: مشروع لتطبيقاته، أو شخص يجمع تطبيقات كثيرة. فعّل واحدًا فتُبحث تطبيقاته وتُعرض باسمه. ويذكر كل مستودع من بنى تطبيقاته. لإضافة مستودع آخر، الصق الرابط من صفحته.",
+ "Confirm removing the repository {}": "تأكيد إزالة المستودع {}",
+ "Link to a repository": "رابط إلى مستودع",
+ "Remove the repository {}": "إزالة المستودع {}",
+ "Use {}": "استخدام {}",
+ "Add {}?": "هل تريد إضافة {}؟",
+ "Added {}": "تمت إضافة {}",
+ "It has 1 app.": "فيه تطبيق واحد.",
+ "It has {} apps.": "عدد التطبيقات فيه: {}.",
+ "Looking at that repository…": "جارٍ فحص ذلك المستودع…",
+ "{} removed": "تمت إزالة {}"
 }

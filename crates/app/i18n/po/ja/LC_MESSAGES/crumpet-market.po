@@ -213,6 +213,14 @@ msgid "Add this plugin"
 msgstr "このプラグインを追加"
 
 msgctxt "SettingsCards"
+msgid "Add this repository"
+msgstr "このリポジトリを追加"
+
+msgctxt "TvShell"
+msgid "Add this repository"
+msgstr "このリポジトリを追加"
+
+msgctxt "SettingsCards"
 msgid "Add this source"
 msgstr "この提供元を追加"
 
@@ -379,6 +387,18 @@ msgstr "フォルダーにあと {} 個あります。"
 msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "フォルダーにあと {} 個あります。"
+
+msgctxt "SettingsCards"
+msgid "Android app repositories"
+msgstr "Android アプリのリポジトリ"
+
+msgctxt "TvShell"
+msgid "Android app repositories"
+msgstr "Android アプリのリポジトリ"
+
+msgctxt "SettingsWords"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
+msgstr "Android アプリは F-Droid 形式のリポジトリからも入手できます。どれも他の誰かが運営しています。自分のアプリを配るプロジェクトのこともあれば、多くのアプリを集める個人のこともあります。オンにすると、そのアプリが検索され、そのリポジトリ自身の名前で表示されます。どのリポジトリも、アプリを誰がビルドしたかを示します。ほかのリポジトリを追加するには、そのリポジトリのページにあるリンクを貼り付けてください。"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -939,6 +959,10 @@ msgstr "インストーラーの削除を確認"
 msgctxt "SettingsCards"
 msgid "Confirm removing the plugin {}"
 msgstr "プラグイン {} の削除を確認"
+
+msgctxt "SettingsCards"
+msgid "Confirm removing the repository {}"
+msgstr "リポジトリ {} の削除を確認"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the source {}"
@@ -2189,6 +2213,14 @@ msgstr "ライト"
 msgctxt "TvShell"
 msgid "Light"
 msgstr "ライト"
+
+msgctxt "SettingsCards"
+msgid "Link to a repository"
+msgstr "リポジトリへのリンク"
+
+msgctxt "TvShell"
+msgid "Link to a repository"
+msgstr "リポジトリへのリンク"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -3453,6 +3485,14 @@ msgstr "プラグイン {} を削除"
 msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "プラグイン {} を削除"
+
+msgctxt "SettingsCards"
+msgid "Remove the repository {}"
+msgstr "リポジトリ {} を削除"
+
+msgctxt "TvShell"
+msgid "Remove the repository {}"
+msgstr "リポジトリ {} を削除"
 
 msgctxt "SettingsCards"
 msgid "Remove the source {}"
@@ -5130,6 +5170,10 @@ msgstr "通常のフォルダーを使う"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "この提供元を使う"
+
+msgctxt "SettingsCards"
+msgid "Use {}"
+msgstr "{} を使う"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

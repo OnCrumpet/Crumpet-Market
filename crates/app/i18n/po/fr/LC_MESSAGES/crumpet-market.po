@@ -213,6 +213,14 @@ msgid "Add this plugin"
 msgstr "Ajouter ce plugin"
 
 msgctxt "SettingsCards"
+msgid "Add this repository"
+msgstr "Ajouter ce dépôt"
+
+msgctxt "TvShell"
+msgid "Add this repository"
+msgstr "Ajouter ce dépôt"
+
+msgctxt "SettingsCards"
 msgid "Add this source"
 msgstr "Ajouter cette source"
 
@@ -379,6 +387,18 @@ msgstr "Et {} de plus dans le dossier."
 msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "Et {} de plus dans le dossier."
+
+msgctxt "SettingsCards"
+msgid "Android app repositories"
+msgstr "Dépôts d’applications Android"
+
+msgctxt "TvShell"
+msgid "Android app repositories"
+msgstr "Dépôts d’applications Android"
+
+msgctxt "SettingsWords"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
+msgstr "Les applications Android peuvent aussi venir de dépôts au format de F-Droid, chacun tenu par quelqu’un d’autre : un projet pour ses propres applications, ou une personne qui en rassemble beaucoup. Activez-en un et ses applications sont cherchées et affichées sous son propre nom. Chacun indique qui a compilé ses applications. Pour en ajouter un autre, collez le lien de sa propre page."
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -939,6 +959,10 @@ msgstr "Confirmer la suppression des installateurs"
 msgctxt "SettingsCards"
 msgid "Confirm removing the plugin {}"
 msgstr "Confirmer la suppression du module {}"
+
+msgctxt "SettingsCards"
+msgid "Confirm removing the repository {}"
+msgstr "Confirmer la suppression du dépôt {}"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the source {}"
@@ -2191,6 +2215,14 @@ msgstr "Clair"
 msgctxt "TvShell"
 msgid "Light"
 msgstr "Clair"
+
+msgctxt "SettingsCards"
+msgid "Link to a repository"
+msgstr "Lien vers un dépôt"
+
+msgctxt "TvShell"
+msgid "Link to a repository"
+msgstr "Lien vers un dépôt"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -3455,6 +3487,14 @@ msgstr "Supprimer le plugin {}"
 msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "Supprimer le plugin {}"
+
+msgctxt "SettingsCards"
+msgid "Remove the repository {}"
+msgstr "Supprimer le dépôt {}"
+
+msgctxt "TvShell"
+msgid "Remove the repository {}"
+msgstr "Supprimer le dépôt {}"
 
 msgctxt "SettingsCards"
 msgid "Remove the source {}"
@@ -5133,6 +5173,10 @@ msgstr "Utiliser le dossier habituel"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "Utiliser cette source"
+
+msgctxt "SettingsCards"
+msgid "Use {}"
+msgstr "Utiliser {}"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

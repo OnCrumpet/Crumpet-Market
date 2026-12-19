@@ -213,6 +213,14 @@ msgid "Add this plugin"
 msgstr "أضف هذه الإضافة"
 
 msgctxt "SettingsCards"
+msgid "Add this repository"
+msgstr "إضافة هذا المستودع"
+
+msgctxt "TvShell"
+msgid "Add this repository"
+msgstr "إضافة هذا المستودع"
+
+msgctxt "SettingsCards"
 msgid "Add this source"
 msgstr "إضافة هذا المصدر"
 
@@ -379,6 +387,18 @@ msgstr "و{} أخرى في المجلد."
 msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "و{} أخرى في المجلد."
+
+msgctxt "SettingsCards"
+msgid "Android app repositories"
+msgstr "مستودعات تطبيقات Android"
+
+msgctxt "TvShell"
+msgid "Android app repositories"
+msgstr "مستودعات تطبيقات Android"
+
+msgctxt "SettingsWords"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
+msgstr "يمكن أن تأتي تطبيقات Android أيضًا من مستودعات بتنسيق F-Droid، يديرها كل منها شخص آخر: مشروع لتطبيقاته، أو شخص يجمع تطبيقات كثيرة. فعّل واحدًا فتُبحث تطبيقاته وتُعرض باسمه. ويذكر كل مستودع من بنى تطبيقاته. لإضافة مستودع آخر، الصق الرابط من صفحته."
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -939,6 +959,10 @@ msgstr "تأكيد إزالة ملفات التثبيت"
 msgctxt "SettingsCards"
 msgid "Confirm removing the plugin {}"
 msgstr "تأكيد إزالة الإضافة {}"
+
+msgctxt "SettingsCards"
+msgid "Confirm removing the repository {}"
+msgstr "تأكيد إزالة المستودع {}"
 
 msgctxt "SettingsCards"
 msgid "Confirm removing the source {}"
@@ -2199,6 +2223,14 @@ msgstr "فاتح"
 msgctxt "TvShell"
 msgid "Light"
 msgstr "فاتح"
+
+msgctxt "SettingsCards"
+msgid "Link to a repository"
+msgstr "رابط إلى مستودع"
+
+msgctxt "TvShell"
+msgid "Link to a repository"
+msgstr "رابط إلى مستودع"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -3463,6 +3495,14 @@ msgstr "إزالة الإضافة {}"
 msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "إزالة الإضافة {}"
+
+msgctxt "SettingsCards"
+msgid "Remove the repository {}"
+msgstr "إزالة المستودع {}"
+
+msgctxt "TvShell"
+msgid "Remove the repository {}"
+msgstr "إزالة المستودع {}"
 
 msgctxt "SettingsCards"
 msgid "Remove the source {}"
@@ -5145,6 +5185,10 @@ msgstr "استخدام المجلد المعتاد"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "استخدم هذا المصدر"
+
+msgctxt "SettingsCards"
+msgid "Use {}"
+msgstr "استخدام {}"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

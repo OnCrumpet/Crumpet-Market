@@ -667,6 +667,19 @@ export struct PriceRow {
     id: string,
 }
 
+// An Android app repository in F-Droid's format, as Settings lists it.
+export struct RepositoryRow {
+    // Its id: "izzyondroid", or one made from an added one's address.
+    id: string,
+    // Its own name: never "F-Droid" for anyone else's.
+    name: string,
+    // Who runs it and what it is, in a line.
+    about: string,
+    on: bool,
+    // The person added it by a link, so it can be taken away again.
+    added: bool,
+}
+
 export struct SourceChoice {
     // Its short name: "flathub", "steam".
     id: string,
@@ -1498,6 +1511,11 @@ export global Store {
     in property <bool> prefer-applies;
     // Lists of apps on the person's own servers: `id` is the list's address.
     in property <[SourceChoice]> own-sources;
+    // Android app repositories, and whether this device installs Android apps.
+    in property <[RepositoryRow]> repositories;
+    in property <bool> repositories-here;
+    // Those of them the person added, which can be taken away again.
+    in property <[RepositoryRow]> repositories-added;
     in property <bool> family-mode;
     in property <bool> adult-on-home;
     // Adult things shown as they are: no cover, no question.
@@ -1726,6 +1744,10 @@ export global Store {
     // Add a list of apps by its address, or take one away.
     callback add-own-source(string);
     callback remove-own-source(string);
+    // A link to an Android app repository: fetched, checked and asked about.
+    callback add-repository(string);
+    callback switch-repository(string, bool);
+    callback remove-repository(string);
     // Make a sound: 0 the highlight moved, 1 a press, 2 stepping back, 3 a switch.
     callback play(int);
     callback set-sounds(bool);

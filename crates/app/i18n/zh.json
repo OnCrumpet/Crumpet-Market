@@ -3169,5 +3169,18 @@
  "What it costs at each store that sells it.": "它在每家出售它的商店的价格。",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "有了你自己的 IsThereAnyDeal 密钥（设置 › 账户），这里还会显示每家授权商店的价格和历史最低价。",
  "You saw": "你见过",
- "Your own keys for games": "你自己的游戏密钥"
+ "Your own keys for games": "你自己的游戏密钥",
+ "Add this repository": "添加此软件库",
+ "Android app repositories": "Android 应用软件库",
+ "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page.": "Android 应用也可以来自 F-Droid 格式的软件库，每个都由别人运营：可能是某个项目发布自己的应用，也可能是某人收集了许多应用。打开一个软件库，它的应用就会被搜索，并以它自己的名称显示。每个软件库都会说明应用由谁构建。要添加其他软件库，请粘贴它自己页面上的链接。",
+ "Confirm removing the repository {}": "确认移除软件库 {}",
+ "Link to a repository": "软件库的链接",
+ "Remove the repository {}": "移除软件库 {}",
+ "Use {}": "使用 {}",
+ "Add {}?": "添加 {}？",
+ "Added {}": "已添加 {}",
+ "It has 1 app.": "其中有 1 个应用。",
+ "It has {} apps.": "其中有 {} 个应用。",
+ "Looking at that repository…": "正在查看该软件库…",
+ "{} removed": "已移除 {}"
 }

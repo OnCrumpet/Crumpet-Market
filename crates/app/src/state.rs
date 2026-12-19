@@ -106,6 +106,9 @@ pub struct Settings {
     pub ignore_gamepad: bool,
     /// Lists of apps on the person's own servers or storage, added by address.
     pub own_sources: Vec<OwnSource>,
+    /// Android app repositories in F-Droid's format: the built-in ones the person
+    /// switched on or off, by id, and the ones they added by a link.
+    pub repositories: Repositories,
     /// Where downloaded files go, when the person chose somewhere other than the
     /// usual folder. Empty for the usual one.
     pub downloads_dir: String,
@@ -162,6 +165,44 @@ pub struct Settings {
     pub pin_salt: String,
     /// Ask for the PIN before installing or removing anything.
     pub pin_for_installs: bool,
+}
+
+/// The person's choices of Android app repositories (see `crumpet_fetch::fdroid`).
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Repositories {
+    pub switched: Vec<(String, bool)>,
+    pub added: Vec<AddedRepository>,
+}
+
+/// One the person added by a link: its own name, its address, and the key its list
+/// was signed with when it was added, which every later list must be signed with.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AddedRepository {
+    pub name: String,
+    pub address: String,
+    pub fingerprint: String,
+    pub on: bool,
+}
+
+impl Repositories {
+    /// As Crumpet Fetch takes them.
+    pub fn for_fetch(&self) -> crumpet_fetch::fdroid::Settings {
+        crumpet_fetch::fdroid::Settings {
+            switched: self.switched.clone(),
+            added: self
+                .added
+                .iter()
+                .map(|added| crumpet_fetch::fdroid::Added {
+                    name: added.name.clone(),
+                    address: added.address.clone(),
+                    fingerprint: added.fingerprint.clone(),
+                    on: added.on,
+                })
+                .collect(),
+        }
+    }
 }
 
 /// A source the person added themselves: what it calls itself and where its list is.
