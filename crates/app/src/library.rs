@@ -533,9 +533,10 @@ impl App {
         }
     }
 
-    /// What uninstalling the open app does beyond the app itself, said beside its
-    /// Uninstall: one installed from a package file is purged on apt, and its settings
-    /// on the system (a software source its package set up) go with it.
+    /// What is said on the open app's Manage tab of one installed from a package file:
+    /// beside Uninstall, that on apt it is purged and its settings on the system (a
+    /// software source its package set up) go with it; and, in place of the choice of
+    /// updating by itself, that its maker's source updates it with the system.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
         let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
         let (note, more) = match purged {
@@ -547,6 +548,10 @@ impl App {
         };
         store.set_uninstall_note(note);
         store.set_uninstall_note_more(more);
+        // Its maker's own source brings its updates with the system's: nothing here to choose.
+        let source = entry.map(|entry| entry.source.as_str()).filter(|source| !source.is_empty());
+        let updates = source.map(|source| l(format!("Updates with your system, from {source}."))).unwrap_or_default();
+        store.set_package_updates(updates);
     }
 
     /// Is the app on the page one the store did not install, but can take off the

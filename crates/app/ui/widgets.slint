@@ -286,11 +286,11 @@ export component Button inherits Rectangle {
 }
 
 // A button for what cannot be taken back: remove, uninstall, sign out, forget a key.
-// The first press asks ("Really remove?"), the second does it. Left alone for a few
+// The first press asks ("Press again to remove"), the second does it. Left alone for a few
 // seconds, or when what it is about changes, it asks nothing again, so a press long
 // after, or on another app's page, does not act.
 export component ConfirmButton inherits Button {
-    // What it says before and after the first press: "Remove", "Really remove?".
+    // What it says before and after the first press: "Remove", "Press again to remove".
     in property <string> label;
     in property <string> ask;
     // What a screen reader says, before and after: "Remove Plex", "Confirm removing Plex".

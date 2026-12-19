@@ -3136,6 +3136,30 @@ msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "लिखने के लिए OK दबाएँ"
 
+msgctxt "SettingsCards"
+msgid "Press again to forget it"
+msgstr "भूलने के लिए फिर से दबाएँ"
+
+msgctxt "LibraryItem"
+msgid "Press again to remove"
+msgstr "हटाने के लिए फिर से दबाएँ"
+
+msgctxt "SettingsCards"
+msgid "Press again to remove"
+msgstr "हटाने के लिए फिर से दबाएँ"
+
+msgctxt "SettingsCards"
+msgid "Press again to remove them"
+msgstr "इन्हें हटाने के लिए फिर से दबाएँ"
+
+msgctxt "SettingsCards"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
+msgctxt "DetailsBody"
+msgid "Press again to uninstall"
+msgstr "अनइंस्टॉल करने के लिए फिर से दबाएँ"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "पिछली पसंद"
@@ -3319,30 +3343,6 @@ msgstr "{} पढ़ें"
 msgctxt "TvShell"
 msgid "Reading"
 msgstr "पढ़ा जा रहा है"
-
-msgctxt "SettingsCards"
-msgid "Really forget it?"
-msgstr "सच में भूल जाएँ?"
-
-msgctxt "SettingsCards"
-msgid "Really remove them?"
-msgstr "क्या सच में हटाएँ?"
-
-msgctxt "LibraryItem"
-msgid "Really remove?"
-msgstr "सच में हटाएँ?"
-
-msgctxt "SettingsCards"
-msgid "Really remove?"
-msgstr "सच में हटाएँ?"
-
-msgctxt "SettingsCards"
-msgid "Really sign out?"
-msgstr "सच में साइन आउट करें?"
-
-msgctxt "DetailsBody"
-msgid "Really uninstall?"
-msgstr "सच में अनइंस्टॉल करें?"
 
 msgctxt "DesktopShell"
 msgid "Recent"

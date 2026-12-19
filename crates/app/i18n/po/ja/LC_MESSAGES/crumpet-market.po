@@ -3134,6 +3134,30 @@ msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "OK を押して入力"
 
+msgctxt "SettingsCards"
+msgid "Press again to forget it"
+msgstr "もう一度押すと忘れます"
+
+msgctxt "LibraryItem"
+msgid "Press again to remove"
+msgstr "もう一度押すと削除します"
+
+msgctxt "SettingsCards"
+msgid "Press again to remove"
+msgstr "もう一度押すと削除します"
+
+msgctxt "SettingsCards"
+msgid "Press again to remove them"
+msgstr "もう一度押すとまとめて削除します"
+
+msgctxt "SettingsCards"
+msgid "Press again to sign out"
+msgstr "もう一度押すとサインアウトします"
+
+msgctxt "DetailsBody"
+msgid "Press again to uninstall"
+msgstr "もう一度押すとアンインストールします"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "前のおすすめ"
@@ -3317,30 +3341,6 @@ msgstr "{} を読む"
 msgctxt "TvShell"
 msgid "Reading"
 msgstr "本文"
-
-msgctxt "SettingsCards"
-msgid "Really forget it?"
-msgstr "本当に忘れますか？"
-
-msgctxt "SettingsCards"
-msgid "Really remove them?"
-msgstr "本当に削除しますか？"
-
-msgctxt "LibraryItem"
-msgid "Really remove?"
-msgstr "本当に削除しますか？"
-
-msgctxt "SettingsCards"
-msgid "Really remove?"
-msgstr "本当に削除しますか？"
-
-msgctxt "SettingsCards"
-msgid "Really sign out?"
-msgstr "本当にサインアウトしますか？"
-
-msgctxt "DetailsBody"
-msgid "Really uninstall?"
-msgstr "本当にアンインストールしますか？"
 
 msgctxt "DesktopShell"
 msgid "Recent"

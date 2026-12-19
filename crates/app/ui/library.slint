@@ -77,7 +77,7 @@ component LibraryItem inherits Rectangle {
                     alignment: center;
                     ConfirmButton {
                         label: @tr("Remove");
-                        ask: @tr("Really remove?");
+                        ask: @tr("Press again to remove");
                         name: @tr("Remove {}", entry.card.name);
                         ask-name: @tr("Confirm removing {}", entry.card.name);
                         about: entry.card.id;
@@ -104,7 +104,7 @@ component LibraryItem inherits Rectangle {
                 horizontal-stretch: 0;
                 font-size: Theme.text-small;
                 label: @tr("Remove");
-                ask: @tr("Really remove?");
+                ask: @tr("Press again to remove");
                 name: @tr("Remove {}", entry.card.name);
                 ask-name: @tr("Confirm removing {}", entry.card.name);
                 about: entry.card.id;

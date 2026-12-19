@@ -3134,6 +3134,30 @@ msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "按 OK 键输入"
 
+msgctxt "SettingsCards"
+msgid "Press again to forget it"
+msgstr "再按一次以忘记"
+
+msgctxt "LibraryItem"
+msgid "Press again to remove"
+msgstr "再按一次以移除"
+
+msgctxt "SettingsCards"
+msgid "Press again to remove"
+msgstr "再按一次以移除"
+
+msgctxt "SettingsCards"
+msgid "Press again to remove them"
+msgstr "再按一次以删除它们"
+
+msgctxt "SettingsCards"
+msgid "Press again to sign out"
+msgstr "再按一次以退出登录"
+
+msgctxt "DetailsBody"
+msgid "Press again to uninstall"
+msgstr "再按一次以卸载"
+
 msgctxt "Picks"
 msgid "Previous pick"
 msgstr "上一个推荐"
@@ -3317,30 +3341,6 @@ msgstr "阅读 {}"
 msgctxt "TvShell"
 msgid "Reading"
 msgstr "阅读"
-
-msgctxt "SettingsCards"
-msgid "Really forget it?"
-msgstr "确定忘记吗？"
-
-msgctxt "SettingsCards"
-msgid "Really remove them?"
-msgstr "确定删除它们吗？"
-
-msgctxt "LibraryItem"
-msgid "Really remove?"
-msgstr "确定要移除吗？"
-
-msgctxt "SettingsCards"
-msgid "Really remove?"
-msgstr "确定要移除吗？"
-
-msgctxt "SettingsCards"
-msgid "Really sign out?"
-msgstr "确定退出吗？"
-
-msgctxt "DetailsBody"
-msgid "Really uninstall?"
-msgstr "确定要卸载吗？"
 
 msgctxt "DesktopShell"
 msgid "Recent"

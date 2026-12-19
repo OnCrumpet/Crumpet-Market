@@ -3351,7 +3351,14 @@ export component DetailsBody inherits Rectangle {
             }
 
             // Updated with nobody asked: as Settings says, or always, or never, for this one.
-            if root.tab == 5 && (Store.in-library && Store.installed-version != "" && !Store.is-website && !Store.held) : VerticalLayout {
+            // (One its maker's source keeps up to date with the system: said, not offered.)
+            if root.tab == 5 && Store.in-library && Store.package-updates != "" : Text {
+                text: Store.package-updates;
+                color: Theme.text-dim;
+                font-size: Theme.text-small;
+                wrap: word-wrap;
+            }
+            if root.tab == 5 && (Store.in-library && Store.installed-version != "" && !Store.is-website && !Store.held && Store.package-updates == "") : VerticalLayout {
                 spacing: 6px;
                 Text { text: @tr("Updates by itself"); color: Theme.text-dim; font-size: Theme.text-small; }
                 ChipRow {
@@ -3374,7 +3381,7 @@ export component DetailsBody inherits Rectangle {
                     // Asked twice, and only for the app it was first asked about.
                     ConfirmButton {
                         label: @tr("Uninstall");
-                        ask: @tr("Really uninstall?");
+                        ask: @tr("Press again to uninstall");
                         name: @tr("Uninstall {}", Store.app.name);
                         ask-name: @tr("Confirm uninstalling {}", Store.app.name);
                         about: Store.app.id;
