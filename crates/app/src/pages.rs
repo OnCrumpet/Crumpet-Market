@@ -418,6 +418,7 @@ impl App {
         store.set_is_favourite(state.is_favourite(store.get_app().id.as_str()));
         store.set_can_open(self.to_start(store.get_app().id.as_str(), store.get_app().name.as_str()).is_some());
         store.set_in_library(state.installed(store.get_app().id.as_str()).is_some());
+        self.show_uninstall_note(&store, state.installed(store.get_app().id.as_str()));
         store.set_held(state.installed(store.get_app().id.as_str()).is_some_and(|app| app.held));
         store.set_app_auto_update(auto_choice(state.installed(store.get_app().id.as_str())));
         store.set_can_uninstall(self.can_uninstall(&state, &store));

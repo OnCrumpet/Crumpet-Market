@@ -2129,6 +2129,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "左右で変更"
 
+msgctxt "DetailsBody"
+msgid "Less info"
+msgstr "詳細を隠す"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "詳細を隠す"
@@ -2309,6 +2313,10 @@ msgstr "モバイル"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} の詳細"
+
+msgctxt "DetailsBody"
+msgid "More info"
+msgstr "詳細を表示"
 
 msgctxt "ProblemLine"
 msgid "More info"

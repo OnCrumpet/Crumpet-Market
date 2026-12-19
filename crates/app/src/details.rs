@@ -320,6 +320,7 @@ impl App {
         let name = known.as_ref().map(|card| card.name.to_string()).unwrap_or_default();
         store.set_can_open(self.to_start(id, &name).is_some());
         store.set_in_library(self.state.lock().unwrap().installed(id).is_some());
+        self.show_uninstall_note(&store, self.state.lock().unwrap().installed(id));
         store.set_held(self.state.lock().unwrap().installed(id).is_some_and(|app| app.held));
         store.set_app_auto_update(crate::pages::auto_choice(self.state.lock().unwrap().installed(id)));
         store.set_can_uninstall(false);

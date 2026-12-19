@@ -2130,6 +2130,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "Esquerda e direita para alterar"
 
+msgctxt "DetailsBody"
+msgid "Less info"
+msgstr "Menos detalhes"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "Menos detalhes"
@@ -2311,6 +2315,10 @@ msgstr "Celular"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "Mais sobre {}"
+
+msgctxt "DetailsBody"
+msgid "More info"
+msgstr "Mais detalhes"
 
 msgctxt "ProblemLine"
 msgid "More info"

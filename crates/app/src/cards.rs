@@ -41,7 +41,9 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Homebrew => 11,
         SourceKind::Winget => 12,
         SourceKind::Snap => 13,
-        SourceKind::FDroid => 14,
+        // Repositories in F-Droid's own format (IzzyOnDroid, makers' own) are marked
+        // as F-Droid's are, until they have a page of their own here.
+        SourceKind::FDroid | SourceKind::Repo => 14,
         SourceKind::Steam => 15,
         SourceKind::MacAppStore => 16,
         SourceKind::MicrosoftStore => 17,

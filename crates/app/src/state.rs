@@ -422,6 +422,8 @@ mod tests {
             path: None,
             store_managed: false,
             flatpak: String::new(),
+            package: String::new(),
+            source: String::new(),
             installed_at: 1,
             skipped_version: String::new(),
             found_at: String::new(),

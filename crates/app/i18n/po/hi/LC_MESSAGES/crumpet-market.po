@@ -2130,6 +2130,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "बदलने के लिए बाएँ और दाएँ दबाएँ"
 
+msgctxt "DetailsBody"
+msgid "Less info"
+msgstr "कम जानकारी"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "कम जानकारी"
@@ -2311,6 +2315,10 @@ msgstr "मोबाइल"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} के बारे में और"
+
+msgctxt "DetailsBody"
+msgid "More info"
+msgstr "और जानकारी"
 
 msgctxt "ProblemLine"
 msgid "More info"

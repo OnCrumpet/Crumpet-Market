@@ -24,6 +24,9 @@ pub(crate) enum Guarded {
     /// Not a guard: the app changed hands since it was installed, and the question
     /// is whether to install it all the same.
     Changed(i32),
+    /// Not a guard: installing option `.0` sets up its maker's own software source,
+    /// and the question is whether to go on.
+    AddsSource(i32),
     /// Not a guard: FUSE was added and the question is whether to restart now.
     Restart,
     /// Not a guard: translating the review at this place needs a language pack that
@@ -116,6 +119,7 @@ impl App {
         *self.install_cleared.lock().unwrap() = None;
         *self.program_confirmed.lock().unwrap() = None;
         *self.change_accepted.lock().unwrap() = None;
+        *self.source_accepted.lock().unwrap() = None;
     }
 
     /// Put the question on screen: 1 "are you an adult?", 2 the PIN, 3 a new PIN,
@@ -349,6 +353,20 @@ impl App {
             }
             return;
         }
+        let sourcing = match &*self.pending.lock().unwrap() {
+            Some(Guarded::AddsSource(index)) => Some(*index),
+            _ => None,
+        };
+        if let Some(index) = sourcing {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                // For this install only: asked again the next time.
+                *self.source_accepted.lock().unwrap() = Some(self.current.lock().unwrap().id.clone());
+                self.install(ui, index);
+            }
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::FinishUpdates)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -553,6 +571,7 @@ impl App {
             | Guarded::Interface(..)
             | Guarded::PlainHttp(..)
             | Guarded::Changed(..)
+            | Guarded::AddsSource(..)
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)
