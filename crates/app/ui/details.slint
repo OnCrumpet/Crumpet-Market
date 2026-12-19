@@ -2088,14 +2088,16 @@ component TorrentsPanel inherits VerticalLayout {
                         spacing: 3px;
                         horizontal-stretch: 1;
                         Text { text: choice.name; color: Theme.text; font-size: Theme.text-body; font-weight: choice.on ? 700 : 600; overflow: elide; accessible-role: none; }
-                        if choice.official != "" || choice.system-label != "" || choice.version != "" || choice.licence != "" : HorizontalLayout {
+                        if choice.official != "" || choice.system-label != "" || choice.version != "" : HorizontalLayout {
                             spacing: 5px;
                             alignment: start;
                             if choice.official != "" : TorrentChip { text: choice.official; official: true; }
                             if choice.system-label != "" : TorrentChip { text: choice.system-label; system: choice.system; }
                             if choice.version != "" : TorrentChip { text: choice.version; }
-                            if choice.licence != "" : TorrentChip { text: choice.licence; }
                         }
+                        // What its uploader marked it with, in words that say whose word it is:
+                        // a line of its own, which wraps on a phone, not a chip.
+                        if choice.licence != "" : Text { text: choice.licence; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
                         Text { text: choice.facts; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
                     }
                 }
