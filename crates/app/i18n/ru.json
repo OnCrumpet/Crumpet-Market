@@ -3325,5 +3325,8 @@
  "The Snap Store's apps are searched now: snapd is set up.": "Теперь поиск идёт и по приложениям Snap Store: snapd настроен.",
  "{} could not be installed: {}": "Не удалось установить {}: {}",
  "{} is set up already, or isn't set up this way here.": "{} уже настроен или здесь так не настраивается.",
- "{} isn't in this system's software sources.": "{} нет в источниках программ этой системы."
+ "{} isn't in this system's software sources.": "{} нет в источниках программ этой системы.",
+ "Needs Flatpak": "Нужен Flatpak",
+ "Needs snapd": "Нужен snapd",
+ "This sets it up first": "Это сначала настроит его"
 }
