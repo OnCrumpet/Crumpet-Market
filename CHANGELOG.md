@@ -7,6 +7,26 @@ may change how something works.
 
 ## Unreleased
 
+## 0.10.1 (2026-12-19)
+
+- When an app's Torrents tab holds an upload to the Internet Archive, the tab first
+  says that these are someone's uploads and that Crumpet Market doesn't host them,
+  with More info and **Report to the Internet Archive**, which opens the Archive's own
+  Copyright Policy. An Archive item's page says the same, and Settings has a link to
+  Crumpet Market's page on copyright and takedowns beside the Archive's switch.
+- An Internet Archive result is marked "Someone's upload, not checked", and what its
+  uploader marked it with is said as the uploader's word ("Marked by the uploader as
+  …"), never passed on as a licence.
+- In an app's Torrents tab its maker's own torrents come first, whatever the order.
+- A project on GitHub, GitLab, Codeberg or the AUR whose own name or description
+  says that it gets round a licence or a check that something was bought is not
+  listed.
+- On Android TV, the banner in the list of apps says Crumpet Market, not Crumpet
+  Store.
+- Crumpet Market's links lead to its repositories' new names: About's licence and
+  copyright pages, and the language packs for translating reviews, which are also
+  still taken from where they were published under Crumpet Store's name.
+
 ## 0.10.0 (2026-12-15)
 
 - Crumpet Store is now Crumpet Market: it gathers many stores the way a market
