@@ -3538,6 +3538,10 @@ msgctxt "SystemCard"
 msgid "Restart later"
 msgstr "Перезагрузить позже"
 
+msgctxt "DetailsBody"
+msgid "Restart now"
+msgstr "Перезагрузить сейчас"
+
 msgctxt "SystemBody"
 msgid "Restart now"
 msgstr "Перезагрузить сейчас"

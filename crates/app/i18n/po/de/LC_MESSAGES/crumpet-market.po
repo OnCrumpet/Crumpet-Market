@@ -3536,6 +3536,10 @@ msgctxt "SystemCard"
 msgid "Restart later"
 msgstr "Später neu starten"
 
+msgctxt "DetailsBody"
+msgid "Restart now"
+msgstr "Jetzt neu starten"
+
 msgctxt "SystemBody"
 msgid "Restart now"
 msgstr "Jetzt neu starten"

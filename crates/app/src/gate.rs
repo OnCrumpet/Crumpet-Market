@@ -229,16 +229,19 @@ impl App {
         let _ = slint::quit_event_loop();
     }
 
-    /// FUSE has been added and works from the next restart: now, or later?
-    pub(crate) fn ask_restart(&self, ui: &AppWindow) {
+    /// FUSE has been added and works from the next restart: now, or later? `name` is
+    /// the app that needs it.
+    pub(crate) fn ask_restart(&self, ui: &AppWindow, name: &str) {
+        let title = crate::i18n::tr(&"Restart this device to run {name}.".replace(crumpet_fetch::told::NAME, name));
         self.ask(
             ui,
             1,
-            "Restart to finish",
-            "Crumpet Market has added FUSE to this system, which this app needs to run. It starts working after a restart.",
+            "",
+            "Crumpet Market has added FUSE to this system, which this app needs. It starts working after a restart.",
             Guarded::Restart,
         );
         let store = ui.global::<Store>();
+        store.set_gate_title(title.into());
         store.set_gate_no(l("Restart later"));
         store.set_gate_yes(l("Restart now"));
     }

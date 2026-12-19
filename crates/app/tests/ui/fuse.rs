@@ -47,7 +47,12 @@ fn the_fuse_notice_is_only_for_an_appimage() {
     app.open(&ui, "github:driftnotes/drift");
     let labels: Vec<String> = store.get_options().iter().map(|o| o.label.to_string()).collect();
     assert!(labels[0].contains("AppImage"), "{labels:?}");
-    assert!(store.get_need_note().contains("FUSE 2"), "{}", store.get_need_note());
+    assert!(
+        store.get_need_note().ends_with("needs FUSE. Crumpet Market installs it along with the app."),
+        "{}",
+        store.get_need_note()
+    );
+    assert!(store.get_need_more().contains("FUSE 2"), "{}", store.get_need_more());
 
     // Installed as its Flatpak instead: nothing about FUSE, here or on coming back.
     let bundle = labels.iter().position(|l| l.contains("Flatpak")).expect("the bundle is offered") as i32;
@@ -110,7 +115,9 @@ fn an_appimage_on_a_system_without_fuse_has_it_installed_along_with_the_app() {
     // Before anything is downloaded the page says what is needed and that the store
     // will see to it. There is no errand to run: no button leading elsewhere.
     let note = store.get_need_note();
-    assert!(note.contains("needs FUSE 2") && note.contains("Crumpet Market will install it for you"), "{note}");
+    let name = store.get_app().name.to_string();
+    assert_eq!(note, format!("{name} needs FUSE. Crumpet Market installs it along with the app."));
+    assert!(store.get_need_more().contains("FUSE 2") && store.get_need_more().contains("password"));
     assert_eq!(store.get_helper_id(), "");
 
     // Installing the app installs FUSE first, through the system's package manager.
@@ -168,12 +175,11 @@ fn where_fuse_cannot_be_installed_the_app_is_unpacked_instead_of_asking_the_pers
     else {
         return; // no AppImage is the best file on this made-up system: nothing to check
     };
-    let note = store.get_need_note();
-    assert!(note.contains("Crumpet Market will unpack it") && note.contains("Nothing for you to do"), "{note}");
-    assert!(
-        !note.contains("Install your system") && store.get_helper_id().is_empty(),
-        "no errand for the person: {note}"
-    );
+    // Nothing to warn of: unpacking it is one of the steps of installing it.
+    assert_eq!(store.get_need_note(), "", "no errand for the person");
+    assert!(store.get_helper_id().is_empty());
+    let steps: Vec<String> = store.get_options().row_data(0).unwrap().steps.iter().map(|s| s.to_string()).collect();
+    assert_eq!(steps.last().map(String::as_str), Some("Unpacked, so it runs without FUSE"), "{steps:?}");
     // Installing goes ahead without a package manager or a password.
     store.invoke_install(0);
     assert_eq!(store.get_install_state(), 2, "{}", store.get_install_message());
@@ -235,7 +241,8 @@ fn on_a_read_only_system_fuse_is_added_and_a_restart_is_offered() {
         return;
     };
     let note = store.get_need_note();
-    assert!(note.contains("Crumpet Market will add it to your system") && note.contains("restart"), "{note}");
+    assert!(note.ends_with("needs FUSE. Crumpet Market adds it, then asks you to restart."), "{note}");
+    assert!(store.get_need_more().contains("image") && !store.get_need_restart());
     store.invoke_install(0);
     assert_eq!(store.get_install_state(), 2, "{}", store.get_install_message());
     // The made-up download is not a real AppImage. Make it one that asks for FUSE 2.
@@ -248,7 +255,11 @@ fn on_a_read_only_system_fuse_is_added_and_a_restart_is_offered() {
     std::fs::write(&placed, b"\x7fELF....libfuse.so.2....").unwrap();
     let _ = std::fs::remove_file(&asked);
     app.open(&ui, id);
-    assert!(store.get_need_note().contains("Crumpet Market will add it to your system"), "{}", store.get_need_note());
+    assert!(
+        store.get_need_note().ends_with("Crumpet Market adds it, then asks you to restart."),
+        "{}",
+        store.get_need_note()
+    );
 
     // Opening it adds FUSE through the system's own tool, and asks about restarting.
     store.invoke_launch();
@@ -256,13 +267,15 @@ fn on_a_read_only_system_fuse_is_added_and_a_restart_is_offered() {
     assert_eq!(store.get_gate(), 1, "a question is on screen");
     assert_eq!((store.get_gate_no().as_str(), store.get_gate_yes().as_str()), ("Restart later", "Restart now"));
     assert!(store.get_gate_text().contains("after a restart"));
+    assert_eq!(store.get_gate_title(), format!("Restart this device to run {}.", store.get_app().name));
     assert!(started.lock().unwrap().is_empty(), "it is not started only to fail");
     assert!(placed.exists(), "and it is left as the file it is, not unpacked");
 
     // Later: nothing restarts, and the page says where things stand.
     store.invoke_gate_answer(false);
     assert_eq!((store.get_gate(), *restarts.lock().unwrap()), (0, 0));
-    assert!(store.get_need_note().contains("has been added"), "{}", store.get_need_note());
+    assert_eq!(store.get_need_note(), format!("Restart this device to run {}.", store.get_app().name));
+    assert!(store.get_need_restart() && store.get_need_more().contains("has been added"));
 
     // Opening it again before restarting asks again, without adding anything twice.
     store.invoke_launch();

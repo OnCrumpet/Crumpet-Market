@@ -498,6 +498,8 @@ impl App {
         let layering = if lacks_fuse { self.layering.clone() } else { None };
         let log_id = details.summary.id.clone();
         let log_title = format!("{} · {}", details.summary.name, option.label());
+        // For the question to restart, once FUSE has been added for it.
+        let fuse_for = details.summary.name.clone();
         self.job(
             move |app| {
                 // Everything it does is noted, for the person to read on the app's
@@ -531,204 +533,209 @@ impl App {
                         }
                     }
                 };
-                let (result, lines) = install::journal::keep_telling(tell, || -> crumpet_fetch::Result<install::Outcome> {
-                // FUSE from the system's repositories where it can be had. Where it
-                // cannot (no such package, or the install did not go through), the app
-                // is unpacked instead, which needs none. Either way the person is not
-                // sent to do anything.
-                let mut unpack = lacks_fuse && requirement.is_none() && layering.is_none();
-                if let Some(package) = &requirement {
-                    unpack = app.install_requirement(package).is_err();
-                }
-                let mut last_percent = 0u64;
-                let mut progress = |done: u64, total: Option<u64>| {
-                    if let Some(total) = total.filter(|t| *t > 0) {
-                        let percent = done * 100 / total;
-                        // One UI update per percent is plenty.
-                        if percent != last_percent {
-                            last_percent = percent;
-                            let set = move |ui: AppWindow| {
-                                ui.global::<Store>().set_install_progress(percent as f32 / 100.0);
-                                // The same in the Activity list, whatever page is open.
-                                crate::activity::tick(&ui);
-                            };
-                            if inline {
-                                if let Some(ui) = weak.upgrade() {
-                                    set(ui);
-                                }
-                            } else {
-                                let weak = weak.clone();
-                                let _ = slint::invoke_from_event_loop(move || {
-                                    if let Some(ui) = weak.upgrade() {
-                                        set(ui);
+                let (result, lines) =
+                    install::journal::keep_telling(tell, || -> crumpet_fetch::Result<install::Outcome> {
+                        // FUSE from the system's repositories where it can be had. Where it
+                        // cannot (no such package, or the install did not go through), the app
+                        // is unpacked instead, which needs none. Either way the person is not
+                        // sent to do anything.
+                        let mut unpack = lacks_fuse && requirement.is_none() && layering.is_none();
+                        if let Some(package) = &requirement {
+                            unpack = app.install_requirement(package).is_err();
+                        }
+                        let mut last_percent = 0u64;
+                        let mut progress = |done: u64, total: Option<u64>| {
+                            if let Some(total) = total.filter(|t| *t > 0) {
+                                let percent = done * 100 / total;
+                                // One UI update per percent is plenty.
+                                if percent != last_percent {
+                                    last_percent = percent;
+                                    let set = move |ui: AppWindow| {
+                                        ui.global::<Store>().set_install_progress(percent as f32 / 100.0);
+                                        // The same in the Activity list, whatever page is open.
+                                        crate::activity::tick(&ui);
+                                    };
+                                    if inline {
+                                        if let Some(ui) = weak.upgrade() {
+                                            set(ui);
+                                        }
+                                    } else {
+                                        let weak = weak.clone();
+                                        let _ = slint::invoke_from_event_loop(move || {
+                                            if let Some(ui) = weak.upgrade() {
+                                                set(ui);
+                                            }
+                                        });
                                     }
-                                });
+                                }
+                            }
+                            // (A test's stand-in for Pause pressed while it is going.)
+                            if app.pause_next.swap(false, Ordering::SeqCst) {
+                                app.pausing.store(true, Ordering::SeqCst);
+                                return false;
+                            }
+                            !cancel.load(Ordering::SeqCst)
+                        };
+                        // A website on a TV opens in Crumpet Browser: fetched first when it is not there.
+                        let on_a_tv = work_option.asset.info.as_ref().is_some_and(|info| info.tv);
+                        if work_option.plan.action == Action::WebApp && on_a_tv {
+                            app.ensure_browser(&mut progress)?;
+                        }
+                        let http = app.catalog().http();
+                        // A website's entry among the device's apps carries the site's own
+                        // picture: fetched now if the page has not got it yet.
+                        if work_option.plan.action == Action::WebApp {
+                            let host = work_option.asset.url.trim_start_matches("https://").trim_end_matches('/');
+                            if let Some(id) = AppId::parse(&format!("web:{host}")) {
+                                let key = crumpet_fetch::icons::app_key(&id);
+                                let _ = crumpet_fetch::icons::fetch_site(
+                                    http.as_ref(),
+                                    &app.dirs.cache.join("icons"),
+                                    &key,
+                                    &id.key,
+                                );
                             }
                         }
-                    }
-                    // (A test's stand-in for Pause pressed while it is going.)
-                    if app.pause_next.swap(false, Ordering::SeqCst) {
-                        app.pausing.store(true, Ordering::SeqCst);
-                        return false;
-                    }
-                    !cancel.load(Ordering::SeqCst)
-                };
-                // A website on a TV opens in Crumpet Browser: fetched first when it is not there.
-                let on_a_tv = work_option.asset.info.as_ref().is_some_and(|info| info.tv);
-                if work_option.plan.action == Action::WebApp && on_a_tv {
-                    app.ensure_browser(&mut progress)?;
-                }
-                let http = app.catalog().http();
-                // A website's entry among the device's apps carries the site's own
-                // picture: fetched now if the page has not got it yet.
-                if work_option.plan.action == Action::WebApp {
-                    let host = work_option.asset.url.trim_start_matches("https://").trim_end_matches('/');
-                    if let Some(id) = AppId::parse(&format!("web:{host}")) {
-                        let key = crumpet_fetch::icons::app_key(&id);
-                        let _ = crumpet_fetch::icons::fetch_site(http.as_ref(), &app.dirs.cache.join("icons"), &key, &id.key);
-                    }
-                }
-                // A build from the AUR runs on the computer the store looks at (a
-                // made-up one in tests), through the same password prompt as the rest.
-                let mut outcome = if work_option.plan.action == Action::BuildFromAur {
-                    let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
-                    // Said in words as it goes: a build has no size to count down.
-                    let weak = weak.clone();
-                    let mut stepping = |done: u64, total: Option<u64>| {
-                        let doing = match done {
-                            0 => "Fetching the build script…",
-                            1 => "Checking what the build needs. Your system may ask for your password…",
-                            2 => "Building it. This can take a while…",
-                            _ => "Installing it. Your system asks for your password…",
-                        };
-                        let say = move |ui: AppWindow| ui.global::<Store>().set_install_step(l(doing));
-                        if inline {
-                            if let Some(ui) = weak.upgrade() {
-                                say(ui);
+                        // A build from the AUR runs on the computer the store looks at (a
+                        // made-up one in tests), through the same password prompt as the rest.
+                        let mut outcome = if work_option.plan.action == Action::BuildFromAur {
+                            let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
+                            // Said in words as it goes: a build has no size to count down.
+                            let weak = weak.clone();
+                            let mut stepping = |done: u64, total: Option<u64>| {
+                                let doing = match done {
+                                    0 => "Fetching the build script…",
+                                    1 => "Checking what the build needs. Your system may ask for your password…",
+                                    2 => "Building it. This can take a while…",
+                                    _ => "Installing it. Your system asks for your password…",
+                                };
+                                let say = move |ui: AppWindow| ui.global::<Store>().set_install_step(l(doing));
+                                if inline {
+                                    if let Some(ui) = weak.upgrade() {
+                                        say(ui);
+                                    }
+                                } else {
+                                    let weak = weak.clone();
+                                    let _ = slint::invoke_from_event_loop(move || {
+                                        if let Some(ui) = weak.upgrade() {
+                                            say(ui);
+                                        }
+                                    });
+                                }
+                                progress(done, total)
+                            };
+                            install::aur::carry_out(app.host.as_ref(), http.as_ref(), &app.dirs, name, &mut stepping)?
+                        } else if let (Action::Torrent, Some(client)) = (&work_option.plan.action, app.own_torrents()) {
+                            // Crumpet Market's own client fetches it, unless the person chose another:
+                            // the torrent file itself, where its checksum is published, once
+                            // Crumpet Market has checked it.
+                            let checked = install::checked_torrent(http.as_ref(), &work_option.asset, &app.dirs)?;
+                            match &checked {
+                                Some((file, _)) => client.add(&log_id.to_string(), &file.to_string_lossy())?,
+                                None => client.add(&log_id.to_string(), &work_option.asset.url)?,
+                            }
+                            // Read as it was added: not needed any more.
+                            if let Some((file, _)) = &checked {
+                                let _ = std::fs::remove_file(file);
+                            }
+                            install::Outcome {
+                                message: match checked {
+                                    Some(_) => "Checksum verified. Crumpet Market is downloading it.".to_string(),
+                                    None => "Crumpet Market is downloading it.".to_string(),
+                                },
+                                file: None,
+                                store_managed: false,
+                                flatpak_app: None,
+                                package: None,
+                                source: None,
+                            }
+                        } else if let (Action::Torrent, Some(qbittorrent)) =
+                            (&work_option.plan.action, app.qbittorrent())
+                        {
+                            // The person's own qBittorrent takes it, where they chose that: by
+                            // the magnet link of the torrent file Crumpet Market checked, where it could.
+                            let checked = install::checked_torrent(http.as_ref(), &work_option.asset, &app.dirs)?;
+                            let link =
+                                checked.as_ref().map_or(work_option.asset.url.clone(), |(_, magnet)| magnet.clone());
+                            if let Some((file, _)) = &checked {
+                                let _ = std::fs::remove_file(file);
+                            }
+                            crumpet_fetch_install::qbittorrent::sign_in(http.as_ref(), &qbittorrent)?.add(&link)?;
+                            install::Outcome {
+                                message: match checked {
+                                    Some(_) => {
+                                        "Checksum verified. qBittorrent has it, and is downloading it.".to_string()
+                                    }
+                                    None => "qBittorrent has it, and is downloading it.".to_string(),
+                                },
+                                file: None,
+                                store_managed: false,
+                                flatpak_app: None,
+                                package: None,
+                                source: None,
                             }
                         } else {
-                            let weak = weak.clone();
-                            let _ = slint::invoke_from_event_loop(move || {
-                                if let Some(ui) = weak.upgrade() {
-                                    say(ui);
+                            // Crumpet Market itself: only a file that Crumpet Market's own release workflow built,
+                            // as GitHub's signed build record says, is put in place. The
+                            // download is then held to that file's checksum.
+                            #[cfg(target_os = "linux")]
+                            if app.real_device && crate::updates::is_own(app.store_app.as_ref(), &log_id.to_string()) {
+                                crate::provenance::check(
+                                    http.as_ref(),
+                                    &log_id.key,
+                                    install::checkable_digest(&work_option.asset),
+                                )?;
+                            }
+                            // A game from the person's GOG library is fetched with their
+                            // sign-in: the key is lent for this one install, and taken back
+                            // however it ends.
+                            let from_gog = work_option.plan.action == install::Action::GogGame;
+                            if from_gog {
+                                app.lend_gog_key()?;
+                            }
+                            // On the machine the store asks of its system updates: on a TV, a
+                            // package file's password is asked for on screen; in the demo and
+                            // the tests, the machine is made up.
+                            let done = install::execute_on(
+                                app.host.as_ref(),
+                                &work_option.plan,
+                                &work_option.asset,
+                                http.as_ref(),
+                                &app.dirs_with(folder.clone()),
+                                app.opener.as_ref(),
+                                &app.accepted_keys(),
+                                &mut progress,
+                            );
+                            if from_gog {
+                                crumpet_fetch_accounts::gog_account::take_back();
+                            }
+                            done?
+                        };
+                        // On a read-only system, once the file is here and is seen to need it:
+                        // FUSE is added on top of the image, to work from the next restart.
+                        if let (Some(tool), Some(file)) = (&layering, outcome.file.as_ref()) {
+                            if crumpet_fetch_install::needs::wants_fuse_library(file) != Some(false) {
+                                // (Added: the question to restart, which follows, says so.)
+                                if !app.stage_fuse(tool) {
+                                    unpack = true;
                                 }
-                            });
-                        }
-                        progress(done, total)
-                    };
-                    install::aur::carry_out(app.host.as_ref(), http.as_ref(), &app.dirs, name, &mut stepping)?
-                } else if let (Action::Torrent, Some(client)) = (&work_option.plan.action, app.own_torrents()) {
-                    // Crumpet Market's own client fetches it, unless the person chose another:
-                    // the torrent file itself, where its checksum is published, once
-                    // Crumpet Market has checked it.
-                    let checked = install::checked_torrent(http.as_ref(), &work_option.asset, &app.dirs)?;
-                    match &checked {
-                        Some((file, _)) => client.add(&log_id.to_string(), &file.to_string_lossy())?,
-                        None => client.add(&log_id.to_string(), &work_option.asset.url)?,
-                    }
-                    // Read as it was added: not needed any more.
-                    if let Some((file, _)) = &checked {
-                        let _ = std::fs::remove_file(file);
-                    }
-                    install::Outcome {
-                        message: match checked {
-                            Some(_) => "Checksum verified. Crumpet Market is downloading it.".to_string(),
-                            None => "Crumpet Market is downloading it.".to_string(),
-                        },
-                        file: None,
-                        store_managed: false,
-                        flatpak_app: None,
-                        package: None,
-                        source: None,
-                    }
-                } else if let (Action::Torrent, Some(qbittorrent)) = (&work_option.plan.action, app.qbittorrent()) {
-                    // The person's own qBittorrent takes it, where they chose that: by
-                    // the magnet link of the torrent file Crumpet Market checked, where it could.
-                    let checked = install::checked_torrent(http.as_ref(), &work_option.asset, &app.dirs)?;
-                    let link = checked.as_ref().map_or(work_option.asset.url.clone(), |(_, magnet)| magnet.clone());
-                    if let Some((file, _)) = &checked {
-                        let _ = std::fs::remove_file(file);
-                    }
-                    crumpet_fetch_install::qbittorrent::sign_in(http.as_ref(), &qbittorrent)?.add(&link)?;
-                    install::Outcome {
-                        message: match checked {
-                            Some(_) => "Checksum verified. qBittorrent has it, and is downloading it.".to_string(),
-                            None => "qBittorrent has it, and is downloading it.".to_string(),
-                        },
-                        file: None,
-                        store_managed: false,
-                        flatpak_app: None,
-                        package: None,
-                        source: None,
-                    }
-                } else {
-                    // Crumpet Market itself: only a file that Crumpet Market's own release workflow built,
-                    // as GitHub's signed build record says, is put in place. The
-                    // download is then held to that file's checksum.
-                    #[cfg(target_os = "linux")]
-                    if app.real_device
-                        && crate::updates::is_own(app.store_app.as_ref(), &log_id.to_string())
-                    {
-                        crate::provenance::check(
-                            http.as_ref(),
-                            &log_id.key,
-                            install::checkable_digest(&work_option.asset),
-                        )?;
-                    }
-                    // A game from the person's GOG library is fetched with their
-                    // sign-in: the key is lent for this one install, and taken back
-                    // however it ends.
-                    let from_gog = work_option.plan.action == install::Action::GogGame;
-                    if from_gog {
-                        app.lend_gog_key()?;
-                    }
-                    // On the machine the store asks of its system updates: on a TV, a
-                    // package file's password is asked for on screen; in the demo and
-                    // the tests, the machine is made up.
-                    let done = install::execute_on(
-                        app.host.as_ref(),
-                        &work_option.plan,
-                        &work_option.asset,
-                        http.as_ref(),
-                        &app.dirs_with(folder.clone()),
-                        app.opener.as_ref(),
-                        &app.accepted_keys(),
-                        &mut progress,
-                    );
-                    if from_gog {
-                        crumpet_fetch_accounts::gog_account::take_back();
-                    }
-                    done?
-                };
-                // On a read-only system, once the file is here and is seen to need it:
-                // FUSE is added on top of the image, to work from the next restart.
-                if let (Some(tool), Some(file)) = (&layering, outcome.file.as_ref()) {
-                    if crumpet_fetch_install::needs::wants_fuse_library(file) != Some(false) {
-                        match app.stage_fuse(tool) {
-                            true => {
-                                outcome.message = format!(
-                                    "{} FUSE, which it needs, has been added to this system and starts working after a restart.",
-                                    outcome.message
-                                )
                             }
-                            false => unpack = true,
                         }
-                    }
-                }
-                if unpack {
-                    if let Some(file) = outcome.file.clone() {
-                        match install::unpack_appimage(&file) {
-                            Ok(program) => {
-                                outcome.file = Some(program);
-                                outcome.message = format!("{} Unpacked, so it runs here without FUSE.", outcome.message);
+                        if unpack {
+                            if let Some(file) = outcome.file.clone() {
+                                match install::unpack_appimage(&file) {
+                                    Ok(program) => {
+                                        outcome.file = Some(program);
+                                        outcome.message =
+                                            format!("{} Unpacked, so it runs here without FUSE.", outcome.message);
+                                    }
+                                    // Left as the file it is; opening it will say what is wrong.
+                                    Err(e) => outcome.message = format!("{} {e}", outcome.message),
+                                }
                             }
-                            // Left as the file it is; opening it will say what is wrong.
-                            Err(e) => outcome.message = format!("{} {e}", outcome.message),
                         }
-                    }
-                }
-                Ok(outcome)
-                });
+                        Ok(outcome)
+                    });
                 // Steam was started and did not come up: what it said goes into this
                 // log ("See the log" on the page), and into a file among Market's own.
                 let mut lines = lines;
@@ -749,7 +756,7 @@ impl App {
                 ui.global::<Store>().set_install_step(SharedString::new());
                 app.show_install_log(ui);
                 if app.fuse_just_staged.swap(false, Ordering::SeqCst) {
-                    app.ask_restart(ui);
+                    app.ask_restart(ui, &fuse_for);
                 }
                 let store = ui.global::<Store>();
                 let fetched = app.record_fetched(ui);
@@ -925,7 +932,8 @@ impl App {
                         // A newer Crumpet Browser is another file: the websites in a
                         // TV's list of apps are pointed at it (once the steps below
                         // have taken the old one away).
-                        let browser = id.eq_ignore_ascii_case(&format!("github:{}", crumpet_fetch::source::web::BROWSER));
+                        let browser =
+                            id.eq_ignore_ascii_case(&format!("github:{}", crumpet_fetch::source::web::BROWSER));
                         for step in &finished.steps {
                             match step {
                                 // A newer copy of the store itself. It offers to restart into

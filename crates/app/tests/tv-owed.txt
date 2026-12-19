@@ -95,6 +95,8 @@ corner-progress = (as corner-name)
 repositories-shown = a TV lists every repository (Store.repositories): its rows are moved through one press at a time, so a long list costs nothing to pass
 repositories-folded = (as repositories-shown)
 unfold-repositories = (as repositories-shown)
+need-restart = on a TV the question to restart comes up by itself once FUSE is added, and again when the app is opened before the restart
+restart-for-app = (as need-restart)
 corner-failed = (as corner-name)
 
 # ---- said another way on a TV, though the TV layout uses the same names ----

@@ -491,7 +491,10 @@ impl App {
             };
             said.push((2, 0, title, tr("This installs it first"), needs));
         } else if !needs.is_empty() {
-            said.push((2, 0, tr("Needed first"), tr("Added when it is installed"), needs));
+            // The whole of it: the line, and what More info says on its page.
+            let more = store.get_need_more().to_string();
+            let whole = if more.is_empty() { needs } else { format!("{needs} {more}") };
+            said.push((2, 0, tr("Needed first"), tr("Added when it is installed"), whole));
         }
         // An add-on is of no use without what it is for.
         let base = store.get_add_on_to();

@@ -3534,6 +3534,10 @@ msgctxt "SystemCard"
 msgid "Restart later"
 msgstr "稍后重启"
 
+msgctxt "DetailsBody"
+msgid "Restart now"
+msgstr "立即重启"
+
 msgctxt "SystemBody"
 msgid "Restart now"
 msgstr "立即重启"

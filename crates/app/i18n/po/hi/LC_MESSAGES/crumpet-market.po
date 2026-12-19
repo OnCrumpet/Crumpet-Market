@@ -3536,6 +3536,10 @@ msgctxt "SystemCard"
 msgid "Restart later"
 msgstr "बाद में रीस्टार्ट करें"
 
+msgctxt "DetailsBody"
+msgid "Restart now"
+msgstr "अभी रीस्टार्ट करें"
+
 msgctxt "SystemBody"
 msgid "Restart now"
 msgstr "अभी रीस्टार्ट करें"
