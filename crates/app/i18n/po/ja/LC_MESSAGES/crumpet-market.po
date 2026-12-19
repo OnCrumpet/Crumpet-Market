@@ -1921,14 +1921,6 @@ msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Crumpet Market がダウンロードするインストーラーなどのファイルはここに保存されます。1 つのファイルで動くアプリ（AppImage）はその後ホームフォルダーの Applications フォルダーに移動され、パッケージ、Flatpak、ストアのアプリはシステムが決めた場所に入ります。"
 
-msgctxt "DetailsBody"
-msgid "Installing Steam  ·  {}%"
-msgstr "Steam をインストールしています  ·  {}%"
-
-msgctxt "TvShell"
-msgid "Installing Steam  ·  {}%"
-msgstr "Steam をインストールしています  ·  {}%"
-
 msgctxt "SourceTabs"
 msgid "Installing from {}"
 msgstr "{} からインストール中"
@@ -1944,6 +1936,14 @@ msgstr "{} をインストールしています"
 msgctxt "TvShell"
 msgid "Installing {}"
 msgstr "{} をインストールしています"
+
+msgctxt "DetailsBody"
+msgid "Installing {}  ·  {}%"
+msgstr "{} をインストール中  ·  {}%"
+
+msgctxt "TvShell"
+msgid "Installing {}  ·  {}%"
+msgstr "{} をインストール中  ·  {}%"
 
 msgctxt "SamePanel"
 msgid "Is this the same app as another listing?"
@@ -3973,6 +3973,38 @@ msgstr "オンにするには、先に PIN を設定してください。"
 msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "PIN を設定して、これらの設定、成人向けコンテンツ、新しい入手元を守る"
+
+msgctxt "SettingsCards"
+msgid "Set up Flatpak"
+msgstr "Flatpak を設定"
+
+msgctxt "TvShell"
+msgid "Set up Flatpak"
+msgstr "Flatpak を設定"
+
+msgctxt "SettingsCards"
+msgid "Set up Flatpak to get apps from Flathub."
+msgstr "Flathub のアプリを入手するには Flatpak を設定してください。"
+
+msgctxt "TvShell"
+msgid "Set up Flatpak to get apps from Flathub."
+msgstr "Flathub のアプリを入手するには Flatpak を設定してください。"
+
+msgctxt "SettingsCards"
+msgid "Set up snapd"
+msgstr "snapd を設定"
+
+msgctxt "TvShell"
+msgid "Set up snapd"
+msgstr "snapd を設定"
+
+msgctxt "SettingsCards"
+msgid "Set up snapd to get apps from the Snap Store."
+msgstr "Snap Store のアプリを入手するには snapd を設定してください。"
+
+msgctxt "TvShell"
+msgid "Set up snapd to get apps from the Snap Store."
+msgstr "Snap Store のアプリを入手するには snapd を設定してください。"
 
 msgctxt "RecipePanel"
 msgid "Set up with: {}"

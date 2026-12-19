@@ -192,14 +192,22 @@ impl Options {
                     let name = value("--as")?;
                     // "linux-x64-arch+windows": a Linux computer on which Windows
                     // programs are offered, as the tests have it.
-                    let (preset, windows) = match name.strip_suffix("+windows") {
+                    // "…+noflatpak": one without Flatpak, to see it offered.
+                    let (preset, no_flatpak) = match name.strip_suffix("+noflatpak") {
+                        Some(preset) => (preset, true),
+                        None => (name.as_str(), false),
+                    };
+                    let (preset, windows) = match preset.strip_suffix("+windows") {
                         Some(preset) => (preset.to_string(), true),
-                        None => (name.clone(), false),
+                        None => (preset.to_string(), false),
                     };
                     let mut platform = Platform::preset(&preset)
                         .ok_or_else(|| format!("unknown platform \"{name}\". Known: {}", PRESETS.join(", ")))?; // (not shown)
                     if let Some(linux) = platform.linux.as_mut().filter(|_| windows) {
                         linux.windows = true;
+                    }
+                    if let Some(linux) = platform.linux.as_mut().filter(|_| no_flatpak) {
+                        linux.flatpak = false;
                     }
                     o.platform = Some(platform);
                 }

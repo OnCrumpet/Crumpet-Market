@@ -1297,6 +1297,26 @@ impl App {
                 }
             }
         }
+        // Not for this device until Flatpak (or snapd, on Ubuntu) is set up: setting it
+        // up is the main button, from this system's own packages.
+        let mut helper_name = "Steam";
+        if helper.0.is_empty() {
+            use crumpet_fetch::compat::{NO_FLATPAK, NO_SNAPD};
+            use crumpet_fetch::told::Helper;
+            let unavailable = store.get_unavailable();
+            let platform = self.platform.read().unwrap().clone();
+            for (said, what, label, name) in [
+                (NO_FLATPAK, Helper::Flatpak, "Set up Flatpak", "Flatpak"),
+                (NO_SNAPD, Helper::Snapd, "Set up snapd", "snapd"),
+            ] {
+                if unavailable == l(said) {
+                    if let Some(package) = crumpet_fetch_install::needs::set_up_package(&platform, what) {
+                        helper = (package.to_string(), label.to_string());
+                        helper_name = name;
+                    }
+                }
+            }
+        }
         // (A web app on a computer needs nothing first: it opens in the browser chosen
         // for them, said beside its button with a way to change it. See `browsers`.)
         // An AppImage on a system that lacks what AppImages need to start: said before
@@ -1391,6 +1411,7 @@ impl App {
         store.set_tv_choices(ModelRc::new(VecModel::from(rows)));
         store.set_helper_id(helper.0.into());
         store.set_helper_label(l(helper.1));
+        store.set_helper_name(helper_name.into());
     }
 
     /// One more step, said last, for each of the page's files of a kind ("AppImage"):

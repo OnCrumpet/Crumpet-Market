@@ -325,6 +325,17 @@ export component SettingsCards inherits Rectangle {
                     wrap: word-wrap;
                 }
                 for source[i] in Store.sources : SourceRow { source: source; safety: Store.sources-safety[i]; }
+                // Places that would be among them once what they need is set up.
+                if Store.can-set-up-flatpak : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Set up Flatpak to get apps from Flathub."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Set up Flatpak"); clicked => { Store.set-up("flatpak"); } } }
+                }
+                if Store.can-set-up-snapd : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Set up snapd to get apps from the Snap Store."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Set up snapd"); clicked => { Store.set-up("snapd"); } } }
+                }
             }
 
             if Store.settings-section == 1 && (Store.prefer-applies) : SettingsCard {

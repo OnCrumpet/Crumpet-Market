@@ -1406,7 +1406,11 @@ export component TvShell inherits Rectangle {
     // Sources: a switch for each, the kind of app to prefer, the person's own sources,
     // then torrents.
     property <int> src-first: root.r-menu + root.c-menu;
-    property <int> r-kind: root.src-first + Store.sources.length;
+    // Then Flatpak and snapd, where they can be set up and are not yet.
+    property <int> r-setup: root.src-first + Store.sources.length;
+    property <int> c-flatpak: Store.can-set-up-flatpak ? 1 : 0;
+    property <int> c-snapd: Store.can-set-up-snapd ? 1 : 0;
+    property <int> r-kind: root.r-setup + root.c-flatpak + root.c-snapd;
     property <int> r-own: root.r-kind + 1;
     property <int> r-ownadd: root.r-own + Store.own-sources.length;
     // Android app repositories, where this device installs Android apps: a switch
@@ -1671,6 +1675,10 @@ export component TvShell inherits Rectangle {
             }
         } else if (root.sys-row == root.r-ownadd) {
             root.type-setting(6, "");
+        } else if (root.sys-row == root.r-setup && root.c-flatpak > 0) {
+            Store.set-up("flatpak");
+        } else if (root.sys-row == root.r-setup + root.c-flatpak && root.c-snapd > 0) {
+            Store.set-up("snapd");
         } else if (root.sys-row >= root.r-repo && root.sys-row < root.r-repo-rm) {
             Store.switch-repository(Store.repositories[root.sys-row - root.r-repo].id, !Store.repositories[root.sys-row - root.r-repo].on);
         } else if (root.sys-row >= root.r-repo-rm && root.sys-row < root.r-repo-add) {
@@ -1887,7 +1895,7 @@ export component TvShell inherits Rectangle {
     property <bool> main-off: !root.main-helper && !root.need-base && root.main-action == "" && Store.details-error == "";
     // (While something is coming down, stopped or waiting, the bar is its progress.)
     property <bool> main-going: root.busy || root.paused || root.waiting;
-    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-error != "" && Store.limit-signin ? @tr("Sign in to GitHub") : Store.details-error != "" ? @tr("Try again") : root.busy ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing Steam  ·  {}%", round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || root.has-ach ? @tr("Not playable here") : @tr("Not available here")) : root.failed && Store.install-problem.action-label != "" ? Store.install-problem.action-label : root.failed ? @tr("Try again") : root.main-action;
+    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-error != "" && Store.limit-signin ? @tr("Sign in to GitHub") : Store.details-error != "" ? @tr("Try again") : root.busy ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || root.has-ach ? @tr("Not playable here") : @tr("Not available here")) : root.failed && Store.install-problem.action-label != "" ? Store.install-problem.action-label : root.failed ? @tr("Try again") : root.main-action;
     // Beside it, at most two more, by what they do: 1 open the app (an update is
     // the main step), 2 pause and 3 cancel what is coming down (while stopping is
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
@@ -3294,7 +3302,7 @@ export component TvShell inherits Rectangle {
                         Store.set-auto-update(!Store.auto-update);
                     } else if (root.sys-row == root.every-row) {
                         Store.set-check-every(Math.mod(Store.check-every + 1, 4));
-                    } else if (root.sys-row >= root.src-first && root.sys-row < root.r-kind) {
+                    } else if (root.sys-row >= root.src-first && root.sys-row < root.r-setup) {
                         Store.set-source(Store.sources[root.sys-row - root.src-first].id, !Store.sources[root.sys-row - root.src-first].on);
                     } else {
                         root.extra-ok();
@@ -4530,6 +4538,22 @@ export component TvShell inherits Rectangle {
                     if root.sys-row >= root.src-first && root.sys-row < root.src-first + Store.sources.length && root.sys-row - root.src-first < Store.sources-safety.length : SafetyRows {
                         facts: Store.sources-safety[root.sys-row - root.src-first].facts;
                         font-size: 12 * u;
+                    }
+                    if Store.can-set-up-flatpak : TvSetting {
+                        u: root.u;
+                        label: @tr("Set up Flatpak");
+                        explain: @tr("Set up Flatpak to get apps from Flathub.");
+                        value: "›";
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-setup;
+                        clicked => { root.sys-row = root.r-setup; root.extra-ok(); }
+                    }
+                    if Store.can-set-up-snapd : TvSetting {
+                        u: root.u;
+                        label: @tr("Set up snapd");
+                        explain: @tr("Set up snapd to get apps from the Snap Store.");
+                        value: "›";
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-setup + root.c-flatpak;
+                        clicked => { root.sys-row = root.r-setup + root.c-flatpak; root.extra-ok(); }
                     }
                     TvSetting {
                         u: root.u;

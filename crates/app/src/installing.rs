@@ -19,6 +19,15 @@ use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// What a helper is called in what is said of it, by its id.
+fn helper_name(id: &str) -> &'static str {
+    match AppId::parse(id).map(|id| id.key.to_lowercase()).as_deref() {
+        Some("flatpak") => "Flatpak",
+        Some("snapd") => "snapd",
+        _ => "Steam",
+    }
+}
+
 impl App {
     /// The software source installing option `index` of the open app sets up, as its
     /// recipe says (see `Asset::adds_source`): only where the package manager
@@ -143,6 +152,13 @@ impl App {
         let store = ui.global::<Store>();
         let helper = store.get_helper_id().to_string();
         let page = store.get_app().id.to_string();
+        self.install_helper_for(ui, helper, page);
+    }
+
+    /// The same for `helper` (an app id), wherever it was asked for: `page` is the
+    /// page that waits for it, or nothing (Settings' "Set up Flatpak").
+    pub(crate) fn install_helper_for(self: &Arc<Self>, ui: &AppWindow, helper: String, page: String) {
+        let store = ui.global::<Store>();
         let Some(helper_id) = AppId::parse(&helper) else { return };
         if store.get_helper_going() {
             return;
@@ -164,8 +180,9 @@ impl App {
                 let store = ui.global::<Store>();
                 let fail = |why: String| {
                     store.set_helper_going(false);
-                    app.helper_install.lock().unwrap().take();
-                    app.toast(ui, &format!("Steam could not be installed: {why}"), true);
+                    let gone = app.helper_install.lock().unwrap().take();
+                    let named = gone.map(|(id, _)| helper_name(&id)).unwrap_or("Steam");
+                    app.toast(ui, &format!("{named} could not be installed: {why}"), true);
                 };
                 let (details, seen) = match result {
                     Ok(found) => found,
@@ -187,6 +204,74 @@ impl App {
                     details,
                 };
                 app.start_install(ui, waiting, true);
+            },
+        );
+    }
+
+    /// Set up Flatpak, or snapd on Ubuntu, from this system's own repositories, so
+    /// that the apps of Flathub or the Snap Store are searched and installed here. The
+    /// package is installed like any helper; then Flathub is added (`helper_installed`).
+    pub fn set_up(self: &Arc<Self>, ui: &AppWindow, helper: crumpet_fetch::told::Helper) {
+        use crumpet_fetch::told::Helper;
+        let platform = self.platform.read().unwrap().clone();
+        let name = match helper {
+            Helper::Snapd => "snapd",
+            _ => "Flatpak",
+        };
+        let Some(package) = crumpet_fetch_install::needs::set_up_package(&platform, helper) else {
+            return self.toast(ui, &format!("{name} is set up already, or isn't set up this way here."), true);
+        };
+        if self.catalog().source_summary(&package).is_err() {
+            return self.toast(ui, &format!("{name} isn't in this system's software sources."), true);
+        }
+        let store = ui.global::<Store>();
+        let page = if store.get_details_open() { store.get_app().id.to_string() } else { String::new() };
+        self.toast(ui, &format!("Setting up {name}…"), false);
+        self.install_helper_for(ui, package.to_string(), page);
+    }
+
+    /// A helper is installed. Flatpak gets Flathub added (it has no source of apps
+    /// of its own on most systems); then, for either, the device is looked at again
+    /// and the sources it now has are searched.
+    pub(crate) fn helper_installed(self: &Arc<Self>, _ui: &AppWindow, helper: &str, page: &str) {
+        let name = helper_name(helper);
+        if !matches!(name, "Flatpak" | "snapd") {
+            return;
+        }
+        let flatpak = name == "Flatpak";
+        let page = page.to_string();
+        self.job(
+            move |app| match flatpak {
+                true => crumpet_fetch_install::install::add_flathub(&app.dirs),
+                false => Ok(()),
+            },
+            move |app, ui, added| {
+                if let Err(e) = added {
+                    return app.toast(ui, &e.told("").summary, true);
+                }
+                if let Some(linux) = app.platform.write().unwrap().linux.as_mut() {
+                    match flatpak {
+                        true => linux.flatpak = true,
+                        false => linux.snap = true,
+                    }
+                }
+                app.rebuild_catalog();
+                app.collections.lock().unwrap().clear();
+                app.load_collections(ui);
+                app.refresh_settings(ui);
+                app.refresh(ui);
+                let said = match flatpak {
+                    true => "Flatpak is set up. Apps from Flathub are searched now.",
+                    false => "The Snap Store's apps are searched now: snapd is set up.",
+                };
+                app.toast(ui, said, false);
+                let store = ui.global::<Store>();
+                if !page.is_empty()
+                    && store.get_details_open()
+                    && store.get_app().id.as_str().eq_ignore_ascii_case(&page)
+                {
+                    app.open_again(ui, &page);
+                }
             },
         );
     }
@@ -778,12 +863,24 @@ impl App {
                         None
                     }
                 };
-                if let Some((_, page)) = helper_done {
+                // Flatpak or snapd set up: `helper_installed` says so once it is
+                // ready, in place of "… is installed".
+                let set_up =
+                    result.is_ok() && helper_done.as_ref().is_some_and(|(helper, _)| helper_name(helper) != "Steam");
+                if let Some((helper, page)) = helper_done {
                     store.set_helper_going(false);
-                    if let Err(e) = &result {
-                        app.toast(ui, &format!("Steam could not be installed: {e}"), true);
+                    match &result {
+                        Err(e) => app.toast(ui, &format!("{} could not be installed: {e}", helper_name(&helper)), true),
+                        // Flatpak and snapd want a step more before they give apps.
+                        Ok(_) => app.helper_installed(ui, &helper, &page),
                     }
-                    if store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&page) {
+                    // (Flatpak's and snapd's page is opened again by `helper_installed`,
+                    // once the device knows it has them; before, it would offer them again.)
+                    if result.is_ok()
+                        && helper_name(&helper) == "Steam"
+                        && store.get_details_open()
+                        && store.get_app().id.as_str().eq_ignore_ascii_case(&page)
+                    {
                         app.open_again(ui, &page);
                     }
                 }
@@ -881,7 +978,9 @@ impl App {
                                 } else {
                                     asked_name.clone()
                                 };
-                                app.toast(ui, &format!("{name} is installed"), false);
+                                if !set_up {
+                                    app.toast(ui, &format!("{name} is installed"), false);
+                                }
                                 app.start_queued(ui);
                                 return app.update_next(ui);
                             }

@@ -977,6 +977,8 @@ export global Store {
     in property <[TvChoice]> tv-choices;
     in property <string> helper-id;
     in property <string> helper-label;
+    // What it is called while it installs: "Steam", "Flatpak".
+    in property <string> helper-name;
     // It is being installed from this page ("Install Steam"), how far in
     // `install-progress`: the page stays, and offers what it waited for after.
     in property <bool> helper-going;
@@ -1758,6 +1760,12 @@ export global Store {
     callback remove-repository(string);
     // List every repository, not only those in use.
     callback unfold-repositories();
+    // Flatpak (for Flathub) and snapd (for the Snap Store, on Ubuntu) can be set up
+    // from this system's own packages, and are not yet.
+    in property <bool> can-set-up-flatpak;
+    in property <bool> can-set-up-snapd;
+    // Set one of them up: "flatpak" or "snapd".
+    callback set-up(string);
     // Restart now, to finish what an app needs (asked first).
     callback restart-for-app();
     // Make a sound: 0 the highlight moved, 1 a press, 2 stepping back, 3 a switch.

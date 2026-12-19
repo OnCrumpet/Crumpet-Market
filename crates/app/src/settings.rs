@@ -270,6 +270,15 @@ impl App {
                 })
                 .collect::<Vec<_>>(),
         )));
+        // Flatpak, and snapd on Ubuntu, where they can be set up from this system's
+        // own packages: Flathub and the Snap Store are searched once they are.
+        {
+            use crumpet_fetch::told::Helper;
+            let platform = self.platform.read().unwrap().clone();
+            let can = |helper| crumpet_fetch_install::needs::set_up_package(&platform, helper).is_some();
+            store.set_can_set_up_flatpak(can(Helper::Flatpak));
+            store.set_can_set_up_snapd(can(Helper::Snapd));
+        }
         // Android's app repositories, where Android apps are installed.
         let android = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android;
         store.set_repositories_here(android);

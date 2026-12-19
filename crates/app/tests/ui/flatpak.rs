@@ -122,3 +122,86 @@ fn flathub_is_only_offered_where_flatpak_is() {
     windows.app.open(&windows.ui, "flathub:io.quillpad.Quillpad");
     assert!(!windows.store().get_details_error().is_empty());
 }
+
+/// A system without Flatpak is offered it in Settings: installed from its own
+/// packages, then Flathub is added and searched, and the offer is gone.
+#[test]
+#[cfg(target_os = "linux")]
+fn flatpak_is_set_up_from_settings_and_flathub_is_added() {
+    use std::os::unix::fs::PermissionsExt;
+    init_backend();
+    crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
+    let dirs = dirs_in(&temp_root());
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+    std::fs::write(dirs.config.join("market").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#).unwrap();
+    // A stand-in for the Flatpak that the package will have put in place.
+    let calls = dirs.cache.join("flatpak-calls.txt");
+    std::fs::create_dir_all(dirs.flatpak.parent().unwrap()).unwrap();
+    std::fs::create_dir_all(&dirs.cache).unwrap();
+    std::fs::write(&dirs.flatpak, format!("#!/bin/sh\necho \"$@\" >> '{}'\nexit 0\n", calls.display())).unwrap();
+    std::fs::set_permissions(&dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // And for what asks for the password and runs the package manager.
+    std::fs::create_dir_all(dirs.elevate.parent().unwrap()).unwrap();
+    let log = dirs.elevate.with_extension("log");
+    std::fs::write(&dirs.elevate, format!("#!/bin/sh\necho \"$@\" >> '{}'\n", log.display())).unwrap();
+    std::fs::set_permissions(&dirs.elevate, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let mut platform = Platform::preset("linux-x64-arch").unwrap();
+    platform.linux.as_mut().unwrap().flatpak = false;
+    let options = Options {
+        demo: true,
+        inline: true,
+        platform: Some(platform),
+        shell: Some(Shell::Desktop),
+        dirs: Some(dirs.clone()),
+        opener: Some(Arc::new(|_: &std::path::Path| Ok(()))),
+        ..Default::default()
+    };
+    let (ui, app) = build(&options).unwrap();
+    let store = ui.global::<Store>();
+    assert!(store.get_can_set_up_flatpak(), "offered where Flatpak is missing");
+    assert!(!store.get_can_set_up_snapd(), "snapd only on Ubuntu");
+    // Flathub is not searched before.
+    app.search(&ui, "notes");
+    assert!(!store.get_results().iter().any(|c| c.id.starts_with("flathub:")));
+
+    store.invoke_set_up("flatpak".into());
+    let ran = std::fs::read_to_string(dirs.elevate.with_extension("log")).unwrap_or_default();
+    assert!(ran.contains("pacman") && ran.contains("flatpak"), "the system's own package: {ran:?}");
+    let said = std::fs::read_to_string(&calls).unwrap_or_default();
+    assert!(
+        said.contains("remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"),
+        "Flathub was added: {said:?}"
+    );
+    assert!(!store.get_can_set_up_flatpak(), "and the offer is gone");
+    assert_eq!(store.get_toast(), "Flatpak is set up. Apps from Flathub are searched now.");
+    // Flathub's apps are searched now.
+    app.search(&ui, "notes");
+    assert!(store.get_results().iter().any(|c| c.id.starts_with("flathub:")), "Flathub is searched");
+}
+
+/// An app whose only build for this device is a Flatpak bundle has Set up Flatpak as
+/// its button where Flatpak is missing; once set up, the page offers the app itself.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_page_with_only_a_flatpak_offers_to_set_up_flatpak() {
+    init_backend();
+    let dirs = dirs_in(&temp_root());
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+    std::fs::write(dirs.config.join("market").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#).unwrap();
+    let mut platform = Platform::preset("linux-arm64-debian").unwrap();
+    platform.linux.as_mut().unwrap().flatpak = false;
+    let options = Options {
+        demo: true,
+        inline: true,
+        platform: Some(platform),
+        shell: Some(Shell::Desktop),
+        dirs: Some(dirs),
+        ..Default::default()
+    };
+    let (ui, app) = build(&options).unwrap();
+    let store = ui.global::<Store>();
+    app.open(&ui, "github:marquee-tv/marquee");
+    assert_eq!(store.get_unavailable(), "Install Flatpak to get this.");
+    assert_eq!(store.get_helper_id(), "apt:flatpak");
+    assert_eq!(store.get_helper_label(), "Set up Flatpak", "the main button");
+}
