@@ -265,14 +265,6 @@ pub(crate) const HOME_TOP_CARD: &str = "home:top"; // (not shown)
 pub(crate) const HOME_REFRESH_CARD: &str = "home:refresh"; // (not shown)
 /// The button of the banner that says GitHub's allowance is used up, on a TV.
 pub(crate) const LIMIT_SIGNIN_CARD: &str = "limit:signin"; // (not shown)
-/// ProtonDB's tier for each Steam game a card asked about ("Gold"), by its number:
-/// empty where it has none, or is being asked. For one run of the store.
-static PROTON: std::sync::Mutex<std::collections::BTreeMap<String, String>> =
-    std::sync::Mutex::new(std::collections::BTreeMap::new());
-/// The games whose cards wait for ProtonDB to be asked.
-static PROTON_WANTED: std::sync::Mutex<std::collections::BTreeSet<String>> =
-    std::sync::Mutex::new(std::collections::BTreeSet::new());
-
 /// A TV's tile that searches again for something searched for lately.
 pub(crate) const RECENT_CARD: &str = "recent:"; // (not shown)
 
@@ -314,11 +306,12 @@ impl App {
         if !(linux && app.through_proton && app.id.source == SourceKind::Steam) {
             return String::new();
         }
-        match PROTON.lock().unwrap().get(&app.id.key) {
+        let mut proton = self.proton.lock().unwrap();
+        match proton.0.get(&app.id.key) {
             Some(tier) if !tier.is_empty() => i18n::tr("ProtonDB {}").replacen("{}", &i18n::tr(tier), 1),
             Some(_) => String::new(),
             None => {
-                PROTON_WANTED.lock().unwrap().insert(app.id.key.clone());
+                proton.1.insert(app.id.key.clone());
                 String::new()
             }
         }
@@ -328,19 +321,17 @@ impl App {
     /// time, each once in a run; the cards are drawn again when they are known.
     pub(crate) fn ask_proton(self: &Arc<Self>, ui: &AppWindow) {
         let wanted: Vec<String> = {
-            let mut wanted = PROTON_WANTED.lock().unwrap();
-            let asked: Vec<String> = wanted.iter().take(16).cloned().collect();
+            let mut proton = self.proton.lock().unwrap();
+            let asked: Vec<String> = proton.1.iter().take(16).cloned().collect();
+            // (Marked as asked at once, so a card drawn meanwhile does not ask again.)
             for key in &asked {
-                wanted.remove(key);
+                proton.1.remove(key);
+                proton.0.entry(key.clone()).or_default();
             }
             asked
         };
         if wanted.is_empty() {
             return;
-        }
-        // (Marked as asked at once, so a card drawn meanwhile does not ask again.)
-        for key in &wanted {
-            PROTON.lock().unwrap().entry(key.clone()).or_default();
         }
         let _ = ui;
         self.job(
@@ -358,7 +349,7 @@ impl App {
             },
             move |app, ui, found| {
                 let news = found.iter().any(|(_, tier)| !tier.is_empty());
-                PROTON.lock().unwrap().extend(found);
+                app.proton.lock().unwrap().0.extend(found);
                 if news {
                     app.refresh(ui);
                 }

@@ -581,6 +581,11 @@ pub struct App {
     /// switched since it opened, which stay listed, so that one switched off does not
     /// vanish under the pointer.
     repositories_unfolded: Mutex<(bool, std::collections::HashSet<String>)>,
+    /// ProtonDB's tier for each Steam game a card asked about ("Gold"), by its number:
+    /// empty where it has none, or is being asked; and the games whose cards wait for
+    /// it to be asked (see `ask_proton`). Of this store, not of the process: two
+    /// stores in one process (the tests) do not answer for each other.
+    proton: Mutex<(std::collections::BTreeMap<String, String>, std::collections::BTreeSet<String>)>,
     source_accepted: Mutex<Option<String>>,
     /// For the app on the page, by its id: the winetricks pieces of the run recipe an
     /// install would follow, once read (whose licences an install accepts).
