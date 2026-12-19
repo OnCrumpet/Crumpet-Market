@@ -18,6 +18,17 @@ use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+impl App {
+    /// The software source installing option `index` of the open app sets up, as its
+    /// recipe says (see `Asset::adds_source`): only where the package manager
+    /// installs it, which is where its scripts run.
+    pub(crate) fn source_it_sets_up(&self, index: i32) -> Option<String> {
+        let current = self.current.lock().unwrap();
+        let option = current.release()?.options.get(index.max(0) as usize)?;
+        (option.plan.action == Action::SystemPackage).then(|| option.asset.adds_source.clone()).flatten()
+    }
+}
+
 /// Would installing this accept licences the person has not read yet? (winget's, which
 /// it is told to accept.)
 fn owes_licences(
@@ -216,6 +227,21 @@ impl App {
         // Licences it accepts for the person: read and accepted first, once each.
         if self.asks_to_accept(ui, index) {
             return;
+        }
+        // A package that sets up its maker's own software source: from then on the
+        // system takes updates from there. Asked before anything is fetched, and so
+        // before the password.
+        if let Some(source) = self.source_it_sets_up(index) {
+            if !self.answered(&self.source_accepted, &here) {
+                let name = store.get_app().name.to_string();
+                let text = format!(
+                    "Installing {name} also sets up {source} as a software source: this system then takes its updates from there, with the rest of its updates."
+                );
+                self.ask(ui, 1, &format!("Add {source} as a software source?"), &text, Guarded::AddsSource(index));
+                store.set_gate_no(l("Cancel"));
+                store.set_gate_yes(l("Install"));
+                return;
+            }
         }
         // It changed hands since it was installed: never installed without a word.
         // An update the store was making by itself is left for the person.
@@ -450,10 +476,15 @@ impl App {
         *self.installing.lock().unwrap() = Some((details.summary.id.to_string(), asked_name.clone()));
         let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
         *self.cancel_install.lock().unwrap() = cancel.clone();
-        self.install_changes_system.store(option.plan.action == Action::RunCommand, Ordering::SeqCst);
+        // A package manager at work (a package, or a package file handed to it) is
+        // let finish: stopping it half way can leave the system broken. (A package
+        // file's download could be stopped, but the button would then be there for
+        // the first part only, and gone as the person reaches for it.)
+        let changes_system = matches!(option.plan.action, Action::RunCommand | Action::SystemPackage);
+        self.install_changes_system.store(changes_system, Ordering::SeqCst);
         if on_page || !queued {
             // Its page offers no Cancel for what cannot be stopped half way.
-            store.set_install_locked(option.plan.action == Action::RunCommand);
+            store.set_install_locked(changes_system);
         }
         *self.install_started.lock().unwrap() = Some(std::time::Instant::now());
         self.show_activity(ui);
@@ -605,6 +636,8 @@ impl App {
                         file: None,
                         store_managed: false,
                         flatpak_app: None,
+                        package: None,
+                        source: None,
                     }
                 } else if let (Action::Torrent, Some(qbittorrent)) = (&work_option.plan.action, app.qbittorrent()) {
                     // The person's own qBittorrent takes it, where they chose that: by
@@ -623,6 +656,8 @@ impl App {
                         file: None,
                         store_managed: false,
                         flatpak_app: None,
+                        package: None,
+                        source: None,
                     }
                 } else {
                     // Crumpet Market itself: only a file that Crumpet Market's own release workflow built,
@@ -645,7 +680,11 @@ impl App {
                     if from_gog {
                         app.lend_gog_key()?;
                     }
-                    let done = install::execute_accepting(
+                    // On the machine the store asks of its system updates: on a TV, a
+                    // package file's password is asked for on screen; in the demo and
+                    // the tests, the machine is made up.
+                    let done = install::execute_on(
+                        app.host.as_ref(),
                         &work_option.plan,
                         &work_option.asset,
                         http.as_ref(),

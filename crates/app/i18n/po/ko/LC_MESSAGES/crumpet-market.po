@@ -2129,6 +2129,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "좌우로 변경"
 
+msgctxt "DetailsBody"
+msgid "Less info"
+msgstr "간단히"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "간단히"
@@ -2309,6 +2313,10 @@ msgstr "모바일"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
+
+msgctxt "DetailsBody"
+msgid "More info"
+msgstr "자세히"
 
 msgctxt "ProblemLine"
 msgid "More info"

@@ -1946,3 +1946,25 @@ fn a_tv_wraps_what_an_app_is_once_and_reads_the_rest_from_read_more() {
     assert!(s.has("Reading"), "the whole description, opened to read");
     assert!(s.store().get_details_open(), "still on the app's page");
 }
+
+/// On a TV, Remove on an app installed from a package file says, as it asks to be
+/// pressed again, what else goes with it and why.
+#[test]
+fn a_tv_says_what_removing_a_package_takes_while_it_asks() {
+    let s = start("linux-x64-debian", Shell::Tv);
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+    assert_eq!(s.saved().shared.library[0].package, "apt:lumen", "its first file here is the .deb");
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
+    s.activate("Manage");
+    let short = "This also removes its system settings.";
+    assert!(!s.has(short), "said with the question, not before");
+    for _ in 0..8 {
+        s.press(Key::DownArrow);
+    }
+    s.press(Key::Return);
+    assert!(s.has("Press OK again to remove Lumen from this TV"));
+    assert!(s.has(short));
+    assert!(s.has("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."));
+}

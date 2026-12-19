@@ -1209,6 +1209,10 @@ export global Store {
     in property <bool> in-library;
     // On the device, not installed by the store, and the store can take it off.
     in property <bool> can-uninstall;
+    // What uninstalling it does beyond the app, in one line, and the reason for whoever
+    // asks: an app installed from a package file goes with its system settings.
+    in property <string> uninstall-note;
+    in property <string> uninstall-note-more;
     // On the device, not installed by the store, and the tool that looks after it has
     // an update waiting for it. `outside-change` is "1.2 → 1.3", as much as is known.
     in property <bool> outside-update;

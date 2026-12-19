@@ -7696,6 +7696,14 @@ export component TvShell inherits Rectangle {
                     }
                 }
             }
+            // While Remove asks to be pressed again: what else it takes, and why. (On a
+            // desk or a phone the reason is behind "More info"; here it is said with the
+            // question, which is one press, not two.)
+            if root.remove-armed && Store.uninstall-note != "" && root.dtab != 7 && root.dtab != 8 && root.dtab != 4 : VerticalLayout {
+                spacing: 4 * u;
+                Text { text: Store.uninstall-note; color: Theme.text; font-size: 12 * u; font-weight: 600; wrap: word-wrap; }
+                Text { text: Store.uninstall-note-more; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
+            }
             // ---- about: its makers' words and where its pages are, beside the plain facts ----
             if root.dtab == 4 : HorizontalLayout {
                 spacing: 24 * u;

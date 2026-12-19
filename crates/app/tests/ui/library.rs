@@ -2,21 +2,57 @@
 
 use super::*;
 
+/// A `.deb` from a release goes to apt, which keeps it from then on: nothing of it
+/// is left in Downloads or handed to a desktop's installer, the library knows which
+/// package it became, and Uninstall says beforehand that it takes the package's
+/// system settings with it.
 #[test]
-fn packages_are_recorded_but_never_deleted_by_the_store() {
+fn a_package_file_is_installed_by_its_package_manager_and_kept_as_that_package() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.click("Lumen");
     s.click("Install Debian package · x86_64");
-    assert_eq!(s.store().get_install_state(), 2);
+    assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     let saved = s.saved();
-    assert!(!saved.library[0].store_managed);
-    let downloaded = PathBuf::from(saved.library[0].path.clone().unwrap());
-    assert!(downloaded.is_file());
-    assert_eq!(*s.opened.lock().unwrap(), vec![downloaded.clone()], "the .deb was handed to the system, once");
-    assert!(s.store().get_install_message().contains("Opened"));
+    assert_eq!(saved.library[0].package, "apt:lumen");
+    assert!(!saved.library[0].store_managed && saved.library[0].path.is_none());
+    assert!(s.opened.lock().unwrap().is_empty(), "no desktop installer is asked to open it");
+    assert!(!s.dirs.downloads.join("lumen_0.19.2_amd64.deb").exists(), "nothing is left in Downloads");
+    s.click("Manage");
+    assert!(s.has("This also removes its system settings."));
+    let why = "Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.";
+    assert!(!s.has(why), "the reason waits behind More info");
+    s.click("More info");
+    assert!(s.has(why));
+    // Uninstalled by apt, and only then out of the library.
     s.app.remove_from_library(&s.ui, "github:lumen-labs/lumen");
-    assert!(downloaded.is_file(), "a package handed to the system is not ours to delete");
-    assert_eq!(s.store().get_toast(), "Lumen removed from your library");
+    assert_eq!(s.store().get_toast(), "Lumen uninstalled");
+    assert!(s.saved().shared.library.is_empty());
+}
+
+/// Installing a maker's package that sets up the maker's own software source is
+/// asked about first, before anything is fetched; no installs it, yes installs it,
+/// and the next install asks again.
+#[test]
+fn a_package_that_sets_up_its_makers_software_source_is_asked_about_first() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open(&s.ui, "recipe:larkspur");
+    assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
+    s.store().invoke_install(0);
+    assert_eq!(
+        (s.store().get_gate(), s.store().get_gate_title().as_str()),
+        (1, "Add apt.larkspur.example as a software source?")
+    );
+    assert_eq!((s.store().get_gate_no().as_str(), s.store().get_gate_yes().as_str()), ("Cancel", "Install"));
+    s.store().invoke_gate_answer(false);
+    assert_eq!(s.store().get_install_state(), 0);
+    assert!(s.saved().shared.library.is_empty(), "no is no");
+    s.store().invoke_install(0);
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+    assert_eq!(s.saved().shared.library[0].package, "apt:larkspur");
+    // A yes is for that install only.
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_gate(), 1, "asked again");
 }
 
 #[test]

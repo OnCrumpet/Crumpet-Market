@@ -3342,16 +3342,42 @@ export component DetailsBody inherits Rectangle {
             }
 
             // Installed by the store, or by something else it can ask to take it off.
-            if root.tab == 5 && (Store.can-uninstall || Store.in-library) : HorizontalLayout {
-                alignment: start;
-                // Asked twice, and only for the app it was first asked about.
-                ConfirmButton {
-                    label: @tr("Uninstall");
-                    ask: @tr("Really uninstall?");
-                    name: @tr("Uninstall {}", Store.app.name);
-                    ask-name: @tr("Confirm uninstalling {}", Store.app.name);
-                    about: Store.app.id;
-                    confirmed => { Store.remove-from-library(Store.app.id); }
+            if root.tab == 5 && (Store.can-uninstall || Store.in-library) : VerticalLayout {
+                spacing: 8px;
+                HorizontalLayout {
+                    alignment: start;
+                    // Asked twice, and only for the app it was first asked about.
+                    ConfirmButton {
+                        label: @tr("Uninstall");
+                        ask: @tr("Really uninstall?");
+                        name: @tr("Uninstall {}", Store.app.name);
+                        ask-name: @tr("Confirm uninstalling {}", Store.app.name);
+                        about: Store.app.id;
+                        confirmed => { Store.remove-from-library(Store.app.id); }
+                    }
+                }
+                // What else it takes, before it is pressed: one line, the reason under
+                // "More info".
+                if Store.uninstall-note != "" : note := VerticalLayout {
+                    property <bool> more;
+                    spacing: 6px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        Text { text: Store.uninstall-note; color: Theme.text; font-size: Theme.text-small; vertical-alignment: center; wrap: word-wrap; }
+                        Button {
+                            primary: false;
+                            font-size: Theme.text-small;
+                            text: note.more ? @tr("Less info") : @tr("More info");
+                            clicked => { note.more = !note.more; }
+                        }
+                    }
+                    if note.more : Text {
+                        text: Store.uninstall-note-more;
+                        color: Theme.text-dim;
+                        font-size: Theme.text-small;
+                        wrap: word-wrap;
+                    }
                 }
             }
 

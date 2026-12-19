@@ -375,9 +375,10 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     assert_eq!(saved().downloads_dir, chosen.display().to_string());
     assert!(store.get_downloads_custom() && store.get_downloads_dir() == chosen.display().to_string().as_str());
 
-    // A download goes there.
+    // A download goes there. (One that is kept: a package file is the package
+    // manager's, fetched into Crumpet Market's own folder and gone once installed.)
     app.open(&ui, "github:lumen-labs/lumen");
-    store.invoke_install(0);
+    store.invoke_install(kept_file(&store));
     assert!(std::fs::read_dir(&chosen).unwrap().count() >= 1, "the file was saved in the chosen folder");
     assert!(!dirs.downloads.exists(), "and not in the usual one");
 
@@ -396,23 +397,33 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     std::fs::create_dir_all(&once).unwrap();
     *answer.lock().unwrap() = crumpet_market::Picked::Folder(once.clone());
     app.open(&ui, "github:kestrel-sh/kestrel");
-    store.invoke_install(0);
+    store.invoke_install(kept_file(&store));
     assert_eq!(*asked.lock().unwrap(), before + 1);
     assert!(std::fs::read_dir(&once).unwrap().count() >= 1, "saved where the person said");
     assert!(saved().downloads_dir.is_empty(), "a one-off answer does not change the setting");
     // Backing out of the question cancels the download.
     *answer.lock().unwrap() = crumpet_market::Picked::Cancelled;
     app.open(&ui, "github:tidewave/tidewave");
-    store.invoke_install(0);
+    store.invoke_install(kept_file(&store));
     assert_eq!(store.get_install_state(), 0, "nothing was started");
     // The folder chosen once goes with that download only: the next, not asked, goes
     // to the usual folder.
     store.invoke_set_ask_where(false);
     let in_once = std::fs::read_dir(&once).unwrap().count();
     app.open(&ui, "github:lumen-labs/lumen");
-    store.invoke_install(0);
+    store.invoke_install(kept_file(&store));
     assert_eq!(std::fs::read_dir(&once).unwrap().count(), in_once, "nothing more where it was asked once");
     assert!(dirs.downloads.exists() && std::fs::read_dir(&dirs.downloads).unwrap().count() >= 1);
+}
+
+/// Which of the open page's files is fetched and kept where downloads go: one that
+/// is only downloaded. (A package file is the package manager's, fetched into
+/// Crumpet Market's own folder and gone once installed; an AppImage moves on to the
+/// Applications folder.)
+fn kept_file(store: &Store) -> i32 {
+    let options: Vec<String> = store.get_options().iter().map(|row| row.label.to_string()).collect();
+    let at = options.iter().position(|label| !label.starts_with("Debian package") && !label.starts_with("AppImage"));
+    at.unwrap_or_else(|| panic!("no file kept among {options:?}")) as i32
 }
 
 #[test]

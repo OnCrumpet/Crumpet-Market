@@ -2129,6 +2129,10 @@ msgctxt "TvShell"
 msgid "Left and Right to change"
 msgstr "按左右键更改"
 
+msgctxt "DetailsBody"
+msgid "Less info"
+msgstr "收起信息"
+
 msgctxt "ProblemLine"
 msgid "Less info"
 msgstr "收起信息"
@@ -2309,6 +2313,10 @@ msgstr "手机"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "关于 {} 的更多内容"
+
+msgctxt "DetailsBody"
+msgid "More info"
+msgstr "更多信息"
 
 msgctxt "ProblemLine"
 msgid "More info"

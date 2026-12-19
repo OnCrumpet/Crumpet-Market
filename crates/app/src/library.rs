@@ -4,7 +4,7 @@
 use crate::activation::wayland_activation;
 use crate::gate::Guarded;
 use crate::state::{InstalledApp, State};
-use crate::text::{plain, plural};
+use crate::text::{l, plain, plural};
 use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
@@ -53,7 +53,21 @@ impl App {
                     .filter_map(|path| Path::new(path).file_name().map(|name| name.to_string_lossy().into_owned()))
                     .filter(|file| file.contains(".pkg.tar")) // (not shown)
                     .collect();
-                let own_package = |name: &str| own_files.iter().any(|file| file.starts_with(&format!("{name}-")));
+                // And now: what a package file became is recorded by its name
+                // (`apt:google-chrome-stable`).
+                let packages_of_files: Vec<String> = app
+                    .state()
+                    .library
+                    .iter()
+                    .filter(|entry| !entry.package.is_empty())
+                    .map(|entry| entry.package.to_ascii_lowercase())
+                    .collect();
+                let own_package = |name: &str| {
+                    own_files.iter().any(|file| file.starts_with(&format!("{name}-")))
+                        || packages_of_files
+                            .iter()
+                            .any(|package| package.split_once(':').is_some_and(|(_, key)| key == name))
+                };
                 for (id, name, entry) in catalog.installed_programs() {
                     if own_package(&id.key) {
                         continue;
@@ -100,8 +114,25 @@ impl App {
                     .filter(|id| crate::android::has_package(&id.key) == Some(false))
                     .map(|id| id.to_string())
                     .collect();
+                // Elsewhere: one installed from a package file that its package manager
+                // no longer has (removed in a terminal, or by another store) leaves it
+                // too. Not on a system that is one image, where one just added is
+                // listed only after the next start; and only on the person's own
+                // device, where the package manager is the real one.
                 #[cfg(not(target_os = "android"))]
-                let gone: Vec<String> = Vec::new();
+                let gone: Vec<String> = {
+                    let image = app.platform.read().unwrap().linux.as_ref().is_some_and(|linux| linux.image);
+                    app.state()
+                        .library
+                        .iter()
+                        .filter(|_| app.real_device && !image)
+                        .filter(|entry| {
+                            crumpet_fetch::model::AppId::parse(&entry.package)
+                                .is_some_and(|package| catalog.package_on_device(&package).is_none())
+                        })
+                        .map(|entry| entry.id.clone())
+                        .collect()
+                };
                 let ids = apps.iter().map(|(id, _)| id.to_ascii_lowercase()).collect();
                 (Elsewhere { apps, ids, packages, entries }, aur, gone)
             },
@@ -243,6 +274,11 @@ impl App {
                 return Some(entry);
             }
         }
+        // A package file the store installed is the package manager's now: started
+        // as the menu entry among its package's files says.
+        if let Some(entry) = state.installed(id).and_then(|a| self.package_entry(&a.package)) {
+            return Some(entry);
+        }
         // A file found on the computer and taken on is started where it is.
         if let Some(found) = state.installed(id).filter(|a| !a.found_at.is_empty()) {
             let path = PathBuf::from(&found.found_at);
@@ -251,6 +287,19 @@ impl App {
         let app = state.installed(id).filter(|a| a.store_managed)?;
         let path = PathBuf::from(app.path.as_deref()?);
         (path.starts_with(&self.dirs.applications) && path.is_file()).then_some(path)
+    }
+
+    /// The app-menu entry that starts the system package a package file became
+    /// (`apt:google-chrome-stable`), while its package manager has it.
+    pub(crate) fn package_entry(&self, package: &str) -> Option<PathBuf> {
+        let package = AppId::parse(package)?;
+        self.catalog().package_on_device(&package)?.1.filter(|entry| entry.is_file())
+    }
+
+    /// Is `path` the menu entry of the package the library entry `id` became?
+    fn is_package_entry(&self, id: &str, path: &Path) -> bool {
+        let package = self.state.lock().unwrap().installed(id).map(|a| a.package.clone()).unwrap_or_default();
+        !package.is_empty() && self.package_entry(&package).is_some_and(|entry| entry == path)
     }
 
     /// The Flatpak app behind this entry, when Flatpak is what runs it: one from Flathub,
@@ -342,7 +391,7 @@ impl App {
         } else if id.starts_with("steam:") {
             // A link, handed to the system, which passes it to Steam.
             (self.opener)(&path)
-        } else if self.outside_entry(&id).is_some_and(|entry| entry == path) {
+        } else if self.outside_entry(&id).is_some_and(|entry| entry == path) || self.is_package_entry(&id, &path) {
             self.launch_outside(&path)
         } else {
             // A program is watched for a moment as it starts, away from the interface:
@@ -484,6 +533,22 @@ impl App {
         }
     }
 
+    /// What uninstalling the open app does beyond the app itself, said beside its
+    /// Uninstall: one installed from a package file is purged on apt, and its settings
+    /// on the system (a software source its package set up) go with it.
+    pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
+        let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
+        let (note, more) = match purged {
+            true => (
+                l("This also removes its system settings."),
+                l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
+            ),
+            false => (SharedString::new(), SharedString::new()),
+        };
+        store.set_uninstall_note(note);
+        store.set_uninstall_note_more(more);
+    }
+
     /// Is the app on the page one the store did not install, but can take off the
     /// device: a Flatpak, a Steam game, or something the system's own tools look after?
     pub(crate) fn can_uninstall(&self, state: &State, store: &Store) -> bool {
@@ -582,8 +647,24 @@ impl App {
 
     /// Have the system's own tool remove a package, a snap or a winget package.
     pub(crate) fn uninstall_with_system(self: &Arc<Self>, ui: &AppWindow, app_id: &AppId, name: &str) {
+        self.uninstall_by_system(ui, app_id, name, None)
+    }
+
+    /// The same, for the package a package file became, which the library keeps as
+    /// `entry` (its page's id): taken off with what it set up for itself (purged, on
+    /// apt), and out of the library only once that has gone through. A password not
+    /// given leaves both as they were.
+    fn uninstall_by_system(self: &Arc<Self>, ui: &AppWindow, app_id: &AppId, name: &str, entry: Option<String>) {
+        // The software source its package set up for itself, to look for afterwards.
+        let source =
+            entry.as_deref().and_then(|id| self.state().installed(id).map(|a| a.source.clone())).unwrap_or_default();
         let platform = self.platform.read().unwrap().clone();
-        let Some(removal) = install::removal(app_id, &platform) else { return };
+        let removal = match entry {
+            Some(_) => install::removal_purging(app_id, &platform),
+            None => install::removal(app_id, &platform),
+        };
+        let Some(removal) = removal else { return };
+        let from_file = entry.is_some();
         let later = removal.command.contains("rpm-ostree");
         self.toast(ui, &format!("Uninstalling {name}…"), false);
         let (id, name) = (app_id.to_string(), name.to_string());
@@ -598,14 +679,39 @@ impl App {
             && matches!(app_id.source, SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper);
         self.job(
             move |app| {
-                install::remove_with(&removal, &app.dirs)?;
-                let still = system
-                    && !later
-                    && app.catalog().source_summary(&asked).is_ok_and(|now| now.installed_version.is_some());
-                Ok(still)
+                // One installed from a package file goes as it came: through the
+                // machine the store installs with (on a TV, its password on screen).
+                match from_file {
+                    true => install::remove_on(app.host.as_ref(), &removal)?,
+                    false => install::remove_with(&removal, &app.dirs)?,
+                }
+                let still = system && !later && app.catalog().package_on_device(&asked).is_some();
+                // Its package's own removal takes its source with it (Chrome's does,
+                // when purged); what is left is said, never quietly kept.
+                let places: Vec<PathBuf> = install::SOURCE_PLACES.iter().map(PathBuf::from).collect();
+                let left = match system && !source.is_empty() {
+                    true => install::sources_naming(&source, &places).into_iter().next(),
+                    false => None,
+                };
+                Ok((still, left.map(|file| (source, file))))
             },
-            move |app, ui, result: Result<bool, Error>| {
+            move |app, ui, result: Result<(bool, Option<(String, PathBuf)>), Error>| {
+                let (result, left) = match result {
+                    Ok((still, left)) => (Ok(still), left),
+                    Err(e) => (Err(e), None),
+                };
                 let store = ui.global::<Store>();
+                // The page and the library know it by its page's id.
+                let id = entry.clone().unwrap_or(id);
+                if let (Ok(false), Some(gone)) = (&result, &entry) {
+                    app.update_state(ui, |state| {
+                        state.remove(gone);
+                    });
+                    app.updates.lock().unwrap().remove(gone);
+                    if store.get_app().id == gone.as_str() {
+                        store.set_in_library(false);
+                    }
+                }
                 match result {
                     Ok(true) => app.toast(ui, &format!("{name} is still on this device"), true),
                     Ok(_) if later => app.toast(ui, &format!("{name} will be gone after a restart"), false),
@@ -619,7 +725,21 @@ impl App {
                         if let Some(gone) = AppId::parse(&id) {
                             let _ = std::fs::remove_file(app.install_log_path(&gone));
                         }
-                        app.toast(ui, &format!("{name} uninstalled"), false);
+                        match left {
+                            // What to do about it, and on its page the folder to do it in.
+                            Some((source, file)) => {
+                                let said = format!("{name} uninstalled. Remove {source} from your software sources.");
+                                app.toast(ui, &said, true);
+                                if store.get_app().id == id.as_str() {
+                                    let folder = file.parent().map(PathBuf::from).unwrap_or_default();
+                                    let told = crumpet_fetch::told::Told::new(format!("Remove {source} from your software sources."))
+                                        .detail(format!("{name} is uninstalled, but a file in this folder still names {source} as a place to install software from."))
+                                        .action(crumpet_fetch::told::Action::OpenFolder(folder));
+                                    app.show_problem(&store, Some(told));
+                                }
+                            }
+                            None => app.toast(ui, &format!("{name} uninstalled"), false),
+                        }
                     }
                     Err(Error::Cancelled) => app.toast(ui, &format!("{name} was not uninstalled"), false),
                     Err(e) => app.toast(ui, &crate::problems::not_uninstalled(&e, &name), true),
@@ -1972,6 +2092,13 @@ impl App {
             let why = "Installing and removing apps on this device needs the PIN.";
             self.ask(ui, 2, "Enter the PIN to remove it", why, Guarded::Remove(id.to_string()));
             return;
+        }
+        // Installed from a package file: its package manager takes it off first.
+        let from_file = self.state().installed(id).map(|entry| (entry.package.clone(), entry.name.clone()));
+        if let Some((package, name)) = from_file.filter(|(package, _)| !package.is_empty()) {
+            if let Some(package) = AppId::parse(&package) {
+                return self.uninstall_by_system(ui, &package, &name, Some(id.to_string()));
+            }
         }
         let mut removed = None;
         // What was put into it (extra content for a game) leaves the library with it.
