@@ -2222,6 +2222,10 @@ msgctxt "TvShell"
 msgid "Link to a repository"
 msgstr "リポジトリへのリンク"
 
+msgctxt "SettingsCards"
+msgid "List every repository"
+msgstr "すべてのリポジトリを表示"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "動画を読み込み中…"
@@ -2357,6 +2361,10 @@ msgstr "詳細を表示"
 msgctxt "TvShell"
 msgid "More like this"
 msgstr "似ているもの"
+
+msgctxt "SettingsCards"
+msgid "More repositories ({})"
+msgstr "ほかのリポジトリ（{}）"
 
 msgctxt "ResultOrder"
 msgid "Most popular"

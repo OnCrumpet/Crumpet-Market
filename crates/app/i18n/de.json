@@ -3228,5 +3228,7 @@
  "It has 1 app.": "Es hat 1 App.",
  "It has {} apps.": "Es hat {} Apps.",
  "Looking at that repository…": "Sehe mir dieses Repository an…",
- "{} removed": "{} entfernt"
+ "{} removed": "{} entfernt",
+ "More repositories ({})": "Weitere Repositorys ({})",
+ "List every repository": "Alle Repositorys anzeigen"
 }

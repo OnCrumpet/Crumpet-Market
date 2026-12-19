@@ -3274,5 +3274,7 @@
  "It has 1 app.": "В нём 1 приложение.",
  "It has {} apps.": "Приложений в нём: {}.",
  "Looking at that repository…": "Проверяем этот репозиторий…",
- "{} removed": "{} удалён"
+ "{} removed": "{} удалён",
+ "More repositories ({})": "Другие репозитории ({})",
+ "List every repository": "Показать все репозитории"
 }

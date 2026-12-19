@@ -386,6 +386,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         change_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
         repository_offer: Mutex::new(None),
+        repositories_unfolded: Mutex::default(),
         recipe_pieces: Mutex::new(None),
         restart_when_idle: std::sync::atomic::AtomicBool::new(false),
         torrents: own_torrent_client(pretend, &torrent_folders, torrent_share),
@@ -864,6 +865,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_add_repository, |app, ui, link| { app.request_setting(ui, Change::AddRepository(link.into())) });
     on!(on_switch_repository, |app, ui, id, on| { app.request_setting(ui, Change::Repository(id.into(), on)) });
     on!(on_remove_repository, |app, ui, id| { app.remove_repository(ui, &id) });
+    on!(on_unfold_repositories, |app, ui| {
+        app.repositories_unfolded.lock().unwrap().0 = true;
+        app.refresh_settings(ui);
+    });
     on!(on_choose_downloads, |app, ui| { app.choose_downloads(ui) });
     on!(on_set_downloads, |app, ui, path| { app.set_downloads(ui, &path) });
     on!(on_clear_activity, |app, ui| { app.clear_activity(ui) });

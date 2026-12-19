@@ -92,6 +92,9 @@ system-restart-later = "Restart now" is one button on the system's row, which th
 corner-name = drawn by the shared InstallCorner (widgets.slint), which the TV puts in the corner of the screen as the top bar's last entry, one Right past This TV
 corner-status = (as corner-name)
 corner-progress = (as corner-name)
+repositories-shown = a TV lists every repository (Store.repositories): its rows are moved through one press at a time, so a long list costs nothing to pass
+repositories-folded = (as repositories-shown)
+unfold-repositories = (as repositories-shown)
 corner-failed = (as corner-name)
 
 # ---- said another way on a TV, though the TV layout uses the same names ----

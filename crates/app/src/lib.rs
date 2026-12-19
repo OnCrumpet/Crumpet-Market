@@ -576,6 +576,11 @@ pub struct App {
     /// the install that is about to happen.
     /// The Android app repository being asked about, until the person answers.
     repository_offer: Mutex<Option<crumpet_fetch::fdroid::Offer>>,
+    /// Every Android app repository is listed in Settings, not only those in use:
+    /// the person asked for the rest, this time Crumpet Market is open. And those
+    /// switched since it opened, which stay listed, so that one switched off does not
+    /// vanish under the pointer.
+    repositories_unfolded: Mutex<(bool, std::collections::HashSet<String>)>,
     source_accepted: Mutex<Option<String>>,
     /// For the app on the page, by its id: the winetricks pieces of the run recipe an
     /// install would follow, once read (whose licences an install accepts).

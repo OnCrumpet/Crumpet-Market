@@ -3412,5 +3412,7 @@
  "It has 1 app.": "فيه تطبيق واحد.",
  "It has {} apps.": "عدد التطبيقات فيه: {}.",
  "Looking at that repository…": "جارٍ فحص ذلك المستودع…",
- "{} removed": "تمت إزالة {}"
+ "{} removed": "تمت إزالة {}",
+ "More repositories ({})": "مستودعات أخرى ({})",
+ "List every repository": "عرض كل المستودعات"
 }

@@ -3228,5 +3228,7 @@
  "It has 1 app.": "इसमें 1 ऐप है।",
  "It has {} apps.": "इसमें {} ऐप हैं।",
  "Looking at that repository…": "वह रिपॉज़िटरी देखी जा रही है…",
- "{} removed": "{} हटाया गया"
+ "{} removed": "{} हटाया गया",
+ "More repositories ({})": "और रिपॉज़िटरी ({})",
+ "List every repository": "सभी रिपॉज़िटरी दिखाएँ"
 }

@@ -2224,6 +2224,10 @@ msgctxt "TvShell"
 msgid "Link to a repository"
 msgstr "किसी रिपॉज़िटरी का लिंक"
 
+msgctxt "SettingsCards"
+msgid "List every repository"
+msgstr "सभी रिपॉज़िटरी दिखाएँ"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "वीडियो लोड हो रहा है…"
@@ -2359,6 +2363,10 @@ msgstr "और जानकारी"
 msgctxt "TvShell"
 msgid "More like this"
 msgstr "ऐसे और"
+
+msgctxt "SettingsCards"
+msgid "More repositories ({})"
+msgstr "और रिपॉज़िटरी ({})"
 
 msgctxt "ResultOrder"
 msgid "Most popular"

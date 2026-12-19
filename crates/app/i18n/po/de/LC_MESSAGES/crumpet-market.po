@@ -2224,6 +2224,10 @@ msgctxt "TvShell"
 msgid "Link to a repository"
 msgstr "Link zu einem Repository"
 
+msgctxt "SettingsCards"
+msgid "List every repository"
+msgstr "Alle Repositorys anzeigen"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "Video wird geladen…"
@@ -2359,6 +2363,10 @@ msgstr "Mehr Infos"
 msgctxt "TvShell"
 msgid "More like this"
 msgstr "Mehr davon"
+
+msgctxt "SettingsCards"
+msgid "More repositories ({})"
+msgstr "Weitere Repositorys ({})"
 
 msgctxt "ResultOrder"
 msgid "Most popular"

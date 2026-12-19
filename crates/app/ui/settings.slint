@@ -401,7 +401,7 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-body;
                     wrap: word-wrap;
                 }
-                for repo in Store.repositories : HorizontalLayout {
+                for repo in Store.repositories-shown : HorizontalLayout {
                     spacing: 12px;
                     ToggleRow {
                         horizontal-stretch: 1;
@@ -414,6 +414,14 @@ export component SettingsCards inherits Rectangle {
                     if repo.added : VerticalLayout {
                         alignment: center;
                         ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove the repository {}", repo.name); ask-name: @tr("Confirm removing the repository {}", repo.name); about: repo.id; confirmed => { Store.remove-repository(repo.id); } }
+                    }
+                }
+                if Store.repositories-folded > 0 : HorizontalLayout {
+                    alignment: start;
+                    Button {
+                        text: @tr("More repositories ({})", Store.repositories-folded);
+                        accessible-label: @tr("List every repository");
+                        clicked => { Store.unfold-repositories(); }
                     }
                 }
                 HorizontalLayout {

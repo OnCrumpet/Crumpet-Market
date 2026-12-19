@@ -3182,5 +3182,7 @@
  "It has 1 app.": "アプリが 1 個あります。",
  "It has {} apps.": "アプリが {} 個あります。",
  "Looking at that repository…": "そのリポジトリを確認中…",
- "{} removed": "{} を削除しました"
+ "{} removed": "{} を削除しました",
+ "More repositories ({})": "ほかのリポジトリ（{}）",
+ "List every repository": "すべてのリポジトリを表示"
 }
