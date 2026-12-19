@@ -2139,7 +2139,7 @@ impl App {
         // Whatever the store put in the app menu for it goes too (an AppImage, a web app).
         install::remove_menu_entry(&self.dirs, id);
         if id.starts_with("web:") {
-            message = format!("{} removed from this TV's app list", entry.name);
+            message = format!("{} removed from your apps", entry.name);
         }
         // A Flatpak is removed by Flatpak; it carries on after this returns.
         let bundled = Some(entry.flatpak.as_str()).filter(|f| install::flatpak_app_id_ok(f));

@@ -3466,5 +3466,7 @@
  "{} isn't in this system's software sources.": "{} غير موجود في مصادر البرامج لهذا النظام.",
  "Needs Flatpak": "يحتاج Flatpak",
  "Needs snapd": "يحتاج snapd",
- "This sets it up first": "هذا يُعدّه أولاً"
+ "This sets it up first": "هذا يُعدّه أولاً",
+ "This removes it from your apps.": "هذا يزيله من تطبيقاتك.",
+ "{} removed from your apps": "أُزيل {} من تطبيقاتك"
 }

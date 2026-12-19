@@ -705,6 +705,8 @@ export struct LibraryRow {
     status-text: string,
     // The store placed the file itself, so it can also delete it.
     store-managed: bool,
+    // What removing it does, said before it is done.
+    removal: string,
     // On the device, but not installed by the store: the tool that installed it
     // updates it, and its page is where it is removed.
     outside: bool,

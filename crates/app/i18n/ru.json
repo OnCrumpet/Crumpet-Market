@@ -3328,5 +3328,7 @@
  "{} isn't in this system's software sources.": "{} нет в источниках программ этой системы.",
  "Needs Flatpak": "Нужен Flatpak",
  "Needs snapd": "Нужен snapd",
- "This sets it up first": "Это сначала настроит его"
+ "This sets it up first": "Это сначала настроит его",
+ "This removes it from your apps.": "Это уберёт его из ваших приложений.",
+ "{} removed from your apps": "{} убрано из ваших приложений"
 }

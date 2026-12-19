@@ -3236,5 +3236,7 @@
  "{} isn't in this system's software sources.": "이 시스템의 소프트웨어 소스에 {}이(가) 없습니다.",
  "Needs Flatpak": "Flatpak 필요",
  "Needs snapd": "snapd 필요",
- "This sets it up first": "이것이 먼저 설정합니다"
+ "This sets it up first": "이것이 먼저 설정합니다",
+ "This removes it from your apps.": "앱 목록에서 제거합니다.",
+ "{} removed from your apps": "{}을(를) 앱 목록에서 제거했습니다"
 }

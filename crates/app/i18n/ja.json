@@ -3236,5 +3236,7 @@
  "{} isn't in this system's software sources.": "{} はこのシステムのソフトウェアソースにありません。",
  "Needs Flatpak": "Flatpak が必要",
  "Needs snapd": "snapd が必要",
- "This sets it up first": "先にこれを設定します"
+ "This sets it up first": "先にこれを設定します",
+ "This removes it from your apps.": "アプリ一覧から外します。",
+ "{} removed from your apps": "{} をアプリ一覧から外しました"
 }

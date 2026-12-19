@@ -269,7 +269,7 @@ fn on_a_linux_tv_a_website_is_added_and_opened_like_an_app() {
     // Removing it takes the entry out of the TV's app list.
     s.app.remove_from_library(&s.ui, "web:lichess.org");
     assert!(!s.dirs.menu.join("crumpet-web-lichess-org.desktop").exists());
-    assert_eq!(s.store().get_toast(), "Lichess removed from this TV's app list");
+    assert_eq!(s.store().get_toast(), "Lichess removed from your apps");
 }
 
 #[test]

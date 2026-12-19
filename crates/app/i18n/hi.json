@@ -3282,5 +3282,7 @@
  "{} isn't in this system's software sources.": "{} इस सिस्टम के सॉफ़्टवेयर स्रोतों में नहीं है।",
  "Needs Flatpak": "Flatpak चाहिए",
  "Needs snapd": "snapd चाहिए",
- "This sets it up first": "यह पहले उसे सेट अप करता है"
+ "This sets it up first": "यह पहले उसे सेट अप करता है",
+ "This removes it from your apps.": "यह इसे आपके ऐप्स से हटा देता है।",
+ "{} removed from your apps": "{} आपके ऐप्स से हटाया गया"
 }

@@ -3282,5 +3282,7 @@
  "{} isn't in this system's software sources.": "{} n’est pas dans les sources de logiciels de ce système.",
  "Needs Flatpak": "Nécessite Flatpak",
  "Needs snapd": "Nécessite snapd",
- "This sets it up first": "Ceci le met en place d’abord"
+ "This sets it up first": "Ceci le met en place d’abord",
+ "This removes it from your apps.": "Ceci le retire de tes applis.",
+ "{} removed from your apps": "{} retiré de tes applis"
 }

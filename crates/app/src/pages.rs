@@ -79,6 +79,19 @@ fn row_title(title: &str) -> SharedString {
     }
 }
 
+/// What removing an app from the library does, said before it is done: a file the
+/// store placed is deleted, a web app leaves the person's apps, and anything else is
+/// only forgotten here.
+fn removal(store_managed: bool, id: &str) -> &'static str {
+    if store_managed {
+        "This deletes the app's file from your Applications folder."
+    } else if id.starts_with("web:") {
+        "This removes it from your apps."
+    } else {
+        "This only forgets the app here. To uninstall it, use your system's software manager."
+    }
+}
+
 impl App {
     /// Discover, the TV rows and the library all depend on the same data; redraw them
     /// together so "Installed" and "Update" markers never disagree between pages.
@@ -386,6 +399,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
+                    removal: l(removal(app.store_managed, &app.id)),
                     outside: false,
                 }
             })
@@ -781,6 +795,7 @@ impl App {
                 (false, _) => SharedString::new(),
             },
             store_managed: false,
+            removal: l(removal(false, &card.id)),
             outside: true,
             card: card.clone(),
         }));
