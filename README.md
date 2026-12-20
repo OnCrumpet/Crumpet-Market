@@ -108,12 +108,12 @@ sources has reviewed the wording.
 ## Download
 
 Get the newest version from the [releases page](https://github.com/OnCrumpet/Crumpet-Market/releases/latest).
-One file per system, and each runs as it is:
+One file per system:
 
 | Your system | File to download | To start it |
 |---|---|---|
 | **Linux** (x86_64) | `crumpet-market-…-x86_64.AppImage` | Make it executable (`chmod +x`, or tick "executable" in the file's Properties), then open it |
-| **Windows** (x64) | `crumpet-market-…-x86_64-windows.exe` | Open it. Windows will warn about an unknown publisher: choose *More info*, then *Run anyway* |
+| **Windows** (x64) | `crumpet-market-…-x86_64-windows.exe` | Open it and follow the installer; it needs no administrator's password. Windows will warn about an unknown publisher: choose *More info*, then *Run anyway*. (Without installing: unpack `crumpet-market-…-x86_64-pc-windows-msvc.zip` and open `crumpet-market.exe`, keeping the files beside it.) |
 | **macOS** (Apple silicon) | `crumpet-market-…-aarch64-macos.dmg` | Open it and drag Crumpet Market to Applications. The first time, right-click the app and choose *Open* |
 | **Android** phone, tablet or TV (64-bit ARM) | `crumpet-market-…-android-arm64.apk` | Open it and allow your browser or file manager to install apps when Android asks |
 

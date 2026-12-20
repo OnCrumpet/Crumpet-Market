@@ -56,6 +56,15 @@ if ! { ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null; } | grep -q 'li
   LD_LIBRARY_PATH="$here/usr/lib/fallback${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
   export LD_LIBRARY_PATH
 fi
+# Built against glibc: on a musl system (Alpine, postmarketOS) the program cannot
+# start, and the shell said only "not found". Said plainly instead, with where the
+# build for it is. [Tried by hand on postmarketOS's loader names, not with this file.]
+if [ -e /lib/ld-musl-x86_64.so.1 ] && [ ! -e /lib64/ld-linux-x86-64.so.2 ]; then
+  said="This Crumpet Market is for Linux with glibc. On Alpine or postmarketOS, use the file ending in x86_64-unknown-linux-musl.tar.gz from the same release."
+  echo "$said" >&2
+  command -v notify-send >/dev/null 2>&1 && notify-send "Crumpet Market" "$said"
+  exit 1
+fi
 exec "$here/usr/bin/crumpet-market" "$@"
 RUN
 chmod 755 "$app/AppRun"

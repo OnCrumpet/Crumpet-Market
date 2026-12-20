@@ -6,8 +6,12 @@ name: Release
 #
 # What is published, per system:
 #   Linux    an AppImage (one file, runs as it is) and a .tar.gz of the program
-#   Windows  crumpet-market.exe on its own (runs as it is) and a .zip of it
+#   Windows  an installer, crumpet-market-...-x86_64-windows.exe (packaging/windows/installer.nsi),
+#            and a .zip of crumpet-market.exe; both carry the Visual C++ runtime beside the
+#            program. The installer has the name the bare program had until 0.10.1, so a
+#            copy that ran from it takes the installer as its update.
 #   macOS    a .dmg holding Crumpet Market.app and a .tar.gz of the program
+#   musl     a .tar.gz of the program for Alpine and postmarketOS (x86_64)
 #
 # The command-line tool, crumpet-fetch, is released by Crumpet Fetch itself
 # (github.com/OnCrumpet/Crumpet-Fetch); Crumpet Market's releases carried it up to 0.6.0.
@@ -121,6 +125,13 @@ jobs:
             '
             ls "$name"/msvcp140.dll "$name"/vcruntime140.dll "$name"/vcruntime140_1.dll
             7z a "$name.zip" "$name"
+            # The installer, from the same folder. (makensis is on GitHub's Windows image;
+            # fetched where it is not. Its version field takes numbers only.)
+            makensis="/c/Program Files (x86)/NSIS/makensis.exe"
+            [ -x "$makensis" ] || choco install nsis -y --no-progress > /dev/null
+            numbers="${VERSION#v}"; numbers="${numbers%%-*}"
+            "$makensis" -V2 -DVERSION="$numbers" -DSOURCE="$(cygpath -w "$PWD/$name")" \
+              -DOUT="$(cygpath -w "$PWD/crumpet-market-${VERSION}-x86_64-windows.exe")" packaging/windows/installer.nsi
           else
             cp "target/${{ matrix.target }}/release/crumpet-market" "$name/"
             if [ -f "target/${{ matrix.target }}/release/crumpet-fetch-signin" ]; then
@@ -145,10 +156,6 @@ jobs:
           sh packaging/linux/build-appimage.sh "target/${{ matrix.target }}/release/crumpet-market" "$PWD/appimagetool" \
             "$PWD/crumpet-market-${VERSION}-x86_64.AppImage" "$PWD/runtime"
           rm appimagetool runtime
-      - name: Windows program
-        if: runner.os == 'Windows'
-        shell: bash
-        run: cp "target/${{ matrix.target }}/release/crumpet-market.exe" "crumpet-market-${VERSION}-x86_64-windows.exe"
       - name: macOS app
         if: runner.os == 'macOS'
         run: |
@@ -163,6 +170,46 @@ jobs:
             crumpet-market-v*.dmg
             crumpet-market-v*.zip
             crumpet-market-v*.tar.gz
+          if-no-files-found: error
+
+  # For Linux with musl (Alpine, postmarketOS), where the glibc builds cannot start:
+  # built natively in Alpine, linked against its own musl, fontconfig and the rest
+  # (not statically: winit opens the keyboard and Wayland libraries as it runs).
+  # Drawn with FemtoVG and the software renderer: Skia has no build for musl.
+  # x86_64 only; ARM phones need an arm64 runner. Needs, on the device:
+  # apk add fontconfig freetype alsa-lib eudev-libs libxkbcommon wayland-libs-client libgcc
+  musl:
+    needs: version
+    runs-on: ubuntu-latest
+    container: alpine:3.23
+    steps:
+      - run: |
+          apk add --no-cache build-base pkgconf curl bash git python3 clang-dev llvm-dev cmake perl linux-headers \
+            fontconfig-dev freetype-dev libxkbcommon-dev alsa-lib-dev eudev-dev openssl-dev wayland-dev \
+            libx11-dev libxcb-dev mesa-dev libxcursor-dev libxrandr-dev libxi-dev tar
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Rust
+        run: |
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Notices
+        run: |
+          python3 scripts/notices.py THIRD-PARTY-NOTICES.md
+          echo "CRUMPET_NOTICES=$PWD/THIRD-PARTY-NOTICES.md" >> "$GITHUB_ENV"
+      - run: cargo build --locked --release -p crumpet-market
+        env:
+          RUSTFLAGS: -C target-feature=-crt-static
+      - name: Package
+        run: |
+          name="crumpet-market-${VERSION}-x86_64-unknown-linux-musl"
+          mkdir "$name"
+          cp README.md LICENSE THIRD-PARTY-NOTICES.md target/release/crumpet-market "$name/"
+          tar -czf "$name.tar.gz" "$name"
+          rm -rf "$name"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: x86_64-unknown-linux-musl
+          path: crumpet-market-v*.tar.gz
           if-no-files-found: error
 
   # The Android package: one APK for phones, tablets and TVs with a 64-bit ARM
@@ -222,7 +269,7 @@ jobs:
           if-no-files-found: ignore
 
   publish:
-    needs: [build, android]
+    needs: [build, musl, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
