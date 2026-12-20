@@ -156,6 +156,18 @@ Releases are built by the `Release` workflow, and made by the maintainer with th
 Published releases and their tags cannot be changed afterwards. A release that went
 wrong is followed by a new one.
 
+**What a release reads online stays readable to it.** Many copies never update
+themselves, and the lists they fetch (the shared recipes and run recipes, which Fetch
+reads, and Crumpet Market's own list of language packs) change without a release.
+Fetch's [VERSIONING.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/VERSIONING.md)
+says how: an entry says which versions of Fetch it is for, a new form of list goes
+in a new file, and every change to the recipes is read, before it is published, by
+each supported release built from its tag. The latest two minor versions are
+supported. The language packs follow the same rule by hand: their reader
+(`translate::offered`) refuses the whole list if its `format` is not 1, so a new
+form of that list must be a new file too. Before a release, refresh the bundled
+lists in Fetch from the newest published files.
+
 ## Where the code is
 
 This repository is the window. What it shows is decided by Crumpet Fetch, the engine,
@@ -245,6 +257,7 @@ More to read:
 | [OWN-SOURCES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/OWN-SOURCES.md) | The format of a list of apps on your own server (in Fetch) |
 | [RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md) | Recipes: how an app is fetched from its maker's website, and how they are shared (in Fetch) |
 | [RUN-RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RUN-RECIPES.md) | Run recipes: what a Windows program needs in order to run on Linux (in Fetch) |
+| [VERSIONING.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/VERSIONING.md) | How the lists published online stay readable by every supported release (in Fetch) |
 
 ## Where Crumpet Market keeps things
 
