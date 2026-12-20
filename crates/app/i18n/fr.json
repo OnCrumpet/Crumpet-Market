@@ -3296,5 +3296,12 @@
  "{} updates were left half-installed.": "{} mises à jour sont restées à moitié installées.",
  "This is the kernel your computer starts with.": "C’est le noyau avec lequel ton ordinateur démarre.",
  "This is the only kernel on your computer: without it, it cannot start.": "C’est le seul noyau de ton ordinateur : sans lui, il ne peut pas démarrer.",
- "Your computer needs this to start, so it stays.": "Ton ordinateur en a besoin pour démarrer, donc il reste."
+ "Your computer needs this to start, so it stays.": "Ton ordinateur en a besoin pour démarrer, donc il reste.",
+ "An earlier update stopped partway. Repair finishes it.": "Une mise à jour précédente s’est arrêtée en cours de route. Réparer la termine.",
+ "An update stopped after taking the kernel's files away and before putting them back. Repair installs the kernel again and builds its start-up image. Keep the computer on until it has finished.": "Une mise à jour s’est arrêtée après avoir retiré les fichiers du noyau et avant de les remettre. Réparer réinstalle le noyau et recrée son image de démarrage. Laisse l’ordinateur allumé jusqu’à la fin.",
+ "Repair finishes it, and installs again whatever lost its files.": "Réparer la termine et réinstalle ce qui a perdu des fichiers.",
+ "The update stopped partway.": "La mise à jour s’est arrêtée en cours de route.",
+ "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "Ce qui l’a arrêtée : {} Réparer la termine et réinstalle ce qui a perdu des fichiers.",
+ "Your computer may not start: the system's kernel files are missing.": "Ton ordinateur risque de ne pas démarrer : les fichiers du noyau du système manquent.",
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Ton ordinateur risque de ne pas démarrer : les fichiers du noyau du système manquent. Réparer les remet."
 }

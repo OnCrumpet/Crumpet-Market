@@ -3296,5 +3296,12 @@
  "{} updates were left half-installed.": "{} अपडेट आधे इंस्टॉल रह गए।",
  "This is the kernel your computer starts with.": "यह वही कर्नेल है जिससे आपका कंप्यूटर शुरू होता है।",
  "This is the only kernel on your computer: without it, it cannot start.": "यह आपके कंप्यूटर का इकलौता कर्नेल है: इसके बिना वह शुरू नहीं हो सकता।",
- "Your computer needs this to start, so it stays.": "आपके कंप्यूटर को शुरू होने के लिए इसकी ज़रूरत है, इसलिए यह रहेगा।"
+ "Your computer needs this to start, so it stays.": "आपके कंप्यूटर को शुरू होने के लिए इसकी ज़रूरत है, इसलिए यह रहेगा।",
+ "An earlier update stopped partway. Repair finishes it.": "पिछला अपडेट बीच में रुक गया। मरम्मत इसे पूरा करती है।",
+ "An update stopped after taking the kernel's files away and before putting them back. Repair installs the kernel again and builds its start-up image. Keep the computer on until it has finished.": "एक अपडेट कर्नेल की फ़ाइलें हटाने के बाद और उन्हें वापस रखने से पहले रुक गया। मरम्मत कर्नेल को फिर से इंस्टॉल करती है और उसकी शुरुआती छवि बनाती है। पूरा होने तक कंप्यूटर चालू रखें।",
+ "Repair finishes it, and installs again whatever lost its files.": "मरम्मत इसे पूरा करती है, और जिसकी फ़ाइलें खो गईं उसे फिर से इंस्टॉल करती है।",
+ "The update stopped partway.": "अपडेट बीच में रुक गया।",
+ "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "इसे किसने रोका: {} मरम्मत इसे पूरा करती है, और जिसकी फ़ाइलें खो गईं उसे फिर से इंस्टॉल करती है।",
+ "Your computer may not start: the system's kernel files are missing.": "आपका कंप्यूटर शायद शुरू न हो: सिस्टम की कर्नेल फ़ाइलें गायब हैं।",
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "आपका कंप्यूटर शायद शुरू न हो: सिस्टम की कर्नेल फ़ाइलें गायब हैं। मरम्मत उन्हें वापस रखती है।"
 }

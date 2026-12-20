@@ -3342,5 +3342,12 @@
  "{} updates were left half-installed.": "Обновлений, установленных не до конца: {}.",
  "This is the kernel your computer starts with.": "С этим ядром запускается ваш компьютер.",
  "This is the only kernel on your computer: without it, it cannot start.": "Это единственное ядро на компьютере: без него он не запустится.",
- "Your computer needs this to start, so it stays.": "Это нужно компьютеру для запуска, поэтому остаётся."
+ "Your computer needs this to start, so it stays.": "Это нужно компьютеру для запуска, поэтому остаётся.",
+ "An earlier update stopped partway. Repair finishes it.": "Прошлое обновление остановилось на полпути. «Исправить» завершит его.",
+ "An update stopped after taking the kernel's files away and before putting them back. Repair installs the kernel again and builds its start-up image. Keep the computer on until it has finished.": "Обновление остановилось после того, как убрало файлы ядра, и до того, как вернуло их. «Исправить» переустановит ядро и соберёт его загрузочный образ. Не выключайте компьютер, пока не закончится.",
+ "Repair finishes it, and installs again whatever lost its files.": "«Исправить» завершит его и переустановит то, что лишилось файлов.",
+ "The update stopped partway.": "Обновление остановилось на полпути.",
+ "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "Что остановило: {} «Исправить» завершит его и переустановит то, что лишилось файлов.",
+ "Your computer may not start: the system's kernel files are missing.": "Компьютер может не запуститься: не хватает файлов ядра системы.",
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Компьютер может не запуститься: не хватает файлов ядра системы. «Исправить» вернёт их."
 }

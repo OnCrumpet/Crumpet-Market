@@ -3296,5 +3296,12 @@
  "{} updates were left half-installed.": "{} actualizaciones quedaron a medio instalar.",
  "This is the kernel your computer starts with.": "Es el núcleo con el que arranca tu ordenador.",
  "This is the only kernel on your computer: without it, it cannot start.": "Es el único núcleo de tu ordenador: sin él, no puede arrancar.",
- "Your computer needs this to start, so it stays.": "Tu ordenador lo necesita para arrancar, así que se queda."
+ "Your computer needs this to start, so it stays.": "Tu ordenador lo necesita para arrancar, así que se queda.",
+ "An earlier update stopped partway. Repair finishes it.": "Una actualización anterior se detuvo a medias. Reparar la termina.",
+ "An update stopped after taking the kernel's files away and before putting them back. Repair installs the kernel again and builds its start-up image. Keep the computer on until it has finished.": "Una actualización se detuvo después de quitar los archivos del núcleo y antes de devolverlos. Reparar vuelve a instalar el núcleo y crea su imagen de arranque. Mantén el ordenador encendido hasta que termine.",
+ "Repair finishes it, and installs again whatever lost its files.": "Reparar la termina y vuelve a instalar lo que perdió archivos.",
+ "The update stopped partway.": "La actualización se detuvo a medias.",
+ "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "Lo que la detuvo: {} Reparar la termina y vuelve a instalar lo que perdió archivos.",
+ "Your computer may not start: the system's kernel files are missing.": "Puede que tu ordenador no arranque: faltan los archivos del núcleo del sistema.",
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Puede que tu ordenador no arranque: faltan los archivos del núcleo del sistema. Reparar los devuelve."
 }

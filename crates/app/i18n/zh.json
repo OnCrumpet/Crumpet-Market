@@ -3250,5 +3250,12 @@
  "{} updates were left half-installed.": "有 {} 个更新没有装完。",
  "This is the kernel your computer starts with.": "这是你的电脑启动时用的内核。",
  "This is the only kernel on your computer: without it, it cannot start.": "这是你电脑上仅有的内核：没有它，电脑无法启动。",
- "Your computer needs this to start, so it stays.": "你的电脑启动时需要它，所以保留。"
+ "Your computer needs this to start, so it stays.": "你的电脑启动时需要它，所以保留。",
+ "An earlier update stopped partway. Repair finishes it.": "之前的一次更新中途停下了。修复会完成它。",
+ "An update stopped after taking the kernel's files away and before putting them back. Repair installs the kernel again and builds its start-up image. Keep the computer on until it has finished.": "一次更新在移走内核文件之后、放回之前停下了。修复会重新安装内核并重建启动映像。请在完成前保持电脑开机。",
+ "Repair finishes it, and installs again whatever lost its files.": "修复会完成它，并重新安装丢失文件的软件包。",
+ "The update stopped partway.": "更新中途停下了。",
+ "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "中断原因：{} 修复会完成它，并重新安装丢失文件的软件包。",
+ "Your computer may not start: the system's kernel files are missing.": "你的电脑可能无法启动：系统的内核文件不见了。",
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "你的电脑可能无法启动：系统的内核文件不见了。修复会把它们放回去。"
 }

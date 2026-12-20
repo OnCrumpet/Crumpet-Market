@@ -3480,5 +3480,12 @@
  "{} updates were left half-installed.": "بقيت {} تحديثات مثبتة جزئيًا.",
  "This is the kernel your computer starts with.": "هذه هي النواة التي يبدأ بها حاسوبك.",
  "This is the only kernel on your computer: without it, it cannot start.": "هذه هي النواة الوحيدة على حاسوبك: بدونها لا يمكنه أن يبدأ.",
- "Your computer needs this to start, so it stays.": "يحتاج حاسوبك إلى هذا ليبدأ، لذا يبقى."
+ "Your computer needs this to start, so it stays.": "يحتاج حاسوبك إلى هذا ليبدأ، لذا يبقى.",
+ "An earlier update stopped partway. Repair finishes it.": "توقف تحديث سابق في منتصفه. الإصلاح يُكمله.",
+ "An update stopped after taking the kernel's files away and before putting them back. Repair installs the kernel again and builds its start-up image. Keep the computer on until it has finished.": "توقف تحديث بعد أن أزال ملفات النواة وقبل أن يعيدها. الإصلاح يعيد تثبيت النواة ويبني صورة البدء. أبقِ الحاسوب يعمل حتى ينتهي.",
+ "Repair finishes it, and installs again whatever lost its files.": "الإصلاح يُكمله ويعيد تثبيت ما فقد ملفاته.",
+ "The update stopped partway.": "توقف التحديث في منتصفه.",
+ "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "ما أوقفه: {} الإصلاح يُكمله ويعيد تثبيت ما فقد ملفاته.",
+ "Your computer may not start: the system's kernel files are missing.": "قد لا يبدأ حاسوبك: ملفات نواة النظام مفقودة.",
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "قد لا يبدأ حاسوبك: ملفات نواة النظام مفقودة. الإصلاح يعيدها."
 }

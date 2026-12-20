@@ -3296,5 +3296,12 @@
  "{} updates were left half-installed.": "{} atualizações ficaram instaladas pela metade.",
  "This is the kernel your computer starts with.": "É o kernel com que o seu computador inicia.",
  "This is the only kernel on your computer: without it, it cannot start.": "É o único kernel do seu computador: sem ele, ele não inicia.",
- "Your computer needs this to start, so it stays.": "O seu computador precisa disto para iniciar, então fica."
+ "Your computer needs this to start, so it stays.": "O seu computador precisa disto para iniciar, então fica.",
+ "An earlier update stopped partway. Repair finishes it.": "Uma atualização anterior parou no meio. Reparar a termina.",
+ "An update stopped after taking the kernel's files away and before putting them back. Repair installs the kernel again and builds its start-up image. Keep the computer on until it has finished.": "Uma atualização parou depois de tirar os arquivos do kernel e antes de colocá-los de volta. Reparar reinstala o kernel e recria a imagem de inicialização. Mantenha o computador ligado até terminar.",
+ "Repair finishes it, and installs again whatever lost its files.": "Reparar a termina e reinstala o que perdeu arquivos.",
+ "The update stopped partway.": "A atualização parou no meio.",
+ "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "O que a interrompeu: {} Reparar a termina e reinstala o que perdeu arquivos.",
+ "Your computer may not start: the system's kernel files are missing.": "Seu computador pode não iniciar: faltam os arquivos do kernel do sistema.",
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Seu computador pode não iniciar: faltam os arquivos do kernel do sistema. Reparar os coloca de volta."
 }

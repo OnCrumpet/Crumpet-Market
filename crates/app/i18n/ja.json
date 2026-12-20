@@ -3250,5 +3250,12 @@
  "{} updates were left half-installed.": "{} 件の更新がインストール途中のままです。",
  "This is the kernel your computer starts with.": "これはコンピューターの起動に使われているカーネルです。",
  "This is the only kernel on your computer: without it, it cannot start.": "これはコンピューターにある一つだけのカーネルです。これがないと起動できません。",
- "Your computer needs this to start, so it stays.": "コンピューターの起動に必要なので、残します。"
+ "Your computer needs this to start, so it stays.": "コンピューターの起動に必要なので、残します。",
+ "An earlier update stopped partway. Repair finishes it.": "以前の更新が途中で止まりました。修復で完了します。",
+ "An update stopped after taking the kernel's files away and before putting them back. Repair installs the kernel again and builds its start-up image. Keep the computer on until it has finished.": "更新がカーネルのファイルを外したあと、戻す前に止まりました。修復でカーネルを入れ直し、起動用イメージを作り直します。終わるまで電源を切らないでください。",
+ "Repair finishes it, and installs again whatever lost its files.": "修復で完了し、ファイルを失ったものを入れ直します。",
+ "The update stopped partway.": "更新が途中で止まりました。",
+ "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "止まった原因: {} 修復で完了し、ファイルを失ったものを入れ直します。",
+ "Your computer may not start: the system's kernel files are missing.": "コンピューターが起動しないおそれがあります: システムのカーネルファイルがありません。",
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "コンピューターが起動しないおそれがあります: システムのカーネルファイルがありません。修復で戻します。"
 }
