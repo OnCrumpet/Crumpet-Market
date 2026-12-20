@@ -270,6 +270,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         host,
         system,
         system_check: Mutex::new(None),
+        news_read: Default::default(),
         collections: Mutex::new(Vec::new()),
         later: Mutex::new(Vec::new()),
         later_asked: AtomicBool::new(false),
@@ -617,7 +618,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_resume_install, |app, ui, id| { app.resume_install(ui, &id) });
     on!(on_discard_paused, |app, ui, id| { app.discard_paused(ui, &id) });
     on!(on_install_favourites, |app, ui| { app.install_favourites(ui) });
-    on!(on_check_updates, |app, ui| { app.check_updates(ui, true) });
+    on!(on_check_updates, |app, ui| {
+        // The system's own too: the Library's card kept a stale "Up to date" over
+        // seven waiting, while the apps' check said everything was.
+        app.check_updates(ui, true);
+        app.check_system(ui, false);
+    });
     on!(on_update_app, |app, ui, id| { app.update_app(ui, &id) });
     on!(on_update_all, |app, ui| { app.update_all(ui) });
     on!(on_update_everything, |app, ui| { app.update_everything(ui) });
@@ -876,6 +882,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_switch_repository, |app, ui, id, on| { app.request_setting(ui, Change::Repository(id.into(), on)) });
     on!(on_remove_repository, |app, ui, id| { app.remove_repository(ui, &id) });
     on!(on_restart_for_app, |app, ui| { app.ask_restart(ui, &ui.global::<Store>().get_app().name) });
+    on!(on_system_roll_back, |app, ui| { app.ask_roll_back(ui) });
+    on!(on_see_fallback_kernel, |app, ui| {
+        let kernel = ui.global::<Store>().get_fallback_kernel();
+        app.open(ui, &format!("pacman:{kernel}"))
+    });
     on!(on_set_up, |app, ui, what| {
         use crumpet_fetch::told::Helper;
         match what.as_str() {

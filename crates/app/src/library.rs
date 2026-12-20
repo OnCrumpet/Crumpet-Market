@@ -572,6 +572,15 @@ impl App {
             SourceKind::Steam => {
                 self.elsewhere.read().unwrap().apps.iter().any(|(known, _)| known.eq_ignore_ascii_case(&id))
             }
+            // On a system that is one image, only what was layered onto it comes off:
+            // Bazzite offered Uninstall for what is part of the image, which
+            // rpm-ostree cannot take away.
+            SourceKind::Dnf if self.platform.read().unwrap().linux.as_ref().is_some_and(|l| l.image) => {
+                !store.get_installed_version().is_empty()
+                    && crumpet_fetch_install::os::layered_packages(self.host.as_ref())
+                        .iter()
+                        .any(|name| name.eq_ignore_ascii_case(&app.key))
+            }
             _ => {
                 !store.get_installed_version().is_empty()
                     && install::removal(&app, &self.platform.read().unwrap()).is_some()

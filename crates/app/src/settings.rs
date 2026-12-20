@@ -220,6 +220,10 @@ impl App {
         store.set_windows_possible(possible);
         // Finding apps already here looks for AppImages, which only Linux has.
         store.set_can_find_apps(self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux);
+        // A second kernel to start from, offered on Arch where there is one: never
+        // installed unasked, only its page opened.
+        let kernel = crumpet_fetch_install::os::fallback_kernel(self.host.as_ref(), &self.platform.read().unwrap());
+        store.set_fallback_kernel(kernel.unwrap_or_default().into());
         store.set_windows_apps(possible && !settings.hide_windows_apps);
         // How they run: in general, and what each installed one does differently.
         use crumpet_fetch_install::winrun::{self, Choices, Proton};

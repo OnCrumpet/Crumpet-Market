@@ -134,11 +134,13 @@ impl App {
             }
             (_, Some(_)) if !problems.is_empty() => (5, "Could not check for updates".to_string()),
             (_, Some(c)) if c.restart_needed => (2, "Restart to finish updating".to_string()),
+            // Nothing apt will install, but something it keeps back: not "up to date".
+            (_, Some(c)) if !c.held.is_empty() => (2, "Up to date, with updates held back".to_string()),
             (_, Some(_)) => (2, "Up to date".to_string()),
         };
         // Where a check relies on a list fetched earlier, say how old that list is.
-        let age =
-            check.as_ref().and_then(|c| c.lists_fetched).map(|then| match now_unix().saturating_sub(then) / 3600 {
+        let age = check.as_ref().and_then(|c| c.lists_fetched).filter(|then| *then > 0).map(|then| {
+            match now_unix().saturating_sub(then) / 3600 {
                 0 => "The list of updates was fetched within the last hour.".to_string(),
                 hours if hours < 48 => counted(
                     hours,
@@ -150,7 +152,8 @@ impl App {
                     "The list of updates was fetched {n} day ago, so there may be more.",
                     "The list of updates was fetched {n} days ago, so there may be more.",
                 ),
-            });
+            }
+        });
         // Each sentence in the language in use by itself, then together.
         // First what has to be put right, and an update that did not go in at the
         // last restart, with the system's own word for why (its own, so as it wrote it).
@@ -162,10 +165,39 @@ impl App {
             first.push(why.clone());
             first.push("Updating again has another try.".to_string());
         }
+        // Settings an update could not replace (Arch's .pacnew): named, with how to merge them.
+        let pacnew = check.as_ref().map(|c| c.pacnew.clone()).unwrap_or_default();
+        let merge: Vec<String> = match pacnew.len() {
+            0 => Vec::new(),
+            n => vec![
+                counted(
+                    n as u64,
+                    "An update left {n} settings file to merge by hand.",
+                    "An update left {n} settings files to merge by hand.",
+                ),
+                i18n::tr("Until then the old settings stay in use."),
+                i18n::tr("Compare them with pacdiff, from pacman-contrib: {}").replacen("{}", &pacnew.join(", "), 1),
+            ],
+        };
+        // What apt keeps back is said, not left behind an "Up to date".
+        let held = check.as_ref().map(|c| c.held.clone()).unwrap_or_default();
+        let kept: Vec<String> = match held.len() {
+            0 => Vec::new(),
+            n => vec![
+                counted(
+                    n as u64,
+                    "{n} update is held back and is not installed.",
+                    "{n} updates are held back and are not installed.",
+                ),
+                i18n::tr("Held back: {}").replacen("{}", &held.join(", "), 1),
+            ],
+        };
         let detail = first
             .iter()
             .chain(check.iter().flat_map(|c| c.problems.iter()))
             .chain(age.iter())
+            .chain(merge.iter())
+            .chain(kept.iter())
             .filter(|t| !t.is_empty())
             .map(|t| i18n::tr(t))
             .collect::<Vec<_>>()
@@ -174,6 +206,9 @@ impl App {
         self.show_activity(ui);
         store.set_system_headline(l(headline));
         store.set_system_detail(detail.into());
+        // The image before this one, to go back to (Settings › Updates).
+        let before = check.as_ref().and_then(|c| c.rollback.clone()).unwrap_or_default();
+        store.set_system_rollback(before.into());
     }
 
     /// Look for system updates. A quiet check (`asked` false) never asks for a
@@ -288,6 +323,37 @@ impl App {
         });
     }
 
+    /// News that names a package in the update: each item as a link, "Read it" (the
+    /// newest), or "Update anyway".
+    fn ask_about_news(&self, ui: &AppWindow, part: SystemPart, news: &[crumpet_fetch::news::News]) {
+        let text = format!(
+            "{} {}",
+            i18n::tr("{} posted news about a package in this update.").replacen("{}", news[0].from, 1),
+            i18n::tr("It may ask you to do something by hand first.")
+        );
+        self.ask(ui, 1, "Read this before updating", "", Guarded::News(part, news[0].link.clone()));
+        let store = ui.global::<Store>();
+        store.set_gate_text(text.into());
+        let links: Vec<crate::LinkRow> = news
+            .iter()
+            .map(|item| crate::LinkRow { label: item.title.as_str().into(), url: item.link.as_str().into() })
+            .collect();
+        store.set_gate_links(ModelRc::new(VecModel::from(links)));
+        store.set_gate_no(l("Read it"));
+        store.set_gate_yes(l("Update anyway"));
+    }
+
+    /// The answer to the news: read it (the update waits), or update anyway.
+    pub(crate) fn answer_news(self: &Arc<Self>, ui: &AppWindow, part: SystemPart, link: &str, update: bool) {
+        match update {
+            true => {
+                self.news_read.store(true, std::sync::atomic::Ordering::SeqCst);
+                self.update_system_part(ui, part);
+            }
+            false => self.open_address(ui, link),
+        }
+    }
+
     /// Install the system's own waiting updates (its packages, Flatpaks), firmware not
     /// among them.
     pub fn update_system(self: &Arc<Self>, ui: &AppWindow) {
@@ -314,6 +380,34 @@ impl App {
             .map(|c| c.pending.iter().filter(|p| part.takes(p.manager)).cloned().collect())
             .unwrap_or_default();
         if wanted.is_empty() {
+            return;
+        }
+        // Arch's news first (and CachyOS's there): an item since the last update that
+        // names a package in this one may ask for something to be done by hand, and
+        // is put in front of the person to read, or to update anyway. Looked for
+        // each time, unless the person has just said to go on.
+        let pacman: Vec<String> = wanted
+            .iter()
+            .filter(|p| p.manager == crumpet_fetch_install::os::Manager::Pacman)
+            .map(|p| p.name.clone())
+            .collect();
+        if !pacman.is_empty() && !self.news_read.swap(false, std::sync::atomic::Ordering::SeqCst) {
+            let platform = self.platform.read().unwrap().clone();
+            self.job(
+                move |app| {
+                    // (With no record of a whole update, the last three months.)
+                    let since = crumpet_fetch_install::os::last_full_update(app.host.as_ref())
+                        .unwrap_or_else(|| now_unix() as i64 - 90 * 86_400);
+                    crumpet_fetch::news::before_update(app.catalog().http().as_ref(), &platform, &pacman, since)
+                },
+                move |app, ui, news| match news.is_empty() {
+                    true => {
+                        app.news_read.store(true, std::sync::atomic::Ordering::SeqCst);
+                        app.update_system_part(ui, part);
+                    }
+                    false => app.ask_about_news(ui, part, &news),
+                },
+            );
             return;
         }
         self.show_system(ui, 4, "");
@@ -483,6 +577,65 @@ impl App {
                 }
                 app.offer_to_finish(ui);
                 app.when_idle(ui);
+            },
+        );
+    }
+
+    /// Go back to the system image before this one: asked first, as it changes what
+    /// starts next time.
+    pub fn ask_roll_back(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let before = store.get_system_rollback().to_string();
+        if before.is_empty() || matches!(store.get_system_state(), 1 | 4) {
+            return;
+        }
+        let text = format!(
+            "{} {}",
+            i18n::tr("The system starts {} again from the next restart.").replacen("{}", &before, 1),
+            i18n::tr("Your apps and files stay as they are.")
+        );
+        self.ask(ui, 1, "Go back to the previous system?", "", Guarded::RollBack);
+        store.set_gate_text(text.into());
+        store.set_gate_no(l("Cancel"));
+        store.set_gate_yes(l("Go back"));
+    }
+
+    /// The person said yes: the image before this one is made the next to start.
+    pub(crate) fn roll_back(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        if matches!(store.get_system_state(), 1 | 4) {
+            return;
+        }
+        self.show_system(ui, 4, "");
+        store.set_system_progress(0.0);
+        store.set_system_step(l("Going back to the previous system…"));
+        let (weak, inline) = (self.ui.clone(), self.inline);
+        self.job(
+            move |app| {
+                let what = "Going back to the previous system"; // (not shown)
+                let title = l("Going back to the previous system").to_string();
+                let mut log = UpdateLog::start(&app.dirs, what, "system-update", title, inline, weak.clone()); // (not shown)
+                let result = crumpet_fetch_install::os::roll_back(app.host.as_ref(), &mut |line| log.line(line));
+                log.end(&result);
+                (
+                    result,
+                    log.tail(),
+                    crumpet_fetch_install::os::check_at(app.host.as_ref(), &app.system, &app.dirs.cache),
+                )
+            },
+            move |app, ui, (result, log, check)| {
+                *app.system_check.lock().unwrap() = Some(check);
+                app.show_system(ui, 0, if log.is_empty() { " " } else { &log });
+                app.refresh(ui);
+                app.refresh_settings(ui);
+                match result {
+                    Ok(()) => app.ask_restart_for_updates(ui),
+                    Err(e) => {
+                        let told = e.told("");
+                        app.toast(ui, &told.summary, true);
+                        app.show_update_failed(ui, &told);
+                    }
+                }
             },
         );
     }

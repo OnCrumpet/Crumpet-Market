@@ -997,3 +997,106 @@ fn without_a_keyring_settings_says_so_and_offers_the_ones_this_system_can_instal
     let (phone, _app) = build(&options).unwrap();
     assert!(!phone.global::<Store>().get_keys_in_file());
 }
+
+/// On Arch with a single kernel, Settings › Updates offers a second one to start
+/// from, on every layout, and only opens its page: nothing is installed from here.
+#[test]
+fn arch_with_one_kernel_is_offered_a_second_to_start_from() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let seed = Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#);
+    let line = "If an update stops the usual kernel from starting, the computer can start from linux-lts instead.";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = Arc::new(
+            crumpet_fetch_install::os::demo_host(&platform).file("/usr/lib/modules/6.11.5-demo/pkgbase", "linux\n"),
+        );
+        let s = start_on("linux-x64-arch", shell, seed, Some(host.clone()));
+        assert_eq!(s.store().get_fallback_kernel(), "linux-lts", "{shell:?}");
+        match shell {
+            Shell::Tv => {
+                // To Settings with the remote, as the TV's own test of its settings goes.
+                for _ in 0..3 {
+                    s.press(Key::UpArrow);
+                }
+                for _ in 0..3 {
+                    s.press(Key::RightArrow);
+                }
+                s.press(Key::Return);
+                assert_eq!(s.store().get_page(), 3);
+                s.tv_down_to("Keep a second kernel");
+                assert!(s.has(line));
+                s.press(Key::Return);
+            }
+            _ => {
+                s.store().set_page(3);
+                s.store().set_settings_section(7);
+                assert!(s.has("Keep a second kernel") && s.has(line), "{shell:?}");
+                s.click("See linux-lts");
+            }
+        }
+        assert!(s.store().get_details_open(), "{shell:?}");
+        assert_eq!(s.store().get_app().id, "pacman:linux-lts", "{shell:?}: its page, to install it there");
+        assert!(host.streamed.lock().unwrap().is_empty(), "{shell:?}: nothing installed unasked");
+    }
+    // A second kernel already there: nothing offered.
+    let host = Arc::new(
+        crumpet_fetch_install::os::demo_host(&platform)
+            .file("/usr/lib/modules/6.11.5-demo/pkgbase", "linux\n")
+            .file("/usr/lib/modules/6.6.60-1-lts/pkgbase", "linux-lts\n"),
+    );
+    let s = start_on("linux-x64-arch", Shell::Desktop, seed, Some(host));
+    assert_eq!(s.store().get_fallback_kernel(), "");
+}
+
+/// On a whole-image system with the image before this one kept, Settings › Updates
+/// offers to go back to it, on every layout: asked first, then made the next to
+/// start, and a restart offered.
+#[test]
+fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
+    let platform = Platform::preset("linux-x64-fedora").unwrap();
+    let two =
+        r#"{"deployments":[{"booted":true,"version":"45.20261219.0"},{"booted":false,"version":"45.20261201.0"}]}"#;
+    let rolled =
+        r#"{"deployments":[{"booted":false,"version":"45.20261201.0"},{"booted":true,"version":"45.20261219.0"}]}"#;
+    let seed = Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#);
+    let line = "If something stopped working after an update, the image before it, 45.20261201.0, can start instead.";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = Arc::new(
+            crumpet_fetch_install::os::demo_host(&platform)
+                .file("/run/ostree-booted", "")
+                .program("rpm-ostree")
+                .command("rpm-ostree upgrade --check", 77, "No updates available.\n")
+                .command("rpm-ostree status --json", 0, two)
+                .then("rpm-ostree status --json", 0, rolled),
+        );
+        let s = start_on("linux-x64-fedora", shell, seed, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        assert_eq!(s.store().get_system_rollback(), "45.20261201.0", "{shell:?}");
+        match shell {
+            Shell::Tv => {
+                for _ in 0..3 {
+                    s.press(Key::UpArrow);
+                }
+                for _ in 0..3 {
+                    s.press(Key::RightArrow);
+                }
+                s.press(Key::Return);
+                assert_eq!(s.store().get_page(), 3);
+                s.tv_down_to("Go back to the previous system");
+                assert!(s.has(line));
+                s.press(Key::Return);
+            }
+            _ => {
+                s.store().set_page(3);
+                s.store().set_settings_section(7);
+                assert!(s.has(line), "{shell:?}");
+                s.click("Go back");
+            }
+        }
+        assert!(host.streamed.lock().unwrap().is_empty(), "{shell:?}: asked first");
+        assert_eq!(s.store().get_gate_title(), "Go back to the previous system?");
+        s.store().invoke_gate_answer(true);
+        assert_eq!(host.streamed.lock().unwrap()[0], "rpm-ostree rollback", "{shell:?}");
+        assert_eq!(s.store().get_gate_title(), "Restart to finish updating", "{shell:?}: a restart is offered");
+        assert_eq!(s.store().get_system_rollback(), "", "{shell:?}: nothing more to go back to");
+    }
+}

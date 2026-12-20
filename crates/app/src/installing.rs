@@ -1469,11 +1469,20 @@ impl SteamComing {
     /// What is said of it, in the Activity list, the corner and on its page.
     pub fn status(&self) -> String {
         match self.progress {
+            // A while with nothing begun: Steam is most likely waiting on its own
+            // window (its sign-in, its install question), which the person may not
+            // have seen. "Waiting for Steam to start it…" stood there for good.
+            p if p < 0.0 && self.since.elapsed() >= STEAM_ASKS_AFTER => {
+                "Steam is waiting for you in its own window: sign in, or answer its question.".to_string()
+            }
             p if p < 0.0 => "Waiting for Steam to start it…".to_string(),
             p => format!("Steam is downloading it  ·  {}%", (p * 100.0).floor() as u32),
         }
     }
 }
+
+/// How long Steam may not begin a game before it is said to be waiting on its own window.
+const STEAM_ASKS_AFTER: std::time::Duration = std::time::Duration::from_secs(20);
 
 /// How long a game handed to Steam may go without Steam beginning it, before it is
 /// taken to be one the person said no to in Steam's own install question.
@@ -1664,3 +1673,6 @@ impl App {
         );
     }
 }
+
+#[cfg(test)]
+mod tests;

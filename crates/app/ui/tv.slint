@@ -1494,7 +1494,13 @@ export component TvShell inherits Rectangle {
     // On Linux only: finding the AppImages already here.
     property <int> c-find: Store.can-find-apps ? 1 : 0;
     property <int> r-find: root.every-row + 1;
-    property <int> r-store: root.r-find + root.c-find;
+    // On Arch with one kernel: the second worth keeping.
+    property <int> c-kernel: Store.fallback-kernel != "" ? 1 : 0;
+    property <int> r-kernel: root.r-find + root.c-find;
+    // On a whole-image system: going back to the image before this one.
+    property <int> c-roll: Store.system-rollback != "" ? 1 : 0;
+    property <int> r-roll: root.r-kernel + root.c-kernel;
+    property <int> r-store: root.r-roll + root.c-roll;
     property <int> r-lic: root.r-store + 1;
     property <int> c-log: Store.system-log != "" ? 2 : 0;
     property <int> r-copy: root.r-lic + 1;
@@ -1621,6 +1627,10 @@ export component TvShell inherits Rectangle {
             Store.remove-language-packs();
         } else if (root.sys-row == root.r-menu && root.c-menu > 0) {
             Store.set-in-menu(!Store.in-menu);
+        } else if (root.sys-row == root.r-kernel && root.c-kernel > 0) {
+            Store.see-fallback-kernel();
+        } else if (root.sys-row == root.r-roll && root.c-roll > 0) {
+            Store.system-roll-back();
         } else if (root.sys-row == root.r-find && root.c-find > 0) {
             Store.find-apps();
         } else if (root.sys-row == root.r-act && root.c-act > 0) {
@@ -5159,6 +5169,22 @@ export component TvShell inherits Rectangle {
                         value: Store.finding-apps ? @tr("Looking…") : "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-find;
                         clicked => { root.sys-row = root.r-find; root.extra-ok(); }
+                    }
+                    if root.c-kernel > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Keep a second kernel");
+                        explain: @tr("If an update stops the usual kernel from starting, the computer can start from {} instead.", Store.fallback-kernel);
+                        value: "›";
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-kernel;
+                        clicked => { root.sys-row = root.r-kernel; root.extra-ok(); }
+                    }
+                    if root.c-roll > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Go back to the previous system");
+                        explain: @tr("If something stopped working after an update, the image before it, {}, can start instead.", Store.system-rollback);
+                        value: "›";
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-roll;
+                        clicked => { root.sys-row = root.r-roll; root.extra-ok(); }
                     }
                     TvSetting {
                         u: root.u;

@@ -562,3 +562,16 @@ fn closing_the_window_asks_once_what_closing_means() {
     assert!(!s.app.ask_about_closing(&s.ui));
     assert_eq!(s.store().get_gate(), 0);
 }
+
+/// The Library's "Check for updates" looks at the system's own updates too, and its
+/// word on the apps is about the apps.
+#[test]
+fn checking_for_updates_from_the_library_looks_at_the_system_too() {
+    const OLD_TIDEWAVE: &str = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.4.0","label":"AppImage · x86_64","file":"Tidewave-3.4.0-x86_64.AppImage","installed_at":1700000000}]}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(OLD_TIDEWAVE));
+    assert_eq!(s.store().get_system_state(), 0, "not checked yet");
+    s.store().invoke_check_updates();
+    assert_eq!(s.store().get_system_headline(), "7 updates available");
+    assert_ne!(s.store().get_toast(), "Everything is up to date");
+}

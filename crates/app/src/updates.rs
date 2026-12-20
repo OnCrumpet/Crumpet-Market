@@ -425,6 +425,8 @@ impl App {
                 if announce {
                     let message = match (available, failed) {
                         (0, _) if offline => "Couldn't check for updates: no internet connection.".to_string(),
+                        // (Of the apps: the system's own are said on its card.)
+                        (0, 0) if !app.system.managers.is_empty() => "Your apps are up to date".to_string(),
                         (0, 0) => "Everything is up to date".to_string(),
                         (0, f) => format!("Couldn't check {}", plural(f, "app")),
                         (n, _) => format!("{} available", plural(n, "update")),

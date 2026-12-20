@@ -647,6 +647,9 @@ pub struct App {
     host: Arc<dyn crumpet_fetch_install::os::Host>,
     system: crumpet_fetch_install::os::Report,
     system_check: Mutex<Option<crumpet_fetch_install::os::Check>>,
+    /// The person read, or chose to pass over, the system's news for the update
+    /// about to start: it is not asked about again for that one.
+    news_read: std::sync::atomic::AtomicBool,
     /// Lists fetched from the sources (popular on Flathub, ...), shown under the
     /// bundled ones once they arrive.
     collections: Mutex<Vec<CoreSection>>,

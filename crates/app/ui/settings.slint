@@ -1316,6 +1316,36 @@ export component SettingsCards inherits Rectangle {
                         ChoiceChip { text: @tr("Every day"); selected: Store.check-every == 3; clicked => { Store.set-check-every(3); } }
                     }
                 }
+                if Store.fallback-kernel != "" : HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 3px;
+                        Text { text: @tr("Keep a second kernel"); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                        Text {
+                            text: @tr("If an update stops the usual kernel from starting, the computer can start from {} instead.", Store.fallback-kernel);
+                            color: Theme.text-dim;
+                            font-size: Theme.text-small;
+                            wrap: word-wrap;
+                        }
+                    }
+                    VerticalLayout { alignment: center; Button { text: @tr("See {}", Store.fallback-kernel); clicked => { Store.see-fallback-kernel(); } } }
+                }
+                if Store.system-rollback != "" : HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 3px;
+                        Text { text: @tr("Go back to the previous system"); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                        Text {
+                            text: @tr("If something stopped working after an update, the image before it, {}, can start instead.", Store.system-rollback);
+                            color: Theme.text-dim;
+                            font-size: Theme.text-small;
+                            wrap: word-wrap;
+                        }
+                    }
+                    VerticalLayout { alignment: center; Button { text: @tr("Go back"); clicked => { Store.system-roll-back(); } } }
+                }
                 if Store.can-find-apps : HorizontalLayout {
                     spacing: 12px;
                     VerticalLayout {

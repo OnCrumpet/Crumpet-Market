@@ -339,7 +339,11 @@ fn apps_the_store_did_not_install_can_be_uninstalled() {
     s.click(&format!("Uninstall {name}"));
     s.click(&format!("Confirm uninstalling {name}"));
     let asked = std::fs::read_to_string(&log).unwrap();
-    assert_eq!(asked.trim(), "pacman -R --noconfirm harbor", "pacman, with the system's password");
+    assert_eq!(
+        asked.trim(),
+        "pacman -Rns --noconfirm harbor",
+        "pacman, with what came along for it, and the system's password"
+    );
     assert_eq!(s.store().get_toast(), format!("{name} uninstalled"));
     assert_eq!(s.store().get_installed_version(), "");
     // What is not on the device, and what no tool here looks after, has no such button.

@@ -160,9 +160,9 @@ fn flatpak_is_set_up_from_settings_and_flathub_is_added() {
     let store = ui.global::<Store>();
     assert!(store.get_can_set_up_flatpak(), "offered where Flatpak is missing");
     assert!(!store.get_can_set_up_snapd(), "snapd only on Ubuntu");
-    // Flathub is not searched before.
+    // Flathub is searched already, its apps there to be had once Flatpak is set up.
     app.search(&ui, "notes");
-    assert!(!store.get_results().iter().any(|c| c.id.starts_with("flathub:")));
+    assert!(store.get_results().iter().any(|c| c.id.starts_with("flathub:")));
 
     store.invoke_set_up("flatpak".into());
     let ran = std::fs::read_to_string(dirs.elevate.with_extension("log")).unwrap_or_default();

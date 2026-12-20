@@ -528,6 +528,8 @@ impl App {
                         app.load_recipes(ui);
                         // For a game from one store: the other stores that have it.
                         app.load_elsewhere(ui);
+                        // For an Arch package: what else it brings, and their size.
+                        app.ask_what_pacman_brings(ui);
                         // And what is sold to add to it, or the game it adds to.
                         app.load_add_ons(ui);
                         // A torrent the chosen client already has: how far it has got.
@@ -1028,6 +1030,46 @@ impl App {
     }
 
     /// Fill the page from the release that is currently selected.
+    /// An Arch package's button says the size of all that comes down for it, and its
+    /// steps how many other packages it brings: one app can bring dozens. Asked of
+    /// pacman (`-Sp`, which changes nothing) once the page has loaded.
+    pub(crate) fn ask_what_pacman_brings(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let options = store.get_options();
+        let Some((at, name)) = options.iter().enumerate().find_map(|(at, row)| {
+            let name = row.command.strip_prefix("sudo pacman -S --noconfirm --needed ")?.to_string(); // (not shown)
+            Some((at, name))
+        }) else {
+            return;
+        };
+        let generation = self.details_generation.load(Ordering::SeqCst);
+        self.job(
+            move |app| crumpet_fetch_install::os::pacman_brings(app.host.as_ref(), &name),
+            move |app, ui, brought| {
+                let Some((others, bytes)) = brought else { return };
+                if app.details_generation.load(Ordering::SeqCst) != generation {
+                    return;
+                }
+                let options = ui.global::<Store>().get_options();
+                let Some(mut row) = options.row_data(at) else { return };
+                if bytes > 0 {
+                    row.size = crumpet_fetch::model::human_size(bytes).into();
+                }
+                if others > 0 {
+                    let line = crate::i18n::trn(
+                        "It brings {n} other package with it",
+                        "It brings {n} other packages with it",
+                        others,
+                    );
+                    let mut steps: Vec<SharedString> = row.steps.iter().collect();
+                    steps.insert(1, line.into());
+                    row.steps = ModelRc::new(VecModel::from(steps));
+                }
+                options.set_row_data(at, row);
+            },
+        );
+    }
+
     pub(crate) fn show_release(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let current = self.current.lock().unwrap();
@@ -1642,7 +1684,7 @@ impl App {
     fn weighed(&self, app: &AppSummary, system: &str) -> Weighed {
         let card = self.card_open(app);
         let facts = crumpet_fetch::safety::of_app(app, None, Vec::new(), system);
-        let safety: Vec<String> = advice::verdict(&facts, app.id.source, system)
+        let safety: Vec<String> = advice::verdict(&facts, app.id.source, &crumpet_fetch::safety::reviewer(app, system))
             .iter()
             .filter(|brief| brief.text != "Download checked") // (not shown)
             .map(|brief| crate::i18n::tr(&brief.text))

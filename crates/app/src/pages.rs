@@ -527,6 +527,7 @@ impl App {
         // Each as its page has it (see `safety::best_here`): where the person asked
         // for the lowest price, the cheapest of its sources that works here leads.
         let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        let system = self.platform.read().unwrap().os_name.clone();
         let candidate = |app: &AppSummary| crumpet_fetch::safety::Candidate {
             kind: Some(app.id.source),
             installed: self.state.lock().unwrap().installed(&app.id.to_string()).is_some()
@@ -537,6 +538,7 @@ impl App {
             picked: false,
             price: app.price.clone().unwrap_or_default(),
             official: app.id.source == SourceKind::Torrent && app.verified,
+            third_party: crumpet_fetch::safety::third_party(app, &system),
         };
         // And otherwise too: each result leads with the source its page calls Best
         // here (Ubuntu's own RetroArch over winget's, run through Proton), so that the

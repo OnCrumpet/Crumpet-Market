@@ -101,6 +101,8 @@ impl App {
                     picked: false,
                     price: kept.get(&lower).map(|(price, _)| price.clone()).unwrap_or_default(),
                     official: false,
+                    // (Its repository is not known from here.)
+                    third_party: false,
                 }
             })
             .collect();
@@ -159,9 +161,15 @@ impl App {
     /// the other store one press away.
     pub(crate) fn lead_of(&self, id: &str) -> String {
         let members = self.sources_of(id);
+        // Installed, by Crumpet Market or any other way (pacman's Firefox, where the
+        // card was Flathub's): the copy that is here, as the cards say.
         let state = self.state.lock().unwrap();
-        let installed = members.iter().find(|(member, _)| state.installed(member).is_some());
+        let elsewhere = self.elsewhere.read().unwrap();
+        let installed = members
+            .iter()
+            .find(|(member, _)| state.installed(member).is_some() || elsewhere.ids.contains(&member.to_lowercase()));
         drop(state);
+        drop(elsewhere);
         let owned = || members.iter().find(|(member, _)| AppId::parse(member).is_some_and(|member| self.owns(&member)));
         // Not one known to have nothing for this device, where another may have it.
         let unusable = self.unusable.lock().unwrap().clone();

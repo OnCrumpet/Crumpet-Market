@@ -1362,3 +1362,40 @@ fn a_game_another_store_installs_has_its_store_page_beside_the_button_and_no_fil
         assert!(s.has("Store page"), "{shell:?}: its page at the store, beside the button");
     }
 }
+
+/// An Arch package's page says what its install brings along before anything is
+/// installed: the size of all of it on its button, and how many other packages in
+/// its steps (pacman is only asked what it would do).
+#[test]
+fn an_arch_package_says_how_many_packages_it_brings_and_their_size() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let host = Arc::new(crumpet_fetch_install::os::demo_host(&platform).command(
+        "pacman -Sp --needed --print-format %n %s -- swiftkernel",
+        0,
+        "swiftkernel 524288\nlibswift 1048576\nswift-data 2097152\n",
+    ));
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start_on("linux-x64-arch", shell, Some(r#"{"settings":{"welcomed":true}}"#), Some(host.clone()));
+        s.app.open(&s.ui, "pacman:swiftkernel");
+        let row = s.store().get_options().row_data(0).unwrap();
+        assert_eq!(row.size, "3.5 MB", "{shell:?}: all that comes down, not the app's own file alone");
+        let steps: Vec<String> = row.steps.iter().map(|step| step.to_string()).collect();
+        assert!(steps.iter().any(|step| step == "It brings 2 other packages with it"), "{shell:?}: {steps:?}");
+        assert!(host.streamed.lock().unwrap().is_empty(), "{shell:?}: nothing installed");
+    }
+}
+
+/// An app installed some other way (pacman's, from the system) opens on that copy's
+/// tab, whichever of its sources the card named: what is here leads.
+#[test]
+fn a_page_opens_on_the_copy_that_is_installed_whoever_installed_it() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.scan_installed(&s.ui);
+        let pacman = AppSummary::new(AppId::parse("pacman:harbor").unwrap(), "harbor");
+        let flathub = AppSummary::new(AppId::parse("flathub:io.harbor.Harbor").unwrap(), "harbor");
+        crumpet_fetch::merge::remember([&pacman, &flathub]);
+        s.app.open(&s.ui, "flathub:io.harbor.Harbor");
+        assert_eq!(s.store().get_app().id, "pacman:harbor", "{shell:?}");
+    }
+}

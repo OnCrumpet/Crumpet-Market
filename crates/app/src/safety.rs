@@ -100,6 +100,11 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
     }
 }
 
+/// The repository a pacman tab names ("pacman · chaotic-aur"; see `merge::source_label`).
+fn repo_of(label: &str) -> Option<&str> {
+    label.strip_prefix("pacman · ") // (not shown)
+}
+
 /// The five things said of a source, under its name.
 pub(crate) fn of_source(kind: SourceKind, id: &str, system: &str) -> SourceSafety {
     let facts = safety::of_source(kind, system);
@@ -145,7 +150,8 @@ impl App {
         store.set_safety_tally(ModelRc::new(VecModel::from(counts)));
         // The same in a few words each, for the line that stands for them.
         if let Some(kind) = AppId::parse(store.get_app().id.as_str()).map(|id| id.source) {
-            let said: Vec<Brief> = advice::verdict(&facts, kind, &system)
+            let reviewer = safety::reviewer(&summary, &system);
+            let said: Vec<Brief> = advice::verdict(&facts, kind, &reviewer)
                 .into_iter()
                 .map(|brief| Brief { mark: mark(brief.mark), text: l(&brief.text) })
                 .collect();
@@ -693,6 +699,9 @@ impl App {
                         .strip_prefix("torrent:")
                         .and_then(crumpet_fetch::torrent::remembered)
                         .is_some_and(|torrent| !torrent.official.is_empty()),
+                    third_party: repo_of(&source.label).is_some_and(|repo| {
+                        crumpet_fetch::safety::repo_keeper(repo, &self.platform.read().unwrap().os_name).is_none()
+                    }),
                 }
             })
             .collect();

@@ -559,3 +559,110 @@ fn the_device_is_kept_on_while_something_is_installed() {
     assert_eq!(s.store().get_install_state(), 2);
     assert_eq!(*s.awake.lock().unwrap(), [true, false]);
 }
+
+/// Arch's news since the last update names a package in this one: it is put in
+/// front of the person before anything is run, on every layout. "Read it" opens it
+/// and the update waits; "Update anyway" goes on. Nothing named, nothing asked.
+#[test]
+fn arch_news_about_a_package_in_the_update_is_shown_first() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let machine = |waiting: &str| {
+        Arc::new(
+            crumpet_fetch_install::os::demo_host(&platform)
+                .command("checkupdates", 0, waiting)
+                .file("/var/log/pacman.log", "[2026-11-20T08:00:00+0000] [PACMAN] starting full system upgrade\n"),
+        )
+    };
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    let item = "lantern-server 2.0 needs its settings moved by hand";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = machine("lantern-server 1.4-1 -> 2.0-1\nmesa 1:24.2.5-1 -> 1:24.2.6-1\n");
+        let s = start_on("linux-x64-arch", shell, seed, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        s.store().set_page(4);
+        s.click("Update system");
+        assert!(host.streamed.lock().unwrap().is_empty(), "{shell:?}: nothing runs before the news is seen");
+        assert_ne!(s.store().get_gate(), 0, "{shell:?}");
+        assert_eq!(s.store().get_gate_title(), "Read this before updating");
+        assert!(s.store().get_gate_text().starts_with("Arch Linux posted news about a package in this update."));
+        assert!(s.has(&format!("Read {item}")) || s.has(item), "{shell:?}: the item is on screen, as a link");
+        assert_eq!((s.store().get_gate_no().as_str(), s.store().get_gate_yes().as_str()), ("Read it", "Update anyway"));
+
+        // Read it: opened, and the update waits.
+        s.store().invoke_gate_answer(false);
+        assert_eq!(
+            s.opened.lock().unwrap().last(),
+            Some(&std::path::PathBuf::from("https://archlinux.org/news/lantern-server-2-settings/"))
+        );
+        assert!(host.streamed.lock().unwrap().is_empty(), "{shell:?}");
+        // Asked again on the next press, and "Update anyway" goes on.
+        s.click("Update system");
+        assert_eq!(s.store().get_gate_title(), "Read this before updating");
+        s.store().invoke_gate_answer(true);
+        let ran = host.streamed.lock().unwrap().clone();
+        assert!(ran.first().is_some_and(|line| line.contains("pacman -Syuw")), "{shell:?}: {ran:?}");
+    }
+
+    // News older than the last update, or naming nothing in it, asks nothing.
+    let host = machine("mesa 1:24.2.5-1 -> 1:24.2.6-1\n");
+    let s = start_on("linux-x64-arch", Shell::Desktop, seed, Some(host.clone()));
+    s.app.check_system(&s.ui, false);
+    s.store().set_page(4);
+    s.click("Update system");
+    assert_eq!(s.store().get_gate(), 0);
+    assert!(!host.streamed.lock().unwrap().is_empty());
+    let host = Arc::new(
+        crumpet_fetch_install::os::demo_host(&platform)
+            .command("checkupdates", 0, "lantern-server 1.4-1 -> 2.0-1\n")
+            .file("/var/log/pacman.log", "[2026-12-02T08:00:00+0000] [PACMAN] starting full system upgrade\n"),
+    );
+    let s = start_on("linux-x64-arch", Shell::Desktop, seed, Some(host.clone()));
+    s.app.check_system(&s.ui, false);
+    s.store().set_page(4);
+    s.click("Update system");
+    assert_eq!(s.store().get_gate(), 0, "the news came before the last update");
+}
+
+/// Settings files an Arch update left to merge (`.pacnew`) are named on the system's
+/// page, on every layout, with how to merge them.
+#[test]
+fn settings_files_left_to_merge_after_an_arch_update_are_named() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = Arc::new(crumpet_fetch_install::os::demo_host(&platform).command(
+            "find /etc -xdev -name *.pacnew",
+            0,
+            "/etc/pacman.d/mirrorlist.pacnew\n",
+        ));
+        let s = start_on("linux-x64-arch", shell, Some(r#"{"settings":{"welcomed":true}}"#), Some(host));
+        s.app.check_system(&s.ui, false);
+        let detail = s.store().get_system_detail().to_string();
+        assert!(detail.contains("An update left 1 settings file to merge by hand."), "{shell:?}: {detail}");
+        assert!(detail.contains("pacdiff") && detail.contains("/etc/pacman.d/mirrorlist.pacnew"), "{detail}");
+        s.store().set_page(4);
+        assert!(s.has(&detail), "{shell:?}: on the page");
+    }
+}
+
+/// Updates apt keeps back are said on the system's page, on every layout: never a
+/// plain "Up to date" over them.
+#[test]
+fn updates_apt_keeps_back_are_said_not_hidden_behind_up_to_date() {
+    let platform = Platform::preset("linux-x64-debian").unwrap();
+    let said = "Reading package lists...\nThe following packages have been kept back:\n  firefox-esr\n";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let mut host = crumpet_fetch_install::os::demo_host(&platform).command(
+            "apt-get -s -o Debug::NoLocking=true --with-new-pkgs upgrade",
+            0,
+            said,
+        );
+        host.programs.retain(|p| p != "flatpak");
+        let s = start_on("linux-x64-debian", shell, Some(r#"{"settings":{"welcomed":true}}"#), Some(Arc::new(host)));
+        s.app.check_system(&s.ui, false);
+        assert_eq!(s.store().get_system_headline(), "Up to date, with updates held back", "{shell:?}");
+        let detail = s.store().get_system_detail().to_string();
+        assert!(detail.contains("1 update is held back and is not installed.") && detail.contains("firefox-esr"));
+        s.store().set_page(4);
+        assert!(s.has(&detail), "{shell:?}");
+    }
+}

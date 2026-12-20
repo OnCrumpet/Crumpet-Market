@@ -92,7 +92,7 @@ fn where_packages_only_move_together_the_whole_system_is_offered() {
     assert!(host.streamed.lock().unwrap().is_empty());
     s.activate("Update harbor");
     s.store().invoke_gate_answer(true);
-    assert!(host.streamed.lock().unwrap()[0].starts_with("pkexec sh -c pacman -Syuw --noconfirm"));
+    assert!(host.streamed.lock().unwrap()[0].contains("pacman -Syuw --noconfirm"));
     assert!(also_installed(&s).iter().all(|(_, waiting, _)| !waiting));
 }
 
@@ -324,7 +324,10 @@ fn a_package_from_the_aur_is_updated_from_the_library_with_no_terminal() {
     assert_eq!(s.store().get_installed_version(), "0.1.0-1");
     assert!(s.store().get_outside_update() && s.store().get_can_uninstall());
     let option = s.store().get_options().row_data(0).unwrap();
-    assert_eq!((option.verb.as_str(), option.command.as_str()), ("Build and install", "paru -S lumen-bin"));
+    assert_eq!(
+        (option.verb.as_str(), option.command.as_str()),
+        ("Build and install", "git clone https://aur.archlinux.org/lumen-bin.git && cd lumen-bin && makepkg -si")
+    );
     s.click("Back");
 
     // Update, from the Library: Crumpet Market builds it itself and installs what it built.

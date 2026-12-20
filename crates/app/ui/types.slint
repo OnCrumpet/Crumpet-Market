@@ -1461,6 +1461,14 @@ export global Store {
     // Whether "Find apps already on this computer" applies: it looks for AppImages,
     // which only Linux has.
     in property <bool> can-find-apps;
+    // On Arch with one kernel: the second worth keeping ("linux-lts"), else "".
+    in property <string> fallback-kernel;
+    // Open that kernel's page, to install it there.
+    callback see-fallback-kernel();
+    // On a whole-image system: the image before this one, to go back to ("" none).
+    in property <string> system-rollback;
+    // Go back to it (asked first).
+    callback system-roll-back();
     // GitHub's remaining request allowance, in words. Empty until known.
     in property <string> quota-text;
     // First run: explain what this store is before anything is installed.

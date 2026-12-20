@@ -59,6 +59,12 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` accepts these agreements for the person,
     /// and the question is whether they accept them.
     Accept(i32, Vec<crumpet_fetch::agreements::Agreement>),
+    /// Not a guard: the question is whether to go back to the system image before
+    /// this one.
+    RollBack,
+    /// Not a guard: the system's makers posted news about a package in this update
+    /// (the newest item's address), and the question is whether to read it first.
+    News(crate::device::SystemPart, String),
     /// Not a guard: what this torrent (by its hash) brought does not match what its
     /// maker published, and the question is whether to delete it.
     DeleteDownload(String),
@@ -441,6 +447,24 @@ impl App {
             self.answer_repository(ui, yes);
             return;
         }
+        let news = match &*self.pending.lock().unwrap() {
+            Some(Guarded::News(part, link)) => Some((*part, link.clone())),
+            _ => None,
+        };
+        if let Some((part, link)) = news {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            self.answer_news(ui, part, &link, yes);
+            return;
+        }
+        if matches!(*self.pending.lock().unwrap(), Some(Guarded::RollBack)) {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                self.roll_back(ui);
+            }
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::UpdateSystem)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -583,6 +607,8 @@ impl App {
             | Guarded::RestartStore
             | Guarded::FinishUpdates
             | Guarded::UpdateSystem
+            | Guarded::News(..)
+            | Guarded::RollBack
             | Guarded::AddPlugin(..)
             | Guarded::Interface(..)
             | Guarded::PlainHttp(..)
