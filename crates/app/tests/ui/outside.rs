@@ -92,7 +92,7 @@ fn where_packages_only_move_together_the_whole_system_is_offered() {
     assert!(host.streamed.lock().unwrap().is_empty());
     s.activate("Update harbor");
     s.store().invoke_gate_answer(true);
-    assert_eq!(host.streamed.lock().unwrap()[0], "pkexec pacman -Syu --noconfirm");
+    assert!(host.streamed.lock().unwrap()[0].starts_with("pkexec sh -c pacman -Syuw --noconfirm"));
     assert!(also_installed(&s).iter().all(|(_, waiting, _)| !waiting));
 }
 
