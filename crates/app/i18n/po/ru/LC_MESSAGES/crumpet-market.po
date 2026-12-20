@@ -1700,6 +1700,18 @@ msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "Токен GitHub"
 
+msgctxt "SettingsCards"
+msgid "Go back"
+msgstr "Вернуться"
+
+msgctxt "SettingsCards"
+msgid "Go back to the previous system"
+msgstr "Вернуться к предыдущей системе"
+
+msgctxt "TvShell"
+msgid "Go back to the previous system"
+msgstr "Вернуться к предыдущей системе"
+
 msgctxt "TvShell"
 msgid "Got it"
 msgstr "Понятно"
@@ -1798,6 +1810,22 @@ msgstr "Как добиться удаления"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "Как добиться удаления"
+
+msgctxt "SettingsCards"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "Если после обновления обычное ядро не запустится, компьютер сможет загрузиться с {}."
+
+msgctxt "TvShell"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "Если после обновления обычное ядро не запустится, компьютер сможет загрузиться с {}."
+
+msgctxt "SettingsCards"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "Если после обновления что-то перестало работать, вместо него может запуститься предыдущий образ, {}."
+
+msgctxt "TvShell"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "Если после обновления что-то перестало работать, вместо него может запуститься предыдущий образ, {}."
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
@@ -2034,6 +2062,14 @@ msgstr "Его сайт"
 msgctxt "SettingsCards"
 msgid "Keep Crumpet Market in the system tray when its window is closed"
 msgstr "Оставлять Crumpet Market в системном трее при закрытии окна"
+
+msgctxt "SettingsCards"
+msgid "Keep a second kernel"
+msgstr "Держать второе ядро"
+
+msgctxt "TvShell"
+msgid "Keep a second kernel"
+msgstr "Держать второе ядро"
 
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
@@ -3923,6 +3959,10 @@ msgid "See what this download brought that can be installed"
 msgstr "Посмотреть, что из скачанного можно установить"
 
 msgctxt "DetailsBody"
+msgid "See {}"
+msgstr "Открыть {}"
+
+msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "Открыть {}"
 

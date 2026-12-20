@@ -1700,6 +1700,18 @@ msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "رمز GitHub المميز"
 
+msgctxt "SettingsCards"
+msgid "Go back"
+msgstr "ارجع"
+
+msgctxt "SettingsCards"
+msgid "Go back to the previous system"
+msgstr "الرجوع إلى النظام السابق"
+
+msgctxt "TvShell"
+msgid "Go back to the previous system"
+msgstr "الرجوع إلى النظام السابق"
+
 msgctxt "TvShell"
 msgid "Got it"
 msgstr "فهمت"
@@ -1801,6 +1813,22 @@ msgstr "كيف تُطلب إزالته"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "كيف تُطلب إزالته"
+
+msgctxt "SettingsCards"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "إذا منع تحديثٌ النواة المعتادة من الإقلاع، يمكن للحاسوب أن يقلع من {} بدلًا منها."
+
+msgctxt "TvShell"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "إذا منع تحديثٌ النواة المعتادة من الإقلاع، يمكن للحاسوب أن يقلع من {} بدلًا منها."
+
+msgctxt "SettingsCards"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "إذا توقّف شيء عن العمل بعد تحديث، يمكن أن تبدأ بدلًا منه الصورة السابقة له، {}."
+
+msgctxt "TvShell"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "إذا توقّف شيء عن العمل بعد تحديث، يمكن أن تبدأ بدلًا منه الصورة السابقة له، {}."
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
@@ -2037,6 +2065,14 @@ msgstr "موقعه"
 msgctxt "SettingsCards"
 msgid "Keep Crumpet Market in the system tray when its window is closed"
 msgstr "إبقاء Crumpet Market في علبة النظام عند إغلاق نافذته"
+
+msgctxt "SettingsCards"
+msgid "Keep a second kernel"
+msgstr "احتفظ بنواة ثانية"
+
+msgctxt "TvShell"
+msgid "Keep a second kernel"
+msgstr "احتفظ بنواة ثانية"
 
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
@@ -3929,6 +3965,10 @@ msgid "See what this download brought that can be installed"
 msgstr "عرض ما جلبه هذا التنزيل ويمكن تثبيته"
 
 msgctxt "DetailsBody"
+msgid "See {}"
+msgstr "عرض {}"
+
+msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "عرض {}"
 

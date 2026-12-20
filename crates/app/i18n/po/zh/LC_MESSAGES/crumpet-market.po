@@ -1700,6 +1700,18 @@ msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub 令牌"
 
+msgctxt "SettingsCards"
+msgid "Go back"
+msgstr "退回"
+
+msgctxt "SettingsCards"
+msgid "Go back to the previous system"
+msgstr "退回到之前的系统"
+
+msgctxt "TvShell"
+msgid "Go back to the previous system"
+msgstr "退回到之前的系统"
+
 msgctxt "TvShell"
 msgid "Got it"
 msgstr "知道了"
@@ -1796,6 +1808,22 @@ msgstr "如何要求删除"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "如何要求删除"
+
+msgctxt "SettingsCards"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "如果更新导致常用内核无法启动，电脑可以改用 {} 启动。"
+
+msgctxt "TvShell"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "如果更新导致常用内核无法启动，电脑可以改用 {} 启动。"
+
+msgctxt "SettingsCards"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "如果更新后有东西不能用了，可以改为启动更新前的镜像 {}。"
+
+msgctxt "TvShell"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "如果更新后有东西不能用了，可以改为启动更新前的镜像 {}。"
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
@@ -2032,6 +2060,14 @@ msgstr "它的网站"
 msgctxt "SettingsCards"
 msgid "Keep Crumpet Market in the system tray when its window is closed"
 msgstr "关闭窗口后让 Crumpet Market 留在系统托盘"
+
+msgctxt "SettingsCards"
+msgid "Keep a second kernel"
+msgstr "保留第二个内核"
+
+msgctxt "TvShell"
+msgid "Keep a second kernel"
+msgstr "保留第二个内核"
 
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
@@ -3919,6 +3955,10 @@ msgid "See what this download brought that can be installed"
 msgstr "查看这次下载带来的可安装内容"
 
 msgctxt "DetailsBody"
+msgid "See {}"
+msgstr "查看 {}"
+
+msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "查看 {}"
 

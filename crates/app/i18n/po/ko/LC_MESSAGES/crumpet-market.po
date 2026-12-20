@@ -1700,6 +1700,18 @@ msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub 토큰"
 
+msgctxt "SettingsCards"
+msgid "Go back"
+msgstr "되돌리기"
+
+msgctxt "SettingsCards"
+msgid "Go back to the previous system"
+msgstr "이전 시스템으로 되돌리기"
+
+msgctxt "TvShell"
+msgid "Go back to the previous system"
+msgstr "이전 시스템으로 되돌리기"
+
 msgctxt "TvShell"
 msgid "Got it"
 msgstr "확인"
@@ -1796,6 +1808,22 @@ msgstr "삭제를 요청하는 방법"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "삭제를 요청하는 방법"
+
+msgctxt "SettingsCards"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "업데이트로 평소 커널이 부팅되지 않으면 대신 {}(으)로 부팅할 수 있습니다."
+
+msgctxt "TvShell"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "업데이트로 평소 커널이 부팅되지 않으면 대신 {}(으)로 부팅할 수 있습니다."
+
+msgctxt "SettingsCards"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "업데이트 후 무언가가 작동하지 않으면 대신 그 이전 이미지 {}(으)로 시작할 수 있습니다."
+
+msgctxt "TvShell"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "업데이트 후 무언가가 작동하지 않으면 대신 그 이전 이미지 {}(으)로 시작할 수 있습니다."
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
@@ -2032,6 +2060,14 @@ msgstr "웹사이트"
 msgctxt "SettingsCards"
 msgid "Keep Crumpet Market in the system tray when its window is closed"
 msgstr "창을 닫아도 Crumpet Market를 시스템 트레이에 유지"
+
+msgctxt "SettingsCards"
+msgid "Keep a second kernel"
+msgstr "두 번째 커널 두기"
+
+msgctxt "TvShell"
+msgid "Keep a second kernel"
+msgstr "두 번째 커널 두기"
 
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
@@ -3919,6 +3955,10 @@ msgid "See what this download brought that can be installed"
 msgstr "이 다운로드로 받은 것 중 설치할 수 있는 것 보기"
 
 msgctxt "DetailsBody"
+msgid "See {}"
+msgstr "{} 보기"
+
+msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "{} 보기"
 

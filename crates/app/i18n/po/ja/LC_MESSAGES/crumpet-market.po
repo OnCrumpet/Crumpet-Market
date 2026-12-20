@@ -1700,6 +1700,18 @@ msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub トークン"
 
+msgctxt "SettingsCards"
+msgid "Go back"
+msgstr "戻す"
+
+msgctxt "SettingsCards"
+msgid "Go back to the previous system"
+msgstr "以前のシステムに戻す"
+
+msgctxt "TvShell"
+msgid "Go back to the previous system"
+msgstr "以前のシステムに戻す"
+
 msgctxt "TvShell"
 msgid "Got it"
 msgstr "OK"
@@ -1796,6 +1808,22 @@ msgstr "削除を求める方法"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "削除を求める方法"
+
+msgctxt "SettingsCards"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "更新でいつものカーネルが起動しなくなっても、代わりに {} で起動できます。"
+
+msgctxt "TvShell"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "更新でいつものカーネルが起動しなくなっても、代わりに {} で起動できます。"
+
+msgctxt "SettingsCards"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "更新後に何かが動かなくなったら、代わりにその前のイメージ {} で起動できます。"
+
+msgctxt "TvShell"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "更新後に何かが動かなくなったら、代わりにその前のイメージ {} で起動できます。"
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
@@ -2032,6 +2060,14 @@ msgstr "公式サイト"
 msgctxt "SettingsCards"
 msgid "Keep Crumpet Market in the system tray when its window is closed"
 msgstr "ウィンドウを閉じても Crumpet Market をシステムトレイに残す"
+
+msgctxt "SettingsCards"
+msgid "Keep a second kernel"
+msgstr "予備のカーネルを入れておく"
+
+msgctxt "TvShell"
+msgid "Keep a second kernel"
+msgstr "予備のカーネルを入れておく"
 
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
@@ -3919,6 +3955,10 @@ msgid "See what this download brought that can be installed"
 msgstr "このダウンロードで届いたもののうち、インストールできるものを見る"
 
 msgctxt "DetailsBody"
+msgid "See {}"
+msgstr "{} を見る"
+
+msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "{} を見る"
 

@@ -1700,6 +1700,18 @@ msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub-Token"
 
+msgctxt "SettingsCards"
+msgid "Go back"
+msgstr "Zurück"
+
+msgctxt "SettingsCards"
+msgid "Go back to the previous system"
+msgstr "Zum vorherigen System zurückkehren"
+
+msgctxt "TvShell"
+msgid "Go back to the previous system"
+msgstr "Zum vorherigen System zurückkehren"
+
 msgctxt "TvShell"
 msgid "Got it"
 msgstr "Verstanden"
@@ -1797,6 +1809,22 @@ msgstr "Wie man es entfernen lässt"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "Wie man es entfernen lässt"
+
+msgctxt "SettingsCards"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "Wenn ein Update den üblichen Kernel am Starten hindert, kann der Computer stattdessen mit {} starten."
+
+msgctxt "TvShell"
+msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
+msgstr "Wenn ein Update den üblichen Kernel am Starten hindert, kann der Computer stattdessen mit {} starten."
+
+msgctxt "SettingsCards"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "Wenn nach einem Update etwas nicht mehr funktioniert, kann stattdessen das Abbild davor, {}, starten."
+
+msgctxt "TvShell"
+msgid "If something stopped working after an update, the image before it, {}, can start instead."
+msgstr "Wenn nach einem Update etwas nicht mehr funktioniert, kann stattdessen das Abbild davor, {}, starten."
 
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
@@ -2033,6 +2061,14 @@ msgstr "Die Website dazu"
 msgctxt "SettingsCards"
 msgid "Keep Crumpet Market in the system tray when its window is closed"
 msgstr "Crumpet Market im Infobereich behalten, wenn das Fenster geschlossen wird"
+
+msgctxt "SettingsCards"
+msgid "Keep a second kernel"
+msgstr "Einen zweiten Kernel behalten"
+
+msgctxt "TvShell"
+msgid "Keep a second kernel"
+msgstr "Einen zweiten Kernel behalten"
 
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
@@ -3921,6 +3957,10 @@ msgid "See what this download brought that can be installed"
 msgstr "Ansehen, was dieser Download mitgebracht hat und installiert werden kann"
 
 msgctxt "DetailsBody"
+msgid "See {}"
+msgstr "{} ansehen"
+
+msgctxt "SettingsCards"
 msgid "See {}"
 msgstr "{} ansehen"
 
