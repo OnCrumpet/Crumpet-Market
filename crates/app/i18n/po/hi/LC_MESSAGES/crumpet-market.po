@@ -1859,6 +1859,14 @@ msgid "Install"
 msgstr "इंस्टॉल करें"
 
 msgctxt "SettingsCards"
+msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
+msgstr "Microsoft Store से App Installer इंस्टॉल करें, फिर Crumpet Market दोबारा खोलें।"
+
+msgctxt "TvShell"
+msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
+msgstr "Microsoft Store से App Installer इंस्टॉल करें, फिर Crumpet Market दोबारा खोलें।"
+
+msgctxt "SettingsCards"
 msgid "Install GameMode to use this."
 msgstr "इसके लिए GameMode इंस्टॉल करें।"
 
@@ -4059,6 +4067,22 @@ msgstr "Snap Store से ऐप पाने के लिए snapd सेट �
 msgctxt "TvShell"
 msgid "Set up snapd to get apps from the Snap Store."
 msgstr "Snap Store से ऐप पाने के लिए snapd सेट करें।"
+
+msgctxt "SettingsCards"
+msgid "Set up winget"
+msgstr "winget सेट अप करें"
+
+msgctxt "TvShell"
+msgid "Set up winget"
+msgstr "winget सेट अप करें"
+
+msgctxt "SettingsCards"
+msgid "Set up winget to get apps from it."
+msgstr "इससे ऐप पाने के लिए winget सेट अप करें।"
+
+msgctxt "TvShell"
+msgid "Set up winget to get apps from it."
+msgstr "इससे ऐप पाने के लिए winget सेट अप करें।"
 
 msgctxt "RecipePanel"
 msgid "Set up with: {}"
