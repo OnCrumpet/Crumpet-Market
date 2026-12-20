@@ -2614,6 +2614,7 @@
   "Show it in your downloads folder; unpack and run it from there",
   "Shows advertising",
   "Shows what is inside this computer.",
+  "Shutdown and sleep are not held off during this update: {}",
   "Sign in to GOG",
   "Sign in to GOG again.",
   "Sign in to GOG first.",

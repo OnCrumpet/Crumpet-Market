@@ -844,6 +844,7 @@
   "Показать {n} файлов для других устройств"
  ],
  "Shows what is inside this computer.": "Показывает, что внутри этого компьютера.",
+ "Shutdown and sleep are not held off during this update: {}": "Выключение и сон не задерживаются во время этого обновления: {}",
  "Sign in": "Войти",
  "Sign in in a browser": "Войти через браузер",
  "Sign in on GOG's page in the window that opened. Close it to stop.": "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить.",

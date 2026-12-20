@@ -839,6 +839,7 @@
   "Mostrar {n} arquivos para outros dispositivos"
  ],
  "Shows what is inside this computer.": "Mostra o que há dentro deste computador.",
+ "Shutdown and sleep are not held off during this update: {}": "O desligamento e a suspensão não são impedidos durante esta atualização: {}",
  "Sign in": "Entrar",
  "Sign in in a browser": "Entrar pelo navegador",
  "Sign in on GOG's page in the window that opened. Close it to stop.": "Entre na página da GOG na janela que abriu. Feche-a para parar.",

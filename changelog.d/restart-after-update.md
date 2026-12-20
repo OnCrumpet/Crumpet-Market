@@ -6,3 +6,6 @@
   updated" or "The update stopped", where it went on saying "Updating the system".
 - While the system is updating, the Library shows its progress once, on the
   system's card, and no longer a second time under Activity.
+- Linux Mint, which leaves no note that a restart is needed, now says "Restart to
+  finish updating" once an update has brought a newer kernel, as Debian and Ubuntu
+  do.

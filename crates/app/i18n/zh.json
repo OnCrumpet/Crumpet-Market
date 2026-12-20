@@ -834,6 +834,7 @@
   "显示 {n} 个适用于其他设备的文件"
  ],
  "Shows what is inside this computer.": "查看这台电脑的硬件信息。",
+ "Shutdown and sleep are not held off during this update: {}": "此次更新期间无法阻止关机和睡眠：{}",
  "Sign in": "登录",
  "Sign in in a browser": "在浏览器中登录",
  "Sign in on GOG's page in the window that opened. Close it to stop.": "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。",

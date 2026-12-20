@@ -834,6 +834,7 @@
   "ほかのデバイス用のファイル {n} 件を表示"
  ],
  "Shows what is inside this computer.": "このパソコンの中身を表示。",
+ "Shutdown and sleep are not held off during this update: {}": "この更新中、シャットダウンとスリープを止められません: {}",
  "Sign in": "サインイン",
  "Sign in in a browser": "ブラウザーでサインイン",
  "Sign in on GOG's page in the window that opened. Close it to stop.": "開いたウィンドウで GOG のページにサインインしてください。中止するにはウィンドウを閉じます。",

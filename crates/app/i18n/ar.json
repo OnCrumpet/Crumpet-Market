@@ -859,6 +859,7 @@
   "إظهار {n} ملف لأجهزة أخرى"
  ],
  "Shows what is inside this computer.": "يعرض ما بداخل هذا الحاسوب.",
+ "Shutdown and sleep are not held off during this update: {}": "لا يُمنع إيقاف التشغيل والسكون أثناء هذا التحديث: {}",
  "Sign in": "تسجيل الدخول",
  "Sign in in a browser": "تسجيل الدخول في متصفح",
  "Sign in on GOG's page in the window that opened. Close it to stop.": "سجّل الدخول في صفحة GOG في النافذة التي فُتحت. أغلقها للإيقاف.",

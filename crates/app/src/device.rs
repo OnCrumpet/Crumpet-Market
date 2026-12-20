@@ -204,6 +204,10 @@ impl App {
             .map(|t| i18n::tr(t))
             .collect::<Vec<_>>()
             .join(" ");
+        // (What a run said last is not carried past its end.)
+        if state != 4 {
+            store.set_system_step(SharedString::new());
+        }
         store.set_system_state(state);
         self.show_activity(ui);
         store.set_system_headline(l(headline));
@@ -412,10 +416,12 @@ impl App {
             );
             return;
         }
-        self.show_system(ui, 4, "");
+        // (The step first: the Activity row is built from it, and kept the last
+        // run's last line, "pkexec failed with exit status 100.", into this one.)
         let store = ui.global::<Store>();
         store.set_system_progress(0.0);
         store.set_system_step(SharedString::new());
+        self.show_system(ui, 4, "");
         let pending = wanted;
         let waiting = pending.len();
         let (weak, inline) = (self.ui.clone(), self.inline);
@@ -540,9 +546,9 @@ impl App {
         let wanted = self.system_check.lock().unwrap().as_ref().and_then(|c| c.repair);
         let Some(repair) = wanted.filter(|_| !matches!(store.get_system_state(), 1 | 4)) else { return };
         self.repairing.store(true, std::sync::atomic::Ordering::SeqCst);
-        self.show_system(ui, 4, "");
         store.set_system_progress(0.0);
         store.set_system_step(l("Repairing…"));
+        self.show_system(ui, 4, "");
         let (weak, inline) = (self.ui.clone(), self.inline);
         self.job(
             move |app| {
@@ -610,9 +616,9 @@ impl App {
         if matches!(store.get_system_state(), 1 | 4) {
             return;
         }
-        self.show_system(ui, 4, "");
         store.set_system_progress(0.0);
         store.set_system_step(l("Going back to the previous system…"));
+        self.show_system(ui, 4, "");
         let (weak, inline) = (self.ui.clone(), self.inline);
         self.job(
             move |app| {

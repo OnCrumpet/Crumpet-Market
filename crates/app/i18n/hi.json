@@ -839,6 +839,7 @@
   "अन्य डिवाइस की {n} फ़ाइलें दिखाएँ"
  ],
  "Shows what is inside this computer.": "दिखाता है कि इस कंप्यूटर के अंदर क्या है।",
+ "Shutdown and sleep are not held off during this update: {}": "इस अपडेट के दौरान शटडाउन और स्लीप रोके नहीं जा रहे: {}",
  "Sign in": "साइन इन करें",
  "Sign in in a browser": "ब्राउज़र में साइन इन करें",
  "Sign in on GOG's page in the window that opened. Close it to stop.": "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।",

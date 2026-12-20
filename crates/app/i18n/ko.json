@@ -834,6 +834,7 @@
   "다른 기기용 파일 {n}개 표시"
  ],
  "Shows what is inside this computer.": "이 컴퓨터 내부 정보를 보여 줍니다.",
+ "Shutdown and sleep are not held off during this update: {}": "이번 업데이트 중에는 종료와 절전을 막을 수 없습니다: {}",
  "Sign in": "로그인",
  "Sign in in a browser": "브라우저에서 로그인",
  "Sign in on GOG's page in the window that opened. Close it to stop.": "열린 창의 GOG 페이지에서 로그인하세요. 중지하려면 창을 닫으세요.",

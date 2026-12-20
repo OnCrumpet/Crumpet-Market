@@ -405,6 +405,8 @@ fn what_a_cut_off_update_left_is_said_and_repaired() {
             s.store().get_system_detail()
         );
         s.store().set_page(4);
+        // (As the last run left it: its final line, which must not carry over.)
+        s.store().set_system_step("pkexec failed with exit status 100.".into());
         // Repair comes first: updating is offered again once it is done.
         assert!(s.has("Repair") && !s.has("Update system"), "{shell:?}");
         match shell {
@@ -413,9 +415,11 @@ fn what_a_cut_off_update_left_is_said_and_repaired() {
         }
         let ran = host.streamed.lock().unwrap().clone();
         assert_eq!(ran.len(), 1, "{shell:?}: {ran:?}");
-        assert!(ran[0].starts_with("pkexec sh -c dpkg --configure -a"), "{ran:?}");
+        assert!(ran[0].starts_with("pkexec sh -c ") && ran[0].contains("dpkg --configure -a"), "{ran:?}");
         assert_eq!(s.store().get_toast(), "Repaired. Updates can be installed again.");
         assert!(!s.has("Repair") && s.has("Update system"), "{shell:?}");
+        assert_eq!(s.store().get_system_step(), "", "nothing a run said is left once it has ended");
+        assert!(!s.has("pkexec failed"), "{shell:?}");
         assert_ne!(s.store().get_system_headline(), "An earlier update did not finish");
     }
 }
