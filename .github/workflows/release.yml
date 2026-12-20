@@ -84,7 +84,8 @@ jobs:
           toolchain: stable
           targets: ${{ matrix.target }}
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libudev-dev
+        # (libxkbcommon-x11-0 and libxcb-xkb1 to be put in the AppImage: see build-appimage.sh.)
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev libxkbcommon-dev libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libudev-dev libxkbcommon-x11-0 libxcb-xkb1
       # The notices, put into the program as it is built (crates/app/build.rs).
       - name: Notices
         shell: bash
@@ -93,7 +94,12 @@ jobs:
           # The workspace as the system itself writes it: on Windows this shell's own
           # `$PWD` is "/d/a/…", which the build, run outside this shell, cannot open.
           echo "CRUMPET_NOTICES=$GITHUB_WORKSPACE/THIRD-PARTY-NOTICES.md" >> "$GITHUB_ENV"
+      # On Windows with the C runtime built in: Windows 10 and Server have no Visual C++
+      # runtime of their own (MSVCP140, VCRUNTIME140), and the program would not start.
+      # (With --target, the flag reaches the program and not the build's own tools.)
       - run: cargo build --locked --release --target ${{ matrix.target }} -p crumpet-market
+        env:
+          RUSTFLAGS: ${{ matrix.target == 'x86_64-pc-windows-msvc' && '-C target-feature=+crt-static' || '' }}
       # The sign-in window. On Windows and macOS it is part of crumpet-market itself; on Linux it
       # is its own program, so crumpet-market starts on systems without WebKitGTK.
       - if: runner.os == 'Linux'

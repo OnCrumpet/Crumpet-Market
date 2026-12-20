@@ -35,9 +35,28 @@ cp "$here/io.github.oncrumpet.market.desktop" "$app/usr/share/applications/io.gi
 cp "$here/../crumpet-market.png" "$app/io.github.oncrumpet.market.png"
 cp "$here/../crumpet-market.png" "$app/usr/share/icons/hicolor/512x512/apps/io.github.oncrumpet.market.png"
 ln -s io.github.oncrumpet.market.png "$app/.DirIcon"
+# The keyboard library for X11 windows, which a desktop without it (Debian's and
+# Arch's XFCE) does not have: without it the window never opened. Kept apart, used
+# only where the system has none of its own (see AppRun), with the one it needs.
+mkdir -p "$app/usr/lib/fallback"
+for lib in libxkbcommon-x11.so.0 libxcb-xkb.so.1; do
+  found=$(ldconfig -p 2>/dev/null | awk -v lib="$lib" '$1 == lib && /x86-64/ { print $NF; exit }')
+  if [ -n "$found" ]; then
+    cp -L "$found" "$app/usr/lib/fallback/$lib"
+  else
+    echo "warning: $lib not found on this machine; the AppImage goes without it" >&2
+  fi
+done
 cat > "$app/AppRun" <<'RUN'
 #!/bin/sh
-exec "$(dirname "$(readlink -f "$0")")/usr/bin/crumpet-market" "$@"
+here="$(dirname "$(readlink -f "$0")")"
+# The bundled keyboard library for X11, only where the system has none: its own is
+# always preferred. [Tried with a stand-in ldconfig, not on a real XFCE.]
+if ! { ldconfig -p 2>/dev/null || /sbin/ldconfig -p 2>/dev/null; } | grep -q 'libxkbcommon-x11\.so\.0'; then
+  LD_LIBRARY_PATH="$here/usr/lib/fallback${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export LD_LIBRARY_PATH
+fi
+exec "$here/usr/bin/crumpet-market" "$@"
 RUN
 chmod 755 "$app/AppRun"
 # The tool is itself an AppImage; unpacking it first works where FUSE is missing.
