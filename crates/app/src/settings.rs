@@ -303,6 +303,7 @@ impl App {
             let off = linux.is_some_and(|linux| linux.flathub_off)
                 || crumpet_fetch::source::flathub::Flathub::turned_off(&self.dirs.flatpak_roots);
             store.set_can_turn_on_flathub(linux.is_some_and(|linux| linux.flatpak) && off);
+            store.set_can_turn_on_multilib(linux.is_some_and(|linux| linux.multilib_off));
         }
         // Android's app repositories, where Android apps are installed.
         let android = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android;

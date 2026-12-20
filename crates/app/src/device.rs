@@ -110,6 +110,7 @@ impl App {
         store.set_system_restart(check.as_ref().is_some_and(|c| c.restart_needed) && not_applied.is_none());
         let repair = check.as_ref().and_then(|c| c.repair);
         store.set_system_repair(repair.is_some());
+        store.set_restart_going_back(check.as_ref().is_some_and(|c| c.goes_back));
         let problems = check.as_ref().map(|c| c.problems.join(" ")).unwrap_or_default();
         use crumpet_fetch_install::os::Manager;
         let system_own = report.managers.is_empty()
@@ -142,6 +143,8 @@ impl App {
             // what was never looked at, only the way to its own updater.
             (_, Some(_)) if !system_own => (0, "Use this system's own updater".to_string()),
             (_, Some(_)) if !problems.is_empty() => (5, "Could not check for updates".to_string()),
+            // (An older image waiting: the restart goes back, it does not update.)
+            (_, Some(c)) if c.restart_needed && c.goes_back => (2, "Restart to go back".to_string()),
             (_, Some(c)) if c.restart_needed => (2, "Restart to finish updating".to_string()),
             // Nothing apt will install, but something it keeps back: not "up to date".
             (_, Some(c)) if !c.held.is_empty() => (2, "Up to date, with updates held back".to_string()),
@@ -685,13 +688,19 @@ impl App {
 
     /// Updates are in place and wait for a restart: offer one, and ask before doing it.
     pub fn ask_restart_for_updates(&self, ui: &AppWindow) {
-        self.ask(
-            ui,
-            1,
-            "Restart to finish updating",
-            "Updates installed. Restart this device to finish.",
-            Guarded::Restart,
-        );
+        // An older image waiting (gone back to, or put there by hand) is no update.
+        let back = self.system_check.lock().unwrap().as_ref().is_some_and(|c| c.goes_back);
+        if back {
+            self.ask(ui, 1, "Restart to go back", "The previous system starts after a restart.", Guarded::Restart);
+        } else {
+            self.ask(
+                ui,
+                1,
+                "Restart to finish updating",
+                "Updates installed. Restart this device to finish.",
+                Guarded::Restart,
+            );
+        }
         let store = ui.global::<Store>();
         store.set_gate_no(l("Restart later"));
         store.set_gate_yes(l("Restart now"));

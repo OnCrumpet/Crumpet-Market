@@ -893,6 +893,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         use crumpet_fetch::told::Helper;
         match what.as_str() {
             "flathub" => app.turn_on_flathub(ui),
+            "multilib" => app.turn_on_multilib(ui),
             "snapd" => app.set_up(ui, Helper::Snapd),
             "winget" => app.open_app_installer(ui),
             _ => app.set_up(ui, Helper::Flatpak),

@@ -3630,6 +3630,14 @@ msgctxt "TvShell"
 msgid "Restart to finish updating"
 msgstr "再起動してアップデートを完了"
 
+msgctxt "SystemCard"
+msgid "Restart to go back"
+msgstr "再起動して前に戻す"
+
+msgctxt "TvShell"
+msgid "Restart to go back"
+msgstr "再起動して前に戻す"
+
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "結果"
@@ -5106,6 +5114,22 @@ msgstr "Flathub をオンにすると、さらに多くのアプリが使えま�
 msgctxt "TvShell"
 msgid "Turn on Flathub for more apps."
 msgstr "Flathub をオンにすると、さらに多くのアプリが使えます。"
+
+msgctxt "SettingsCards"
+msgid "Turn on multilib"
+msgstr "multilib をオンにする"
+
+msgctxt "TvShell"
+msgid "Turn on multilib"
+msgstr "multilib をオンにする"
+
+msgctxt "SettingsCards"
+msgid "Turn on multilib for Steam and other 32-bit apps."
+msgstr "Steam などの 32 ビットアプリのために multilib をオンにしてください。"
+
+msgctxt "TvShell"
+msgid "Turn on multilib for Steam and other 32-bit apps."
+msgstr "Steam などの 32 ビットアプリのために multilib をオンにしてください。"
 
 msgctxt "VideoControls"
 msgid "Turn the sound off"

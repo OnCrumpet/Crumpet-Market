@@ -31,6 +31,7 @@ fn label(action: &Action) -> &'static str {
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",
         Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => "Turn on Flathub",
+        Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => "Turn on multilib",
         Action::SwitchOffSource(_) => "Switch it off",
     }
 }
@@ -84,6 +85,7 @@ impl App {
             Action::Install(Helper::Steam) => self.install_helper(ui),
             Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => self.set_up(ui, helper),
             Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => self.turn_on_flathub(ui),
+            Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => self.turn_on_multilib(ui),
             Action::SwitchOffSource(file) => self.switch_off_source(ui, &file),
             Action::SignIn(Account::GitHub) => self.github_signin(ui),
             Action::SignIn(Account::Gog) => self.gog_signin(ui),

@@ -95,6 +95,8 @@ fn removal(store_managed: bool, id: &str) -> &'static str {
 /// The main button's "what it needs first" where that is turning Flathub on, not
 /// installing a package (see `App::install_helper`).
 pub(crate) const TURN_ON_FLATHUB: &str = "turn-on:flathub"; // (not shown)
+/// The same for Arch's multilib (see `installing::turn_on_multilib`).
+pub(crate) const TURN_ON_MULTILIB: &str = "turn-on:multilib"; // (not shown)
 
 impl App {
     /// Discover, the TV rows and the library all depend on the same data; redraw them
@@ -1366,6 +1368,10 @@ impl App {
                     helper = (TURN_ON_FLATHUB.to_string(), "Turn on Flathub".to_string());
                     helper_name = "Flathub"; // (not shown)
                 }
+                Some(Action::TurnOn(Switched::Multilib)) => {
+                    helper = (TURN_ON_MULTILIB.to_string(), "Turn on multilib".to_string());
+                    helper_name = "multilib"; // (not shown)
+                }
                 _ => {}
             }
         }
@@ -1728,6 +1734,24 @@ impl App {
         let _ = ui;
         if self.real_device {
             self.job(|app| app.catalog().warm_up(), |_, _, ()| {});
+        }
+        // On an Arch with multilib off: its list, fetched from the system's own mirror,
+        // so that Steam is shown from there with the way to turn it on.
+        let multilib_off = self.platform.read().unwrap().linux.as_ref().is_some_and(|linux| linux.multilib_off);
+        if self.real_device && multilib_off {
+            self.job(
+                |app| {
+                    let into = app.dirs.cache.join(crumpet_fetch::source::system::OFF_LISTS);
+                    crumpet_fetch::source::system::fetch_multilib_list(app.catalog().http().as_ref(), &into)
+                        .unwrap_or(false)
+                },
+                |app, ui, fetched| {
+                    if fetched {
+                        app.rebuild_catalog();
+                        app.refresh(ui);
+                    }
+                },
+            );
         }
     }
 

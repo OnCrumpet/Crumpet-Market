@@ -161,14 +161,25 @@ fn start_on(
     let options = Options {
         demo: true,
         inline: true,
-        platform: Some(match preset.strip_suffix("+windows") {
-            // A Linux computer on which Windows programs are offered (see `winrun`).
-            Some(preset) => {
-                let mut platform = Platform::preset(preset).unwrap();
-                platform.linux.as_mut().unwrap().windows = true;
-                platform
+        platform: Some({
+            // An Arch with multilib in pacman.conf but off, as a fresh one has it.
+            let (preset, multilib_off) = match preset.strip_suffix("+multilib-off") {
+                Some(preset) => (preset, true),
+                None => (preset, false),
+            };
+            let mut platform = match preset.strip_suffix("+windows") {
+                // A Linux computer on which Windows programs are offered (see `winrun`).
+                Some(preset) => {
+                    let mut platform = Platform::preset(preset).unwrap();
+                    platform.linux.as_mut().unwrap().windows = true;
+                    platform
+                }
+                None => Platform::preset(preset).unwrap(),
+            };
+            if multilib_off {
+                platform.linux.as_mut().unwrap().multilib_off = true;
             }
-            None => Platform::preset(preset).unwrap(),
+            platform
         }),
         shell: Some(shell),
         dirs: Some(dirs.clone()),

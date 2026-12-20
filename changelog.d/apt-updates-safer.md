@@ -17,3 +17,5 @@
 - An update started outside a desktop session goes ahead even where the system
   refuses to hold off sleep and shutdown for it, and its log says so.
 - The sidebar no longer shows the last run's final line when the next one starts.
+- On Linux Mint, packages its Update Manager is told to ignore are held back and left
+  out of a system update, as Mint's own updater does.

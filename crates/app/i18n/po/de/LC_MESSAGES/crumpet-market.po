@@ -3632,6 +3632,14 @@ msgctxt "TvShell"
 msgid "Restart to finish updating"
 msgstr "Neu starten, um das Update abzuschließen"
 
+msgctxt "SystemCard"
+msgid "Restart to go back"
+msgstr "Neu starten, um zurückzugehen"
+
+msgctxt "TvShell"
+msgid "Restart to go back"
+msgstr "Neu starten, um zurückzugehen"
+
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "Ergebnisse"
@@ -5109,6 +5117,22 @@ msgstr "Schalte Flathub ein, um mehr Apps zu bekommen."
 msgctxt "TvShell"
 msgid "Turn on Flathub for more apps."
 msgstr "Schalte Flathub ein, um mehr Apps zu bekommen."
+
+msgctxt "SettingsCards"
+msgid "Turn on multilib"
+msgstr "multilib einschalten"
+
+msgctxt "TvShell"
+msgid "Turn on multilib"
+msgstr "multilib einschalten"
+
+msgctxt "SettingsCards"
+msgid "Turn on multilib for Steam and other 32-bit apps."
+msgstr "Schalte multilib für Steam und andere 32-Bit-Apps ein."
+
+msgctxt "TvShell"
+msgid "Turn on multilib for Steam and other 32-bit apps."
+msgstr "Schalte multilib für Steam und andere 32-Bit-Apps ein."
 
 msgctxt "VideoControls"
 msgid "Turn the sound off"

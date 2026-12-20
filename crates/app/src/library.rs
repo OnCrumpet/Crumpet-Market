@@ -610,6 +610,12 @@ impl App {
             {
                 std::thread::sleep(std::time::Duration::from_secs(1));
             }
+            // Gone: the runtimes nothing else uses go after it (1.7 to 2.5 GB stayed
+            // after each uninstall), as the system's own app stores do.
+            if !crumpet_fetch::source::flathub::is_installed(&roots, &key) {
+                let unused = ["uninstall", "--unused", "--noninteractive", "--assumeyes"].map(String::from);
+                let _ = (app.runner)(&app.dirs.flatpak, &unused);
+            }
             let _ = slint::invoke_from_event_loop(move || {
                 app.leaving.lock().unwrap().remove(&key.to_lowercase());
                 let Some(ui) = weak.upgrade() else { return };

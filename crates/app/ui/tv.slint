@@ -1414,8 +1414,10 @@ export component TvShell inherits Rectangle {
     property <int> c-flatpak: Store.can-set-up-flatpak ? 1 : 0;
     property <int> c-snapd: Store.can-set-up-snapd ? 1 : 0;
     property <int> c-flathub-on: Store.can-turn-on-flathub ? 1 : 0;
+    property <int> c-multilib: Store.can-turn-on-multilib ? 1 : 0;
     property <int> c-winget: Store.can-set-up-winget ? 1 : 0;
-    property <int> r-winget: root.r-setup + root.c-flatpak + root.c-flathub-on + root.c-snapd;
+    property <int> r-multilib: root.r-setup + root.c-flatpak + root.c-flathub-on + root.c-snapd;
+    property <int> r-winget: root.r-multilib + root.c-multilib;
     property <int> r-kind: root.r-winget + root.c-winget;
     property <int> r-own: root.r-kind + 1;
     property <int> r-ownadd: root.r-own + Store.own-sources.length;
@@ -1701,6 +1703,8 @@ export component TvShell inherits Rectangle {
             Store.set-up("flathub");
         } else if (root.sys-row == root.r-setup + root.c-flatpak + root.c-flathub-on && root.c-snapd > 0) {
             Store.set-up("snapd");
+        } else if (root.sys-row == root.r-multilib && root.c-multilib > 0) {
+            Store.set-up("multilib");
         } else if (root.sys-row == root.r-winget && root.c-winget > 0) {
             Store.set-up("winget");
         } else if (root.sys-row >= root.r-repo && root.sys-row < root.r-repo-rm) {
@@ -4605,6 +4609,14 @@ export component TvShell inherits Rectangle {
                         value: "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-setup + root.c-flatpak + root.c-flathub-on;
                         clicked => { root.sys-row = root.r-setup + root.c-flatpak + root.c-flathub-on; root.extra-ok(); }
+                    }
+                    if Store.can-turn-on-multilib : TvSetting {
+                        u: root.u;
+                        label: @tr("Turn on multilib");
+                        explain: @tr("Turn on multilib for Steam and other 32-bit apps.");
+                        value: "›";
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-multilib;
+                        clicked => { root.sys-row = root.r-multilib; root.extra-ok(); }
                     }
                     if root.c-winget > 0 : TvSetting {
                         u: root.u;
@@ -9371,7 +9383,7 @@ export component TvShell inherits Rectangle {
             x: margin;
             y: 70 * u;
             width: parent.width - 2 * margin;
-            text: @tr("Restart to finish updating");
+            text: (Store.restart-going-back ? @tr("Restart to go back") : @tr("Restart to finish updating"));
             color: Theme.warn;
             font-size: 14 * u;
             overflow: elide;

@@ -14,3 +14,6 @@
   names it but it is not installed (Bazzite).
 - A game controller's D-pad and stick move between controls in the desk and phone
   layouts too (as Tab does), not only on the TV.
+- An older system image waiting for the restart (gone back to, or put there by hand)
+  is said as "Restart to go back", not as updates installed.
+- Bazzite's version no longer carries the name of the Fedora desktop it is built on.

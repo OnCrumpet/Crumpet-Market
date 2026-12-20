@@ -155,6 +155,9 @@ impl App {
         if helper == crate::pages::TURN_ON_FLATHUB {
             return self.turn_on_flathub(ui);
         }
+        if helper == crate::pages::TURN_ON_MULTILIB {
+            return self.turn_on_multilib(ui);
+        }
         self.install_helper_for(ui, helper, page);
     }
 
@@ -1693,6 +1696,37 @@ impl App {
                 // The page that waited for it offers the app itself now.
                 let store = ui.global::<Store>();
                 if store.get_details_open() && store.get_app().id.starts_with("flathub:") {
+                    app.open_again(ui, &store.get_app().id);
+                }
+            },
+        );
+    }
+}
+
+impl App {
+    /// Turn on Arch's multilib, with the system's password (see
+    /// `os::turn_on_multilib`), then read the catalog again: its packages, Steam among
+    /// them, are installable from then on, and a page that waited for it offers its
+    /// own Install.
+    pub(crate) fn turn_on_multilib(self: &Arc<Self>, ui: &AppWindow) {
+        self.toast(ui, "Turning on multilib…", false);
+        self.job(
+            |app| crumpet_fetch_install::os::turn_on_multilib(app.host.as_ref()),
+            |app, ui, done| {
+                if let Err(e) = done {
+                    return app.toast(ui, &e.told("multilib").summary, true); // (not shown)
+                }
+                if let Some(linux) = app.platform.write().unwrap().linux.as_mut() {
+                    linux.multilib_off = false;
+                }
+                app.rebuild_catalog();
+                app.collections.lock().unwrap().clear();
+                app.load_collections(ui);
+                app.refresh_settings(ui);
+                app.refresh(ui);
+                app.toast(ui, "Multilib is on. Its apps can be installed now.", false);
+                let store = ui.global::<Store>();
+                if store.get_details_open() {
                     app.open_again(ui, &store.get_app().id);
                 }
             },

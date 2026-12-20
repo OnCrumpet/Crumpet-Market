@@ -74,7 +74,7 @@ fn system_repositories_are_searched_first_and_installed_packages_marked() {
     let s = start("linux-x64-arch", Shell::Desktop);
     let facts: Vec<(String, String)> =
         s.store().get_facts().iter().map(|f| (f.name.to_string(), f.value.to_string())).collect();
-    assert!(facts.contains(&("System repositories".into(), "cachyos-v3, extra, core".into())), "{facts:?}");
+    assert!(facts.contains(&("System repositories".into(), "cachyos-v3, extra, core, multilib".into())), "{facts:?}");
 
     s.app.search(&s.ui, "kernel");
     let hit = s.store().get_results().row_data(0).unwrap();

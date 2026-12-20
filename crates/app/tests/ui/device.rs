@@ -751,3 +751,25 @@ fn arch_names_the_second_kernel_to_start_from_while_updates_wait() {
     s.app.check_system(&s.ui, false);
     assert!(s.store().get_system_detail().contains("choose linux-lts or a snapshot in the start menu."));
 }
+
+/// A fresh Arch has multilib switched off: its packages are still shown, with "Turn on
+/// multilib" as the main button and in Settings, on every layout. Turning it on edits
+/// pacman.conf with one password, and the page then offers the app itself.
+#[test]
+fn a_switched_off_multilib_is_offered_to_be_turned_on() {
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = Arc::new(crumpet_fetch_install::os::demo_host(&Platform::preset("linux-x64-arch").unwrap()));
+        let s = start_on("linux-x64-arch+multilib-off", shell, seed, Some(host.clone()));
+        assert!(s.store().get_can_turn_on_multilib(), "{shell:?}: offered in Settings");
+        s.app.open(&s.ui, "pacman:lanternplay");
+        assert_eq!(s.store().get_unavailable(), "Turn on multilib to get this.", "{shell:?}");
+        assert_eq!(s.store().get_helper_label(), "Turn on multilib", "{shell:?}: the main button");
+        s.store().invoke_install_helper();
+        let ran = host.streamed.lock().unwrap().clone();
+        assert!(ran.iter().any(|line| line.starts_with("pkexec sh -c ") && line.contains("[multilib]")), "{ran:?}");
+        assert_eq!(s.store().get_toast(), "Multilib is on. Its apps can be installed now.");
+        assert!(!s.store().get_can_turn_on_multilib(), "{shell:?}: no longer offered");
+        assert_eq!(s.store().get_unavailable(), "", "{shell:?}: the page offers the app now");
+    }
+}

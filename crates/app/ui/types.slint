@@ -1788,6 +1788,12 @@ export global Store {
     // Flathub is set up but turned off (stock Fedora): turning it on is offered,
     // with `set-up("flathub")`.
     in property <bool> can-turn-on-flathub;
+    // Arch's multilib is in pacman.conf but off (a fresh Arch): turning it on is
+    // offered, with `set-up("multilib")`. Steam and 32-bit apps come from it.
+    in property <bool> can-turn-on-multilib;
+    // The restart waiting goes back to an older system image (not an update): said
+    // as "Restart to go back" wherever the restart is offered.
+    in property <bool> restart-going-back;
     // Set one of them up: "flatpak" or "snapd"; or "flathub", to turn Flathub on.
     callback set-up(string);
     // Restart now, to finish what an app needs (asked first).
