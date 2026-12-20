@@ -3644,6 +3644,10 @@ msgctxt "SystemCard"
 msgid "Restart to go back"
 msgstr "أعد التشغيل للعودة"
 
+msgctxt "SystemLogPanel"
+msgid "Restart to go back"
+msgstr "أعد التشغيل للعودة"
+
 msgctxt "TvShell"
 msgid "Restart to go back"
 msgstr "أعد التشغيل للعودة"

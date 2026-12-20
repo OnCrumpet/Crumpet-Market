@@ -3636,6 +3636,10 @@ msgctxt "SystemCard"
 msgid "Restart to go back"
 msgstr "वापस जाने के लिए रीस्टार्ट करें"
 
+msgctxt "SystemLogPanel"
+msgid "Restart to go back"
+msgstr "वापस जाने के लिए रीस्टार्ट करें"
+
 msgctxt "TvShell"
 msgid "Restart to go back"
 msgstr "वापस जाने के लिए रीस्टार्ट करें"

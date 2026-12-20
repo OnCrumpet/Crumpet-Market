@@ -3636,6 +3636,10 @@ msgctxt "SystemCard"
 msgid "Restart to go back"
 msgstr "Reiniciar para voltar"
 
+msgctxt "SystemLogPanel"
+msgid "Restart to go back"
+msgstr "Reiniciar para voltar"
+
 msgctxt "TvShell"
 msgid "Restart to go back"
 msgstr "Reiniciar para voltar"

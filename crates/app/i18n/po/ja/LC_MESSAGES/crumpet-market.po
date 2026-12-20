@@ -3634,6 +3634,10 @@ msgctxt "SystemCard"
 msgid "Restart to go back"
 msgstr "再起動して前に戻す"
 
+msgctxt "SystemLogPanel"
+msgid "Restart to go back"
+msgstr "再起動して前に戻す"
+
 msgctxt "TvShell"
 msgid "Restart to go back"
 msgstr "再起動して前に戻す"

@@ -3636,6 +3636,10 @@ msgctxt "SystemCard"
 msgid "Restart to go back"
 msgstr "Riavvia per tornare indietro"
 
+msgctxt "SystemLogPanel"
+msgid "Restart to go back"
+msgstr "Riavvia per tornare indietro"
+
 msgctxt "TvShell"
 msgid "Restart to go back"
 msgstr "Riavvia per tornare indietro"

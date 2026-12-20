@@ -3638,6 +3638,10 @@ msgctxt "SystemCard"
 msgid "Restart to go back"
 msgstr "Перезагрузите, чтобы вернуться"
 
+msgctxt "SystemLogPanel"
+msgid "Restart to go back"
+msgstr "Перезагрузите, чтобы вернуться"
+
 msgctxt "TvShell"
 msgid "Restart to go back"
 msgstr "Перезагрузите, чтобы вернуться"
