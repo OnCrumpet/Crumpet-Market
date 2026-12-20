@@ -33,7 +33,7 @@ crumpet-fetch-install.workspace = true
 # `winit-software`, which a person can set, and which tests and the docs' pictures use.]
 # On Linux, Skia needs the system's freetype and C++ library beside the fontconfig
 # Crumpet Market needed before; a desktop that has fontconfig has both.
-slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "renderer-femtovg", "renderer-skia", "accessibility"] }
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "renderer-femtovg", "accessibility"] }
 png = "0.18"
 # Translations are kept as JSON; the system says which language it is set to.
 serde_json = "1"
@@ -88,6 +88,13 @@ sigstore-verify = { version = "0.18", default-features = false, features = ["aws
 # program (crumpet-fetch-signin), so the store starts without the web engine being installed.
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 crumpet-fetch-signin.workspace = true
+
+# Skia, wherever rust-skia publishes a prebuilt for the target: not musl (Alpine,
+# postmarketOS), where it would be built from source, at length; there Slint draws
+# with FemtoVG by itself. (Not so for 32-bit ARM Android, which has no prebuilt
+# either: Slint 1.19's Android backend always brings Skia, whatever is asked here.)
+[target.'cfg(not(target_env = "musl"))'.dependencies]
+slint = { version = "1.19", default-features = false, features = ["renderer-skia"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility"] }

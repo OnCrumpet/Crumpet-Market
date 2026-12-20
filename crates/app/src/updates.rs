@@ -419,7 +419,11 @@ impl App {
                         updates.insert(id, status);
                     }
                 }
-                app.last_checked.store(now_unix(), Ordering::SeqCst);
+                // (Not when nothing could be asked for want of the internet: "Last
+                // checked just now" said so over a check that never happened.)
+                if !offline {
+                    app.last_checked.store(now_unix(), Ordering::SeqCst);
+                }
                 ui.global::<Store>().set_checking_updates(false);
                 app.refresh(ui);
                 if announce {

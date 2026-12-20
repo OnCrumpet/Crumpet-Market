@@ -177,6 +177,16 @@ pub(crate) const APP_LIST: &str = "crumpet-market-apps.json"; // (not shown)
 const BILBYS_APP_LIST: &str = "bilby-apps.json"; // (not shown)
 
 impl App {
+    /// winget comes with App Installer: its page in the Microsoft Store is opened, to
+    /// install or update it there.
+    pub(crate) fn open_app_installer(&self, ui: &AppWindow) {
+        let page = std::path::Path::new(crumpet_fetch::source::winget::APP_INSTALLER);
+        match (self.opener)(page) {
+            Ok(()) => self.toast(ui, "Install App Installer, then open Crumpet Market again.", false),
+            Err(e) => self.toast(ui, &format!("Couldn't open the Microsoft Store: {e}"), true),
+        }
+    }
+
     pub(crate) fn refresh_settings(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let settings = self.state().settings;
@@ -282,6 +292,11 @@ impl App {
             let can = |helper| crumpet_fetch_install::needs::set_up_package(&platform, helper).is_some();
             store.set_can_set_up_flatpak(can(Helper::Flatpak));
             store.set_can_set_up_snapd(can(Helper::Snapd));
+            // winget missing or too old, on a real Windows (a played one is taken to
+            // have it; `winget_missing` stands in for that in tests).
+            let windows = platform.os == crumpet_fetch::platform::Os::Windows;
+            let missing = self.winget_missing || (self.real_device && !crumpet_fetch::source::winget::ready());
+            store.set_can_set_up_winget(windows && missing);
             // Known of the device (`LinuxInfo::flathub_off`), or found in this store's
             // own Flatpak folders (a test's, a made-up device's).
             let linux = platform.linux.as_ref();

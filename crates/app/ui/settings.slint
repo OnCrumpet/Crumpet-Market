@@ -336,6 +336,11 @@ export component SettingsCards inherits Rectangle {
                     Text { horizontal-stretch: 1; text: @tr("Turn on Flathub for more apps."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
                     VerticalLayout { alignment: center; Button { text: @tr("Turn on"); accessible-label: @tr("Turn on Flathub"); clicked => { Store.set-up("flathub"); } } }
                 }
+                if Store.can-set-up-winget : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Set up winget to get apps from it.") + " " + @tr("Install App Installer from the Microsoft Store, then open Crumpet Market again."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Set up winget"); clicked => { Store.set-up("winget"); } } }
+                }
                 if Store.can-set-up-snapd : HorizontalLayout {
                     spacing: 12px;
                     Text { horizontal-stretch: 1; text: @tr("Set up snapd to get apps from the Snap Store."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }

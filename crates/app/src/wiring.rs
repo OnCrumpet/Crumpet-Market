@@ -232,6 +232,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         leaving: Mutex::new(std::collections::HashSet::new()),
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
+        winget_missing: options.winget_missing,
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
         handoff: Mutex::new(None),
@@ -271,6 +272,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         system,
         system_check: Mutex::new(None),
         news_read: Default::default(),
+        repairing: Default::default(),
         collections: Mutex::new(Vec::new()),
         later: Mutex::new(Vec::new()),
         later_asked: AtomicBool::new(false),
@@ -892,6 +894,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         match what.as_str() {
             "flathub" => app.turn_on_flathub(ui),
             "snapd" => app.set_up(ui, Helper::Snapd),
+            "winget" => app.open_app_installer(ui),
             _ => app.set_up(ui, Helper::Flatpak),
         }
     });

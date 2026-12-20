@@ -55,6 +55,18 @@ impl Press {
         }
     }
 
+    /// The key it stands for in a layout: the TV moves by the arrows, as a remote's;
+    /// the desk and phone layouts move between controls by Tab, which arrows do not,
+    /// so there a direction is Tab or Shift+Tab. (On Bazzite's desk layout the D-pad
+    /// and stick did nothing, though Settings said they move around.)
+    fn key_in(self, tv: bool) -> slint::SharedString {
+        match (self, tv) {
+            (Press::Up | Press::Left, false) => Key::Backtab.into(),
+            (Press::Down | Press::Right, false) => Key::Tab.into(),
+            _ => self.key(),
+        }
+    }
+
     fn is_a_direction(self) -> bool {
         !matches!(self, Press::Ok | Press::Back)
     }
@@ -248,9 +260,10 @@ pub(crate) fn listen(ui: &AppWindow) {
                     && ui.window().is_visible()
                     && ui.window().with_winit_window(|window| window.has_focus()).unwrap_or(false);
                 if in_front {
+                    let tv = ui.global::<crate::Store>().get_shell() == crate::Shell::Tv;
                     for press in pressed {
-                        ui.window().dispatch_event(WindowEvent::KeyPressed { text: press.key() });
-                        ui.window().dispatch_event(WindowEvent::KeyReleased { text: press.key() });
+                        ui.window().dispatch_event(WindowEvent::KeyPressed { text: press.key_in(tv) });
+                        ui.window().dispatch_event(WindowEvent::KeyReleased { text: press.key_in(tv) });
                     }
                 }
                 let _ = tell.send(in_front);
@@ -295,6 +308,11 @@ mod tests {
         assert_eq!(Press::Up.key(), slint::SharedString::from(Key::UpArrow));
         assert_eq!(Press::Ok.key(), slint::SharedString::from(Key::Return));
         assert_eq!(Press::Back.key(), slint::SharedString::from(Key::Escape));
+        // Outside the TV layout, a direction moves between controls as Tab does.
+        assert_eq!(Press::Down.key_in(false), slint::SharedString::from(Key::Tab));
+        assert_eq!(Press::Left.key_in(false), slint::SharedString::from(Key::Backtab));
+        assert_eq!(Press::Ok.key_in(false), slint::SharedString::from(Key::Return));
+        assert_eq!(Press::Down.key_in(true), slint::SharedString::from(Key::DownArrow));
     }
 
     #[test]

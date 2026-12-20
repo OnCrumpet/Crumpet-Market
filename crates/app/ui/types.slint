@@ -1783,6 +1783,8 @@ export global Store {
     // from this system's own packages, and are not yet.
     in property <bool> can-set-up-flatpak;
     in property <bool> can-set-up-snapd;
+    // Windows without winget, or with one too old to answer (Windows 10's own).
+    in property <bool> can-set-up-winget;
     // Flathub is set up but turned off (stock Fedora): turning it on is offered,
     // with `set-up("flathub")`.
     in property <bool> can-turn-on-flathub;

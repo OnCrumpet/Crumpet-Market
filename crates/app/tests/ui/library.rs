@@ -1066,3 +1066,18 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     assert_eq!(s.store().get_toast(), "Hollow Peaks is uninstalled");
     assert!(!s.store().get_everything().iter().any(|row| row.card.id == "steam:4100010"), "gone from the library");
 }
+
+/// A Windows program its own installer put on (an .msi from a project's releases) is
+/// not said to be removed when it only leaves the library: where Windows Installer
+/// cannot be asked to take it off, it is said to be still installed, and where.
+#[test]
+fn a_windows_installer_app_that_stays_installed_is_not_said_to_be_removed() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:lumen-labs/lumen","name":"Lumen",
+      "version":"1.4.0","label":"Windows installer · x86_64","file":"Lumen-1.4.0-x64.msi","installed_at":1700000000}]}"#;
+    let s = start_with("windows-x64", Shell::Desktop, Some(seed));
+    s.app.remove_from_library(&s.ui, "github:lumen-labs/lumen");
+    assert_eq!(
+        s.store().get_toast(),
+        "Lumen removed from your library. It is still installed: uninstall it in Windows' Settings, under Apps."
+    );
+}

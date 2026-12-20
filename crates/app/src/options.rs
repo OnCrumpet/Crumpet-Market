@@ -70,6 +70,8 @@ pub struct Options {
     /// How downloaded files are handed to the system. Defaults to the desktop's own
     /// handler; tests record the call instead of launching installers.
     pub opener: Option<Opener>,
+    /// Tests: a Windows whose winget is missing or too old (see `winget::ready`).
+    pub winget_missing: bool,
     /// How an installed app is started ([`install::launch`] unless a test says otherwise).
     pub launcher: Option<Opener>,
     /// How another program is started with arguments (Crumpet Browser on an address,

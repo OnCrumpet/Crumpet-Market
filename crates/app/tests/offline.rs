@@ -260,3 +260,14 @@ fn a_download_that_fails_leaves_the_library_alone() {
     assert_eq!(s.store().get_install_state(), 2);
     assert_eq!(s.store().get_library().row_count(), 1);
 }
+
+#[test]
+fn a_check_for_updates_made_offline_is_not_said_to_have_been_made() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:kestrel-sh/kestrel","name":"Kestrel","version":"v1.20.0"}]}"#;
+    let s = start(seed);
+    s.go(OFFLINE);
+    s.app.check_updates(&s.ui, true);
+    assert_eq!(s.store().get_toast(), "Couldn't check for updates: no internet connection.");
+    assert_eq!(s.store().get_last_checked(), "", "no \"Last checked just now\" over a check that was not made");
+}

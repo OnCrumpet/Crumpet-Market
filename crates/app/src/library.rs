@@ -2168,6 +2168,21 @@ impl App {
                 message = format!("{} uninstalled", entry.name);
             }
         }
+        // A Windows program its own installer put on: Windows Installer takes an .msi's
+        // off by its product code; anything else is said to be still there, not
+        // "removed" over a program that stays installed.
+        let installer = entry.file.to_lowercase();
+        let windows = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Windows;
+        if windows && !entry.store_managed && (installer.ends_with(".msi") || installer.ends_with(".exe")) {
+            let by_msi = installer.ends_with(".msi").then(|| install::msi::uninstall_command(&entry.name)).flatten();
+            message = match by_msi.map(|args| (self.runner)(std::path::Path::new("msiexec"), &args)) {
+                Some(Ok(())) => format!("Uninstalling {}…", entry.name),
+                _ => format!(
+                    "{} removed from your library. It is still installed: uninstall it in Windows' Settings, under Apps.",
+                    entry.name
+                ),
+            };
+        }
         // Whatever the store put in the app menu for it goes too (an AppImage, a web app).
         install::remove_menu_entry(&self.dirs, id);
         if id.starts_with("web:") {

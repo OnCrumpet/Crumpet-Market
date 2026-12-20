@@ -10,3 +10,7 @@
   before this one (asked first; it starts from the next restart).
 - On a system that is one image (Bazzite), Uninstall is offered only for packages
   layered onto it, not for those that are part of the image.
+- Settings no longer names Firefox as the system's browser where the system's list
+  names it but it is not installed (Bazzite).
+- A game controller's D-pad and stick move between controls in the desk and phone
+  layouts too (as Tab does), not only on the TV.

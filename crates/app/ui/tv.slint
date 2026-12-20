@@ -1003,7 +1003,7 @@ component TvGlance inherits HorizontalLayout {
             height: 24 * u;
             border-radius: 12 * u;
             background: root.ink.with-alpha(0.24);
-            if root.mark != 4 : Text { text: root.mark == 0 ? "✓" : root.mark == 2 ? "!" : root.mark == 3 ? "✕" : "•"; color: root.ink; font-size: 14 * u; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
+            if root.mark != 4 : Text { text: root.mark == 0 ? "✓" : root.mark == 2 ? "!" : root.mark == 3 ? "×" : "•"; color: root.ink; font-size: 14 * u; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
             // Works with a reservation: a circle half filled, as the tile's "TV" is
             // half filled for the same thing.
             if root.mark == 4 : Rectangle {
@@ -1414,7 +1414,9 @@ export component TvShell inherits Rectangle {
     property <int> c-flatpak: Store.can-set-up-flatpak ? 1 : 0;
     property <int> c-snapd: Store.can-set-up-snapd ? 1 : 0;
     property <int> c-flathub-on: Store.can-turn-on-flathub ? 1 : 0;
-    property <int> r-kind: root.r-setup + root.c-flatpak + root.c-snapd + root.c-flathub-on;
+    property <int> c-winget: Store.can-set-up-winget ? 1 : 0;
+    property <int> r-winget: root.r-setup + root.c-flatpak + root.c-flathub-on + root.c-snapd;
+    property <int> r-kind: root.r-winget + root.c-winget;
     property <int> r-own: root.r-kind + 1;
     property <int> r-ownadd: root.r-own + Store.own-sources.length;
     // Android app repositories, where this device installs Android apps: a switch
@@ -1699,6 +1701,8 @@ export component TvShell inherits Rectangle {
             Store.set-up("flathub");
         } else if (root.sys-row == root.r-setup + root.c-flatpak + root.c-flathub-on && root.c-snapd > 0) {
             Store.set-up("snapd");
+        } else if (root.sys-row == root.r-winget && root.c-winget > 0) {
+            Store.set-up("winget");
         } else if (root.sys-row >= root.r-repo && root.sys-row < root.r-repo-rm) {
             Store.switch-repository(Store.repositories[root.sys-row - root.r-repo].id, !Store.repositories[root.sys-row - root.r-repo].on);
         } else if (root.sys-row >= root.r-repo-rm && root.sys-row < root.r-repo-add) {
@@ -4602,6 +4606,14 @@ export component TvShell inherits Rectangle {
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-setup + root.c-flatpak + root.c-flathub-on;
                         clicked => { root.sys-row = root.r-setup + root.c-flatpak + root.c-flathub-on; root.extra-ok(); }
                     }
+                    if root.c-winget > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Set up winget");
+                        explain: @tr("Set up winget to get apps from it.") + " " + @tr("Install App Installer from the Microsoft Store, then open Crumpet Market again.");
+                        value: "›";
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-winget;
+                        clicked => { root.sys-row = root.r-winget; root.extra-ok(); }
+                    }
                     TvSetting {
                         u: root.u;
                         label: @tr("Kind of app to offer first when there is a choice");
@@ -6762,7 +6774,7 @@ export component TvShell inherits Rectangle {
                         }
                     }
                     Text { x: 14 * u; text: @tr("Version {}", Store.versions[Store.selected-version]) + "   ·   " + (Store.selected-version == 0 ? @tr("newest") : @tr("an older one")); color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; }
-                    Text { x: parent.width - self.preferred-width - 14 * u; text: @tr("Change") + "  ▾"; color: Theme.accent; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
+                    Text { x: parent.width - self.preferred-width - 14 * u; text: @tr("Change") + "  ↓"; color: Theme.accent; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
                 }
                 for option[j] in Store.options : Rectangle {
                     property <int> i: j + root.pre;

@@ -1100,3 +1100,40 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
         assert_eq!(s.store().get_system_rollback(), "", "{shell:?}: nothing more to go back to");
     }
 }
+
+/// On a Windows whose winget is missing or too old (Windows 10's own), Settings ›
+/// Sources offers to set it up, on every layout, by opening App Installer's page in
+/// the Microsoft Store. Where winget is fine, nothing is offered.
+#[test]
+fn a_windows_without_a_usable_winget_is_offered_to_set_it_up() {
+    init_backend();
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let opened: Arc<Mutex<Vec<PathBuf>>> = Arc::default();
+        let seen = opened.clone();
+        let options = Options {
+            demo: true,
+            inline: true,
+            platform: Some(Platform::preset("windows-x64").unwrap()),
+            shell: Some(shell),
+            dirs: Some(dirs_in(&temp_root())),
+            opener: Some(Arc::new(move |path: &std::path::Path| {
+                seen.lock().unwrap().push(path.to_path_buf());
+                Ok(())
+            })),
+            winget_missing: true,
+            ..Default::default()
+        };
+        let (ui, _app) = build(&options).unwrap();
+        let store = ui.global::<Store>();
+        assert!(store.get_can_set_up_winget(), "{shell:?}");
+        store.invoke_set_up("winget".into());
+        assert_eq!(
+            opened.lock().unwrap().last().map(|p| p.display().to_string()).as_deref(),
+            Some(crumpet_fetch::source::winget::APP_INSTALLER),
+            "{shell:?}"
+        );
+        assert_eq!(store.get_toast(), "Install App Installer, then open Crumpet Market again.");
+    }
+    let s = start("windows-x64", Shell::Desktop);
+    assert!(!s.store().get_can_set_up_winget(), "a played Windows has a winget");
+}

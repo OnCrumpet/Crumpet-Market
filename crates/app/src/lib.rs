@@ -223,6 +223,8 @@ pub struct App {
     /// Running on the device it describes, not showing a preview of another: then the
     /// system's own language is the one to follow.
     real_device: bool,
+    /// Tests: play a Windows whose winget is missing or too old.
+    winget_missing: bool,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a
     /// preview of another device).
     system_motion: bool,
@@ -650,6 +652,8 @@ pub struct App {
     /// The person read, or chose to pass over, the system's news for the update
     /// about to start: it is not asked about again for that one.
     news_read: std::sync::atomic::AtomicBool,
+    /// A repair of what a cut-off update left is running (its headline says so).
+    repairing: std::sync::atomic::AtomicBool,
     /// Lists fetched from the sources (popular on Flathub, ...), shown under the
     /// bundled ones once they arrive.
     collections: Mutex<Vec<CoreSection>>,

@@ -894,7 +894,7 @@ component VerdictLine inherits Rectangle {
                 }
             }
             Text {
-                text: (Store.safety-open ? @tr("Hide security details") + "  ▴" : @tr("Security details") + "  ▾");
+                text: (Store.safety-open ? @tr("Hide security details") + "  ↑" : @tr("Security details") + "  ↓");
                 color: Theme.accent;
                 font-size: Theme.text-body;
                 font-weight: 600;
@@ -916,7 +916,7 @@ component VerdictLine inherits Rectangle {
                 }
             }
             Text {
-                text: (Store.safety-open ? @tr("Hide security details") + "  ▴" : @tr("Security details") + "  ▾");
+                text: (Store.safety-open ? @tr("Hide security details") + "  ↑" : @tr("Security details") + "  ↓");
                 color: Theme.accent;
                 font-size: Theme.text-body;
                 font-weight: 600;
@@ -1479,7 +1479,7 @@ component RecipePanel inherits VerticalLayout {
                 clicked => { Store.recipes-open = !Store.recipes-open; }
             }
             recipe-label := Text {
-                text: @tr("Set up with: {}", Store.recipe-name) + (Store.recipes-open ? "  ▴" : "  ▾");
+                text: @tr("Set up with: {}", Store.recipe-name) + (Store.recipes-open ? "  ↑" : "  ↓");
                 color: Theme.accent;
                 font-size: Theme.text-body;
                 font-weight: 600;
@@ -1622,7 +1622,7 @@ component SamePanel inherits VerticalLayout {
         same-label := Text {
             width: parent.width;
             wrap: word-wrap;
-            text: @tr("Is this the same app as another listing?") + (Store.same-open ? "  ▴" : "  ▾");
+            text: @tr("Is this the same app as another listing?") + (Store.same-open ? "  ↑" : "  ↓");
             color: Theme.accent;
             font-size: Theme.text-body;
             font-weight: 600;
@@ -1741,7 +1741,7 @@ component CheckLine inherits HorizontalLayout {
             border-radius: 14px;
             background: root.ink.with-alpha(0.18);
             if root.mark != 4 : Text {
-                text: root.mark == 0 ? "✓" : root.mark == 2 ? "!" : root.mark == 3 ? "✕" : "•";
+                text: root.mark == 0 ? "✓" : root.mark == 2 ? "!" : root.mark == 3 ? "×" : "•";
                 color: root.ink;
                 font-size: Theme.text-field;
                 font-weight: 800;
@@ -3124,7 +3124,7 @@ export component DetailsBody inherits Rectangle {
                             clicked => { Store.log-open = !Store.log-open; }
                         }
                         log-label := Text {
-                            text: Store.log-open ? @tr("Hide the install log") + "  ▴" : @tr("Show the install log") + "  ▾";
+                            text: Store.log-open ? @tr("Hide the install log") + "  ↑" : @tr("Show the install log") + "  ↓";
                             color: Theme.accent;
                             font-size: Theme.text-body;
                             font-weight: 600;
@@ -3858,7 +3858,7 @@ export component DetailsBody inherits Rectangle {
                     }
                     Text {
                         x: 0;
-                        text: root.technical-open ? @tr("Hide technical details") + "  ▴" : @tr("Technical details") + "  ▾";
+                        text: root.technical-open ? @tr("Hide technical details") + "  ↑" : @tr("Technical details") + "  ↓";
                         color: Theme.accent;
                         font-size: Theme.text-body;
                         font-weight: 600;

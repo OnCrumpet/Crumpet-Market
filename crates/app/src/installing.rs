@@ -943,7 +943,7 @@ impl App {
                             store.set_install_state(0);
                         }
                         use crumpet_fetch_install::install::finish::{self, Keeper, Step};
-                        match finish::keeper(&option.plan.action) {
+                        match finish::keeper_of(&option.plan.action, details.summary.id.source) {
                             // A command to run, or another store taking over: nothing was
                             // installed by this store, so nothing goes in its library.
                             Keeper::Nobody => {

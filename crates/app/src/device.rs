@@ -113,6 +113,8 @@ impl App {
         let problems = check.as_ref().map(|c| c.problems.join(" ")).unwrap_or_default();
         let (state, headline) = match (state, &check) {
             (1, _) => (1, "Checking for updates…".to_string()),
+            // (A repair is said as that: it is not an update being installed.)
+            (4, _) if self.repairing.load(std::sync::atomic::Ordering::SeqCst) => (4, "Repairing…".to_string()),
             (4, _) => (4, "Installing updates…".to_string()),
             // Begun earlier and still going (Crumpet Market was closed and opened again).
             (_, Some(c)) if c.installing => (4, "Installing updates…".to_string()),
@@ -537,6 +539,7 @@ impl App {
         let store = ui.global::<Store>();
         let wanted = self.system_check.lock().unwrap().as_ref().and_then(|c| c.repair);
         let Some(repair) = wanted.filter(|_| !matches!(store.get_system_state(), 1 | 4)) else { return };
+        self.repairing.store(true, std::sync::atomic::Ordering::SeqCst);
         self.show_system(ui, 4, "");
         store.set_system_progress(0.0);
         store.set_system_step(l("Repairing…"));
@@ -555,6 +558,7 @@ impl App {
                 )
             },
             move |app, ui, (result, log, check)| {
+                app.repairing.store(false, std::sync::atomic::Ordering::SeqCst);
                 let still = check.repair.is_some();
                 *app.system_check.lock().unwrap() = Some(check);
                 app.show_system(ui, 0, if log.is_empty() { " " } else { &log });
