@@ -554,7 +554,7 @@ fn the_device_is_kept_on_while_something_is_installed() {
     s.app.update_system(&s.ui);
     assert_eq!(*s.awake.lock().unwrap(), [true, false]);
     let s = start("linux-x64-debian", Shell::Desktop);
-    s.click("Lumen");
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.click("Install Debian package · x86_64");
     assert_eq!(s.store().get_install_state(), 2);
     assert_eq!(*s.awake.lock().unwrap(), [true, false]);

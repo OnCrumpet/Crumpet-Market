@@ -3319,5 +3319,8 @@
  "The source is switched off.": "A fonte foi desativada.",
  "The source: {}. It may have moved or ended. Switch it off to update the rest.": "A fonte: {}. Ela pode ter mudado ou acabado. Desative-a para atualizar o resto.",
  "What stopped it: {} Repair finishes what can be finished.": "O que a interrompeu: {} Reparar termina o que dá para terminar.",
- "{} updates were left half-installed.": "{} atualizações ficaram instaladas pela metade."
+ "{} updates were left half-installed.": "{} atualizações ficaram instaladas pela metade.",
+ "This is the kernel your computer starts with.": "É o kernel com que o seu computador inicia.",
+ "This is the only kernel on your computer: without it, it cannot start.": "É o único kernel do seu computador: sem ele, ele não inicia.",
+ "Your computer needs this to start, so it stays.": "O seu computador precisa disto para iniciar, então fica."
 }

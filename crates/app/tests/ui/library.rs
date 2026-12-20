@@ -9,7 +9,7 @@ use super::*;
 #[test]
 fn a_package_file_is_installed_by_its_package_manager_and_kept_as_that_package() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    s.click("Lumen");
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.click("Install Debian package · x86_64");
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     let saved = s.saved();
@@ -84,7 +84,7 @@ fn a_package_whose_recipe_does_not_name_its_source_is_asked_about_by_what_it_set
 #[test]
 fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    s.click("Lumen");
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.click("Install Debian package · x86_64");
     let id = "github:lumen-labs/lumen";
     // Never started from here: nothing is said.
@@ -930,7 +930,7 @@ fn finding_apps_already_here_is_offered_only_where_there_are_appimages() {
 fn what_the_command_does_to_the_library_meanwhile_is_kept_and_shown() {
     use crumpet_fetch::library::Library;
     let s = start("linux-x64-debian", Shell::Desktop);
-    s.click("Lumen");
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.click("Install Debian package · x86_64");
     let file = s.state_file.parent().unwrap().parent().unwrap().join("demo-library.json");
     let listed =

@@ -3365,5 +3365,8 @@
  "The source is switched off.": "Источник отключён.",
  "The source: {}. It may have moved or ended. Switch it off to update the rest.": "Источник: {}. Возможно, он переехал или закрыт. Отключите его, чтобы обновить остальное.",
  "What stopped it: {} Repair finishes what can be finished.": "Что остановило: {} «Исправить» завершит то, что можно завершить.",
- "{} updates were left half-installed.": "Обновлений, установленных не до конца: {}."
+ "{} updates were left half-installed.": "Обновлений, установленных не до конца: {}.",
+ "This is the kernel your computer starts with.": "С этим ядром запускается ваш компьютер.",
+ "This is the only kernel on your computer: without it, it cannot start.": "Это единственное ядро на компьютере: без него он не запустится.",
+ "Your computer needs this to start, so it stays.": "Это нужно компьютеру для запуска, поэтому остаётся."
 }

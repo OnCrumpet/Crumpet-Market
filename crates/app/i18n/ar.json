@@ -3503,5 +3503,8 @@
  "The source is switched off.": "أُوقف المصدر.",
  "The source: {}. It may have moved or ended. Switch it off to update the rest.": "المصدر: {}. ربما انتقل أو توقف. أوقفه لتحديث الباقي.",
  "What stopped it: {} Repair finishes what can be finished.": "ما أوقفه: {} الإصلاح يُكمل ما يمكن إكماله.",
- "{} updates were left half-installed.": "بقيت {} تحديثات مثبتة جزئيًا."
+ "{} updates were left half-installed.": "بقيت {} تحديثات مثبتة جزئيًا.",
+ "This is the kernel your computer starts with.": "هذه هي النواة التي يبدأ بها حاسوبك.",
+ "This is the only kernel on your computer: without it, it cannot start.": "هذه هي النواة الوحيدة على حاسوبك: بدونها لا يمكنه أن يبدأ.",
+ "Your computer needs this to start, so it stays.": "يحتاج حاسوبك إلى هذا ليبدأ، لذا يبقى."
 }

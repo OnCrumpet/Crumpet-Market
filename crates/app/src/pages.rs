@@ -545,9 +545,10 @@ impl App {
         let lowest_price = state.settings.best_lowest_price;
         // (On a TV, never to one a TV's list leaves out: the app vanished from it.)
         let on_tv = self.platform.read().unwrap().form_factor == FormFactor::Tv;
+        let image = self.platform.read().unwrap().linux.as_ref().is_some_and(|linux| linux.image);
         for group in groups.iter_mut().filter(|group| !group.others.is_empty()) {
             let all: Vec<crumpet_fetch::safety::Candidate> = group.members().map(&candidate).collect();
-            let best = crumpet_fetch::safety::best_here(&all, lowest_price).filter(|(at, _)| *at > 0);
+            let best = crumpet_fetch::safety::best_here_on(&all, lowest_price, image).filter(|(at, _)| *at > 0);
             let best = best.filter(|(at, _)| !on_tv || group.others[at - 1].suits_tv() || !group.lead.suits_tv());
             if let Some((at, _)) = best {
                 std::mem::swap(&mut group.lead, &mut group.others[at - 1]);

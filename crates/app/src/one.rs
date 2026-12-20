@@ -104,7 +104,8 @@ impl App {
                 }
             })
             .collect();
-        let (at, _) = crumpet_fetch::safety::best_here(&candidates, lowest_price)?;
+        let image = self.platform.read().unwrap().linux.as_ref().is_some_and(|linux| linux.image);
+        let (at, _) = crumpet_fetch::safety::best_here_on(&candidates, lowest_price, image)?;
         let best = members.get(at)?;
         (!best.to_string().eq_ignore_ascii_case(&own)).then(|| best.clone())
     }

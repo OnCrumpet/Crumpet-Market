@@ -735,7 +735,8 @@ impl App {
                 "The closest match, and the most used"
             }
         };
-        let best: Option<(String, &'static str)> = safety::best_here(&candidates, lowest_price)
+        let image = self.platform.read().unwrap().linux.as_ref().is_some_and(|linux| linux.image);
+        let best: Option<(String, &'static str)> = safety::best_here_on(&candidates, lowest_price, image)
             .map(|(at, because)| (sources[at].id.to_string(), reason(at, because)));
         let mut tabs: Vec<(u8, crate::SourceTab)> = sources
             .iter()

@@ -3273,5 +3273,8 @@
  "The source is switched off.": "ソースをオフにしました。",
  "The source: {}. It may have moved or ended. Switch it off to update the rest.": "ソース: {}。移転または終了した可能性があります。残りを更新するにはオフにしてください。",
  "What stopped it: {} Repair finishes what can be finished.": "止まった原因: {} 修復で完了できるものを完了します。",
- "{} updates were left half-installed.": "{} 件の更新がインストール途中のままです。"
+ "{} updates were left half-installed.": "{} 件の更新がインストール途中のままです。",
+ "This is the kernel your computer starts with.": "これはコンピューターの起動に使われているカーネルです。",
+ "This is the only kernel on your computer: without it, it cannot start.": "これはコンピューターにある一つだけのカーネルです。これがないと起動できません。",
+ "Your computer needs this to start, so it stays.": "コンピューターの起動に必要なので、残します。"
 }

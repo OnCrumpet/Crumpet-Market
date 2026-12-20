@@ -3273,5 +3273,8 @@
  "The source is switched off.": "该软件源已关闭。",
  "The source: {}. It may have moved or ended. Switch it off to update the rest.": "软件源：{}。它可能已经移动或停止。关闭它即可更新其余内容。",
  "What stopped it: {} Repair finishes what can be finished.": "中断原因：{} 修复会完成能完成的部分。",
- "{} updates were left half-installed.": "有 {} 个更新没有装完。"
+ "{} updates were left half-installed.": "有 {} 个更新没有装完。",
+ "This is the kernel your computer starts with.": "这是你的电脑启动时用的内核。",
+ "This is the only kernel on your computer: without it, it cannot start.": "这是你电脑上仅有的内核：没有它，电脑无法启动。",
+ "Your computer needs this to start, so it stays.": "你的电脑启动时需要它，所以保留。"
 }

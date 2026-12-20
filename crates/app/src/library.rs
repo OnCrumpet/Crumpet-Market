@@ -667,6 +667,10 @@ impl App {
     /// apt), and out of the library only once that has gone through. A password not
     /// given leaves both as they were.
     fn uninstall_by_system(self: &Arc<Self>, ui: &AppWindow, app_id: &AppId, name: &str, entry: Option<String>) {
+        // Never what the computer needs to start: its kernel, its init, its boot loader.
+        if let Some(why) = install::keeps_the_system_running(self.host.as_ref(), app_id) {
+            return self.toast(ui, why, true);
+        }
         // The software source its package set up for itself, to look for afterwards.
         let source =
             entry.as_deref().and_then(|id| self.state().installed(id).map(|a| a.source.clone())).unwrap_or_default();

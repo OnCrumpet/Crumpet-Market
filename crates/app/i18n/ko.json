@@ -3273,5 +3273,8 @@
  "The source is switched off.": "소스를 사용하지 않도록 했습니다.",
  "The source: {}. It may have moved or ended. Switch it off to update the rest.": "소스: {}. 옮겨졌거나 없어졌을 수 있습니다. 나머지를 업데이트하려면 끄세요.",
  "What stopped it: {} Repair finishes what can be finished.": "멈춘 이유: {} 복구가 끝낼 수 있는 것을 끝냅니다.",
- "{} updates were left half-installed.": "업데이트 {}개가 설치되다 말았습니다."
+ "{} updates were left half-installed.": "업데이트 {}개가 설치되다 말았습니다.",
+ "This is the kernel your computer starts with.": "컴퓨터가 시작할 때 쓰는 커널입니다.",
+ "This is the only kernel on your computer: without it, it cannot start.": "컴퓨터에 있는 유일한 커널입니다. 이것이 없으면 시작할 수 없습니다.",
+ "Your computer needs this to start, so it stays.": "컴퓨터가 시작하려면 필요하므로 남겨 둡니다."
 }

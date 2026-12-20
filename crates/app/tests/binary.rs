@@ -209,7 +209,9 @@ fn tv_remote_and_typed_search_with_real_key_events() {
             "--size",
             "1920x1080",
             "--script",
-            "up ok text:play ok wait right ok wait",
+            // (Waited for well after the search: its results arrive on a worker, and a
+            // busy machine had Right press before they had, landing on another card.)
+            "up ok text:play ok wait wait wait wait wait wait right ok wait",
         ],
     );
     assert_eq!(run.get("shell"), "tv");

@@ -3319,5 +3319,8 @@
  "The source is switched off.": "स्रोत बंद कर दिया गया।",
  "The source: {}. It may have moved or ended. Switch it off to update the rest.": "स्रोत: {}। शायद यह कहीं चला गया या बंद हो गया। बाकी अपडेट करने के लिए इसे बंद करें।",
  "What stopped it: {} Repair finishes what can be finished.": "इसे किसने रोका: {} मरम्मत वह पूरा करती है जो पूरा हो सकता है।",
- "{} updates were left half-installed.": "{} अपडेट आधे इंस्टॉल रह गए।"
+ "{} updates were left half-installed.": "{} अपडेट आधे इंस्टॉल रह गए।",
+ "This is the kernel your computer starts with.": "यह वही कर्नेल है जिससे आपका कंप्यूटर शुरू होता है।",
+ "This is the only kernel on your computer: without it, it cannot start.": "यह आपके कंप्यूटर का इकलौता कर्नेल है: इसके बिना वह शुरू नहीं हो सकता।",
+ "Your computer needs this to start, so it stays.": "आपके कंप्यूटर को शुरू होने के लिए इसकी ज़रूरत है, इसलिए यह रहेगा।"
 }
