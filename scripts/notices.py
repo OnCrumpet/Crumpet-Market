@@ -133,6 +133,22 @@ def fonts():
     ]
 
 
+def windows_runtime():
+    """The Visual C++ runtime the Windows .zip carries beside the program (release.yml)."""
+    return [
+        "---",
+        "",
+        "**Microsoft Visual C++ runtime (Windows only)**",
+        "",
+        "The Windows archive carries vcruntime140.dll, vcruntime140_1.dll and msvcp140.dll",
+        "beside crumpet-market.exe, as Microsoft's Visual C++ redistributable files, so that",
+        "Crumpet Market starts on a Windows without the runtime installed. Microsoft's licence",
+        "terms for Visual Studio list these files as distributable code and allow copies of",
+        "them in an application's own folder. They are Microsoft's, not under the GNU GPL.",
+        "",
+    ]
+
+
 def fetch(meta):
     """Crumpet Fetch's notice: under the MIT licence or the Apache licence 2.0 from
     0.10, a copy of Crumpet Market carries Fetch's MIT notice (and the Apache
@@ -200,6 +216,7 @@ def main():
         parts += [""]
     parts += inside_skia()
     parts += fonts()
+    parts += windows_runtime()
     with open(os.path.join(folder("crumpet-fetch"), "data/NOTICES.md"), encoding="utf-8") as f:
         parts += ["---", "", f.read().strip(), ""]
     # The same file on every system: Windows would end each line its own way.

@@ -1,2 +1,2 @@
-- On Windows, Crumpet Market carries its C runtime inside, so it starts on Windows 10
-  and Windows Server without the Visual C++ runtime installed first.
+- On Windows, the .zip carries the Visual C++ runtime beside the program, so it
+  starts on Windows 10 and Windows Server without the runtime installed first.

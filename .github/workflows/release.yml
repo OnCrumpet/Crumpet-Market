@@ -94,12 +94,7 @@ jobs:
           # The workspace as the system itself writes it: on Windows this shell's own
           # `$PWD` is "/d/a/…", which the build, run outside this shell, cannot open.
           echo "CRUMPET_NOTICES=$GITHUB_WORKSPACE/THIRD-PARTY-NOTICES.md" >> "$GITHUB_ENV"
-      # On Windows with the C runtime built in: Windows 10 and Server have no Visual C++
-      # runtime of their own (MSVCP140, VCRUNTIME140), and the program would not start.
-      # (With --target, the flag reaches the program and not the build's own tools.)
       - run: cargo build --locked --release --target ${{ matrix.target }} -p crumpet-market
-        env:
-          RUSTFLAGS: ${{ matrix.target == 'x86_64-pc-windows-msvc' && '-C target-feature=+crt-static' || '' }}
       # The sign-in window. On Windows and macOS it is part of crumpet-market itself; on Linux it
       # is its own program, so crumpet-market starts on systems without WebKitGTK.
       - if: runner.os == 'Linux'
@@ -112,6 +107,19 @@ jobs:
           cp README.md LICENSE THIRD-PARTY-NOTICES.md "$name/"
           if [ "${{ matrix.archive }}" = "zip" ]; then
             cp "target/${{ matrix.target }}/release/crumpet-market.exe" "$name/"
+            # The Visual C++ runtime beside the program: Windows 10 and Server have none
+            # of their own (MSVCP140.dll, VCRUNTIME140.dll and VCRUNTIME140_1.dll were
+            # missing there, and it did not start). Microsoft's terms for the Visual C++
+            # redistributable allow copies of these files next to the program that uses
+            # them ("app-local"); taken from this runner's own Visual Studio. (Built
+            # into the program instead, with +crt-static, Skia has no prebuilt.)
+            powershell -NoProfile -Command '
+              $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+              $crt = Get-ChildItem "$vs\VC\Redist\MSVC\1*\x64\Microsoft.VC14*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+              if (-not $crt) { throw "No Visual C++ runtime found in $vs" }
+              foreach ($dll in "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140.dll") { Copy-Item (Join-Path $crt.FullName $dll) "'"$name"'" }
+            '
+            ls "$name"/msvcp140.dll "$name"/vcruntime140.dll "$name"/vcruntime140_1.dll
             7z a "$name.zip" "$name"
           else
             cp "target/${{ matrix.target }}/release/crumpet-market" "$name/"

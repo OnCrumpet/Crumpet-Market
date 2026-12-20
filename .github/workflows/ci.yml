@@ -75,13 +75,6 @@ jobs:
       # in its repository). None of them need the internet. On Linux, tests/binary.rs
       # also runs the real application under xvfb.
       - run: cargo test --workspace --locked
-      # Windows is released with the C runtime built in (release.yml), so that no
-      # Visual C++ runtime has to be installed first: built so here too, so that a
-      # dependency that cannot take it is found on a push, not at a release.
-      - if: runner.os == 'Windows'
-        run: cargo build --locked --target x86_64-pc-windows-msvc -p crumpet-market
-        env:
-          RUSTFLAGS: -C target-feature=+crt-static
       # The disk image a release publishes for macOS, made here the way a release makes
       # it (from this build, which is larger than a release's): it once failed only
       # while a release was being made.
