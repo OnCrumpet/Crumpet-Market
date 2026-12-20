@@ -36,6 +36,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Apt => 6,
         SourceKind::Dnf => 7,
         SourceKind::Zypper => 8,
+        // (No device has both: openSUSE's colour serves Alpine's too.)
+        SourceKind::Apk => 8,
         SourceKind::Web => 9,
         SourceKind::GitLab => 10,
         SourceKind::Homebrew => 11,

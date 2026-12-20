@@ -599,7 +599,7 @@ export component LibraryBody inherits Rectangle {
                     horizontal-stretch: 1;
                     spacing: 2px;
                     Text {
-                        text: Store.checking-updates ? @tr("Checking for updates…") : Store.updates-waiting == 0 ? (Store.last-checked != "" ? @tr("Everything is up to date") : @tr("{n} app" | "{n} apps" % Store.everything.length)) : @tr("{n} update available" | "{n} updates available" % Store.updates-waiting);
+                        text: Store.checking-updates ? @tr("Checking for updates…") : Store.updates-waiting == 0 ? (Store.last-checked != "" ? (Store.system-supported ? @tr("Your apps are up to date") : @tr("Everything is up to date")) : @tr("{n} app" | "{n} apps" % Store.everything.length)) : @tr("{n} update available" | "{n} updates available" % Store.updates-waiting);
                         color: Theme.text;
                         font-size: compact ? 16px : 20px;
                         font-weight: 700;

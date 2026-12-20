@@ -43,8 +43,19 @@ pub(crate) fn measured(known: &Drawing, millis: f64, pixels: f64) -> Drawing {
     if slow == known.slow {
         return known.clone();
     }
-    let how = if slow { crate::l("Skia, without a graphics card") } else { crate::l("Skia, on the graphics card") };
-    Drawing { says: how.to_string(), slow }
+    Drawing { says: skia_or_femtovg(slow), slow }
+}
+
+/// What draws, in words: Skia, with or without a graphics card; on musl (Alpine,
+/// postmarketOS), where Skia is not built in, FemtoVG, by its name.
+fn skia_or_femtovg(slow: bool) -> String {
+    if cfg!(target_env = "musl") {
+        return "FemtoVG".to_string(); // (not shown)
+    }
+    match slow {
+        true => crate::l("Skia, without a graphics card").to_string(),
+        false => crate::l("Skia, on the graphics card").to_string(),
+    }
 }
 
 /// From what the person set (`SLINT_BACKEND`) and whether there is a graphics device.
@@ -57,11 +68,7 @@ pub(crate) fn guess(backend: Option<&str>, has_device: bool) -> Drawing {
     if backend.contains("femtovg") {
         return Drawing { says: "FemtoVG".to_string(), slow: false }; // (not shown)
     }
-    if has_device {
-        Drawing { says: crate::l("Skia, on the graphics card").to_string(), slow: false }
-    } else {
-        Drawing { says: crate::l("Skia, without a graphics card").to_string(), slow: true }
-    }
+    Drawing { says: skia_or_femtovg(!has_device), slow: !has_device }
 }
 
 /// From the name an OpenGL driver gives itself.
@@ -69,8 +76,7 @@ pub(crate) fn of_opengl(renderer: &str) -> Drawing {
     let name = renderer.to_ascii_lowercase();
     const SOFTWARE: [&str; 5] = ["llvmpipe", "softpipe", "swrast", "swiftshader", "software rasterizer"]; // (not shown)
     let slow = SOFTWARE.iter().any(|software| name.contains(software));
-    let how = if slow { crate::l("Skia, without a graphics card") } else { crate::l("Skia, on the graphics card") };
-    Drawing { says: format!("{how} (OpenGL: {renderer})"), slow }
+    Drawing { says: format!("{} (OpenGL: {renderer})", skia_or_femtovg(slow)), slow }
 }
 
 fn has_graphics_device() -> bool {

@@ -5767,6 +5767,10 @@ msgid "Your answer helps the next person choose. Crumpet Market posts it on GitH
 msgstr "La tua risposta aiuta la prossima persona a scegliere. Crumpet Market la pubblica su GitHub per te, con il tuo nome GitHub, il tipo di sistema e il Proton usati. Chiunque può leggerla."
 
 msgctxt "LibraryBody"
+msgid "Your apps are up to date"
+msgstr "Le tue app sono aggiornate"
+
+msgctxt "LibraryBody"
 msgid "Your library is empty"
 msgstr "La tua libreria è vuota"
 

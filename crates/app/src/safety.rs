@@ -725,6 +725,7 @@ impl App {
                     | SourceKind::Apt
                     | SourceKind::Dnf
                     | SourceKind::Zypper
+                    | SourceKind::Apk
                     | SourceKind::Homebrew
                     | SourceKind::MicrosoftStore
                     | SourceKind::MacAppStore

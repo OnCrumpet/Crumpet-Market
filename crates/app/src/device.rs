@@ -111,6 +111,9 @@ impl App {
         let repair = check.as_ref().and_then(|c| c.repair);
         store.set_system_repair(repair.is_some());
         let problems = check.as_ref().map(|c| c.problems.join(" ")).unwrap_or_default();
+        use crumpet_fetch_install::os::Manager;
+        let system_own = report.managers.is_empty()
+            || report.managers.iter().any(|m| !matches!(m, Manager::Flatpak | Manager::Firmware));
         let (state, headline) = match (state, &check) {
             (1, _) => (1, "Checking for updates…".to_string()),
             // (A repair is said as that: it is not an update being installed.)
@@ -134,6 +137,10 @@ impl App {
             (_, Some(_)) if not_applied.is_some() => {
                 (5, "The update was not applied when this device restarted".to_string())
             }
+            // Nothing of the system's own is updated here (a Linux whose package
+            // manager Crumpet Market does not know): never a green "Up to date" over
+            // what was never looked at, only the way to its own updater.
+            (_, Some(_)) if !system_own => (0, "Use this system's own updater".to_string()),
             (_, Some(_)) if !problems.is_empty() => (5, "Could not check for updates".to_string()),
             (_, Some(c)) if c.restart_needed => (2, "Restart to finish updating".to_string()),
             // Nothing apt will install, but something it keeps back: not "up to date".
@@ -194,6 +201,21 @@ impl App {
                 i18n::tr("Held back: {}").replacen("{}", &held.join(", "), 1),
             ],
         };
+        // On Arch with a second kernel: where to start from if the computer does not
+        // start, said while updates wait or a repair is wanted (in the boot menu).
+        let back: Vec<String> = check
+            .as_ref()
+            .and_then(|c| c.way_back.clone())
+            .filter(|_| !pending.is_empty() || repair.is_some())
+            .map(|(kernel, snapshots)| {
+                let said = match snapshots {
+                    true => i18n::tr("If your computer doesn't start, choose {} or a snapshot in the start menu."),
+                    false => i18n::tr("If your computer doesn't start, choose {} in the start menu."),
+                };
+                said.replacen("{}", &kernel, 1)
+            })
+            .into_iter()
+            .collect();
         let detail = first
             .iter()
             .chain(check.iter().flat_map(|c| c.problems.iter()))
@@ -202,6 +224,7 @@ impl App {
             .chain(kept.iter())
             .filter(|t| !t.is_empty())
             .map(|t| i18n::tr(t))
+            .chain(back)
             .collect::<Vec<_>>()
             .join(" ");
         // (What a run said last is not carried past its end.)

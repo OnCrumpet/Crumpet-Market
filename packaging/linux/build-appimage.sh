@@ -38,8 +38,10 @@ ln -s io.github.oncrumpet.market.png "$app/.DirIcon"
 # The keyboard library for X11 windows, which a desktop without it (Debian's and
 # Arch's XFCE) does not have: without it the window never opened. Kept apart, used
 # only where the system has none of its own (see AppRun), with the one it needs.
+# libxkbcommon itself goes with it, and the two are used as a pair: this x11 part
+# beside the system's own, much newer libxkbcommon (1.13 on Arch) crashed at start.
 mkdir -p "$app/usr/lib/fallback"
-for lib in libxkbcommon-x11.so.0 libxcb-xkb.so.1; do
+for lib in libxkbcommon-x11.so.0 libxkbcommon.so.0 libxcb-xkb.so.1; do
   found=$(ldconfig -p 2>/dev/null | awk -v lib="$lib" '$1 == lib && /x86-64/ { print $NF; exit }')
   if [ -n "$found" ]; then
     cp -L "$found" "$app/usr/lib/fallback/$lib"

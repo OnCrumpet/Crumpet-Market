@@ -581,7 +581,25 @@ impl App {
 
         let inline = self.inline;
         let weak = self.ui.clone();
-        let work_option = option.clone();
+        let mut work_option = option.clone();
+        // Crumpet Market's own update on Windows, over the copy its installer put in
+        // place: the installer is run asking nothing, puts the new copy there and starts
+        // it, and this one leaves (see packaging/windows/installer.nsi). Anything else
+        // that ends in an installer is opened for the person, as before.
+        let silent_self = crate::updates::is_own(self.store_app.as_ref(), &details.summary.id.to_string())
+            && cfg!(target_os = "windows")
+            && crate::updates::installed_copy(
+                self.self_program.as_deref(),
+                std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).as_deref(),
+            )
+            && work_option.plan.action == Action::OpenFile
+            && work_option.asset.name.ends_with("-windows.exe"); // (not shown)
+        if silent_self {
+            work_option.plan.action = Action::RunSilently;
+            // The new copy, started by the installer, must start as the store, not be
+            // taken for a second one of this.
+            let _ = std::fs::remove_file(crate::instance::note(&self.dirs.cache));
+        }
         // Only the game's page in Steam is opened ("See it in Steam"): nothing is
         // installed, and the Activity list keeps no row for it.
         let page_only = option.asset.url.starts_with("steam://store/");
@@ -904,6 +922,14 @@ impl App {
                 // it is ready. Said on the button meanwhile.
                 // (What Steam does next is said once Steam has the address.)
                 let steam_starting = result.is_ok() && install::steam_link::waiting();
+                // Its own installer is at work and starts the new copy: this one leaves.
+                if silent_self && result.is_ok() {
+                    app.toast(ui, "Restarting into the new Crumpet Market…", false);
+                    if !app.inline {
+                        let _ = slint::quit_event_loop();
+                    }
+                    return;
+                }
                 match &result {
                     Ok(_) if steam_starting && page_only => app.watch_steam_starting(ui, None),
                     Ok(outcome) if steam_starting => {

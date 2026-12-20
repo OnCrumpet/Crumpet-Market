@@ -574,7 +574,11 @@ fn arch_news_about_a_package_in_the_update_is_shown_first() {
         Arc::new(
             crumpet_fetch_install::os::demo_host(&platform)
                 .command("checkupdates", 0, waiting)
-                .file("/var/log/pacman.log", "[2026-11-20T08:00:00+0000] [PACMAN] starting full system upgrade\n"),
+                .file(
+                    "/var/log/pacman.log",
+                    // (A full upgrade that went through: one that stopped does not count.)
+                    "[2026-11-20T08:00:00+0000] [PACMAN] starting full system upgrade\n[2026-11-20T08:00:09+0000] [ALPM] transaction started\n[2026-11-20T08:05:00+0000] [ALPM] transaction completed\n",
+                ),
         )
     };
     let seed = Some(r#"{"settings":{"welcomed":true}}"#);
@@ -618,7 +622,10 @@ fn arch_news_about_a_package_in_the_update_is_shown_first() {
     let host = Arc::new(
         crumpet_fetch_install::os::demo_host(&platform)
             .command("checkupdates", 0, "lantern-server 1.4-1 -> 2.0-1\n")
-            .file("/var/log/pacman.log", "[2026-12-02T08:00:00+0000] [PACMAN] starting full system upgrade\n"),
+            .file(
+                "/var/log/pacman.log",
+                "[2026-12-02T08:00:00+0000] [PACMAN] starting full system upgrade\n[2026-12-02T08:09:00+0000] [ALPM] transaction completed\n",
+            ),
     );
     let s = start_on("linux-x64-arch", Shell::Desktop, seed, Some(host.clone()));
     s.app.check_system(&s.ui, false);
@@ -669,4 +676,78 @@ fn updates_apt_keeps_back_are_said_not_hidden_behind_up_to_date() {
         s.store().set_page(4);
         assert!(s.has(&detail), "{shell:?}");
     }
+}
+
+/// postmarketOS and Alpine: the system's own packages are checked and updated through
+/// apk, on every layout. A Linux whose package manager Crumpet Market does not know
+/// never says "Up to date" in green over what it never looked at: it points to the
+/// system's own updater.
+#[test]
+fn postmarketos_updates_through_apk_and_an_unknown_linux_points_to_its_own_updater() {
+    let platform = Platform::preset("linux-x64-alpine").unwrap();
+    let said =
+        "Installed:                                Available:\nhtop-3.4.0-r0                           <  3.4.1-r1\n";
+    let machine = |apk: bool| {
+        let host = crumpet_fetch_install::os::demo_host(&platform)
+            .file("/etc/os-release", "NAME=\"postmarketOS\"\nID=postmarketos\nID_LIKE=alpine\n")
+            .program("flatpak")
+            .command("apk version -l <", 0, said);
+        if apk {
+            host.program("apk")
+        } else {
+            host
+        }
+    };
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = Arc::new(machine(true));
+        let s = start_on("linux-x64-alpine", shell, seed, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        assert_eq!(s.store().get_system_headline(), "1 update available", "{shell:?}");
+        s.app.update_system(&s.ui);
+        let ran = host.streamed.lock().unwrap().clone();
+        assert!(ran.iter().any(|line| line.ends_with("apk update && exec apk upgrade --no-interactive")), "{ran:?}");
+
+        let s = start_on("linux-x64-alpine", shell, seed, Some(Arc::new(machine(false))));
+        s.app.check_system(&s.ui, false);
+        assert_eq!(
+            (s.store().get_system_state(), s.store().get_system_headline().as_str()),
+            (0, "Use this system's own updater"),
+            "{shell:?}"
+        );
+        assert!(s.store().get_system_note().contains("does not know how to update this kind of Linux"));
+    }
+}
+
+/// Arch with a second kernel: while updates wait, the system's page says which kernel
+/// to choose in the start menu if the computer does not start, on every layout; with
+/// Limine's snapshots too where limine-snapper-sync puts them there.
+#[test]
+fn arch_names_the_second_kernel_to_start_from_while_updates_wait() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let machine = |snapshots: bool| {
+        let host = crumpet_fetch_install::os::demo_host(&platform)
+            .file("/usr/lib/modules/6.18.2-arch1-1/pkgbase", "linux\n")
+            .file("/usr/lib/modules/6.12.60-1-lts/pkgbase", "linux-lts\n");
+        if snapshots {
+            host.program("limine-snapper-sync")
+        } else {
+            host
+        }
+    };
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start_on("linux-x64-arch", shell, seed, Some(Arc::new(machine(false))));
+        s.app.check_system(&s.ui, false);
+        assert!(
+            s.store()
+                .get_system_detail()
+                .contains("If your computer doesn't start, choose linux-lts in the start menu."),
+            "{shell:?}: {}",
+            s.store().get_system_detail()
+        );
+    }
+    let s = start_on("linux-x64-arch", Shell::Desktop, seed, Some(Arc::new(machine(true))));
+    s.app.check_system(&s.ui, false);
+    assert!(s.store().get_system_detail().contains("choose linux-lts or a snapshot in the start menu."));
 }

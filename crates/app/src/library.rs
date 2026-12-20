@@ -701,7 +701,10 @@ impl App {
         // Arch or Debian this was not run.]
         let asked = app_id.clone();
         let system = self.real_device
-            && matches!(app_id.source, SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper);
+            && matches!(
+                app_id.source,
+                SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
+            );
         self.job(
             move |app| {
                 // One installed from a package file goes as it came: through the
@@ -1348,7 +1351,10 @@ impl App {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |since| since.as_secs() / 86_400);
         let system = |id: &AppId| {
-            matches!(id.source, SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper)
+            matches!(
+                id.source,
+                SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
+            )
         };
         let by_bilby: Vec<(String, String)> =
             state.library.iter().filter(|app| !app.adult).map(|app| (app.id.clone(), app.name.clone())).collect();

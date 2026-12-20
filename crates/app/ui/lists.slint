@@ -1682,11 +1682,13 @@ export component ResultRow inherits Rectangle {
                 opacity: CardLook.quiet(app) ? 0.6 : 1;
             }
         }
+        // (Never squeezed to nothing: in a phone turned on its side, 1440 by 720, the
+        // name and summary went, and only the "NAME" of how it was found was left.)
         VerticalLayout {
             alignment: center;
             spacing: 4px;
             horizontal-stretch: 1;
-            min-width: 0px;
+            min-width: 140px;
             Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; }
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
@@ -1723,6 +1725,7 @@ export component ResultRow inherits Rectangle {
             alignment: center;
             spacing: 6px;
             min-width: 110px;
+            horizontal-stretch: 0;
             HorizontalLayout {
                 alignment: end;
                 CornerPill { app: root.app; font-size: Theme.text-tiny; }

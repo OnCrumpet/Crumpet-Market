@@ -718,6 +718,18 @@ const OWN_NAMES: [&str; 2] = ["/Crumpet-Store", "/Crumpet-Market"]; // (not show
 /// would stop knowing its own listing: it would lose its own picture and its place
 /// among the installed apps, and its own update would not be held to its signed
 /// build record.
+/// Is the program running the copy Crumpet Market's Windows installer put in place
+/// (`%LOCALAPPDATA%\Programs\Crumpet Market`)? Its own update runs that installer
+/// again, silently; a copy anywhere else (one started from its download) has the
+/// installer opened for the person instead.
+pub(crate) fn installed_copy(program: Option<&std::path::Path>, local_app_data: Option<&std::path::Path>) -> bool {
+    let (Some(program), Some(local)) = (program, local_app_data) else { return false };
+    let folder = local.join("Programs").join("Crumpet Market"); // (not shown)
+    program
+        .parent()
+        .is_some_and(|parent| parent.to_string_lossy().to_lowercase() == folder.to_string_lossy().to_lowercase())
+}
+
 pub(crate) fn is_own(own: Option<&AppId>, id: &str) -> bool {
     let Some(own) = own.map(AppId::to_string) else { return false };
     match OWN_NAMES.iter().find_map(|name| own.strip_suffix(name)) {
@@ -736,6 +748,19 @@ pub(crate) fn sounds_offline(why: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn only_the_copy_windows_installer_put_in_place_updates_itself_silently() {
+        use std::path::Path;
+        let local = Path::new("C:/Users/lab/AppData/Local");
+        let installed = Path::new("C:/Users/lab/AppData/Local/Programs/Crumpet Market/crumpet-market.exe");
+        assert!(super::installed_copy(Some(installed), Some(local)));
+        let shouted = Path::new("C:/Users/lab/AppData/Local/Programs/CRUMPET MARKET/crumpet-market.exe");
+        assert!(super::installed_copy(Some(shouted), Some(local)), "Windows' names ignore case");
+        let downloaded = Path::new("C:/Users/lab/Downloads/crumpet-market-v0.10.1-x86_64-windows.exe");
+        assert!(!super::installed_copy(Some(downloaded), Some(local)), "one run from its download is left alone");
+        assert!(!super::installed_copy(None, Some(local)) && !super::installed_copy(Some(installed), None));
+    }
     /// A newer copy that ends at once with an error did not take over, and that is
     /// remembered; one that ends well, or is still running a moment later, did.
     #[cfg(unix)]

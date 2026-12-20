@@ -105,6 +105,7 @@ impl App {
             SourceKind::Apt,
             SourceKind::Dnf,
             SourceKind::Zypper,
+            SourceKind::Apk,
             SourceKind::GitHub,
         ]
         .iter()

@@ -821,6 +821,7 @@ impl App {
                 | SourceKind::Apt
                 | SourceKind::Dnf
                 | SourceKind::Zypper
+                | SourceKind::Apk
                 | SourceKind::Web
                 | SourceKind::Snap
                 | SourceKind::Winget
@@ -1592,6 +1593,7 @@ impl App {
                                     | SourceKind::Apt
                                     | SourceKind::Dnf
                                     | SourceKind::Zypper
+                                    | SourceKind::Apk
                                     | SourceKind::Homebrew
                             )
                     };
@@ -1823,7 +1825,12 @@ impl App {
 /// no kind of thing).
 fn described(kind: SourceKind) -> u8 {
     match kind {
-        SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Aur => 2,
+        SourceKind::Pacman
+        | SourceKind::Apt
+        | SourceKind::Dnf
+        | SourceKind::Zypper
+        | SourceKind::Apk
+        | SourceKind::Aur => 2,
         SourceKind::GitHub | SourceKind::GitLab | SourceKind::Codeberg | SourceKind::Winget | SourceKind::Homebrew => 1,
         _ => 0,
     }

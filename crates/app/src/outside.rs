@@ -49,6 +49,7 @@ impl App {
             SourceKind::Apt => Manager::Apt,
             SourceKind::Dnf => Manager::Dnf,
             SourceKind::Zypper => Manager::Zypper,
+            SourceKind::Apk => Manager::Apk,
             _ => return None,
         };
         let check = self.system_check.lock().unwrap();
