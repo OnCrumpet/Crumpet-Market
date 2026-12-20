@@ -80,7 +80,10 @@ impl App {
                         apps.push((id, name));
                     }
                 }
-                let packages = catalog.installed_packages().iter().map(|name| plain(name)).collect();
+                // (By name, only what the system installed as an app, with an entry in
+                // the app menu: a GitHub project called linux-cachyos-lts was marked
+                // installed because the kernel package of that name is, C09.)
+                let packages = catalog.installed_programs().iter().map(|(id, _, _)| plain(&id.key)).collect();
                 // What came from the AUR, and which of it the AUR has a newer version
                 // of. Every one of them belongs in the Library, also a tool with no
                 // entry in the app menu: it is there to be updated and removed.
@@ -738,6 +741,8 @@ impl App {
                     app.updates.lock().unwrap().remove(gone);
                     if store.get_app().id == gone.as_str() {
                         store.set_in_library(false);
+                        // ("Installed." stayed under Steam's page after it went, C notes.)
+                        store.set_install_message(SharedString::new());
                     }
                 }
                 match result {
@@ -2215,6 +2220,7 @@ impl App {
             // last install went is no longer what the page is about.
             store.set_in_library(false);
             store.set_install_log(SharedString::new());
+            store.set_install_message(SharedString::new());
         }
         // (And the log of the install that is now undone: kept, it kept the page's
         // Manage tab there with nothing in it but that.)

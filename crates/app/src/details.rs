@@ -858,7 +858,12 @@ impl App {
         // installs here, nothing installed): put after the sources that have, and
         // never the one a page opens on when another has it.
         let shown_id = details.summary.id.to_string().to_lowercase();
+        // (Not one that a source set up with one button would give, Flathub without
+        // Flatpak: it still comes before a Windows build run through Proton, which
+        // otherwise was Best here on Arch, A19.)
+        let fixable = details.unavailable_reason.as_deref().and_then(crumpet_fetch::compat::fix_for).is_some();
         let nothing = details.release.as_ref().is_none_or(|release| release.options.is_empty())
+            && !fixable
             && store.get_installed_version().is_empty()
             && self.state().installed(&details.summary.id.to_string()).is_none();
         match nothing {

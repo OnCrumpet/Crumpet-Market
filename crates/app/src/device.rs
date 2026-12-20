@@ -639,6 +639,7 @@ impl App {
         if matches!(store.get_system_state(), 1 | 4) {
             return;
         }
+        let before = store.get_system_rollback().to_string();
         store.set_system_progress(0.0);
         store.set_system_step(l("Going back to the previous system…"));
         self.show_system(ui, 4, "");
@@ -662,7 +663,16 @@ impl App {
                 app.refresh(ui);
                 app.refresh_settings(ui);
                 match result {
-                    Ok(()) => app.ask_restart_for_updates(ui),
+                    // (Said as going back, not as updates installed, K08.)
+                    Ok(()) => {
+                        app.ask(ui, 1, "Restart to go back", "", Guarded::Restart);
+                        let store = ui.global::<Store>();
+                        let text =
+                            i18n::tr("The system starts {} again from the next restart.").replacen("{}", &before, 1);
+                        store.set_gate_text(text.into());
+                        store.set_gate_no(l("Restart later"));
+                        store.set_gate_yes(l("Restart now"));
+                    }
                     Err(e) => {
                         let told = e.told("");
                         app.toast(ui, &told.summary, true);

@@ -753,6 +753,7 @@
  "Restart this TV to finish updating.": "アップデートを完了するには、このテレビを再起動してください。",
  "Restart this device to finish: something that was updated is still running in its old version.": "完了するにはこのデバイスを再起動してください。アップデートされたものの一部が、まだ古いバージョンのまま動いています。",
  "Restart to finish updating": "再起動してアップデートを完了",
+ "Restart to go back": "再起動して前に戻す",
  "Restarting into the new Crumpet Market…": "新しい Crumpet Market で再起動中…",
  "Restarting…": "再起動中…",
  "Results": "結果",

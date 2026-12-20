@@ -1096,7 +1096,8 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
         assert_eq!(s.store().get_gate_title(), "Go back to the previous system?");
         s.store().invoke_gate_answer(true);
         assert_eq!(host.streamed.lock().unwrap()[0], "rpm-ostree rollback", "{shell:?}");
-        assert_eq!(s.store().get_gate_title(), "Restart to finish updating", "{shell:?}: a restart is offered");
+        assert_eq!(s.store().get_gate_title(), "Restart to go back", "{shell:?}: a restart is offered, as going back");
+        assert_eq!(s.store().get_gate_text(), "The system starts 45.20261201.0 again from the next restart.");
         assert_eq!(s.store().get_system_rollback(), "", "{shell:?}: nothing more to go back to");
     }
 }
