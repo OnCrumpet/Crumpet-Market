@@ -86,7 +86,13 @@ impl App {
         self.job(
             move |app| {
                 let own = app.dirs.config.join("run-recipes");
-                Ok((runrecipe::offers(app.catalog().http().as_ref(), &own, &name, &url), app.recipe_system()))
+                // (The shared list's recipes that last worked are kept beside the cache: one
+                // the list now holds in a form this copy cannot read is taken from there.)
+                let kept = app.dirs.cache.join("run-recipes-kept.json");
+                Ok((
+                    runrecipe::offers_kept(app.catalog().http().as_ref(), &own, Some(&kept), &name, &url),
+                    app.recipe_system(),
+                ))
             },
             move |app, ui, found: crumpet_fetch::Result<(Vec<Offer>, String)>| {
                 let store = ui.global::<Store>();
@@ -163,7 +169,8 @@ impl App {
                     return Ok(false);
                 }
                 let own = app.dirs.config.join("run-recipes");
-                let offers = runrecipe::offers(app.catalog().http().as_ref(), &own, &name, &url);
+                let kept = app.dirs.cache.join("run-recipes-kept.json");
+                let offers = runrecipe::offers_kept(app.catalog().http().as_ref(), &own, Some(&kept), &name, &url);
                 let recipe = offers.iter().find(|offer| offer.recipe.id == id).map(|offer| &offer.recipe);
                 winrun::set_recipe(&folder, recipe)?;
                 // Is there something only an install puts in?
