@@ -10,9 +10,14 @@
 //! CachyOS: at every start while the disk stayed full). Crumpet Market then starts
 //! itself again, once, with Mesa's cache on disk turned off, and says why; the update
 //! it was watching is seen to be going on as at any start.
+//!
+//! Mesa also writes that cache from its own worker threads, which block every signal:
+//! a fault there ends the program before any handler can run (retest 4, Arch: in the
+//! middle of an update, with no word). So Mesa's cache on disk is off from the start,
+//! unless the person set it themselves. It costs only a little time when the window
+//! first draws: the few shaders are made again at each start.
 //! [Written to POSIX's own rules for what a signal handler may call. Run on CachyOS
-//! with a full disk: without the cache it starts and draws; the restart itself only
-//! through a build with this change.]
+//! with a full disk: without the cache it starts and draws, and the restart works.]
 
 use std::ffi::CString;
 use std::sync::OnceLock;
@@ -39,6 +44,13 @@ pub const MARK: &str = "CRUMPET_STARTED_AGAIN"; // (not shown)
 /// Watch for it. A second one after starting again ends it with a line on the
 /// terminal: a file that is still short would only end it again.
 pub fn guard() {
+    // Before any thread is started (it is the first thing main does), so the
+    // environment is changed while nothing else can read it.
+    for key in ["MESA_SHADER_CACHE_DISABLE", "MESA_GLSL_CACHE_DISABLE"] {
+        if std::env::var_os(key).is_none() {
+            std::env::set_var(key, "true");
+        }
+    }
     // execve from the handler keeps the signal mask, in which SIGBUS is blocked while
     // its handler runs: a second one in the new program then ended it with no word,
     // the kernel's default for a fault that is blocked. Unblocked first, every time.
