@@ -648,6 +648,10 @@ impl App {
             move |app, ui, (result, log, check)| {
                 app.repairing.store(false, std::sync::atomic::Ordering::SeqCst);
                 let still = check.repair.is_some();
+                // Kernels still missing: the computer may not start, said over what
+                // stopped the repair too, as the log's panel covers the page that says it
+                // (retest 4, Arch: Repair refused on a full disk said only "The disk is full").
+                let unsafe_start = check.repair == Some(crumpet_fetch_install::os::Repair::ArchKernels);
                 *app.system_check.lock().unwrap() = Some(check);
                 app.show_system(ui, 0, if log.is_empty() { " " } else { &log });
                 app.refresh(ui);
@@ -665,6 +669,12 @@ impl App {
                         let told = e.told("");
                         app.toast(ui, &told.summary, true);
                         app.show_update_failed(ui, &told);
+                        let why = crumpet_fetch_install::os::Repair::ArchKernels.why();
+                        if unsafe_start && !told.summary.starts_with("Your computer may not start") {
+                            let store = ui.global::<Store>();
+                            let said = format!("{} {}", l(why), store.get_system_log_error());
+                            store.set_system_log_error(said.into());
+                        }
                     }
                 }
                 app.offer_to_finish(ui);

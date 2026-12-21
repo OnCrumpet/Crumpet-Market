@@ -424,6 +424,42 @@ fn what_a_cut_off_update_left_is_said_and_repaired() {
     }
 }
 
+/// Arch with a kernel's files missing, and Repair refused on a full disk: what stopped
+/// it is said with the warning that the computer may not start, as the log's panel
+/// covers the page that says so (retest 4, Arch: it said only "The disk is full").
+#[test]
+fn a_repair_refused_with_the_kernel_missing_still_says_the_computer_may_not_start() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let machine = || {
+        let mut host = crumpet_fetch_install::os::demo_host(&platform)
+            .file("/usr/lib/modules/6.18.2-arch1-1/pkgbase", "linux\n")
+            .file(
+                "/etc/mkinitcpio.d/linux.preset",
+                "ALL_kver=\"/boot/vmlinuz-linux\"\ndefault_image=\"/boot/initramfs-linux.img\"\n",
+            )
+            .file("/boot/initramfs-linux.img", "x");
+        host.install_code = 75; // (Fetch's ROOM_DROPPED: stopped before anything on a full disk.)
+        host
+    };
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = Arc::new(machine());
+        let s = start_on("linux-x64-arch", shell, seed, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        assert!(s.store().get_system_detail().starts_with("Your computer may not start"), "{shell:?}");
+        s.store().set_page(4);
+        match shell {
+            Shell::Tv => s.press(Key::Return),
+            _ => s.click("Repair"),
+        }
+        assert_eq!(host.streamed.lock().unwrap().len(), 1, "{shell:?}");
+        let said = s.store().get_system_log_error().to_string();
+        assert!(said.starts_with("Your computer may not start"), "{shell:?}: {said}");
+        assert!(said.contains("The disk is full. Free some room, then Repair."), "{shell:?}: {said}");
+        assert_eq!(said.matches("may not start").count(), 1, "said once: {said}");
+    }
+}
+
 /// A whole-image system that came back from its restart on the old image: another
 /// restart is not asked for, what happened is said, and nothing is tried again by
 /// itself.
