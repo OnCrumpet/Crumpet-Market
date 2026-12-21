@@ -7,6 +7,470 @@ may change how something works.
 
 ## Unreleased
 
+## 0.10.2 (2026-12-21)
+
+- When a full disk cuts a system update while a kernel is being written, the page
+  says your computer may not start, also on CachyOS, where it cannot look inside
+  /boot, and says it again when Repair has to wait for room. Repair also puts back a
+  kernel whose modules the full disk left unindexed. After Repair, a restart is asked
+  for when the kernel you are running was replaced.
+- A disk that fills during a system update no longer closes Crumpet Market without a
+  word: the graphics driver's cache on disk, which it wrote into, is left off for
+  Crumpet Market itself (the games and apps it opens keep theirs).
+- On Android, when allowing Crumpet Market to install apps is needed while you are
+  elsewhere, the setting opens once you are back (it opened behind, and the page
+  waited for good).
+- On Android TV and Google TV, Crumpet Market opens in the TV layout by itself, the
+  TV's home screen shows its banner, its quiet sounds play, and only its own keyboard
+  comes up for the remote (Android's took the letters). In the other layouts the
+  D-pad's arrows move between buttons, as Tab does.
+- On Android, an installed app has Open, and Uninstall asks Android, which asks you:
+  the app leaves the library only once Android has removed it, and one removed in
+  Android's settings leaves it too.
+- On Android, a download goes on when you leave Crumpet Market, with a notification
+  while it lasts. When Android asks about an install while you are elsewhere, a
+  notification asks, and the question comes up again when you are back; the page
+  says what it is waiting for, and Cancel works there. Allowing Crumpet Market to
+  install apps carries the install on, with no second download.
+- On a TV, a search puts the TV's own build of an app first. A device without
+  Google Play is no longer offered Google Play's apps, and a GitHub app on Android
+  is no longer called a desktop app or said to run without a sandbox.
+- On Arch and CachyOS, "Restart now" is never offered while a kernel's files are
+  missing, and a healthy system is no longer told that an earlier update did not
+  finish (packages with no files of their own, such as `base`, looked like a cut).
+- Repair puts back a kernel a full disk or a power cut broke: an empty start-up image
+  or preset, a kernel whose files went with its record, or a record pacman cannot read
+  any more, which left Repair stuck. GRUB's menu is only written once every kernel has
+  its start-up image, and the kernel that still works is not touched in the same step.
+- After "Keep a second kernel", the kernel you had stays the one GRUB starts first.
+  The advice on which kernel to choose names one that starts, never the one running.
+  When the disk fills part way through an update, it no longer says nothing was
+  changed, and snapper's snapshots are named as what may be holding the room.
+  "Update all" waits until the system is repaired. If a full disk cuts short a file
+  Crumpet Market is reading, it starts again and says why, instead of vanishing.
+- A software source that stops every system update now has its "Switch it off"
+  button: in the update's dialog, on the system's card and on a TV's row. Check again
+  names that source instead of saying, over and over, that the list of updates has
+  not been fetched yet, and that line is no longer shown beside updates that were
+  found.
+- On postmarketOS and Alpine, apps from the system's own repositories can be
+  installed; their source is called apk, and their manuals and translations are no
+  longer listed as apps. On Bazzite, a package added live can be uninstalled straight
+  away. The system's page shows how much room is left as of the last check, and on
+  Arch, which kernel the computer was started from after the usual one failed.
+- On an Arch with multilib switched off, as a fresh one has it, Steam and other apps
+  that need 32-bit libraries are shown from multilib with "Turn on multilib" as the
+  main button, and Steam's page no longer leads with a Windows build. Turning it on
+  edits only multilib's own two lines in pacman.conf (the file as it was is kept
+  beside it), with one password; Settings › Sources offers it too, on the desk, the
+  phone and the TV.
+- Uninstalling a Flatpak also removes the runtimes no other app uses any more, which
+  stayed behind (1.7 to 2.5 GB each time).
+- On CachyOS and Arch, Crumpet Market no longer says the kernel's files are missing
+  when it only cannot look inside /boot (CachyOS keeps it for the administrator), and
+  it knows where Limine, GRUB, systemd-boot and unified images keep their kernels. The
+  update and Repair check them themselves, as the administrator.
+- A system update installs each kernel by itself, after everything else, and checks
+  it before the next: a power cut or a full disk can no longer take away every kernel
+  at once. The page names the second kernel to choose in the start menu if the
+  computer doesn't start, and "Keep a second kernel" puts it in GRUB's menu.
+- Repair does nothing on a nearly full disk and says so, rebuilds start-up images with
+  the system's own tool (Limine's on CachyOS), leaves a healthy kernel alone, mends
+  package records a cut emptied, and no longer reports success after pacman failed.
+- Removing a second kernel takes its headers and modules with it.
+- The Library says "Your apps are up to date" where the system has updates of its own.
+- Installing Steam on an Arch without an NVIDIA card no longer brings NVIDIA's driver:
+  the one that fits the device is named for each kind of driver pacman would pick.
+- A project on GitHub is no longer marked installed only because a system package of
+  the same name is (the CachyOS kernel); only apps the system installed count.
+- An app that Flathub has, where Flatpak can be set up with one button, no longer
+  loses Best here to a Windows build run through Proton.
+- A page no longer says "Installed." after its app was removed.
+- Going back to the previous system image asks "Restart to go back", not "Updates
+  installed".
+- On postmarketOS and Alpine, the system's own packages (apk) are offered beside
+  Flathub, installed and removed with the system's password prompt, and the system's
+  updates are checked and installed through apk. Where apk has not fetched its lists
+  yet, the system says so, and Check again fetches them.
+- A Linux whose package manager Crumpet Market does not know no longer says "Up to
+  date" in green: it points to that system's own updater.
+- The AppImage started on a musl system (Alpine, postmarketOS) now says which file
+  to use instead of failing with "not found".
+- On Windows, Crumpet Market now comes with an installer
+  (`crumpet-market-…-x86_64-windows.exe`). It installs for you alone, with no
+  administrator's password, into your own Programs folder, with a Start menu entry,
+  and the Visual C++ runtime beside it, so it starts on Windows 10 and Server, which
+  have none of their own. It is in Windows' list of apps to uninstall; uninstalling
+  keeps your settings and library unless you tick that they should go too.
+- If you ran an earlier Crumpet Market straight from the downloaded file, updating it
+  runs this installer: the installed copy, in the Start menu, is the one to keep. The
+  old file stays where you saved it, and you can delete it.
+- The .zip of the program, with the same runtime beside it, is still there for anyone
+  who wants it without installing.
+- While Repair puts right what a cut-off update left, the system's page says
+  "Repairing…", not "Installing updates…".
+- A password refused at the system's prompt is said as that, not as "wasn't given".
+- A system update on Debian or Ubuntu that fails clears what apt downloaded for it, which a full disk needs back.
+- On Windows without winget, or with one too old to use (Windows 10's own), winget's
+  apps are no longer offered as if it worked, and Settings › Sources offers to set it
+  up: it opens App Installer's page in the Microsoft Store.
+- On Windows Server, which has no Microsoft Store, the Store is no longer listed as a
+  source or as Best here.
+- On Windows, an app installed through winget stays in the Library (it was forgotten,
+  its page offering Install again), and its Uninstall has winget take it off.
+- An app installed from a Windows Installer file (.msi) is uninstalled by Windows
+  Installer when it is removed; where that cannot be done, Crumpet Market says it
+  is still installed instead of "removed".
+- The AppImage starts on desktops without the X11 keyboard library (Debian's and
+  Arch's XFCE): it carries its own copy, used only where the system has none.
+- Updates apt keeps back (held on purpose, or Ubuntu bringing them out in stages)
+  are named on the system's page, which says "Up to date, with updates held back"
+  instead of a plain "Up to date".
+- The Library's "Check for updates" looks for the system's updates as well, and says
+  "Your apps are up to date" of the apps alone.
+- On Arch without pacman-contrib, updates are still found: fresh package lists are
+  fetched into a copy of pacman's database, as `checkupdates` does, and where that
+  cannot be done Crumpet Market says the check couldn't run instead of "Up to date".
+- On Arch and CachyOS, installing something that needs a graphics driver (Steam asks
+  for a Vulkan driver) brings the one that fits the computer's graphics, by the rules
+  CachyOS's chwd follows, instead of whichever pacman lists first. That was mesa-git
+  on CachyOS, which stopped Steam installing, and NVIDIA's driver on a computer
+  without an NVIDIA card.
+- On Arch and CachyOS, before a system update, Crumpet Market reads Arch's news (and
+  CachyOS's): an item published since the last update that names a package in this
+  one is shown first, with "Read it" and "Update anyway".
+- On Arch, settings files an update left to merge by hand (`.pacnew`) are named on
+  the system's page, with how to compare them.
+- A system's packaging of the same version is no longer called a "newer version"
+  (multilib's Steam 1.0.0.87-3 beside Flathub's 1.0.0.87).
+- Open starts a package's own app, not another of its menu entries (Octopi, not its
+  Cache Cleaner).
+- A repository's `-bin` package is joined to the app it packages (CachyOS's
+  brave-bin to Brave).
+- On Linux, searching for one launcher no longer lists the others' Windows builds
+  through Proton ahead of it.
+- An AUR package's page shows the command Crumpet Market really runs (the build
+  script and makepkg), not "paru -S", which it does not use.
+- On Arch and CachyOS with a single kernel, Settings › Updates offers a second one to
+  start from (linux-lts, or linux-cachyos-lts on CachyOS) if an update ever stops the
+  usual one from starting. It opens that kernel's page; nothing is installed unasked.
+- On Arch, uninstalling a package also takes what came along for it and nothing else
+  needs (`pacman -Rns`), never what the person installed themselves. Before an
+  install, its button says the size of everything that comes down, and its steps how
+  many other packages it brings.
+- On Linux without Flatpak (a plain Arch), Flathub's apps are still found, and their
+  pages offer to set Flatpak up, instead of "Flathub is not available".
+- On Fedora Kinoite, Silverblue and Bazzite, the room check before an update
+  measures the disk the new image is written to, not the read-only image itself, so
+  Update system is no longer refused there for want of room.
+- A system that follows a container image (Bazzite, Bluefin) finds a newer image by
+  its published digest where rpm-ostree's own check says there is none.
+- On Fedora, a cut-off update that left packages recorded twice is noticed, and
+  Repair removes the old copies.
+- On Fedora, a newer kernel installed beside the running one asks for a restart.
+- On a system that is one image, Settings › Updates offers to go back to the image
+  before this one (asked first; it starts from the next restart).
+- On a system that is one image (Bazzite), Uninstall is offered only for packages
+  layered onto it, not for those that are part of the image.
+- Settings no longer names Firefox as the system's browser where the system's list
+  names it but it is not installed (Bazzite).
+- A game controller's D-pad and stick move between controls in the desk and phone
+  layouts too (as Tab does), not only on the TV.
+- An older system image waiting for the restart (gone back to, or put there by hand)
+  is said as "Restart to go back", not as updates installed.
+- Bazzite's version no longer carries the name of the Fedora desktop it is built on.
+- An app's page opens on the copy that is installed, also when the system installed
+  it (pacman's Firefox, where the card was Flathub's).
+- A package from a repository its system's makers do not run (Chaotic-AUR, say) says
+  so on its page, "Not reviewed", with who builds it, and ranks like a maker's own
+  source. Arch's multilib on CachyOS says "Reviewed by Arch Linux".
+- A system update that stops says why in plain words, where it was "stopped with an
+  error (code 1)": a full disk as pacman and dnf report it, the network as dnf and
+  pacman report it, two packages in conflict (nothing changed), or else the tool's
+  own last error line.
+- Opened while another updater is at work (begun earlier, or the system's own),
+  Crumpet Market says the system is being updated instead of "Checking for updates…"
+  until it ends; and the files a system update writes stay readable, so the next
+  check no longer fails where the system's umask is strict.
+- On Windows, the .zip carries the Visual C++ runtime beside the program, so it
+  starts on Windows 10 and Windows Server without the runtime installed first.
+- On Windows, "Get from the Microsoft Store" opens the app's page in the Store, not
+  the Documents folder.
+- The device card names Windows 10, Windows 11 or Windows Server and its release,
+  and on Windows 10 says that it no longer gets security updates.
+- With no internet, a winget install says so instead of "it gave no reason", and a
+  search says "No internet connection." instead of "GitHub search failed".
+- A game handed to Steam that Steam has not begun after a while says Steam is waiting
+  in its own window (its sign-in or its question), instead of waiting without end.
+- A Linux phone (postmarketOS, say) is called "This phone" on its device card.
+- A check for updates made with no internet no longer says "Last checked just now".
+- The clear-search button, the marks in an app's security details and the arrows on
+  folded sections use characters every system font has, so Windows 10 no longer shows
+  empty boxes for them.
+- On Arch and CachyOS, a system update downloads everything first and measures the
+  room on the disk again before it replaces anything. If the disk filled up meanwhile,
+  it stops there with "Free some room to finish updating", and what was downloaded is
+  kept for the next try.
+- On Arch and CachyOS, a kernel whose files are missing from where the computer starts
+  it (an update cut off after taking them away) is noticed at once, said as "Your
+  computer may not start", and put back by Repair, which installs the kernel again and
+  builds its start-up image. An update that stopped partway says so and is finished by
+  Repair, which also installs again whatever lost its files. "System updated" is never
+  said over either.
+- A system update holds off suspend and shutdown while it runs.
+- An update that was cut off (a power cut, a full disk) is noticed on every Debian,
+  Ubuntu and Mint, also where sudo is installed, and Repair is offered wherever it
+  stands in the way, installing apps included. Repair also mends a power cut while a
+  kernel or a library was being unpacked: it takes one password, carries on through
+  every step when one fails, and goes round again until dpkg and apt both find the
+  system sound.
+- "Update system" works on Debian and Ubuntu with their unattended-upgrades service
+  running: it is waited for only while it is really updating.
+- An update that leaves packages half-installed says so ("4 updates were left
+  half-installed"), with what stopped it, and never "System updated".
+- A software source that cannot be read is named by its address and the file it is
+  in, with a button that switches off that one entry and nothing else.
+- An update stopped by a file two packages both have says which file and which
+  package.
+- On Mint, where a source's list was never fetched, the system is no longer said to
+  be up to date.
+- An update started outside a desktop session goes ahead even where the system
+  refuses to hold off sleep and shutdown for it, and its log says so.
+- The sidebar no longer shows the last run's final line when the next one starts.
+- On Linux Mint, packages its Update Manager is told to ignore are held back and left
+  out of a system update, as Mint's own updater does.
+- Uninstalling never takes off what the computer needs to start: the kernel it runs
+  on, its only kernel, its init, its boot loader or what builds its start-up image,
+  on Arch, Debian, Ubuntu, Mint and Fedora. It says why instead.
+- Where an app comes from several places, the system's own repositories lead, then
+  Flathub, then the maker's own package, then the AUR; on a system that is one image,
+  Flathub leads.
+- The sounds of moving about are off on a desktop and a phone until you switch them
+  on, and on (quietly) on a TV, as they were meant to be; a choice you made is kept.
+- Offline, winget is said to be unreachable ("No internet connection."), not to have
+  no such package, and checking for updates says it couldn't, not that everything is
+  up to date.
+- winget saying an app is installed already counts as installed, and Windows'
+  permission refused is said as that.
+- "See the log" opens the log, not only the link to it.
+- On a fresh Fedora, the apps of its own repositories are found: dnf is asked as you,
+  and keeps its lists in your own cache, where they were looked for only in the
+  system's (empty until dnf has run, and root's alone after).
+- On a Fedora that ships Flathub turned off, Flathub's apps are not offered as if
+  they could be installed, and Settings › Sources has "Turn on Flathub for more
+  apps." with a button. On desktop, phone and TV.
+- Uninstalling a package on Fedora uses dnf, which takes away with it what nothing
+  else needs once it is gone; it is first asked what would go, and nothing that
+  other software needs is taken.
+- Apps from a source that is set up but turned off are still found, each with the way
+  to turn it on as its button: on a Fedora with Flathub off, a Flathub app's page has
+  "Turn on Flathub", and Settings offers it too.
+- On such a Fedora, an app Fedora's own Flatpak remote has too is installed from there
+  ("Fedora Flatpaks"), with nothing to turn on.
+- A game handed to Steam to install shows how far Steam has got, in the Activity
+  list, the corner and on its page, and joins your apps once Steam has it all,
+  without a restart. A game Steam has only begun is no longer shown as installed.
+- Uninstalling a Steam game asks Steam to, also for one in your library, and once
+  Steam has taken it off the page says so.
+- A paid Steam game's page says to sign in to Steam in Settings to see what you own,
+  where Steam is on the device and Crumpet Market is not signed in to it.
+- "See it in Steam" opens the game's page in Steam and no longer adds a row to the
+  Activity list as if something were being installed.
+- A Steam game installed but never played no longer says "Last played today".
+- A game taken off in Steam itself is no longer marked installed beside its other
+  sources when its page is opened.
+- A page opened from the Library after a restart has all the sources a search had
+  found it at before, not only the one it was installed from.
+- The Steam sign-in window is tall enough to show Steam's QR code, where the screen
+  has room.
+- A build made for trying says which build it is beside its version.
+- On a TV, the install corner is drawn over the page, not hidden under its rows.
+- On a TV, the Library opens on its first app, so that one OK never starts a system
+  update.
+- This device's storage is that of the disk the home folder is on: on a system that
+  is one image (Kinoite, Bazzite) it said "765 MB free of 766 MB" of its read-only
+  root.
+- An install that fails because the device is offline says "No internet connection.",
+  with the tool's own words behind More info.
+- A long name on a TV's card, shown whole where nothing moves, takes at most two lines
+  and no longer pushes the card's last line over its edge.
+- A maker's package that sets up its maker's own software source is asked about
+  ("Add dl.google.com as a software source?") also where its recipe does not say so,
+  and the file already downloaded is installed after a yes, not fetched again. A
+  source on anybody else's site is still refused.
+- A snap with classic confinement (Obsidian, VS Code) installs: it is installed with
+  `--classic`, and its page says first that it runs outside the snap sandbox.
+- A card in a search or on the home page leads with the source its page calls Best
+  here: Ubuntu's own RetroArch rather than winget's, and the copy that is installed
+  (Firefox from the snap) rather than another source of it.
+- Removing a web app says it is removed from your apps, on a desktop and a phone
+  too, no longer "this TV's app list"; and before it is removed, what removing it
+  does, no longer that the system's software manager uninstalls it.
+- A copy that costs money is never Best here where another source gives the same app
+  away: LibreOffice and Krita, which the Microsoft Store sells, lead with winget's
+  free copies. One already installed or bought still comes first.
+- An AppImage that needs FUSE says so in one line on its page, with the version and
+  the password behind More info; one that is unpacked to run without FUSE says so
+  among the steps of installing it, not as a warning. On a read-only system the page
+  has Restart now once FUSE is added, and the question to restart names the app.
+- An AppImage that closes at once for want of FUSE says "Install FUSE to run …" with
+  a button to do it. A system update that does not fit on the disk, and an Android
+  install with no room, say "Free some room …" with a button to see what takes room.
+- A program's page is no longer joined to a game at Steam or GOG that has the same
+  name. Audacity's page had a game's cover, tags and Steam tab. Steam's own copies of
+  programs, such as Blender, are still one page with the others.
+- On Linux without Flatpak, Settings > Sources offers Set up Flatpak: it is installed
+  from the system's own packages, Flathub is added, and Flathub's apps are searched
+  from then on. On Ubuntu, snapd is offered the same way for the Snap Store. An app
+  that comes only as a Flatpak has Set up Flatpak as its button. On desktop, phone
+  and TV.
+- On Android, Settings > Sources lists Android app repositories in F-Droid's format,
+  each with who runs it and a switch: IzzyOnDroid is on from the start, and the
+  projects' own (Guardian Project, microG, Bitwarden, Briar, KDE, NewPipe and more)
+  can be switched on. Another is added by pasting the link from its own page: before
+  it is added, Crumpet Market says how many apps it has, that they are not checked by
+  Crumpet Market, and the key its list is signed with. One added can be removed.
+  On a TV the same rows are reached with the remote.
+  Only those in use are listed until More repositories is pressed.
+- On a desktop, a game with wide art (from Steam or GOG) is shown as its art, as on a
+  TV: the picture fills the card, and a dark strip under it gives its name, where it
+  is from, its rating and its price. Apps' cards stay as they were.
+- Apps from their makers' websites are marked in a plum colour: the green of before was
+  so near F-Droid's that the two could be taken for each other on Android.
+- What is being installed stays in view after leaving its page: a small card in the
+  corner of every page on a phone and a TV (on a TV, one press right of This TV), with
+  its progress, one press from its page. An install that failed while its page was
+  not open stays there too, and in the desk's sidebar, until that page is opened.
+- A button that waits for a second press shows how long it still waits, with a line
+  under it that empties; on a TV the rows that ask for OK again do the same.
+- A `.deb`, `.rpm` or pacman package from a maker's website or a release is installed
+  by the system's own package manager, through the password prompt (on a TV, the one
+  on screen), instead of being handed to a desktop that may have nothing to open it
+  with. It is said to be installed only once the package manager lists it. It opens
+  from its menu entry and is uninstalled by the package manager; on apt its system
+  settings go with it, which Uninstall says beforehand.
+- Before the password is asked for, the package is checked: one made for another
+  processor, one whose install would take other software away, and on openSUSE one
+  whose signature can't be checked are not installed, each with one line that says so.
+- A maker's package that sets up the maker's own software source (Chrome's adds
+  Google's) asks first, and its Safety card says it updates with the system from
+  there. One that would set up a source its page didn't name is not installed, and a
+  source left behind after uninstalling is said.
+- On Linux without Flathub, Google Chrome is Google's own package, not the Windows
+  build. On Debian and Ubuntu it is checked against the checksum in Google's own
+  package index.
+- On a phone, Settings' Sources section fits the screen: the kind of app to prefer and
+  the torrent client are rows that slide, where before they pushed every card of the
+  section past the right edge.
+- A button that needs a second press says so: "Press again to uninstall", "Press
+  again to sign out", where it said "Really uninstall?".
+- On an app installed from a package that set up its maker's own software source,
+  its Manage tab says it updates with the system, from that source, in place of a
+  choice that had nothing to do with it.
+- An app from a maker's website shows its own picture from its recipe, not the
+  maker's company logo from the site's front page (Chrome showed Google's "G").
+- Where an app can come from several sources, each source's tab offers only what
+  that source can do. On the tab of a source it is not installed from, the button
+  says Install and the line beside it says where it is installed from ("Installed
+  from Flathub"); it no longer says Open for the other source's copy.
+- A page opened for one source by name (`--open pacman:steam`, or a result under
+  one source's filter) opens on that source, not on whichever is installed.
+- An install that fails after you have left the app's page for Home or the
+  Library is now said, with "Show": nothing was said at all, because the page you
+  had left still counted as open.
+- "Essentials", the first row of Home and its chip, is in your language: it was
+  in English in every one.
+- An install that did not work says so in one short line by its button, with
+  "More info" for the reason and "See the log" for everything the installer said,
+  where it used to be one long sentence cut off beside the button. Where one
+  press would put it right, that is the button: "Update system" when the system's
+  own updates have to go in first, "Install Steam" when a game needs it. On a TV
+  the main button becomes that, and the reason is on the Safety card.
+- A system that has nothing to ask for your password with says so ("This system
+  can't ask for your password yet."), and no longer that the prompt was closed.
+- An install that fails while its page is not open (during "Update all", or
+  after you have gone elsewhere) is said in one short message with "Show", which
+  opens the app's page; the page then says why and offers the way on. The message
+  used to carry the whole error after the app's name, cut off, for seven seconds.
+- What something needs first is said as the thing to do, with a button for it
+  where Crumpet Market can do it: "Sign in to GOG to install this game.", "Free
+  some room before updating." with "See what takes room", "Plug this device in
+  before updating.", "Install the game first." for extra content. The figures
+  (how full the battery is, how much room is wanted) are under "More info" or
+  with the update's log.
+- After a system update that needs a restart (a new kernel, say), the Library's
+  system card says "Restart to finish updating" with "Restart now" and "Later",
+  and so does the end of the update's log. It used to be said in a message that
+  was gone after four seconds, and under System details.
+- The update's log says how it ended in its heading: "System updated", "Firmware
+  updated" or "The update stopped", where it went on saying "Updating the system".
+- While the system is updating, the Library shows its progress once, on the
+  system's card, and no longer a second time under Activity.
+- Linux Mint, which leaves no note that a restart is needed, now says "Restart to
+  finish updating" once an update has brought a newer kernel, as Debian and Ubuntu
+  do.
+- After a system package is installed from its page, the page offers Open and
+  Uninstall at once and its source is marked "Installed", where it used to stay on
+  "Reinstall" until Crumpet Market was started again. The message says the app's
+  name as its page has it. After it is uninstalled, the page's Manage tab goes
+  with the log of the install.
+- Uninstalling an app that came from apt removes the packages that came with it
+  too, so the program is really gone: apt's VLC was one small package that asks for
+  a hundred others, and removing it alone left VLC on the machine while its page
+  said "Install" again. Packages that were unused before are left alone. After a
+  package manager has removed something, it is asked whether it is gone, and the
+  page says "is still on this device" where it is not.
+- On Linux, the well-known apps on the home page are offered as the system's own
+  packages where there is no Flatpak of them to be had, not as Windows programs
+  run through Proton: on a Debian without Flatpak, Firefox, VLC and LibreOffice
+  come from apt. Debian's Firefox (`firefox-esr`) shares a card with the other
+  sources of Firefox and leads it, and in a search a Windows build no longer
+  stands above a package made for the system.
+- While something downloads, installs, is paused or waits its turn, its page says
+  so in full: the main button keeps the room for its words beside "Log ›" (it read
+  "Downloadi…"), and the line on what happens next has its own line under the
+  buttons, clear of the card of checks beside them.
+- A Steam game's page knows whether Steam is here by what can start it, its own
+  program or its Flatpak: a Steam installed and never started no longer asks to be
+  installed, and a leftover folder of Steam's name no longer passes for Steam.
+  "Install Steam" installs it from the page, with its progress on the button, and
+  the page then offers "Install with Steam".
+- Back from a page opened from another page goes back to that page.
+- An app Crumpet Market installed can be uninstalled from its own page's Manage
+  tab, asked twice as in the Library, and the tab goes with it.
+- Uninstalling a Flatpak from its page shows it gone as soon as Flatpak has
+  removed it, without leaving and coming back, and its Manage tab goes with it.
+- "Steam is taking it from here" is said only once Steam has stayed up for a
+  moment. Where Steam stops as it starts, the page says so, and "See the log"
+  shows what Steam said, which is also kept with Crumpet Market's logs.
+- A game another store installs (a Steam game) has "Store page" beside its button,
+  and no "Files and versions" tab: none of its choices is a file. Handing it to
+  Steam no longer gives its page a Manage tab, as if it were installed here.
+- Going back to a page shows what its makers posted at once, not after it has
+  been fetched a second time.
+- What the system's updater prints can be read as it prints it: "Show log" on the
+  Library's card for the system, beside its update in Activity, on its own page and,
+  on a TV, on the Library's line for the system and in Settings. It opens over the
+  page (on a TV, the whole screen, read with Up and Down and closed with Back),
+  follows the newest line, and can be copied or opened as a file. An update that
+  fails opens it by itself, with what went wrong at the top. Each run, of the system
+  or of its firmware, is kept whole in its own file in the logs folder beside
+  Crumpet Market's settings (the last ten of each), and a password in an address an
+  updater prints is left out. Logs and commands are in a fixed-width typeface again
+  where one is installed.
+- On a Wayland desktop, Crumpet Market's window has its own icon in the title bar,
+  the task bar and the window switcher, not a stand-in.
+- "Install with Steam", a game's page in Steam and playing a Steam game start
+  Steam itself, its own program or its Flatpak, instead of asking the desktop: on
+  a desktop that had nothing set to open Steam's links, KDE showed "Could not read
+  file steam://install/…" while Crumpet Market said Steam was taking it from here.
+  Now that is said only once Steam has started, and where it cannot be started the
+  page says why and what to do. No other kind of link is handed to the desktop
+  unless something there opens it.
+- An app's or a game's whole description can be read: "Show all" on a desk or a
+  phone, and "Read more" on a TV, no longer stop after its first part with a lone
+  "…". In a list, each item's title stays beside its bullet.
+
 ## 0.10.1 (2026-12-19)
 
 - When an app's Torrents tab holds an upload to the Internet Archive, the tab first
