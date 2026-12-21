@@ -5451,6 +5451,10 @@ msgctxt "Picks"
 msgid "View {}"
 msgstr "查看 {}"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON PHONES"
+msgstr "可在手机上使用"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
@@ -5730,6 +5734,10 @@ msgstr "适用于"
 msgctxt "TvShell"
 msgid "Works on"
 msgstr "适用于"
+
+msgctxt "SourceChip"
+msgid "Works on phones"
+msgstr "可在手机上使用"
 
 msgctxt "SafetyRows"
 msgid "Worth knowing"

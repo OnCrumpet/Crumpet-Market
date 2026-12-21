@@ -762,7 +762,8 @@ fn alert_of(warning: &str) -> &'static str {
 
 /// What an app was made for, as a card says it: 0 nothing said, 1 made for a TV,
 /// 2 workable on one, 3 made for a desk (its makers say so), 4 made for a phone,
-/// 5 not checked on TVs (on a TV, where nothing says how it suits one).
+/// 5 not checked on TVs (on a TV, where nothing says how it suits one), 6 works on
+/// phones (on a phone, by LinuxPhoneApps.org's testers, where its makers say nothing).
 ///
 /// On Android what is offered at all is an Android app, from GitHub as from F-Droid:
 /// there it is never "made for a desk" (a GitHub project's APK on a phone said
@@ -782,6 +783,7 @@ pub(crate) fn fit_code(app: &AppSummary, platform: &crumpet_fetch::platform::Pla
         Some(crumpet_fetch::model::Fit::Desk) => 3,
         Some(crumpet_fetch::model::Fit::Phone) => 4,
         Some(crumpet_fetch::model::Fit::NotChecked) => 5,
+        Some(crumpet_fetch::model::Fit::WorksOnPhones) => 6,
     }
 }
 

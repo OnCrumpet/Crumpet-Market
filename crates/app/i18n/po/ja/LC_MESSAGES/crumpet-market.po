@@ -5451,6 +5451,10 @@ msgctxt "Picks"
 msgid "View {}"
 msgstr "{} を表示"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON PHONES"
+msgstr "スマホで動作"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Steam アプリを待っています…"
@@ -5730,6 +5734,10 @@ msgstr "対応環境"
 msgctxt "TvShell"
 msgid "Works on"
 msgstr "対応環境"
+
+msgctxt "SourceChip"
+msgid "Works on phones"
+msgstr "スマホで動作します"
 
 msgctxt "SafetyRows"
 msgid "Worth knowing"

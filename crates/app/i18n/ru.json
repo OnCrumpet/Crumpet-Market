@@ -3455,5 +3455,9 @@
  "NOT CHECKED ON TVS": "НЕ ПРОВЕРЕНО НА ТВ",
  "Not checked on TVs": "Не проверено на телевизорах",
  "Nothing says how it works with a remote": "Неизвестно, как работает с пультом",
- "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "Ни магазины, ни авторы не сообщают, можно ли пользоваться им с пультом или геймпадом."
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "Ни магазины, ни авторы не сообщают, можно ли пользоваться им с пультом или геймпадом.",
+ "WORKS ON PHONES": "РАБОТАЕТ НА ТЕЛЕФОНАХ",
+ "Works on phones": "Работает на телефонах",
+ "Tested on a phone": "Проверено на телефоне",
+ "LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one.": "Тестировщики LinuxPhoneApps.org выяснили, что оно хорошо работает на телефоне. Возможно, авторы делали его не для этого."
 }

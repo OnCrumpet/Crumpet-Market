@@ -5454,6 +5454,10 @@ msgctxt "Picks"
 msgid "View {}"
 msgstr "Voir {}"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON PHONES"
+msgstr "FONCTIONNE SUR TÉLÉPHONE"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "En attente de l’application Steam…"
@@ -5733,6 +5737,10 @@ msgstr "Fonctionne sur"
 msgctxt "TvShell"
 msgid "Works on"
 msgstr "Fonctionne sur"
+
+msgctxt "SourceChip"
+msgid "Works on phones"
+msgstr "Fonctionne sur téléphone"
 
 msgctxt "SafetyRows"
 msgid "Worth knowing"

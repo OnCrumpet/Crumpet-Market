@@ -5451,6 +5451,10 @@ msgctxt "Picks"
 msgid "View {}"
 msgstr "{} 보기"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON PHONES"
+msgstr "휴대폰에서 작동"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
@@ -5730,6 +5734,10 @@ msgstr "지원 기기"
 msgctxt "TvShell"
 msgid "Works on"
 msgstr "지원 기기"
+
+msgctxt "SourceChip"
+msgid "Works on phones"
+msgstr "휴대폰에서 작동함"
 
 msgctxt "SafetyRows"
 msgid "Worth knowing"

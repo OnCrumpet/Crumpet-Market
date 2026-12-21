@@ -3602,5 +3602,9 @@
  "NOT CHECKED ON TVS": "لم يُتحقَّق منه على التلفاز",
  "Not checked on TVs": "لم يُتحقَّق منه على أجهزة التلفاز",
  "Nothing says how it works with a remote": "لا يُعرف كيف يعمل بجهاز التحكم",
- "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "لا يذكر أي متجر ولا صانعوه إن كان يمكن استخدامه بجهاز التحكم أو ذراع التحكم."
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "لا يذكر أي متجر ولا صانعوه إن كان يمكن استخدامه بجهاز التحكم أو ذراع التحكم.",
+ "WORKS ON PHONES": "يعمل على الهواتف",
+ "Works on phones": "يعمل على الهواتف",
+ "Tested on a phone": "اختُبر على هاتف",
+ "LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one.": "وجد مختبرو LinuxPhoneApps.org أنه يعمل جيدًا على الهاتف. ربما لم يصممه صانعوه لذلك."
 }

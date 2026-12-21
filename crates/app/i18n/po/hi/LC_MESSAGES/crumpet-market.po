@@ -5454,6 +5454,10 @@ msgctxt "Picks"
 msgid "View {}"
 msgstr "{} देखें"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON PHONES"
+msgstr "फ़ोन पर चलता है"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Steam ऐप का इंतज़ार है…"
@@ -5733,6 +5737,10 @@ msgstr "इन पर चलता है"
 msgctxt "TvShell"
 msgid "Works on"
 msgstr "इन पर चलता है"
+
+msgctxt "SourceChip"
+msgid "Works on phones"
+msgstr "फ़ोन पर चलता है"
 
 msgctxt "SafetyRows"
 msgid "Worth knowing"

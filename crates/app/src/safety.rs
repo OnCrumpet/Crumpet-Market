@@ -406,6 +406,15 @@ impl App {
                 tr("Needs a touch screen"),
                 tr("Made for a touch screen held in the hand."),
             )),
+            // Somebody tried it on a phone: credited to them, as their licence asks
+            // (CC BY-SA 4.0, see Crumpet Fetch's data/NOTICES.md).
+            6 => said.push((
+                0,
+                2,
+                tr("Works on phones"),
+                tr("Tested on a phone"),
+                tr("LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one."),
+            )),
             // Nothing says: said as it is, never "made for a desk" (Andrew, 2026-12-21).
             5 => said.push((
                 1,

@@ -3357,5 +3357,9 @@
  "NOT CHECKED ON TVS": "未在电视上验证",
  "Not checked on TVs": "未在电视上验证",
  "Nothing says how it works with a remote": "不确定能否用遥控器操作",
- "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "没有商店或开发者说明它能否用遥控器或手柄使用。"
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "没有商店或开发者说明它能否用遥控器或手柄使用。",
+ "WORKS ON PHONES": "可在手机上使用",
+ "Works on phones": "可在手机上使用",
+ "Tested on a phone": "已在手机上测试",
+ "LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one.": "LinuxPhoneApps.org 的测试者发现它在手机上运行良好。它的作者不一定是为手机制作的。"
 }

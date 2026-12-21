@@ -2458,14 +2458,14 @@ export component DetailsBody inherits Rectangle {
                         alignment: start;
                         Text { text: Store.app.author + (Store.app.verified ? "  ✓ " + @tr("verified") : ""); color: Theme.text-dim; font-size: Theme.text-label; overflow: elide; vertical-alignment: center; }
                         if Store.app.fit != 0 && !Store.details-loading && !root.main-off : Rectangle {
-                            property <color> ink: Store.app.fit == 1 ? Theme.ok : Store.app.fit == 2 ? (Theme.dark ? Theme.tv-violet : #6a3fc4) : Store.app.fit == 5 ? Theme.text-dim : Theme.warn;
+                            property <color> ink: Store.app.fit == 1 ? Theme.ok : Store.app.fit == 2 ? (Theme.dark ? Theme.tv-violet : #6a3fc4) : Store.app.fit == 5 ? Theme.text-dim : Store.app.fit == 6 ? Theme.ok : Theme.warn;
                             width: fit-words.preferred-width + 14px;
                             height: 20px;
                             border-radius: 5px;
                             border-width: 1px;
                             border-color: self.ink;
                             fit-words := Text {
-                                text: Store.app.fit == 1 ? @tr("TV READY") : Store.app.fit == 2 ? @tr("TV WORKABLE") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : @tr("PHONE APP");
+                                text: Store.app.fit == 1 ? @tr("TV READY") : Store.app.fit == 2 ? @tr("TV WORKABLE") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : Store.app.fit == 6 ? @tr("WORKS ON PHONES") : @tr("PHONE APP");
                                 color: parent.ink;
                                 font-size: Theme.text-tiny;
                                 font-weight: 700;

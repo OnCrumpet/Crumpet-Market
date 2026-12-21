@@ -3406,5 +3406,9 @@
  "NOT CHECKED ON TVS": "टीवी पर जाँचा नहीं गया",
  "Not checked on TVs": "टीवी पर जाँचा नहीं गया",
  "Nothing says how it works with a remote": "रिमोट से कैसे चलता है, यह पता नहीं",
- "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "न कोई स्टोर और न इसके निर्माता बताते हैं कि यह रिमोट या गेमपैड से चल सकता है या नहीं।"
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "न कोई स्टोर और न इसके निर्माता बताते हैं कि यह रिमोट या गेमपैड से चल सकता है या नहीं।",
+ "WORKS ON PHONES": "फ़ोन पर चलता है",
+ "Works on phones": "फ़ोन पर चलता है",
+ "Tested on a phone": "फ़ोन पर परखा गया",
+ "LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one.": "LinuxPhoneApps.org के परीक्षकों ने पाया कि यह फ़ोन पर अच्छी तरह चलता है। हो सकता है इसके निर्माताओं ने इसे फ़ोन के लिए न बनाया हो।"
 }

@@ -3357,5 +3357,9 @@
  "NOT CHECKED ON TVS": "テレビでは未確認",
  "Not checked on TVs": "テレビでの動作は未確認",
  "Nothing says how it works with a remote": "リモコンで使えるかは不明です",
- "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "ストアも作者も、リモコンやゲームパッドで使えるかどうかを示していません。"
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "ストアも作者も、リモコンやゲームパッドで使えるかどうかを示していません。",
+ "WORKS ON PHONES": "スマホで動作",
+ "Works on phones": "スマホで動作します",
+ "Tested on a phone": "スマホでテスト済み",
+ "LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one.": "LinuxPhoneApps.org のテスターが、スマホでよく動くことを確認しました。作者がスマホ向けに作ったとは限りません。"
 }

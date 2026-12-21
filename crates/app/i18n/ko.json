@@ -3357,5 +3357,9 @@
  "NOT CHECKED ON TVS": "TV에서 확인 안 됨",
  "Not checked on TVs": "TV에서 확인되지 않음",
  "Nothing says how it works with a remote": "리모컨으로 쓸 수 있는지 알 수 없음",
- "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "어떤 스토어도, 만든 사람도 리모컨이나 게임패드로 쓸 수 있는지 밝히지 않았습니다."
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "어떤 스토어도, 만든 사람도 리모컨이나 게임패드로 쓸 수 있는지 밝히지 않았습니다.",
+ "WORKS ON PHONES": "휴대폰에서 작동",
+ "Works on phones": "휴대폰에서 작동함",
+ "Tested on a phone": "휴대폰에서 테스트됨",
+ "LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one.": "LinuxPhoneApps.org 테스터들이 휴대폰에서 잘 작동하는 것을 확인했습니다. 만든 사람이 휴대폰용으로 만들지 않았을 수도 있습니다."
 }

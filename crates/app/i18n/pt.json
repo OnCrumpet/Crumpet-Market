@@ -3406,5 +3406,9 @@
  "NOT CHECKED ON TVS": "SEM VERIFICAÇÃO NA TV",
  "Not checked on TVs": "Sem verificação em TVs",
  "Nothing says how it works with a remote": "Não se sabe como funciona com controle remoto",
- "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "Nenhuma loja nem os criadores dizem se dá para usar com controle remoto ou gamepad."
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "Nenhuma loja nem os criadores dizem se dá para usar com controle remoto ou gamepad.",
+ "WORKS ON PHONES": "FUNCIONA EM CELULARES",
+ "Works on phones": "Funciona em celulares",
+ "Tested on a phone": "Testado em um celular",
+ "LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one.": "Os testadores do LinuxPhoneApps.org viram que funciona bem em um celular. Os criadores podem não tê-lo feito para isso."
 }
