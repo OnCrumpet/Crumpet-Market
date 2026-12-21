@@ -4266,7 +4266,7 @@ export component TvShell inherits Rectangle {
                     }
                     if root.sys-can-restart && root.sys-updates < 2 && !root.sys-working : TvButton {
                         u: root.u;
-                        text: Store.system-repair ? @tr("Repair") : @tr("Restart now");
+                        text: Store.system-repair ? Store.system-repair-label : @tr("Restart now");
                         primary: root.sys-updates == 0 || Store.system-repair;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-updates;
                         clicked => {
@@ -4312,7 +4312,7 @@ export component TvShell inherits Rectangle {
                     // three in a row is one too many in some languages.)
                     if root.sys-can-restart && root.sys-updates == 2 && !root.sys-working : TvButton {
                         u: root.u;
-                        text: Store.system-repair ? @tr("Repair") : @tr("Restart now");
+                        text: Store.system-repair ? Store.system-repair-label : @tr("Restart now");
                         primary: Store.system-repair;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == 0 && root.sys-act == root.sys-updates;
                         clicked => {
@@ -5761,7 +5761,7 @@ export component TvShell inherits Rectangle {
                         }
                         if root.lib-sys-restart : TvButton {
                             u: root.u;
-                            text: Store.system-repair ? @tr("Repair") : @tr("Restart now");
+                            text: Store.system-repair ? Store.system-repair-label : @tr("Restart now");
                             primary: Store.system-repair || (!root.lib-sys-upd && !root.lib-sys-fw);
                             focused: root.zone == 2 && root.lib-line == 0 && root.lib-act == root.lib-sys-n - 1 - (root.lib-sys-log ? 1 : 0);
                             clicked => {

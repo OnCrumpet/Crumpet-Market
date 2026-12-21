@@ -197,6 +197,7 @@ impl App {
         store.set_reviewer_number(self.state().reviewer.into());
         self.show_accepted(ui);
         store.set_plays_trailers(cfg!(not(target_os = "android")));
+        store.set_on_android(self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Android);
         store.set_openh264(!settings.no_openh264);
         store.set_check_updates_on_start(!settings.skip_update_check_on_start);
         // How often to look again while open: as one of the choices offered.
@@ -1084,7 +1085,6 @@ impl App {
             heard(sound);
             return;
         }
-        #[cfg(not(target_os = "android"))]
         if !self.silent {
             self.player.get_or_init(sound::Player::start).play(sound);
         }

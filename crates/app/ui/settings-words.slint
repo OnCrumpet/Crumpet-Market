@@ -4,6 +4,8 @@
 // explained in two places in two wordings is how the TV came to have switches
 // with nothing said of them.
 
+import { Store } from "types.slint";
+
 export global SettingsWords {
     out property <string> lowest-price: @tr("An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system.");
     out property <string> sounds: @tr("Sounds: a quiet tick or pop as you move about and press things.");
@@ -56,7 +58,7 @@ export global SettingsWords {
     out property <string> find-apps: @tr("Looks in your folders for AppImages that Crumpet Market did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it.");
     out property <string> tray: @tr("Crumpet Market goes on looking for updates there. Its tray icon opens the window again or quits Crumpet Market.");
     out property <string> copyright: @tr("Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.");
-    out property <string> downloads: @tr("Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them.");
+    out property <string> downloads: Store.on-android ? @tr("An app Crumpet Market downloads waits here until Android has installed it, and is then deleted. Other files it downloads stay here.") : @tr("Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them.");
     out property <string> ask-where: @tr("A folder chooser opens before each file is fetched. Backing out of it cancels the download.");
     out property <string> room: @tr("What Crumpet Market itself has put on this device. Apps installed by your system or by Flatpak are theirs to count; each such app's page says its size where its source gives one.");
     out property <string> app-list: @tr("Take the apps you have and your favourites to another device, whatever system it runs. The list is saved as crumpet-market-apps.json in the downloads folder. On the other device, put that file in its downloads folder and bring it in: the apps that exist for that device become favourites there, each one press from installed. Your settings and accounts are not in the file.");

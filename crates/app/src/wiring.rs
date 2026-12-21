@@ -228,6 +228,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         helper_install: Mutex::new(None),
         news_kept: Mutex::new(std::collections::VecDeque::new()),
         problem: Mutex::new(None),
+        broken_source: Mutex::new(None),
         failed_away: Mutex::new(std::collections::HashMap::new()),
         leaving: Mutex::new(std::collections::HashSet::new()),
         page_back: Mutex::new(Vec::new()),
@@ -402,9 +403,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         search_hidden: std::sync::atomic::AtomicUsize::new(0),
         search_said: Mutex::new((None, None, false)),
         heard: options.heard.clone(),
-        #[cfg(not(target_os = "android"))]
         player: std::sync::OnceLock::new(),
-        #[cfg(not(target_os = "android"))]
         silent: options.inline || options.screenshot.is_some(),
         browser: options.browser.clone().unwrap_or_else(|| Arc::new(install::open_url)),
         picker: options.picker.clone().unwrap_or_else(|| Arc::new(system_picker)),
@@ -588,6 +587,21 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         Some(id) => crumpet_fetch::version::offers_newer(id.source, &offered, &installed),
         None => crumpet_fetch::version::is_newer(&offered, &installed),
     });
+    // An arrow that moved nothing, outside the TV layout: as Tab or Shift+Tab.
+    ui.global::<Store>().on_step_focus({
+        let weak = ui.as_weak();
+        move |forward| {
+            let weak = weak.clone();
+            // After the key at hand is done with: not from inside its own handling.
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(ui) = weak.upgrade() else { return };
+                let key: slint::SharedString =
+                    if forward { slint::platform::Key::Tab.into() } else { slint::platform::Key::Backtab.into() };
+                ui.window().dispatch_event(slint::platform::WindowEvent::KeyPressed { text: key.clone() });
+                ui.window().dispatch_event(slint::platform::WindowEvent::KeyReleased { text: key });
+            });
+        }
+    });
     on!(on_cancel_install, |app, ui| {
         let _ = ui;
         let started = *app.install_started.lock().unwrap();
@@ -603,6 +617,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             }
             let flag = if hidden { &app.cancel_hidden } else { &app.cancel_install };
             flag.lock().unwrap().store(true, Ordering::SeqCst);
+            // Android asking the person (its question, its setting to allow installs):
+            // given up, as the download would be.
+            #[cfg(target_os = "android")]
+            crate::android::stop_asking();
         }
     });
     // The log on the page, written into the downloads folder.

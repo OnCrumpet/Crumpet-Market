@@ -93,6 +93,8 @@ mod reviews;
 mod safety;
 mod same;
 mod settings;
+#[cfg(target_os = "linux")]
+pub mod sigbus;
 mod steam_key;
 mod torrents;
 mod updates;
@@ -314,6 +316,10 @@ pub struct App {
     news_kept: Mutex<VecDeque<(String, NewsFound)>>,
     /// Why the install on the open page stopped, as Fetch told it: what its button does.
     problem: Mutex<Option<crumpet_fetch::told::Told>>,
+    /// A software source the system's updates stopped at (the last update's or list
+    /// refresh's word, with the way to switch it off): it stands where Repair would,
+    /// on every layout, until it is switched off or a check finds the lists whole.
+    broken_source: Mutex<Option<crumpet_fetch::told::Told>>,
     /// Installs that failed while their page was not open, by id in small letters:
     /// said on the page when it is opened next.
     failed_away: Mutex<HashMap<String, crumpet_fetch::told::Told>>,
@@ -517,10 +523,8 @@ pub struct App {
     /// Where the quiet sounds of moving about go. Tests record them; a run that draws
     /// one picture and leaves makes none.
     heard: Option<Heard>,
-    #[cfg(not(target_os = "android"))]
     player: std::sync::OnceLock<sound::Player>,
     /// Never play through the speakers: a test, or a run that only takes a picture.
-    #[cfg(not(target_os = "android"))]
     silent: bool,
     /// How an address is opened in the person's browser. Tests record it instead.
     browser: Browser,
@@ -1092,12 +1096,35 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // The person's other devices: what their lists have that this one has not, now and
     // every quarter of an hour (the folder is kept in sync by something else).
     app.sync_now(&ui);
+    // Started again after a file it was reading was cut short (see `sigbus`).
+    #[cfg(target_os = "linux")]
+    if std::env::var_os(sigbus::MARK).is_some() && options.screenshot.is_none() {
+        app.toast(
+            &ui,
+            "Crumpet Market started again: a file it was reading was cut short, most likely by a full disk.",
+            true,
+        );
+    }
     let syncing = slint::Timer::default();
     {
         let (app, weak) = (app.clone(), ui.as_weak());
         syncing.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(15 * 60), move || {
             if let Some(ui) = weak.upgrade() {
                 app.sync_now(&ui);
+            }
+        });
+    }
+
+    // What only Android needs watching: see `App::watch_android`.
+    #[cfg(target_os = "android")]
+    let android_watch = slint::Timer::default();
+    #[cfg(target_os = "android")]
+    {
+        let (app, weak) = (app.clone(), ui.as_weak());
+        let said = std::cell::RefCell::new(installing::AndroidSaid::default());
+        android_watch.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(500), move || {
+            if let Some(ui) = weak.upgrade() {
+                app.watch_android(&ui, &said);
             }
         });
     }
@@ -1117,6 +1144,10 @@ fn android_main(android_app: slint::android::AndroidApp) {
     let internal = android_app.internal_data_path().unwrap_or_else(std::env::temp_dir);
     let downloads = android_app.external_data_path().unwrap_or_else(|| internal.clone());
     android::remember(&android_app);
+    // A TV by Android's own word, before the layout is chosen from it.
+    crumpet_fetch::platform::android_says_tv(android::is_tv(&android_app));
+    // And what it has: its features, and whether Google Play is there to hand apps to.
+    crumpet_fetch::platform::android_says_device(android::features(), android::enabled("com.android.vending")); // (not shown)
     slint::android::init(android_app).expect("Slint Android backend failed to start");
     let dirs = Dirs {
         downloads: downloads.join("downloads"),

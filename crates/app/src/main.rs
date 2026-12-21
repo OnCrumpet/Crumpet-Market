@@ -14,6 +14,9 @@ fn main() -> std::process::ExitCode {
         println!("crumpet-market {}", env!("CARGO_PKG_VERSION"));
         return std::process::ExitCode::SUCCESS;
     }
+    // A file it reads cut short by a full disk ends it at once: it starts again instead.
+    #[cfg(target_os = "linux")]
+    crumpet_market::sigbus::guard();
     let options = match crumpet_market::Options::from_args(std::env::args().skip(1)) {
         Ok(options) => options,
         Err(message) => {

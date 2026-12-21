@@ -14,11 +14,16 @@ every other app.)
 
 | | State |
 |---|---|
-| Starting, searching, opening an app's page | Run for real in an Android 14 emulator |
-| F-Droid and Google Play as sources | Shown. Google Play is handed over to; Crumpet Market does not search it |
+| Starting, searching, opening an app's page | Run in the Lab's emulators: Android 13 to 17 phones, a tablet, a foldable, Android TV and Google TV |
+| The layout | The phone layout on a phone, the TV layout on a TV (Android's own word: its leanback or television feature), the desktop layout on a wide screen |
+| F-Droid and Google Play as sources | Shown. Google Play is handed over to; Crumpet Market does not search it. A device without Google Play (a plain Android) is offered none of its apps |
 | Opening a link or another store's page | Through Android's own "view" request (`crates/app/src/android.rs`) |
-| Installing a downloaded `.apk` | Through Android's own installer, which asks the person each time. Run for real in an Android 14 emulator (an F-Droid app, start to "Installed") |
-| A real phone or an Android TV | Not tried |
+| Installing a downloaded `.apk` | Through Android's own installer, which asks the person each time. Where Crumpet Market may not install apps yet, Android's setting for that opens, and the install goes on once it is allowed |
+| Leaving while it downloads | A notification stays while anything downloads or installs (a foreground service), so Android does not freeze Crumpet Market. Android's question about an install that comes while Crumpet Market is away waits in a notification, and comes up when Crumpet Market is back |
+| Opening and uninstalling an app | Through Android: its launcher entry (a TV's own first), and Android's own question before it is removed. The library lets an app go only once Android has removed it, and follows what was removed in Android's settings |
+| The TV's keyboard | In the TV layout, Android's own keyboard is kept away: the layout has one for the remote, and a real keyboard types as well |
+| Sounds | The quiet sounds of moving about, through Android's own player. On a TV they are on from the start |
+| A real phone or a real TV | Not tried |
 
 ## Build it
 
@@ -50,14 +55,39 @@ CI builds with `cargo-apk` 0.10.0.
 For an emulator on a PC, add `--target x86_64-linux-android` (and the Rust target of
 the same name).
 
+Then finish the package, as a release does:
+
+```sh
+python3 ../../scripts/android-finish.py ../../target/debug/apk    # signed with the debug key
+```
+
+cargo-apk cannot write everything the manifest needs: the TV banner (without it a
+TV's home screen shows an empty tile) and the foreground service that keeps a
+download going when the person leaves. `scripts/android-finish.py` takes the manifest
+cargo-apk wrote, adds those, packages it again and puts the Java part in as the
+package's own code. A package built by cargo-apk alone still works, without the
+banner and the service. (`--strip` makes a debug build small enough to copy about.)
+
 The package's settings (its name, permissions, the launcher entries for a phone and
 for a TV's home screen) are in `crates/app/Cargo.toml` under
 `[package.metadata.android]`. Its icon and TV banner are in `packaging/android/res`.
 
-The small part that has to be Java (handing a package to Android's installer) is
-`crates/app/android/java`, built into `crates/app/android/installer.dex`, which is
-committed so that building needs no Java. After changing the source, rebuild it with
-`scripts/android-dex.sh`; CI checks that the two still match.
+The small part that has to be Java (Android's installer, opening and removing apps,
+the notifications and their service, the sounds) is `crates/app/android/java`, built
+into `crates/app/android/installer.dex`, which is committed so that building needs no
+Java. After changing the source, rebuild it with `scripts/android-dex.sh`; CI checks
+that the two still match.
+
+## 32-bit devices
+
+There is no package for 32-bit ARM (`armeabi-v7a`), which many TV sticks and boxes
+still run, most Fire TV sticks among them. Slint's Android backend
+(`i-slint-backend-android-activity` 1.19) always draws with Skia, and Skia comes
+ready-built for 64-bit ARM and x86_64 only. A 32-bit package would need Skia built
+from its source for that one target (slow, and its own build to keep working), a
+change to Slint's backend so it can draw without Skia, or a Slint release that does
+either. Until then a 32-bit device cannot install Crumpet Market: Android says it is
+not made for the device.
 
 ## How it differs from the desktop program
 

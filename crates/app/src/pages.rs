@@ -1772,7 +1772,9 @@ impl App {
                     let mut card = store.get_app();
                     if let Some(id) = AppId::parse(card.id.as_str()).filter(|id| id.source == SourceKind::Web) {
                         let summary = crumpet_fetch::model::AppSummary::new(id, card.name.to_string());
-                        let code = crate::cards::fit_code(&summary, FormFactor::Tv);
+                        let mut tv = app.platform.read().unwrap().clone();
+                        tv.form_factor = FormFactor::Tv;
+                        let code = crate::cards::fit_code(&summary, &tv);
                         if card.fit != code {
                             card.fit = code;
                             store.set_app(card);

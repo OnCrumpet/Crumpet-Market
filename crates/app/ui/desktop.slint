@@ -207,6 +207,16 @@ export component DesktopShell inherits Rectangle {
                 search.grab-focus();
                 return accept;
             }
+            // An arrow nothing took moves between controls, as Tab does: a TV's remote
+            // has no Tab, and its D-pad did nothing in this layout.
+            if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
+                Store.step-focus(true);
+                return accept;
+            }
+            if (event.text == Key.UpArrow || event.text == Key.LeftArrow) {
+                Store.step-focus(false);
+                return accept;
+            }
             reject
         }
 

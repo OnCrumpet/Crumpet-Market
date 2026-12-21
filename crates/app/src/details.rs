@@ -1618,7 +1618,7 @@ impl App {
                 // known now, and the page's mark and checks say so.
                 if here {
                     let store = ui.global::<Store>();
-                    let code = crate::cards::fit_code(&summary, app.platform.read().unwrap().form_factor);
+                    let code = crate::cards::fit_code(&summary, &app.platform.read().unwrap());
                     let mut card = store.get_app();
                     if card.fit != code {
                         card.fit = code;

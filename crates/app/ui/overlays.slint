@@ -752,6 +752,12 @@ export component SystemLogPanel inherits Rectangle {
                 accessible-label: Store.system-log-error;
                 error := Text { x: 12px; y: 10px; width: parent.width - 24px; text: Store.system-log-error; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
             }
+            // The way out of what stopped it, where the person is reading why (a broken
+            // source's "Switch it off" was asked for in the words and nowhere to press).
+            if Store.system-log-error != "" && Store.system-repair && Store.system-state != 1 && Store.system-state != 4 : HorizontalLayout {
+                alignment: start;
+                Button { primary: true; text: Store.system-repair-label; clicked => { Store.system-repair-now(); } }
+            }
             lines := Flickable {
                 vertical-stretch: 1;
                 content-height: max(self.height, shown.preferred-height + 24px);

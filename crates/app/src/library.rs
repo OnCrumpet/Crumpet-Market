@@ -111,11 +111,18 @@ impl App {
                     .state()
                     .library
                     .iter()
-                    .filter(|entry| entry.file.ends_with(".apk"))
-                    .filter_map(|entry| crumpet_fetch::model::AppId::parse(&entry.id))
-                    .filter(|id| id.source == SourceKind::FDroid)
-                    .filter(|id| crate::android::has_package(&id.key) == Some(false))
-                    .map(|id| id.to_string())
+                    .filter(|entry| entry.file.to_ascii_lowercase().ends_with(".apk"))
+                    .filter(|entry| {
+                        // By the package it was installed as; an F-Droid app from before
+                        // that was kept, by its own name there.
+                        let package = entry.package.strip_prefix("android:").map(String::from).or_else(|| {
+                            crumpet_fetch::model::AppId::parse(&entry.id)
+                                .filter(|id| id.source == SourceKind::FDroid)
+                                .map(|id| id.key)
+                        });
+                        package.is_some_and(|package| crate::android::has_package(&package) == Some(false))
+                    })
+                    .map(|entry| entry.id.clone())
                     .collect();
                 // Elsewhere: one installed from a package file that its package manager
                 // no longer has (removed in a terminal, or by another store) leaves it
@@ -239,6 +246,12 @@ impl App {
         // "opened": that restarts into it.
         if crate::updates::is_own(self.store_app.as_ref(), id) {
             return self.self_new.lock().unwrap().clone();
+        }
+        // On Android, Android starts it, the way its launcher entry does.
+        #[cfg(target_os = "android")]
+        if let Some(package) = self.android_package(id) {
+            let started = format!("android:{package}"); // (not shown)
+            return crate::android::can_launch(&package).then(|| PathBuf::from(started));
         }
         let state = self.state.lock().unwrap();
         // A web app is opened by starting Crumpet Browser on its address on a TV, and in
@@ -370,6 +383,13 @@ impl App {
         // version at once.
         if crate::updates::is_own(self.store_app.as_ref(), &id) {
             self.restart_into_new(ui);
+            return;
+        }
+        #[cfg(target_os = "android")]
+        if let Some(package) = path.to_str().and_then(|path| path.strip_prefix("android:")) {
+            if let Err(e) = crate::android::launch(package) {
+                self.toast(ui, &format!("Couldn't open {}: {e}", store.get_app().name), true);
+            }
             return;
         }
         let started = if let Some(host) = id.strip_prefix("web:").filter(|_| !self.opens_sites_in_browser()) {
@@ -2135,6 +2155,18 @@ impl App {
             self.ask(ui, 2, "Enter the PIN to remove it", why, Guarded::Remove(id.to_string()));
             return;
         }
+        // On Android, Android removes it, and asks the person first: the library lets
+        // it go only once Android says it is gone. (It said "removed" and the app
+        // stayed, with nothing asked.)
+        #[cfg(target_os = "android")]
+        if let Some(package) = self.android_package(id) {
+            return self.uninstall_android(ui, id, package);
+        }
+        self.forget_removed(ui, id);
+    }
+
+    /// Take an app out of the library, and off the device wherever the store can.
+    pub(crate) fn forget_removed(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         // Installed from a package file: its package manager takes it off first.
         let from_file = self.state().installed(id).map(|entry| (entry.package.clone(), entry.name.clone()));
         if let Some((package, name)) = from_file.filter(|(package, _)| !package.is_empty()) {
@@ -2242,6 +2274,48 @@ impl App {
                 self.uninstall_with_system(ui, &app_id, &entry.name);
             }
         }
+    }
+}
+
+#[cfg(target_os = "android")]
+impl App {
+    /// The Android package behind an app: the one the store installed it as, or, for
+    /// an F-Droid or Google Play app, its own name there, where Android has it.
+    pub(crate) fn android_package(&self, id: &str) -> Option<String> {
+        let kept =
+            self.state().installed(id).and_then(|entry| entry.package.strip_prefix("android:").map(String::from));
+        if kept.is_some() {
+            return kept;
+        }
+        let app = AppId::parse(id)?;
+        let named = matches!(app.source, SourceKind::FDroid | SourceKind::GooglePlay);
+        (named && crate::android::has_package(&app.key) == Some(true)).then_some(app.key)
+    }
+
+    /// Ask Android to remove it. Android asks the person; once it is gone (and
+    /// Android's package manager agrees) it leaves the library as anything else does.
+    fn uninstall_android(self: &Arc<Self>, ui: &AppWindow, id: &str, package: String) {
+        let name = self.state().installed(id).map(|entry| entry.name.clone()).unwrap_or_else(|| package.clone());
+        self.toast(ui, "Android asks you to confirm.", false);
+        let id = id.to_string();
+        self.job(
+            move |_| crate::android::uninstall(&package),
+            move |app, ui, result| match result {
+                Ok(()) if app.state().installed(&id).is_some() => app.forget_removed(ui, &id),
+                // Not the store's own (an F-Droid app it found): only the page changes.
+                Ok(()) => {
+                    let store = ui.global::<Store>();
+                    if store.get_app().id == id.as_str() {
+                        store.set_installed_version(SharedString::new());
+                    }
+                    app.refresh(ui);
+                    app.toast(ui, &format!("{name} uninstalled"), false);
+                }
+                // Kept, on Android's own screen: nothing to say.
+                Err(crumpet_fetch::Error::Cancelled) => {}
+                Err(e) => app.toast(ui, &crate::problems::not_uninstalled(&e, &name), true),
+            },
+        );
     }
 }
 

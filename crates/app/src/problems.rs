@@ -120,6 +120,8 @@ impl App {
             |app, ui, done| match done {
                 Ok(()) => {
                     app.show_problem(&ui.global::<Store>(), None);
+                    *app.broken_source.lock().unwrap() = None;
+                    ui.global::<Store>().set_system_log_error(Default::default());
                     app.toast(ui, "The source is switched off.", false);
                     app.check_system(ui, true);
                 }

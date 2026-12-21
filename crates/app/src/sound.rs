@@ -96,6 +96,32 @@ impl Player {
     }
 }
 
+/// Plays the sounds through Android's own player (see `android::play_sound`), from a
+/// thread of its own so that a press never waits on it. On a TV they are on from the
+/// start, quietly; on a phone they wait to be switched on.
+#[cfg(target_os = "android")]
+pub struct Player {
+    send: std::sync::mpsc::Sender<Sound>,
+}
+
+#[cfg(target_os = "android")]
+impl Player {
+    pub fn start() -> Player {
+        let (send, heard) = std::sync::mpsc::channel::<Sound>();
+        let _ = std::thread::Builder::new().name("sounds".into()).spawn(move || {
+            while let Ok(sound) = heard.recv() {
+                let pcm: Vec<i16> = samples(sound).iter().map(|s| (s * i16::MAX as f32) as i16).collect();
+                crate::android::play_sound(sound as i32, &pcm, RATE as i32);
+            }
+        });
+        Player { send }
+    }
+
+    pub fn play(&self, sound: Sound) {
+        let _ = self.send.send(sound);
+    }
+}
+
 /// The device sounds are played through, opened the way the system likes it. The
 /// library would ask for a buffer of a twentieth of a second of its own choosing,
 /// which is later than a click wants to be, shifts a trailer's sound against its

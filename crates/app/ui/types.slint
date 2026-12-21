@@ -1391,6 +1391,9 @@ export global Store {
     // Trailers play in Crumpet Market's own window, with Cisco's OpenH264 (not on Android, where
     // another player always has them), and whether that is switched on.
     in property <bool> plays-trailers;
+    // The device runs Android, where downloads are only parcels for Android's own
+    // installer: what is said of the downloads folder differs.
+    in property <bool> on-android;
     // The number the ratings service knows this device's reviews by, once one was
     // written; what it needs to remove them.
     in property <string> reviewer-number;
@@ -1653,6 +1656,9 @@ export global Store {
     in property <string> home-end-note;
     in-out property <int> home-top-tick;
     callback home-refresh();
+    // An arrow nothing on the page took, outside the TV layout: the focus moves on
+    // (true) or back, as Tab and Shift+Tab move it, so a remote's D-pad gets about.
+    callback step-focus(bool);
     callback close-details();
     // Back from an app's page: to the page it was opened from, else out of them.
     callback details-back();
@@ -1858,6 +1864,9 @@ export global Store {
     // An update was cut off and left the system's packages to be put right first:
     // the button that does it is offered, and this is it pressed.
     in property <bool> system-repair;
+    // The words on that button: "Repair", or what else stops every update ("Switch
+    // it off" for a broken software source).
+    in property <string> system-repair-label;
     callback system-repair-now();
     // How many of the system's waiting updates are its own, and how many firmware.
     // Every update waiting, of every kind (apps, system, firmware, the AUR's).

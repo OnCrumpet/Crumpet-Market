@@ -136,6 +136,8 @@ jobs:
       - run: command -v cargo-apk || cargo install cargo-apk --version 0.10.0 --locked
       - run: cargo apk build --lib
         working-directory: crates/app
+      # As a release does: the banner and the service go into the manifest.
+      - run: python3 scripts/android-finish.py target/debug/apk
 
   # Every dependency's licence can be combined with Crumpet Market's, none has a known security
   # problem, and all come from crates.io (and Crumpet Fetch from its repository). The rules

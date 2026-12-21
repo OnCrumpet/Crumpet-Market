@@ -246,6 +246,11 @@ jobs:
           CARGO_APK_RELEASE_KEYSTORE="$RUNNER_TEMP/throwaway.jks" CARGO_APK_RELEASE_KEYSTORE_PASSWORD=throwaway \
             cargo apk build --lib --release
           rm -f "$RUNNER_TEMP/throwaway.jks"
+      # What cargo-apk cannot write into the manifest (the TV banner, the service that
+      # keeps a download going when the person leaves), added, with the Java part as
+      # the package's own code. Left unsigned: the next step signs it.
+      - name: Finish the package
+        run: python3 scripts/android-finish.py target/release/apk --unsigned
       # Signed apart, by Android's own tool alone, which replaces the throwaway
       # signature with the project's.
       - name: Sign

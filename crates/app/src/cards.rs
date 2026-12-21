@@ -585,7 +585,7 @@ impl App {
             rating: if not_here { SharedString::new() } else { rating_stars },
             verified: app.verified,
             alert: l(alert),
-            fit: fit_code(app, platform.form_factor),
+            fit: fit_code(app, &platform),
             installed_size: app.installed_size.map(crumpet_fetch::model::human_size).unwrap_or_default().into(),
             // As it is here, once installed; else as its store says it will be.
             size: app.installed_size.or(app.space).map(crumpet_fetch::model::human_size).unwrap_or_default().into(),
@@ -616,7 +616,7 @@ impl App {
             // How it is played, where that is known of it (its store's list, or the
             // batch asked for what the person has: see `ask_how_played`).
             fit: AppId::parse(&app.id)
-                .map(|id| fit_code(&AppSummary::new(id, app.name.clone()), self.platform.read().unwrap().form_factor))
+                .map(|id| fit_code(&AppSummary::new(id, app.name.clone()), &self.platform.read().unwrap()))
                 .unwrap_or(0),
             id: app.id.as_str().into(),
             name: app.name.as_str().into(),
@@ -684,9 +684,7 @@ impl App {
         AppCard {
             proton: SharedString::new(),
             fit: AppId::parse(&favourite.id)
-                .map(|id| {
-                    fit_code(&AppSummary::new(id, favourite.name.clone()), self.platform.read().unwrap().form_factor)
-                })
+                .map(|id| fit_code(&AppSummary::new(id, favourite.name.clone()), &self.platform.read().unwrap()))
                 .unwrap_or(0),
             id: favourite.id.as_str().into(),
             name: favourite.name.as_str().into(),
@@ -764,8 +762,19 @@ fn alert_of(warning: &str) -> &'static str {
 
 /// What an app was made for, as a card says it: 0 nothing said (a desk), 1 made
 /// for a TV, 2 workable on one, 3 made for a desk, 4 made for a phone.
-pub(crate) fn fit_code(app: &AppSummary, device: crumpet_fetch::platform::FormFactor) -> i32 {
-    match app.fit(device) {
+///
+/// On Android what is offered at all is an Android app, from GitHub as from F-Droid:
+/// there it is never "made for a desk" (a GitHub project's APK on a phone said
+/// "Desktop app · Needs a mouse and keyboard"). On a TV it is a phone's app; on a
+/// phone nothing needs saying.
+pub(crate) fn fit_code(app: &AppSummary, platform: &crumpet_fetch::platform::Platform) -> i32 {
+    use crumpet_fetch::model::Fit;
+    use crumpet_fetch::platform::{FormFactor, Os};
+    let mut fit = app.fit(platform.form_factor);
+    if platform.os == Os::Android && fit == Some(Fit::Desk) {
+        fit = (platform.form_factor == FormFactor::Tv).then_some(Fit::Phone);
+    }
+    match fit {
         None => 0,
         Some(crumpet_fetch::model::Fit::TvReady) => 1,
         Some(crumpet_fetch::model::Fit::TvWorkable) => 2,

@@ -437,7 +437,7 @@ impl App {
                     // here: a source nobody vets needs its warning read, and anything
                     // from one that came by a list needs a look at its page; licences it
                     // accepts for the person are read there too.
-                    let unvetted = crumpet_fetch::safety::before_first_install(id.source).is_some();
+                    let unvetted = crumpet_fetch::safety::before_first_install(id.source, "").is_some();
                     if unvetted && (brought || !warned.iter().any(|seen| seen == id.source.prefix())) {
                         left.push(name);
                         continue;
@@ -1064,6 +1064,14 @@ impl App {
                         // Extra content for a GOG game went into that game: kept, so
                         // that it leaves the library when the game does.
                         finished.entry.inside = install::gog::put_into(&option.asset.url, &outcome).unwrap_or_default();
+                        // On Android the app is Android's from here on: kept by the
+                        // package it is known there by, which is what it is opened,
+                        // looked for and removed by.
+                        #[cfg(target_os = "android")]
+                        if let Some(package) = crate::android::take_installed_package() {
+                            finished.entry.package = format!("android:{package}");
+                            // (not shown)
+                        }
                         // Comet, for what the game will record, is fetched now rather
                         // than when the game first starts.
                         if id.starts_with("gog:") {
@@ -1731,6 +1739,78 @@ impl App {
                 }
             },
         );
+    }
+}
+
+/// What was last said to Android of the work under way (see `App::watch_android`).
+#[cfg(target_os = "android")]
+#[derive(Default, Clone, PartialEq)]
+pub(crate) struct AndroidSaid {
+    asking: Option<crate::android::Asking>,
+    working: Option<(String, String, i32)>,
+    tv: Option<bool>,
+    front: bool,
+}
+
+#[cfg(target_os = "android")]
+impl App {
+    /// Looked at twice a second on Android. While Android waits on the person (its
+    /// setting to allow installs, its question about one), the page, the Activity list
+    /// and the corner say so, in place of "Downloading · 100%", which stood there for
+    /// good when the question came while the person was elsewhere. While anything is
+    /// downloading or installing, Android is told, with a notification: without it,
+    /// Android 14 and newer froze Crumpet Market moments after the person pressed Home,
+    /// and the download stopped. [Run on the Lab's Android images.]
+    pub(crate) fn watch_android(self: &Arc<Self>, ui: &AppWindow, said: &std::cell::RefCell<AndroidSaid>) {
+        use crate::android::Asking;
+        let store = ui.global::<Store>();
+        let asking = crate::android::asking();
+        let words = match asking {
+            Asking::Leave => "Allow installs on the screen that opened",
+            Asking::OnScreen => "Confirm on Android's screen",
+            Asking::Later => "Waiting for you to confirm the install",
+            Asking::Nothing => "",
+        };
+        let mut last = said.borrow_mut();
+        // Back on screen: what Android has now is looked at again, so an app removed
+        // in Android's own settings meanwhile leaves the library (it stayed listed).
+        let front = crate::android::in_front();
+        if front && !last.front {
+            self.scan_installed(ui);
+        }
+        last.front = front;
+        // The TV layout has its own keyboard, for the remote: Android's is kept away
+        // while it is up (Gboard came up over it and took the letters).
+        let tv = store.get_shell() == crate::Shell::Tv;
+        if last.tv != Some(tv) {
+            crate::android::system_keyboard(!tv);
+            last.tv = Some(tv);
+        }
+        if last.asking != Some(asking) {
+            // Only what this said is taken back: an AUR build's words are not Android's.
+            if !words.is_empty() || last.asking.is_some_and(|was| was != Asking::Nothing) {
+                store.set_install_step(l(words));
+                crate::activity::say(ui, &l(words));
+            }
+            last.asking = Some(asking);
+        }
+        let installing = self.installing.lock().unwrap().clone();
+        let working = installing.map(|(_, name)| {
+            let percent = (store.get_install_progress() * 100.0).round() as i32;
+            let text = match words {
+                "" if percent > 0 => crate::text::l(format!("Downloading…  {percent}%")).to_string(),
+                "" => crate::text::l("Getting it ready…").to_string(),
+                words => l(words).to_string(),
+            };
+            (name, text, if words.is_empty() && percent > 0 { percent } else { -1 })
+        });
+        if last.working != working {
+            match &working {
+                Some((name, text, percent)) => crate::android::working(name, text, *percent),
+                None => crate::android::work_done(),
+            }
+            last.working = working;
+        }
     }
 }
 

@@ -442,7 +442,8 @@ impl App {
             } else if text == tr("Not sandboxed") {
                 "It can read your files"
             } else if text == tr("Download checked") {
-                "Matches its published sum"
+                // (Said before anything is downloaded too: what will be done, not done.)
+                "Checked before it installs"
             } else if text == tr("Publisher confirmed") {
                 "Its maker is who it says"
             } else if said_of.mark == 0 {
@@ -1307,7 +1308,8 @@ impl App {
         };
         // An update of something already here is not a first install.
         let known = self.state().settings.warned_sources.iter().any(|name| name == kind.prefix());
-        let Some((title, text)) = safety::before_first_install(kind).filter(|_| !installed && !known) else {
+        let system = self.platform.read().unwrap().os_name.clone();
+        let Some((title, text)) = safety::before_first_install(kind, &system).filter(|_| !installed && !known) else {
             return false;
         };
         self.ask(ui, 1, &title, &text, Guarded::FirstFrom(index, kind.prefix().to_string()));

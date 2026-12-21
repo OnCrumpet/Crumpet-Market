@@ -51,6 +51,25 @@ pub(crate) fn tick(ui: &AppWindow) {
     rows.set_row_data(0, row);
 }
 
+/// What the install under way is waiting on, said in the Activity list and the corner
+/// in place of how far it has got ("" goes back to that).
+#[cfg(target_os = "android")]
+pub(crate) fn say(ui: &AppWindow, status: &slint::SharedString) {
+    if status.is_empty() {
+        return tick(ui);
+    }
+    let store = ui.global::<Store>();
+    let rows = store.get_activity();
+    let Some(mut row) = rows.row_data(0).filter(|row| row.state == 0 && row.id != SYSTEM_CARD) else {
+        return;
+    };
+    row.status = status.clone();
+    if store.get_corner_id() == row.id && !store.get_corner_failed() {
+        store.set_corner_status(row.status.clone());
+    }
+    rows.set_row_data(0, row);
+}
+
 impl App {
     /// An install started or ended. Everything that tells the person of it hears it
     /// here: the Activity list, and the corner of every page, which keeps a failure

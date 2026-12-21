@@ -211,15 +211,15 @@ fn tv_remote_and_typed_search_with_real_key_events() {
             "--script",
             // (Waited for well after the search: its results arrive on a worker, and a
             // busy machine had Right press before they had, landing on another card.)
-            "up ok text:play ok wait wait wait wait wait wait right ok wait",
+            "up ok text:play ok wait wait wait wait wait wait right left ok wait",
         ],
     );
     assert_eq!(run.get("shell"), "tv");
     // Three apps, and the web apps that are for playing.
     assert!(run.get("results").parse::<usize>().unwrap() >= 3, "{}", run.get("results"));
     assert_eq!(run.get("details_open"), "true");
-    // Tidewave is far more widely used and says it is a player, so it is listed first;
-    // Right moves on to Couchplay, which has "play" inside its name.
+    // On a TV the TV's own build whose name has "play" in it leads (Couchplay, made for
+    // a TV), before Tidewave, which more people use: Right moves on, Left comes back.
     assert_eq!(run.get("app"), "github:couchplay/couchplay");
     assert_eq!(run.get("first_option"), "APK · universal · TV");
     assert!(drew_something(&run.screenshot));

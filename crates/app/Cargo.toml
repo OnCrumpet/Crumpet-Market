@@ -142,6 +142,23 @@ name = "android.permission.REQUEST_INSTALL_PACKAGES"
 [[package.metadata.android.uses_permission]]
 name = "android.permission.QUERY_ALL_PACKAGES"
 
+# Asking Android to remove an app the person chose to uninstall (Android asks them first).
+[[package.metadata.android.uses_permission]]
+name = "android.permission.REQUEST_DELETE_PACKAGES"
+
+# Keeping a download going when the person leaves Crumpet Market: a foreground service
+# with its notification (android/java/.../Working.java). The service itself is declared
+# by scripts/android-finish.py, as cargo-apk cannot.
+[[package.metadata.android.uses_permission]]
+name = "android.permission.FOREGROUND_SERVICE"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+
+# The notification of a download, and of an install waiting to be confirmed.
+[[package.metadata.android.uses_permission]]
+name = "android.permission.POST_NOTIFICATIONS"
+
 # A TV has no touch screen, and a phone is not a TV: neither is required.
 [[package.metadata.android.uses_feature]]
 name = "android.hardware.touchscreen"
@@ -154,6 +171,8 @@ required = false
 [package.metadata.android.application]
 label = "Crumpet Market"
 icon = "@mipmap/ic_launcher"
+# (cargo-apk 0.10 does not write this one into the manifest: scripts/android-finish.py
+# does, with the service, after the build.)
 banner = "@drawable/banner"
 
 [package.metadata.android.application.activity]

@@ -61,7 +61,16 @@ impl App {
         let report = &self.system;
         store.set_system_name(report.name.as_str().into());
         store.set_system_tagline(l(report.tagline.as_str()));
-        let mut facts: Vec<Fact> = report.facts.iter().map(|f| Fact { name: l(f.name), value: l(&f.value) }).collect();
+        // (The room as of the last check, not as of the start: an update fills it.)
+        let storage = self.system_check.lock().unwrap().as_ref().and_then(|c| c.storage.clone());
+        let mut facts: Vec<Fact> = report
+            .facts
+            .iter()
+            .map(|f| match (f.name, &storage) {
+                ("Storage", Some(now)) => Fact { name: l(f.name), value: l(now) },
+                _ => Fact { name: l(f.name), value: l(&f.value) },
+            })
+            .collect();
         // What draws the window: the first thing to know of a device it moves slowly on.
         let drawn_by = store.get_drawn_by();
         if !drawn_by.is_empty() {
@@ -109,7 +118,12 @@ impl App {
         let not_applied = check.as_ref().and_then(|c| c.restart_failed.clone());
         store.set_system_restart(check.as_ref().is_some_and(|c| c.restart_needed) && not_applied.is_none());
         let repair = check.as_ref().and_then(|c| c.repair);
-        store.set_system_repair(repair.is_some());
+        // A software source that stops every update: its way out stands where Repair's
+        // would, and what it is replaces "the list has not been fetched yet", which
+        // Check again only said again (the source was never named).
+        let broken = self.broken_source.lock().unwrap().clone();
+        store.set_system_repair(repair.is_some() || broken.is_some());
+        store.set_system_repair_label(l(if broken.is_some() && repair.is_none() { "Switch it off" } else { "Repair" }));
         store.set_restart_going_back(check.as_ref().is_some_and(|c| c.goes_back));
         let problems = check.as_ref().map(|c| c.problems.join(" ")).unwrap_or_default();
         use crumpet_fetch_install::os::Manager;
@@ -125,6 +139,10 @@ impl App {
             (_, None) => (0, "Not checked yet".to_string()),
             // An update that was cut off comes before anything else can be installed.
             (_, Some(_)) if repair.is_some() => (5, "An earlier update did not finish".to_string()),
+            // A source that stops every update: said first, with its button.
+            (_, Some(_)) if broken.is_some() => {
+                (5, broken.as_ref().map(|told| told.summary.clone()).unwrap_or_default())
+            }
             // A whole new release of the system is named, not counted.
             (_, Some(_)) if pending.iter().any(|p| p.release.is_some()) => {
                 let release = pending.iter().find(|p| p.release.is_some()).map(|p| p.name.clone()).unwrap_or_default();
@@ -218,10 +236,25 @@ impl App {
                 said.replacen("{}", &kernel, 1)
             })
             .into_iter()
+            // Started from the second kernel because the usual one failed: said, as
+            // the boot loader may go on starting it.
+            .chain(check.as_ref().and_then(|c| c.started_from.clone()).map(|kernel| {
+                i18n::tr("This computer was started from {}: the usual kernel does not start yet. Repair puts it back.")
+                    .replacen("{}", &kernel, 1)
+            }))
             .collect();
+        // "Not fetched yet" is said only where it is the news: not beside updates that
+        // were found, under an update going on, or over a broken source named instead.
+        let no_lists = !pending.is_empty() || state == 4 || broken.is_some();
         let detail = first
             .iter()
-            .chain(check.iter().flat_map(|c| c.problems.iter()))
+            .chain(
+                check
+                    .iter()
+                    .flat_map(|c| c.problems.iter())
+                    .filter(|p| !(no_lists && p.as_str() == crumpet_fetch_install::os::APT_NO_LISTS)),
+            )
+            .chain(broken.iter().map(|told| told.detail.clone()).collect::<Vec<_>>().iter())
             .chain(age.iter())
             .chain(merge.iter())
             .chain(kept.iter())
@@ -294,8 +327,21 @@ impl App {
                     store.set_system_step(l("Started earlier and still going"));
                     app.watch_system(ui);
                 }
-                if let Err(e) = refreshed {
-                    app.toast(ui, &e.to_string(), true);
+                match refreshed {
+                    // The lists were fetched: a source that stopped them before has come back.
+                    Ok(()) if stale => {
+                        *app.broken_source.lock().unwrap() = None;
+                        app.show_system(ui, 0, "");
+                    }
+                    Ok(()) => {}
+                    Err(e) => {
+                        let told = e.told("");
+                        app.toast(ui, &told.summary, true);
+                        if matches!(told.action, crumpet_fetch::told::Action::SwitchOffSource(_)) {
+                            *app.broken_source.lock().unwrap() = Some(told);
+                            app.show_system(ui, 0, "");
+                        }
+                    }
                 }
                 // "Update automatically": what needs no password is installed now; the
                 // rest is the person's to finish.
@@ -569,6 +615,15 @@ impl App {
     /// that updates can be installed again. Asks for the password as an update does.
     pub fn repair_system(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
+        // Where Repair's button stands for switching a broken source off.
+        let wanted = self.system_check.lock().unwrap().as_ref().and_then(|c| c.repair);
+        let off = self.broken_source.lock().unwrap().as_ref().and_then(|told| match &told.action {
+            crumpet_fetch::told::Action::SwitchOffSource(off) => Some(off.clone()),
+            _ => None,
+        });
+        if let (None, Some(off)) = (wanted, off) {
+            return self.switch_off_source(ui, &off);
+        }
         let wanted = self.system_check.lock().unwrap().as_ref().and_then(|c| c.repair);
         let Some(repair) = wanted.filter(|_| !matches!(store.get_system_state(), 1 | 4)) else { return };
         self.repairing.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -938,6 +993,11 @@ impl App {
     /// button away.
     pub(crate) fn show_update_failed(&self, ui: &AppWindow, told: &crumpet_fetch::told::Told) {
         let store = ui.global::<Store>();
+        // A broken software source is kept, with its way out, until it is switched off.
+        if matches!(told.action, crumpet_fetch::told::Action::SwitchOffSource(_)) {
+            *self.broken_source.lock().unwrap() = Some(told.clone());
+            self.show_system(ui, 0, "");
+        }
         let said = match told.detail.is_empty() {
             true => l(told.summary.as_str()).to_string(),
             false => format!("{} {}", l(told.summary.as_str()), l(told.detail.as_str())),

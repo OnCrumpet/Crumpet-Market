@@ -103,6 +103,12 @@ impl App {
     /// the system's tools have waiting. Asked for by the person, so a password or an
     /// installer may appear.
     pub fn update_everything(self: &Arc<Self>, ui: &AppWindow) {
+        // An earlier update left the system to repair (pacman's lock, a kernel's files):
+        // nothing is begun over it, the system's own packages least of all (A13).
+        if self.system_check.lock().unwrap().as_ref().is_some_and(|c| c.repair.is_some()) {
+            self.toast(ui, "Repair the system first: an earlier update did not finish.", true);
+            return;
+        }
         self.update_all(ui);
         let system = self.system_check.lock().unwrap().as_ref().is_some_and(|c| !c.pending.is_empty());
         // (Firmware too: this is the one button that is everything.)

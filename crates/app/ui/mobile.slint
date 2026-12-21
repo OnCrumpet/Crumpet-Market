@@ -116,6 +116,19 @@ export component MobileShell inherits Rectangle {
             }
             reject
         }
+        // An arrow nothing took moves between controls, as Tab does (a remote, a
+        // keyboard on a tablet).
+        key-pressed(event) => {
+            if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
+                Store.step-focus(true);
+                return accept;
+            }
+            if (event.text == Key.UpArrow || event.text == Key.LeftArrow) {
+                Store.step-focus(false);
+                return accept;
+            }
+            reject
+        }
 
         VerticalLayout {
             padding-top: root.inset-top;
