@@ -4,10 +4,15 @@
 //! update on a disk that fills writes those files over in place, and one cut to
 //! nothing takes the pages Crumpet Market was reading away: the next glyph drawn ends
 //! the program at once (SIGBUS), with no word, while the update goes on in the
-//! background (C05b). Crumpet Market then starts itself again, once, and says why; the
-//! update it was watching is seen to be going on as at any start.
-//! [Written to POSIX's own rules for what a signal handler may call; the crash itself
-//! was seen on CachyOS, the restart not yet run there.]
+//! background (C05b). Mesa's shader cache does the same from the other side: it maps
+//! `~/.cache/mesa_shader_cache/index` shared and writes into it, and on a full btrfs
+//! disk the first page with no room behind it ends the program as well (retest 4,
+//! CachyOS: at every start while the disk stayed full). Crumpet Market then starts
+//! itself again, once, with Mesa's cache on disk turned off, and says why; the update
+//! it was watching is seen to be going on as at any start.
+//! [Written to POSIX's own rules for what a signal handler may call. Run on CachyOS
+//! with a full disk: without the cache it starts and draws; the restart itself only
+//! through a build with this change.]
 
 use std::ffi::CString;
 use std::sync::OnceLock;
@@ -34,6 +39,16 @@ pub const MARK: &str = "CRUMPET_STARTED_AGAIN"; // (not shown)
 /// Watch for it. A second one after starting again ends it with a line on the
 /// terminal: a file that is still short would only end it again.
 pub fn guard() {
+    // execve from the handler keeps the signal mask, in which SIGBUS is blocked while
+    // its handler runs: a second one in the new program then ended it with no word,
+    // the kernel's default for a fault that is blocked. Unblocked first, every time.
+    // SAFETY: a plain call on this thread's own mask, with a set made here.
+    unsafe {
+        let mut set: libc::sigset_t = std::mem::zeroed();
+        libc::sigemptyset(&mut set);
+        libc::sigaddset(&mut set, libc::SIGBUS);
+        libc::pthread_sigmask(libc::SIG_UNBLOCK, &set, std::ptr::null_mut());
+    }
     let again = std::env::var_os(MARK).is_some();
     if !again {
         let Ok(program) = std::fs::read_link("/proc/self/exe") else { return };
@@ -41,6 +56,7 @@ pub fn guard() {
         let args: Vec<CString> =
             std::env::args_os().filter_map(|arg| CString::new(arg.as_encoded_bytes()).ok()).collect();
         let mut env: Vec<CString> = std::env::vars_os()
+            .filter(|(key, _)| key != "MESA_SHADER_CACHE_DISABLE" && key != "MESA_GLSL_CACHE_DISABLE")
             .filter_map(|(key, value)| {
                 let mut pair = key.as_encoded_bytes().to_vec();
                 pair.push(b'=');
@@ -49,6 +65,10 @@ pub fn guard() {
             })
             .collect();
         env.extend(CString::new(format!("{MARK}=1")).ok());
+        // Mesa's shader cache on disk is only a cache: without it, nothing is written
+        // into a mapped file (its older name too, for older Mesa).
+        env.extend(CString::new("MESA_SHADER_CACHE_DISABLE=true").ok());
+        env.extend(CString::new("MESA_GLSL_CACHE_DISABLE=true").ok());
         let mut args_ptrs: Vec<*const libc::c_char> = args.iter().map(|a| a.as_ptr()).collect();
         args_ptrs.push(std::ptr::null());
         let mut env_ptrs: Vec<*const libc::c_char> = env.iter().map(|e| e.as_ptr()).collect();
