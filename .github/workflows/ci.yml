@@ -74,6 +74,12 @@ jobs:
       # The interface's tests, pressed without a screen (Crumpet Fetch's own tests run
       # in its repository). None of them need the internet. On Linux, tests/binary.rs
       # also runs the real application under xvfb.
+      # The interface's own tests are compiled first, on their own: compiling the
+      # interface takes some 11 GB, and `cargo test` alone compiles it twice at once (as
+      # the library and as its tests), which is more than a 16 GB Linux runner has; it
+      # was stopped there. `cargo test` then compiles the library, and nothing as large
+      # beside it.
+      - run: cargo test --workspace --locked --lib --no-run
       - run: cargo test --workspace --locked
       # The disk image a release publishes for macOS, made here the way a release makes
       # it (from this build, which is larger than a release's): it once failed only
