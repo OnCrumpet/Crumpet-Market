@@ -191,7 +191,8 @@ pub enum Asking {
     /// Android's own question is on screen.
     OnScreen,
     /// Android's question came while Crumpet Market was away: it waits in a
-    /// notification, and comes up when Crumpet Market is back.
+    /// notification, and comes up when Crumpet Market is back. (So does its setting
+    /// that lets Crumpet Market install apps, when that is needed while it is away.)
     Later,
 }
 
@@ -287,18 +288,20 @@ pub fn install_apk(apk: &std::path::Path) -> Result<()> {
         if !allowed(env)? {
             // Android's setting is opened once; the person allows it there and comes
             // back, and the install carries on (it stopped there, and had to be
-            // downloaded again).
-            env.call_static_method(
-                class,
-                jni_str!("allowed"),
-                jni_sig!("(Landroid/app/Activity;Z)Z"),
-                &[JValue::Object(activity), JValue::Bool(true)],
-            )?;
-            *ASKING.lock().unwrap() = Asking::Leave;
+            // downloaded again). Opened only while Crumpet Market is on screen: from
+            // behind, Android blocks it ("Background activity launch blocked") and the
+            // page said "Allow installs on the screen that opened" over no screen at
+            // all, for good (retest 4, Google TV, Home pressed during the download).
+            // Until the person is back it waits for them, as an install question does.
+            let front = |env: &mut Env| -> jni::errors::Result<bool> {
+                env.call_static_method(class, jni_str!("foreground"), jni_sig!("()Z"), &[])?.z()
+            };
             STOP_ASKING.store(false, std::sync::atomic::Ordering::SeqCst);
-            let started = std::time::Instant::now();
+            let mut started = std::time::Instant::now();
+            let mut opened = false;
             let mut given = false;
-            while started.elapsed() < std::time::Duration::from_secs(15 * 60) {
+            // (Away: as long as an install question waits. Opened: 15 minutes from then.)
+            while started.elapsed() < std::time::Duration::from_secs(if opened { 15 * 60 } else { 30 * 60 }) {
                 if STOP_ASKING.swap(false, std::sync::atomic::Ordering::SeqCst) {
                     break;
                 }
@@ -306,6 +309,17 @@ pub fn install_apk(apk: &std::path::Path) -> Result<()> {
                     given = true;
                     break;
                 }
+                if !opened && front(env)? {
+                    env.call_static_method(
+                        class,
+                        jni_str!("allowed"),
+                        jni_sig!("(Landroid/app/Activity;Z)Z"),
+                        &[JValue::Object(activity), JValue::Bool(true)],
+                    )?;
+                    opened = true;
+                    started = std::time::Instant::now();
+                }
+                *ASKING.lock().unwrap() = if opened { Asking::Leave } else { Asking::Later };
                 std::thread::sleep(std::time::Duration::from_millis(500));
             }
             *ASKING.lock().unwrap() = Asking::Nothing;
