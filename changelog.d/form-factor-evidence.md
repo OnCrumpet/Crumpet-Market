@@ -13,3 +13,9 @@
 - On a phone, an app LinuxPhoneApps.org's testers found to work well on one says
   "Works on phones", with their name, and comes a little ahead in a search; what its
   makers say needs a desk stands back. LinuxPhoneApps.org is credited in About.
+- A gaming handheld (Steam Deck, ROG Ally, Legion Go and others) is known as one: "This
+  handheld" instead of "This TV" or "This Linux computer", and its own controller no
+  longer brings up the question whether you are on a TV. There, an app says "Works on
+  handhelds" where a gamepad drives it or Valve found it playable on the Steam Deck, and
+  "Unsupported on Steam Deck" where Valve lists it so. In Steam's gaming mode it has the
+  layout driven with a controller; on its desktop, the desktop one.

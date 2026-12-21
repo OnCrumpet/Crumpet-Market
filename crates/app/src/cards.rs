@@ -472,7 +472,14 @@ impl App {
             .map(|blocked| blocked.alert())
             .unwrap_or_else(|| alert_of(app.warning.as_deref().unwrap_or("")));
         let alert = match app.made_for_other_than_tv() {
-            Some(other) if alert.is_empty() && platform.form_factor == crumpet_fetch::platform::FormFactor::Tv => other,
+            // (A gaming handheld has a touch screen, and says what needs a mouse itself.)
+            Some(other)
+                if alert.is_empty()
+                    && !platform.handheld
+                    && platform.form_factor == crumpet_fetch::platform::FormFactor::Tv =>
+            {
+                other
+            }
             _ => alert,
         };
         // Beside its page's main button: two figures, in the source's own terms.
@@ -763,7 +770,8 @@ fn alert_of(warning: &str) -> &'static str {
 /// What an app was made for, as a card says it: 0 nothing said, 1 made for a TV,
 /// 2 workable on one, 3 made for a desk (its makers say so), 4 made for a phone,
 /// 5 not checked on TVs (on a TV, where nothing says how it suits one), 6 works on
-/// phones (on a phone, by LinuxPhoneApps.org's testers, where its makers say nothing).
+/// phones (on a phone, by LinuxPhoneApps.org's testers, where its makers say nothing),
+/// 7 works on handhelds and 8 unsupported on the Steam Deck (on a gaming handheld).
 ///
 /// On Android what is offered at all is an Android app, from GitHub as from F-Droid:
 /// there it is never "made for a desk" (a GitHub project's APK on a phone said
@@ -772,7 +780,7 @@ fn alert_of(warning: &str) -> &'static str {
 pub(crate) fn fit_code(app: &AppSummary, platform: &crumpet_fetch::platform::Platform) -> i32 {
     use crumpet_fetch::model::Fit;
     use crumpet_fetch::platform::{FormFactor, Os};
-    let mut fit = app.fit(platform.form_factor);
+    let mut fit = app.fit_here(platform);
     if platform.os == Os::Android && fit == Some(Fit::Desk) {
         fit = (platform.form_factor == FormFactor::Tv).then_some(Fit::Phone);
     }
@@ -784,6 +792,8 @@ pub(crate) fn fit_code(app: &AppSummary, platform: &crumpet_fetch::platform::Pla
         Some(crumpet_fetch::model::Fit::Phone) => 4,
         Some(crumpet_fetch::model::Fit::NotChecked) => 5,
         Some(crumpet_fetch::model::Fit::WorksOnPhones) => 6,
+        Some(crumpet_fetch::model::Fit::WorksOnHandhelds) => 7,
+        Some(crumpet_fetch::model::Fit::DeckUnsupported) => 8,
     }
 }
 

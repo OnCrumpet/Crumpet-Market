@@ -1724,6 +1724,10 @@ msgctxt "Welcome"
 msgid "Got it"
 msgstr "ठीक है"
 
+msgctxt "SourceChip"
+msgid "Handheld"
+msgstr "हैंडहेल्ड"
+
 msgctxt "SourceRow"
 msgid "Hide"
 msgstr "छिपाएँ"
@@ -2637,6 +2641,10 @@ msgid "Nothing for this TV yet. Press Up to search."
 msgstr "इस TV के लिए अभी कुछ नहीं है। खोजने के लिए ऊपर दबाएँ।"
 
 msgctxt "TvShell"
+msgid "Nothing for this handheld yet. Press Up to search."
+msgstr "इस हैंडहेल्ड के लिए अभी कुछ नहीं है। खोजने के लिए ऊपर दबाएँ।"
+
+msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "अभी तक कुछ दर्ज नहीं हुआ।"
 
@@ -3197,6 +3205,10 @@ msgid "Point your phone's camera at the code. What you type there appears on thi
 msgstr "अपने फ़ोन का कैमरा कोड की ओर करें। वहाँ जो आप टाइप करेंगे वह इस टीवी पर दिखेगा। आपका फ़ोन इसी टीवी वाले नेटवर्क पर होना चाहिए।"
 
 msgctxt "TvShell"
+msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
+msgstr "अपने फ़ोन का कैमरा कोड की ओर करें। वहाँ जो आप टाइप करेंगे वह इस हैंडहेल्ड पर दिखेगा। आपका फ़ोन इसी हैंडहेल्ड वाले नेटवर्क पर होना चाहिए।"
+
+msgctxt "TvShell"
 msgid "Popularity"
 msgstr "लोकप्रियता"
 
@@ -3219,6 +3231,10 @@ msgstr "फिर से OK दबाएँ"
 msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "{} को इस TV से हटाने के लिए फिर से OK दबाएँ"
+
+msgctxt "TvShell"
+msgid "Press OK again to remove {} from this handheld"
+msgstr "{} को इस हैंडहेल्ड से हटाने के लिए फिर से OK दबाएँ"
 
 msgctxt "TvShell"
 msgid "Press OK for the keyboard"
@@ -3624,6 +3640,10 @@ msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "पूरा करने के लिए यह डिवाइस रीस्टार्ट करें: जो अपडेट हुआ उसका कुछ हिस्सा अब भी पुराने वर्शन में चल रहा है।"
 
+msgctxt "TvShell"
+msgid "Restart this handheld to finish updating."
+msgstr "अपडेट पूरा करने के लिए यह हैंडहेल्ड रीस्टार्ट करें।"
+
 msgctxt "SystemCard"
 msgid "Restart to finish updating"
 msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
@@ -3807,6 +3827,10 @@ msgstr "अपने फ़ोन के Steam ऐप से कोड स्क
 msgctxt "TvShell"
 msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
 msgstr "इस कोड को अपने फ़ोन के कैमरे से स्कैन करें। जो पेज खुलता है वह आपको GOG के अपने साइन-इन पर ले जाता है, फिर नतीजा इस टीवी को देता है।"
+
+msgctxt "TvShell"
+msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
+msgstr "इस कोड को अपने फ़ोन के कैमरे से स्कैन करें। जो पेज खुलता है वह आपको GOG के अपने साइन-इन पर ले जाता है, फिर नतीजा इस हैंडहेल्ड को देता है।"
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -4970,10 +4994,6 @@ msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "ये उसी सेवा से आती हैं जिसे GNOME और KDE के ऐप स्टोर इस्तेमाल करते हैं (odrs.gnome.org)। स्टार रेटिंग सभी ऐप के लिए दिन में एक फ़ाइल के रूप में आती हैं। लिखी हुई समीक्षाएँ तब माँगी जाती हैं जब आप किसी ऐसे ऐप का पेज खोलते हैं जिसकी समीक्षाएँ हैं, जिससे उस सेवा को पता चलता है कि वह कौन-सा ऐप था। आपकी पहचान बताने वाला कुछ भी नहीं भेजा जाता।"
 
-msgctxt "TvShell"
-msgid "This TV"
-msgstr "यह TV"
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "यह डिवाइस"
@@ -5157,6 +5177,14 @@ msgstr "नाम लिखें और Enter दबाएँ, या किस
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "नाम लिखें, फिर OK दबाएँ"
+
+msgctxt "DetailsBody"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "STEAM DECK पर समर्थित नहीं"
+
+msgctxt "TvShell"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "STEAM DECK पर समर्थित नहीं"
 
 msgctxt "DetailsBody"
 msgid "Uninstall"
@@ -5455,6 +5483,14 @@ msgid "View {}"
 msgstr "{} देखें"
 
 msgctxt "DetailsBody"
+msgid "WORKS ON HANDHELDS"
+msgstr "हैंडहेल्ड पर चलता है"
+
+msgctxt "TvShell"
+msgid "WORKS ON HANDHELDS"
+msgstr "हैंडहेल्ड पर चलता है"
+
+msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "फ़ोन पर चलता है"
 
@@ -5626,6 +5662,10 @@ msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
 msgstr "आपका फ़ोन जो भेजता है वह उस कुंजी से सील होता है जो केवल इस कोड में है: इसे वहीं स्कैन करें जहाँ आप पासवर्ड टाइप करते। आपका फ़ोन और यह टीवी एक ही घरेलू नेटवर्क पर होने चाहिए।"
 
+msgctxt "TvShell"
+msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
+msgstr "आपका फ़ोन जो भेजता है वह उस कुंजी से सील होता है जो केवल इस कोड में है: इसे वहीं स्कैन करें जहाँ आप पासवर्ड टाइप करते। आपका फ़ोन और यह हैंडहेल्ड एक ही घरेलू नेटवर्क पर होने चाहिए।"
+
 msgctxt "WhatsNew"
 msgid "What's new"
 msgstr "नया क्या है"
@@ -5739,6 +5779,10 @@ msgid "Works on"
 msgstr "इन पर चलता है"
 
 msgctxt "SourceChip"
+msgid "Works on handhelds"
+msgstr "हैंडहेल्ड पर चलता है"
+
+msgctxt "SourceChip"
 msgid "Works on phones"
 msgstr "फ़ोन पर चलता है"
 
@@ -5793,6 +5837,10 @@ msgstr "आपसे पासवर्ड माँगा जा सकता �
 msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "आपसे पासवर्ड माँगा जा सकता है। पूरा होने तक डिवाइस चालू रखें।"
+
+msgctxt "TvShell"
+msgid "You may be asked for your password. Keep the handheld on until this finishes."
+msgstr "आपसे पासवर्ड माँगा जा सकता है। पूरा होने तक हैंडहेल्ड चालू रखें।"
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -5941,6 +5989,10 @@ msgstr "5 में से"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "इस टीवी के लिए चुना गया"
+
+msgctxt "TvShell"
+msgid "picked for this handheld"
+msgstr "इस हैंडहेल्ड के लिए चुना गया"
 
 msgctxt "MatchPicker"
 msgid "shown now"

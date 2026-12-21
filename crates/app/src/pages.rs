@@ -20,8 +20,8 @@ const PICKED_FROM_EACH_ROW: usize = 4;
 /// How many picks the top of the home page turns through in a day.
 const PICKS: usize = 5;
 /// The rows a TV's picks come from (Crumpet Market's own, by their titles): what was made
-/// for a TV, and things to watch and play. Its first row already keeps to those.
-const TV_PICKS_FROM: [&str; 4] = ["Made for TV", "Essentials", "Music and video", "Games"]; // (not shown)
+/// for a TV (on a gaming handheld, under that name), and things to watch and play. Its first row already keeps to those.
+const TV_PICKS_FROM: [&str; 5] = ["Made for TV", "Works on handhelds", "Essentials", "Music and video", "Games"]; // (not shown)
 
 /// Apps named in a line: "Quill", "Quill and Handoff", "Quill, Handoff and Tunebox",
 /// and past three, how many more.

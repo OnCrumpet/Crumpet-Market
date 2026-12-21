@@ -71,7 +71,9 @@ export component SourceChip inherits Rectangle {
     // has only the left half of its part filled. Not checked on TVs (5) is said on
     // the app's page and in the TV's preview, not on every tile. Works on phones (6)
     // is "Mobile" on a tile, as made for one is; the page says whose word it is.
-    out property <string> fit-word: app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 ? @tr("Mobile") : "";
+    // Works on handhelds (7) is "Handheld"; what Valve lists as unsupported on the Steam
+    // Deck (8) says so on its page and in the preview.
+    out property <string> fit-word: app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 ? @tr("Mobile") : app.fit == 7 ? @tr("Handheld") : "";
     property <bool> half: app.fit == 2;
     clip: root.fit-word != "";
     height: root.font-size * 1.85;
@@ -134,7 +136,7 @@ export component SourceChip inherits Rectangle {
                 width: root.half ? parent.width / 2 : parent.width;
                 background: Theme.source-hues[app.source-hue].with-alpha(root.half ? 0.8 : root.on-picture ? 0.6 : 0.45);
             }
-            accessible-label: app.fit == 1 ? @tr("TV ready") : app.fit == 2 ? @tr("TV workable") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : @tr("Phone app");
+            accessible-label: app.fit == 1 ? @tr("TV ready") : app.fit == 2 ? @tr("TV workable") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : @tr("Phone app");
             HorizontalLayout {
                 padding-left: root.font-size * 0.55;
                 padding-right: root.font-size * 0.75;

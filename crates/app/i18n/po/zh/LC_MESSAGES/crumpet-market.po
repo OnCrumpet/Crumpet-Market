@@ -1724,6 +1724,10 @@ msgctxt "Welcome"
 msgid "Got it"
 msgstr "知道了"
 
+msgctxt "SourceChip"
+msgid "Handheld"
+msgstr "掌机"
+
 msgctxt "SourceRow"
 msgid "Hide"
 msgstr "隐藏"
@@ -2635,6 +2639,10 @@ msgid "Nothing for this TV yet. Press Up to search."
 msgstr "暂时没有适合这台电视的内容。按上键搜索。"
 
 msgctxt "TvShell"
+msgid "Nothing for this handheld yet. Press Up to search."
+msgstr "暂时没有适合这台掌机的内容。按上键搜索。"
+
+msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "还没有记录。"
 
@@ -3195,6 +3203,10 @@ msgid "Point your phone's camera at the code. What you type there appears on thi
 msgstr "用手机摄像头对准此码。您在手机上输入的内容会显示在这台电视上。手机必须与这台电视在同一网络中。"
 
 msgctxt "TvShell"
+msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
+msgstr "用手机摄像头对准此码。您在手机上输入的内容会显示在这台掌机上。手机必须与这台掌机在同一网络中。"
+
+msgctxt "TvShell"
 msgid "Popularity"
 msgstr "热度"
 
@@ -3217,6 +3229,10 @@ msgstr "再按一次 OK"
 msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "再按一次 OK，从这台电视移除 {}"
+
+msgctxt "TvShell"
+msgid "Press OK again to remove {} from this handheld"
+msgstr "再按一次 OK，从这台掌机移除 {}"
 
 msgctxt "TvShell"
 msgid "Press OK for the keyboard"
@@ -3622,6 +3638,10 @@ msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "重启此设备以完成更新：有些已更新的程序仍在以旧版本运行。"
 
+msgctxt "TvShell"
+msgid "Restart this handheld to finish updating."
+msgstr "重启这台掌机以完成更新。"
+
 msgctxt "SystemCard"
 msgid "Restart to finish updating"
 msgstr "重启以完成更新"
@@ -3805,6 +3825,10 @@ msgstr "用手机上的 Steam 应用扫描二维码"
 msgctxt "TvShell"
 msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
 msgstr "用手机相机扫描此二维码。打开的页面会带你前往 GOG 自己的登录页面，然后把结果交给这台电视。"
+
+msgctxt "TvShell"
+msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
+msgstr "用手机相机扫描此二维码。打开的页面会带你前往 GOG 自己的登录页面，然后把结果交给这台掌机。"
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -4967,10 +4991,6 @@ msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "它们来自 GNOME 和 KDE 应用商店使用的服务（odrs.gnome.org）。星级评分每天以一个文件的形式获取，涵盖所有应用。文字评价则在你打开有评价的应用页面时请求，这会让该服务知道是哪个应用。不会发送任何能识别你身份的信息。"
 
-msgctxt "TvShell"
-msgid "This TV"
-msgstr "这台电视"
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "此设备"
@@ -5154,6 +5174,14 @@ msgstr "输入名称并按 Enter，或粘贴项目链接。仅列出能在此设
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "输入名称，然后按 OK"
+
+msgctxt "DetailsBody"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "STEAM DECK 不支持"
+
+msgctxt "TvShell"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "STEAM DECK 不支持"
 
 msgctxt "DetailsBody"
 msgid "Uninstall"
@@ -5452,6 +5480,14 @@ msgid "View {}"
 msgstr "查看 {}"
 
 msgctxt "DetailsBody"
+msgid "WORKS ON HANDHELDS"
+msgstr "可在掌机上使用"
+
+msgctxt "TvShell"
+msgid "WORKS ON HANDHELDS"
+msgstr "可在掌机上使用"
+
+msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "可在手机上使用"
 
@@ -5623,6 +5659,10 @@ msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
 msgstr "手机发送的内容用仅存在于此二维码中的密钥加密：请在你会输入密码的场合扫描它。手机和这台电视必须在同一个家庭网络中。"
 
+msgctxt "TvShell"
+msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
+msgstr "手机发送的内容用仅存在于此二维码中的密钥加密：请在你会输入密码的场合扫描它。手机和这台掌机必须在同一个家庭网络中。"
+
 msgctxt "WhatsNew"
 msgid "What's new"
 msgstr "更新内容"
@@ -5736,6 +5776,10 @@ msgid "Works on"
 msgstr "适用于"
 
 msgctxt "SourceChip"
+msgid "Works on handhelds"
+msgstr "可在掌机上使用"
+
+msgctxt "SourceChip"
 msgid "Works on phones"
 msgstr "可在手机上使用"
 
@@ -5790,6 +5834,10 @@ msgstr "可能会要求你输入密码。完成前请保持电视开启。"
 msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "可能会要求你输入密码。完成前请保持设备开启。"
+
+msgctxt "TvShell"
+msgid "You may be asked for your password. Keep the handheld on until this finishes."
+msgstr "可能会要求你输入密码。完成前请保持掌机开启。"
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -5938,6 +5986,10 @@ msgstr "满分 5 分"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "为此电视选择"
+
+msgctxt "TvShell"
+msgid "picked for this handheld"
+msgstr "为这台掌机选择"
 
 msgctxt "MatchPicker"
 msgid "shown now"

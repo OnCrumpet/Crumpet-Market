@@ -90,7 +90,9 @@ export struct AppCard {
     // "No longer maintained", "Not released yet". "" for nearly everything.
     alert: string,
     // How well it suits the device in hand, where that is worth saying: 0 not said,
-    // 1 made for a TV, 2 usable on one, 3 made for a desk, 4 made for phones.
+    // 1 made for a TV, 2 usable on one, 3 made for a desk, 4 made for phones, 5 not
+    // checked on TVs, 6 works on phones, 7 works on handhelds, 8 unsupported on the
+    // Steam Deck, by Valve's test.
     fit: int,
     // How many other sources have this same app (0 when this is the only one).
     more-sources: int,
@@ -1394,6 +1396,9 @@ export global Store {
     // The device runs Android, where downloads are only parcels for Android's own
     // installer: what is said of the downloads folder differs.
     in property <bool> on-android;
+    // A gaming handheld (a Steam Deck), whichever layout it shows: words that would say
+    // "this TV" say "this handheld".
+    in property <bool> handheld;
     // The number the ratings service knows this device's reviews by, once one was
     // written; what it needs to remove them.
     in property <string> reviewer-number;

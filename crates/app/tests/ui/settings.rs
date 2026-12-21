@@ -219,6 +219,28 @@ fn the_layout_chosen_in_settings_is_remembered_and_switches_at_once() {
     assert_eq!(again.get_effective(), Shell::Mobile);
 }
 
+/// A gaming handheld has a controller built in, and is not a TV.
+#[test]
+fn a_handheld_is_called_one_and_is_not_asked_whether_it_is_a_tv() {
+    let seed = r#"{"settings":{"welcomed":true}}"#;
+    let (ui, _app, _) = start_unforced("steam-deck-desktop", seed, true);
+    let store = ui.global::<Store>();
+    assert!(!store.get_ask_tv());
+    assert_eq!((ui.get_effective(), store.get_device_name().as_str()), (Shell::Desktop, "This handheld"));
+
+    // In Steam's gaming mode: the layout driven with a controller, and what is said of
+    // each app is about handhelds, never about TVs.
+    let (ui, _app, _) = start_unforced("steam-deck", seed, true);
+    let store = ui.global::<Store>();
+    assert_eq!((ui.get_effective(), store.get_device_name().as_str()), (Shell::Tv, "This handheld"));
+    let titles: Vec<String> = store.get_tv_rows().iter().map(|row| row.title.to_string()).collect();
+    assert_eq!(titles[..2], ["Today’s picks", "Works on handhelds"], "{titles:?}");
+    let fits: Vec<i32> =
+        store.get_tv_rows().iter().flat_map(|row| row.apps.iter().map(|card| card.fit).collect::<Vec<_>>()).collect();
+    assert!(fits.contains(&7), "something here works on handhelds: {fits:?}");
+    assert!(fits.iter().all(|fit| matches!(fit, 0 | 3 | 7 | 8)), "{fits:?}");
+}
+
 #[test]
 fn a_controller_on_an_ordinary_desktop_gets_one_question() {
     let seed = r#"{"settings":{"welcomed":true}}"#;

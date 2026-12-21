@@ -1724,6 +1724,10 @@ msgctxt "Welcome"
 msgid "Got it"
 msgstr "Verstanden"
 
+msgctxt "SourceChip"
+msgid "Handheld"
+msgstr "Handheld"
+
 msgctxt "SourceRow"
 msgid "Hide"
 msgstr "Ausblenden"
@@ -2637,6 +2641,10 @@ msgid "Nothing for this TV yet. Press Up to search."
 msgstr "Noch nichts für diesen Fernseher. Drücke „Hoch“, um zu suchen."
 
 msgctxt "TvShell"
+msgid "Nothing for this handheld yet. Press Up to search."
+msgstr "Noch nichts für diesen Handheld. Drücke „Hoch“, um zu suchen."
+
+msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "Bisher wurde nichts notiert."
 
@@ -3197,6 +3205,10 @@ msgid "Point your phone's camera at the code. What you type there appears on thi
 msgstr "Richte die Kamera deines Telefons auf den Code. Was du dort tippst, erscheint auf diesem TV. Dein Telefon muss im selben Netzwerk sein wie dieser TV."
 
 msgctxt "TvShell"
+msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
+msgstr "Richte die Kamera deines Telefons auf den Code. Was du dort tippst, erscheint auf diesem Handheld. Dein Telefon muss im selben Netzwerk sein wie dieser Handheld."
+
+msgctxt "TvShell"
 msgid "Popularity"
 msgstr "Beliebtheit"
 
@@ -3219,6 +3231,10 @@ msgstr "Noch einmal OK drücken"
 msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "Drücke erneut OK, um {} von diesem Fernseher zu entfernen"
+
+msgctxt "TvShell"
+msgid "Press OK again to remove {} from this handheld"
+msgstr "Drücke erneut OK, um {} von diesem Handheld zu entfernen"
 
 msgctxt "TvShell"
 msgid "Press OK for the keyboard"
@@ -3624,6 +3640,10 @@ msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "Starte dieses Gerät neu, um abzuschließen: Etwas, das aktualisiert wurde, läuft noch in der alten Version."
 
+msgctxt "TvShell"
+msgid "Restart this handheld to finish updating."
+msgstr "Starte diesen Handheld neu, um das Update abzuschließen."
+
 msgctxt "SystemCard"
 msgid "Restart to finish updating"
 msgstr "Neu starten, um das Update abzuschließen"
@@ -3807,6 +3827,10 @@ msgstr "Scanne den Code mit der Steam-App auf deinem Handy"
 msgctxt "TvShell"
 msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
 msgstr "Scanne diesen Code mit der Kamera deines Handys. Die Seite, die sich öffnet, führt dich zur Anmeldung von GOG und übergibt das Ergebnis dann an diesen Fernseher."
+
+msgctxt "TvShell"
+msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
+msgstr "Scanne diesen Code mit der Kamera deines Handys. Die Seite, die sich öffnet, führt dich zur Anmeldung von GOG und übergibt das Ergebnis dann an diesen Handheld."
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -4970,10 +4994,6 @@ msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "Sie stammen von dem Dienst, den die App-Stores von GNOME und KDE nutzen (odrs.gnome.org). Sternebewertungen kommen einmal täglich als eine Datei für alle Apps. Geschriebene Rezensionen werden abgerufen, wenn du die Seite einer App öffnest, die welche hat – dadurch erfährt der Dienst, welche App es war. Es wird nichts gesendet, das dich identifiziert."
 
-msgctxt "TvShell"
-msgid "This TV"
-msgstr "Dieser Fernseher"
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "Dieses Gerät"
@@ -5157,6 +5177,14 @@ msgstr "Gib einen Namen ein und drücke Enter, oder füge einen Projektlink ein.
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "Namen eingeben, dann OK drücken"
+
+msgctxt "DetailsBody"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "AUF DEM STEAM DECK NICHT UNTERSTÜTZT"
+
+msgctxt "TvShell"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "AUF DEM STEAM DECK NICHT UNTERSTÜTZT"
 
 msgctxt "DetailsBody"
 msgid "Uninstall"
@@ -5455,6 +5483,14 @@ msgid "View {}"
 msgstr "{} ansehen"
 
 msgctxt "DetailsBody"
+msgid "WORKS ON HANDHELDS"
+msgstr "LÄUFT AUF HANDHELDS"
+
+msgctxt "TvShell"
+msgid "WORKS ON HANDHELDS"
+msgstr "LÄUFT AUF HANDHELDS"
+
+msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "LÄUFT AUF HANDYS"
 
@@ -5626,6 +5662,10 @@ msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
 msgstr "Was dein Handy sendet, wird mit einem Schlüssel versiegelt, der nur in diesem Code steckt: Scanne ihn dort, wo du auch ein Passwort eingeben würdest. Dein Handy und dieser Fernseher müssen im selben Heimnetz sein."
 
+msgctxt "TvShell"
+msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
+msgstr "Was dein Handy sendet, wird mit einem Schlüssel versiegelt, der nur in diesem Code steckt: Scanne ihn dort, wo du auch ein Passwort eingeben würdest. Dein Handy und dieser Handheld müssen im selben Heimnetz sein."
+
 msgctxt "WhatsNew"
 msgid "What's new"
 msgstr "Neuigkeiten"
@@ -5739,6 +5779,10 @@ msgid "Works on"
 msgstr "Läuft auf"
 
 msgctxt "SourceChip"
+msgid "Works on handhelds"
+msgstr "Läuft auf Handhelds"
+
+msgctxt "SourceChip"
 msgid "Works on phones"
 msgstr "Läuft auf Handys"
 
@@ -5793,6 +5837,10 @@ msgstr "Du wirst eventuell nach deinem Passwort gefragt. Lass den Fernseher an, 
 msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "Du wirst eventuell nach deinem Passwort gefragt. Lass das Gerät an, bis das fertig ist."
+
+msgctxt "TvShell"
+msgid "You may be asked for your password. Keep the handheld on until this finishes."
+msgstr "Du wirst eventuell nach deinem Passwort gefragt. Lass den Handheld an, bis das fertig ist."
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -5941,6 +5989,10 @@ msgstr "von 5"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "für diesen Fernseher ausgewählt"
+
+msgctxt "TvShell"
+msgid "picked for this handheld"
+msgstr "für diesen Handheld ausgewählt"
 
 msgctxt "MatchPicker"
 msgid "shown now"

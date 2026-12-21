@@ -1724,6 +1724,10 @@ msgctxt "Welcome"
 msgid "Got it"
 msgstr "OK"
 
+msgctxt "SourceChip"
+msgid "Handheld"
+msgstr "携帯機"
+
 msgctxt "SourceRow"
 msgid "Hide"
 msgstr "隠す"
@@ -2635,6 +2639,10 @@ msgid "Nothing for this TV yet. Press Up to search."
 msgstr "このテレビ向けのものはまだありません。上を押して検索できます。"
 
 msgctxt "TvShell"
+msgid "Nothing for this handheld yet. Press Up to search."
+msgstr "この携帯ゲーム機向けのものはまだありません。上を押して検索できます。"
+
+msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "まだ何も記録されていません。"
 
@@ -3195,6 +3203,10 @@ msgid "Point your phone's camera at the code. What you type there appears on thi
 msgstr "スマートフォンのカメラをコードに向けてください。そこで入力した内容がこのテレビに表示されます。スマートフォンはこのテレビと同じネットワークにある必要があります。"
 
 msgctxt "TvShell"
+msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
+msgstr "スマートフォンのカメラをコードに向けてください。そこで入力した内容がこの携帯ゲーム機に表示されます。スマートフォンはこの携帯ゲーム機と同じネットワークにある必要があります。"
+
+msgctxt "TvShell"
 msgid "Popularity"
 msgstr "人気度"
 
@@ -3217,6 +3229,10 @@ msgstr "もう一度 OK を押す"
 msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "もう一度 OK を押すと {} をこのテレビから削除します"
+
+msgctxt "TvShell"
+msgid "Press OK again to remove {} from this handheld"
+msgstr "もう一度 OK を押すと {} をこの携帯ゲーム機から削除します"
 
 msgctxt "TvShell"
 msgid "Press OK for the keyboard"
@@ -3622,6 +3638,10 @@ msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "完了するにはこのデバイスを再起動してください。アップデートされたものの一部が、まだ古いバージョンのまま動いています。"
 
+msgctxt "TvShell"
+msgid "Restart this handheld to finish updating."
+msgstr "アップデートを完了するには、この携帯ゲーム機を再起動してください。"
+
 msgctxt "SystemCard"
 msgid "Restart to finish updating"
 msgstr "再起動してアップデートを完了"
@@ -3805,6 +3825,10 @@ msgstr "スマートフォンの Steam アプリでコードを読み取って�
 msgctxt "TvShell"
 msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
 msgstr "スマートフォンのカメラでこのコードを読み取ってください。開いたページから GOG のサインインに進み、その結果がこのテレビに渡されます。"
+
+msgctxt "TvShell"
+msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
+msgstr "スマートフォンのカメラでこのコードを読み取ってください。開いたページから GOG のサインインに進み、その結果がこの携帯ゲーム機に渡されます。"
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -4967,10 +4991,6 @@ msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "これらは GNOME と KDE のアプリストアが使っているサービス（odrs.gnome.org）から取得しています。星の評価は、全アプリ分が 1 日 1 回、1 つのファイルで届きます。文章のレビューは、レビューのあるアプリのページを開いたときに取得するため、どのアプリかがそのサービスに伝わります。あなたを特定する情報は送信されません。"
 
-msgctxt "TvShell"
-msgid "This TV"
-msgstr "このテレビ"
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "このデバイス"
@@ -5154,6 +5174,14 @@ msgstr "名前を入力して Enter キーを押すか、プロジェクトの�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "名前を入力して OK を押してください"
+
+msgctxt "DetailsBody"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "STEAM DECK では非対応"
+
+msgctxt "TvShell"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "STEAM DECK では非対応"
 
 msgctxt "DetailsBody"
 msgid "Uninstall"
@@ -5452,6 +5480,14 @@ msgid "View {}"
 msgstr "{} を表示"
 
 msgctxt "DetailsBody"
+msgid "WORKS ON HANDHELDS"
+msgstr "携帯ゲーム機で動作"
+
+msgctxt "TvShell"
+msgid "WORKS ON HANDHELDS"
+msgstr "携帯ゲーム機で動作"
+
+msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "スマホで動作"
 
@@ -5623,6 +5659,10 @@ msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
 msgstr "スマートフォンが送る内容は、このコードの中にだけある鍵で封をされます。パスワードを入力してもよい場所で読み取ってください。スマートフォンとこのテレビは同じ家庭内ネットワークにある必要があります。"
 
+msgctxt "TvShell"
+msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
+msgstr "スマートフォンが送る内容は、このコードの中にだけある鍵で封をされます。パスワードを入力してもよい場所で読み取ってください。スマートフォンとこの携帯ゲーム機は同じ家庭内ネットワークにある必要があります。"
+
 msgctxt "WhatsNew"
 msgid "What's new"
 msgstr "新着情報"
@@ -5736,6 +5776,10 @@ msgid "Works on"
 msgstr "対応環境"
 
 msgctxt "SourceChip"
+msgid "Works on handhelds"
+msgstr "携帯ゲーム機で動作します"
+
+msgctxt "SourceChip"
 msgid "Works on phones"
 msgstr "スマホで動作します"
 
@@ -5790,6 +5834,10 @@ msgstr "パスワードを求められることがあります。完了するま
 msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "パスワードを求められることがあります。完了するまでデバイスの電源を切らないでください。"
+
+msgctxt "TvShell"
+msgid "You may be asked for your password. Keep the handheld on until this finishes."
+msgstr "パスワードを求められることがあります。完了するまで携帯ゲーム機の電源を切らないでください。"
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -5938,6 +5986,10 @@ msgstr "5 点満点"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "このテレビ向けに選択"
+
+msgctxt "TvShell"
+msgid "picked for this handheld"
+msgstr "この携帯ゲーム機向けに選択"
 
 msgctxt "MatchPicker"
 msgid "shown now"

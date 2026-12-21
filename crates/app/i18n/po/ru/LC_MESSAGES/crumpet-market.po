@@ -1724,6 +1724,10 @@ msgctxt "Welcome"
 msgid "Got it"
 msgstr "Понятно"
 
+msgctxt "SourceChip"
+msgid "Handheld"
+msgstr "Консоль"
+
 msgctxt "SourceRow"
 msgid "Hide"
 msgstr "Скрыть"
@@ -2639,6 +2643,10 @@ msgid "Nothing for this TV yet. Press Up to search."
 msgstr "Для этого телевизора пока ничего нет. Нажмите «Вверх», чтобы искать."
 
 msgctxt "TvShell"
+msgid "Nothing for this handheld yet. Press Up to search."
+msgstr "Для этой портативной консоли пока ничего нет. Нажмите «Вверх», чтобы искать."
+
+msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "Пока ничего не записано."
 
@@ -3199,6 +3207,10 @@ msgid "Point your phone's camera at the code. What you type there appears on thi
 msgstr "Наведите камеру телефона на код. То, что вы там наберёте, появится на этом телевизоре. Телефон должен быть в той же сети, что и телевизор."
 
 msgctxt "TvShell"
+msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
+msgstr "Наведите камеру телефона на код. То, что вы там наберёте, появится на этой портативной консоли. Телефон должен быть в той же сети, что и консоль."
+
+msgctxt "TvShell"
 msgid "Popularity"
 msgstr "Популярность"
 
@@ -3221,6 +3233,10 @@ msgstr "Нажмите OK ещё раз"
 msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "Нажмите OK ещё раз, чтобы удалить {} с этого телевизора"
+
+msgctxt "TvShell"
+msgid "Press OK again to remove {} from this handheld"
+msgstr "Нажмите OK ещё раз, чтобы удалить {} с этой портативной консоли"
 
 msgctxt "TvShell"
 msgid "Press OK for the keyboard"
@@ -3626,6 +3642,10 @@ msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "Перезагрузите устройство, чтобы завершить: что-то из обновлённого всё ещё работает в старой версии."
 
+msgctxt "TvShell"
+msgid "Restart this handheld to finish updating."
+msgstr "Перезагрузите консоль, чтобы завершить обновление."
+
 msgctxt "SystemCard"
 msgid "Restart to finish updating"
 msgstr "Перезагрузите, чтобы завершить обновление"
@@ -3809,6 +3829,10 @@ msgstr "Отсканируйте код приложением Steam на тел
 msgctxt "TvShell"
 msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
 msgstr "Отсканируйте этот код камерой телефона. Открывшаяся страница приведёт вас на страницу входа GOG, а затем передаст результат этому телевизору."
+
+msgctxt "TvShell"
+msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
+msgstr "Отсканируйте этот код камерой телефона. Открывшаяся страница приведёт вас на страницу входа GOG, а затем передаст результат этой портативной консоли."
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -4973,10 +4997,6 @@ msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "Они берутся из сервиса, которым пользуются магазины приложений GNOME и KDE (odrs.gnome.org). Оценки в звёздах приходят раз в день одним файлом сразу для всех приложений. Текстовые отзывы запрашиваются, когда вы открываете страницу приложения, у которого они есть, — так сервис узнаёт, какое это приложение. Никаких данных, по которым можно узнать вас, не отправляется."
 
-msgctxt "TvShell"
-msgid "This TV"
-msgstr "Этот телевизор"
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "Это устройство"
@@ -5160,6 +5180,14 @@ msgstr "Введите название и нажмите Enter или вста�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "Введите название и нажмите OK"
+
+msgctxt "DetailsBody"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "НЕ ПОДДЕРЖИВАЕТСЯ НА STEAM DECK"
+
+msgctxt "TvShell"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "НЕ ПОДДЕРЖИВАЕТСЯ НА STEAM DECK"
 
 msgctxt "DetailsBody"
 msgid "Uninstall"
@@ -5458,6 +5486,14 @@ msgid "View {}"
 msgstr "Открыть {}"
 
 msgctxt "DetailsBody"
+msgid "WORKS ON HANDHELDS"
+msgstr "РАБОТАЕТ НА ПОРТАТИВНЫХ КОНСОЛЯХ"
+
+msgctxt "TvShell"
+msgid "WORKS ON HANDHELDS"
+msgstr "РАБОТАЕТ НА ПОРТАТИВНЫХ КОНСОЛЯХ"
+
+msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "РАБОТАЕТ НА ТЕЛЕФОНАХ"
 
@@ -5629,6 +5665,10 @@ msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
 msgstr "То, что отправляет телефон, запечатано ключом, который есть только в этом коде: сканируйте его там, где вводили бы пароль. Телефон и телевизор должны быть в одной домашней сети."
 
+msgctxt "TvShell"
+msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
+msgstr "То, что отправляет телефон, запечатано ключом, который есть только в этом коде: сканируйте его там, где вводили бы пароль. Телефон и консоль должны быть в одной домашней сети."
+
 msgctxt "WhatsNew"
 msgid "What's new"
 msgstr "Что нового"
@@ -5742,6 +5782,10 @@ msgid "Works on"
 msgstr "Работает на"
 
 msgctxt "SourceChip"
+msgid "Works on handhelds"
+msgstr "Работает на портативных консолях"
+
+msgctxt "SourceChip"
 msgid "Works on phones"
 msgstr "Работает на телефонах"
 
@@ -5796,6 +5840,10 @@ msgstr "Может потребоваться пароль. Не выключа�
 msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "Может потребоваться пароль. Не выключайте устройство, пока всё не завершится."
+
+msgctxt "TvShell"
+msgid "You may be asked for your password. Keep the handheld on until this finishes."
+msgstr "Может потребоваться пароль. Не выключайте консоль, пока всё не завершится."
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -5944,6 +5992,10 @@ msgstr "из 5"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "выбрано для этого телевизора"
+
+msgctxt "TvShell"
+msgid "picked for this handheld"
+msgstr "выбрано для этой портативной консоли"
 
 msgctxt "MatchPicker"
 msgid "shown now"

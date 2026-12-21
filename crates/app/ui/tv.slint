@@ -4207,7 +4207,7 @@ export component TvShell inherits Rectangle {
                     wrap: word-wrap;
                 }
                 if Store.system-detail != "" : Text { text: Store.system-detail; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-                if Store.system-restart : Text { text: @tr("Restart this TV to finish updating."); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
+                if Store.system-restart : Text { text: (Store.handheld ? @tr("Restart this handheld to finish updating.") : @tr("Restart this TV to finish updating.")); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
                 if Store.system-note != "" : Text { text: Store.system-note; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                 // Where the file is, for whoever wants it (the log itself is "Show log").
                 if Store.system-log-file != "" : Text { text: @tr("What the updater said is kept in {}", Store.system-log-file); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
@@ -4241,7 +4241,7 @@ export component TvShell inherits Rectangle {
                     }
                 }
                 if Store.system-state == 4 : Text {
-                    text: @tr("You may be asked for your password. Keep the TV on until this finishes.");
+                    text: (Store.handheld ? @tr("You may be asked for your password. Keep the handheld on until this finishes.") : @tr("You may be asked for your password. Keep the TV on until this finishes."));
                     color: Theme.text-dim;
                     font-size: 12 * u;
                     wrap: word-wrap;
@@ -4409,7 +4409,7 @@ export component TvShell inherits Rectangle {
                     border-width: self.pointed ? 2 * u : 1 * u;
                     border-color: self.pointed ? Theme.focus : Theme.stroke;
                     accessible-role: button;
-                    accessible-label: @tr("This TV");
+                    accessible-label: Store.device-name;
                     accessible-action-default => {
                         root.tab = 4;
                         root.activate-tab();
@@ -4427,7 +4427,7 @@ export component TvShell inherits Rectangle {
                             alignment: center;
                             Image { source: @image-url("icons/device.svg"); colorize: Theme.text-dim; width: 16 * u; height: 16 * u; }
                         }
-                        Text { text: @tr("This TV"); color: Theme.text; font-size: 14 * u; font-weight: 600; vertical-alignment: center; }
+                        Text { text: Store.device-name; color: Theme.text; font-size: 14 * u; font-weight: 600; vertical-alignment: center; }
                     }
                 }
                 Rectangle { height: 6 * u; }
@@ -5429,9 +5429,9 @@ export component TvShell inherits Rectangle {
                         spacing: 10 * u;
                         width: 380 * u;
                         Text { text: @tr("Sign in to GOG with your phone"); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
-                        Text { text: @tr("Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+                        Text { text: (Store.handheld ? @tr("Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld.") : @tr("Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV.")); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
                         Text { text: @tr("Waiting for your phone…"); color: Theme.accent; font-size: 14 * u; font-weight: 700; wrap: word-wrap; }
-                        Text { text: @tr("What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                        Text { text: (Store.handheld ? @tr("What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network.") : @tr("What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network.")); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                         Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; }
                     }
                 }
@@ -5673,7 +5673,7 @@ export component TvShell inherits Rectangle {
                     height: 4 * u;
                 }
                 if rows.length == 0 : Text {
-                    text: Store.searching ? @tr("Searching…") : root.on-library ? @tr("Apps you install with Crumpet Market show up here, and so do your favourites.") : @tr("Nothing for this TV yet. Press Up to search.");
+                    text: Store.searching ? @tr("Searching…") : root.on-library ? @tr("Apps you install with Crumpet Market show up here, and so do your favourites.") : (Store.handheld ? @tr("Nothing for this handheld yet. Press Up to search.") : @tr("Nothing for this TV yet. Press Up to search."));
                     wrap: word-wrap;
                     color: Theme.text-dim;
                     font-size: 14 * u;
@@ -6167,7 +6167,7 @@ export component TvShell inherits Rectangle {
                                     // (Not of what will not run here at all: how well it would
                                     // suit the device is then beside the point.)
                                     if Store.app.fit != 0 && Store.runs-state != 3 : Rectangle {
-                                        property <color> ink: Store.app.fit == 1 ? Theme.ok : Store.app.fit == 2 ? Theme.tv-violet : Store.app.fit == 5 ? Theme.text-dim : Theme.warn;
+                                        property <color> ink: Store.app.fit == 1 || Store.app.fit == 7 ? Theme.ok : Store.app.fit == 2 ? Theme.tv-violet : Store.app.fit == 5 ? Theme.text-dim : Theme.warn;
                                         width: fit-words.preferred-width + 12 * u;
                                         height: 16 * u;
                                         border-radius: 3 * u;
@@ -6176,7 +6176,7 @@ export component TvShell inherits Rectangle {
                                         accessible-role: AccessibleRole.text;
                                         accessible-label: fit-words.text;
                                         fit-words := Text {
-                                            text: Store.app.fit == 1 ? @tr("TV READY") : Store.app.fit == 2 ? @tr("TV WORKABLE") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : @tr("PHONE APP");
+                                            text: Store.app.fit == 1 ? @tr("TV READY") : Store.app.fit == 2 ? @tr("TV WORKABLE") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : Store.app.fit == 7 ? @tr("WORKS ON HANDHELDS") : Store.app.fit == 8 ? @tr("UNSUPPORTED ON STEAM DECK") : @tr("PHONE APP");
                                             color: parent.ink;
                                             font-size: 9.5 * u;
                                             font-weight: 800;
@@ -6850,7 +6850,7 @@ export component TvShell inherits Rectangle {
                                 alignment: center;
                                 spacing: 2 * u;
                                 horizontal-stretch: 1;
-                                Text { text: option.label + (j == 0 ? "  ·  " + @tr("picked for this TV") : ""); color: Theme.text; font-size: 13 * u; font-weight: 700; overflow: elide; }
+                                Text { text: option.label + (j == 0 ? "  ·  " + (Store.handheld ? @tr("picked for this handheld") : @tr("picked for this TV")) : ""); color: Theme.text; font-size: 13 * u; font-weight: 700; overflow: elide; }
                                 Text {
                                     text: mine ? (Store.install-state == 1 ? @tr("Downloading…  {}%", round(Store.install-progress * 100)) : Store.install-message) : option.note != "" ? option.note : (option.size != "" ? option.file + "  ·  " + option.size : option.file) + (option.host != "" ? "  ·  " + option.host : "");
                                     color: mine && Store.install-state == 3 ? Theme.bad : mine && Store.install-state == 2 ? Theme.ok : option.note != "" && !mine ? Theme.warn : Theme.text-dim;
@@ -7672,7 +7672,7 @@ export component TvShell inherits Rectangle {
                         y: root.more-y(root.o-remove);
                         width: parent.width;
                         focused: root.sec == 8 && root.m == root.o-remove;
-                        name: root.remove-armed ? @tr("Press OK again to remove {} from this TV", Store.app.name) : Store.in-library ? @tr("Remove") : @tr("Uninstall");
+                        name: root.remove-armed ? (Store.handheld ? @tr("Press OK again to remove {} from this handheld", Store.app.name) : @tr("Press OK again to remove {} from this TV", Store.app.name)) : Store.in-library ? @tr("Remove") : @tr("Uninstall");
                         note: root.remove-armed ? @tr("Confirm") : "";
                         waiting: root.remove-armed;
                         clicked => { root.m = root.o-remove; root.sec-go(8); root.more-ok(); }
@@ -9290,7 +9290,7 @@ export component TvShell inherits Rectangle {
                 spacing: 8 * u;
                 Text { text: @tr("Write it on your phone"); color: Theme.text; font-size: 20 * u; font-weight: 800; }
                 Text {
-                    text: @tr("Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV.");
+                    text: (Store.handheld ? @tr("Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld.") : @tr("Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."));
                     color: Theme.text;
                     font-size: 13 * u;
                     wrap: word-wrap;

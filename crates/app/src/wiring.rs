@@ -104,8 +104,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if options.platform.is_none() && !options.demo {
         platform.offer_windows(!state.settings.hide_windows_apps);
     }
-    // A controller with nothing else pointing at a TV: worth one question.
+    // A controller with nothing else pointing at a TV: worth one question. (A gaming
+    // handheld has one built in, and is not a TV.)
     let ask_tv = options.shell.is_none()
+        && !platform.handheld
         && platform.form_factor == FormFactor::Desktop
         && state.settings.interface.is_empty()
         && !state.settings.asked_about_tv
@@ -148,6 +150,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     store.set_app_version(crate::shown_version().into());
     store.set_platform_title(l(platform.title()));
     store.set_device_name(l(platform.friendly()));
+    store.set_handheld(platform.handheld);
     let mut facts = platform.facts();
     let sources: Vec<_> = catalog.active_sources().iter().map(|s| s.label()).collect();
     facts.push(("Sources".to_string(), sources.join(", ")));

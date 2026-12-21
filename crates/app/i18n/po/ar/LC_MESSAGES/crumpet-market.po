@@ -1724,6 +1724,10 @@ msgctxt "Welcome"
 msgid "Got it"
 msgstr "فهمت"
 
+msgctxt "SourceChip"
+msgid "Handheld"
+msgstr "محمول"
+
 msgctxt "SourceRow"
 msgid "Hide"
 msgstr "إخفاء"
@@ -2645,6 +2649,10 @@ msgid "Nothing for this TV yet. Press Up to search."
 msgstr "لا شيء لهذا التلفاز بعد. اضغط للأعلى للبحث."
 
 msgctxt "TvShell"
+msgid "Nothing for this handheld yet. Press Up to search."
+msgstr "لا شيء لهذا الجهاز المحمول بعد. اضغط للأعلى للبحث."
+
+msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "لم يُدوَّن شيء بعد."
 
@@ -3205,6 +3213,10 @@ msgid "Point your phone's camera at the code. What you type there appears on thi
 msgstr "وجّه كاميرا هاتفك نحو الرمز. ما تكتبه هناك يظهر على هذا التلفاز. يجب أن يكون هاتفك على الشبكة نفسها مع هذا التلفاز."
 
 msgctxt "TvShell"
+msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
+msgstr "وجّه كاميرا هاتفك نحو الرمز. ما تكتبه هناك يظهر على هذا الجهاز المحمول. يجب أن يكون هاتفك على الشبكة نفسها مع هذا الجهاز المحمول."
+
+msgctxt "TvShell"
 msgid "Popularity"
 msgstr "الشعبية"
 
@@ -3227,6 +3239,10 @@ msgstr "اضغط OK مرة أخرى"
 msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "اضغط OK مجددًا لإزالة {} من هذا التلفاز"
+
+msgctxt "TvShell"
+msgid "Press OK again to remove {} from this handheld"
+msgstr "اضغط OK مجددًا لإزالة {} من هذا الجهاز المحمول"
 
 msgctxt "TvShell"
 msgid "Press OK for the keyboard"
@@ -3632,6 +3648,10 @@ msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "أعد تشغيل هذا الجهاز للإكمال: شيء تم تحديثه ما زال يعمل بإصداره القديم."
 
+msgctxt "TvShell"
+msgid "Restart this handheld to finish updating."
+msgstr "أعد تشغيل هذا الجهاز المحمول لإكمال التحديث."
+
 msgctxt "SystemCard"
 msgid "Restart to finish updating"
 msgstr "أعد التشغيل لإكمال التحديث"
@@ -3815,6 +3835,10 @@ msgstr "امسح الرمز بتطبيق Steam على هاتفك"
 msgctxt "TvShell"
 msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
 msgstr "امسح هذا الرمز بكاميرا هاتفك. الصفحة التي تُفتح تأخذك إلى تسجيل الدخول الخاص بـ GOG ثم تسلّم النتيجة إلى هذا التلفاز."
+
+msgctxt "TvShell"
+msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
+msgstr "امسح هذا الرمز بكاميرا هاتفك. الصفحة التي تُفتح تأخذك إلى تسجيل الدخول الخاص بـ GOG ثم تسلّم النتيجة إلى هذا الجهاز المحمول."
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -4982,10 +5006,6 @@ msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "تأتي من الخدمة التي تستخدمها متاجر تطبيقات GNOME و KDE (odrs.gnome.org). تصل تقييمات النجوم في ملف واحد يوميًا لكل التطبيقات. المراجعات المكتوبة تُطلب عندما تفتح صفحة تطبيق له مراجعات، وهذا يُعلم تلك الخدمة بالتطبيق المقصود. لا يُرسل أي شيء يحدد هويتك."
 
-msgctxt "TvShell"
-msgid "This TV"
-msgstr "هذا التلفاز"
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "هذا الجهاز"
@@ -5169,6 +5189,14 @@ msgstr "اكتب اسمًا واضغط Enter، أو الصق رابط مشروع
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "اكتب اسمًا، ثم اضغط OK"
+
+msgctxt "DetailsBody"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "غير مدعوم على STEAM DECK"
+
+msgctxt "TvShell"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "غير مدعوم على STEAM DECK"
 
 msgctxt "DetailsBody"
 msgid "Uninstall"
@@ -5467,6 +5495,14 @@ msgid "View {}"
 msgstr "عرض {}"
 
 msgctxt "DetailsBody"
+msgid "WORKS ON HANDHELDS"
+msgstr "يعمل على أجهزة الألعاب المحمولة"
+
+msgctxt "TvShell"
+msgid "WORKS ON HANDHELDS"
+msgstr "يعمل على أجهزة الألعاب المحمولة"
+
+msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "يعمل على الهواتف"
 
@@ -5638,6 +5674,10 @@ msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
 msgstr "ما يرسله هاتفك مختوم بمفتاح لا يوجد إلا في هذا الرمز: امسحه حيث كنت ستكتب كلمة مرور. يجب أن يكون هاتفك وهذا التلفاز على الشبكة المنزلية نفسها."
 
+msgctxt "TvShell"
+msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
+msgstr "ما يرسله هاتفك مختوم بمفتاح لا يوجد إلا في هذا الرمز: امسحه حيث كنت ستكتب كلمة مرور. يجب أن يكون هاتفك وهذا الجهاز المحمول على الشبكة المنزلية نفسها."
+
 msgctxt "WhatsNew"
 msgid "What's new"
 msgstr "ما الجديد"
@@ -5751,6 +5791,10 @@ msgid "Works on"
 msgstr "يعمل على"
 
 msgctxt "SourceChip"
+msgid "Works on handhelds"
+msgstr "يعمل على أجهزة الألعاب المحمولة"
+
+msgctxt "SourceChip"
 msgid "Works on phones"
 msgstr "يعمل على الهواتف"
 
@@ -5804,6 +5848,10 @@ msgstr "قد تُطلب منك كلمة المرور. أبقِ التلفاز ي
 
 msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
+msgstr "قد تُطلب منك كلمة المرور. أبقِ الجهاز يعمل حتى ينتهي هذا."
+
+msgctxt "TvShell"
+msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "قد تُطلب منك كلمة المرور. أبقِ الجهاز يعمل حتى ينتهي هذا."
 
 msgctxt "TvShell"
@@ -5953,6 +6001,10 @@ msgstr "من 5"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "مختار لهذا التلفاز"
+
+msgctxt "TvShell"
+msgid "picked for this handheld"
+msgstr "مختار لهذا الجهاز المحمول"
 
 msgctxt "MatchPicker"
 msgid "shown now"

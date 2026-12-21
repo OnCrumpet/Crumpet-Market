@@ -1724,6 +1724,10 @@ msgctxt "Welcome"
 msgid "Got it"
 msgstr "확인"
 
+msgctxt "SourceChip"
+msgid "Handheld"
+msgstr "휴대용"
+
 msgctxt "SourceRow"
 msgid "Hide"
 msgstr "숨기기"
@@ -2635,6 +2639,10 @@ msgid "Nothing for this TV yet. Press Up to search."
 msgstr "아직 이 TV용 항목이 없습니다. 위쪽 버튼을 눌러 검색하세요."
 
 msgctxt "TvShell"
+msgid "Nothing for this handheld yet. Press Up to search."
+msgstr "아직 이 휴대용 게임기용 항목이 없습니다. 위쪽 버튼을 눌러 검색하세요."
+
+msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "아직 기록된 것이 없습니다."
 
@@ -3195,6 +3203,10 @@ msgid "Point your phone's camera at the code. What you type there appears on thi
 msgstr "휴대폰 카메라로 코드를 비추세요. 거기서 입력한 내용이 이 TV에 나타납니다. 휴대폰이 이 TV와 같은 네트워크에 있어야 합니다."
 
 msgctxt "TvShell"
+msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
+msgstr "휴대폰 카메라로 코드를 비추세요. 거기서 입력한 내용이 이 휴대용 게임기에 나타납니다. 휴대폰이 이 휴대용 게임기와 같은 네트워크에 있어야 합니다."
+
+msgctxt "TvShell"
 msgid "Popularity"
 msgstr "인기도"
 
@@ -3217,6 +3229,10 @@ msgstr "OK를 한 번 더 누르세요"
 msgctxt "TvShell"
 msgid "Press OK again to remove {} from this TV"
 msgstr "이 TV에서 {}을(를) 제거하려면 OK를 다시 누르세요"
+
+msgctxt "TvShell"
+msgid "Press OK again to remove {} from this handheld"
+msgstr "이 휴대용 게임기에서 {}을(를) 제거하려면 OK를 다시 누르세요"
 
 msgctxt "TvShell"
 msgid "Press OK for the keyboard"
@@ -3622,6 +3638,10 @@ msgctxt "SystemBody"
 msgid "Restart this device to finish: something that was updated is still running in its old version."
 msgstr "마치려면 이 기기를 다시 시작하세요. 업데이트된 항목 중 일부가 아직 이전 버전으로 실행 중입니다."
 
+msgctxt "TvShell"
+msgid "Restart this handheld to finish updating."
+msgstr "업데이트를 마치려면 이 휴대용 게임기를 다시 시작하세요."
+
 msgctxt "SystemCard"
 msgid "Restart to finish updating"
 msgstr "다시 시작해 업데이트 완료"
@@ -3805,6 +3825,10 @@ msgstr "휴대폰의 Steam 앱으로 코드를 스캔하세요"
 msgctxt "TvShell"
 msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this TV."
 msgstr "휴대폰 카메라로 이 코드를 스캔하세요. 열리는 페이지에서 GOG 로그인으로 이동한 뒤 결과를 이 TV에 전달합니다."
+
+msgctxt "TvShell"
+msgid "Scan this code with your phone's camera. The page that opens takes you to GOG's own sign-in, and then hands the result to this handheld."
+msgstr "휴대폰 카메라로 이 코드를 스캔하세요. 열리는 페이지에서 GOG 로그인으로 이동한 뒤 결과를 이 휴대용 게임기에 전달합니다."
 
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
@@ -4967,10 +4991,6 @@ msgctxt "SettingsWords"
 msgid "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent."
 msgstr "GNOME과 KDE 앱 스토어가 사용하는 서비스(odrs.gnome.org)에서 가져옵니다. 별점은 모든 앱에 대해 하루에 한 번 파일 하나로 받습니다. 글로 된 리뷰는 리뷰가 있는 앱의 페이지를 열 때 요청하며, 이때 어떤 앱인지 해당 서비스에 전달됩니다. 사용자를 식별할 수 있는 정보는 보내지 않습니다."
 
-msgctxt "TvShell"
-msgid "This TV"
-msgstr "이 TV"
-
 msgctxt "DeviceEntry"
 msgid "This device"
 msgstr "이 기기"
@@ -5154,6 +5174,14 @@ msgstr "이름을 입력하고 Enter를 누르거나 프로젝트 링크를 붙�
 msgctxt "TvShell"
 msgid "Type a name, then press OK"
 msgstr "이름을 입력한 다음 OK를 누르세요"
+
+msgctxt "DetailsBody"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "STEAM DECK에서 지원되지 않음"
+
+msgctxt "TvShell"
+msgid "UNSUPPORTED ON STEAM DECK"
+msgstr "STEAM DECK에서 지원되지 않음"
 
 msgctxt "DetailsBody"
 msgid "Uninstall"
@@ -5452,6 +5480,14 @@ msgid "View {}"
 msgstr "{} 보기"
 
 msgctxt "DetailsBody"
+msgid "WORKS ON HANDHELDS"
+msgstr "휴대용 게임기에서 작동"
+
+msgctxt "TvShell"
+msgid "WORKS ON HANDHELDS"
+msgstr "휴대용 게임기에서 작동"
+
+msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "휴대폰에서 작동"
 
@@ -5623,6 +5659,10 @@ msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
 msgstr "휴대폰이 보내는 내용은 이 코드에만 들어 있는 키로 봉인됩니다. 비밀번호를 입력해도 되는 곳에서 스캔하세요. 휴대폰과 이 TV가 같은 가정 내 네트워크에 있어야 합니다."
 
+msgctxt "TvShell"
+msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
+msgstr "휴대폰이 보내는 내용은 이 코드에만 들어 있는 키로 봉인됩니다. 비밀번호를 입력해도 되는 곳에서 스캔하세요. 휴대폰과 이 휴대용 게임기가 같은 가정 내 네트워크에 있어야 합니다."
+
 msgctxt "WhatsNew"
 msgid "What's new"
 msgstr "새로운 기능"
@@ -5736,6 +5776,10 @@ msgid "Works on"
 msgstr "지원 기기"
 
 msgctxt "SourceChip"
+msgid "Works on handhelds"
+msgstr "휴대용 게임기에서 작동함"
+
+msgctxt "SourceChip"
 msgid "Works on phones"
 msgstr "휴대폰에서 작동함"
 
@@ -5790,6 +5834,10 @@ msgstr "비밀번호를 물을 수 있습니다. 끝날 때까지 TV를 켜 두�
 msgctxt "SystemBody"
 msgid "You may be asked for your password. Keep the device on until this finishes."
 msgstr "비밀번호를 물을 수 있습니다. 끝날 때까지 기기를 켜 두세요."
+
+msgctxt "TvShell"
+msgid "You may be asked for your password. Keep the handheld on until this finishes."
+msgstr "비밀번호를 물을 수 있습니다. 끝날 때까지 게임기를 켜 두세요."
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -5938,6 +5986,10 @@ msgstr "5점 만점"
 msgctxt "TvShell"
 msgid "picked for this TV"
 msgstr "이 TV용으로 선택됨"
+
+msgctxt "TvShell"
+msgid "picked for this handheld"
+msgstr "이 휴대용 게임기용으로 선택됨"
 
 msgctxt "MatchPicker"
 msgid "shown now"
