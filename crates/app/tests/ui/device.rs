@@ -773,3 +773,23 @@ fn a_switched_off_multilib_is_offered_to_be_turned_on() {
         assert_eq!(s.store().get_unavailable(), "", "{shell:?}: the page offers the app now");
     }
 }
+
+/// Where to start from if the computer does not start is said before the list of
+/// settings files to merge: the list ends without a full stop, so a sentence after it
+/// read as part of it ("...resolv.conf.pacnew If your computer doesn't start", seen on
+/// CachyOS, 2026-12-21).
+#[test]
+fn the_second_kernel_is_named_before_the_files_to_merge() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = crumpet_fetch_install::os::demo_host(&platform)
+            .file("/usr/lib/modules/6.18.2-arch1-1/pkgbase", "linux\n")
+            .file("/usr/lib/modules/6.12.60-1-lts/pkgbase", "linux-lts\n")
+            .command("find /etc -xdev -name *.pacnew", 0, "/etc/resolv.conf.pacnew\n");
+        let s = start_on("linux-x64-arch", shell, Some(r#"{"settings":{"welcomed":true}}"#), Some(Arc::new(host)));
+        s.app.check_system(&s.ui, false);
+        let detail = s.store().get_system_detail().to_string();
+        let (advice, list) = (detail.find("If your computer doesn't start"), detail.find("/etc/resolv.conf.pacnew"));
+        assert!(advice.is_some() && list.is_some() && advice < list, "{shell:?}: {detail}");
+    }
+}

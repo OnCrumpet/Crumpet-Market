@@ -256,11 +256,12 @@ impl App {
             )
             .chain(broken.iter().map(|told| told.detail.clone()).collect::<Vec<_>>().iter())
             .chain(age.iter())
-            .chain(merge.iter())
-            .chain(kept.iter())
             .filter(|t| !t.is_empty())
             .map(|t| i18n::tr(t))
+            // Where to start from comes before the lists of files and packages: a list
+            // ends without a full stop, and a sentence after it would read as part of it.
             .chain(back)
+            .chain(merge.iter().chain(kept.iter()).filter(|t| !t.is_empty()).map(|t| i18n::tr(t)))
             .collect::<Vec<_>>()
             .join(" ");
         // (What a run said last is not carried past its end.)
