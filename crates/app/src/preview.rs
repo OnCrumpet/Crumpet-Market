@@ -133,6 +133,7 @@ impl App {
             2 => Some(("TV workable", tone::TV)),
             3 => Some(("Desktop app", tone::NOTE)),
             4 => Some(("Phone app", tone::NOTE)),
+            5 => Some(("Not checked on TVs", tone::PLAIN)),
             _ => None,
         };
         if let Some((words, tone)) = fit {

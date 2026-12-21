@@ -2436,6 +2436,14 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "Les plus partagés"
 
+msgctxt "DetailsBody"
+msgid "NOT CHECKED ON TVS"
+msgstr "NON VÉRIFIÉE SUR TV"
+
+msgctxt "TvShell"
+msgid "NOT CHECKED ON TVS"
+msgstr "NON VÉRIFIÉE SUR TV"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "Nom"

@@ -3402,5 +3402,9 @@
  "The update stopped partway.": "Das Update ist mittendrin stehen geblieben.",
  "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "Was es aufgehalten hat: {} Reparieren macht es fertig und installiert neu, was Dateien verloren hat.",
  "Your computer may not start: the system's kernel files are missing.": "Dein Computer startet vielleicht nicht: Die Kerneldateien des Systems fehlen.",
- "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Dein Computer startet vielleicht nicht: Die Kerneldateien des Systems fehlen. Reparieren legt sie zurück."
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Dein Computer startet vielleicht nicht: Die Kerneldateien des Systems fehlen. Reparieren legt sie zurück.",
+ "NOT CHECKED ON TVS": "NICHT AM TV GEPRÜFT",
+ "Not checked on TVs": "Nicht am Fernseher geprüft",
+ "Nothing says how it works with a remote": "Unbekannt, wie sie mit Fernbedienung geht",
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "Weder ein Store noch die Macher sagen, ob sie sich mit Fernbedienung oder Gamepad nutzen lässt."
 }

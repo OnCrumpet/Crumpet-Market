@@ -6167,7 +6167,7 @@ export component TvShell inherits Rectangle {
                                     // (Not of what will not run here at all: how well it would
                                     // suit the device is then beside the point.)
                                     if Store.app.fit != 0 && Store.runs-state != 3 : Rectangle {
-                                        property <color> ink: Store.app.fit == 1 ? Theme.ok : Store.app.fit == 2 ? Theme.tv-violet : Theme.warn;
+                                        property <color> ink: Store.app.fit == 1 ? Theme.ok : Store.app.fit == 2 ? Theme.tv-violet : Store.app.fit == 5 ? Theme.text-dim : Theme.warn;
                                         width: fit-words.preferred-width + 12 * u;
                                         height: 16 * u;
                                         border-radius: 3 * u;
@@ -6176,7 +6176,7 @@ export component TvShell inherits Rectangle {
                                         accessible-role: AccessibleRole.text;
                                         accessible-label: fit-words.text;
                                         fit-words := Text {
-                                            text: Store.app.fit == 1 ? @tr("TV READY") : Store.app.fit == 2 ? @tr("TV WORKABLE") : Store.app.fit == 3 ? @tr("DESKTOP APP") : @tr("PHONE APP");
+                                            text: Store.app.fit == 1 ? @tr("TV READY") : Store.app.fit == 2 ? @tr("TV WORKABLE") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : @tr("PHONE APP");
                                             color: parent.ink;
                                             font-size: 9.5 * u;
                                             font-weight: 800;

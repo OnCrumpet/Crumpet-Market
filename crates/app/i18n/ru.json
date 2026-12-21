@@ -3451,5 +3451,9 @@
  "The update stopped partway.": "Обновление остановилось на полпути.",
  "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "Что остановило: {} «Исправить» завершит его и переустановит то, что лишилось файлов.",
  "Your computer may not start: the system's kernel files are missing.": "Компьютер может не запуститься: не хватает файлов ядра системы.",
- "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Компьютер может не запуститься: не хватает файлов ядра системы. «Исправить» вернёт их."
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Компьютер может не запуститься: не хватает файлов ядра системы. «Исправить» вернёт их.",
+ "NOT CHECKED ON TVS": "НЕ ПРОВЕРЕНО НА ТВ",
+ "Not checked on TVs": "Не проверено на телевизорах",
+ "Nothing says how it works with a remote": "Неизвестно, как работает с пультом",
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "Ни магазины, ни авторы не сообщают, можно ли пользоваться им с пультом или геймпадом."
 }

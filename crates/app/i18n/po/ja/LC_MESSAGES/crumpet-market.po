@@ -2434,6 +2434,14 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "共有が多い順"
 
+msgctxt "DetailsBody"
+msgid "NOT CHECKED ON TVS"
+msgstr "テレビでは未確認"
+
+msgctxt "TvShell"
+msgid "NOT CHECKED ON TVS"
+msgstr "テレビでは未確認"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "名前"

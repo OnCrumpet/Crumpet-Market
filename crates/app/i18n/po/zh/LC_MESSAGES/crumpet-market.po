@@ -2434,6 +2434,14 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "分享最多"
 
+msgctxt "DetailsBody"
+msgid "NOT CHECKED ON TVS"
+msgstr "未在电视上验证"
+
+msgctxt "TvShell"
+msgid "NOT CHECKED ON TVS"
+msgstr "未在电视上验证"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "名字"

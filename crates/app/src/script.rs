@@ -496,12 +496,13 @@ pub(crate) fn describe(ui: &AppWindow) -> String {
         format!("system_updates={}", store.get_system_updates().row_count()),
         format!("toast={}", store.get_toast()),
         // How many of a TV's tiles are at each level of suiting it: made for one,
-        // workable on one, made for a desk, made for a phone.
+        // workable on one, made for a desk, made for a phone; "unsaid" counts what is
+        // not checked on TVs too.
         format!("fit={}", {
             let mut at = [0usize; 5];
             for row in store.get_tv_rows().iter() {
                 for card in row.apps.iter() {
-                    at[(card.fit.clamp(0, 4)) as usize] += 1;
+                    at[if (1..=4).contains(&card.fit) { card.fit as usize } else { 0 }] += 1;
                 }
             }
             let said = "tv:{} workable:{} desk:{} phone:{} unsaid:{}"; // (not shown)

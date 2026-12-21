@@ -2444,6 +2444,14 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "الأكثر مشاركة"
 
+msgctxt "DetailsBody"
+msgid "NOT CHECKED ON TVS"
+msgstr "لم يُتحقَّق منه على التلفاز"
+
+msgctxt "TvShell"
+msgid "NOT CHECKED ON TVS"
+msgstr "لم يُتحقَّق منه على التلفاز"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "الاسم"

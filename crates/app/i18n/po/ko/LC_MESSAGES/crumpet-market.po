@@ -2434,6 +2434,14 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "가장 많이 공유됨"
 
+msgctxt "DetailsBody"
+msgid "NOT CHECKED ON TVS"
+msgstr "TV에서 확인 안 됨"
+
+msgctxt "TvShell"
+msgid "NOT CHECKED ON TVS"
+msgstr "TV에서 확인 안 됨"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "이름"

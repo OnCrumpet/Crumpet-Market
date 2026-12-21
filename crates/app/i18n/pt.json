@@ -3402,5 +3402,9 @@
  "The update stopped partway.": "A atualização parou no meio.",
  "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "O que a interrompeu: {} Reparar a termina e reinstala o que perdeu arquivos.",
  "Your computer may not start: the system's kernel files are missing.": "Seu computador pode não iniciar: faltam os arquivos do kernel do sistema.",
- "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Seu computador pode não iniciar: faltam os arquivos do kernel do sistema. Reparar os coloca de volta."
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "Seu computador pode não iniciar: faltam os arquivos do kernel do sistema. Reparar os coloca de volta.",
+ "NOT CHECKED ON TVS": "SEM VERIFICAÇÃO NA TV",
+ "Not checked on TVs": "Sem verificação em TVs",
+ "Nothing says how it works with a remote": "Não se sabe como funciona com controle remoto",
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "Nenhuma loja nem os criadores dizem se dá para usar com controle remoto ou gamepad."
 }

@@ -3402,5 +3402,9 @@
  "The update stopped partway.": "अपडेट बीच में रुक गया।",
  "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "इसे किसने रोका: {} मरम्मत इसे पूरा करती है, और जिसकी फ़ाइलें खो गईं उसे फिर से इंस्टॉल करती है।",
  "Your computer may not start: the system's kernel files are missing.": "आपका कंप्यूटर शायद शुरू न हो: सिस्टम की कर्नेल फ़ाइलें गायब हैं।",
- "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "आपका कंप्यूटर शायद शुरू न हो: सिस्टम की कर्नेल फ़ाइलें गायब हैं। मरम्मत उन्हें वापस रखती है।"
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "आपका कंप्यूटर शायद शुरू न हो: सिस्टम की कर्नेल फ़ाइलें गायब हैं। मरम्मत उन्हें वापस रखती है।",
+ "NOT CHECKED ON TVS": "टीवी पर जाँचा नहीं गया",
+ "Not checked on TVs": "टीवी पर जाँचा नहीं गया",
+ "Nothing says how it works with a remote": "रिमोट से कैसे चलता है, यह पता नहीं",
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "न कोई स्टोर और न इसके निर्माता बताते हैं कि यह रिमोट या गेमपैड से चल सकता है या नहीं।"
 }

@@ -406,6 +406,14 @@ impl App {
                 tr("Needs a touch screen"),
                 tr("Made for a touch screen held in the hand."),
             )),
+            // Nothing says: said as it is, never "made for a desk" (Andrew, 2026-12-21).
+            5 => said.push((
+                1,
+                2,
+                tr("Not checked on TVs"),
+                tr("Nothing says how it works with a remote"),
+                tr("No store and none of its makers say whether it can be used with a remote control or a gamepad."),
+            )),
             _ => {}
         }
         // (With how it suits the device said, how it is driven is told in the list.)

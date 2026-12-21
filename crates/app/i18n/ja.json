@@ -3353,5 +3353,9 @@
  "The update stopped partway.": "更新が途中で止まりました。",
  "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "止まった原因: {} 修復で完了し、ファイルを失ったものを入れ直します。",
  "Your computer may not start: the system's kernel files are missing.": "コンピューターが起動しないおそれがあります: システムのカーネルファイルがありません。",
- "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "コンピューターが起動しないおそれがあります: システムのカーネルファイルがありません。修復で戻します。"
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "コンピューターが起動しないおそれがあります: システムのカーネルファイルがありません。修復で戻します。",
+ "NOT CHECKED ON TVS": "テレビでは未確認",
+ "Not checked on TVs": "テレビでの動作は未確認",
+ "Nothing says how it works with a remote": "リモコンで使えるかは不明です",
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "ストアも作者も、リモコンやゲームパッドで使えるかどうかを示していません。"
 }

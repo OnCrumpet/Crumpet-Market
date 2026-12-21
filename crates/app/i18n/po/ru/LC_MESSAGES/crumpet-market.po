@@ -2438,6 +2438,14 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "Больше всего раздают"
 
+msgctxt "DetailsBody"
+msgid "NOT CHECKED ON TVS"
+msgstr "НЕ ПРОВЕРЕНО НА ТВ"
+
+msgctxt "TvShell"
+msgid "NOT CHECKED ON TVS"
+msgstr "НЕ ПРОВЕРЕНО НА ТВ"
+
 msgctxt "SettingsCards"
 msgid "Name"
 msgstr "Имя"

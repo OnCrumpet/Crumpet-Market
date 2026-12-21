@@ -3598,5 +3598,9 @@
  "The update stopped partway.": "توقف التحديث في منتصفه.",
  "What stopped it: {} Repair finishes it, and installs again whatever lost its files.": "ما أوقفه: {} الإصلاح يُكمله ويعيد تثبيت ما فقد ملفاته.",
  "Your computer may not start: the system's kernel files are missing.": "قد لا يبدأ حاسوبك: ملفات نواة النظام مفقودة.",
- "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "قد لا يبدأ حاسوبك: ملفات نواة النظام مفقودة. الإصلاح يعيدها."
+ "Your computer may not start: the system's kernel files are missing. Repair puts them back.": "قد لا يبدأ حاسوبك: ملفات نواة النظام مفقودة. الإصلاح يعيدها.",
+ "NOT CHECKED ON TVS": "لم يُتحقَّق منه على التلفاز",
+ "Not checked on TVs": "لم يُتحقَّق منه على أجهزة التلفاز",
+ "Nothing says how it works with a remote": "لا يُعرف كيف يعمل بجهاز التحكم",
+ "No store and none of its makers say whether it can be used with a remote control or a gamepad.": "لا يذكر أي متجر ولا صانعوه إن كان يمكن استخدامه بجهاز التحكم أو ذراع التحكم."
 }

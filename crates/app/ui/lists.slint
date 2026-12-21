@@ -68,7 +68,8 @@ export component SourceChip inherits Rectangle {
     property <length> step: root.dot * 0.7;
     // The one place these words are. Made for a TV and usable on one (a remote or a
     // gamepad works, though it was not made for them) are both "TV": the second
-    // has only the left half of its part filled.
+    // has only the left half of its part filled. Not checked on TVs (5) is said on
+    // the app's page and in the TV's preview, not on every tile.
     out property <string> fit-word: app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 ? @tr("Mobile") : "";
     property <bool> half: app.fit == 2;
     clip: root.fit-word != "";

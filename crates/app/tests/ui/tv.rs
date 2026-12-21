@@ -1547,7 +1547,8 @@ fn a_tv_games_page_has_a_row_of_achievements_to_move_along() {
 }
 
 /// A TV recommends only what belongs on a TV; a search there still finds the rest,
-/// each saying what kind of device it was made for.
+/// each saying what kind of device it was made for where something says so, and
+/// "not checked" where nothing does (never "for desktop" by guess).
 #[test]
 fn a_tv_recommends_what_belongs_on_a_tv_and_finds_the_rest() {
     let s = start("linux-tv", Shell::Tv);
@@ -1558,7 +1559,9 @@ fn a_tv_recommends_what_belongs_on_a_tv_and_finds_the_rest() {
     }
     s.store().invoke_search("lumen".into());
     let lumen = s.store().get_results().iter().find(|card| card.id == "github:lumen-labs/lumen").expect("found");
-    assert_eq!(lumen.alert, "For desktop");
+    // Nothing of its own says what it needs: no "For desktop", and not checked on TVs.
+    assert_eq!(lumen.alert, "");
+    assert_eq!(lumen.fit, 5);
     // Not on a desktop, where all of them are for one.
     let desk = start("linux-x64-debian", Shell::Desktop);
     desk.store().invoke_search("lumen".into());
@@ -1917,8 +1920,8 @@ fn a_game_is_driven_the_same_from_whichever_shop_it_comes() {
     let s = start("linux-x64-arch", Shell::Tv);
     let mut steam = AppSummary::new(AppId::parse("steam:770011").unwrap(), "Harbour Lights");
     let gog = AppSummary::new(AppId::parse("gog:770012").unwrap(), "Harbour Lights");
-    // GOG says nothing of controllers: by itself its copy reads as made for a desk.
-    assert_eq!(s.app.card(&gog).fit, 3);
+    // GOG says nothing of controllers: by itself its copy is not checked on TVs.
+    assert_eq!(s.app.card(&gog).fit, 5);
     // Steam says a controller drives it, and the two are known to be one game: the
     // copy from GOG is marked workable on a TV as the one from Steam is, on its tile
     // and so on its page, whose tag and check are the card's.
