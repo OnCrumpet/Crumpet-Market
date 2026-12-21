@@ -377,6 +377,10 @@ msgid "An add-on for {}. It needs that game to be of any use."
 msgstr "Eine Erweiterung für {}. Ohne dieses Spiel ist sie nutzlos."
 
 msgctxt "SettingsWords"
+msgid "An app Crumpet Market downloads waits here until Android has installed it, and is then deleted. Other files it downloads stay here."
+msgstr "Eine App, die Crumpet Market herunterlädt, wartet hier, bis Android sie installiert hat, und wird dann gelöscht. Andere heruntergeladene Dateien bleiben hier."
+
+msgctxt "SettingsWords"
 msgid "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system."
 msgstr "Eine App, die es an mehreren Orten gibt, markiert einen davon als Hier am besten: meist den, der am meisten für deine Sicherheit tut, bei zwei gleichwertigen den günstigeren. Ist dies an, ist es der günstigste von denen, die auf diesem Gerät laufen. Einer, bei dem du sie schon besitzt oder von dem du sie installiert hast, kommt weiterhin zuerst, und eine Windows-Version kommt nie vor einer, die für dieses System gemacht ist."
 
@@ -3571,14 +3575,6 @@ msgstr "Diese Installationsdateien entfernen"
 msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} entfernen"
-
-msgctxt "SystemBody"
-msgid "Repair"
-msgstr "Reparieren"
-
-msgctxt "TvShell"
-msgid "Repair"
-msgstr "Reparieren"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"

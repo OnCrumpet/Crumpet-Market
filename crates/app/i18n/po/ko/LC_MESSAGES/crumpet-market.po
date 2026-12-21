@@ -377,6 +377,10 @@ msgid "An add-on for {}. It needs that game to be of any use."
 msgstr "{}의 추가 콘텐츠입니다. 해당 게임이 있어야 쓸 수 있습니다."
 
 msgctxt "SettingsWords"
+msgid "An app Crumpet Market downloads waits here until Android has installed it, and is then deleted. Other files it downloads stay here."
+msgstr "Crumpet Market이 내려받은 앱은 Android가 설치할 때까지 여기에서 기다리고, 그 뒤 삭제됩니다. 내려받은 다른 파일은 여기에 남습니다."
+
+msgctxt "SettingsWords"
 msgid "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system."
 msgstr "여러 곳에서 받을 수 있는 앱은 그중 하나를 여기서 최적으로 표시합니다. 보통 안전을 위해 가장 많은 일을 하는 곳이며, 비슷하면 더 싼 곳입니다. 이 설정을 켜면 이 기기에서 작동하는 곳 중 가장 싼 곳이 됩니다. 이미 가지고 있거나 설치한 곳이 여전히 먼저이며, Windows 버전이 이 시스템용 버전보다 앞서지는 않습니다."
 
@@ -3569,14 +3573,6 @@ msgstr "그 설치 파일 삭제"
 msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} 제거"
-
-msgctxt "SystemBody"
-msgid "Repair"
-msgstr "복구"
-
-msgctxt "TvShell"
-msgid "Repair"
-msgstr "복구"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"

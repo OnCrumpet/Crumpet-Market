@@ -377,6 +377,10 @@ msgid "An add-on for {}. It needs that game to be of any use."
 msgstr "{} の追加コンテンツです。利用にはそのゲームが必要です。"
 
 msgctxt "SettingsWords"
+msgid "An app Crumpet Market downloads waits here until Android has installed it, and is then deleted. Other files it downloads stay here."
+msgstr "Crumpet Market がダウンロードしたアプリは、Android がインストールするまでここに置かれ、その後削除されます。その他のダウンロードしたファイルはここに残ります。"
+
+msgctxt "SettingsWords"
 msgid "An app that comes from more than one place marks one of them Best here: usually the one that does most to keep you safe, the cheaper of two alike. With this on, it is the cheapest of those that work on this device. One you already own or installed still comes first, and a Windows version never comes before one made for this system."
 msgstr "複数の場所から入手できるアプリは、そのうち 1 つを「ここで最適」と示します。通常は安全のために最も多くのことをしている場所で、同等なら安い方です。これをオンにすると、このデバイスで動くものの中で最も安い場所になります。すでに持っている、またはインストールした場所は引き続き最優先で、Windows 版がこのシステム向けの版より先になることはありません。"
 
@@ -3569,14 +3573,6 @@ msgstr "それらのインストーラーを削除"
 msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} を削除"
-
-msgctxt "SystemBody"
-msgid "Repair"
-msgstr "修復"
-
-msgctxt "TvShell"
-msgid "Repair"
-msgstr "修復"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
