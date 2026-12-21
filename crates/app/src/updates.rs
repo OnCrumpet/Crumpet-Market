@@ -716,6 +716,20 @@ fn show_store_update(ui: &AppWindow, version: String) {
 /// have.
 const OWN_NAMES: [&str; 2] = ["/Crumpet-Store", "/Crumpet-Market"]; // (not shown)
 
+/// Is the program running the copy Crumpet Market's Windows installer put in place
+/// (`%LOCALAPPDATA%\Programs\Crumpet Market`)? Its own update runs that installer
+/// again, silently; a copy anywhere else (one started from its download) has the
+/// installer opened for the person instead.
+pub(crate) fn installed_copy(program: Option<&std::path::Path>, local_app_data: Option<&std::path::Path>) -> bool {
+    let (Some(program), Some(local)) = (program, local_app_data) else { return false };
+    // Part by part, in any case: Windows takes / and \ alike, and ignores case.
+    let folder = local.join("Programs").join("Crumpet Market"); // (not shown)
+    let parts = |path: &std::path::Path| {
+        path.components().map(|part| part.as_os_str().to_string_lossy().to_lowercase()).collect::<Vec<_>>()
+    };
+    program.parent().is_some_and(|parent| parts(parent) == parts(&folder))
+}
+
 /// Is `id` the store's own listing, `own`? Under either of its repository's names. The
 /// repository is to be renamed Crumpet-Market, and GitHub answers a request for a
 /// renamed repository under its new name: asked for `OnCrumpet/Crumpet-Store`, the
@@ -724,18 +738,6 @@ const OWN_NAMES: [&str; 2] = ["/Crumpet-Store", "/Crumpet-Market"]; // (not show
 /// would stop knowing its own listing: it would lose its own picture and its place
 /// among the installed apps, and its own update would not be held to its signed
 /// build record.
-/// Is the program running the copy Crumpet Market's Windows installer put in place
-/// (`%LOCALAPPDATA%\Programs\Crumpet Market`)? Its own update runs that installer
-/// again, silently; a copy anywhere else (one started from its download) has the
-/// installer opened for the person instead.
-pub(crate) fn installed_copy(program: Option<&std::path::Path>, local_app_data: Option<&std::path::Path>) -> bool {
-    let (Some(program), Some(local)) = (program, local_app_data) else { return false };
-    let folder = local.join("Programs").join("Crumpet Market"); // (not shown)
-    program
-        .parent()
-        .is_some_and(|parent| parent.to_string_lossy().to_lowercase() == folder.to_string_lossy().to_lowercase())
-}
-
 pub(crate) fn is_own(own: Option<&AppId>, id: &str) -> bool {
     let Some(own) = own.map(AppId::to_string) else { return false };
     match OWN_NAMES.iter().find_map(|name| own.strip_suffix(name)) {
