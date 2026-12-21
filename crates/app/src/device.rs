@@ -670,7 +670,9 @@ impl App {
                         app.toast(ui, &told.summary, true);
                         app.show_update_failed(ui, &told);
                         let why = crumpet_fetch_install::os::Repair::ArchKernels.why();
-                        if unsafe_start && !told.summary.starts_with("Your computer may not start") {
+                        // (Its first words, "Your computer may not start", from why() itself.)
+                        let warned = why.split(':').next().is_some_and(|first| told.summary.starts_with(first));
+                        if unsafe_start && !warned {
                             let store = ui.global::<Store>();
                             let said = format!("{} {}", l(why), store.get_system_log_error());
                             store.set_system_log_error(said.into());
