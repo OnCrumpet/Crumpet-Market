@@ -15,10 +15,13 @@
 //! a fault there ends the program before any handler can run (retest 4, Arch: in the
 //! middle of an update, with no word). So Mesa's cache on disk is off from the start,
 //! unless the person set it themselves. It costs only a little time when the window
-//! first draws: the few shaders are made again at each start.
+//! first draws: the few shaders are made again at each start. The programs Crumpet
+//! Market starts get the cache back (a game without it stutters): the setting is
+//! marked as Crumpet Market's own, and taken away from what it starts.
 //! [Written to POSIX's own rules for what a signal handler may call. Run on CachyOS
 //! with a full disk: without the cache it starts and draws, and the restart works.]
 
+use crumpet_fetch_install::install::{CACHE_OFF, CACHE_OFF_MARK};
 use std::ffi::CString;
 use std::sync::OnceLock;
 
@@ -46,10 +49,13 @@ pub const MARK: &str = "CRUMPET_STARTED_AGAIN"; // (not shown)
 pub fn guard() {
     // Before any thread is started (it is the first thing main does), so the
     // environment is changed while nothing else can read it.
-    for key in ["MESA_SHADER_CACHE_DISABLE", "MESA_GLSL_CACHE_DISABLE"] {
-        if std::env::var_os(key).is_none() {
+    // (Marked already when an earlier Crumpet Market started this one: still its own.)
+    let marked = std::env::var_os(CACHE_OFF_MARK).is_some();
+    if marked || CACHE_OFF.iter().all(|key| std::env::var_os(key).is_none()) {
+        for key in CACHE_OFF {
             std::env::set_var(key, "true");
         }
+        std::env::set_var(CACHE_OFF_MARK, "1");
     }
     // execve from the handler keeps the signal mask, in which SIGBUS is blocked while
     // its handler runs: a second one in the new program then ended it with no word,
@@ -68,7 +74,7 @@ pub fn guard() {
         let args: Vec<CString> =
             std::env::args_os().filter_map(|arg| CString::new(arg.as_encoded_bytes()).ok()).collect();
         let mut env: Vec<CString> = std::env::vars_os()
-            .filter(|(key, _)| key != "MESA_SHADER_CACHE_DISABLE" && key != "MESA_GLSL_CACHE_DISABLE")
+            .filter(|(key, _)| key != CACHE_OFF_MARK && !CACHE_OFF.iter().any(|off| key == off))
             .filter_map(|(key, value)| {
                 let mut pair = key.as_encoded_bytes().to_vec();
                 pair.push(b'=');
@@ -81,6 +87,9 @@ pub fn guard() {
         // into a mapped file (its older name too, for older Mesa).
         env.extend(CString::new("MESA_SHADER_CACHE_DISABLE=true").ok());
         env.extend(CString::new("MESA_GLSL_CACHE_DISABLE=true").ok());
+        // Turned off by Crumpet Market even where the person had set it: what it starts
+        // gets the cache back.
+        env.extend(CString::new(format!("{CACHE_OFF_MARK}=1")).ok());
         let mut args_ptrs: Vec<*const libc::c_char> = args.iter().map(|a| a.as_ptr()).collect();
         args_ptrs.push(std::ptr::null());
         let mut env_ptrs: Vec<*const libc::c_char> = env.iter().map(|e| e.as_ptr()).collect();
