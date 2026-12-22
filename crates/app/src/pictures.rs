@@ -16,9 +16,6 @@ thread_local! {
     /// What a big new version brings and a picture of it, by app id, once fetched.
     /// `None` while being fetched.
     static UPDATE_LOOKS: RefCell<HashMap<String, Option<(String, slint::Image)>>> = RefCell::new(HashMap::new());
-    /// Each pick's icon made soft at the size it is drawn behind the words, by app id
-    /// and the width of the icon it was made from.
-    static GLOWS: RefCell<HashMap<(String, u32), slint::Image>> = RefCell::new(HashMap::new());
     /// Decoded app pictures by owner. Images belong to the UI thread, so they live here
     /// rather than in `App`, which worker threads share.
     pub(crate) static PICTURES: RefCell<HashMap<String, Picture>> = RefCell::new(HashMap::new());
@@ -802,7 +799,6 @@ impl App {
                         second: shots.next().unwrap_or_default(),
                         trailer,
                         icon: slint::Image::default(),
-                        glow: slint::Image::default(),
                         tags: ModelRc::new(VecModel::from(
                             tags.into_iter().take(4).map(SharedString::from).collect::<Vec<_>>(),
                         )),
@@ -881,8 +877,7 @@ impl App {
                     } else {
                         slint::Image::default()
                     };
-                    let glow = glow_of(&card.id, &icon);
-                    crate::PickLook { icon, glow, ..look }
+                    crate::PickLook { icon, ..look }
                 })
                 .collect()
         });
@@ -1387,34 +1382,6 @@ pub(crate) fn tint_banners(ui: &AppWindow) {
     if after.tint != app.tint || after.tinted != app.tinted {
         store.set_app(after);
     }
-}
-
-/// A pick's icon at the size it is drawn large and faint behind the words (440 across),
-/// enlarged smoothly and softened: the drawing code enlarges by picking pixels, and
-/// YouTube's icon of a hundred or so showed them as squares. Once for each icon.
-fn glow_of(id: &str, icon: &slint::Image) -> slint::Image {
-    let width = icon.size().width;
-    if width == 0 {
-        return slint::Image::default();
-    }
-    let key = (id.to_string(), width);
-    if let Some(made) = GLOWS.with(|glows| glows.borrow().get(&key).cloned()) {
-        return made;
-    }
-    let made = icon
-        .to_rgba8()
-        .and_then(|pixels| image::RgbaImage::from_raw(pixels.width(), pixels.height(), pixels.as_bytes().to_vec()))
-        .map(|pixels| {
-            let (w, h) = pixels.dimensions();
-            let edge = 440.0 / w.max(h) as f32;
-            let (w, h) = (((w as f32 * edge).round() as u32).max(1), ((h as f32 * edge).round() as u32).max(1));
-            let large = image::imageops::resize(&pixels, w, h, image::imageops::FilterType::CatmullRom);
-            let soft = image::imageops::blur(&large, 3.0);
-            slint::Image::from_rgba8(slint::SharedPixelBuffer::clone_from_slice(soft.as_raw(), w, h))
-        })
-        .unwrap_or_default();
-    GLOWS.with(|glows| glows.borrow_mut().insert(key, made.clone()));
-    made
 }
 
 #[cfg(test)]
