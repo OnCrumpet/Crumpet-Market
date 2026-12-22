@@ -41,7 +41,7 @@ serde = { version = "1", features = ["derive"] }
 # Translating reviews on the device, with the models Firefox's translator uses. Its
 # scalar kernel only ("portable"): pure Rust, the same on every system, and no
 # instruction a processor might lack. Pinned: it reads one generation of model files.
-fxtranslate = { version = "=0.5.0", default-features = false, features = ["portable", "icu-segmenter"] }
+fxtranslate = { version = "=0.5.1", default-features = false, features = ["portable", "icu-segmenter"] }
 # A language pack's checksums, and unpacking it.
 sha2 = "0.11"
 ruzstd = "0.9.1"

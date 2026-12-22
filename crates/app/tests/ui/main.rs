@@ -479,9 +479,11 @@ fn start_as_store(preset: &str, store_app: &str) -> Session {
 }
 
 fn start_as_store_with(preset: &str, store_app: &str, seed: &str) -> Session {
+    start_as_store_in(dirs_in(&temp_root()), preset, store_app, seed)
+}
+
+fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> Session {
     init_backend();
-    let root = temp_root();
-    let dirs = dirs_in(&root);
     std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     std::fs::write(dirs.config.join("market").join("demo-settings.json"), seed).unwrap();
     let options = Options {
