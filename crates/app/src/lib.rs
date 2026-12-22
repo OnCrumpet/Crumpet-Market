@@ -345,6 +345,9 @@ pub struct App {
     /// The store's own app id, checked for updates like any other app. `None` in the
     /// demo, whose fictional GitHub does not have it.
     store_app: Option<AppId>,
+    /// This copy is part of the system's image (Crumpet OS): the system's updates
+    /// bring its newer versions, and it never looks for one of its own.
+    in_the_image: bool,
     /// Library apps waiting their turn after "Update all".
     update_queue: Mutex<std::collections::VecDeque<String>>,
     /// The category being browsed in full: its title as the code has it, and its apps

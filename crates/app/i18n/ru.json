@@ -3481,5 +3481,14 @@
  "Needs a mouse or keyboard": "Нужна мышь или клавиатура",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "Сделано для рабочего стола: по словам авторов, нужна мышь или клавиатура.",
  "Needs a large screen, a mouse or a keyboard": "Нужен большой экран, мышь или клавиатура",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Сделано для рабочего стола: по словам авторов, нужен большой экран, мышь или клавиатура."
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Сделано для рабочего стола: по словам авторов, нужен большой экран, мышь или клавиатура.",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market входит в состав этой системы и обновляется вместе с ней.",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "Вышла более новая версия. Её можно будет установить через несколько минут, когда станет ясно, что нынешняя работает.",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS не удалось это сделать, и причина не указана.",
+ "Version {} did not start, so this device went back to the one before.": "Версия {} не запустилась, поэтому устройство вернулось к предыдущей.",
+ "Version {} did not start, so this device went back to version {}.": "Версия {} не запустилась, поэтому устройство вернулось к версии {}.",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Эта система обновляется целиком, одним образом. Crumpet Market загружает новый образ, и он начнёт использоваться при следующем запуске устройства.",
+ "Keep the TV on until this finishes.": "Не выключайте телевизор, пока всё не завершится.",
+ "Keep the device on until this finishes.": "Не выключайте устройство, пока всё не завершится.",
+ "Keep the handheld on until this finishes.": "Не выключайте консоль, пока всё не завершится."
 }

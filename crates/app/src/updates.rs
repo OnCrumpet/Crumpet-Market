@@ -23,6 +23,11 @@ pub(crate) fn newer_own_copy(options: &Options) -> Option<PathBuf> {
     if std::env::var_os(HANDED_OVER).is_some() {
         return None;
     }
+    // The copy in the system's image is the one the system keeps up to date.
+    let family = crumpet_fetch::platform::Platform::detect().linux.map(|linux| linux.family);
+    if in_the_image(&family, false, std::env::current_exe().ok().as_deref()) {
+        return None;
+    }
     let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
     let state = State::load(&crate::files_of(options, &dirs));
     let own = options
@@ -30,6 +35,18 @@ pub(crate) fn newer_own_copy(options: &Options) -> Option<PathBuf> {
         .clone()
         .unwrap_or_else(|| AppId::new(SourceKind::GitHub, crumpet_fetch::catalog::STORE_REPOSITORY).to_string());
     newer_copy_in(&state, &own, &dirs, env!("CARGO_PKG_VERSION"), options.self_program.as_deref())
+}
+
+/// Is this copy of Crumpet Market part of the system's own image? On Crumpet OS, the
+/// one under `/usr`, which nothing but the system's update can replace: not one the
+/// person downloaded. A made-up Crumpet OS (`pretend`) has it built in.
+pub(crate) fn in_the_image(
+    family: &Option<crumpet_fetch::platform::LinuxFamily>,
+    pretend: bool,
+    program: Option<&std::path::Path>,
+) -> bool {
+    *family == Some(crumpet_fetch::platform::LinuxFamily::CrumpetOs)
+        && (pretend || program.is_some_and(|program| program.starts_with("/usr")))
 }
 
 /// The rule itself, apart from the machine: the library's record of the store, when it
@@ -390,6 +407,7 @@ impl App {
             .shared
             .library
             .iter()
+            .filter(|a| !(self.in_the_image && is_own(self.store_app.as_ref(), &a.id)))
             .filter_map(|a| Some((AppId::parse(&a.id)?, a.version.clone())))
             .collect();
         if apps.is_empty() || store.get_checking_updates() {
@@ -452,7 +470,7 @@ impl App {
     /// request, and quiet: the answer appears in Settings.
     pub fn check_store_update(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
-        let Some(id) = self.store_app.clone() else { return };
+        let Some(id) = self.store_app.clone().filter(|_| !self.in_the_image) else { return };
         self.job(
             move |app| app.catalog().check_update(&id, env!("CARGO_PKG_VERSION")),
             |_app, ui, status| {
@@ -536,6 +554,11 @@ impl App {
 
     /// Look for a newer Crumpet Market because the person asked, and say what was found.
     pub fn check_store_update_now(self: &Arc<Self>, ui: &AppWindow) {
+        // Built into the system: a newer one comes with the system's next update.
+        if self.in_the_image {
+            ui.global::<Store>().set_page(4);
+            return self.check_system(ui, true);
+        }
         let Some(id) = self.store_app.clone() else { return };
         self.toast(ui, "Looking for a newer Crumpet Market…", false);
         self.job(
@@ -756,6 +779,19 @@ pub(crate) fn sounds_offline(why: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn only_the_copy_in_crumpet_os_s_own_image_is_updated_with_it() {
+        use crumpet_fetch::platform::LinuxFamily;
+        let built_in = Some(std::path::Path::new("/usr/lib/crumpet-market/crumpet-market"));
+        let own = Some(LinuxFamily::CrumpetOs);
+        assert!(super::in_the_image(&own, false, built_in));
+        assert!(super::in_the_image(&own, true, None), "the demo's");
+        let downloaded = Some(std::path::Path::new("/var/home/someone/Applications/crumpet-market.AppImage"));
+        assert!(!super::in_the_image(&own, false, downloaded) && !super::in_the_image(&own, false, None));
+        assert!(!super::in_the_image(&Some(LinuxFamily::Arch), false, built_in), "a package there");
+        assert!(!super::in_the_image(&None, true, built_in));
+    }
 
     #[test]
     fn only_the_copy_windows_installer_put_in_place_updates_itself_silently() {
