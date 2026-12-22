@@ -313,7 +313,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         signin: options.signin.clone().unwrap_or_else(|| Arc::new(signin_window)),
         scanned: options.scanned.clone(),
         signin_ready: options.signin.is_some()
-            || (cfg!(not(target_os = "android")) && crate::accounts::signin_command().is_some()),
+            || (cfg!(not(target_os = "android")) && crumpet_fetch_accounts::window::command().is_some()),
         // The demo is a made-up device with everything in place, unless told otherwise.
         fuse: std::sync::RwLock::new(options.fuse.unwrap_or_else(|| match options.demo {
             true => crumpet_fetch_install::needs::Fuse { library: true, mounter: true },

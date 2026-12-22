@@ -5,103 +5,24 @@ use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
+use crumpet_fetch_accounts::{my_games, window::SignInWindow};
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 
-/// The store's sign-in window while it is open, so it can be closed from here.
-pub(crate) static SIGNIN_WINDOW: Mutex<Option<std::process::Child>> = Mutex::new(None);
-
-/// The program that shows the sign-in window. On Windows and macOS it is this program
-/// run another way; on Linux it is a separate file beside this one, so that the store
-/// itself starts on systems without the web engine the window needs.
-pub(crate) fn signin_command() -> Option<std::process::Command> {
-    let me = std::env::current_exe().ok()?;
-    if cfg!(any(windows, target_os = "macos")) {
-        let mut command = std::process::Command::new(me);
-        command.arg("--signin");
-        return Some(command);
-    }
-    // Only the one beside this program, as every package puts it: one found anywhere
-    // else on the PATH could be anyone's, and it is shown the person's sign-in.
-    let beside = me.parent().map(|dir| dir.join("crumpet-fetch-signin")).filter(|p| p.is_file());
-    beside.map(std::process::Command::new)
-}
+/// A store's sign-in window (Crumpet Fetch opens it, and has it closed again from here).
+static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
 
 /// Close the sign-in window, if one is open.
 pub(crate) fn close_signin_window() {
-    if let Some(mut window) = SIGNIN_WINDOW.lock().unwrap().take() {
-        let _ = window.kill();
-        let _ = window.wait();
-    }
+    SIGNIN_WINDOW.close();
 }
 
 /// Show a store's sign-in page (`steam`, `gog`) in the store's own small window and
 /// wait for it to hand back its answer, or to be closed.
 pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_fetch::Result<Option<String>> {
-    use std::io::Read;
-    use std::process::Stdio;
-    let cannot = || {
-        let needs = if cfg!(target_os = "linux") {
-            " It needs WebKitGTK (the package libwebkit2gtk-4.1) on this system."
-        } else {
-            ""
-        };
-        Error::Unsupported(format!("The sign-in window could not be opened.{needs}"))
-    };
-    // Asking Steam again, unseen (see `refresh_steam_quietly`): never in place of a
-    // window the person is using. That one is left alone, and this waits for another time.
-    let unseen = site == "steam-refresh"; // (not shown)
-                                          // The key's window (see `steam_key`): ends with 5 when Steam did not answer in time.
-    let quiet = unseen || site.starts_with("steam-key-");
-    let mut command = signin_command().ok_or_else(cannot)?;
-    private_folder(data_dir)?;
-    command.arg(site).arg("--data-dir").arg(data_dir).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
-    // Looked at, started and noted under one hold of the lock: no other window can
-    // come between, and each knows its own by its number.
-    let (mut said, own) = {
-        let mut open = SIGNIN_WINDOW.lock().unwrap();
-        if unseen && open.is_some() {
-            return Err(Error::Cancelled);
-        }
-        // One sign-in window at a time: starting another closes the first.
-        if let Some(mut first) = open.take() {
-            let _ = first.kill();
-            let _ = first.wait();
-        }
-        let mut window = command.spawn().map_err(|_| cannot())?;
-        let said = window.stdout.take();
-        let own = window.id();
-        *open = Some(window);
-        (said, own)
-    };
-    let mut line = String::new();
-    if let Some(out) = said.as_mut() {
-        let _ = out.read_to_string(&mut line);
-    }
-    // Its own, if it is still the one noted. Gone, or another in its place, means it
-    // was closed from the store: the same as the person closing it. (For one nobody
-    // sees, that is a sign-in being started: not "nobody signed in".)
-    let mine = {
-        let mut open = SIGNIN_WINDOW.lock().unwrap();
-        if open.as_ref().is_some_and(|window| window.id() == own) {
-            open.take()
-        } else {
-            None
-        }
-    };
-    let Some(mut window) = mine else {
-        return if unseen { Err(Error::Cancelled) } else { Ok(None) };
-    };
-    match window.wait()?.code() {
-        Some(0) if !line.trim().is_empty() => Ok(Some(line)),
-        // Closed by the person; or, unseen, Steam said nobody is signed in any more.
-        Some(3) | Some(4) => Ok(None),
-        // Unseen, and no answer in time (no network, Steam away): nothing is known.
-        Some(5) if quiet => Err(Error::Network("Steam did not answer.".into())), // (not shown)
-        _ => Err(cannot()),
-    }
+    SIGNIN_WINDOW.ask(site, data_dir)
 }
 
 /// What the account owns and how long each was played, as one line of the kind a
@@ -589,7 +510,7 @@ impl App {
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("gog:"));
         // What it owned is no longer shown, nor kept.
         self.gog_titles.lock().unwrap().clear();
-        let _ = std::fs::remove_file(self.dirs.cache.join("gog-owned.json"));
+        my_games::forget(&self.dirs.cache, SourceKind::Gog);
         self.gog_play.signed_out(self);
         let gog = "gog:"; // (not shown)
         crate::achievements::clear_achievements_of(ui, gog);
@@ -951,6 +872,8 @@ impl App {
         // What the sign-in learnt of the account's playing goes with it. What the
         // Steam app's own files on this device say is no sign-in's: read again.
         let _ = std::fs::remove_file(self.steam_played_file());
+        // (And the names of what it owns, which Crumpet Games keeps.)
+        my_games::forget(&self.dirs.cache, SourceKind::Steam);
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("steam:"));
         ui.global::<Store>().set_played(self.played_text(ui.global::<Store>().get_app().id.as_str()));
         crate::achievements::clear_achievements_of(ui, "steam:"); // (not shown)
@@ -967,17 +890,4 @@ impl App {
         store.set_signin_state(0);
         store.set_signin_code(SharedString::new());
     }
-}
-
-/// A folder for a sign-in window's data, private to the person: it holds the
-/// store's cookies, which sign in as them, and the files the web engine writes in
-/// it take the folder's word for who may look.
-pub(crate) fn private_folder(folder: &std::path::Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(folder)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o700))?;
-    }
-    Ok(())
 }
