@@ -989,6 +989,22 @@ fn what_an_app_is_wraps_once_and_read_more_goes_to_the_whole_of_it() {
     }
 }
 
+/// An app with many words for its kind does not make a phone's page wider than its
+/// screen (Calls, with six, lost the page's right margin on postmarketOS).
+#[test]
+fn many_words_for_its_kind_leave_a_phones_page_as_wide_as_its_screen() {
+    let s = start("linux-x64-arch", Shell::Mobile);
+    s.ui.window().set_size(slint::LogicalSize::new(360.0, 720.0));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let tags = ["Audio", "Audio and Video", "Telephony", "Network", "Utility", "Chat"];
+    let tags: Vec<slint::SharedString> = tags.iter().map(|tag| (*tag).into()).collect();
+    s.store().set_app_tags(slint::ModelRc::new(slint::VecModel::from(tags)));
+    let words = s.labelled("What kind of thing it is");
+    assert_eq!(words.len(), 1);
+    let right = words[0].absolute_position().x + words[0].size().width;
+    assert!(right <= 344.5, "it ends at {right}, past the margin of a 360 px screen");
+}
+
 /// A page the store chose the source of moves on from one that has nothing for this
 /// device to one that has; the person's own choice of source stands, saying so, and
 /// the source with nothing here is listed after the one that has it.
