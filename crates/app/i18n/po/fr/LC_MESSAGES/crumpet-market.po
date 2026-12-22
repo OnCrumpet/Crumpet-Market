@@ -2003,8 +2003,8 @@ msgid "IsThereAnyDeal key"
 msgstr "Clé IsThereAnyDeal"
 
 msgctxt "SettingsCards"
-msgid "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown."
-msgstr "Il contient des listes faites par d’autres : celle d’AreWeAntiCheatYet (MIT), les hosts de StevenBlack avec des listes de Tiuxo et brijrajparmar27 (CC BY 4.0), celle du Block List Project et le Chrome UX Report de Google (CC BY 4.0). Les rapports de ProtonDB sont demandés là où ils s’affichent."
+msgid "It carries lists others made: AreWeAntiCheatYet's (MIT), LinuxPhoneApps.org's (CC BY-SA 4.0), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown."
+msgstr "Il contient des listes faites par d’autres : celle d’AreWeAntiCheatYet (MIT), celle de LinuxPhoneApps.org (CC BY-SA 4.0), les hosts de StevenBlack avec des listes de Tiuxo et brijrajparmar27 (CC BY 4.0), celle du Block List Project et le Chrome UX Report de Google (CC BY 4.0). Les rapports de ProtonDB sont demandés là où ils s’affichent."
 
 msgctxt "DetailsBody"
 msgid "It carries on from where it stopped."

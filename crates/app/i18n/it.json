@@ -2219,7 +2219,6 @@
  "The OpenH264 fetched is not the file Cisco published, and was not kept.": "L'OpenH264 scaricato non è il file pubblicato da Cisco e non è stato conservato.",
  "Licences and notices": "Licenze e note",
  "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.": "Copyright © i collaboratori di Crumpet Market. Crumpet Market è software libero: puoi condividerlo e modificarlo secondo la GNU General Public License, versione 3. È fornito senza alcuna garanzia.",
- "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "Contiene elenchi fatti da altri: quello di AreWeAntiCheatYet (MIT), gli host di StevenBlack con elenchi di Tiuxo e brijrajparmar27 (CC BY 4.0), quello del Block List Project e il Chrome UX Report di Google (CC BY 4.0). I resoconti di ProtonDB vengono richiesti dove sono mostrati.",
  "Its privacy page": "La sua pagina sulla privacy",
  "Reviews you wrote": "Recensioni che hai scritto",
  "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how.": "Il servizio di valutazioni riconosce le recensioni scritte qui da un numero creato su questo dispositivo. Per farle rimuovere, comunicagli questo numero; la sua pagina sulla privacy spiega come.",
@@ -2689,7 +2688,6 @@
  "TV workable": "Usabile su TV",
  "Made for a desk": "Fatta per una scrivania",
  "Made for phones": "Fatta per i telefoni",
- "Needs a mouse and keyboard": "Richiede mouse e tastiera",
  "Needs a touch screen": "Richiede uno schermo tattile",
  "Will not run here": "Non funzionerà qui",
  "May not run here": "Potrebbe non funzionare qui",
@@ -2739,7 +2737,6 @@
  "Its pictures and description stay hidden until you say so. Are you 18 or over?": "Immagini e descrizione restano nascoste finché non lo dici tu. Hai 18 anni o più?",
  "Its source did not answer": "La fonte non ha risposto",
  "Kept apart from your files": "Separata dai tuoi file",
- "Made for a desk. It needs a mouse and a keyboard to be of use.": "Fatta per una scrivania. Servono mouse e tastiera.",
  "Made for a remote": "Fatta per il telecomando",
  "Made for a remote control and a big screen. Everything works from the sofa.": "Fatta per un telecomando e uno schermo grande. Tutto funziona dal divano.",
  "Made for a touch screen held in the hand.": "Fatta per uno schermo tattile tenuto in mano.",
@@ -3430,5 +3427,10 @@
  "Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.": "Crumpet Browser, che si usa con il telecomando, non è su questo dispositivo e per installarlo serve il PIN di questo dispositivo. Al suo posto si apre la finestra di accesso.",
  "Couldn't start the sign-in for your phone: {}. Is this device on your home network?": "Impossibile avviare l'accesso per il telefono: {}. Questo dispositivo è sulla rete di casa?",
  "What came from your phone was not sealed for this device. Scan the code again.": "Ciò che è arrivato dal telefono non era sigillato per questo dispositivo. Scansiona di nuovo il codice.",
- "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "I siti web si aprono in Crumpet Browser, un browser per TV. Non è ancora su questo dispositivo, quindi Crumpet Market lo installa insieme a questa app."
+ "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "I siti web si aprono in Crumpet Browser, un browser per TV. Non è ancora su questo dispositivo, quindi Crumpet Market lo installa insieme a questa app.",
+ "It carries lists others made: AreWeAntiCheatYet's (MIT), LinuxPhoneApps.org's (CC BY-SA 4.0), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "Contiene elenchi fatti da altri: quello di AreWeAntiCheatYet (MIT), quello di LinuxPhoneApps.org (CC BY-SA 4.0), gli host di StevenBlack con elenchi di Tiuxo e brijrajparmar27 (CC BY 4.0), quello del Block List Project e il Chrome UX Report di Google (CC BY 4.0). I resoconti di ProtonDB vengono richiesti dove sono mostrati.",
+ "Needs a mouse or keyboard": "Richiede mouse o tastiera",
+ "Made for a desk: its makers say it needs a mouse or a keyboard.": "Fatta per una scrivania: chi l'ha creata dice che servono mouse o tastiera.",
+ "Needs a large screen, a mouse or a keyboard": "Richiede uno schermo grande, un mouse o una tastiera",
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Fatta per una scrivania: chi l'ha creata dice che serve uno schermo grande, un mouse o una tastiera."
 }

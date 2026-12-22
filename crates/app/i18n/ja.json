@@ -2190,7 +2190,6 @@
  "The OpenH264 fetched is not the file Cisco published, and was not kept.": "取得した OpenH264 は Cisco が公開したファイルではないため、保存しませんでした。",
  "Licences and notices": "ライセンスと表示",
  "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.": "Copyright © Crumpet Market の貢献者。Crumpet Market はフリーソフトウェアです。GNU 一般公衆利用許諾書 第 3 版に従って共有・改変できます。一切の保証はありません。",
- "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "他の人が作ったリストを同梱しています：AreWeAntiCheatYet のもの（MIT）、StevenBlack の hosts と Tiuxo・brijrajparmar27 のリスト（CC BY 4.0）、Block List Project のもの、Google の Chrome UX Report（CC BY 4.0）。ProtonDB のレポートは表示する場所で取得します。",
  "Its privacy page": "そのプライバシーページ",
  "Reviews you wrote": "あなたが書いたレビュー",
  "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how.": "評価サービスは、このデバイスで作った番号でここで書いたレビューを見分けます。削除してもらうには、この番号を伝えてください。方法はそのプライバシーページにあります。",
@@ -2647,7 +2646,6 @@
  "TV workable": "テレビで使用可",
  "Made for a desk": "デスクトップ向けに作られています",
  "Made for phones": "スマホ向けに作られています",
- "Needs a mouse and keyboard": "マウスとキーボードが必要です",
  "Needs a touch screen": "タッチ画面が必要です",
  "Will not run here": "ここでは動作しません",
  "May not run here": "ここでは動作しない可能性があります",
@@ -2697,7 +2695,6 @@
  "Its pictures and description stay hidden until you say so. Are you 18 or over?": "同意するまで画像と説明は隠されます。あなたは 18 歳以上ですか？",
  "Its source did not answer": "提供元から応答がありません",
  "Kept apart from your files": "あなたのファイルから分けられています",
- "Made for a desk. It needs a mouse and a keyboard to be of use.": "デスク向けです。マウスとキーボードが必要です。",
  "Made for a remote": "リモコン向け",
  "Made for a remote control and a big screen. Everything works from the sofa.": "リモコンと大きな画面向けです。すべてソファから使えます。",
  "Made for a touch screen held in the hand.": "手に持つタッチ画面向けです。",
@@ -3381,5 +3378,10 @@
  "Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.": "リモコンで操作できる Crumpet Browser はこのデバイスに入っておらず、インストールにはこのデバイスの PIN が必要です。代わりにサインインウィンドウを開きます。",
  "Couldn't start the sign-in for your phone: {}. Is this device on your home network?": "スマートフォン用のサインインを開始できませんでした：{}。このデバイスは家庭内ネットワークにつながっていますか？",
  "What came from your phone was not sealed for this device. Scan the code again.": "スマートフォンから届いたものは、このデバイス用に封がされていませんでした。もう一度コードを読み取ってください。",
- "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "ウェブサイトはテレビ用ブラウザー Crumpet Browser で開きます。このデバイスにはまだないため、Crumpet Market が一緒にインストールします。"
+ "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "ウェブサイトはテレビ用ブラウザー Crumpet Browser で開きます。このデバイスにはまだないため、Crumpet Market が一緒にインストールします。",
+ "It carries lists others made: AreWeAntiCheatYet's (MIT), LinuxPhoneApps.org's (CC BY-SA 4.0), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "他の人が作ったリストを同梱しています：AreWeAntiCheatYet のもの（MIT）、LinuxPhoneApps.org のもの（CC BY-SA 4.0）、StevenBlack の hosts と Tiuxo・brijrajparmar27 のリスト（CC BY 4.0）、Block List Project のもの、Google の Chrome UX Report（CC BY 4.0）。ProtonDB のレポートは表示する場所で取得します。",
+ "Needs a mouse or keyboard": "マウスかキーボードが必要です",
+ "Made for a desk: its makers say it needs a mouse or a keyboard.": "デスク向けです。開発元によると、マウスかキーボードが必要です。",
+ "Needs a large screen, a mouse or a keyboard": "大きな画面、マウス、キーボードのいずれかが必要です",
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "デスク向けです。開発元によると、大きな画面、マウス、キーボードのいずれかが必要です。"
 }

@@ -2190,7 +2190,6 @@
  "The OpenH264 fetched is not the file Cisco published, and was not kept.": "받은 OpenH264가 Cisco가 내놓은 파일이 아니어서 보관하지 않았습니다.",
  "Licences and notices": "라이선스 및 고지",
  "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.": "Copyright © Crumpet Market 기여자. Crumpet Market는 자유 소프트웨어입니다. GNU 일반 공중 사용 허가서 3판에 따라 공유하고 수정할 수 있습니다. 어떠한 보증도 없습니다.",
- "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "다른 사람이 만든 목록을 담고 있습니다: AreWeAntiCheatYet의 목록(MIT), StevenBlack의 hosts와 Tiuxo·brijrajparmar27의 목록(CC BY 4.0), Block List Project의 목록, Google의 Chrome UX Report(CC BY 4.0). ProtonDB의 보고는 표시되는 곳에서 가져옵니다.",
  "Its privacy page": "해당 개인정보 페이지",
  "Reviews you wrote": "작성한 리뷰",
  "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how.": "평가 서비스는 이 기기에서 만든 번호로 여기서 쓴 리뷰를 구분합니다. 삭제를 원하면 이 번호를 알려 주세요. 방법은 해당 개인정보 페이지에 있습니다.",
@@ -2647,7 +2646,6 @@
  "TV workable": "TV에서 사용 가능",
  "Made for a desk": "데스크톱용으로 만들어짐",
  "Made for phones": "휴대폰용으로 만들어짐",
- "Needs a mouse and keyboard": "마우스와 키보드가 필요함",
  "Needs a touch screen": "터치 화면이 필요함",
  "Will not run here": "여기서는 실행되지 않음",
  "May not run here": "여기서 실행되지 않을 수 있음",
@@ -2697,7 +2695,6 @@
  "Its pictures and description stay hidden until you say so. Are you 18 or over?": "동의할 때까지 사진과 설명은 숨겨집니다. 18세 이상입니까?",
  "Its source did not answer": "출처가 응답하지 않음",
  "Kept apart from your files": "내 파일과 분리됨",
- "Made for a desk. It needs a mouse and a keyboard to be of use.": "책상용입니다. 마우스와 키보드가 필요합니다.",
  "Made for a remote": "리모컨용",
  "Made for a remote control and a big screen. Everything works from the sofa.": "리모컨과 큰 화면용입니다. 모든 것을 소파에서 할 수 있습니다.",
  "Made for a touch screen held in the hand.": "손에 든 터치 화면용입니다.",
@@ -3381,5 +3378,10 @@
  "Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.": "리모컨으로 조작할 수 있는 Crumpet Browser가 이 기기에 없으며, 설치하려면 이 기기의 PIN이 필요합니다. 대신 로그인 창을 엽니다.",
  "Couldn't start the sign-in for your phone: {}. Is this device on your home network?": "휴대폰용 로그인을 시작할 수 없습니다: {}. 이 기기가 가정 내 네트워크에 연결되어 있나요?",
  "What came from your phone was not sealed for this device. Scan the code again.": "휴대폰에서 온 내용은 이 기기용으로 봉인되지 않았습니다. 코드를 다시 스캔하세요.",
- "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "웹사이트는 TV용 브라우저 Crumpet Browser에서 열립니다. 아직 이 기기에 없으므로 Crumpet Market가 함께 설치합니다."
+ "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "웹사이트는 TV용 브라우저 Crumpet Browser에서 열립니다. 아직 이 기기에 없으므로 Crumpet Market가 함께 설치합니다.",
+ "It carries lists others made: AreWeAntiCheatYet's (MIT), LinuxPhoneApps.org's (CC BY-SA 4.0), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "다른 사람이 만든 목록을 담고 있습니다: AreWeAntiCheatYet의 목록(MIT), LinuxPhoneApps.org의 목록(CC BY-SA 4.0), StevenBlack의 hosts와 Tiuxo·brijrajparmar27의 목록(CC BY 4.0), Block List Project의 목록, Google의 Chrome UX Report(CC BY 4.0). ProtonDB의 보고는 표시되는 곳에서 가져옵니다.",
+ "Needs a mouse or keyboard": "마우스나 키보드가 필요함",
+ "Made for a desk: its makers say it needs a mouse or a keyboard.": "책상용입니다. 개발자에 따르면 마우스나 키보드가 필요합니다.",
+ "Needs a large screen, a mouse or a keyboard": "큰 화면, 마우스 또는 키보드가 필요함",
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "책상용입니다. 개발자에 따르면 큰 화면, 마우스 또는 키보드가 필요합니다."
 }

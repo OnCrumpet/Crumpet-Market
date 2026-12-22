@@ -2335,7 +2335,6 @@
  "The OpenH264 fetched is not the file Cisco published, and was not kept.": "ملف OpenH264 الذي جُلب ليس الملف الذي نشرته Cisco، ولم يُحفظ.",
  "Licences and notices": "التراخيص والإشعارات",
  "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.": "حقوق النشر © للمساهمين في Crumpet Market. ‏Crumpet Market برنامج حر: يمكنك مشاركته وتعديله وفق رخصة جنو العمومية العامة، الإصدار 3. ولا يأتي بأي ضمان.",
- "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "يتضمّن قوائم أعدّها آخرون: قائمة AreWeAntiCheatYet ‏(MIT)، وملفات hosts من StevenBlack مع قوائم Tiuxo وbrijrajparmar27 ‏(CC BY 4.0)، وقائمة Block List Project، وتقرير Chrome UX Report من Google ‏(CC BY 4.0). تُطلب تقارير ProtonDB حيث تُعرض.",
  "Its privacy page": "صفحة الخصوصية الخاصة به",
  "Reviews you wrote": "المراجعات التي كتبتها",
  "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how.": "تتعرّف خدمة التقييمات على المراجعات المكتوبة هنا برقم أُنشئ على هذا الجهاز. لحذفها، أعطها هذا الرقم؛ وتشرح صفحة الخصوصية الخاصة بها كيف.",
@@ -2857,7 +2856,6 @@
  "TV workable": "يعمل على التلفاز",
  "Made for a desk": "مصمَّم لسطح المكتب",
  "Made for phones": "مصمَّم للهواتف",
- "Needs a mouse and keyboard": "يحتاج إلى فأرة ولوحة مفاتيح",
  "Needs a touch screen": "يحتاج إلى شاشة لمس",
  "Will not run here": "لن يعمل هنا",
  "May not run here": "قد لا يعمل هنا",
@@ -2907,7 +2905,6 @@
  "Its pictures and description stay hidden until you say so. Are you 18 or over?": "صوره ووصفه تبقى مخفية حتى تقول. هل عمرك 18 أو أكثر؟",
  "Its source did not answer": "المصدر لم يُجب",
  "Kept apart from your files": "معزول عن ملفاتك",
- "Made for a desk. It needs a mouse and a keyboard to be of use.": "مصنوع للمكتب. يحتاج فأرة ولوحة مفاتيح.",
  "Made for a remote": "مصنوع لجهاز التحكم",
  "Made for a remote control and a big screen. Everything works from the sofa.": "مصنوع لجهاز التحكم وشاشة كبيرة. كل شيء يعمل من الأريكة.",
  "Made for a touch screen held in the hand.": "مصنوع لشاشة لمس في اليد.",
@@ -3626,5 +3623,10 @@
  "Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.": "Crumpet Browser الذي يمكن التحكم به بجهاز التحكم غير موجود على هذا الجهاز، وتثبيته يحتاج إلى رمز PIN لهذا الجهاز. تُفتح نافذة تسجيل الدخول بدلًا منه.",
  "Couldn't start the sign-in for your phone: {}. Is this device on your home network?": "تعذّر بدء تسجيل الدخول لهاتفك: {}. هل هذا الجهاز على شبكتك المنزلية؟",
  "What came from your phone was not sealed for this device. Scan the code again.": "ما وصل من هاتفك لم يكن مختومًا لهذا الجهاز. امسح الرمز من جديد.",
- "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "المواقع تُفتح في Crumpet Browser، متصفح للتلفزيونات. ليس على هذا الجهاز بعد، لذا يثبّته Crumpet Market مع هذا."
+ "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "المواقع تُفتح في Crumpet Browser، متصفح للتلفزيونات. ليس على هذا الجهاز بعد، لذا يثبّته Crumpet Market مع هذا.",
+ "It carries lists others made: AreWeAntiCheatYet's (MIT), LinuxPhoneApps.org's (CC BY-SA 4.0), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "يتضمّن قوائم أعدّها آخرون: قائمة AreWeAntiCheatYet ‏(MIT)، وقائمة LinuxPhoneApps.org ‏(CC BY-SA 4.0)، وملفات hosts من StevenBlack مع قوائم Tiuxo وbrijrajparmar27 ‏(CC BY 4.0)، وقائمة Block List Project، وتقرير Chrome UX Report من Google ‏(CC BY 4.0). تُطلب تقارير ProtonDB حيث تُعرض.",
+ "Needs a mouse or keyboard": "يحتاج إلى فأرة أو لوحة مفاتيح",
+ "Made for a desk: its makers say it needs a mouse or a keyboard.": "مصنوع للمكتب: يقول صانعوه إنه يحتاج إلى فأرة أو لوحة مفاتيح.",
+ "Needs a large screen, a mouse or a keyboard": "يحتاج إلى شاشة كبيرة أو فأرة أو لوحة مفاتيح",
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "مصنوع للمكتب: يقول صانعوه إنه يحتاج إلى شاشة كبيرة أو فأرة أو لوحة مفاتيح."
 }

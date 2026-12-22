@@ -392,12 +392,22 @@ impl App {
                 tr("A gamepad or remote works"),
                 tr("Usable with a remote control or a gamepad, but not made for it: expect some small text or awkward menus."),
             )),
+            // (On a phone a screen too small for it is reason enough: see `Fit::Desk`.)
+            3 if self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Mobile => {
+                said.push((
+                    2,
+                    2,
+                    tr("Made for a desk"),
+                    tr("Needs a large screen, a mouse or a keyboard"),
+                    tr("Made for a desk: its makers say it needs a large screen, a mouse or a keyboard."),
+                ))
+            }
             3 => said.push((
                 2,
                 2,
                 tr("Made for a desk"),
-                tr("Needs a mouse and keyboard"),
-                tr("Made for a desk. It needs a mouse and a keyboard to be of use."),
+                tr("Needs a mouse or keyboard"),
+                tr("Made for a desk: its makers say it needs a mouse or a keyboard."),
             )),
             4 => said.push((
                 2,

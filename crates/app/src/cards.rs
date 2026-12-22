@@ -776,7 +776,7 @@ fn alert_of(warning: &str) -> &'static str {
 ///
 /// On Android what is offered at all is an Android app, from GitHub as from F-Droid:
 /// there it is never "made for a desk" (a GitHub project's APK on a phone said
-/// "Desktop app · Needs a mouse and keyboard"). On a TV it is a phone's app; on a
+/// "Desktop app · Needs a mouse or keyboard"). On a TV it is a phone's app; on a
 /// phone nothing needs saying.
 pub(crate) fn fit_code(app: &AppSummary, platform: &crumpet_fetch::platform::Platform) -> i32 {
     use crumpet_fetch::model::Fit;

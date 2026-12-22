@@ -2248,7 +2248,6 @@
  "The OpenH264 fetched is not the file Cisco published, and was not kept.": "Загруженный OpenH264 — не тот файл, что выпустила Cisco, и он не сохранён.",
  "Licences and notices": "Лицензии и уведомления",
  "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.": "Copyright © участники разработки Crumpet Market. Crumpet Market — свободная программа: её можно распространять и изменять на условиях GNU General Public License версии 3. Она предоставляется без каких-либо гарантий.",
- "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "Он содержит списки, составленные другими: AreWeAntiCheatYet (MIT), hosts от StevenBlack со списками Tiuxo и brijrajparmar27 (CC BY 4.0), список Block List Project и Chrome UX Report от Google (CC BY 4.0). Отчёты ProtonDB запрашиваются там, где они показаны.",
  "Its privacy page": "Его страница о конфиденциальности",
  "Reviews you wrote": "Ваши отзывы",
  "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how.": "Сервис оценок узнаёт отзывы, написанные здесь, по номеру, созданному на этом устройстве. Чтобы их удалили, сообщите ему этот номер; как это сделать, написано на его странице о конфиденциальности.",
@@ -2731,7 +2730,6 @@
  "TV workable": "Работает на ТВ",
  "Made for a desk": "Сделано для компьютера",
  "Made for phones": "Сделано для телефонов",
- "Needs a mouse and keyboard": "Нужны мышь и клавиатура",
  "Needs a touch screen": "Нужен сенсорный экран",
  "Will not run here": "Здесь не запустится",
  "May not run here": "Может не запуститься здесь",
@@ -2781,7 +2779,6 @@
  "Its pictures and description stay hidden until you say so. Are you 18 or over?": "Изображения и описание скрыты, пока вы не разрешите. Вам 18 лет или больше?",
  "Its source did not answer": "Источник не ответил",
  "Kept apart from your files": "Отделено от ваших файлов",
- "Made for a desk. It needs a mouse and a keyboard to be of use.": "Сделано для рабочего стола. Нужны мышь и клавиатура.",
  "Made for a remote": "Сделано для пульта",
  "Made for a remote control and a big screen. Everything works from the sofa.": "Сделано для пульта и большого экрана. Всё работает с дивана.",
  "Made for a touch screen held in the hand.": "Сделано для сенсорного экрана в руке.",
@@ -3479,5 +3476,10 @@
  "Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.": "Crumpet Browser, которым можно управлять с пульта, не установлен на этом устройстве, а для его установки нужен PIN-код устройства. Вместо него открывается окно входа.",
  "Couldn't start the sign-in for your phone: {}. Is this device on your home network?": "Не удалось начать вход для телефона: {}. Подключено ли устройство к домашней сети?",
  "What came from your phone was not sealed for this device. Scan the code again.": "То, что пришло с телефона, запечатано не для этого устройства. Отсканируйте код ещё раз.",
- "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "Сайты открываются в Crumpet Browser — браузере для ТВ. На этом устройстве его пока нет, поэтому Crumpet Market установит его заодно."
+ "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "Сайты открываются в Crumpet Browser — браузере для ТВ. На этом устройстве его пока нет, поэтому Crumpet Market установит его заодно.",
+ "It carries lists others made: AreWeAntiCheatYet's (MIT), LinuxPhoneApps.org's (CC BY-SA 4.0), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "Он содержит списки, составленные другими: AreWeAntiCheatYet (MIT), LinuxPhoneApps.org (CC BY-SA 4.0), hosts от StevenBlack со списками Tiuxo и brijrajparmar27 (CC BY 4.0), список Block List Project и Chrome UX Report от Google (CC BY 4.0). Отчёты ProtonDB запрашиваются там, где они показаны.",
+ "Needs a mouse or keyboard": "Нужна мышь или клавиатура",
+ "Made for a desk: its makers say it needs a mouse or a keyboard.": "Сделано для рабочего стола: по словам авторов, нужна мышь или клавиатура.",
+ "Needs a large screen, a mouse or a keyboard": "Нужен большой экран, мышь или клавиатура",
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Сделано для рабочего стола: по словам авторов, нужен большой экран, мышь или клавиатура."
 }

@@ -2219,7 +2219,6 @@
  "The OpenH264 fetched is not the file Cisco published, and was not kept.": "लाया गया OpenH264 वह फ़ाइल नहीं है जो Cisco ने जारी की थी, इसलिए रखा नहीं गया।",
  "Licences and notices": "लाइसेंस और सूचनाएँ",
  "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.": "Copyright © Crumpet Market के योगदानकर्ता। Crumpet Market मुक्त सॉफ़्टवेयर है: आप इसे GNU General Public License, संस्करण 3 के तहत साझा और बदल सकते हैं। इसके साथ कोई वारंटी नहीं है।",
- "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "इसमें दूसरों की बनाई सूचियाँ हैं: AreWeAntiCheatYet की (MIT), StevenBlack के hosts और उनमें Tiuxo व brijrajparmar27 की सूचियाँ (CC BY 4.0), Block List Project की, और Google की Chrome UX Report (CC BY 4.0)। ProtonDB की रिपोर्टें वहीं माँगी जाती हैं जहाँ वे दिखती हैं।",
  "Its privacy page": "इसका गोपनीयता पेज",
  "Reviews you wrote": "आपकी लिखी समीक्षाएँ",
  "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how.": "रेटिंग सेवा यहाँ लिखी समीक्षाओं को इस डिवाइस पर बने एक नंबर से पहचानती है। उन्हें हटवाने के लिए यह नंबर उसे दें; उसका गोपनीयता पेज बताता है कि कैसे।",
@@ -2689,7 +2688,6 @@
  "TV workable": "टीवी पर चल सकता है",
  "Made for a desk": "डेस्क के लिए बना",
  "Made for phones": "फ़ोन के लिए बना",
- "Needs a mouse and keyboard": "माउस और कीबोर्ड चाहिए",
  "Needs a touch screen": "टच स्क्रीन चाहिए",
  "Will not run here": "यहाँ नहीं चलेगा",
  "May not run here": "शायद यहाँ न चले",
@@ -2739,7 +2737,6 @@
  "Its pictures and description stay hidden until you say so. Are you 18 or over?": "जब तक आप न कहें, इसकी तस्वीरें और विवरण छिपे रहेंगे। क्या आप 18 या उससे अधिक के हैं?",
  "Its source did not answer": "स्रोत ने जवाब नहीं दिया",
  "Kept apart from your files": "आपकी फ़ाइलों से अलग रखा गया",
- "Made for a desk. It needs a mouse and a keyboard to be of use.": "डेस्क के लिए बना है। माउस और कीबोर्ड चाहिए।",
  "Made for a remote": "रिमोट के लिए बना",
  "Made for a remote control and a big screen. Everything works from the sofa.": "रिमोट और बड़ी स्क्रीन के लिए बना है। सब कुछ सोफ़े से चलता है।",
  "Made for a touch screen held in the hand.": "हाथ में पकड़ी टच स्क्रीन के लिए बना है।",
@@ -3430,5 +3427,10 @@
  "Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.": "रिमोट से चलने वाला Crumpet Browser इस डिवाइस पर नहीं है, और उसे इंस्टॉल करने के लिए इस डिवाइस का PIN चाहिए। इसकी जगह साइन-इन विंडो खुल रही है।",
  "Couldn't start the sign-in for your phone: {}. Is this device on your home network?": "आपके फ़ोन के लिए साइन-इन शुरू नहीं हो सका: {}। क्या यह डिवाइस आपके घरेलू नेटवर्क पर है?",
  "What came from your phone was not sealed for this device. Scan the code again.": "आपके फ़ोन से जो आया वह इस डिवाइस के लिए सील नहीं था। कोड फिर से स्कैन करें।",
- "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "वेबसाइटें Crumpet Browser में खुलती हैं, जो TV के लिए ब्राउज़र है। यह अभी इस डिवाइस पर नहीं है, इसलिए Crumpet Market इसे इसके साथ इंस्टॉल करता है।"
+ "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "वेबसाइटें Crumpet Browser में खुलती हैं, जो TV के लिए ब्राउज़र है। यह अभी इस डिवाइस पर नहीं है, इसलिए Crumpet Market इसे इसके साथ इंस्टॉल करता है।",
+ "It carries lists others made: AreWeAntiCheatYet's (MIT), LinuxPhoneApps.org's (CC BY-SA 4.0), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "इसमें दूसरों की बनाई सूचियाँ हैं: AreWeAntiCheatYet की (MIT), LinuxPhoneApps.org की (CC BY-SA 4.0), StevenBlack के hosts और उनमें Tiuxo व brijrajparmar27 की सूचियाँ (CC BY 4.0), Block List Project की, और Google की Chrome UX Report (CC BY 4.0)। ProtonDB की रिपोर्टें वहीं माँगी जाती हैं जहाँ वे दिखती हैं।",
+ "Needs a mouse or keyboard": "माउस या कीबोर्ड चाहिए",
+ "Made for a desk: its makers say it needs a mouse or a keyboard.": "डेस्क के लिए बना है: इसके निर्माताओं के अनुसार माउस या कीबोर्ड चाहिए।",
+ "Needs a large screen, a mouse or a keyboard": "बड़ी स्क्रीन, माउस या कीबोर्ड चाहिए",
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "डेस्क के लिए बना है: इसके निर्माताओं के अनुसार बड़ी स्क्रीन, माउस या कीबोर्ड चाहिए।"
 }

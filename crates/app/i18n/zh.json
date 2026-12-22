@@ -2190,7 +2190,6 @@
  "The OpenH264 fetched is not the file Cisco published, and was not kept.": "获取的 OpenH264 不是 Cisco 发布的文件，未予保留。",
  "Licences and notices": "许可证与声明",
  "Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.": "Copyright © Crumpet Market 贡献者。Crumpet Market 是自由软件：你可以依照 GNU 通用公共许可证第 3 版分享和修改它。它不提供任何担保。",
- "It carries lists others made: AreWeAntiCheatYet's (MIT), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "它附带他人制作的列表：AreWeAntiCheatYet 的列表（MIT）、StevenBlack 的 hosts 及 Tiuxo 和 brijrajparmar27 的列表（CC BY 4.0）、Block List Project 的列表，以及 Google 的 Chrome UX Report（CC BY 4.0）。ProtonDB 的报告在显示时才会获取。",
  "Its privacy page": "其隐私页面",
  "Reviews you wrote": "你写的评价",
  "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how.": "评分服务通过本设备生成的一个编号识别在这里写的评价。若要删除它们，请把这个编号提供给该服务；其隐私页面说明了方法。",
@@ -2647,7 +2646,6 @@
  "TV workable": "电视可用",
  "Made for a desk": "为桌面电脑制作",
  "Made for phones": "为手机制作",
- "Needs a mouse and keyboard": "需要鼠标和键盘",
  "Needs a touch screen": "需要用手机屏幕操作",
  "Will not run here": "无法在此运行",
  "May not run here": "可能无法在此运行",
@@ -2697,7 +2695,6 @@
  "Its pictures and description stay hidden until you say so. Are you 18 or over?": "在你同意之前，图片和说明保持隐藏。你满 18 岁了吗？",
  "Its source did not answer": "来源没有回应",
  "Kept apart from your files": "与你的文件隔开",
- "Made for a desk. It needs a mouse and a keyboard to be of use.": "为桌面设计。需要鼠标和键盘才好用。",
  "Made for a remote": "为遥控器设计",
  "Made for a remote control and a big screen. Everything works from the sofa.": "为遥控器和大屏幕设计。一切都能在沙发上完成。",
  "Made for a touch screen held in the hand.": "为手机屏幕设计。",
@@ -3381,5 +3378,10 @@
  "Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.": "此设备上没有可用遥控器操作的 Crumpet Browser，安装它需要本设备的 PIN。现在改为打开登录窗口。",
  "Couldn't start the sign-in for your phone: {}. Is this device on your home network?": "无法为你的手机启动登录：{}。此设备在你的家庭网络中吗？",
  "What came from your phone was not sealed for this device. Scan the code again.": "手机发来的内容不是为此设备加密的。请重新扫描二维码。",
- "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "网站在 Crumpet Browser（一款电视浏览器）中打开。此设备上还没有它，Crumpet Market 会一并安装。"
+ "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.": "网站在 Crumpet Browser（一款电视浏览器）中打开。此设备上还没有它，Crumpet Market 会一并安装。",
+ "It carries lists others made: AreWeAntiCheatYet's (MIT), LinuxPhoneApps.org's (CC BY-SA 4.0), StevenBlack's hosts with lists by Tiuxo and brijrajparmar27 (CC BY 4.0), the Block List Project's, and the Chrome UX Report by Google (CC BY 4.0). ProtonDB's reports are asked for where they are shown.": "它附带他人制作的列表：AreWeAntiCheatYet 的列表（MIT）、LinuxPhoneApps.org 的列表（CC BY-SA 4.0）、StevenBlack 的 hosts 及 Tiuxo 和 brijrajparmar27 的列表（CC BY 4.0）、Block List Project 的列表，以及 Google 的 Chrome UX Report（CC BY 4.0）。ProtonDB 的报告在显示时才会获取。",
+ "Needs a mouse or keyboard": "需要鼠标或键盘",
+ "Made for a desk: its makers say it needs a mouse or a keyboard.": "为桌面设计。开发者表示需要鼠标或键盘。",
+ "Needs a large screen, a mouse or a keyboard": "需要大屏幕、鼠标或键盘",
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "为桌面设计。开发者表示需要大屏幕、鼠标或键盘。"
 }
