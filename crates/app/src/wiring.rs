@@ -24,7 +24,9 @@ use std::sync::{Arc, Mutex, RwLock};
 /// Create the window and wire it to the catalog, without starting the event loop.
 pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error::Error>> {
     let mut platform = options.platform.clone().unwrap_or_else(Platform::detect);
-    let detected = platform.form_factor;
+    // A gaming handheld gets the layout driven with a controller, in Steam's gaming mode
+    // and on its desktop alike. (Another can be chosen in Settings.)
+    let detected = if platform.handheld { FormFactor::Tv } else { platform.form_factor };
     let mut dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
     // What is kept about an unfinished download goes where only Crumpet Market writes, not
     // beside it in the downloads folder. (Each test has folders of its own.)

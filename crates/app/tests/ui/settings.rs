@@ -226,10 +226,15 @@ fn a_handheld_is_called_one_and_is_not_asked_whether_it_is_a_tv() {
     let (ui, _app, _) = start_unforced("steam-deck-desktop", seed, true);
     let store = ui.global::<Store>();
     assert!(!store.get_ask_tv());
-    assert_eq!((ui.get_effective(), store.get_device_name().as_str()), (Shell::Desktop, "This handheld"));
+    assert_eq!((ui.get_effective(), store.get_device_name().as_str()), (Shell::Tv, "This handheld"));
+    // The desktop layout is there for who chooses it.
+    let chosen = r#"{"settings":{"welcomed":true,"interface":"desktop"}}"#;
+    for preset in ["steam-deck-desktop", "steam-deck"] {
+        assert_eq!(start_unforced(preset, chosen, true).0.get_effective(), Shell::Desktop, "{preset}");
+    }
 
-    // In Steam's gaming mode: the layout driven with a controller, and what is said of
-    // each app is about handhelds, never about TVs.
+    // In Steam's gaming mode too: the layout driven with a controller, and what is said
+    // of each app is about handhelds, never about TVs.
     let (ui, _app, _) = start_unforced("steam-deck", seed, true);
     let store = ui.global::<Store>();
     assert_eq!((ui.get_effective(), store.get_device_name().as_str()), (Shell::Tv, "This handheld"));

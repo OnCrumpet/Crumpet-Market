@@ -1025,8 +1025,8 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     } else if store.get_shell() == Shell::Tv && options.screenshot.is_none() {
         ui.window().set_fullscreen(true);
     } else if store.get_handheld() && options.screenshot.is_none() {
-        // A handheld's screen is 800 pixels high, less its taskbar and the title bar:
-        // the window's own size ends below its edge.
+        // The desktop layout, chosen on a handheld: its screen is 800 pixels high, less
+        // its taskbar and the title bar, and the window's own size ends below its edge.
         ui.window().set_maximized(true);
     }
     if let Some(query) = &options.search {
