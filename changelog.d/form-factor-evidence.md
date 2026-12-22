@@ -20,7 +20,8 @@
   longer brings up the question whether you are on a TV. There, an app says "Works on
   handhelds" where a gamepad drives it or Valve found it playable on the Steam Deck, and
   "Unsupported on Steam Deck" where Valve lists it so. It has the layout driven with a
-  controller, in Steam's gaming mode and on its desktop alike; Settings has the desktop
-  layout for who prefers it.
+  controller, in Steam's gaming mode and on its desktop alike; there its title bar and
+  the taskbar stay, and the top bar can be pressed with a finger or the trackpad.
+  Settings has the desktop layout for who prefers it.
 - In the TV layout, the words for an app's kind over the rows no longer run under the
   figures beside them: those that fit are shown.

@@ -2035,3 +2035,17 @@ fn the_kinds_over_the_rows_never_run_under_the_figures() {
     assert!(!shown.is_empty() && shown.len() < kinds.len(), "some fit, not all: {shown:?}");
     assert!(shown.iter().all(|end| *end <= figure), "{shown:?} end before {figure}");
 }
+
+/// A handheld's desktop shows this layout too, and has a trackpad and a touch screen: the
+/// top bar can be pressed, from an app's page as well (there was no way off it there).
+#[test]
+fn the_top_bar_can_be_pressed_with_a_pointer() {
+    let s = start("steam-deck-desktop", Shell::Tv);
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let store = s.store();
+    assert!(store.get_details_open());
+    for (label, page) in [("Settings", 3), ("This handheld", 4), ("Library", 2), ("Home", 0)] {
+        s.click(label);
+        assert_eq!((store.get_page(), store.get_details_open()), (page, false), "{label}");
+    }
+}

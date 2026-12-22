@@ -648,6 +648,7 @@ component TvTab inherits Rectangle {
     in property <bool> focused;
     in property <bool> attention;
     in property <length> u;
+    callback clicked;
     width: label.preferred-width + 22 * u;
     border-radius: 14 * u;
     background: focused ? Theme.surface-2 : transparent;
@@ -656,6 +657,11 @@ component TvTab inherits Rectangle {
     accessible-role: tab;
     accessible-label: root.text;
     accessible-item-selected: root.current;
+    accessible-action-default => { root.clicked(); }
+    // (A TV has no pointer; a handheld's desktop has a trackpad and a touch screen.)
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
     label := Text {
         width: parent.width;
         height: parent.height;
@@ -1339,6 +1345,13 @@ export component TvShell inherits Rectangle {
         root.zone = 0;
         scope.focus();
         Store.open(Store.tv-categories[root.cat-at].id);
+    }
+    // An entry of the top bar pressed with a pointer or a finger.
+    function point-tab(tab: int) {
+        scope.focus();
+        root.zone = 1;
+        root.tab = tab;
+        root.activate-tab();
     }
     // Go where the focused entry of the top bar leads.
     function activate-tab() {
@@ -4102,12 +4115,14 @@ export component TvShell inherits Rectangle {
                 text: @tr("Home");
                 current: Store.page == 0 && !Store.details-open && !root.cats-open;
                 focused: root.zone == 1 && root.tab == 0 && !search.has-focus;
+                clicked => { root.point-tab(0); }
             }
             TvTab {
                 u: root.u;
                 text: Store.updates-waiting > 0 ? @tr("Library  ·  {n} update" | "Library  ·  {n} updates" % Store.updates-waiting) : @tr("Library");
                 current: root.on-library;
                 focused: root.zone == 1 && root.tab == 1 && !search.has-focus;
+                clicked => { root.point-tab(1); }
                 attention: Store.updates-waiting > 0;
             }
             if root.has-cats : TvTab {
@@ -4115,6 +4130,7 @@ export component TvShell inherits Rectangle {
                 text: @tr("Categories");
                 current: root.cats-open && (Store.page == 0 || Store.page == 1) && !Store.details-open;
                 focused: root.zone == 1 && root.tab == 5 && !search.has-focus;
+                clicked => { root.point-tab(5); }
             }
             Rectangle { horizontal-stretch: 1; }
             TvTab {
@@ -4122,6 +4138,7 @@ export component TvShell inherits Rectangle {
                 text: @tr("Settings");
                 current: root.on-settings;
                 focused: root.zone == 1 && root.tab == 3 && !search.has-focus;
+                clicked => { root.point-tab(3); }
             }
             // The device, its updates, and the way back to the desktop layout.
             TvTab {
@@ -4129,6 +4146,7 @@ export component TvShell inherits Rectangle {
                 text: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-headline : "");
                 current: root.on-system;
                 focused: root.zone == 1 && root.tab == 4 && !search.has-focus;
+                clicked => { root.point-tab(4); }
                 attention: Store.system-state == 3;
             }
         }

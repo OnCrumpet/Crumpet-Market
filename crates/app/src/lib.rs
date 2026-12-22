@@ -1022,12 +1022,14 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     let store = ui.global::<Store>();
     if let Some((w, h)) = options.size {
         ui.window().set_size(slint::LogicalSize::new(w as f32, h as f32));
+    } else if store.get_handheld() && options.screenshot.is_none() {
+        // On a handheld's desktop, whichever layout: its screen is 800 pixels high, and the
+        // window's own size ends below its edge. Never the whole screen: the title bar with
+        // its close button and the taskbar are the way out for a finger or the trackpad.
+        // (Steam's gaming mode gives a window the whole screen by itself.)
+        ui.window().set_maximized(true);
     } else if store.get_shell() == Shell::Tv && options.screenshot.is_none() {
         ui.window().set_fullscreen(true);
-    } else if store.get_handheld() && options.screenshot.is_none() {
-        // The desktop layout, chosen on a handheld: its screen is 800 pixels high, less
-        // its taskbar and the title bar, and the window's own size ends below its edge.
-        ui.window().set_maximized(true);
     }
     if let Some(query) = &options.search {
         store.set_query(query.as_str().into());

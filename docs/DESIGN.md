@@ -621,7 +621,8 @@ screenshots in `docs/screenshots/` are made by the real program, driven by a scr
   pages keep their place while an app's page is open.
 - **Phone**: one column, four tabs along the bottom, full-screen app pages. Android's
   Back button leaves an app's page. Safe-area insets are respected.
-- **TV**: no pointer. Exactly one focused element, with a thick white outline; what is
+- **TV**: no pointer (but a gaming handheld's desktop shows this layout too, so all that
+  OK does a press does as well). Exactly one focused element, with a thick white outline; what is
   off screen scrolls to keep it in view; every size is a fraction of the screen's
   height, so 1080p and 4K look the same. See [TV](#tv).
 
