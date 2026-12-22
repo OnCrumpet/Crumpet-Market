@@ -26,6 +26,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let mut platform = options.platform.clone().unwrap_or_else(Platform::detect);
     // A gaming handheld gets the layout driven with a controller, in Steam's gaming mode
     // and on its desktop alike. (Another can be chosen in Settings.)
+    let handheld_desktop = platform.handheld && platform.form_factor != FormFactor::Tv;
     let detected = if platform.handheld { FormFactor::Tv } else { platform.form_factor };
     let mut dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
     // What is kept about an unfinished download goes where only Crumpet Market writes, not
@@ -153,6 +154,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     store.set_platform_title(l(platform.title()));
     store.set_device_name(l(platform.friendly()));
     store.set_handheld(platform.handheld);
+    store.set_handheld_desktop(handheld_desktop);
     let mut facts = platform.facts();
     let sources: Vec<_> = catalog.active_sources().iter().map(|s| s.label()).collect();
     facts.push(("Sources".to_string(), sources.join(", ")));

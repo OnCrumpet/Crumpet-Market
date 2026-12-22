@@ -86,7 +86,10 @@ export component AppWindow inherits Window {
                 self.rolled-x = 0;
                 self.rolled-y = 0;
             } else if (abs(self.rolled-x) >= 50px) {
-                Store.tv-step(self.rolled-x > 0 ? 2 : 3);
+                // (Not in Settings: sideways changes the country there, by accident.)
+                if (Store.page != 3 || Store.details-open) {
+                    Store.tv-step(self.rolled-x > 0 ? 2 : 3);
+                }
                 self.rolled-x = 0;
                 self.rolled-y = 0;
             }
@@ -102,6 +105,10 @@ export component AppWindow inherits Window {
             handle-swipe-up: true;
             handle-swipe-down: true;
             moved => {
+                // (Also called for a press that only trembles, which is no drag.)
+                if (!self.swiping) {
+                    return;
+                }
                 if (!self.going) {
                     self.going = true;
                     self.from-x = self.pressed-position.x;
@@ -113,7 +120,9 @@ export component AppWindow inherits Window {
                     self.from-x = self.current-position.x;
                     self.from-y = self.current-position.y;
                 } else if (abs(self.current-position.x - self.from-x) >= self.stretch) {
-                    Store.tv-step(self.current-position.x > self.from-x ? 2 : 3);
+                    if (Store.page != 3 || Store.details-open) {
+                        Store.tv-step(self.current-position.x > self.from-x ? 2 : 3);
+                    }
                     self.from-x = self.current-position.x;
                     self.from-y = self.current-position.y;
                 }

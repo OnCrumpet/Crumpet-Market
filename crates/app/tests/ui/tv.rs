@@ -2048,6 +2048,12 @@ fn the_top_bar_can_be_pressed_with_a_pointer() {
         s.click(label);
         assert_eq!((store.get_page(), store.get_details_open()), (page, false), "{label}");
     }
+    // With the keyboard on the screen up, it is put away: the arrows are the page's again.
+    s.click("Search for apps and games");
+    assert!(s.has("Pick letters, then choose search"));
+    s.click("Settings");
+    assert_eq!(store.get_page(), 3);
+    assert!(!s.has("Pick letters, then choose search"));
 }
 
 /// The wheel (or trackpad) and a finger move through it as a remote's arrows do, and a
@@ -2079,6 +2085,10 @@ fn the_wheel_and_a_finger_move_through_the_page() {
     let size = s.ui.window().size().to_logical(s.ui.window().scale_factor());
     let (x, bottom, stretch) = (size.width * 0.2, size.height * 0.8, size.height / 8.0);
     let button = PointerEventButton::Left;
+    // A press on nothing that trembles is not the start of a drag.
+    send(&s, WindowEvent::PointerPressed { position: at(4.0, size.height - 4.0), button });
+    send(&s, WindowEvent::PointerMoved { position: at(5.0, size.height - 5.0) });
+    send(&s, WindowEvent::PointerReleased { position: at(5.0, size.height - 5.0), button });
     send(&s, WindowEvent::PointerMoved { position: at(x, bottom) });
     send(&s, WindowEvent::PointerPressed { position: at(x, bottom), button });
     for part in 1..=9 {

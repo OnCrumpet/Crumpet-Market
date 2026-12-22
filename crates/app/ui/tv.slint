@@ -1348,6 +1348,16 @@ export component TvShell inherits Rectangle {
     }
     // An entry of the top bar pressed with a pointer or a finger.
     function point-tab(tab: int) {
+        // The keyboard on the screen, if it was up, is put away as Back does. Not over a
+        // password that is being asked for: that is answered or called off first.
+        if (Store.password-ask) {
+            return;
+        }
+        if (root.osk) {
+            root.osk = false;
+            Store.osk-closed();
+            Store.osk-target = 0;
+        }
         scope.focus();
         root.zone = 1;
         root.tab = tab;
@@ -4167,12 +4177,6 @@ export component TvShell inherits Rectangle {
             accessible-role: button;
             accessible-label: @tr("Search");
             animate background, border-color { duration: Theme.quick; }
-            TouchArea {
-                clicked => {
-                    root.tab = 2;
-                    root.activate-tab();
-                }
-            }
             Image {
                 x: 16 * u;
                 source: @image-url("icons/search.svg");
@@ -4203,6 +4207,16 @@ export component TvShell inherits Rectangle {
                     root.cur-col = 0;
                     root.zone = 0;
                     scope.focus();
+                }
+            }
+            // Over the words as well: a press brings up the keyboard on the screen, for a
+            // finger has no other. (A real keyboard types into it all the same.)
+            TouchArea {
+                clicked => {
+                    if (!root.osk) {
+                        root.tab = 2;
+                        root.activate-tab();
+                    }
                 }
             }
         }
@@ -9180,6 +9194,8 @@ export component TvShell inherits Rectangle {
         width: parent.width;
         height: 150 * u;
         background: Theme.bg;
+        // (What lies under it cannot be pressed.)
+        TouchArea { }
         VerticalLayout {
             x: 48 * u;
             y: 20 * u;

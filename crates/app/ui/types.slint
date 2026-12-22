@@ -1399,6 +1399,9 @@ export global Store {
     // A gaming handheld (a Steam Deck), whichever layout it shows: words that would say
     // "this TV" say "this handheld".
     in property <bool> handheld;
+    // It is on its desktop, not in Steam's gaming mode: there its window has a title bar,
+    // and stands among others.
+    in property <bool> handheld-desktop;
     // The number the ratings service knows this device's reviews by, once one was
     // written; what it needs to remove them.
     in property <string> reviewer-number;

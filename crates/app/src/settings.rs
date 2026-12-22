@@ -522,8 +522,10 @@ impl App {
         store.set_adaptive(adaptive);
         // A TV has no use for window borders; a desktop wants them back.
         if !self.inline {
-            // (On a handheld the title bar stays: see where the window is opened.)
-            ui.window().set_fullscreen(form == FormFactor::Tv && !store.get_handheld());
+            // (On a handheld's desktop the title bar stays, and in Steam's gaming mode there
+            // is none: see where the window is opened.)
+            let whole = (form == FormFactor::Tv || store.get_handheld()) && !store.get_handheld_desktop();
+            ui.window().set_fullscreen(whole);
         }
         // The TV layout is designed dark; elsewhere the chosen theme applies.
         let theme = self.theme_override.clone().unwrap_or_else(|| self.state().settings.theme);
