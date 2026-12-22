@@ -21,7 +21,11 @@ env:
   # What the interface and the sign-in window need to build on Linux.
   LINUX_PACKAGES: >-
     libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 xvfb
-    libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libudev-dev
+    libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libudev-dev lld
+  # On ARM, link with lld, as Rust does by itself on x86_64: there it takes the system's
+  # linker, and that one, linking all the test programs at once, ran a machine with
+  # 16 GB (and 15 GB of swap) out of memory.
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=lld
 
 jobs:
   lint:
@@ -52,7 +56,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # (The ARM one has no "latest": keep it the Ubuntu that ubuntu-latest is. On 24.04
+        # the screen reader check fails: its older AT-SPI has another word for a button.)
+        os: [ubuntu-latest, ubuntu-26.04-arm, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

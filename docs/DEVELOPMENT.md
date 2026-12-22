@@ -80,7 +80,7 @@ cargo test --workspace
 The tests need no internet. Network tests start their own local server, and interface
 tests drive the real window without a display. On Linux, a handful more run the
 finished program under `xvfb-run` and are skipped if it is not installed. CI runs
-everything on Linux, Windows and macOS, and builds the Android app. More in [Testing](DESIGN.md#8-testing).
+everything on Linux (x86_64 and 64-bit ARM), Windows and macOS, and builds the Android app. More in [Testing](DESIGN.md#8-testing).
 
 Nothing in this repository asks the real stores. The tests that do (one search per
 store) are Crumpet Fetch's: its `crates/fetch/tests/live.rs` and
