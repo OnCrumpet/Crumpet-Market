@@ -3490,5 +3490,10 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Эта система обновляется целиком, одним образом. Crumpet Market загружает новый образ, и он начнёт использоваться при следующем запуске устройства.",
  "Keep the TV on until this finishes.": "Не выключайте телевизор, пока всё не завершится.",
  "Keep the device on until this finishes.": "Не выключайте устройство, пока всё не завершится.",
- "Keep the handheld on until this finishes.": "Не выключайте консоль, пока всё не завершится."
+ "Keep the handheld on until this finishes.": "Не выключайте консоль, пока всё не завершится.",
+ "Step {} of {}: {}": "Шаг {} из {}: {}",
+ "Downloading": "Загрузка",
+ "Unpacking": "Распаковка",
+ "Adding the packages you installed": "Добавление установленных вами пакетов",
+ "Getting it ready for the next start": "Подготовка к следующему запуску"
 }

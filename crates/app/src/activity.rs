@@ -51,6 +51,21 @@ pub(crate) fn tick(ui: &AppWindow) {
     rows.set_row_data(0, row);
 }
 
+/// The same for the system's own update, which has a row wherever others are listed
+/// before it. (It stood at whatever it said when the list was last put together.)
+pub(crate) fn tick_system(ui: &AppWindow) {
+    let store = ui.global::<Store>();
+    let rows = store.get_activity();
+    let Some(at) = rows.iter().position(|row| row.state == 0 && row.id == SYSTEM_CARD) else { return };
+    let Some(mut row) = rows.row_data(at) else { return };
+    row.progress = store.get_system_progress();
+    let step = store.get_system_step();
+    if !step.is_empty() {
+        row.status = step;
+    }
+    rows.set_row_data(at, row);
+}
+
 /// What the install under way is waiting on, said in the Activity list and the corner
 /// in place of how far it has got ("" goes back to that).
 #[cfg(target_os = "android")]
