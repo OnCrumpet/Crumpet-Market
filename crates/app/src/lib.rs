@@ -95,6 +95,8 @@ mod same;
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
+#[cfg(target_os = "linux")]
+pub mod stderr;
 mod steam_key;
 mod torrents;
 mod updates;

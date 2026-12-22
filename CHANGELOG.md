@@ -7,6 +7,12 @@ may change how something works.
 
 ## Unreleased
 
+- "Restart Crumpet Market now" after an update could close Crumpet Market and leave
+  nothing on screen, on a computer where its window takes a few seconds to come. It had
+  been updated, and opened when it was started again by hand. It opens by itself now.
+- An app or game opened from Crumpet Market could close by itself some time after
+  Crumpet Market was closed. It stays open now.
+
 ## 0.10.3 (2026-12-22)
 
 - On a phone, the page of an app with many words for its kind is no longer wider than the
