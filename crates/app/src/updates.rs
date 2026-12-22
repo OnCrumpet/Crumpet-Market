@@ -23,6 +23,11 @@ pub(crate) fn newer_own_copy(options: &Options) -> Option<PathBuf> {
     if std::env::var_os(HANDED_OVER).is_some() {
         return None;
     }
+    // The copy in the system's image is the one the system keeps up to date.
+    let family = crumpet_fetch::platform::Platform::detect().linux.map(|linux| linux.family);
+    if in_the_image(&family, false, std::env::current_exe().ok().as_deref()) {
+        return None;
+    }
     let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
     let state = State::load(&crate::files_of(options, &dirs));
     let own = options
@@ -30,6 +35,18 @@ pub(crate) fn newer_own_copy(options: &Options) -> Option<PathBuf> {
         .clone()
         .unwrap_or_else(|| AppId::new(SourceKind::GitHub, crumpet_fetch::catalog::STORE_REPOSITORY).to_string());
     newer_copy_in(&state, &own, &dirs, env!("CARGO_PKG_VERSION"), options.self_program.as_deref())
+}
+
+/// Is this copy of Crumpet Market part of the system's own image? On Crumpet OS, the
+/// one under `/usr`, which nothing but the system's update can replace: not one the
+/// person downloaded. A made-up Crumpet OS (`pretend`) has it built in.
+pub(crate) fn in_the_image(
+    family: &Option<crumpet_fetch::platform::LinuxFamily>,
+    pretend: bool,
+    program: Option<&std::path::Path>,
+) -> bool {
+    *family == Some(crumpet_fetch::platform::LinuxFamily::CrumpetOs)
+        && (pretend || program.is_some_and(|program| program.starts_with("/usr")))
 }
 
 /// The rule itself, apart from the machine: the library's record of the store, when it
@@ -304,6 +321,7 @@ impl App {
         store.set_updating_id(id.into());
         store.set_install_progress(0.0);
         let id = id.to_string();
+        let asked = app_id.clone();
         self.job(
             move |app| {
                 let catalog = app.catalog();
@@ -325,6 +343,25 @@ impl App {
                 };
                 let Some(release) = details.release.clone().filter(|r| !r.options.is_empty()) else {
                     return fail(format!("{} no longer has a file for this device", entry.name));
+                };
+                // Its project was renamed since: its entry follows it there first, so that
+                // the update is this app's and not a second one's. Where an earlier
+                // version made that second one, the two are one now, and may already
+                // be the newest.
+                let (id, entry) = match app.follow_rename(ui, &asked, &details.summary.id) {
+                    true => {
+                        let id = details.summary.id.to_string();
+                        let entry = app.state().installed(&id).cloned().unwrap_or(entry);
+                        if !crumpet_fetch::version::is_newer(&release.version, &entry.version) {
+                            app.updates.lock().unwrap().insert(id, UpdateStatus::UpToDate);
+                            store.set_updating_id(SharedString::new());
+                            app.refresh(ui);
+                            return app.update_next(ui);
+                        }
+                        store.set_updating_id(id.as_str().into());
+                        (id, entry)
+                    }
+                    false => (id, entry),
                 };
                 // An AppImage found on the computer is updated with an AppImage, to go
                 // over the file the person keeps, whatever else would suit this device.
@@ -390,6 +427,7 @@ impl App {
             .shared
             .library
             .iter()
+            .filter(|a| !(self.in_the_image && is_own(self.store_app.as_ref(), &a.id)))
             .filter_map(|a| Some((AppId::parse(&a.id)?, a.version.clone())))
             .collect();
         if apps.is_empty() || store.get_checking_updates() {
@@ -452,7 +490,7 @@ impl App {
     /// request, and quiet: the answer appears in Settings.
     pub fn check_store_update(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
-        let Some(id) = self.store_app.clone() else { return };
+        let Some(id) = self.store_app.clone().filter(|_| !self.in_the_image) else { return };
         self.job(
             move |app| app.catalog().check_update(&id, env!("CARGO_PKG_VERSION")),
             |_app, ui, status| {
@@ -466,11 +504,55 @@ impl App {
         );
     }
 
+    /// `from` answered as `to`: its project was renamed. Its entry in the library, its
+    /// place among the favourites and its entry in the app menu go by the new name
+    /// from now on (see `Library::follow_rename`). Says whether there was one.
+    pub(crate) fn follow_rename(&self, ui: &AppWindow, from: &AppId, to: &AppId) -> bool {
+        let (old, new) = (from.to_string(), to.to_string());
+        if !self.state().follow_rename(from, to) {
+            return false;
+        }
+        self.update_state(ui, |state| {
+            state.follow_rename(from, to);
+        });
+        install::rename_menu_entry(&self.dirs, &old, &new);
+        {
+            // What was found for it under the old name is still so.
+            let mut updates = self.updates.lock().unwrap();
+            if let (Some(found), None) = (updates.get(&old).cloned(), updates.get(&new)) {
+                updates.insert(new, found);
+            }
+            updates.remove(&old);
+        }
+        self.clear_left_behind(ui);
+        true
+    }
+
+    /// Take away the files that were left behind when two entries in the library
+    /// turned out to be one app (see `install::clear_left_behind`).
+    pub(crate) fn clear_left_behind(&self, ui: &AppWindow) {
+        let state = self.state();
+        if state.library.iter().all(|app| app.left_behind.is_empty()) {
+            return;
+        }
+        let done = install::clear_left_behind(&self.dirs, &state, self.self_program.as_deref());
+        if !done.is_empty() {
+            self.update_state(ui, |state| state.forget_left_behind(&done));
+        }
+    }
+
     /// The store is an app like any other and is, plainly, installed: it is kept in
     /// the library at the version that is running, so that it is listed, marked
     /// installed wherever it is shown, and offered updates like the rest.
     pub(crate) fn note_self(&self, ui: &AppWindow) {
         let Some(id) = self.store_app.clone() else { return };
+        // An earlier version recorded its own update as a second app, once its
+        // repository was renamed. The two are one now: written down first, since an
+        // older copy goes by the file to find the newest, and then the old file goes.
+        if crumpet_fetch::library::Library::unsettled(&self.state_path.library) {
+            self.update_state(ui, |_| {});
+        }
+        self.clear_left_behind(ui);
         let running = format!("v{}", env!("CARGO_PKG_VERSION"));
         let program = self.self_program.as_ref().map(|path| path.display().to_string());
         // Nothing to note when the record already says this version, or names a newer
@@ -521,6 +603,15 @@ impl App {
                 Some(own) => {
                     own.version = running.clone();
                     own.skipped_version.clear();
+                    // And it is the file that is running, not the one an older version
+                    // was in: an older copy hands over to the file named here, and was
+                    // sent to a still older one by its new version number.
+                    if let Some(program) = program.as_ref().filter(|program| Some(*program) != own.path.as_ref()) {
+                        own.path = Some(program.clone());
+                        own.store_managed = std::path::Path::new(program).starts_with(&self.dirs.applications);
+                        own.bytes = 0;
+                        own.sha256.clear();
+                    }
                 }
                 None => {
                     let mut summary = AppSummary::new(id.clone(), "Crumpet Market");
@@ -536,6 +627,11 @@ impl App {
 
     /// Look for a newer Crumpet Market because the person asked, and say what was found.
     pub fn check_store_update_now(self: &Arc<Self>, ui: &AppWindow) {
+        // Built into the system: a newer one comes with the system's next update.
+        if self.in_the_image {
+            ui.global::<Store>().set_page(4);
+            return self.check_system(ui, true);
+        }
         let Some(id) = self.store_app.clone() else { return };
         self.toast(ui, "Looking for a newer Crumpet Market…", false);
         self.job(
@@ -756,6 +852,19 @@ pub(crate) fn sounds_offline(why: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn only_the_copy_in_crumpet_os_s_own_image_is_updated_with_it() {
+        use crumpet_fetch::platform::LinuxFamily;
+        let built_in = Some(std::path::Path::new("/usr/lib/crumpet-market/crumpet-market"));
+        let own = Some(LinuxFamily::CrumpetOs);
+        assert!(super::in_the_image(&own, false, built_in));
+        assert!(super::in_the_image(&own, true, None), "the demo's");
+        let downloaded = Some(std::path::Path::new("/var/home/someone/Applications/crumpet-market.AppImage"));
+        assert!(!super::in_the_image(&own, false, downloaded) && !super::in_the_image(&own, false, None));
+        assert!(!super::in_the_image(&Some(LinuxFamily::Arch), false, built_in), "a package there");
+        assert!(!super::in_the_image(&None, true, built_in));
+    }
 
     #[test]
     fn only_the_copy_windows_installer_put_in_place_updates_itself_silently() {

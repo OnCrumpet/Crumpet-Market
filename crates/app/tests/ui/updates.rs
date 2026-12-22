@@ -265,6 +265,95 @@ fn an_app_that_was_given_the_stores_name_gets_its_own_back() {
     assert_eq!(names.iter().filter(|(_, name)| name == "Crumpet Market").count(), 1, "the store itself, and only it");
 }
 
+/// As the released versions left a library once the store's repository was renamed:
+/// its own update recorded beside it, and the older file still on the disk.
+#[cfg(unix)]
+#[test]
+fn the_store_is_in_the_library_once_whichever_name_it_was_updated_under() {
+    let root = temp_root();
+    let dirs = dirs_in(&root);
+    std::fs::create_dir_all(&dirs.applications).unwrap();
+    let (old, new) = (dirs.applications.join("store-0.9.0"), dirs.applications.join("market-0.10.2"));
+    std::fs::write(&old, b"old").unwrap();
+    std::fs::write(&new, b"new").unwrap();
+    let seed = serde_json::json!({"settings": {"welcomed": true}, "library": [
+        {"id": "github:OnCrumpet/Crumpet-Market", "name": "Crumpet-Market", "version": "v0.10.2", "path": new, "store_managed": true},
+        {"id": "github:OnCrumpet/Crumpet-Store", "name": "Crumpet-Store", "version": "v0.10.2", "path": old, "store_managed": true}]}) // (not shown)
+    .to_string();
+    let s = start_as_store_in(dirs, "linux-x64-debian", "github:OnCrumpet/Crumpet-Store", &seed);
+    s.store().set_page(2);
+    assert_eq!(s.store().get_library().row_count(), 1);
+    assert_eq!(s.store().get_library().row_data(0).unwrap().card.name, "Crumpet Market");
+    let own = s.saved().shared.library[0].clone();
+    assert_eq!(own.path.as_deref(), new.to_str());
+    assert!(!old.exists() && new.exists(), "the file left behind goes, the one in use stays");
+    assert!(own.left_behind.is_empty());
+}
+
+/// Written down at the start, also where there is no file to take away: an older copy
+/// reads the library as it stands, to find the newest one to hand over to.
+#[test]
+fn the_stores_one_entry_is_written_down_for_an_older_copy_to_find() {
+    let dirs = dirs_in(&temp_root());
+    std::fs::create_dir_all(&dirs.config).unwrap();
+    let running = format!("v{}", env!("CARGO_PKG_VERSION"));
+    let library = dirs.config.join("demo-library.json");
+    let two = serde_json::json!({"library": [
+        {"id": "github:OnCrumpet/Crumpet-Market", "name": "Crumpet Market", "version": running, "path": "/apps/new", "store_managed": true},
+        {"id": "github:OnCrumpet/Crumpet-Store", "name": "Crumpet Market", "version": "v0.10.1", "path": "/home/me/old"}]}); // (not shown)
+    std::fs::write(&library, two.to_string()).unwrap();
+    let _s = start_as_store_in(
+        dirs,
+        "linux-x64-debian",
+        "github:OnCrumpet/Crumpet-Store",
+        r#"{"settings":{"welcomed":true}}"#,
+    );
+    let written: serde_json::Value = serde_json::from_slice(&std::fs::read(&library).unwrap()).unwrap();
+    let entries = written["library"].as_array().unwrap();
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    assert_eq!(
+        (&entries[0]["id"], &entries[0]["path"]),
+        (&"github:OnCrumpet/Crumpet-Store".into(), &"/apps/new".into())
+    );
+}
+
+#[test]
+fn an_app_whose_project_was_renamed_stays_one_app() {
+    let (was, is) = crumpet_fetch::demo::RENAMED;
+    let (was, is) = (format!("github:{was}"), format!("github:{is}"));
+    let old = format!(r#"{{"id":"{was}","name":"windhover","version":"v1.20.0","held":false,"auto_update":false}}"#);
+    let seed = |more: &str| format!(r#"{{"settings":{{"welcomed":true}},"library":[{old}{more}]}}"#);
+    let ids = |s: &Session| -> Vec<(String, String)> {
+        s.saved().shared.library.iter().map(|a| (a.id.clone(), a.version.clone())).collect()
+    };
+
+    // Updated from the Library: the one entry, under its new name and at its new version.
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed("")));
+    s.app.check_updates(&s.ui, false);
+    assert_eq!(s.store().get_updates_count(), 1);
+    s.app.update_app(&s.ui, &was);
+    assert_eq!(ids(&s), [(is.clone(), "v1.21.0".to_string())]);
+    assert_eq!((s.store().get_updates_count(), s.store().get_updating_id().as_str()), (0, ""));
+
+    // Only opened: its page knows it is installed, and still that it has an update.
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed("")));
+    s.app.check_updates(&s.ui, false);
+    s.app.open(&s.ui, &was);
+    assert!(s.store().get_in_library());
+    assert_eq!(s.store().get_installed_version(), "v1.20.0");
+    assert_eq!((ids(&s), s.store().get_updates_count()), (vec![(is.clone(), "v1.20.0".to_string())], 1));
+
+    // Both there, as an earlier version left them: the update to the old one finds that
+    // the two are one and that it is up to date, and fetches nothing.
+    let both = format!(r#",{{"id":"{is}","name":"Kestrel","version":"v1.21.0"}}"#);
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed(&both)));
+    s.app.check_updates(&s.ui, false);
+    s.app.update_app(&s.ui, &was);
+    assert_eq!(ids(&s), [(is, "v1.21.0".to_string())]);
+    assert_eq!((s.store().get_updates_count(), s.store().get_updating_id().as_str()), (0, ""));
+    assert!(!s.dirs.downloads.join("kestrel-x86_64-unknown-linux-gnu.tar.gz").exists());
+}
+
 #[test]
 fn the_store_finds_its_own_updates_like_any_other_apps() {
     // Kestrel v1.21.0 stands in for a newer release of the store (which is 0.x).

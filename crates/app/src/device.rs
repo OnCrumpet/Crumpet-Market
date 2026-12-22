@@ -78,6 +78,7 @@ impl App {
         }
         store.set_system_facts(ModelRc::new(VecModel::from(facts)));
         store.set_system_supported(!report.managers.is_empty());
+        store.set_system_no_password(report.managers.contains(&crumpet_fetch_install::os::Manager::CrumpetOs));
         store.set_system_note(l(report.note.as_str()));
         store.set_system_handoff(l(report.handoff.as_ref().map(|h| h.label).unwrap_or_default()));
         if !log.is_empty() {
@@ -187,13 +188,17 @@ impl App {
         // Each sentence in the language in use by itself, then together.
         // First what has to be put right, and an update that did not go in at the
         // last restart, with the system's own word for why (its own, so as it wrote it).
+        let own_image = report.managers.contains(&Manager::CrumpetOs);
         let mut first: Vec<String> = repair.iter().map(|repair| repair.why().to_string()).collect();
         if let Some(why) = &not_applied {
             if !pending.is_empty() || repair.is_some() {
                 first.push("The last update was not applied when this device restarted.".to_string());
             }
             first.push(why.clone());
-            first.push("Updating again has another try.".to_string());
+            // (Crumpet OS never offers one again that did not start.)
+            if !own_image {
+                first.push("Updating again has another try.".to_string());
+            }
         }
         // Settings an update could not replace (Arch's .pacnew): named, with how to merge them.
         let pacnew = check.as_ref().map(|c| c.pacnew.clone()).unwrap_or_default();
@@ -304,8 +309,11 @@ impl App {
                     .filter(|p| p.manager != crumpet_fetch_install::os::Manager::Firmware)
                     .cloned()
                     .collect();
+                // (On Crumpet OS what waits is never the version that did not start, but
+                // one after it, which may be what puts that right.)
+                let own_image = app.system.managers.contains(&crumpet_fetch_install::os::Manager::CrumpetOs);
                 let settled = check.repair.is_none()
-                    && check.restart_failed.is_none()
+                    && (check.restart_failed.is_none() || own_image)
                     && own.iter().all(|p| p.release.is_none())
                     && crumpet_fetch_install::os::preflight(app.host.as_ref(), &app.system, &own, false).is_ok();
                 (refreshed, check, settled)

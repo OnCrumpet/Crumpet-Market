@@ -276,7 +276,7 @@ export component SystemBody inherits Rectangle {
                         }
                     }
                     if Store.system-state == 4 : Text {
-                        text: @tr("You may be asked for your password. Keep the device on until this finishes.");
+                        text: Store.system-no-password ? @tr("Keep the device on until this finishes.") : @tr("You may be asked for your password. Keep the device on until this finishes.");
                         color: Theme.text-dim;
                         font-size: Theme.text-small;
                         wrap: word-wrap;

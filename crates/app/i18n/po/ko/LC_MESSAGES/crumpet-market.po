@@ -1165,6 +1165,14 @@ msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the 
 msgstr "Crumpet Market는 보여 주는 스토어나 프로젝트가 만들거나 보증하거나 제휴한 것이 아닙니다. 그 이름, 로고, 앱은 각 소유자의 것입니다."
 
 msgctxt "SettingsCards"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market은 이 시스템의 일부이며 시스템과 함께 업데이트됩니다."
+
+msgctxt "TvShell"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market은 이 시스템의 일부이며 시스템과 함께 업데이트됩니다."
+
+msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market는 계정의 Steam 웹 API 키를 보관해 플레이 시간과 라이브러리를 최신으로 유지하고 도전 과제를 보여 줍니다."
 
@@ -2089,6 +2097,10 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "내 목록을 동기화 폴더에 보관"
 
+msgctxt "TvShell"
+msgid "Keep the TV on until this finishes."
+msgstr "끝날 때까지 TV를 켜 두세요."
+
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "클라우드 저장 파일 유지"
@@ -2096,6 +2108,14 @@ msgstr "클라우드 저장 파일 유지"
 msgctxt "TvShell"
 msgid "Keep the cloud's saves"
 msgstr "클라우드 저장 파일 유지"
+
+msgctxt "SystemBody"
+msgid "Keep the device on until this finishes."
+msgstr "끝날 때까지 기기를 켜 두세요."
+
+msgctxt "TvShell"
+msgid "Keep the handheld on until this finishes."
+msgstr "끝날 때까지 게임기를 켜 두세요."
 
 msgctxt "SettingsCards"
 msgid "Keep them up to date"
