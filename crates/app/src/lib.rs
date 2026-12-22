@@ -155,21 +155,27 @@ struct Elsewhere {
 
 /// What the last look for updates found, per app. Ids are matched without regard to
 /// capitals, as the library does: a list may spell an app `owner/app` where its source
-/// says `owner/App`, and both mean the one app.
+/// says `owner/App`, and both mean the one app. So do the names Crumpet Market itself
+/// has had: its page comes back under the newest, and the library keeps the first.
 #[derive(Default, Clone)]
 struct UpdateTable(HashMap<String, UpdateStatus>);
 
 impl UpdateTable {
+    fn key(id: &str) -> String {
+        use crumpet_fetch::model::{names_itself, ITSELF};
+        if names_itself(id) { ITSELF } else { id }.to_ascii_lowercase()
+    }
+
     fn get(&self, id: &str) -> Option<&UpdateStatus> {
-        self.0.get(&id.to_ascii_lowercase())
+        self.0.get(&Self::key(id))
     }
 
     fn insert(&mut self, id: String, status: UpdateStatus) {
-        self.0.insert(id.to_ascii_lowercase(), status);
+        self.0.insert(Self::key(&id), status);
     }
 
     fn remove(&mut self, id: &str) {
-        self.0.remove(&id.to_ascii_lowercase());
+        self.0.remove(&Self::key(id));
     }
 }
 

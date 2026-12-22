@@ -304,6 +304,7 @@ impl App {
         store.set_updating_id(id.into());
         store.set_install_progress(0.0);
         let id = id.to_string();
+        let asked = app_id.clone();
         self.job(
             move |app| {
                 let catalog = app.catalog();
@@ -325,6 +326,25 @@ impl App {
                 };
                 let Some(release) = details.release.clone().filter(|r| !r.options.is_empty()) else {
                     return fail(format!("{} no longer has a file for this device", entry.name));
+                };
+                // Its project was renamed since: its entry follows it there first, so that
+                // the update is this app's and not a second one's. Where an earlier
+                // version made that second one, the two are one now, and may already
+                // be the newest.
+                let (id, entry) = match app.follow_rename(ui, &asked, &details.summary.id) {
+                    true => {
+                        let id = details.summary.id.to_string();
+                        let entry = app.state().installed(&id).cloned().unwrap_or(entry);
+                        if !crumpet_fetch::version::is_newer(&release.version, &entry.version) {
+                            app.updates.lock().unwrap().insert(id, UpdateStatus::UpToDate);
+                            store.set_updating_id(SharedString::new());
+                            app.refresh(ui);
+                            return app.update_next(ui);
+                        }
+                        store.set_updating_id(id.as_str().into());
+                        (id, entry)
+                    }
+                    false => (id, entry),
                 };
                 // An AppImage found on the computer is updated with an AppImage, to go
                 // over the file the person keeps, whatever else would suit this device.
@@ -466,11 +486,55 @@ impl App {
         );
     }
 
+    /// `from` answered as `to`: its project was renamed. Its entry in the library, its
+    /// place among the favourites and its entry in the app menu go by the new name
+    /// from now on (see `Library::follow_rename`). Says whether there was one.
+    pub(crate) fn follow_rename(&self, ui: &AppWindow, from: &AppId, to: &AppId) -> bool {
+        let (old, new) = (from.to_string(), to.to_string());
+        if !self.state().follow_rename(from, to) {
+            return false;
+        }
+        self.update_state(ui, |state| {
+            state.follow_rename(from, to);
+        });
+        install::rename_menu_entry(&self.dirs, &old, &new);
+        {
+            // What was found for it under the old name is still so.
+            let mut updates = self.updates.lock().unwrap();
+            if let (Some(found), None) = (updates.get(&old).cloned(), updates.get(&new)) {
+                updates.insert(new, found);
+            }
+            updates.remove(&old);
+        }
+        self.clear_left_behind(ui);
+        true
+    }
+
+    /// Take away the files that were left behind when two entries in the library
+    /// turned out to be one app (see `install::clear_left_behind`).
+    pub(crate) fn clear_left_behind(&self, ui: &AppWindow) {
+        let state = self.state();
+        if state.library.iter().all(|app| app.left_behind.is_empty()) {
+            return;
+        }
+        let done = install::clear_left_behind(&self.dirs, &state, self.self_program.as_deref());
+        if !done.is_empty() {
+            self.update_state(ui, |state| state.forget_left_behind(&done));
+        }
+    }
+
     /// The store is an app like any other and is, plainly, installed: it is kept in
     /// the library at the version that is running, so that it is listed, marked
     /// installed wherever it is shown, and offered updates like the rest.
     pub(crate) fn note_self(&self, ui: &AppWindow) {
         let Some(id) = self.store_app.clone() else { return };
+        // An earlier version recorded its own update as a second app, once its
+        // repository was renamed. The two are one now: written down first, since an
+        // older copy goes by the file to find the newest, and then the old file goes.
+        if crumpet_fetch::library::Library::unsettled(&self.state_path.library) {
+            self.update_state(ui, |_| {});
+        }
+        self.clear_left_behind(ui);
         let running = format!("v{}", env!("CARGO_PKG_VERSION"));
         let program = self.self_program.as_ref().map(|path| path.display().to_string());
         // Nothing to note when the record already says this version, or names a newer
@@ -521,6 +585,15 @@ impl App {
                 Some(own) => {
                     own.version = running.clone();
                     own.skipped_version.clear();
+                    // And it is the file that is running, not the one an older version
+                    // was in: an older copy hands over to the file named here, and was
+                    // sent to a still older one by its new version number.
+                    if let Some(program) = program.as_ref().filter(|program| Some(*program) != own.path.as_ref()) {
+                        own.path = Some(program.clone());
+                        own.store_managed = std::path::Path::new(program).starts_with(&self.dirs.applications);
+                        own.bytes = 0;
+                        own.sha256.clear();
+                    }
                 }
                 None => {
                     let mut summary = AppSummary::new(id.clone(), "Crumpet Market");
