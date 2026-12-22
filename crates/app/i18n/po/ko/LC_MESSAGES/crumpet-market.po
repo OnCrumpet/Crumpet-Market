@@ -1164,11 +1164,7 @@ msgctxt "TvShell"
 msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."
 msgstr "Crumpet Market는 보여 주는 스토어나 프로젝트가 만들거나 보증하거나 제휴한 것이 아닙니다. 그 이름, 로고, 앱은 각 소유자의 것입니다."
 
-msgctxt "SettingsCards"
-msgid "Crumpet Market is part of this system and is updated with it."
-msgstr "Crumpet Market은 이 시스템의 일부이며 시스템과 함께 업데이트됩니다."
-
-msgctxt "TvShell"
+msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market은 이 시스템의 일부이며 시스템과 함께 업데이트됩니다."
 
@@ -1195,6 +1191,14 @@ msgstr "Crumpet Market는 Windows 프로그램을 Proton으로 여기서 실행�
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
 msgstr "Crumpet Market는 qBittorrent의 웹 화면을 통해 qBittorrent와 통신합니다. 웹 화면은 qBittorrent의 설정에서 켜고 이름과 비밀번호를 정합니다. 토렌트는 qBittorrent에 넘겨지고, 진행 상황은 각 페이지에 표시되며, 검색할 때 거기에 설치된 플러그인에도 묻습니다. 비밀번호는 이 기기의 Crumpet Market 설정 파일에 보관됩니다."
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed by this system's package manager, which also updates it."
+msgstr "Crumpet Market은 이 시스템의 패키지 관리자로 설치되었으며 업데이트도 패키지 관리자가 합니다."
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
+msgstr "Crumpet Market은 Scoop으로 설치되었으며 업데이트도 Scoop으로 합니다: scoop update crumpet-market"
 
 msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}"

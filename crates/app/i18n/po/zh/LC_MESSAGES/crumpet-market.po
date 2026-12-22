@@ -1164,11 +1164,7 @@ msgctxt "TvShell"
 msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."
 msgstr "Crumpet Market 并非由其显示的任何商店或项目制作、认可，也与它们无关。它们的名称、标志和应用归其所有者所有。"
 
-msgctxt "SettingsCards"
-msgid "Crumpet Market is part of this system and is updated with it."
-msgstr "Crumpet Market 是此系统的一部分，会随系统一起更新。"
-
-msgctxt "TvShell"
+msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market 是此系统的一部分，会随系统一起更新。"
 
@@ -1195,6 +1191,14 @@ msgstr "Crumpet Market 会将 Windows 程序设置为通过 Proton 在此运行�
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
 msgstr "Crumpet Market 通过 qBittorrent 的网页界面与它通信。你需要在 qBittorrent 自己的设置中开启该界面，并设置用户名和密码。种子会交给它，下载进度显示在各自的页面上，搜索时也会询问其中安装的插件。密码保存在此设备上 Crumpet Market 的设置文件中。"
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed by this system's package manager, which also updates it."
+msgstr "Crumpet Market 由此系统的软件包管理器安装，也由它更新。"
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
+msgstr "Crumpet Market 通过 Scoop 安装，也由它更新：scoop update crumpet-market"
 
 msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}"

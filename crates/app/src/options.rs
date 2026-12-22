@@ -121,6 +121,9 @@ pub struct Options {
     /// The app id the store looks at for its own updates. Defaults to its GitHub
     /// repository; the demo catalog has no such project, so tests name a stand-in.
     pub store_app: Option<String>,
+    /// What keeps this copy up to date, instead of finding out from where it runs. For
+    /// tests.
+    pub kept_by: Option<crate::updates::KeptBy>,
 }
 
 pub type Opener = Arc<dyn Fn(&std::path::Path) -> crumpet_fetch::Result<()> + Send + Sync>;

@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+
+PackageIdentifier: OnCrumpet.CrumpetMarket
+PackageVersion: @VERSION@
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+InstallerSwitches:
+  Custom: /NOSTART
+UpgradeBehavior: install
+ProductCode: CrumpetMarket
+ReleaseDate: @DATE@
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/OnCrumpet/Crumpet-Market/releases/download/v@VERSION@/crumpet-market-v@VERSION@-x86_64-windows.exe
+  InstallerSha256: @SHA256:x86_64-windows.exe@
+ManifestType: installer
+ManifestVersion: 1.12.0

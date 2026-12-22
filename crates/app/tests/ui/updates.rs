@@ -664,3 +664,45 @@ fn checking_for_updates_from_the_library_looks_at_the_system_too() {
     assert_eq!(s.store().get_system_headline(), "7 updates available");
     assert_ne!(s.store().get_toast(), "Everything is up to date");
 }
+
+/// A copy a package manager put in place says so in Settings, on every layout, and
+/// fetches no second one of itself, whichever way that is asked for.
+#[test]
+fn a_copy_a_package_manager_keeps_up_to_date_leaves_that_to_it() {
+    use crumpet_market::KeptBy;
+    for (kept_by, said) in [
+        (KeptBy::Package, "Crumpet Market was installed by this system's package manager, which also updates it."),
+        (KeptBy::Scoop, "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"),
+    ] {
+        for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+            init_backend();
+            // Kestrel v1.21.0 stands in for a newer release of the store.
+            let own = "github:kestrel-sh/kestrel";
+            let options = Options {
+                demo: true,
+                inline: true,
+                platform: Some(Platform::preset("linux-x64-debian").unwrap()),
+                shell: Some(shell),
+                dirs: Some(dirs_in(&temp_root())),
+                opener: Some(Arc::new(|_| panic!("nothing is opened"))),
+                store_app: Some(own.to_string()),
+                kept_by: Some(kept_by),
+                ..Default::default()
+            };
+            let (ui, app) = build(&options).unwrap();
+            let store = ui.global::<Store>();
+            app.check_store_update(&ui);
+            app.check_updates(&ui, false);
+            assert_eq!((store.get_store_update().as_str(), store.get_updates_count()), ("", 0), "{shell:?}");
+            app.check_store_update_now(&ui);
+            assert_eq!(store.get_toast(), said, "{shell:?}");
+            store.set_toast("".into());
+            app.update_app(&ui, own);
+            assert_eq!((store.get_toast().as_str(), store.get_updating_id().as_str()), (said, ""), "{shell:?}");
+            store.set_toast("".into());
+            app.open(&ui, own);
+            app.install(&ui, 0);
+            assert_eq!((store.get_toast().as_str(), store.get_install_state()), (said, 0), "{shell:?}");
+        }
+    }
+}

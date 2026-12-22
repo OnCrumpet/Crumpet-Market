@@ -292,8 +292,11 @@ impl App {
         if store.get_install_state() == 1 {
             return;
         }
-        // Already waiting its turn: asking again takes it out of the queue.
         let here = self.current.lock().unwrap().id.clone();
+        if self.updated_elsewhere(ui, &here) {
+            return;
+        }
+        // Already waiting its turn: asking again takes it out of the queue.
         let gone = {
             let mut queue = self.download_queue.lock().unwrap();
             let at = queue.iter().position(|w| w.details.summary.id.to_string().eq_ignore_ascii_case(&here));

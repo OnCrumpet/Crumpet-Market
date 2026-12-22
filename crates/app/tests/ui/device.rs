@@ -846,7 +846,7 @@ fn crumpet_os_is_updated_whole_and_crumpet_market_with_it() {
                 .command("flatpak update --system", 0, "Nothing to do.\n"),
         );
         let s = start_on(preset, shell, seed, Some(host.clone()));
-        assert!(s.store().get_store_in_system());
+        assert!(s.store().get_store_kept_by() == 1);
         assert!(s.store().get_system_no_password(), "{shell:?}");
         s.app.check_store_update_now(&s.ui);
         assert_eq!(s.store().get_page(), 4, "{shell:?}: the system's updates are its own");
@@ -868,7 +868,7 @@ fn crumpet_os_is_updated_whole_and_crumpet_market_with_it() {
     }
     // Any other system keeps the button.
     let arch = start("linux-x64-arch", Shell::Desktop);
-    assert!(!arch.store().get_store_in_system() && !arch.store().get_system_no_password());
+    assert!(arch.store().get_store_kept_by() == 0 && !arch.store().get_system_no_password());
 }
 
 /// A version of Crumpet OS that did not start is said, with no second try promised;

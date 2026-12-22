@@ -3392,5 +3392,7 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "此系统以一个完整映像的形式更新。Crumpet Market 会下载新映像，并在此设备下次启动时启用。",
  "Keep the TV on until this finishes.": "完成前请保持电视开启。",
  "Keep the device on until this finishes.": "完成前请保持设备开启。",
- "Keep the handheld on until this finishes.": "完成前请保持掌机开启。"
+ "Keep the handheld on until this finishes.": "完成前请保持掌机开启。",
+ "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market 由此系统的软件包管理器安装，也由它更新。",
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market 通过 Scoop 安装，也由它更新：scoop update crumpet-market"
 }

@@ -57,6 +57,10 @@ export global SettingsWords {
     out property <string> auto-update: @tr("Crumpet Market installs updates to your apps as it finds them. Updates that need your password or open an installer still wait for you in the Library. Each app's page can say otherwise for that app.");
     out property <string> find-apps: @tr("Looks in your folders for AppImages that Crumpet Market did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it.");
     out property <string> tray: @tr("Crumpet Market goes on looking for updates there. Its tray icon opens the window again or quits Crumpet Market.");
+    out property <string> kept-by: Store.store-kept-by == 1 ? @tr("Crumpet Market is part of this system and is updated with it.")
+        : Store.store-kept-by == 2 ? @tr("Crumpet Market was installed by this system's package manager, which also updates it.")
+        : Store.store-kept-by == 3 ? @tr("Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market")
+        : "";
     out property <string> copyright: @tr("Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.");
     out property <string> downloads: Store.on-android ? @tr("An app Crumpet Market downloads waits here until Android has installed it, and is then deleted. Other files it downloads stay here.") : @tr("Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them.");
     out property <string> ask-where: @tr("A folder chooser opens before each file is fetched. Backing out of it cancels the download.");

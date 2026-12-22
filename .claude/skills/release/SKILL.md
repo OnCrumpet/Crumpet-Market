@@ -54,5 +54,7 @@ new version. So stop and say so at the first step that fails; never retry by del
    musl, Windows, macOS), and `SHA256SUMS` (the command-line tool comes with Crumpet
    Fetch's own releases). The notes should be the changelog section. Say so plainly if the `.apk` is missing (the signing key was not
    available) or anything else differs.
+   The run also keeps an artifact `packages`: the winget, Scoop and AUR files filled in
+   for this version. Submitting them is the maintainer's (`docs/PACKAGES.md`).
 10. **Report** the link, which tag of Crumpet Fetch it was built on, what passed, and
     anything that needed fixing on the way.

@@ -3441,5 +3441,7 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Este sistema se actualiza como una sola imagen completa. Crumpet Market descarga la nueva, que entra en uso la próxima vez que se inicie este dispositivo.",
  "Keep the TV on until this finishes.": "Mantén el televisor encendido hasta que termine.",
  "Keep the device on until this finishes.": "Mantén el dispositivo encendido hasta que termine.",
- "Keep the handheld on until this finishes.": "Mantén la consola encendida hasta que termine."
+ "Keep the handheld on until this finishes.": "Mantén la consola encendida hasta que termine.",
+ "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market lo instaló el gestor de paquetes de este sistema, que también lo actualiza.",
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market se instaló con Scoop, que también lo actualiza: scoop update crumpet-market"
 }

@@ -198,6 +198,8 @@
   "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it.",
   "Crumpet Market sets Windows programs up to run here through Proton, each in a folder of its own. Most programs work, not all. The first one needs about 700 MB of downloads.",
   "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device.",
+  "Crumpet Market was installed by this system's package manager, which also updates it.",
+  "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market",
   "Crumpet Market {0} is available. You have {1}",
   "Crumpet Market {0} is available. You have {1}.",
   "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device.",

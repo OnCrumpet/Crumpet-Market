@@ -99,6 +99,7 @@ unfold-repositories = (as repositories-shown)
 need-restart = on a TV the question to restart comes up by itself once FUSE is added, and again when the app is opened before the restart
 restart-for-app = (as need-restart)
 corner-failed = (as corner-name)
+store-kept-by = a TV says who updates Crumpet Market under its row in Settings (SettingsWords.kept-by), in the words the others use
 
 # ---- said another way on a TV, though the TV layout uses the same names ----
 # install-problem: a TV has no "More info" beside a failed install. The line is under

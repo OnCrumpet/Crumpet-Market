@@ -5251,7 +5251,7 @@ export component TvShell inherits Rectangle {
                     TvSetting {
                         u: root.u;
                         label: Store.store-update != "" ? @tr("Crumpet Market {0} is available. You have {1}", Store.store-update, Store.app-version) : "Crumpet Market " + Store.app-version;
-                        explain: Store.store-in-system ? @tr("Crumpet Market is part of this system and is updated with it.") : "";
+                        explain: SettingsWords.kept-by;
                         value: Store.store-update != "" ? @tr("Update") : @tr("Check for updates");
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-store;

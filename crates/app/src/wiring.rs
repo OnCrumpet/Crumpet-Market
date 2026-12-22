@@ -249,7 +249,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         asking,
         password: Mutex::new(String::new()),
         password_reply: Mutex::new(None),
-        in_the_image: crate::updates::in_the_image(&family, pretend, std::env::current_exe().ok().as_deref()),
+        kept_by: options
+            .kept_by
+            .or_else(|| crate::updates::kept_by(&family, pretend, std::env::current_exe().ok().as_deref())),
         store_app: match &options.store_app {
             Some(id) => AppId::parse(id),
             None if options.demo => None,

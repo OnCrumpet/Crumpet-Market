@@ -1,0 +1,32 @@
+{
+    "version": "@VERSION@",
+    "description": "An app store that only shows what runs on your device.",
+    "homepage": "https://github.com/OnCrumpet/Crumpet-Market",
+    "license": "GPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/OnCrumpet/Crumpet-Market/releases/download/v@VERSION@/crumpet-market-v@VERSION@-x86_64-pc-windows-msvc.zip",
+            "hash": "@SHA256:x86_64-pc-windows-msvc.zip@",
+            "extract_dir": "crumpet-market-v@VERSION@-x86_64-pc-windows-msvc"
+        }
+    },
+    "bin": "crumpet-market.exe",
+    "shortcuts": [
+        [
+            "crumpet-market.exe",
+            "Crumpet Market"
+        ]
+    ],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/OnCrumpet/Crumpet-Market/releases/download/v$version/crumpet-market-v$version-x86_64-pc-windows-msvc.zip",
+                "extract_dir": "crumpet-market-v$version-x86_64-pc-windows-msvc"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS"
+        }
+    }
+}

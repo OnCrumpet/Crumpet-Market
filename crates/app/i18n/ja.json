@@ -3392,5 +3392,7 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "このシステムは全体が 1 つのイメージとしてアップデートされます。Crumpet Market が新しいイメージをダウンロードし、このデバイスの次回起動時に切り替わります。",
  "Keep the TV on until this finishes.": "完了するまでテレビの電源を切らないでください。",
  "Keep the device on until this finishes.": "完了するまでデバイスの電源を切らないでください。",
- "Keep the handheld on until this finishes.": "完了するまで携帯ゲーム機の電源を切らないでください。"
+ "Keep the handheld on until this finishes.": "完了するまで携帯ゲーム機の電源を切らないでください。",
+ "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market はこのシステムのパッケージマネージャーでインストールされ、アップデートもそこから行われます。",
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market は Scoop でインストールされ、アップデートも Scoop で行います：scoop update crumpet-market"
 }
