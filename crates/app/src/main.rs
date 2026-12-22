@@ -17,6 +17,9 @@ fn main() -> std::process::ExitCode {
     // A file it reads cut short by a full disk ends it at once: it starts again instead.
     #[cfg(target_os = "linux")]
     crumpet_market::sigbus::guard();
+    // After an update, the older copy that started this one closes, and stops reading what it prints.
+    #[cfg(target_os = "linux")]
+    crumpet_market::stderr::guard();
     let options = match crumpet_market::Options::from_args(std::env::args().skip(1)) {
         Ok(options) => options,
         Err(message) => {
