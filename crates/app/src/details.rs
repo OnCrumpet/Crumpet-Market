@@ -516,12 +516,18 @@ impl App {
                 match result {
                     Ok((details, seen)) => {
                         let id = details.summary.id.to_string();
+                        // Opened under a name its project no longer has: what the
+                        // library knows of it is known of this page too.
+                        let renamed = app.follow_rename(ui, &about_id, &details.summary.id);
                         let before = app.state().installed(&id).and_then(|installed| installed.seen.clone());
                         let changes = before
                             .map(|before| crumpet_fetch::guard::changes(details.summary.id.source, &before, &seen))
                             .unwrap_or_default();
                         *app.guard.lock().unwrap() = Some((id.clone(), seen, changes));
                         app.show_details(ui, details);
+                        if renamed {
+                            app.refresh(ui);
+                        }
                         // Nothing here for this device, where another source may have it.
                         app.lead_elsewhere_if_better(ui);
                         // For a Windows program here: which run recipe it is set up with.

@@ -1117,6 +1117,7 @@ impl App {
                         // What the open page held for it is spent.
                         let _ = app.guard.lock().unwrap().take_if(|(known, _, _)| *known == id);
                         app.update_state(ui, |state| state.record_install(finished.entry.clone()));
+                        app.clear_left_behind(ui);
                         app.updates.lock().unwrap().insert(id, finished.update.clone());
                         if on_page {
                             store.set_installed_version(version.as_str().into());
