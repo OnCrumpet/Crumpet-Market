@@ -7,11 +7,27 @@ may change how something works.
 
 ## Unreleased
 
+## 0.10.4 (2026-12-22)
+
+- A misspelt name ("streamio") brings up what was meant (Stremio) even when one of the
+  stores cannot be reached.
+- On Crumpet OS, Crumpet Market shows and installs the system's updates, offers to go
+  back to the version before, and says when a new version did not start. It never
+  uses pacman there, and is itself updated with the system.
+- Crumpet Market is there for Linux on 64-bit ARM (`aarch64`) too: an AppImage that keeps
+  itself up to date, and an archive of the program.
+- Crumpet Market is in the Library once. After its project was renamed, an update was
+  listed as a second app beside "Crumpet-Store", the older file stayed on the disk, and
+  an older copy opened by hand no longer handed over to the newest one.
+- An app whose project is renamed on GitHub, GitLab or Codeberg keeps its one place in the
+  Library, with what you chose for it, instead of being listed twice after an update.
 - "Restart Crumpet Market now" after an update could close Crumpet Market and leave
   nothing on screen, on a computer where its window takes a few seconds to come. It had
   been updated, and opened when it was started again by hand. It opens by itself now.
 - An app or game opened from Crumpet Market could close by itself some time after
   Crumpet Market was closed. It stays open now.
+- Newer Steam games have their wide picture on their page, where most had none, and a
+  GOG game has its picture in full colour instead of a grey one.
 
 ## 0.10.3 (2026-12-22)
 
