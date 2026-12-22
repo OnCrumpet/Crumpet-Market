@@ -829,3 +829,71 @@ fn the_second_kernel_is_named_before_the_files_to_merge() {
         assert!(advice.is_some() && list.is_some() && advice < list, "{shell:?}: {detail}");
     }
 }
+
+/// Crumpet OS, on each of its layouts: its update is offered, installed through its
+/// own command and never pacman, and a restart is asked for. Crumpet Market, built
+/// into it, looks for no newer version of its own.
+#[test]
+fn crumpet_os_is_updated_whole_and_crumpet_market_with_it() {
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for (preset, shell) in
+        [("crumpet-os-desk", Shell::Desktop), ("crumpet-os-phone", Shell::Mobile), ("crumpet-os-tv", Shell::Tv)]
+    {
+        let platform = Platform::preset(preset).unwrap();
+        let host = Arc::new(
+            crumpet_fetch_install::os::demo_host(&platform)
+                .command("flatpak update --user", 0, "Nothing to do.\n")
+                .command("flatpak update --system", 0, "Nothing to do.\n"),
+        );
+        let s = start_on(preset, shell, seed, Some(host.clone()));
+        assert!(s.store().get_store_in_system());
+        s.app.check_store_update_now(&s.ui);
+        assert_eq!(s.store().get_page(), 4, "{shell:?}: the system's updates are its own");
+        assert_eq!(s.store().get_system_headline(), "1 update available", "{shell:?}");
+        assert_eq!(s.store().get_system_detail(), "", "{shell:?}: nothing about missing Arch tools");
+        let row = s.store().get_system_updates().row_data(0).unwrap();
+        assert_eq!((row.name.as_str(), row.change.as_str()), ("Crumpet OS", "1 → 2"));
+        assert!(s.has("Update system"), "{shell:?}");
+        s.app.update_system(&s.ui);
+        assert_eq!(*host.streamed.lock().unwrap(), ["crumpet-os-update install"], "{shell:?}");
+        assert_eq!(s.store().get_system_headline(), "Restart to finish updating", "{shell:?}");
+        assert!(s.has("Restart now"), "{shell:?}");
+        s.store().set_page(3);
+        s.store().set_settings_section(7);
+        assert!(!s.has("Check for a newer Crumpet Market"), "{shell:?}");
+        if shell != Shell::Tv {
+            assert!(s.has("Crumpet Market is part of this system and is updated with it."), "{shell:?}");
+        }
+    }
+    // Any other system keeps the button.
+    assert!(!start("linux-x64-arch", Shell::Desktop).store().get_store_in_system());
+}
+
+/// A version of Crumpet OS that did not start is said, with no second try promised;
+/// the one after it is still installed by itself where that was asked for.
+#[test]
+fn a_crumpet_os_that_did_not_start_is_said_and_the_next_one_still_comes() {
+    let platform = Platform::preset("crumpet-os-tv").unwrap();
+    let machine = |available: &str| {
+        let status = format!(r#"{{"running":"2","failed":"3","available":{available}}}"#);
+        let mut host = crumpet_fetch_install::os::demo_host(&platform)
+            .command("crumpet-os-update status", 0, &status)
+            .command("crumpet-os-update check", 0, &status)
+            .command("flatpak update --user", 0, "Nothing to do.\n")
+            .command("flatpak update --system", 0, "Nothing to do.\n");
+        host.after_update.clear();
+        Arc::new(host)
+    };
+    let seed = Some(r#"{"settings":{"welcomed":true,"auto_update":true}}"#);
+    let host = machine("null");
+    let s = start_on("crumpet-os-tv", Shell::Tv, seed, Some(host.clone()));
+    s.app.check_system(&s.ui, false);
+    assert_eq!(s.store().get_system_headline(), "The update was not applied when this device restarted");
+    let said = "Version 3 did not start, so this device went back to version 2.";
+    assert_eq!(s.store().get_system_detail(), said);
+    assert!(host.streamed.lock().unwrap().is_empty());
+    let host = machine("\"4\"");
+    let s = start_on("crumpet-os-tv", Shell::Tv, seed, Some(host.clone()));
+    s.app.check_system(&s.ui, false);
+    assert_eq!(*host.streamed.lock().unwrap(), ["crumpet-os-update install"]);
+}

@@ -3432,5 +3432,11 @@
  "Needs a mouse or keyboard": "Precisa de mouse ou teclado",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "Feita para uma mesa: seus criadores dizem que precisa de mouse ou teclado.",
  "Needs a large screen, a mouse or a keyboard": "Precisa de tela grande, mouse ou teclado",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Feita para uma mesa: seus criadores dizem que precisa de tela grande, mouse ou teclado."
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Feita para uma mesa: seus criadores dizem que precisa de tela grande, mouse ou teclado.",
+ "Crumpet Market is part of this system and is updated with it.": "O Crumpet Market faz parte deste sistema e é atualizado com ele.",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "Há uma versão mais recente. Ela poderá ser instalada em alguns minutos, quando esta tiver mostrado que funciona.",
+ "Crumpet OS could not do that, and did not say why.": "O Crumpet OS não conseguiu fazer isso e não disse por quê.",
+ "Version {} did not start, so this device went back to the one before.": "A versão {} não iniciou, então este dispositivo voltou para a anterior.",
+ "Version {} did not start, so this device went back to version {}.": "A versão {} não iniciou, então este dispositivo voltou para a versão {}.",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Este sistema é atualizado como uma única imagem completa. O Crumpet Market baixa a nova, que passa a ser usada na próxima vez que este dispositivo iniciar."
 }

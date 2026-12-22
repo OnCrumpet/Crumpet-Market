@@ -1165,6 +1165,14 @@ msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the 
 msgstr "Crumpet Market 并非由其显示的任何商店或项目制作、认可，也与它们无关。它们的名称、标志和应用归其所有者所有。"
 
 msgctxt "SettingsCards"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market 是此系统的一部分，会随系统一起更新。"
+
+msgctxt "TvShell"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market 是此系统的一部分，会随系统一起更新。"
+
+msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market 为你的账户保存了一个 Steam Web API 密钥，用来保持你的游戏时长和游戏库为最新，并显示你的成就。"
 

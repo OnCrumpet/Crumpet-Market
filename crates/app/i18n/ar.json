@@ -3628,5 +3628,11 @@
  "Needs a mouse or keyboard": "يحتاج إلى فأرة أو لوحة مفاتيح",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "مصنوع للمكتب: يقول صانعوه إنه يحتاج إلى فأرة أو لوحة مفاتيح.",
  "Needs a large screen, a mouse or a keyboard": "يحتاج إلى شاشة كبيرة أو فأرة أو لوحة مفاتيح",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "مصنوع للمكتب: يقول صانعوه إنه يحتاج إلى شاشة كبيرة أو فأرة أو لوحة مفاتيح."
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "مصنوع للمكتب: يقول صانعوه إنه يحتاج إلى شاشة كبيرة أو فأرة أو لوحة مفاتيح.",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market جزء من هذا النظام ويُحدَّث معه.",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "صدر إصدار أحدث. يمكن تثبيته خلال بضع دقائق، بعد التأكد من أن الإصدار الحالي يعمل.",
+ "Crumpet OS could not do that, and did not say why.": "تعذّر على Crumpet OS القيام بذلك ولم يذكر السبب.",
+ "Version {} did not start, so this device went back to the one before.": "لم يبدأ الإصدار {}، لذلك عاد هذا الجهاز إلى الإصدار السابق.",
+ "Version {} did not start, so this device went back to version {}.": "لم يبدأ الإصدار {}، لذلك عاد هذا الجهاز إلى الإصدار {}.",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "يُحدَّث هذا النظام كصورة واحدة كاملة. ينزّل Crumpet Market الصورة الجديدة، وتُستخدم عند بدء تشغيل هذا الجهاز في المرة القادمة."
 }

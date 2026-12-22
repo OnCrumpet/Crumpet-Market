@@ -1165,6 +1165,14 @@ msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the 
 msgstr "Crumpet Market は、表示しているストアやプロジェクトが作ったものではなく、それらの承認も提携もありません。名前、ロゴ、アプリはそれぞれの所有者のものです。"
 
 msgctxt "SettingsCards"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market はこのシステムの一部で、システムと一緒にアップデートされます。"
+
+msgctxt "TvShell"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market はこのシステムの一部で、システムと一緒にアップデートされます。"
+
+msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market はあなたのアカウントの Steam Web API キーを保管し、プレイ時間とライブラリを最新に保ち、実績を表示します。"
 

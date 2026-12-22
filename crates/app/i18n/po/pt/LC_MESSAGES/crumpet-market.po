@@ -1165,6 +1165,14 @@ msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the 
 msgstr "O Crumpet Market não é feito, endossado nem afiliado a nenhuma das lojas e projetos que mostra. Os nomes, logotipos e apps pertencem aos seus donos."
 
 msgctxt "SettingsCards"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "O Crumpet Market faz parte deste sistema e é atualizado com ele."
+
+msgctxt "TvShell"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "O Crumpet Market faz parte deste sistema e é atualizado com ele."
+
+msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "O Crumpet Market guarda uma chave da API Web do Steam para a sua conta, para manter suas horas e sua biblioteca atualizadas e mostrar suas conquistas."
 
