@@ -520,6 +520,22 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             ui.global::<Store>().set_osk_at(app.osk.lock().unwrap().flat() as i32);
         }
     });
+    on!(on_tv_step, |_app, ui, dir| {
+        let key: slint::SharedString = match dir {
+            0 => slint::platform::Key::UpArrow.into(),
+            1 => slint::platform::Key::DownArrow.into(),
+            2 => slint::platform::Key::LeftArrow.into(),
+            _ => slint::platform::Key::RightArrow.into(),
+        };
+        // (After the wheel's or finger's own event has been dealt with, not inside it.)
+        let ui = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+            if let Some(ui) = ui.upgrade() {
+                ui.window().dispatch_event(slint::platform::WindowEvent::KeyPressed { text: key.clone() });
+                ui.window().dispatch_event(slint::platform::WindowEvent::KeyReleased { text: key });
+            }
+        });
+    });
     on!(on_osk_erase, |app, ui| { app.osk_erase(ui) });
     // A letter from a real keyboard while the on-screen one is up: typed as it is,
     // and the highlight goes to "search", so Enter then searches.

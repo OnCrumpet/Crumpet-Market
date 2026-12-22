@@ -2049,3 +2049,43 @@ fn the_top_bar_can_be_pressed_with_a_pointer() {
         assert_eq!((store.get_page(), store.get_details_open()), (page, false), "{label}");
     }
 }
+
+/// The wheel (or trackpad) and a finger move through it as a remote's arrows do, and a
+/// drag that starts on an app does not open it.
+#[test]
+fn the_wheel_and_a_finger_move_through_the_page() {
+    let two_down = {
+        let s = start("steam-deck-desktop", Shell::Tv);
+        s.press(Key::DownArrow);
+        s.press(Key::DownArrow);
+        s.press(Key::Return);
+        s.store().get_app().id
+    };
+    let at = |x: f32, y: f32| slint::LogicalPosition::new(x, y);
+    let send = |s: &Session, event| {
+        s.ui.window().dispatch_event(event);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    };
+
+    let s = start("steam-deck-desktop", Shell::Tv);
+    // (Down three and back up one.)
+    for y in [-60.0, -60.0, -60.0, 60.0] {
+        send(&s, WindowEvent::PointerScrolled { position: at(300.0, 420.0), delta_x: 0.0, delta_y: y });
+    }
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, two_down);
+
+    let s = start("steam-deck-desktop", Shell::Tv);
+    let size = s.ui.window().size().to_logical(s.ui.window().scale_factor());
+    let (x, bottom, stretch) = (size.width * 0.2, size.height * 0.8, size.height / 8.0);
+    let button = PointerEventButton::Left;
+    send(&s, WindowEvent::PointerMoved { position: at(x, bottom) });
+    send(&s, WindowEvent::PointerPressed { position: at(x, bottom), button });
+    for part in 1..=9 {
+        send(&s, WindowEvent::PointerMoved { position: at(x, bottom - stretch * 0.25 * part as f32) });
+    }
+    send(&s, WindowEvent::PointerReleased { position: at(x, bottom - stretch * 2.25), button });
+    assert!(!s.store().get_details_open(), "a drag is not a press");
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, two_down);
+}

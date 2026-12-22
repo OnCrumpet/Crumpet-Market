@@ -1623,6 +1623,9 @@ export global Store {
     in property <string> handoff-address;
     // 0 up, 1 down, 2 left, 3 right.
     callback osk-move(int);
+    // The mouse wheel or a finger moves the TV layout as a remote's arrow would: the
+    // same four.
+    callback tv-step(int);
     // OK on the highlighted key, or a tap on any key: true when it was "search".
     callback osk-press() -> bool;
     callback osk-tap(int) -> bool;

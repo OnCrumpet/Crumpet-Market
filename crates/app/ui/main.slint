@@ -71,7 +71,58 @@ export component AppWindow inherits Window {
         inset-top: root.safe-area-insets.top;
         inset-bottom: root.safe-area-insets.bottom;
     }
-    if effective == Shell.tv : TvShell { }
+    // The TV layout moves by a remote's arrows. A gaming handheld's desktop shows it too,
+    // where there is a wheel or trackpad, and a touch screen: each stretch of scrolling
+    // or dragging is one press of an arrow.
+    if effective == Shell.tv : wheel := TouchArea {
+        property <length> rolled-x;
+        property <length> rolled-y;
+        scroll-event(event) => {
+            // (Turning back starts afresh.)
+            self.rolled-y = (self.rolled-y * (event.delta-y / 1px) < 0px ? 0px : self.rolled-y) + event.delta-y;
+            self.rolled-x = (self.rolled-x * (event.delta-x / 1px) < 0px ? 0px : self.rolled-x) + event.delta-x;
+            if (abs(self.rolled-y) >= 50px) {
+                Store.tv-step(self.rolled-y > 0 ? 0 : 1);
+                self.rolled-x = 0;
+                self.rolled-y = 0;
+            } else if (abs(self.rolled-x) >= 50px) {
+                Store.tv-step(self.rolled-x > 0 ? 2 : 3);
+                self.rolled-x = 0;
+                self.rolled-y = 0;
+            }
+            accept
+        }
+        SwipeGestureHandler {
+            property <length> from-x;
+            property <length> from-y;
+            property <bool> going;
+            property <length> stretch: max(48px, root.height / 8);
+            handle-swipe-left: true;
+            handle-swipe-right: true;
+            handle-swipe-up: true;
+            handle-swipe-down: true;
+            moved => {
+                if (!self.going) {
+                    self.going = true;
+                    self.from-x = self.pressed-position.x;
+                    self.from-y = self.pressed-position.y;
+                }
+                // The page follows the finger: dragged up, what is below comes.
+                if (abs(self.current-position.y - self.from-y) >= self.stretch) {
+                    Store.tv-step(self.current-position.y > self.from-y ? 0 : 1);
+                    self.from-x = self.current-position.x;
+                    self.from-y = self.current-position.y;
+                } else if (abs(self.current-position.x - self.from-x) >= self.stretch) {
+                    Store.tv-step(self.current-position.x > self.from-x ? 2 : 3);
+                    self.from-x = self.current-position.x;
+                    self.from-y = self.current-position.y;
+                }
+            }
+            swiped => { self.going = false; }
+            cancelled => { self.going = false; }
+            TvShell { }
+        }
+    }
     // A video of the open app, playing, over everything (the TV draws its own).
     if effective != Shell.tv && Store.video-open : VideoOverlay {
         x: 0;
