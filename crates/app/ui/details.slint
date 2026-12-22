@@ -2458,7 +2458,7 @@ export component DetailsBody inherits Rectangle {
                         alignment: start;
                         Text { text: Store.app.author + (Store.app.verified ? "  ✓ " + @tr("verified") : ""); color: Theme.text-dim; font-size: Theme.text-label; overflow: elide; vertical-alignment: center; }
                         if Store.app.fit != 0 && !Store.details-loading && !root.main-off : Rectangle {
-                            property <color> ink: Store.app.fit == 1 ? Theme.ok : Store.app.fit == 2 ? (Theme.dark ? Theme.tv-violet : #6a3fc4) : Store.app.fit == 5 ? Theme.text-dim : Store.app.fit == 6 || Store.app.fit == 7 ? Theme.ok : Theme.warn;
+                            property <color> ink: Store.app.fit == 1 ? Theme.ok : Store.app.fit == 2 ? (Theme.dark ? Theme.tv-violet : #6a3fc4) : Store.app.fit == 5 ? Theme.text-dim : Store.app.fit == 6 || Store.app.fit == 7 || Store.app.fit == 9 ? Theme.ok : Theme.warn;
                             width: fit-words.preferred-width + 14px;
                             height: 20px;
                             border-radius: 5px;

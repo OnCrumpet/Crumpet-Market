@@ -1207,7 +1207,7 @@ impl App {
             && self.opens_sites_in_browser()
             && install::find_tv_browser(&self.dirs).is_none()
         {
-            warnings.push("Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Market installs it along with this.".to_string());
+            warnings.push("Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.".to_string());
         }
         // What is no longer as it was when the person installed it comes first.
         let shown_id = details.summary.id.to_string();

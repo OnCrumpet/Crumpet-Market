@@ -137,6 +137,7 @@ impl App {
             6 => Some(("Works on phones", tone::GOOD)),
             7 => Some(("Works on handhelds", tone::GOOD)),
             8 => Some(("Unsupported on Steam Deck", tone::NOTE)),
+            9 => Some(("Phone app", tone::GOOD)),
             _ => None,
         };
         if let Some((words, tone)) = fit {

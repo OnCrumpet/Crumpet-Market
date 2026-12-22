@@ -308,8 +308,8 @@ impl App {
                     // store's own window opened, which is what a TV had before.
                     other => {
                         let why = match other {
-                            ViaBrowser::Answered(_) => Some("The Crumpet Browser on this TV is from before it could sign you in to GOG. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
-                            ViaBrowser::NeedsPin => Some("Crumpet Browser, which a remote can drive, is not on this TV, and installing it needs this device's PIN. The sign-in window is opening instead.".to_string()),
+                            ViaBrowser::Answered(_) => Some("The Crumpet Browser on this device is from before it could sign you in to GOG. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
+                            ViaBrowser::NeedsPin => Some("Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.".to_string()),
                             ViaBrowser::Failed(e) => Some(format!("Crumpet Browser could not be used to sign in ({e}). The sign-in window is opening instead.")),
                             ViaBrowser::NotTried => None,
                         };
@@ -423,7 +423,7 @@ impl App {
             Err(e) => {
                 return self.toast(
                     ui,
-                    &format!("Couldn't start the sign-in for your phone: {e}. Is this TV on your home network?"),
+                    &format!("Couldn't start the sign-in for your phone: {e}. Is this device on your home network?"),
                     true,
                 )
             }
@@ -459,7 +459,7 @@ impl App {
                         }
                         if made_up >= 20 {
                             return Err(Error::Unsupported(
-                                "What came from your phone was not sealed for this TV. Scan the code again.".into(),
+                                "What came from your phone was not sealed for this device. Scan the code again.".into(),
                             ));
                         }
                         continue;

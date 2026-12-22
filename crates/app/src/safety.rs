@@ -257,7 +257,7 @@ impl App {
             // (Each is found by its words up to whatever is filled in: a version, say.)
             const OWN: [(&str, &str, &str, i32); 3] = [
                 (
-                    "Websites open in Crumpet Browser, a browser for TVs. It is not on this TV yet, so Crumpet Market installs it along with this.",
+                    "Websites open in Crumpet Browser, a browser for TVs. It is not on this device yet, so Crumpet Market installs it along with this.",
                     "Needs Crumpet Browser",
                     "Installed along with this",
                     1,
@@ -405,6 +405,14 @@ impl App {
                 tr("Made for phones"),
                 tr("Needs a touch screen"),
                 tr("Made for a touch screen held in the hand."),
+            )),
+            // The same on a phone, where it is what one hopes for.
+            9 => said.push((
+                0,
+                2,
+                tr("Made for phones"),
+                tr("Fits a small touch screen"),
+                tr("Its makers say it works on a small screen, by touch."),
             )),
             // Somebody tried it on a phone: credited to them, as their licence asks
             // (CC BY-SA 4.0, see Crumpet Fetch's data/NOTICES.md).

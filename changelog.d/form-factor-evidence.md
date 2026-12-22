@@ -10,6 +10,8 @@
   entry's phone keys (the ones Phosh goes by) say what it is for, so on postmarketOS,
   which has no catalog until its software centre fetches one, GNOME Calls, Chatty and
   the rest are known as phone apps.
+- On a phone, "Made for phones" is said as the good news it is there, no longer as a
+  warning that the app needs a touch screen.
 - On a phone, an app LinuxPhoneApps.org's testers found to work well on one says
   "Works on phones", with their name, and comes a little ahead in a search; what its
   makers say needs a desk stands back. LinuxPhoneApps.org is credited in About.
@@ -18,4 +20,7 @@
   longer brings up the question whether you are on a TV. There, an app says "Works on
   handhelds" where a gamepad drives it or Valve found it playable on the Steam Deck, and
   "Unsupported on Steam Deck" where Valve lists it so. In Steam's gaming mode it has the
-  layout driven with a controller; on its desktop, the desktop one.
+  layout driven with a controller; on its desktop, the desktop one,
+  filling the screen.
+- In the TV layout, the words for an app's kind over the rows no longer run under the
+  figures beside them: those that fit are shown.

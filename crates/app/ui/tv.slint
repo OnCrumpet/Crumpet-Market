@@ -352,7 +352,7 @@ component TvPicksBanner inherits Rectangle {
         Text { text: app.name; color: white; font-size: 33 * u; font-weight: 800; overflow: elide; }
         Text { text: app.summary; color: #ffffffd0; font-size: 15 * u; wrap: word-wrap; max-height: 40 * u; overflow: elide; }
         // What kind of thing it is, at a glance.
-        if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; font-size: 12 * u; u: root.u; on-picture: true; }
+        if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; font-size: 12 * u; u: root.u; on-picture: true; }
         HorizontalLayout {
             spacing: 8 * u;
             alignment: start;
@@ -5657,7 +5657,7 @@ export component TvShell inherits Rectangle {
                     }
                 }
                 // What kind of thing it is, as on its page.
-                if head-app.id != "" && Store.preview-tags.length > 0 : TagChips { tags: Store.preview-tags; most: 4; font-size: 12 * u; u: root.u; }
+                if head-app.id != "" && Store.preview-tags.length > 0 : TagChips { tags: Store.preview-tags; most: 4; whole-only: true; min-width: 0px; font-size: 12 * u; u: root.u; }
                 // Two lines at most, cut with "…": a wrapped text's own height is not held
                 // by a maximum, so its room is.
                 Rectangle {

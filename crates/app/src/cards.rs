@@ -771,7 +771,8 @@ fn alert_of(warning: &str) -> &'static str {
 /// 2 workable on one, 3 made for a desk (its makers say so), 4 made for a phone,
 /// 5 not checked on TVs (on a TV, where nothing says how it suits one), 6 works on
 /// phones (on a phone, by LinuxPhoneApps.org's testers, where its makers say nothing),
-/// 7 works on handhelds and 8 unsupported on the Steam Deck (on a gaming handheld).
+/// 7 works on handhelds and 8 unsupported on the Steam Deck (on a gaming handheld),
+/// 9 made for phones, on a phone: a plus there, where 4 is a warning on a TV.
 ///
 /// On Android what is offered at all is an Android app, from GitHub as from F-Droid:
 /// there it is never "made for a desk" (a GitHub project's APK on a phone said
@@ -789,6 +790,7 @@ pub(crate) fn fit_code(app: &AppSummary, platform: &crumpet_fetch::platform::Pla
         Some(crumpet_fetch::model::Fit::TvReady) => 1,
         Some(crumpet_fetch::model::Fit::TvWorkable) => 2,
         Some(crumpet_fetch::model::Fit::Desk) => 3,
+        Some(crumpet_fetch::model::Fit::Phone) if platform.form_factor == FormFactor::Mobile => 9,
         Some(crumpet_fetch::model::Fit::Phone) => 4,
         Some(crumpet_fetch::model::Fit::NotChecked) => 5,
         Some(crumpet_fetch::model::Fit::WorksOnPhones) => 6,
@@ -821,6 +823,17 @@ pub(crate) fn rating_said(source: SourceKind, rating: Option<&crumpet_fetch::mod
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What is made for phones is a plus on a phone, and a warning on a TV.
+    #[test]
+    fn made_for_phones_is_good_news_on_a_phone() {
+        use crumpet_fetch::platform::Platform;
+        let mut app = AppSummary::new(AppId::new(SourceKind::Flathub, "app.drey.Dialect"), "Dialect");
+        app.controls.touch = true;
+        app.controls.needs_touch = true;
+        assert_eq!(fit_code(&app, &Platform::preset("android-arm64").unwrap()), 9);
+        assert_eq!(fit_code(&app, &Platform::preset("linux-tv").unwrap()), 4);
+    }
 
     #[test]
     fn the_pick_of_the_day_goes_round_what_is_not_installed() {

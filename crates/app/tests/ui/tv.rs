@@ -2008,3 +2008,30 @@ fn a_tv_removes_a_flatpak_from_its_manage_tab_with_the_remote() {
         "Flatpak is asked to uninstall it: {ran:?}"
     );
 }
+
+/// The words for what kind of thing an app is, over the rows: those that fit are shown
+/// whole, and none runs under the figures beside them. (On a Steam Deck's screen
+/// "Tactical" ran under "Top this week".)
+#[test]
+fn the_kinds_over_the_rows_never_run_under_the_figures() {
+    let s = start("steam-deck", Shell::Tv);
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
+    s.press(Key::DownArrow);
+    let store = s.store();
+    let kinds = ["Strategy", "Rundenbasierte Strategie", "Entscheidungen zählen", "Taktisch"];
+    store.set_preview_figures(slint::ModelRc::new(slint::VecModel::from(vec![crumpet_market::PreviewFigure {
+        value: "#3".into(),
+        label: "Top this week".into(),
+        ..Default::default()
+    }])));
+    store.set_preview_tags(slint::ModelRc::new(slint::VecModel::from(kinds.map(slint::SharedString::from).to_vec())));
+    let figure = s.labelled("#3 Top this week");
+    let figure = figure.first().expect("the figure is beside them").absolute_position().x;
+    let shown: Vec<f32> = kinds
+        .iter()
+        .flat_map(|kind| s.labelled(&format!("Search for {kind}")))
+        .map(|e| e.absolute_position().x + e.size().width)
+        .collect();
+    assert!(!shown.is_empty() && shown.len() < kinds.len(), "some fit, not all: {shown:?}");
+    assert!(shown.iter().all(|end| *end <= figure), "{shown:?} end before {figure}");
+}

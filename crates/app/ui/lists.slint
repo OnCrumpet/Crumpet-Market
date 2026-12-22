@@ -14,6 +14,11 @@ export component TagChips inherits HorizontalLayout {
     in property <bool> on-picture;
     // At most this many: a phone's line holds fewer.
     in property <int> most: 6;
+    // Only those that fit whole in the width given: beside a TV's figures the last one
+    // ran under them ("Strategy, Turn-based, Fantasy, Tactical" did, and longer words
+    // in other languages would). Not where a remote steps through them.
+    // (With `min-width: 0px`: a column makes a row as wide as all it holds.)
+    in property <bool> whole-only;
     // The one a TV's remote is on (-1 for none).
     in property <int> focused-at: -1;
     in property <length> u: 1px;
@@ -23,8 +28,8 @@ export component TagChips inherits HorizontalLayout {
     accessible-role: list;
     accessible-label: @tr("What kind of thing it is");
     for tag[i] in root.tags : Rectangle {
-        visible: i < root.most;
-        width: self.visible ? words.preferred-width + root.font-size * 1.4 : 0px;
+        visible: i < root.most && (!root.whole-only || self.x + self.width <= root.width + 1px);
+        width: i < root.most ? words.preferred-width + root.font-size * 1.4 : 0px;
         height: root.font-size * 1.9;
         border-radius: self.height / 2;
         // (On a banner of any colour: a dark see-through ground and white words, as
@@ -73,7 +78,7 @@ export component SourceChip inherits Rectangle {
     // is "Mobile" on a tile, as made for one is; the page says whose word it is.
     // Works on handhelds (7) is "Handheld"; what Valve lists as unsupported on the Steam
     // Deck (8) says so on its page and in the preview.
-    out property <string> fit-word: app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 ? @tr("Mobile") : app.fit == 7 ? @tr("Handheld") : "";
+    out property <string> fit-word: app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 || app.fit == 9 ? @tr("Mobile") : app.fit == 7 ? @tr("Handheld") : "";
     property <bool> half: app.fit == 2;
     clip: root.fit-word != "";
     height: root.font-size * 1.85;
@@ -612,7 +617,7 @@ export component Picks inherits Rectangle {
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-label; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
             // What kind of thing it is, at a glance.
-            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; on-picture: true; pick(tag) => { Store.search(tag); } }
+            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; pick(tag) => { Store.search(tag); } }
             PickFacts { app: root.app; }
         }
     }
@@ -632,7 +637,7 @@ export component Picks inherits Rectangle {
             if app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; }
         }
         Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-label; overflow: elide; }
-        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; pick(tag) => { Store.search(tag); } }
+        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; whole-only: true; min-width: 0px; pick(tag) => { Store.search(tag); } }
         HorizontalLayout {
             spacing: 8px;
             Popularity { app: root.app; font-size: Theme.text-small; horizontal-stretch: 1; min-width: 0px; }
