@@ -21,7 +21,11 @@ env:
   # What the interface and the sign-in window need to build on Linux.
   LINUX_PACKAGES: >-
     libfontconfig1-dev libxkbcommon-dev libxkbcommon-x11-0 xvfb
-    libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libudev-dev
+    libwebkit2gtk-4.1-dev libgtk-3-dev libasound2-dev libudev-dev lld
+  # On ARM, link with lld, as Rust does by itself on x86_64: there it takes the system's
+  # linker, and that one, linking all the test programs at once, ran a machine with
+  # 16 GB (and 15 GB of swap) out of memory.
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS: -C link-arg=-fuse-ld=lld
 
 jobs:
   lint:
@@ -62,15 +66,6 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
-      # Compiling the interface needs a little more than an ARM machine's 16 GB and its
-      # own 3 GB of swap: it was stopped there twice.
-      - name: More swap on ARM
-        if: runner.os == 'Linux' && runner.arch == 'ARM64'
-        run: |
-          sudo fallocate -l 12G /more-swap
-          sudo chmod 600 /more-swap
-          sudo mkswap /more-swap
-          sudo swapon /more-swap
       # The notices every release carries, made and handed to the build exactly as a
       # release does it (release.yml), so the tests below are built with them inside.
       # It went wrong on Windows alone, in two ways, and that was found out only
