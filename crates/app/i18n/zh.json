@@ -3344,5 +3344,14 @@
  "Needs a mouse or keyboard": "需要鼠标或键盘",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "为桌面设计。开发者表示需要鼠标或键盘。",
  "Needs a large screen, a mouse or a keyboard": "需要大屏幕、鼠标或键盘",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "为桌面设计。开发者表示需要大屏幕、鼠标或键盘。"
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "为桌面设计。开发者表示需要大屏幕、鼠标或键盘。",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market 是此系统的一部分，会随系统一起更新。",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "有更新的版本。确认当前版本运行正常后，几分钟内即可安装。",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS 无法完成此操作，也没有说明原因。",
+ "Version {} did not start, so this device went back to the one before.": "版本 {} 未能启动，因此此设备已恢复到上一个版本。",
+ "Version {} did not start, so this device went back to version {}.": "版本 {} 未能启动，因此此设备已恢复到版本 {}。",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "此系统以一个完整映像的形式更新。Crumpet Market 会下载新映像，并在此设备下次启动时启用。",
+ "Keep the TV on until this finishes.": "完成前请保持电视开启。",
+ "Keep the device on until this finishes.": "完成前请保持设备开启。",
+ "Keep the handheld on until this finishes.": "完成前请保持掌机开启。"
 }

@@ -3389,5 +3389,14 @@
  "Needs a mouse or keyboard": "Richiede mouse o tastiera",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "Fatta per una scrivania: chi l'ha creata dice che servono mouse o tastiera.",
  "Needs a large screen, a mouse or a keyboard": "Richiede uno schermo grande, un mouse o una tastiera",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Fatta per una scrivania: chi l'ha creata dice che serve uno schermo grande, un mouse o una tastiera."
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Fatta per una scrivania: chi l'ha creata dice che serve uno schermo grande, un mouse o una tastiera.",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market fa parte di questo sistema e si aggiorna con esso.",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "È uscita una versione più recente. Potrà essere installata tra qualche minuto, quando questa avrà dimostrato di funzionare.",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS non è riuscito a farlo e non ha detto perché.",
+ "Version {} did not start, so this device went back to the one before.": "La versione {} non si è avviata, quindi questo dispositivo è tornato alla precedente.",
+ "Version {} did not start, so this device went back to version {}.": "La versione {} non si è avviata, quindi questo dispositivo è tornato alla versione {}.",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Questo sistema si aggiorna come un’unica immagine completa. Crumpet Market scarica quella nuova, che entra in uso al prossimo avvio di questo dispositivo.",
+ "Keep the TV on until this finishes.": "Tieni accesa la TV fino al termine.",
+ "Keep the device on until this finishes.": "Tieni acceso il dispositivo fino al termine.",
+ "Keep the handheld on until this finishes.": "Tieni accesa la console fino al termine."
 }

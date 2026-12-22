@@ -3389,5 +3389,14 @@
  "Needs a mouse or keyboard": "Braucht Maus oder Tastatur",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "Für den Schreibtisch gemacht: Laut den Entwicklern braucht sie Maus oder Tastatur.",
  "Needs a large screen, a mouse or a keyboard": "Braucht einen großen Bildschirm, Maus oder Tastatur",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Für den Schreibtisch gemacht: Laut den Entwicklern braucht sie einen großen Bildschirm, Maus oder Tastatur."
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Für den Schreibtisch gemacht: Laut den Entwicklern braucht sie einen großen Bildschirm, Maus oder Tastatur.",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market ist Teil dieses Systems und wird mit ihm aktualisiert.",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "Eine neuere Version ist erschienen. Sie kann in ein paar Minuten installiert werden, sobald sich gezeigt hat, dass die jetzige funktioniert.",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS konnte das nicht tun und hat keinen Grund genannt.",
+ "Version {} did not start, so this device went back to the one before.": "Version {} ist nicht gestartet, daher ist dieses Gerät zur vorherigen zurückgekehrt.",
+ "Version {} did not start, so this device went back to version {}.": "Version {} ist nicht gestartet, daher ist dieses Gerät zu Version {} zurückgekehrt.",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Dieses System wird als ein ganzes Abbild aktualisiert. Crumpet Market lädt das neue herunter, und es wird beim nächsten Start dieses Geräts verwendet.",
+ "Keep the TV on until this finishes.": "Lass den Fernseher an, bis das fertig ist.",
+ "Keep the device on until this finishes.": "Lass das Gerät an, bis das fertig ist.",
+ "Keep the handheld on until this finishes.": "Lass den Handheld an, bis das fertig ist."
 }

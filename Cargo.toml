@@ -22,10 +22,10 @@ publish = false
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.3" }
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9b3eb79f2b5cd793939aed00f2a608063c278f03" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9b3eb79f2b5cd793939aed00f2a608063c278f03" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9b3eb79f2b5cd793939aed00f2a608063c278f03" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9b3eb79f2b5cd793939aed00f2a608063c278f03" }
 # What Crumpet Market and Crumpet Games have in common, from its own repository at a tag,
 # and worked on beside this one in the same way:
 #

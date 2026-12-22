@@ -5,6 +5,7 @@
 # The systems Crumpet Market is built for; dependencies of other systems are not looked at.
 targets = [
   "x86_64-unknown-linux-gnu",
+  "aarch64-unknown-linux-gnu",
   "x86_64-pc-windows-msvc",
   "aarch64-apple-darwin",
   "aarch64-linux-android",

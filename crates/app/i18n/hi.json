@@ -3389,5 +3389,14 @@
  "Needs a mouse or keyboard": "माउस या कीबोर्ड चाहिए",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "डेस्क के लिए बना है: इसके निर्माताओं के अनुसार माउस या कीबोर्ड चाहिए।",
  "Needs a large screen, a mouse or a keyboard": "बड़ी स्क्रीन, माउस या कीबोर्ड चाहिए",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "डेस्क के लिए बना है: इसके निर्माताओं के अनुसार बड़ी स्क्रीन, माउस या कीबोर्ड चाहिए।"
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "डेस्क के लिए बना है: इसके निर्माताओं के अनुसार बड़ी स्क्रीन, माउस या कीबोर्ड चाहिए।",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market इस सिस्टम का हिस्सा है और इसी के साथ अपडेट होता है।",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "नया वर्शन आ गया है। मौजूदा वर्शन के ठीक से काम करने की पुष्टि होने पर इसे कुछ मिनटों में इंस्टॉल किया जा सकता है।",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS यह नहीं कर सका और इसका कारण नहीं बताया।",
+ "Version {} did not start, so this device went back to the one before.": "वर्शन {} शुरू नहीं हुआ, इसलिए यह डिवाइस पिछले वर्शन पर लौट गया।",
+ "Version {} did not start, so this device went back to version {}.": "वर्शन {} शुरू नहीं हुआ, इसलिए यह डिवाइस वर्शन {} पर लौट गया।",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "यह सिस्टम एक पूरी इमेज के रूप में अपडेट होता है। Crumpet Market नई इमेज डाउनलोड करता है और इस डिवाइस के अगली बार शुरू होने पर वह लागू हो जाती है।",
+ "Keep the TV on until this finishes.": "पूरा होने तक TV चालू रखें।",
+ "Keep the device on until this finishes.": "पूरा होने तक डिवाइस चालू रखें।",
+ "Keep the handheld on until this finishes.": "पूरा होने तक हैंडहेल्ड चालू रखें।"
 }

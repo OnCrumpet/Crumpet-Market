@@ -1165,6 +1165,14 @@ msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the 
 msgstr "Crumpet Market не создан, не одобрен и не связан ни с одним из магазинов и проектов, которые он показывает. Их названия, логотипы и приложения принадлежат их владельцам."
 
 msgctxt "SettingsCards"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market входит в состав этой системы и обновляется вместе с ней."
+
+msgctxt "TvShell"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market входит в состав этой системы и обновляется вместе с ней."
+
+msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market хранит ключ Steam Web API для вашего аккаунта, чтобы обновлять ваши часы и библиотеку и показывать ваши достижения."
 
@@ -2091,6 +2099,10 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "Хранить мой список в синхронизируемой папке"
 
+msgctxt "TvShell"
+msgid "Keep the TV on until this finishes."
+msgstr "Не выключайте телевизор, пока всё не завершится."
+
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "Оставить сохранения из облака"
@@ -2098,6 +2110,14 @@ msgstr "Оставить сохранения из облака"
 msgctxt "TvShell"
 msgid "Keep the cloud's saves"
 msgstr "Оставить сохранения из облака"
+
+msgctxt "SystemBody"
+msgid "Keep the device on until this finishes."
+msgstr "Не выключайте устройство, пока всё не завершится."
+
+msgctxt "TvShell"
+msgid "Keep the handheld on until this finishes."
+msgstr "Не выключайте консоль, пока всё не завершится."
 
 msgctxt "SettingsCards"
 msgid "Keep them up to date"

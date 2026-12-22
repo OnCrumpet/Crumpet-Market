@@ -3389,5 +3389,14 @@
  "Needs a mouse or keyboard": "Necesita ratón o teclado",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "Hecha para un escritorio: sus creadores dicen que necesita ratón o teclado.",
  "Needs a large screen, a mouse or a keyboard": "Necesita una pantalla grande, ratón o teclado",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Hecha para un escritorio: sus creadores dicen que necesita una pantalla grande, ratón o teclado."
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Hecha para un escritorio: sus creadores dicen que necesita una pantalla grande, ratón o teclado.",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market forma parte de este sistema y se actualiza con él.",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "Hay una versión más reciente. Se podrá instalar en unos minutos, cuando esta haya demostrado que funciona.",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS no pudo hacerlo y no dijo por qué.",
+ "Version {} did not start, so this device went back to the one before.": "La versión {} no arrancó, así que este dispositivo volvió a la anterior.",
+ "Version {} did not start, so this device went back to version {}.": "La versión {} no arrancó, así que este dispositivo volvió a la versión {}.",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Este sistema se actualiza como una sola imagen completa. Crumpet Market descarga la nueva, que entra en uso la próxima vez que se inicie este dispositivo.",
+ "Keep the TV on until this finishes.": "Mantén el televisor encendido hasta que termine.",
+ "Keep the device on until this finishes.": "Mantén el dispositivo encendido hasta que termine.",
+ "Keep the handheld on until this finishes.": "Mantén la consola encendida hasta que termine."
 }

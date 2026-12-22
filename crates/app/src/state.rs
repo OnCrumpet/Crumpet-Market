@@ -535,6 +535,7 @@ mod tests {
             adult: false,
             bytes: 0,
             sha256: String::new(),
+            left_behind: Vec::new(),
         }
     }
 

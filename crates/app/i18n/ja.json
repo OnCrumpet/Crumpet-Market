@@ -3344,5 +3344,14 @@
  "Needs a mouse or keyboard": "マウスかキーボードが必要です",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "デスク向けです。開発元によると、マウスかキーボードが必要です。",
  "Needs a large screen, a mouse or a keyboard": "大きな画面、マウス、キーボードのいずれかが必要です",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "デスク向けです。開発元によると、大きな画面、マウス、キーボードのいずれかが必要です。"
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "デスク向けです。開発元によると、大きな画面、マウス、キーボードのいずれかが必要です。",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market はこのシステムの一部で、システムと一緒にアップデートされます。",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "新しいバージョンがあります。現在のバージョンが正しく動作することを確認でき次第、数分後にインストールできます。",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS はこの操作を実行できず、理由も示しませんでした。",
+ "Version {} did not start, so this device went back to the one before.": "バージョン {} が起動しなかったため、このデバイスは前のバージョンに戻りました。",
+ "Version {} did not start, so this device went back to version {}.": "バージョン {} が起動しなかったため、このデバイスはバージョン {} に戻りました。",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "このシステムは全体が 1 つのイメージとしてアップデートされます。Crumpet Market が新しいイメージをダウンロードし、このデバイスの次回起動時に切り替わります。",
+ "Keep the TV on until this finishes.": "完了するまでテレビの電源を切らないでください。",
+ "Keep the device on until this finishes.": "完了するまでデバイスの電源を切らないでください。",
+ "Keep the handheld on until this finishes.": "完了するまで携帯ゲーム機の電源を切らないでください。"
 }

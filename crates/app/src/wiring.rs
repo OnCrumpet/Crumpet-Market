@@ -190,6 +190,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         system.note = format!("This is a preview of another device, so these details are made up. {}", system.note);
     }
 
+    let family = platform.linux.as_ref().map(|linux| linux.family);
     let torrent_folders = (dirs.downloads.clone(), dirs.config.join("torrent-client"));
     let torrent_share = state.settings.torrent_share;
     // Where language packs for translating reviews are kept: beside the settings,
@@ -257,6 +258,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         asking,
         password: Mutex::new(String::new()),
         password_reply: Mutex::new(None),
+        in_the_image: crate::updates::in_the_image(&family, pretend, std::env::current_exe().ok().as_deref()),
         store_app: match &options.store_app {
             Some(id) => AppId::parse(id),
             None if options.demo => None,

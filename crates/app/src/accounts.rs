@@ -9,7 +9,7 @@ use crumpet_fetch_accounts::{my_games, window::SignInWindow};
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};
 use std::sync::atomic::Ordering;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 /// A store's sign-in window (Crumpet Fetch opens it, and has it closed again from here).
 static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();

@@ -1165,6 +1165,14 @@ msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the 
 msgstr "لم يصنع Crumpet Market أيٌّ من المتاجر والمشاريع التي يعرضها، ولا تؤيده، ولا يرتبط بأيٍّ منها. أسماؤها وشعاراتها وتطبيقاتها ملك لأصحابها."
 
 msgctxt "SettingsCards"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market جزء من هذا النظام ويُحدَّث معه."
+
+msgctxt "TvShell"
+msgid "Crumpet Market is part of this system and is updated with it."
+msgstr "Crumpet Market جزء من هذا النظام ويُحدَّث معه."
+
+msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "يحتفظ Crumpet Market بمفتاح Steam Web API لحسابك، ليبقي ساعات لعبك ومكتبتك محدَّثة ويعرض إنجازاتك."
 
@@ -2094,6 +2102,10 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "احفظ قائمتي في مجلد متزامن"
 
+msgctxt "TvShell"
+msgid "Keep the TV on until this finishes."
+msgstr "أبقِ التلفاز يعمل حتى ينتهي هذا."
+
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "الاحتفاظ بحفظ السحابة"
@@ -2101,6 +2113,14 @@ msgstr "الاحتفاظ بحفظ السحابة"
 msgctxt "TvShell"
 msgid "Keep the cloud's saves"
 msgstr "الاحتفاظ بحفظ السحابة"
+
+msgctxt "SystemBody"
+msgid "Keep the device on until this finishes."
+msgstr "أبقِ الجهاز يعمل حتى ينتهي هذا."
+
+msgctxt "TvShell"
+msgid "Keep the handheld on until this finishes."
+msgstr "أبقِ الجهاز يعمل حتى ينتهي هذا."
 
 msgctxt "SettingsCards"
 msgid "Keep them up to date"

@@ -3389,5 +3389,14 @@
  "Needs a mouse or keyboard": "Nécessite une souris ou un clavier",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "Conçue pour un bureau : ses auteurs disent qu’il lui faut une souris ou un clavier.",
  "Needs a large screen, a mouse or a keyboard": "Nécessite un grand écran, une souris ou un clavier",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Conçue pour un bureau : ses auteurs disent qu’il lui faut un grand écran, une souris ou un clavier."
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "Conçue pour un bureau : ses auteurs disent qu’il lui faut un grand écran, une souris ou un clavier.",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market fait partie de ce système et est mis à jour avec lui.",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "Une version plus récente est sortie. Elle pourra être installée dans quelques minutes, une fois que celle-ci aura montré qu’elle fonctionne.",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS n’a pas pu le faire et n’a pas dit pourquoi.",
+ "Version {} did not start, so this device went back to the one before.": "La version {} n’a pas démarré, cet appareil est donc revenu à la précédente.",
+ "Version {} did not start, so this device went back to version {}.": "La version {} n’a pas démarré, cet appareil est donc revenu à la version {}.",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Ce système se met à jour comme une seule image entière. Crumpet Market télécharge la nouvelle, qui prend le relais au prochain démarrage de cet appareil.",
+ "Keep the TV on until this finishes.": "Laissez la TV allumée jusqu’à la fin.",
+ "Keep the device on until this finishes.": "Laissez l’appareil allumé jusqu’à la fin.",
+ "Keep the handheld on until this finishes.": "Laissez la console allumée jusqu’à la fin."
 }

@@ -3344,5 +3344,14 @@
  "Needs a mouse or keyboard": "마우스나 키보드가 필요함",
  "Made for a desk: its makers say it needs a mouse or a keyboard.": "책상용입니다. 개발자에 따르면 마우스나 키보드가 필요합니다.",
  "Needs a large screen, a mouse or a keyboard": "큰 화면, 마우스 또는 키보드가 필요함",
- "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "책상용입니다. 개발자에 따르면 큰 화면, 마우스 또는 키보드가 필요합니다."
+ "Made for a desk: its makers say it needs a large screen, a mouse or a keyboard.": "책상용입니다. 개발자에 따르면 큰 화면, 마우스 또는 키보드가 필요합니다.",
+ "Crumpet Market is part of this system and is updated with it.": "Crumpet Market은 이 시스템의 일부이며 시스템과 함께 업데이트됩니다.",
+ "A newer version is out. It can be installed in a few minutes, once this one has shown that it works.": "새 버전이 나왔습니다. 현재 버전이 제대로 작동하는 것이 확인되면 몇 분 후에 설치할 수 있습니다.",
+ "Crumpet OS could not do that, and did not say why.": "Crumpet OS가 이 작업을 할 수 없었고 이유를 알려 주지 않았습니다.",
+ "Version {} did not start, so this device went back to the one before.": "버전 {}이(가) 시작되지 않아 이 기기가 이전 버전으로 돌아갔습니다.",
+ "Version {} did not start, so this device went back to version {}.": "버전 {}이(가) 시작되지 않아 이 기기가 버전 {}(으)로 돌아갔습니다.",
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "이 시스템은 하나의 전체 이미지로 업데이트됩니다. Crumpet Market이 새 이미지를 다운로드하며, 이 기기를 다음에 시작할 때 적용됩니다.",
+ "Keep the TV on until this finishes.": "끝날 때까지 TV를 켜 두세요.",
+ "Keep the device on until this finishes.": "끝날 때까지 기기를 켜 두세요.",
+ "Keep the handheld on until this finishes.": "끝날 때까지 게임기를 켜 두세요."
 }
