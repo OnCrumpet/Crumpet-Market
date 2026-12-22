@@ -78,6 +78,7 @@ impl App {
         }
         store.set_system_facts(ModelRc::new(VecModel::from(facts)));
         store.set_system_supported(!report.managers.is_empty());
+        store.set_system_no_password(report.managers.contains(&crumpet_fetch_install::os::Manager::CrumpetOs));
         store.set_system_note(l(report.note.as_str()));
         store.set_system_handoff(l(report.handoff.as_ref().map(|h| h.label).unwrap_or_default()));
         if !log.is_empty() {

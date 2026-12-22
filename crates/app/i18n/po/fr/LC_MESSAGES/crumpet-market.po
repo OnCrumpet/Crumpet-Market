@@ -2098,6 +2098,10 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "Garder ma liste dans un dossier synchronisé"
 
+msgctxt "TvShell"
+msgid "Keep the TV on until this finishes."
+msgstr "Laissez la TV allumée jusqu’à la fin."
+
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "Garder les sauvegardes du cloud"
@@ -2105,6 +2109,14 @@ msgstr "Garder les sauvegardes du cloud"
 msgctxt "TvShell"
 msgid "Keep the cloud's saves"
 msgstr "Garder les sauvegardes du cloud"
+
+msgctxt "SystemBody"
+msgid "Keep the device on until this finishes."
+msgstr "Laissez l’appareil allumé jusqu’à la fin."
+
+msgctxt "TvShell"
+msgid "Keep the handheld on until this finishes."
+msgstr "Laissez la console allumée jusqu’à la fin."
 
 msgctxt "SettingsCards"
 msgid "Keep them up to date"

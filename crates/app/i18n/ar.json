@@ -3634,5 +3634,8 @@
  "Crumpet OS could not do that, and did not say why.": "تعذّر على Crumpet OS القيام بذلك ولم يذكر السبب.",
  "Version {} did not start, so this device went back to the one before.": "لم يبدأ الإصدار {}، لذلك عاد هذا الجهاز إلى الإصدار السابق.",
  "Version {} did not start, so this device went back to version {}.": "لم يبدأ الإصدار {}، لذلك عاد هذا الجهاز إلى الإصدار {}.",
- "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "يُحدَّث هذا النظام كصورة واحدة كاملة. ينزّل Crumpet Market الصورة الجديدة، وتُستخدم عند بدء تشغيل هذا الجهاز في المرة القادمة."
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "يُحدَّث هذا النظام كصورة واحدة كاملة. ينزّل Crumpet Market الصورة الجديدة، وتُستخدم عند بدء تشغيل هذا الجهاز في المرة القادمة.",
+ "Keep the TV on until this finishes.": "أبقِ التلفاز يعمل حتى ينتهي هذا.",
+ "Keep the device on until this finishes.": "أبقِ الجهاز يعمل حتى ينتهي هذا.",
+ "Keep the handheld on until this finishes.": "أبقِ الجهاز يعمل حتى ينتهي هذا."
 }

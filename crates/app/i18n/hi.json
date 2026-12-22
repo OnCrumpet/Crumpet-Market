@@ -3438,5 +3438,8 @@
  "Crumpet OS could not do that, and did not say why.": "Crumpet OS यह नहीं कर सका और इसका कारण नहीं बताया।",
  "Version {} did not start, so this device went back to the one before.": "वर्शन {} शुरू नहीं हुआ, इसलिए यह डिवाइस पिछले वर्शन पर लौट गया।",
  "Version {} did not start, so this device went back to version {}.": "वर्शन {} शुरू नहीं हुआ, इसलिए यह डिवाइस वर्शन {} पर लौट गया।",
- "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "यह सिस्टम एक पूरी इमेज के रूप में अपडेट होता है। Crumpet Market नई इमेज डाउनलोड करता है और इस डिवाइस के अगली बार शुरू होने पर वह लागू हो जाती है।"
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "यह सिस्टम एक पूरी इमेज के रूप में अपडेट होता है। Crumpet Market नई इमेज डाउनलोड करता है और इस डिवाइस के अगली बार शुरू होने पर वह लागू हो जाती है।",
+ "Keep the TV on until this finishes.": "पूरा होने तक TV चालू रखें।",
+ "Keep the device on until this finishes.": "पूरा होने तक डिवाइस चालू रखें।",
+ "Keep the handheld on until this finishes.": "पूरा होने तक हैंडहेल्ड चालू रखें।"
 }

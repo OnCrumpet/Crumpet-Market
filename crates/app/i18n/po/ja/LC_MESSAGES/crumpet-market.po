@@ -2097,6 +2097,10 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "リストを同期フォルダーに置く"
 
+msgctxt "TvShell"
+msgid "Keep the TV on until this finishes."
+msgstr "完了するまでテレビの電源を切らないでください。"
+
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "クラウドのセーブデータを残す"
@@ -2104,6 +2108,14 @@ msgstr "クラウドのセーブデータを残す"
 msgctxt "TvShell"
 msgid "Keep the cloud's saves"
 msgstr "クラウドのセーブデータを残す"
+
+msgctxt "SystemBody"
+msgid "Keep the device on until this finishes."
+msgstr "完了するまでデバイスの電源を切らないでください。"
+
+msgctxt "TvShell"
+msgid "Keep the handheld on until this finishes."
+msgstr "完了するまで携帯ゲーム機の電源を切らないでください。"
 
 msgctxt "SettingsCards"
 msgid "Keep them up to date"

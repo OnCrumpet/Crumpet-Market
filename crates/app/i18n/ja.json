@@ -3389,5 +3389,8 @@
  "Crumpet OS could not do that, and did not say why.": "Crumpet OS はこの操作を実行できず、理由も示しませんでした。",
  "Version {} did not start, so this device went back to the one before.": "バージョン {} が起動しなかったため、このデバイスは前のバージョンに戻りました。",
  "Version {} did not start, so this device went back to version {}.": "バージョン {} が起動しなかったため、このデバイスはバージョン {} に戻りました。",
- "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "このシステムは全体が 1 つのイメージとしてアップデートされます。Crumpet Market が新しいイメージをダウンロードし、このデバイスの次回起動時に切り替わります。"
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "このシステムは全体が 1 つのイメージとしてアップデートされます。Crumpet Market が新しいイメージをダウンロードし、このデバイスの次回起動時に切り替わります。",
+ "Keep the TV on until this finishes.": "完了するまでテレビの電源を切らないでください。",
+ "Keep the device on until this finishes.": "完了するまでデバイスの電源を切らないでください。",
+ "Keep the handheld on until this finishes.": "完了するまで携帯ゲーム機の電源を切らないでください。"
 }

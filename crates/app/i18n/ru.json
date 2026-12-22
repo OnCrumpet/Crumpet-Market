@@ -3487,5 +3487,8 @@
  "Crumpet OS could not do that, and did not say why.": "Crumpet OS не удалось это сделать, и причина не указана.",
  "Version {} did not start, so this device went back to the one before.": "Версия {} не запустилась, поэтому устройство вернулось к предыдущей.",
  "Version {} did not start, so this device went back to version {}.": "Версия {} не запустилась, поэтому устройство вернулось к версии {}.",
- "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Эта система обновляется целиком, одним образом. Crumpet Market загружает новый образ, и он начнёт использоваться при следующем запуске устройства."
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Эта система обновляется целиком, одним образом. Crumpet Market загружает новый образ, и он начнёт использоваться при следующем запуске устройства.",
+ "Keep the TV on until this finishes.": "Не выключайте телевизор, пока всё не завершится.",
+ "Keep the device on until this finishes.": "Не выключайте устройство, пока всё не завершится.",
+ "Keep the handheld on until this finishes.": "Не выключайте консоль, пока всё не завершится."
 }

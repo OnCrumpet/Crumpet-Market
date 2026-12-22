@@ -4279,7 +4279,7 @@ export component TvShell inherits Rectangle {
                     }
                 }
                 if Store.system-state == 4 : Text {
-                    text: (Store.handheld ? @tr("You may be asked for your password. Keep the handheld on until this finishes.") : @tr("You may be asked for your password. Keep the TV on until this finishes."));
+                    text: Store.system-no-password ? (Store.handheld ? @tr("Keep the handheld on until this finishes.") : @tr("Keep the TV on until this finishes.")) : (Store.handheld ? @tr("You may be asked for your password. Keep the handheld on until this finishes.") : @tr("You may be asked for your password. Keep the TV on until this finishes."));
                     color: Theme.text-dim;
                     font-size: 12 * u;
                     wrap: word-wrap;

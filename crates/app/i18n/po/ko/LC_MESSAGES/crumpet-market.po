@@ -2097,6 +2097,10 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "내 목록을 동기화 폴더에 보관"
 
+msgctxt "TvShell"
+msgid "Keep the TV on until this finishes."
+msgstr "끝날 때까지 TV를 켜 두세요."
+
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "클라우드 저장 파일 유지"
@@ -2104,6 +2108,14 @@ msgstr "클라우드 저장 파일 유지"
 msgctxt "TvShell"
 msgid "Keep the cloud's saves"
 msgstr "클라우드 저장 파일 유지"
+
+msgctxt "SystemBody"
+msgid "Keep the device on until this finishes."
+msgstr "끝날 때까지 기기를 켜 두세요."
+
+msgctxt "TvShell"
+msgid "Keep the handheld on until this finishes."
+msgstr "끝날 때까지 게임기를 켜 두세요."
 
 msgctxt "SettingsCards"
 msgid "Keep them up to date"

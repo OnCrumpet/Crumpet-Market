@@ -2098,6 +2098,10 @@ msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "मेरी सूची किसी सिंक फ़ोल्डर में रखें"
 
+msgctxt "TvShell"
+msgid "Keep the TV on until this finishes."
+msgstr "पूरा होने तक TV चालू रखें।"
+
 msgctxt "DetailsBody"
 msgid "Keep the cloud's saves"
 msgstr "क्लाउड की सेव रखें"
@@ -2105,6 +2109,14 @@ msgstr "क्लाउड की सेव रखें"
 msgctxt "TvShell"
 msgid "Keep the cloud's saves"
 msgstr "क्लाउड की सेव रखें"
+
+msgctxt "SystemBody"
+msgid "Keep the device on until this finishes."
+msgstr "पूरा होने तक डिवाइस चालू रखें।"
+
+msgctxt "TvShell"
+msgid "Keep the handheld on until this finishes."
+msgstr "पूरा होने तक हैंडहेल्ड चालू रखें।"
 
 msgctxt "SettingsCards"
 msgid "Keep them up to date"

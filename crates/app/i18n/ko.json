@@ -3389,5 +3389,8 @@
  "Crumpet OS could not do that, and did not say why.": "Crumpet OS가 이 작업을 할 수 없었고 이유를 알려 주지 않았습니다.",
  "Version {} did not start, so this device went back to the one before.": "버전 {}이(가) 시작되지 않아 이 기기가 이전 버전으로 돌아갔습니다.",
  "Version {} did not start, so this device went back to version {}.": "버전 {}이(가) 시작되지 않아 이 기기가 버전 {}(으)로 돌아갔습니다.",
- "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "이 시스템은 하나의 전체 이미지로 업데이트됩니다. Crumpet Market이 새 이미지를 다운로드하며, 이 기기를 다음에 시작할 때 적용됩니다."
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "이 시스템은 하나의 전체 이미지로 업데이트됩니다. Crumpet Market이 새 이미지를 다운로드하며, 이 기기를 다음에 시작할 때 적용됩니다.",
+ "Keep the TV on until this finishes.": "끝날 때까지 TV를 켜 두세요.",
+ "Keep the device on until this finishes.": "끝날 때까지 기기를 켜 두세요.",
+ "Keep the handheld on until this finishes.": "끝날 때까지 게임기를 켜 두세요."
 }

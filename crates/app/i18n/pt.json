@@ -3438,5 +3438,8 @@
  "Crumpet OS could not do that, and did not say why.": "O Crumpet OS não conseguiu fazer isso e não disse por quê.",
  "Version {} did not start, so this device went back to the one before.": "A versão {} não iniciou, então este dispositivo voltou para a anterior.",
  "Version {} did not start, so this device went back to version {}.": "A versão {} não iniciou, então este dispositivo voltou para a versão {}.",
- "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Este sistema é atualizado como uma única imagem completa. O Crumpet Market baixa a nova, que passa a ser usada na próxima vez que este dispositivo iniciar."
+ "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Este sistema é atualizado como uma única imagem completa. O Crumpet Market baixa a nova, que passa a ser usada na próxima vez que este dispositivo iniciar.",
+ "Keep the TV on until this finishes.": "Mantenha a TV ligada até isto terminar.",
+ "Keep the device on until this finishes.": "Mantenha o dispositivo ligado até isto terminar.",
+ "Keep the handheld on until this finishes.": "Mantenha o console ligado até isto terminar."
 }
