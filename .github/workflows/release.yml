@@ -5,7 +5,8 @@ name: Release
 # classifier understands, which is how an installed copy finds its update.
 #
 # What is published, per system:
-#   Linux    an AppImage (one file, runs as it is) and a .tar.gz of the program
+#   Linux    an AppImage (one file, runs as it is) and a .tar.gz of the program, each for
+#            x86_64 and for 64-bit ARM (aarch64)
 #   Windows  an installer, crumpet-market-...-x86_64-windows.exe (packaging/windows/installer.nsi),
 #            and a .zip of crumpet-market.exe; both carry the Visual C++ runtime beside the
 #            program. The installer has the name the bare program had until 0.10.1, so a
@@ -74,6 +75,16 @@ jobs:
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             archive: tar.gz
+            arch: x86_64
+            appimagetool: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+            runtime: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+          # 64-bit ARM, built on an ARM machine of GitHub's, on the same old Ubuntu.
+          - os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            archive: tar.gz
+            arch: aarch64
+            appimagetool: f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158
+            runtime: 00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             archive: zip
@@ -146,15 +157,14 @@ jobs:
           # Fixed versions, checked against their checksums: what goes into the head of
           # every AppImage must not change because someone else published a new build.
           curl -fL --retry 3 -o appimagetool \
-            https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+            https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-${{ matrix.arch }}.AppImage
           curl -fL --retry 3 -o runtime \
-            https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+            https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-${{ matrix.arch }}
           printf '%s  appimagetool\n%s  runtime\n' \
-            ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0 \
-            2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d | sha256sum -c
+            ${{ matrix.appimagetool }} ${{ matrix.runtime }} | sha256sum -c
           chmod +x appimagetool
           sh packaging/linux/build-appimage.sh "target/${{ matrix.target }}/release/crumpet-market" "$PWD/appimagetool" \
-            "$PWD/crumpet-market-${VERSION}-x86_64.AppImage" "$PWD/runtime"
+            "$PWD/crumpet-market-${VERSION}-${{ matrix.arch }}.AppImage" "$PWD/runtime"
           rm appimagetool runtime
       - name: macOS app
         if: runner.os == 'macOS'
@@ -176,7 +186,8 @@ jobs:
   # built natively in Alpine, linked against its own musl, fontconfig and the rest
   # (not statically: winit opens the keyboard and Wayland libraries as it runs).
   # Drawn with FemtoVG and the software renderer: Skia has no build for musl.
-  # x86_64 only; ARM phones need an arm64 runner. Needs, on the device:
+  # x86_64 only: GitHub's actions do not run inside Alpine on its ARM machines, so ARM
+  # phones need this job written another way (docker run). Needs, on the device:
   # apk add fontconfig freetype alsa-lib eudev-libs libxkbcommon wayland-libs-client libgcc
   musl:
     needs: version

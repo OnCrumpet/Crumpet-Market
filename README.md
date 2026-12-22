@@ -113,6 +113,7 @@ One file per system:
 | Your system | File to download | To start it |
 |---|---|---|
 | **Linux** (x86_64) | `crumpet-market-…-x86_64.AppImage` | Make it executable (`chmod +x`, or tick "executable" in the file's Properties), then open it |
+| **Linux** (64-bit ARM) | `crumpet-market-…-aarch64.AppImage` | The same |
 | **Windows** (x64) | `crumpet-market-…-x86_64-windows.exe` | Open it and follow the installer; it needs no administrator's password. Windows will warn about an unknown publisher: choose *More info*, then *Run anyway*. (Without installing: unpack `crumpet-market-…-x86_64-pc-windows-msvc.zip` and open `crumpet-market.exe`, keeping the files beside it.) |
 | **macOS** (Apple silicon) | `crumpet-market-…-aarch64-macos.dmg` | Open it and drag Crumpet Market to Applications. The first time, right-click the app and choose *Open* |
 | **Android** phone, tablet or TV (64-bit ARM) | `crumpet-market-…-android-arm64.apk` | Open it and allow your browser or file manager to install apps when Android asks. Many TV sticks and boxes (most Fire TV sticks among them) run a 32-bit Android, which cannot install it: Android says it is not made for the device. There is no 32-bit package yet ([why](docs/ANDROID.md#32-bit-devices)) |
@@ -409,7 +410,7 @@ is written and tested but not yet tried on a real machine. Plainly:
 
 | | State |
 |---|---|
-| **Linux** | Works. Tried on Debian 13 and on Arch: real searches on GitHub, GitLab, Flathub, apt and Steam, and real installs. Search and package details also run for real on Fedora and openSUSE |
+| **Linux** | Works. Tried on Debian 13 and on Arch: real searches on GitHub, GitLab, Flathub, apt and Steam, and real installs. Search and package details also run for real on Fedora and openSUSE. On 64-bit ARM: real searches and two real installs on Arch Linux ARM, on a server without a screen; not yet on a phone or a small board |
 | **Arch** | Installed for real through the app from every source it has there: the repositories, the AUR (plain builds, ones that need other packages, a long build, updates, "Update all"), Flathub, the Snap Store, GitHub (AppImage, archive, Flatpak bundle, pacman package), GitLab, Codeberg, a recipe, a list of one's own and a web app. The password prompt was answered by a stand-in, so the prompt itself has not been exercised |
 | **Installing distribution packages** | Run for real on Arch; the install commands were run for real on Fedora and openSUSE. Through the system's own password prompt it has not been tried on a real desktop |
 | **Torrents** | Pages for a real magnet link and a real `.torrent` file work. Search plugins were run for real with a plugin written for the test, not yet with ones other people publish. Handing over to a torrent client has not been tried on a machine that has one |

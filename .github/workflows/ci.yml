@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,6 +62,15 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y $LINUX_PACKAGES
+      # Compiling the interface needs a little more than an ARM machine's 16 GB and its
+      # own 3 GB of swap: it was stopped there twice.
+      - name: More swap on ARM
+        if: runner.os == 'Linux' && runner.arch == 'ARM64'
+        run: |
+          sudo fallocate -l 12G /more-swap
+          sudo chmod 600 /more-swap
+          sudo mkswap /more-swap
+          sudo swapon /more-swap
       # The notices every release carries, made and handed to the build exactly as a
       # release does it (release.yml), so the tests below are built with them inside.
       # It went wrong on Windows alone, in two ways, and that was found out only

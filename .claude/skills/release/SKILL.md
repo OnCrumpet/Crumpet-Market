@@ -48,9 +48,10 @@ new version. So stop and say so at the first step that fails; never retry by del
 8. **Start the release:** `gh workflow run release.yml --ref main -f version=vX.Y.Z`,
    then watch it. It checks the version against `Cargo.toml`, builds Linux, Windows,
    macOS and Android, and publishes.
-9. **Look at what was published:** `gh release view vX.Y.Z`. There should be eight
-   files: the AppImage, the Windows `.exe`, the macOS `.dmg`, the Android `.apk`, three
-   archives of the program, and `SHA256SUMS` (the command-line tool comes with Crumpet
+9. **Look at what was published:** `gh release view vX.Y.Z`. There should be eleven
+   files: two AppImages (x86_64 and aarch64), the Windows `.exe`, the macOS `.dmg`, the
+   Android `.apk`, five archives of the program (Linux on x86_64, on aarch64 and with
+   musl, Windows, macOS), and `SHA256SUMS` (the command-line tool comes with Crumpet
    Fetch's own releases). The notes should be the changelog section. Say so plainly if the `.apk` is missing (the signing key was not
    available) or anything else differs.
 10. **Report** the link, which tag of Crumpet Fetch it was built on, what passed, and
