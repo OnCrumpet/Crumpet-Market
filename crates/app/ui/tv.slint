@@ -2591,6 +2591,12 @@ export component TvShell inherits Rectangle {
         if (root.on-app && root.zone == 1) {
             root.zone = 0;
         }
+        // Pressed with a finger or pointer beside the search's keyboard: the keyboard
+        // goes, or it would lie over the app's page and take the arrows.
+        if (root.on-app && root.osk && Store.osk-target == 0) {
+            root.osk = false;
+            Store.osk-closed();
+        }
         // Closed: the same app opened again starts at its top, on Overview.
         if (!root.on-app) {
             root.sec-pick = 0;

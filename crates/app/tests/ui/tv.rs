@@ -2054,6 +2054,13 @@ fn the_top_bar_can_be_pressed_with_a_pointer() {
     s.click("Settings");
     assert_eq!(store.get_page(), 3);
     assert!(!s.has("Pick letters, then choose search"));
+    // An app opened beside it puts it away too: the arrows move on the app's page.
+    s.click("Home");
+    s.click("Search for apps and games");
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    s.press(Key::Escape);
+    assert!(!store.get_details_open(), "Back leaves the page, not a keyboard over it");
 }
 
 /// The wheel (or trackpad) and a finger move through it as a remote's arrows do, and a
