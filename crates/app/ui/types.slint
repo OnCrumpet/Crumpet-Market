@@ -1,6 +1,8 @@
 // Everything the Rust side and the three interfaces share. The interfaces never talk to
 // each other or to the network: they render `Store` and call its callbacks.
 
+import { Problem, SafetyFact } from "@CrumpetKit";
+
 export enum Shell { desktop, mobile, tv }
 
 // One of the chips under the name in a TV's home preview: its words, its colour
@@ -371,27 +373,6 @@ export struct SameRow {
     summary: string,
 }
 
-// One thing a sandboxed app asks leave for, under the fact that says it is sandboxed.
-export struct SafetyPermission {
-    // 0 a protection, 1 worth knowing, 2 a risk.
-    mark: int,
-    // What it is about: "Files", "Network".
-    about: string,
-    text: string,
-}
-
-// One thing a source does, or does not do, to keep the person safe.
-export struct SafetyFact {
-    // 0 a protection, 1 worth knowing, 2 a risk.
-    mark: int,
-    // What it is about, for its caption: 0 the source's review, 1 who builds it,
-    // 2 how the download is checked, 3 what the app can reach, 4 who updates it,
-    // 5 who publishes it, 6 anything else.
-    about: int,
-    text: string,
-    permissions: [SafetyPermission],
-}
-
 export struct OptionRow {
     // Another store installs it: nothing is downloaded or updated by Crumpet Market.
     handover: bool,
@@ -564,17 +545,6 @@ export struct SourceSafety {
 }
 
 // One of the few things an app's page says at a glance, beside its main button:
-// Something that did not work, as Crumpet Fetch tells it (see its `told`): one short
-// line, the rest for whoever asks, and what would put it right as the words for a
-// button ("" where the page's own button, "Try again", is the way on, or where
-// there is nothing to press). `log` says there is a log worth reading.
-export struct Problem {
-    summary: string,
-    detail: string,
-    action-label: string,
-    log: bool,
-}
-
 // a mark (0 good, 1 a plain fact, 2 worth knowing first, 3 in the way, 4 for
 // information: it works, with a reservation), two or three
 // words, and one quiet line under them.
@@ -1815,8 +1785,6 @@ export global Store {
     callback set-up(string);
     // Restart now, to finish what an app needs (asked first).
     callback restart-for-app();
-    // Make a sound: 0 the highlight moved, 1 a press, 2 stepping back, 3 a switch.
-    callback play(int);
     callback set-sounds(bool);
     // Translate the review at this place in the list, or show it as it was written
     // again.

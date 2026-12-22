@@ -42,8 +42,6 @@ pub(crate) fn shown_version() -> String {
 // Starting up.
 #[cfg(not(target_os = "android"))]
 mod browsers;
-#[cfg(not(target_os = "android"))]
-mod gamepad;
 // (Only trailers use it, and Android plays none: see `video`.)
 #[cfg(not(target_os = "android"))]
 mod hls;
@@ -109,8 +107,7 @@ mod android;
 mod askpass;
 pub mod i18n;
 pub mod instance;
-pub mod osk;
-pub mod sound;
+pub use crumpet_kit::{osk, sound};
 
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
@@ -1020,7 +1017,11 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // A game controller drives the store as a remote's arrows, OK and Back do.
     #[cfg(not(target_os = "android"))]
     if real {
-        gamepad::listen(&ui);
+        // (Unless Settings say not to; the TV layout moves by arrows, the others by Tab.)
+        crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| {
+            let store = ui.global::<Store>();
+            store.get_gamepad().then(|| store.get_shell() == Shell::Tv)
+        });
     }
     // On a desktop the store stays in the system tray when its window is closed,
     // unless that is switched off in Settings. Not on a TV, which has no tray.

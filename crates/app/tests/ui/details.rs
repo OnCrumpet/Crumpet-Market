@@ -555,7 +555,7 @@ fn the_first_install_from_a_source_nobody_checks_is_explained_once() {
 
 #[test]
 fn an_apps_page_says_what_its_source_does_to_keep_the_person_safe() {
-    use crumpet_market::SafetyFact;
+    use crumpet_kit::ui::SafetyFact;
     let s = start("linux-x64-arch", Shell::Desktop);
     s.app.open(&s.ui, "github:tidewave/tidewave");
     let facts: Vec<SafetyFact> = s.store().get_safety().iter().collect();
@@ -608,7 +608,7 @@ fn the_safety_lines_follow_the_file_and_the_source_is_a_press_away() {
     let s = start_with("linux-x64-fedora", Shell::Desktop, unwarned);
     s.app.open(&s.ui, "github:tidewave/tidewave");
     assert_eq!(s.option_labels(), ["RPM package · x86_64", "AppImage · x86_64", "Portable archive · x86_64"]);
-    let said = |facts: slint::ModelRc<crumpet_market::SafetyFact>| {
+    let said = |facts: slint::ModelRc<crumpet_kit::ui::SafetyFact>| {
         facts.iter().map(|f| f.text.to_string()).collect::<Vec<_>>()
     };
     // The page speaks of the file its button installs: a package for the system.

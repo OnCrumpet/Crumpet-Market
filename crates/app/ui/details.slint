@@ -1,6 +1,7 @@
 // An app's own page, shared by the desktop and phone layouts: what it is, the
 // button that installs it, its files and versions, ratings, and writing a review.
 
+import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
@@ -1828,7 +1829,7 @@ component MainBar inherits Rectangle {
             enabled: root.enabled;
             mouse-cursor: pointer;
             clicked => {
-                Store.play(1);
+                Sounds.play(1);
                 root.clicked();
             }
         }
@@ -3460,6 +3461,7 @@ export component DetailsBody inherits Rectangle {
                 title: Store.limit-title;
                 note: Store.limit-note;
                 signin: Store.limit-signin;
+                sign-in => { Store.github-signin(); }
                 compact: root.width < 600px;
             }
             if Store.details-error != "" && Store.limit-title == "" : EmptyState {

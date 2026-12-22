@@ -11,7 +11,9 @@ use crate::settings::{
 };
 use crate::state::{Settings, State};
 use crate::text::l;
-use crate::{askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Shell, Store, Theme, UpdateTable};
+use crate::{
+    askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Shell, Sounds, Store, Theme, UpdateTable,
+};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::{Error, Platform};
@@ -876,9 +878,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.reduce_motion = on);
         app.refresh_settings(ui);
     });
-    on!(on_play, |app, _ui, kind| {
-        if let Some(sound) = sound::Sound::from_number(kind) {
-            app.play(sound);
+    ui.global::<Sounds>().on_play({
+        let app = app.clone();
+        move |kind| {
+            if let Some(sound) = sound::Sound::from_number(kind) {
+                app.play(sound);
+            }
         }
     });
     on!(on_set_wishlists, |app, ui, on| {

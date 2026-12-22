@@ -1089,7 +1089,11 @@ impl App {
             return;
         }
         if !self.silent {
-            self.player.get_or_init(sound::Player::start).play(sound);
+            #[cfg(not(target_os = "android"))]
+            let start = sound::Player::start;
+            #[cfg(target_os = "android")]
+            let start = || sound::Player::start(crate::android::play_sound);
+            self.player.get_or_init(start).play(sound);
         }
     }
 
