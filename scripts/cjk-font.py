@@ -27,14 +27,17 @@ def characters():
     files = glob.glob(os.path.join(ROOT, "crates/app/i18n/*.json"))
     files += glob.glob(os.path.join(ROOT, "crates/app/ui/*.slint"))
     files += glob.glob(os.path.join(ROOT, "crates/app/src/*.rs"))
-    for crate in ("crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install"):
+    files += glob.glob(os.path.join(folder("crumpet-kit"), "i18n/*.json"))
+    files += glob.glob(os.path.join(folder("crumpet-kit"), "ui/*.slint"))
+    for crate in ("crumpet-kit", "crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install"):
         files += glob.glob(os.path.join(folder(crate), "src/**/*.rs"), recursive=True)
     # The countries, each under its own name ("日本", "대한민국").
     files += glob.glob(os.path.join(folder("crumpet-fetch"), "data/*.json"))
     for path in files:
         found |= {c for c in open(path, encoding="utf-8").read() if ord(c) >= 0x2E80}
     for code in ["zh", "ja", "ko"]:
-        found |= set(open(os.path.join(ROOT, f"crates/app/i18n/{code}.json"), encoding="utf-8").read())
+        for i18n in (os.path.join(ROOT, "crates/app/i18n"), os.path.join(folder("crumpet-kit"), "i18n")):
+            found |= set(open(os.path.join(i18n, code + ".json"), encoding="utf-8").read())
     ranges = [(0x20, 0x7F), (0xA0, 0x180), (0x2010, 0x2040), (0x2190, 0x21A0), (0x2600, 0x2640),
               (0x3000, 0x3040), (0xFF00, 0xFFF0)]
     for start, end in ranges:

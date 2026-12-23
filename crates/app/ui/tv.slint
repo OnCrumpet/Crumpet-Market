@@ -2,9 +2,10 @@
 // and Back (Escape). One thing has focus at a time and it is always obvious which.
 // Every size is a multiple of `u` so the layout looks the same on a 540dp Android TV
 // surface and a 1080p or 4K desktop window.
+import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } from "types.slint";
-import { AppIcon, Busy, EmptyingLine, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SummaryLines, Waiting } from "widgets.slint";
+import { Whole, AppIcon, Busy, EmptyingLine, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SummaryLines, Waiting } from "widgets.slint";
 import { CardFace, CardLook, CornerPill, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { VideoControls } from "overlays.slint";
@@ -50,10 +51,7 @@ component TvTile inherits Rectangle {
     }
     Rectangle {
         // The one the remote is on stands out; one with an update a little less.
-        // (A tile that is a picture is dimmed by a veil over it instead, further
-        // down: where drawing is done without a graphics card, a see-through group
-        // is each of its parts made see-through, and the picture showed through
-        // the foot its words stand on.)
+        // (On a tile that is a picture, only the picture is dimmed.)
         opacity: focused || root.wide ? 1 : app.has-update ? 0.92 : 0.82;
         animate opacity { duration: Theme.quick; }
         // The same card as the desktop's, in the TV's sizes: no word smaller than 12.
@@ -70,90 +68,52 @@ component TvTile inherits Rectangle {
             active: root.focused;
         }
         if root.wide : Rectangle {
-            x: 3 * u;
-            y: 3 * u;
-            width: parent.width - 6 * u;
-            height: parent.height - 6 * u;
-            border-radius: 8 * u;
-            clip: true;
-            background: Theme.surface-2;
-            Image {
-                width: parent.width;
-                height: parent.height;
+            // The picture whole, and one line under it on the card: what people think
+            // of it is said at the top of the page, for the one the remote is on.
+            Whole {
+                x: 6 * u;
+                y: 6 * u;
+                width: parent.width - 12 * u;
+                height: parent.height - 34 * u;
+                corner: 6 * u;
+                dim: focused ? 0 : app.has-update ? 0.08 : 0.18;
+                animate dim { duration: Theme.quick; }
                 // The tile's picture is decoded at this size from the start. (Asked
                 // for by size all the same: one shrunk since, to save memory after
                 // hundreds of others, is decoded again when the tile is near.)
-                source: root.near ? Store.picture-at(app.id, app.icon, 3, Store.pictures-tick) : app.icon;
-                image-fit: cover;
-                accessible-role: none;
+                picture: root.near ? Store.picture-at(app.id, app.icon, 3, Store.pictures-tick) : app.icon;
             }
-            // The words are on a foot of their own, not on the picture: the art's
-            // own lettering is often at its foot too, and showed through a foot that
-            // was only darkened. The picture fades into it.
-            Rectangle {
-                y: parent.height - 46 * u - self.height;
-                height: 30 * u;
-                visible: !Theme.plain;
-                background: @linear-gradient(180deg, #07090d00 0%, #07090dff 100%);
-            }
-            Rectangle {
-                y: parent.height - self.height;
-                height: 46 * u;
-                background: #07090d;
-            }
-            Rectangle {
-                background: #0b0d12;
-                opacity: focused ? 0 : app.has-update ? 0.08 : 0.18;
-                animate opacity { duration: Theme.quick; }
+            CornerPill {
+                x: parent.width - self.width - 7 * u;
+                y: 7 * u;
+                app: root.app;
+                font-size: 12 * u;
+                narrow: true;
+                on-picture: true;
             }
             HorizontalLayout {
-                x: 7 * u;
-                y: 7 * u;
-                width: parent.width - 14 * u;
-                height: 22 * u;
-                spacing: 6 * u;
-                Rectangle {
-                    horizontal-stretch: 1;
-                    min-width: 0px;
-                    art-chip := SourceChip {
-                        x: 0;
-                        width: min(self.preferred-width, parent.width);
-                        app: root.app;
-                        font-size: 12 * u;
-                        on-picture: true;
-                        visible: root.app.source-hue > 0;
-                    }
-                }
-                CornerPill { app: root.app; font-size: 12 * u; narrow: true; room: parent.width - art-chip.preferred-width - 6 * u; on-picture: true; }
-            }
-            VerticalLayout {
                 x: 9 * u;
                 width: parent.width - 18 * u;
-                y: parent.height - self.height - 7 * u;
-                height: self.preferred-height;
-                spacing: 1 * u;
-                Marquee { text: app.name; color: white; font-size: 14 * u; font-weight: 700; active: root.focused; ground: #0b0d12; }
-                HorizontalLayout {
-                    spacing: 8 * u;
-                    // How long it was played, what people think of it, or what it is:
-                    // one line, ended with an ellipsis where it does not fit.
-                    Text {
-                        horizontal-stretch: 1;
-                        min-width: 0px;
-                        // (A Windows game Steam runs through Proton: ProtonDB's word first.)
-                        text: (app.proton != "" ? app.proton + "  ·  " : "") + (app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.summary);
-                        color: #ffffffc8;
-                        font-size: 12 * u;
-                        overflow: elide;
-                        vertical-alignment: center;
-                    }
-                    if app.price != "" : Text {
-                        text: app.price;
-                        color: app.was != "" ? #7be3b0 : white;
-                        font-size: 12 * u;
-                        font-weight: 700;
-                        vertical-alignment: center;
-                    }
+                y: parent.height - 28 * u;
+                height: 28 * u;
+                spacing: 6 * u;
+                // Where it comes from: its colour. (Its name is at the top of the page.)
+                if app.source-hue > 0 : VerticalLayout {
+                    alignment: center;
+                    Rectangle { width: 9 * u; height: 9 * u; border-radius: 4.5 * u; background: Theme.source-hues[app.source-hue]; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    Marquee { text: app.name; color: Theme.text; font-size: 14 * u; font-weight: 700; active: root.focused; ground: focused ? Theme.surface-2 : CardLook.background(app); }
+                }
+                if app.price != "" : Text {
+                    text: app.price;
+                    color: app.was != "" ? Theme.ok : Theme.text;
+                    font-size: 12 * u;
+                    font-weight: 700;
+                    vertical-alignment: center;
                 }
             }
         }
@@ -264,7 +224,7 @@ component TvSourceTile inherits Rectangle {
 }
 
 // Today's picks across the top of a TV's home page, behind the bar and the search:
-// a game's wide picture, else screenshots on the app's colour, else its icon large.
+// a game's wide picture or screenshots on the app's colour, else its icon large.
 // The remote starts on it: Left and Right turn the picks (they also turn on their
 // own), OK opens the one shown, and Down leaves for the first row of cards, which
 // sits under it.
@@ -290,13 +250,6 @@ component TvPicksBanner inherits Rectangle {
     TouchArea {
         clicked => { root.clicked(); }
     }
-    if look.shape == 1 : Image {
-        width: parent.width;
-        height: parent.height;
-        source: look.first;
-        image-fit: cover;
-        accessible-role: none;
-    }
     // Screenshots stand on the right; the icon, large, where there are none.
     if look.shape == 2 : HorizontalLayout {
         x: parent.width - self.width - root.margin;
@@ -304,13 +257,11 @@ component TvPicksBanner inherits Rectangle {
         width: 2 * 224 * u + 16 * u;
         height: 140 * u;
         spacing: 16 * u;
+        alignment: end;
+        // (Each as wide as its own shape makes it, so that they stand side by side.)
         for shot in [look.first, look.second] : Rectangle {
-            border-radius: 10 * u;
-            border-width: 1 * u;
-            border-color: #ffffff1f;
-            clip: true;
-            visible: shot.width > 0;
-            Image { width: parent.width; height: parent.height; source: shot; image-fit: cover; accessible-role: none; }
+            width: shot.height > 0 ? min(224 * u, 140 * u * shot.width / shot.height) : 0px;
+            Whole { picture: shot; corner: 10 * u; edge: #ffffff1f; }
         }
     }
     if look.shape == 0 : AppIcon {
@@ -338,6 +289,17 @@ component TvPicksBanner inherits Rectangle {
         height: 110 * u;
         background: @linear-gradient(180deg, #07090dcc 0%, #07090d00 100%);
     }
+    // A game's picture, whole, beside the words and clear of the darkening.
+    if look.shape == 1 : Whole {
+        x: parent.width - self.width - root.margin;
+        y: 112 * u;
+        // (No wider than the picture, so that it ends where the search above it does.)
+        width: min(root.width - 2 * root.margin - 454 * u, self.height * (look.first.height > 0 ? look.first.width / look.first.height : 1));
+        height: 200 * u;
+        picture: look.first;
+        corner: 10 * u;
+        edge: #ffffff1f;
+    }
 
     VerticalLayout {
         x: root.margin;
@@ -346,11 +308,13 @@ component TvPicksBanner inherits Rectangle {
         // a long summary would otherwise run into the first.
         width: look.shape == 2 ? min(430 * u, root.width - 2 * root.margin - (2 * 224 * u + 16 * u) - 40 * u) : 430 * u;
         height: 222 * u;
-        spacing: 6 * u;
+        spacing: 5 * u;
         alignment: start;
         Text { text: @tr("Today’s picks"); color: #ffffffc8; font-size: 12 * u; font-weight: 700; overflow: elide; }
         Text { text: app.name; color: white; font-size: 33 * u; font-weight: 800; overflow: elide; }
-        Text { text: app.summary; color: #ffffffd0; font-size: 15 * u; wrap: word-wrap; max-height: 40 * u; overflow: elide; }
+        // (Two lines at most, by its height: with only a greatest height a long one took
+        // four, and pushed the button out of sight.)
+        Text { text: app.summary; color: #ffffffd0; font-size: 15 * u; wrap: word-wrap; height: min(41 * u, self.preferred-height); overflow: elide; }
         // What kind of thing it is, at a glance.
         if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; font-size: 12 * u; u: root.u; on-picture: true; }
         HorizontalLayout {
@@ -431,7 +395,8 @@ component TvPicksBanner inherits Rectangle {
         }
     }
     if look.trailer : Rectangle {
-        x: parent.width - self.width - root.margin;
+        // On a game's picture, inside its corner.
+        x: parent.width - self.width - root.margin - (look.shape == 1 ? 8 * u : 0px);
         y: 278 * u;
         height: 28 * u;
         width: trailer.preferred-width + 36 * u;
@@ -491,7 +456,7 @@ component TvSaleBanner inherits Rectangle {
         visible: i >= root.shift && self.x < root.width;
         border-radius: 10 * u;
         clip: true;
-        background: self.all ? Theme.surface-2 : @linear-gradient(140deg, CardLook.tint(app).darker(40%) 0%, CardLook.tint(app).darker(10%) 100%);
+        background: self.all ? Theme.surface-2 : Theme.surface;
         border-width: self.here ? 2 * u : 0;
         border-color: Theme.focus;
         accessible-role: button;
@@ -500,17 +465,17 @@ component TvSaleBanner inherits Rectangle {
         accessible-item-selected: self.here;
         accessible-action-default => { root.chosen(i); }
         TouchArea { clicked => { root.chosen(i); } }
-        if !tile.all && app.icon.width > 0 : Image {
-            y: 0;
-            width: parent.width;
-            height: parent.height - 44 * u;
-            source: Store.picture-at(app.id, app.icon, 2, Store.pictures-tick);
-            image-fit: cover;
-            accessible-role: none;
-        }
-        if !tile.all && app.discount != "" : Rectangle {
+        if !tile.all && app.icon.width > 0 : Whole {
             x: 6 * u;
             y: 6 * u;
+            width: parent.width - 12 * u;
+            height: parent.height - 40 * u;
+            corner: 6 * u;
+            picture: Store.picture-at(app.id, app.icon, 2, Store.pictures-tick);
+        }
+        if !tile.all && app.discount != "" : Rectangle {
+            x: 9 * u;
+            y: 9 * u;
             height: 20 * u;
             width: pct.preferred-width + 14 * u;
             border-radius: 6 * u;
@@ -519,14 +484,13 @@ component TvSaleBanner inherits Rectangle {
             pct := Text { text: app.discount; color: #7be3b0; font-size: 12 * u; font-weight: 800; vertical-alignment: center; }
         }
         if !tile.all : Rectangle {
-            y: parent.height - 44 * u;
-            height: 44 * u;
-            background: #0b0d12e6;
+            y: parent.height - self.height;
+            height: 34 * u;
             HorizontalLayout {
                 padding-left: 10 * u;
                 padding-right: 10 * u;
                 spacing: 6 * u;
-                Text { text: app.name; color: white; font-size: 12 * u; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
+                Text { text: app.name; color: Theme.text; font-size: 12 * u; font-weight: 700; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
                 // The usual price struck through, and the price now.
                 Price { app: app; font-size: 13 * u; }
             }
@@ -587,9 +551,7 @@ component TvUpdateBanner inherits Rectangle {
         }
         if Store.update-shot.width > 0 : Rectangle {
             width: 150 * u;
-            border-radius: 8 * u;
-            clip: true;
-            Image { width: parent.width; height: parent.height; source: Store.update-shot; image-fit: cover; accessible-role: none; }
+            Whole { picture: Store.update-shot; corner: 8 * u; }
         }
     }
 }
@@ -2994,11 +2956,11 @@ export component TvShell inherits Rectangle {
             // A quiet sound for each press of the remote, unless the keys are typing.
             if (!search.has-focus) {
                 if (event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.LeftArrow || event.text == Key.RightArrow) {
-                    Store.play(0);
+                    Sounds.play(0);
                 } else if (event.text == Key.Return || event.text == " ") {
-                    Store.play(1);
+                    Sounds.play(1);
                 } else if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
-                    Store.play(2);
+                    Sounds.play(2);
                 }
             }
             if (Store.show-welcome && Store.gate == 0) {
@@ -5619,7 +5581,7 @@ export component TvShell inherits Rectangle {
                 // A game's wide art fills it; a square icon sits at its own size on a
                 // plate of its colour, never stretched.
                 background: head-wide > 1.3 ? Theme.surface : head-app.tint.darker(0.6);
-                if head-wide > 1.3 : Image { width: parent.width; height: parent.height; source: head-shown; image-fit: cover; accessible-role: none; }
+                if head-wide > 1.3 : Whole { picture: head-shown; }
                 if head-wide <= 1.3 : AppIcon {
                     x: (parent.width - self.size) / 2;
                     y: (parent.height - self.size) / 2;
@@ -6186,7 +6148,7 @@ export component TvShell inherits Rectangle {
                                 tint: Store.app.tint;
                                 icon: self.shown;
                                 size: 58 * u;
-                                wide: self.shown.height > 0 && self.shown.width > self.shown.height * 1.3 ? min(self.shown.width / self.shown.height, 1.78) : 1;
+                                may-widen: true;
                             }
                             head-words := VerticalLayout {
                                 alignment: center;
@@ -6607,7 +6569,7 @@ export component TvShell inherits Rectangle {
                 if root.slim : HorizontalLayout {
                     height: 36 * u;
                     spacing: 12 * u;
-                    AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36 * u; wide: Store.app.icon.height > 0 && Store.app.icon.width > Store.app.icon.height * 1.3 ? min(Store.app.icon.width / Store.app.icon.height, 1.78) : 1; }
+                    AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36 * u; may-widen: true; }
                     Text { text: Store.app.name; color: Theme.text; font-size: 18 * u; font-weight: 800; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
                     VerticalLayout {
                         alignment: center;
@@ -7543,8 +7505,8 @@ export component TvShell inherits Rectangle {
                             width: 100 * u;
                             border-radius: 5 * u;
                             clip: true;
-                            background: card.tint;
-                            Image { width: parent.width; height: parent.height; source: Store.picture-at(card.id, card.icon, 1, Store.pictures-tick); image-fit: cover; }
+                            background: CardLook.wide(card) ? Theme.surface-2 : card.tint;
+                            Whole { picture: Store.picture-at(card.id, card.icon, 1, Store.pictures-tick); }
                         }
                         VerticalLayout {
                             alignment: center;
@@ -7676,8 +7638,8 @@ export component TvShell inherits Rectangle {
                             Rectangle {
                                 y: 0;
                                 height: 52 * u;
-                                background: card.tint;
-                                if card.icon.width > card.icon.height * 1.3 || card.icon.width == 0 : Image { width: parent.width; height: parent.height; source: Store.picture-at(card.id, card.icon, 1, Store.pictures-tick); image-fit: cover; }
+                                background: CardLook.wide(card) ? Theme.surface-2 : card.tint;
+                                if card.icon.width > card.icon.height * 1.3 || card.icon.width == 0 : Whole { picture: Store.picture-at(card.id, card.icon, 1, Store.pictures-tick); }
                                 if card.icon.width <= card.icon.height * 1.3 && card.icon.width > 0 : Image { width: 40 * u; height: 40 * u; source: card.icon; image-fit: contain; }
                                 if card.icon.width == 0 : Text { text: card.initials; color: white; font-size: 18 * u; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
                             }
@@ -9120,6 +9082,10 @@ export component TvShell inherits Rectangle {
         // The corner last of all, so that it is drawn over the page: drawn first,
         // only its bar showed from under the rows of apps.
         if root.corner-here : InstallCorner {
+            name: Store.corner-name;
+            status: Store.corner-status;
+            progress: Store.corner-progress;
+            failed: Store.corner-failed;
             u: root.u * 0.9;
             x: parent.width - self.width - margin;
             y: parent.height - self.height - root.bottom;

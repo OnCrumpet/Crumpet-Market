@@ -11,7 +11,9 @@ use crate::settings::{
 };
 use crate::state::{Settings, State};
 use crate::text::l;
-use crate::{askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Shell, Store, Theme, UpdateTable};
+use crate::{
+    askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Shell, Sounds, Store, Theme, UpdateTable,
+};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::{Error, Platform};
@@ -69,6 +71,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             crumpet_fetch::library::Library::open(&state_path.library).0
         }
         _ => Default::default(),
+    };
+    // (Where there is no such file yet, what is chosen here makes one at the next save.)
+    let family_on_disk = {
+        use crumpet_fetch::parental::Family;
+        Family::read(&Family::file(&state_path.library)).unwrap_or_default()
     };
     // Sign-ins are kept in the system's keyring where one answers. Only the real
     // device asks it: the demo and a preview of another device keep to a file of their
@@ -197,6 +204,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         theme_override: options.theme.clone(),
         inline: options.inline,
         toasts_stay: options.screenshot.is_some() || options.report.is_some(),
+        gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
         dirs,
         state_unreadable: match &opened {
             crate::state::Opened::Unreadable(why) => Some(why.clone()),
@@ -210,6 +218,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         state: Mutex::new(state),
         library_on_disk: Mutex::new(library_on_disk),
         library_stamp: Mutex::new(None),
+        family_on_disk: Mutex::new(family_on_disk),
         library_stale: Mutex::new(None),
         keeper,
         keys_in_file,
@@ -308,7 +317,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         signin: options.signin.clone().unwrap_or_else(|| Arc::new(signin_window)),
         scanned: options.scanned.clone(),
         signin_ready: options.signin.is_some()
-            || (cfg!(not(target_os = "android")) && crate::accounts::signin_command().is_some()),
+            || (cfg!(not(target_os = "android")) && crumpet_fetch_accounts::window::command().is_some()),
         // The demo is a made-up device with everything in place, unless told otherwise.
         fuse: std::sync::RwLock::new(options.fuse.unwrap_or_else(|| match options.demo {
             true => crumpet_fetch_install::needs::Fuse { library: true, mounter: true },
@@ -354,20 +363,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         steam: std::sync::RwLock::new(None),
         steam_generation: AtomicU64::new(0),
         gog: std::sync::RwLock::new(None),
-        gog_generation: AtomicU64::new(0),
-        gog_access: Mutex::new(None),
-        gog_renewing: Mutex::new(()),
         fav_prices: Mutex::new(HashMap::new()),
         prices_asked: Mutex::new(None),
         asking_prices: std::sync::atomic::AtomicBool::new(false),
         gog_wishlist_asked: Mutex::new(None),
-        gog_clients: Mutex::new(HashMap::new()),
-        gog_game_keys: Mutex::new(HashMap::new()),
-        galaxy: Mutex::new(Default::default()),
-        gog_playtime: Mutex::new(Default::default()),
         extras_shown: Mutex::new(Vec::new()),
         extras_fetching: Mutex::new(Default::default()),
-        saves_locks: Mutex::new(HashMap::new()),
         playing: Mutex::new(Default::default()),
         key_refused: AtomicBool::new(false),
         store_played: Mutex::new(HashMap::new()),
@@ -425,7 +426,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         pending: Mutex::new(None),
         known_adult: Mutex::new(HashSet::new()),
         new_pin: Mutex::new(None),
-        pin_misses: Mutex::new((0, None)),
+        pin_misses: Mutex::new(Default::default()),
         adult_unlocked: std::sync::atomic::AtomicBool::new(false),
         install_cleared: Mutex::new(None),
     });
@@ -881,9 +882,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.reduce_motion = on);
         app.refresh_settings(ui);
     });
-    on!(on_play, |app, _ui, kind| {
-        if let Some(sound) = sound::Sound::from_number(kind) {
-            app.play(sound);
+    ui.global::<Sounds>().on_play({
+        let app = app.clone();
+        move |kind| {
+            if let Some(sound) = sound::Sound::from_number(kind) {
+                app.play(sound);
+            }
         }
     });
     on!(on_set_wishlists, |app, ui, on| {
@@ -898,7 +902,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.leave_gog_playtime = !on);
         // Switched off: nothing more is told, not even what was waiting.
         if !on {
-            app.forget_gog_playtime();
+            app.gog_play.forget_time(app.as_ref());
         }
         app.refresh_settings(ui);
     });

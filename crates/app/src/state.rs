@@ -5,6 +5,7 @@
 //! and the library's own fields and methods are reached through it as if its own.
 
 use crumpet_fetch::error::Result;
+use crumpet_fetch::parental::Family;
 use serde::{Deserialize, Serialize};
 use std::ops::{Deref, DerefMut};
 
@@ -149,6 +150,9 @@ pub struct Settings {
     /// The kind of app to offer first on Linux: "" (what suits the system),
     /// "flatpak", "appimage" or "system".
     pub prefer_kind: String,
+    // From here to the PIN: what every Crumpet app goes by, in a file they share (see
+    // `Settings::family`). They stay among these too: a Crumpet Market from before that
+    // file, gone back to, still finds its PIN.
     /// Family mode: nothing for adults anywhere, in any form.
     pub family_mode: bool,
     /// In Family mode, the age of the youngest who uses the device: what is rated for
@@ -171,6 +175,32 @@ pub struct Settings {
 }
 
 impl Settings {
+    /// Family mode, adults' things and the PIN, as the file shared by every Crumpet app
+    /// holds them.
+    pub fn family(&self) -> Family {
+        Family {
+            family_mode: self.family_mode,
+            family_age: self.family_age,
+            adult_on_home: self.adult_on_home,
+            adult_uncovered: self.adult_uncovered,
+            adult_confirmed: self.adult_confirmed,
+            pin_hash: self.pin_hash.clone(),
+            pin_salt: self.pin_salt.clone(),
+            pin_for_installs: self.pin_for_installs,
+        }
+    }
+
+    pub fn set_family(&mut self, family: Family) {
+        self.family_mode = family.family_mode;
+        self.family_age = family.family_age;
+        self.adult_on_home = family.adult_on_home;
+        self.adult_uncovered = family.adult_uncovered;
+        self.adult_confirmed = family.adult_confirmed;
+        self.pin_hash = family.pin_hash;
+        self.pin_salt = family.pin_salt;
+        self.pin_for_installs = family.pin_for_installs;
+    }
+
     /// Are the sounds of moving about on, in `shell`? As the person chose; else on
     /// (quietly) on a TV and off on a desk and a phone, until they are switched on
     /// (Andrew's rule, 2026-12-14). One switched off before stays off.
@@ -353,8 +383,13 @@ impl State {
             }
             shared.settle();
         }
+        // What every Crumpet app goes by, where one has written it down.
+        let mut settings = own.settings;
+        if let Some(family) = Family::read(&Family::file(&files.library)) {
+            settings.set_family(family);
+        }
         let state = State {
-            settings: own.settings,
+            settings,
             reviewer: own.reviewer,
             reviewer_name: own.reviewer_name,
             recent_searches: own.recent_searches,
@@ -368,6 +403,8 @@ impl State {
     /// has is missing from either.
     pub fn save(&self, files: &Files) -> Result<()> {
         self.shared.save(&files.library)?;
+        let file = Family::file(&files.library);
+        self.settings.family().save_beside(&file, &mut Family::read(&file).unwrap_or_default())?;
         self.save_own(files)
     }
 
@@ -392,9 +429,13 @@ impl State {
     /// As [`State::save`], keeping what another Crumpet client (`crumpet-fetch`)
     /// wrote to the shared library since `was`, which is that file as this client
     /// last read or wrote it (see `Library::save_beside`). Says whether anything of
-    /// the other's was taken in: this state then has it too.
-    pub fn save_beside(&mut self, files: &Files, was: &mut Library) -> Result<bool> {
+    /// the other's was taken in: this state then has it too. `family_was` is the same of
+    /// the shared family mode and PIN.
+    pub fn save_beside(&mut self, files: &Files, was: &mut Library, family_was: &mut Family) -> Result<bool> {
         let took_in = self.shared.save_beside(&files.library, was)?;
+        let mut family = self.settings.family();
+        family.save_beside(&Family::file(&files.library), family_was)?;
+        self.settings.set_family(family);
         self.save_own(files)?;
         Ok(took_in)
     }

@@ -4,10 +4,11 @@
 
 use crate::gate::Guarded;
 use crate::text::l;
-use crate::{App, AppWindow, Brief, SafetyFact, SafetyPermission, SourceSafety, Store};
+use crate::{App, AppWindow, Brief, SourceSafety, Store};
 use crumpet_fetch::advice;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::safety::{self, About, Fact, Mark};
+use crumpet_kit::ui::{SafetyFact, SafetyPermission};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;

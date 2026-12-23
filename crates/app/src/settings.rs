@@ -1090,7 +1090,11 @@ impl App {
             return;
         }
         if !self.silent {
-            self.player.get_or_init(sound::Player::start).play(sound);
+            #[cfg(not(target_os = "android"))]
+            let start = sound::Player::start;
+            #[cfg(target_os = "android")]
+            let start = || sound::Player::start(crate::android::play_sound);
+            self.player.get_or_init(start).play(sound);
         }
     }
 
@@ -1199,9 +1203,9 @@ impl App {
             }
             Change::RemovePin => {
                 self.update_state(ui, |state| {
-                    state.settings.pin_hash.clear();
-                    state.settings.pin_salt.clear();
-                    state.settings.pin_for_installs = false;
+                    let mut family = state.settings.family();
+                    family.remove_pin();
+                    state.settings.set_family(family);
                 });
                 self.adult_unlocked.store(false, Ordering::SeqCst);
                 self.toast(ui, "The PIN is removed", false);
@@ -1244,7 +1248,12 @@ impl App {
                 }
             }
         }
-        // What is listed depends on it: build the catalog again and redraw.
+        self.show_what_may_be_shown(ui);
+    }
+
+    /// What is listed depends on Family mode and what is chosen for adults' things:
+    /// build the catalog again and redraw.
+    pub(crate) fn show_what_may_be_shown(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
         self.load_collections(ui);

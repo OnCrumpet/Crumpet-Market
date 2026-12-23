@@ -30,8 +30,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The programs a release carries.
 SHIPPED = ["crumpet-market", "crumpet-market-signin"]
 # Crumpet's own crates: Crumpet Market's, under the licence a release carries first,
-# and Crumpet Fetch's, whose own notice (MIT OR Apache-2.0, from 0.10) follows it.
-OURS = ("crumpet-market", "crumpet-fetch")
+# Crumpet Kit's, under the same one, and Crumpet Fetch's, whose own notice (MIT OR
+# Apache-2.0, from 0.10) follows it.
+OURS = ("crumpet-market", "crumpet-kit", "crumpet-fetch")
 # A crate's own files that hold its licence or what it owes others.
 LICENCE_FILE = re.compile(r"^(licen[cs]e|copying|notice|copyright|unlicense)([-_.].*)?$", re.IGNORECASE)
 

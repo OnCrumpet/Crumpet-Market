@@ -42,8 +42,6 @@ pub(crate) fn shown_version() -> String {
 // Starting up.
 #[cfg(not(target_os = "android"))]
 mod browsers;
-#[cfg(not(target_os = "android"))]
-mod gamepad;
 // (Only trailers use it, and Android plays none: see `video`.)
 #[cfg(not(target_os = "android"))]
 mod hls;
@@ -82,9 +80,8 @@ mod text;
 mod accounts;
 mod agreements;
 mod cloud_saves;
-mod galaxy;
 mod gate;
-mod gog_playtime;
+mod gog_play;
 mod installing;
 mod keyboard;
 mod library;
@@ -112,8 +109,7 @@ mod android;
 mod askpass;
 pub mod i18n;
 pub mod instance;
-pub mod osk;
-pub mod sound;
+pub use crumpet_kit::{osk, sound};
 
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
@@ -265,6 +261,8 @@ pub struct App {
     /// (`crumpet-fetch` installing or removing something), and is taken in, not
     /// written over. (Locked after `state`, wherever both are.)
     library_on_disk: Mutex<crumpet_fetch::library::Library>,
+    /// The same of the family mode and PIN every Crumpet app goes by.
+    family_on_disk: Mutex<crumpet_fetch::parental::Family>,
     /// When the library file was last changed and how long it was, as last looked
     /// at: a look that finds them the same reads nothing.
     library_stamp: Mutex<Option<(std::time::SystemTime, u64)>>,
@@ -444,13 +442,8 @@ pub struct App {
     steam_generation: AtomicU64,
     /// The GOG account signed in to, and what it owns.
     gog: std::sync::RwLock<Option<crumpet_fetch_accounts::gog_account::Account>>,
-    gog_generation: AtomicU64,
-    /// GOG's working key for the account, with when it was had: good for an hour,
-    /// kept here (and nowhere else) for most of one, so that looking at a few games'
-    /// pages does not swap keys with GOG each time.
-    gog_access: Mutex<Option<(String, std::time::Instant)>>,
-    /// Held while GOG's lasting key is swapped for a new pair: one swap at a time.
-    gog_renewing: Mutex<()>,
+    /// Playing GOG games, and the keys to the person's GOG account.
+    gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// What each favourite sold on Steam or GOG cost at the last look, by its id.
     fav_prices: Mutex<HashMap<String, crumpet_fetch_accounts::price_watch::Price>>,
     /// When the favourites' prices were last asked for, and whether they are being now.
@@ -458,24 +451,12 @@ pub struct App {
     asking_prices: std::sync::atomic::AtomicBool,
     /// When GOG was last asked what is on the person's wishlist.
     gog_wishlist_asked: Mutex<Option<std::time::Instant>>,
-    /// GOG games' own clients, as learnt this session (`None` for a game GOG lists no
-    /// build of), by GOG's number for the game: for their achievements.
-    gog_clients: Mutex<HashMap<u64, Option<crumpet_fetch_install::gog_saves::Client>>>,
-    /// Keys for GOG games (for their achievements), by the game's client: the key,
-    /// the account's number, when it was had, and for which sign-in.
-    gog_game_keys: Mutex<HashMap<String, (String, String, std::time::Instant, u64)>>,
-    /// Comet, standing in for GOG Galaxy while GOG games the store started run.
-    galaxy: Mutex<galaxy::Galaxy>,
-    /// How long GOG games the store started were played, still to be told to GOG.
-    gog_playtime: Mutex<gog_playtime::Playtime>,
     /// What comes with the GOG game on the page, as listed there: the game's number and
     /// each one's, in the list's order.
     extras_shown: Mutex<Vec<(u64, u64)>>,
     /// What comes with GOG games that is being downloaded now: each game's number and
     /// the extra's. One at a time of each.
     extras_fetching: Mutex<std::collections::HashSet<(u64, u64)>>,
-    /// One sync of a game's saves at a time, by GOG's number for the game.
-    saves_locks: Mutex<HashMap<u64, Arc<Mutex<()>>>>,
     /// What the store started and is running now, by app id (as far as the store can
     /// tell: what it started and has not seen end).
     playing: Mutex<std::collections::HashSet<String>>,
@@ -557,7 +538,7 @@ pub struct App {
     /// A new PIN entered once, waiting to be entered again.
     new_pin: Mutex<Option<String>>,
     /// Wrong PINs entered in a row, and until when no PIN is taken after them.
-    pin_misses: Mutex<(u32, Option<std::time::Instant>)>,
+    pin_misses: Mutex<crumpet_fetch::parental::Misses>,
     /// The PIN was entered in this sitting, so adult content opens without asking again.
     adult_unlocked: std::sync::atomic::AtomicBool,
     /// The PIN was just entered for one install or removal: which (`install:` or
@@ -755,7 +736,10 @@ impl App {
                     let mut written = state.clone();
                     written.sign_ins = self.keeper.stow(&state.sign_ins);
                     let mut was = self.library_on_disk.lock().unwrap();
-                    let saved = written.save_beside(&self.state_path, &mut was).map_err(|e| e.to_string());
+                    let mut family_was = self.family_on_disk.lock().unwrap();
+                    let saved =
+                        written.save_beside(&self.state_path, &mut was, &mut family_was).map_err(|e| e.to_string());
+                    state.settings.set_family(written.settings.family());
                     // What `crumpet-fetch` did meanwhile is now this library's too.
                     // The sign-ins stay as they are held here: the file's are the
                     // ones the keyring does not hold.
@@ -789,14 +773,36 @@ impl App {
         }
     }
 
+    /// Family mode or the PIN was changed in another Crumpet app: this one goes by it at
+    /// once. Costs reading one small file.
+    fn look_at_family(self: &Arc<Self>, ui: &AppWindow) {
+        use crumpet_fetch::parental::Family;
+        let changed = {
+            let mut state = self.state.lock().unwrap();
+            let mut was = self.family_on_disk.lock().unwrap();
+            let mut family = state.settings.family();
+            let changed = family.take_in(&Family::file(&self.state_path.library), &mut was);
+            if changed {
+                state.settings.set_family(family);
+            }
+            changed
+        };
+        if changed {
+            // A PIN given earlier was the one before.
+            self.adult_unlocked.store(false, Ordering::SeqCst);
+            self.show_what_may_be_shown(ui);
+        }
+    }
+
     /// Look at the shared library's file, and take in what another Crumpet client
     /// wrote to it while Crumpet Market was open: an app `crumpet-fetch` installed is
     /// in the Library page without a restart, and one it removed is gone from it.
     /// Costs one look at the file's date where nothing changed.
-    pub fn look_at_library(&self, ui: &AppWindow) {
+    pub fn look_at_library(self: &Arc<Self>, ui: &AppWindow) {
         if self.state_unreadable.is_some() {
             return;
         }
+        self.look_at_family(ui);
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));
@@ -1022,7 +1028,11 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // A game controller drives the store as a remote's arrows, OK and Back do.
     #[cfg(not(target_os = "android"))]
     if real {
-        gamepad::listen(&ui);
+        // (Unless Settings say not to; the TV layout moves by arrows, the others by Tab.)
+        crumpet_kit::gamepad::listen(&ui, |ui: &AppWindow| {
+            let store = ui.global::<Store>();
+            store.get_gamepad().then(|| store.get_shell() == Shell::Tv)
+        });
     }
     // On a desktop the store stays in the system tray when its window is closed,
     // unless that is switched off in Settings. Not on a TV, which has no tray.

@@ -25,6 +25,8 @@ path = "src/main.rs"
 crumpet-fetch.workspace = true
 crumpet-fetch-accounts.workspace = true
 crumpet-fetch-install.workspace = true
+# What it shares with Crumpet Games: the look, the languages, the controller.
+crumpet-kit.workspace = true
 # Drawn with Skia, for its text: small light letters on a dark page come out even, where
 # FemtoVG draws their thin strokes fainter than the round ones. Skia tries the graphics
 # card (Vulkan, Direct3D or Metal), then OpenGL, then draws in software by itself.
@@ -33,7 +35,7 @@ crumpet-fetch-install.workspace = true
 # `winit-software`, which a person can set, and which tests and the docs' pictures use.]
 # On Linux, Skia needs the system's freetype and C++ library beside the fontconfig
 # Crumpet Market needed before; a desktop that has fontconfig has both.
-slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "renderer-femtovg", "accessibility"] }
+slint = { version = "=1.19.0", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "renderer-femtovg", "accessibility"] }
 png = "0.18"
 # Translations are kept as JSON; the system says which language it is set to.
 serde_json = "1"
@@ -58,11 +60,8 @@ crumpet-fetch-install = { workspace = true, features = ["torrents"] }
 # Sign-ins are kept in the system's keyring, which a phone does not have.
 crumpet-fetch-accounts = { workspace = true, features = ["keyring"] }
 slint = { version = "1.19", default-features = false, features = ["unstable-winit-030", "system-tray"] }
-# The quiet sounds that go with moving about. Playback only: the sounds are made in
-# code, so no decoders are needed.
+# The sound of a trailer (see src/video.rs), through the device Crumpet Kit opens.
 rodio = { version = "0.23", default-features = false, features = ["playback"] }
-# Reading a game controller, so that the store can be driven from one (src/gamepad.rs).
-gilrs = "0.11"
 # Playing a store's trailers in the store's own window (see src/video.rs): a decoder
 # for the pictures (H.264; Cisco's OpenH264) and one for the sound (AAC). Reading the
 # stream itself is Crumpet Market's own code (src/hls.rs).
@@ -111,7 +110,9 @@ i-slint-core = "=1.19.0"
 skrifa = "0.50"
 
 [build-dependencies]
-slint-build = "1.19"
+# The exact version Crumpet Kit has: what Slint calls module builds, by which the kit's
+# .slint files are used here, works between equal versions only.
+slint-build = { version = "=1.19.0", features = ["experimental-module-builds"] }
 
 # The Android package (built with `cargo apk build --lib`, see docs/ANDROID.md). One
 # APK serves phones, tablets and TVs: the launcher entry for a phone, and the one a

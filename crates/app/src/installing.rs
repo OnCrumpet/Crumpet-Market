@@ -1078,7 +1078,7 @@ impl App {
                         // Comet, for what the game will record, is fetched now rather
                         // than when the game first starts.
                         if id.starts_with("gog:") {
-                            app.galaxy_ahead();
+                            app.comet_ahead();
                         }
                         let mut message = finished.message.clone();
                         // A newer Crumpet Browser is another file: the websites in a
