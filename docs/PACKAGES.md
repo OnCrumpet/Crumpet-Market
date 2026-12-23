@@ -5,7 +5,7 @@ place everything comes from: each of the three only points at a release's file a
 checksum. **None of them has Crumpet Market yet**: offering it needs an account of the
 maintainer's, and the steps below.
 
-They need a release made after 0.10.3. Up to that one, a copy from Scoop or the AUR
+They need a release made after 0.10.4. Up to that one, a copy from Scoop or the AUR
 fetched a second copy of itself as its update, the installer opened Crumpet Market after
 winget had run it, and the Linux archive had no menu entry in it.
 

@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/app", "crates/signin"]
 
 [workspace.package]
-version = "0.10.3"
+version = "0.10.4"
 edition = "2021"
 # The oldest Rust that builds it: what Slint, the interface toolkit, asks for.
 rust-version = "1.95"
@@ -22,10 +22,10 @@ publish = false
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "3463c54fa2d4b751fe51793cffb9991030cb5d46" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "3463c54fa2d4b751fe51793cffb9991030cb5d46" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "3463c54fa2d4b751fe51793cffb9991030cb5d46" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "3463c54fa2d4b751fe51793cffb9991030cb5d46" }
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.5" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.5" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.5" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.5" }
 
 # The same few extra checks for every crate. `cargo clippy -- -D warnings` in CI makes
 # them errors.
