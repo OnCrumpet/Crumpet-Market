@@ -1155,7 +1155,7 @@ component AddOnsPanel inherits VerticalLayout {
             padding-left: 12px;
             padding-right: 14px;
             spacing: 12px;
-            VerticalLayout { alignment: center; AppIcon { initials: card.initials; tint: card.tint; icon: card.icon; size: 44px; } }
+            VerticalLayout { alignment: center; AppIcon { initials: card.initials; tint: card.tint; icon: card.icon; size: 44px; may-widen: true; } }
             VerticalLayout {
                 horizontal-stretch: 1;
                 alignment: center;
@@ -1212,7 +1212,7 @@ component SimilarPanel inherits VerticalLayout {
             padding-left: 12px;
             padding-right: 14px;
             spacing: 12px;
-            VerticalLayout { alignment: center; AppIcon { initials: card.initials; tint: card.tint; icon: card.icon; size: 44px; } }
+            VerticalLayout { alignment: center; AppIcon { initials: card.initials; tint: card.tint; icon: card.icon; size: 44px; may-widen: true; } }
             VerticalLayout {
                 horizontal-stretch: 1;
                 alignment: center;
@@ -2428,7 +2428,7 @@ export component DetailsBody inherits Rectangle {
                     tint: Store.app.tint;
                     icon: self.shown;
                     size: compact ? 60px : 72px;
-                    wide: self.shown.height > 0 && self.shown.width > self.shown.height * 1.3 ? min(self.shown.width / self.shown.height, 1.78) : 1;
+                    may-widen: true;
                 }
                 VerticalLayout {
                     alignment: center;
@@ -3939,7 +3939,7 @@ export component DetailsBody inherits Rectangle {
             padding-top: 6px;
             padding-bottom: 6px;
             spacing: 12px;
-            AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36px; wide: Store.app.icon.height > 0 && Store.app.icon.width > Store.app.icon.height * 1.3 ? min(Store.app.icon.width / Store.app.icon.height, 1.78) : 1; }
+            AppIcon { initials: Store.app.initials; tint: Store.app.tint; icon: Store.app.icon; size: 36px; may-widen: true; }
             Text { horizontal-stretch: 1; text: Store.app.name; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; overflow: elide; }
             MainBar {
                 width: root.compact ? 190px : 300px;

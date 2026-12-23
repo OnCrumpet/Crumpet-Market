@@ -3,7 +3,7 @@
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
+import { Whole, AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
 
 // What kind of thing an app is, in a few words ("Roguelite", "Hack and Slash"), as
 // quiet chips: plain words on a light ground, unlike where it comes from (its
@@ -420,17 +420,13 @@ export component OnePick inherits Rectangle {
             min-width: 0px;
             max-width: 280px;
             horizontal-stretch: 1;
-            border-radius: Theme.corner;
-            clip: true;
-            Image { width: parent.width; height: parent.height; source: root.look.first; image-fit: cover; accessible-role: none; }
+            Whole { picture: root.look.first; corner: Theme.corner; }
         }
         if root.pictured && root.look.shape == 2 : Rectangle {
             min-width: 0px;
             max-width: 280px;
             horizontal-stretch: 1;
-            border-radius: Theme.corner;
-            clip: true;
-            Image { width: parent.width; height: parent.height; source: root.look.second; image-fit: cover; accessible-role: none; }
+            Whole { picture: root.look.second; corner: Theme.corner; }
         }
     }
 }
@@ -446,8 +442,13 @@ export component Picks inherits Rectangle {
     property <PickLook> look: root.at < looks.length ? looks[root.at] : { shape: 0 };
     // The picture's part: the whole banner on a desk, the top of the card on a phone.
     property <length> picture-height: compact ? root.width * 9 / 16 : 300px;
-    // Two screenshots beside the words on a desk, as wide as there is room for.
-    property <length> shot-width: min(300px, (root.width - 372px - 28px - 68px - 14px) / 2);
+    // The game's picture on a desk: the banner's height, in its own shape, and never
+    // past three fifths of the banner.
+    property <length> wide-w: look.shape == 1 && look.first.height > 0 ? min(root.width * 0.6, root.picture-height * look.first.width / look.first.height) : 0px;
+    // Two screenshots beside the words on a desk, as wide as there is room for; one
+    // alone has the room of both.
+    property <length> shots-room: root.width - 372px - 28px - 68px;
+    property <length> shot-width: look.second.width > 0 ? min(300px, (root.shots-room - 14px) / 2) : min(420px, root.shots-room);
     height: root.picture-height + (compact ? (look.tags.length > 0 ? 170px : 138px) : 0px);
     border-radius: compact ? 16px : 18px;
     clip: true;
@@ -510,32 +511,16 @@ export component Picks inherits Rectangle {
         height: root.picture-height;
         clip: true;
         background: @linear-gradient(140deg, CardLook.tint(app).darker(50%) 0%, CardLook.tint(app).darker(15%) 60%, CardLook.tint(app).darker(60%) 100%);
-        // A wide picture fills it.
-        if look.shape == 1 : Image {
-            width: parent.width;
-            height: parent.height;
-            source: look.first;
-            image-fit: cover;
-            accessible-role: none;
-        }
-        // Words over a picture on a desk: the picture darkened under them.
+        // (The ground is the picture's own colour, and can be as bright as yellow:
+        // darkened under the words, so that they read.)
         if look.shape == 1 && !compact : Rectangle {
             background: @linear-gradient(90deg, #07090dee 0%, #07090dc4 38%, #07090d00 68%);
         }
-        // Only an icon: the icon again, large and faint, cut off by the banner's edge,
-        // so the colour (taken from the icon) is not flat. Nothing where there is no
-        // icon: a shape of no app would look like a mistake.
-        if look.shape == 0 && app.icon.width > 0 : Image {
-            x: parent.width - (root.compact ? 220px : 380px);
-            y: root.compact ? -40px : -70px;
-            width: root.compact ? 280px : 440px;
-            height: self.width;
-            // (Made soft at this size: an icon of a hundred pixels, YouTube's, drawn
-            // four times larger showed its pixels as squares.)
-            source: look.glow.width > 0 ? look.glow : look.icon.width > 0 ? look.icon : app.icon;
-            image-fit: contain;
-            opacity: 0.14;
-            accessible-role: none;
+        // A game's picture whole: beside the words on a desk, over them on a phone.
+        if look.shape == 1 : Whole {
+            x: parent.width - self.width;
+            width: root.compact ? parent.width : root.wide-w;
+            picture: look.first;
         }
         // Screenshots: on a desk, two beside the words; on a phone, one in the middle.
         if look.shape == 2 && !compact : HorizontalLayout {
@@ -547,23 +532,16 @@ export component Picks inherits Rectangle {
                 alignment: center;
                 if shot.width > 0 : Rectangle {
                     width: root.shot-width;
-                    height: self.width * 188 / 300;
-                    border-radius: Theme.corner-large;
-                    border-width: 1px;
-                    border-color: #ffffff1f;
-                    clip: true;
-                    Image { width: parent.width; height: parent.height; source: shot; image-fit: cover; accessible-role: none; }
+                    // (In its own shape, a tall one no higher than the banner allows.)
+                    height: min(236px, self.width * shot.height / max(1, shot.width));
+                    Whole { picture: shot; corner: Theme.corner-large; edge: #ffffff1f; }
                 }
             }
         }
         if look.shape == 2 && compact : Rectangle {
             width: parent.width - 48px;
             height: parent.height - 36px;
-            border-radius: Theme.corner;
-            border-width: 1px;
-            border-color: #ffffff1f;
-            clip: true;
-            Image { width: parent.width; height: parent.height; source: look.first; image-fit: cover; accessible-role: none; }
+            Whole { picture: look.first; corner: Theme.corner; edge: #ffffff1f; }
         }
         if look.shape == 0 && compact : AppIcon {
             initials: app.initials;
@@ -591,7 +569,7 @@ export component Picks inherits Rectangle {
     // or beside the large icon.
     if !compact : HorizontalLayout {
         x: 68px;
-        width: look.shape == 2 ? 372px - 68px : parent.width - 136px;
+        width: look.shape == 2 ? 372px - 68px : look.shape == 1 ? parent.width - root.wide-w - 68px - 28px : parent.width - 136px;
         height: parent.height;
         spacing: 36px;
         if look.shape == 0 : VerticalLayout {
@@ -735,7 +713,7 @@ component SaleTile inherits Rectangle {
         spacing: 8px;
         HorizontalLayout {
             spacing: 8px;
-            AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 40px; }
+            AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 40px; may-widen: true; }
             Rectangle { horizontal-stretch: 1; }
             VerticalLayout {
                 alignment: start;
@@ -943,8 +921,7 @@ component NewsPost inherits Rectangle {
                 height: root.pic-width * 9 / 16;
                 border-radius: Theme.corner;
                 clip: true;
-                background: Theme.surface-2;
-                Image { width: parent.width; height: parent.height; source: post.picture; image-fit: cover; accessible-role: none; }
+                Whole { picture: post.picture; corner: Theme.corner; }
                 if post.video : Rectangle {
                     width: 30px;
                     height: 30px;
@@ -1327,9 +1304,7 @@ export component NewVersionBanner inherits Rectangle {
             if !compact && root.pictured : Rectangle {
                 width: 200px;
                 height: 112px;
-                border-radius: Theme.corner;
-                clip: true;
-                Image { width: parent.width; height: parent.height; source: Store.update-shot; image-fit: cover; accessible-role: none; }
+                Whole { picture: Store.update-shot; corner: Theme.corner; }
             }
         }
     }
@@ -1339,6 +1314,10 @@ export component NewVersionBanner inherits Rectangle {
 // what is not yet here stands out; what has an update waiting comes forward a little.
 // (In the light theme a card is already white, so only its edge and its corner say so.)
 export global CardLook {
+    // A game's wide art (a Steam capsule, a GOG banner), and not an app's icon.
+    public pure function wide(app: AppCard) -> bool {
+        app.icon.height > 0 && app.icon.width > app.icon.height * 1.3
+    }
     public pure function quiet(app: AppCard) -> bool {
         app.installed && !app.has-update && !app.recent
     }
@@ -1526,52 +1505,41 @@ export component AppTile inherits Rectangle {
             }
         }
     }
-    // A game with wide art (a Steam capsule, a GOG banner) is its art, as on a TV:
-    // the picture fills the tile and a dark foot under it carries the name. An app's
-    // card stays as it is. The source's chip is in the foot, beside the rating:
-    // laid on the picture it covered the game's own lettering.
-    property <bool> wide: app.icon.height > 0 && app.icon.width > app.icon.height * 1.3;
+    // A game with wide art (a Steam capsule, a GOG banner) shows it whole, in its own
+    // shape, with its words under it on the card, as on a TV. (The words had a black
+    // foot over the lower part of the art, which hid the game's own lettering.)
+    property <bool> wide: CardLook.wide(app);
     if !root.wide : CardFace { app: root.app; ring: root.background; active: ta.has-hover; }
-    if root.wide : Rectangle {
-        x: 3px;
-        y: 3px;
-        width: parent.width - 6px;
-        height: parent.height - 6px;
-        border-radius: 11px;
-        clip: true;
-        // The whole tile, cut to fill it, as in the design chosen; the foot lies over its
-        // lower part.
-        Image {
-            x: 0;
-            y: 0;
-            width: parent.width;
-            height: parent.height;
-            source: Store.picture-at(app.id, app.icon, 3, Store.pictures-tick);
-            image-fit: cover;
-        }
-        Rectangle { y: parent.height - 52px - self.height; height: 34px; background: @linear-gradient(180deg, Theme.art-foot.with-alpha(0) 0%, Theme.art-foot 100%); }
-        Rectangle { y: parent.height - self.height; height: 52px; background: Theme.art-foot; }
-        // What is new about it (on sale, installed, an update), at the top right.
-        HorizontalLayout {
-            x: 10px;
-            y: 10px;
-            width: parent.width - 20px;
-            height: 24px;
-            alignment: end;
-            CornerPill { app: root.app; font-size: Theme.text-small; on-picture: true; }
+    if root.wide : VerticalLayout {
+        padding: 8px;
+        spacing: 8px;
+        Rectangle {
+            vertical-stretch: 1;
+            Whole {
+                picture: Store.picture-at(app.id, app.icon, 3, Store.pictures-tick);
+                corner: 8px;
+            }
+            // What is new about it (on sale, installed, an update), at the top right.
+            CornerPill {
+                x: parent.width - self.width - 8px;
+                y: 8px;
+                app: root.app;
+                font-size: Theme.text-small;
+                on-picture: true;
+            }
         }
         VerticalLayout {
-            x: 12px;
-            width: parent.width - 24px;
-            y: parent.height - self.height - 8px;
-            height: self.preferred-height;
-            spacing: 2px;
-            Text { text: app.name; color: Theme.art-words; font-size: 16px; font-weight: 700; overflow: elide; }
+            vertical-stretch: 0;
+            padding-left: 6px;
+            padding-right: 6px;
+            padding-bottom: 2px;
+            spacing: 4px;
+            Text { text: app.name; color: Theme.text; font-size: 16px; font-weight: 700; overflow: elide; }
             HorizontalLayout {
                 spacing: 8px;
-                if root.app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; on-picture: true; ring: Theme.art-foot; }
-                Text { horizontal-stretch: 1; min-width: 0px; text: app.rating != "" ? app.rating-said : app.summary; color: Theme.art-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
-                if app.price != "" : Text { text: app.price; color: app.was != "" ? Theme.art-sale : Theme.art-words; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
+                if root.app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; ring: root.background; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: app.rating != "" ? app.rating-said : app.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
+                if app.price != "" : Text { text: app.price; color: app.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
             }
         }
     }
@@ -1586,6 +1554,7 @@ export component AppRow inherits Rectangle {
     callback clicked;
     // A search's row has a line more: why it was found.
     height: app.matched != "" ? 104px : 84px;
+    property <bool> wide: CardLook.wide(app);
     background: ta.pressed ? Theme.surface-2 : CardLook.background(app);
     accessible-role: button;
     accessible-label: app.name;
@@ -1609,7 +1578,8 @@ export component AppRow inherits Rectangle {
                 initials: app.initials;
                 tint: app.tint;
                 icon: app.icon;
-                size: 48px;
+                may-widen: true;
+                size: root.wide ? 44px : 48px;
                 opacity: CardLook.quiet(app) ? 0.6 : 1;
             }
         }
@@ -1650,6 +1620,7 @@ export component AppRow inherits Rectangle {
 // comes from in columns, so a list of them can be read down.
 export component ResultRow inherits Rectangle {
     in property <AppCard> app;
+    property <bool> wide: CardLook.wide(app);
     callback clicked;
     height: 92px;
     border-radius: 14px;
@@ -1688,7 +1659,8 @@ export component ResultRow inherits Rectangle {
                 initials: app.initials;
                 tint: app.tint;
                 icon: app.icon;
-                size: 52px;
+                may-widen: true;
+                size: root.wide ? 44px : 52px;
                 opacity: CardLook.quiet(app) ? 0.6 : 1;
             }
         }
