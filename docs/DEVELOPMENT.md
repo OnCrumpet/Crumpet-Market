@@ -255,6 +255,7 @@ More to read:
 | [DESIGN.md](DESIGN.md) | The design, its trade-offs, and what is still open |
 | [COMPARISON.md](COMPARISON.md) | Crumpet Market next to other stores, feature by feature |
 | [ANDROID.md](ANDROID.md) | Building and running the Android package |
+| [PACKAGES.md](PACKAGES.md) | Offering Crumpet Market through winget, Scoop and the AUR |
 | [BROWSER.md](BROWSER.md) | What Crumpet Market asks of Crumpet Browser on a TV |
 | [OWN-SOURCES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/OWN-SOURCES.md) | The format of a list of apps on your own server (in Fetch) |
 | [RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md) | Recipes: how an app is fetched from its maker's website, and how they are shared (in Fetch) |

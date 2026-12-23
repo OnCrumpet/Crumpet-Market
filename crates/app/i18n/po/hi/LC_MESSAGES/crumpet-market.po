@@ -1164,11 +1164,7 @@ msgctxt "TvShell"
 msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."
 msgstr "Crumpet Market जिन स्टोर और प्रोजेक्ट को दिखाता है, उनमें से किसी ने इसे नहीं बनाया, न इसका समर्थन किया है, और न ही यह उनसे जुड़ा है। उनके नाम, लोगो और ऐप उनके मालिकों के हैं।"
 
-msgctxt "SettingsCards"
-msgid "Crumpet Market is part of this system and is updated with it."
-msgstr "Crumpet Market इस सिस्टम का हिस्सा है और इसी के साथ अपडेट होता है।"
-
-msgctxt "TvShell"
+msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market इस सिस्टम का हिस्सा है और इसी के साथ अपडेट होता है।"
 
@@ -1195,6 +1191,14 @@ msgstr "Crumpet Market Windows प्रोग्रामों को Proton �
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
 msgstr "Crumpet Market, qBittorrent से उसके वेब इंटरफ़ेस के ज़रिए बात करता है, जिसे आप qBittorrent की अपनी सेटिंग्स में चालू करके नाम और पासवर्ड देते हैं। टॉरेंट उसे सौंपे जाते हैं, उनकी प्रगति उनके पेज पर दिखती है, और खोज उसमें इंस्टॉल प्लगइन से भी पूछती है। पासवर्ड इस डिवाइस पर Crumpet Market की सेटिंग फ़ाइल में रखा जाता है।"
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed by this system's package manager, which also updates it."
+msgstr "Crumpet Market को इस सिस्टम के पैकेज मैनेजर ने इंस्टॉल किया है और वही इसे अपडेट भी करता है।"
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
+msgstr "Crumpet Market को Scoop से इंस्टॉल किया गया है और वही इसे अपडेट भी करता है: scoop update crumpet-market"
 
 msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}"

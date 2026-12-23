@@ -1164,11 +1164,7 @@ msgctxt "TvShell"
 msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."
 msgstr "O Crumpet Market não é feito, endossado nem afiliado a nenhuma das lojas e projetos que mostra. Os nomes, logotipos e apps pertencem aos seus donos."
 
-msgctxt "SettingsCards"
-msgid "Crumpet Market is part of this system and is updated with it."
-msgstr "O Crumpet Market faz parte deste sistema e é atualizado com ele."
-
-msgctxt "TvShell"
+msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "O Crumpet Market faz parte deste sistema e é atualizado com ele."
 
@@ -1195,6 +1191,14 @@ msgstr "O Crumpet Market configura programas do Windows para rodarem aqui pelo P
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
 msgstr "O Crumpet Market fala com o qBittorrent pela interface web dele, que você ativa nas configurações do qBittorrent, dando um nome e uma senha. Os torrents são entregues a ele, o progresso aparece nas páginas deles, e uma busca também pergunta aos plugins instalados nele. A senha fica no arquivo de configurações do Crumpet Market neste dispositivo."
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed by this system's package manager, which also updates it."
+msgstr "O Crumpet Market foi instalado pelo gerenciador de pacotes deste sistema, que também o atualiza."
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
+msgstr "O Crumpet Market foi instalado com o Scoop, que também o atualiza: scoop update crumpet-market"
 
 msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}"

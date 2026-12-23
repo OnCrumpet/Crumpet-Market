@@ -23,9 +23,9 @@ pub(crate) fn newer_own_copy(options: &Options) -> Option<PathBuf> {
     if std::env::var_os(HANDED_OVER).is_some() {
         return None;
     }
-    // The copy in the system's image is the one the system keeps up to date.
+    // A copy that something else keeps up to date is the one to run.
     let family = crumpet_fetch::platform::Platform::detect().linux.map(|linux| linux.family);
-    if in_the_image(&family, false, std::env::current_exe().ok().as_deref()) {
+    if kept_by(&family, false, std::env::current_exe().ok().as_deref()).is_some() {
         return None;
     }
     let dirs = options.dirs.clone().unwrap_or_else(Dirs::for_current_user);
@@ -47,6 +47,55 @@ pub(crate) fn in_the_image(
 ) -> bool {
     *family == Some(crumpet_fetch::platform::LinuxFamily::CrumpetOs)
         && (pretend || program.is_some_and(|program| program.starts_with("/usr")))
+}
+
+/// What put this copy of Crumpet Market on the device and brings its newer versions,
+/// where that is not Crumpet Market itself. A copy it fetched beside such a one would
+/// leave the person with two, the older of them still the one in the menu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum KeptBy {
+    /// Part of the system's own image (Crumpet OS).
+    Image,
+    /// The system's package manager: the AUR's `crumpet-market-bin`, or a package
+    /// someone made for another system.
+    Package,
+    Scoop,
+}
+
+impl KeptBy {
+    /// As the interface knows it (`Store.store-kept-by`).
+    pub(crate) fn number(this: Option<KeptBy>) -> i32 {
+        match this {
+            None => 0,
+            Some(KeptBy::Image) => 1,
+            Some(KeptBy::Package) => 2,
+            Some(KeptBy::Scoop) => 3,
+        }
+    }
+}
+
+/// What keeps the copy at `program` up to date, by where it is. winget is not among
+/// them: it runs Crumpet Market's own installer, and reads the version from the entry
+/// that installer writes, so a copy from there updates itself and winget sees it.
+pub(crate) fn kept_by(
+    family: &Option<crumpet_fetch::platform::LinuxFamily>,
+    pretend: bool,
+    program: Option<&std::path::Path>,
+) -> Option<KeptBy> {
+    if in_the_image(family, pretend, program) {
+        return Some(KeptBy::Image);
+    }
+    let program = program?;
+    // `/usr/local` is where a person puts things by hand.
+    if family.is_some() && program.starts_with("/usr") && !program.starts_with("/usr/local") {
+        return Some(KeptBy::Package);
+    }
+    // Scoop writes down beside a program how it was installed, under one of two names
+    // (the second is the older); wherever the person keeps Scoop, that file is there.
+    let folder = program.parent()?;
+    let written = folder.join("scoop-install.json").is_file() // (not shown)
+        || (folder.join("install.json").is_file() && folder.join("manifest.json").is_file()); // (not shown)
+    written.then_some(KeptBy::Scoop)
 }
 
 /// The rule itself, apart from the machine: the library's record of the store, when it
@@ -300,6 +349,9 @@ impl App {
     /// Update a library app in place: look up its newest release for this device and
     /// install the best option, without leaving the Library page.
     pub fn update_app(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        if self.updated_elsewhere(ui, id) {
+            return;
+        }
         let store = ui.global::<Store>();
         // Not the store's own: the tool that installed it is asked to update it.
         if let Some(waiting) = self.outside_update(id) {
@@ -427,7 +479,7 @@ impl App {
             .shared
             .library
             .iter()
-            .filter(|a| !(self.in_the_image && is_own(self.store_app.as_ref(), &a.id)))
+            .filter(|a| !(self.kept_by.is_some() && is_own(self.store_app.as_ref(), &a.id)))
             .filter_map(|a| Some((AppId::parse(&a.id)?, a.version.clone())))
             .collect();
         if apps.is_empty() || store.get_checking_updates() {
@@ -486,11 +538,22 @@ impl App {
         );
     }
 
+    /// Whether `id` is Crumpet Market itself and something else keeps this copy up to
+    /// date: then that is said, and nothing is fetched to stand beside it.
+    pub(crate) fn updated_elsewhere(&self, ui: &AppWindow, id: &str) -> bool {
+        if self.kept_by.is_none() || !is_own(self.store_app.as_ref(), id) {
+            return false;
+        }
+        let said = ui.global::<crate::SettingsWords>().get_kept_by();
+        self.toast(ui, &said, false);
+        true
+    }
+
     /// Is there a newer release of the store itself with a file for this device? One
     /// request, and quiet: the answer appears in Settings.
     pub fn check_store_update(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
-        let Some(id) = self.store_app.clone().filter(|_| !self.in_the_image) else { return };
+        let Some(id) = self.store_app.clone().filter(|_| self.kept_by.is_none()) else { return };
         self.job(
             move |app| app.catalog().check_update(&id, env!("CARGO_PKG_VERSION")),
             |_app, ui, status| {
@@ -628,9 +691,12 @@ impl App {
     /// Look for a newer Crumpet Market because the person asked, and say what was found.
     pub fn check_store_update_now(self: &Arc<Self>, ui: &AppWindow) {
         // Built into the system: a newer one comes with the system's next update.
-        if self.in_the_image {
+        if self.kept_by == Some(KeptBy::Image) {
             ui.global::<Store>().set_page(4);
             return self.check_system(ui, true);
+        }
+        if self.updated_elsewhere(ui, self.store_app.as_ref().map(AppId::to_string).as_deref().unwrap_or_default()) {
+            return;
         }
         let Some(id) = self.store_app.clone() else { return };
         self.toast(ui, "Looking for a newer Crumpet Market…", false);
@@ -864,6 +930,35 @@ mod tests {
         assert!(!super::in_the_image(&own, false, downloaded) && !super::in_the_image(&own, false, None));
         assert!(!super::in_the_image(&Some(LinuxFamily::Arch), false, built_in), "a package there");
         assert!(!super::in_the_image(&None, true, built_in));
+    }
+
+    #[test]
+    fn a_copy_a_package_manager_put_in_place_is_left_to_it() {
+        use super::{kept_by, KeptBy};
+        use crumpet_fetch::platform::LinuxFamily;
+        use std::path::Path;
+        let arch = Some(LinuxFamily::Arch);
+        let packaged = Some(Path::new("/usr/lib/crumpet-market/crumpet-market"));
+        assert_eq!(kept_by(&arch, false, packaged), Some(KeptBy::Package));
+        assert_eq!(kept_by(&Some(LinuxFamily::CrumpetOs), false, packaged), Some(KeptBy::Image));
+        for own in ["/home/ann/Applications/crumpet-market.AppImage", "/usr/local/bin/crumpet-market"] {
+            assert_eq!(kept_by(&arch, false, Some(Path::new(own))), None, "{own}");
+        }
+        assert_eq!(kept_by(&arch, false, None), None);
+        // Scoop, by what it writes beside the program, in its newer and its older way.
+        let root = std::env::temp_dir().join(format!("crumpet-kept-by-{}", std::process::id()));
+        for (version, files) in [("new", &["scoop-install.json"][..]), ("old", &["install.json", "manifest.json"][..])]
+        {
+            let folder = root.join(version);
+            std::fs::create_dir_all(&folder).unwrap();
+            let program = folder.join("crumpet-market.exe");
+            assert_eq!(kept_by(&None, false, Some(&program)), None, "one unpacked by hand");
+            for file in files {
+                std::fs::write(folder.join(file), "{}").unwrap();
+            }
+            assert_eq!(kept_by(&None, false, Some(&program)), Some(KeptBy::Scoop), "{version}");
+        }
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]

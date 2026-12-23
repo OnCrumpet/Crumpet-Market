@@ -1164,11 +1164,7 @@ msgctxt "TvShell"
 msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."
 msgstr "Crumpet Market non è realizzato, approvato né affiliato ad alcuno degli store e dei progetti che mostra. I loro nomi, loghi e app appartengono ai rispettivi proprietari."
 
-msgctxt "SettingsCards"
-msgid "Crumpet Market is part of this system and is updated with it."
-msgstr "Crumpet Market fa parte di questo sistema e si aggiorna con esso."
-
-msgctxt "TvShell"
+msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market fa parte di questo sistema e si aggiorna con esso."
 
@@ -1195,6 +1191,14 @@ msgstr "Crumpet Market configura i programmi Windows per funzionare qui tramite 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
 msgstr "Crumpet Market parla con qBittorrent tramite la sua interfaccia web, che attivi nelle impostazioni di qBittorrent dandole un nome e una password. I torrent gli vengono consegnati, il loro avanzamento è mostrato nelle loro pagine e una ricerca interroga anche i plugin installati lì. La password è conservata nel file delle impostazioni di Crumpet Market su questo dispositivo."
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed by this system's package manager, which also updates it."
+msgstr "Crumpet Market è stato installato dal gestore dei pacchetti di questo sistema, che lo aggiorna anche."
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
+msgstr "Crumpet Market è stato installato con Scoop, che lo aggiorna anche: scoop update crumpet-market"
 
 msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}"

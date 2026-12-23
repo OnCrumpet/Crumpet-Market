@@ -52,6 +52,7 @@ VIAddVersionKey /LANG=0 "FileDescription" "${NAME} installer"
 VIAddVersionKey /LANG=0 "LegalCopyright" "GPL-3.0-only"
 
 !include "MUI2.nsh"
+!include "FileFunc.nsh"
 
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${PROGRAM}"
 !insertmacro MUI_PAGE_INSTFILES
@@ -134,9 +135,14 @@ Section "-Program"
 SectionEnd
 
 ; Run silently (an update from Crumpet Market itself), the new copy is started at the
-; end; run by the person, the last page offers to start it.
+; end; run by the person, the last page offers to start it. winget runs it silently too,
+; and passes /NOSTART: a window nobody asked for would open while it updates everything.
 Function .onInstSuccess
   IfSilent 0 done
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/NOSTART" $1
+  IfErrors 0 done
     Exec '"$INSTDIR\${PROGRAM}"'
   done:
 FunctionEnd

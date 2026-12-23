@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+
+PackageIdentifier: OnCrumpet.CrumpetMarket
+PackageVersion: @VERSION@
+PackageLocale: en-US
+Publisher: OnCrumpet
+PublisherUrl: https://github.com/OnCrumpet
+PublisherSupportUrl: https://github.com/OnCrumpet/Crumpet-Market/issues
+PrivacyUrl: https://github.com/OnCrumpet/Crumpet-Market/blob/main/PRIVACY.md
+PackageName: Crumpet Market
+PackageUrl: https://github.com/OnCrumpet/Crumpet-Market
+License: GPL-3.0-only
+LicenseUrl: https://github.com/OnCrumpet/Crumpet-Market/blob/main/LICENSE
+ShortDescription: An app store that only shows what runs on your device.
+Description: Brings app stores, package managers and developers' own release pages together in one place, shows only what runs on the device in front of you, and says plainly how far each source can be trusted. No account, no server of its own and no tracking.
+Moniker: crumpet-market
+Tags:
+- app-store
+- package-manager
+- software-center
+ReleaseNotesUrl: https://github.com/OnCrumpet/Crumpet-Market/releases/tag/v@VERSION@
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

@@ -3403,5 +3403,7 @@
  "Downloading": "Baixando",
  "Unpacking": "Descompactando",
  "Adding the packages you installed": "Adicionando os pacotes que você instalou",
- "Getting it ready for the next start": "Preparando para a próxima inicialização"
+ "Getting it ready for the next start": "Preparando para a próxima inicialização",
+ "Crumpet Market was installed by this system's package manager, which also updates it.": "O Crumpet Market foi instalado pelo gerenciador de pacotes deste sistema, que também o atualiza.",
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "O Crumpet Market foi instalado com o Scoop, que também o atualiza: scoop update crumpet-market"
 }

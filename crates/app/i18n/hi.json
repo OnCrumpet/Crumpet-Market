@@ -3403,5 +3403,7 @@
  "Downloading": "डाउनलोड हो रहा है",
  "Unpacking": "खोला जा रहा है",
  "Adding the packages you installed": "आपके इंस्टॉल किए पैकेज जोड़े जा रहे हैं",
- "Getting it ready for the next start": "अगली शुरुआत के लिए तैयार किया जा रहा है"
+ "Getting it ready for the next start": "अगली शुरुआत के लिए तैयार किया जा रहा है",
+ "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market को इस सिस्टम के पैकेज मैनेजर ने इंस्टॉल किया है और वही इसे अपडेट भी करता है।",
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market को Scoop से इंस्टॉल किया गया है और वही इसे अपडेट भी करता है: scoop update crumpet-market"
 }

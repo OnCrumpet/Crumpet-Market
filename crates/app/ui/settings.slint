@@ -1410,13 +1410,13 @@ export component SettingsCards inherits Rectangle {
                         clicked => { Store.view-store-update(); }
                     }
                 }
-                if Store.store-in-system : Text {
-                    text: @tr("Crumpet Market is part of this system and is updated with it.");
+                if Store.store-kept-by != 0 : Text {
+                    text: SettingsWords.kept-by;
                     color: Theme.text;
                     font-size: Theme.text-label;
                     wrap: word-wrap;
                 }
-                if Store.store-update == "" && !Store.store-in-system : HorizontalLayout {
+                if Store.store-update == "" && Store.store-kept-by == 0 : HorizontalLayout {
                     alignment: start;
                     Button { text: @tr("Check for a newer Crumpet Market"); primary: false; clicked => { Store.check-store-update(); } }
                 }

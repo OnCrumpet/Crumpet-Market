@@ -114,7 +114,7 @@ pub use crumpet_kit::{osk, sound};
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
 pub use text::links_in;
-pub use updates::newer_copy_in;
+pub use updates::{newer_copy_in, KeptBy};
 pub use wiring::build;
 
 use gate::Guarded;
@@ -349,9 +349,9 @@ pub struct App {
     /// The store's own app id, checked for updates like any other app. `None` in the
     /// demo, whose fictional GitHub does not have it.
     store_app: Option<AppId>,
-    /// This copy is part of the system's image (Crumpet OS): the system's updates
-    /// bring its newer versions, and it never looks for one of its own.
-    in_the_image: bool,
+    /// What brings this copy's newer versions, where that is not Crumpet Market itself
+    /// (Crumpet OS's updates, a package manager): it then never looks for one of its own.
+    kept_by: Option<updates::KeptBy>,
     /// Library apps waiting their turn after "Update all".
     update_queue: Mutex<std::collections::VecDeque<String>>,
     /// The category being browsed in full: its title as the code has it, and its apps

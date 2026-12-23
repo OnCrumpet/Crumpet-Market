@@ -1441,8 +1441,9 @@ export global Store {
     in property <bool> ask-where;
     // A newer release of the store itself that has a file for this device, "" when none.
     in property <string> store-update;
-    // This copy is part of the system (Crumpet OS), whose updates bring its own.
-    in property <bool> store-in-system;
+    // What brings this copy's newer versions: 0 Crumpet Market itself, 1 the system it
+    // is part of (Crumpet OS), 2 the system's package manager, 3 Scoop.
+    in property <int> store-kept-by;
     // Whether "Find apps already on this computer" applies: it looks for AppImages,
     // which only Linux has.
     in property <bool> can-find-apps;

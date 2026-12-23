@@ -3583,5 +3583,7 @@
  "Downloading": "جارٍ التنزيل",
  "Unpacking": "جارٍ فك الحزم",
  "Adding the packages you installed": "جارٍ إضافة الحزم التي ثبّتها",
- "Getting it ready for the next start": "جارٍ التجهيز للتشغيل التالي"
+ "Getting it ready for the next start": "جارٍ التجهيز للتشغيل التالي",
+ "Crumpet Market was installed by this system's package manager, which also updates it.": "ثبّت مدير الحزم في هذا النظام Crumpet Market، وهو يحدّثه أيضًا.",
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "ثُبّت Crumpet Market باستخدام Scoop، وهو يحدّثه أيضًا: scoop update crumpet-market"
 }

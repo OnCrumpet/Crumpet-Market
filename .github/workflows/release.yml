@@ -148,6 +148,12 @@ jobs:
             if [ -f "target/${{ matrix.target }}/release/crumpet-fetch-signin" ]; then
               cp "target/${{ matrix.target }}/release/crumpet-fetch-signin" "$name/"
             fi
+            # What a Linux package puts in the system's menus (packaging/aur reads it here).
+            if [ "${{ runner.os }}" = Linux ]; then
+              mkdir "$name/share"
+              cp packaging/linux/io.github.oncrumpet.market.desktop packaging/linux/io.github.oncrumpet.market.metainfo.xml "$name/share/"
+              cp packaging/crumpet-market.png "$name/share/io.github.oncrumpet.market.png"
+            fi
             tar -czf "$name.tar.gz" "$name"
           fi
           rm -rf "$name"
@@ -301,6 +307,17 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: sha256sum crumpet-market-* > SHA256SUMS
+      # For winget, Scoop and the AUR (docs/PACKAGES.md): kept with this run, not published.
+      # A pre-release goes to none of them.
+      - name: Files for the package managers
+        if: "!contains(env.VERSION, '-')"
+        run: python3 scripts/packages.py "$VERSION" packages --sums dist/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: "!contains(env.VERSION, '-')"
+        with:
+          name: packages
+          path: packages
+          include-hidden-files: true
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: dist/crumpet-market-*

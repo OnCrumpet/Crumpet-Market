@@ -3448,5 +3448,7 @@
  "Downloading": "Загрузка",
  "Unpacking": "Распаковка",
  "Adding the packages you installed": "Добавление установленных вами пакетов",
- "Getting it ready for the next start": "Подготовка к следующему запуску"
+ "Getting it ready for the next start": "Подготовка к следующему запуску",
+ "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market установлен менеджером пакетов этой системы, он же его и обновляет.",
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market установлен через Scoop, он же его и обновляет: scoop update crumpet-market"
 }

@@ -3358,5 +3358,7 @@
  "Downloading": "正在下载",
  "Unpacking": "正在解包",
  "Adding the packages you installed": "正在添加你安装的软件包",
- "Getting it ready for the next start": "正在为下次启动做准备"
+ "Getting it ready for the next start": "正在为下次启动做准备",
+ "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market 由此系统的软件包管理器安装，也由它更新。",
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market 通过 Scoop 安装，也由它更新：scoop update crumpet-market"
 }

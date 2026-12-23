@@ -229,7 +229,7 @@ impl App {
         // Offered only on the real device, where what it needs was looked for.
         let possible = self.real_device && self.platform.read().unwrap().could_run_windows();
         store.set_windows_possible(possible);
-        store.set_store_in_system(self.in_the_image);
+        store.set_store_kept_by(crate::updates::KeptBy::number(self.kept_by));
         // Finding apps already here looks for AppImages, which only Linux has.
         store.set_can_find_apps(self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux);
         // A second kernel to start from, offered on Arch where there is one: never

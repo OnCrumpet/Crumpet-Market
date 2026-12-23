@@ -1,0 +1,35 @@
+# Maintainer: AndrewGBest <https://github.com/AndrewGBest>
+# Crumpet Market as its own release workflow built it. The program and its sign-in window
+# stand together in a folder of their own, because the one looks for the other beside it.
+pkgname=crumpet-market-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='An app store that only shows what runs on your device'
+arch=('x86_64' 'aarch64')
+url='https://github.com/OnCrumpet/Crumpet-Market'
+license=('GPL-3.0-only')
+# (gcc-libs, not the libgcc and libstdc++ it is made of now: Arch Linux ARM has it under
+# either arrangement.)
+depends=('alsa-lib' 'fontconfig' 'freetype2' 'gcc-libs' 'glibc' 'hicolor-icon-theme' 'libxkbcommon' 'libxkbcommon-x11' 'systemd-libs')
+optdepends=('webkit2gtk-4.1: the window for signing in to Steam and GOG'
+            'flatpak: apps from Flathub'
+            'base-devel: building packages from the AUR'
+            'umu-launcher: running Windows programs through Proton')
+provides=('crumpet-market')
+conflicts=('crumpet-market')
+options=('!debug' '!strip')
+source_x86_64=("$url/releases/download/v$pkgver/crumpet-market-v$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("$url/releases/download/v$pkgver/crumpet-market-v$pkgver-aarch64-unknown-linux-gnu.tar.gz")
+sha256sums_x86_64=('@SHA256:x86_64-unknown-linux-gnu.tar.gz@')
+sha256sums_aarch64=('@SHA256:aarch64-unknown-linux-gnu.tar.gz@')
+
+package() {
+  cd "crumpet-market-v$pkgver-$CARCH-unknown-linux-gnu"
+  install -Dm755 -t "$pkgdir/usr/lib/crumpet-market" crumpet-market crumpet-fetch-signin
+  install -d "$pkgdir/usr/bin"
+  ln -s ../lib/crumpet-market/crumpet-market "$pkgdir/usr/bin/crumpet-market"
+  install -Dm644 -t "$pkgdir/usr/share/applications" share/io.github.oncrumpet.market.desktop
+  install -Dm644 -t "$pkgdir/usr/share/metainfo" share/io.github.oncrumpet.market.metainfo.xml
+  install -Dm644 -t "$pkgdir/usr/share/icons/hicolor/512x512/apps" share/io.github.oncrumpet.market.png
+  install -Dm644 -t "$pkgdir/usr/share/doc/crumpet-market" README.md THIRD-PARTY-NOTICES.md
+}
