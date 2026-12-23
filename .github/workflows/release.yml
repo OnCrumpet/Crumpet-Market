@@ -61,8 +61,8 @@ jobs:
           # nothing built from anywhere else, and a release cannot be taken back.
           case "$GITHUB_REF" in refs/heads/main|refs/tags/v*) ;; *) echo "::error::a release is made from main or a v tag, not $GITHUB_REF"; exit 1;; esac
           [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || { echo "::error::not a version: $VERSION"; exit 1; }
-          # A release is built on a version of Crumpet Fetch that will not change under it.
-          if grep -E '^crumpet-fetch[a-z-]* *=.*(branch|path) *=' Cargo.toml; then echo "::error::Cargo.toml names a branch or a folder of Crumpet Fetch. Name a tag."; exit 1; fi
+          # A release is built on versions of Crumpet Fetch and Crumpet Kit that will not change under it.
+          if grep -E '^crumpet-(fetch[a-z-]*|kit) *=.*(branch|path) *=' Cargo.toml; then echo "::error::Cargo.toml names a branch or a folder of Crumpet Fetch or Crumpet Kit. Name a tag."; exit 1; fi
           grep -qx "version = \"${VERSION#v}\"" Cargo.toml || { echo "::error::Cargo.toml does not say ${VERSION#v}. Change it and commit first."; exit 1; }
 
   build:

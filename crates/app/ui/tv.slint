@@ -2,6 +2,7 @@
 // and Back (Escape). One thing has focus at a time and it is always obvious which.
 // Every size is a multiple of `u` so the layout looks the same on a 540dp Android TV
 // surface and a 1080p or 4K desktop window.
+import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } from "types.slint";
 import { Whole, AppIcon, Busy, EmptyingLine, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SummaryLines, Waiting } from "widgets.slint";
@@ -2955,11 +2956,11 @@ export component TvShell inherits Rectangle {
             // A quiet sound for each press of the remote, unless the keys are typing.
             if (!search.has-focus) {
                 if (event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.LeftArrow || event.text == Key.RightArrow) {
-                    Store.play(0);
+                    Sounds.play(0);
                 } else if (event.text == Key.Return || event.text == " ") {
-                    Store.play(1);
+                    Sounds.play(1);
                 } else if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
-                    Store.play(2);
+                    Sounds.play(2);
                 }
             }
             if (Store.show-welcome && Store.gate == 0) {
@@ -9081,6 +9082,10 @@ export component TvShell inherits Rectangle {
         // The corner last of all, so that it is drawn over the page: drawn first,
         // only its bar showed from under the rows of apps.
         if root.corner-here : InstallCorner {
+            name: Store.corner-name;
+            status: Store.corner-status;
+            progress: Store.corner-progress;
+            failed: Store.corner-failed;
             u: root.u * 0.9;
             x: parent.width - self.width - margin;
             y: parent.height - self.height - root.bottom;

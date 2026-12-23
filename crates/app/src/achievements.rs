@@ -75,13 +75,13 @@ impl App {
         if self.gog.read().unwrap().is_none() {
             return;
         }
-        let generation = self.gog_generation.load(Ordering::SeqCst);
+        let generation = self.gog_play.keys.sign_in();
         let locale = gog_locale(crate::i18n::language());
         let id = id.to_string();
         self.job(
             move |app| -> crumpet_fetch::Result<Option<Vec<Achievement>>> {
-                let Some(client) = app.gog_client_of(game)? else { return Ok(None) };
-                let (access, user) = app.gog_game_access(&client, generation)?;
+                let Some(client) = app.gog_play.client_of(app, game)? else { return Ok(None) };
+                let (access, user) = app.gog_play.game_access(app, &client, generation)?;
                 let http = app.catalog().http();
                 match crumpet_fetch::achievements::gog(http.as_ref(), &access, &client.id, &user, locale) {
                     // A language GOG does not take: in English, then.
@@ -94,9 +94,7 @@ impl App {
             },
             move |app, ui, found| {
                 let store = ui.global::<Store>();
-                if app.gog_generation.load(Ordering::SeqCst) != generation
-                    || !store.get_app().id.as_str().eq_ignore_ascii_case(&id)
-                {
+                if app.gog_play.keys.sign_in() != generation || !store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
                     return;
                 }
                 match found {
@@ -113,51 +111,6 @@ impl App {
                 }
             },
         );
-    }
-
-    /// A GOG game's own client (`None` for a game GOG lists no build for Windows of,
-    /// which is where GOG names it): learnt once a session, from what its cloud saves
-    /// noted where they did, else from GOG. One look at a time at a game, with its
-    /// saves': both unpack the same file.
-    fn gog_client_of(&self, game: u64) -> crumpet_fetch::Result<Option<crumpet_fetch_install::gog_saves::Client>> {
-        if let Some(known) = self.gog_clients.lock().unwrap().get(&game).cloned() {
-            return Ok(known);
-        }
-        let lock = self.saves_locks.lock().unwrap().entry(game).or_default().clone();
-        let _one_at_a_time = lock.lock().unwrap_or_else(|e| e.into_inner());
-        let folder = self.dirs.cache.join("gog-saves");
-        let noted: Option<crumpet_fetch_install::gog_saves::Setup> =
-            std::fs::read_to_string(folder.join(format!("{game}.json")))
-                .ok()
-                .and_then(|text| serde_json::from_str(&text).ok());
-        let client = match noted {
-            Some(setup) => setup.client,
-            None => crumpet_fetch_install::gog_saves::client_of(self.catalog().http().as_ref(), &folder, game)?,
-        };
-        self.gog_clients.lock().unwrap().insert(game, client.clone());
-        Ok(client)
-    }
-
-    /// A key for one GOG game, and the account's number: kept for most of the hour
-    /// GOG's keys last, for the sign-in it was had with, so that opening game after
-    /// game does not ask GOG each time.
-    fn gog_game_access(
-        &self,
-        client: &crumpet_fetch_install::gog_saves::Client,
-        generation: u64,
-    ) -> crumpet_fetch::Result<(String, String)> {
-        const FOR: std::time::Duration = std::time::Duration::from_secs(45 * 60);
-        if let Some((access, user, had, of)) = self.gog_game_keys.lock().unwrap().get(&client.id) {
-            if *of == generation && had.elapsed() < FOR {
-                return Ok((access.clone(), user.clone()));
-            }
-        }
-        let cloud = self.gog_saves_key(client)?;
-        self.gog_game_keys.lock().unwrap().insert(
-            client.id.clone(),
-            (cloud.access.clone(), cloud.user.clone(), std::time::Instant::now(), generation),
-        );
-        Ok((cloud.access, cloud.user))
     }
 
     /// The achievements on the page: how many are earned, each that can be shown, and

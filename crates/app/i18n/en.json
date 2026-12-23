@@ -9,8 +9,6 @@
   "A folder chooser opens before each file is fetched. Backing out of it cancels the download.",
   "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings.",
   "A plugin's file or address",
-  "A protection",
-  "A risk",
   "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose.",
   "A short title",
   "A synced folder's full path (empty to stop)",
@@ -25,7 +23,6 @@
   "About {}",
   "Accept and ask Steam",
   "Accepted for installs, each with where to read it.",
-  "Access",
   "Accounts",
   "Achievements",
   "Activity",
@@ -135,7 +132,6 @@
   "Clear",
   "Clear cached catalog data",
   "Clear finished",
-  "Clear search",
   "Clear search history",
   "Clear the PIN",
   "Clear what has finished",
@@ -223,7 +219,6 @@
   "Download",
   "Download anyway",
   "Download anyway: {}",
-  "Download check",
   "Download hands the torrent to whichever program this device opens magnet links with. Crumpet Market cannot say how far that program has got.",
   "Download size",
   "Download {}",
@@ -306,7 +301,6 @@
   "Highest price",
   "Home",
   "How Windows apps run",
-  "How it is built",
   "How it was found: {}",
   "How its project keeps house",
   "How loud the video is",
@@ -526,7 +520,6 @@
   "Paused  ·  {}%",
   "Paused. Resume carries on from where it stopped.",
   "Performance figures",
-  "Permissions it asks for",
   "Phone",
   "Phone app",
   "Pick letters, then choose search",
@@ -564,7 +557,6 @@
   "Proton version",
   "Proton version for Windows apps",
   "Prowlarr or Jackett",
-  "Publisher",
   "QR code to scan with the Steam app",
   "QR code to scan with your phone's camera",
   "Queued",
@@ -579,7 +571,6 @@
   "Read Steam's terms",
   "Read it there",
   "Read more",
-  "Read more of what it is",
   "Read the full review",
   "Read the full review {}",
   "Read the rest",
@@ -623,7 +614,6 @@
   "Resume",
   "Resume downloading {}",
   "Review",
-  "Review process",
   "Review {0} of {1}",
   "Review {0}: {1}",
   "Review {} was translated on this device. Show it as it was written",
@@ -652,7 +642,6 @@
   "Scanned. Approve it in the Steam app.",
   "Search",
   "Search again for {}",
-  "Search apps",
   "Search for an app by name, or paste a project link.",
   "Search for apps and games",
   "Search for the other listing",
@@ -962,11 +951,9 @@
   "Windows settings",
   "Wishlists",
   "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.",
-  "Working",
   "Works on",
   "Works on handhelds",
   "Works on phones",
-  "Worth knowing",
   "Write a review",
   "Write it on your phone",
   "Write what you think of it",
@@ -1150,10 +1137,6 @@
    "{n} pictures"
   ],
   [
-   "{n} protection",
-   "{n} protections"
-  ],
-  [
    "{n} rating",
    "{n} ratings"
   ],
@@ -1168,10 +1151,6 @@
   [
    "{n} review",
    "{n} reviews"
-  ],
-  [
-   "{n} risk",
-   "{n} risks"
   ],
   [
    "{n} saved file brought from GOG's cloud.",
@@ -1192,14 +1171,6 @@
   [
    "{n} thing about it",
    "All {n} things about it"
-  ],
-  [
-   "{n} thing worth knowing",
-   "{n} things worth knowing"
-  ],
-  [
-   "{n} to know",
-   "{n} to know"
   ],
   [
    "{n} update",
@@ -2258,7 +2229,6 @@
   "Network",
   "New and trending on Steam",
   "New and updated on Flathub",
-  "New line",
   "New on F-Droid",
   "New on Flathub",
   "New on GOG",
@@ -3291,12 +3261,9 @@
   "battlenet-proton",
   "couldn't reach {} ({}).",
   "critical",
-  "delete",
   "dnf repositories",
-  "done",
   "downloading it",
   "downloads",
-  "enter",
   "entry.json is not the one that was signed",
   "entry.json names a file outside its repository, or without a checksum",
   "high",
@@ -3340,11 +3307,8 @@
   "reviews on {}",
   "rpm-ostree said: {}",
   "sandboxed",
-  "search",
   "sharing it",
-  "shift",
   "since last played",
-  "space",
   "stars on {}",
   "the App Store",
   "the Microsoft Store",

@@ -244,7 +244,7 @@ fn sound(
     let mut decoder = symphonia_codec_aac::AacDecoder::try_new(&settings, &AudioDecoderOptions::default())
         .or_else(|refused| {
             // "High efficiency" AAC is refused whole; the plain sound under it plays.
-            let plain = crate::sound::plain_aac(config).ok_or(refused)?;
+            let plain = plain_aac(config).ok_or(refused)?;
             let mut settings = AudioCodecParameters::new();
             settings.for_codec(CODEC_ID_AAC).with_extra_data(plain.into_boxed_slice());
             symphonia_codec_aac::AacDecoder::try_new(&settings, &AudioDecoderOptions::default())
@@ -592,10 +592,50 @@ impl App {
     }
 }
 
+/// The settings of an AAC sound with its extras left off: only the plain sound under
+/// "high efficiency" AAC (which adds the high notes, and sometimes stereo, on top).
+/// The decoder refuses the extras outright; the plain sound alone is a little duller
+/// and is far better than silence. `None` when the settings are of another kind.
+fn plain_aac(config: &[u8]) -> Option<Vec<u8>> {
+    let bits = u16::from_be_bytes([*config.first()?, *config.get(1)?]);
+    let kind = bits >> 11;
+    let rate = (bits >> 7) & 0xf;
+    let channels = (bits >> 3) & 0xf;
+    // 2 is plain AAC (extras may be named after it), 5 and 29 name the extras first.
+    // A rate written out in full, or channels described at length, are left alone.
+    if !matches!(kind, 2 | 5 | 29) || rate == 15 || channels == 0 {
+        return None;
+    }
+    let plain = (2u16 << 11) | (rate << 7) | (channels << 3);
+    Some(plain.to_be_bytes().to_vec())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crumpet_fetch::{Error, Result};
+
+    #[test]
+    fn high_efficiency_aac_is_played_as_the_plain_sound_under_it() {
+        use symphonia_core::codecs::audio::well_known::CODEC_ID_AAC;
+        use symphonia_core::codecs::audio::{AudioCodecParameters, AudioDecoderOptions};
+        let takes = |config: &[u8]| {
+            let mut settings = AudioCodecParameters::new();
+            settings.for_codec(CODEC_ID_AAC).with_extra_data(config.to_vec().into_boxed_slice());
+            symphonia_codec_aac::AacDecoder::try_new(&settings, &AudioDecoderOptions::default()).is_ok()
+        };
+        // Kind 5 (the high notes added), 24 kHz underneath, stereo, 48 kHz with them.
+        let high_efficiency = [0x2b, 0x11, 0x88, 0x00];
+        assert!(!takes(&high_efficiency), "the decoder took it whole: this way round is no longer needed");
+        let plain = plain_aac(&high_efficiency).expect("its plain settings");
+        assert_eq!(plain, [0x13, 0x10], "plain AAC, 24 kHz, stereo");
+        assert!(takes(&plain));
+        // Plain AAC stays as it is; other kinds and too little are left alone.
+        assert_eq!(plain_aac(&[0x12, 0x10]), Some(vec![0x12, 0x10]));
+        assert_eq!(plain_aac(&[0xb0, 0x00]), None);
+        assert_eq!(plain_aac(&[0x12]), None);
+        assert_eq!(plain_aac(&[]), None);
+    }
 
     /// A server whose every piece takes a while to arrive, and which notes when each
     /// was asked for.

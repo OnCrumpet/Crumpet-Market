@@ -1,5 +1,6 @@
 // An app as lists show it (a tile, a row), and the banners that sit above lists.
 
+import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice } from "types.slint";
 import { Whole, AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
@@ -380,7 +381,7 @@ export component OnePick inherits Rectangle {
         TouchArea {
             mouse-cursor: pointer;
             clicked => {
-                Store.play(1);
+                Sounds.play(1);
                 Store.open(app.id);
             }
         }
@@ -490,7 +491,7 @@ export component Picks inherits Rectangle {
         over := TouchArea {
             mouse-cursor: pointer;
             clicked => {
-                Store.play(1);
+                Sounds.play(1);
                 Store.open(app.id);
             }
         }
@@ -702,7 +703,7 @@ component SaleTile inherits Rectangle {
         ta := TouchArea {
             mouse-cursor: pointer;
             clicked => {
-                Store.play(1);
+                Sounds.play(1);
                 Store.open(app.id);
             }
         }
@@ -1266,7 +1267,7 @@ export component NewVersionBanner inherits Rectangle {
         ta := TouchArea {
             mouse-cursor: pointer;
             clicked => {
-                Store.play(1);
+                Sounds.play(1);
                 Store.open(app.id);
             }
         }
@@ -1499,7 +1500,7 @@ export component AppTile inherits Rectangle {
         ta := TouchArea {
             mouse-cursor: pointer;
             clicked => {
-                Store.play(1);
+                Sounds.play(1);
                 root.clicked();
             }
         }
@@ -1643,7 +1644,7 @@ export component ResultRow inherits Rectangle {
         ta := TouchArea {
             mouse-cursor: pointer;
             clicked => {
-                Store.play(1);
+                Sounds.play(1);
                 root.clicked();
             }
         }

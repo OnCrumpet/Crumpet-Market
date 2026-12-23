@@ -84,22 +84,7 @@ pub(crate) enum AfterPlainHttp {
 impl App {
     /// What stands between the person and something for adults, right now.
     pub(crate) fn gate_for_adult(&self) -> crumpet_fetch::parental::Gate {
-        let settings = self.state().settings;
-        // Asked to show adult things as they are: that was the question, answered.
-        if settings.adult_uncovered && !settings.family_mode {
-            return crumpet_fetch::parental::Gate::Open;
-        }
-        let policy = crumpet_fetch::parental::Policy {
-            family_mode: settings.family_mode,
-            adult_on_home: settings.adult_on_home,
-            up_to_age: settings.family_age,
-        };
-        crumpet_fetch::parental::to_open_adult(
-            policy,
-            !settings.pin_hash.is_empty(),
-            settings.adult_confirmed,
-            self.adult_unlocked.load(Ordering::SeqCst),
-        )
+        self.state().settings.family().to_open_adult(self.adult_unlocked.load(Ordering::SeqCst))
     }
 
     /// Installing and removing ask for the PIN where the person chose that. Entering
@@ -516,32 +501,14 @@ impl App {
         let store = ui.global::<Store>();
         match store.get_gate() {
             2 => {
-                // After three wrong in a row, a wait before the next is taken, longer
-                // each time: four digits can otherwise be tried one after another.
-                let waiting = self.pin_misses.lock().unwrap().1.and_then(|until| {
-                    until.checked_duration_since(std::time::Instant::now()).filter(|left| !left.is_zero())
-                });
-                if let Some(left) = waiting {
-                    let seconds = left.as_secs() + 1;
+                // After three wrong in a row, a wait before the next is taken.
+                let now = std::time::Instant::now();
+                if let Some(seconds) = self.pin_misses.lock().unwrap().wait(now) {
                     store.set_gate_error(l(format!("Too many wrong tries. Try again in {seconds} seconds.")));
                     return;
                 }
-                let settings = self.state().settings;
-                let right =
-                    parental::valid_pin(entry) && parental::hash_pin(&settings.pin_salt, entry) == settings.pin_hash;
-                {
-                    let mut misses = self.pin_misses.lock().unwrap();
-                    *misses = match right {
-                        true => (0, None),
-                        false => {
-                            let count = misses.0 + 1;
-                            // 30 seconds after the third, doubling, at most an hour.
-                            let wait = (count >= 3)
-                                .then(|| std::time::Duration::from_secs((30u64 << (count - 3).min(7)).min(3600)));
-                            (count, wait.map(|wait| std::time::Instant::now() + wait))
-                        }
-                    };
-                }
+                let right = self.state().settings.family().is_the_pin(entry);
+                self.pin_misses.lock().unwrap().entered(right, now);
                 if right {
                     // Given to open adult content, it holds for the rest of this
                     // sitting; given for anything else, it covers that one thing.
@@ -566,11 +533,10 @@ impl App {
             4 => {
                 let first = self.new_pin.lock().unwrap().take();
                 if first.as_deref() == Some(entry) && parental::valid_pin(entry) {
-                    let salt = parental::new_salt();
-                    let hash = parental::hash_pin(&salt, entry);
                     self.update_state(ui, |state| {
-                        state.settings.pin_salt = salt;
-                        state.settings.pin_hash = hash;
+                        let mut family = state.settings.family();
+                        family.set_pin(entry);
+                        state.settings.set_family(family);
                     });
                     *self.pending.lock().unwrap() = None;
                     self.close_gate(ui);

@@ -26,6 +26,12 @@ crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.
 crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.5" }
 crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.5" }
 crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", tag = "v0.10.5" }
+# What Crumpet Market and Crumpet Games have in common, from its own repository at a tag,
+# and worked on beside this one in the same way:
+#
+#     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
+#     crumpet-kit = { path = "../Crumpet-Kit" }
+crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", tag = "v0.1.0" }
 
 # The same few extra checks for every crate. `cargo clippy -- -D warnings` in CI makes
 # them errors.

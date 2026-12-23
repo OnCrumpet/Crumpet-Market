@@ -469,7 +469,7 @@ impl App {
                         app.playing.lock().unwrap().insert(timed_id.clone());
                         // What a GOG game records goes to GOG through Comet, started
                         // first so that the game finds it at once.
-                        me.galaxy_for(&timed_id, &program);
+                        app.gog_play.comet_for(app, &timed_id, &program);
                     }
                     if app.times_play {
                         // Timed, minute by minute: how long it was played is the
@@ -481,11 +481,10 @@ impl App {
                         // A GOG game's time is told to GOG, as Galaxy does: written
                         // down as it goes, here rather than on the interface's
                         // thread, and told when it ends.
-                        let mut session = me.gog_session_for(&timed_id);
-                        let never_ran = session.clone();
+                        let mut playing = app.gog_play.starting(app, &timed_id, crate::state::now_unix());
                         let played = move |seconds: u64, ended: bool| {
-                            if let Some(session) = session.as_mut() {
-                                me.gog_played_more(session, seconds, ended);
+                            if let Some(playing) = playing.as_mut() {
+                                me.gog_played_more(playing, seconds, ended);
                             }
                             let (app, id) = (me.clone(), timed_id.clone());
                             let _ = slint::invoke_from_event_loop(move || {
@@ -495,7 +494,7 @@ impl App {
                                     }
                                     if ended {
                                         app.playing.lock().unwrap().remove(&id);
-                                        app.galaxy_done(&id);
+                                        app.gog_play.comet_done(&id);
                                         // Only sent: nothing here is replaced, in case
                                         // the game is in truth still writing.
                                         app.cloud_saves(
@@ -509,13 +508,9 @@ impl App {
                         };
                         match install::launch_timed(&program, Box::new(played)) {
                             Ok(true) => {}
-                            Ok(false) => {
-                                app.galaxy_done(&gone_at_once);
-                                app.gog_session_over(never_ran.as_ref());
-                            }
+                            Ok(false) => app.gog_play.comet_done(&gone_at_once),
                             Err(e) => {
-                                app.galaxy_done(&gone_at_once);
-                                app.gog_session_over(never_ran.as_ref());
+                                app.gog_play.comet_done(&gone_at_once);
                                 return Err(e);
                             }
                         }
@@ -902,7 +897,7 @@ impl App {
             }
             known.insert(key.clone(), Default::default());
         }
-        let generation = self.gog_generation.load(Ordering::SeqCst);
+        let generation = self.gog_play.keys.sign_in();
         self.job(
             move |app| {
                 let access = app.gog_working_key(std::time::Duration::from_secs(45 * 60), false)?;
@@ -911,7 +906,7 @@ impl App {
             move |app, ui, seconds: crumpet_fetch::Result<Option<u64>>| {
                 // Signed out, or in as someone else, meanwhile: not theirs to show,
                 // and not "asked" for whoever is signed in now.
-                if app.gog_generation.load(Ordering::SeqCst) != generation {
+                if app.gog_play.keys.sign_in() != generation {
                     app.store_played.lock().unwrap().remove(&key);
                     return;
                 }
@@ -2009,17 +2004,18 @@ impl App {
         // Whose wishlist it is: what was seen on it is kept apart from anyone else's.
         // And signed out, or in as someone else, by the time it is named: not theirs.
         let (whose, generation) = match kind {
-            SourceKind::Steam => {
-                (self.steam.read().unwrap().as_ref().map(|account| account.steamid.clone()), &self.steam_generation)
-            }
+            SourceKind::Steam => (
+                self.steam.read().unwrap().as_ref().map(|account| account.steamid.clone()),
+                self.steam_generation.load(Ordering::SeqCst),
+            ),
             SourceKind::Gog => {
-                (self.gog.read().unwrap().as_ref().map(|account| account.user.clone()), &self.gog_generation)
+                (self.gog.read().unwrap().as_ref().map(|account| account.user.clone()), self.gog_play.keys.sign_in())
             }
             _ => return,
         };
         let Some(whose) = whose else { return };
         let list = format!("{}:{whose}", kind.prefix());
-        let generation = (kind, generation.load(Ordering::SeqCst));
+        let generation = (kind, generation);
         let favourites = state.favourites.clone();
         let installed: Vec<String> = state.library.iter().map(|app| app.id.to_lowercase()).collect();
         let seen = self.dirs.config.join("wishlists-seen.json");
@@ -2050,7 +2046,7 @@ impl App {
             move |app, ui, found: crumpet_fetch_accounts::wishlist::Found| {
                 let now = match generation.0 {
                     SourceKind::Steam => app.steam_generation.load(Ordering::SeqCst),
-                    _ => app.gog_generation.load(Ordering::SeqCst),
+                    _ => app.gog_play.keys.sign_in(),
                 };
                 if now != generation.1 {
                     return;
@@ -2116,7 +2112,7 @@ impl App {
             }
             *asked = Some(std::time::Instant::now());
         }
-        let generation = self.gog_generation.load(Ordering::SeqCst);
+        let generation = self.gog_play.keys.sign_in();
         self.job(
             |app| {
                 let access = app.gog_working_key(std::time::Duration::from_secs(45 * 60), false)?;
@@ -2124,7 +2120,7 @@ impl App {
             },
             move |app, _ui, wished: crumpet_fetch::Result<Vec<u64>>| {
                 // Signed out, or in as someone else, meanwhile: not theirs.
-                if app.gog_generation.load(Ordering::SeqCst) != generation {
+                if app.gog_play.keys.sign_in() != generation {
                     return;
                 }
                 match wished {
