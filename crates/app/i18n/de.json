@@ -3399,6 +3399,11 @@
  "Keep the TV on until this finishes.": "Lass den Fernseher an, bis das fertig ist.",
  "Keep the device on until this finishes.": "Lass das Gerät an, bis das fertig ist.",
  "Keep the handheld on until this finishes.": "Lass den Handheld an, bis das fertig ist.",
+ "Step {} of {}: {}": "Schritt {} von {}: {}",
+ "Downloading": "Wird heruntergeladen",
+ "Unpacking": "Wird entpackt",
+ "Adding the packages you installed": "Deine installierten Pakete werden hinzugefügt",
+ "Getting it ready for the next start": "Wird für den nächsten Start vorbereitet",
  "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market wurde von der Paketverwaltung dieses Systems installiert, die es auch aktualisiert.",
  "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market wurde mit Scoop installiert, das es auch aktualisiert: scoop update crumpet-market"
 }

@@ -3354,6 +3354,11 @@
  "Keep the TV on until this finishes.": "完了するまでテレビの電源を切らないでください。",
  "Keep the device on until this finishes.": "完了するまでデバイスの電源を切らないでください。",
  "Keep the handheld on until this finishes.": "完了するまで携帯ゲーム機の電源を切らないでください。",
+ "Step {} of {}: {}": "ステップ {} / {}: {}",
+ "Downloading": "ダウンロード中",
+ "Unpacking": "展開中",
+ "Adding the packages you installed": "インストール済みのパッケージを追加中",
+ "Getting it ready for the next start": "次回の起動に向けて準備中",
  "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market はこのシステムのパッケージマネージャーでインストールされ、アップデートもそこから行われます。",
  "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market は Scoop でインストールされ、アップデートも Scoop で行います：scoop update crumpet-market"
 }

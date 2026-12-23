@@ -4,8 +4,10 @@ use crate::gate::Guarded;
 use crate::state::now_unix;
 use crate::text::{counted, l, plural};
 use crate::{i18n, App, AppWindow, Fact, Store, SystemUpdate};
+use crumpet_fetch_install::os::Tell;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 /// What an updater is doing, from a line it printed, in a few words for the screen:
 /// "Updating through Flatpak…", or the name of the app or package it is on.
@@ -26,6 +28,20 @@ pub(crate) fn system_step(line: &str) -> Option<String> {
     ["upgrading", "installing", "reinstalling"]
         .contains(&verb.to_ascii_lowercase().as_str())
         .then(|| name.split_whitespace().next().unwrap_or(name).to_string())
+}
+
+/// Where a new image of the system is, in the person's language: "Step 1 of 4:
+/// Downloading  ·  325 MB  ·  20.0 MB/s".
+fn image_step(step: &crumpet_fetch_install::os::Step) -> String {
+    let mut said = i18n::tr("Step {} of {}: {}");
+    for part in [step.number.to_string(), step.of.to_string(), i18n::tr(step.what)] {
+        said = said.replacen("{}", &part, 1);
+    }
+    for part in [step.downloaded(), step.pace()].into_iter().flatten() {
+        said.push_str("  ·  ");
+        said.push_str(&part);
+    }
+    said
 }
 
 /// Which of the system's waiting updates to install.
@@ -333,6 +349,7 @@ impl App {
                 if installing {
                     let store = ui.global::<Store>();
                     store.set_system_progress(0.0);
+                    store.set_system_by_steps(false);
                     store.set_system_step(l("Started earlier and still going"));
                     app.watch_system(ui);
                 }
@@ -501,10 +518,10 @@ impl App {
         // run's last line, "pkexec failed with exit status 100.", into this one.)
         let store = ui.global::<Store>();
         store.set_system_progress(0.0);
+        store.set_system_by_steps(false);
         store.set_system_step(SharedString::new());
         self.show_system(ui, 4, "");
         let pending = wanted;
-        let waiting = pending.len();
         let (weak, inline) = (self.ui.clone(), self.inline);
         self.job(
             move |app| {
@@ -518,27 +535,46 @@ impl App {
                     _ => l("Updating the system"),
                 };
                 let mut log = UpdateLog::start(&app.dirs, what, kind, title.to_string(), inline, weak.clone());
-                let mut progress = crumpet_fetch_install::os::Progress::new(waiting);
-                let mut shown = (-1, String::new());
-                let mut said = |line: &str| {
-                    log.line(line);
+                let mut progress = crumpet_fetch_install::os::Progress::of(&pending);
+                let mut shown = (-1, String::new(), false);
+                let mut told = |told: Tell| {
                     // How far it has got and what it is on, sent to the screen when
                     // either changes.
-                    let percent = (progress.line(line) * 100.0) as i32;
-                    // What it is on: a name where one can be read, else what it
-                    // just said, so that something is seen to be happening.
-                    let said: String = line.trim().chars().take(70).collect();
-                    let step = system_step(line)
-                        .or_else(|| (said.chars().filter(|c| c.is_alphabetic()).count() > 3).then_some(said))
-                        .unwrap_or_else(|| shown.1.clone());
-                    if (percent, &step) == (shown.0, &shown.1) {
+                    let (share, step, by_steps) = match told {
+                        Tell::Step(step) => (progress.step(step), image_step(step), true),
+                        Tell::Line(line) => {
+                            log.line(line);
+                            let share = progress.line(line);
+                            let begins = line.starts_with("Updating through "); // (not shown)
+                            if shown.2 && !begins {
+                                // (The steps say it better than what is printed between them.)
+                                (share, shown.1.clone(), true)
+                            } else {
+                                // What it is on: a name where one can be read, else what it
+                                // just said, so that something is seen to be happening.
+                                let said: String = line.trim().chars().take(70).collect();
+                                let step = system_step(line)
+                                    .or_else(|| {
+                                        (said.chars().filter(|c| c.is_alphabetic()).count() > 3).then_some(said)
+                                    })
+                                    .map_or_else(|| shown.1.clone(), |step| i18n::tr(&step));
+                                (share, step, false)
+                            }
+                        }
+                    };
+                    let now = ((share * 100.0) as i32, step, by_steps);
+                    if now == shown {
                         return;
                     }
-                    shown = (percent, step.clone());
+                    shown = now.clone();
                     let set = move |ui: AppWindow| {
+                        let (percent, step, by_steps) = now;
                         let store = ui.global::<Store>();
                         store.set_system_progress(percent as f32 / 100.0);
-                        store.set_system_step(l(step.as_str()));
+                        store.set_system_step(step.into());
+                        store.set_system_by_steps(by_steps);
+                        // The same in the Activity list, whatever page is open.
+                        crate::activity::tick_system(&ui);
                     };
                     if inline {
                         if let Some(ui) = weak.upgrade() {
@@ -558,8 +594,8 @@ impl App {
                 // worth knowing ("on battery") is said and it goes ahead.
                 let ready = crumpet_fetch_install::os::preflight(app.host.as_ref(), &app.system, &pending, true);
                 let result = ready.and_then(|notes| {
-                    notes.iter().for_each(|note| said(&i18n::tr(note)));
-                    crumpet_fetch_install::os::update_waiting(app.host.as_ref(), &app.system, &pending, &mut said)
+                    notes.iter().for_each(|note| told(Tell::Line(&i18n::tr(note))));
+                    crumpet_fetch_install::os::update_telling(app.host.as_ref(), &app.system, &pending, &mut told)
                 });
                 log.end(&result);
                 (
@@ -637,6 +673,7 @@ impl App {
         let Some(repair) = wanted.filter(|_| !matches!(store.get_system_state(), 1 | 4)) else { return };
         self.repairing.store(true, std::sync::atomic::Ordering::SeqCst);
         store.set_system_progress(0.0);
+        store.set_system_by_steps(false);
         store.set_system_step(l("Repairing…"));
         self.show_system(ui, 4, "");
         let (weak, inline) = (self.ui.clone(), self.inline);
@@ -720,6 +757,7 @@ impl App {
         }
         let before = store.get_system_rollback().to_string();
         store.set_system_progress(0.0);
+        store.set_system_by_steps(false);
         store.set_system_step(l("Going back to the previous system…"));
         self.show_system(ui, 4, "");
         let (weak, inline) = (self.ui.clone(), self.inline);
@@ -828,16 +866,25 @@ pub(crate) fn without_secrets(line: &str) -> String {
 /// for the person to open or send to someone, and its last few thousand lines on
 /// screen while the update is still going (`Store.system-log`).
 pub(crate) struct UpdateLog {
-    lines: Vec<String>,
+    /// (Shared with what shows a line held back, see `line`.)
+    lines: Arc<Mutex<Vec<String>>>,
     file: Option<std::fs::File>,
     path: std::path::PathBuf,
     shown: std::time::Instant,
+    /// A showing is on its way that will have every line up to then.
+    coming: Arc<AtomicBool>,
+    /// The run has ended: what is on screen is no longer this log's to change.
+    over: Arc<AtomicBool>,
     inline: bool,
     ui: slint::Weak<AppWindow>,
 }
 
 /// How many of the last lines are shown. The file has them all.
 const SHOWN_LINES: usize = 2000;
+
+fn last_of(lines: &[String]) -> String {
+    lines[lines.len().saturating_sub(SHOWN_LINES)..].join("\n")
+}
 
 impl UpdateLog {
     /// Begin a log, in a new file named for the moment and for what it is (`kind`:
@@ -883,7 +930,16 @@ impl UpdateLog {
             let head = format!("{what}. {day} {time} UTC. Crumpet Market {version}"); // (not shown)
             let _ = writeln!(file, "{head}"); // (not shown)
         }
-        let log = UpdateLog { lines: Vec::new(), file, path, shown: std::time::Instant::now(), inline, ui };
+        let log = UpdateLog {
+            lines: Arc::default(),
+            file,
+            path,
+            shown: std::time::Instant::now(),
+            coming: Arc::default(),
+            over: Arc::default(),
+            inline,
+            ui,
+        };
         log.begin(title);
         log.show(String::from(" "));
         log
@@ -899,21 +955,41 @@ impl UpdateLog {
             let _ = writeln!(file, "{text}");
             let _ = file.flush();
         }
-        self.lines.push(text.to_string());
-        // The last few thousand are what is shown and copied: the file has them all.
-        if self.lines.len() > 2 * SHOWN_LINES {
-            self.lines.drain(..SHOWN_LINES);
+        {
+            let mut lines = self.lines.lock().unwrap();
+            lines.push(text.to_string());
+            // The last few thousand are what is shown and copied: the file has them all.
+            if lines.len() > 2 * SHOWN_LINES {
+                lines.drain(..SHOWN_LINES);
+            }
         }
         // The page follows along, a couple of times a second at most.
-        if self.inline || self.shown.elapsed() >= std::time::Duration::from_millis(400) {
+        const PACE: std::time::Duration = std::time::Duration::from_millis(400);
+        if self.inline || self.shown.elapsed() >= PACE {
             self.shown = std::time::Instant::now();
             self.show(self.tail());
+        } else if !self.coming.swap(true, Ordering::SeqCst) {
+            // Too soon after the last: shown in a moment, whether or not another line
+            // comes. (It waited for the next one, and rpm-ostree says nothing for as long
+            // as it downloads: the log stood empty for minutes.)
+            let (lines, coming, over) = (self.lines.clone(), self.coming.clone(), self.over.clone());
+            let ui = self.ui.clone();
+            let _ = slint::invoke_from_event_loop(move || {
+                slint::Timer::single_shot(PACE, move || {
+                    coming.store(false, Ordering::SeqCst);
+                    if let (false, Some(ui)) = (over.load(Ordering::SeqCst), ui.upgrade()) {
+                        let text = last_of(&lines.lock().unwrap());
+                        ui.global::<Store>().set_system_log(text.into());
+                    }
+                });
+            });
         }
     }
 
     /// How it ended, as the file's last line.
     pub(crate) fn end(&mut self, result: &crumpet_fetch::Result<()>) {
         use std::io::Write;
+        self.over.store(true, Ordering::SeqCst);
         if let Some(file) = self.file.as_mut() {
             let _ = match result {
                 Ok(()) => writeln!(file, "[finished]"),    // (not shown)
@@ -924,8 +1000,7 @@ impl UpdateLog {
 
     /// The end of it: where a failure explains itself.
     pub(crate) fn tail(&self) -> String {
-        let from = self.lines.len().saturating_sub(SHOWN_LINES);
-        self.lines[from..].join("\n")
+        last_of(&self.lines.lock().unwrap())
     }
 
     /// What it is, on screen, and nothing said yet of how it went.
