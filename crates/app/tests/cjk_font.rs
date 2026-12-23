@@ -13,10 +13,11 @@ fn the_cjk_font_has_every_character_the_cjk_translations_use() {
         let charmap = font.charmap();
         // The translations, and the countries' own names ("日本"), shown in any language.
         let countries: String = crumpet_fetch::region::countries().iter().map(|(_, name)| name.as_str()).collect();
-        let files = ["i18n/zh.json", "i18n/ja.json", "i18n/ko.json", "the countries"];
+        let files = ["i18n/zh.json", "i18n/ja.json", "i18n/ko.json", "the shared words", "the countries"];
         for language in files {
             let text = match language {
                 "the countries" => countries.clone(),
+                "the shared words" => ["zh", "ja", "ko"].map(crumpet_kit::i18n::shared_words).concat(),
                 file => std::fs::read_to_string(here.join(file)).unwrap(),
             };
             let missing: String = text

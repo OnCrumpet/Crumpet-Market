@@ -32,7 +32,8 @@ If it can be seen or pressed, also look at it in the real app:
   `.slint` file (`@tr`) or passed through `l(...)` in Rust needs
   `python3 scripts/i18n.py` and then a translation in each `crates/app/i18n/<lang>.json`.
   A one-word Rust text must also be listed in `PUT_TOGETHER` in the script. A literal
-  that is not for people gets a `(not shown)` comment on its line.
+  that is not for people gets a `(not shown)` comment on its line. The words of the
+  shared buttons and fields are Crumpet Kit's, translated in its `i18n/`.
 - **`scripts/i18n.py` stops reading a Rust file at the first `#[cfg(test)]`.** Keep
   `#[cfg(test)] mod tests;` at the bottom of a file.
 - **A new field in `Dirs` (in Crumpet Fetch) or `Options`** must be added to every literal: the tests'

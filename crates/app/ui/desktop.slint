@@ -4,7 +4,7 @@
 import { Theme } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
-import { ActivityStrip, OnePick, AppTile, ResultRow, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { CardLook, ActivityStrip, OnePick, AppTile, ResultRow, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
@@ -76,7 +76,10 @@ component CardGrid inherits Rectangle {
     property <length> tile-w: (self.width - (cols - 1) * gap) / cols;
     // Room for where it comes from, the name, two lines of what it is, and the row
     // of figures: a third line was nearly always empty.
-    property <length> tile-h: 180px;
+    // (Games: as tall as their art is in its own shape, a store's capsule being about
+    // 1.76 times as wide as it is high, and the words under it.)
+    property <bool> art: apps.length > 0 && CardLook.wide(apps[0]);
+    property <length> tile-h: root.art ? max(180px, (root.tile-w - 16px) / 1.76 + 72px) : 180px;
     // How many lines of tiles to show at most; 0 for all of them. A page of many
     // sections shows the start of each, and the section's own page the whole of it.
     in property <int> max-rows: 0;
@@ -303,6 +306,10 @@ export component DesktopShell inherits Rectangle {
                     }
                     // Or an install that failed while its page was not open, until it is.
                     if Store.activity-running == 0 && Store.corner-failed && !(Store.details-open && Store.app.id == Store.corner-id) : InstallCorner {
+                        name: Store.corner-name;
+                        status: Store.corner-status;
+                        progress: Store.corner-progress;
+                        failed: true;
                         width: parent.width;
                         clicked => { Store.open(Store.corner-id); }
                     }
@@ -449,7 +456,7 @@ export component DesktopShell inherits Rectangle {
                                     // A store said to stop asking for a while, and until when.
                                     if Store.category == "" && section.look == 13 : VerticalLayout {
                                         padding-bottom: 28px;
-                                        LimitBanner { title: section.title; note: section.note; signin: section.marked; }
+                                        LimitBanner { title: section.title; note: section.note; signin: section.marked; sign-in => { Store.github-signin(); } }
                                     }
                                     // What is taking room on this device.
                                     if Store.category == "" && section.look == 9 : VerticalLayout {

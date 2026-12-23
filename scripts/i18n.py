@@ -14,30 +14,22 @@ It is gathered into crates/app/i18n/en.json. Each other language is a file besid
 it, English text to translated text (a list of forms for text that counts things).
 From those, crates/app/i18n/po/<language>/LC_MESSAGES/crumpet-market.po is written for Slint (Slint looks for the package's own name),
 which builds the translations into the program.
+
+How text is found and checked is Crumpet Kit's `scripts/words.py`. So are the words of
+the buttons and fields it shares: those are translated there and not here.
 """
 import glob, json, os, re, sys
 
 from crates import folder
 
+sys.path.insert(0, os.path.join(folder("crumpet-kit"), "scripts"))
+import words
+
 # Crumpet Fetch's crates, whose words the store shows: finding, accounts, installing.
 FETCH = ("crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-I18N = os.path.join(ROOT, "crates/app/i18n")
-# Code: (its own name, gettext's rule for which form goes with a number, forms).
-LANGUAGES = {
-    "es": ("Español", "nplurals=2; plural=(n != 1);", 2),
-    "fr": ("Français", "nplurals=2; plural=(n > 1);", 2),
-    "de": ("Deutsch", "nplurals=2; plural=(n != 1);", 2),
-    "pt": ("Português (Brasil)", "nplurals=2; plural=(n > 1);", 2),
-    "it": ("Italiano", "nplurals=2; plural=(n != 1);", 2),
-    "ru": ("Русский", "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);", 3),
-    "zh": ("简体中文", "nplurals=1; plural=0;", 1),
-    "ja": ("日本語", "nplurals=1; plural=0;", 1),
-    "ko": ("한국어", "nplurals=1; plural=0;", 1),
-    "hi": ("हिन्दी", "nplurals=2; plural=(n != 1);", 2),
-    "ar": ("العربية", "nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);", 6),
-}
+APP = os.path.join(ROOT, "crates/app")
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
     "Makers' websites",
@@ -85,8 +77,6 @@ PUT_TOGETHER = [
     # Texts the gathering below passes over: a one-letter word, a semicolon, a line
     # that starts like a command, one word in the core.
     "C library", "Interface", "of recent versions", "Show it in your downloads folder; unpack and run it from there",
-    # The on-screen keyboard's wide keys.
-    "space", "delete", "search", "shift", "enter", "done", "New line",
     # An achievement earned before its store noted when.
     "Earned",
     # Kinds of what comes with a GOG game.
@@ -99,105 +89,38 @@ COUNTED = [
     ("{n} app", "{n} apps"), ("{n} update", "{n} updates"),
     ("{n} day ago", "{n} days ago"), ("{n} week ago", "{n} weeks ago"), ("{n} month ago", "{n} months ago"), ("{n} year ago", "{n} years ago"),
 ]
-COUNTED_CALL = re.compile(r'\b(?:counted|trn|trn_shown)\(\s*(?:[^"()]*?,\s*)?"((?:[^"\\]|\\.)*)",\s*"((?:[^"\\]|\\.)*)"', re.S)
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
-NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "osk.rs", "sound.rs", "i18n.rs"}
-LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
+NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
 
-def unescape(text):
-    return (text.replace('\\"', '"').replace("\\n", "\n").replace("\\'", "'").replace("\\\\", "\\"))
-
-
-def slint_strings():
-    """(context, text, plural or None) for every @tr in the interface."""
-    found = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "crates/app/ui/*.slint"))):
-        component = ""
-        for line in open(path, encoding="utf-8"):
-            declared = re.match(r"\s*(?:export\s+)?(?:component|global)\s+([A-Za-z0-9_-]+)", line)
-            if declared and not line.startswith((" ", "\t")):
-                component = declared.group(1)
-            if line.strip().startswith("//"):
-                continue
-            for at in re.finditer(r"@tr\(", line):
-                rest = line[at.end():]
-                first = LITERAL.match(rest)
-                if not first:
-                    raise SystemExit(f"{path}: @tr without a text: {line.strip()[:80]}")
-                context, text, after = component, first.group(1), rest[first.end():]
-                arrow = re.match(r"\s*=>\s*", after)
-                if arrow:
-                    second = LITERAL.match(after[arrow.end():])
-                    context, text, after = text, second.group(1), after[arrow.end() + second.end():]
-                bar = re.match(r"\s*\|\s*", after)
-                plural = LITERAL.match(after[bar.end():]).group(1) if bar else None
-                found.append((unescape(context), unescape(text), unescape(plural) if plural else None))
-    return found
-
-
-def gap(text):
-    """Rust's "{name}" and "{:?}" are all one kind of gap to a translator: "{}"."""
-    text = text.replace("{{", "\x00").replace("}}", "\x01")
-    text = re.sub(r"\{[^{}]*\}", "{}", text)
-    return text.replace("\x00", "{").replace("\x01", "}")
+def inside(crate):
+    """Every Rust file of a crate, wherever Cargo has it."""
+    return glob.glob(os.path.join(folder(crate), "src/**/*.rs"), recursive=True)
 
 
 def rust_strings():
-    """Text the Rust code puts on screen: literals of two words or more outside tests."""
-    found = []
+    """Text the engine and the store put on screen from Rust."""
+    app = os.path.join(APP, "src")
     paths = []
     for crate in FETCH:
-        paths += sorted(glob.glob(os.path.join(folder(crate), "src/**/*.rs"), recursive=True))
-    app = os.path.join(ROOT, "crates/app/src")
+        paths += sorted(inside(crate))
     paths += sorted(os.path.join(app, name) for name in os.listdir(app) if name.endswith(".rs") and name not in NOT_SHOWN)
-    for path in paths:
-        # recipe.rs speaks to whoever writes a recipe, at a terminal; categories/map.rs
-        # holds other stores' names for kinds of app, and handheld.rs makers' names for
-        # their machines: compared and never shown.
-        if path.endswith(("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"))):
-            continue
-        source = open(path, encoding="utf-8").read()
-        tests = source.find("#[cfg(test)]")
-        source = source[:tests] if tests > 0 else source
-        # A literal may run over several lines with a trailing backslash.
-        source = re.sub(r"\\\n\s*", "", source)
-        own = os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs"))
-        for line in source.split("\n"):
-            stripped = line.strip()
-            if stripped.startswith(("//", "#[", "eprintln!", "println!", "debug_assert", "assert")) or ".expect(" in line:
-                continue
-            # Names of folders and marks in files, which nobody is shown.
-            if "(not shown)" in line:
-                continue
-            for literal in LITERAL.finditer(line):
-                text = unescape(literal.group(1))
-                # Two words, or a word beside something filled in ("{} ratings").
-                words = re.search(r"[A-Za-z]{2,}[ ’'][A-Za-z]{2,}|\{[^{}]*\} ?[A-Za-z]{3,}|[A-Za-z]{3,} ?\{[^{}]*\}", text)
-                one_word = own and re.fullmatch(r"[A-Z][a-z]{2,}(…|\.)?", text)
-                # Commands, file contents and the like are not for people to read.
-                code = "\n" in text or re.search(r"[;=$<>|\\]|--|\./|^[a-z-]+ [a-z-]+ ", text)
-                if not (words or one_word) or code or text.startswith(("http", "/", "bilby ", "crumpet-market: ")):
-                    continue
-                found.append(gap(text))
-    return found
+    # recipe.rs speaks to whoever writes a recipe, at a terminal; categories/map.rs
+    # holds other stores' names for kinds of app, and handheld.rs makers' names for
+    # their machines: compared and never shown.
+    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    return words.rust_strings(
+        [path for path in paths if not path.endswith(passed_over)],
+        one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs")),
+    )
 
 
 def rust_counted():
-    """(singular, plural) for every count the Rust code names both forms of."""
-    found = []
-    # The store's own, and the engine's and its sign-in window's, wherever Cargo has them.
-    paths = glob.glob(os.path.join(ROOT, "crates/app/src/**/*.rs"), recursive=True)
+    """Every count the store, the engine and its sign-in window name both forms of."""
+    paths = glob.glob(os.path.join(APP, "src/**/*.rs"), recursive=True)
     for crate in FETCH + ("crumpet-fetch-signin",):
-        paths += glob.glob(os.path.join(folder(crate), "src/**/*.rs"), recursive=True)
-    for path in sorted(paths):
-        if path.endswith(("demo.rs", "i18n.rs", "tests.rs")):
-            continue
-        source = open(path, encoding="utf-8").read()
-        tests = source.find("#[cfg(test)]")
-        source = source[:tests] if tests > 0 else source
-        found += [(unescape(one), unescape(many)) for one, many in COUNTED_CALL.findall(source)]
-    return found
+        paths += inside(crate)
+    return words.rust_counted(sorted(path for path in paths if not path.endswith(("demo.rs", "i18n.rs", "tests.rs"))))
 
 
 def data_strings():
@@ -225,80 +148,13 @@ def data_strings():
     return found
 
 
-def gaps_of(text):
-    """How many things are filled in. "{}" and "{0}" are the same gap written two ways."""
-    names = re.findall(r"\{([^{}]*)\}", text)
-    return (len([n for n in names if n != "n"]), "n" in names)
-
-
-def po_text(text):
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
-
-
-def po_for(code, translations, interface):
-    name, rule, forms = LANGUAGES[code]
-    out = ['msgid ""', 'msgstr ""', f'"Language: {code}\\n"', '"Content-Type: text/plain; charset=UTF-8\\n"', f'"Plural-Forms: {rule}\\n"', ""]
-    for context, text, plural in interface:
-        translated = translations.get(text)
-        if plural:
-            if not (isinstance(translated, list) and len(translated) == forms):
-                continue
-            out += [f"msgctxt {po_text(context)}", f"msgid {po_text(text)}", f"msgid_plural {po_text(plural)}"]
-            out += [f"msgstr[{n}] {po_text(form)}" for n, form in enumerate(translated)]
-        else:
-            if not (isinstance(translated, str) and translated):
-                continue
-            out += [f"msgctxt {po_text(context)}", f"msgid {po_text(text)}", f"msgstr {po_text(translated)}"]
-        out.append("")
-    return "\n".join(out)
-
-
-def main():
-    check = "--check" in sys.argv
-    interface = sorted(set(slint_strings()), key=lambda entry: (entry[1], entry[0]))
-    plurals = sorted({(text, plural) for _, text, plural in interface if plural} | set(COUNTED) | set(rust_counted()))
-    counted = {text for text, _ in plurals}
-    ui = sorted({text for _, text, plural in interface if not plural})
-    # A count is translated as one, in each form, not as a message as well.
-    forms = {gap(form) for pair in plurals for form in pair}
-    messages = sorted(m for m in set(rust_strings()) | set(data_strings()) | set(PUT_TOGETHER) if m not in forms)
-    english = {"interface": ui, "counted": [list(pair) for pair in plurals], "messages": [m for m in messages if m not in counted]}
-    wanted = {os.path.join(I18N, "en.json"): json.dumps(english, ensure_ascii=False, indent=1) + "\n"}
-    every = set(ui) | set(english["messages"]) | counted
-    problems = []
-    for code in LANGUAGES:
-        path = os.path.join(I18N, code + ".json")
-        translations = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
-        for text, translated in sorted(translations.items()):
-            for form in translated if isinstance(translated, list) else [translated]:
-                if gaps_of(text) != gaps_of(form):
-                    problems.append(f"{code}: the gaps differ: {text!r} -> {form!r}")
-            if isinstance(translated, list) != (text in counted) or (text in counted and len(translated) != LANGUAGES[code][2]):
-                problems.append(f"{code}: {text!r} needs {LANGUAGES[code][2] if text in counted else 'one'} form(s)")
-        missing = sorted(every - set(translations))
-        stale = sorted(set(translations) - every)
-        if missing or stale:
-            problems.append(f"{code}: {len(missing)} not translated, {len(stale)} no longer used")
-        if not os.path.exists(path):
-            wanted[path] = "{}\n"
-        wanted[os.path.join(I18N, "po", code, "LC_MESSAGES", "crumpet-market.po")] = po_for(code, translations, interface)
-    changed = []
-    for path, text in wanted.items():
-        if not os.path.exists(path) or open(path, encoding="utf-8").read() != text:
-            changed.append(os.path.relpath(path, ROOT))
-            if not check:
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                open(path, "w", encoding="utf-8").write(text)
-    print(f"{len(ui)} interface texts, {len(plurals)} counted, {len(english['messages'])} messages")
-    for problem in problems:
-        print(problem)
-    if check and changed:
-        problems.append("out of date, run scripts/i18n.py: " + ", ".join(changed))
-    # Every problem fails the check, not only files out of date: a translation with
-    # a gap missing shows the person a broken sentence.
-    if check and problems:
-        raise SystemExit(problems[-1] if len(problems) == 1 else f"{len(problems)} problems, listed above")
-
-
 if __name__ == "__main__":
-    main()
+    words.gather(
+        ROOT,
+        os.path.join(APP, "i18n"),
+        slint=sorted(glob.glob(os.path.join(APP, "ui/*.slint"))),
+        messages=rust_strings() + data_strings() + PUT_TOGETHER,
+        counted=COUNTED + rust_counted(),
+        package="crumpet-market",
+        uses=words.shared(),
+    )

@@ -349,3 +349,27 @@ fn a_tv_steps_through_family_modes_ages() {
     }
     assert_eq!(s.saved().settings.family_age, None);
 }
+
+/// Family mode and the PIN are one choice for the device, not one for each Crumpet app:
+/// what another app changes is gone by here at once, and a change made here does not
+/// undo it.
+#[test]
+fn family_mode_and_the_pin_are_shared_with_other_crumpet_apps() {
+    use crumpet_fetch::parental::Family;
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let file = s.dirs.config.join("demo-family.json");
+    assert!(!file.exists(), "nothing chosen yet");
+    // Another app sets a PIN and Family mode while this one is open.
+    let mut theirs = Family { family_mode: true, ..Family::default() };
+    theirs.set_pin("2580");
+    theirs.save_beside(&file, &mut Family::default()).unwrap();
+    s.app.look_at_library(&s.ui);
+    assert!(s.store().get_family_mode() && s.store().get_has_pin());
+    s.store().invoke_set_family_mode(false);
+    assert_eq!(s.store().get_gate(), 2, "its PIN is this app's too");
+    s.store().invoke_gate_pin("2580".into());
+    assert!(!s.store().get_family_mode());
+    // Which the other app finds, with the PIN still set.
+    assert!(theirs.take_in(&file, &mut theirs.clone()));
+    assert!(!theirs.family_mode && theirs.is_the_pin("2580"));
+}

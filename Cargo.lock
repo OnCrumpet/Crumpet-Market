@@ -1627,6 +1627,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "crumpet-kit"
+version = "0.1.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.1.0#c7511b3bf4ea951feadc3c5087b7f046c60f6732"
+dependencies = [
+ "gilrs",
+ "rodio",
+ "serde_json",
+ "slint",
+ "slint-build",
+]
+
+[[package]]
 name = "crumpet-market"
 version = "0.10.4"
 dependencies = [
@@ -1634,8 +1646,8 @@ dependencies = [
  "crumpet-fetch-accounts",
  "crumpet-fetch-install",
  "crumpet-fetch-signin",
+ "crumpet-kit",
  "fxtranslate",
- "gilrs",
  "i-slint-backend-testing",
  "i-slint-core",
  "image",

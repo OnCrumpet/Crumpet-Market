@@ -178,9 +178,10 @@ and says how to point Cargo at a copy beside this one to work on both).
 crates/app      crumpet-market, the window
   ui/types.slint                `Store`: everything the layouts show and can ask for
   ui/desktop.slint, mobile.slint, tv.slint    the three layouts
-  ui/widgets.slint, lists.slint, details.slint, library.slint, settings.slint,
+  ui/lists.slint, details.slint, library.slint, settings.slint,
   ui/settings-page.slint, overlays.slint      what the desktop and phone layouts share
-  ui/theme.slint                colours, sizes of text and corners
+  ui/theme.slint, widgets.slint names of what comes from Crumpet Kit (its own repository,
+                                shared with Crumpet Games): colours, buttons, fields, marks
   src/lib.rs                    `App`, the controller, and what it holds while running
   src/wiring.rs                 connects each callback of `Store` to a method of `App`
   src/state.rs                  the store's own settings (store/settings.json), with
@@ -191,8 +192,9 @@ crates/app      crumpet-market, the window
                                 what `App` does, one file per part of the store
   src/provenance.rs             was an update of the store built by its own workflow?
   src/translate.rs, translating.rs    translating a review on the device
-  src/video.rs, hls.rs, sound.rs, gamepad.rs, tray.rs, keyboard.rs, osk.rs
-                                trailers, sounds, a controller, the tray, the TV's keyboard
+  src/video.rs, hls.rs, tray.rs, keyboard.rs
+                                trailers, the tray, the TV's keyboard (its keys, the sounds and
+                                the controller are Crumpet Kit's)
   src/android.rs                what only Android can do, through its Java side (android/)
   i18n/                         the translations (see CONTRIBUTING.md)
   tests/                        the interface tests (ui/), and parity.rs: every layout

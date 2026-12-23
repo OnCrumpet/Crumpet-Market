@@ -5,103 +5,24 @@ use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
+use crumpet_fetch_accounts::{my_games, window::SignInWindow};
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};
 use std::sync::atomic::Ordering;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
-/// The store's sign-in window while it is open, so it can be closed from here.
-pub(crate) static SIGNIN_WINDOW: Mutex<Option<std::process::Child>> = Mutex::new(None);
-
-/// The program that shows the sign-in window. On Windows and macOS it is this program
-/// run another way; on Linux it is a separate file beside this one, so that the store
-/// itself starts on systems without the web engine the window needs.
-pub(crate) fn signin_command() -> Option<std::process::Command> {
-    let me = std::env::current_exe().ok()?;
-    if cfg!(any(windows, target_os = "macos")) {
-        let mut command = std::process::Command::new(me);
-        command.arg("--signin");
-        return Some(command);
-    }
-    // Only the one beside this program, as every package puts it: one found anywhere
-    // else on the PATH could be anyone's, and it is shown the person's sign-in.
-    let beside = me.parent().map(|dir| dir.join("crumpet-fetch-signin")).filter(|p| p.is_file());
-    beside.map(std::process::Command::new)
-}
+/// A store's sign-in window (Crumpet Fetch opens it, and has it closed again from here).
+static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
 
 /// Close the sign-in window, if one is open.
 pub(crate) fn close_signin_window() {
-    if let Some(mut window) = SIGNIN_WINDOW.lock().unwrap().take() {
-        let _ = window.kill();
-        let _ = window.wait();
-    }
+    SIGNIN_WINDOW.close();
 }
 
 /// Show a store's sign-in page (`steam`, `gog`) in the store's own small window and
 /// wait for it to hand back its answer, or to be closed.
 pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_fetch::Result<Option<String>> {
-    use std::io::Read;
-    use std::process::Stdio;
-    let cannot = || {
-        let needs = if cfg!(target_os = "linux") {
-            " It needs WebKitGTK (the package libwebkit2gtk-4.1) on this system."
-        } else {
-            ""
-        };
-        Error::Unsupported(format!("The sign-in window could not be opened.{needs}"))
-    };
-    // Asking Steam again, unseen (see `refresh_steam_quietly`): never in place of a
-    // window the person is using. That one is left alone, and this waits for another time.
-    let unseen = site == "steam-refresh"; // (not shown)
-                                          // The key's window (see `steam_key`): ends with 5 when Steam did not answer in time.
-    let quiet = unseen || site.starts_with("steam-key-");
-    let mut command = signin_command().ok_or_else(cannot)?;
-    private_folder(data_dir)?;
-    command.arg(site).arg("--data-dir").arg(data_dir).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null());
-    // Looked at, started and noted under one hold of the lock: no other window can
-    // come between, and each knows its own by its number.
-    let (mut said, own) = {
-        let mut open = SIGNIN_WINDOW.lock().unwrap();
-        if unseen && open.is_some() {
-            return Err(Error::Cancelled);
-        }
-        // One sign-in window at a time: starting another closes the first.
-        if let Some(mut first) = open.take() {
-            let _ = first.kill();
-            let _ = first.wait();
-        }
-        let mut window = command.spawn().map_err(|_| cannot())?;
-        let said = window.stdout.take();
-        let own = window.id();
-        *open = Some(window);
-        (said, own)
-    };
-    let mut line = String::new();
-    if let Some(out) = said.as_mut() {
-        let _ = out.read_to_string(&mut line);
-    }
-    // Its own, if it is still the one noted. Gone, or another in its place, means it
-    // was closed from the store: the same as the person closing it. (For one nobody
-    // sees, that is a sign-in being started: not "nobody signed in".)
-    let mine = {
-        let mut open = SIGNIN_WINDOW.lock().unwrap();
-        if open.as_ref().is_some_and(|window| window.id() == own) {
-            open.take()
-        } else {
-            None
-        }
-    };
-    let Some(mut window) = mine else {
-        return if unseen { Err(Error::Cancelled) } else { Ok(None) };
-    };
-    match window.wait()?.code() {
-        Some(0) if !line.trim().is_empty() => Ok(Some(line)),
-        // Closed by the person; or, unseen, Steam said nobody is signed in any more.
-        Some(3) | Some(4) => Ok(None),
-        // Unseen, and no answer in time (no network, Steam away): nothing is known.
-        Some(5) if quiet => Err(Error::Network("Steam did not answer.".into())), // (not shown)
-        _ => Err(cannot()),
-    }
+    SIGNIN_WINDOW.ask(site, data_dir)
 }
 
 /// What the account owns and how long each was played, as one line of the kind a
@@ -285,7 +206,7 @@ impl App {
     /// key to the account, asks GOG for the list, and keeps both: the list in the
     /// settings, the key where sign-ins are kept.
     pub fn gog_signin(self: &Arc<Self>, ui: &AppWindow) {
-        let generation = self.gog_generation.fetch_add(1, Ordering::SeqCst) + 1;
+        let generation = self.gog_play.keys.changed();
         let via_browser = ui.global::<Store>().get_shell() == Shell::Tv;
         ui.global::<Store>().set_gog_state(1);
         // Nothing of an earlier try is left to be taken for this one's answer.
@@ -326,7 +247,7 @@ impl App {
             move |app, ui, result| {
                 // A Crumpet Browser fetched for this is the person's now, in their library.
                 app.record_fetched(ui);
-                if app.gog_generation.load(Ordering::SeqCst) != generation {
+                if app.gog_play.keys.sign_in() != generation {
                     return;
                 }
                 app.gog_signed_in(ui, result);
@@ -339,16 +260,16 @@ impl App {
     /// without the person's sign-in, and kept in the cache: asked once per game.
     pub(crate) fn name_gog_games(self: &Arc<Self>) {
         let Some(owned) = self.gog.read().unwrap().as_ref().map(|account| account.owned.clone()) else { return };
-        let generation = self.gog_generation.load(Ordering::SeqCst);
+        let generation = self.gog_play.keys.sign_in();
         self.job(
             move |app| {
                 let kept = app.dirs.cache.join("gog-owned.json");
-                let still = || app.gog_generation.load(Ordering::SeqCst) == generation;
+                let still = || app.gog_play.keys.sign_in() == generation;
                 crumpet_fetch::gog_titles::of(app.catalog().http().as_ref(), &kept, &owned, &still)
             },
             move |app, ui, titles| {
                 // Signed out, or in as someone else, meanwhile: not theirs to show.
-                if app.gog_generation.load(Ordering::SeqCst) != generation || app.gog.read().unwrap().is_none() {
+                if app.gog_play.keys.sign_in() != generation || app.gog.read().unwrap().is_none() {
                     return;
                 }
                 *app.gog_titles.lock().unwrap() = titles;
@@ -380,8 +301,6 @@ impl App {
                     return self.toast(ui, &format!("Could not sign in to GOG: {e}"), true);
                 }
                 let count = account.owned.len();
-                // A working key had for an earlier sign-in is not this one's.
-                *self.gog_access.lock().unwrap() = None;
                 self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("gog:"));
                 *self.gog.write().unwrap() = Some(account.clone());
                 self.share_gog_library();
@@ -408,7 +327,7 @@ impl App {
     pub fn gog_signin_phone(self: &Arc<Self>, ui: &AppWindow) {
         use crumpet_fetch_accounts::handoff;
         use crumpet_fetch_accounts::sealed;
-        let generation = self.gog_generation.fetch_add(1, Ordering::SeqCst) + 1;
+        let generation = self.gog_play.keys.changed();
         let store = ui.global::<Store>();
         // The page the TV answers with itself says only where to look and that it worked.
         let page = handoff::Page {
@@ -446,7 +365,7 @@ impl App {
                 // is passed over, a few times, and the phone's own waited for.
                 let mut made_up = 0;
                 let code = loop {
-                    if app.gog_generation.load(Ordering::SeqCst) != generation {
+                    if app.gog_play.keys.sign_in() != generation {
                         return Ok(None);
                     }
                     if let Some(sent) = waiting.take() {
@@ -474,7 +393,7 @@ impl App {
                 gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
             },
             move |app, ui, result| {
-                if app.gog_generation.load(Ordering::SeqCst) != generation {
+                if app.gog_play.keys.sign_in() != generation {
                     return;
                 }
                 app.gog_signed_in(ui, result);
@@ -496,6 +415,9 @@ impl App {
     /// one is lent to the install. Whoever calls takes it back when the install is
     /// over (`gog_account::take_back`).
     pub(crate) fn lend_gog_key(&self) -> crumpet_fetch::Result<()> {
+        if self.gog.read().unwrap().is_none() {
+            return Err(crumpet_fetch_install::said::sign_in_to_gog());
+        }
         // An install may go on for most of the hour a key is good for: it gets one
         // that is new, or nearly.
         let access = self.gog_working_key(std::time::Duration::from_secs(5 * 60), true)?;
@@ -504,46 +426,22 @@ impl App {
     }
 
     /// GOG's working key for the account, good for an hour: the one had no longer
-    /// ago than `no_older_than`, or else the lasting key is swapped for a new pair,
-    /// and the new lasting one kept in place of the old.
-    ///
-    /// One at a time: GOG gives a new lasting key with every swap and retires the
-    /// old, so two swaps at once with the same key would leave the person signed
-    /// out. And nothing is kept where the person has signed out meanwhile.
+    /// ago than `no_older_than`, or else a new one (see `GogPlay::working`).
     pub(crate) fn gog_working_key(
         &self,
         no_older_than: std::time::Duration,
         for_an_install: bool,
     ) -> crumpet_fetch::Result<String> {
-        use crumpet_fetch_accounts::{gog_account, secrets};
-        let _one_at_a_time = self.gog_renewing.lock().unwrap_or_else(|e| e.into_inner());
-        let generation = self.gog_generation.load(Ordering::SeqCst);
-        if let Some((access, had)) = self.gog_access.lock().unwrap().as_ref() {
-            if had.elapsed() < no_older_than {
-                return Ok(access.clone());
-            }
+        let working = self.gog_play.working(self, no_older_than)?;
+        // Where the lasting key that came with it could not be kept, the person is in
+        // truth signed out: the install they asked for goes ahead with the working key
+        // in hand, and they are told, not left to find out.
+        if let Some(e) = working.not_kept.filter(|_| for_an_install) {
+            crumpet_fetch_install::install::journal::note(format!(
+                "Your GOG sign-in could not be kept ({e}). This install goes on; sign in to GOG again in Settings before the next."
+            ));
         }
-        let signed_out = crumpet_fetch_install::said::sign_in_to_gog;
-        let lasting = self.keeper.take(secrets::GOG).ok_or_else(signed_out)?;
-        let keys = gog_account::renew(self.catalog().http().as_ref(), &lasting)?;
-        // Signed out, or in as someone else, while GOG was being asked: these keys
-        // are that earlier sign-in's, and are neither kept nor used.
-        if self.gog_generation.load(Ordering::SeqCst) != generation {
-            return Err(signed_out());
-        }
-        // Kept before anything else is done with it. Where it cannot be kept (the
-        // keyring is locked, or does not answer), the old one no longer works and the
-        // person is in truth signed out: the install they asked for goes ahead with
-        // the working key in hand, and they are told, not left to find out.
-        if let Err(e) = self.keeper.put(secrets::GOG, &keys.lasting) {
-            if for_an_install {
-                crumpet_fetch_install::install::journal::note(format!(
-                    "Your GOG sign-in could not be kept ({e}). This install goes on; sign in to GOG again in Settings before the next."
-                ));
-            }
-        }
-        *self.gog_access.lock().unwrap() = Some((keys.access.clone(), std::time::Instant::now()));
-        Ok(keys.access)
+        Ok(working.access)
     }
 
     /// Ask Crumpet Browser to sign the person in to GOG and hand back the one-time code
@@ -552,7 +450,7 @@ impl App {
     /// fetch it with, an error starting it) is an answer too, not a failed sign-in.
     fn gog_ask_browser(&self, generation: u64) -> ViaBrowser {
         use crumpet_fetch_accounts::gog_account;
-        let going = || self.gog_generation.load(Ordering::SeqCst) == generation;
+        let going = || self.gog_play.keys.sign_in() == generation;
         // Installing is behind the PIN where one is set, and nobody was asked for it here.
         if install::find_tv_browser(&self.dirs).is_none() && self.needs_pin_to_install("") {
             return ViaBrowser::NeedsPin;
@@ -596,7 +494,7 @@ impl App {
 
     /// Stop waiting for a GOG sign-in, closing the sign-in window if it is open.
     pub fn gog_cancel(&self, ui: &AppWindow) {
-        self.gog_generation.fetch_add(1, Ordering::SeqCst);
+        self.gog_play.keys.changed();
         self.forget_gog_hand_back();
         close_signin_window();
         ui.global::<Store>().set_gog_state(0);
@@ -605,18 +503,15 @@ impl App {
 
     /// Forget the GOG account: what it owns, and the sign-in window's own data.
     pub fn gog_signout(&self, ui: &AppWindow) {
-        self.gog_generation.fetch_add(1, Ordering::SeqCst);
+        self.gog_play.keys.changed();
         self.forget_gog_hand_back();
         *self.gog.write().unwrap() = None;
-        // Its working key is let go of, and what GOG said of its playing.
-        *self.gog_access.lock().unwrap() = None;
+        // What GOG said of its playing is let go of.
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("gog:"));
         // What it owned is no longer shown, nor kept.
         self.gog_titles.lock().unwrap().clear();
-        let _ = std::fs::remove_file(self.dirs.cache.join("gog-owned.json"));
-        self.gog_game_keys.lock().unwrap().clear();
-        self.galaxy_signed_out();
-        self.forget_gog_playtime();
+        my_games::forget(&self.dirs.cache, SourceKind::Gog);
+        self.gog_play.signed_out(self);
         let gog = "gog:"; // (not shown)
         crate::achievements::clear_achievements_of(ui, gog);
         // Before the save, which writes down a key the keyring could not be told to
@@ -977,6 +872,8 @@ impl App {
         // What the sign-in learnt of the account's playing goes with it. What the
         // Steam app's own files on this device say is no sign-in's: read again.
         let _ = std::fs::remove_file(self.steam_played_file());
+        // (And the names of what it owns, which Crumpet Games keeps.)
+        my_games::forget(&self.dirs.cache, SourceKind::Steam);
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("steam:"));
         ui.global::<Store>().set_played(self.played_text(ui.global::<Store>().get_app().id.as_str()));
         crate::achievements::clear_achievements_of(ui, "steam:"); // (not shown)
@@ -993,17 +890,4 @@ impl App {
         store.set_signin_state(0);
         store.set_signin_code(SharedString::new());
     }
-}
-
-/// A folder for a sign-in window's data, private to the person: it holds the
-/// store's cookies, which sign in as them, and the files the web engine writes in
-/// it take the folder's word for who may look.
-pub(crate) fn private_folder(folder: &std::path::Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(folder)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o700))?;
-    }
-    Ok(())
 }

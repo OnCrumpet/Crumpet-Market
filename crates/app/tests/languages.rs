@@ -21,6 +21,14 @@ fn read(name: &str) -> serde_json::Value {
     serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
+/// A language's translations: Crumpet Market's own, and Crumpet Kit's of what is shared.
+fn spoken(code: &str) -> serde_json::Value {
+    let mut all: serde_json::Value = serde_json::from_str(crumpet_kit::i18n::shared_words(code)).unwrap();
+    let own = read(code);
+    all.as_object_mut().unwrap().extend(own.as_object().unwrap().clone());
+    all
+}
+
 /// How many things are filled in, and whether a number is.
 fn gaps(text: &str) -> (usize, bool) {
     let names: Vec<&str> =
@@ -45,7 +53,7 @@ fn forms(code: &str) -> usize {
 fn german_says_du_throughout() {
     let formal = ["Sie", "Ihr", "Ihre", "Ihren", "Ihrem", "Ihrer", "Ihres", "Ihnen"];
     let mut found = Vec::new();
-    let german = read("de");
+    let german = spoken("de");
     for (english, said) in german.as_object().unwrap() {
         let forms: Vec<&str> = match said {
             serde_json::Value::Array(forms) => forms.iter().filter_map(|f| f.as_str()).collect(),
@@ -80,7 +88,7 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     assert_eq!(codes, ["es", "fr", "de", "pt", "it", "ru", "zh", "ja", "ko", "hi", "ar"]);
     let mut library = BTreeMap::new();
     for code in &codes {
-        let translated = read(code);
+        let translated = spoken(code);
         let mut same = 0;
         for text in &plain {
             let said = translated[text].as_str().unwrap_or_else(|| panic!("{code}: no translation of {text:?}"));

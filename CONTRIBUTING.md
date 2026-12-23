@@ -105,7 +105,9 @@ rules a change is reviewed against.
 - Anything that can be pressed can also be reached with Tab and pressed with Return.
   Use `Button`, or `Press` (`ui/widgets.slint`) where a bare `TouchArea` would go;
   `cargo test -p crumpet-market --test ui tab_reaches` fails otherwise.
-- The pieces in `ui/widgets.slint` are the way to draw the usual things: `Button`
+- The pieces in `ui/widgets.slint` (written in
+  [Crumpet Kit](https://github.com/OnCrumpet/Crumpet-Kit), which Crumpet Games is built from
+  too) are the way to draw the usual things: `Button`
   (filled only with `primary: true`, for the one thing a page is for),
   `ConfirmButton` for what cannot be undone, `TextField`, `ToggleRow`, `Callout`.
   Sizes of text and corners come from `Theme` (`Theme.text-body`,
@@ -159,6 +161,8 @@ them.
 - Translate sentences one at a time and join them afterwards: a translation is
   found by the whole of the text it was asked for.
 - German speaks to the person as "du", French as "vous".
+- The words of the shared buttons and fields are translated in Crumpet Kit's `i18n/`, not
+  here.
 - Then run `python3 scripts/i18n.py`. It gathers every text, lists the ones that have
   no translation yet, and rewrites the files in `crates/app/i18n/`. Add the missing
   translations to each `<language>.json` and run it again until

@@ -36,7 +36,7 @@ component LibraryItem inherits Rectangle {
             spacing: 12px;
             VerticalLayout {
                 alignment: center;
-                AppIcon { initials: entry.card.initials; tint: entry.card.tint; icon: entry.card.icon; size: 44px; }
+                AppIcon { initials: entry.card.initials; tint: entry.card.tint; icon: entry.card.icon; size: 44px; may-widen: true; }
             }
             VerticalLayout {
                 alignment: center;
@@ -208,7 +208,7 @@ export component SystemCard inherits Rectangle {
         // An update started from this page is seen to be going from this page.
         if Store.system-state == 4 : VerticalLayout {
             spacing: 6px;
-            ProgressBar { value: Store.system-progress; said: Store.system-by-steps ? Store.system-step : ""; }
+            ProgressBar { value: Store.system-progress; accessible-value: Store.system-by-steps ? Store.system-step : round(Store.system-progress * 100) + "%"; }
             Text {
                 text: (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
                 color: Theme.text-dim;
@@ -267,7 +267,7 @@ export component SystemBody inherits Rectangle {
                     if Store.system-state == 1 : Busy { }
                     if Store.system-state == 4 : VerticalLayout {
                         spacing: 6px;
-                        ProgressBar { value: Store.system-progress; said: Store.system-by-steps ? Store.system-step : ""; }
+                        ProgressBar { value: Store.system-progress; accessible-value: Store.system-by-steps ? Store.system-step : round(Store.system-progress * 100) + "%"; }
                         Text {
                             text: (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
                             color: Theme.text-dim;

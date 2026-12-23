@@ -715,7 +715,7 @@ is attached: "Are you using this on a TV?". The answer is remembered.
 Choosing the TV layout is more than appearance: TV builds of apps are preferred, and
 websites open in Crumpet Browser.
 
-A game controller drives Crumpet Market as a remote does (`crates/app/src/gamepad.rs`): its
+A game controller drives Crumpet Market as a remote does (`gamepad.rs` in Crumpet Kit): its
 D-pad and left stick are the arrows, its lower button OK and its right one Back,
 handed to the window as the same key presses. Only while Crumpet Market's window is in front:
 a controller is read wherever the keyboard's attention is, and someone playing a
@@ -804,7 +804,7 @@ the number of characters typed is shown or held by the interface. In the desktop
 layout the same stand-in runs the system's `pkexec` as before. It needs `sudo` and a
 person allowed to use it.
 
-### Languages (`app/src/i18n.rs`, `scripts/i18n.py`)
+### Languages (`i18n.rs` in Crumpet Kit, `app/src/i18n.rs`, `scripts/i18n.py`)
 
 Crumpet Market comes in twelve languages: English, Spanish, French, German, Portuguese
 (Brazil), Italian, Russian, Chinese (Simplified), Japanese, Korean, Hindi and Arabic.
@@ -828,6 +828,10 @@ from `i18n/<language>.json`, one file per language: English text to translated t
 or a list of forms for text that counts things (Russian has three, Arabic six). CI
 runs it with `--check`; a test holds every language to saying everything, with the
 same things filled in.
+
+What Crumpet Market shares with Crumpet Games (the names on its buttons and fields, the
+on-screen keyboard's keys) is translated once, in Crumpet Kit, and put into these `.po`
+files from there.
 
 Names and descriptions of apps are the stores' own. Flathub is asked for them in the
 language in use and gives them where an app's makers published them; everything else
@@ -854,7 +858,6 @@ Here (counted by `#[test]` in the source on 2026-12-10; not run for this count):
 | `app/tests/offline.rs` | 7 | The same window with a network that goes offline or runs out of allowance on demand, then recovers |
 | `app/tests/pictures.rs` | 1 | App pictures: fetched, decoded, shown, cached, harmless when missing |
 | `app/tests/binary.rs` | 7 | The finished program (threads, event loop, renderer) under a virtual display |
-| `app/tests/contrast.rs` | 2 | WCAG contrast of every text and background pairing, in both themes |
 | `app/tests/languages.rs`, `german.rs`, `cjk_font.rs` | 4 | Every language says everything, and the interface follows the one chosen; the font carried has the letters the translations use |
 | App unit tests (`app/src/`) | 66 | Option parsing, the settings and library files, the store's own update and its build record, formatting, translating |
 | `scripts/screen-reader.sh` | | Not part of `cargo test`: on Linux, a screen reader's own interface (AT-SPI) is asked for the app's buttons |

@@ -4,8 +4,9 @@
 //! the button is made to do what it says.
 
 use crate::text::l;
-use crate::{App, AppWindow, Problem, Store};
+use crate::{App, AppWindow, Store};
 use crumpet_fetch::told::{Account, Action, Helper, Told};
+use crumpet_kit::ui::Problem;
 use slint::ComponentHandle;
 use std::sync::Arc;
 
