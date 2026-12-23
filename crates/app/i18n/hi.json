@@ -3398,5 +3398,10 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "यह सिस्टम एक पूरी इमेज के रूप में अपडेट होता है। Crumpet Market नई इमेज डाउनलोड करता है और इस डिवाइस के अगली बार शुरू होने पर वह लागू हो जाती है।",
  "Keep the TV on until this finishes.": "पूरा होने तक TV चालू रखें।",
  "Keep the device on until this finishes.": "पूरा होने तक डिवाइस चालू रखें।",
- "Keep the handheld on until this finishes.": "पूरा होने तक हैंडहेल्ड चालू रखें।"
+ "Keep the handheld on until this finishes.": "पूरा होने तक हैंडहेल्ड चालू रखें।",
+ "Step {} of {}: {}": "चरण {} / {}: {}",
+ "Downloading": "डाउनलोड हो रहा है",
+ "Unpacking": "खोला जा रहा है",
+ "Adding the packages you installed": "आपके इंस्टॉल किए पैकेज जोड़े जा रहे हैं",
+ "Getting it ready for the next start": "अगली शुरुआत के लिए तैयार किया जा रहा है"
 }

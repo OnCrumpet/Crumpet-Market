@@ -3398,5 +3398,10 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Dieses System wird als ein ganzes Abbild aktualisiert. Crumpet Market lädt das neue herunter, und es wird beim nächsten Start dieses Geräts verwendet.",
  "Keep the TV on until this finishes.": "Lass den Fernseher an, bis das fertig ist.",
  "Keep the device on until this finishes.": "Lass das Gerät an, bis das fertig ist.",
- "Keep the handheld on until this finishes.": "Lass den Handheld an, bis das fertig ist."
+ "Keep the handheld on until this finishes.": "Lass den Handheld an, bis das fertig ist.",
+ "Step {} of {}: {}": "Schritt {} von {}: {}",
+ "Downloading": "Wird heruntergeladen",
+ "Unpacking": "Wird entpackt",
+ "Adding the packages you installed": "Deine installierten Pakete werden hinzugefügt",
+ "Getting it ready for the next start": "Wird für den nächsten Start vorbereitet"
 }

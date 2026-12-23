@@ -208,9 +208,9 @@ export component SystemCard inherits Rectangle {
         // An update started from this page is seen to be going from this page.
         if Store.system-state == 4 : VerticalLayout {
             spacing: 6px;
-            ProgressBar { value: Store.system-progress; }
+            ProgressBar { value: Store.system-progress; accessible-value: Store.system-by-steps ? Store.system-step : round(Store.system-progress * 100) + "%"; }
             Text {
-                text: (Store.system-progress <= 0.01 ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
+                text: (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
                 color: Theme.text-dim;
                 font-size: Theme.text-small;
                 overflow: elide;
@@ -267,9 +267,9 @@ export component SystemBody inherits Rectangle {
                     if Store.system-state == 1 : Busy { }
                     if Store.system-state == 4 : VerticalLayout {
                         spacing: 6px;
-                        ProgressBar { value: Store.system-progress; }
+                        ProgressBar { value: Store.system-progress; accessible-value: Store.system-by-steps ? Store.system-step : round(Store.system-progress * 100) + "%"; }
                         Text {
-                            text: (Store.system-progress <= 0.01 ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
+                            text: (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
                             color: Theme.text-dim;
                             font-size: Theme.text-small;
                             overflow: elide;

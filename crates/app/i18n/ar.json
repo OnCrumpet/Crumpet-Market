@@ -3578,5 +3578,10 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "يُحدَّث هذا النظام كصورة واحدة كاملة. ينزّل Crumpet Market الصورة الجديدة، وتُستخدم عند بدء تشغيل هذا الجهاز في المرة القادمة.",
  "Keep the TV on until this finishes.": "أبقِ التلفاز يعمل حتى ينتهي هذا.",
  "Keep the device on until this finishes.": "أبقِ الجهاز يعمل حتى ينتهي هذا.",
- "Keep the handheld on until this finishes.": "أبقِ الجهاز يعمل حتى ينتهي هذا."
+ "Keep the handheld on until this finishes.": "أبقِ الجهاز يعمل حتى ينتهي هذا.",
+ "Step {} of {}: {}": "الخطوة {} من {}: {}",
+ "Downloading": "جارٍ التنزيل",
+ "Unpacking": "جارٍ فك الحزم",
+ "Adding the packages you installed": "جارٍ إضافة الحزم التي ثبّتها",
+ "Getting it ready for the next start": "جارٍ التجهيز للتشغيل التالي"
 }

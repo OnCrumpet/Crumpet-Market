@@ -3398,5 +3398,10 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "Este sistema se actualiza como una sola imagen completa. Crumpet Market descarga la nueva, que entra en uso la próxima vez que se inicie este dispositivo.",
  "Keep the TV on until this finishes.": "Mantén el televisor encendido hasta que termine.",
  "Keep the device on until this finishes.": "Mantén el dispositivo encendido hasta que termine.",
- "Keep the handheld on until this finishes.": "Mantén la consola encendida hasta que termine."
+ "Keep the handheld on until this finishes.": "Mantén la consola encendida hasta que termine.",
+ "Step {} of {}: {}": "Paso {} de {}: {}",
+ "Downloading": "Descargando",
+ "Unpacking": "Desempaquetando",
+ "Adding the packages you installed": "Añadiendo los paquetes que instalaste",
+ "Getting it ready for the next start": "Preparándolo para el próximo inicio"
 }

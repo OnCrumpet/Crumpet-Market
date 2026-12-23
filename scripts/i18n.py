@@ -43,6 +43,9 @@ PUT_TOGETHER = [
     # Under the two figures beside an app's main button, and where a log was saved.
     "reviews on {}", "stars on {}", "votes on {}", "installs a month", "downloads", "recommend it",
     "sharing it", "downloading it", "Saved to {}", "Made for this system",
+    # The steps of a new image of the whole system, two of them in one word (Crumpet
+    # Fetch's `os::image_steps`).
+    "Downloading", "Unpacking",
     # Under the figures in a TV's home preview (see preview.rs).
     "played", "since last played", "installed", "price", "installed size",
     # One of the things that take room, in Settings.

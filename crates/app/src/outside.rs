@@ -97,6 +97,7 @@ impl App {
         }
         self.show_system(ui, 4, "");
         store.set_system_progress(0.0);
+        store.set_system_by_steps(false);
         store.set_system_step(name.as_str().into());
         self.toast(ui, &format!("Updating {name}…"), false);
         let id = id.to_string();

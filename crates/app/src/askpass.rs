@@ -161,17 +161,30 @@ impl crumpet_fetch_install::os::Host for AskingHost {
         self.inner.list(folder)
     }
     fn stream(&self, program: &str, args: &[&str], line: &mut dyn FnMut(&str)) -> crumpet_fetch::Result<i32> {
+        let (program, args) = self.asking(program, args);
+        self.inner.stream(&program, &args, line)
+    }
+    fn stream_image(
+        &self,
+        program: &str,
+        args: &[&str],
+        said: &mut dyn FnMut(crumpet_fetch_install::os::Said),
+    ) -> crumpet_fetch::Result<i32> {
+        let (program, args) = self.asking(program, args);
+        self.inner.stream_image(&program, &args, said)
+    }
+}
+
+impl AskingHost {
+    /// The command to run in place of this one, where it needs the password.
+    fn asking<'a>(&self, program: &'a str, args: &[&'a str]) -> (String, Vec<&'a str>) {
         let elevate = self.elevate.to_string_lossy().into_owned();
         match (program, args.first().copied()) {
-            ("pkexec", _) => self.inner.stream(&elevate, args, line),
+            ("pkexec", _) => (elevate, args.to_vec()),
             // Moving a whole-image system to a new release is asked about by the
             // system even of the person who set it up.
-            ("rpm-ostree", Some("rebase")) => {
-                let mut whole = vec![program];
-                whole.extend_from_slice(args);
-                self.inner.stream(&elevate, &whole, line)
-            }
-            _ => self.inner.stream(program, args, line),
+            ("rpm-ostree", Some("rebase")) => (elevate, [&[program], args].concat()),
+            _ => (program.to_string(), args.to_vec()),
         }
     }
 }

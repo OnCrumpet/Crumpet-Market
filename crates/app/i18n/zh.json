@@ -3353,5 +3353,10 @@
  "This system updates as one whole image. Crumpet Market fetches the new one, and it takes over the next time this device starts.": "此系统以一个完整映像的形式更新。Crumpet Market 会下载新映像，并在此设备下次启动时启用。",
  "Keep the TV on until this finishes.": "完成前请保持电视开启。",
  "Keep the device on until this finishes.": "完成前请保持设备开启。",
- "Keep the handheld on until this finishes.": "完成前请保持掌机开启。"
+ "Keep the handheld on until this finishes.": "完成前请保持掌机开启。",
+ "Step {} of {}: {}": "第 {} 步，共 {} 步：{}",
+ "Downloading": "正在下载",
+ "Unpacking": "正在解包",
+ "Adding the packages you installed": "正在添加你安装的软件包",
+ "Getting it ready for the next start": "正在为下次启动做准备"
 }

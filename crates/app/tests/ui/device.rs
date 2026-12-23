@@ -102,6 +102,48 @@ fn a_failed_system_update_opens_its_log_and_keeps_all_of_it_in_a_file() {
     }
 }
 
+/// A new image of the whole system (Kinoite) comes in steps, with how much has come in
+/// and how fast, and no percentage: how much there is in all is not known. The same on
+/// a desk, a phone and a TV, and in the log.
+#[test]
+fn a_whole_image_update_shows_its_steps_and_no_percentage() {
+    use crumpet_fetch_install::os::Heard;
+    let platform = Platform::preset("linux-x64-fedora").unwrap();
+    let status = r#"{"deployments":[{"booted":true,"version":"45.20261216.0","requested-packages":["vlc"]}]}"#;
+    let available = "AvailableUpdate:\n        Version: 45.20261222.0 (2026-12-22T00:38:34Z)\n           Diff: 78 upgraded, 1 added\n";
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let mut host = crumpet_fetch_install::os::demo_host(&platform)
+            .file("/run/ostree-booted", "")
+            .program("rpm-ostree")
+            .command("rpm-ostree upgrade --check", 0, available)
+            .command("rpm-ostree status --json", 0, status);
+        host.heard = vec![
+            Heard::Download { bytes: 325 << 20, speed: 20 << 20 },
+            Heard::Begins("Staging deployment".to_string()),
+        ];
+        let s = start_on("linux-x64-fedora", shell, seed, Some(Arc::new(host)));
+        s.app.check_system(&s.ui, false);
+        s.app.update_system(&s.ui);
+        let log = s.store().get_system_log();
+        let at = |words: &str| log.find(words).unwrap_or_else(|| panic!("{shell:?}: {words} in {log}"));
+        assert!(at("Updating through rpm-ostree") < at("Step 1 of 4: Downloading, 325 MB, 20.0 MB/s"));
+        assert!(at("Step 1 of 4") < at("Step 4 of 4: Getting it ready for the next start"));
+        // While it goes, as it stands on the system's page.
+        s.store().set_system_state(4);
+        s.store().set_system_progress(0.3);
+        s.store().set_system_by_steps(true);
+        s.store().set_system_step("Step 1 of 4: Downloading  ·  325 MB".into());
+        s.store().set_page(4);
+        assert!(s.has("Step 1 of 4: Downloading  ·  325 MB"), "{shell:?}");
+        assert!(!s.has("30%  ·  Step 1 of 4: Downloading  ·  325 MB"), "{shell:?}");
+        // An app after it is counted again.
+        s.store().set_system_by_steps(false);
+        s.store().set_system_step("harbor".into());
+        assert!(s.has("30%  ·  harbor"), "{shell:?}");
+    }
+}
+
 /// Firmware has logs of its own, named for it, and a run's old logs go: ten of each
 /// kind are kept.
 #[test]
