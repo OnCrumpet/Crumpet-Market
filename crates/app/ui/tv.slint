@@ -3022,7 +3022,8 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
-            if (Store.system-log-open && Store.gate == 0) {
+            // (The system's password, when it is asked for meanwhile, comes first.)
+            if (Store.system-log-open && Store.gate == 0 && !Store.password-ask) {
                 // The update's log fills the screen: Up and Down read through it, Back
                 // closes it.
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
@@ -3037,7 +3038,7 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
-            if (root.code-away && Store.gate == 0) {
+            if (root.code-away && Store.gate == 0 && !Store.password-ask) {
                 // GitHub's code fills the screen: Back stops the sign-in. (Not OK: it
                 // is easily pressed by a hand reaching for a phone.)
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
@@ -9504,7 +9505,7 @@ export component TvShell inherits Rectangle {
         }
     }
     // ---- what a system or firmware update printed: the whole screen, read with the remote ----
-    if Store.system-log-open && Store.gate == 0 : Rectangle {
+    if Store.system-log-open && Store.gate == 0 && !Store.password-ask : Rectangle {
         x: 0;
         y: 0;
         width: parent.width;
@@ -9611,7 +9612,7 @@ export component TvShell inherits Rectangle {
         }
     }
     // ---- GitHub's code, where the sign-in was started from no place that shows it ----
-    if root.code-away && Store.gate == 0 : Rectangle {
+    if root.code-away && Store.gate == 0 && !Store.password-ask : Rectangle {
         x: 0;
         y: 0;
         width: parent.width;
