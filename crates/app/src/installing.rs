@@ -830,7 +830,11 @@ impl App {
                             // On the machine the store asks of its system updates: on a TV, a
                             // package file's password is asked for on screen; in the demo and
                             // the tests, the machine is made up.
-                            let done = install::execute_on(
+                            // (A newer Windows program goes where the one here is.)
+                            let own = log_id.to_string();
+                            let here = app.state().installed(&own).cloned();
+                            let done = install::execute_for(
+                                Some(install::ForApp { id: &own, here: here.as_ref() }),
                                 app.host.as_ref(),
                                 &work_option.plan,
                                 &work_option.asset,

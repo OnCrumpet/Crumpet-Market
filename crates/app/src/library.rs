@@ -2207,11 +2207,8 @@ impl App {
             );
         }
         // Only files the store itself placed, and only inside its own Applications folder.
-        if let (true, Some(path)) = (entry.store_managed, entry.path.as_deref()) {
-            let path = PathBuf::from(path);
-            if install::remove_placed(&self.dirs, &path) {
-                message = format!("{} uninstalled", entry.name);
-            }
+        if install::remove_app(&self.dirs, &self.state(), &entry) {
+            message = format!("{} uninstalled", entry.name);
         }
         // A Windows program its own installer put on: Windows Installer takes an .msi's
         // off by its product code; anything else is said to be still there, not

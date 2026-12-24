@@ -784,6 +784,7 @@ mod tests {
             price: None,
             discount: None,
             controls: Default::default(),
+            beside: None,
             adult: false,
             min_age: None,
             restricted: false,

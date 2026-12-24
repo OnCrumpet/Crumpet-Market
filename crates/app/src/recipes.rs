@@ -80,9 +80,10 @@ impl App {
         // Not known until read: an install waits for it (see `agreements_for`).
         *self.recipe_pieces.lock().unwrap() = None;
         self.show_agreements(ui);
-        let folder = winrun::folder_for(&self.dirs, &url);
+        let folder = winrun::folder_for_app(&self.dirs, &this, self.state().installed(&this));
         let installed = self.windows_folder(&this).is_some();
         let voted = self.state().settings.recipe_votes;
+        let address = url.clone();
         self.job(
             move |app| {
                 let own = app.dirs.config.join("run-recipes");
@@ -100,7 +101,7 @@ impl App {
                     return;
                 }
                 let (offers, system) = found.unwrap_or_default();
-                let chosen = runrecipe::chosen(&app.dirs.config, &winrun::key_of(&folder));
+                let chosen = winrun::chosen_recipe(&app.dirs, &folder, &address);
                 // What an install would put in, whose licences it accepts: said on the
                 // page, and asked about before it goes ahead.
                 let pieces = runrecipe::pick(&offers, chosen.as_deref(), &system)
@@ -158,8 +159,8 @@ impl App {
     /// next install; for one that is installed, what the recipe sets changes now.
     pub fn choose_recipe(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         let Some((name, url)) = self.windows_installer() else { return };
-        let folder = winrun::folder_for(&self.dirs, &url);
         let this = ui.global::<Store>().get_app().id.to_string();
+        let folder = winrun::folder_for_app(&self.dirs, &this, self.state().installed(&this));
         let installed = self.windows_folder(&this).is_some();
         let id = id.to_string();
         self.job(
