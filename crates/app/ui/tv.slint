@@ -9568,13 +9568,17 @@ export component TvShell inherits Rectangle {
     // and the log says how the update went.)
     if Store.toast != "" && !Store.system-log-open : Rectangle {
         x: (parent.width - self.width) / 2;
-        // Clear of the bottom safe margin.
-        y: parent.height - top - 34 * u;
-        width: toast-label.preferred-width + 36 * u;
-        height: 30 * u;
+        // Clear of the bottom safe margin. A long one (a settings file that cannot be
+        // read, with where it is) is as wide as the page and goes on to more lines:
+        // on one line it ran off both sides of the screen.
+        y: parent.height - top - 4 * u - self.height;
+        width: min(toast-label.preferred-width + 36 * u, parent.width - 2 * margin);
+        height: max(30 * u, toast-label.preferred-height + 14 * u);
         border-radius: 15 * u;
         background: Theme.tv-toast;
         toast-label := Text {
+            width: parent.width - 36 * u;
+            wrap: word-wrap;
             text: Store.toast;
             color: Store.toast-is-error ? Theme.tv-toast-bad : Theme.tv-on-light;
             font-size: 12 * u;
