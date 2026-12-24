@@ -1385,6 +1385,16 @@ export component TvShell inherits Rectangle {
         }
     }
     property <bool> on-system: Store.page == 4 && !Store.details-open;
+    // On This TV, `sys-row` 1 is the list of what is waiting, where it is longer than
+    // what is shown, and this the first line of it that is.
+    property <int> sys-from: 0;
+    property <int> sys-from-last: max(0, Store.system-updates.length - 6);
+    changed sys-from-last => {
+        root.sys-from = min(root.sys-from, root.sys-from-last);
+        if (root.on-system && root.sys-from-last == 0) {
+            root.sys-row = 0;
+        }
+    }
     // Settings: `sys-row` is the focused one, from 1, in the order the rows are shown:
     // the same sections, in the same order, as on a desktop or a phone. Each row's
     // number follows from the one before; a row that is only sometimes there has a
@@ -3451,6 +3461,20 @@ export component TvShell inherits Rectangle {
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     root.tab = 0;
                     root.activate-tab();
+                } else if (event.text == Key.UpArrow && root.sys-row == 1) {
+                    if (root.sys-from > 0) {
+                        root.sys-from -= 1;
+                    } else {
+                        root.sys-row = 0;
+                    }
+                } else if (event.text == Key.DownArrow && root.sys-from-last > 0) {
+                    if (root.sys-row == 1) {
+                        root.sys-from = min(root.sys-from-last, root.sys-from + 1);
+                    } else {
+                        root.sys-row = 1;
+                    }
+                } else if (root.sys-row == 1) {
+                    // (On the list: nothing to press.)
                 } else if (event.text == Key.UpArrow) {
                     root.enter-bar();
                 } else if (event.text == Key.RightArrow) {
@@ -4521,16 +4545,25 @@ export component TvShell inherits Rectangle {
                 if Store.system-updates.length > 0 : VerticalLayout {
                     spacing: 3 * u;
                     padding-top: 8 * u;
-                    Text { text: @tr("Waiting to be installed"); color: Theme.text; font-size: 13 * u; font-weight: 700; }
-                    for update[i] in Store.system-updates : Text {
-                        visible: i < 6;
-                        height: i < 6 ? self.preferred-height : 0;
-                        text: update.name + "   " + update.change;
-                        color: Theme.text-dim;
-                        font-size: 12 * u;
-                        overflow: elide;
+                    // (Six at a time: Down goes on to them, and through the rest.)
+                    TvHeading { u: root.u; text: @tr("Waiting to be installed"); focused: root.zone == 0 && root.sys-row == 1; }
+                    Rectangle {
+                        height: min(6, Store.system-updates.length) * 18 * u;
+                        clip: true;
+                        for update[i] in Store.system-updates : Text {
+                            visible: i >= root.sys-from && i < root.sys-from + 6;
+                            x: 0;
+                            width: parent.width;
+                            y: (i - root.sys-from) * 18 * u;
+                            height: 18 * u;
+                            text: update.name + "   " + update.change;
+                            color: Theme.text-dim;
+                            font-size: 12 * u;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
                     }
-                    if Store.system-updates.length > 6 : Text { text: @tr("and {} more", Store.system-updates.length - 6); color: Theme.text-dim; font-size: 12 * u; }
+                    if Store.system-updates.length > 6 : Text { text: root.sys-from + 6 < Store.system-updates.length ? @tr("and {} more", Store.system-updates.length - root.sys-from - 6) : ""; color: Theme.text-dim; font-size: 12 * u; }
                 }
             }
             VerticalLayout {
