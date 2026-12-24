@@ -971,7 +971,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         let message = instance::with_token(&message, token.as_deref());
         match instance::claim(&Dirs::for_current_user().cache, &message) {
             instance::Claim::Second => return Ok(()),
-            instance::Claim::First(listener) => later_starts = Some(listener),
+            instance::Claim::First(listener) => later_starts = Some(instance::listen(listener)),
         }
     }
     let (ui, app) = build(&options)?;
@@ -987,9 +987,9 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     }
     #[cfg(not(target_os = "android"))]
     translate_remote_keys(&ui, &app);
-    if let Some(listener) = later_starts {
+    if let Some(heard) = later_starts {
         let (app, weak) = (app.clone(), ui.as_weak());
-        instance::listen(listener, move |message| {
+        let hear = move |message: String| {
             let (app, weak) = (app.clone(), weak.clone());
             let _ = slint::invoke_from_event_loop(move || {
                 let Some(ui) = weak.upgrade() else { return };
@@ -1007,7 +1007,8 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                     app.search(&ui, query);
                 }
             });
-        });
+        };
+        std::thread::spawn(move || heard.into_iter().for_each(hear));
     }
     // Downloads that were going when Crumpet Market was last closed go on by themselves
     // (see `own_torrent_client`): once they have had a moment to start, the

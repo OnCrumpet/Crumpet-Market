@@ -57,7 +57,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // stand-in that asks for it on screen when the TV layout is showing (see
     // `askpass`), since nobody can type in the system's own prompt with a remote.
     let asking = (cfg!(target_os = "linux") && !options.demo && options.platform.is_none() && options.dirs.is_none())
-        .then(|| askpass::set_up(&dirs.cache.join("askpass")))
+        .then(|| askpass::set_up(&askpass::own_folder(&dirs.cache.join("askpass"))))
         .flatten();
     if let Some(asking) = &asking {
         dirs.elevate = asking.elevate.clone();
