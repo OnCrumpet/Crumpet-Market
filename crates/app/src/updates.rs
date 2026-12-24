@@ -328,12 +328,15 @@ impl App {
         self.update_next(ui);
     }
 
-    /// Start the next queued update, if any and if nothing is running.
+    /// Start the next queued update, if any and if nothing is running. (Nor while an
+    /// update's own page asks something: that is answered first.)
     pub(crate) fn update_next(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         while store.get_updating_id().is_empty()
             && store.get_install_state() != 1
             && self.installing.lock().unwrap().is_none()
+            && self.install_when_loaded.lock().unwrap().is_none()
+            && !self.asking_of_the_page()
         {
             let Some(id) = self.update_queue.lock().unwrap().pop_front() else {
                 // The store's own round is over: what it had to leave is the person's.

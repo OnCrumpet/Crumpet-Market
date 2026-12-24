@@ -1710,10 +1710,22 @@ export component TvShell inherits Rectangle {
         if (root.on-settings && Store.tv-settings-at >= 0) {
             root.just-moved = true;
             root.armed = -1;
-            root.sys-row = Store.tv-settings-at == 9 ? (root.steam-rows > 0 ? root.r-steam : root.r-github) : root.set-starts[Store.tv-settings-at];
+            // (Lit once the list is there: a row says where it is, for the list to scroll
+            // to it, as the remote comes to it.)
+            root.sys-row = 0;
+            root.sent-row = Store.tv-settings-at == 9 ? (root.steam-rows > 0 ? root.r-steam : root.r-github) : root.set-starts[Store.tv-settings-at];
             root.zone = 0;
         }
         Store.tv-settings-at = -1;
+    }
+    property <int> sent-row: 0;
+    Timer {
+        interval: 60ms;
+        running: root.sent-row > 0;
+        triggered => {
+            root.sys-row = root.sent-row;
+            root.sent-row = 0;
+        }
     }
     // A row whose OK cannot be taken back (sign out, remove, forget): the first OK only
     // arms it, and it says "Press OK again"; the second acts. Left for a few seconds,
