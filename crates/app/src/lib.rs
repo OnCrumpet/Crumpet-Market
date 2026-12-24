@@ -540,8 +540,9 @@ pub struct App {
     known_adult: Mutex<HashSet<String>>,
     /// A new PIN entered once, waiting to be entered again.
     new_pin: Mutex<Option<String>>,
-    /// Wrong PINs entered in a row, and until when no PIN is taken after them.
-    pin_misses: Mutex<crumpet_fetch::parental::Misses>,
+    /// The PIN was given to change the country: until when stepping on through the
+    /// list asks for none (see `App::set_country`).
+    country_cleared: Mutex<Option<std::time::Instant>>,
     /// The PIN was entered in this sitting, so adult content opens without asking again.
     adult_unlocked: std::sync::atomic::AtomicBool,
     /// The PIN was just entered for one install or removal: which (`install:` or
@@ -739,6 +740,12 @@ impl App {
 
     /// Change the saved state and write it to disk. A failed write is reported, not fatal.
     fn update_state(&self, ui: &AppWindow, change: impl FnOnce(&mut State)) {
+        self.saved_state(ui, change);
+    }
+
+    /// The same, saying whether it was saved: for what is not to be called done when a
+    /// restart would undo it.
+    fn saved_state(&self, ui: &AppWindow, change: impl FnOnce(&mut State)) -> bool {
         let result = {
             let mut state = self.state.lock().unwrap();
             change(&mut state);
@@ -781,9 +788,10 @@ impl App {
             }
             saved
         };
-        if let Err(e) = result {
+        if let Err(e) = &result {
             self.toast(ui, &format!("Couldn't save your settings: {e}"), true);
         }
+        result.is_ok()
     }
 
     /// Family mode or the PIN was changed in another Crumpet app: this one goes by it at

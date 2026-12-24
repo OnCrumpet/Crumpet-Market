@@ -551,13 +551,16 @@ impl App {
         match store.get_gate() {
             2 => {
                 // After three wrong in a row, a wait before the next is taken.
-                let now = std::time::Instant::now();
-                if let Some(seconds) = self.pin_misses.lock().unwrap().wait(now) {
+                let now = crate::state::now_unix();
+                if let Some(seconds) = self.state.lock().unwrap().settings.pin_wait(now) {
                     store.set_gate_error(l(format!("Too many wrong tries. Try again in {seconds} seconds.")));
                     return;
                 }
-                let right = self.state().settings.family().is_the_pin(entry);
-                self.pin_misses.lock().unwrap().entered(right, now);
+                let settings = self.state().settings;
+                let right = settings.family().is_the_pin(entry);
+                if !right || settings.pin_misses > 0 {
+                    self.update_state(ui, |state| state.settings.pin_entered(right, now));
+                }
                 if right {
                     // Given to open adult content, it holds for the rest of this
                     // sitting; given for anything else, it covers that one thing.
@@ -582,7 +585,7 @@ impl App {
             4 => {
                 let first = self.new_pin.lock().unwrap().take();
                 if first.as_deref() == Some(entry) && parental::valid_pin(entry) {
-                    self.update_state(ui, |state| {
+                    let saved = self.saved_state(ui, |state| {
                         let mut family = state.settings.family();
                         family.set_pin(entry);
                         state.settings.set_family(family);
@@ -590,7 +593,11 @@ impl App {
                     *self.pending.lock().unwrap() = None;
                     self.close_gate(ui);
                     self.refresh_settings(ui);
-                    self.toast(ui, "The PIN is set. Remember it: it cannot be shown again.", false);
+                    // (Not saved, it is asked for until Crumpet Market closes and gone
+                    // after that: what went wrong is what is said.)
+                    if saved {
+                        self.toast(ui, "The PIN is set. Remember it: it cannot be shown again.", false);
+                    }
                 } else {
                     store.set_gate_title(l("Choose a PIN"));
                     store.set_gate_text(l("Those two were not the same. Choose four digits."));

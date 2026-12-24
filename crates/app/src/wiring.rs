@@ -64,7 +64,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     // The demo catalog gets its own library so fictional apps never mix with real ones.
     let state_path = crate::files_of(options, &dirs);
+    // Looked at first: a damaged one is set aside here, with what stands in for it
+    // written in its place, and the person is told (below).
+    let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
     let (mut state, opened) = State::open(&state_path);
+    let family_unread =
+        matches!(family_opened.1, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_));
+    if family_unread {
+        state.settings.set_family(family_opened.0.clone());
+    }
     // The library file as it is, apart from what an older settings file added to the
     // state just now: what differs from this later is another client's doing.
     let library_on_disk = match opened {
@@ -76,7 +84,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // (Where there is no such file yet, what is chosen here makes one at the next save.)
     let family_on_disk = {
         use crumpet_fetch::parental::Family;
-        Family::read(&Family::file(&state_path.library)).unwrap_or_default()
+        // (One that is there and cannot be read is not written over for the start alone.)
+        let unread = family_unread.then(|| family_opened.0.clone());
+        Family::read(&Family::file(&state_path.library)).or(unread).unwrap_or_default()
     };
     // Sign-ins are kept in the system's keyring where one answers. Only the real
     // device asks it: the demo and a preview of another device keep to a file of their
@@ -431,7 +441,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         pending: Mutex::new(None),
         known_adult: Mutex::new(HashSet::new()),
         new_pin: Mutex::new(None),
-        pin_misses: Mutex::new(Default::default()),
+        country_cleared: Mutex::new(None),
         adult_unlocked: std::sync::atomic::AtomicBool::new(false),
         install_cleared: Mutex::new(None),
     });
@@ -447,6 +457,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     #[cfg(not(target_os = "android"))]
     app.show_browsers(&ui.global::<Store>());
     app.say_how_settings_opened(&ui, &opened);
+    if family_unread && matches!(opened, crate::state::Opened::Read | crate::state::Opened::Fresh) {
+        app.say_family_was_unread(&ui);
+    }
     app.restore_known_sources();
     app.scan_installed(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
@@ -963,9 +976,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         match what.as_str() {
             "flathub" => app.turn_on_flathub(ui),
             "multilib" => app.turn_on_multilib(ui),
-            "snapd" => app.set_up(ui, Helper::Snapd),
+            "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd)),
             "winget" => app.open_app_installer(ui),
-            _ => app.set_up(ui, Helper::Flatpak),
+            _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak)),
         }
     });
     on!(on_unfold_repositories, |app, ui| {

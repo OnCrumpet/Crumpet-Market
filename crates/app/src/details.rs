@@ -504,6 +504,12 @@ impl App {
             move |app| {
                 let catalog = app.catalog();
                 let details = catalog.details(&app_id).map_err(|e| e.to_string())?;
+                // Also what is for another system, and shown because everything is.
+                let (app_shown, family) = (&details.summary, app.state().settings.family().policy());
+                let kept_out = family.family_mode && (app_shown.adult || app_shown.restricted);
+                if kept_out || family.too_old(app_shown) {
+                    return Err("This is not available while Family mode is on.".to_string());
+                }
                 // Who publishes it and what its build does, now: kept at an install,
                 // and set against what was kept at the last one.
                 let seen = catalog.seen_now(&details.summary);

@@ -44,7 +44,14 @@ pub enum Change {
     Source(String, bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
     ArchiveSearch(bool, bool),
+    /// Flatpak or snapd installed, and with it the apps of Flathub or the Snap Store.
+    SetUp(crumpet_fetch::told::Helper),
+    /// The country whose prices, and whose age ratings, the stores are asked for.
+    Country(String),
 }
+
+/// How long after a change of country the next asks for no PIN.
+const COUNTRY_CLEARED_FOR: std::time::Duration = std::time::Duration::from_secs(20);
 
 /// The country the system is set to, for prices: the United States where it does not say.
 pub(crate) fn system_country() -> String {
@@ -632,6 +639,23 @@ impl App {
         if !known || self.state().settings.country == code {
             return;
         }
+        // Given a moment ago, the PIN holds while a remote steps on through the list:
+        // asked at every country on the way, none far down it would ever be reached.
+        if self.country_cleared.lock().unwrap().is_some_and(|until| std::time::Instant::now() < until) {
+            return self.country_chosen(ui, code);
+        }
+        self.request_setting(ui, Change::Country(code.to_string()));
+        // The list shows what is so while the question is up.
+        self.refresh_settings(ui);
+    }
+
+    fn country_chosen(self: &Arc<Self>, ui: &AppWindow, code: &str) {
+        // (Reached without a PIN where the change asks for none: nothing is cleared then.)
+        let guarded = {
+            let settings = self.state().settings;
+            settings.family().has_pin() && settings.family_mode && settings.family_age.is_some()
+        };
+        *self.country_cleared.lock().unwrap() = guarded.then(|| std::time::Instant::now() + COUNTRY_CLEARED_FOR);
         self.update_state(ui, |state| state.settings.country = code.to_string());
         // The stores are asked afresh: what is on screen carries the old prices.
         self.rebuild_catalog();
@@ -1164,7 +1188,10 @@ impl App {
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
             }
-            Change::SetPin
+            // Another country's board may rate a game for younger children.
+            Change::Country(_) => !(settings.family_mode && settings.family_age.is_some()),
+            Change::SetUp(_)
+            | Change::SetPin
             | Change::RemovePin
             | Change::AddPlugin(_)
             | Change::AddOwnSource(_)
@@ -1212,6 +1239,17 @@ impl App {
         }
     }
 
+    /// At the start: the file with Family mode and the PIN could not be read. What
+    /// stands in for it is Crumpet Market's own copy, or Family mode where there is none.
+    pub(crate) fn say_family_was_unread(&self, ui: &AppWindow) {
+        let family = self.state().settings.family();
+        let said = match family.family_mode && !family.has_pin() {
+            true => "Your Family mode settings could not be read. Family mode is on, and there is no PIN. Set them again in Settings.",
+            false => "Your Family mode settings could not be read, so Crumpet Market went back to its own copy of them. Look at them in Settings.",
+        };
+        self.toast(ui, said, true);
+    }
+
     /// Switch one of the places apps come from on or off.
     pub(crate) fn set_source(self: &Arc<Self>, ui: &AppWindow, name: &str, on: bool) {
         self.update_state(ui, |state| {
@@ -1240,6 +1278,8 @@ impl App {
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
+            Change::SetUp(helper) => return self.set_up(ui, helper),
+            Change::Country(code) => return self.country_chosen(ui, &code),
             Change::SetPin => {
                 *self.pending.lock().unwrap() = None;
                 let store = ui.global::<Store>();

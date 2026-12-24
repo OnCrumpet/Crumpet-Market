@@ -373,3 +373,151 @@ fn family_mode_and_the_pin_are_shared_with_other_crumpet_apps() {
     assert!(theirs.take_in(&file, &mut theirs.clone()));
     assert!(!theirs.family_mode && theirs.is_the_pin("2580"));
 }
+
+/// The wait after wrong PINs outlasts the program: closed and opened again, it goes on.
+#[test]
+fn the_wait_after_wrong_pins_goes_on_after_a_restart() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_gate_pin("2580".into());
+    assert_eq!(s.store().get_toast(), "The PIN is set. Remember it: it cannot be shown again.");
+    s.store().invoke_set_family_mode(true);
+    s.store().invoke_set_family_mode(false);
+    for wrong in ["0000", "1111", "2222"] {
+        s.store().invoke_gate_pin(wrong.into());
+    }
+    let mut kept: serde_json::Value = serde_json::from_slice(&std::fs::read(&s.state_file).unwrap()).unwrap();
+    let opened_with = |kept: &serde_json::Value| {
+        let again = start_with("linux-x64-arch", Shell::Desktop, Some(&kept.to_string()));
+        again.store().invoke_set_family_mode(false);
+        assert_eq!(again.store().get_gate(), 2);
+        again.store().invoke_gate_pin("2580".into());
+        again
+    };
+    let again = opened_with(&kept);
+    assert!(
+        again.store().get_gate_error().starts_with("Too many wrong tries. Try again in "),
+        "{}",
+        again.store().get_gate_error()
+    );
+    assert!(again.saved().settings.family_mode);
+    // Once it is over the right PIN is taken, and the count begins anew.
+    kept["settings"]["pin_wait_until"] = 1.into();
+    let after = opened_with(&kept);
+    assert!(!after.saved().settings.family_mode, "{}", after.store().get_gate_error());
+    assert_eq!(after.saved().settings.pin_misses, 0);
+}
+
+/// Which country's board rates a game depends on the country: with an age chosen, another
+/// is chosen with the PIN, and stepping on through the list right after asks no more.
+#[test]
+fn with_an_age_chosen_another_country_needs_the_pin() {
+    let seed = |more: &str| {
+        format!(r#"{{"settings":{{"welcomed":true,"country":"CA","pin_hash":"00","pin_salt":"00"{more}}}}}"#)
+    };
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(&seed("")));
+    s.store().invoke_set_country("FR".into());
+    assert_eq!((s.store().get_gate(), s.saved().settings.country.as_str()), (0, "FR"), "no age: prices only");
+
+    let s = start("linux-x64-arch", Shell::Tv);
+    s.store().invoke_set_country("CA".into());
+    s.store().invoke_set_family_mode(true);
+    s.store().invoke_set_family_age(12);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_step_country(true);
+    assert_eq!((s.store().get_gate(), s.saved().settings.country.as_str()), (2, "CA"));
+    s.store().invoke_gate_pin("2580".into());
+    let first = s.saved().settings.country;
+    assert!(s.store().get_gate() == 0 && first != "CA");
+    s.store().invoke_step_country(true);
+    assert_eq!(s.store().get_gate(), 0);
+    assert_ne!(s.saved().settings.country, first);
+}
+
+/// What is shown only because apps for other devices are goes by Family mode too.
+#[test]
+fn an_app_for_another_device_is_kept_out_by_family_mode_as_well() {
+    let seed =
+        |age: &str| format!(r#"{{"settings":{{"welcomed":true,"show_everything":true,"family_mode":true{age}}}}}"#);
+    let open = |age: &str| {
+        let s = start_with("windows-x64", Shell::Desktop, Some(&seed(age)));
+        s.app.open(&s.ui, "flathub:org.reelstudio.Reel");
+        s.store().get_details_error().to_string()
+    };
+    assert_eq!(open(""), "");
+    assert!(open(r#","family_age":12"#).contains("Family mode"));
+}
+
+/// The same device, started anew on `platform`.
+fn started_again(s: &Session, platform: Platform) -> (AppWindow, Arc<App>) {
+    let options = Options {
+        demo: true,
+        inline: true,
+        platform: Some(platform),
+        shell: Some(Shell::Desktop),
+        dirs: Some(s.dirs.clone()),
+        opener: Some(Arc::new(|_: &std::path::Path| Ok(()))),
+        ..Default::default()
+    };
+    build(&options).unwrap()
+}
+
+/// Setting up Flatpak brings Flathub's apps with it: a place apps come from, which the
+/// PIN guards like the others.
+#[test]
+#[cfg(target_os = "linux")]
+fn setting_up_flatpak_asks_for_the_pin_once() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_set_pin_for_installs(true);
+    let mut platform = Platform::preset("linux-x64-arch").unwrap();
+    platform.linux.as_mut().unwrap().flatpak = false;
+    let (ui, _app) = started_again(&s, platform);
+    let store = ui.global::<Store>();
+    store.invoke_set_up("flatpak".into());
+    let ran = || std::fs::read_to_string(s.dirs.elevate.with_extension("log")).unwrap_or_default();
+    assert_eq!((store.get_gate(), ran().as_str()), (2, ""), "nothing before the PIN");
+    store.invoke_gate_pin("2580".into());
+    assert_eq!(store.get_gate(), 0, "and it is asked for once");
+    assert!(ran().contains("flatpak"), "{}", ran());
+}
+
+/// The file with Family mode and the PIN damaged: Family mode is on until somebody says
+/// otherwise, and that is said. (Crumpet Market's own copy, which stands in on a real
+/// device, does not for the demonstration: Crumpet Fetch's own tests have that.)
+#[test]
+fn a_family_file_that_cannot_be_read_is_said_and_leaves_family_mode_on() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_gate_pin("2580".into());
+    assert!(!s.saved().settings.family_mode);
+    std::fs::write(s.dirs.config.join("demo-family.json"), "{ not what").unwrap();
+    let (ui, _app) = started_again(&s, Platform::preset("linux-x64-debian").unwrap());
+    let store = ui.global::<Store>();
+    assert!(store.get_family_mode() && !store.get_has_pin());
+    assert!(store.get_toast().contains("there is no PIN"), "{}", store.get_toast());
+    // The next start finds it written down, and has nothing to say.
+    let (ui, _app) = started_again(&s, Platform::preset("linux-x64-debian").unwrap());
+    let store = ui.global::<Store>();
+    assert!(store.get_family_mode() && !store.get_toast().contains("Family mode"), "{}", store.get_toast());
+}
+
+/// A PIN that could not be written down is not called set.
+#[test]
+fn a_pin_that_was_not_saved_is_not_said_to_be_set() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2580".into());
+    // A folder where the file belongs: it cannot be written.
+    let file = s.dirs.config.join("demo-family.json");
+    let _ = std::fs::remove_file(&file);
+    std::fs::create_dir_all(file.join("in the way")).unwrap();
+    s.store().invoke_gate_pin("2580".into());
+    assert!(s.store().get_toast().starts_with("Couldn't save your settings"), "{}", s.store().get_toast());
+}

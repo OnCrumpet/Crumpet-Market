@@ -174,9 +174,48 @@ pub struct Settings {
     pub pin_salt: String,
     /// Ask for the PIN before installing or removing anything.
     pub pin_for_installs: bool,
+    /// Wrong PINs entered in a row, and until when (in Unix seconds) no other is taken
+    /// after them: kept, so that closing Crumpet Market does not end the wait.
+    #[serde(default, skip_serializing_if = "nothing")]
+    pub pin_misses: u32,
+    #[serde(default, skip_serializing_if = "nothing_yet")]
+    pub pin_wait_until: u64,
+}
+
+fn nothing(misses: &u32) -> bool {
+    *misses == 0
+}
+
+fn nothing_yet(until: &u64) -> bool {
+    *until == 0
+}
+
+/// How long the wait after this many wrong PINs in a row is: none for the first two,
+/// then 30 seconds, doubling each time, at most an hour.
+fn wait_after(misses: u32) -> u64 {
+    match misses {
+        0..=2 => 0,
+        more => (30u64 << (more - 3).min(7)).min(3600),
+    }
 }
 
 impl Settings {
+    /// How many seconds to wait still before a PIN is taken, where there is a wait.
+    /// A device whose clock was put back meanwhile waits no longer than it would have
+    /// from the start: the wait begins again from now.
+    pub fn pin_wait(&mut self, now: u64) -> Option<u64> {
+        let whole = wait_after(self.pin_misses);
+        self.pin_wait_until = self.pin_wait_until.min(now + whole);
+        Some(self.pin_wait_until.saturating_sub(now)).filter(|left| *left > 0)
+    }
+
+    /// A PIN was entered, right or not.
+    pub fn pin_entered(&mut self, right: bool, now: u64) {
+        self.pin_misses = if right { 0 } else { self.pin_misses.saturating_add(1) };
+        let wait = wait_after(self.pin_misses);
+        self.pin_wait_until = if wait == 0 { 0 } else { now + wait };
+    }
+
     /// Family mode, adults' things and the PIN, as the file shared by every Crumpet app
     /// holds them.
     pub fn family(&self) -> Family {
@@ -894,5 +933,30 @@ mod tests {
         let taken = new.installed("github:e/f").unwrap();
         assert!(taken.path.is_none() && !taken.store_managed && taken.found_at.is_empty() && taken.flatpak.is_empty());
         assert!(taken.seen.is_none());
+    }
+
+    #[test]
+    fn wrong_pins_make_a_wait_that_a_changed_clock_neither_ends_nor_stretches() {
+        let mut settings = Settings::default();
+        let now = 1_700_000_000;
+        settings.pin_entered(false, now);
+        settings.pin_entered(false, now);
+        assert_eq!(settings.pin_wait(now), None, "two are forgiven");
+        settings.pin_entered(false, now);
+        assert_eq!((settings.pin_wait(now), settings.pin_wait(now + 29)), (Some(30), Some(1)));
+        assert_eq!(settings.pin_wait(now + 30), None);
+        settings.pin_entered(false, now + 30);
+        assert_eq!(settings.pin_wait(now + 30), Some(60));
+        // The clock put back a year: the wait begins again, and no more than that.
+        let year_before = now - 365 * 24 * 3600;
+        assert_eq!(settings.pin_wait(year_before), Some(60));
+        assert_eq!(settings.pin_wait(year_before + 60), None);
+        for _ in 0..40 {
+            settings.pin_entered(false, now);
+        }
+        assert_eq!(settings.pin_wait(now), Some(3600), "never more than an hour");
+        settings.pin_entered(true, now);
+        assert_eq!((settings.pin_misses, settings.pin_wait_until), (0, 0));
+        assert!(!serde_json::to_string(&settings).unwrap().contains("pin_wait"), "nothing kept of it");
     }
 }
