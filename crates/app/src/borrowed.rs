@@ -500,17 +500,19 @@ pub(crate) fn weakest(card: &meta::scorecard::Scorecard) -> Vec<CreditedNote> {
         .collect()
 }
 
-/// What one of Scorecard's checks asks, in words for anyone.
+/// What one of Scorecard's checks looks at, in words for anyone. Its subject and not its
+/// answer: the score beside it is the answer, and here a low one ("Releases signed, 0 out
+/// of 10" said two things at once).
 fn check_words(name: &str) -> String {
     // (Scorecard's names, compared in lower case: never shown.)
     match name.to_ascii_lowercase().as_str() {
-        "maintained" => tr("Still worked on"),
-        "code-review" => tr("Changes looked at by a second person"),
-        "signed-releases" => tr("Releases signed"),
-        "dangerous-workflow" => tr("Its automation cannot be turned against it"),
-        "vulnerabilities" => tr("No known vulnerabilities left open"),
-        "binary-artifacts" => tr("No files in its code that cannot be read"),
-        "security-policy" => tr("Says how to report a problem"),
+        "maintained" => tr("How actively it is worked on"),
+        "code-review" => tr("Review of changes by a second person"),
+        "signed-releases" => tr("Signing of releases"),
+        "dangerous-workflow" => tr("Safety of its build automation"),
+        "vulnerabilities" => tr("Fixing of known vulnerabilities"),
+        "binary-artifacts" => tr("Keeping unreadable files out of its code"),
+        "security-policy" => tr("Instructions for reporting a security problem"),
         _ => name.to_string(),
     }
 }

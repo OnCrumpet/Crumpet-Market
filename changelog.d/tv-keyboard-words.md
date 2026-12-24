@@ -1,0 +1,1 @@
+- On a TV, long words on the on-screen keyboard and the PIN page's Clear key fit their keys, and the line under the keyboard is no longer cut short.

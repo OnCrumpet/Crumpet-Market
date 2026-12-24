@@ -33,6 +33,8 @@ impl App {
             *self.results.lock().unwrap() = (String::new(), Vec::new());
             store.set_query(SharedString::new());
             store.set_results(ModelRc::default());
+            // (A search that found nothing before this is over.)
+            store.set_searched(false);
             store.set_page(1);
             store.set_searching(true);
         }
@@ -187,6 +189,8 @@ impl App {
         if query.chars().count() < 2 {
             store.set_page(1);
             store.set_search_note(l("Type at least two characters."));
+            // (A TV's rows are not the same there as on its home page.)
+            self.refresh(ui);
             return;
         }
         self.close_details(ui);
