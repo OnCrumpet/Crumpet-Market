@@ -86,6 +86,8 @@ mod gog_play;
 mod installing;
 mod keyboard;
 mod library;
+#[cfg(target_os = "linux")]
+mod maliit;
 mod outside;
 mod reviews;
 mod safety;

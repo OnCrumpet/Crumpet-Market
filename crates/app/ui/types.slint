@@ -702,6 +702,10 @@ export global Store {
     in property <string> platform-title;
     // The same in everyday words: "This Linux computer".
     in property <string> device-name;
+    // The system draws a bar of its own over every window (Ubuntu Touch): none here.
+    in property <bool> no-frame;
+    // How much of the window the system's own on-screen keyboard covers (see src/maliit.rs).
+    in property <length> system-keyboard-height;
     in property <[Fact]> facts;
     in property <bool> demo;
     // Is the version offered newer than the one installed, for this app? Answered by

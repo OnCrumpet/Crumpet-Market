@@ -1,4 +1,4 @@
-import { Theme, Sounds } from "@CrumpetKit";
+import { Theme, Sounds, SystemKeyboard } from "@CrumpetKit";
 import { Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, TvChoice, OskKey } from "types.slint";
 import { DesktopShell } from "desktop.slint";
 import { MobileShell } from "mobile.slint";
@@ -10,7 +10,7 @@ import { BrowserPicker, GateOverlay, MatchPicker, PictureOverlay, SystemLogPanel
 import "fonts/NotoSansCJK-Regular-subset.otf";
 import "fonts/NotoSansCJK-Bold-subset.otf";
 
-export { Store, Shell, Theme, Sounds, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, TvChoice, OskKey }
+export { Store, Shell, Theme, Sounds, SystemKeyboard, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, TvChoice, OskKey }
 export { SettingsWords } from "settings-words.slint";
 
 // The store in the system tray: it stays there when its window is closed, keeping
@@ -52,6 +52,7 @@ export component AppWindow inherits Window {
     preferred-height: 760px;
     min-width: 320px;
     min-height: 480px;
+    no-frame: Store.no-frame;
     background: Theme.bg;
     // The CJK font has its own Latin letters too. [Slint looks for a missing letter
     // in the system's fonts only, never in one Crumpet Market carries: so it is named here.]
@@ -70,7 +71,7 @@ export component AppWindow inherits Window {
     if effective == Shell.desktop : DesktopShell { }
     if effective == Shell.mobile : MobileShell {
         inset-top: root.safe-area-insets.top;
-        inset-bottom: root.safe-area-insets.bottom;
+        inset-bottom: max(root.safe-area-insets.bottom, Store.system-keyboard-height);
     }
     // The TV layout moves by a remote's arrows. A gaming handheld's desktop shows it too,
     // where there is a wheel or trackpad, and a touch screen: each stretch of scrolling

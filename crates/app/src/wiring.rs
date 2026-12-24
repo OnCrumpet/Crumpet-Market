@@ -162,6 +162,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     store.set_platform_title(l(platform.title()));
     store.set_device_name(l(platform.friendly()));
     store.set_handheld(platform.handheld);
+    #[cfg(target_os = "linux")]
+    if options.platform.is_none() && platform.linux.as_ref().is_some_and(|linux| linux.ubuntu_touch) {
+        store.set_no_frame(true);
+        crate::maliit::serve(&ui);
+    }
     store.set_handheld_desktop(handheld_desktop);
     let mut facts = platform.facts();
     let sources: Vec<_> = catalog.active_sources().iter().map(|s| s.label()).collect();
