@@ -1548,6 +1548,12 @@ component RecipePanel inherits VerticalLayout {
                         font-size: Theme.text-small;
                         wrap: word-wrap;
                     }
+                    if row.starts != "" : Text {
+                        text: row.starts;
+                        color: Theme.text-dim;
+                        font-size: Theme.text-small;
+                        wrap: word-wrap;
+                    }
                 }
             }
         }

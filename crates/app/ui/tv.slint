@@ -8280,6 +8280,13 @@ export component TvShell inherits Rectangle {
                         }
                     }
                 }
+                // What the one the remote is on starts, where it says.
+                if Store.recipes-open && Store.recipes[root.rec-pick].starts != "" : Text {
+                    text: Store.recipes[root.rec-pick].starts;
+                    color: Theme.text-dim;
+                    font-size: 12 * u;
+                    wrap: word-wrap;
+                }
 
                 // The technical details, to read.
                 // What installing it will do, in order, and the command it runs.
