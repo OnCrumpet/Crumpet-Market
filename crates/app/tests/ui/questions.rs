@@ -72,3 +72,29 @@ fn turning_on_multilib_asks_for_the_pin() {
     s.store().invoke_gate_pin("2468".into());
     assert!(host.streamed.lock().unwrap().iter().any(|ran| ran.contains("[multilib]")));
 }
+
+/// A question that comes while another is up (Arch's news, looked up for an update that
+/// was asked for before) waits its turn: the first keeps its words and what it is for,
+/// and the second is put once it is answered.
+#[test]
+fn a_question_that_comes_late_waits_for_the_one_on_screen() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let log = "[2026-11-20T08:00:00+0000] [PACMAN] starting full system upgrade\n[2026-11-20T08:05:00+0000] [ALPM] transaction completed\n";
+    let host = Arc::new(
+        crumpet_fetch_install::os::demo_host(&platform)
+            .command("checkupdates", 0, "lantern-server 1.4-1 -> 2.0-1\n")
+            .file("/var/log/pacman.log", log),
+    );
+    for yes in [true, false] {
+        let s = start_on("linux-x64-arch", Shell::Desktop, UNWARNED, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_gate_title(), "Your first install from GitHub");
+        s.app.update_system(&s.ui);
+        assert_eq!(s.store().get_gate_title(), "Your first install from GitHub", "it stands");
+        s.store().invoke_gate_answer(yes);
+        assert_eq!(s.store().get_install_state() == 2, yes, "{}", s.store().get_install_message());
+        assert_eq!((s.store().get_gate(), s.store().get_gate_title().as_str()), (1, "Read this before updating"));
+    }
+}
