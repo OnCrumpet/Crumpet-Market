@@ -2776,6 +2776,8 @@ export component TvShell inherits Rectangle {
             root.sec-down();
         }
     }
+    // Its end, where a button may be, is still below the screen.
+    property <bool> reading-on: root.c-bot - root.c-top - root.c-extra > root.c-room;
     function read-up() {
         if (root.c-extra > 0) {
             root.c-extra = max(0, root.c-extra - 120 * root.u);
@@ -4005,7 +4007,10 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 5) {
                     // Where the app comes from: OK opens its page there, in Crumpet Browser.
-                    if ((event.text == Key.Return || event.text == " ") && Store.source-page != "") {
+                    // (Not from a button still below the screen: then OK reads on.)
+                    if ((event.text == Key.Return || event.text == " ") && root.reading-on) {
+                        root.read-down();
+                    } else if ((event.text == Key.Return || event.text == " ") && Store.source-page != "") {
                         Store.open-url(Store.source-page);
                     }
                 } else if (root.sec == 6) {
@@ -6799,6 +6804,17 @@ export component TvShell inherits Rectangle {
                 init => { root.c-room = self.height; }
                 changed height => { root.c-room = self.height; }
                 property <length> shift: max(0, min(max(0, min(root.c-top, root.c-bot + 14 * u - self.height)) + root.c-extra, column.preferred-height - self.height + 20 * u));
+                // What is read and not pressed (the facts under About, long security
+                // details) has a line down its side while the remote is on it, or
+                // nothing would say where the remote is.
+                if root.zone != 1 && !root.about-open && (root.sec == 4 || (root.sec == 5 && root.reading-on)) : Rectangle {
+                    x: margin + (root.sec == 4 ? (parent.width - 2 * margin - 24 * u) * 0.58 + 11 * u : -13 * u);
+                    y: max(2 * u, root.c-top - view.shift);
+                    width: 3 * u;
+                    height: max(0, min(parent.height, root.c-bot - view.shift) - self.y);
+                    border-radius: 1.5 * u;
+                    background: Theme.focus;
+                }
            column := VerticalLayout {
             x: margin;
             y: 2 * u - view.shift;
@@ -7594,7 +7610,7 @@ export component TvShell inherits Rectangle {
                     TvButton {
                         u: root.u;
                         text: @tr("See it on {}", Store.app.source) + "  ↗";
-                        focused: root.sec == 5 && !root.reading && root.zone != 1;
+                        focused: root.sec == 5 && !root.reading-on && !root.reading && root.zone != 1;
                         clicked => {
                             root.sec-go(5);
                             Store.open-url(Store.source-page);
