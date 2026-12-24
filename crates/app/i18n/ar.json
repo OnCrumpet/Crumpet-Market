@@ -3678,5 +3678,11 @@
   "أضفتَ إليه {n} حزم.",
   "أضفتَ إليه {n} حزمة.",
   "أضفتَ إليه {n} حزمة."
- ]
+ ],
+ "Adding what the app needs…": "جارٍ إضافة ما يحتاجه التطبيق…",
+ "Checking its parts…": "جارٍ التحقق من المكونات…",
+ "Downloading Proton": "جارٍ تنزيل Proton",
+ "Downloading its parts": "جارٍ تنزيل المكونات",
+ "Unpacking Proton…": "جارٍ فك ضغط Proton…",
+ "Unpacking its parts…": "جارٍ فك ضغط المكونات…"
 }

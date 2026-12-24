@@ -3486,5 +3486,11 @@
  "You added {n} package to it.": [
   "Du hast {n} Paket hinzugefügt.",
   "Du hast {n} Pakete hinzugefügt."
- ]
+ ],
+ "Adding what the app needs…": "Was die App braucht, wird hinzugefügt…",
+ "Checking its parts…": "Prüfe Komponenten…",
+ "Downloading Proton": "Lade Proton herunter",
+ "Downloading its parts": "Lade Komponenten",
+ "Unpacking Proton…": "Entpacke Proton…",
+ "Unpacking its parts…": "Entpacke Komponenten…"
 }

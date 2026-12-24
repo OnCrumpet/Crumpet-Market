@@ -3534,5 +3534,11 @@
   "Вы добавили {n} пакет.",
   "Вы добавили {n} пакета.",
   "Вы добавили {n} пакетов."
- ]
+ ],
+ "Adding what the app needs…": "Добавляется то, что нужно приложению…",
+ "Checking its parts…": "Проверка компонентов…",
+ "Downloading Proton": "Загрузка Proton",
+ "Downloading its parts": "Загрузка компонентов",
+ "Unpacking Proton…": "Распаковка Proton…",
+ "Unpacking its parts…": "Распаковка компонентов…"
 }

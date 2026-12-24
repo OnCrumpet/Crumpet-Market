@@ -3486,5 +3486,11 @@
  "You added {n} package to it.": [
   "इसमें आपका जोड़ा हुआ {n} पैकेज है।",
   "इसमें आपके जोड़े हुए {n} पैकेज हैं।"
- ]
+ ],
+ "Adding what the app needs…": "ऐप को जो चाहिए, वह जोड़ा जा रहा है…",
+ "Checking its parts…": "हिस्सों की जाँच हो रही है…",
+ "Downloading Proton": "Proton डाउनलोड हो रहा है",
+ "Downloading its parts": "हिस्से डाउनलोड हो रहे हैं",
+ "Unpacking Proton…": "Proton अनपैक हो रहा है…",
+ "Unpacking its parts…": "हिस्से अनपैक हो रहे हैं…"
 }

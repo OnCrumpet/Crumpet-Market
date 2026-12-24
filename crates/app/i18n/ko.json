@@ -3438,5 +3438,11 @@
  "This is the tested system, version {}.": "테스트된 시스템 버전 {}입니다.",
  "You added {n} package to it.": [
   "직접 추가한 패키지가 {n}개 있습니다."
- ]
+ ],
+ "Adding what the app needs…": "앱에 필요한 항목을 추가하는 중…",
+ "Checking its parts…": "구성 요소 확인 중…",
+ "Downloading Proton": "Proton 다운로드 중",
+ "Downloading its parts": "구성 요소 다운로드 중",
+ "Unpacking Proton…": "Proton 압축 해제 중…",
+ "Unpacking its parts…": "구성 요소 압축 해제 중…"
 }

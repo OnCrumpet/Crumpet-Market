@@ -3438,5 +3438,11 @@
  "This is the tested system, version {}.": "テスト済みのシステム、バージョン {} です。",
  "You added {n} package to it.": [
   "あなたが追加したパッケージが {n} 個あります。"
- ]
+ ],
+ "Adding what the app needs…": "アプリに必要なものを追加しています…",
+ "Checking its parts…": "関連部品を確認中…",
+ "Downloading Proton": "Proton をダウンロード中",
+ "Downloading its parts": "関連部品をダウンロード中",
+ "Unpacking Proton…": "Proton を展開中…",
+ "Unpacking its parts…": "関連部品を展開中…"
 }
