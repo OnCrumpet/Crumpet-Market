@@ -1187,6 +1187,8 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
             }
             return EventResult::Propagate;
         }
+        // (A key held down says so, or a remote's OK held would press again and again.)
+        let held = matches!(event, Raw::KeyboardInput { event, .. } if event.repeat);
         let (key, state) = match event {
             Raw::KeyboardInput { event, .. } => match &event.logical_key {
                 RawKey::Named(NamedKey::BrowserBack | NamedKey::GoBack) => (Key::Escape, event.state),
@@ -1200,6 +1202,7 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
         };
         let text: SharedString = key.into();
         window.dispatch_event(match state {
+            ElementState::Pressed if held => WindowEvent::KeyPressRepeated { text },
             ElementState::Pressed => WindowEvent::KeyPressed { text },
             ElementState::Released => WindowEvent::KeyReleased { text },
         });

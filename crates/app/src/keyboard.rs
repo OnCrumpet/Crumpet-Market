@@ -33,6 +33,7 @@ impl App {
                     wide: key.kind != osk::Kind::Char,
                     go: key.kind == osk::Kind::Submit,
                     phone: key.kind == osk::Kind::Phone,
+                    erase: key.kind == osk::Kind::Delete,
                 });
             }
         }

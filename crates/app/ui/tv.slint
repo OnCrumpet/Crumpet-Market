@@ -2953,6 +2953,14 @@ export component TvShell inherits Rectangle {
             reject
         }
         key-pressed(event) => {
+            // OK held down is one press, however many the keyboard or a remote that
+            // acts as one sends: a long press opened a page and pressed its button as
+            // well, or removed an app without its second question. (Not on the
+            // on-screen keyboard's delete: held, it goes on taking letters off.)
+            if (event.repeat && !search.has-focus && (event.text == Key.Return || event.text == " ")
+                && !((root.osk || Store.password-ask) && event.text == Key.Return && Store.osk-at >= 0 && Store.osk-at < Store.osk-keys.length && Store.osk-keys[Store.osk-at].erase)) {
+                return accept;
+            }
             // A quiet sound for each press of the remote, unless the keys are typing.
             if (!search.has-focus) {
                 if (event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.LeftArrow || event.text == Key.RightArrow) {
