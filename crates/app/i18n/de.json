@@ -3406,6 +3406,8 @@
  "Getting it ready for the next start": "Wird für den nächsten Start vorbereitet",
  "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market wurde von der Paketverwaltung dieses Systems installiert, die es auch aktualisiert.",
  "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market wurde mit Scoop installiert, das es auch aktualisiert: scoop update crumpet-market",
+ "Retro games": "Retro-Spiele",
+ "Games for older consoles, from your own folders": "Spiele für ältere Konsolen, aus deinen eigenen Ordnern",
  "Remove this from the system?": "Das vom System entfernen?",
  "The packages do not go together with this version of Crumpet OS. Nothing was changed.": "Die Pakete passen nicht zu dieser Version von Crumpet OS. Nichts wurde geändert.",
  "This can only be done by someone at the device.": "Das kann nur jemand tun, der direkt am Gerät ist.",
@@ -3484,5 +3486,11 @@
  "You added {n} package to it.": [
   "Du hast {n} Paket hinzugefügt.",
   "Du hast {n} Pakete hinzugefügt."
- ]
+ ],
+ "Adding what the app needs…": "Was die App braucht, wird hinzugefügt…",
+ "Checking its parts…": "Prüfe Komponenten…",
+ "Downloading Proton": "Lade Proton herunter",
+ "Downloading its parts": "Lade Komponenten",
+ "Unpacking Proton…": "Entpacke Proton…",
+ "Unpacking its parts…": "Entpacke Komponenten…"
 }

@@ -786,6 +786,7 @@ mod tests {
             controls: Default::default(),
             adult: false,
             min_age: None,
+            beside: None,
             restricted: false,
             space: None,
             also_needs: None,

@@ -22,9 +22,7 @@ struct Moody {
 impl Moody {
     fn check(&self) -> Result<()> {
         match self.mood.load(Ordering::SeqCst) {
-            OFFLINE => {
-                Err(Error::Network("couldn't connect to api.github.com. Check your internet connection.".into()))
-            }
+            OFFLINE => Err(Error::Network("No connection to api.github.com. Check your internet connection.".into())),
             RATE_LIMITED => Err(Error::RateLimited {
                 source: "GitHub",
                 hint: "Sign in to GitHub in Settings to raise the limit, or try again later.".into(),
@@ -131,7 +129,7 @@ fn offline_browsing_still_works_and_lookups_explain_themselves() {
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     assert!(s.store().get_details_open());
     assert!(!s.store().get_details_loading());
-    assert_eq!(s.store().get_details_error(), "couldn't connect to api.github.com. Check your internet connection.");
+    assert_eq!(s.store().get_details_error(), "No connection to api.github.com. Check your internet connection.");
     assert_eq!(s.store().get_app().name, "Lumen", "what the catalog already knew is still shown");
     assert_eq!(s.store().get_options().row_count(), 0);
 
@@ -152,7 +150,7 @@ fn a_failed_search_keeps_the_page_usable() {
     assert_eq!(s.store().get_results().row_count(), 0);
     assert_eq!(
         s.store().get_search_error(),
-        "GitHub search failed: couldn't connect to api.github.com. Check your internet connection."
+        "No connection to GitHub, Flathub, Codeberg. Check your internet connection."
     );
     assert_eq!(s.store().get_search_note(), "", "no claim about results when the search did not happen");
 
@@ -187,7 +185,7 @@ fn an_update_check_without_network_marks_apps_as_unchecked_not_current() {
     s.app.check_updates(&s.ui, true);
     let row = s.store().get_library().row_data(0).unwrap();
     assert_eq!(row.status, 4, "not 'up to date': the store does not know");
-    assert!(row.status_text.starts_with("Couldn't check: couldn't connect"));
+    assert!(row.status_text.starts_with("Couldn't check: No connection to"));
     assert_eq!(s.store().get_updates_count(), 0);
     assert!(s.store().get_toast_is_error());
     assert!(!s.store().get_checking_updates());
@@ -208,7 +206,7 @@ fn an_update_that_fails_is_reported_and_can_be_repeated() {
     s.go(OFFLINE);
     s.app.update_app(&s.ui, "github:kestrel-sh/kestrel");
     assert!(
-        s.store().get_toast().starts_with("Couldn't update Kestrel: couldn't connect"),
+        s.store().get_toast().starts_with("Couldn't update Kestrel: No connection to"),
         "{}",
         s.store().get_toast()
     );
