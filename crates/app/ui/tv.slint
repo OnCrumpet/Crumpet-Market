@@ -794,7 +794,7 @@ component TvButton inherits Rectangle {
         background: primary ? Theme.accent : root.bar ? Theme.surface-2.brighter(0.5) : root.dark ? Theme.bg : Theme.surface-2;
         border-width: focused ? 2 * u : 0;
         border-color: Theme.focus;
-        opacity: !root.enabled ? 0.38 : focused || root.dark || root.bar ? 1 : 0.75;
+        opacity: !root.enabled ? (focused ? 0.7 : 0.38) : focused || root.dark || root.bar ? 1 : 0.75;
         animate x, y, width, height, border-width, opacity { duration: Theme.quick; easing: ease-out; }
         clip: root.progress >= 0;
         TouchArea {
@@ -6562,6 +6562,8 @@ export component TvShell inherits Rectangle {
                                         bar: true;
                                         text: @tr("Looking it up…");
                                         enabled: false;
+                                        // (Nothing to press yet, but this is where the remote is.)
+                                        focused: root.eff-act == 0 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && !root.on-more && !root.on-tags && root.zone != 1 && !root.reading && !root.src-open;
                                         height: 38 * u;
                                     }
                                     if !Store.details-loading : TvButton {
