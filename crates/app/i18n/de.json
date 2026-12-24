@@ -3405,5 +3405,7 @@
  "Adding the packages you installed": "Deine installierten Pakete werden hinzugefügt",
  "Getting it ready for the next start": "Wird für den nächsten Start vorbereitet",
  "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market wurde von der Paketverwaltung dieses Systems installiert, die es auch aktualisiert.",
- "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market wurde mit Scoop installiert, das es auch aktualisiert: scoop update crumpet-market"
+ "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market wurde mit Scoop installiert, das es auch aktualisiert: scoop update crumpet-market",
+ "Retro games": "Retro-Spiele",
+ "Games for older consoles, from your own folders": "Spiele für ältere Konsolen, aus deinen eigenen Ordnern"
 }

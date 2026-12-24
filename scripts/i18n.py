@@ -107,8 +107,9 @@ def rust_strings():
     paths += sorted(os.path.join(app, name) for name in os.listdir(app) if name.endswith(".rs") and name not in NOT_SHOWN)
     # recipe.rs speaks to whoever writes a recipe, at a terminal; categories/map.rs
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
-    # their machines: compared and never shown.
-    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    # their machines: compared and never shown. retro/systems.rs has the names of consoles,
+    # which are the same in every language.
+    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"), os.path.join("retro", "systems.rs"))
     return words.rust_strings(
         [path for path in paths if not path.endswith(passed_over)],
         one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs")),
