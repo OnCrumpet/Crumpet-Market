@@ -77,12 +77,15 @@ export component FamilyPanel inherits VerticalLayout {
 component SourceRow inherits VerticalLayout {
     in property <SourceChoice> source;
     in property <SourceSafety> safety;
+    // On a phone the question has a line of its own: beside the name it left it no
+    // more than two or three letters.
+    in property <bool> compact;
     property <bool> open: false;
     spacing: 8px;
     HorizontalLayout {
         spacing: 12px;
         Text { horizontal-stretch: 1; text: source.label; color: Theme.text; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; }
-        VerticalLayout {
+        if !root.compact : VerticalLayout {
             alignment: center;
             Button {
                 text: root.open ? @tr("Hide") : @tr("How safe is it?");
@@ -99,6 +102,16 @@ component SourceRow inherits VerticalLayout {
                 checked: source.on;
                 toggled(on) => { Store.set-source(source.id, on); }
             }
+        }
+    }
+    if root.compact : HorizontalLayout {
+        alignment: start;
+        Button {
+            text: root.open ? @tr("Hide") : @tr("How safe is it?");
+            primary: false;
+            font-size: Theme.text-small;
+            accessible-label: @tr("How safe is {}?", source.label);
+            clicked => { root.open = !root.open; }
         }
     }
     if root.open : Rectangle {
@@ -333,7 +346,7 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-body;
                     wrap: word-wrap;
                 }
-                for source[i] in Store.sources : SourceRow { source: source; safety: Store.sources-safety[i]; }
+                for source[i] in Store.sources : SourceRow { source: source; safety: Store.sources-safety[i]; compact: root.compact; }
                 // Places that would be among them once what they need is set up.
                 if Store.can-set-up-flatpak : HorizontalLayout {
                     spacing: 12px;
@@ -735,21 +748,16 @@ export component SettingsCards inherits Rectangle {
 
             if Store.settings-section == 2 : SettingsCard {
                 title: @tr("Country for prices");
-                property <int> per-row: compact ? (root.width < 450px ? 2 : 3) : 6;
                 Text { text: SettingsWords.country; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
-                for r in Math.ceil(Store.countries.length / self.per-row) : HorizontalLayout {
+                // As many to a line as fit.
+                FlexboxLayout {
                     spacing: 8px;
-                    alignment: start;
-                    // Each row holds its own few: a long list is not made once per row.
-                    for i in per-row : ChoiceChip {
-                        property <int> at: r * per-row + i;
-                        visible: self.at < Store.countries.length;
-                        width: self.visible ? self.preferred-width : 0;
-                        text: Store.countries[self.at].label;
+                    for country in Store.countries : ChoiceChip {
+                        text: country.label;
                         // "日本", "대한민국": a country's own name, as for the languages above.
                         font-family: "Noto Sans CJK SC";
-                        selected: Store.countries[self.at].on;
-                        clicked => { Store.set-country(Store.countries[self.at].id); }
+                        selected: country.on;
+                        clicked => { Store.set-country(country.id); }
                     }
                 }
             }
@@ -913,8 +921,7 @@ export component SettingsCards inherits Rectangle {
                         font-size: Theme.text-body;
                         wrap: word-wrap;
                     }
-                    HorizontalLayout {
-                        alignment: start;
+                    FlexboxLayout {
                         spacing: 10px;
                         if Store.steam-key-state == 1 : Button { text: @tr("Keep them up to date"); primary: true; clicked => { Store.steam-key-answer(1); } }
                         if Store.steam-key-state == 1 : Button { text: @tr("Not now"); primary: false; clicked => { Store.steam-key-answer(0); } }
@@ -939,16 +946,19 @@ export component SettingsCards inherits Rectangle {
                             alignment: center;
                             Button { primary: true; text: @tr("Sign in with a QR code"); min-width: 200px; accessible-label: @tr("Sign in to Steam with a QR code"); clicked => { Store.steam-signin-qr(); } }
                         }
-                        Text { horizontal-stretch: 1; text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
+                        if !compact : Text { horizontal-stretch: 1; text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
                     }
+                    // (On a phone under its button: beside it was a column of one word a line.)
+                    if compact : Text { text: SettingsWords.steam-phone; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
                     HorizontalLayout {
                         spacing: 12px;
                         VerticalLayout {
                             alignment: center;
                             Button { text: @tr("Sign in in a browser"); primary: false; min-width: 200px; accessible-label: @tr("Sign in to Steam in a browser"); clicked => { Store.steam-signin(); } }
                         }
-                        Text { horizontal-stretch: 1; text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
+                        if !compact : Text { horizontal-stretch: 1; text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; vertical-alignment: center; }
                     }
+                    if compact : Text { text: @tr("Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
                 }
                 if Store.steam-state == 3 : HorizontalLayout {
                     alignment: start;
@@ -1063,9 +1073,8 @@ export component SettingsCards inherits Rectangle {
                         }
                         Busy { }
                         Text { text: @tr("Waiting for you to enter it. This page updates by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                        HorizontalLayout {
+                        FlexboxLayout {
                             spacing: 8px;
-                            alignment: start;
                             Button { primary: true; text: @tr("Open that page"); clicked => { Store.open-url("https://github.com/login/device"); } }
                             Button { text: @tr("Cancel"); primary: false; accessible-label: @tr("Cancel signing in"); clicked => { Store.github-cancel(); } }
                         }
@@ -1224,9 +1233,8 @@ export component SettingsCards inherits Rectangle {
                         ChoiceChip { text: @tr("On"); selected: app.overlay == 1; clicked => { Store.set-windows-app(app.id, app.proton, 1); } }
                         ChoiceChip { text: @tr("Off"); selected: app.overlay == 2; clicked => { Store.set-windows-app(app.id, app.proton, 2); } }
                     }
-                    HorizontalLayout {
+                    FlexboxLayout {
                         spacing: 8px;
-                        alignment: start;
                         Button { text: @tr("Windows settings"); clicked => { Store.open-windows-tool(app.id); } }
                         Button { text: @tr("Open its folder"); clicked => { Store.open-windows-folder(app.id); } }
                     }
@@ -1298,14 +1306,20 @@ export component SettingsCards inherits Rectangle {
                         Text { text: Store.has-pin ? @tr("A PIN is set") : @tr("PIN"); color: Theme.text; font-size: Theme.text-label; }
                         Text { text: SettingsWords.pin; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
                     }
-                    VerticalLayout {
+                    if !compact : VerticalLayout {
                         alignment: center;
-                        HorizontalLayout {
+                        FlexboxLayout {
                             spacing: 8px;
                             Button { text: Store.has-pin ? @tr("Change PIN") : @tr("Set a PIN"); primary: !Store.has-pin; clicked => { Store.set-pin(); } }
                             if Store.has-pin : Button { text: @tr("Remove PIN"); primary: false; clicked => { Store.remove-pin(); } }
                         }
                     }
+                }
+                // (On a phone under the words: beside them they left a column of one word a line.)
+                if compact : FlexboxLayout {
+                    spacing: 8px;
+                    Button { text: Store.has-pin ? @tr("Change PIN") : @tr("Set a PIN"); primary: !Store.has-pin; clicked => { Store.set-pin(); } }
+                    if Store.has-pin : Button { text: @tr("Remove PIN"); primary: false; clicked => { Store.remove-pin(); } }
                 }
                 if Store.has-pin : ToggleRow {
                     title: @tr("Ask for the PIN to install or remove apps");
@@ -1465,8 +1479,7 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-small;
                     wrap: word-wrap;
                 }
-                HorizontalLayout {
-                    alignment: start;
+                FlexboxLayout {
                     spacing: 8px;
                     Button { text: @tr("Licences and notices"); primary: false; clicked => { Store.open-licences(); } }
                     // Where what it shows comes from, and how to have it removed there.
@@ -1496,7 +1509,7 @@ export component SettingsCards inherits Rectangle {
                 title: @tr("Storage");
                 HorizontalLayout {
                     spacing: 12px;
-                    Text { width: compact ? 110px : 170px; text: @tr("Downloads go to"); color: Theme.text-dim; font-size: Theme.text-body; }
+                    Text { width: compact ? 110px : 170px; text: @tr("Downloads go to"); color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
                     Text { horizontal-stretch: 1; text: Store.downloads-dir; color: Theme.text; font-size: Theme.text-body; wrap: char-wrap; }
                 }
                 Text {
@@ -1505,9 +1518,8 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-small;
                     wrap: word-wrap;
                 }
-                HorizontalLayout {
+                FlexboxLayout {
                     spacing: 8px;
-                    alignment: start;
                     Button { text: @tr("Change folder"); primary: false; accessible-label: @tr("Change the downloads folder"); clicked => { Store.choose-downloads(); } }
                     if Store.downloads-custom : Button { text: @tr("Use the usual folder"); primary: false; clicked => { Store.set-downloads(""); } }
                 }
@@ -1580,9 +1592,8 @@ export component SettingsCards inherits Rectangle {
                 }
                 if Store.storage-measured && Store.storage-rooms.length == 0 : Text { text: @tr("Nothing of Crumpet Market's takes any room yet."); color: Theme.text-dim; font-size: Theme.text-body; }
                 if Store.storage-left != "" : Text { text: Store.storage-left; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
-                HorizontalLayout {
+                FlexboxLayout {
                     spacing: 8px;
-                    alignment: start;
                     Button {
                         text: Store.storage-measuring ? @tr("Measuring…") : Store.storage-measured ? @tr("Measure again") : @tr("See what takes room");
                         primary: false;
@@ -1609,9 +1620,8 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-small;
                     wrap: word-wrap;
                 }
-                HorizontalLayout {
+                FlexboxLayout {
                     spacing: 8px;
-                    alignment: start;
                     Button { text: @tr("Save my list"); primary: false; accessible-label: @tr("Save my list of apps to a file"); clicked => { Store.save-app-list(); } }
                     Button { text: @tr("Bring in a list"); primary: false; accessible-label: @tr("Bring in a list of apps from a file"); clicked => { Store.bring-in-app-list(); } }
                 }

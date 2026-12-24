@@ -352,11 +352,11 @@ component RatingSummary inherits HorizontalLayout {
 export component InfoRow inherits Rectangle {
     in property <string> name;
     in property <string> value;
-    height: max(34px, v.preferred-height + 14px);
+    height: max(34px, v.preferred-height + 14px, n.preferred-height + 14px);
     accessible-role: text;
     accessible-label: root.name + ": " + root.value;
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
-    Text { x: 0; width: 130px; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+    n := Text { x: 0; width: 130px; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; vertical-alignment: center; }
     v := Text {
         x: 140px;
         width: parent.width - 140px;
@@ -2291,6 +2291,11 @@ export component DetailsBody inherits Rectangle {
     // what it needs first), 6 its page at its source (there is nothing to install),
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
     property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    // One more beside the main button has a line of its own on a phone where their words
+    // are too long for one: "Take it out" was pushed off the screen in Russian.
+    // (What a button is wider than its words by is Button's own padding.)
+    s1-words := Text { visible: false; text: root.second-text(root.s1); font-size: Theme.text-label; font-weight: 600; accessible-role: none; }
+    property <bool> s1-below: root.tight && root.s1 != 0 && (root.s2 != 0 || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
     property <int> s2: root.going && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     pure function second-text(kind: int) -> string {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");
@@ -2600,7 +2605,7 @@ export component DetailsBody inherits Rectangle {
                             spacing: 12px;
                             HorizontalLayout {
                                 spacing: 8px;
-                                MainBar {
+                                main-bar := MainBar {
                                     horizontal-stretch: 100;
                                     // (On a very wide window it does not run the
                                     // whole way across: its two ends stay one thing.)
@@ -2613,7 +2618,7 @@ export component DetailsBody inherits Rectangle {
                                     enabled: !root.main-off && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                                     clicked => { root.press-main(); }
                                 }
-                                if (!root.tight || root.s2 == 0) && root.s1 != 0 && !Store.details-loading : Button {
+                                if !root.s1-below && root.s1 != 0 && !Store.details-loading : Button {
                                     height: 44px;
                                     text: root.second-text(root.s1);
                                     accessible-label: root.second-label(root.s1);
@@ -2652,7 +2657,8 @@ export component DetailsBody inherits Rectangle {
                             }
                             // Two more buttons beside it would leave a phone's main
                             // button no room for its words: they share a line below.
-                            if root.tight && root.s2 != 0 && !Store.details-loading : HorizontalLayout {
+                            // (So does one that does not fit beside it.)
+                            if root.s1-below && !Store.details-loading : HorizontalLayout {
                                 spacing: 10px;
                                 Button {
                                     height: 44px;
@@ -2661,7 +2667,7 @@ export component DetailsBody inherits Rectangle {
                                     accessible-label: root.second-label(root.s1);
                                     clicked => { root.second-press(root.s1); }
                                 }
-                                Button {
+                                if root.s2 != 0 : Button {
                                     height: 44px;
                                     horizontal-stretch: 1;
                                     text: root.second-text(root.s2);
@@ -3803,7 +3809,26 @@ export component DetailsBody inherits Rectangle {
                     background: Theme.surface;
                     border-width: 1px;
                     border-color: Theme.stroke;
-                    HorizontalLayout {
+                    if compact : VerticalLayout {
+                        padding: 14px;
+                        spacing: 12px;
+                        Text {
+                            text: @tr("Connect your Steam account to review this game.");
+                            color: Theme.text-dim;
+                            font-size: Theme.text-body;
+                            wrap: word-wrap;
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            Button {
+                                text: @tr("Connect Steam");
+                                font-size: Theme.text-body;
+                                accessible-label: @tr("Connect your Steam account");
+                                clicked => { Store.connect-steam(); }
+                            }
+                        }
+                    }
+                    if !compact : HorizontalLayout {
                         padding: 14px;
                         spacing: 12px;
                         Text {
