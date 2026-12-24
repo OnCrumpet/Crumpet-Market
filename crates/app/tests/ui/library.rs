@@ -82,7 +82,7 @@ fn a_package_whose_recipe_does_not_name_its_source_is_asked_about_by_what_it_set
 }
 
 #[test]
-fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
+fn how_long_something_was_used_is_said_in_the_library_and_on_its_page() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.click("Install Debian package · x86_64");
@@ -91,14 +91,14 @@ fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
     assert_eq!(s.store().get_played(), "");
     // Started, and it has run for a while since: told as it goes, a minute at a time.
     s.app.note_played(&s.ui, id, 0);
-    assert_eq!(s.store().get_played(), "Last played today");
+    assert_eq!(s.store().get_played(), "Last opened today");
     for _ in 0..80 {
         s.app.note_played(&s.ui, id, 60);
     }
     s.app.note_played(&s.ui, id, 15);
-    assert_eq!(s.store().get_played(), "1 h 20 min played  ·  Last played today");
+    assert_eq!(s.store().get_played(), "1 h 20 min used  ·  Last opened today");
     s.click("Manage");
-    assert!(s.has("1 h 20 min played  ·  Last played today"));
+    assert!(s.has("1 h 20 min used  ·  Last opened today"));
     let saved = s.saved();
     assert_eq!(saved.library[0].played, 80 * 60 + 15);
     assert!(saved.library[0].last_played > 0);
@@ -107,7 +107,7 @@ fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
     s.store().set_page(2);
     s.app.note_played(&s.ui, id, 0);
     let row = s.store().get_library().row_data(0).unwrap();
-    assert!(row.detail.ends_with("  ·  1 h 20 min played  ·  Last played today"), "{}", row.detail);
+    assert!(row.detail.ends_with("  ·  1 h 20 min used  ·  Last opened today"), "{}", row.detail);
     // Something that is not in the library is not kept track of, and another page
     // does not show this one's time.
     s.app.note_played(&s.ui, "github:nobody/nothing", 600);
@@ -117,12 +117,12 @@ fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
 }
 
 #[test]
-fn the_tv_says_how_long_something_was_played() {
+fn the_tv_says_how_long_something_was_used() {
     let s = start("linux-x64-debian", Shell::Tv);
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.store().invoke_install(0);
     s.app.note_played(&s.ui, "github:lumen-labs/lumen", 25 * 60);
-    assert_eq!(s.store().get_played(), "25 min played  ·  Last played today");
+    assert_eq!(s.store().get_played(), "25 min used  ·  Last opened today");
 }
 
 #[test]

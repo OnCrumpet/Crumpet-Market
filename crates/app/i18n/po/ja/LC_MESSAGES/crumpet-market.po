@@ -3808,30 +3808,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "アップデートを完了するには、この携帯ゲーム機を再起動してください。"
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "結果"
