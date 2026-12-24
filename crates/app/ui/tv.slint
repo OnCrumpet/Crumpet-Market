@@ -1162,7 +1162,9 @@ export component TvShell inherits Rectangle {
     property <length> tile-w: 201 * u;
     // As tall as the desktop's card for its width: where it comes from, the name,
     // what it is, and what people think of it and what it costs.
-    property <length> tile-h: 124 * u;
+    // (Taller where the letters are: Japanese lines pushed the price onto the summary.)
+    tile-line := Text { visible: false; text: "X"; font-size: 12 * root.u; accessible-role: none; }
+    property <length> tile-h: 124 * u + clamp((tile-line.preferred-height - 15 * u) * 4, 0, 10 * u);
     property <length> tile-gap: 20 * u;
     property <length> row-h: 166 * u;
     // Android TV's overscan-safe margins: many sets cut off the outer 5% of the
@@ -2732,7 +2734,9 @@ export component TvShell inherits Rectangle {
     // has only the second.)
     property <int> post-act: 0;
     changed post-open => { root.post-act = 0; }
-    property <length> card-tall: root.dtab == 7 ? 70 * u : 88 * u;
+    property <length> card-tall: root.dtab == 7 ? 70 * u : max(88 * u, root.news-tall);
+    // What the tallest card of news needs: a script's lines may stand taller.
+    property <length> news-tall: 0;
     property <bool> about-open: false;
     // It is Wikipedia's words that are opened, not the makers': no links to pick.
     property <bool> wiki-read: false;
@@ -7830,7 +7834,10 @@ export component TvShell inherits Rectangle {
                                 Text { text: "▶"; color: #ffffff; font-size: 11 * u; horizontal-alignment: center; vertical-alignment: center; }
                             }
                         }
-                        VerticalLayout {
+                        news-words := VerticalLayout {
+                            property <length> needs: self.preferred-height + 14 * u;
+                            init => { root.news-tall = max(root.news-tall, self.needs); }
+                            changed needs => { root.news-tall = max(root.news-tall, self.needs); }
                             alignment: center;
                             spacing: 3 * u;
                             horizontal-stretch: 1;
