@@ -237,3 +237,31 @@ fn a_phones_picks_are_turned_by_a_press() {
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
     assert_eq!(views(), before);
 }
+
+/// Ubuntu Touch's keyboard comes up over the window after a field has asked for it. A field
+/// low on the page is then brought above it, and is not typed into unseen.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_field_is_brought_above_the_phones_keyboard() {
+    let s = start("android-arm64", Shell::Mobile);
+    s.click("Settings");
+    s.store().set_settings_section(1);
+    let label = "Address of a list of apps";
+    let high = s.ui.window().size().to_logical(s.ui.window().scale_factor()).height;
+    let bottom = || {
+        let field = s.labelled(label).into_iter().next().expect("the field is in view");
+        field.absolute_position().y + field.size().height
+    };
+    assert!(s.has(label), "the settings show the section with it");
+    while s.focused().as_deref() != Some(label) {
+        s.press(Key::Tab);
+    }
+    let wait = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    wait();
+    let before = bottom();
+    let keyboard = high - before + 40.0;
+    assert!(before > high / 3.0 && before < high, "it starts in view, at {before} of {high}");
+    crumpet_market::keyboard_covers(&s.ui, keyboard);
+    wait();
+    assert!(bottom() <= high - keyboard, "{} is under the keyboard, which begins at {}", bottom(), high - keyboard);
+}

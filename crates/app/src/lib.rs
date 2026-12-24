@@ -117,6 +117,8 @@ pub mod i18n;
 pub mod instance;
 pub use crumpet_kit::{osk, sound};
 
+#[cfg(target_os = "linux")]
+pub use maliit::covers as keyboard_covers;
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
 pub use text::links_in;

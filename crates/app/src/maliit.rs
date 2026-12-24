@@ -265,10 +265,23 @@ impl Window {
     /// So many of the screen's pixels are under the keyboard, from below.
     fn keyboard_is(&self, high: i32) {
         let _ = self.ui.upgrade_in_event_loop(move |ui| {
-            let scale = ui.window().scale_factor().max(0.1);
-            ui.global::<Store>().set_system_keyboard_height(high.max(0) as f32 / scale);
+            covers(&ui, high.max(0) as f32 / ui.window().scale_factor().max(0.1));
         });
     }
+}
+
+/// The keyboard covers this much of the window, from below. The page makes room for it, and
+/// the field being typed in is brought into view: Slint does that itself for the keyboards
+/// it knows of, and for any other only when the window is told its size.
+pub fn covers(ui: &AppWindow, height: f32) {
+    let store = ui.global::<Store>();
+    if store.get_system_keyboard_height() == height {
+        return;
+    }
+    store.set_system_keyboard_height(height);
+    let window = ui.window();
+    let size = window.size().to_logical(window.scale_factor());
+    let _ = window.dispatch_event_with_result(WindowEvent::Resized { size });
 }
 
 /// The key presses that put `text` where `before` (the word not finished yet) stands, or
