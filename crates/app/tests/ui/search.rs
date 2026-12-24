@@ -1518,3 +1518,18 @@ fn what_a_makers_torrent_brought_is_checked_and_can_be_deleted() {
     assert!(!folder.exists(), "{}", s.store().get_toast());
     assert_eq!(s.store().get_toast(), "Deleted");
 }
+
+/// A torrent file fetched from an address is read and not left lying about: the next one
+/// opened finds only its own.
+#[test]
+fn a_torrent_file_from_an_address_is_not_kept_once_it_is_read() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.store().invoke_search(
+        "https://cd.harbor-linux.example/current/amd64/harbor-linux-3.1-amd64-netinst.iso.torrent".into(),
+    );
+    assert!(s.store().get_details_open(), "{}", s.store().get_toast());
+    let left = std::fs::read_dir(s.dirs.cache.join("torrents")).map_or(0, |found| {
+        found.filter(|entry| entry.as_ref().unwrap().file_name().to_string_lossy().contains("fetched")).count()
+    });
+    assert_eq!(left, 0);
+}

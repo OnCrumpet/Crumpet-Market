@@ -82,6 +82,30 @@ pub fn is_tv(app: &AndroidApp) -> bool {
     .unwrap_or(false)
 }
 
+/// Tell the engine whether this connection is paid for by the megabyte, as Android says
+/// it is: what is large and can wait then does. Android not answering leaves it as it was.
+pub fn note_metered() {
+    let Some(app) = APP.get() else { return };
+    let metered = with_java(app, |env, activity| {
+        let service = env.new_string("connectivity")?;
+        let manager = env
+            .call_method(
+                activity,
+                jni_str!("getSystemService"),
+                jni_sig!("(Ljava/lang/String;)Ljava/lang/Object;"),
+                &[JValue::Object(&service)],
+            )?
+            .l()?;
+        if manager.is_null() {
+            return Ok(false);
+        }
+        env.call_method(&manager, jni_str!("isActiveNetworkMetered"), jni_sig!("()Z"), &[])?.z()
+    });
+    if let Ok(metered) = metered {
+        crumpet_fetch::fdroid::on_metered_connection(metered);
+    }
+}
+
 /// Ask Android to show an address: a web page in the browser, an app's page in
 /// Google Play. Only https addresses; the caller has checked which.
 pub fn view(url: &str) -> Result<()> {

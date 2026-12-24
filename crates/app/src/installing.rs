@@ -1842,6 +1842,7 @@ impl App {
         let front = crate::android::in_front();
         if front && !last.front {
             self.scan_installed(ui);
+            crate::android::note_metered();
         }
         last.front = front;
         // The TV layout has its own keyboard, for the remote: Android's is kept away

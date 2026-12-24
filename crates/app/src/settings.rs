@@ -166,6 +166,12 @@ pub(crate) fn make_catalog(
     });
     // In the language Crumpet Market is being shown in, which is set before any catalog is made.
     catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
+    // And the app repositories', whose lists carry their texts in many languages.
+    // Another language means reading a list whole again, which for F-Droid is 78 MB: not
+    // on a connection paid for by the megabyte, where the device says so.
+    catalog.set_language(i18n::language());
+    #[cfg(target_os = "android")]
+    crate::android::note_metered();
     // Steam's own words in the same language as Flathub's.
     crumpet_fetch::source::steam::speak(i18n::language());
     Arc::new(catalog)
@@ -317,6 +323,8 @@ impl App {
                 id: listed.id.as_str().into(),
                 name: listed.name.as_str().into(),
                 about: l(listed.about.as_str()),
+                // Its name is its own to choose: where it is tells it from another.
+                address: if listed.built_in { SharedString::new() } else { listed.address.as_str().into() },
                 on: listed.on,
                 added: !listed.built_in,
             })
@@ -741,8 +749,12 @@ impl App {
                         1 => crate::i18n::tr("It has 1 app."),
                         n => crate::i18n::tr(&format!("It has {n} apps.")),
                     };
-                    let text =
-                        format!("{apps} {}\n\n{}", crate::i18n::tr(&offer.warning), crate::i18n::tr(&offer.detail));
+                    let text = format!(
+                        "{}\n\n{apps} {}\n\n{}",
+                        offer.address,
+                        crate::i18n::tr(&offer.warning),
+                        crate::i18n::tr(&offer.detail)
+                    );
                     let title = format!("Add {}?", offer.name);
                     *app.repository_offer.lock().unwrap() = Some(offer);
                     app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
@@ -905,11 +917,48 @@ impl App {
         let written = std::fs::create_dir_all(&folder)
             .map_err(|e| e.to_string())
             .and_then(|_| self.state().backup_json().map_err(|e| e.to_string()))
-            .and_then(|text| std::fs::write(&file, text).map_err(|e| e.to_string()));
+            .and_then(|text| {
+                // Another device's list may be waiting there to be brought in: it is kept.
+                let kept = self.keep_list_with_more(&file)?;
+                crumpet_fetch::library::write_private(&file, text.as_bytes()).map_err(|e| e.to_string())?;
+                Ok(kept)
+            });
         match written {
-            Ok(()) => self.toast(ui, &format!("Your list of apps was saved to {}", file.display()), false),
+            Ok(None) => self.toast(ui, &format!("Your list of apps was saved to {}", file.display()), false),
+            Ok(Some(kept)) => self.toast(
+                ui,
+                &format!(
+                    "Your list of apps was saved to {}. The list that was there has apps this device does not, and is kept as {}.",
+                    file.display(),
+                    kept.display()
+                ),
+                false,
+            ),
             Err(e) => self.toast(ui, &format!("The list could not be saved: {e}"), true),
         }
+    }
+
+    /// Before a list is saved at `file`: one that is there and names an app this device
+    /// has neither installed nor among its favourites is moved to a name of its own,
+    /// with the day. Where to, if one was.
+    fn keep_list_with_more(&self, file: &std::path::Path) -> Result<Option<PathBuf>, String> {
+        let Ok(there) = std::fs::read_to_string(file) else { return Ok(None) };
+        let state = self.state();
+        let known = |id: &str| state.installed(id).is_some() || state.is_favourite(id);
+        // (What cannot be read as a list is not known to be nothing: kept too.)
+        let more =
+            crumpet_fetch_accounts::bundle::read(&there).is_none_or(|apps| !apps.iter().all(|app| known(&app.id)));
+        if !more {
+            return Ok(None);
+        }
+        let day = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64);
+        let name = |n: u32| match n {
+            1 => format!("crumpet-market-apps {day}.json"),       // (not shown)
+            n => format!("crumpet-market-apps {day} ({n}).json"), // (not shown)
+        };
+        let to = (1..).map(|n| file.with_file_name(name(n))).find(|to| !to.exists()).ok_or_else(String::new)?;
+        std::fs::rename(file, &to).map_err(|e| e.to_string())?;
+        Ok(Some(to))
     }
 
     /// Keep this device's list of apps in a folder kept in sync between the person's

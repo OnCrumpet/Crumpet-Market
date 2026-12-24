@@ -432,7 +432,7 @@ export component SettingsCards inherits Rectangle {
                     ToggleRow {
                         horizontal-stretch: 1;
                         title: repo.name;
-                        about: repo.about;
+                        about: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
                         checked: repo.on;
                         label: @tr("Use {}", repo.name);
                         toggled(on) => { Store.switch-repository(repo.id, on); }

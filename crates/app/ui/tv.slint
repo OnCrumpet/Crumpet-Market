@@ -4698,7 +4698,7 @@ export component TvShell inherits Rectangle {
                             u: root.u;
                             lift: repo-rows.y;
                             label: repo.name;
-                            explain: repo.about;
+                            explain: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
                             on: repo.on;
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo + i;
                             clicked => { root.sys-row = root.r-repo + i; root.extra-ok(); }
@@ -4707,7 +4707,7 @@ export component TvShell inherits Rectangle {
                             u: root.u;
                             lift: repo-rows.y;
                             label: @tr("Remove the repository {}", repo.name);
-                            explain: repo.about;
+                            explain: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
                             waiting: root.armed == root.r-repo-rm + i;
                             value: root.armed == root.r-repo-rm + i ? @tr("Press OK again") : "›";
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo-rm + i;
