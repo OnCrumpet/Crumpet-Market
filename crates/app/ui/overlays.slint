@@ -5,6 +5,196 @@ import { Theme } from "theme.slint";
 import { Store, BrowserChoice, MatchChoice } from "types.slint";
 import { Button, Press } from "widgets.slint";
 
+// What a layout for a desk or a phone lies in, so that somebody always hears the keys.
+// The control that has the keyboard can go: a button that takes itself away, a tile
+// behind the page it opened, a window that closes. The keyboard then goes back to where
+// it was, or is taken here, and the next Tab goes on from the gap (src/focus.rs).
+export component PageKeys inherits FocusScope {
+    // Something is being typed in a field that stays as pages come and go.
+    in property <bool> typing;
+    // The keyboard is here because the control it was on is gone.
+    property <bool> dropped;
+    property <int> pressed;
+    property <int> settled;
+    property <int> windows: Store.windows;
+    property <int> windows-were;
+    property <bool> on-app-page: Store.details-open;
+    property <bool> was-on-app-page;
+    // At every key, before anything takes it.
+    public function note(event: KeyEvent) {
+        Store.note-focus(event.text == Key.Return || event.text == " " || event.text == Key.Escape || event.text == Key.Back);
+        root.pressed += 1;
+    }
+    // The keys nothing on the page took that move the page itself. True where it was one.
+    public function page-key(event: KeyEvent) -> bool {
+        if (event.modifiers.control || event.modifiers.alt || event.modifiers.meta) {
+            return false;
+        }
+        if (event.text == Key.Tab && root.dropped && root.has-focus) {
+            root.dropped = false;
+            return Store.focus-past();
+        }
+        if (event.text == Key.PageUp || (event.text == " " && event.modifiers.shift)) {
+            Store.turn-page(2);
+            return true;
+        }
+        if (event.text == Key.PageDown || event.text == " ") {
+            Store.turn-page(1);
+            return true;
+        }
+        if (event.text == Key.Home || event.text == Key.End) {
+            Store.turn-page(event.text == Key.Home ? 3 : 4);
+            return true;
+        }
+        return false;
+    }
+    function take() {
+        root.focus();
+        root.dropped = true;
+    }
+    // Asked at once, and again a moment later (`later`): while a key is being handled,
+    // Slint itself still holds the control it was for, gone or not.
+    function mind(later: bool) {
+        // Windows over the page have the keyboard to themselves until they close.
+        if (Store.windows < root.windows-were) {
+            if (!Store.focus-opener(root.windows-were - Store.windows) && Store.windows == 0) {
+                root.take();
+            }
+        }
+        root.windows-were = Store.windows;
+        if (Store.windows > 0) {
+            return;
+        }
+        if (Store.details-open && !root.was-on-app-page) {
+            root.was-on-app-page = true;
+            Store.note-opener(false);
+            root.focus();
+            return;
+        }
+        if (!Store.details-open && root.was-on-app-page) {
+            if (root.has-focus || root.typing || Store.focus-lost()) {
+                // Back to the tile it was opened from; what the person went on to by
+                // themselves (a page's name at the side) keeps the keyboard.
+                root.was-on-app-page = false;
+                if (!Store.focus-opener(0)) {
+                    root.focus();
+                }
+            } else if (later) {
+                root.was-on-app-page = false;
+            }
+            return;
+        }
+        if (Store.focus-lost()) {
+            root.take();
+        }
+    }
+    // Keyboard shortcuts must work before anything was clicked.
+    init => {
+        // (Set, not bound: it has to stay behind when a page opens.)
+        root.was-on-app-page = Store.details-open;
+        root.focus();
+    }
+    focus-gained => { root.dropped = false; }
+    // (One step later than what changed: by then a control that was hidden by it has
+    // let go of the keyboard.)
+    changed pressed => { root.settled += 1; }
+    changed windows => { root.settled += 1; }
+    changed on-app-page => { root.settled += 1; }
+    // What comes and goes without a key: another page, an install that moves on.
+    property <int> page: Store.page;
+    changed page => { root.settled += 1; }
+    property <int> install-state: Store.install-state;
+    changed install-state => { root.settled += 1; }
+    property <string> toast: Store.toast;
+    changed toast => { root.settled += 1; }
+    changed settled => {
+        root.mind(false);
+        root.waiting = true;
+    }
+    property <bool> waiting;
+    Timer {
+        interval: 1ms;
+        running: root.waiting;
+        triggered => {
+            root.waiting = false;
+            root.mind(true);
+        }
+    }
+}
+
+// What a window over the page lies in: it has the keyboard to itself while it is open.
+// Tab goes round what is in it, the arrows do as Tab does, and Escape puts it away.
+component WindowKeys inherits FocusScope {
+    in property <color> shade: #00000080;
+    // Escape, or a phone's Back.
+    callback put-away();
+    // Give the keyboard to the last control there is, for Shift+Tab from the first.
+    callback to-last();
+    // A key nothing in the window took.
+    callback typed(string);
+    property <int> pressed;
+    property <int> settled;
+    property <int> round;
+    property <int> round-back;
+    // To the first control there is.
+    public function start() { first.focus(); }
+    focus-on-click: false;
+    focus-on-tab-navigation: false;
+    // (Each window says itself what it was opened from, before it takes the keyboard:
+    // `init` here runs after its own.)
+    // A key before the control that has the keyboard gets it.
+    callback before(KeyEvent) -> EventResult;
+    capture-key-pressed(event) => {
+        root.pressed += 1;
+        return root.before(event);
+    }
+    // A button that took itself away leaves the keyboard to the window's first control.
+    changed pressed => { root.settled += 1; }
+    changed settled => { root.waiting = true; }
+    // (A moment later: until its key is dealt with, Slint still holds what is gone.)
+    property <bool> waiting;
+    Timer {
+        interval: 1ms;
+        running: root.waiting;
+        triggered => {
+            root.waiting = false;
+            if (Store.focus-lost()) {
+                root.start();
+            }
+        }
+    }
+    changed round => { root.start(); }
+    changed round-back => { root.to-last(); }
+    key-pressed(event) => {
+        // (On the window itself, where digits are typed: Tab goes to its first control.)
+        if (event.text == Key.Tab && root.has-focus && !event.modifiers.shift) {
+            root.start();
+            return accept;
+        }
+        if (event.text == Key.Tab || event.text == Key.Backtab) {
+            return reject;
+        }
+        if (event.text == Key.Escape || event.text == Key.Back) {
+            root.put-away();
+        } else if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
+            Store.step-focus(true);
+        } else if (event.text == Key.UpArrow || event.text == Key.LeftArrow) {
+            Store.step-focus(false);
+        } else {
+            root.typed(event.text);
+        }
+        accept
+    }
+    Rectangle { background: root.shade; }
+    // Before the first control and after the last: Tab that comes to either has gone
+    // out of the window, and is brought round.
+    FocusScope { x: 0; y: 0; width: 1px; height: 1px; focus-on-click: false; focus-gained => { root.round-back += 1; } }
+    // (Not to be come to, so that giving it the keyboard gives it to what follows.)
+    first := FocusScope { x: 0; y: 0; width: 1px; height: 1px; enabled: false; }
+    @children
+    FocusScope { x: 0; y: 0; width: 1px; height: 1px; focus-on-click: false; focus-gained => { root.round += 1; } }
+}
+
 // Short feedback that goes away by itself. Fills its parent; only the pill is drawn.
 export component Toast inherits Rectangle {
     in property <length> bottom: 24px;
@@ -40,8 +230,12 @@ export component Toast inherits Rectangle {
             accessible-role: button;
             accessible-label: @tr("Show what happened");
             accessible-action-default => { Store.open(Store.toast-opens); Store.dismiss-toast(); }
-            TouchArea {
-                mouse-cursor: pointer;
+            show-press := Press {
+                enabled: root.shown;
+                ring-radius: 16px;
+                // (The page's ring is as dark as the message in the light theme.)
+                ring-inside: true;
+                changed has-focus => { Store.toast-held = self.has-focus; }
                 clicked => { Store.open(Store.toast-opens); Store.dismiss-toast(); }
             }
         }
@@ -98,17 +292,21 @@ export component TvQuestion inherits Rectangle {
 
 // The question that stands in front of something guarded: "are you 18 or over?" or
 // the PIN. It covers the whole window; nothing behind it can be reached.
-export component GateOverlay inherits Rectangle {
+export component GateOverlay inherits WindowKeys {
     // Its question is told with the answer that the keyboard starts on.
     accessible-role: groupbox;
     accessible-label: Store.gate-title;
     accessible-description: Store.gate-text;
     property <string> entry;
     property <int> count: 0;
-    // Which of the things to read the keyboard is on, past the two answers; -1 for none.
-    property <int> link-at: -1;
+    // From "are you 18 or over?" straight on to the PIN: its digits are typed here.
     property <int> asked: Store.gate;
-    changed asked => { root.link-at = -1; }
+    changed asked => {
+        if (Store.gate >= 2) {
+            root.rub();
+            root.focus();
+        }
+    }
     function digit(d: string) {
         root.entry += d;
         root.count += 1;
@@ -123,24 +321,30 @@ export component GateOverlay inherits Rectangle {
         root.entry = "";
         root.count = 0;
     }
-    background: #000000b0;
+    shade: #000000b0;
     TouchArea { }
-    keys := FocusScope {
-        // A yes-or-no question puts the keyboard on its answers instead (below).
-        init => {
-            if (Store.gate != 1) {
-                self.focus();
-            }
+    // A yes-or-no question puts the keyboard on its answers instead (below).
+    init => {
+        Store.note-opener(true);
+        if (Store.gate != 1) {
+            root.focus();
         }
-        key-pressed(event) => {
-            if (event.text == Key.Escape) {
-                Store.gate-cancel();
-            } else if (Store.gate >= 2 && (event.text == "0" || event.text == "1" || event.text == "2" || event.text == "3" || event.text == "4" || event.text == "5" || event.text == "6" || event.text == "7" || event.text == "8" || event.text == "9")) {
-                root.digit(event.text);
-            } else if (Store.gate >= 2 && event.text == Key.Backspace) {
-                root.rub();
+    }
+    put-away => { Store.gate-cancel(); }
+    // The last control: the PIN's own Cancel, or Yes. (In an `if`, so asked by a number.)
+    property <int> to-end;
+    to-last => { root.to-end += 1; }
+    typed(text) => {
+        if (Store.gate == 1) {
+            if (text == "y" || text == "Y") {
+                Store.gate-answer(true);
+            } else if (text == "n" || text == "N") {
+                Store.gate-answer(false);
             }
-            accept
+        } else if (text == "0" || text == "1" || text == "2" || text == "3" || text == "4" || text == "5" || text == "6" || text == "7" || text == "8" || text == "9") {
+            root.digit(text);
+        } else if (text == Key.Backspace) {
+            root.rub();
         }
     }
     Rectangle {
@@ -159,12 +363,9 @@ export component GateOverlay inherits Rectangle {
             Text { text: Store.gate-title; color: Theme.text; font-size: 20px; font-weight: 700; wrap: word-wrap; }
             Text { text: Store.gate-text; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
             // What to read before answering: each opens where it is published. Tab
-            // reaches them after the two answers (see below).
-            for link[i] in Store.gate-links : Rectangle {
+            // reaches them after the two answers, coming round from the last.
+            for link in Store.gate-links : Rectangle {
                 height: max(28px, link-words.preferred-height + 6px);
-                border-radius: 6px;
-                border-width: root.link-at == i ? 2px : 0px;
-                border-color: Theme.focus;
                 accessible-role: button;
                 accessible-label: @tr("Read {}", link.label);
                 accessible-action-default => { Store.open-url(link.url); }
@@ -185,44 +386,29 @@ export component GateOverlay inherits Rectangle {
             }
             // The keyboard starts on No, so that Return alone never says yes. Tab or
             // an arrow moves between the two, Return or Space answers, Y and N say
-            // which, and Escape steps back. Nothing else goes past the question.
+            // which, and Escape steps back. Nothing goes past the question.
             if Store.gate == 1 : answers := FocusScope {
                 // A question asked straight after another (one answered, the next
                 // put) starts again on its first answer, never the last one's.
                 property <string> question: Store.gate-title;
-                changed question => {
-                    root.link-at = -1;
-                    no.focus();
-                }
+                changed question => { no.focus(); }
+                property <int> to-end: root.to-end;
+                changed to-end => { yes.focus(); }
+                focus-on-click: false;
+                focus-on-tab-navigation: false;
                 key-pressed(event) => {
-                    if (event.text == Key.Escape) {
-                        Store.gate-cancel();
-                    } else if (event.text == Key.Return && root.link-at >= 0) {
-                        Store.open-url(Store.gate-links[root.link-at].url);
-                    } else if (event.text == Key.Tab && (yes.has-focus || root.link-at >= 0) && Store.gate-links.length > 0) {
-                        // On from the answers to what there is to read, and round again.
-                        if (root.link-at + 1 < Store.gate-links.length) {
-                            root.link-at += 1;
-                            answers.focus();
-                        } else {
-                            root.link-at = -1;
-                            no.focus();
-                        }
-                    } else if (event.text == Key.Tab || event.text == Key.Backtab || event.text == Key.LeftArrow || event.text == Key.RightArrow) {
-                        root.link-at = -1;
+                    if (event.text == Key.LeftArrow || event.text == Key.RightArrow || event.text == Key.UpArrow || event.text == Key.DownArrow) {
                         if (no.has-focus) {
                             yes.focus();
                         } else {
                             no.focus();
                         }
-                    } else if (event.text == "y" || event.text == "Y") {
-                        Store.gate-answer(true);
-                    } else if (event.text == "n" || event.text == "N") {
-                        Store.gate-answer(false);
+                        return accept;
                     }
-                    accept
+                    reject
                 }
-                HorizontalLayout {
+                // (One under the other where they do not fit side by side.)
+                FlexboxLayout {
                     spacing: 10px;
                     alignment: end;
                     no := Button {
@@ -243,7 +429,11 @@ export component GateOverlay inherits Rectangle {
             }
             if Store.gate >= 2 : VerticalLayout {
                 spacing: 14px;
+                // How many digits are in: four dots, and said as each arrives.
                 HorizontalLayout {
+                    accessible-role: text;
+                    accessible-label: @tr("{0} of {1} digits", root.count, 4);
+                    accessible-live-region: polite;
                     alignment: center;
                     spacing: 14px;
                     for filled in [root.count > 0, root.count > 1, root.count > 2, root.count > 3] : Rectangle {
@@ -252,7 +442,7 @@ export component GateOverlay inherits Rectangle {
                         border-radius: Theme.corner-small;
                         background: filled ? Theme.accent : transparent;
                         border-width: 2px;
-                        border-color: filled ? Theme.accent : Theme.stroke;
+                        border-color: filled ? Theme.accent : Theme.edge;
                     }
                 }
                 if Store.gate-error != "" : Text { accessible-live-region: AccessibleLiveness.assertive; text: Store.gate-error; color: Theme.bad; font-size: Theme.text-body; horizontal-alignment: center; }
@@ -262,11 +452,13 @@ export component GateOverlay inherits Rectangle {
                     for d in row : Button { text: d; primary: false; min-width: 64px; accessible-label: @tr("Digit {}", d); clicked => { root.digit(d); } }
                 }
                 HorizontalLayout {
+                    property <int> to-end: root.to-end;
+                    changed to-end => { cancel.focus(); }
                     alignment: center;
                     spacing: 10px;
                     Button { text: @tr("Clear"); primary: false; min-width: 64px; clicked => { root.rub(); } }
                     Button { text: "0"; primary: false; min-width: 64px; accessible-label: @tr("Digit 0"); clicked => { root.digit("0"); } }
-                    Button { text: @tr("Cancel"); primary: false; min-width: 64px; accessible-label: @tr("Cancel the PIN"); clicked => { Store.gate-cancel(); } }
+                    cancel := Button { text: @tr("Cancel"); primary: false; min-width: 64px; accessible-label: @tr("Cancel the PIN"); clicked => { Store.gate-cancel(); } }
                 }
             }
         }
@@ -277,11 +469,13 @@ export component GateOverlay inherits Rectangle {
 component RoundButton inherits Rectangle {
     in property <image> icon;
     in property <string> label;
+    // It may lie on the picture itself, which can be white: a dark ground of its own.
+    in property <bool> on-picture;
     callback clicked;
     width: 44px;
     height: 44px;
     border-radius: 22px;
-    background: ta.has-hover ? #ffffff40 : #ffffff22;
+    background: root.on-picture ? (ta.has-hover ? #0b0d12e0 : #0b0d12b8) : ta.has-hover ? #ffffff40 : #ffffff22;
     animate background { duration: Theme.quick; }
     accessible-role: button;
     accessible-label: root.label;
@@ -363,7 +557,8 @@ export component VideoControls inherits Rectangle {
                     x: 0;
                     width: parent.width * Store.video-progress;
                     border-radius: parent.border-radius;
-                    background: Theme.accent;
+                    // (The dark theme's accent in either: the bar is always dark.)
+                    background: #86b1ff;
                 }
             }
             Rectangle {
@@ -545,6 +740,7 @@ export component PictureOverlay inherits Rectangle {
         x: 14px;
         y: (parent.height - self.height) / 2;
         icon: @image-url("icons/back.svg");
+        on-picture: true;
         label: @tr("Previous picture");
         clicked => { root.step(-1); }
     }
@@ -552,6 +748,7 @@ export component PictureOverlay inherits Rectangle {
         x: parent.width - self.width - 14px;
         y: (parent.height - self.height) / 2;
         icon: @image-url("icons/forward.svg");
+        on-picture: true;
         label: @tr("Next picture");
         clicked => { root.step(1); }
     }
@@ -559,20 +756,13 @@ export component PictureOverlay inherits Rectangle {
 
 // The browser a computer's web apps open in, to choose: the system's own, those here,
 // and the well-known ones that are not, which are installed when chosen.
-export component BrowserPicker inherits Rectangle {
+export component BrowserPicker inherits WindowKeys {
     accessible-role: groupbox;
     accessible-label: @tr("Web apps open in");
-    background: #00000080;
     TouchArea { clicked => { Store.browser-picker-open = false; } }
-    FocusScope {
-        init => { self.focus(); }
-        key-pressed(event) => {
-            if (event.text == Key.Escape) {
-                Store.browser-picker-open = false;
-            }
-            accept
-        }
-    }
+    put-away => { Store.browser-picker-open = false; }
+    to-last => { close.focus(); }
+    init => { Store.note-opener(true); root.start(); }
     Rectangle {
         width: min(420px, parent.width - 32px);
         height: list.preferred-height;
@@ -594,7 +784,7 @@ export component BrowserPicker inherits Rectangle {
                 wrap: word-wrap;
             }
             Rectangle { height: 6px; }
-            for browser in Store.browsers : Rectangle {
+            for browser[i] in Store.browsers : Rectangle {
                 height: 44px;
                 border-radius: Theme.corner;
                 background: browser.on ? Theme.accent.with-alpha(0.12) : row-press.has-hover ? Theme.surface-2 : transparent;
@@ -603,8 +793,10 @@ export component BrowserPicker inherits Rectangle {
                 accessible-item-selectable: true;
                 accessible-item-selected: browser.on;
                 accessible-action-default => { Store.pick-browser(browser.key); }
-                row-press := TouchArea {
-                    mouse-cursor: pointer;
+                row-press := Press {
+                    ring-radius: Theme.corner;
+                    // (The keyboard starts here. The rows come after the window does.)
+                    init => { if (i == 0) { self.focus(); } }
                     clicked => { Store.pick-browser(browser.key); }
                 }
                 HorizontalLayout {
@@ -619,7 +811,7 @@ export component BrowserPicker inherits Rectangle {
             Rectangle { height: 6px; }
             HorizontalLayout {
                 alignment: end;
-                Button { text: @tr("Close"); clicked => { Store.browser-picker-open = false; } }
+                close := Button { text: @tr("Close"); clicked => { Store.browser-picker-open = false; } }
             }
         }
     }
@@ -628,20 +820,13 @@ export component BrowserPicker inherits Rectangle {
 // "Which of these is it?": what other places know by the app's name, for the person
 // to say which it is, or that it is none of them. What About says of it then goes
 // by that (see `borrowed.rs`).
-export component MatchPicker inherits Rectangle {
+export component MatchPicker inherits WindowKeys {
     accessible-role: groupbox;
     accessible-label: @tr("Which of these is it?");
-    background: #00000080;
     TouchArea { clicked => { Store.picker-open = false; } }
-    FocusScope {
-        init => { self.focus(); }
-        key-pressed(event) => {
-            if (event.text == Key.Escape) {
-                Store.picker-open = false;
-            }
-            accept
-        }
-    }
+    put-away => { Store.picker-open = false; }
+    to-last => { close.focus(); }
+    init => { Store.note-opener(true); root.start(); }
     Rectangle {
         width: min(460px, parent.width - 32px);
         height: list.preferred-height;
@@ -674,6 +859,7 @@ export component MatchPicker inherits Rectangle {
                 accessible-action-default => { Store.choose-match(i); }
                 choice-press := Press {
                     ring-radius: Theme.corner;
+                    init => { if (i == 0) { self.focus(); } }
                     clicked => { Store.choose-match(i); }
                 }
                 choice-words := HorizontalLayout {
@@ -723,7 +909,7 @@ export component MatchPicker inherits Rectangle {
             Rectangle { height: 6px; }
             HorizontalLayout {
                 alignment: end;
-                Button { text: @tr("Close"); clicked => { Store.picker-open = false; } }
+                close := Button { text: @tr("Close"); clicked => { Store.picker-open = false; } }
             }
         }
     }
@@ -732,20 +918,48 @@ export component MatchPicker inherits Rectangle {
 // What a system or firmware update printed, as it prints it: over the page, on a desk
 // and a phone. The newest line stays in sight while the person has not scrolled up to
 // read what came before; scrolled up, it stays where they are.
-export component SystemLogPanel inherits Rectangle {
+export component SystemLogPanel inherits WindowKeys {
     accessible-role: groupbox;
     accessible-label: Store.system-log-title != "" ? Store.system-log-title : @tr("Update log");
     in property <bool> compact;
-    background: #00000080;
     TouchArea { clicked => { Store.system-log-open = false; } }
-    FocusScope {
-        init => { self.focus(); }
-        key-pressed(event) => {
-            if (event.text == Key.Escape) {
-                Store.system-log-open = false;
-            }
-            accept
+    put-away => { Store.system-log-open = false; }
+    to-last => { close.focus(); }
+    init => { Store.note-opener(true); shown.focus(); }
+    // How far it can be scrolled up, and scrolling it with the keyboard: a page at a time
+    // from anywhere in the window, a few lines at a time while the log has the keyboard.
+    property <length> end: min(0px, lines.height - lines.content-height);
+    function scroll(by: length) {
+        lines.content-y = clamp(lines.content-y + by, root.end, 0px);
+        root.follow = lines.content-y <= root.end + 4px;
+    }
+    before(event) => {
+        if (event.text == Key.PageUp || event.text == Key.PageDown) {
+            root.scroll((event.text == Key.PageUp ? 0.85 : -0.85) * lines.height);
+            return accept;
         }
+        // (With Shift they choose text, as in any field.)
+        if (!shown.has-focus || event.modifiers.shift || event.modifiers.control) {
+            return reject;
+        }
+        if (event.text == Key.UpArrow) {
+            root.scroll(48px);
+            return accept;
+        }
+        // (At its end, Down goes on to the buttons, for whoever has only arrows.)
+        if (event.text == Key.DownArrow && lines.content-y > root.end) {
+            root.scroll(-48px);
+            return accept;
+        }
+        if (event.text == Key.DownArrow) {
+            Store.step-focus(true);
+            return accept;
+        }
+        if (event.text == Key.Home || event.text == Key.End) {
+            root.scroll(event.text == Key.Home ? -root.end : root.end);
+            return accept;
+        }
+        reject
     }
     property <bool> copied;
     // Following the end: true until the person scrolls away from it.
@@ -801,6 +1015,16 @@ export component SystemLogPanel inherits Rectangle {
                 }
                 flicked => { root.follow = self.content-y <= self.height - self.content-height + 4px; }
                 Rectangle { background: Theme.bg; border-radius: Theme.corner; }
+                // (Round what is in view of it, not round all of it.)
+                if shown.has-focus : Rectangle {
+                    x: 0;
+                    y: -lines.content-y;
+                    width: lines.width;
+                    height: lines.height;
+                    border-radius: Theme.corner;
+                    border-width: 2px;
+                    border-color: Theme.focus;
+                }
                 shown := TextInput {
                     x: 12px;
                     y: 12px;
@@ -860,7 +1084,7 @@ export component SystemLogPanel inherits Rectangle {
                     clicked => { Store.open-system-logs(); }
                 }
                 Rectangle { horizontal-stretch: 1; }
-                Button { text: @tr("Close"); primary: true; clicked => { Store.system-log-open = false; } }
+                close := Button { text: @tr("Close"); primary: true; clicked => { Store.system-log-open = false; } }
             }
         }
     }

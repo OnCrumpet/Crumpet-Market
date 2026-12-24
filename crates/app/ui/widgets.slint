@@ -62,8 +62,9 @@ export component AppIcon inherits Rectangle {
     height: size;
     border-radius: wide > 1 ? size * 0.1 : size * 0.26;
     clip: true;
-    // Until (or unless) a picture arrives: the app's initials on its own colour.
-    background: has-picture && !little ? Theme.surface-2 : @linear-gradient(135deg, tint.brighter(25%) 0%, tint.darker(35%) 100%);
+    // Until (or unless) a picture arrives: the app's initials on its own colour, dark
+    // enough for white letters on the lightest of them (tests/contrast.rs).
+    background: has-picture && !little ? Theme.surface-2 : @linear-gradient(135deg, tint.darker(50%) 0%, tint.darker(60%) 100%);
     if !has-picture : Text {
         text: initials;
         accessible-role: none;

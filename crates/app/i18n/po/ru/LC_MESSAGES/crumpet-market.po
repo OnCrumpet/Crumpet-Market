@@ -220,6 +220,20 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "Добавлять игры из списка желаемого в избранное"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "Добавить {n} пакет"
+msgstr[1] "Добавить {n} пакета"
+msgstr[2] "Добавить {n} пакетов"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "Добавить {n} пакет"
+msgstr[1] "Добавить {n} пакета"
+msgstr[2] "Добавить {n} пакетов"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "Дополнение к"
@@ -243,6 +257,14 @@ msgstr "Дополнения"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "Дополнения"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "Добавлено"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "Добавлено"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -516,6 +538,18 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "«Назад» убирает клавиатуру"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "Назад к проверенной системе"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "Назад к проверенной системе"
+
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "Наверх: {}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "Наверх"
@@ -680,9 +714,17 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "Отменить {}"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "Категории"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "Категории"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "Осторожно"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -711,6 +753,10 @@ msgstr "Изменить папку загрузок"
 msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "Изменить папку загрузок"
+
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "Изменить систему"
 
 msgctxt "TvShell"
 msgid "Change version"
@@ -780,6 +826,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "Проверка…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "Выбрать"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "Выбрать"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "Выберите версию"
@@ -799,6 +853,18 @@ msgstr "Выберите «готово», когда всё набрано. «�
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "Когда пароль набран, выберите «ввод». «Назад» — отмена."
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "Выбрать пакет {}"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "Выбрано"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "Выбрано"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1200,6 +1266,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Выбор Crumpet Market"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS проверяется как единое целое. Но вы можете настроить её под себя: добавить программы из собственных пакетов Arch Linux или перевести всё на новейшие версии Arch. Проверенные обновления будут приходить и дальше и сохранят то, что вы добавили. Большинство приложений лучше устанавливать с их страниц в Crumpet Market: тогда система остаётся как есть."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "ПРОГРАММА ДЛЯ ПК"
@@ -1251,6 +1321,10 @@ msgstr "ПК"
 msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "Рабочий стол"
+
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "Приложение для ПК"
 
 msgctxt "SourceChip"
 msgid "Desktop app"
@@ -1360,6 +1434,10 @@ msgctxt "SettingsCards"
 msgid "Downloads folder path"
 msgstr "Путь к папке загрузок"
 
+msgctxt "TvShell"
+msgid "Downloads folder path"
+msgstr "Путь к папке загрузок"
+
 msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "Загрузки сохраняются в"
@@ -1460,6 +1538,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "Избранное"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "Избранное"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "Избранное"
@@ -1557,6 +1639,10 @@ msgid "For this device ({})"
 msgstr "Для этого устройства ({})"
 
 msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "Для тех, кто хочет получать всё таким же новым, как в Arch Linux, ещё до проверки здесь. Вернуться к проверенной системе можно в любой момент."
+
+msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "Для тех, кому скрывать ничего не нужно: контент для взрослых показывается как есть, среди всего остального, и открывается без вопросов."
 
@@ -1627,6 +1713,10 @@ msgstr "От авторов"
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "Из {0}: {1}. Открыть там"
+
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "Из {}"
 
 msgctxt "DetailsBody"
 msgid "From {}"
@@ -1727,6 +1817,10 @@ msgstr "Вернуться к предыдущей системе"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "Вернуться к предыдущей системе"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "Хорошо"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1927,10 +2021,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "Установить из скачанного"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "Установить из {}"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "Журнал установки"
@@ -1944,6 +2034,10 @@ msgid "Install them all"
 msgstr "Установить все"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -2170,6 +2264,10 @@ msgstr "Какой тип приложения предлагать первым
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "Тип файла"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "Жанры игр"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2474,6 +2572,18 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "Больше всего раздают"
 
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "Перейти"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "Перевести всё на новейшие версии Arch"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "Перевести всё на новейшие версии Arch"
+
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
 msgstr "НЕ ПРОВЕРЕНО НА ТВ"
@@ -2555,6 +2665,10 @@ msgid "No apps for this device"
 msgstr "Нет приложений для этого устройства"
 
 msgctxt "MobileShell"
+msgid "No apps for this device"
+msgstr "Нет приложений для этого устройства"
+
+msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "Нет приложений для этого устройства"
 
@@ -2898,10 +3012,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "Открыть его папку"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "Открыть его страницу на {}"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "Открыть страницу в магазине"
@@ -2989,6 +3099,14 @@ msgstr "Видеокодек OpenH264 предоставлен Cisco Systems, In
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "Видеокодек OpenH264 предоставлен Cisco Systems, Inc."
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "Открывает веб-страницу"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "Открывает веб-страницу"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3174,6 +3292,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "Телефон"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "Приложение для телефона"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "Приложение для телефона"
@@ -3338,6 +3460,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "Конфиденциальность"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "Проблема"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "Страница проекта"
@@ -3447,6 +3573,10 @@ msgid "Read more"
 msgstr "Читать далее"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Читать далее"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "Читать далее"
 
@@ -3633,6 +3763,14 @@ msgstr "Удалить эти установщики"
 msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "Удалить {}"
+
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "Удалить {} из системы"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "Удалить {} из системы"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
@@ -3894,17 +4032,37 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "Поиск"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "Поиск"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "Поиск"
 
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "Поиск по пакетам Arch Linux"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "Поиск по пакетам Arch Linux"
+
 msgctxt "DesktopShell"
+msgid "Search again for {}"
+msgstr "Искать снова: {}"
+
+msgctxt "MobileShell"
 msgid "Search again for {}"
 msgstr "Искать снова: {}"
 
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "Поиск приложений"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "Поиск пакета"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -3930,6 +4088,10 @@ msgctxt "TagChips"
 msgid "Search for {}"
 msgstr "Искать «{}»"
 
+msgctxt "TvShell"
+msgid "Search for {}"
+msgstr "Искать «{}»"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "Искать в Internet Archive"
@@ -3937,6 +4099,10 @@ msgstr "Искать в Internet Archive"
 msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "Искать в Internet Archive"
+
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "Поиск или ссылка на проект"
 
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
@@ -4705,6 +4871,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "Источники"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "Источники"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "Источники"
@@ -4861,7 +5031,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "Системные пакеты"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "Ожидают обновления системы"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "Ожидают обновления системы"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "Ожидают обновления системы"
 
@@ -4889,9 +5067,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "РАБОТАЕТ НА ТВ"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "Готово для ТВ"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "Готово для ТВ"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "Работает на ТВ"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -4920,6 +5106,10 @@ msgstr "Убрать {} из списка"
 msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "Убрать {} из списка"
+
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "Убирает то, что вы добавили, и возвращает все версии к тем, что были проверены вместе. Ваши приложения и файлы останутся как есть."
 
 msgctxt "DetailsBody"
 msgid "Technical details"
@@ -5181,6 +5371,10 @@ msgctxt "DesktopShell"
 msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
 msgstr "Попробуйте другое название или проверьте написание. Проекты без файла для {} не показываются."
 
+msgctxt "TvShell"
+msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
+msgstr "Попробуйте другое название или проверьте написание. Проекты без файла для {} не показываются."
+
 msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "Попробуйте другое название. Приложения, которые не работают на этом устройстве, не показываются."
@@ -5357,6 +5551,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "Обновлять приложения автоматически"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "Есть обновление"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "Есть обновление"
@@ -5441,6 +5639,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "Обновляется само"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "Обновление системы"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "Обновление системы"
+
 msgctxt "SettingsCards"
 msgid "Updating this system"
 msgstr "Обновление этой системы"
@@ -5504,6 +5710,10 @@ msgstr "Имя пользователя"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "Тратит по одному запросу на каждое приложение в библиотеке. Выключите, если лимит GitHub на исходе; проверить можно и со страницы «Библиотека»."
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "Обычная цена: {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5869,9 +6079,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "Работает на"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "Работает на портативных консолях"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "Работает на портативных консолях"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "Работает на телефонах"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -5900,6 +6118,10 @@ msgstr "Напиши, что думаешь"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "Да, мне уже есть 18"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "Вы добавили это в систему."
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
@@ -6117,6 +6339,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "раньше {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "раньше {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "раньше {}"
@@ -6144,6 +6370,14 @@ msgstr "{0} из {1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} из {1}"
+
+msgctxt "GateOverlay"
+msgid "{0} of {1} digits"
+msgstr "Введено цифр: {0} из {1}"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "Введено цифр: {0} из {1}"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6202,13 +6436,6 @@ msgstr[0] "{n} звезда"
 msgstr[1] "{n} звезды"
 msgstr[2] "{n} звёзд"
 
-msgctxt "TvShell"
-msgid "{n} star"
-msgid_plural "{n} stars"
-msgstr[0] "{n} звезда"
-msgstr[1] "{n} звезды"
-msgstr[2] "{n} звёзд"
-
 msgctxt "DetailsBody"
 msgid "{n} thing about it"
 msgid_plural "All {n} things about it"
@@ -6237,7 +6464,21 @@ msgstr[0] "{n} к сведению"
 msgstr[1] "{n} к сведению"
 msgstr[2] "{n} к сведению"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "Доступно {n} обновление"
+msgstr[1] "Доступно {n} обновления"
+msgstr[2] "Доступно {n} обновлений"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "Доступно {n} обновление"
+msgstr[1] "Доступно {n} обновления"
+msgstr[2] "Доступно {n} обновлений"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "Доступно {n} обновление"
@@ -6304,6 +6545,10 @@ msgid "{} security details"
 msgstr "Сведения о безопасности: {}"
 
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "{} из 5 звёзд"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "{} из 5 звёзд"
 

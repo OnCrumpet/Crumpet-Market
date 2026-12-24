@@ -109,8 +109,8 @@ component CommandBox inherits Rectangle {
     height: max(34px, cmd.preferred-height + 14px);
     border-radius: Theme.corner-small;
     background: Theme.bg;
-    border-width: 1px;
-    border-color: Theme.stroke;
+    border-width: cmd.has-focus ? 2px : 1px;
+    border-color: cmd.has-focus ? Theme.focus : Theme.stroke;
     HorizontalLayout {
         padding-left: 10px;
         padding-right: 4px;
@@ -209,7 +209,9 @@ export component OptionCard inherits Rectangle {
                     text: mine && busy ? @tr("Cancel") : option.handover ? option.verb : recommended && Store.installed-version != "" && Store.installed-version != "installed" && Store.newer(Store.app.id, Store.app.version, Store.installed-version) ? @tr("Update") : recommended && Store.installed-version != "" && option.verb == @tr("Install") ? @tr("Reinstall") : option.verb;
                     primary: recommended && !(mine && busy);
                     enabled: !busy || mine;
-                    accessible-label: self.text + " " + option.label;
+                    // (Where another store installs it, the button and which store that is: "Its
+                    // page on Steam's website" is a line of its own, not this one's end.)
+                    accessible-label: option.handover ? option.verb + ", " + Store.app.source : self.text + " " + option.label;
                     clicked => {
                         if (mine && busy) {
                             Store.cancel-install();
@@ -250,7 +252,7 @@ export component OptionCard inherits Rectangle {
                 height: 18px;
                 width: steps-label.preferred-width;
                 accessible-role: button;
-                accessible-label: @tr("What happens when I install {}", option.label);
+                accessible-label: option.handover ? steps-label.text : @tr("What happens when I install {}", option.label);
                 accessible-expandable: true;
                 accessible-expanded: root.show-steps;
                 accessible-action-default => { root.show-steps = !root.show-steps; }
@@ -354,11 +356,11 @@ component RatingSummary inherits HorizontalLayout {
 export component InfoRow inherits Rectangle {
     in property <string> name;
     in property <string> value;
-    height: max(34px, v.preferred-height + 14px);
+    height: max(34px, v.preferred-height + 14px, n.preferred-height + 14px);
     accessible-role: text;
     accessible-label: root.name + ": " + root.value;
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
-    Text { x: 0; width: 130px; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+    n := Text { x: 0; width: 130px; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; vertical-alignment: center; }
     v := Text {
         x: 140px;
         width: parent.width - 140px;
@@ -1342,6 +1344,16 @@ component DetailRow inherits Rectangle {
     height: max(34px, value.preferred-height + 14px);
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
     Text { x: 0; width: 130px; height: parent.height; text: detail.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+    // (The words can be chosen with the keyboard, so Tab stops here, and shows it.)
+    if value.has-focus : Rectangle {
+        x: value.x - 4px;
+        y: value.y - 4px;
+        width: value.width + 8px;
+        height: value.height + 8px;
+        border-radius: 6px;
+        border-width: 2px;
+        border-color: Theme.focus;
+    }
     value := TextInput {
         x: 140px;
         width: parent.width - 140px - (detail.copy || detail.url != "" ? 64px : 0px);
@@ -1867,7 +1879,7 @@ component MainBar inherits Rectangle {
         // (Always there, empty where there is no note, so that its width is known.)
         aside := Text {
             text: root.note;
-            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(0.78) : Theme.text-dim;
+            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(0.78) : root.progress >= 0 ? Theme.text : Theme.text-dim;
             font-size: Theme.text-small;
             vertical-alignment: center;
         }
@@ -2308,12 +2320,17 @@ export component DetailsBody inherits Rectangle {
     // what it needs first), 6 its page at its source (there is nothing to install),
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
     property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    // One more beside the main button has a line of its own on a phone where their words
+    // are too long for one: "Take it out" was pushed off the screen in Russian.
+    // (What a button is wider than its words by is Button's own padding.)
+    s1-words := Text { visible: false; text: root.second-text(root.s1); font-size: Theme.text-label; font-weight: 600; accessible-role: none; }
+    property <bool> s1-below: root.tight && root.s1 != 0 && (root.s2 != 0 || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
     property <int> s2: root.going && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     pure function second-text(kind: int) -> string {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");
     }
     pure function second-label(kind: int) -> string {
-        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel {}", root.best.label) : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume {}", root.best.label) : kind == 8 ? @tr("Queued · take it out {}", root.best.label) : kind == 1 ? @tr("Open {}", Store.app.name) : root.second-text(kind);
+        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel {}", root.best.label) : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 && root.action == @tr("Open its store page") ? @tr("Store page") + ", " + Store.app.source : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume {}", root.best.label) : kind == 8 ? @tr("Queued · take it out {}", root.best.label) : kind == 1 ? @tr("Open {}", Store.app.name) : root.second-text(kind);
     }
     function second-press(kind: int) {
         if (kind == 1) {
@@ -2384,10 +2401,17 @@ export component DetailsBody inherits Rectangle {
     // Key art stands behind the name; a picture with words of its own, or a
     // screenshot, above it, so the two never run together.
     property <bool> behind: Store.hero.width > 0 ? Store.hero-behind : Store.hero-backdrop.width > 0;
+    // The maker's line lies on the art itself, which can be white or black: on a desk,
+    // where no tall cover beside it moves the words further down.
+    property <bool> words-on-art: !compact && Store.hero.width > 0 && Store.poster.width == 0;
     // On a wide screen the page is a column, never stretched across it: at most
     // 1240 wide, and nine tenths of the window. (The artwork runs the whole width.)
     property <length> side: compact ? pad : max(pad, (root.width - min(1240px, root.width * 0.9)) / 2);
     scroller := Flickable {
+        // (Never wider than the window, whatever a row of it asks for.)
+        content-width: self.width;
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => { self.content-y = Store.turned(self.content-y, self.height, self.content-height); }
         if root.has-hero : Rectangle {
             x: 0;
             y: 0;
@@ -2411,7 +2435,7 @@ export component DetailsBody inherits Rectangle {
             // they read on any picture, in either theme.
             Rectangle {
                 background: root.behind
-                    ? @linear-gradient(180deg, Theme.bg.with-alpha(0.10) 0%, Theme.bg.with-alpha(0.55) 50%, Theme.bg.with-alpha(0.92) 80%, Theme.bg 100%)
+                    ? @linear-gradient(180deg, Theme.bg.with-alpha(0.10) 0%, Theme.bg.with-alpha(root.words-on-art ? 0.72 : 0.55) 50%, Theme.bg.with-alpha(root.words-on-art ? 0.93 : 0.92) 80%, Theme.bg 100%)
                     : @linear-gradient(180deg, Theme.bg.with-alpha(0) 0%, Theme.bg.with-alpha(0) 70%, Theme.bg 100%);
             }
         }
@@ -2610,7 +2634,7 @@ export component DetailsBody inherits Rectangle {
                             spacing: 12px;
                             HorizontalLayout {
                                 spacing: 8px;
-                                MainBar {
+                                main-bar := MainBar {
                                     horizontal-stretch: 100;
                                     // (On a very wide window it does not run the
                                     // whole way across: its two ends stay one thing.)
@@ -2623,7 +2647,7 @@ export component DetailsBody inherits Rectangle {
                                     enabled: !root.main-off && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                                     clicked => { root.press-main(); }
                                 }
-                                if (!root.tight || root.s2 == 0) && root.s1 != 0 && !Store.details-loading : Button {
+                                if !root.s1-below && root.s1 != 0 && !Store.details-loading : Button {
                                     height: 44px;
                                     text: root.second-text(root.s1);
                                     accessible-label: root.second-label(root.s1);
@@ -2662,7 +2686,8 @@ export component DetailsBody inherits Rectangle {
                             }
                             // Two more buttons beside it would leave a phone's main
                             // button no room for its words: they share a line below.
-                            if root.tight && root.s2 != 0 && !Store.details-loading : HorizontalLayout {
+                            // (So does one that does not fit beside it.)
+                            if root.s1-below && !Store.details-loading : HorizontalLayout {
                                 spacing: 10px;
                                 Button {
                                     height: 44px;
@@ -2671,7 +2696,7 @@ export component DetailsBody inherits Rectangle {
                                     accessible-label: root.second-label(root.s1);
                                     clicked => { root.second-press(root.s1); }
                                 }
-                                Button {
+                                if root.s2 != 0 : Button {
                                     height: 44px;
                                     horizontal-stretch: 1;
                                     text: root.second-text(root.s2);
@@ -2867,11 +2892,18 @@ export component DetailsBody inherits Rectangle {
             tab-line := Rectangle {
                 height: 38px;
                 tab-slide := Flickable {
-                    x: 0px;
-                    width: parent.width - fav-word.width - 12px;
+                    // (Reaching a little over the line and to its left: the ring round the
+                    // tab the keyboard is on is drawn outside it, and was cut off here.)
+                    x: -5px;
+                    y: -5px;
+                    width: parent.width - fav-word.width - 12px + 5px;
+                    height: parent.height + 5px;
                     content-width: max(self.width, tab-row.preferred-width);
                     tab-row := HorizontalLayout {
                         accessible-role: tab-list;
+                        padding-top: 5px;
+                        padding-left: 5px;
+                        padding-right: 5px;
                         alignment: start;
                         spacing: compact ? 18px : 24px;
                         TabWord { text: @tr("Overview"); on: root.tab == 0; clicked => { root.tab-go(0); } }
@@ -3194,8 +3226,8 @@ export component DetailsBody inherits Rectangle {
                     height: Store.log-open ? min(320px, log-text.preferred-height + 24px) : 0;
                     border-radius: Theme.corner;
                     background: Theme.surface-2;
-                    border-width: 1px;
-                    border-color: Theme.stroke;
+                    border-width: log-text.has-focus ? 2px : 1px;
+                    border-color: log-text.has-focus ? Theme.focus : Theme.stroke;
                     clip: true;
                     Flickable {
                         x: 12px;
@@ -3816,7 +3848,26 @@ export component DetailsBody inherits Rectangle {
                     background: Theme.surface;
                     border-width: 1px;
                     border-color: Theme.stroke;
-                    HorizontalLayout {
+                    if compact : VerticalLayout {
+                        padding: 14px;
+                        spacing: 12px;
+                        Text {
+                            text: @tr("Connect your Steam account to review this game.");
+                            color: Theme.text-dim;
+                            font-size: Theme.text-body;
+                            wrap: word-wrap;
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            Button {
+                                text: @tr("Connect Steam");
+                                font-size: Theme.text-body;
+                                accessible-label: @tr("Connect your Steam account");
+                                clicked => { Store.connect-steam(); }
+                            }
+                        }
+                    }
+                    if !compact : HorizontalLayout {
                         padding: 14px;
                         spacing: 12px;
                         Text {

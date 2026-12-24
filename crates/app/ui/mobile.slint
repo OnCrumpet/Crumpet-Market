@@ -7,7 +7,7 @@ import { ActivityStrip, OnePick, AppRow, RowPanel, GameKinds, KindFilter, Result
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
-import { Toast } from "overlays.slint";
+import { PageKeys, Toast } from "overlays.slint";
 
 component Tab inherits Rectangle {
     in property <string> label;
@@ -64,16 +64,10 @@ export component MobileShell inherits Rectangle {
     in property <length> inset-bottom;
     background: Theme.bg;
 
-    init => { keys.focus(); }
-
-    // Opening or leaving an app page hides whatever had the focus; take it back so
-    // Escape, Back and the shortcuts keep working.
-    property <bool> on-app-page: Store.details-open;
-    changed on-app-page => { keys.focus(); }
-
     // Android's Back button and Escape leave the details page.
-    keys := FocusScope {
+    keys := PageKeys {
         capture-key-pressed(event) => {
+            keys.note(event);
             // So has a video while it plays: Space or Enter pauses it and carries on,
             // the arrows step through it and change how loud it is, Escape ends it.
             if (Store.video-open) {
@@ -130,7 +124,7 @@ export component MobileShell inherits Rectangle {
                 Store.step-focus(false);
                 return accept;
             }
-            reject
+            return keys.page-key(event) ? accept : reject;
         }
 
         VerticalLayout {
@@ -212,6 +206,12 @@ export component MobileShell inherits Rectangle {
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
                             changed top-tick => { self.content-y = 0; }
+                            property <int> turn-tick: Store.turn-tick;
+                            changed turn-tick => {
+                                if (Store.page == 0 && !Store.details-open) {
+                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                }
+                            }
                             VerticalLayout {
                                 alignment: start;
                                 padding-bottom: 16px;
@@ -395,6 +395,12 @@ export component MobileShell inherits Rectangle {
                 Appear {
                     shown: !Store.details-open && Store.page == 1;
                     Flickable {
+                        property <int> turn-tick: Store.turn-tick;
+                        changed turn-tick => {
+                            if (Store.page == 1 && !Store.details-open) {
+                                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                            }
+                        }
                         VerticalLayout {
                             alignment: start;
                             padding-bottom: 16px;
@@ -548,18 +554,22 @@ export component MobileShell inherits Rectangle {
                 }
             }
         }
+        // What is being installed, or failed to install away from its page: in the corner
+        // of every page but its own, one press from it.
+        // (Home has a strip of its own for what is under way at its top.)
+        if Store.corner-id != "" && !(Store.details-open && Store.app.id == Store.corner-id) && !(Store.page == 0 && !Store.details-open && !Store.corner-failed) : InstallCorner {
+            name: Store.corner-name;
+            status: Store.corner-status;
+            progress: Store.corner-progress;
+            failed: Store.corner-failed;
+            x: parent.width - self.width - 12px;
+            y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom;
+            clicked => { Store.open(Store.corner-id); }
+            Press {
+                ring-radius: Theme.corner-large;
+                clicked => { Store.open(Store.corner-id); }
+            }
+        }
+        Toast { bottom: Store.details-open ? 24px + root.inset-bottom : 84px + root.inset-bottom; }
     }
-    // What is being installed, or failed to install away from its page: in the corner
-    // of every page but its own, one press from it.
-    // (Home has a strip of its own for what is under way at its top.)
-    if Store.corner-id != "" && !(Store.details-open && Store.app.id == Store.corner-id) && !(Store.page == 0 && !Store.details-open && !Store.corner-failed) : InstallCorner {
-        name: Store.corner-name;
-        status: Store.corner-status;
-        progress: Store.corner-progress;
-        failed: Store.corner-failed;
-        x: parent.width - self.width - 12px;
-        y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom;
-        clicked => { Store.open(Store.corner-id); }
-    }
-    Toast { bottom: Store.details-open ? 24px + root.inset-bottom : 84px + root.inset-bottom; }
 }

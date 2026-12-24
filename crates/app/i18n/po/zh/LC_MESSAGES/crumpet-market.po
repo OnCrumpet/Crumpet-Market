@@ -220,6 +220,16 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "将愿望单中的游戏加入收藏"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "添加 {n} 个软件包"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "添加 {n} 个软件包"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "附加内容，属于"
@@ -243,6 +253,14 @@ msgstr "附加内容"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "附加内容"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "已添加"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "已添加"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -516,6 +534,18 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "返回键收起键盘"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "退回到经过测试的系统"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "退回到经过测试的系统"
+
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "回到顶部：{}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "回到顶部"
@@ -680,9 +710,17 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "取消 {}"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "分类"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "分类"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "注意"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -711,6 +749,10 @@ msgstr "更改下载文件夹"
 msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "更改下载文件夹"
+
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "更改系统"
 
 msgctxt "TvShell"
 msgid "Change version"
@@ -780,6 +822,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "正在检查…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "选择"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "选择"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "选择版本"
@@ -799,6 +849,18 @@ msgstr "输入完后选择“完成”。按返回可收起键盘。"
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "输入完成后选择“确定”。按返回键取消。"
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "选择软件包 {}"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "已选择"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "已选择"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1200,6 +1262,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Crumpet Market 的选择"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS 是作为一个整体测试的。你仍然可以把它变成自己的样子：从 Arch Linux 自己的软件包中添加程序，或把所有内容换成 Arch 的最新版本。经过测试的更新会继续提供，并保留你添加的内容。大多数应用更适合从它们在 Crumpet Market 中的页面安装，这样不会改动系统。"
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "桌面应用"
@@ -1251,6 +1317,10 @@ msgstr "桌面"
 msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "桌面"
+
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "桌面应用"
 
 msgctxt "SourceChip"
 msgid "Desktop app"
@@ -1360,6 +1430,10 @@ msgctxt "SettingsCards"
 msgid "Downloads folder path"
 msgstr "下载文件夹路径"
 
+msgctxt "TvShell"
+msgid "Downloads folder path"
+msgstr "下载文件夹路径"
+
 msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "下载保存到"
@@ -1460,6 +1534,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "收藏"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "收藏"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "收藏"
@@ -1557,6 +1635,10 @@ msgid "For this device ({})"
 msgstr "适合这台设备（{}）"
 
 msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "适合想让所有内容都与 Arch Linux 一样新的人，即使这些版本尚未在这里测试。你随时可以退回到经过测试的系统。"
+
+msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "适合完全不想遮盖的人：成人内容会原样显示在其他内容之中，打开时也不再询问。"
 
@@ -1627,6 +1709,10 @@ msgstr "来自开发者"
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "来自 {0}：{1}。在那里打开"
+
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "来自 {}"
 
 msgctxt "DetailsBody"
 msgid "From {}"
@@ -1727,6 +1813,10 @@ msgstr "退回到之前的系统"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "退回到之前的系统"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "良好"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1925,10 +2015,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "从下载到的内容安装"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "改为从 {} 安装"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "安装日志"
@@ -1942,6 +2028,10 @@ msgid "Install them all"
 msgstr "全部安装"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "已安装"
 
@@ -2168,6 +2258,10 @@ msgstr "有多种选择时优先提供的应用类型"
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "文件类型"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "游戏类型"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2470,6 +2564,18 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "分享最多"
 
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "切换"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "全部换成 Arch 的最新版本"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "全部换成 Arch 的最新版本"
+
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
 msgstr "未在电视上验证"
@@ -2551,6 +2657,10 @@ msgid "No apps for this device"
 msgstr "没有适合此设备的应用"
 
 msgctxt "MobileShell"
+msgid "No apps for this device"
+msgstr "没有适合此设备的应用"
+
+msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "没有适合此设备的应用"
 
@@ -2894,10 +3004,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "打开其文件夹"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "打开它在 {} 上的页面"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "打开其商店页面"
@@ -2985,6 +3091,14 @@ msgstr "OpenH264 视频编解码器由 Cisco Systems, Inc. 提供"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 视频编解码器由 Cisco Systems, Inc. 提供"
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "打开网页"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "打开网页"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3170,6 +3284,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "手机"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "手机应用"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "手机应用"
@@ -3334,6 +3452,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "隐私"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "问题"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "项目主页"
@@ -3443,6 +3565,10 @@ msgid "Read more"
 msgstr "查看更多"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "查看更多"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "查看更多"
 
@@ -3629,6 +3755,14 @@ msgstr "删除这些安装包"
 msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "移除 {}"
+
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "从系统中移除 {}"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "从系统中移除 {}"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
@@ -3890,17 +4024,37 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "搜索"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "搜索"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "搜索"
 
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "搜索 Arch Linux 的软件包"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "搜索 Arch Linux 的软件包"
+
 msgctxt "DesktopShell"
+msgid "Search again for {}"
+msgstr "重新搜索 {}"
+
+msgctxt "MobileShell"
 msgid "Search again for {}"
 msgstr "重新搜索 {}"
 
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "搜索应用"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "搜索软件包"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -3926,6 +4080,10 @@ msgctxt "TagChips"
 msgid "Search for {}"
 msgstr "搜索“{}”"
 
+msgctxt "TvShell"
+msgid "Search for {}"
+msgstr "搜索“{}”"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "搜索 Internet Archive"
@@ -3933,6 +4091,10 @@ msgstr "搜索 Internet Archive"
 msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "搜索 Internet Archive"
+
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "搜索，或粘贴项目链接"
 
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
@@ -4699,6 +4861,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "来源"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "来源"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "来源"
@@ -4855,7 +5021,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "系统软件包"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "有系统更新待安装"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "有系统更新待安装"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "有系统更新待安装"
 
@@ -4883,9 +5057,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "电视可用"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "适合电视"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "适合电视"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "电视可用"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -4914,6 +5096,10 @@ msgstr "将 {} 移出列表"
 msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "将 {} 移出列表"
+
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "移除你添加的内容，并让所有版本恢复为一起测试过的版本。你的应用和文件保持不变。"
 
 msgctxt "DetailsBody"
 msgid "Technical details"
@@ -5175,6 +5361,10 @@ msgctxt "DesktopShell"
 msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
 msgstr "换个名称试试，或检查拼写。没有适用于 {} 的文件的项目不会列出。"
 
+msgctxt "TvShell"
+msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
+msgstr "换个名称试试，或检查拼写。没有适用于 {} 的文件的项目不会列出。"
+
 msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "换个名称试试。无法在此设备上使用的应用不会列出。"
@@ -5351,6 +5541,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "自动更新应用"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "有可用更新"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "有可用更新"
@@ -5435,6 +5629,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "自动更新"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "正在更新系统"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "正在更新系统"
+
 msgctxt "SettingsCards"
 msgid "Updating this system"
 msgstr "更新此系统"
@@ -5498,6 +5700,10 @@ msgstr "用户名"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "应用库中的每个应用会用掉一次请求。如果 GitHub 的额度紧张，可将其关闭；你仍可在“应用库”页面检查。"
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "原价 {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5863,9 +6069,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "适用于"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "可在掌机上使用"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "可在掌机上使用"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "可在手机上使用"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -5894,6 +6108,10 @@ msgstr "写下你的看法"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "是，我已满 18 岁"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "这是你添加到系统中的。"
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
@@ -6111,6 +6329,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "原价 {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "原价 {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "原价 {}"
@@ -6138,6 +6360,14 @@ msgstr "{0}/{1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0}/{1}"
+
+msgctxt "GateOverlay"
+msgid "{0} of {1} digits"
+msgstr "已输入 {0} 位，共 {1} 位"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "已输入 {0} 位，共 {1} 位"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6182,11 +6412,6 @@ msgid "{n} star"
 msgid_plural "{n} stars"
 msgstr[0] "{n} 颗星"
 
-msgctxt "TvShell"
-msgid "{n} star"
-msgid_plural "{n} stars"
-msgstr[0] "{n} 颗星"
-
 msgctxt "DetailsBody"
 msgid "{n} thing about it"
 msgid_plural "All {n} things about it"
@@ -6207,7 +6432,17 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} 项须知"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} 个可用更新"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} 个可用更新"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} 个可用更新"
@@ -6270,6 +6505,10 @@ msgid "{} security details"
 msgstr "{} 的安全详情"
 
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "{} 星（满分 5 星）"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "{} 星（满分 5 星）"
 

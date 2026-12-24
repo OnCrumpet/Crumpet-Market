@@ -29,6 +29,7 @@ mod discover;
 mod family;
 mod flatpak;
 mod fuse;
+mod keyboard;
 mod layouts;
 mod library;
 mod outside;

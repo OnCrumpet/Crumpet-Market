@@ -38,8 +38,9 @@ export component TagChips inherits HorizontalLayout {
         // (On a banner of any colour: a dark see-through ground and white words, as
         // its source's chip has there. A pale one was not read at a glance.)
         background: root.on-picture ? #0b0d12b8 : press.has-hover ? Theme.surface-2 : Theme.surface;
-        border-width: i == root.focused-at ? 2 * root.u : root.on-picture ? 0px : 1px;
-        border-color: i == root.focused-at ? Theme.focus : Theme.stroke;
+        // (There the keyboard's ring is white too, in either theme.)
+        border-width: i == root.focused-at ? 2 * root.u : root.on-picture ? (press.has-focus ? 2px : 0px) : 1px;
+        border-color: i == root.focused-at ? Theme.focus : root.on-picture ? white : Theme.stroke;
         accessible-role: button;
         accessible-label: @tr("Search for {}", tag);
         accessible-action-default => { root.pick(tag); }
@@ -79,6 +80,11 @@ export component SourceChip inherits Rectangle {
     in property <color> ring: Theme.surface;
     // On a picture: a dark ground and light words, whatever the theme.
     in property <bool> on-picture;
+    // A source's own colour, lighter on the label's dark ground: in the light theme it
+    // is a deep one, for white paper.
+    pure function hue(i: int) -> color {
+        return root.on-picture && !Theme.dark ? Theme.source-hues[i].mix(white, 0.5) : Theme.source-hues[i];
+    }
     property <length> dot: root.font-size * 0.85;
     property <length> step: root.dot * 0.7;
     // The one place these words are. Made for a TV and usable on one (a remote or a
@@ -110,9 +116,9 @@ export component SourceChip inherits Rectangle {
                 width: root.dot;
                 height: root.dot;
                 border-radius: self.width / 2;
-                background: Theme.source-hues[app.source-hue];
+                background: root.hue(app.source-hue);
             }
-            for hue[i] in app.more-hues : Rectangle {
+            for other[i] in app.more-hues : Rectangle {
                 x: (i + 1) * root.step - 1.5px;
                 y: (parent.height - self.height) / 2;
                 width: root.dot + 3px;
@@ -123,7 +129,7 @@ export component SourceChip inherits Rectangle {
                     width: root.dot;
                     height: root.dot;
                     border-radius: self.width / 2;
-                    background: Theme.source-hues[hue];
+                    background: root.hue(other);
                 }
             }
         }
@@ -149,7 +155,7 @@ export component SourceChip inherits Rectangle {
             Rectangle {
                 x: 0;
                 width: root.half ? parent.width / 2 : parent.width;
-                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.6 : 0.24);
+                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.5 : 0.24);
             }
             if root.half : Rectangle {
                 x: parent.width / 2;
@@ -282,7 +288,7 @@ component PickPrice inherits HorizontalLayout {
         width: was.preferred-width;
         was := Text {
             text: app.was;
-            color: root.light ? #ffffffa8 : Theme.text-dim;
+            color: root.light ? #ffffffd0 : Theme.text-dim;
             font-size: root.font-size * 0.92;
             vertical-alignment: center;
             accessible-label: @tr("Usually {}", app.was);
@@ -290,15 +296,30 @@ component PickPrice inherits HorizontalLayout {
         Rectangle {
             y: (parent.height - self.height) / 2;
             height: 1px;
-            background: root.light ? #ffffffa8 : Theme.text-dim;
+            background: root.light ? #ffffffd0 : Theme.text-dim;
         }
     }
-    Text {
-        text: app.price;
-        color: app.was != "" ? (root.light ? #7be3b0 : Theme.ok) : (root.light ? white : Theme.text);
-        font-size: root.font-size;
-        font-weight: 700;
-        vertical-alignment: center;
+    // (On a colour, a sale's green has the dark ground its discount has: on a green
+    // banner it could not be read.)
+    Rectangle {
+        property <length> edge: root.light && app.was != "" ? root.font-size * 0.5 : 0px;
+        width: price.preferred-width + 2 * self.edge;
+        min-height: price.preferred-height;
+        Rectangle {
+            visible: root.light && app.was != "";
+            y: (parent.height - self.height) / 2;
+            height: price.preferred-height + root.font-size * 0.3;
+            border-radius: self.height / 2;
+            background: #0d3b26;
+        }
+        price := Text {
+            x: parent.edge;
+            text: app.price;
+            color: app.was != "" ? (root.light ? #7be3b0 : Theme.ok) : (root.light ? white : Theme.text);
+            font-size: root.font-size;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
     }
 }
 
@@ -384,9 +405,9 @@ export component OnePick inherits Rectangle {
     height: root.pictured ? 210px : inner.preferred-height;
     border-radius: Theme.corner-large;
     clip: true;
-    background: @linear-gradient(100deg, CardLook.tint(app).darker(55%) 0%, CardLook.tint(app).darker(20%) 100%);
+    background: @linear-gradient(100deg, CardLook.under-words(app, 55%) 0%, CardLook.under-words(app, 20%) 100%);
     border-width: fs.has-focus ? 2px : 0px;
-    border-color: Theme.focus;
+    border-color: white;
     accessible-role: button;
     accessible-label: @tr("View {}", app.name);
     accessible-description: CardSaid.of(app, true);
@@ -420,14 +441,14 @@ export component OnePick inherits Rectangle {
             spacing: 6px;
             horizontal-stretch: 1;
             min-width: 0px;
-            Text { text: @tr("Today’s picks"); color: #ffffffc8; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+            Text { text: @tr("Today’s picks"); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
             HorizontalLayout {
                 spacing: 12px;
                 if root.pictured : AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 44px; }
                 VerticalLayout {
                     alignment: center;
                     Text { text: app.name; color: white; font-size: compact ? 18px : 21px; font-weight: 800; overflow: elide; }
-                    if root.pictured && app.author != "" : Text { text: app.author; color: #ffffffc8; font-size: Theme.text-small; overflow: elide; }
+                    if root.pictured && app.author != "" : Text { text: app.author; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; }
                 }
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-body; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
@@ -476,7 +497,7 @@ export component Picks inherits Rectangle {
     clip: true;
     background: compact ? Theme.surface : @linear-gradient(100deg, CardLook.tint(app).darker(55%) 0%, CardLook.tint(app).darker(20%) 100%);
     border-width: compact ? 1px : fs.has-focus ? 2px : 0px;
-    border-color: fs.has-focus ? Theme.focus : Theme.stroke;
+    border-color: !fs.has-focus ? Theme.stroke : compact ? Theme.focus : white;
     accessible-role: button;
     accessible-label: @tr("View {}", app.name);
     accessible-description: CardSaid.of(app, true);
@@ -534,7 +555,11 @@ export component Picks inherits Rectangle {
         width: parent.width;
         height: root.picture-height;
         clip: true;
-        background: @linear-gradient(140deg, CardLook.tint(app).darker(50%) 0%, CardLook.tint(app).darker(15%) 60%, CardLook.tint(app).darker(60%) 100%);
+        // (On a phone no words are on it; beside a game's own picture they have a ground
+        // of their own, below.)
+        background: compact || look.shape == 1
+            ? @linear-gradient(140deg, CardLook.tint(app).darker(50%) 0%, CardLook.tint(app).darker(15%) 60%, CardLook.tint(app).darker(60%) 100%)
+            : @linear-gradient(140deg, CardLook.under-words(app, 50%) 0%, CardLook.under-words(app, 15%) 60%, CardLook.under-words(app, 60%) 100%);
         // (The ground is the picture's own colour, and can be as bright as yellow:
         // darkened under the words, so that they read.)
         if look.shape == 1 && !compact : Rectangle {
@@ -606,7 +631,7 @@ export component Picks inherits Rectangle {
             max-width: look.shape == 1 ? 378px : 10000px;
             min-width: 0px;
             horizontal-stretch: 1;
-            Text { text: @tr("Today’s picks"); color: #ffffffc8; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+            Text { text: @tr("Today’s picks"); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
             // With screenshots beside it, the icon goes by the name.
             HorizontalLayout {
                 spacing: 12px;
@@ -615,7 +640,7 @@ export component Picks inherits Rectangle {
                     alignment: center;
                     min-width: 0px;
                     Text { text: app.name; color: white; font-size: look.shape == 2 ? 26px : 30px; font-weight: 800; overflow: elide; }
-                    if look.shape == 2 && app.author != "" : Text { text: app.author; color: #ffffffc8; font-size: Theme.text-small; overflow: elide; }
+                    if look.shape == 2 && app.author != "" : Text { text: app.author; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; }
                 }
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-label; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
@@ -686,6 +711,28 @@ export component Picks inherits Rectangle {
         }
     }
 
+    // On a phone the dots can be pressed as well, the one side to go back and the other
+    // to go on: not everyone can swipe, and once turned they stay where they are.
+    if compact && root.picks.length > 1 : HorizontalLayout {
+        y: parent.height - self.height;
+        height: 28px;
+        alignment: center;
+        for way in [-1, 1] : Rectangle {
+            width: 88px;
+            accessible-role: button;
+            accessible-label: way < 0 ? @tr("Previous pick") : @tr("Next pick");
+            accessible-action-default => { root.turn(way); }
+            way-press := Press {
+                changed has-focus => {
+                    if (self.has-focus) {
+                        root.held = true;
+                    }
+                }
+                clicked => { root.turn(way); }
+            }
+        }
+    }
+
     // Which of them this is: a dot for each, along the bottom.
     if root.picks.length > 1 : HorizontalLayout {
         y: parent.height - (compact ? 14px : 18px);
@@ -696,7 +743,7 @@ export component Picks inherits Rectangle {
             width: i == root.at ? 18px : 6px;
             height: 6px;
             border-radius: 3px;
-            background: compact ? Theme.text.with-alpha(i == root.at ? 1 : 0.4) : white.with-alpha(i == root.at ? 1 : 0.4);
+            background: compact ? Theme.text.with-alpha(i == root.at ? 1 : 0.5) : white.with-alpha(i == root.at ? 1 : 0.6);
             animate width { duration: Theme.quick; }
         }
     }
@@ -1358,6 +1405,11 @@ export global CardLook {
     public pure function tint(app: AppCard) -> color {
         app.tinted || app.source-hue == 0 ? app.tint : Theme.source-banners[app.source-hue]
     }
+    // The same where white words lie on it, `how` much darker, and that much nearer to
+    // black that they read on an icon of any colour, a green one too (tests/contrast.rs).
+    public pure function under-words(app: AppCard, how: float) -> color {
+        CardLook.tint(app).darker(how).mix(#07090d, 0.6)
+    }
 }
 
 // What a card shows besides its app's name, in words for a screen reader, the first
@@ -1746,9 +1798,11 @@ export component ResultRow inherits Rectangle {
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
         }
         // What people think of it: the figure, and what it counts.
+        // (Wide enough for the figure where the word for downloads comes before it:
+        // Japanese lost the number.)
         VerticalLayout {
             alignment: center;
-            width: 110px;
+            width: 136px;
             Text {
                 text: app.rating != "" ? app.rating-mark : app.downloads;
                 color: Theme.text;

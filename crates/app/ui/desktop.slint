@@ -8,7 +8,7 @@ import { CardLook, ActivityStrip, OnePick, AppTile, ResultRow, GameKinds, KindFi
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
-import { Toast, TvQuestion } from "overlays.slint";
+import { PageKeys, Toast, TvQuestion } from "overlays.slint";
 
 component NavItem inherits Rectangle {
     in property <string> label;
@@ -111,14 +111,6 @@ component Heading inherits Text {
 export component DesktopShell inherits Rectangle {
     background: Theme.bg;
 
-    // Keyboard shortcuts must work before anything was clicked.
-    init => { keys.focus(); }
-
-    // Opening or leaving an app page hides whatever had the focus; take it back so
-    // Escape, Back and the shortcuts keep working.
-    property <bool> on-app-page: Store.details-open;
-    changed on-app-page => { keys.focus(); }
-
     // The device page, which is listed in Settings above its sections.
     function open-device() {
         Store.close-details();
@@ -150,9 +142,14 @@ export component DesktopShell inherits Rectangle {
         Store.page = page;
     }
 
-    keys := FocusScope {
+    // Measured only: what the search field says while it is empty.
+    hint := Text { visible: false; text: @tr("Search, or paste a project link   (Ctrl+K)"); font-size: Theme.text-field; accessible-role: none; }
+
+    keys := PageKeys {
+        typing: search.has-focus;
         // Shortcuts work wherever the focus is, including inside the search field.
         capture-key-pressed(event) => {
+            keys.note(event);
             // So has a video while it plays: Space or Enter pauses it and carries on,
             // the arrows step through it and change how loud it is, Escape ends it.
             if (Store.video-open) {
@@ -223,7 +220,7 @@ export component DesktopShell inherits Rectangle {
                 Store.step-focus(false);
                 return accept;
             }
-            reject
+            return keys.page-key(event) ? accept : reject;
         }
 
         HorizontalLayout {
@@ -317,6 +314,11 @@ export component DesktopShell inherits Rectangle {
                         failed: true;
                         width: parent.width;
                         clicked => { Store.open(Store.corner-id); }
+                        // (Tab reaches it, as it does the card of what is under way.)
+                        Press {
+                            ring-radius: Theme.corner-large;
+                            clicked => { Store.open(Store.corner-id); }
+                        }
                     }
                     if Store.demo : Rectangle {
                         height: 30px;
@@ -376,10 +378,12 @@ export component DesktopShell inherits Rectangle {
                         Image { source: @image-url("icons/back.svg"); colorize: Theme.text; width: 18px; height: 18px; }
                     }
                     search := SearchField {
-                        horizontal-stretch: 1;
+                        // (All the room there is, up to what it needs.)
+                        horizontal-stretch: 1000;
                         max-width: 560px;
                         text <=> Store.query;
-                        placeholder: @tr("Search, or paste a project link   (Ctrl+K)");
+                        // Without its keys where they would be cut in the middle.
+                        placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
                         accepted(text) => { Store.search(text); }
                     }
                     Rectangle { horizontal-stretch: 1; }
@@ -416,6 +420,12 @@ export component DesktopShell inherits Rectangle {
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
                             changed top-tick => { self.content-y = 0; }
+                            property <int> turn-tick: Store.turn-tick;
+                            changed turn-tick => {
+                                if (Store.page == 0 && !Store.details-open) {
+                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                }
+                            }
                             VerticalLayout {
                                 padding: 32px;
                                 padding-top: 14px;
@@ -578,6 +588,12 @@ export component DesktopShell inherits Rectangle {
                     Appear {
                         shown: !Store.details-open && Store.page == 1;
                         Flickable {
+                            property <int> turn-tick: Store.turn-tick;
+                            changed turn-tick => {
+                                if (Store.page == 1 && !Store.details-open) {
+                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                }
+                            }
                             // A column on a wide screen, as an app's page is: at most
                             // 1240 wide and nine tenths of the window.
                             property <length> side: max(32px, (self.width - min(1240px, self.width * 0.9)) / 2);
@@ -690,6 +706,8 @@ export component DesktopShell inherits Rectangle {
                 }
             }
         }
+        // (Among what hears the keys, so that Escape is heard while "Show" on it has
+        // the keyboard.)
+        Toast { }
     }
-    Toast { }
 }

@@ -102,15 +102,15 @@ msgstr "Prowlarr または Jackett の API キー"
 
 msgctxt "DetailsBody"
 msgid "About"
-msgstr "概要"
+msgstr "このアプリについて"
 
 msgctxt "SettingsCards"
 msgid "About"
-msgstr "概要"
+msgstr "このアプリについて"
 
 msgctxt "TvShell"
 msgid "About"
-msgstr "概要"
+msgstr "このアプリについて"
 
 msgctxt "TvShell"
 msgid "About this package"
@@ -220,6 +220,16 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "ウィッシュリストのゲームをお気に入りに追加"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "{n} 個のパッケージを追加"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "{n} 個のパッケージを追加"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "追加コンテンツ："
@@ -243,6 +253,14 @@ msgstr "追加コンテンツ"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "追加コンテンツ"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "追加済み"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "追加済み"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -516,6 +534,18 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "戻るでキーボードを閉じます"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "テスト済みのシステムに戻す"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "テスト済みのシステムに戻す"
+
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "上に戻る: {}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "上に戻る"
@@ -680,9 +710,17 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "{} をキャンセル"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "カテゴリ"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "カテゴリ"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "注意"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -711,6 +749,10 @@ msgstr "ダウンロードフォルダーを変更"
 msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "ダウンロードフォルダーを変更"
+
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "システムを変更"
 
 msgctxt "TvShell"
 msgid "Change version"
@@ -780,6 +822,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "確認中…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "選択"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "選択"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "バージョンを選択"
@@ -799,6 +849,18 @@ msgstr "入力が終わったら「完了」を選びます。戻るでキーボ
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "入力が終わったら「確定」を選んでください。戻るボタンでキャンセルします。"
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "パッケージ {} を選択"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "選択中"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "選択中"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1200,6 +1262,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Crumpet Market の選択"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS は全体をまとめてテストしています。それでも自分好みに変えられます。Arch Linux 自身のパッケージからプログラムを追加したり、すべてを Arch の最新版に切り替えたりできます。テスト済みのアップデートはその後も届き、追加したものは残ります。ほとんどのアプリは、Crumpet Market のそれぞれのページからインストールするほうがおすすめです。システムはそのまま変わりません。"
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "デスクトップ向け"
@@ -1251,6 +1317,10 @@ msgstr "デスク"
 msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "デスクトップ"
+
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "デスクトップ向けアプリ"
 
 msgctxt "SourceChip"
 msgid "Desktop app"
@@ -1360,6 +1430,10 @@ msgctxt "SettingsCards"
 msgid "Downloads folder path"
 msgstr "ダウンロードフォルダーのパス"
 
+msgctxt "TvShell"
+msgid "Downloads folder path"
+msgstr "ダウンロードフォルダーのパス"
+
 msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "ダウンロードの保存先"
@@ -1460,6 +1534,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "お気に入り"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "お気に入り"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "お気に入り"
@@ -1557,6 +1635,10 @@ msgid "For this device ({})"
 msgstr "このデバイス向け（{}）"
 
 msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "ここでテストされる前でも、すべてを Arch Linux と同じ新しさにしたい方向けです。テスト済みのシステムにはいつでも戻せます。"
+
+msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "隠さずに表示したい方向けです。成人向けのものもほかのものと並んでそのまま表示され、確認なしで開きます。"
 
@@ -1627,6 +1709,10 @@ msgstr "開発元より"
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "{0} より：{1}。そこで開く"
+
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "{} から"
 
 msgctxt "DetailsBody"
 msgid "From {}"
@@ -1727,6 +1813,10 @@ msgstr "以前のシステムに戻す"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "以前のシステムに戻す"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "良い点"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1925,10 +2015,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "ダウンロードしたものからインストール"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "代わりに {} からインストール"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "インストールログ"
@@ -1942,6 +2028,10 @@ msgid "Install them all"
 msgstr "すべてインストール"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -2168,6 +2258,10 @@ msgstr "複数の種類から選べるときに、最初に提案するアプリ
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "ファイルの種類"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "ゲームの種類"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2470,6 +2564,18 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "共有が多い順"
 
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "切り替え"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "すべてを Arch の最新版に切り替える"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "すべてを Arch の最新版に切り替える"
+
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
 msgstr "テレビでは未確認"
@@ -2551,6 +2657,10 @@ msgid "No apps for this device"
 msgstr "このデバイス向けのアプリはありません"
 
 msgctxt "MobileShell"
+msgid "No apps for this device"
+msgstr "このデバイス向けのアプリはありません"
+
+msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "このデバイス向けのアプリはありません"
 
@@ -2894,10 +3004,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "フォルダーを開く"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "{} のページを開く"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "ストアページを開く"
@@ -2985,6 +3091,14 @@ msgstr "OpenH264 Video Codec は Cisco Systems, Inc. が提供しています"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 Video Codec は Cisco Systems, Inc. が提供しています"
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "ウェブページを開きます"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "ウェブページを開きます"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3170,6 +3284,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "スマートフォン"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "スマートフォン向けアプリ"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "スマートフォン向けアプリ"
@@ -3334,6 +3452,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "プライバシー"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "問題"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "プロジェクトページ"
@@ -3443,6 +3565,10 @@ msgid "Read more"
 msgstr "続きを読む"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "続きを読む"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "続きを読む"
 
@@ -3629,6 +3755,14 @@ msgstr "それらのインストーラーを削除"
 msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} を削除"
+
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "{} をシステムから削除"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "{} をシステムから削除"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
@@ -3890,17 +4024,37 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "検索"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "検索"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "検索"
 
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux のパッケージを検索"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux のパッケージを検索"
+
 msgctxt "DesktopShell"
+msgid "Search again for {}"
+msgstr "{} をもう一度検索"
+
+msgctxt "MobileShell"
 msgid "Search again for {}"
 msgstr "{} をもう一度検索"
 
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "アプリを検索"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "パッケージを検索"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -3926,6 +4080,10 @@ msgctxt "TagChips"
 msgid "Search for {}"
 msgstr "「{}」を検索"
 
+msgctxt "TvShell"
+msgid "Search for {}"
+msgstr "「{}」を検索"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
@@ -3933,6 +4091,10 @@ msgstr "Internet Archive を検索"
 msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
+
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "検索、またはプロジェクトのリンクを貼り付け"
 
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
@@ -4699,6 +4861,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "提供元"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "提供元"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "提供元"
@@ -4855,7 +5021,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "システムパッケージ"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "システムのアップデートが待っています"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "システムのアップデートが待っています"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "システムのアップデートが待っています"
 
@@ -4883,9 +5057,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "テレビで使用可"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "テレビ対応"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "テレビ対応"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "テレビで使用可"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -4914,6 +5096,10 @@ msgstr "{} を一覧から外す"
 msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "{} を一覧から外す"
+
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "追加したものを取り除き、すべてを一緒にテストされたバージョンに戻します。アプリやファイルはそのまま残ります。"
 
 msgctxt "DetailsBody"
 msgid "Technical details"
@@ -5175,6 +5361,10 @@ msgctxt "DesktopShell"
 msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
 msgstr "別の名前を試すか、つづりを確認してください。{} 用のファイルがないプロジェクトは除外されています。"
 
+msgctxt "TvShell"
+msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
+msgstr "別の名前を試すか、つづりを確認してください。{} 用のファイルがないプロジェクトは除外されています。"
+
 msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "別の名前を試してください。このデバイスで使えないアプリは除外されています。"
@@ -5351,6 +5541,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "アプリを自動でアップデートする"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "アップデートがあります"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "アップデートがあります"
@@ -5435,6 +5629,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "自動で更新"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "システムを更新しています"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "システムを更新しています"
+
 msgctxt "SettingsCards"
 msgid "Updating this system"
 msgstr "このシステムの更新"
@@ -5498,6 +5700,10 @@ msgstr "ユーザー名"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "ライブラリのアプリ 1 つにつき 1 回のリクエストを使います。GitHub の利用枠が厳しいときはオフにしてください。ライブラリのページからはいつでも確認できます。"
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "通常価格 {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5863,9 +6069,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "対応環境"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "携帯ゲーム機で動作します"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "携帯ゲーム機で動作します"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "スマホで動作します"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -5894,6 +6108,10 @@ msgstr "感想を書く"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "はい、18 歳以上です"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "あなたがシステムに追加したものです。"
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
@@ -6111,6 +6329,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "通常 {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "通常 {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "通常 {}"
@@ -6138,6 +6360,14 @@ msgstr "{0} / {1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
+
+msgctxt "GateOverlay"
+msgid "{0} of {1} digits"
+msgstr "{1} 桁中 {0} 桁"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "{1} 桁中 {0} 桁"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6182,11 +6412,6 @@ msgid "{n} star"
 msgid_plural "{n} stars"
 msgstr[0] "スター {n} 件"
 
-msgctxt "TvShell"
-msgid "{n} star"
-msgid_plural "{n} stars"
-msgstr[0] "スター {n} 件"
-
 msgctxt "DetailsBody"
 msgid "{n} thing about it"
 msgid_plural "All {n} things about it"
@@ -6207,7 +6432,17 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "注意点 {n} 件"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} 件のアップデートがあります"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} 件のアップデートがあります"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} 件のアップデートがあります"
@@ -6270,6 +6505,10 @@ msgid "{} security details"
 msgstr "{} のセキュリティの詳細"
 
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "5つ星中{}つ星"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "5つ星中{}つ星"
 

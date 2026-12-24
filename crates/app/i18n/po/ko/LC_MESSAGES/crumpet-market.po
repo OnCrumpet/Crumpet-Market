@@ -220,6 +220,16 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "찜 목록의 게임을 즐겨찾기에 추가"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "패키지 {n}개 추가"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "패키지 {n}개 추가"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "추가 콘텐츠:"
@@ -243,6 +253,14 @@ msgstr "추가 콘텐츠"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "추가 콘텐츠"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "추가됨"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "추가됨"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -516,6 +534,18 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "뒤로 누르면 키보드를 닫습니다"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "테스트된 시스템으로 되돌리기"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "테스트된 시스템으로 되돌리기"
+
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "맨 위로: {}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "맨 위로"
@@ -680,9 +710,17 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "{} 취소"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "카테고리"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "카테고리"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "주의"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -711,6 +749,10 @@ msgstr "다운로드 폴더 변경"
 msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "다운로드 폴더 변경"
+
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "시스템 변경"
 
 msgctxt "TvShell"
 msgid "Change version"
@@ -780,6 +822,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "확인 중…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "선택"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "선택"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "버전 선택"
@@ -799,6 +849,18 @@ msgstr "다 입력했으면 '완료'를 선택하세요. 뒤로 버튼은 키보
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "다 입력했으면 '확인'을 선택하세요. 뒤로 버튼을 누르면 취소됩니다."
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "패키지 {} 선택"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "선택됨"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "선택됨"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1200,6 +1262,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Crumpet Market의 선택"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS는 전체를 하나로 테스트합니다. 그래도 원하는 대로 바꿀 수 있습니다. Arch Linux 자체 패키지에서 프로그램을 추가하거나 모두 Arch 최신 버전으로 전환할 수 있습니다. 테스트된 업데이트는 계속 제공되며 추가한 항목도 유지됩니다. 대부분의 앱은 Crumpet Market의 앱 페이지에서 설치하는 편이 좋습니다. 그러면 시스템은 그대로 유지됩니다."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "데스크톱 앱"
@@ -1251,6 +1317,10 @@ msgstr "데스크"
 msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "데스크톱"
+
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "데스크톱 앱"
 
 msgctxt "SourceChip"
 msgid "Desktop app"
@@ -1360,6 +1430,10 @@ msgctxt "SettingsCards"
 msgid "Downloads folder path"
 msgstr "다운로드 폴더 경로"
 
+msgctxt "TvShell"
+msgid "Downloads folder path"
+msgstr "다운로드 폴더 경로"
+
 msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "다운로드 위치"
@@ -1460,6 +1534,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "즐겨찾기"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "즐겨찾기"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "즐겨찾기"
@@ -1557,6 +1635,10 @@ msgid "For this device ({})"
 msgstr "이 기기용 ({})"
 
 msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "여기서 테스트되기 전이라도 모든 것을 Arch Linux와 같은 최신 버전으로 쓰고 싶은 분을 위한 설정입니다. 언제든지 테스트된 시스템으로 되돌릴 수 있습니다."
+
+msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "아무것도 가리고 싶지 않은 분을 위한 설정입니다. 성인용 항목이 다른 항목과 함께 그대로 표시되고, 묻지 않고 열립니다."
 
@@ -1627,6 +1709,10 @@ msgstr "제작자 소식"
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "{0}에서: {1}. 거기서 열기"
+
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "{} 제공"
 
 msgctxt "DetailsBody"
 msgid "From {}"
@@ -1727,6 +1813,10 @@ msgstr "이전 시스템으로 되돌리기"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "이전 시스템으로 되돌리기"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "좋음"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1925,10 +2015,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "내려받은 것에서 설치"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "대신 {}에서 설치"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "설치 로그"
@@ -1942,6 +2028,10 @@ msgid "Install them all"
 msgstr "모두 설치"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "설치됨"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -2168,6 +2258,10 @@ msgstr "선택할 수 있을 때 먼저 제안할 앱 종류"
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "파일 종류"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "게임 종류"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2470,6 +2564,18 @@ msgctxt "TvShell"
 msgid "Most shared"
 msgstr "가장 많이 공유됨"
 
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "전환"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "모두 Arch 최신 버전으로 전환"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "모두 Arch 최신 버전으로 전환"
+
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
 msgstr "TV에서 확인 안 됨"
@@ -2551,6 +2657,10 @@ msgid "No apps for this device"
 msgstr "이 기기용 앱이 없습니다"
 
 msgctxt "MobileShell"
+msgid "No apps for this device"
+msgstr "이 기기용 앱이 없습니다"
+
+msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "이 기기용 앱이 없습니다"
 
@@ -2894,10 +3004,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "폴더 열기"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "{}에서 페이지 열기"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "스토어 페이지 열기"
@@ -2985,6 +3091,14 @@ msgstr "OpenH264 동영상 코덱은 Cisco Systems, Inc.가 제공합니다"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 동영상 코덱은 Cisco Systems, Inc.가 제공합니다"
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "웹 페이지를 엽니다"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "웹 페이지를 엽니다"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3170,6 +3284,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "휴대폰"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "휴대폰 앱"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "휴대폰 앱"
@@ -3334,6 +3452,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "개인정보"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "문제"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "프로젝트 페이지"
@@ -3443,6 +3565,10 @@ msgid "Read more"
 msgstr "더 보기"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "더 보기"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "더 보기"
 
@@ -3629,6 +3755,14 @@ msgstr "그 설치 파일 삭제"
 msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} 제거"
+
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "시스템에서 {} 제거"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "시스템에서 {} 제거"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
@@ -3890,17 +4024,37 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "검색"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "검색"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "검색"
 
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux 패키지 검색"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux 패키지 검색"
+
 msgctxt "DesktopShell"
+msgid "Search again for {}"
+msgstr "{} 다시 검색"
+
+msgctxt "MobileShell"
 msgid "Search again for {}"
 msgstr "{} 다시 검색"
 
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "앱 검색"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "패키지 검색"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -3926,6 +4080,10 @@ msgctxt "TagChips"
 msgid "Search for {}"
 msgstr "'{}' 검색"
 
+msgctxt "TvShell"
+msgid "Search for {}"
+msgstr "'{}' 검색"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
@@ -3933,6 +4091,10 @@ msgstr "Internet Archive 검색"
 msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
+
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "검색하거나 프로젝트 링크 붙여 넣기"
 
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
@@ -4699,6 +4861,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "소스"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "소스"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "소스"
@@ -4855,7 +5021,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "시스템 패키지"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "시스템 업데이트가 기다리고 있습니다"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "시스템 업데이트가 기다리고 있습니다"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "시스템 업데이트가 기다리고 있습니다"
 
@@ -4883,9 +5057,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "TV에서 사용 가능"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "TV 지원"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "TV 지원"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "TV에서 사용 가능"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -4914,6 +5096,10 @@ msgstr "{}을(를) 목록에서 빼기"
 msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "{}을(를) 목록에서 빼기"
+
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "추가한 항목을 제거하고 모든 버전을 함께 테스트된 버전으로 되돌립니다. 앱과 파일은 그대로 남습니다."
 
 msgctxt "DetailsBody"
 msgid "Technical details"
@@ -5175,6 +5361,10 @@ msgctxt "DesktopShell"
 msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
 msgstr "다른 이름으로 검색하거나 철자를 확인하세요. {}용 파일이 없는 프로젝트는 제외됩니다."
 
+msgctxt "TvShell"
+msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
+msgstr "다른 이름으로 검색하거나 철자를 확인하세요. {}용 파일이 없는 프로젝트는 제외됩니다."
+
 msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "다른 이름으로 검색해 보세요. 이 기기에서 작동하지 않는 앱은 제외됩니다."
@@ -5351,6 +5541,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "앱 자동 업데이트"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "업데이트 가능"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "업데이트 가능"
@@ -5435,6 +5629,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "자동 업데이트"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "시스템 업데이트 중"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "시스템 업데이트 중"
+
 msgctxt "SettingsCards"
 msgid "Updating this system"
 msgstr "이 시스템 업데이트"
@@ -5498,6 +5700,10 @@ msgstr "사용자 이름"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "라이브러리의 앱 하나당 요청을 한 번 사용합니다. GitHub 허용량이 부족하면 끄세요. 라이브러리 페이지에서 직접 확인할 수 있습니다."
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "정가 {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5863,9 +6069,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "지원 기기"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "휴대용 게임기에서 작동함"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "휴대용 게임기에서 작동함"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "휴대폰에서 작동함"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -5894,6 +6108,10 @@ msgstr "생각을 적어 보세요"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "예, 만 18세 이상입니다"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "직접 시스템에 추가한 항목입니다."
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
@@ -6111,6 +6329,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "정가 {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "정가 {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "정가 {}"
@@ -6138,6 +6360,14 @@ msgstr "{0}/{1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0}/{1}"
+
+msgctxt "GateOverlay"
+msgid "{0} of {1} digits"
+msgstr "{1}자리 중 {0}자리"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "{1}자리 중 {0}자리"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6182,11 +6412,6 @@ msgid "{n} star"
 msgid_plural "{n} stars"
 msgstr[0] "별 {n}개"
 
-msgctxt "TvShell"
-msgid "{n} star"
-msgid_plural "{n} stars"
-msgstr[0] "별 {n}개"
-
 msgctxt "DetailsBody"
 msgid "{n} thing about it"
 msgid_plural "All {n} things about it"
@@ -6207,7 +6432,17 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "참고 {n}개"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "업데이트 {n}개 사용 가능"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "업데이트 {n}개 사용 가능"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "업데이트 {n}개 사용 가능"
@@ -6270,6 +6505,10 @@ msgid "{} security details"
 msgstr "{} 보안 세부 정보"
 
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "별 5개 중 {}개"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "별 5개 중 {}개"
 

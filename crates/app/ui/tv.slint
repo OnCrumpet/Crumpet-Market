@@ -4389,7 +4389,7 @@ export component TvShell inherits Rectangle {
         bar-all := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-device; font-size: 12 * u; font-weight: 700; }
         bar-some := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
         bar-few := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library-short + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
-        bar-demo := Text { visible: false; accessible-role: none; text: Store.demo ? @tr("Demo catalog") : ""; font-size: 10 * u; font-weight: 700; }
+        bar-demo := Text { visible: false; accessible-role: none; text: Store.demo ? @tr("Demo catalogue") : ""; font-size: 10 * u; font-weight: 700; }
         // (What stands beside the words: the logo, the name, the room in and between.)
         property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 290 : 258) * u;
         property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : 3;

@@ -220,10 +220,11 @@ impl App {
         // short one is its own title; a long one is told in full in the list.
         let split = |text: &str| -> (String, String) {
             let text = text.trim();
-            // (Japanese and Chinese have a colon of their own, and Hindi takes more
-            // letters to say as much: cut at 24, "Actively maintained" lost its end.)
+            // (Chinese and Japanese have a colon of their own, with no space after it. Hindi's
+            // vowels are letters of their own to the count: as many words are more of them.)
+            let longest = if crate::i18n::language() == "hi" { 34 } else { 24 };
             match text.split_once(": ").or_else(|| text.split_once('：')) {
-                Some((what, rest)) if what.chars().count() <= 32 => {
+                Some((what, rest)) if what.chars().count() <= longest => {
                     let mut letters = rest.chars();
                     let rest: String =
                         letters.next().map(|c| c.to_uppercase().chain(letters).collect()).unwrap_or_default();
