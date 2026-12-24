@@ -3828,30 +3828,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "Starte diesen Handheld neu, um das Update abzuschließen."
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "Neu starten, um das Update abzuschließen"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "Neu starten, um das Update abzuschließen"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "Neu starten, um das Update abzuschließen"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "Neu starten, um zurückzugehen"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "Neu starten, um zurückzugehen"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "Neu starten, um zurückzugehen"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "Ergebnisse"

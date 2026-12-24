@@ -168,7 +168,15 @@ export component MobileShell inherits Rectangle {
                     }
                     VerticalLayout {
                         alignment: center;
-                        Text { text: Store.device-name; color: Theme.ok; font-size: Theme.text-small; font-weight: 600; }
+                        Text { text: Store.device-name; color: Store.device-trouble != "" ? Theme.warn : Theme.ok; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: right; }
+                        if Store.device-trouble != "" : Text {
+                            max-width: 190px;
+                            text: Store.device-trouble;
+                            color: Theme.warn;
+                            font-size: Theme.text-tiny;
+                            horizontal-alignment: right;
+                            wrap: word-wrap;
+                        }
                     }
                 }
                 if Store.page == 1 : SearchField {

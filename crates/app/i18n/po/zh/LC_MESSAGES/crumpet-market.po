@@ -3824,30 +3824,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "重启这台掌机以完成更新。"
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "重启以完成更新"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "重启以完成更新"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "重启以完成更新"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "重启以返回"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "重启以返回"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "重启以返回"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "结果"

@@ -3824,30 +3824,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "업데이트를 마치려면 이 휴대용 게임기를 다시 시작하세요."
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "다시 시작해 업데이트 완료"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "다시 시작해 업데이트 완료"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "다시 시작해 업데이트 완료"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "다시 시작하여 되돌리기"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "다시 시작하여 되돌리기"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "다시 시작하여 되돌리기"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "결과"

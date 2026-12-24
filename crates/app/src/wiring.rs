@@ -145,6 +145,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let catalog = catalog_factory(&platform, &state.settings, &state.sign_ins.github_token, &dirs);
 
     let ui = AppWindow::new()?;
+    #[cfg(target_os = "android")]
+    crate::android_fonts::carry();
     // Slint's own text follows, now that there is a window to follow it.
     apply_language(&language);
     let store = ui.global::<Store>();
@@ -297,6 +299,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         system_check: Mutex::new(None),
         news_read: Default::default(),
         repairing: Default::default(),
+        repaired: Default::default(),
         changing: Default::default(),
         system_words: Default::default(),
         collections: Mutex::new(Vec::new()),
