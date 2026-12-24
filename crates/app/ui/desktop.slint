@@ -8,13 +8,15 @@ import { CardLook, ActivityStrip, OnePick, AppTile, ResultRow, GameKinds, KindFi
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
-import { Toast, TvQuestion } from "overlays.slint";
+import { PageKeys, Toast, TvQuestion } from "overlays.slint";
 
 component NavItem inherits Rectangle {
     in property <string> label;
     in property <image> icon;
     in property <bool> active;
     in property <int> badge;
+    // What the number on it means, for a screen reader.
+    in property <string> badge-said;
     callback clicked;
     height: 40px;
     border-radius: Theme.corner;
@@ -23,7 +25,8 @@ component NavItem inherits Rectangle {
     border-width: fs.has-focus ? 2px : 0px;
     border-color: Theme.focus;
     accessible-role: tab;
-    accessible-label: label;
+    accessible-label: label + (root.badge > 0 && root.badge-said != "" ? ", " + root.badge-said : "");
+    accessible-item-selectable: true;
     accessible-item-selected: active;
     accessible-action-default => { root.clicked(); }
     fs := FocusScope {
@@ -46,7 +49,7 @@ component NavItem inherits Rectangle {
         spacing: 12px;
         VerticalLayout {
             alignment: center;
-            Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 18px; height: 18px; }
+            Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 18px; height: 18px; accessible-role: none; }
         }
         Text {
             horizontal-stretch: 1;
@@ -63,7 +66,7 @@ component NavItem inherits Rectangle {
                 height: 20px;
                 border-radius: Theme.corner;
                 background: Theme.accent;
-                count := Text { text: badge; color: Theme.on-accent; font-size: Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                count := Text { text: badge; accessible-role: none; color: Theme.on-accent; font-size: Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
             }
         }
     }
@@ -108,14 +111,6 @@ component Heading inherits Text {
 export component DesktopShell inherits Rectangle {
     background: Theme.bg;
 
-    // Keyboard shortcuts must work before anything was clicked.
-    init => { keys.focus(); }
-
-    // Opening or leaving an app page hides whatever had the focus; take it back so
-    // Escape, Back and the shortcuts keep working.
-    property <bool> on-app-page: Store.details-open;
-    changed on-app-page => { keys.focus(); }
-
     // The device page, which is listed in Settings above its sections.
     function open-device() {
         Store.close-details();
@@ -147,9 +142,14 @@ export component DesktopShell inherits Rectangle {
         Store.page = page;
     }
 
-    keys := FocusScope {
+    // Measured only: what the search field says while it is empty.
+    hint := Text { visible: false; text: @tr("Search, or paste a project link   (Ctrl+K)"); font-size: Theme.text-field; accessible-role: none; }
+
+    keys := PageKeys {
+        typing: search.has-focus;
         // Shortcuts work wherever the focus is, including inside the search field.
         capture-key-pressed(event) => {
+            keys.note(event);
             // So has a video while it plays: Space or Enter pauses it and carries on,
             // the arrows step through it and change how loud it is, Escape ends it.
             if (Store.video-open) {
@@ -220,7 +220,7 @@ export component DesktopShell inherits Rectangle {
                 Store.step-focus(false);
                 return accept;
             }
-            reject
+            return keys.page-key(event) ? accept : reject;
         }
 
         HorizontalLayout {
@@ -228,6 +228,7 @@ export component DesktopShell inherits Rectangle {
             Rectangle {
                 width: 228px;
                 background: Theme.surface.with-alpha(0.6);
+                accessible-role: navigation;
                 VerticalLayout {
                     padding: 14px;
                     spacing: 4px;
@@ -262,6 +263,7 @@ export component DesktopShell inherits Rectangle {
                         // The number the Library itself gives ("11 updates available"): every app
                         // with an update, whoever installed it. Else one, for the system's own.
                         badge: Store.updates-waiting > 0 ? Store.updates-waiting : (Store.system-state == 3 ? 1 : 0);
+                        badge-said: Store.updates-waiting > 0 ? @tr("{n} update available" | "{n} updates available" % Store.updates-waiting) : @tr("System updates are waiting");
                         active: (Store.page == 2 || (Store.page == 4 && Store.system-from == 2)) && !Store.details-open;
                         clicked => { root.go(2); }
                     }
@@ -301,7 +303,7 @@ export component DesktopShell inherits Rectangle {
                                 overflow: elide;
                             }
                             Text { text: Store.activity[0].status; color: Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
-                            ProgressBar { value: Store.activity[0].progress; height: 4px; }
+                            ProgressBar { value: Store.activity[0].progress; height: 4px; accessible-label: Store.activity[0].name; accessible-value: round(max(0, Store.activity[0].progress) * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
                         }
                     }
                     // Or an install that failed while its page was not open, until it is.
@@ -312,12 +314,17 @@ export component DesktopShell inherits Rectangle {
                         failed: true;
                         width: parent.width;
                         clicked => { Store.open(Store.corner-id); }
+                        // (Tab reaches it, as it does the card of what is under way.)
+                        Press {
+                            ring-radius: Theme.corner-large;
+                            clicked => { Store.open(Store.corner-id); }
+                        }
                     }
                     if Store.demo : Rectangle {
                         height: 30px;
                         border-radius: Theme.corner-small;
                         background: Theme.warn.with-alpha(0.14);
-                        Text { text: @tr("Demo catalog"); color: Theme.warn; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: @tr("Demo catalogue"); color: Theme.warn; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
                     }
                     Rectangle {
                         height: 58px;
@@ -371,10 +378,12 @@ export component DesktopShell inherits Rectangle {
                         Image { source: @image-url("icons/back.svg"); colorize: Theme.text; width: 18px; height: 18px; }
                     }
                     search := SearchField {
-                        horizontal-stretch: 1;
+                        // (All the room there is, up to what it needs.)
+                        horizontal-stretch: 1000;
                         max-width: 560px;
                         text <=> Store.query;
-                        placeholder: @tr("Search, or paste a project link   (Ctrl+K)");
+                        // Without its keys where they would be cut in the middle.
+                        placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
                         accepted(text) => { Store.search(text); }
                     }
                     Rectangle { horizontal-stretch: 1; }
@@ -411,6 +420,12 @@ export component DesktopShell inherits Rectangle {
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
                             changed top-tick => { self.content-y = 0; }
+                            property <int> turn-tick: Store.turn-tick;
+                            changed turn-tick => {
+                                if (Store.page == 0 && !Store.details-open) {
+                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                }
+                            }
                             VerticalLayout {
                                 padding: 32px;
                                 padding-top: 14px;
@@ -517,6 +532,7 @@ export component DesktopShell inherits Rectangle {
                                                 visible: Store.category == "" && section.apps.length > grid.shown;
                                                 text: @tr("Show all {}", section.apps.length);
                                                 selected: false;
+                                                accessible-item-selectable: false;
                                                 accessible-label: @tr("Show all {0} in {1}", section.apps.length, section.title);
                                                 clicked => { Store.category = section.title; Store.browse-category(section.title); }
                                             }
@@ -547,11 +563,11 @@ export component DesktopShell inherits Rectangle {
                                             }
                                             VerticalLayout {
                                                 alignment: center;
-                                                ChoiceChip { text: @tr("Back to top"); selected: true; clicked => { home-flick.content-y = 0; } }
+                                                ChoiceChip { text: @tr("Back to top"); selected: true; accessible-item-selectable: false; clicked => { home-flick.content-y = 0; } }
                                             }
                                             VerticalLayout {
                                                 alignment: center;
-                                                ChoiceChip { text: @tr("Refresh"); selected: false; clicked => { Store.home-refresh(); } }
+                                                ChoiceChip { text: @tr("Refresh"); selected: false; accessible-item-selectable: false; clicked => { Store.home-refresh(); } }
                                             }
                                         }
                                     }
@@ -572,6 +588,12 @@ export component DesktopShell inherits Rectangle {
                     Appear {
                         shown: !Store.details-open && Store.page == 1;
                         Flickable {
+                            property <int> turn-tick: Store.turn-tick;
+                            changed turn-tick => {
+                                if (Store.page == 1 && !Store.details-open) {
+                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                }
+                            }
                             // A column on a wide screen, as an app's page is: at most
                             // 1240 wide and nine tenths of the window.
                             property <length> side: max(32px, (self.width - min(1240px, self.width * 0.9)) / 2);
@@ -584,10 +606,12 @@ export component DesktopShell inherits Rectangle {
                                 alignment: start;
                                 Heading {
                                     text: Store.searching ? @tr("Searching…") : Store.searched && Store.query != "" ? @tr("Results for “{}”", Store.query) : Store.searched ? @tr("Results") : @tr("Search");
+                                    accessible-live-region: AccessibleLiveness.polite;
                                 }
                                 if Store.searching : Busy { }
                                 if Store.search-note != "" && !Store.searching : Text {
                                     text: Store.search-note;
+                                    accessible-live-region: AccessibleLiveness.polite;
                                     color: Theme.text-dim;
                                     font-size: Theme.text-body;
                                     wrap: word-wrap;
@@ -605,6 +629,7 @@ export component DesktopShell inherits Rectangle {
                                         x: 14px;
                                         width: parent.width - 28px;
                                         text: Store.search-error;
+                                        accessible-live-region: AccessibleLiveness.assertive;
                                         color: Theme.bad;
                                         font-size: Theme.text-body;
                                         wrap: word-wrap;
@@ -630,6 +655,7 @@ export component DesktopShell inherits Rectangle {
                                         for kind in Store.tv-categories : ChoiceChip {
                                             text: kind.name;
                                             accessible-label: @tr("Browse {}", kind.name);
+                                            accessible-item-selectable: false;
                                             clicked => { Store.open(kind.id); }
                                         }
                                     }
@@ -643,6 +669,7 @@ export component DesktopShell inherits Rectangle {
                                     for q in Store.recent : ChoiceChip {
                                         text: q;
                                         accessible-label: @tr("Search again for {}", q);
+                                        accessible-item-selectable: false;
                                         clicked => {
                                             Store.query = q;
                                             Store.search(q);
@@ -679,6 +706,8 @@ export component DesktopShell inherits Rectangle {
                 }
             }
         }
+        // (Among what hears the keys, so that Escape is heard while "Show" on it has
+        // the keyboard.)
+        Toast { }
     }
-    Toast { }
 }

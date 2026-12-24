@@ -4,14 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgctxt "DetailsBody"
-msgid "(confirmed by {})"
-msgstr "({} द्वारा पुष्ट)"
-
-msgctxt "TvShell"
-msgid "(confirmed by {})"
-msgstr "({} द्वारा पुष्ट)"
-
 msgctxt "ActivityStrip"
 msgid "+{} more"
 msgstr "+{} और"
@@ -23,14 +15,6 @@ msgstr "+{} और"
 msgctxt "FamilyRow"
 msgid ", unofficial"
 msgstr ", अनौपचारिक"
-
-msgctxt "ReviewForm"
-msgid "1 star"
-msgstr "1 स्टार"
-
-msgctxt "TvShell"
-msgid "1 star"
-msgstr "1 स्टार"
 
 msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
@@ -465,8 +449,8 @@ msgid "Apps can also come from a list on your own server or storage: a small fil
 msgstr "ऐप आपके अपने सर्वर या स्टोरेज पर रखी सूची से भी आ सकते हैं: एक छोटी फ़ाइल जो बताती है कि ऐप कौन-से हैं और उनकी फ़ाइलें कहाँ हैं। उसका पता जोड़ें, तो उसके ऐप बाकी ऐप की तरह खोजे जाते हैं, होम पेज पर दिखते हैं और इंस्टॉल होते हैं। ऐसी सूची में जो है उसकी ज़िम्मेदारी सिर्फ़ उसके मालिक की है, इसलिए वही सूचियाँ जोड़ें जिन पर आपको भरोसा हो।"
 
 msgctxt "SettingsCards"
-msgid "Apps come from the sources listed above and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
-msgstr "ऐप ऊपर दिए गए स्रोतों से आते हैं और Crumpet Market उनकी जाँच नहीं करता। वही सॉफ़्टवेयर इंस्टॉल करें जिस पर आपको भरोसा हो। Slint से बना।"
+msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
+msgstr "ऐप उन स्रोतों से आते हैं जिन्हें आप “स्रोत” में चुनते हैं, और Crumpet Market उनकी समीक्षा नहीं करता। वही सॉफ़्टवेयर इंस्टॉल करें जिस पर आपको भरोसा हो। Slint से बनाया गया।"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -559,6 +543,10 @@ msgstr "परखे गए सिस्टम पर वापस"
 msgctxt "TvShell"
 msgid "Back to the tested system"
 msgstr "परखे गए सिस्टम पर वापस"
+
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "ऊपर वापस जाएँ: {}"
 
 msgctxt "DesktopShell"
 msgid "Back to top"
@@ -720,9 +708,21 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "{} का अपडेट रद्द करें"
 
+msgctxt "DetailsBody"
+msgid "Cancel {}"
+msgstr "{} रद्द करें"
+
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "श्रेणियाँ"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "श्रेणियाँ"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "सावधानी"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -872,10 +872,6 @@ msgctxt "TvShell"
 msgid "Cisco, once, for its video decoder"
 msgstr "Cisco, एक बार, उसके वीडियो डिकोडर के लिए"
 
-msgctxt "ActivityBox"
-msgid "Clear"
-msgstr "साफ़ करें"
-
 msgctxt "GateOverlay"
 msgid "Clear"
 msgstr "साफ़ करें"
@@ -885,11 +881,11 @@ msgid "Clear"
 msgstr "साफ़ करें"
 
 msgctxt "SettingsCards"
-msgid "Clear cached catalog data"
+msgid "Clear cached catalogue data"
 msgstr "कैटलॉग का कैश डेटा साफ़ करें"
 
 msgctxt "TvShell"
-msgid "Clear cached catalog data"
+msgid "Clear cached catalogue data"
 msgstr "कैटलॉग का कैश डेटा साफ़ करें"
 
 msgctxt "ActivityBox"
@@ -910,7 +906,7 @@ msgstr "खोज इतिहास साफ़ करें"
 
 msgctxt "TvShell"
 msgid "Clear the PIN"
-msgstr "PIN हटाएँ"
+msgstr "डाला गया PIN साफ़ करें"
 
 msgctxt "ActivityBox"
 msgid "Clear what has finished"
@@ -1173,8 +1169,8 @@ msgid "Crumpet Market checks the download is the genuine file before installing 
 msgstr "Crumpet Market इंस्टॉल करने से पहले जाँचता है कि डाउनलोड असली फ़ाइल है"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Nothing in a torrent is opened or run by Crumpet Market."
-msgstr "Crumpet Market टॉरेंट खुद आपके डाउनलोड फ़ोल्डर में डाउनलोड करता है, और टॉरेंट के पेज पर बताता है कि कितना हो चुका है। जब तक Crumpet Market खुला है तब तक डाउनलोड चलता है, और अगली बार वहीं से आगे बढ़ता है जहाँ रुका था। टॉरेंट की कोई भी चीज़ Crumpet Market न खोलता है न चलाता है।"
+msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Crumpet Market opens nothing in a torrent unless you choose to install from it."
+msgstr "Crumpet Market टॉरेंट ख़ुद आपके डाउनलोड फ़ोल्डर में डाउनलोड करता है और टॉरेंट के पेज पर बताता है कि कितना हुआ। यह Crumpet Market खुला रहने तक डाउनलोड करता है और अगली बार वहीं से आगे बढ़ता है जहाँ रुका था। जब तक आप टॉरेंट से इंस्टॉल करना न चुनें, Crumpet Market उसमें से कुछ नहीं खोलता।"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -1185,12 +1181,8 @@ msgid "Crumpet Market goes on looking for updates there. Its tray icon opens the
 msgstr "Crumpet Market वहीं से अपडेट खोजता रहता है। ट्रे का आइकन विंडो फिर खोलता है या Crumpet Market बंद करता है।"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market का अपना कोई सर्वर नहीं है। यह सीधे उन जगहों से बात करता है जहाँ से ऐप आते हैं, और उनमें से हर एक को वही पता चलता है जो किसी भी वेबसाइट को चलता: क्या माँगा गया, और इस डिवाइस का नेटवर्क पता।"
-
-msgctxt "TvShell"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market का अपना कोई सर्वर नहीं है। यह सीधे उन जगहों से बात करता है जहाँ से ऐप आते हैं, और उनमें से हर एक को वही पता चलता है जो किसी भी वेबसाइट को चलता: क्या माँगा गया, और इस डिवाइस का नेटवर्क पता।"
+msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
+msgstr "Crumpet Market का अपना कोई सर्वर नहीं है। यह सीधे उन जगहों से बात करता है जहाँ से ऐप आते हैं और यहाँ बताई गई बाकी जगहों से, और हर एक को वही पता चलता है जो किसी भी वेबसाइट को चलता: क्या माँगा गया और इस डिवाइस का नेटवर्क पता।"
 
 msgctxt "DetailsBody"
 msgid "Crumpet Market has opened none of it. Check that it is what you expected before you open anything."
@@ -1252,11 +1244,11 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
 msgstr "Crumpet Market को Scoop से इंस्टॉल किया गया है और वही इसे अपडेट भी करता है: scoop update crumpet-market"
 
-msgctxt "TvShell"
-msgid "Crumpet Market {0} is available. You have {1}"
-msgstr "Crumpet Market {0} उपलब्ध है। आपके पास {1} है"
-
 msgctxt "SettingsCards"
+msgid "Crumpet Market {0} is available. You have {1}."
+msgstr "Crumpet Market {0} उपलब्ध है। आपके पास {1} है।"
+
+msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "Crumpet Market {0} उपलब्ध है। आपके पास {1} है।"
 
@@ -1305,15 +1297,15 @@ msgid "Delete what it brought: it does not match its maker's checksum"
 msgstr "जो यह लाया उसे हटाएँ: यह इसके निर्माता के चेकसम से मेल नहीं खाता"
 
 msgctxt "DesktopShell"
-msgid "Demo catalog"
+msgid "Demo catalogue"
 msgstr "डेमो कैटलॉग"
 
 msgctxt "TvShell"
-msgid "Demo catalog"
+msgid "Demo catalogue"
 msgstr "डेमो कैटलॉग"
 
 msgctxt "SettingsCards"
-msgid "Demo mode: the catalog is fictional and nothing is fetched from the network."
+msgid "Demo mode: the catalogue is fictional and nothing is fetched from the network."
 msgstr "डेमो मोड: कैटलॉग काल्पनिक है और नेटवर्क से कुछ नहीं लाया जाता।"
 
 msgctxt "TvShell"
@@ -1327,6 +1319,10 @@ msgstr "डेस्क"
 msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "डेस्कटॉप"
+
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "डेस्कटॉप ऐप"
 
 msgctxt "SourceChip"
 msgid "Desktop app"
@@ -1436,6 +1432,10 @@ msgctxt "SettingsCards"
 msgid "Downloads folder path"
 msgstr "डाउनलोड फ़ोल्डर का पाथ"
 
+msgctxt "TvShell"
+msgid "Downloads folder path"
+msgstr "डाउनलोड फ़ोल्डर का पाथ"
+
 msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "डाउनलोड यहाँ जाते हैं"
@@ -1500,6 +1500,14 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "साइन इन किए बिना भी सब कुछ चलता है, पर तब GitHub आपके पूरे नेटवर्क के लिए घंटे में सिर्फ़ 60 अनुरोध देता है, जो कुछ ही खोजों में खत्म हो सकते हैं। साइन इन करने पर यह 5,000 हो जाता है। Crumpet Market आपके खाते की कोई पहुँच नहीं माँगता।"
 
+msgctxt "SettingsCards"
+msgid "Extra pictures and prices"
+msgstr "अतिरिक्त चित्र और कीमतें"
+
+msgctxt "TvShell"
+msgid "Extra pictures and prices"
+msgstr "अतिरिक्त चित्र और कीमतें"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "परिवार"
@@ -1525,6 +1533,10 @@ msgid "Family mode: nothing for adults is shown anywhere"
 msgstr "फ़ैमिली मोड: वयस्कों के लिए कुछ भी कहीं नहीं दिखता"
 
 msgctxt "DetailsBody"
+msgid "Favourite"
+msgstr "पसंदीदा"
+
+msgctxt "TvShell"
 msgid "Favourite"
 msgstr "पसंदीदा"
 
@@ -1585,6 +1597,14 @@ msgid "Find apps already on this computer"
 msgstr "इस कंप्यूटर पर पहले से मौजूद ऐप खोजें"
 
 msgctxt "SettingsCards"
+msgid "Finding and downloading torrents"
+msgstr "टॉरेंट खोजना और डाउनलोड करना"
+
+msgctxt "TvShell"
+msgid "Finding and downloading torrents"
+msgstr "टॉरेंट खोजना और डाउनलोड करना"
+
+msgctxt "SettingsCards"
 msgid "Flatpak"
 msgstr "Flatpak"
 
@@ -1606,7 +1626,7 @@ msgstr "उम्र के लिए (फ़ैमिली मोड में
 
 msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
-msgstr "उम्र के लिए: बड़े बच्चों के लिए रेटेड चीज़ें भी हटा दी जाती हैं"
+msgstr "किस उम्र के लिए: बड़े बच्चों के लिए रेटेड चीज़ें भी नहीं दिखाई जातीं"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -1692,6 +1712,10 @@ msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "{0} से: {1}. वहाँ खोलें"
 
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "{} से"
+
 msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "{} से"
@@ -1730,7 +1754,7 @@ msgstr "गेम कंट्रोलर: इसका डी-पैड या
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
-msgstr "बड़े बच्चों के लिए रेटेड गेम और ऐप भी हटा दिए जाते हैं, आपके देश की रेटिंग (PEGI, ESRB, USK) या ऐप की अपनी रेटिंग के अनुसार। बहुत से ऐप की कोई रेटिंग नहीं होती, और वे दिखाए जाते हैं।"
+msgstr "बड़े बच्चों के लिए रेटेड गेम और ऐप भी नहीं दिखाए जाते, आपके देश की रेटिंग (PEGI, ESRB, USK) या ऐप की अपनी रेटिंग के अनुसार। बहुत से ऐप की कोई रेटिंग नहीं होती, और वे दिखाए जाते हैं।"
 
 msgctxt "LibraryBody"
 msgid "Games you own there and have not installed. Open one to install it."
@@ -1776,6 +1800,10 @@ msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub टोकन"
 
+msgctxt "SettingsWords"
+msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
+msgstr "GitHub: ऐप कैसे सेट करें, किन गेम को उनका एंटी-चीट Linux पर नहीं चलने देता और कौन-सी वेबसाइटें TV के लिए ठीक हैं। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता।"
+
 msgctxt "SettingsCards"
 msgid "Go back"
 msgstr "वापस जाएँ"
@@ -1787,6 +1815,10 @@ msgstr "पिछले सिस्टम पर वापस जाएँ"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "पिछले सिस्टम पर वापस जाएँ"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "अच्छा"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1986,10 +2018,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "जो आया है उसमें से इंस्टॉल करें"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "इसके बजाय {} से इंस्टॉल करें"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "इंस्टॉल का लॉग"
@@ -2003,6 +2031,10 @@ msgid "Install them all"
 msgstr "सब इंस्टॉल करें"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "इंस्टॉल है"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
@@ -2230,6 +2262,10 @@ msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "फ़ाइल का प्रकार"
 
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "गेम के प्रकार"
+
 msgctxt "SettingsCards"
 msgid "Language"
 msgstr "भाषा"
@@ -2363,6 +2399,14 @@ msgstr "किसी रिपॉज़िटरी का लिंक"
 msgctxt "SettingsCards"
 msgid "List every repository"
 msgstr "सभी रिपॉज़िटरी दिखाएँ"
+
+msgctxt "SettingsCards"
+msgid "Lists that are the same for everyone"
+msgstr "सूचियाँ जो सबके लिए एक जैसी हैं"
+
+msgctxt "TvShell"
+msgid "Lists that are the same for everyone"
+msgstr "सूचियाँ जो सबके लिए एक जैसी हैं"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -2544,10 +2588,6 @@ msgctxt "TvShell"
 msgid "NOT CHECKED ON TVS"
 msgstr "टीवी पर जाँचा नहीं गया"
 
-msgctxt "SettingsCards"
-msgid "Name"
-msgstr "नाम"
-
 msgctxt "TvShell"
 msgid "Name"
 msgstr "नाम"
@@ -2621,6 +2661,10 @@ msgid "No apps for this device"
 msgstr "इस डिवाइस के लिए कोई ऐप नहीं"
 
 msgctxt "MobileShell"
+msgid "No apps for this device"
+msgstr "इस डिवाइस के लिए कोई ऐप नहीं"
+
+msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "इस डिवाइस के लिए कोई ऐप नहीं"
 
@@ -2964,10 +3008,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "इसका फ़ोल्डर खोलें"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "{} पर इसका पेज खोलें"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "इसका स्टोर पेज खोलें"
@@ -3055,6 +3095,14 @@ msgstr "OpenH264 वीडियो कोडेक Cisco Systems, Inc. द्�
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 वीडियो कोडेक Cisco Systems, Inc. द्वारा प्रदान किया गया"
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "एक वेब पेज खुलता है"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "एक वेब पेज खुलता है"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3240,6 +3288,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "फ़ोन"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "फ़ोन ऐप"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "फ़ोन ऐप"
@@ -3404,6 +3456,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "गोपनीयता"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "समस्या"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "प्रोजेक्ट पेज"
@@ -3455,6 +3511,10 @@ msgstr "कतार में  ·  अपनी बारी का इंत�
 msgctxt "DetailsBody"
 msgid "Queued · take it out"
 msgstr "कतार में · हटाएँ"
+
+msgctxt "DetailsBody"
+msgid "Queued · take it out {}"
+msgstr "कतार में · {} हटाएँ"
 
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
@@ -3509,6 +3569,10 @@ msgid "Read more"
 msgstr "और पढ़ें"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "और पढ़ें"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "और पढ़ें"
 
@@ -3796,6 +3860,10 @@ msgctxt "ActivityBox"
 msgid "Resume downloading {}"
 msgstr "{} का डाउनलोड फिर से शुरू करें"
 
+msgctxt "DetailsBody"
+msgid "Resume {}"
+msgstr "{} फिर शुरू करें"
+
 msgctxt "TvShell"
 msgid "Review"
 msgstr "समीक्षा"
@@ -3980,6 +4048,10 @@ msgctxt "DesktopShell"
 msgid "Search again for {}"
 msgstr "{} फिर से खोजें"
 
+msgctxt "MobileShell"
+msgid "Search again for {}"
+msgstr "{} फिर से खोजें"
+
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "ऐप खोजें"
@@ -4012,6 +4084,10 @@ msgctxt "TagChips"
 msgid "Search for {}"
 msgstr "{} खोजें"
 
+msgctxt "TvShell"
+msgid "Search for {}"
+msgstr "{} खोजें"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive में खोजें"
@@ -4019,6 +4095,10 @@ msgstr "Internet Archive में खोजें"
 msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive में खोजें"
+
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "खोजें, या प्रोजेक्ट का लिंक पेस्ट करें"
 
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
@@ -4251,6 +4331,14 @@ msgstr "इससे सेट अप: {}"
 msgctxt "TvShell"
 msgid "Set up with: {}"
 msgstr "इससे सेट अप: {}"
+
+msgctxt "SettingsCards"
+msgid "Setting up a Windows game on Linux"
+msgstr "Linux पर Windows गेम सेट करना"
+
+msgctxt "TvShell"
+msgid "Setting up a Windows game on Linux"
+msgstr "Linux पर Windows गेम सेट करना"
 
 msgctxt "DesktopShell"
 msgid "Settings"
@@ -4778,6 +4866,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "स्रोत"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "स्रोत"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "स्रोत"
@@ -4822,6 +4914,10 @@ msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "Steam का अपना साइन-इन पेज एक छोटी विंडो में खुलता है। विंडो खुद Steam से पूछती है कि आपके पास क्या है और आपके घंटे कितने हैं, और साइन इन रहती है ताकि उन्हें लगभग दिन में एक बार, बिना दिखे, अपडेट कर सके। आपका Steam साइन-इन उसी विंडो में रहता है: Crumpet Market को वह कभी नहीं मिलता।"
 
+msgctxt "SettingsWords"
+msgid "SteamGridDB and IsThereAnyDeal, only once you give Crumpet Market your key for them: the game, that key and, for prices, your country"
+msgstr "SteamGridDB और IsThereAnyDeal, केवल तब जब आप Crumpet Market को उनकी अपनी कुंजी दें: गेम, वह कुंजी और कीमतों के लिए आपका देश"
+
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB कुंजी"
@@ -4832,19 +4928,19 @@ msgstr "अभी चल रहा है"
 
 msgctxt "ActivityBox"
 msgid "Stop"
-msgstr "रोकें"
+msgstr "बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Stop"
-msgstr "रोकें"
+msgstr "बंद करें"
 
 msgctxt "ActivityBox"
 msgid "Stop downloading {}"
-msgstr "{} का डाउनलोड रोकें"
+msgstr "{} का डाउनलोड बंद करें"
 
 msgctxt "TvShell"
 msgid "Stop downloading {}"
-msgstr "{} का डाउनलोड रोकें"
+msgstr "{} का डाउनलोड बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
@@ -4876,7 +4972,7 @@ msgstr "समीक्षा लिखना बंद करें"
 
 msgctxt "ActivityBox"
 msgid "Stop {}"
-msgstr "{} रोकें"
+msgstr "{} का इंस्टॉल बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Storage"
@@ -4930,7 +5026,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "सिस्टम पैकेज"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "सिस्टम अपडेट इंतज़ार में हैं"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "सिस्टम अपडेट इंतज़ार में हैं"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "सिस्टम अपडेट इंतज़ार में हैं"
 
@@ -4958,9 +5062,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "टीवी पर चल सकता है"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "टीवी के लिए तैयार"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "टीवी के लिए तैयार"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "टीवी पर चल सकता है"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -4973,6 +5085,10 @@ msgstr "कतार से हटाएँ"
 msgctxt "TvShell"
 msgid "Take it out"
 msgstr "कतार से हटाएँ"
+
+msgctxt "ActivityBox"
+msgid "Take off the list"
+msgstr "सूची से हटाएँ"
 
 msgctxt "SettingsWords"
 msgid "Take the apps you have and your favourites to another device, whatever system it runs. The list is saved as crumpet-market-apps.json in the downloads folder. On the other device, put that file in its downloads folder and bring it in: the apps that exist for that device become favourites there, each one press from installed. Your settings and accounts are not in the file."
@@ -5030,6 +5146,10 @@ msgctxt "TvShell"
 msgid "The code works once, for ten minutes at most, and only while it is on screen."
 msgstr "कोड एक बार, ज़्यादा से ज़्यादा दस मिनट, और सिर्फ़ स्क्रीन पर दिखते समय काम करता है।"
 
+msgctxt "SettingsWords"
+msgid "The database of umu, which runs Windows games: the game's number at its store"
+msgstr "Windows गेम चलाने वाले umu का डेटाबेस: गेम का उसके स्टोर में नंबर"
+
 msgctxt "SettingsCards"
 msgid "The largest apps Crumpet Market placed"
 msgstr "Crumpet Market द्वारा रखे गए सबसे बड़े ऐप्स"
@@ -5065,6 +5185,10 @@ msgstr "वह सेवा जिसे GNOME और KDE इस्तेमा�
 msgctxt "TvShell"
 msgid "The service GNOME and KDE use"
 msgstr "वह सेवा जिसे GNOME और KDE इस्तेमाल करते हैं"
+
+msgctxt "SettingsWords"
+msgid "The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it."
+msgstr "आपकी जोड़ी साइटें और प्रोग्राम, और Internet Archive जब तक आप उसे बंद न करें। डाउनलोड हो रहा टॉरेंट अपने ट्रैकर और उसे साझा करने वाले लोगों तक भी पहुँचता है।"
 
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
@@ -5133,6 +5257,10 @@ msgstr "यह डिवाइस: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "यह डिवाइस: {}"
+
+msgctxt "SettingsWords"
+msgid "This system's own update servers, and on Arch and CachyOS their news pages"
+msgstr "इस सिस्टम के अपने अपडेट सर्वर, और Arch व CachyOS पर उनके समाचार पेज भी"
 
 msgctxt "TvShell"
 msgid "Title"
@@ -5235,6 +5363,10 @@ msgid "Translating…"
 msgstr "अनुवाद हो रहा है…"
 
 msgctxt "DesktopShell"
+msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
+msgstr "कोई और नाम आज़माएँ, या स्पेलिंग जाँचें। जिन प्रोजेक्ट में {} के लिए फ़ाइल नहीं है, वे शामिल नहीं हैं।"
+
+msgctxt "TvShell"
 msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
 msgstr "कोई और नाम आज़माएँ, या स्पेलिंग जाँचें। जिन प्रोजेक्ट में {} के लिए फ़ाइल नहीं है, वे शामिल नहीं हैं।"
 
@@ -5414,6 +5546,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "ऐप्स को अपने आप अपडेट करें"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "अपडेट उपलब्ध"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "अपडेट उपलब्ध"
@@ -5498,6 +5634,22 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "अपने-आप अपडेट होता है"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "सिस्टम अपडेट हो रहा है"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "सिस्टम अपडेट हो रहा है"
+
+msgctxt "SettingsCards"
+msgid "Updating this system"
+msgstr "इस सिस्टम को अपडेट करना"
+
+msgctxt "TvShell"
+msgid "Updating this system"
+msgstr "इस सिस्टम को अपडेट करना"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "अपडेट हो रहा है…"
@@ -5546,9 +5698,17 @@ msgctxt "TvShell"
 msgid "Used by"
 msgstr "उपयोग"
 
+msgctxt "SettingsCards"
+msgid "User name"
+msgstr "उपयोगकर्ता नाम"
+
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "आपकी लाइब्रेरी के हर ऐप के लिए एक अनुरोध लगता है। GitHub की सीमा कम पड़ रही हो तो इसे बंद कर दें; लाइब्रेरी पेज से आप फिर भी जाँच सकते हैं।"
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "सामान्य कीमत {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5746,6 +5906,14 @@ msgctxt "SettingsCards"
 msgid "What leaves this device"
 msgstr "इस डिवाइस से क्या बाहर जाता है"
 
+msgctxt "SettingsCards"
+msgid "What others know of an app"
+msgstr "ऐप के बारे में दूसरे क्या जानते हैं"
+
+msgctxt "TvShell"
+msgid "What others know of an app"
+msgstr "ऐप के बारे में दूसरे क्या जानते हैं"
+
 msgctxt "TvShell"
 msgid "What people wrote"
 msgstr "लोगों ने क्या लिखा"
@@ -5801,6 +5969,10 @@ msgstr "{} में नया क्या है"
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."
 msgstr "जब Crumpet Market से शुरू किया गया कोई GOG गेम खत्म होता है, तो Crumpet Market GOG Galaxy की तरह GOG को बताता है कि आपने उसे कब और कितने मिनट खेला, ताकि वह समय आपके GOG खाते में दिखे। अगर GOG से संपर्क नहीं हो पाता, तो Crumpet Market अगली बार संपर्क होने पर बताता है। गेम के बारे में और कुछ नहीं भेजा जाता।"
+
+msgctxt "SettingsWords"
+msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "जब उसका पेज खुलता है: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub और GitLab पर F-Droid के रिकॉर्ड। हर एक को बताया जाता है कि कौन-सा ऐप है (कुछ को उसका संस्करण या आपकी भाषा भी), यह नहीं कि आप कौन हैं।"
 
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
@@ -5902,9 +6074,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "इन पर चलता है"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "हैंडहेल्ड पर चलता है"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "हैंडहेल्ड पर चलता है"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "फ़ोन पर चलता है"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -6154,6 +6334,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "पहले {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "पहले {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "पहले {}"
@@ -6166,6 +6350,14 @@ msgctxt "TvShell"
 msgid "you have it"
 msgstr "आपके पास है"
 
+msgctxt "DetailsBody"
+msgid "{0} (confirmed by {1})"
+msgstr "{0} ({1} ने पुष्टि की)"
+
+msgctxt "TvShell"
+msgid "{0} (confirmed by {1})"
+msgstr "{0} ({1} ने पुष्टि की)"
+
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{1} में से {0}"
@@ -6173,6 +6365,14 @@ msgstr "{1} में से {0}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{1} में से {0}"
+
+msgctxt "GateOverlay"
+msgid "{0} of {1} digits"
+msgstr "{1} में से {0} अंक"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "{1} में से {0} अंक"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6218,6 +6418,12 @@ msgid_plural "{n} risks"
 msgstr[0] "{n} जोखिम"
 msgstr[1] "{n} जोखिम"
 
+msgctxt "ReviewForm"
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} स्टार"
+msgstr[1] "{n} स्टार"
+
 msgctxt "DetailsBody"
 msgid "{n} thing about it"
 msgid_plural "All {n} things about it"
@@ -6242,7 +6448,19 @@ msgid_plural "{n} to know"
 msgstr[0] "{n} जानने योग्य"
 msgstr[1] "{n} जानने योग्य"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} अपडेट उपलब्ध"
+msgstr[1] "{n} अपडेट उपलब्ध"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} अपडेट उपलब्ध"
+msgstr[1] "{n} अपडेट उपलब्ध"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} अपडेट उपलब्ध"
@@ -6306,15 +6524,11 @@ msgctxt "TvShell"
 msgid "{} security details"
 msgstr "{} की सुरक्षा का विवरण"
 
-msgctxt "ReviewForm"
-msgid "{} stars"
-msgstr "{} स्टार"
-
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "{} स्टार"
-
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "5 में से {} सितारे"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "5 में से {} सितारे"
 

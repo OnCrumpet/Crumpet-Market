@@ -50,8 +50,6 @@ PUT_TOGETHER = [
     "played", "since last played", "installed", "price", "installed size",
     # One of the things that take room, in Settings.
     "Crumpet Market's cache",
-    # How many players a game's "runs on Linux" answer rests on.
-    "{} players reported on it at ProtonDB.",
     # How another source of an app differs, and what an app costs where nothing does.
     "reviewed", "sandboxed", "Free", "newer version ({})", "older version ({})", "Checksum (SHA-256)",
     # The security details in a word, and a licence's kind.
@@ -74,11 +72,17 @@ PUT_TOGETHER = [
     "critical", "high", "moderate", "low",
     # What kind of match found a search's result, in a word on its card.
     "Name", "Developer", "Tag", "Description", "Family", "Source",
-    # Texts the gathering below passes over: a one-letter word, a semicolon, a line
-    # that starts like a command, one word in the core.
+    # Texts the gathering below passes over: a one-letter word, a line that ends in a
+    # command's way, one word in the core, an address in the middle.
     "C library", "Interface", "of recent versions", "Show it in your downloads folder; unpack and run it from there",
     # An achievement earned before its store noted when.
     "Earned",
+    # What a stopped download or install answers (Crumpet Fetch's `Error::Cancelled`).
+    "Stopped.",
+    "A repository's link looks like https://example.org/fdroid/repo?fingerprint=… or starts with fdroidrepos://.",
+    # What a source says it does not have, each word in its own sentence: put into
+    # "{} has no {} called …" by itself, it was taken for a name and stayed English.
+    "{} has no project called “{}”.", "{} has no package called “{}”.",
     # Kinds of what comes with a GOG game.
     "Music", "Manual", "Wallpapers", "Artwork", "Guide", "Video", "Avatars", "Add-ons",
 ]
@@ -87,8 +91,25 @@ PUT_TOGETHER = [
 # `trn(` in the Rust code.
 COUNTED = [
     ("{n} app", "{n} apps"), ("{n} update", "{n} updates"),
+    # In Crumpet Fetch, which has no `counted` and says "in 3 years" as it is.
+    ("No new version in {n} year. It may no longer be maintained.", "No new version in {n} years. It may no longer be maintained."),
+    ("A torrent of {n} file, {} in all.", "A torrent of {n} files, {} in all."),
+    ("{n} update was left half-installed.", "{n} updates were left half-installed."),
+    ("{n} player reported on it at ProtonDB.", "{n} players reported on it at ProtonDB."),
+    ("{n} hour played", "{n} hours played"),
+    ("refills in {n} minute", "refills in {n} minutes"),
     ("{n} day ago", "{n} days ago"), ("{n} week ago", "{n} weeks ago"), ("{n} month ago", "{n} months ago"), ("{n} year ago", "{n} years ago"),
 ]
+# Which words of ours go into a gap, by the gap's name in the code: how long ago something
+# was, where that is one word (Crumpet Fetch's `age_label`). Any other single word in a gap
+# is a name. A gap that takes something else must not be called this.
+FILLS = {"age": ["today", "yesterday"]}
+# Parts of Crumpet Fetch whose words Crumpet Market never shows, so that nobody translates
+# them for it: the person's own files of games for older consoles, which are Crumpet
+# Games' alone (Crumpet Market puts no `Retro` source in its catalogue), and the two texts
+# that name that source in the list of every source.
+NOT_SHOWN_OF_FETCH = ("retro.rs", os.path.join("retro", "retroarch.rs"), os.path.join("retro", "systems.rs"))
+NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folders"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -98,8 +119,8 @@ def inside(crate):
     return glob.glob(os.path.join(folder(crate), "src/**/*.rs"), recursive=True)
 
 
-def rust_strings():
-    """Text the engine and the store put on screen from Rust."""
+def rust_paths():
+    """The Rust files whose text the store puts on screen: the engine's and its own."""
     app = os.path.join(APP, "src")
     paths = []
     for crate in FETCH:
@@ -107,13 +128,19 @@ def rust_strings():
     paths += sorted(os.path.join(app, name) for name in os.listdir(app) if name.endswith(".rs") and name not in NOT_SHOWN)
     # recipe.rs speaks to whoever writes a recipe, at a terminal; categories/map.rs
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
-    # their machines: compared and never shown. retro/systems.rs has the names of consoles,
-    # which are the same in every language.
-    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"), os.path.join("retro", "systems.rs"))
-    return words.rust_strings(
-        [path for path in paths if not path.endswith(passed_over)],
+    # their machines: compared and never shown.
+    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    return [path for path in paths if not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
+
+
+def rust_strings():
+    """Text the engine and the store put on screen from Rust."""
+    app = os.path.join(APP, "src")
+    found = words.rust_strings(
+        rust_paths(),
         one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs")),
     )
+    return [text for text in found if text not in NOT_SHOWN_TEXTS]
 
 
 def rust_counted():
@@ -158,4 +185,5 @@ if __name__ == "__main__":
         counted=COUNTED + rust_counted(),
         package="crumpet-market",
         uses=words.shared(),
+        filled=words.rust_filled(rust_paths(), FILLS),
     )

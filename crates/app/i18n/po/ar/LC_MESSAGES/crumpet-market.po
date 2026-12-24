@@ -4,14 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
-msgctxt "DetailsBody"
-msgid "(confirmed by {})"
-msgstr "(أكّده {})"
-
-msgctxt "TvShell"
-msgid "(confirmed by {})"
-msgstr "(أكّده {})"
-
 msgctxt "ActivityStrip"
 msgid "+{} more"
 msgstr "+{} أخرى"
@@ -23,14 +15,6 @@ msgstr "+{} أخرى"
 msgctxt "FamilyRow"
 msgid ", unofficial"
 msgstr "، غير رسمي"
-
-msgctxt "ReviewForm"
-msgid "1 star"
-msgstr "نجمة واحدة"
-
-msgctxt "TvShell"
-msgid "1 star"
-msgstr "نجمة واحدة"
 
 msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
@@ -66,11 +50,11 @@ msgstr "خطر"
 
 msgctxt "RecipePanel"
 msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "وصف التشغيل هو ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصف الذي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنه يعمل يُستخدم دون سؤال؛ وأي وصف آخر لك أن تختاره."
+msgstr "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها."
 
 msgctxt "TvShell"
 msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "وصف التشغيل هو ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصف الذي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنه يعمل يُستخدم دون سؤال؛ وأي وصف آخر لك أن تختاره."
+msgstr "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها."
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -258,15 +242,15 @@ msgstr[5] "إضافة {n} حزمة"
 
 msgctxt "DetailsBody"
 msgid "Add-on for"
-msgstr "إضافة للعبة"
+msgstr "إضافة لـ"
 
 msgctxt "TvShell"
 msgid "Add-on for"
-msgstr "إضافة للعبة"
+msgstr "إضافة لـ"
 
 msgctxt "TvShell"
 msgid "Add-on for {}"
-msgstr "إضافة للعبة {}"
+msgstr "إضافة لـ {}"
 
 msgctxt "AddOnsPanel"
 msgid "Add-ons"
@@ -473,8 +457,8 @@ msgid "Apps can also come from a list on your own server or storage: a small fil
 msgstr "يمكن أن تأتي التطبيقات أيضًا من قائمة على خادمك أو مساحة تخزينك: ملف صغير يذكر التطبيقات ومكان ملفاتها. أضف عنوانها وستظهر تطبيقاتها في البحث وفي الصفحة الرئيسية وتُثبَّت مثل غيرها. لا أحد يضمن محتوى هذه القائمة سوى صاحبها، فأضف فقط ما تثق به."
 
 msgctxt "SettingsCards"
-msgid "Apps come from the sources listed above and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
-msgstr "تأتي التطبيقات من المصادر المذكورة أعلاه ولا يراجعها Crumpet Market. ثبّت البرامج التي تثق بها. صُنع باستخدام Slint."
+msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
+msgstr "تأتي التطبيقات من المصادر التي تختارها في «المصادر» ولا يراجعها Crumpet Market. ثبّت البرامج التي تثق بها. صُنع باستخدام Slint."
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -567,6 +551,10 @@ msgstr "العودة إلى النظام المختبَر"
 msgctxt "TvShell"
 msgid "Back to the tested system"
 msgstr "العودة إلى النظام المختبَر"
+
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "العودة إلى الأعلى: {}"
 
 msgctxt "DesktopShell"
 msgid "Back to top"
@@ -728,9 +716,21 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "إلغاء تحديث {}"
 
+msgctxt "DetailsBody"
+msgid "Cancel {}"
+msgstr "إلغاء {}"
+
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "الفئات"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "الفئات"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "تنبيه"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -880,10 +880,6 @@ msgctxt "TvShell"
 msgid "Cisco, once, for its video decoder"
 msgstr "Cisco، مرة واحدة، لجلب مفكّك الفيديو الخاص بها"
 
-msgctxt "ActivityBox"
-msgid "Clear"
-msgstr "مسح"
-
 msgctxt "GateOverlay"
 msgid "Clear"
 msgstr "مسح"
@@ -893,11 +889,11 @@ msgid "Clear"
 msgstr "مسح"
 
 msgctxt "SettingsCards"
-msgid "Clear cached catalog data"
+msgid "Clear cached catalogue data"
 msgstr "مسح بيانات الفهرس المخزنة مؤقتًا"
 
 msgctxt "TvShell"
-msgid "Clear cached catalog data"
+msgid "Clear cached catalogue data"
 msgstr "مسح بيانات الفهرس المخزنة مؤقتًا"
 
 msgctxt "ActivityBox"
@@ -1181,8 +1177,8 @@ msgid "Crumpet Market checks the download is the genuine file before installing 
 msgstr "يتحقق Crumpet Market من أن التنزيل هو الملف الأصلي قبل تثبيته"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Nothing in a torrent is opened or run by Crumpet Market."
-msgstr "ينزّل Crumpet Market ملفات التورنت بنفسه إلى مجلد التنزيلات لديك، ويذكر في صفحة التورنت مدى تقدمه. ينزّل ما دام Crumpet Market مفتوحًا، ويكمل من حيث توقف في المرة التالية. لا يفتح Crumpet Market ولا يشغّل أي شيء من التورنت."
+msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Crumpet Market opens nothing in a torrent unless you choose to install from it."
+msgstr "ينزّل Crumpet Market ملفات التورنت بنفسه إلى مجلد التنزيلات، ويعرض في صفحة التورنت مقدار ما نُزّل. يستمر التنزيل ما دام Crumpet Market مفتوحًا، ويتابع من حيث توقف في المرة التالية. لا يفتح Crumpet Market أي شيء من التورنت إلا إذا اخترت التثبيت منه."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -1193,12 +1189,8 @@ msgid "Crumpet Market goes on looking for updates there. Its tray icon opens the
 msgstr "يواصل Crumpet Market البحث عن التحديثات من هناك. أيقونته في علبة النظام تعيد فتح النافذة أو تنهي Crumpet Market."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "ليس لـ Crumpet Market خادم خاص به. فهو يتواصل مباشرة مع الأماكن التي تأتي منها التطبيقات، ويعرف كلٌّ منها ما يعرفه أي موقع ويب: ما الذي طُلب، وعنوان الشبكة لهذا الجهاز."
-
-msgctxt "TvShell"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "ليس لـ Crumpet Market خادم خاص به. فهو يتواصل مباشرة مع الأماكن التي تأتي منها التطبيقات، ويعرف كلٌّ منها ما يعرفه أي موقع ويب: ما الذي طُلب، وعنوان الشبكة لهذا الجهاز."
+msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
+msgstr "ليس لدى Crumpet Market خادم خاص به. فهو يتصل مباشرةً بالأماكن التي تأتي منها التطبيقات وبالجهات الأخرى المذكورة هنا، ويعرف كل منها ما يعرفه أي موقع: ما الذي طُلب وعنوان هذا الجهاز على الشبكة."
 
 msgctxt "DetailsBody"
 msgid "Crumpet Market has opened none of it. Check that it is what you expected before you open anything."
@@ -1226,7 +1218,7 @@ msgstr "لم يصنع Crumpet Market أيٌّ من المتاجر والمشار
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
-msgstr "Crumpet Market جزء من هذا النظام ويُحدَّث معه."
+msgstr "‏Crumpet Market جزء من هذا النظام ويُحدَّث معه."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
@@ -1260,17 +1252,17 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
 msgstr "ثُبّت Crumpet Market باستخدام Scoop، وهو يحدّثه أيضًا: scoop update crumpet-market"
 
-msgctxt "TvShell"
-msgid "Crumpet Market {0} is available. You have {1}"
-msgstr "يتوفر Crumpet Market {0}. لديك {1}"
-
 msgctxt "SettingsCards"
+msgid "Crumpet Market {0} is available. You have {1}."
+msgstr "يتوفر Crumpet Market {0}. لديك {1}."
+
+msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "يتوفر Crumpet Market {0}. لديك {1}."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
-msgstr "Crumpet Market {}. كل شيء يعمل على هذا الجهاز: لا حساب ولا خادم تابع لنا. يتصل المتجر مباشرة بالأماكن التي تأتي منها التطبيقات، ويحفظ مكتبتك وإعداداتك في ملف على هذا الجهاز."
+msgstr "‏Crumpet Market {}. كل شيء يعمل على هذا الجهاز: لا حساب ولا خادم تابع لنا. يتصل المتجر مباشرة بالأماكن التي تأتي منها التطبيقات، ويحفظ مكتبتك وإعداداتك في ملف على هذا الجهاز."
 
 msgctxt "RecipePanel"
 msgid "Crumpet Market's choice"
@@ -1313,15 +1305,15 @@ msgid "Delete what it brought: it does not match its maker's checksum"
 msgstr "احذف ما جلبه: لا يطابق المجموع الاختباري لصانعه"
 
 msgctxt "DesktopShell"
-msgid "Demo catalog"
+msgid "Demo catalogue"
 msgstr "فهرس تجريبي"
 
 msgctxt "TvShell"
-msgid "Demo catalog"
+msgid "Demo catalogue"
 msgstr "فهرس تجريبي"
 
 msgctxt "SettingsCards"
-msgid "Demo mode: the catalog is fictional and nothing is fetched from the network."
+msgid "Demo mode: the catalogue is fictional and nothing is fetched from the network."
 msgstr "الوضع التجريبي: الفهرس وهمي ولا يُجلب شيء من الشبكة."
 
 msgctxt "TvShell"
@@ -1335,6 +1327,10 @@ msgstr "مكتبي"
 msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "سطح المكتب"
+
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "تطبيق مكتبي"
 
 msgctxt "SourceChip"
 msgid "Desktop app"
@@ -1354,11 +1350,11 @@ msgstr "تفاصيل {}"
 
 msgctxt "TvShell"
 msgid "Did {} work with the recipe \"{}\"?"
-msgstr "هل عمل {} بالوصف «{}»؟"
+msgstr "هل عمل {} بالوصفة «{}»؟"
 
 msgctxt "VotePanel"
 msgid "Did {} work with the recipe \"{}\"?"
-msgstr "هل عمل {} بالوصف «{}»؟"
+msgstr "هل عمل {} بالوصفة «{}»؟"
 
 msgctxt "GateOverlay"
 msgid "Digit 0"
@@ -1444,6 +1440,10 @@ msgctxt "SettingsCards"
 msgid "Downloads folder path"
 msgstr "مسار مجلد التنزيلات"
 
+msgctxt "TvShell"
+msgid "Downloads folder path"
+msgstr "مسار مجلد التنزيلات"
+
 msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "تُحفظ التنزيلات في"
@@ -1508,6 +1508,14 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "كل شيء يعمل دون تسجيل الدخول، لكن GitHub يسمح حينها بـ 60 طلبًا فقط في الساعة لشبكتك كلها، وقد تستنفدها بضع عمليات بحث. تسجيل الدخول يرفع الحد إلى 5,000. لا يطلب Crumpet Market أي وصول إلى حسابك."
 
+msgctxt "SettingsCards"
+msgid "Extra pictures and prices"
+msgstr "صور إضافية وأسعار"
+
+msgctxt "TvShell"
+msgid "Extra pictures and prices"
+msgstr "صور إضافية وأسعار"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "العائلة"
@@ -1533,6 +1541,10 @@ msgid "Family mode: nothing for adults is shown anywhere"
 msgstr "الوضع العائلي: لا يظهر أي شيء للبالغين في أي مكان"
 
 msgctxt "DetailsBody"
+msgid "Favourite"
+msgstr "المفضلة"
+
+msgctxt "TvShell"
 msgid "Favourite"
 msgstr "المفضلة"
 
@@ -1591,6 +1603,14 @@ msgstr "البحث عن التطبيقات الموجودة مسبقًا على 
 msgctxt "TvShell"
 msgid "Find apps already on this computer"
 msgstr "البحث عن التطبيقات الموجودة مسبقًا على هذا الحاسوب"
+
+msgctxt "SettingsCards"
+msgid "Finding and downloading torrents"
+msgstr "البحث عن ملفات التورنت وتنزيلها"
+
+msgctxt "TvShell"
+msgid "Finding and downloading torrents"
+msgstr "البحث عن ملفات التورنت وتنزيلها"
 
 msgctxt "SettingsCards"
 msgid "Flatpak"
@@ -1700,6 +1720,10 @@ msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "من {0}: {1}. افتحه هناك"
 
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "من {}"
+
 msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "من {}"
@@ -1784,6 +1808,10 @@ msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "رمز GitHub المميز"
 
+msgctxt "SettingsWords"
+msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
+msgstr "GitHub: كيفية إعداد التطبيقات، والألعاب التي يمنعها نظام مكافحة الغش من العمل على Linux، والمواقع المناسبة للتلفاز. لا يُذكر التطبيق الذي تنظر إليه."
+
 msgctxt "SettingsCards"
 msgid "Go back"
 msgstr "ارجع"
@@ -1796,6 +1824,10 @@ msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "الرجوع إلى النظام السابق"
 
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "جيد"
+
 msgctxt "TvShell"
 msgid "Got it"
 msgstr "فهمت"
@@ -1806,7 +1838,7 @@ msgstr "فهمت"
 
 msgctxt "SourceChip"
 msgid "Handheld"
-msgstr "محمول"
+msgstr "جهاز ألعاب محمول"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -1998,10 +2030,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "التثبيت مما جلبه"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "ثبّت من {} بدلًا من ذلك"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "سجل التثبيت"
@@ -2015,6 +2043,10 @@ msgid "Install them all"
 msgstr "تثبيتها كلها"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -2242,6 +2274,10 @@ msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "نوع الملف"
 
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "أنواع الألعاب"
+
 msgctxt "SettingsCards"
 msgid "Language"
 msgstr "اللغة"
@@ -2379,6 +2415,14 @@ msgstr "رابط إلى مستودع"
 msgctxt "SettingsCards"
 msgid "List every repository"
 msgstr "عرض كل المستودعات"
+
+msgctxt "SettingsCards"
+msgid "Lists that are the same for everyone"
+msgstr "قوائم متطابقة للجميع"
+
+msgctxt "TvShell"
+msgid "Lists that are the same for everyone"
+msgstr "قوائم متطابقة للجميع"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -2560,10 +2604,6 @@ msgctxt "TvShell"
 msgid "NOT CHECKED ON TVS"
 msgstr "لم يُتحقَّق منه على التلفاز"
 
-msgctxt "SettingsCards"
-msgid "Name"
-msgstr "الاسم"
-
 msgctxt "TvShell"
 msgid "Name"
 msgstr "الاسم"
@@ -2637,6 +2677,10 @@ msgid "No apps for this device"
 msgstr "لا تطبيقات لهذا الجهاز"
 
 msgctxt "MobileShell"
+msgid "No apps for this device"
+msgstr "لا تطبيقات لهذا الجهاز"
+
+msgctxt "TvShell"
 msgid "No apps for this device"
 msgstr "لا تطبيقات لهذا الجهاز"
 
@@ -2862,7 +2906,7 @@ msgstr "عرض النسخ التجريبية والمرشحة للإصدار ف�
 
 msgctxt "TvShell"
 msgid "Offer test versions of apps"
-msgstr "عرض النسخ التجريبية من التطبيقات"
+msgstr "عرض الإصدارات التجريبية (غير النهائية) من التطبيقات"
 
 msgctxt "FamilyRow"
 msgid "Official"
@@ -2980,10 +3024,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "فتح مجلده"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "افتح صفحته على {}"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "فتح صفحته في المتجر"
@@ -3072,6 +3112,14 @@ msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "برنامج ترميز الفيديو OpenH264 مقدَّم من Cisco Systems, Inc."
 
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "يفتح صفحة ويب"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "يفتح صفحة ويب"
+
 msgctxt "BrowserLine"
 msgid "Opens in {}"
 msgstr "يُفتح في {}"
@@ -3126,7 +3174,7 @@ msgstr "طرق أخرى لاستخدام {}"
 
 msgctxt "SettingsWords"
 msgid "Others can download a torrent from this device while it arrives and once it is here. Off, nothing of it is sent to anyone; some clients send less to one that shares nothing back, so it may download more slowly. Each torrent's page can say otherwise for that one."
-msgstr "يمكن لغيرك تنزيل التورنت من هذا الجهاز أثناء وصوله وبعده. عند الإيقاف، لا يُرسل أي جزء منه لأحد؛ بعض العملاء يرسلون أقل لمن لا يشارك شيئًا بالمقابل، لذا قد يكون التنزيل أبطأ. يمكن لصفحة كل تورنت أن تقول غير ذلك له."
+msgstr "يمكن لغيرك تنزيل التورنت من هذا الجهاز أثناء وصوله وبعده. عند الإيقاف، لا يُرسل أي جزء منه لأحد؛ بعض برامج التورنت ترسل أقل لمن لا يشارك شيئًا بالمقابل، لذا قد يكون التنزيل أبطأ. يمكن لصفحة كل تورنت أن تحدد غير ذلك له."
 
 msgctxt "TvShell"
 msgid "Others can download it from this device"
@@ -3255,6 +3303,10 @@ msgstr "الأذونات التي يطلبها"
 msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "الهاتف"
+
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "تطبيق للهاتف"
 
 msgctxt "SourceChip"
 msgid "Phone app"
@@ -3420,6 +3472,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "الخصوصية"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "مشكلة"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "صفحة المشروع"
@@ -3471,6 +3527,10 @@ msgstr "في الانتظار  ·  ينتظر دوره"
 msgctxt "DetailsBody"
 msgid "Queued · take it out"
 msgstr "في الانتظار · إزالته"
+
+msgctxt "DetailsBody"
+msgid "Queued · take it out {}"
+msgstr "في قائمة الانتظار · إخراج {}"
 
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
@@ -3525,6 +3585,10 @@ msgid "Read more"
 msgstr "قراءة المزيد"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "قراءة المزيد"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "قراءة المزيد"
 
@@ -3812,6 +3876,10 @@ msgctxt "ActivityBox"
 msgid "Resume downloading {}"
 msgstr "استئناف تنزيل {}"
 
+msgctxt "DetailsBody"
+msgid "Resume {}"
+msgstr "استئناف {}"
+
 msgctxt "TvShell"
 msgid "Review"
 msgstr "المراجعة"
@@ -3996,6 +4064,10 @@ msgctxt "DesktopShell"
 msgid "Search again for {}"
 msgstr "البحث مجددًا عن {}"
 
+msgctxt "MobileShell"
+msgid "Search again for {}"
+msgstr "البحث مجددًا عن {}"
+
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "البحث في التطبيقات"
@@ -4028,6 +4100,10 @@ msgctxt "TagChips"
 msgid "Search for {}"
 msgstr "ابحث عن {}"
 
+msgctxt "TvShell"
+msgid "Search for {}"
+msgstr "ابحث عن {}"
+
 msgctxt "SettingsCards"
 msgid "Search the Internet Archive"
 msgstr "البحث في Internet Archive"
@@ -4035,6 +4111,10 @@ msgstr "البحث في Internet Archive"
 msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "البحث في Internet Archive"
+
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "ابحث، أو الصق رابط مشروع"
 
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
@@ -4267,6 +4347,14 @@ msgstr "الإعداد باستخدام: {}"
 msgctxt "TvShell"
 msgid "Set up with: {}"
 msgstr "الإعداد باستخدام: {}"
+
+msgctxt "SettingsCards"
+msgid "Setting up a Windows game on Linux"
+msgstr "إعداد لعبة Windows على Linux"
+
+msgctxt "TvShell"
+msgid "Setting up a Windows game on Linux"
+msgstr "إعداد لعبة Windows على Linux"
 
 msgctxt "DesktopShell"
 msgid "Settings"
@@ -4798,6 +4886,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "المصادر"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "المصادر"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "المصادر"
@@ -4841,6 +4933,10 @@ msgstr "يعطي Steam لـ Crumpet Market مفتاحًا لحسابك. يستخ
 msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "تُفتح صفحة تسجيل الدخول الخاصة بـ Steam في نافذة صغيرة. تسأل النافذة Steam بنفسها عمّا تملكه وعن ساعاتك، وتبقى مسجّلة الدخول لتحدّثها مرة في اليوم تقريبًا دون أن تظهر. يبقى تسجيل دخولك إلى Steam في تلك النافذة: لا يحصل عليه Crumpet Market أبدًا."
+
+msgctxt "SettingsWords"
+msgid "SteamGridDB and IsThereAnyDeal, only once you give Crumpet Market your key for them: the game, that key and, for prices, your country"
+msgstr "SteamGridDB وIsThereAnyDeal، فقط بعد أن تعطي Crumpet Market مفتاحك لهما: اللعبة، وذلك المفتاح، وبلدك بالنسبة إلى الأسعار"
 
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
@@ -4950,7 +5046,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "حزم النظام"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "تحديثات النظام بانتظارك"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "تحديثات النظام بانتظارك"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "تحديثات النظام بانتظارك"
 
@@ -4978,9 +5082,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "يعمل على التلفاز"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "جاهز للتلفاز"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "جاهز للتلفاز"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "يعمل على التلفاز"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -4993,6 +5105,10 @@ msgstr "أخرجه من الانتظار"
 msgctxt "TvShell"
 msgid "Take it out"
 msgstr "أخرجه من الانتظار"
+
+msgctxt "ActivityBox"
+msgid "Take off the list"
+msgstr "إزالة من القائمة"
 
 msgctxt "SettingsWords"
 msgid "Take the apps you have and your favourites to another device, whatever system it runs. The list is saved as crumpet-market-apps.json in the downloads folder. On the other device, put that file in its downloads folder and bring it in: the apps that exist for that device become favourites there, each one press from installed. Your settings and accounts are not in the file."
@@ -5032,11 +5148,11 @@ msgstr "كلمة المرور غير صحيحة. حاول مجددًا."
 
 msgctxt "TvShell"
 msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
-msgstr "Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive."
+msgstr "‏Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive."
 
 msgctxt "UploadsNotice"
 msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
-msgstr "Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive."
+msgstr "‏Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive."
 
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
@@ -5049,6 +5165,10 @@ msgstr "يتجدد الرمز تلقائيًا."
 msgctxt "TvShell"
 msgid "The code works once, for ten minutes at most, and only while it is on screen."
 msgstr "يعمل الرمز مرة واحدة، لعشر دقائق على الأكثر، وما دام ظاهرًا على الشاشة فقط."
+
+msgctxt "SettingsWords"
+msgid "The database of umu, which runs Windows games: the game's number at its store"
+msgstr "قاعدة بيانات umu الذي يشغّل ألعاب Windows: رقم اللعبة في متجرها"
 
 msgctxt "SettingsCards"
 msgid "The largest apps Crumpet Market placed"
@@ -5085,6 +5205,10 @@ msgstr "الخدمة التي يستخدمها GNOME وKDE"
 msgctxt "TvShell"
 msgid "The service GNOME and KDE use"
 msgstr "الخدمة التي يستخدمها GNOME وKDE"
+
+msgctxt "SettingsWords"
+msgid "The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it."
+msgstr "المواقع والبرامج التي أضفتها، وInternet Archive إلى أن توقفه. ويتصل التورنت الجاري تنزيله أيضًا بمتتبعاته وبالأشخاص الذين يشاركونه."
 
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
@@ -5153,6 +5277,10 @@ msgstr "هذا الجهاز: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "هذا الجهاز: {}"
+
+msgctxt "SettingsWords"
+msgid "This system's own update servers, and on Arch and CachyOS their news pages"
+msgstr "خوادم التحديث الخاصة بهذا النظام، وكذلك صفحات الأخبار في Arch وCachyOS"
 
 msgctxt "TvShell"
 msgid "Title"
@@ -5255,6 +5383,10 @@ msgid "Translating…"
 msgstr "جارٍ الترجمة…"
 
 msgctxt "DesktopShell"
+msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
+msgstr "جرّب اسمًا آخر، أو تحقق من الإملاء. تُستبعد المشاريع التي ليس لها ملف لـ {}."
+
+msgctxt "TvShell"
 msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
 msgstr "جرّب اسمًا آخر، أو تحقق من الإملاء. تُستبعد المشاريع التي ليس لها ملف لـ {}."
 
@@ -5434,6 +5566,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "تحديث التطبيقات تلقائيًا"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "يتوفر تحديث"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "يتوفر تحديث"
@@ -5518,6 +5654,22 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "يُحدَّث تلقائيًا"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "جارٍ تحديث النظام"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "جارٍ تحديث النظام"
+
+msgctxt "SettingsCards"
+msgid "Updating this system"
+msgstr "تحديث هذا النظام"
+
+msgctxt "TvShell"
+msgid "Updating this system"
+msgstr "تحديث هذا النظام"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "جارٍ التحديث…"
@@ -5566,9 +5718,17 @@ msgctxt "TvShell"
 msgid "Used by"
 msgstr "الاستخدام"
 
+msgctxt "SettingsCards"
+msgid "User name"
+msgstr "اسم المستخدم"
+
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "يستهلك طلبًا واحدًا لكل تطبيق في مكتبتك. أوقفه إذا كان الحد المسموح من GitHub ضيقًا؛ يمكنك دائمًا التحقق من صفحة المكتبة."
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "السعر المعتاد {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5648,11 +5808,11 @@ msgstr "في انتظار تطبيق Steam…"
 
 msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "في انتظار إدخالك للرمز. تتحدث هذه الصفحة تلقائيًا."
+msgstr "في انتظار إدخالك للرمز. تُحدَّث هذه الصفحة تلقائيًا."
 
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "في انتظار إدخالك للرمز. تتحدث هذه الصفحة تلقائيًا."
+msgstr "في انتظار إدخالك للرمز. تُحدَّث هذه الصفحة تلقائيًا."
 
 msgctxt "TvShell"
 msgid "Waiting for your phone…"
@@ -5766,6 +5926,14 @@ msgctxt "SettingsCards"
 msgid "What leaves this device"
 msgstr "ما الذي يغادر هذا الجهاز"
 
+msgctxt "SettingsCards"
+msgid "What others know of an app"
+msgstr "ما تعرفه جهات أخرى عن التطبيق"
+
+msgctxt "TvShell"
+msgid "What others know of an app"
+msgstr "ما تعرفه جهات أخرى عن التطبيق"
+
 msgctxt "TvShell"
 msgid "What people wrote"
 msgstr "ما كتبه الناس"
@@ -5821,6 +5989,10 @@ msgstr "ما الجديد في {}"
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."
 msgstr "عندما تنتهي لعبة من GOG بدأتها من Crumpet Market، يُبلغ Crumpet Market متجر GOG بوقت لعبك وبعدد الدقائق، كما يفعل GOG Galaxy، حتى يظهر هذا الوقت في حسابك على GOG. إذا تعذّر الوصول إلى GOG، يُبلغه Crumpet Market في المرة التالية التي يستطيع فيها. لا يُرسَل أي شيء آخر عن اللعبة."
+
+msgctxt "SettingsWords"
+msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "عند فتح صفحته: Wikidata وويكيبيديا وOSV وOpenSSF Scorecard وendoflife.date وRepology وProtonDB وGitHub وسجلات F-Droid على GitLab. يُخبَر كل منها بالتطبيق المطلوب (وبعضها بإصداره أو بلغتك أيضًا)، لا بهويتك."
 
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
@@ -5922,9 +6094,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "يعمل على"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "يعمل على أجهزة الألعاب المحمولة"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "يعمل على أجهزة الألعاب المحمولة"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "يعمل على الهواتف"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -6174,6 +6354,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "كان {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "كان {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "كان {}"
@@ -6186,6 +6370,14 @@ msgctxt "TvShell"
 msgid "you have it"
 msgstr "لديك"
 
+msgctxt "DetailsBody"
+msgid "{0} (confirmed by {1})"
+msgstr "{0} (أكّده {1})"
+
+msgctxt "TvShell"
+msgid "{0} (confirmed by {1})"
+msgstr "{0} (أكّده {1})"
+
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0} من {1}"
@@ -6193,6 +6385,14 @@ msgstr "{0} من {1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} من {1}"
+
+msgctxt "GateOverlay"
+msgid "{0} of {1} digits"
+msgstr "الأرقام المدخلة: {0} من {1}"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "الأرقام المدخلة: {0} من {1}"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6262,6 +6462,16 @@ msgstr[3] "{n} أخطار"
 msgstr[4] "{n} خطرًا"
 msgstr[5] "{n} خطر"
 
+msgctxt "ReviewForm"
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} نجمة"
+msgstr[1] "{n} نجمة"
+msgstr[2] "{n} نجمتان"
+msgstr[3] "{n} نجمات"
+msgstr[4] "{n} نجمة"
+msgstr[5] "{n} نجمة"
+
 msgctxt "DetailsBody"
 msgid "{n} thing about it"
 msgid_plural "All {n} things about it"
@@ -6302,7 +6512,27 @@ msgstr[3] "{n} للمعرفة"
 msgstr[4] "{n} للمعرفة"
 msgstr[5] "{n} للمعرفة"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} تحديث متاح"
+msgstr[1] "{n} تحديث متاح"
+msgstr[2] "{n} تحديثان متاحان"
+msgstr[3] "{n} تحديثات متاحة"
+msgstr[4] "{n} تحديثًا متاحًا"
+msgstr[5] "{n} تحديث متاح"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} تحديث متاح"
+msgstr[1] "{n} تحديث متاح"
+msgstr[2] "{n} تحديثان متاحان"
+msgstr[3] "{n} تحديثات متاحة"
+msgstr[4] "{n} تحديثًا متاحًا"
+msgstr[5] "{n} تحديث متاح"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} تحديث متاح"
@@ -6374,15 +6604,11 @@ msgctxt "TvShell"
 msgid "{} security details"
 msgstr "تفاصيل الأمان في {}"
 
-msgctxt "ReviewForm"
-msgid "{} stars"
-msgstr "{} نجمة"
-
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "{} نجمة"
-
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "{} من 5 نجوم"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "{} من 5 نجوم"
 
