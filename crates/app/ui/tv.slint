@@ -1868,6 +1868,10 @@ export component TvShell inherits Rectangle {
     // What the install is doing, or last did, line by line.
     property <bool> log-up: false;
     property <int> log-btn: 0;
+    // How far up from its newest line that is being read, and how far up it goes.
+    property <length> ilog-up: 0;
+    property <length> ilog-max: 0;
+    changed log-up => { root.ilog-up = 0; }
     property <bool> has-log: Store.install-live != "" || Store.install-log != "";
     // An add-on says what it is for, under its summary: that takes the remote too
     // (Up from the sources), and goes to the game. Without the game, seeing the
@@ -3495,8 +3499,13 @@ export component TvShell inherits Rectangle {
                         Store.details-back();
                     }
                 } else if (root.log-up) {
-                    // The log: sideways between Close and saving it to a file.
-                    if (event.text == Key.RightArrow) {
+                    // The log: Up and Down read through it, sideways between Close and
+                    // saving it to a file.
+                    if (event.text == Key.UpArrow) {
+                        root.ilog-up = min(root.ilog-max, root.ilog-up + 150 * root.u);
+                    } else if (event.text == Key.DownArrow) {
+                        root.ilog-up = max(0px, root.ilog-up - 150 * root.u);
+                    } else if (event.text == Key.RightArrow) {
                         root.log-btn = 1;
                     } else if (event.text == Key.LeftArrow) {
                         root.log-btn = 0;
@@ -8520,10 +8529,27 @@ export component TvShell inherits Rectangle {
                     border-width: 0.5 * u;
                     border-color: Theme.stroke;
                     clip: true;
-                    // The newest line is always in view, at the bottom.
-                    Text {
+                    // The newest line is always in view, at the bottom, unless the person
+                    // went up to read: then what they read stays where it is.
+                    property <length> further: max(0px, ilog-lines.preferred-height + 20 * u - self.height);
+                    init => { root.ilog-max = self.further; }
+                    changed further => {
+                        if (root.ilog-up > 0) {
+                            root.ilog-up = max(0px, min(self.further, root.ilog-up + self.further - root.ilog-max));
+                        }
+                        root.ilog-max = self.further;
+                    }
+                    if self.further > 0 : Rectangle {
+                        x: parent.width - 6 * u;
+                        y: (parent.height - self.height) * (1 - min(root.ilog-up, parent.further) / max(1px, parent.further));
+                        width: 4 * u;
+                        height: max(30 * u, parent.height * parent.height / (parent.height + parent.further));
+                        border-radius: 2 * u;
+                        background: Theme.text-dim.with-alpha(0.55);
+                    }
+                    ilog-lines := Text {
                         x: 14 * u;
-                        y: min(10 * u, parent.height - self.preferred-height - 10 * u);
+                        y: min(10 * u, parent.height - self.preferred-height - 10 * u) + min(root.ilog-up, parent.further);
                         width: parent.width - 28 * u;
                         text: Store.install-live != "" ? Store.install-live : Store.install-log != "" ? Store.install-log : @tr("Nothing has been written down yet.");
                         color: Theme.text;
