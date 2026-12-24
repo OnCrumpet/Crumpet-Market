@@ -2505,7 +2505,9 @@ export component TvShell inherits Rectangle {
     property <int> w-np: Store.review-places.length > 1 ? Store.review-places.length : 0;
     property <int> w-send: 4 + root.w-np;
     function w-move(d: int) {
-        root.w-row = max(root.w-copies ? 1 : 0, min(root.w-send + 1, root.w-row + d));
+        // (The first row there is: no stars where a store's own page asks for them,
+        // and no title where it takes none.)
+        root.w-row = max(!root.w-copies ? 0 : Store.review-titled ? 1 : 2, min(root.w-send + 1, root.w-row + d));
         // Where the review goes takes no title: its row is passed over.
         if (root.w-row == 1 && !Store.review-titled) {
             root.w-row += d;
@@ -2872,6 +2874,8 @@ export component TvShell inherits Rectangle {
         root.ver-open = false;
         root.opt = 0;
         root.pic = 0;
+        root.like = 0;
+        root.rv-store = 0;
         root.viewer = false;
         root.about-open = false;
         root.about-scroll = 0;
@@ -3461,6 +3465,9 @@ export component TvShell inherits Rectangle {
                     // tab, goes up to the tabs; then leaves the page.
                     if (root.log-up) {
                         root.log-up = false;
+                    } else if (root.story-open) {
+                        // (Before the list it was opened from, which lies under it.)
+                        root.story-open = false;
                     } else if (Store.picker-open) {
                         Store.picker-open = false;
                     } else if (root.cred-open) {
@@ -3483,8 +3490,6 @@ export component TvShell inherits Rectangle {
                         root.viewer = false;
                     } else if (root.about-open) {
                         root.about-open = false;
-                    } else if (root.story-open) {
-                        root.story-open = false;
                     } else if (root.post-open) {
                         root.post-open = false;
                     } else if (root.reading) {
