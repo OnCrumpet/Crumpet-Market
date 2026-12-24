@@ -580,6 +580,7 @@ export component SettingsCards inherits Rectangle {
                     }
                     if Store.qbittorrent-status != "" : Text {
                         text: Store.qbittorrent-status;
+                        accessible-live-region: AccessibleLiveness.polite;
                         color: Theme.text-dim;
                         font-size: Theme.text-body;
                         wrap: word-wrap;
@@ -688,6 +689,7 @@ export component SettingsCards inherits Rectangle {
                 }
                 if Store.indexers-status != "" : Text {
                     text: Store.indexers-status;
+                    accessible-live-region: AccessibleLiveness.polite;
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;

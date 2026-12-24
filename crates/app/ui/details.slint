@@ -288,6 +288,7 @@ export component OptionCard inherits Rectangle {
                 wrap: word-wrap;
                 vertical-alignment: center;
                 accessible-role: text;
+                accessible-live-region: Store.install-state == 3 ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
             }
         }
     }
@@ -2686,6 +2687,7 @@ export component DetailsBody inherits Rectangle {
                                 color: root.failed && !root.going ? Theme.bad : root.locked || Store.details-error != "" ? Theme.warn : Theme.text-dim;
                                 font-size: Theme.text-small;
                                 wrap: word-wrap;
+                                accessible-live-region: AccessibleLiveness.polite;
                             }
                         }
                     }

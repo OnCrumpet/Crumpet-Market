@@ -589,10 +589,12 @@ export component DesktopShell inherits Rectangle {
                                 alignment: start;
                                 Heading {
                                     text: Store.searching ? @tr("Searching…") : Store.searched && Store.query != "" ? @tr("Results for “{}”", Store.query) : Store.searched ? @tr("Results") : @tr("Search");
+                                    accessible-live-region: AccessibleLiveness.polite;
                                 }
                                 if Store.searching : Busy { }
                                 if Store.search-note != "" && !Store.searching : Text {
                                     text: Store.search-note;
+                                    accessible-live-region: AccessibleLiveness.polite;
                                     color: Theme.text-dim;
                                     font-size: Theme.text-body;
                                     wrap: word-wrap;
@@ -610,6 +612,7 @@ export component DesktopShell inherits Rectangle {
                                         x: 14px;
                                         width: parent.width - 28px;
                                         text: Store.search-error;
+                                        accessible-live-region: AccessibleLiveness.assertive;
                                         color: Theme.bad;
                                         font-size: Theme.text-body;
                                         wrap: word-wrap;

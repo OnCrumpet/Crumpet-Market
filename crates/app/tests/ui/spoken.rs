@@ -2,7 +2,7 @@
 //! means, and what happens without being asked for.
 
 use super::*;
-use slint::private_unstable_api::re_exports::AccessibleRole;
+use slint::private_unstable_api::re_exports::{AccessibleLiveness, AccessibleRole};
 
 fn tabs(s: &Session) -> Vec<ElementHandle> {
     s.ui.root_element().query_descendants().match_accessible_role(AccessibleRole::Tab).find_all()
@@ -42,4 +42,20 @@ fn a_chip_that_only_does_something_is_not_told_as_unchosen() {
     s.store().set_page(3);
     let group = s.labelled("Layout");
     assert!(group.iter().any(|g| g.accessible_role() == Some(AccessibleRole::Groupbox)));
+}
+
+/// A short message is gone again in a few seconds: it is said when it comes, and one
+/// about something that went wrong before anything else.
+#[test]
+fn a_short_message_is_said_when_it_comes() {
+    for (preset, shell) in
+        [("linux-x64-debian", Shell::Desktop), ("android-arm64", Shell::Mobile), ("linux-tv", Shell::Tv)]
+    {
+        let s = start(preset, shell);
+        s.store().set_toast("It is done".into());
+        let live = || s.labelled("It is done").iter().find_map(|toast| toast.accessible_live_region());
+        assert_eq!(live(), Some(AccessibleLiveness::Polite), "{preset}");
+        s.store().set_toast_is_error(true);
+        assert_eq!(live(), Some(AccessibleLiveness::Assertive), "{preset}");
+    }
 }

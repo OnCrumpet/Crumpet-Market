@@ -20,6 +20,9 @@ export component Toast inherits Rectangle {
         visible: self.opacity > 0;
         accessible-role: text;
         accessible-label: Store.toast;
+        // Said when it comes, which is all the time there is to say it in; what went
+        // wrong at once, anything else when the screen reader has finished its sentence.
+        accessible-live-region: Store.toast-is-error ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
         animate opacity { duration: Theme.smooth; }
         animate y { duration: Theme.smooth; easing: ease-out; }
         TouchArea {
@@ -252,7 +255,7 @@ export component GateOverlay inherits Rectangle {
                         border-color: filled ? Theme.accent : Theme.stroke;
                     }
                 }
-                if Store.gate-error != "" : Text { text: Store.gate-error; color: Theme.bad; font-size: Theme.text-body; horizontal-alignment: center; }
+                if Store.gate-error != "" : Text { accessible-live-region: AccessibleLiveness.assertive; text: Store.gate-error; color: Theme.bad; font-size: Theme.text-body; horizontal-alignment: center; }
                 for row in [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]] : HorizontalLayout {
                     alignment: center;
                     spacing: 10px;
@@ -442,6 +445,8 @@ export component VideoOverlay inherits Rectangle {
         image-fit: contain;
         accessible-role: AccessibleRole.image;
         accessible-label: @tr("Video");
+        // (The keyboard stays with the page under it: said by itself when it opens.)
+        accessible-live-region: AccessibleLiveness.polite;
         TouchArea {
             mouse-cursor: root.chrome ? MouseCursor.default : MouseCursor.none;
             changed mouse-x => { Store.video-activity(); }
@@ -502,6 +507,9 @@ export component PictureOverlay inherits Rectangle {
         image-fit: contain;
         accessible-role: AccessibleRole.image;
         accessible-label: @tr("Picture {0} of {1}, large", Store.picture + 1, Store.screenshots.length);
+        // The keyboard stays with the page under it, so it is said by itself, as is the
+        // next one.
+        accessible-live-region: AccessibleLiveness.polite;
     }
     Text {
         y: parent.height - 40px;
