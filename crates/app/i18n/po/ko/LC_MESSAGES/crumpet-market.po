@@ -236,6 +236,16 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "찜 목록의 게임을 즐겨찾기에 추가"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "패키지 {n}개 추가"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "패키지 {n}개 추가"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "추가 콘텐츠:"
@@ -259,6 +269,14 @@ msgstr "추가 콘텐츠"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "추가 콘텐츠"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "추가됨"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "추가됨"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -532,6 +550,14 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "뒤로 누르면 키보드를 닫습니다"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "테스트된 시스템으로 되돌리기"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "테스트된 시스템으로 되돌리기"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "맨 위로"
@@ -724,6 +750,10 @@ msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "다운로드 폴더 변경"
 
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "시스템 변경"
+
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "버전 변경"
@@ -792,6 +822,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "확인 중…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "선택"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "선택"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "버전 선택"
@@ -811,6 +849,18 @@ msgstr "다 입력했으면 '완료'를 선택하세요. 뒤로 버튼은 키보
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "다 입력했으면 '확인'을 선택하세요. 뒤로 버튼을 누르면 취소됩니다."
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "패키지 {} 선택"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "선택됨"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "선택됨"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1220,6 +1270,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Crumpet Market의 선택"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS는 전체를 하나로 테스트합니다. 그래도 원하는 대로 바꿀 수 있습니다. Arch Linux 자체 패키지에서 프로그램을 추가하거나 모두 Arch 최신 버전으로 전환할 수 있습니다. 테스트된 업데이트는 계속 제공되며 추가한 항목도 유지됩니다. 대부분의 앱은 Crumpet Market의 앱 페이지에서 설치하는 편이 좋습니다. 그러면 시스템은 그대로 유지됩니다."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "데스크톱 앱"
@@ -1559,6 +1613,10 @@ msgstr "이 기기용 ({})"
 msgctxt "TvShell"
 msgid "For this device ({})"
 msgstr "이 기기용 ({})"
+
+msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "여기서 테스트되기 전이라도 모든 것을 Arch Linux와 같은 최신 버전으로 쓰고 싶은 분을 위한 설정입니다. 언제든지 테스트된 시스템으로 되돌릴 수 있습니다."
 
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
@@ -2461,6 +2519,18 @@ msgstr "가장 많이 공유됨"
 msgctxt "TvShell"
 msgid "Most shared"
 msgstr "가장 많이 공유됨"
+
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "전환"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "모두 Arch 최신 버전으로 전환"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "모두 Arch 최신 버전으로 전환"
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -3622,6 +3692,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} 제거"
 
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "시스템에서 {} 제거"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "시스템에서 {} 제거"
+
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
 msgstr "Internet Archive에 신고"
@@ -3878,9 +3956,21 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "검색"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "검색"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "검색"
+
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux 패키지 검색"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux 패키지 검색"
 
 msgctxt "DesktopShell"
 msgid "Search again for {}"
@@ -3889,6 +3979,10 @@ msgstr "{} 다시 검색"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "앱 검색"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "패키지 검색"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -4887,6 +4981,10 @@ msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "{}을(를) 목록에서 빼기"
 
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "추가한 항목을 제거하고 모든 버전을 함께 테스트된 버전으로 되돌립니다. 앱과 파일은 그대로 남습니다."
+
 msgctxt "DetailsBody"
 msgid "Technical details"
 msgstr "기술 세부 정보"
@@ -5830,6 +5928,10 @@ msgstr "생각을 적어 보세요"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "예, 만 18세 이상입니다"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "직접 시스템에 추가한 항목입니다."
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."

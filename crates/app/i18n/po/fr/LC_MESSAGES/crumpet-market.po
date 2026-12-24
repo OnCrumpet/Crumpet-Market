@@ -236,6 +236,18 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "Ajouter aux favoris les jeux de votre liste de souhaits"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "Ajouter {n} paquet"
+msgstr[1] "Ajouter {n} paquets"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "Ajouter {n} paquet"
+msgstr[1] "Ajouter {n} paquets"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "Extension pour"
@@ -259,6 +271,14 @@ msgstr "Extensions"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "Extensions"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "Ajouté"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "Ajouté"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -532,6 +552,14 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "Retour range le clavier"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "Revenir au système testé"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "Revenir au système testé"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "Retour en haut"
@@ -724,6 +752,10 @@ msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "Changer le dossier des téléchargements"
 
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "Modifier le système"
+
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "Changer de version"
@@ -792,6 +824,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "Vérification…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "Choisir"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "Choisir"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "Choisir une version"
@@ -811,6 +851,18 @@ msgstr "Choisissez « terminé » une fois le texte saisi. Retour range le clavi
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "Choisissez « entrée » une fois le mot de passe saisi. Retour annule."
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "Choisir le paquet {}"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "Choisi"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "Choisi"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1220,6 +1272,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Choix de Crumpet Market"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS est testé comme un tout. Vous pouvez quand même l’adapter à votre goût : ajoutez des programmes venant des paquets d’Arch Linux, ou passez tout aux versions les plus récentes d’Arch. Les mises à jour testées continuent d’arriver et gardent ce que vous avez ajouté. Mieux vaut installer la plupart des applications depuis leur page dans Crumpet Market, ce qui laisse le système tel quel."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "APPLI DE BUREAU"
@@ -1559,6 +1615,10 @@ msgstr "Pour cet appareil ({})"
 msgctxt "TvShell"
 msgid "For this device ({})"
 msgstr "Pour cet appareil ({})"
+
+msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "Pour ceux qui veulent tout aussi récent que chez Arch Linux, avant que ce soit testé ici. Vous pouvez revenir au système testé à tout moment."
 
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
@@ -2463,6 +2523,18 @@ msgstr "Les plus partagés"
 msgctxt "TvShell"
 msgid "Most shared"
 msgstr "Les plus partagés"
+
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "Passer"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "Tout passer aux versions les plus récentes d’Arch"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "Tout passer aux versions les plus récentes d’Arch"
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -3624,6 +3696,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "Supprimer {}"
 
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "Supprimer {} du système"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "Supprimer {} du système"
+
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
 msgstr "Signaler à l'Internet Archive"
@@ -3880,9 +3960,21 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "Rechercher"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "Rechercher"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "Rechercher"
+
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "Rechercher dans les paquets d’Arch Linux"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "Rechercher dans les paquets d’Arch Linux"
 
 msgctxt "DesktopShell"
 msgid "Search again for {}"
@@ -3891,6 +3983,10 @@ msgstr "Rechercher à nouveau {}"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "Rechercher des applications"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "Rechercher un paquet"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -4890,6 +4986,10 @@ msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "Retirer {} de la liste"
 
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "Retire ce que vous avez ajouté et remet tout aux versions testées ensemble. Vos applications et vos fichiers restent tels quels."
+
 msgctxt "DetailsBody"
 msgid "Technical details"
 msgstr "Détails techniques"
@@ -5833,6 +5933,10 @@ msgstr "Écris ce que tu en penses"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "Oui, j’ai 18 ans ou plus"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "Vous avez ajouté ceci au système."
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
