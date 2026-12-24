@@ -71,6 +71,8 @@ pub struct Settings {
     pub skip_update_check_on_start: bool,
     /// Do not fetch or show star ratings.
     pub hide_ratings: bool,
+    /// Do not ask other places than an app's own store about it (see `borrowed`).
+    pub no_look_ups: bool,
     /// The browser a computer's web apps open in, by its key ("firefox": see
     /// `install::KNOWN_BROWSERS`); empty for the system's own.
     pub web_browser: String,

@@ -756,6 +756,16 @@ export component SettingsCards inherits Rectangle {
             }
 
             if Store.settings-section == 3 : SettingsCard {
+                title: @tr("More about an app");
+                ToggleRow {
+                    title: @tr("Ask other places about an app");
+                    about: SettingsWords.look-ups;
+                    checked: Store.look-ups;
+                    toggled(on) => { Store.set-look-ups(on); }
+                }
+            }
+
+            if Store.settings-section == 3 : SettingsCard {
                 title: @tr("Licences you accepted");
                 Text {
                     text: Store.accepted-agreements.length == 0 ? SettingsWords.licences : SettingsWords.agreements;
@@ -830,6 +840,9 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
                     PrivacyRow { compact: root.compact; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
+                    PrivacyRow { compact: root.compact; name: @tr("More about an app"); value: Store.look-ups ? @tr("Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal") : @tr("Nothing: it is switched off"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : PrivacyRow {
                         compact: root.compact;

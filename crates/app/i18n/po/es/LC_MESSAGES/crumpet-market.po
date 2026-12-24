@@ -513,6 +513,14 @@ msgid "Ask for the PIN to install or remove apps"
 msgstr "Pedir el PIN para instalar o quitar apps"
 
 msgctxt "SettingsCards"
+msgid "Ask other places about an app"
+msgstr "Preguntar a otros sitios por una app"
+
+msgctxt "TvShell"
+msgid "Ask other places about an app"
+msgstr "Preguntar a otros sitios por una app"
+
+msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "Preguntar dónde guardar cada descarga"
 
@@ -2484,6 +2492,14 @@ msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "Móvil"
 
+msgctxt "SettingsCards"
+msgid "More about an app"
+msgstr "Más sobre una app"
+
+msgctxt "TvShell"
+msgid "More about an app"
+msgstr "Más sobre una app"
+
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "Más sobre {}"
@@ -2753,6 +2769,14 @@ msgid "Nothing of it is sent to anyone"
 msgstr "No se envía nada de él a nadie"
 
 msgctxt "SettingsCards"
+msgid "Nothing: it is switched off"
+msgstr "Nada: está desactivado"
+
+msgctxt "TvShell"
+msgid "Nothing: it is switched off"
+msgstr "Nada: está desactivado"
+
+msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
 msgstr "Nada: están desactivadas"
 
@@ -2867,6 +2891,10 @@ msgstr "Activado"
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "En la pestaña Precios de un juego, el precio de cada tienda autorizada y el más bajo que ha tenido."
+
+msgctxt "SettingsWords"
+msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
+msgstr "En la página de una app, Crumpet Market pregunta a Wikidata y Wikipedia qué es la app, a OSV.dev y OpenSSF Scorecard por su seguridad, a Repology y endoflife.date si está al día, y a GitLab qué indica F-Droid sobre ella. Para las insignias de los juegos de Steam pregunta a ProtonDB. Cada uno sabe por qué app se preguntó y la dirección de red de este dispositivo. Nunca se pregunta por las apps de listas que añadiste tú."
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3055,6 +3083,22 @@ msgstr "Códec de vídeo OpenH264 proporcionado por Cisco Systems, Inc."
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "Códec de vídeo OpenH264 proporcionado por Cisco Systems, Inc."
+
+msgctxt "SettingsCards"
+msgid "Opening a Steam game on Linux"
+msgstr "Abrir un juego de Steam en Linux"
+
+msgctxt "TvShell"
+msgid "Opening a Steam game on Linux"
+msgstr "Abrir un juego de Steam en Linux"
+
+msgctxt "SettingsCards"
+msgid "Opening the home page"
+msgstr "Abrir la página de inicio"
+
+msgctxt "TvShell"
+msgid "Opening the home page"
+msgstr "Abrir la página de inicio"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3419,6 +3463,14 @@ msgstr "Versión de Proton"
 msgctxt "TvShell"
 msgid "Proton version for Windows apps"
 msgstr "Versión de Proton para aplicaciones de Windows"
+
+msgctxt "SettingsCards"
+msgid "ProtonDB too, for how well it runs"
+msgstr "También ProtonDB, para saber qué tal funciona"
+
+msgctxt "TvShell"
+msgid "ProtonDB too, for how well it runs"
+msgstr "También ProtonDB, para saber qué tal funciona"
 
 msgctxt "SettingsCards"
 msgid "Prowlarr or Jackett"
@@ -5087,6 +5139,14 @@ msgid "The stores switched on for this device, or that app's own"
 msgstr "Las tiendas activadas en este dispositivo, o la de esa app"
 
 msgctxt "SettingsCards"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "Las tiendas activadas, para saber qué es popular y para noticias y reseñas de algunas apps"
+
+msgctxt "TvShell"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "Las tiendas activadas, para saber qué es popular y para noticias y reseñas de algunas apps"
+
+msgctxt "SettingsCards"
 msgid "The torrent app on this device"
 msgstr "La aplicación de torrents de este dispositivo"
 
@@ -5547,8 +5607,8 @@ msgid "Used by"
 msgstr "Uso"
 
 msgctxt "SettingsWords"
-msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
-msgstr "Usa una solicitud por cada app de tu biblioteca. Desactívalo si el límite de GitHub es ajustado; aún puedes comprobarlo desde la página Biblioteca."
+msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
+msgstr "Usa una solicitud por cada app de tu biblioteca, y la página de inicio pide noticias de algunas de ellas. Desactivado, no se pide ninguna de las dos cosas. Desactívalo si el límite de GitHub es ajustado; aún puedes comprobarlo desde la página Biblioteca."
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5853,6 +5913,14 @@ msgstr "¿Cuál de estos es?"
 msgctxt "TvShell"
 msgid "Which of these is it?"
 msgstr "¿Cuál de estos es?"
+
+msgctxt "SettingsCards"
+msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
+msgstr "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date y GitLab; con tu propia clave, SteamGridDB e IsThereAnyDeal"
+
+msgctxt "TvShell"
+msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
+msgstr "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date y GitLab; con tu propia clave, SteamGridDB e IsThereAnyDeal"
 
 msgctxt "SettingsCards"
 msgid "Windows apps"

@@ -758,6 +758,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.no_openh264 = !on);
         app.refresh_settings(ui);
     });
+    // Whether other places than an app's own store are asked about it.
+    on!(on_set_look_ups, |app, ui, on| {
+        app.update_state(ui, |state| state.settings.no_look_ups = !on);
+        app.refresh_settings(ui);
+        app.refresh(ui);
+    });
     on!(on_set_ratings, |app, ui, enabled| {
         app.update_state(ui, |state| state.settings.hide_ratings = !enabled);
         if enabled {
