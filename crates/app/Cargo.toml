@@ -96,7 +96,7 @@ crumpet-fetch-signin.workspace = true
 slint = { version = "1.19", default-features = false, features = ["renderer-skia"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
-slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility"] }
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "unstable-fontique-012"] }
 # Asking Android's Java side to open things and to install (see src/android.rs).
 jni = "0.22"
 
@@ -108,6 +108,10 @@ i-slint-core = "=1.19.0"
 # Reading which letters the CJK font Crumpet Market carries has (tests/cjk_font.rs). Already
 # among Slint's own dependencies, at this version.
 skrifa = "0.50"
+
+# Naming Android's fonts (src/android_fonts.rs), tried here against the font carried.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+slint = { version = "1.19", default-features = false, features = ["unstable-fontique-012"] }
 
 [build-dependencies]
 # The exact version Crumpet Kit has: what Slint calls module builds, by which the kit's

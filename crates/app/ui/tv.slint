@@ -1385,8 +1385,8 @@ export component TvShell inherits Rectangle {
     property <string> bar-words: @tr("Home") + (root.has-cats ? @tr("Categories") : "") + @tr("Settings");
     property <string> bar-library: Store.updates-waiting > 0 ? @tr("Library  ·  {n} update" | "Library  ·  {n} updates" % Store.updates-waiting) : @tr("Library");
     property <string> bar-library-short: @tr("Library") + (Store.updates-waiting > 0 ? "  ·  " + Store.updates-waiting : "");
-    property <string> bar-device: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-headline : "");
-    property <string> bar-device-short: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-updates.length : "");
+    property <string> bar-device: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-headline : Store.device-trouble != "" ? "  ·  " + Store.device-trouble : "");
+    property <string> bar-device-short: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-updates.length : Store.device-trouble != "" ? "  ·  !" : "");
     // The entry of the top bar to the left or right of the focused one.
     pure function tab-left() -> int {
         root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
@@ -4599,7 +4599,7 @@ export component TvShell inherits Rectangle {
                     wrap: word-wrap;
                 }
                 if Store.system-detail != "" : Text { text: Store.system-detail; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-                if Store.system-restart : Text { text: (Store.handheld ? @tr("Restart this handheld to finish updating.") : @tr("Restart this TV to finish updating.")); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
+                if Store.system-restart : Text { text: !Store.restart-updates ? Store.restart-title : Store.handheld ? @tr("Restart this handheld to finish updating.") : @tr("Restart this TV to finish updating."); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
                 if Store.system-note != "" : Text { text: Store.system-note; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                 // Where the file is, for whoever wants it (the log itself is "Show log").
                 if Store.system-log-file != "" : Text { text: @tr("What the updater said is kept in {}", Store.system-log-file); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
@@ -10183,7 +10183,7 @@ export component TvShell inherits Rectangle {
             x: margin;
             y: 70 * u;
             width: parent.width - 2 * margin;
-            text: (Store.restart-going-back ? @tr("Restart to go back") : @tr("Restart to finish updating"));
+            text: Store.restart-title;
             accessible-live-region: polite;
             color: Theme.warn;
             font-size: 14 * u;

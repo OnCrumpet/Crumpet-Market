@@ -3828,30 +3828,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "अपडेट पूरा करने के लिए यह हैंडहेल्ड रीस्टार्ट करें।"
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "नतीजे"

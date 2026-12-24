@@ -3832,30 +3832,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "Перезагрузите консоль, чтобы завершить обновление."
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "Перезагрузите, чтобы завершить обновление"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "Перезагрузите, чтобы завершить обновление"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "Перезагрузите, чтобы завершить обновление"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "Перезагрузите, чтобы вернуться"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "Перезагрузите, чтобы вернуться"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "Перезагрузите, чтобы вернуться"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "Результаты"

@@ -3828,30 +3828,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "Reinicia esta consola portátil para terminar la actualización."
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "Reinicia para terminar la actualización"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "Reinicia para terminar la actualización"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "Reinicia para terminar la actualización"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "Reiniciar para volver atrás"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "Reiniciar para volver atrás"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "Reiniciar para volver atrás"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "Resultados"
