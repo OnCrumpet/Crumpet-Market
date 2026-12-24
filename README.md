@@ -291,6 +291,9 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   and Flatpak, and the device's firmware where fwupd is installed. "Update all" does
   everything (apps, system, firmware); the system, the firmware and the apps each have
   a button of their own as well. On Ubuntu it says when a newer release is out.
+- On Linux, an app that was open while it was updated goes on as its old version, so
+  Crumpet Market asks whether to restart it once the updates are done. It asks the app
+  to close and never forces it to.
 - A download can be paused and carried on later, and each app can be set to update by
   itself or never, whatever the setting for all of them says.
 - Your list of apps can live in a folder you keep in sync between your devices
@@ -429,6 +432,7 @@ is written and tested but not yet tried on a real machine. Plainly:
 | **Writing reviews** | Written and tested against stand-ins. Nobody has yet sent a real review |
 | **iOS** | Could only ever browse, not install ([why](docs/DESIGN.md#ios)) |
 | **System updates** | A real update of over a hundred packages was installed through the app on Arch. Finds updates correctly on Debian. On openSUSE Tumbleweed the one update waiting was installed for real inside a container, and Ubuntu's notice of a newer release was seen in one. Fedora's have not been installed through the app. Firmware updates were run against fwupd's own test device, never on real firmware |
+| **Restarting apps updated while open** | On Linux only. Tried for real on Ubuntu 24.04, in a container with a stand-in for the password prompt: a Flatpak and a package were each updated while open, one at a time and together, then closed and opened again in the new version. An AppImage was replaced while open and found and closed, but not by updating it through Crumpet Market. pacman, dnf, zypper and apk are tested only against stand-ins. Windows programs run through Proton or Wine are not covered |
 | **TV** | Works with arrow keys, OK and Back. Used on a Linux TV with a physical remote by the project's owner, whose reports shaped the layout; not tried on other TVs or remotes |
 
 Crumpet Market does not review apps itself. Some sources do (Flathub, Steam, the Mac App Store,

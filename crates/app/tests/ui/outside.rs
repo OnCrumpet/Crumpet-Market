@@ -263,6 +263,12 @@ struct ArchBox {
 }
 
 impl crumpet_fetch_install::os::Host for ArchBox {
+    fn link(&self, path: &str) -> Option<String> {
+        self.inner.link(path)
+    }
+    fn ask_to_close(&self, pid: u32) {
+        self.inner.ask_to_close(pid)
+    }
     fn read(&self, path: &str) -> Option<String> {
         self.inner.read(path)
     }

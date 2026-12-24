@@ -417,6 +417,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         proton: Mutex::default(),
         recipe_pieces: Mutex::new(None),
         restart_when_idle: std::sync::atomic::AtomicBool::new(false),
+        updated_open: Mutex::default(),
+        told_of_open: std::sync::atomic::AtomicBool::new(false),
         torrents: own_torrent_client(pretend, &torrent_folders, torrent_share),
         late_results: Mutex::default(),
         plugins_asked: std::sync::atomic::AtomicUsize::new(0),
@@ -1116,9 +1118,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_set_pin_for_installs, |app, ui, on| { app.request_setting(ui, Change::PinForInstalls(on)) });
     on!(on_set_pin, |app, ui| { app.request_setting(ui, Change::SetPin) });
     on!(on_remove_pin, |app, ui| { app.request_setting(ui, Change::RemovePin) });
-    on!(on_gate_answer, |app, ui, yes| { app.gate_answer(ui, yes) });
+    on!(on_gate_answer, |app, ui, yes| {
+        app.gate_answer(ui, yes);
+        app.gate_done(ui);
+    });
     on!(on_gate_pin, |app, ui, entry| { app.gate_pin(ui, &entry) });
-    on!(on_gate_cancel, |app, ui| { app.gate_cancel(ui) });
+    on!(on_gate_cancel, |app, ui| {
+        app.gate_cancel(ui);
+        app.gate_done(ui);
+    });
     on!(on_set_source, |app, ui, name, on| { app.request_setting(ui, Change::Source(name.into(), on)) });
     on!(on_filter_results, |app, ui, name| {
         *app.result_filter.lock().unwrap() = source_named(name.as_str());

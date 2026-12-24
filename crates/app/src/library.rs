@@ -362,6 +362,16 @@ impl App {
         self.launch_now(ui);
     }
 
+    /// Have the window system let the next program started come to the front, where it can
+    /// be asked at once (Wayland).
+    #[cfg(target_os = "linux")]
+    pub(crate) fn vouch_for_next(&self, ui: &AppWindow) {
+        let token = (!self.inline).then(|| wayland_activation(ui, |activation| activation.token()).flatten());
+        if let Some(token) = token.flatten() {
+            install::grant_activation(token);
+        }
+    }
+
     /// The window system answered (or took too long to): start what was waiting, once.
     /// (Android starts apps its own way: nothing waits there.)
     #[cfg(not(target_os = "android"))]
@@ -376,9 +386,23 @@ impl App {
     }
 
     pub(crate) fn launch_now(self: &Arc<Self>, ui: &AppWindow) {
-        let store = ui.global::<Store>();
-        let page = store.get_app();
+        let page = ui.global::<Store>().get_app();
         let Some((id, path)) = self.to_start(page.id.as_str(), page.name.as_str()) else { return };
+        let requirement = self.needed.lock().unwrap().clone();
+        self.start_app(ui, id, path, page.name.to_string(), requirement, self.lacks_fuse.load(Ordering::SeqCst));
+    }
+
+    /// Start this app, whichever page is open. `requirement` is the package it needs
+    /// first, and `lacks_fuse` whether this device could not run it as an AppImage.
+    pub(crate) fn start_app(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        id: String,
+        path: PathBuf,
+        name: String,
+        requirement: Option<AppId>,
+        lacks_fuse: bool,
+    ) {
         // The store's own newer copy: start it and leave, so the person is in the new
         // version at once.
         if crate::updates::is_own(self.store_app.as_ref(), &id) {
@@ -388,7 +412,7 @@ impl App {
         #[cfg(target_os = "android")]
         if let Some(package) = path.to_str().and_then(|path| path.strip_prefix("android:")) {
             if let Err(e) = crate::android::launch(package) {
-                self.toast(ui, &format!("Couldn't open {}: {e}", store.get_app().name), true);
+                self.toast(ui, &format!("Couldn't open {}: {e}", name), true);
             }
             return;
         }
@@ -416,34 +440,35 @@ impl App {
         } else if id.starts_with("steam:") {
             // A link, handed to the system, which passes it to Steam.
             (self.opener)(&path)
-        } else if self.outside_entry(&id).is_some_and(|entry| entry == path) || self.is_package_entry(&id, &path) {
+        } else if path.extension().is_some_and(|end| end == "desktop")
+            || self.outside_entry(&id).is_some_and(|entry| entry == path)
+            || self.is_package_entry(&id, &path)
+        {
             self.launch_outside(&path)
         } else {
             // A program is watched for a moment as it starts, away from the interface:
             // one that closes straight away says why.
-            let requirement = self.needed.lock().unwrap().clone();
             // Only an AppImage needs FUSE; one already unpacked starts as it is.
-            let lacks_fuse =
-                self.lacks_fuse.load(Ordering::SeqCst) && crumpet_fetch_install::needs::as_appimage(&path).is_some();
+            let lacks_fuse = lacks_fuse && crumpet_fetch_install::needs::as_appimage(&path).is_some();
             let layering = if lacks_fuse { self.layering.clone() } else { None };
             // Already added and waiting on a restart: starting it now would only fail.
             if layering.is_some() && self.fuse_staged.load(Ordering::SeqCst) {
-                self.ask_restart(ui, &store.get_app().name);
+                self.ask_restart(ui, &name);
                 return;
             }
             let said = match (lacks_fuse, &requirement) {
-                _ if layering.is_some() => format!("Adding what {} needs to this system…", store.get_app().name),
-                (true, Some(_)) => format!("Installing what {} needs, then opening it…", store.get_app().name),
+                _ if layering.is_some() => format!("Adding what {name} needs to this system…"),
+                (true, Some(_)) => format!("Installing what {name} needs, then opening it…"),
                 (true, None) => {
-                    format!("Getting {} ready to run on this system, then opening it…", store.get_app().name)
+                    format!("Getting {name} ready to run on this system, then opening it…")
                 }
-                _ => format!("Opening {}…", store.get_app().name),
+                _ => format!("Opening {name}…"),
             };
             self.toast(ui, &said, false);
             let launcher = self.launcher.clone();
             let app_id = id.clone();
             let (me, timed_id) = (self.clone(), id.clone());
-            let app_name = store.get_app().name.to_string();
+            let app_name = name;
             self.job(
                 move |app| {
                     // As when installing: FUSE where it can be had, else unpack the app.
@@ -544,7 +569,7 @@ impl App {
         };
         match started {
             Ok(()) => {
-                self.toast(ui, &format!("Opening {}…", store.get_app().name), false);
+                self.toast(ui, &format!("Opening {name}…"), false);
                 // Handed to something else to start (Flatpak, Steam, a browser): how
                 // long it runs is not known here, but when it was last started is.
                 self.note_played(ui, &id, 0);

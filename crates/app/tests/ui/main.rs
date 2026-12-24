@@ -33,6 +33,9 @@ mod keyboard;
 mod layouts;
 mod library;
 mod outside;
+// (Which programs are running is only looked at on Linux.)
+#[cfg(target_os = "linux")]
+mod reopening;
 mod reviews;
 mod search;
 mod settings;
