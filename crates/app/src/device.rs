@@ -139,8 +139,16 @@ impl App {
         // would, and what it is replaces "the list has not been fetched yet", which
         // Check again only said again (the source was never named).
         let broken = self.broken_source.lock().unwrap().clone();
-        store.set_system_repair(repair.is_some() || broken.is_some());
-        store.set_system_repair_label(l(if broken.is_some() && repair.is_none() { "Switch it off" } else { "Repair" }));
+        // An update that does not fit what the person added has its way out there too.
+        let held_back = check.as_ref().and_then(crate::system_changes::held_back);
+        store.set_system_repair(repair.is_some() || broken.is_some() || held_back.is_some());
+        store.set_system_repair_label(l(match &held_back {
+            _ if repair.is_some() => "Repair",
+            _ if broken.is_some() => "Switch it off",
+            Some(held) => crate::system_changes::way_past(held),
+            None => "Repair",
+        }));
+        self.show_changes(ui, check.as_ref().and_then(|c| c.changes.as_ref()));
         store.set_restart_going_back(check.as_ref().is_some_and(|c| c.goes_back));
         let problems = check.as_ref().map(|c| c.problems.join(" ")).unwrap_or_default();
         use crumpet_fetch_install::os::Manager;
@@ -150,6 +158,9 @@ impl App {
             (1, _) => (1, "Checking for updates…".to_string()),
             // (A repair is said as that: it is not an update being installed.)
             (4, _) if self.repairing.load(std::sync::atomic::Ordering::SeqCst) => (4, "Repairing…".to_string()),
+            (4, _) if self.changing.load(std::sync::atomic::Ordering::SeqCst) => {
+                (4, "Changing the system…".to_string())
+            }
             (4, _) => (4, "Installing updates…".to_string()),
             // Begun earlier and still going (Crumpet Market was closed and opened again).
             (_, Some(c)) if c.installing => (4, "Installing updates…".to_string()),
@@ -160,6 +171,7 @@ impl App {
             (_, Some(_)) if broken.is_some() => {
                 (5, broken.as_ref().map(|told| told.summary.clone()).unwrap_or_default())
             }
+            (_, Some(_)) if held_back.is_some() => (5, "An update does not fit what you added".to_string()),
             // A whole new release of the system is named, not counted.
             (_, Some(_)) if pending.iter().any(|p| p.release.is_some()) => {
                 let release = pending.iter().find(|p| p.release.is_some()).map(|p| p.name.clone()).unwrap_or_default();
@@ -215,6 +227,9 @@ impl App {
             if !own_image {
                 first.push("Updating again has another try.".to_string());
             }
+        }
+        if let Some(held) = &held_back {
+            first.extend(crate::system_changes::held_back_words(held));
         }
         // Settings an update could not replace (Arch's .pacnew): named, with how to merge them.
         let pacnew = check.as_ref().map(|c| c.pacnew.clone()).unwrap_or_default();
@@ -328,7 +343,10 @@ impl App {
                 // (On Crumpet OS what waits is never the version that did not start, but
                 // one after it, which may be what puts that right.)
                 let own_image = app.system.managers.contains(&crumpet_fetch_install::os::Manager::CrumpetOs);
+                // (Nor one known not to fit what the person added: it would be fetched
+                // whole, each time, to fail the same way.)
                 let settled = check.repair.is_none()
+                    && crate::system_changes::held_back(&check).is_none()
                     && (check.restart_failed.is_none() || own_image)
                     && own.iter().all(|p| p.release.is_none())
                     && crumpet_fetch_install::os::preflight(app.host.as_ref(), &app.system, &own, false).is_ok();
@@ -668,6 +686,15 @@ impl App {
         });
         if let (None, Some(off)) = (wanted, off) {
             return self.switch_off_source(ui, &off);
+        }
+        // Or for updating without what holds the update back.
+        let held = self.system_check.lock().unwrap().as_ref().and_then(crate::system_changes::held_back);
+        if let (None, Some(held)) = (wanted, held) {
+            use crumpet_fetch_install::os::Change;
+            return match held.packages.is_empty() {
+                true => self.ask_change(ui, Change::UpdateTested),
+                false => self.ask_change(ui, Change::UpdateWithout(held.packages)),
+            };
         }
         let wanted = self.system_check.lock().unwrap().as_ref().and_then(|c| c.repair);
         let Some(repair) = wanted.filter(|_| !matches!(store.get_system_state(), 1 | 4)) else { return };

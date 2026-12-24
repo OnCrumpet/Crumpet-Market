@@ -236,6 +236,16 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "ウィッシュリストのゲームをお気に入りに追加"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "{n} 個のパッケージを追加"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "{n} 個のパッケージを追加"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "追加コンテンツ："
@@ -259,6 +269,14 @@ msgstr "追加コンテンツ"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "追加コンテンツ"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "追加済み"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "追加済み"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -532,6 +550,14 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "戻るでキーボードを閉じます"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "テスト済みのシステムに戻す"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "テスト済みのシステムに戻す"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "上に戻る"
@@ -724,6 +750,10 @@ msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "ダウンロードフォルダーを変更"
 
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "システムを変更"
+
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "バージョンを変更"
@@ -792,6 +822,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "確認中…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "選択"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "選択"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "バージョンを選択"
@@ -811,6 +849,18 @@ msgstr "入力が終わったら「完了」を選びます。戻るでキーボ
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "入力が終わったら「確定」を選んでください。戻るボタンでキャンセルします。"
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "パッケージ {} を選択"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "選択中"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "選択中"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1220,6 +1270,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Crumpet Market の選択"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS は全体をまとめてテストしています。それでも自分好みに変えられます。Arch Linux 自身のパッケージからプログラムを追加したり、すべてを Arch の最新版に切り替えたりできます。テスト済みのアップデートはその後も届き、追加したものは残ります。ほとんどのアプリは、Crumpet Market のそれぞれのページからインストールするほうがおすすめです。システムはそのまま変わりません。"
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "デスクトップ向け"
@@ -1559,6 +1613,10 @@ msgstr "このデバイス向け（{}）"
 msgctxt "TvShell"
 msgid "For this device ({})"
 msgstr "このデバイス向け（{}）"
+
+msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "ここでテストされる前でも、すべてを Arch Linux と同じ新しさにしたい方向けです。テスト済みのシステムにはいつでも戻せます。"
 
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
@@ -2461,6 +2519,18 @@ msgstr "共有が多い順"
 msgctxt "TvShell"
 msgid "Most shared"
 msgstr "共有が多い順"
+
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "切り替え"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "すべてを Arch の最新版に切り替える"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "すべてを Arch の最新版に切り替える"
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -3622,6 +3692,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} を削除"
 
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "{} をシステムから削除"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "{} をシステムから削除"
+
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
 msgstr "Internet Archive に報告"
@@ -3878,9 +3956,21 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "検索"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "検索"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "検索"
+
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux のパッケージを検索"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux のパッケージを検索"
 
 msgctxt "DesktopShell"
 msgid "Search again for {}"
@@ -3889,6 +3979,10 @@ msgstr "{} をもう一度検索"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "アプリを検索"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "パッケージを検索"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -4887,6 +4981,10 @@ msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "{} を一覧から外す"
 
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "追加したものを取り除き、すべてを一緒にテストされたバージョンに戻します。アプリやファイルはそのまま残ります。"
+
 msgctxt "DetailsBody"
 msgid "Technical details"
 msgstr "技術的な詳細"
@@ -5830,6 +5928,10 @@ msgstr "感想を書く"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "はい、18 歳以上です"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "あなたがシステムに追加したものです。"
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
