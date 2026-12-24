@@ -536,6 +536,8 @@ impl App {
                         app.load_elsewhere(ui);
                         // For an Arch package: what else it brings, and their size.
                         app.ask_what_pacman_brings(ui);
+                        // For one from Flathub: the same, of the parts it shares.
+                        app.ask_what_flatpak_brings(ui);
                         // And what is sold to add to it, or the game it adds to.
                         app.load_add_ons(ui);
                         // A torrent the chosen client already has: how far it has got.
@@ -1078,6 +1080,41 @@ impl App {
                     row.steps = ModelRc::new(VecModel::from(steps));
                 }
                 options.set_row_data(at, row);
+            },
+        );
+    }
+
+    /// A Flathub app's button says the size of all that comes down for it, and its
+    /// steps that some of it is shared: VLC says 55 MB, and a device without what it
+    /// runs on fetched some 950 MB. Asked of Flatpak once the page has loaded.
+    pub(crate) fn ask_what_flatpak_brings(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let id = store.get_app().id.to_string();
+        let Some(key) = id.strip_prefix("flathub:").map(str::to_string) else { return };
+        // (An app that is here has its parts here.)
+        let has_size = store.get_options().row_data(0).is_some_and(|row| !row.size.is_empty());
+        if store.get_app().installed || !has_size {
+            return;
+        }
+        let generation = self.details_generation.load(Ordering::SeqCst);
+        self.job(
+            move |app| crumpet_fetch_install::install::flatpak_brings(&app.dirs, &key),
+            move |app, ui, brought| {
+                let Some((_, bytes)) = brought else { return };
+                if app.details_generation.load(Ordering::SeqCst) != generation {
+                    return;
+                }
+                let options = ui.global::<Store>().get_options();
+                let Some(mut row) = options.row_data(0) else { return };
+                let own = row.size.to_string();
+                row.size = l(format!("about {}", crumpet_fetch::model::human_size(bytes)));
+                let mut steps: Vec<SharedString> = row.steps.iter().collect();
+                let line = format!(
+                    "The app itself is {own}. The rest is parts that other apps use too, and it comes down only once."
+                );
+                steps.insert(steps.len().min(1), l(line));
+                row.steps = ModelRc::new(VecModel::from(steps));
+                options.set_row_data(0, row);
             },
         );
     }

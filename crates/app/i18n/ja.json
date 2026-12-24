@@ -1201,7 +1201,6 @@
  "Xbox cloud gaming, and games streamed from your own Xbox.": "Xbox クラウドゲーミングと、自分の Xbox からのストリーミング。",
  "Yes, I am 18 or over": "はい、18 歳以上です",
  "Yet another yogurt. Pacman wrapper and AUR helper written in Go.": "Yet another yogurt。Go で書かれた pacman ラッパー兼 AUR ヘルパー。",
- "You are seeing apps for {}. Anything that cannot be installed on this device is hidden.": "{} 向けのアプリを表示しています。このデバイスにインストールできないものは表示されません。",
  "You are signed in. GitHub allows 5,000 requests an hour.": "サインインしています。GitHub は 1 時間に 5,000 回のリクエストを許可します。",
  "You have already reviewed this app there.": "このアプリのレビューは、そちらですでに投稿済みです。",
  "You may be asked for your password. Keep the TV on until this finishes.": "パスワードを求められることがあります。完了するまでテレビの電源を切らないでください。",
@@ -1368,8 +1367,6 @@
  "“{}” is not a package name.": "「{}」はパッケージ名ではありません。",
  "“{}” is not an app id.": "「{}」はアプリ ID ではありません。",
  "“{}” no longer lists “{}”.": "「{}」に「{}」はもうありません。",
- "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust.": "•  アプリは、パッケージマネージャー、ほかのストア、開発者自身のリリースページなど、さまざまな場所から届きます。Crumpet Market は審査を行わないため、信頼できるソフトウェアだけをインストールしてください。",
- "•  There is no account and no server of ours. Your library and settings stay in a file on this device.": "•  アカウントも、私たちのサーバーもありません。ライブラリと設定はこのデバイス上のファイルに保存されます。",
  "★  In favourites": "★  お気に入りに登録済み",
  "☆  Favourite": "☆  お気に入り",
  "Update available  ·  {}": "アップデートがあります  ·  {}",
@@ -2602,12 +2599,8 @@
  "{n} more source": [
   "ほか {n} 件の入手先"
  ],
- "TV READY": "テレビ対応",
- "TV WORKABLE": "テレビで使用可",
  "DESKTOP APP": "デスクトップ向け",
  "PHONE APP": "スマホ向け",
- "TV ready": "テレビ対応",
- "TV workable": "テレビで使用可",
  "Made for a desk": "デスクトップ向けに作られています",
  "Made for phones": "スマホ向けに作られています",
  "Needs a touch screen": "タッチ画面が必要です",
@@ -3444,5 +3437,14 @@
  "Downloading Proton": "Proton をダウンロード中",
  "Downloading its parts": "関連部品をダウンロード中",
  "Unpacking Proton…": "Proton を展開中…",
- "Unpacking its parts…": "関連部品を展開中…"
+ "Unpacking its parts…": "関連部品を展開中…",
+ "MADE FOR TVS": "テレビ対応",
+ "WORKS ON TVS": "テレビで使用可",
+ "Made for TVs": "テレビ対応",
+ "Works on TVs": "テレビで使用可",
+ "You only see apps that can be installed on this device.": "このデバイスにインストールできるアプリだけが表示されます。",
+ "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust.": "アプリはさまざまな場所から届き、Crumpet Market は審査を行いません。信頼できるものだけをインストールしてください。",
+ "You do not need an account. Your library and settings stay on this device.": "アカウントは必要ありません。ライブラリと設定はこのデバイスに保存されます。",
+ "about {}": "約 {}",
+ "The app itself is {}. The rest is parts that other apps use too, and it comes down only once.": "アプリ本体は {} です。残りはほかのアプリも使う部分で、ダウンロードは一度だけです。"
 }

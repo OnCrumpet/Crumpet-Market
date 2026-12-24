@@ -1201,7 +1201,6 @@
  "Xbox cloud gaming, and games streamed from your own Xbox.": "Xbox 클라우드 게임, 그리고 내 Xbox에서 스트리밍하는 게임.",
  "Yes, I am 18 or over": "예, 만 18세 이상입니다",
  "Yet another yogurt. Pacman wrapper and AUR helper written in Go.": "Yet another yogurt. Go로 작성된 Pacman 래퍼이자 AUR 도우미.",
- "You are seeing apps for {}. Anything that cannot be installed on this device is hidden.": "{}용 앱을 보고 있습니다. 이 기기에 설치할 수 없는 항목은 숨겨집니다.",
  "You are signed in. GitHub allows 5,000 requests an hour.": "로그인되어 있습니다. GitHub가 시간당 5,000회의 요청을 허용합니다.",
  "You have already reviewed this app there.": "그곳에 이미 이 앱의 리뷰를 남겼습니다.",
  "You may be asked for your password. Keep the TV on until this finishes.": "비밀번호를 물을 수 있습니다. 끝날 때까지 TV를 켜 두세요.",
@@ -1368,8 +1367,6 @@
  "“{}” is not a package name.": "“{}”은(는) 패키지 이름이 아닙니다.",
  "“{}” is not an app id.": "“{}”은(는) 앱 ID가 아닙니다.",
  "“{}” no longer lists “{}”.": "“{}”에 더 이상 “{}”이(가) 없습니다.",
- "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust.": "•  앱은 패키지 관리자, 다른 스토어, 개발자의 릴리스 페이지 등 여러 곳에서 제공됩니다. Crumpet Market는 앱을 검토하지 않으므로 믿을 수 있는 소프트웨어만 설치하세요.",
- "•  There is no account and no server of ours. Your library and settings stay in a file on this device.": "•  계정도 없고 저희 서버도 없습니다. 라이브러리와 설정은 이 기기의 파일에 보관됩니다.",
  "★  In favourites": "★  즐겨찾기에 있음",
  "☆  Favourite": "☆  즐겨찾기",
  "Update available  ·  {}": "업데이트 있음  ·  {}",
@@ -2602,12 +2599,8 @@
  "{n} more source": [
   "출처 {n}개 더"
  ],
- "TV READY": "TV 지원",
- "TV WORKABLE": "TV에서 사용 가능",
  "DESKTOP APP": "데스크톱 앱",
  "PHONE APP": "휴대폰 앱",
- "TV ready": "TV 지원",
- "TV workable": "TV에서 사용 가능",
  "Made for a desk": "데스크톱용으로 만들어짐",
  "Made for phones": "휴대폰용으로 만들어짐",
  "Needs a touch screen": "터치 화면이 필요함",
@@ -3444,5 +3437,14 @@
  "Downloading Proton": "Proton 다운로드 중",
  "Downloading its parts": "구성 요소 다운로드 중",
  "Unpacking Proton…": "Proton 압축 해제 중…",
- "Unpacking its parts…": "구성 요소 압축 해제 중…"
+ "Unpacking its parts…": "구성 요소 압축 해제 중…",
+ "MADE FOR TVS": "TV 지원",
+ "WORKS ON TVS": "TV에서 사용 가능",
+ "Made for TVs": "TV 지원",
+ "Works on TVs": "TV에서 사용 가능",
+ "You only see apps that can be installed on this device.": "이 기기에 설치할 수 있는 앱만 표시됩니다.",
+ "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust.": "앱은 여러 곳에서 제공되며 Crumpet Market는 앱을 검토하지 않습니다. 믿을 수 있는 앱만 설치하세요.",
+ "You do not need an account. Your library and settings stay on this device.": "계정이 필요 없습니다. 라이브러리와 설정은 이 기기에 보관됩니다.",
+ "about {}": "약 {}",
+ "The app itself is {}. The rest is parts that other apps use too, and it comes down only once.": "앱 자체는 {}입니다. 나머지는 다른 앱도 함께 쓰는 부분이며 한 번만 다운로드됩니다."
 }

@@ -129,8 +129,8 @@ impl App {
             return;
         }
         let fit = match card.fit {
-            1 => Some(("TV ready", tone::GOOD)),
-            2 => Some(("TV workable", tone::TV)),
+            1 => Some(("Made for TVs", tone::GOOD)),
+            2 => Some(("Works on TVs", tone::TV)),
             3 => Some(("Desktop app", tone::NOTE)),
             4 => Some(("Phone app", tone::NOTE)),
             5 => Some(("Not checked on TVs", tone::PLAIN)),

@@ -73,14 +73,14 @@ export component SourceChip inherits Rectangle {
     property <length> dot: root.font-size * 0.85;
     property <length> step: root.dot * 0.7;
     // The one place these words are. Made for a TV and usable on one (a remote or a
-    // gamepad works, though it was not made for them) are both "TV": the second
-    // has only the left half of its part filled. Not checked on TVs (5) is said on
+    // gamepad works, though it was not made for them) are both "TV": which of the two
+    // is said in words on the app's page and in the TV's preview. (The second had half
+    // of its part filled, which nothing explained.) Not checked on TVs (5) is said on
     // the app's page and in the TV's preview, not on every tile. Works on phones (6)
     // is "Mobile" on a tile, as made for one is; the page says whose word it is.
     // Works on handhelds (7) is "Handheld"; what Valve lists as unsupported on the Steam
     // Deck (8) says so on its page and in the preview.
     out property <string> fit-word: app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 || app.fit == 9 ? @tr("Mobile") : app.fit == 7 ? @tr("Handheld") : "";
-    property <bool> half: app.fit == 2;
     clip: root.fit-word != "";
     height: root.font-size * 1.85;
     border-radius: self.height / 2;
@@ -132,17 +132,12 @@ export component SourceChip inherits Rectangle {
             horizontal-stretch: 0;
             accessible-role: text;
             // On a game's picture, a ground of its own under its colour: the picture's
-            // lettering showed through it. (Half filled stays half filled: the other
-            // half is this ground alone.)
+            // lettering showed through it.
             background: root.on-picture ? #0b0d12 : transparent;
-            // (Half filled, the filled half is stronger than a whole one is: from
-            // across a room the two must not be taken for each other.)
             Rectangle {
-                x: 0;
-                width: root.half ? parent.width / 2 : parent.width;
-                background: Theme.source-hues[app.source-hue].with-alpha(root.half ? 0.8 : root.on-picture ? 0.6 : 0.45);
+                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.6 : 0.45);
             }
-            accessible-label: app.fit == 1 ? @tr("TV ready") : app.fit == 2 ? @tr("TV workable") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : @tr("Phone app");
+            accessible-label: app.fit == 1 ? @tr("Made for TVs") : app.fit == 2 ? @tr("Works on TVs") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : @tr("Phone app");
             HorizontalLayout {
                 padding-left: root.font-size * 0.55;
                 padding-right: root.font-size * 0.75;
@@ -1380,6 +1375,31 @@ export component ProtonBadge inherits Rectangle {
     words := Text { text: root.text; color: Theme.text; font-size: root.font-size; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
 }
 
+// The line of a card that says where the app is from, with what is worth knowing
+// first about it at its end.
+component CardSource inherits HorizontalLayout {
+    in property <AppCard> app;
+    in property <length> small;
+    in property <color> ring;
+    in property <bool> narrow;
+    spacing: 8px;
+    Rectangle {
+        horizontal-stretch: 1;
+        min-width: 0px;
+        height: chip.height;
+        // The chip as long as its words: the corner's pill gives way (see `room`).
+        chip := SourceChip {
+            x: 0;
+            width: min(self.preferred-width, parent.width);
+            app: root.app;
+            font-size: root.small;
+            ring: root.ring;
+            visible: root.app.source-hue > 0;
+        }
+    }
+    CornerPill { app: root.app; font-size: root.small; narrow: root.narrow; room: root.width - chip.preferred-width - 8px; }
+}
+
 export component CardFace inherits VerticalLayout {
     in property <AppCard> app;
     in property <color> ring: Theme.surface;
@@ -1395,24 +1415,9 @@ export component CardFace inherits VerticalLayout {
     in property <bool> active;
     padding: root.pad;
     spacing: root.gap;
-    top-line := HorizontalLayout {
-        spacing: 8px;
-        Rectangle {
-            horizontal-stretch: 1;
-            min-width: 0px;
-            height: chip.height;
-            // The chip as long as its words: the corner's pill gives way (see `room`).
-            chip := SourceChip {
-                x: 0;
-                width: min(self.preferred-width, parent.width);
-                app: root.app;
-                font-size: root.small;
-                ring: root.ring;
-                visible: root.app.source-hue > 0;
-            }
-        }
-        CornerPill { app: root.app; font-size: root.small; narrow: root.narrow; room: top-line.width - chip.preferred-width - 8px; }
-    }
+    // On a TV the app's name comes first, and where it is from under what it does: to
+    // whoever only wants an app, "GitHub" in colour above its name says nothing.
+    if !root.narrow : CardSource { app: root.app; small: root.small; ring: root.ring; }
     HorizontalLayout {
         spacing: root.gap + 2px;
         AppIcon {
@@ -1462,6 +1467,7 @@ export component CardFace inherits VerticalLayout {
             }
         }
     }
+    if root.narrow : CardSource { app: root.app; small: root.small; ring: root.ring; narrow: true; }
     HorizontalLayout {
         spacing: 8px;
         Popularity { app: root.app; font-size: root.small; horizontal-stretch: 1; min-width: 0px; }
@@ -1868,19 +1874,19 @@ export component Welcome inherits Rectangle {
         // on one line was wider than the screen and pushed the page out with it.
         Text { text: @tr("Welcome to Crumpet Market"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; wrap: word-wrap; }
         Text {
-            text: "•  " + @tr("You are seeing apps for {}. Anything that cannot be installed on this device is hidden.", Store.platform-title);
+            text: "•  " + @tr("You only see apps that can be installed on this device.");
             color: Theme.text;
             font-size: Theme.text-body;
             wrap: word-wrap;
         }
         Text {
-            text: @tr("•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust.");
+            text: "•  " + @tr("The apps come from many different places, and Crumpet Market does not review them. Only install what you trust.");
             color: Theme.text;
             font-size: Theme.text-body;
             wrap: word-wrap;
         }
         Text {
-            text: @tr("•  There is no account and no server of ours. Your library and settings stay in a file on this device.");
+            text: "•  " + @tr("You do not need an account. Your library and settings stay on this device.");
             color: Theme.text;
             font-size: Theme.text-body;
             wrap: word-wrap;

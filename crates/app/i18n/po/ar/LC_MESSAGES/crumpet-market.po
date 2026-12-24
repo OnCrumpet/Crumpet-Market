@@ -2441,12 +2441,24 @@ msgid "Lowest price"
 msgstr "الأقل سعرًا"
 
 msgctxt "DetailsBody"
+msgid "MADE FOR TVS"
+msgstr "جاهز للتلفاز"
+
+msgctxt "TvShell"
+msgid "MADE FOR TVS"
+msgstr "جاهز للتلفاز"
+
+msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "من صنع"
 
 msgctxt "TvShell"
 msgid "Made by"
 msgstr "من صنع"
+
+msgctxt "SourceChip"
+msgid "Made for TVs"
+msgstr "جاهز للتلفاز"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -4963,30 +4975,6 @@ msgid "TV"
 msgstr "التلفاز"
 
 msgctxt "DetailsBody"
-msgid "TV READY"
-msgstr "جاهز للتلفاز"
-
-msgctxt "TvShell"
-msgid "TV READY"
-msgstr "جاهز للتلفاز"
-
-msgctxt "DetailsBody"
-msgid "TV WORKABLE"
-msgstr "يعمل على التلفاز"
-
-msgctxt "TvShell"
-msgid "TV WORKABLE"
-msgstr "يعمل على التلفاز"
-
-msgctxt "SourceChip"
-msgid "TV ready"
-msgstr "جاهز للتلفاز"
-
-msgctxt "SourceChip"
-msgid "TV workable"
-msgstr "يعمل على التلفاز"
-
-msgctxt "DetailsBody"
 msgid "Take it out"
 msgstr "أخرجه من الانتظار"
 
@@ -5041,6 +5029,14 @@ msgstr "Internet Archive مكتبة غير ربحية، وCrumpet Market لا ي
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "تخطيط التلفاز نصه كبير ويُتحكَّم فيه بأسهم جهاز التحكم عن بُعد أو لوحة المفاتيح. للرجوع منه، افتح «هذا التلفاز» أعلى شاشته."
+
+msgctxt "TvShell"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "تأتي التطبيقات من أماكن كثيرة مختلفة، ولا يراجعها Crumpet Market. ثبّت فقط ما تثق به."
+
+msgctxt "Welcome"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "تأتي التطبيقات من أماكن كثيرة مختلفة، ولا يراجعها Crumpet Market. ثبّت فقط ما تثق به."
 
 msgctxt "SettingsCards"
 msgid "The code refreshes by itself."
@@ -5638,6 +5634,14 @@ msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "يعمل على الهواتف"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON TVS"
+msgstr "يعمل على التلفاز"
+
+msgctxt "TvShell"
+msgid "WORKS ON TVS"
+msgstr "يعمل على التلفاز"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "في انتظار تطبيق Steam…"
@@ -5923,6 +5927,10 @@ msgid "Works on"
 msgstr "يعمل على"
 
 msgctxt "SourceChip"
+msgid "Works on TVs"
+msgstr "يعمل على التلفاز"
+
+msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "يعمل على أجهزة الألعاب المحمولة"
 
@@ -5958,17 +5966,17 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "أنت أضفت هذا إلى النظام."
 
-msgctxt "TvShell"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "ترى تطبيقات {}. كل ما لا يمكن تثبيته على هذا الجهاز مخفي."
-
-msgctxt "Welcome"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "ترى تطبيقات {}. كل ما لا يمكن تثبيته على هذا الجهاز مخفي."
-
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "تم تسجيل دخولك. يسمح GitHub بـ 5,000 طلب في الساعة."
+
+msgctxt "TvShell"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "لا تحتاج إلى حساب. تبقى مكتبتك وإعداداتك على هذا الجهاز."
+
+msgctxt "Welcome"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "لا تحتاج إلى حساب. تبقى مكتبتك وإعداداتك على هذا الجهاز."
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -5989,6 +5997,14 @@ msgstr "قد تُطلب منك كلمة المرور. أبقِ الجهاز يع
 msgctxt "TvShell"
 msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "قد تُطلب منك كلمة المرور. أبقِ الجهاز يعمل حتى ينتهي هذا."
+
+msgctxt "TvShell"
+msgid "You only see apps that can be installed on this device."
+msgstr "لا ترى إلا التطبيقات التي يمكن تثبيتها على هذا الجهاز."
+
+msgctxt "Welcome"
+msgid "You only see apps that can be installed on this device."
+msgstr "لا ترى إلا التطبيقات التي يمكن تثبيتها على هذا الجهاز."
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -6397,22 +6413,6 @@ msgstr "{}. كل ما يظهر يعمل هنا."
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: اطّلع عليه كاملًا أدناه"
-
-msgctxt "TvShell"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  تأتي التطبيقات من أماكن كثيرة: مديري الحزم، ومتاجر أخرى، وصفحات الإصدارات الخاصة بالمطورين. لا يراجعها Crumpet Market، فثبّت فقط البرامج التي تثق بها."
-
-msgctxt "Welcome"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  تأتي التطبيقات من أماكن كثيرة: مديري الحزم، ومتاجر أخرى، وصفحات الإصدارات الخاصة بالمطورين. لا يراجعها Crumpet Market، فثبّت فقط البرامج التي تثق بها."
-
-msgctxt "TvShell"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  لا حساب ولا خادم تابع لنا. تبقى مكتبتك وإعداداتك في ملف على هذا الجهاز."
-
-msgctxt "Welcome"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  لا حساب ولا خادم تابع لنا. تبقى مكتبتك وإعداداتك في ملف على هذا الجهاز."
 
 msgctxt "TvShell"
 msgid "★  In favourites"

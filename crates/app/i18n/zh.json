@@ -1201,7 +1201,6 @@
  "Xbox cloud gaming, and games streamed from your own Xbox.": "Xbox 云游戏，以及从你自己的 Xbox 串流的游戏。",
  "Yes, I am 18 or over": "是，我已满 18 岁",
  "Yet another yogurt. Pacman wrapper and AUR helper written in Go.": "Yet another yogurt。用 Go 编写的 pacman 封装和 AUR 助手。",
- "You are seeing apps for {}. Anything that cannot be installed on this device is hidden.": "你看到的是适用于 {} 的应用。无法在此设备上安装的内容已隐藏。",
  "You are signed in. GitHub allows 5,000 requests an hour.": "你已登录。GitHub 每小时允许 5,000 次请求。",
  "You have already reviewed this app there.": "你已经在那里评价过这个应用了。",
  "You may be asked for your password. Keep the TV on until this finishes.": "可能会要求你输入密码。完成前请保持电视开启。",
@@ -1368,8 +1367,6 @@
  "“{}” is not a package name.": "“{}”不是软件包名称。",
  "“{}” is not an app id.": "“{}”不是应用 ID。",
  "“{}” no longer lists “{}”.": "“{}”中已不再列出“{}”。",
- "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust.": "•  应用来自许多地方：软件包管理器、其他商店和开发者自己的发布页面。Crumpet Market 不审核它们，所以请只安装你信任的软件。",
- "•  There is no account and no server of ours. Your library and settings stay in a file on this device.": "•  没有账户，也没有我们的服务器。你的应用库和设置保存在此设备的一个文件中。",
  "★  In favourites": "★  已收藏",
  "☆  Favourite": "☆  收藏",
  "Update available  ·  {}": "有可用更新  ·  {}",
@@ -2602,12 +2599,8 @@
  "{n} more source": [
   "另外 {n} 个来源"
  ],
- "TV READY": "适合电视",
- "TV WORKABLE": "电视可用",
  "DESKTOP APP": "桌面应用",
  "PHONE APP": "手机应用",
- "TV ready": "适合电视",
- "TV workable": "电视可用",
  "Made for a desk": "为桌面电脑制作",
  "Made for phones": "为手机制作",
  "Needs a touch screen": "需要用手机屏幕操作",
@@ -3444,5 +3437,14 @@
  "Downloading Proton": "正在下载 Proton",
  "Downloading its parts": "正在下载组件",
  "Unpacking Proton…": "正在解压 Proton…",
- "Unpacking its parts…": "正在解压组件…"
+ "Unpacking its parts…": "正在解压组件…",
+ "MADE FOR TVS": "适合电视",
+ "WORKS ON TVS": "电视可用",
+ "Made for TVs": "适合电视",
+ "Works on TVs": "电视可用",
+ "You only see apps that can be installed on this device.": "你只会看到可以安装在此设备上的应用。",
+ "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust.": "应用来自许多不同的地方，Crumpet Market 不审核它们。请只安装你信任的应用。",
+ "You do not need an account. Your library and settings stay on this device.": "你不需要账户。你的应用库和设置都保存在此设备上。",
+ "about {}": "约 {}",
+ "The app itself is {}. The rest is parts that other apps use too, and it comes down only once.": "应用本身为 {}。其余是其他应用也会用到的部分，只需下载一次。"
 }

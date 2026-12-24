@@ -2466,7 +2466,7 @@ export component DetailsBody inherits Rectangle {
                             border-width: 1px;
                             border-color: self.ink;
                             fit-words := Text {
-                                text: Store.app.fit == 1 ? @tr("TV READY") : Store.app.fit == 2 ? @tr("TV WORKABLE") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : Store.app.fit == 6 ? @tr("WORKS ON PHONES") : Store.app.fit == 7 ? @tr("WORKS ON HANDHELDS") : Store.app.fit == 8 ? @tr("UNSUPPORTED ON STEAM DECK") : @tr("PHONE APP");
+                                text: Store.app.fit == 1 ? @tr("MADE FOR TVS") : Store.app.fit == 2 ? @tr("WORKS ON TVS") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : Store.app.fit == 6 ? @tr("WORKS ON PHONES") : Store.app.fit == 7 ? @tr("WORKS ON HANDHELDS") : Store.app.fit == 8 ? @tr("UNSUPPORTED ON STEAM DECK") : @tr("PHONE APP");
                                 color: parent.ink;
                                 font-size: Theme.text-tiny;
                                 font-weight: 700;
