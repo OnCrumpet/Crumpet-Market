@@ -206,7 +206,9 @@ export component OptionCard inherits Rectangle {
                     text: mine && busy ? @tr("Cancel") : option.handover ? option.verb : recommended && Store.installed-version != "" && Store.installed-version != "installed" && Store.newer(Store.app.id, Store.app.version, Store.installed-version) ? @tr("Update") : recommended && Store.installed-version != "" && option.verb == @tr("Install") ? @tr("Reinstall") : option.verb;
                     primary: recommended && !(mine && busy);
                     enabled: !busy || mine;
-                    accessible-label: (mine && busy ? @tr("Cancel") : option.verb) + " " + option.label;
+                    // (Where another store installs it, the button and which store that is: "Its
+                    // page on Steam's website" is a line of its own, not this one's end.)
+                    accessible-label: option.handover ? option.verb + ", " + Store.app.source : (mine && busy ? @tr("Cancel") : option.verb) + " " + option.label;
                     clicked => {
                         if (mine && busy) {
                             Store.cancel-install();
@@ -247,7 +249,7 @@ export component OptionCard inherits Rectangle {
                 height: 18px;
                 width: steps-label.preferred-width;
                 accessible-role: button;
-                accessible-label: @tr("What happens when I install {}", option.label);
+                accessible-label: option.handover ? steps-label.text : @tr("What happens when I install {}", option.label);
                 accessible-expandable: true;
                 accessible-expanded: root.show-steps;
                 accessible-action-default => { root.show-steps = !root.show-steps; }
@@ -2284,7 +2286,7 @@ export component DetailsBody inherits Rectangle {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");
     }
     pure function second-label(kind: int) -> string {
-        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel") + " " + root.best.label : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume") + " " + root.best.label : kind == 8 ? @tr("Queued · take it out") + " " + root.best.label : kind == 1 ? @tr("Open") + " " + Store.app.name : root.second-text(kind);
+        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel") + " " + root.best.label : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 && root.action == @tr("Open its store page") ? @tr("Store page") + ", " + Store.app.source : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume") + " " + root.best.label : kind == 8 ? @tr("Queued · take it out") + " " + root.best.label : kind == 1 ? @tr("Open") + " " + Store.app.name : root.second-text(kind);
     }
     function second-press(kind: int) {
         if (kind == 1) {
