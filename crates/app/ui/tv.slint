@@ -1706,7 +1706,13 @@ export component TvShell inherits Rectangle {
         root.set-nav = false;
         root.kept-for = 0;
         root.kept-words = "";
-        // Sent there for one thing (Steam's account, what takes up room): on its row.
+        root.go-where-sent();
+    }
+    // Sent there for one thing (Steam's account, what takes up room): on its row. Also
+    // where Settings was the page already.
+    property <int> sent-at: Store.tv-settings-at;
+    changed sent-at => { if (root.on-settings) { root.go-where-sent(); } }
+    function go-where-sent() {
         if (root.on-settings && Store.tv-settings-at >= 0) {
             root.just-moved = true;
             root.armed = -1;
