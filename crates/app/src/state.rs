@@ -785,6 +785,7 @@ mod tests {
             discount: None,
             controls: Default::default(),
             beside: None,
+            project: None,
             adult: false,
             min_age: None,
             restricted: false,
