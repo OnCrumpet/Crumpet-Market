@@ -1431,7 +1431,6 @@
  "Hide the other sources": "Nascondi le altre fonti",
  "How safe is it?": "È sicuro?",
  "How safe is {}?": "{} è sicuro?",
- "Install from {} instead": "Installa invece da {}",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "L'AUR non è uno store. Contiene script di compilazione che gli utenti di Arch condividono tra loro, e nessuno li esamina prima che compaiano. Lo script viene eseguito su questo computer e installa con i diritti di amministratore. Installa solo ciò di cui ti fidi.",
  "This app is on a list you added yourself. Nobody but the list's keeper vouches for it, and it runs without a sandbox, so it can do whatever you can. Install only what you trust.": "Questa app è in un elenco che hai aggiunto tu. Nessuno, tranne chi gestisce l'elenco, ne risponde, e viene eseguita senza sandbox, quindi può fare tutto ciò che puoi fare tu. Installa solo ciò di cui ti fidi.",
  "Use this source": "Usa questa fonte",
@@ -1491,7 +1490,6 @@
  "Not sandboxed. Installing it needs administrator rights, and it can change the whole system.": "Senza sandbox. L'installazione richiede i diritti di amministratore e può modificare l'intero sistema.",
  "Not sandboxed. This snap has full access to your system.": "Senza sandbox. Questo snap ha accesso completo al tuo sistema.",
  "Not signed in": "Accesso non effettuato",
- "Open its page on {}": "Apri la sua pagina su {}",
  "Sandboxed by Android. It can only access what you allow.": "In sandbox, grazie ad Android. Può accedere solo a ciò che consenti tu.",
  "Sandboxed. This snap is confined to the access it declares.": "In sandbox. Questo snap è limitato agli accessi che dichiara.",
  "Crumpet Market fetches the build script, which another user wrote, from the AUR": "Crumpet Market scarica dall'AUR lo script di compilazione, scritto da un altro utente",
@@ -3649,5 +3647,11 @@
  "{n} update was left half-installed.": [
   "{n} aggiornamento è rimasto installato a metà.",
   "{n} aggiornamenti sono rimasti installati a metà."
- ]
+ ],
+ "Caution": "Attenzione",
+ "Good": "Bene",
+ "Problem": "Problema",
+ "{0} of {1} digits": "{0} cifre su {1}",
+ "Opens a web page": "Apre una pagina web",
+ "Back to the top: {}": "Torna in cima: {}"
 }

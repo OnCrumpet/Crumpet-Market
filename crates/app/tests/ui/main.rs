@@ -35,6 +35,7 @@ mod outside;
 mod reviews;
 mod search;
 mod settings;
+mod spoken;
 mod tv;
 mod tv_remote;
 mod updates;
@@ -391,12 +392,18 @@ impl Session {
     /// The name of the control the keyboard is on: the nearest thing with a name for
     /// a screen reader around the item that has the focus.
     fn focused(&self) -> Option<String> {
+        use i_slint_core::accessibility::{accessible_descendents, accessible_focus_delegate_position};
         use i_slint_core::item_tree::ParentItemTraversalMode;
         use slint::private_unstable_api::re_exports::{AccessibleRole, AccessibleStringProperty, WindowInner};
         let mut item = WindowInner::from_pub(self.ui.window()).focus_item.borrow().upgrade();
         while let Some(here) = item {
             if here.accessible_role() != AccessibleRole::None {
-                return here.accessible_string_property(AccessibleStringProperty::Label).map(|l| l.to_string());
+                // Where the remote's highlight moves and the focus does not, the thing
+                // the highlight is on is told instead, as Slint tells it.
+                let told = accessible_focus_delegate_position(&here)
+                    .and_then(|at| accessible_descendents(&here).nth(at))
+                    .unwrap_or(here);
+                return told.accessible_string_property(AccessibleStringProperty::Label).map(|l| l.to_string());
             }
             item = here.parent_item(ParentItemTraversalMode::FindAllParents);
         }
@@ -405,7 +412,7 @@ impl Session {
 
     /// Down along the TV's settings to the row with this name, as a person would: the
     /// rows' order is the layout's, not the test's. The row the remote is on is the one
-    /// a screen reader is told is selected. Only what is in view can be found, so the
+    /// a screen reader is told of. Only what is in view can be found, so the
     /// list is given time to scroll to the row after each press.
     fn tv_down_to(&self, name: &str) {
         self.tv_move_to(name, Key::DownArrow);
@@ -429,7 +436,7 @@ impl Session {
 
     /// Is the remote on the TV setting with this name?
     fn tv_on(&self, name: &str) -> bool {
-        ElementHandle::find_by_accessible_label(&self.ui, name).any(|row| row.accessible_item_selected() == Some(true))
+        self.focused().as_deref() == Some(name)
     }
 
     fn press(&self, key: impl Into<SharedString>) {

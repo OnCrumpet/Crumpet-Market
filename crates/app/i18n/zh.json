@@ -1420,7 +1420,6 @@
  "Hide the other sources": "隐藏其他来源",
  "How safe is it?": "它安全吗？",
  "How safe is {}?": "{} 安全吗？",
- "Install from {} instead": "改为从 {} 安装",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "AUR 不是商店。它存放的是 Arch 用户彼此分享的构建脚本，在发布之前没有人审核。脚本在这台电脑上运行，并以管理员权限安装。只安装你信任的东西。",
  "This app is on a list you added yourself. Nobody but the list's keeper vouches for it, and it runs without a sandbox, so it can do whatever you can. Install only what you trust.": "此应用在你自己添加的列表中。除了列表的维护者，没有人为它担保，而且它不在沙盒中运行，因此你能做的事它都能做。只安装你信任的东西。",
  "Use this source": "使用此来源",
@@ -1480,7 +1479,6 @@
  "Not sandboxed. Installing it needs administrator rights, and it can change the whole system.": "没有沙盒。安装需要管理员权限，并且可以更改整个系统。",
  "Not sandboxed. This snap has full access to your system.": "没有沙盒。此 snap 可以完全访问你的系统。",
  "Not signed in": "未登录",
- "Open its page on {}": "打开它在 {} 上的页面",
  "Sandboxed by Android. It can only access what you allow.": "由 Android 置于沙盒中。它只能访问你允许的内容。",
  "Sandboxed. This snap is confined to the access it declares.": "在沙盒中运行。此 snap 仅限于它声明的访问权限。",
  "Crumpet Market fetches the build script, which another user wrote, from the AUR": "Crumpet Market 从 AUR 获取由其他用户编写的构建脚本",
@@ -3581,5 +3579,11 @@
  ],
  "{n} update was left half-installed.": [
   "{n} 个更新只安装了一半。"
- ]
+ ],
+ "Caution": "注意",
+ "Good": "良好",
+ "Problem": "问题",
+ "{0} of {1} digits": "已输入 {0} 位，共 {1} 位",
+ "Opens a web page": "打开网页",
+ "Back to the top: {}": "回到顶部：{}"
 }

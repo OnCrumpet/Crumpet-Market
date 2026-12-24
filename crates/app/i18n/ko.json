@@ -1420,7 +1420,6 @@
  "Hide the other sources": "다른 출처 숨기기",
  "How safe is it?": "얼마나 안전한가요?",
  "How safe is {}?": "{}은(는) 얼마나 안전한가요?",
- "Install from {} instead": "대신 {}에서 설치",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "AUR은 스토어가 아닙니다. Arch 사용자들이 서로 공유하는 빌드 스크립트를 모아 둔 곳이며, 올라오기 전에 아무도 검토하지 않습니다. 스크립트는 이 컴퓨터에서 실행되고 관리자 권한으로 설치합니다. 신뢰하는 것만 설치하세요.",
  "This app is on a list you added yourself. Nobody but the list's keeper vouches for it, and it runs without a sandbox, so it can do whatever you can. Install only what you trust.": "이 앱은 사용자가 직접 추가한 목록에 있습니다. 목록 관리자 외에는 아무도 보증하지 않으며 샌드박스 없이 실행되므로, 사용자가 할 수 있는 일은 무엇이든 할 수 있습니다. 신뢰하는 것만 설치하세요.",
  "Use this source": "이 출처 사용",
@@ -1480,7 +1479,6 @@
  "Not sandboxed. Installing it needs administrator rights, and it can change the whole system.": "샌드박스 없음. 설치에는 관리자 권한이 필요하며 시스템 전체를 변경할 수 있습니다.",
  "Not sandboxed. This snap has full access to your system.": "샌드박스 없음. 이 스냅은 시스템에 대한 전체 접근 권한을 가집니다.",
  "Not signed in": "로그인 안 됨",
- "Open its page on {}": "{}에서 페이지 열기",
  "Sandboxed by Android. It can only access what you allow.": "Android가 샌드박스에서 실행합니다. 사용자가 허용한 것에만 접근할 수 있습니다.",
  "Sandboxed. This snap is confined to the access it declares.": "샌드박스에서 실행. 이 스냅은 선언한 접근 범위로 제한됩니다.",
  "Crumpet Market fetches the build script, which another user wrote, from the AUR": "다른 사용자가 작성한 빌드 스크립트를 Crumpet Market가 AUR에서 가져옵니다",
@@ -3581,5 +3579,11 @@
  ],
  "{n} update was left half-installed.": [
   "업데이트 {n}개가 절반만 설치되었습니다."
- ]
+ ],
+ "Caution": "주의",
+ "Good": "좋음",
+ "Problem": "문제",
+ "{0} of {1} digits": "{1}자리 중 {0}자리",
+ "Opens a web page": "웹 페이지를 엽니다",
+ "Back to the top: {}": "맨 위로: {}"
 }

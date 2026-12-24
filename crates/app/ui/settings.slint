@@ -20,6 +20,8 @@ component FamilyRow inherits Rectangle {
     border-color: fs.has-focus ? Theme.focus : Theme.stroke;
     accessible-role: button;
     accessible-label: choice.name + (choice.official ? "" : @tr(", unofficial"));
+    accessible-description: choice.note;
+    accessible-action-default => { root.clicked(); }
     fs := FocusScope {
         focus-on-click: false;
         key-pressed(event) => {
@@ -88,7 +90,9 @@ component SourceRow inherits VerticalLayout {
                 text: root.open ? @tr("Hide") : @tr("How safe is it?");
                 primary: false;
                 font-size: Theme.text-small;
-                accessible-label: @tr("How safe is {}?", source.label);
+                accessible-label: (root.open ? self.text + ". " : "") + @tr("How safe is {}?", source.label);
+                accessible-expandable: true;
+                accessible-expanded: root.open;
                 clicked => { root.open = !root.open; }
             }
         }
@@ -218,6 +222,8 @@ export component SettingsCards inherits Rectangle {
                 }
                 // Four in a row, or two rows of two where four do not fit (a narrow phone).
                 if !compact || root.width >= 400px : HorizontalLayout {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Layout");
                     spacing: 8px;
                     alignment: start;
                     ChoiceChip { text: @tr("Automatic"); selected: Store.interface-mode == 0; clicked => { Store.set-interface(0); } }
@@ -228,12 +234,16 @@ export component SettingsCards inherits Rectangle {
                 if compact && root.width < 400px : VerticalLayout {
                     spacing: 8px;
                     HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Layout");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Automatic"); selected: Store.interface-mode == 0; clicked => { Store.set-interface(0); } }
                         ChoiceChip { text: @tr("Desktop"); selected: Store.interface-mode == 1; clicked => { Store.set-interface(1); } }
                     }
                     HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Layout");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Phone"); selected: Store.interface-mode == 3; clicked => { Store.set-interface(3); } }
@@ -274,6 +284,8 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 0 : SettingsCard {
                 title: @tr("Appearance");
                 HorizontalLayout {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Appearance");
                     spacing: 8px;
                     alignment: start;
                     ChoiceChip { text: @tr("Match system"); selected: Store.theme-mode == 0; clicked => { Store.set-theme(0); } }
@@ -365,6 +377,8 @@ export component SettingsCards inherits Rectangle {
                 // side are wider than a phone, and a row that cannot shrink pushed every
                 // card of the section past the screen's edge.
                 ChipRow {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Preferred kind of app");
                     height: 32px;
                     under: Theme.surface;
                     ChoiceChip { text: @tr("Automatic"); selected: Store.prefer-kind == 0; clicked => { Store.set-prefer-kind(0); } }
@@ -446,7 +460,7 @@ export component SettingsCards inherits Rectangle {
                     alignment: start;
                     Button {
                         text: @tr("More repositories ({})", Store.repositories-folded);
-                        accessible-label: @tr("List every repository");
+                        accessible-label: self.text + ". " + @tr("List every repository");
                         clicked => { Store.unfold-repositories(); }
                     }
                 }
@@ -570,6 +584,7 @@ export component SettingsCards inherits Rectangle {
                     }
                     if Store.qbittorrent-status != "" : Text {
                         text: Store.qbittorrent-status;
+                        accessible-live-region: AccessibleLiveness.polite;
                         color: Theme.text-dim;
                         font-size: Theme.text-body;
                         wrap: word-wrap;
@@ -678,6 +693,7 @@ export component SettingsCards inherits Rectangle {
                 }
                 if Store.indexers-status != "" : Text {
                     text: Store.indexers-status;
+                    accessible-live-region: AccessibleLiveness.polite;
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
@@ -1197,23 +1213,23 @@ export component SettingsCards inherits Rectangle {
                         spacing: 8px;
                         alignment: start;
                         Text { text: @tr("Proton version"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
-                        ChoiceChip { text: @tr("Same as the others"); selected: app.proton == 0; clicked => { Store.set-windows-app(app.id, 0, app.overlay); } }
-                        ChoiceChip { text: @tr("Standard"); selected: app.proton == 1; clicked => { Store.set-windows-app(app.id, 1, app.overlay); } }
-                        ChoiceChip { text: @tr("GE-Proton"); selected: app.proton == 2; clicked => { Store.set-windows-app(app.id, 2, app.overlay); } }
+                        ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 0; clicked => { Store.set-windows-app(app.id, 0, app.overlay); } }
+                        ChoiceChip { text: @tr("Standard"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 1; clicked => { Store.set-windows-app(app.id, 1, app.overlay); } }
+                        ChoiceChip { text: @tr("GE-Proton"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 2; clicked => { Store.set-windows-app(app.id, 2, app.overlay); } }
                     }
                     HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
                         Text { text: @tr("Performance figures"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
-                        ChoiceChip { text: @tr("Same as the others"); selected: app.overlay == 0; clicked => { Store.set-windows-app(app.id, app.proton, 0); } }
-                        ChoiceChip { text: @tr("On"); selected: app.overlay == 1; clicked => { Store.set-windows-app(app.id, app.proton, 1); } }
-                        ChoiceChip { text: @tr("Off"); selected: app.overlay == 2; clicked => { Store.set-windows-app(app.id, app.proton, 2); } }
+                        ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 0; clicked => { Store.set-windows-app(app.id, app.proton, 0); } }
+                        ChoiceChip { text: @tr("On"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 1; clicked => { Store.set-windows-app(app.id, app.proton, 1); } }
+                        ChoiceChip { text: @tr("Off"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 2; clicked => { Store.set-windows-app(app.id, app.proton, 2); } }
                     }
                     HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
-                        Button { text: @tr("Windows settings"); clicked => { Store.open-windows-tool(app.id); } }
-                        Button { text: @tr("Open its folder"); clicked => { Store.open-windows-folder(app.id); } }
+                        Button { text: @tr("Windows settings"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-tool(app.id); } }
+                        Button { text: @tr("Open its folder"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-folder(app.id); } }
                     }
                 }
             }
@@ -1243,6 +1259,8 @@ export component SettingsCards inherits Rectangle {
                     }
                     // Four in a row, or two rows of two where four do not fit (a narrow phone).
                     if !compact || root.width >= 400px : HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("For ages");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Any age"); selected: Store.family-age == 0; clicked => { Store.set-family-age(0); } }
@@ -1251,12 +1269,16 @@ export component SettingsCards inherits Rectangle {
                         ChoiceChip { text: @tr("Up to {}", 16); selected: Store.family-age == 16; clicked => { Store.set-family-age(16); } }
                     }
                     if compact && root.width < 400px : HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("For ages");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Any age"); selected: Store.family-age == 0; clicked => { Store.set-family-age(0); } }
                         ChoiceChip { text: @tr("Up to {}", 7); selected: Store.family-age == 7; clicked => { Store.set-family-age(7); } }
                     }
                     if compact && root.width < 400px : HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("For ages");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Up to {}", 12); selected: Store.family-age == 12; clicked => { Store.set-family-age(12); } }
@@ -1324,6 +1346,8 @@ export component SettingsCards inherits Rectangle {
                     spacing: 6px;
                     Text { text: @tr("Look for updates while Crumpet Market stays open"); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
                     ChipRow {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Look for updates while Crumpet Market stays open");
                         height: 36px;
                         under: Theme.surface;
                         ChoiceChip { text: @tr("Only when it opens"); selected: Store.check-every == 0; clicked => { Store.set-check-every(0); } }
@@ -1360,7 +1384,7 @@ export component SettingsCards inherits Rectangle {
                             wrap: word-wrap;
                         }
                     }
-                    VerticalLayout { alignment: center; Button { text: @tr("Go back"); clicked => { Store.system-roll-back(); } } }
+                    VerticalLayout { alignment: center; Button { text: @tr("Go back"); accessible-label: @tr("Go back to the previous system"); clicked => { Store.system-roll-back(); } } }
                 }
                 if Store.can-find-apps : HorizontalLayout {
                     spacing: 12px;

@@ -66,6 +66,7 @@ export component AppIcon inherits Rectangle {
     background: has-picture && !little ? Theme.surface-2 : @linear-gradient(135deg, tint.brighter(25%) 0%, tint.darker(35%) 100%);
     if !has-picture : Text {
         text: initials;
+        accessible-role: none;
         color: white;
         font-size: size * 0.4;
         font-weight: 700;
@@ -74,6 +75,7 @@ export component AppIcon inherits Rectangle {
     }
     if has-picture && !little : Image {
         source: icon;
+        accessible-role: none;
         width: 100%;
         height: 100%;
         // (Not a square: a game's wide art in a small square is shown whole in it.)
@@ -89,6 +91,7 @@ export component AppIcon inherits Rectangle {
         background: #ffffff14;
         Image {
             source: icon;
+            accessible-role: none;
             width: min(icon.width * 1px, root.width * 0.8);
             height: self.width;
             x: (parent.width - self.width) / 2;

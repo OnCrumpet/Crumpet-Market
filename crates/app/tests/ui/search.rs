@@ -902,7 +902,7 @@ fn an_upload_to_the_internet_archive_says_who_hosts_it_and_where_to_report_it() 
             let said = s.labelled(UPLOADS_LINE).iter().filter_map(|e| e.accessible_description()).collect::<Vec<_>>();
             assert!(said.iter().any(|said| said == UPLOADS_MORE), "{preset}: {said:?}");
             s.press(Key::DownArrow);
-            assert!(s.tv_on("Report to the Internet Archive  ↗"), "{preset}");
+            assert!(s.tv_on("Report to the Internet Archive"), "{preset}");
             s.press(Key::Return);
         } else {
             assert!(!s.has(UPLOADS_MORE), "{preset}: the why is behind More info");

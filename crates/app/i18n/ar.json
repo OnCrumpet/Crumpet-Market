@@ -1475,7 +1475,6 @@
  "Hide the other sources": "إخفاء المصادر الأخرى",
  "How safe is it?": "ما مدى أمانه؟",
  "How safe is {}?": "ما مدى أمان {}؟",
- "Install from {} instead": "ثبّت من {} بدلًا من ذلك",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "AUR ليس متجرًا. إنه يضم سكربتات بناء يتشاركها مستخدمو Arch فيما بينهم، ولا أحد يراجعها قبل ظهورها. يعمل السكربت على هذا الحاسوب ويثبّت بصلاحيات المدير. ثبّت فقط ما تثق به.",
  "This app is on a list you added yourself. Nobody but the list's keeper vouches for it, and it runs without a sandbox, so it can do whatever you can. Install only what you trust.": "هذا التطبيق في قائمة أضفتها أنت. لا يضمنه أحد سوى من يدير القائمة، وهو يعمل بلا صندوق عزل، فيستطيع فعل كل ما تستطيع أنت فعله. ثبّت فقط ما تثق به.",
  "Use this source": "استخدم هذا المصدر",
@@ -1535,7 +1534,6 @@
  "Not sandboxed. Installing it needs administrator rights, and it can change the whole system.": "بلا صندوق عزل. التثبيت يحتاج إلى صلاحيات المدير ويستطيع تغيير النظام كله.",
  "Not sandboxed. This snap has full access to your system.": "بلا صندوق عزل. لهذا الـ snap وصول كامل إلى نظامك.",
  "Not signed in": "غير مسجَّل الدخول",
- "Open its page on {}": "افتح صفحته على {}",
  "Sandboxed by Android. It can only access what you allow.": "معزول داخل صندوق عزل من Android. لا يستطيع الوصول إلا إلى ما تسمح به أنت.",
  "Sandboxed. This snap is confined to the access it declares.": "داخل صندوق عزل. هذا الـ snap مقيَّد بالوصول الذي يعلنه.",
  "Crumpet Market fetches the build script, which another user wrote, from the AUR": "يجلب Crumpet Market من AUR سكربت البناء الذي كتبه مستخدم آخر",
@@ -3921,5 +3919,11 @@
   "ثُبّتت {n} تحديثات تثبيتًا ناقصًا.",
   "ثُبّت {n} تحديثًا تثبيتًا ناقصًا.",
   "ثُبّت {n} تحديث تثبيتًا ناقصًا."
- ]
+ ],
+ "Caution": "تنبيه",
+ "Good": "جيد",
+ "Problem": "مشكلة",
+ "{0} of {1} digits": "الأرقام المدخلة: {0} من {1}",
+ "Opens a web page": "يفتح صفحة ويب",
+ "Back to the top: {}": "العودة إلى الأعلى: {}"
 }

@@ -1431,7 +1431,6 @@
  "Hide the other sources": "Ocultar las otras fuentes",
  "How safe is it?": "¿Es seguro?",
  "How safe is {}?": "¿Es seguro {}?",
- "Install from {} instead": "Instalar mejor desde {}",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "El AUR no es una tienda. Contiene scripts de compilación que los usuarios de Arch comparten entre sí, y nadie los revisa antes de que aparezcan. El script se ejecuta en este ordenador e instala con permisos de administrador. Instala solo aquello en lo que confíes.",
  "This app is on a list you added yourself. Nobody but the list's keeper vouches for it, and it runs without a sandbox, so it can do whatever you can. Install only what you trust.": "Esta aplicación está en una lista que añadiste tú. Nadie más que quien mantiene la lista responde por ella, y se ejecuta sin entorno aislado, así que puede hacer todo lo que puedes hacer tú. Instala solo aquello en lo que confíes.",
  "Use this source": "Usar esta fuente",
@@ -1491,7 +1490,6 @@
  "Not sandboxed. Installing it needs administrator rights, and it can change the whole system.": "Sin entorno aislado. Instalarla necesita permisos de administrador y puede cambiar todo el sistema.",
  "Not sandboxed. This snap has full access to your system.": "Sin entorno aislado. Este snap tiene acceso completo a tu sistema.",
  "Not signed in": "Sin iniciar sesión",
- "Open its page on {}": "Abrir su página en {}",
  "Sandboxed by Android. It can only access what you allow.": "Aislada por Android. Solo puede acceder a lo que tú permitas.",
  "Sandboxed. This snap is confined to the access it declares.": "En un entorno aislado. Este snap está limitado a los accesos que declara.",
  "Crumpet Market fetches the build script, which another user wrote, from the AUR": "Crumpet Market obtiene del AUR el script de compilación, escrito por otro usuario",
@@ -3649,5 +3647,11 @@
  "{n} update was left half-installed.": [
   "{n} actualización quedó a medio instalar.",
   "{n} actualizaciones quedaron a medio instalar."
- ]
+ ],
+ "Caution": "Precaución",
+ "Good": "Bien",
+ "Problem": "Problema",
+ "{0} of {1} digits": "{0} de {1} cifras",
+ "Opens a web page": "Abre una página web",
+ "Back to the top: {}": "Volver arriba: {}"
 }

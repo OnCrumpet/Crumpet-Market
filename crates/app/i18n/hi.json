@@ -1431,7 +1431,6 @@
  "Hide the other sources": "अन्य स्रोत छिपाएँ",
  "How safe is it?": "यह कितना सुरक्षित है?",
  "How safe is {}?": "{} कितना सुरक्षित है?",
- "Install from {} instead": "इसके बजाय {} से इंस्टॉल करें",
  "The AUR is not a store. It holds build scripts that Arch users share with each other, and nobody reviews them before they appear. The script runs on this computer and installs with administrator rights. Install only what you trust.": "AUR कोई स्टोर नहीं है। इसमें बिल्ड स्क्रिप्ट होती हैं जो Arch के उपयोगकर्ता आपस में साझा करते हैं, और उनके आने से पहले कोई उनकी समीक्षा नहीं करता। स्क्रिप्ट इसी कंप्यूटर पर चलती है और व्यवस्थापक अधिकारों से इंस्टॉल करती है। केवल वही इंस्टॉल करें जिस पर आपको भरोसा हो।",
  "This app is on a list you added yourself. Nobody but the list's keeper vouches for it, and it runs without a sandbox, so it can do whatever you can. Install only what you trust.": "यह ऐप उस सूची में है जिसे आपने ख़ुद जोड़ा है। सूची रखने वाले के अलावा कोई इसकी ज़िम्मेदारी नहीं लेता, और यह बिना सैंडबॉक्स के चलता है, इसलिए यह वह सब कर सकता है जो आप कर सकते हैं। केवल वही इंस्टॉल करें जिस पर आपको भरोसा हो।",
  "Use this source": "यह स्रोत इस्तेमाल करें",
@@ -1491,7 +1490,6 @@
  "Not sandboxed. Installing it needs administrator rights, and it can change the whole system.": "सैंडबॉक्स नहीं। इंस्टॉल करने के लिए व्यवस्थापक अधिकार चाहिए, और यह पूरे सिस्टम को बदल सकता है।",
  "Not sandboxed. This snap has full access to your system.": "सैंडबॉक्स नहीं। इस स्नैप को आपके सिस्टम तक पूरी पहुँच है।",
  "Not signed in": "साइन इन नहीं है",
- "Open its page on {}": "{} पर इसका पेज खोलें",
  "Sandboxed by Android. It can only access what you allow.": "Android द्वारा सैंडबॉक्स में। यह केवल उसी तक पहुँच सकता है जिसकी आप अनुमति दें।",
  "Sandboxed. This snap is confined to the access it declares.": "सैंडबॉक्स में। यह स्नैप उसी पहुँच तक सीमित है जिसकी यह घोषणा करता है।",
  "Crumpet Market fetches the build script, which another user wrote, from the AUR": "Crumpet Market AUR से बिल्ड स्क्रिप्ट लाता है, जिसे किसी अन्य उपयोगकर्ता ने लिखा है",
@@ -3649,5 +3647,11 @@
  "{n} update was left half-installed.": [
   "{n} अपडेट आधा ही इंस्टॉल हुआ।",
   "{n} अपडेट आधे ही इंस्टॉल हुए।"
- ]
+ ],
+ "Caution": "सावधानी",
+ "Good": "अच्छा",
+ "Problem": "समस्या",
+ "{0} of {1} digits": "{1} में से {0} अंक",
+ "Opens a web page": "एक वेब पेज खुलता है",
+ "Back to the top: {}": "ऊपर वापस जाएँ: {}"
 }
