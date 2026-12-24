@@ -86,7 +86,7 @@ fn a_failed_system_update_opens_its_log_and_keeps_all_of_it_in_a_file() {
         assert!(written.trim_end().lines().last().unwrap().starts_with("[stopped]"), "{written}");
         // Closed, and shown again from the Library.
         if shell == Shell::Tv {
-            assert!(s.has("Update log") || s.has("Updating the system"), "the whole screen");
+            assert!(s.has("The update stopped"), "the whole screen");
             s.press(Key::Escape);
             assert!(!s.store().get_system_log_open(), "Back closes it");
             s.store().set_page(2);

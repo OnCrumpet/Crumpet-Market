@@ -29,10 +29,6 @@ msgid "1 star"
 msgstr "1 звезда"
 
 msgctxt "TvShell"
-msgid "1 star"
-msgstr "1 звезда"
-
-msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
 msgstr "PIN-код защищает эти настройки, контент для взрослых и новые источники"
 
@@ -532,6 +528,10 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "«Назад» убирает клавиатуру"
 
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "Наверх: {}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "Наверх"
@@ -692,9 +692,17 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "Отменить обновление {}"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "Категории"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "Категории"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "Осторожно"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -1272,6 +1280,10 @@ msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "Рабочий стол"
 
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "Приложение для ПК"
+
 msgctxt "SourceChip"
 msgid "Desktop app"
 msgstr "Приложение для ПК"
@@ -1472,6 +1484,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "Избранное"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "Избранное"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "Избранное"
@@ -1632,6 +1648,10 @@ msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "Из {0}: {1}. Открыть там"
 
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "Из {}"
+
 msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "Из {}"
@@ -1727,6 +1747,10 @@ msgstr "Вернуться к предыдущей системе"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "Вернуться к предыдущей системе"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "Хорошо"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1927,10 +1951,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "Установить из скачанного"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "Установить из {}"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "Журнал установки"
@@ -1944,6 +1964,10 @@ msgid "Install them all"
 msgstr "Установить все"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "Установлено"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -2170,6 +2194,10 @@ msgstr "Какой тип приложения предлагать первым
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "Тип файла"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "Жанры игр"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2894,10 +2922,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "Открыть его папку"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "Открыть его страницу на {}"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "Открыть страницу в магазине"
@@ -2985,6 +3009,14 @@ msgstr "Видеокодек OpenH264 предоставлен Cisco Systems, In
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "Видеокодек OpenH264 предоставлен Cisco Systems, Inc."
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "Открывает веб-страницу"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "Открывает веб-страницу"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3170,6 +3202,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "Телефон"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "Приложение для телефона"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "Приложение для телефона"
@@ -3334,6 +3370,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "Конфиденциальность"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "Проблема"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "Страница проекта"
@@ -3439,6 +3479,10 @@ msgid "Read more"
 msgstr "Читать далее"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Читать далее"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "Читать далее"
 
@@ -3890,6 +3934,10 @@ msgctxt "DesktopShell"
 msgid "Search again for {}"
 msgstr "Искать снова: {}"
 
+msgctxt "MobileShell"
+msgid "Search again for {}"
+msgstr "Искать снова: {}"
+
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "Поиск приложений"
@@ -3915,6 +3963,10 @@ msgid "Search for the other listing"
 msgstr "Найти другую запись"
 
 msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "Искать «{}»"
+
+msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "Искать «{}»"
 
@@ -4685,6 +4737,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "Источники"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "Источники"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "Источники"
@@ -4837,7 +4893,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "Системные пакеты"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "Ожидают обновления системы"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "Ожидают обновления системы"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "Ожидают обновления системы"
 
@@ -4865,9 +4929,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "РАБОТАЕТ НА ТВ"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "Готово для ТВ"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "Готово для ТВ"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "Работает на ТВ"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -5317,6 +5389,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "Обновлять приложения автоматически"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "Есть обновление"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "Есть обновление"
@@ -5401,6 +5477,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "Обновляется само"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "Обновление системы"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "Обновление системы"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "Обновление…"
@@ -5452,6 +5536,10 @@ msgstr "Используют"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "Тратит по одному запросу на каждое приложение в библиотеке. Выключите, если лимит GitHub на исходе; проверить можно и со страницы «Библиотека»."
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "Обычная цена: {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5805,9 +5893,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "Работает на"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "Работает на портативных консолях"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "Работает на портативных консолях"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "Работает на телефонах"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -6053,6 +6149,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "раньше {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "раньше {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "раньше {}"
@@ -6072,6 +6172,10 @@ msgstr "{0} из {1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} из {1}"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "Введено цифр: {0} из {1}"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6151,7 +6255,21 @@ msgstr[0] "{n} к сведению"
 msgstr[1] "{n} к сведению"
 msgstr[2] "{n} к сведению"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "Доступно {n} обновление"
+msgstr[1] "Доступно {n} обновления"
+msgstr[2] "Доступно {n} обновлений"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "Доступно {n} обновление"
+msgstr[1] "Доступно {n} обновления"
+msgstr[2] "Доступно {n} обновлений"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "Доступно {n} обновление"
@@ -6221,11 +6339,11 @@ msgctxt "ReviewForm"
 msgid "{} stars"
 msgstr "звёзд: {}"
 
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "звёзд: {}"
-
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "{} из 5 звёзд"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "{} из 5 звёзд"
 

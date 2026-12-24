@@ -29,10 +29,6 @@ msgid "1 star"
 msgstr "星 1 つ"
 
 msgctxt "TvShell"
-msgid "1 star"
-msgstr "星 1 つ"
-
-msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
 msgstr "PIN でこれらの設定、成人向けコンテンツ、新しい入手元を守っています"
 
@@ -532,6 +528,10 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "戻るでキーボードを閉じます"
 
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "上に戻る: {}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "上に戻る"
@@ -692,9 +692,17 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "{} のアップデートをキャンセル"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "カテゴリ"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "カテゴリ"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "注意"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -1272,6 +1280,10 @@ msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "デスクトップ"
 
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "デスクトップ向けアプリ"
+
 msgctxt "SourceChip"
 msgid "Desktop app"
 msgstr "デスクトップ向けアプリ"
@@ -1472,6 +1484,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "お気に入り"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "お気に入り"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "お気に入り"
@@ -1632,6 +1648,10 @@ msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "{0} より：{1}。そこで開く"
 
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "{} から"
+
 msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "{} から"
@@ -1727,6 +1747,10 @@ msgstr "以前のシステムに戻す"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "以前のシステムに戻す"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "良い点"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1925,10 +1949,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "ダウンロードしたものからインストール"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "代わりに {} からインストール"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "インストールログ"
@@ -1942,6 +1962,10 @@ msgid "Install them all"
 msgstr "すべてインストール"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "インストール済み"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -2168,6 +2192,10 @@ msgstr "複数の種類から選べるときに、最初に提案するアプリ
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "ファイルの種類"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "ゲームの種類"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2890,10 +2918,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "フォルダーを開く"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "{} のページを開く"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "ストアページを開く"
@@ -2981,6 +3005,14 @@ msgstr "OpenH264 Video Codec は Cisco Systems, Inc. が提供しています"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 Video Codec は Cisco Systems, Inc. が提供しています"
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "ウェブページを開きます"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "ウェブページを開きます"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3166,6 +3198,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "スマートフォン"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "スマートフォン向けアプリ"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "スマートフォン向けアプリ"
@@ -3330,6 +3366,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "プライバシー"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "問題"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "プロジェクトページ"
@@ -3435,6 +3475,10 @@ msgid "Read more"
 msgstr "続きを読む"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "続きを読む"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "続きを読む"
 
@@ -3886,6 +3930,10 @@ msgctxt "DesktopShell"
 msgid "Search again for {}"
 msgstr "{} をもう一度検索"
 
+msgctxt "MobileShell"
+msgid "Search again for {}"
+msgstr "{} をもう一度検索"
+
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "アプリを検索"
@@ -3911,6 +3959,10 @@ msgid "Search for the other listing"
 msgstr "もう一方の掲載を検索"
 
 msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "「{}」を検索"
+
+msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "「{}」を検索"
 
@@ -4679,6 +4731,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "提供元"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "提供元"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "提供元"
@@ -4831,7 +4887,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "システムパッケージ"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "システムのアップデートが待っています"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "システムのアップデートが待っています"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "システムのアップデートが待っています"
 
@@ -4859,9 +4923,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "テレビで使用可"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "テレビ対応"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "テレビ対応"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "テレビで使用可"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -5311,6 +5383,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "アプリを自動でアップデートする"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "アップデートがあります"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "アップデートがあります"
@@ -5395,6 +5471,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "自動で更新"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "システムを更新しています"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "システムを更新しています"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "アップデート中…"
@@ -5446,6 +5530,10 @@ msgstr "利用状況"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "ライブラリのアプリ 1 つにつき 1 回のリクエストを使います。GitHub の利用枠が厳しいときはオフにしてください。ライブラリのページからはいつでも確認できます。"
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "通常価格 {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5799,9 +5887,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "対応環境"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "携帯ゲーム機で動作します"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "携帯ゲーム機で動作します"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "スマホで動作します"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -6047,6 +6143,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "通常 {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "通常 {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "通常 {}"
@@ -6066,6 +6166,10 @@ msgstr "{0} / {1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "{1} 桁中 {0} 桁"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6125,7 +6229,17 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "注意点 {n} 件"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} 件のアップデートがあります"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} 件のアップデートがあります"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} 件のアップデートがあります"
@@ -6191,11 +6305,11 @@ msgctxt "ReviewForm"
 msgid "{} stars"
 msgstr "星 {} つ"
 
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "星 {} つ"
-
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "5つ星中{}つ星"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "5つ星中{}つ星"
 

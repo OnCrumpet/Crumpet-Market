@@ -29,10 +29,6 @@ msgid "1 star"
 msgstr "نجمة واحدة"
 
 msgctxt "TvShell"
-msgid "1 star"
-msgstr "نجمة واحدة"
-
-msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
 msgstr "رمز PIN يحمي هذه الإعدادات ومحتوى البالغين والمصادر الجديدة"
 
@@ -532,6 +528,10 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "زر الرجوع يخفي لوحة المفاتيح"
 
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "العودة إلى الأعلى: {}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "العودة إلى الأعلى"
@@ -692,9 +692,17 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "إلغاء تحديث {}"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "الفئات"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "الفئات"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "تنبيه"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -1272,6 +1280,10 @@ msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "سطح المكتب"
 
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "تطبيق مكتبي"
+
 msgctxt "SourceChip"
 msgid "Desktop app"
 msgstr "تطبيق مكتبي"
@@ -1472,6 +1484,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "المفضلة"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "المفضلة"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "المفضلة"
@@ -1632,6 +1648,10 @@ msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "من {0}: {1}. افتحه هناك"
 
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "من {}"
+
 msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "من {}"
@@ -1727,6 +1747,10 @@ msgstr "الرجوع إلى النظام السابق"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "الرجوع إلى النظام السابق"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "جيد"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1930,10 +1954,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "التثبيت مما جلبه"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "ثبّت من {} بدلًا من ذلك"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "سجل التثبيت"
@@ -1947,6 +1967,10 @@ msgid "Install them all"
 msgstr "تثبيتها كلها"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "مثبّت"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -2173,6 +2197,10 @@ msgstr "نوع التطبيق الذي يُعرض أولًا عند وجود خ�
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "نوع الملف"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "أنواع الألعاب"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2900,10 +2928,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "فتح مجلده"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "افتح صفحته على {}"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "فتح صفحته في المتجر"
@@ -2991,6 +3015,14 @@ msgstr "برنامج ترميز الفيديو OpenH264 مقدَّم من Cisco 
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "برنامج ترميز الفيديو OpenH264 مقدَّم من Cisco Systems, Inc."
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "يفتح صفحة ويب"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "يفتح صفحة ويب"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3176,6 +3208,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "الهاتف"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "تطبيق للهاتف"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "تطبيق للهاتف"
@@ -3340,6 +3376,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "الخصوصية"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "مشكلة"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "صفحة المشروع"
@@ -3445,6 +3485,10 @@ msgid "Read more"
 msgstr "قراءة المزيد"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "قراءة المزيد"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "قراءة المزيد"
 
@@ -3896,6 +3940,10 @@ msgctxt "DesktopShell"
 msgid "Search again for {}"
 msgstr "البحث مجددًا عن {}"
 
+msgctxt "MobileShell"
+msgid "Search again for {}"
+msgstr "البحث مجددًا عن {}"
+
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "البحث في التطبيقات"
@@ -3921,6 +3969,10 @@ msgid "Search for the other listing"
 msgstr "ابحث عن الإدراج الآخر"
 
 msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "ابحث عن {}"
+
+msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "ابحث عن {}"
 
@@ -4694,6 +4746,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "المصادر"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "المصادر"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "المصادر"
@@ -4846,7 +4902,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "حزم النظام"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "تحديثات النظام بانتظارك"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "تحديثات النظام بانتظارك"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "تحديثات النظام بانتظارك"
 
@@ -4874,9 +4938,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "يعمل على التلفاز"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "جاهز للتلفاز"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "جاهز للتلفاز"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "يعمل على التلفاز"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -5326,6 +5398,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "تحديث التطبيقات تلقائيًا"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "يتوفر تحديث"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "يتوفر تحديث"
@@ -5410,6 +5486,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "يُحدَّث تلقائيًا"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "جارٍ تحديث النظام"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "جارٍ تحديث النظام"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "جارٍ التحديث…"
@@ -5461,6 +5545,10 @@ msgstr "الاستخدام"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "يستهلك طلبًا واحدًا لكل تطبيق في مكتبتك. أوقفه إذا كان الحد المسموح من GitHub ضيقًا؛ يمكنك دائمًا التحقق من صفحة المكتبة."
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "السعر المعتاد {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5814,9 +5902,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "يعمل على"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "يعمل على أجهزة الألعاب المحمولة"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "يعمل على أجهزة الألعاب المحمولة"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "يعمل على الهواتف"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -6062,6 +6158,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "كان {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "كان {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "كان {}"
@@ -6081,6 +6181,10 @@ msgstr "{0} من {1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} من {1}"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "الأرقام المدخلة: {0} من {1}"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6190,7 +6294,27 @@ msgstr[3] "{n} للمعرفة"
 msgstr[4] "{n} للمعرفة"
 msgstr[5] "{n} للمعرفة"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} تحديث متاح"
+msgstr[1] "{n} تحديث متاح"
+msgstr[2] "{n} تحديثان متاحان"
+msgstr[3] "{n} تحديثات متاحة"
+msgstr[4] "{n} تحديثًا متاحًا"
+msgstr[5] "{n} تحديث متاح"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} تحديث متاح"
+msgstr[1] "{n} تحديث متاح"
+msgstr[2] "{n} تحديثان متاحان"
+msgstr[3] "{n} تحديثات متاحة"
+msgstr[4] "{n} تحديثًا متاحًا"
+msgstr[5] "{n} تحديث متاح"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} تحديث متاح"
@@ -6266,11 +6390,11 @@ msgctxt "ReviewForm"
 msgid "{} stars"
 msgstr "{} نجمة"
 
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "{} نجمة"
-
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "{} من 5 نجوم"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "{} من 5 نجوم"
 

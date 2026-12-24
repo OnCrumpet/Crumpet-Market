@@ -29,10 +29,6 @@ msgid "1 star"
 msgstr "1 颗星"
 
 msgctxt "TvShell"
-msgid "1 star"
-msgstr "1 颗星"
-
-msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
 msgstr "PIN 码保护这些设置、成人内容和新来源"
 
@@ -532,6 +528,10 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "返回键收起键盘"
 
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "回到顶部：{}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "回到顶部"
@@ -692,9 +692,17 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "取消更新 {}"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "分类"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "分类"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "注意"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -1272,6 +1280,10 @@ msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "桌面"
 
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "桌面应用"
+
 msgctxt "SourceChip"
 msgid "Desktop app"
 msgstr "桌面应用"
@@ -1472,6 +1484,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "收藏"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "收藏"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "收藏"
@@ -1632,6 +1648,10 @@ msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "来自 {0}：{1}。在那里打开"
 
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "来自 {}"
+
 msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "来自 {}"
@@ -1727,6 +1747,10 @@ msgstr "退回到之前的系统"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "退回到之前的系统"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "良好"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1925,10 +1949,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "从下载到的内容安装"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "改为从 {} 安装"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "安装日志"
@@ -1942,6 +1962,10 @@ msgid "Install them all"
 msgstr "全部安装"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "已安装"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "已安装"
 
@@ -2168,6 +2192,10 @@ msgstr "有多种选择时优先提供的应用类型"
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "文件类型"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "游戏类型"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2890,10 +2918,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "打开其文件夹"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "打开它在 {} 上的页面"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "打开其商店页面"
@@ -2981,6 +3005,14 @@ msgstr "OpenH264 视频编解码器由 Cisco Systems, Inc. 提供"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 视频编解码器由 Cisco Systems, Inc. 提供"
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "打开网页"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "打开网页"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3166,6 +3198,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "手机"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "手机应用"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "手机应用"
@@ -3330,6 +3366,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "隐私"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "问题"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "项目主页"
@@ -3435,6 +3475,10 @@ msgid "Read more"
 msgstr "查看更多"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "查看更多"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "查看更多"
 
@@ -3886,6 +3930,10 @@ msgctxt "DesktopShell"
 msgid "Search again for {}"
 msgstr "重新搜索 {}"
 
+msgctxt "MobileShell"
+msgid "Search again for {}"
+msgstr "重新搜索 {}"
+
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "搜索应用"
@@ -3911,6 +3959,10 @@ msgid "Search for the other listing"
 msgstr "搜索另一个条目"
 
 msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "搜索“{}”"
+
+msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "搜索“{}”"
 
@@ -4679,6 +4731,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "来源"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "来源"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "来源"
@@ -4831,7 +4887,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "系统软件包"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "有系统更新待安装"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "有系统更新待安装"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "有系统更新待安装"
 
@@ -4859,9 +4923,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "电视可用"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "适合电视"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "适合电视"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "电视可用"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -5311,6 +5383,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "自动更新应用"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "有可用更新"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "有可用更新"
@@ -5395,6 +5471,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "自动更新"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "正在更新系统"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "正在更新系统"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "正在更新…"
@@ -5446,6 +5530,10 @@ msgstr "使用情况"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "应用库中的每个应用会用掉一次请求。如果 GitHub 的额度紧张，可将其关闭；你仍可在“应用库”页面检查。"
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "原价 {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5799,9 +5887,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "适用于"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "可在掌机上使用"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "可在掌机上使用"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "可在手机上使用"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -6047,6 +6143,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "原价 {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "原价 {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "原价 {}"
@@ -6066,6 +6166,10 @@ msgstr "{0}/{1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0}/{1}"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "已输入 {0} 位，共 {1} 位"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6125,7 +6229,17 @@ msgid "{n} to know"
 msgid_plural "{n} to know"
 msgstr[0] "{n} 项须知"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} 个可用更新"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} 个可用更新"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} 个可用更新"
@@ -6191,11 +6305,11 @@ msgctxt "ReviewForm"
 msgid "{} stars"
 msgstr "{} 颗星"
 
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "{} 颗星"
-
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "{} 星（满分 5 星）"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "{} 星（满分 5 星）"
 

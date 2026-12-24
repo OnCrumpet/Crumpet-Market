@@ -29,10 +29,6 @@ msgid "1 star"
 msgstr "1 Stern"
 
 msgctxt "TvShell"
-msgid "1 star"
-msgstr "1 Stern"
-
-msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
 msgstr "Eine PIN schützt diese Einstellungen, Inhalte für Erwachsene und neue Quellen"
 
@@ -532,6 +528,10 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "Zurück blendet die Tastatur aus"
 
+msgctxt "TvShell"
+msgid "Back to the top: {}"
+msgstr "Zurück nach oben: {}"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "Zurück nach oben"
@@ -692,9 +692,17 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "Update von {} abbrechen"
 
+msgctxt "KindFilter"
+msgid "Categories"
+msgstr "Kategorien"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "Kategorien"
+
+msgctxt "CheckSaid"
+msgid "Caution"
+msgstr "Vorsicht"
 
 msgctxt "BrowserLine"
 msgid "Change"
@@ -1272,6 +1280,10 @@ msgctxt "SettingsCards"
 msgid "Desktop"
 msgstr "Desktop"
 
+msgctxt "CardSaid"
+msgid "Desktop app"
+msgstr "Desktop-App"
+
 msgctxt "SourceChip"
 msgid "Desktop app"
 msgstr "Desktop-App"
@@ -1472,6 +1484,10 @@ msgctxt "DetailsBody"
 msgid "Favourite"
 msgstr "Favorit"
 
+msgctxt "TvShell"
+msgid "Favourite"
+msgstr "Favorit"
+
 msgctxt "LibraryBody"
 msgid "Favourites"
 msgstr "Favoriten"
@@ -1632,6 +1648,10 @@ msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
 msgstr "Von {0}: {1}. Dort öffnen"
 
+msgctxt "CreditMark"
+msgid "From {}"
+msgstr "Aus {}"
+
 msgctxt "DetailsBody"
 msgid "From {}"
 msgstr "Aus {}"
@@ -1727,6 +1747,10 @@ msgstr "Zum vorherigen System zurückkehren"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "Zum vorherigen System zurückkehren"
+
+msgctxt "CheckSaid"
+msgid "Good"
+msgstr "Gut"
 
 msgctxt "TvShell"
 msgid "Got it"
@@ -1926,10 +1950,6 @@ msgctxt "TvShell"
 msgid "Install from what it brought"
 msgstr "Aus dem Heruntergeladenen installieren"
 
-msgctxt "OtherSource"
-msgid "Install from {} instead"
-msgstr "Stattdessen von {} installieren"
-
 msgctxt "DetailsBody"
 msgid "Install log"
 msgstr "Installationsprotokoll"
@@ -1943,6 +1963,10 @@ msgid "Install them all"
 msgstr "Alle installieren"
 
 msgctxt "AddOnsPanel"
+msgid "Installed"
+msgstr "Installiert"
+
+msgctxt "CardSaid"
 msgid "Installed"
 msgstr "Installiert"
 
@@ -2169,6 +2193,10 @@ msgstr "App-Art, die bei mehreren Möglichkeiten zuerst angeboten wird"
 msgctxt "TvShell"
 msgid "Kind of file"
 msgstr "Dateityp"
+
+msgctxt "GameKinds"
+msgid "Kinds of game"
+msgstr "Arten von Spielen"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -2892,10 +2920,6 @@ msgctxt "TvShell"
 msgid "Open its folder"
 msgstr "Ordner öffnen"
 
-msgctxt "SafetyPanel"
-msgid "Open its page on {}"
-msgstr "Seite auf {} öffnen"
-
 msgctxt "DetailsBody"
 msgid "Open its store page"
 msgstr "Store-Seite öffnen"
@@ -2983,6 +3007,14 @@ msgstr "OpenH264-Videocodec bereitgestellt von Cisco Systems, Inc."
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264-Videocodec bereitgestellt von Cisco Systems, Inc."
+
+msgctxt "TvMoreRow"
+msgid "Opens a web page"
+msgstr "Öffnet eine Webseite"
+
+msgctxt "TvShell"
+msgid "Opens a web page"
+msgstr "Öffnet eine Webseite"
 
 msgctxt "BrowserLine"
 msgid "Opens in {}"
@@ -3168,6 +3200,10 @@ msgctxt "SettingsCards"
 msgid "Phone"
 msgstr "Handy"
 
+msgctxt "CardSaid"
+msgid "Phone app"
+msgstr "Handy-App"
+
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "Handy-App"
@@ -3332,6 +3368,10 @@ msgctxt "TvShell"
 msgid "Privacy"
 msgstr "Datenschutz"
 
+msgctxt "CheckSaid"
+msgid "Problem"
+msgstr "Problem"
+
 msgctxt "DetailsBody"
 msgid "Project page"
 msgstr "Projektseite"
@@ -3437,6 +3477,10 @@ msgid "Read more"
 msgstr "Mehr lesen"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Mehr lesen"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "Mehr lesen"
 
@@ -3888,6 +3932,10 @@ msgctxt "DesktopShell"
 msgid "Search again for {}"
 msgstr "Erneut nach {} suchen"
 
+msgctxt "MobileShell"
+msgid "Search again for {}"
+msgstr "Erneut nach {} suchen"
+
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "Apps suchen"
@@ -3913,6 +3961,10 @@ msgid "Search for the other listing"
 msgstr "Den anderen Eintrag suchen"
 
 msgctxt "TagChips"
+msgid "Search for {}"
+msgstr "Nach {} suchen"
+
+msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "Nach {} suchen"
 
@@ -4682,6 +4734,10 @@ msgctxt "SettingsSections"
 msgid "Sources"
 msgstr "Quellen"
 
+msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "Quellen"
+
 msgctxt "TvShell"
 msgid "Sources"
 msgstr "Quellen"
@@ -4834,7 +4890,15 @@ msgctxt "TvShell"
 msgid "System packages"
 msgstr "Systempakete"
 
+msgctxt "DesktopShell"
+msgid "System updates are waiting"
+msgstr "Systemupdates warten"
+
 msgctxt "DeviceEntry"
+msgid "System updates are waiting"
+msgstr "Systemupdates warten"
+
+msgctxt "MobileShell"
 msgid "System updates are waiting"
 msgstr "Systemupdates warten"
 
@@ -4862,9 +4926,17 @@ msgctxt "TvShell"
 msgid "TV WORKABLE"
 msgstr "AM TV NUTZBAR"
 
+msgctxt "CardSaid"
+msgid "TV ready"
+msgstr "TV-tauglich"
+
 msgctxt "SourceChip"
 msgid "TV ready"
 msgstr "TV-tauglich"
+
+msgctxt "CardSaid"
+msgid "TV workable"
+msgstr "Am TV nutzbar"
 
 msgctxt "SourceChip"
 msgid "TV workable"
@@ -5314,6 +5386,10 @@ msgctxt "TvShell"
 msgid "Update apps automatically"
 msgstr "Apps automatisch aktualisieren"
 
+msgctxt "CardSaid"
+msgid "Update available"
+msgstr "Update verfügbar"
+
 msgctxt "CornerPill"
 msgid "Update available"
 msgstr "Update verfügbar"
@@ -5398,6 +5474,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "Aktualisiert sich selbst"
 
+msgctxt "SystemBody"
+msgid "Updating the system"
+msgstr "System wird aktualisiert"
+
+msgctxt "SystemCard"
+msgid "Updating the system"
+msgstr "System wird aktualisiert"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "Aktualisiere…"
@@ -5449,6 +5533,10 @@ msgstr "Nutzung"
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "Verbraucht eine Anfrage pro App in deiner Bibliothek. Schalte es aus, wenn das GitHub-Kontingent knapp ist; auf der Bibliotheksseite kannst du weiterhin prüfen."
+
+msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "Normalpreis: {}"
 
 msgctxt "PickPrice"
 msgid "Usually {}"
@@ -5802,9 +5890,17 @@ msgctxt "TvShell"
 msgid "Works on"
 msgstr "Läuft auf"
 
+msgctxt "CardSaid"
+msgid "Works on handhelds"
+msgstr "Läuft auf Handhelds"
+
 msgctxt "SourceChip"
 msgid "Works on handhelds"
 msgstr "Läuft auf Handhelds"
+
+msgctxt "CardSaid"
+msgid "Works on phones"
+msgstr "Läuft auf Handys"
 
 msgctxt "SourceChip"
 msgid "Works on phones"
@@ -6050,6 +6146,10 @@ msgctxt "PricesPanel"
 msgid "was {}"
 msgstr "vorher {}"
 
+msgctxt "SourceTabs"
+msgid "was {}"
+msgstr "vorher {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "vorher {}"
@@ -6069,6 +6169,10 @@ msgstr "{0} von {1}"
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} von {1}"
+
+msgctxt "TvShell"
+msgid "{0} of {1} digits"
+msgstr "{0} von {1} Ziffern"
 
 msgctxt "TvShell"
 msgid "{0} on {1}"
@@ -6138,7 +6242,19 @@ msgid_plural "{n} to know"
 msgstr[0] "{n} Hinweis"
 msgstr[1] "{n} Hinweise"
 
+msgctxt "DesktopShell"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} Update verfügbar"
+msgstr[1] "{n} Updates verfügbar"
+
 msgctxt "LibraryBody"
+msgid "{n} update available"
+msgid_plural "{n} updates available"
+msgstr[0] "{n} Update verfügbar"
+msgstr[1] "{n} Updates verfügbar"
+
+msgctxt "MobileShell"
 msgid "{n} update available"
 msgid_plural "{n} updates available"
 msgstr[0] "{n} Update verfügbar"
@@ -6206,11 +6322,11 @@ msgctxt "ReviewForm"
 msgid "{} stars"
 msgstr "{} Sterne"
 
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "{} Sterne"
-
 msgctxt "ReviewPanel"
+msgid "{} stars out of 5"
+msgstr "{} von 5 Sternen"
+
+msgctxt "StarsSaid"
 msgid "{} stars out of 5"
 msgstr "{} von 5 Sternen"
 
