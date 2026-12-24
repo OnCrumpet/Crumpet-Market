@@ -9539,10 +9539,14 @@ export component TvShell inherits Rectangle {
             border-color: k.phone && !self.on ? Theme.tv-keys-edge : Theme.tv-key-edge;
             accessible-role: button;
             accessible-label: k.label == " " ? @tr("space") : k.label;
+            probe := Text { visible: false; text: k.label; font-size: (k.phone ? 11.5 : 14) * u; font-weight: 600; accessible-role: none; }
             Text {
                 text: k.label;
                 color: parent.on ? Theme.tv-key-text-on : k.go ? Theme.on-accent : k.wide ? Theme.tv-key-text-wide : Theme.tv-key-text;
-                font-size: (k.phone ? 11.5 : k.wide ? 14 : 19) * u;
+                // (Smaller where the word is longer than its key, "UMSCHALT": it lay
+                // over the key beside it.)
+                property <length> usual: (k.phone ? 11.5 : k.wide ? 14 : 19) * u;
+                font-size: k.wide || k.phone ? self.usual * min(1, (parent.width - 8 * u) / max(1px, probe.preferred-width)) : self.usual;
                 font-weight: k.wide ? 600 : 500;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -9564,6 +9568,8 @@ export component TvShell inherits Rectangle {
             text: Store.password-ask ? @tr("Back puts the keyboard away") : @tr("Back puts it away  ·  a real keyboard types too");
             color: Theme.text-dim;
             font-size: 11.5 * u;
+            // (On two lines where it is longer than the room beside the phone's key.)
+            wrap: word-wrap;
             vertical-alignment: center;
             overflow: elide;
         }
@@ -9834,7 +9840,7 @@ export component TvShell inherits Rectangle {
                 spacing: 6 * u;
                 for d in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Rectangle {
                     property <bool> focused: root.gate-digit == d;
-                    width: (d == 10 ? 64 : 40) * u;
+                    width: d == 10 ? max(64 * u, digit-word.preferred-width + 24 * u) : 40 * u;
                     height: 44 * u;
                     border-radius: 10 * u;
                     background: focused ? Theme.surface-2 : Theme.surface;
@@ -9853,7 +9859,7 @@ export component TvShell inherits Rectangle {
                             }
                         }
                     }
-                    Text { text: d == 10 ? @tr("Clear") : d; color: Theme.text; font-size: (d == 10 ? 13 : 18) * u; font-weight: 700; }
+                    digit-word := Text { text: d == 10 ? @tr("Clear") : d; color: Theme.text; font-size: (d == 10 ? 13 : 18) * u; font-weight: 700; }
                 }
             }
             Text { text: @tr("Back cancels."); color: Theme.text-dim; font-size: 12 * u; horizontal-alignment: center; }
