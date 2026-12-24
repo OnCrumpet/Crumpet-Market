@@ -55,6 +55,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         // Repositories in F-Droid's format (IzzyOnDroid, makers' own): each is a source
         // of its own, so not in F-Droid's colour.
         SourceKind::Repo => 23,
+        // The person's own games for older consoles: Crumpet Games shows them, not this.
+        SourceKind::Retro => 0,
     }
 }
 
