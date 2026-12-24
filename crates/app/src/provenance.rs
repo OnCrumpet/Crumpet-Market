@@ -18,7 +18,8 @@ use sigstore_verify::types::{Artifact, Bundle, Sha256Hash};
 use sigstore_verify::{verify, VerificationPolicy};
 
 /// Who may have built it: this workflow, in the store's own repository, run from
-/// `main` or from a version's tag (`refs/heads/main`, `refs/tags/v0.6.0`). Only where
+/// `main` (`refs/heads/main`), which is the only place releases are made from: a tag
+/// can be put on any commit, by whoever may push one. Only where
 /// the repository is now: a repository someone made under Crumpet Market's old name could not
 /// pass for it. And where it is to be: the repository is to be renamed Crumpet-Market,
 /// and a release built there names that repository in its signature. GitHub sends a
@@ -35,9 +36,7 @@ const ISSUER: &str = "https://token.actions.githubusercontent.com"; // (not show
 
 /// Is `identity` (the signing certificate's) Crumpet Market's release workflow?
 fn ours(identity: &str) -> bool {
-    WORKFLOWS.iter().filter_map(|workflow| identity.strip_prefix(workflow)).any(|reference| {
-        reference == "heads/main" || reference.strip_prefix("tags/v").is_some_and(|version| !version.is_empty())
-    })
+    WORKFLOWS.iter().filter_map(|workflow| identity.strip_prefix(workflow)).any(|reference| reference == "heads/main")
 }
 
 /// Check that the file with this SHA-256 was built by Crumpet Market's release workflow, from
