@@ -1540,6 +1540,8 @@ export component TvShell inherits Rectangle {
     property <int> set-in: root.sys-row >= root.r-dl ? 8 : root.sys-row >= root.r-check ? 7 : root.sys-row >= root.r-fam ? 6 : Store.windows-possible && root.sys-row >= root.win-row ? 5 : root.sys-row >= root.r-github ? 4 : root.sys-row >= root.r-ratings ? 3 : root.sys-row >= root.r-recs ? 2 : root.sys-row >= root.src-first ? 1 : 0;
     changed on-settings => {
         root.set-nav = false;
+        root.kept-for = 0;
+        root.kept-words = "";
         // Sent there for one thing (Steam's account, what takes up room): on its row.
         if (root.on-settings && Store.tv-settings-at >= 0) {
             root.sys-row = Store.tv-settings-at == 4 && root.steam-rows > 0 ? root.r-steam : root.set-starts[Store.tv-settings-at];
@@ -1575,9 +1577,13 @@ export component TvShell inherits Rectangle {
     property <string> qb-pass;
     property <string> ix-addr: Store.indexers-address;
     property <string> ix-key;
+    // What was typed when Back put the keyboard away, and for which setting: there
+    // again when that one is opened again, until Settings is left.
+    property <int> kept-for: 0;
+    property <string> kept-words;
     function type-setting(which: int, start: string) {
         root.typing = which;
-        Store.tv-typed = start;
+        Store.tv-typed = root.kept-for == which ? root.kept-words : start;
         Store.osk-target = 5;
         // qBittorrent's password and the indexers' key are secrets.
         Store.osk-secret = which == 3 || which == 5;
@@ -1608,6 +1614,8 @@ export component TvShell inherits Rectangle {
         }
         Store.tv-typed = "";
         root.typing = 0;
+        root.kept-for = 0;
+        root.kept-words = "";
     }
     // OK on one of those rows.
     function extra-ok() {
@@ -3134,6 +3142,10 @@ export component TvShell inherits Rectangle {
                     if (Store.password-ask) {
                         Store.password-cancel();
                     } else {
+                        if (Store.osk-target == 5) {
+                            root.kept-for = root.typing;
+                            root.kept-words = Store.tv-typed;
+                        }
                         root.osk = false;
                         Store.osk-closed();
                         Store.osk-target = 0;
