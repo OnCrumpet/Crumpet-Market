@@ -13,7 +13,7 @@
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 sdk=${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}
-jar="$sdk/platforms/android-34/android.jar"
+jar="$sdk/platforms/android-36/android.jar"
 d8="$sdk/build-tools/${BUILD_TOOLS:-34.0.0}/d8"
 [ -x "$d8" ] || { echo "No d8 at $d8: install build-tools ${BUILD_TOOLS:-34.0.0} with sdkmanager." >&2; exit 1; }
 work=$(mktemp -d)

@@ -125,8 +125,9 @@ On Linux, Crumpet Market adds itself to your app menu the first time it runs.
 > macOS warnings are about.
 
 There is no Flatpak ([why not](docs/DESIGN.md#appearing-among-the-devices-apps)).
-The Android package is new and has only been run in emulators (phones, a tablet,
-Android TV and Google TV); see [how ready it is](#how-ready-is-it).
+Google Play Protect currently refuses to install or update the Android package, calling
+it harmful ([what is known](docs/ANDROID.md#what-works)). The package is new and has only
+been run in emulators (phones, a tablet, Android TV and Google TV); see [how ready it is](#how-ready-is-it).
 
 Each release lists a `SHA256SUMS` file to check a download against, and
 [SECURITY.md](SECURITY.md) says how to check where a file was built.
@@ -419,7 +420,7 @@ is written and tested but not yet tried on a real machine. Plainly:
 | **Windows, macOS** | Downloads are published and the tests pass on both. Nobody has checked the window by eye yet, so expect rough edges |
 | **winget** (Windows) | Written without a Windows machine to try it on. English-language Windows only |
 | **Homebrew** (macOS) | Searching and choosing the right download work against the real catalog. Installing from it has not been tried on a Mac |
-| **Android** (phone, tablet, TV) | A package is published. It has been run in emulators of Android 13 to 17 phones, a tablet, a foldable, Android TV and Google TV, not on a real phone or TV. Apps from F-Droid and GitHub are installed, opened and uninstalled through Android's own installer, which asks you each time ([details](docs/ANDROID.md)) |
+| **Android** (phone, tablet, TV) | A package is published, but Google Play Protect currently refuses to install or update it on devices with Google's services ([what is known](docs/ANDROID.md#what-works)). It has been run in emulators of Android 13 to 17 phones, a tablet, a foldable, Android TV and Google TV, not on a real phone or TV. Apps from F-Droid and GitHub are installed, opened and uninstalled through Android's own installer, which asks you each time ([details](docs/ANDROID.md)) |
 | **Windows programs on Linux** | One program from winget has been installed and opened through Proton on Arch. Installers that are `.msi` files or archives are not handled yet |
 | **Signing in to GOG** | Done for real by the maintainer: the sign-in, the list of what the account owns, and GOG's key kept in the keyring |
 | **Installing GOG games you own** | Done for real on Arch with the maintainer's account: two games for Linux and one for Windows (through Proton) were fetched, checked, set up and started. All three are small and old. Updating one from the Library was tried the same way and worked. A larger one (570 MB, for Windows) was fetched, checked and set up, and Proton took it for the game the umu database says it is. A Windows game in three files (5 GB) and add-on content (a Linux one laid over its game, two Windows ones in their game's Proton setup) were fetched, checked and set up the same way; whether the games then show that content has not been looked at. On Windows and macOS, Crumpet Market fetches and checks the installer and opens it for you to follow; that has not been tried |
