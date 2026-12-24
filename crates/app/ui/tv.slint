@@ -4517,8 +4517,10 @@ export component TvShell inherits Rectangle {
                     // Moved so that the highlighted row is in the middle of what is shown,
                     // stopping at the list's two ends. It goes by where the row really
                     // is: counting rows left the headings out, and the last section
-                    // ended up below the screen.
-                    y: -max(0px, min(TvSeen.y + TvSeen.height / 2 - parent.height / 2, self.min-height - parent.height));
+                    // ended up below the screen. (The list's end is the height it is
+                    // drawn at: its least height leaves out the lines its longer
+                    // texts wrap onto, and the last rows stayed below the screen.)
+                    y: -max(0px, min(TvSeen.y + TvSeen.height / 2 - parent.height / 2, self.height - parent.height));
                     width: parent.width - 8 * u;
                     height: self.preferred-height;
                     spacing: 7 * u;
