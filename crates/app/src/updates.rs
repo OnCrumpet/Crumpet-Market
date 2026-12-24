@@ -376,10 +376,13 @@ impl App {
         store.set_install_progress(0.0);
         let id = id.to_string();
         let asked = app_id.clone();
+        let version = entry.version.clone();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                let details = catalog.details(&app_id).map_err(|e| e.to_string())?;
+                // (By the version it is: a project that releases several programs has this
+                // one's next, not another's.)
+                let details = catalog.details_for(&app_id, Some(&version)).map_err(|e| e.to_string())?;
                 // Who publishes it and what its build does now, as a page finds it.
                 let seen = catalog.seen_now(&details.summary);
                 Ok::<_, String>((details, seen))
@@ -432,7 +435,9 @@ impl App {
                         crumpet_fetch::source::own::slug(&source.name) == list && source.url.starts_with("http://")
                     })
                 };
-                if quiet && (plain_list || !install::unattended(&release.options[option].plan)) {
+                // Nor what comes over plain http itself, with nothing to check it against.
+                let open_to_change = plain_list || release.options[option].asset.may_be_changed_on_the_way();
+                if quiet && (open_to_change || !install::unattended(&release.options[option].plan)) {
                     // It needs the person: it stays waiting in the Library.
                     store.set_updating_id(SharedString::new());
                     return app.update_next(ui);
@@ -597,7 +602,18 @@ impl App {
     /// Take away the files that were left behind when two entries in the library
     /// turned out to be one app (see `install::clear_left_behind`).
     pub(crate) fn clear_left_behind(&self, ui: &AppWindow) {
-        let state = self.state();
+        let mut state = self.state();
+        // Crumpet Market's own file from before its last update goes once the new one has
+        // started, and that is the one running now. Until then it is the way back. (Where
+        // which file is running is not known, there is no telling, and it goes.)
+        for own in state.library.iter_mut().filter(|app| is_own(self.store_app.as_ref(), &app.id)) {
+            let running = self.self_program.as_ref().is_none_or(|program| {
+                own.path.as_deref().is_some_and(|path| std::path::Path::new(path) == program.as_path())
+            });
+            if !running {
+                own.left_behind.clear();
+            }
+        }
         if state.library.iter().all(|app| app.left_behind.is_empty()) {
             return;
         }

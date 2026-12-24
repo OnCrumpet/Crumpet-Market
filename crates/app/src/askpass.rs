@@ -32,6 +32,30 @@ fn on_path(program: &str) -> bool {
     std::env::var_os("PATH").is_some_and(|path| std::env::split_paths(&path).any(|dir| dir.join(program).is_file()))
 }
 
+/// The folder of this run's own under `all`: with one for every Crumpet Market, a second
+/// one took the first one's pipe away, and nothing it installed could ask for the
+/// password any more. Those of runs that are over are cleared away.
+#[cfg(unix)]
+pub fn own_folder(all: &Path) -> PathBuf {
+    let own = std::process::id().to_string();
+    let over = |name: &str| match name.parse::<u32>() {
+        Ok(process) => name == own || !Path::new("/proc").join(process.to_string()).exists(),
+        // (Up to 0.10 the pieces lay in the folder itself.)
+        Err(_) => true,
+    };
+    for left in std::fs::read_dir(all).into_iter().flatten().flatten() {
+        if over(&left.file_name().to_string_lossy()) {
+            let _ = std::fs::remove_dir_all(left.path()).or_else(|_| std::fs::remove_file(left.path()));
+        }
+    }
+    all.join(own)
+}
+
+#[cfg(not(unix))]
+pub fn own_folder(all: &Path) -> PathBuf {
+    all.to_path_buf()
+}
+
 /// Put the pieces in place under `dir`. `None` where it cannot work: no `sudo`, or
 /// the folder cannot be made private.
 #[cfg(unix)]
@@ -159,6 +183,9 @@ impl crumpet_fetch_install::os::Host for AskingHost {
     }
     fn list(&self, folder: &str) -> Vec<String> {
         self.inner.list(folder)
+    }
+    fn size(&self, path: &str) -> Option<u64> {
+        self.inner.size(path)
     }
     fn stream(&self, program: &str, args: &[&str], line: &mut dyn FnMut(&str)) -> crumpet_fetch::Result<i32> {
         let (program, args) = self.asking(program, args);

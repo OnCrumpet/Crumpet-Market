@@ -467,6 +467,28 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     assert!(rows(&s).is_empty(), "a program made for Linux has none");
     s.store().invoke_open("github:winspect/winspect".into());
     assert_eq!(s.store().get_recipe_name(), "Winspect on GE-Proton");
+    // One they chose that is not on the list any more: it stays in sight, said to be
+    // gone, and another or none can be chosen in its place.
+    s.store().invoke_choose_recipe("winspect-old".into());
+    let listed = rows(&s);
+    let ids: Vec<_> = listed.iter().map(|row| row.id.as_str()).collect();
+    assert_eq!(ids, ["winspect", "winspect-ge", "winspect-old", ""]);
+    assert!(listed[2].chosen && listed.iter().filter(|row| row.chosen).count() == 1);
+    assert_eq!(listed[2].said, "It is not on the list any more, or the list could not be read.");
+    s.store().invoke_choose_recipe("".into());
+    assert_eq!(rows(&s).len(), 3);
+    // A recipe that names the program to start, or what it is told, says so.
+    let own = s.dirs.config.join("run-recipes");
+    std::fs::create_dir_all(&own).unwrap();
+    std::fs::write(
+        own.join("my-winspect.json"),
+        r#"{"format":1,"id":"my-winspect","name":"Mine","installers":["WinspectSetup*.exe"],
+          "program":"drive_c/Winspect/winspect.exe","arguments":["--no-splash"]}"#,
+    )
+    .unwrap();
+    s.store().invoke_open("github:winspect/winspect".into());
+    let mine = rows(&s).into_iter().find(|row| row.id == "my-winspect").expect("the person's own is offered");
+    assert_eq!(mine.starts, "Starts: drive_c/Winspect/winspect.exe --no-splash");
     // On Debian nobody has given the first enough weight: none is used unasked.
     let debian = start("linux-x64-debian+windows", Shell::Desktop);
     debian.store().invoke_open("github:winspect/winspect".into());
@@ -503,6 +525,17 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     assert!(std::fs::read_to_string(folder.join("recipe")).unwrap().contains("PROTONPATH='GE-Proton'"));
     s.store().invoke_choose_recipe("".into());
     assert!(!folder.join("recipe").exists());
+    // One that starts another program holds in full only once it is installed again.
+    let own = s.dirs.config.join("run-recipes");
+    std::fs::create_dir_all(&own).unwrap();
+    std::fs::write(
+        own.join("my-winspect.json"),
+        r#"{"format":1,"id":"my-winspect","name":"Mine","installers":["WinspectSetup*.exe"],
+          "program":"drive_c/Winspect/other.exe"}"#,
+    )
+    .unwrap();
+    s.store().invoke_choose_recipe("my-winspect".into());
+    assert_eq!(s.store().get_toast(), "Chosen. Install it again to put in what this recipe needs.");
 }
 
 #[test]

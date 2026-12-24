@@ -172,19 +172,52 @@ impl App {
     /// Every AUR package with an update waiting, one build after another.
     pub(crate) fn update_aur_packages(self: &Arc<Self>, ui: &AppWindow) {
         let waiting: Vec<String> = self.aur.lock().unwrap().pending.iter().map(|p| format!("aur:{}", p.name)).collect();
-        *self.aur_queue.lock().unwrap() = waiting.into();
+        self.build_in_turn(ui, waiting);
+    }
+
+    /// These pages' packages, one build after another. (Public for the tests.)
+    #[doc(hidden)]
+    pub fn build_in_turn(self: &Arc<Self>, ui: &AppWindow, ids: Vec<String>) {
+        *self.aur_queue.lock().unwrap() = ids.into();
         self.update_next_aur(ui);
     }
 
     /// The next AUR package in line, once nothing else is being installed.
     pub(crate) fn update_next_aur(self: &Arc<Self>, ui: &AppWindow) {
         let system_busy = matches!(ui.global::<Store>().get_system_state(), 1 | 4);
-        if system_busy || self.installing.lock().unwrap().is_some() {
+        // (Nor over a question about the page that is open: once it is answered, that
+        // install, and then this, goes on.)
+        if system_busy || self.installing.lock().unwrap().is_some() || self.asking_of_the_page() {
             return;
         }
         let Some(id) = self.aur_queue.lock().unwrap().pop_front() else { return };
         *self.install_when_loaded.lock().unwrap() = Some(id.clone());
         self.open(ui, &id);
+    }
+
+    /// The person stopped, or went elsewhere, in the middle of the updates from the AUR:
+    /// those left are not begun, and wait where they are listed. (Kept in line, they
+    /// counted as work under way for good.)
+    pub(crate) fn stop_aur_updates(&self, ui: &AppWindow) {
+        let left = std::mem::take(&mut *self.aur_queue.lock().unwrap());
+        if !left.is_empty() {
+            self.toast(ui, "The other updates wait in your Library.", false);
+        }
+    }
+
+    /// An update from the AUR did not go in, with others waiting behind it: why is kept
+    /// in the Activity list and for its own page, since the next one's page takes its
+    /// place on screen.
+    pub(crate) fn aur_update_failed(&self, ui: &AppWindow, id: &str, name: &str, told: crumpet_fetch::told::Told) {
+        let store = ui.global::<Store>();
+        if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
+            store.set_install_state(0);
+        }
+        self.note_ended(id, name, &told.summary, true);
+        *self.corner_failed.lock().unwrap() = Some((id.to_string(), name.to_string(), told.summary.clone()));
+        self.failed_away.lock().unwrap().insert(id.to_lowercase(), told);
+        self.show_activity(ui);
+        self.toast_about(ui, &format!("{name} could not be installed."), id);
     }
 
     /// The app-menu entry of an app the system's package manager installed.

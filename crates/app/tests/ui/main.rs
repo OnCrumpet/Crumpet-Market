@@ -35,6 +35,7 @@ mod keyboard;
 mod layouts;
 mod library;
 mod outside;
+mod questions;
 mod remote;
 mod reviews;
 mod search;
@@ -576,7 +577,7 @@ fn fake_flatpak(s: &Session) -> PathBuf {
     let log = s.dirs.cache.join("flatpak-calls.txt");
     let apps = s.dirs.flatpak_roots[0].join("app");
     let script = format!(
-        "#!/bin/sh\necho \"$@\" >> '{log}'\ncase \"$1\" in\n  install) for last; do :; done; mkdir -p '{apps}'/\"$last\" ;;\nesac\nexit 0\n",
+        "#!/bin/sh\necho \"$@\" >> '{log}'\ncase \"$1\" in\n  install) for last; do :; done; mkdir -p '{apps}'/\"$last\" ;;\n  uninstall) for last; do :; done; rm -rf '{apps}'/\"$last\" ;;\nesac\nexit 0\n",
         log = log.display(),
         apps = apps.display(),
     );

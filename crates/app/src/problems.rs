@@ -94,7 +94,10 @@ impl App {
                 store.set_page(2);
                 self.update_system(ui);
             }
-            Action::Repair => self.repair_system(ui),
+            Action::Repair => {
+                self.note_repair(&told);
+                self.repair_system(ui)
+            }
             Action::Restart => self.ask_restart_for_updates(ui),
             Action::Install(Helper::Steam) => self.install_helper(ui),
             Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => {

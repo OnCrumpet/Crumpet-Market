@@ -636,6 +636,13 @@ pub struct App {
     torrents: Option<Arc<dyn crumpet_fetch::torrent::Client>>,
     /// AUR packages waiting to be updated one after another ("Update all").
     aur_queue: Mutex<VecDeque<String>>,
+    /// Questions that came while another was on screen (see `App::when_answered`).
+    later_questions: Mutex<VecDeque<gate::Later>>,
+    /// Which file of its page the install under way is (`Store.install-index`).
+    installing_index: std::sync::atomic::AtomicI32,
+    /// An update of the system stopped with a kernel's files gone, where the look at the
+    /// system itself could not see it: Repair is offered all the same.
+    kernels_reported: AtomicBool,
     /// Icon addresses the sources gave, by app id.
     icon_urls: Mutex<HashMap<String, String>>,
     /// What each app cost or which version it had when it was last on a card, by
@@ -770,13 +777,13 @@ impl App {
                     written.sign_ins = self.keeper.stow(&state.sign_ins);
                     let mut was = self.library_on_disk.lock().unwrap();
                     let mut family_was = self.family_on_disk.lock().unwrap();
-                    let saved =
-                        written.save_beside(&self.state_path, &mut was, &mut family_was).map_err(|e| e.to_string());
+                    let (took_in, saved) = written.save_beside(&self.state_path, &mut was, &mut family_was);
                     state.settings.set_family(written.settings.family());
                     // What `crumpet-fetch` did meanwhile is now this library's too.
                     // The sign-ins stay as they are held here: the file's are the
-                    // ones the keyring does not hold.
-                    if saved == Ok(true) {
+                    // ones the keyring does not hold. (Also where a file after the library
+                    // could not be written: the library was.)
+                    if took_in {
                         let sign_ins = std::mem::take(&mut state.shared.sign_ins);
                         let before = std::mem::replace(&mut state.shared, written.shared);
                         state.shared.sign_ins = sign_ins;
@@ -785,7 +792,7 @@ impl App {
                         // its own.
                         self.library_stale.lock().unwrap().get_or_insert(before);
                     }
-                    saved
+                    saved.map_err(|e| e.to_string())
                 }
             };
             // The person's other devices see this one's list as it now is. (A folder
@@ -1000,7 +1007,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         let message = instance::with_token(&message, token.as_deref());
         match instance::claim(&Dirs::for_current_user().cache, &message) {
             instance::Claim::Second => return Ok(()),
-            instance::Claim::First(listener) => later_starts = Some(listener),
+            instance::Claim::First(listener) => later_starts = Some(instance::listen(listener)),
         }
     }
     let (ui, app) = build(&options)?;
@@ -1016,9 +1023,9 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     }
     #[cfg(not(target_os = "android"))]
     translate_remote_keys(&ui, &app);
-    if let Some(listener) = later_starts {
+    if let Some(heard) = later_starts {
         let (app, weak) = (app.clone(), ui.as_weak());
-        instance::listen(listener, move |message| {
+        let hear = move |message: String| {
             let (app, weak) = (app.clone(), weak.clone());
             let _ = slint::invoke_from_event_loop(move || {
                 let Some(ui) = weak.upgrade() else { return };
@@ -1036,7 +1043,8 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                     app.search(&ui, query);
                 }
             });
-        });
+        };
+        std::thread::spawn(move || heard.into_iter().for_each(hear));
     }
     // Downloads that were going when Crumpet Market was last closed go on by themselves
     // (see `own_torrent_client`): once they have had a moment to start, the

@@ -19,6 +19,9 @@ use std::rc::Rc;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// Why the PIN is asked for.
+const PIN_FOR_INSTALLS: &str = "Installing and removing apps on this device needs the PIN.";
+
 /// What a helper is called in what is said of it, by its id.
 fn helper_name(id: &str) -> &'static str {
     match AppId::parse(id).map(|id| id.key.to_lowercase()).as_deref() {
@@ -119,6 +122,10 @@ impl App {
                 if here && store.get_install_index() == HIDDEN_BASE + index {
                     store.set_install_state(0);
                 }
+                // No longer the number of what is under way, whatever page is open.
+                if store.get_install_index() >= HIDDEN_BASE {
+                    store.set_install_index(app.installing_index.load(Ordering::SeqCst));
+                }
                 match result {
                     Ok(outcome) if install::steam_link::waiting() => {
                         let _ = outcome;
@@ -132,8 +139,17 @@ impl App {
                     }
                     Err(e) => app.toast(ui, &format!("Download failed: {e}"), true),
                 }
+                // An update asked for meanwhile waited for this.
+                app.next_in_line(ui);
             },
         );
+    }
+
+    /// What was under way has ended: whatever waited its turn behind it is begun.
+    pub(crate) fn next_in_line(self: &Arc<Self>, ui: &AppWindow) {
+        self.start_queued(ui);
+        self.update_next(ui);
+        self.update_next_aur(ui);
     }
 
     /// Is Steam missing from this device? By what could start it (its own program, its
@@ -180,6 +196,10 @@ impl App {
         }
         if self.installing.lock().unwrap().is_some() || store.get_install_state() == 1 {
             return self.open(ui, &helper);
+        }
+        if self.needs_pin_to_install(&format!("install:{helper}")) {
+            let title = format!("Enter the PIN to install {}", helper_name(&helper));
+            return self.ask(ui, 2, &title, PIN_FOR_INSTALLS, Guarded::Helper(helper, page));
         }
         store.set_helper_going(true);
         store.set_install_progress(0.0);
@@ -253,8 +273,10 @@ impl App {
         }
         let store = ui.global::<Store>();
         let page = if store.get_details_open() { store.get_app().id.to_string() } else { String::new() };
-        self.toast(ui, &format!("Setting up {name}…"), false);
         self.install_helper_cleared(ui, package.to_string(), page);
+        if store.get_helper_going() {
+            self.toast(ui, &format!("Setting up {name}…"), false);
+        }
     }
 
     /// The same as `install_helper_for`, with the PIN given for it already where one is
@@ -381,9 +403,8 @@ impl App {
             }
         }
         if self.needs_pin_to_install(&format!("install:{here}")) {
-            let why = "Installing and removing apps on this device needs the PIN.";
             let name = store.get_app().name;
-            self.ask(ui, 2, &format!("Enter the PIN to install {name}"), why, Guarded::Install(index));
+            self.ask(ui, 2, &format!("Enter the PIN to install {name}"), PIN_FOR_INSTALLS, Guarded::Install(index));
             return;
         }
         // Every question is answered: those answers are spent on this install.
@@ -616,6 +637,7 @@ impl App {
         }
         store.set_install_progress(0.0);
         store.set_install_live(SharedString::new());
+        self.installing_index.store(index, Ordering::SeqCst);
         *self.installing.lock().unwrap() = Some((details.summary.id.to_string(), asked_name.clone()));
         self.install_event(ui, &details.summary.id.to_string(), &asked_name, InstallEvent::Started);
         let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -661,6 +683,8 @@ impl App {
         // What it needs first (FUSE, for an AppImage) is installed first, as part of this.
         let layering = if lacks_fuse { self.layering.clone() } else { None };
         let log_id = details.summary.id.clone();
+        #[cfg(target_os = "linux")]
+        let offered = version.clone();
         let log_title = format!("{} · {}", details.summary.name, option.label());
         // For the question to restart, once FUSE has been added for it.
         let fuse_for = details.summary.name.clone();
@@ -850,6 +874,7 @@ impl App {
                                     http.as_ref(),
                                     &log_id.key,
                                     install::checkable_digest(&work_option.asset),
+                                    &offered,
                                 )?;
                             }
                             // A game from the person's GOG library is fetched with their
@@ -927,7 +952,7 @@ impl App {
                 ui.global::<Store>().set_install_step(SharedString::new());
                 app.show_install_log(ui);
                 if app.fuse_just_staged.swap(false, Ordering::SeqCst) {
-                    app.ask_restart(ui, &fuse_for);
+                    app.when_answered(ui, move |app, ui| app.ask_restart(ui, &fuse_for));
                 }
                 let store = ui.global::<Store>();
                 let fetched = app.record_fetched(ui);
@@ -977,6 +1002,14 @@ impl App {
                 // page nobody was looking at, with no message at all.
                 let on_page = store.get_details_open()
                     && store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
+                // Its page was shut while it went on: nothing is under way there any more.
+                // Left as it was, Crumpet Market went on believing that something was
+                // being installed: it would not close, and no update began. (A file for
+                // another device that is still being fetched is its own page's.)
+                if !on_page && store.get_install_state() == 1 && app.hidden_downloads.load(Ordering::SeqCst) == 0 {
+                    store.set_install_state(0);
+                }
+                let from_aur = option.plan.action == Action::BuildFromAur;
                 // How it ended is kept for the Activity list, whatever page is open.
                 // (One the person stopped is not an ending worth keeping.)
                 let whose = (details.summary.id.to_string(), app.name_on_page(&store, &details.summary));
@@ -1044,8 +1077,7 @@ impl App {
                                 if option.asset.url.starts_with("steam://install/") {
                                     app.watch_steam_install(ui, &details.summary.id.to_string(), &details.summary.name);
                                 }
-                                app.start_queued(ui);
-                                return app.update_next(ui);
+                                return app.next_in_line(ui);
                             }
                             // The system's package manager installed it and keeps track of
                             // it; the page says so, and the store's own library stays as it is.
@@ -1055,9 +1087,7 @@ impl App {
                                 if option.plan.action == Action::BuildFromAur {
                                     app.scan_installed(ui);
                                     app.toast(ui, &format!("{} is installed", details.summary.name), false);
-                                    app.start_queued(ui);
-                                    app.update_next(ui);
-                                    return app.update_next_aur(ui);
+                                    return app.next_in_line(ui);
                                 }
                                 if on_page {
                                     store.set_installed_version(if version.is_empty() {
@@ -1082,8 +1112,7 @@ impl App {
                                 if !set_up {
                                     app.toast(ui, &format!("{name} is installed"), false);
                                 }
-                                app.start_queued(ui);
-                                return app.update_next(ui);
+                                return app.next_in_line(ui);
                             }
                             Keeper::Library => {}
                         }
@@ -1101,6 +1130,10 @@ impl App {
                         // An app found on the computer gets its new version where the person
                         // keeps it: the file is moved there now (never Crumpet Market's own update).
                         let kept_at = if is_bilby { None } else { app.written_over_found(&id, &outcome) };
+                        let own_copy_stays = !is_bilby
+                            && kept_at.is_none()
+                            && outcome.store_managed
+                            && before.as_ref().is_some_and(|before| !before.found_at.is_empty());
                         // What the core makes of it (see `install::finish`); carried out here.
                         let offered = details.release.as_ref();
                         let mut finished = finish::finish(finish::Done {
@@ -1144,6 +1177,12 @@ impl App {
                             id.eq_ignore_ascii_case(&format!("github:{}", crumpet_fetch::source::web::BROWSER));
                         for step in &finished.steps {
                             match step {
+                                // Crumpet Market's own file from before stays until the new
+                                // one has started: if that never does, there is still one
+                                // to go back to (see `clear_left_behind`).
+                                Step::RemoveOld(old) if is_bilby => {
+                                    finished.entry.left_behind.push(old.display().to_string());
+                                }
                                 // A newer copy of the store itself. It offers to restart into
                                 // it now, wherever the update was started from, the Library
                                 // included, where there is no Open button to find. (Installed
@@ -1163,7 +1202,9 @@ impl App {
                                     }
                                 }
                                 Step::RemoveOld(old) => {
-                                    install::remove_placed(&app.dirs, old);
+                                    // (Not one that another app is started by: earlier
+                                    // versions could put two in one place.)
+                                    install::remove_replaced(&app.dirs, &app.state().shared, &id, old);
                                 }
                             }
                         }
@@ -1184,6 +1225,10 @@ impl App {
                         app.refresh(ui);
                         if updating_in_place {
                             store.set_install_state(0);
+                        }
+                        if own_copy_stays {
+                            app.toast(ui, &format!("{name} is updated, but your own copy of it could not be replaced and stays as it was. Open the new one from Crumpet Market."), true);
+                        } else if updating_in_place {
                             app.toast(ui, &format!("{name} updated to {version}"), false);
                         } else {
                             app.toast(ui, &format!("{name} is in your library"), false);
@@ -1206,6 +1251,7 @@ impl App {
                         install::discard_unfinished(&option.plan, &option.asset, &app.dirs_with(again.folder.clone()));
                         // Cancelling one stops the rest of an "Update all" too.
                         app.update_queue.lock().unwrap().clear();
+                        app.stop_aur_updates(ui);
                         app.toast(ui, "Download cancelled", false);
                     }
                     // Plain http on the internet: asked about, on the page it was
@@ -1214,7 +1260,9 @@ impl App {
                         store.set_install_state(0);
                         let checked = install::checkable_digest(&option.asset).is_some();
                         let then = crate::gate::AfterPlainHttp::Install(index);
-                        app.ask_plain_http(ui, &option.asset.url, &host, Some(checked), then);
+                        app.ask_on_its_page(ui, &details.summary.id, &asked_name, move |app, ui| {
+                            app.ask_plain_http(ui, &option.asset.url, &host, Some(checked), then)
+                        });
                     }
                     // Its Flatpak file goes by the name of an app from elsewhere: asked on
                     // its page, where Install was pressed. An update is not asked about:
@@ -1227,7 +1275,10 @@ impl App {
                             crumpet_fetch::told::Action::AllowReplacing { id, there }
                                 if on_page && !updating_in_place =>
                             {
-                                app.ask_about_replacing(ui, index, id, there);
+                                let (id, there) = (id.clone(), there.clone());
+                                app.ask_on_its_page(ui, &details.summary.id, &asked_name, move |app, ui| {
+                                    app.ask_about_replacing(ui, index, &id, &there)
+                                });
                             }
                             _ => {
                                 let id = details.summary.id.to_string();
@@ -1252,8 +1303,17 @@ impl App {
                         if !updating_in_place && matches!(told.action, crumpet_fetch::told::Action::AllowSource(_)) =>
                     {
                         if let crumpet_fetch::told::Action::AllowSource(host) = &told.action {
-                            app.ask_about_found_source(ui, index, host);
+                            let host = host.clone();
+                            store.set_install_state(0);
+                            app.ask_on_its_page(ui, &details.summary.id, &asked_name, move |app, ui| {
+                                app.ask_about_found_source(ui, index, &host)
+                            });
                         }
+                    }
+                    // One of several from the AUR: the rest go on, on their own pages, and
+                    // why this one stopped is kept for when its page is opened again.
+                    Err(e) if from_aur && !app.aur_queue.lock().unwrap().is_empty() => {
+                        app.aur_update_failed(ui, &details.summary.id.to_string(), &asked_name, e.told(&asked_name));
                     }
                     Err(e) => {
                         if updating_in_place {
@@ -1273,8 +1333,7 @@ impl App {
                     }
                 }
                 // Whatever was waiting its turn behind this one.
-                app.start_queued(ui);
-                app.update_next(ui);
+                app.next_in_line(ui);
             },
         );
     }
@@ -1299,7 +1358,8 @@ impl App {
             self.show_activity(ui);
             return;
         }
-        self.start_install(ui, waiting, false);
+        // (Resumed from the Library, the last page that was open may be another app's.)
+        self.start_install(ui, waiting, true);
     }
 
     /// Let a paused install go: what its download had brought is thrown away.
@@ -1360,9 +1420,18 @@ impl App {
             Error::Unsupported(format!("{} could not be installed: nothing to install was found.", package.key))
         })?;
         let http = self.catalog().http();
-        install::execute(&option.plan, &option.asset, http.as_ref(), &self.dirs, self.opener.as_ref(), &mut |_, _| {
-            true
-        })
+        let (id, state) = (package.to_string(), self.state());
+        install::execute_for(
+            Some(install::ForApp { id: &id, here: state.installed(&id) }),
+            self.host.as_ref(),
+            &option.plan,
+            &option.asset,
+            http.as_ref(),
+            &self.dirs,
+            self.opener.as_ref(),
+            &[],
+            &mut |_, _| true,
+        )
         .map_err(|e| {
             Error::Unsupported(format!("What this app needs ({}) could not be installed: {e}", package.key))
         })?;
@@ -1400,12 +1469,22 @@ impl App {
             .find(|o| matches!(o.plan.action, Action::PlaceAppImage | Action::FlatpakBundle))
             .ok_or_else(|| cannot("none of its files suits this device.".into()))?;
         let http = self.catalog().http();
-        let mut outcome =
-            install::execute(&option.plan, &option.asset, http.as_ref(), &self.dirs, self.opener.as_ref(), progress)
-                .map_err(|e| match e {
-                    Error::Cancelled => Error::Cancelled,
-                    e => cannot(e.to_string()),
-                })?;
+        let (known, state) = (id.to_string(), self.state());
+        let mut outcome = install::execute_for(
+            Some(install::ForApp { id: &known, here: state.installed(&known) }),
+            self.host.as_ref(),
+            &option.plan,
+            &option.asset,
+            http.as_ref(),
+            &self.dirs,
+            self.opener.as_ref(),
+            &[],
+            progress,
+        )
+        .map_err(|e| match e {
+            Error::Cancelled => Error::Cancelled,
+            e => cannot(e.to_string()),
+        })?;
         // An AppImage on a system that cannot start one as it is: unpacked, which needs
         // nothing more and no password.
         if let Some(file) = outcome.file.clone().filter(|_| outcome.store_managed) {
@@ -1516,6 +1595,26 @@ impl App {
 }
 
 impl App {
+    /// An install found something to ask about, on its page: asked there, once no other
+    /// question is on screen. Where the page is another's by then, it is said instead,
+    /// with the way back to it.
+    fn ask_on_its_page(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        id: &AppId,
+        name: &str,
+        ask: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static,
+    ) {
+        let (id, name) = (id.to_string(), name.to_string());
+        self.when_answered(ui, move |app, ui| {
+            let store = ui.global::<Store>();
+            match store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+                true => ask(app, ui),
+                false => app.toast_about(ui, &format!("{name} could not be installed."), &id),
+            }
+        });
+    }
+
     /// For an app that was found on the computer and taken on: put the AppImage just
     /// downloaded over the file the person keeps, and say where that is. `None` when
     /// this is no such app, or the file could not be written over (a folder the
@@ -1528,8 +1627,16 @@ impl App {
             return None;
         }
         // Moved where that can be done; copied across to another disk where not.
+        // (Copied beside it first: a disk that fills up part way must not leave the
+        // person with half a file where theirs was.)
         if std::fs::rename(new, &kept).is_err() {
-            std::fs::copy(new, &kept).ok()?;
+            let mut beside = kept.file_name()?.to_os_string();
+            beside.push(".crumpet-new"); // (not shown)
+            let beside = kept.with_file_name(beside);
+            if std::fs::copy(new, &beside).and_then(|_| std::fs::rename(&beside, &kept)).is_err() {
+                let _ = std::fs::remove_file(&beside);
+                return None;
+            }
             let _ = std::fs::remove_file(new);
         }
         Some(kept)
@@ -1779,10 +1886,24 @@ impl App {
 }
 
 impl App {
+    /// A place apps come from is turned on: the PIN is asked for that wherever there is
+    /// one, as in Settings, whether or not installs need it too. True where it was asked.
+    fn needs_pin_to_turn_on(&self, ui: &AppWindow, what: crumpet_fetch::told::Switched) -> bool {
+        let has_pin = !self.state().settings.pin_hash.is_empty();
+        if !has_pin || self.take_answer(&self.install_cleared, crate::gate::TURNING_ON) {
+            return false;
+        }
+        self.ask(ui, 2, "Enter the PIN", "The PIN guards these settings.", Guarded::TurnOn(what));
+        true
+    }
+
     /// Turn on Flathub where the system ships it turned off (stock Fedora), with the
     /// system's password; then it is searched like any source (see
     /// `install::turn_on_flathub`).
     pub(crate) fn turn_on_flathub(self: &Arc<Self>, ui: &AppWindow) {
+        if self.needs_pin_to_turn_on(ui, crumpet_fetch::told::Switched::Flathub) {
+            return;
+        }
         self.toast(ui, "Turning on Flathub…", false);
         self.job(
             |app| crumpet_fetch_install::install::turn_on_flathub(&app.dirs),
@@ -1815,6 +1936,9 @@ impl App {
     /// them, are installable from then on, and a page that waited for it offers its
     /// own Install.
     pub(crate) fn turn_on_multilib(self: &Arc<Self>, ui: &AppWindow) {
+        if self.needs_pin_to_turn_on(ui, crumpet_fetch::told::Switched::Multilib) {
+            return;
+        }
         self.toast(ui, "Turning on multilib…", false);
         self.job(
             |app| crumpet_fetch_install::os::turn_on_multilib(app.host.as_ref()),

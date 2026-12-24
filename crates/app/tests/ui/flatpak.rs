@@ -38,11 +38,10 @@ fn a_flathub_app_is_found_installed_opened_and_removed() {
 
     // Removing it from the library has Flatpak uninstall it.
     s.app.remove_from_library(&s.ui, "flathub:io.quillpad.Quillpad");
-    assert_eq!(
-        s.web_opened.lock().unwrap().last().unwrap().1,
-        "uninstall --noninteractive --assumeyes io.quillpad.Quillpad"
-    );
-    assert_eq!(s.store().get_toast(), "Uninstalling Quillpad…");
+    let calls = std::fs::read_to_string(&log).unwrap();
+    assert!(calls.lines().any(|call| call == "uninstall --noninteractive --assumeyes io.quillpad.Quillpad"), "{calls}");
+    assert_eq!(s.store().get_toast(), "Quillpad uninstalled");
+    assert!(s.saved().shared.library.is_empty());
 }
 
 /// A Flatpak bundle from a developer's own release page: Flatpak takes the app out of
@@ -98,10 +97,40 @@ fn a_flatpak_bundle_is_opened_installed_again_and_removed() {
 
     // Removing it from the library has Flatpak uninstall it.
     s.app.remove_from_library(&s.ui, "github:driftnotes/drift");
-    assert_eq!(
-        s.web_opened.lock().unwrap().last().unwrap().1,
-        "uninstall --noninteractive --assumeyes --user org.driftnotes.Drift"
+    let calls = std::fs::read_to_string(&log).unwrap();
+    assert!(
+        calls.lines().any(|call| call == "uninstall --noninteractive --assumeyes --user org.driftnotes.Drift"),
+        "{calls}"
     );
+    assert!(s.saved().shared.library.is_empty());
+}
+
+/// Flatpak could not take it off (a password not given, say): that is said, and the app
+/// stays in the library and can be opened, as it is still there. Then it can.
+#[test]
+#[cfg(unix)]
+fn a_flatpak_that_could_not_be_uninstalled_stays_in_the_library() {
+    use std::os::unix::fs::PermissionsExt;
+    let id = "flathub:io.quillpad.Quillpad";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-fedora", shell);
+        fake_flatpak(&s);
+        s.app.open(&s.ui, id);
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+        let willing = std::fs::read_to_string(&s.dirs.flatpak).unwrap();
+        let refusing = "#!/bin/sh\n[ \"$1\" = uninstall ] && { echo 'error: Not authorized' >&2; exit 1; }\nexit 0\n";
+        std::fs::write(&s.dirs.flatpak, refusing).unwrap();
+        std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+        s.app.remove_from_library(&s.ui, id);
+        assert!(s.store().get_toast_is_error(), "{shell:?}: {}", s.store().get_toast());
+        assert_eq!(s.saved().shared.library.len(), 1, "{shell:?}: still listed");
+        assert!(s.store().get_can_open(), "{shell:?}: and still opened");
+        std::fs::write(&s.dirs.flatpak, willing).unwrap();
+        s.app.remove_from_library(&s.ui, id);
+        assert_eq!(s.store().get_toast(), "Quillpad uninstalled", "{shell:?}");
+        assert!(s.saved().shared.library.is_empty() && !s.store().get_can_open(), "{shell:?}");
+    }
 }
 
 /// What a stand-in for Flatpak was asked to install (and not what it was only asked).

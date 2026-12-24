@@ -445,6 +445,10 @@ impl App {
             }
             None => self.show_problem(&store, None),
         }
+        if state == 1 {
+            // (The number may be another page's: with it, this page had no Cancel.)
+            store.set_install_index(self.installing_index.load(Ordering::SeqCst));
+        }
         store.set_install_locked(state == 1 && self.install_changes_system.load(Ordering::SeqCst));
         if state == 4 {
             store.set_install_index(0);
@@ -457,7 +461,11 @@ impl App {
         store.set_played(self.played_text(id));
         store.set_versions(ModelRc::default());
         store.set_selected_version(0);
+        let before = self.current.lock().unwrap().id.clone();
         *self.current.lock().unwrap() = Current { id: id.to_string(), details: None, selected: None };
+        if !before.eq_ignore_ascii_case(id) {
+            self.close_the_page_s_question(ui);
+        }
         let mut card = known.unwrap_or_else(|| {
             let name = id.rsplit(['/', ':']).next().unwrap_or(id);
             AppCard {
@@ -498,12 +506,14 @@ impl App {
         };
         store.set_details_loading(true);
         let about_id = app_id.clone();
+        // Of a project that releases several programs, the one that is installed.
+        let version = self.state().installed(id).map(|installed| installed.version.clone());
         // Taken now, so it applies to this opening only and never to a later visit.
         let auto_install = self.install_when_loaded.lock().unwrap().take();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                let details = catalog.details(&app_id).map_err(|e| e.to_string())?;
+                let details = catalog.details_for(&app_id, version.as_deref()).map_err(|e| e.to_string())?;
                 // Also what is for another system, and shown because everything is.
                 let (app_shown, family) = (&details.summary, app.state().settings.family().policy());
                 let kept_out = family.family_mode && (app_shown.adult || app_shown.restricted);
@@ -516,7 +526,14 @@ impl App {
                 Ok::<_, String>((details, seen))
             },
             move |app, ui, result| {
+                // It was to be updated from the AUR as soon as its page was here.
+                let for_aur = auto_install.as_deref().filter(|id| id.starts_with("aur:")).map(str::to_string);
                 if app.details_generation.load(Ordering::SeqCst) != generation {
+                    // The person has gone elsewhere: they are not taken back.
+                    if for_aur.is_some() {
+                        app.stop_aur_updates(ui);
+                        app.when_idle(ui);
+                    }
                     return;
                 }
                 match result {
@@ -568,16 +585,41 @@ impl App {
                                 .is_some_and(|o| o.plan.action != Action::ShowCommand)
                         };
                         if auto_install.as_deref() == Some(id.as_str()) && direct {
-                            app.install(ui, 0);
+                            // (A question of its own waits for the one on screen.)
+                            let page = app.current.lock().unwrap().id.clone();
+                            app.when_answered(ui, move |app, ui| {
+                                let still_open = app.current.lock().unwrap().id == page;
+                                if still_open {
+                                    app.install(ui, 0);
+                                }
+                            });
+                        } else if let Some(id) = for_aur {
+                            // Nothing there to build: on to the next, if there is one.
+                            if !app.aur_queue.lock().unwrap().is_empty() {
+                                let store = ui.global::<Store>();
+                                let (name, why) = (store.get_app().name, store.get_unavailable());
+                                app.aur_update_failed(ui, &id, &name, crumpet_fetch::told::Told::new(why.as_str()));
+                            }
+                            app.update_next_aur(ui);
+                            app.when_idle(ui);
                         }
                     }
                     Err(message) => {
                         let store = ui.global::<Store>();
                         store.set_details_loading(false);
-                        store.set_details_error(l(message));
+                        store.set_details_error(l(message.as_str()));
                         app.show_glance(&store);
                         // Short because a store said to stop asking: said so, with until when.
                         app.limit_row(ui);
+                        // One of several updates from the AUR: said, and the next begun.
+                        if let Some(id) = for_aur {
+                            let name = store.get_app().name.to_string();
+                            if !app.aur_queue.lock().unwrap().is_empty() {
+                                app.aur_update_failed(ui, &id, &name, crumpet_fetch::told::Told::new(message));
+                            }
+                            app.update_next_aur(ui);
+                            app.when_idle(ui);
+                        }
                     }
                 }
             },
@@ -1258,7 +1300,8 @@ impl App {
             Some(advice::Health::Ended) => 3,
         });
         store.set_health(l(health.map(|line| line.text).unwrap_or_default()));
-        store.set_technical(ModelRc::new(VecModel::from(technical(&details.summary, release, &store))));
+        let recipe = self.catalog().recipe_page(&details.summary.id);
+        store.set_technical(ModelRc::new(VecModel::from(technical(&details.summary, release, &store, recipe))));
         // Each in the language in use by itself, and one made of a store's several
         // notices a sentence at a time.
         let warnings: Vec<String> = warnings.iter().map(|warning| crate::i18n::tr_sentences(warning)).collect();
@@ -1888,6 +1931,7 @@ fn technical(
     summary: &AppSummary,
     release: Option<&crumpet_fetch::model::ResolvedRelease>,
     store: &Store,
+    recipe: Option<String>,
 ) -> Vec<Detail> {
     let mut rows = Vec::new();
     let mut row = |name: &str, value: String, copy: bool| {
@@ -1917,9 +1961,10 @@ fn technical(
     row("Downloads", [card.downloads.as_str(), card.downloads_note.as_str()].join(" ").trim().to_string(), false);
     row("Popularity", card.popularity.to_string(), false);
     row("Known to Crumpet Market as", summary.id.to_string(), true);
-    // The recipe it is fetched by, to read exactly what it does, on GitHub.
+    // The recipe it is fetched by, to read exactly what it does, on GitHub. (None where
+    // the person's own recipe is followed: that is a file of theirs.)
     if summary.id.source == SourceKind::Recipe {
-        if let Some(page) = crumpet_fetch::recipe::page_of(&summary.id.key) {
+        if let Some(page) = recipe {
             let shown = format!("github.com/OnCrumpet/Crumpet-Fetch-Recipes/…/{}.json", summary.id.key); // (not shown)
             rows.push(Detail { name: l("Recipe"), value: shown.into(), copy: false, url: page.into() });
         }

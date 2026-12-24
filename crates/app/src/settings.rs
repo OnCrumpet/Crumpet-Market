@@ -499,6 +499,9 @@ impl App {
             Err(shared) => shared,
         };
         *self.catalog.write().unwrap() = fresh;
+        // What the old one was asked for the end of Home is not shown when it comes (see
+        // `load_later_collections`): the new one may be asked again.
+        self.later_paging.lock().unwrap().values_mut().for_each(|at| at.asked_again());
         self.share_gog_library();
     }
 
@@ -727,20 +730,9 @@ impl App {
             move |app, ui, found| match found {
                 Ok((name, apps)) => {
                     // Two sources may not go by the same short name: their apps' ids would clash.
-                    let taken = |candidate: &str| {
-                        let slug = crumpet_fetch::source::own::slug(candidate);
-                        app.state()
-                            .settings
-                            .own_sources
-                            .iter()
-                            .any(|own| crumpet_fetch::source::own::slug(&own.name) == slug)
-                    };
-                    let mut called = name.clone();
-                    let mut n = 2;
-                    while taken(&called) {
-                        called = format!("{name} {n}");
-                        n += 1;
-                    }
+                    let settings = app.state().settings;
+                    let there: Vec<&str> = settings.own_sources.iter().map(|own| own.name.as_str()).collect();
+                    let called = crumpet_fetch::source::own::free_name(&name, &there);
                     let own = crate::state::OwnSource { name: called.clone(), url: url.clone() };
                     app.update_state(ui, |state| state.settings.own_sources.push(own));
                     app.rebuild_catalog();
@@ -752,7 +744,8 @@ impl App {
                     app.toast(ui, &format!("Added “{called}”: {apps}"), false);
                 }
                 Err(crumpet_fetch::Error::PlainHttp { url, host }) => {
-                    app.ask_plain_http(ui, &url, &host, None, crate::gate::AfterPlainHttp::OwnSource(url.clone()))
+                    let then = crate::gate::AfterPlainHttp::OwnSource(url.clone());
+                    app.when_answered(ui, move |app, ui| app.ask_plain_http(ui, &url, &host, None, then))
                 }
                 Err(e) => app.toast(ui, &format!("Not added. {e}"), true),
             },
@@ -791,12 +784,14 @@ impl App {
                         crate::i18n::tr(&offer.detail)
                     );
                     let title = format!("Add {}?", offer.name);
-                    *app.repository_offer.lock().unwrap() = Some(offer);
-                    app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
-                    let store = ui.global::<Store>();
-                    store.set_gate_text(text.into());
-                    store.set_gate_no(l("Cancel"));
-                    store.set_gate_yes(l("Add"));
+                    app.when_answered(ui, move |app, ui| {
+                        *app.repository_offer.lock().unwrap() = Some(offer);
+                        app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
+                        let store = ui.global::<Store>();
+                        store.set_gate_text(text.into());
+                        store.set_gate_no(l("Cancel"));
+                        store.set_gate_yes(l("Add"));
+                    });
                 }
                 Err(e) => {
                     let told = e.told("");

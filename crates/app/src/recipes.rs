@@ -4,7 +4,7 @@
 
 use crate::{l, App, AppWindow, RecipeRow, Store};
 use crumpet_fetch::model::InstallOption;
-use crumpet_fetch::runrecipe::{self, Offer};
+use crumpet_fetch::runrecipe::{self, Offer, RunRecipe};
 use crumpet_fetch_install::winrun;
 use slint::{ComponentHandle, ModelRc, VecModel};
 use std::sync::Arc;
@@ -35,6 +35,17 @@ fn said_of(offer: &Offer, system: &str) -> String {
     match record.last.is_empty() {
         true => line,
         false => format!("{line}  ·  {}", record.last),
+    }
+}
+
+/// What a recipe starts, and with what, where it says: read before it is chosen.
+fn starts(recipe: &RunRecipe) -> slint::SharedString {
+    let told = recipe.arguments.join(" ");
+    let whole = format!("{} {told}", recipe.program.as_deref().unwrap_or_default());
+    match (&recipe.program, whole.trim()) {
+        (_, "") => Default::default(),
+        (Some(_), whole) => l(format!("Starts: {whole}")),
+        (None, whole) => l(format!("Started with: {whole}")),
     }
 }
 
@@ -103,20 +114,25 @@ impl App {
                 }
                 let (offers, system) = found.unwrap_or_default();
                 let chosen = winrun::chosen_recipe(&app.dirs, &folder, &address);
+                // One they chose that is not among the offers (taken off the list, or the
+                // list could not be read): an install stops at that rather than follow
+                // another, so the page keeps it in its place and offers the others.
+                let missing = |id: &str| !id.is_empty() && !offers.iter().any(|offer| offer.recipe.id == id);
+                let lost = chosen.as_deref().is_some_and(missing);
+                let picked = || runrecipe::pick(&offers, chosen.as_deref(), &system).filter(|_| !lost);
                 // What an install would put in, whose licences it accepts: said on the
                 // page, and asked about before it goes ahead.
-                let pieces = runrecipe::pick(&offers, chosen.as_deref(), &system)
-                    .map(|offer| offer.recipe.winetricks.clone())
-                    .unwrap_or_default();
+                let pieces = picked().map(|offer| offer.recipe.winetricks.clone()).unwrap_or_default();
                 *app.recipe_pieces.lock().unwrap() = Some((this.clone(), pieces));
                 app.show_agreements(ui);
-                if offers.is_empty() {
-                    return;
-                }
                 // What it is set up with: for one that is installed, what was really
                 // followed; else what an install would follow.
-                let would = runrecipe::pick(&offers, chosen.as_deref(), &system).map(|offer| offer.recipe.id.clone());
+                let would = picked().map(|offer| offer.recipe.id.clone()).or(chosen.clone().filter(|_| lost));
                 let used = if installed { winrun::recipe_of(&folder) } else { would };
+                let gone = used.clone().or(chosen.clone()).filter(|id| missing(id));
+                if offers.is_empty() && gone.is_none() {
+                    return;
+                }
                 let unasked = runrecipe::pick(&offers, None, &system).map(|offer| offer.recipe.id.clone());
                 let mut rows: Vec<RecipeRow> = offers
                     .iter()
@@ -125,17 +141,27 @@ impl App {
                         name: offer.recipe.name.as_str().into(),
                         said: said_of(offer, &system).into(),
                         notes: offer.recipe.notes.as_str().into(),
+                        starts: starts(&offer.recipe),
                         chosen: used.as_deref() == Some(offer.recipe.id.as_str()),
                         usual: unasked.as_deref() == Some(offer.recipe.id.as_str()),
                     })
                     .collect();
+                if let Some(id) = &gone {
+                    rows.push(RecipeRow {
+                        id: id.as_str().into(),
+                        name: id.as_str().into(),
+                        said: l("It is not on the list any more, or the list could not be read."),
+                        chosen: used.as_ref() == Some(id),
+                        ..Default::default()
+                    });
+                }
                 rows.push(RecipeRow {
                     id: "".into(),
                     name: l("No recipe"),
                     said: l("Proton as it comes. Most programs need nothing more."),
-                    notes: "".into(),
                     chosen: used.is_none(),
                     usual: unasked.is_none(),
+                    ..Default::default()
                 });
                 let name = rows.iter().find(|row| row.chosen).map(|row| row.name.clone()).unwrap_or_default();
                 store.set_recipe_name(name);
@@ -175,8 +201,8 @@ impl App {
                 let offers = runrecipe::offers_kept(app.catalog().http().as_ref(), &own, Some(&kept), &name, &url);
                 let recipe = offers.iter().find(|offer| offer.recipe.id == id).map(|offer| &offer.recipe);
                 winrun::set_recipe(&folder, recipe)?;
-                // Is there something only an install puts in?
-                Ok(recipe.is_some_and(|recipe| !recipe.winetricks.is_empty() || !recipe.files.is_empty()))
+                // Is there something only an install puts in, or another program to start?
+                Ok(winrun::needs_installing(&folder, recipe))
             },
             move |app, ui, done: crumpet_fetch::Result<bool>| match done {
                 Ok(again) => {

@@ -48,10 +48,16 @@ impl App {
                     if let Some(folder) = kept.parent() {
                         std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
                     }
+                    // One that the person's Prowlarr or Jackett gave is kept without their key:
+                    // it goes back in for this request, and nowhere else.
+                    let address = match app.indexers() {
+                        Some((connection, _)) => connection.with_key(&input),
+                        None => input.clone(),
+                    };
                     // Stopped as soon as it is larger than any torrent file is.
                     app.catalog()
                         .http()
-                        .download(&input, &kept, &mut |done, _| done <= LARGEST)
+                        .download(&address, &kept, &mut |done, _| done <= LARGEST)
                         .map_err(|e| e.to_string())?;
                     fetched = Some(kept.clone());
                     kept
@@ -72,7 +78,9 @@ impl App {
                 let mut found = read?;
                 // What a search said of it (who has it, where it was found) is not in
                 // the file: it is carried over from the result that led here.
-                if let Some(result) = torrent::all_remembered().into_iter().find(|known| known.file == input) {
+                if let Some(result) = torrent::all_remembered().into_iter().find(|known| {
+                    known.file == input || (!known.file.is_empty() && known.file == torrent::without_key(&input))
+                }) {
                     found.seeds = found.seeds.or(result.seeds);
                     found.leech = found.leech.or(result.leech);
                     found.published = found.published.or(result.published);
@@ -165,9 +173,12 @@ impl App {
                 Ok((name, from, text))
             },
             move |app, ui, checked| match checked {
-                Ok((name, from, text)) => app.ask_to_add_plugin(ui, name, from, text),
+                Ok((name, from, text)) => {
+                    app.when_answered(ui, move |app, ui| app.ask_to_add_plugin(ui, name, from, text))
+                }
                 Err(crumpet_fetch::Error::PlainHttp { url, host }) => {
-                    app.ask_plain_http(ui, &url, &host, None, crate::gate::AfterPlainHttp::Plugin(url.clone()))
+                    let then = crate::gate::AfterPlainHttp::Plugin(url.clone());
+                    app.when_answered(ui, move |app, ui| app.ask_plain_http(ui, &url, &host, None, then))
                 }
                 Err(e) => app.toast(ui, &format!("Couldn't add that plugin: {e}"), true),
             },
