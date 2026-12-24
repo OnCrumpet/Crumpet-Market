@@ -2988,14 +2988,26 @@ export component TvShell inherits Rectangle {
         }
     }
     // The picks turn on their own while they are shown, the remote on them or on
-    // the bar above; a press that turns them by hand starts the wait again.
-    picks-turn := Timer {
+    // the bar above, until they are turned by hand: from then on they wait for the
+    // person, until the remote has been elsewhere.
+    property <bool> picks-held: false;
+    changed picks-big => { root.picks-held = false; }
+    // The one shown a moment ago, when they have only just turned: an OK already on
+    // its way was meant for that one.
+    property <int> pick-before: -1;
+    Timer {
         interval: 7s;
-        running: root.picks-big && !Theme.reduce-motion;
+        running: root.picks-big && !root.picks-held && !Theme.reduce-motion;
         triggered => {
+            root.pick-before = root.cur-col;
             root.cur-col = Math.mod(root.cur-col + 1, rows[0].apps.length);
             root.pick-at = root.cur-col;
         }
+    }
+    Timer {
+        interval: 600ms;
+        running: root.pick-before >= 0;
+        triggered => { root.pick-before = -1; }
     }
 
     scope := FocusScope {
@@ -4092,13 +4104,15 @@ export component TvShell inherits Rectangle {
                 root.cur-col = max(0, min(rows[cur-row].apps.length - 1, root.cur-col + 1));
                 if (root.picks-big) {
                     root.pick-at = root.cur-col;
-                    picks-turn.restart();
+                    root.picks-held = true;
+                    root.pick-before = -1;
                 }
             } else if (event.text == Key.LeftArrow) {
                 root.cur-col = max(0, root.cur-col - 1);
                 if (root.picks-big) {
                     root.pick-at = root.cur-col;
-                    picks-turn.restart();
+                    root.picks-held = true;
+                    root.pick-before = -1;
                 }
             } else if (event.text == Key.DownArrow) {
                 if (root.picks-big) {
@@ -4126,6 +4140,11 @@ export component TvShell inherits Rectangle {
                     root.enter-bar();
                 }
             } else if (event.text == Key.Return || event.text == " ") {
+                if (root.picks-big && root.pick-before >= 0 && root.pick-before < rows[0].apps.length) {
+                    root.cur-col = root.pick-before;
+                    root.pick-at = root.cur-col;
+                    root.pick-before = -1;
+                }
                 if (current.id != "") {
                     Store.open(current.id);
                 }
