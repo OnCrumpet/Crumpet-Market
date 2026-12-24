@@ -207,6 +207,7 @@ impl App {
                     requirement: None,
                     lacks_fuse: false,
                     seen: Some(seen),
+                    replaces: None,
                     details,
                 };
                 app.start_install(ui, waiting, true);
@@ -358,6 +359,7 @@ impl App {
             return;
         }
         // Every question is answered: those answers are spent on this install.
+        let replaces = self.replace_accepted.lock().unwrap().take().filter(|(app, _)| *app == here).map(|(_, id)| id);
         self.forget_answers();
         // "Ask where to save each download": now, before anything is fetched.
         let action = {
@@ -394,7 +396,8 @@ impl App {
         let name = self.name_on_page(&store, &details.summary);
         let seen =
             self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, seen, _)| seen.clone());
-        let waiting = Waiting { details, option, version, index, name, folder, requirement, lacks_fuse, seen };
+        let waiting =
+            Waiting { details, option, version, index, name, folder, requirement, lacks_fuse, seen, replaces };
         // One at a time: behind another app's download, this one waits its turn.
         let busy = self.installing.lock().unwrap().as_ref().map(|(_, name)| name.clone());
         if let Some(busy) = busy {
@@ -468,6 +471,7 @@ impl App {
                                 requirement: None,
                                 lacks_fuse: false,
                                 seen,
+                                replaces: None,
                             });
                         }
                         _ => left.push(name),
@@ -553,8 +557,23 @@ impl App {
         let again = waiting.clone();
         self.pausing.store(false, Ordering::SeqCst);
         self.paused.lock().unwrap().retain(|paused| paused.details.summary.id != waiting.details.summary.id);
-        let Waiting { details, option, version, index, name: asked_name, folder, requirement, lacks_fuse, seen } =
-            waiting;
+        let Waiting {
+            details,
+            option,
+            version,
+            index,
+            name: asked_name,
+            folder,
+            requirement,
+            lacks_fuse,
+            seen,
+            replaces,
+        } = waiting;
+        // What the library's entry has already is what a Flatpak file may update.
+        let mut accepted = self.accepted_keys();
+        let entry = self.state().installed(&details.summary.id.to_string()).map(|entry| entry.flatpak.clone());
+        accepted.extend(entry.filter(|flatpak| !flatpak.is_empty()).map(|flatpak| install::holds(&flatpak)));
+        accepted.extend(replaces.map(|flatpak| install::may_replace(&flatpak)));
         // From the queue, the page that is open may be some other app's: its buttons
         // are left as they are.
         let on_page = store.get_app().id.as_str().eq_ignore_ascii_case(&details.summary.id.to_string());
@@ -818,7 +837,7 @@ impl App {
                                 http.as_ref(),
                                 &app.dirs_with(folder.clone()),
                                 app.opener.as_ref(),
-                                &app.accepted_keys(),
+                                &accepted,
                                 &mut progress,
                             );
                             if from_gog {
@@ -1159,6 +1178,28 @@ impl App {
                         let checked = install::checkable_digest(&option.asset).is_some();
                         let then = crate::gate::AfterPlainHttp::Install(index);
                         app.ask_plain_http(ui, &option.asset.url, &host, Some(checked), then);
+                    }
+                    // Its Flatpak file goes by the name of an app from elsewhere: asked on
+                    // its page, where Install was pressed. An update is not asked about:
+                    // it is left, and said with the way to its page.
+                    Err(crumpet_fetch::Error::Told(told))
+                        if matches!(told.action, crumpet_fetch::told::Action::AllowReplacing { .. }) =>
+                    {
+                        store.set_install_state(0);
+                        match &told.action {
+                            crumpet_fetch::told::Action::AllowReplacing { id, there }
+                                if on_page && !updating_in_place =>
+                            {
+                                app.ask_about_replacing(ui, index, id, there);
+                            }
+                            _ => {
+                                let id = details.summary.id.to_string();
+                                let told = told.about(&asked_name);
+                                app.toast_about(ui, &told.summary, &id);
+                                app.left_for_a_yes.lock().unwrap().insert(id.clone());
+                                app.failed_away.lock().unwrap().insert(id.to_lowercase(), told);
+                            }
+                        }
                     }
                     // Its page is not open: said in a line, with the way to the page,
                     // where the reason, the button for it and the log are. (The whole
@@ -1681,6 +1722,22 @@ impl App {
             option.asset.adds_source = Some(host.to_string());
         }
         self.install(ui, index);
+    }
+}
+
+impl App {
+    /// The Flatpak file goes by the name of an app that is there from elsewhere (`there`
+    /// to the person, `flatpak` to Flatpak), whose place it would take: asked, and the
+    /// file, kept for the answer, goes in with a yes.
+    pub(crate) fn ask_about_replacing(self: &Arc<Self>, ui: &AppWindow, index: i32, flatpak: &str, there: &str) {
+        let store = ui.global::<Store>();
+        let name = store.get_app().name.to_string();
+        let text = format!(
+            "The file for {name} goes by the same name in Flatpak as the {there} already on this device ({flatpak}). If you install it, opening {there} starts this one instead, and it can read what {there} has saved. Go on only if you know that both come from the same maker."
+        );
+        self.ask(ui, 1, &format!("Replace {there}?"), &text, Guarded::Replaces(index, flatpak.to_string()));
+        store.set_gate_no(l("Cancel"));
+        store.set_gate_yes(l("Replace it"));
     }
 }
 

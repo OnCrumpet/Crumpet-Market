@@ -404,6 +404,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
+        replace_accepted: Mutex::new(None),
+        left_for_a_yes: Mutex::default(),
         repository_offer: Mutex::new(None),
         repositories_unfolded: Mutex::default(),
         proton: Mutex::default(),

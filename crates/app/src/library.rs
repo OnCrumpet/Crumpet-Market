@@ -2236,7 +2236,11 @@ impl App {
         // A Flatpak is removed by Flatpak; it carries on after this returns.
         let bundled = Some(entry.flatpak.as_str()).filter(|f| install::flatpak_app_id_ok(f));
         if let Some(app_id) = id.strip_prefix("flathub:").or(bundled) {
-            let args = ["uninstall", "--noninteractive", "--assumeyes", app_id].map(String::from);
+            let mut args: Vec<String> = ["uninstall", "--noninteractive", "--assumeyes"].map(String::from).into();
+            // What came from a file is the person's own copy: one of the same name that
+            // is there for everyone stays (and Flatpak, seeing both, would do nothing).
+            args.extend(bundled.map(|_| "--user".to_string()));
+            args.push(app_id.to_string());
             message = match (self.runner)(&self.dirs.flatpak, &args) {
                 Ok(()) => {
                     self.flatpak_leaving(app_id);

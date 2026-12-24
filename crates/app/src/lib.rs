@@ -195,6 +195,8 @@ struct Waiting {
     /// Who published it and what its build did, as found before this install: kept
     /// with it as what the next install is set against.
     seen: Option<crumpet_fetch::guard::Seen>,
+    /// The Flatpak app (its id) the person said this file may take the place of.
+    replaces: Option<String>,
 }
 
 /// The app currently on the details page.
@@ -608,6 +610,12 @@ pub struct App {
     /// stores in one process (the tests) do not answer for each other.
     proton: Mutex<(std::collections::BTreeMap<String, String>, std::collections::BTreeSet<String>)>,
     source_accepted: Mutex<Option<String>>,
+    /// The person said that the file of this app (its id here) may take the place of
+    /// the Flatpak app of that id, for the install that is about to happen.
+    replace_accepted: Mutex<Option<(String, String)>>,
+    /// Apps whose new version would take another app's place: with nobody asked they
+    /// are not fetched again until Crumpet Market is next started.
+    left_for_a_yes: Mutex<std::collections::HashSet<String>>,
     /// For the app on the page, by its id: the winetricks pieces of the run recipe an
     /// install would follow, once read (whose licences an install accepts).
     recipe_pieces: Mutex<Option<(String, Vec<String>)>>,

@@ -318,6 +318,8 @@ impl App {
                 .filter(|app| matches!(updates.get(&app.id), Some(UpdateStatus::Available { .. })))
                 // With nobody asked, only the apps that update by themselves.
                 .filter(|app| !unattended || state.updates_itself(app))
+                // (Nor one that turned out to need a yes: see `ask_about_replacing`.)
+                .filter(|app| !unattended || !self.left_for_a_yes.lock().unwrap().contains(&app.id))
                 .map(|app| app.id.clone())
                 .collect()
         };
@@ -465,6 +467,7 @@ impl App {
                     requirement: None,
                     lacks_fuse: false,
                     seen: Some(seen),
+                    replaces: None,
                     details,
                 };
                 app.start_install(ui, waiting, true);

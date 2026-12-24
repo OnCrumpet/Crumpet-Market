@@ -27,6 +27,9 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` sets up its maker's own software source,
     /// and the question is whether to go on.
     AddsSource(i32),
+    /// Not a guard: the Flatpak file of option `.0` would take the place of the app of
+    /// this id, which came from elsewhere, and the question is whether it may.
+    Replaces(i32, String),
     /// Not a guard: the Android app repository a link named was fetched and checked,
     /// and the question is whether to add it (the offer is `App::repository_offer`).
     AddRepository,
@@ -114,6 +117,7 @@ impl App {
         *self.program_confirmed.lock().unwrap() = None;
         *self.change_accepted.lock().unwrap() = None;
         *self.source_accepted.lock().unwrap() = None;
+        *self.replace_accepted.lock().unwrap() = None;
     }
 
     /// Put the question on screen: 1 "are you an adult?", 2 the PIN, 3 a new PIN,
@@ -368,6 +372,21 @@ impl App {
             }
             return;
         }
+        let replacing = match &*self.pending.lock().unwrap() {
+            Some(Guarded::Replaces(index, flatpak)) => Some((*index, flatpak.clone())),
+            _ => None,
+        };
+        if let Some((index, flatpak)) = replacing {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                // For this install, and for that app alone.
+                let here = self.current.lock().unwrap().id.clone();
+                *self.replace_accepted.lock().unwrap() = Some((here, flatpak));
+                self.install(ui, index);
+            }
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::FinishUpdates)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -580,6 +599,7 @@ impl App {
             | Guarded::PlainHttp(..)
             | Guarded::Changed(..)
             | Guarded::AddsSource(..)
+            | Guarded::Replaces(..)
             | Guarded::AddRepository
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)

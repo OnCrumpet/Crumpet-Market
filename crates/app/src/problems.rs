@@ -31,6 +31,8 @@ fn label(action: &Action) -> &'static str {
         Action::None | Action::TryAgain | Action::Install(_) | Action::AllowInstalls | Action::Settings(_) => "",
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",
+        // (The same: see `installing::ask_about_replacing`.)
+        Action::AllowReplacing { .. } => "",
         Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => "Turn on Flathub",
         Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => "Turn on multilib",
         Action::SwitchOffSource(_) => "Switch it off",
