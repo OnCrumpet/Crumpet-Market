@@ -1,0 +1,1 @@
+- On a TV, the downloads folder is typed with the on-screen keyboard, instead of in a system window a remote cannot work.

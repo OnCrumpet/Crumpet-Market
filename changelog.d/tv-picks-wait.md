@@ -1,0 +1,1 @@
+- On a TV, today's picks stop turning by themselves once you turn them with the remote, and OK pressed just as they turn opens the one you were looking at.

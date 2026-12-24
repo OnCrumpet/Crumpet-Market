@@ -1,11 +1,13 @@
 //! Signing in to other services (GitHub, Steam, GOG) to raise a limit or to mark what
 //! the person already owns.
 
+use crate::i18n::{tr, trn};
 use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
-use crumpet_fetch_accounts::{my_games, window::SignInWindow};
+use crumpet_fetch_accounts::my_games;
+use crumpet_fetch_accounts::window::{SignInWindow, Titles};
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};
 use std::sync::atomic::Ordering;
@@ -22,7 +24,22 @@ pub(crate) fn close_signin_window() {
 /// Show a store's sign-in page (`steam`, `gog`, `epic`) in the store's own small window and
 /// wait for it to hand back its answer, or to be closed.
 pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_fetch::Result<Option<String>> {
-    SIGNIN_WINDOW.ask(site, data_dir)
+    SIGNIN_WINDOW.ask_titled(site, data_dir, &window_titles(site))
+}
+
+/// What the window that shows `site`'s page is called, in the person's language: the
+/// window is a program of its own and knows only English.
+fn window_titles(site: &str) -> Titles {
+    let store = if site.contains("gog") { SourceKind::Gog } else { SourceKind::Steam }.label();
+    let named = |words: &str| tr(words).replacen("{}", store, 1);
+    let posting = site.starts_with("post-"); // (not shown)
+    let window = match site {
+        _ if posting => named("Posting your review on {}"),
+        _ if site.starts_with("steam-key-") => tr("Your Steam Web API key"), // (not shown)
+        _ => named("Sign in to {}"),
+    };
+    let sign_in_first = if posting { named("Sign in to {} to post your review") } else { String::new() };
+    Titles { window, sign_in_first }
 }
 
 /// What the account owns and how long each was played, as one line of the kind a
@@ -321,7 +338,12 @@ impl App {
                 self.refresh(ui);
                 self.name_gog_games();
                 self.tell_gog_playtime();
-                self.toast(ui, &format!("Signed in to GOG. {count} games are in your library."), false);
+                let said = trn(
+                    "Signed in to GOG. {n} game is in your library.",
+                    "Signed in to GOG. {n} games are in your library.",
+                    count,
+                );
+                self.toast(ui, &said, false);
                 // What is on the wishlist there, now rather than at the next look.
                 self.look_at_wishlists_now();
             }
@@ -582,7 +604,12 @@ impl App {
         // Signed in just now: the next quiet look is a day away, and nothing is owed.
         self.note_steam_refreshed(crate::state::now_unix(), "ok");
         self.take_steam_account(ui, account, false);
-        self.toast(ui, &format!("Signed in to Steam. {count} games and tools are in your library."), false);
+        let said = trn(
+            "Signed in to Steam. {n} game or tool is in your library.",
+            "Signed in to Steam. {n} games and tools are in your library.",
+            count,
+        );
+        self.toast(ui, &said, false);
     }
 
     /// What Steam said of the account (at a sign-in, or when asked again unseen): what

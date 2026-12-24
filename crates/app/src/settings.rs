@@ -351,7 +351,8 @@ impl App {
         store.set_epic_summary(l(epic.map(|a| format!("{} games", a.owned.len())).unwrap_or_default()));
         store.set_gog_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         store.set_gog_signed_in(gog.is_some());
-        store.set_gog_summary(l(gog.map(|a| format!("{} games", a.owned.len())).unwrap_or_default()));
+        store
+            .set_gog_summary(gog.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into());
         store.set_steam_signed_in(steam.is_some());
         // Steam, asked again unseen, no longer knew the sign-in: said here, and nowhere
         // louder, since nothing is lost but how fresh the hours are.
@@ -361,7 +362,12 @@ impl App {
         } else {
             SharedString::new()
         });
-        store.set_steam_summary(l(steam.map(|a| format!("{} games and tools", a.owned.len())).unwrap_or_default()));
+        store.set_steam_summary(
+            steam
+                .map(|a| i18n::trn("{n} game or tool", "{n} games and tools", a.owned.len()))
+                .unwrap_or_default()
+                .into(),
+        );
         // A key kept to keep the hours up to date: said, with a way to remove it.
         if store.get_steam_key_state() == 0 && self.steam_key_kept().is_some() && store.get_steam_signed_in() {
             store.set_steam_key_state(4);
@@ -406,6 +412,7 @@ impl App {
             on: settings.language == code,
             count: 0,
         }));
+        store.set_joined_letters(matches!(i18n::language(), "ar" | "hi"));
         store.set_cjk_text(matches!(i18n::language(), "zh" | "ja" | "ko"));
         store.set_language_name(
             languages.iter().find(|choice| choice.on).map(|choice| choice.label.clone()).unwrap_or_default(),
@@ -1096,10 +1103,11 @@ impl App {
         }
         if !self.silent {
             #[cfg(not(target_os = "android"))]
-            let start = sound::Player::start;
+            self.player.get_or_init(sound::Player::start).play(sound);
             #[cfg(target_os = "android")]
-            let start = || sound::Player::start(crate::android::play_sound);
-            self.player.get_or_init(start).play(sound);
+            if let Some(java) = crate::android::java() {
+                self.player.get_or_init(|| sound::Player::start(java)).play(sound);
+            }
         }
     }
 

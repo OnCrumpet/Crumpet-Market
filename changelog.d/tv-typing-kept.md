@@ -1,0 +1,1 @@
+- On a TV, what you typed for a setting is still there after Back put the keyboard away, until you leave Settings.

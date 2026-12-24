@@ -1,0 +1,1 @@
+- On a TV, a line beside an app's facts and its security details shows that the remote is on them, and OK no longer opens a page from a button that is off the screen.

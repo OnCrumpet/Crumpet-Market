@@ -97,6 +97,7 @@ impl App {
             Action::FreeRoom => {
                 self.close_details(ui);
                 store.set_settings_section(8);
+                store.set_tv_settings_at(8);
                 store.set_page(3);
             }
             Action::OpenPage(id) => self.open(ui, &id.to_string()),

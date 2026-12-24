@@ -405,7 +405,13 @@ fn an_installs_bar_has_its_words_whole_beside_its_buttons() {
             let card: Vec<Rect> = store
                 .get_glance()
                 .iter()
-                .flat_map(|check| s.labelled(check.title.as_str()))
+                .flat_map(|check| {
+                    // (The sign beside each is said as a word before it.)
+                    ["", "Good: ", "Caution: ", "Problem: "]
+                        .into_iter()
+                        .flat_map(|sign| s.labelled(&format!("{sign}{}", check.title)))
+                        .collect::<Vec<_>>()
+                })
                 .map(|e| rect(&e))
                 .collect();
             assert!(!card.is_empty(), "{what}: the checks are beside the bar");

@@ -1,0 +1,1 @@
+- On a TV, an app's links and the buttons under its About go onto a second line instead of off the screen.

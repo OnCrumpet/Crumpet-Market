@@ -1,0 +1,1 @@
+- On a TV in Japanese, a tile's price no longer touches its description, and the date on a card of news lies inside the card.

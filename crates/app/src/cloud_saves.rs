@@ -29,10 +29,10 @@ fn words(saves: Saves) -> (String, bool) {
             trn("In step with GOG's cloud: {n} saved file.", "In step with GOG's cloud: {n} saved files.", files).into()
         }
         Saves::Waiting { here: true, there: false } => {
-            l("Saved here since: sent to GOG's cloud after the game's next start.")
+            l("Saved here since: goes to GOG's cloud the next time you play.")
         }
         Saves::Waiting { here: false, .. } => {
-            l("Newer saves in GOG's cloud: brought here before the game next starts.")
+            l("Newer saves in GOG's cloud: they will be brought here before the game next starts.")
         }
         Saves::Waiting { here: true, there: true } => {
             l("Saved here and in GOG's cloud since: each goes to the other before the game next starts.")

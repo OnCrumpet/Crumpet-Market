@@ -956,10 +956,10 @@ impl App {
         // in German or Russian.)
         let long = match (hours, minutes) {
             (0, 0) => SharedString::new(),
-            (0, minutes) => crate::l(format!("{minutes} min")),
+            (0, minutes) => crate::l(crate::text::counted(minutes, "{n} min", "{n} min")),
             (hours, _) if hours >= 10 => {
                 let rounded = (played + 1800) / 3600;
-                crate::l(format!("{rounded} hours"))
+                crate::l(crate::text::counted(rounded, "{n} hour", "{n} hours"))
             }
             (hours, minutes) => crate::l(format!("{hours} h {minutes} min")),
         };

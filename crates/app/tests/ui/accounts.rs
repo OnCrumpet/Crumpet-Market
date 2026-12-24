@@ -73,7 +73,11 @@ fn a_gog_games_saves_are_kept_in_step_with_gogs_cloud_and_never_overwritten_unas
     std::fs::write(game.join("Saves").join("slot1.sav"), "played here").unwrap();
     // Its page says how they stand, without moving anything.
     s.app.open(&s.ui, "gog:1207658924");
-    assert!(s.store().get_cloud_saves().contains("sent to GOG's cloud after"), "{}", s.store().get_cloud_saves());
+    assert!(
+        s.store().get_cloud_saves().contains("goes to GOG's cloud the next time you play"),
+        "{}",
+        s.store().get_cloud_saves()
+    );
     assert_eq!(crumpet_fetch::demo::demo_cloud_get("saves/slot1.sav"), None, "looking sends nothing");
     // Brought into step: sent.
     s.store().invoke_cloud_saves_sync(0);
@@ -407,8 +411,8 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     // The one with weight on this kind of system is used without asking.
     assert!(listed[0].chosen && listed[0].usual && !listed[1].chosen && !listed[2].chosen);
     assert_eq!(s.store().get_recipe_name(), "Winspect");
-    assert_eq!(listed[0].said, "Works for 7 of 8 people on systems like yours  ·  2026-11-20");
-    assert_eq!(listed[1].said, "Works for 1 of 2 people, none of them on a system like yours");
+    assert_eq!(listed[0].said, "Works for 7 of 8 who tried it on systems like yours  ·  2026-11-20");
+    assert_eq!(listed[1].said, "Works for 1 of 2 who tried it, none of them on a system like yours");
     assert_eq!(s.store().get_vote_state(), 0, "nothing to ask of a program that is not installed");
     // The other, or none, is the person's to choose, and stays chosen.
     s.store().invoke_choose_recipe("".into());

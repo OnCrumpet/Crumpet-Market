@@ -892,6 +892,23 @@ impl App {
         }
     }
 
+    /// The same a moment later, once for all that ask meanwhile: a start has dozens of
+    /// jobs ending one after another, and each look goes through every tile and asks the
+    /// disk about most of them, on the interface's thread.
+    pub(crate) fn load_pictures_soon(self: &Arc<Self>, ui: &AppWindow) {
+        thread_local!(static DUE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+        if DUE.replace(true) {
+            return;
+        }
+        let (app, weak) = (self.clone(), ui.as_weak());
+        slint::Timer::single_shot(std::time::Duration::from_millis(60), move || {
+            DUE.set(false);
+            if let Some(ui) = weak.upgrade() {
+                app.load_pictures(&ui);
+            }
+        });
+    }
+
     /// Fetch pictures for every app on screen that does not have one yet. Runs after
     /// each job, so whatever a job put on screen gets its pictures; owners already asked
     /// for are skipped, which is also what ends the chain.
