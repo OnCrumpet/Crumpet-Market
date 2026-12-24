@@ -1841,6 +1841,9 @@ export component TvShell inherits Rectangle {
     property <int> share-row: Store.torrent-sharing > 0 ? 1 : 0;
     property <int> origin-rows: root.share-row + (Store.torrent-found-on != "" ? 1 : 0) + (Store.removal-link != "" ? 1 : 0);
     property <int> src-pick: 0;
+    // The first of the five torrents that are drawn at a time. (Never past the last:
+    // the rows under the list are reached after it.)
+    property <int> tor-first: min(max(0, root.src-pick - 3), max(0, Store.torrent-choices.length - 5));
     // The main button is the next sensible step, whatever that is. Something the
     // app needs first, which the store can install (Steam, for a Steam game), is
     // that step: the app's own button then waits beside it.
@@ -8561,9 +8564,14 @@ export component TvShell inherits Rectangle {
                 Text { text: @tr("Up and Down to choose. OK opens its page, Back closes."); color: Theme.text-dim; font-size: 12 * u; }
             }
             // ---- the app's torrents, to choose one: what a torrent is first ----
-            if root.src-open && root.src-torrents : VerticalLayout {
+            if root.src-open && root.src-torrents : tor-page := VerticalLayout {
+                // Longer than the screen with several torrents and the notice on
+                // uploads: moved up so far that what the remote is on is in view.
+                property <length> list-at;
+                property <length> pick-foot: root.tor-ctl >= 0 ? 0px : root.src-pick >= Store.torrent-choices.length ? self.preferred-height : self.list-at + (root.src-pick + 1 - root.tor-first) * 78 * u;
                 x: margin;
-                y: 14 * u;
+                y: 14 * u - max(0px, self.pick-foot + 24 * u - parent.height);
+                animate y { duration: Theme.quick; }
                 width: min(980 * u, parent.width - 2 * margin);
                 spacing: 8 * u;
                 alignment: start;
@@ -8629,11 +8637,12 @@ export component TvShell inherits Rectangle {
                     }
                 }
                 Rectangle {
+                    init => { tor-page.list-at = self.y; }
+                    changed y => { tor-page.list-at = self.y; }
                     height: min(Store.torrent-choices.length, 5) * 78 * u;
                     clip: true;
                     Rectangle {
-                        // (Never past the last: the rows under the list are reached after it.)
-                        y: -min(max(0, root.src-pick - 3), max(0, Store.torrent-choices.length - 5)) * 78 * u;
+                        y: -root.tor-first * 78 * u;
                         height: Store.torrent-choices.length * 78 * u;
                         animate y { duration: Theme.quick; }
                         // Each on two lines, as on a desk: its release name, then what its
