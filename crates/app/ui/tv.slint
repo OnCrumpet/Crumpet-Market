@@ -9441,14 +9441,15 @@ export component TvShell inherits Rectangle {
                 clip: true;
                 accessible-role: text;
                 accessible-label: @tr("What you have typed");
+                // (The end of long text stays in view: that is where the typing is.)
                 Text {
-                    x: 12 * u;
-                    width: parent.width - 24 * u;
+                    x: min(12 * u, parent.width - 12 * u - self.preferred-width);
+                    width: self.preferred-width;
+                    height: parent.height;
                     text: (Store.osk-secret ? @tr("{n} character typed" | "{n} characters typed" % Store.tv-typed.character-count) : Store.tv-typed) + "▏";
                     color: Theme.text;
                     font-size: 15 * u;
                     vertical-alignment: center;
-                    overflow: elide;
                 }
             }
             Text { text: @tr("Choose done when it is typed. Back puts the keyboard away."); color: Theme.text-dim; font-size: 12 * u; }
