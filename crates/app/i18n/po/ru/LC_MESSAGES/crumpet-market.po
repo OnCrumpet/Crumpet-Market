@@ -236,6 +236,20 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "Добавлять игры из списка желаемого в избранное"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "Добавить {n} пакет"
+msgstr[1] "Добавить {n} пакета"
+msgstr[2] "Добавить {n} пакетов"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "Добавить {n} пакет"
+msgstr[1] "Добавить {n} пакета"
+msgstr[2] "Добавить {n} пакетов"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "Дополнение к"
@@ -259,6 +273,14 @@ msgstr "Дополнения"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "Дополнения"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "Добавлено"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "Добавлено"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -532,6 +554,14 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "«Назад» убирает клавиатуру"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "Назад к проверенной системе"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "Назад к проверенной системе"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "Наверх"
@@ -724,6 +754,10 @@ msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "Изменить папку загрузок"
 
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "Изменить систему"
+
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "Сменить версию"
@@ -792,6 +826,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "Проверка…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "Выбрать"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "Выбрать"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "Выберите версию"
@@ -811,6 +853,18 @@ msgstr "Выберите «готово», когда всё набрано. «�
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "Когда пароль набран, выберите «ввод». «Назад» — отмена."
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "Выбрать пакет {}"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "Выбрано"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "Выбрано"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1220,6 +1274,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Выбор Crumpet Market"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS проверяется как единое целое. Но вы можете настроить её под себя: добавить программы из собственных пакетов Arch Linux или перевести всё на новейшие версии Arch. Проверенные обновления будут приходить и дальше и сохранят то, что вы добавили. Большинство приложений лучше устанавливать с их страниц в Crumpet Market: тогда система остаётся как есть."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "ПРОГРАММА ДЛЯ ПК"
@@ -1559,6 +1617,10 @@ msgstr "Для этого устройства ({})"
 msgctxt "TvShell"
 msgid "For this device ({})"
 msgstr "Для этого устройства ({})"
+
+msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "Для тех, кто хочет получать всё таким же новым, как в Arch Linux, ещё до проверки здесь. Вернуться к проверенной системе можно в любой момент."
 
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
@@ -2465,6 +2527,18 @@ msgstr "Больше всего раздают"
 msgctxt "TvShell"
 msgid "Most shared"
 msgstr "Больше всего раздают"
+
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "Перейти"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "Перевести всё на новейшие версии Arch"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "Перевести всё на новейшие версии Arch"
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -3626,6 +3700,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "Удалить {}"
 
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "Удалить {} из системы"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "Удалить {} из системы"
+
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
 msgstr "Сообщить в Internet Archive"
@@ -3882,9 +3964,21 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "Поиск"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "Поиск"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "Поиск"
+
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "Поиск по пакетам Arch Linux"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "Поиск по пакетам Arch Linux"
 
 msgctxt "DesktopShell"
 msgid "Search again for {}"
@@ -3893,6 +3987,10 @@ msgstr "Искать снова: {}"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "Поиск приложений"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "Поиск пакета"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -4893,6 +4991,10 @@ msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "Убрать {} из списка"
 
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "Убирает то, что вы добавили, и возвращает все версии к тем, что были проверены вместе. Ваши приложения и файлы останутся как есть."
+
 msgctxt "DetailsBody"
 msgid "Technical details"
 msgstr "Технические сведения"
@@ -5836,6 +5938,10 @@ msgstr "Напиши, что думаешь"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "Да, мне уже есть 18"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "Вы добавили это в систему."
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."

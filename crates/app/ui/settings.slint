@@ -1388,6 +1388,91 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
+            // Crumpet OS: what the system is made of, for those who want to change it.
+            if Store.settings-section == 7 && Store.system-changeable : SettingsCard {
+                title: @tr("Change the system");
+                Text { text: SettingsWords.change-system; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                Text { text: Store.system-made-of; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                if Store.system-not-now != "" : Text { text: Store.system-not-now; color: Theme.warn; font-size: Theme.text-body; wrap: word-wrap; }
+                for name in Store.system-added : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: name; color: Theme.text; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; }
+                    Button {
+                        text: @tr("Remove");
+                        enabled: Store.system-not-now == "";
+                        accessible-label: @tr("Remove {} from the system", name);
+                        clicked => { Store.system-remove(name); }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    package-input := TextField {
+                        horizontal-stretch: 1;
+                        placeholder: @tr("Search Arch Linux's packages");
+                        label: @tr("Search Arch Linux's packages");
+                        accepted => { Store.system-search(self.text); }
+                    }
+                    Button {
+                        text: Store.system-search-state == 1 ? @tr("Looking…") : @tr("Search");
+                        accessible-label: @tr("Search for a package");
+                        clicked => { Store.system-search(package-input.text); }
+                    }
+                }
+                if Store.system-search-note != "" : Text { text: Store.system-search-note; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                for package in Store.system-found : HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 2px;
+                        Text { text: package.name + "  " + package.version; color: Theme.text; font-size: Theme.text-label; overflow: elide; }
+                        Text { text: package.about; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        if package.added : Text { text: @tr("Added"); color: Theme.ok; font-size: Theme.text-label; }
+                        if !package.added : ChoiceChip {
+                            text: package.chosen ? @tr("Chosen") : @tr("Choose");
+                            accessible-label: @tr("Choose the package {}", package.name);
+                            selected: package.chosen;
+                            clicked => { Store.system-choose(package.name); }
+                        }
+                    }
+                }
+                if Store.system-chosen > 0 : Button {
+                    primary: true;
+                    text: @tr("Add {n} package" | "Add {n} packages" % Store.system-chosen);
+                    enabled: Store.system-not-now == "";
+                    clicked => { Store.system-add-chosen(); }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 3px;
+                        Text { text: @tr("Move everything to Arch's newest"); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                        Text { text: SettingsWords.to-newest; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Button { text: @tr("Move"); enabled: Store.system-not-now == ""; accessible-label: @tr("Move everything to Arch's newest"); clicked => { Store.system-to-newest(); } }
+                    }
+                }
+                if Store.system-changed : HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        spacing: 3px;
+                        Text { text: @tr("Back to the tested system"); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+                        Text { text: SettingsWords.to-tested; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Button { text: @tr("Go back"); enabled: Store.system-not-now == ""; accessible-label: @tr("Back to the tested system"); clicked => { Store.system-to-tested(); } }
+                    }
+                }
+            }
+
             if Store.settings-section == 7 : SettingsCard {
                 title: @tr("About");
                 if Store.store-update != "" : HorizontalLayout {
@@ -1444,11 +1529,18 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-small;
                     wrap: word-wrap;
                 }
-                HorizontalLayout {
+                // (One under the other on a phone: side by side they are wider than it, and
+                // pushed every card of the section past the screen's edge.)
+                if !root.compact : HorizontalLayout {
                     alignment: start;
                     spacing: 8px;
                     Button { text: @tr("Licences and notices"); primary: false; clicked => { Store.open-licences(); } }
                     // Where what it shows comes from, and how to have it removed there.
+                    Button { text: @tr("Copyright and takedowns") + "  ↗"; primary: false; clicked => { Store.open-copyright(); } }
+                }
+                if root.compact : VerticalLayout {
+                    spacing: 8px;
+                    Button { text: @tr("Licences and notices"); primary: false; clicked => { Store.open-licences(); } }
                     Button { text: @tr("Copyright and takedowns") + "  ↗"; primary: false; clicked => { Store.open-copyright(); } }
                 }
                 if Store.plays-trailers : Text {
