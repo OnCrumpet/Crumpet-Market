@@ -445,6 +445,10 @@ impl App {
             }
             None => self.show_problem(&store, None),
         }
+        if state == 1 {
+            // (The number may be another page's: with it, this page had no Cancel.)
+            store.set_install_index(self.installing_index.load(Ordering::SeqCst));
+        }
         store.set_install_locked(state == 1 && self.install_changes_system.load(Ordering::SeqCst));
         if state == 4 {
             store.set_install_index(0);
@@ -457,7 +461,11 @@ impl App {
         store.set_played(self.played_text(id));
         store.set_versions(ModelRc::default());
         store.set_selected_version(0);
+        let before = self.current.lock().unwrap().id.clone();
         *self.current.lock().unwrap() = Current { id: id.to_string(), details: None, selected: None };
+        if !before.eq_ignore_ascii_case(id) {
+            self.close_the_page_s_question(ui);
+        }
         let mut card = known.unwrap_or_else(|| {
             let name = id.rsplit(['/', ':']).next().unwrap_or(id);
             AppCard {
@@ -510,7 +518,14 @@ impl App {
                 Ok::<_, String>((details, seen))
             },
             move |app, ui, result| {
+                // It was to be updated from the AUR as soon as its page was here.
+                let for_aur = auto_install.as_deref().filter(|id| id.starts_with("aur:")).map(str::to_string);
                 if app.details_generation.load(Ordering::SeqCst) != generation {
+                    // The person has gone elsewhere: they are not taken back.
+                    if for_aur.is_some() {
+                        app.stop_aur_updates(ui);
+                        app.when_idle(ui);
+                    }
                     return;
                 }
                 match result {
@@ -562,16 +577,41 @@ impl App {
                                 .is_some_and(|o| o.plan.action != Action::ShowCommand)
                         };
                         if auto_install.as_deref() == Some(id.as_str()) && direct {
-                            app.install(ui, 0);
+                            // (A question of its own waits for the one on screen.)
+                            let page = app.current.lock().unwrap().id.clone();
+                            app.when_answered(ui, move |app, ui| {
+                                let still_open = app.current.lock().unwrap().id == page;
+                                if still_open {
+                                    app.install(ui, 0);
+                                }
+                            });
+                        } else if let Some(id) = for_aur {
+                            // Nothing there to build: on to the next, if there is one.
+                            if !app.aur_queue.lock().unwrap().is_empty() {
+                                let store = ui.global::<Store>();
+                                let (name, why) = (store.get_app().name, store.get_unavailable());
+                                app.aur_update_failed(ui, &id, &name, crumpet_fetch::told::Told::new(why.as_str()));
+                            }
+                            app.update_next_aur(ui);
+                            app.when_idle(ui);
                         }
                     }
                     Err(message) => {
                         let store = ui.global::<Store>();
                         store.set_details_loading(false);
-                        store.set_details_error(l(message));
+                        store.set_details_error(l(message.as_str()));
                         app.show_glance(&store);
                         // Short because a store said to stop asking: said so, with until when.
                         app.limit_row(ui);
+                        // One of several updates from the AUR: said, and the next begun.
+                        if let Some(id) = for_aur {
+                            let name = store.get_app().name.to_string();
+                            if !app.aur_queue.lock().unwrap().is_empty() {
+                                app.aur_update_failed(ui, &id, &name, crumpet_fetch::told::Told::new(message));
+                            }
+                            app.update_next_aur(ui);
+                            app.when_idle(ui);
+                        }
                     }
                 }
             },

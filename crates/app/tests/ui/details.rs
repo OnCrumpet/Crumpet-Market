@@ -1422,3 +1422,15 @@ fn a_page_opens_on_the_copy_that_is_installed_whoever_installed_it() {
         assert_eq!(s.store().get_app().id, "pacman:harbor", "{shell:?}");
     }
 }
+
+/// After "Download anyway" the Library's Stop and Cancel are about the next install
+/// again, not about the file that has come.
+#[test]
+fn a_file_for_another_device_leaves_nothing_behind_for_the_next_install() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let of_its_own = s.store().get_install_index();
+    s.store().invoke_download_hidden(0);
+    assert_eq!((s.store().get_install_state(), s.store().get_install_index()), (0, of_its_own));
+    assert!(s.saved().shared.library.is_empty());
+}

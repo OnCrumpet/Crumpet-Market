@@ -626,6 +626,13 @@ pub struct App {
     torrents: Option<Arc<dyn crumpet_fetch::torrent::Client>>,
     /// AUR packages waiting to be updated one after another ("Update all").
     aur_queue: Mutex<VecDeque<String>>,
+    /// Questions that came while another was on screen (see `App::when_answered`).
+    later_questions: Mutex<VecDeque<gate::Later>>,
+    /// Which file of its page the install under way is (`Store.install-index`).
+    installing_index: std::sync::atomic::AtomicI32,
+    /// An update of the system stopped with a kernel's files gone, where the look at the
+    /// system itself could not see it: Repair is offered all the same.
+    kernels_reported: AtomicBool,
     /// Icon addresses the sources gave, by app id.
     icon_urls: Mutex<HashMap<String, String>>,
     /// What each app cost or which version it had when it was last on a card, by

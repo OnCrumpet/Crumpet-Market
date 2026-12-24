@@ -708,7 +708,8 @@ impl App {
                     app.toast(ui, &format!("Added “{called}”: {apps}"), false);
                 }
                 Err(crumpet_fetch::Error::PlainHttp { url, host }) => {
-                    app.ask_plain_http(ui, &url, &host, None, crate::gate::AfterPlainHttp::OwnSource(url.clone()))
+                    let then = crate::gate::AfterPlainHttp::OwnSource(url.clone());
+                    app.when_answered(ui, move |app, ui| app.ask_plain_http(ui, &url, &host, None, then))
                 }
                 Err(e) => app.toast(ui, &format!("Not added. {e}"), true),
             },
@@ -743,12 +744,14 @@ impl App {
                     let text =
                         format!("{apps} {}\n\n{}", crate::i18n::tr(&offer.warning), crate::i18n::tr(&offer.detail));
                     let title = format!("Add {}?", offer.name);
-                    *app.repository_offer.lock().unwrap() = Some(offer);
-                    app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
-                    let store = ui.global::<Store>();
-                    store.set_gate_text(text.into());
-                    store.set_gate_no(l("Cancel"));
-                    store.set_gate_yes(l("Add"));
+                    app.when_answered(ui, move |app, ui| {
+                        *app.repository_offer.lock().unwrap() = Some(offer);
+                        app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
+                        let store = ui.global::<Store>();
+                        store.set_gate_text(text.into());
+                        store.set_gate_no(l("Cancel"));
+                        store.set_gate_yes(l("Add"));
+                    });
                 }
                 Err(e) => {
                     let told = e.told("");

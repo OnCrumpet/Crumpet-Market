@@ -24,6 +24,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
+/// Why neither Cancel nor Pause does anything while a package is being installed.
+const FINISHES_FIRST: &str =
+    "It will finish first: stopping the system's package manager half way could leave the system broken.";
+
 /// Create the window and wire it to the catalog, without starting the event loop.
 pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error::Error>> {
     let mut platform = options.platform.clone().unwrap_or_else(Platform::detect);
@@ -395,6 +399,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         elsewhere: std::sync::RwLock::new(Elsewhere::default()),
         aur: Mutex::default(),
         aur_queue: Mutex::default(),
+        later_questions: Mutex::default(),
+        installing_index: std::sync::atomic::AtomicI32::new(0),
+        kernels_reported: std::sync::atomic::AtomicBool::new(false),
         restart_to_ask: Mutex::default(),
         watching_downloads: std::sync::atomic::AtomicBool::new(false),
         program_confirmed: Mutex::new(None),
@@ -636,20 +643,26 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
     });
     on!(on_cancel_install, |app, ui| {
-        let _ = ui;
         let started = *app.install_started.lock().unwrap();
         if !started.is_some_and(|at| at.elapsed() < std::time::Duration::from_secs(1)) {
-            // The Cancel pressed is the one of what this page is fetching.
-            let hidden = ui.global::<Store>().get_install_index() >= crate::cards::HIDDEN_BASE;
+            // On a page that is fetching a file for another device ("Download anyway"),
+            // Cancel is that file's; anywhere else (the Library), the install's.
+            let store = ui.global::<Store>();
+            let hidden = store.get_details_open()
+                && store.get_install_state() == 1
+                && store.get_install_index() >= crate::cards::HIDDEN_BASE
+                && app.hidden_downloads.load(Ordering::SeqCst) > 0;
+            if hidden {
+                app.cancel_hidden.lock().unwrap().store(true, Ordering::SeqCst);
+                return;
+            }
             // The system's package manager at work: stopped half way it can leave
             // packages half put in place, and a system that does not start. It is
             // let finish (Crumpet Fetch would not stop it either), and that is said.
-            if !hidden && app.install_changes_system.load(Ordering::SeqCst) {
-                let why = "It will finish first: stopping the system's package manager half way could leave the system broken.";
-                return app.toast(ui, why, false);
+            if app.install_changes_system.load(Ordering::SeqCst) {
+                return app.toast(ui, FINISHES_FIRST, false);
             }
-            let flag = if hidden { &app.cancel_hidden } else { &app.cancel_install };
-            flag.lock().unwrap().store(true, Ordering::SeqCst);
+            app.cancel_install.lock().unwrap().store(true, Ordering::SeqCst);
             // Android asking the person (its question, its setting to allow installs):
             // given up, as the download would be.
             #[cfg(target_os = "android")]
@@ -662,8 +675,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     // Pause the install under way: stopped as a cancel is, what has come kept.
     on!(on_pause_install, |app, ui| {
-        let _ = ui;
         if app.installing.lock().unwrap().is_some() {
+            // A package file can be paused while it is still coming. Once the package
+            // manager is at work it is let finish, and that is said, as for a cancel.
+            let arrived = ui.global::<Store>().get_install_progress();
+            let still_coming = arrived > 0.0 && arrived < 1.0;
+            if app.install_changes_system.load(Ordering::SeqCst) && !still_coming {
+                return app.toast(ui, FINISHES_FIRST, false);
+            }
             app.pausing.store(true, Ordering::SeqCst);
             app.cancel_install.lock().unwrap().store(true, Ordering::SeqCst);
         }

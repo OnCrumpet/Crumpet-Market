@@ -153,9 +153,12 @@ impl App {
                 Ok((name, from, text))
             },
             move |app, ui, checked| match checked {
-                Ok((name, from, text)) => app.ask_to_add_plugin(ui, name, from, text),
+                Ok((name, from, text)) => {
+                    app.when_answered(ui, move |app, ui| app.ask_to_add_plugin(ui, name, from, text))
+                }
                 Err(crumpet_fetch::Error::PlainHttp { url, host }) => {
-                    app.ask_plain_http(ui, &url, &host, None, crate::gate::AfterPlainHttp::Plugin(url.clone()))
+                    let then = crate::gate::AfterPlainHttp::Plugin(url.clone());
+                    app.when_answered(ui, move |app, ui| app.ask_plain_http(ui, &url, &host, None, then))
                 }
                 Err(e) => app.toast(ui, &format!("Couldn't add that plugin: {e}"), true),
             },

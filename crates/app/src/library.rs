@@ -522,7 +522,7 @@ impl App {
                 move |app, ui, started: crumpet_fetch::Result<Option<PathBuf>>| match started {
                     Ok(None) if app.fuse_just_staged.swap(false, Ordering::SeqCst) => {
                         app.show_app_sources(ui);
-                        app.ask_restart(ui, &app_name);
+                        app.when_answered(ui, move |app, ui| app.ask_restart(ui, &app_name));
                     }
                     // It runs from its folder now: the library and the menu follow.
                     Ok(Some(program)) => {

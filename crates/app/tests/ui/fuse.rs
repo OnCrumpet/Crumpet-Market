@@ -261,8 +261,13 @@ fn on_a_read_only_system_fuse_is_added_and_a_restart_is_offered() {
         store.get_need_note()
     );
 
-    // Opening it adds FUSE through the system's own tool, and asks about restarting.
+    // Opening it adds FUSE through the system's own tool, and asks about restarting: once
+    // a question that is on screen by then is dealt with, not over it.
+    store.invoke_set_pin();
+    let first = store.get_gate_title();
     store.invoke_launch();
+    assert_eq!((store.get_gate(), store.get_gate_title()), (3, first), "the first stands");
+    store.invoke_gate_cancel();
     assert_eq!(std::fs::read_to_string(&asked).unwrap().trim(), "install -y --idempotent fuse fuse-libs");
     assert_eq!(store.get_gate(), 1, "a question is on screen");
     assert_eq!((store.get_gate_no().as_str(), store.get_gate_yes().as_str()), ("Restart later", "Restart now"));

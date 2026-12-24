@@ -527,7 +527,7 @@ impl App {
                         app.news_read.store(true, std::sync::atomic::Ordering::SeqCst);
                         app.update_system_part(ui, part);
                     }
-                    false => app.ask_about_news(ui, part, &news),
+                    false => app.when_answered(ui, move |app, ui| app.ask_about_news(ui, part, &news)),
                 },
             );
             return;
@@ -809,13 +809,15 @@ impl App {
                 match result {
                     // (Said as going back, not as updates installed, K08.)
                     Ok(()) => {
-                        app.ask(ui, 1, "Restart to go back", "", Guarded::Restart);
-                        let store = ui.global::<Store>();
                         let text =
                             i18n::tr("The system starts {} again from the next restart.").replacen("{}", &before, 1);
-                        store.set_gate_text(text.into());
-                        store.set_gate_no(l("Restart later"));
-                        store.set_gate_yes(l("Restart now"));
+                        app.when_answered(ui, move |app, ui| {
+                            app.ask(ui, 1, "Restart to go back", "", Guarded::Restart);
+                            let store = ui.global::<Store>();
+                            store.set_gate_text(text.into());
+                            store.set_gate_no(l("Restart later"));
+                            store.set_gate_yes(l("Restart now"));
+                        });
                     }
                     Err(e) => {
                         let told = e.told("");
