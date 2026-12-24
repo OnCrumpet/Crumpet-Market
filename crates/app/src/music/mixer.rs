@@ -345,10 +345,12 @@ impl Mixer {
             }
             part.awake = true;
             part.layer.read(&mut read)?;
-            let steps = out.chunks_exact_mut(STEP * 2).zip(read.chunks_exact(STEP * 2)).zip(levels.windows(2));
+            let (stretches, _) = out.as_chunks_mut::<{ STEP * 2 }>();
+            let (heard, _) = read.as_chunks::<{ STEP * 2 }>();
+            let steps = stretches.iter_mut().zip(heard).zip(levels.windows(2));
             for ((out, read), ends) in steps {
                 let (mut level, rise) = (ends[0] * part.level, (ends[1] - ends[0]) * part.level / STEP as f32);
-                for (out, read) in out.chunks_exact_mut(2).zip(read.chunks_exact(2)) {
+                for (out, read) in out.as_chunks_mut::<2>().0.iter_mut().zip(read.as_chunks::<2>().0) {
                     out[0] += read[0] * level;
                     out[1] += read[1] * level;
                     level += rise;
@@ -361,7 +363,7 @@ impl Mixer {
             let sound = &self.cues[*cue as usize];
             // Where in the sound, and where in this stretch, the two meet.
             let (first, from) = ((now.saturating_sub(*at)) as usize, (at.saturating_sub(now)) as usize);
-            for (frame, heard) in (from..frames).zip(sound.chunks_exact(2).skip(first)) {
+            for (frame, heard) in (from..frames).zip(sound.as_chunks::<2>().0.iter().skip(first)) {
                 let level = over[frame / STEP];
                 out[frame * 2] += heard[0] * level;
                 out[frame * 2 + 1] += heard[1] * level;
