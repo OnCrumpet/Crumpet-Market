@@ -332,7 +332,11 @@ fn an_app_whose_project_was_renamed_stays_one_app() {
     s.app.check_updates(&s.ui, false);
     assert_eq!(s.store().get_updates_count(), 1);
     s.app.update_app(&s.ui, &was);
-    assert_eq!(ids(&s), [(is.clone(), "v1.21.0".to_string())]);
+    // (It went to another owner with it: asked about first, on its page.)
+    assert_eq!(ids(&s), [(is.clone(), "v1.20.0".to_string())]);
+    assert_eq!((s.store().get_gate(), s.store().get_app().id.as_str()), (1, is.as_str()));
+    s.store().invoke_gate_answer(true);
+    assert_eq!(ids(&s), [(is.clone(), "v1.21.0".to_string())], "{}", s.store().get_install_message());
     assert_eq!((s.store().get_updates_count(), s.store().get_updating_id().as_str()), (0, ""));
 
     // Only opened: its page knows it is installed, and still that it has an update.

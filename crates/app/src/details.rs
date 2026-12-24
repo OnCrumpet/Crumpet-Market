@@ -506,12 +506,14 @@ impl App {
         };
         store.set_details_loading(true);
         let about_id = app_id.clone();
+        // Of a project that releases several programs, the one that is installed.
+        let version = self.state().installed(id).map(|installed| installed.version.clone());
         // Taken now, so it applies to this opening only and never to a later visit.
         let auto_install = self.install_when_loaded.lock().unwrap().take();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                let details = catalog.details(&app_id).map_err(|e| e.to_string())?;
+                let details = catalog.details_for(&app_id, version.as_deref()).map_err(|e| e.to_string())?;
                 // Who publishes it and what its build does, now: kept at an install,
                 // and set against what was kept at the last one.
                 let seen = catalog.seen_now(&details.summary);
@@ -1292,7 +1294,8 @@ impl App {
             Some(advice::Health::Ended) => 3,
         });
         store.set_health(l(health.map(|line| line.text).unwrap_or_default()));
-        store.set_technical(ModelRc::new(VecModel::from(technical(&details.summary, release, &store))));
+        let recipe = self.catalog().recipe_page(&details.summary.id);
+        store.set_technical(ModelRc::new(VecModel::from(technical(&details.summary, release, &store, recipe))));
         // Each in the language in use by itself, and one made of a store's several
         // notices a sentence at a time.
         let warnings: Vec<String> = warnings.iter().map(|warning| crate::i18n::tr_sentences(warning)).collect();
@@ -1922,6 +1925,7 @@ fn technical(
     summary: &AppSummary,
     release: Option<&crumpet_fetch::model::ResolvedRelease>,
     store: &Store,
+    recipe: Option<String>,
 ) -> Vec<Detail> {
     let mut rows = Vec::new();
     let mut row = |name: &str, value: String, copy: bool| {
@@ -1951,9 +1955,10 @@ fn technical(
     row("Downloads", [card.downloads.as_str(), card.downloads_note.as_str()].join(" ").trim().to_string(), false);
     row("Popularity", card.popularity.to_string(), false);
     row("Known to Crumpet Market as", summary.id.to_string(), true);
-    // The recipe it is fetched by, to read exactly what it does, on GitHub.
+    // The recipe it is fetched by, to read exactly what it does, on GitHub. (None where
+    // the person's own recipe is followed: that is a file of theirs.)
     if summary.id.source == SourceKind::Recipe {
-        if let Some(page) = crumpet_fetch::recipe::page_of(&summary.id.key) {
+        if let Some(page) = recipe {
             let shown = format!("github.com/OnCrumpet/Crumpet-Fetch-Recipes/…/{}.json", summary.id.key); // (not shown)
             rows.push(Detail { name: l("Recipe"), value: shown.into(), copy: false, url: page.into() });
         }

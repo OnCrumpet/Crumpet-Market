@@ -376,10 +376,13 @@ impl App {
         store.set_install_progress(0.0);
         let id = id.to_string();
         let asked = app_id.clone();
+        let version = entry.version.clone();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                let details = catalog.details(&app_id).map_err(|e| e.to_string())?;
+                // (By the version it is: a project that releases several programs has this
+                // one's next, not another's.)
+                let details = catalog.details_for(&app_id, Some(&version)).map_err(|e| e.to_string())?;
                 // Who publishes it and what its build does now, as a page finds it.
                 let seen = catalog.seen_now(&details.summary);
                 Ok::<_, String>((details, seen))
@@ -432,7 +435,9 @@ impl App {
                         crumpet_fetch::source::own::slug(&source.name) == list && source.url.starts_with("http://")
                     })
                 };
-                if quiet && (plain_list || !install::unattended(&release.options[option].plan)) {
+                // Nor what comes over plain http itself, with nothing to check it against.
+                let open_to_change = plain_list || release.options[option].asset.may_be_changed_on_the_way();
+                if quiet && (open_to_change || !install::unattended(&release.options[option].plan)) {
                     // It needs the person: it stays waiting in the Library.
                     store.set_updating_id(SharedString::new());
                     return app.update_next(ui);

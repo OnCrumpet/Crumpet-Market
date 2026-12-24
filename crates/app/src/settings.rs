@@ -686,20 +686,9 @@ impl App {
             move |app, ui, found| match found {
                 Ok((name, apps)) => {
                     // Two sources may not go by the same short name: their apps' ids would clash.
-                    let taken = |candidate: &str| {
-                        let slug = crumpet_fetch::source::own::slug(candidate);
-                        app.state()
-                            .settings
-                            .own_sources
-                            .iter()
-                            .any(|own| crumpet_fetch::source::own::slug(&own.name) == slug)
-                    };
-                    let mut called = name.clone();
-                    let mut n = 2;
-                    while taken(&called) {
-                        called = format!("{name} {n}");
-                        n += 1;
-                    }
+                    let settings = app.state().settings;
+                    let there: Vec<&str> = settings.own_sources.iter().map(|own| own.name.as_str()).collect();
+                    let called = crumpet_fetch::source::own::free_name(&name, &there);
                     let own = crate::state::OwnSource { name: called.clone(), url: url.clone() };
                     app.update_state(ui, |state| state.settings.own_sources.push(own));
                     app.rebuild_catalog();

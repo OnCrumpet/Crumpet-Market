@@ -556,7 +556,8 @@ impl App {
                 .collect::<Vec<_>>(),
         )));
         // One app from several sources is one result; its page offers the sources.
-        let mut groups = crumpet_fetch::merge::group(results.clone());
+        let windows = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Windows;
+        let mut groups = crumpet_fetch::merge::group_on(results.clone(), windows);
         // (Grouping also keeps what it found for every other page: `merge::remember`;
         // and for the next run.)
         self.keep_known_sources();
@@ -588,8 +589,8 @@ impl App {
             let all: Vec<crumpet_fetch::safety::Candidate> = group.members().map(&candidate).collect();
             let best = crumpet_fetch::safety::best_here_on(&all, lowest_price, image).filter(|(at, _)| *at > 0);
             let best = best.filter(|(at, _)| !on_tv || group.others[at - 1].suits_tv() || !group.lead.suits_tv());
-            if let Some((at, _)) = best {
-                std::mem::swap(&mut group.lead, &mut group.others[at - 1]);
+            if let Some((at, because)) = best {
+                group.lead_with(at - 1, because, windows);
                 if lowest_price {
                     cheapest_first.insert(group.lead.id.to_string());
                 }
