@@ -2178,7 +2178,11 @@ export component TvShell inherits Rectangle {
     // what comes with a GOG game the person owns, to download.
     property <int> o-pick: root.o-rem;
     property <int> o-cred: root.o-pick + root.c-pick;
-    property <int> o-hid: root.o-cred + root.c-cred;
+    // Reading what Wikipedia says of it in full, where only its beginning fits.
+    property <bool> wiki-cut: false;
+    property <int> c-wiki: Store.borrowed-about != "" && root.wiki-cut ? 1 : 0;
+    property <int> o-wiki: root.o-cred + root.c-cred;
+    property <int> o-hid: root.o-wiki + root.c-wiki;
     property <int> o-ext: root.o-hid + Store.hidden.length;
     property <int> m-count: root.o-ext + Store.extras.length;
     // Where a row is drawn: 44 apart, with room for each group's heading above it.
@@ -2308,6 +2312,11 @@ export component TvShell inherits Rectangle {
         } else if (root.m == root.o-cred && root.c-cred > 0) {
             root.cred-at = 0;
             root.cred-open = true;
+        } else if (root.m == root.o-wiki && root.c-wiki > 0) {
+            root.about-scroll = 0;
+            root.link = 0;
+            root.wiki-read = true;
+            root.about-open = true;
         }
     }
     // "Which of these is it?", full screen: `which-at` is the row the remote is on,
@@ -2697,6 +2706,10 @@ export component TvShell inherits Rectangle {
     changed post-open => { root.post-act = 0; }
     property <length> card-tall: root.dtab == 7 ? 70 * u : 88 * u;
     property <bool> about-open: false;
+    // It is Wikipedia's words that are opened, not the makers': no links to pick.
+    property <bool> wiki-read: false;
+    changed about-open => { if (!self.about-open) { self.wiki-read = false; } }
+    property <int> reader-n: root.wiki-read ? 0 : Store.about-links.length;
     property <length> about-scroll: 0;
     property <length> about-max: 0;
     // In the opened description: 0 is the text, 1 and up its links.
@@ -3647,7 +3660,7 @@ export component TvShell inherits Rectangle {
                     } else if (event.text == Key.UpArrow) {
                         root.about-scroll = max(0, root.about-scroll - 150 * root.u);
                     } else if (event.text == Key.RightArrow) {
-                        root.link = min(Store.about-links.length, root.link + 1);
+                        root.link = min(root.reader-n, root.link + 1);
                     } else if (event.text == Key.LeftArrow) {
                         root.link = max(0, root.link - 1);
                     } else if (event.text == Key.Return || event.text == " ") {
@@ -3828,6 +3841,11 @@ export component TvShell inherits Rectangle {
                         root.m = min(root.m-hi - 1, root.m + 1);
                     } else if (event.text == Key.LeftArrow) {
                         root.m = max(root.m-lo, root.m - 1);
+                    } else if (event.text == Key.DownArrow && root.c-wiki > 0 && root.m < root.o-wiki) {
+                        // (Under Wikipedia's words, below that line.)
+                        root.m = root.o-wiki;
+                    } else if (event.text == Key.UpArrow && root.c-wiki > 0 && root.m == root.o-wiki && root.m-lo < root.o-wiki) {
+                        root.m = root.m-lo;
                     } else if (event.text == Key.DownArrow) {
                         root.sec-down();
                     } else if (event.text == Key.UpArrow) {
@@ -8110,14 +8128,28 @@ export component TvShell inherits Rectangle {
                     }
                     // What Wikipedia says of it, credited.
                     if Store.borrowed-about != "" : VerticalLayout {
+                        property <bool> on: root.sec == 8 && root.c-wiki > 0 && root.m == root.o-wiki;
+                        changed on => { if (self.on) { root.see(self.y, self.height); } else { root.see(0, 0); } }
                         spacing: 6 * u;
                         Text { text: @tr("From {}", Store.borrowed-about-credit.source); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
                         Rectangle {
                             height: min(wiki4.preferred-height, 110 * u);
                             clip: true;
+                            property <bool> cut: wiki4.preferred-height > 110 * u;
+                            init => { root.wiki-cut = self.cut; }
+                            changed cut => { root.wiki-cut = self.cut; }
                             wiki4 := Text { y: 0; width: parent.width; text: Store.borrowed-about; color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; vertical-alignment: TextVerticalAlignment.top; }
                         }
                         Text { text: Store.borrowed-about-credit.source + "  ·  " + Store.borrowed-about-credit.licence; color: Theme.text-dim; font-size: 10.5 * u; }
+                        if root.c-wiki > 0 : HorizontalLayout {
+                            alignment: start;
+                            TvButton {
+                                u: root.u;
+                                text: @tr("Read more");
+                                focused: root.sec == 8 && root.m == root.o-wiki && root.zone != 1;
+                                clicked => { root.m = root.o-wiki; root.sec-go(8); root.more-ok(); }
+                            }
+                        }
                     }
                 }
                 VerticalLayout {
@@ -9097,14 +9129,14 @@ export component TvShell inherits Rectangle {
                 // On as many lines as they need: past the edge, OK would open an address
                 // nobody can see.
                 reader-links := FlexboxLayout {
-                    visible: Store.about-links.length > 0;
+                    visible: root.reader-n > 0;
                     x: 0;
                     y: 44 * u;
                     width: parent.width;
                     height: self.preferred-height;
                     spacing: 8 * u;
                     alignment: start;
-                    if Store.about-links.length > 0 : Rectangle {
+                    if root.reader-n > 0 : Rectangle {
                         height: 30 * u;
                         width: reading-label.preferred-width + 24 * u;
                         border-radius: 15 * u;
@@ -9115,6 +9147,7 @@ export component TvShell inherits Rectangle {
                     }
                     for address[i] in Store.about-links : Rectangle {
                         property <bool> focused: root.link == i + 1;
+                        visible: root.reader-n > 0;
                         height: 30 * u;
                         width: min(260 * u, link-label.preferred-width + 24 * u);
                         border-radius: 15 * u;
@@ -9130,7 +9163,7 @@ export component TvShell inherits Rectangle {
                 }
                 reader := Rectangle {
                     x: 0;
-                    y: Store.about-links.length > 0 ? 58 * u + reader-links.preferred-height : 48 * u;
+                    y: root.reader-n > 0 ? 58 * u + reader-links.preferred-height : 48 * u;
                     width: parent.width;
                     height: parent.height - self.y;
                     clip: true;
@@ -9145,13 +9178,15 @@ export component TvShell inherits Rectangle {
                         spacing: 12 * u;
                         alignment: start;
                         animate y { duration: Theme.smooth; easing: ease-out; }
-                        if Store.about != "" || Store.app.summary != "" : Text { text: Store.about != "" ? Store.about : Store.app.summary; color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-                        if Store.notes != "" : Text { text: Store.is-website ? @tr("About this website") : Store.is-package ? @tr("About this package") : @tr("What's new in {}", Store.app.version); color: Theme.text; font-size: 15 * u; font-weight: 700; }
-                        if Store.notes != "" : Text { text: Store.notes; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
+                        if root.wiki-read : Text { text: Store.borrowed-about; color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+                        if root.wiki-read : Text { text: Store.borrowed-about-credit.source + "  ·  " + Store.borrowed-about-credit.licence; color: Theme.text-dim; font-size: 12 * u; }
+                        if !root.wiki-read && (Store.about != "" || Store.app.summary != "") : Text { text: Store.about != "" ? Store.about : Store.app.summary; color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+                        if !root.wiki-read && Store.notes != "" : Text { text: Store.is-website ? @tr("About this website") : Store.is-package ? @tr("About this package") : @tr("What's new in {}", Store.app.version); color: Theme.text; font-size: 15 * u; font-weight: 700; }
+                        if !root.wiki-read && Store.notes != "" : Text { text: Store.notes; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
                         // What the last install did, step by step: after everything
                         // else, for when someone wants to know why it went wrong.
-                        if Store.install-log != "" : Text { text: @tr("Install log"); color: Theme.text; font-size: 15 * u; font-weight: 700; }
-                        if Store.install-log != "" : Text {
+                        if !root.wiki-read && Store.install-log != "" : Text { text: @tr("Install log"); color: Theme.text; font-size: 15 * u; font-weight: 700; }
+                        if !root.wiki-read && Store.install-log != "" : Text {
                             text: Store.install-log;
                             color: Theme.text-dim;
                             font-family: Theme.mono;
