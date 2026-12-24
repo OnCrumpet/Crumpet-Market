@@ -41,6 +41,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Web => 9,
         SourceKind::GitLab => 10,
         SourceKind::Homebrew => 11,
+        // (No device has both: this is Ubuntu Touch's store, and Homebrew is for Macs.)
+        SourceKind::OpenStore => 11,
         SourceKind::Winget => 12,
         SourceKind::Snap => 13,
         SourceKind::FDroid => 14,

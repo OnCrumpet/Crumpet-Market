@@ -166,6 +166,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if options.platform.is_none() && platform.linux.as_ref().is_some_and(|linux| linux.ubuntu_touch) {
         store.set_no_frame(true);
         crate::maliit::serve(&ui);
+        crumpet_fetch::icons::draw_svg_with(crate::pictures::draw_svg);
     }
     store.set_handheld_desktop(handheld_desktop);
     let mut facts = platform.facts();

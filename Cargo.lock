@@ -1656,6 +1656,7 @@ dependencies = [
  "libc",
  "openh264",
  "png",
+ "resvg",
  "rodio",
  "ruzstd",
  "serde",

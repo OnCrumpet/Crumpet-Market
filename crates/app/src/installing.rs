@@ -572,11 +572,12 @@ impl App {
         self.install_event(ui, &details.summary.id.to_string(), &asked_name, InstallEvent::Started);
         let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
         *self.cancel_install.lock().unwrap() = cancel.clone();
-        // A package manager at work (a package, or a package file handed to it) is
+        // A package manager at work (a package, or a package file handed to it, or Ubuntu
+        // Touch's installing service, which goes on whoever asked it) is
         // let finish: stopping it half way can leave the system broken. (A package
         // file's download could be stopped, but the button would then be there for
         // the first part only, and gone as the person reaches for it.)
-        let changes_system = matches!(option.plan.action, Action::RunCommand | Action::SystemPackage);
+        let changes_system = matches!(option.plan.action, Action::RunCommand | Action::SystemPackage | Action::Click);
         self.install_changes_system.store(changes_system, Ordering::SeqCst);
         if on_page || !queued {
             // Its page offers no Cancel for what cannot be stopped half way.

@@ -104,3 +104,7 @@ store-kept-by = a TV says who updates Crumpet Market under its row in Settings (
 #   system"), and the reason is on the page's Safety card ("The install stopped"),
 #   which is one press Right from the main button and OK to open.
 #   [The count of presses was read off the layout, not tried with a remote.]
+
+# ---- the device's own on-screen keyboard (Ubuntu Touch, a phone system) ----
+system-keyboard = a TV has a keyboard of Crumpet Market's own, driven with the remote
+typing = (as system-keyboard)

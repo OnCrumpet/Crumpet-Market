@@ -92,6 +92,8 @@ mod outside;
 mod reviews;
 mod safety;
 mod same;
+#[cfg(target_os = "linux")]
+pub use pictures::{draw_svg_for_another, DRAW_SVG};
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;

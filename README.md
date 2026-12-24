@@ -323,6 +323,7 @@ Each source only appears on devices it applies to. A Windows user never sees the
 | **Your distribution** | Arch (pacman), Debian and Ubuntu (apt), Fedora (dnf) and openSUSE (zypper) families | Every package your system is already set up to install |
 | **The AUR** | Arch-based systems | Community build scripts, built and updated by Crumpet Market without a terminal |
 | **Snap Store** | Linux with snapd | Its whole catalog |
+| **OpenStore** | Ubuntu Touch | Its apps made for your phone's version of Ubuntu Touch, except those for adults |
 | **F-Droid** | Android | Its catalog of free Android apps |
 | **Steam** | Windows, macOS, Linux | Games and apps, free and paid, with their prices. Crumpet Market hands over to the Steam app, which sells, installs and runs them |
 | **Mac App Store** | macOS | Its catalog, free and paid, with prices and ratings. Crumpet Market hands over to the App Store app |

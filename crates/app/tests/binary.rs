@@ -262,3 +262,26 @@ fn typing_in_the_search_field_does_nothing_until_enter() {
     assert_eq!(run.get("results"), "0");
     assert_eq!(run.get("searching"), "false");
 }
+
+/// An SVG icon is drawn by a copy of the program that is stopped when it takes too long:
+/// this one, of 12 KB, asks for half a minute of drawing.
+#[test]
+fn an_svg_that_takes_too_long_is_given_up() {
+    use std::io::Write;
+    let draw = |inside: &str| {
+        let mut other = Command::new(env!("CARGO_BIN_EXE_crumpet-market"))
+            .arg("--draw-svg")
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20">{inside}</svg>"#);
+        other.stdin.take().unwrap().write_all(svg.as_bytes()).unwrap();
+        other.wait_with_output().unwrap()
+    };
+    let drawn = draw(r##"<rect width="40" height="20" fill="#f00"/>"##);
+    assert!(drawn.status.success() && drawn.stdout.starts_with(b"\x89PNG"));
+    let long = r##"<path d="M0 0H1000000" stroke="#f00" stroke-dasharray="1"/>"##.repeat(2000);
+    let given_up = draw(&long);
+    assert!(!given_up.status.success() && given_up.stdout.is_empty());
+}
