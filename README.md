@@ -315,21 +315,22 @@ Each source only appears on devices it applies to. A Windows user never sees the
 
 | Source | Shown on | What you get |
 |---|---|---|
-| **GitHub Releases** | Windows, macOS, Linux | Any project, open source or not, that publishes files with its releases |
-| **GitLab** | Windows, macOS, Linux | The same, for projects on GitLab.com |
+| **GitHub Releases** | Everywhere | Any project, open source or not, that publishes files with its releases |
+| **GitLab** | Everywhere | The same, for projects on GitLab.com |
 | **winget** | Windows; Linux through Proton | The Windows Package Manager's catalog. On Linux, the programs whose installers Proton can run |
 | **Homebrew** | macOS | Thousands of Mac apps. Crumpet Market downloads each from its publisher and checks it; Homebrew itself is not needed |
 | **Flathub** | Linux with Flatpak | Its whole catalog, with ratings, reviews and install counts. An app's add-ons (another Proton for Steam, a plugin) are listed on its page, each installed and removed from a page of its own |
-| **Your distribution** | Arch (pacman), Debian and Ubuntu (apt), Fedora (dnf) and openSUSE (zypper) families | Every package your system is already set up to install |
+| **Your distribution** | Arch (pacman), Debian and Ubuntu (apt), Fedora (dnf), openSUSE (zypper), and Alpine and postmarketOS (apk) families | Every package your system is already set up to install |
 | **The AUR** | Arch-based systems | Community build scripts, built and updated by Crumpet Market without a terminal |
 | **Snap Store** | Linux with snapd | Its whole catalog |
 | **F-Droid** | Android | Its catalog of free Android apps |
+| **F-Droid-format repositories** | Android | IzzyOnDroid's apps, and those of makers' own repositories you switch on or add by their link |
 | **Steam** | Windows, macOS, Linux | Games and apps, free and paid, with their prices. Crumpet Market hands over to the Steam app, which sells, installs and runs them |
 | **Mac App Store** | macOS | Its catalog, free and paid, with prices and ratings. Crumpet Market hands over to the App Store app |
 | **Microsoft Store** | Windows | Its catalog of apps, and the PC games the Xbox app sells, with prices and ratings. Crumpet Market hands over to the Store app |
 | **GOG** | Windows, macOS, Linux | Games sold without copy protection, with prices, ratings and reviews; each device is offered the games made for it. A game is bought on its page on gog.com, which Crumpet Market opens. One you already own, once you have signed in to GOG, Crumpet Market fetches and sets up itself |
 | **Google Play** | Android | An app's own page: rating, installs and price, for a pasted link and for about 75 well-known apps found by name. Google forbids programs from using its search, so Crumpet Market does not search Google Play. Crumpet Market hands over to Google Play |
-| **Codeberg** | Windows, macOS, Linux | Projects by link and from the home page. Codeberg is turning away searches at the moment |
+| **Codeberg** | Everywhere | Projects by link and from the home page. Codeberg is turning away searches at the moment |
 | **Makers' websites** | Everywhere | Apps that are on no store, fetched from where their maker publishes them by following a shared recipe ([how recipes work, and how to write one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md)) |
 | **Torrents** | Windows, macOS, Linux | The ones you bring (a magnet link or a `.torrent` file), the Internet Archive's software (on unless switched off), and what search plugins, Prowlarr, Jackett or qBittorrent you add find. Handed to your torrent client. A torrent whose title names an app, with one more fact that agrees (a size that could be it, its year, its maker, its system), is offered in that app's Torrents tab as one more source of it, never the first; a maker's own comes first there, and the tab says that anyone can name a torrent anything |
 | **Your own sources** | Everywhere | A list of apps on your own server or storage, added by its address ([how to publish one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/OWN-SOURCES.md)) |
