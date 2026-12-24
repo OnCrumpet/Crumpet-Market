@@ -1154,7 +1154,9 @@ impl App {
         store.set_options(ModelRc::new(VecModel::from(rows)));
         // Every choice hands over to another store (a Steam game: "Install with Steam",
         // its page there): none of them is a file or a version to choose between.
-        let handoffs = |o: &crumpet_fetch::model::InstallOption| o.plan.action == install::Action::OpenStore;
+        let handoffs = |o: &crumpet_fetch::model::InstallOption| {
+            matches!(o.plan.action, install::Action::OpenStore | install::Action::OpenLauncher)
+        };
         store.set_handoff_only(!options.is_empty() && options.iter().all(handoffs));
         // A torrent is never "Free", a maker's own included: its button says its size.
         if options.first().is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent) {
@@ -1262,7 +1264,7 @@ impl App {
         // the day is shown, and nothing is said of how long ago it was "updated".
         let a_shop = matches!(
             details.summary.id.source,
-            SourceKind::Gog | SourceKind::Steam | SourceKind::Epic | SourceKind::Amazon
+            SourceKind::Gog | SourceKind::Steam | SourceKind::Epic | SourceKind::Amazon | SourceKind::Launchers
         );
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
         // Elsewhere the date is the newest version's, not when the app came out: said

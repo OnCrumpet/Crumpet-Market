@@ -1134,7 +1134,10 @@ impl App {
         let elsewhere = self.elsewhere.read().unwrap().apps.clone();
         let last_by_store = |id: &str| of_store.get(&id.to_lowercase()).map_or(0, |played| played.last);
         let is_game = |id: &AppId| {
-            matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon)
+            matches!(
+                id.source,
+                SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon | SourceKind::Launchers
+            )
         };
         let mut found: Vec<(u64, AppCard)> = Vec::new();
         for app in &state.library {

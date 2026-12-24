@@ -118,7 +118,10 @@ impl App {
         self.preview_tags(&store, &id);
         let parsed = AppId::parse(&id);
         let source = parsed.as_ref().map(|id| id.source);
-        let game = matches!(source, Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon));
+        let game = matches!(
+            source,
+            Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon | SourceKind::Launchers)
+        );
         let mine = self.state.lock().unwrap().installed(&id).cloned();
 
         // The chips: where from, how it suits a TV, whether it is here.
