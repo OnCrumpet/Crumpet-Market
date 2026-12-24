@@ -606,6 +606,7 @@
  "Nothing on this computer opens links of this kind.": "Nada en este ordenador abre enlaces de este tipo.",
  "Nothing was changed: the password wasn't accepted.": "No se cambió nada: la contraseña no fue aceptada.",
  "Nothing was changed: the password wasn't given.": "No se cambió nada: no se dio la contraseña.",
+ "Nothing was changed: this needs the PIN, from someone at the device.": "No se cambió nada: hace falta que alguien delante del dispositivo introduzca el PIN.",
  "Nothing was found at {}": "No se encontró nada en {}",
  "Obsoleting": "Obsoleting",
  "Off": "Desactivado",

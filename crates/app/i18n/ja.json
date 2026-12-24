@@ -602,6 +602,7 @@
  "Nothing on this computer opens links of this kind.": "このコンピューターには、この種類のリンクを開けるものがありません。",
  "Nothing was changed: the password wasn't accepted.": "何も変更されていません。パスワードが受け付けられませんでした。",
  "Nothing was changed: the password wasn't given.": "何も変更されませんでした。パスワードが入力されませんでした。",
+ "Nothing was changed: this needs the PIN, from someone at the device.": "何も変更されていません。この操作には、デバイスの前にいる人が PIN を入力する必要があります。",
  "Nothing was found at {}": "{} には何も見つかりませんでした",
  "Obsoleting": "Obsoleting",
  "Off": "オフ",

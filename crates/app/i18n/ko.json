@@ -602,6 +602,7 @@
  "Nothing on this computer opens links of this kind.": "이 컴퓨터에는 이런 종류의 링크를 여는 프로그램이 없습니다.",
  "Nothing was changed: the password wasn't accepted.": "아무것도 바뀌지 않았습니다. 비밀번호가 받아들여지지 않았습니다.",
  "Nothing was changed: the password wasn't given.": "아무것도 바뀌지 않았습니다. 비밀번호가 입력되지 않았습니다.",
+ "Nothing was changed: this needs the PIN, from someone at the device.": "아무것도 바뀌지 않았습니다. 이 작업은 기기 앞에 있는 사람이 PIN을 입력해야 합니다.",
  "Nothing was found at {}": "{}에서 아무것도 찾지 못했습니다",
  "Obsoleting": "Obsoleting",
  "Off": "끔",

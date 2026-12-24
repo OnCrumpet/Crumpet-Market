@@ -602,6 +602,7 @@
  "Nothing on this computer opens links of this kind.": "这台电脑上没有能打开这类链接的程序。",
  "Nothing was changed: the password wasn't accepted.": "未做任何更改：密码未被接受。",
  "Nothing was changed: the password wasn't given.": "未做任何更改：没有输入密码。",
+ "Nothing was changed: this needs the PIN, from someone at the device.": "未做任何更改：需要由在设备旁的人输入 PIN。",
  "Nothing was found at {}": "在 {} 未找到任何内容",
  "Obsoleting": "Obsoleting",
  "Off": "关",

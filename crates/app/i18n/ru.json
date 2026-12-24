@@ -610,6 +610,7 @@
  "Nothing on this computer opens links of this kind.": "На этом компьютере нет ничего, что открывает такие ссылки.",
  "Nothing was changed: the password wasn't accepted.": "Ничего не изменено: пароль не принят.",
  "Nothing was changed: the password wasn't given.": "Ничего не изменено: пароль не был введён.",
+ "Nothing was changed: this needs the PIN, from someone at the device.": "Ничего не изменено: нужно, чтобы кто-то у самого устройства ввёл PIN.",
  "Nothing was found at {}": "По адресу {} ничего не найдено",
  "Obsoleting": "Obsoleting",
  "Off": "Выкл.",

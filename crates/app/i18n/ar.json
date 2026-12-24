@@ -622,6 +622,7 @@
  "Nothing on this computer opens links of this kind.": "لا يوجد على هذا الحاسوب ما يفتح روابط من هذا النوع.",
  "Nothing was changed: the password wasn't accepted.": "لم يتغيّر شيء: لم تُقبل كلمة المرور.",
  "Nothing was changed: the password wasn't given.": "لم يتغير شيء: لم تُدخَل كلمة المرور.",
+ "Nothing was changed: this needs the PIN, from someone at the device.": "لم يتغير شيء: يحتاج هذا إلى رمز PIN من شخص موجود أمام الجهاز.",
  "Nothing was found at {}": "لم يُعثر على شيء في {}",
  "Obsoleting": "Obsoleting",
  "Off": "متوقف",

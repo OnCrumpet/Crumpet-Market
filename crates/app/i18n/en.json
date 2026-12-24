@@ -2375,6 +2375,7 @@
   "Nothing says how it works with a remote",
   "Nothing was changed: the password wasn't accepted.",
   "Nothing was changed: the password wasn't given.",
+  "Nothing was changed: this needs the PIN, from someone at the device.",
   "Nothing was found at {}",
   "Nothing was found for “{}”. {} for “{}” instead.",
   "Obsoleting",

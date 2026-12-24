@@ -606,6 +606,7 @@
  "Nothing on this computer opens links of this kind.": "इस कंप्यूटर पर ऐसा कुछ नहीं है जो इस तरह के लिंक खोलता हो।",
  "Nothing was changed: the password wasn't accepted.": "कुछ नहीं बदला गया: पासवर्ड स्वीकार नहीं हुआ।",
  "Nothing was changed: the password wasn't given.": "कुछ नहीं बदला: पासवर्ड नहीं दिया गया।",
+ "Nothing was changed: this needs the PIN, from someone at the device.": "कुछ नहीं बदला गया: इसके लिए डिवाइस के पास मौजूद किसी व्यक्ति को PIN डालना होगा।",
  "Nothing was found at {}": "{} पर कुछ नहीं मिला",
  "Obsoleting": "Obsoleting",
  "Off": "बंद",
