@@ -550,10 +550,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // A letter from a real keyboard while the on-screen one is up: typed as it is,
     // and the highlight goes to "search", so Enter then searches.
     on!(on_osk_type, |app, ui, text| {
+        if !crate::keyboard::is_writing(&text) {
+            return;
+        }
         app.osk_add(ui, &text);
         app.osk.lock().unwrap().point_to(osk::Kind::Submit);
         ui.global::<Store>().set_osk_at(app.osk.lock().unwrap().flat() as i32);
     });
+    ui.global::<Store>().on_typable(|text| crate::keyboard::is_writing(&text));
     on!(on_password_submit, |app, ui| { app.answer_password(ui, true) });
     on!(on_password_cancel, |app, ui| { app.answer_password(ui, false) });
     // The system wants its password: asked for here, on the screen, and waited for.
@@ -618,6 +622,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         Some(id) => crumpet_fetch::version::offers_newer(id.source, &offered, &installed),
         None => crumpet_fetch::version::is_newer(&offered, &installed),
     });
+    crate::focus::wire(&ui);
     // An arrow that moved nothing, outside the TV layout: as Tab or Shift+Tab.
     ui.global::<Store>().on_step_focus({
         let weak = ui.as_weak();
@@ -719,6 +724,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.close_details(ui);
         let store = ui.global::<Store>();
         store.set_settings_section(4);
+        store.set_tv_settings_at(4);
         store.set_page(3);
     });
     #[cfg(not(target_os = "android"))]
@@ -864,7 +870,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             }
         });
         match result {
-            Ok(()) => app.toast(ui, "Cached catalog data cleared", false),
+            Ok(()) => app.toast(ui, "Cached catalogue data cleared", false),
             Err(e) => app.toast(ui, &format!("Couldn't clear the cache: {e}"), true),
         }
     });
@@ -1199,6 +1205,8 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
             }
             return EventResult::Propagate;
         }
+        // (A key held down says so, or a remote's OK held would press again and again.)
+        let held = matches!(event, Raw::KeyboardInput { event, .. } if event.repeat);
         let (key, state) = match event {
             Raw::KeyboardInput { event, .. } => match &event.logical_key {
                 RawKey::Named(NamedKey::BrowserBack | NamedKey::GoBack) => (Key::Escape, event.state),
@@ -1212,6 +1220,7 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
         };
         let text: SharedString = key.into();
         window.dispatch_event(match state {
+            ElementState::Pressed if held => WindowEvent::KeyPressRepeated { text },
             ElementState::Pressed => WindowEvent::KeyPressed { text },
             ElementState::Released => WindowEvent::KeyReleased { text },
         });

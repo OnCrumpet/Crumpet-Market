@@ -121,7 +121,7 @@ component LibraryItem inherits Rectangle {
             accessible-label: @tr("Skip this update of {}", entry.card.name);
             clicked => { Store.skip-update(entry.card.id); }
         }
-        if updating : ProgressBar { value: Store.install-progress; }
+        if updating : ProgressBar { value: Store.install-progress; accessible-label: entry.card.name; accessible-value: round(Store.install-progress * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
         if root.confirm : Text {
             text: entry.removal;
             color: Theme.text-dim;
@@ -208,7 +208,7 @@ export component SystemCard inherits Rectangle {
         // An update started from this page is seen to be going from this page.
         if Store.system-state == 4 : VerticalLayout {
             spacing: 6px;
-            ProgressBar { value: Store.system-progress; accessible-value: Store.system-by-steps ? Store.system-step : round(Store.system-progress * 100) + "%"; }
+            ProgressBar { value: Store.system-progress; accessible-label: @tr("Updating the system"); accessible-description: Store.system-by-steps ? Store.system-step : ""; accessible-value: round(Store.system-progress * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
             Text {
                 text: (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
                 color: Theme.text-dim;
@@ -231,6 +231,12 @@ export component SystemBody inherits Rectangle {
     property <bool> all-updates: false;
     property <int> shown: root.all-updates ? Store.system-updates.length : min(Store.system-updates.length, 8);
     Flickable {
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (Store.page == 4 && !Store.details-open) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
         VerticalLayout {
             padding: compact ? 16px : 32px;
             padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
@@ -267,7 +273,7 @@ export component SystemBody inherits Rectangle {
                     if Store.system-state == 1 : Busy { }
                     if Store.system-state == 4 : VerticalLayout {
                         spacing: 6px;
-                        ProgressBar { value: Store.system-progress; accessible-value: Store.system-by-steps ? Store.system-step : round(Store.system-progress * 100) + "%"; }
+                        ProgressBar { value: Store.system-progress; accessible-label: @tr("Updating the system"); accessible-description: Store.system-by-steps ? Store.system-step : ""; accessible-value: round(Store.system-progress * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
                         Text {
                             text: (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step;
                             color: Theme.text-dim;
@@ -534,7 +540,7 @@ component ActivityBox inherits Rectangle {
                                 clicked => { Store.show-download-files(row.place); }
                             }
                             Button {
-                                text: row.place != "" ? @tr("Clear") : @tr("Stop");
+                                text: row.place != "" ? @tr("Take off the list") : @tr("Stop");
                                 primary: false;
                                 font-size: Theme.text-small;
                                 accessible-label: row.place != "" ? @tr("Take {} off the list", row.name) : @tr("Stop downloading {}", row.name);
@@ -543,7 +549,7 @@ component ActivityBox inherits Rectangle {
                         }
                     }
                 }
-                if row.state == 0 && row.progress >= 0 : ProgressBar { value: row.progress; }
+                if row.state == 0 && row.progress >= 0 : ProgressBar { value: row.progress; accessible-label: row.name; accessible-value: round(row.progress * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
             }
         }
     }
@@ -570,6 +576,12 @@ export component LibraryBody inherits Rectangle {
         acted => { Store.page = 0; }
     }
     if Store.everything.length > 0 || Store.favourites.length > 0 || Store.owned.length > 0 || Store.system-supported || Store.downloads.length > 0 || Store.activity.length > 0 : Flickable {
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (Store.page == 2 && !Store.details-open) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
         VerticalLayout {
             padding: compact ? 16px : 32px;
             padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);

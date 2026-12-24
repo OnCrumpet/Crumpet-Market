@@ -6,7 +6,7 @@ import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
-import { OriginMark, TagChips, TorrentChip } from "lists.slint";
+import { CheckSaid, OriginMark, StarsSaid, TagChips, TorrentChip } from "lists.slint";
 
 // Another source the same app can come from: the same five things about it, and
 // the way over to it.
@@ -32,7 +32,7 @@ component OtherSource inherits Rectangle {
                 text: @tr("Use this source");
                 primary: false;
                 font-size: Theme.text-small;
-                accessible-label: @tr("Install from {} instead", source.label);
+                accessible-label: self.text + ": " + source.label;
                 clicked => { Store.switch-source(source.id); }
             }
         }
@@ -78,13 +78,15 @@ component SafetyPanel inherits Rectangle {
                 text: @tr("See it on {}", Store.app.source) + "  ↗";
                 primary: false;
                 font-size: Theme.text-small;
-                accessible-label: @tr("Open its page on {}", Store.app.source);
+                accessible-label: @tr("See it on {}", Store.app.source);
                 clicked => { Store.open-url(Store.source-page); }
             }
             if Store.other-sources.length > 0 : Button {
                 text: root.comparing ? @tr("Hide the other sources") : @tr("Compare with the other sources");
                 primary: false;
                 font-size: Theme.text-small;
+                accessible-expandable: true;
+                accessible-expanded: root.comparing;
                 clicked => { root.comparing = !root.comparing; }
             }
         }
@@ -107,8 +109,8 @@ component CommandBox inherits Rectangle {
     height: max(34px, cmd.preferred-height + 14px);
     border-radius: Theme.corner-small;
     background: Theme.bg;
-    border-width: 1px;
-    border-color: Theme.stroke;
+    border-width: cmd.has-focus ? 2px : 1px;
+    border-color: cmd.has-focus ? Theme.focus : Theme.stroke;
     HorizontalLayout {
         padding-left: 10px;
         padding-right: 4px;
@@ -130,7 +132,8 @@ component CommandBox inherits Rectangle {
             width: 54px;
             accessible-role: button;
             accessible-label: @tr("Copy command");
-            Press {
+            accessible-action-default => { copy-press.clicked(); }
+            copy-press := Press {
                 mouse-cursor: pointer;
                 clicked => {
                     cmd.select-all();
@@ -206,7 +209,9 @@ export component OptionCard inherits Rectangle {
                     text: mine && busy ? @tr("Cancel") : option.handover ? option.verb : recommended && Store.installed-version != "" && Store.installed-version != "installed" && Store.newer(Store.app.id, Store.app.version, Store.installed-version) ? @tr("Update") : recommended && Store.installed-version != "" && option.verb == @tr("Install") ? @tr("Reinstall") : option.verb;
                     primary: recommended && !(mine && busy);
                     enabled: !busy || mine;
-                    accessible-label: (mine && busy ? @tr("Cancel") : option.verb) + " " + option.label;
+                    // (Where another store installs it, the button and which store that is: "Its
+                    // page on Steam's website" is a line of its own, not this one's end.)
+                    accessible-label: option.handover ? option.verb + ", " + Store.app.source : self.text + " " + option.label;
                     clicked => {
                         if (mine && busy) {
                             Store.cancel-install();
@@ -247,7 +252,7 @@ export component OptionCard inherits Rectangle {
                 height: 18px;
                 width: steps-label.preferred-width;
                 accessible-role: button;
-                accessible-label: @tr("What happens when I install {}", option.label);
+                accessible-label: option.handover ? steps-label.text : @tr("What happens when I install {}", option.label);
                 accessible-expandable: true;
                 accessible-expanded: root.show-steps;
                 accessible-action-default => { root.show-steps = !root.show-steps; }
@@ -273,7 +278,7 @@ export component OptionCard inherits Rectangle {
                 wrap: word-wrap;
             }
         }
-        if mine && busy : ProgressBar { value: Store.install-progress; }
+        if mine && busy : ProgressBar { value: Store.install-progress; accessible-label: option.label; accessible-value: round(Store.install-progress * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
         if mine && !busy : HorizontalLayout {
             spacing: 8px;
             VerticalLayout {
@@ -288,6 +293,7 @@ export component OptionCard inherits Rectangle {
                 wrap: word-wrap;
                 vertical-alignment: center;
                 accessible-role: text;
+                accessible-live-region: Store.install-state == 3 ? AccessibleLiveness.assertive : AccessibleLiveness.polite;
             }
         }
     }
@@ -350,11 +356,11 @@ component RatingSummary inherits HorizontalLayout {
 export component InfoRow inherits Rectangle {
     in property <string> name;
     in property <string> value;
-    height: max(34px, v.preferred-height + 14px);
+    height: max(34px, v.preferred-height + 14px, n.preferred-height + 14px);
     accessible-role: text;
     accessible-label: root.name + ": " + root.value;
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
-    Text { x: 0; width: 130px; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+    n := Text { x: 0; width: 130px; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; vertical-alignment: center; }
     v := Text {
         x: 140px;
         width: parent.width - 140px;
@@ -375,9 +381,16 @@ component CreditMark inherits Rectangle {
     height: 22px;
     border-radius: Theme.corner-small;
     background: mark-press.has-hover ? Theme.surface-2 : transparent;
-    accessible-role: button;
-    accessible-label: @tr("From {0}: {1}. Open it there", root.credit.source, root.credit.how);
-    accessible-action-default => { Store.open-url(root.credit.link); }
+    if root.credit.link != "" : Rectangle {
+        accessible-role: button;
+        accessible-label: @tr("From {0}: {1}. Open it there", root.credit.source, root.credit.how);
+        accessible-action-default => { Store.open-url(root.credit.link); }
+    }
+    // With no page to open it is words, not something to press.
+    if root.credit.link == "" : Rectangle {
+        accessible-role: text;
+        accessible-label: @tr("From {}", root.credit.source) + ": " + root.credit.how;
+    }
     mark-press := Press {
         ring-radius: Theme.corner-small;
         enabled: root.credit.link != "";
@@ -485,7 +498,7 @@ component NoteLine inherits HorizontalLayout {
         horizontal-stretch: 1;
         height: words.preferred-height;
         accessible-role: text;
-        accessible-label: root.note.link != "" ? "" : root.note.title + (root.note.text != "" ? ". " + root.note.text : "");
+        accessible-label: root.note.link != "" ? "" : CheckSaid.of(root.note.mark) + root.note.title + (root.note.text != "" ? ". " + root.note.text : "");
         words := VerticalLayout {
             spacing: 2px;
             Text { text: root.note.title + (root.note.link != "" ? "  ↗" : ""); color: root.note.link != "" ? Theme.accent : Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
@@ -494,7 +507,7 @@ component NoteLine inherits HorizontalLayout {
         // Its page, where it has one (an advisory's): pressed, it opens there.
         if root.note.link != "" : Rectangle {
             accessible-role: button;
-            accessible-label: root.note.title + (root.note.text != "" ? ". " + root.note.text : "");
+            accessible-label: CheckSaid.of(root.note.mark) + root.note.title + (root.note.text != "" ? ". " + root.note.text : "");
             accessible-action-default => { Store.open-url(root.note.link); }
             Press {
                 ring-radius: Theme.corner-small;
@@ -743,14 +756,18 @@ component ReviewForm inherits Rectangle {
                     alignment: start;
                     spacing: 4px;
                     for n in 5 : Rectangle {
-                        width: 38px;
-                        height: 38px;
+                        // (A finger needs more room than a mouse; five of these fit the
+                        // narrowest phone.)
+                        width: root.compact ? 44px : 38px;
+                        height: self.width;
                         border-radius: Theme.corner-small;
                         background: star-touch.has-hover ? Theme.surface-2 : transparent;
                         border-width: star-focus.has-focus ? 2px : 0px;
                         border-color: Theme.focus;
                         accessible-role: button;
-                        accessible-label: n == 0 ? @tr("1 star") : @tr("{} stars", n + 1);
+                        accessible-label: @tr("{n} star" | "{n} stars" % n + 1);
+                        accessible-checkable: true;
+                        accessible-checked: n + 1 == root.stars;
                         accessible-action-default => { root.stars = n + 1; }
                         star-focus := FocusScope {
                             focus-on-click: false;
@@ -842,7 +859,7 @@ component ReviewForm inherits Rectangle {
                             Store.send-review(root.stars, title-input.text, text-input.text, name-input.text);
                         }
                     }
-                    Button { text: @tr("Not now"); primary: false; enabled: !root.busy; accessible-label: @tr("Stop writing the review"); clicked => { root.open = false; } }
+                    Button { text: @tr("Not now"); primary: false; enabled: !root.busy; accessible-description: @tr("Stop writing the review"); clicked => { root.open = false; } }
                 }
             }
         }
@@ -888,6 +905,7 @@ component VerdictLine inherits Rectangle {
                 VerticalLayout { alignment: center; SafetyMark { mark: brief.mark; size: 16px; } }
                 Text {
                     text: brief.text;
+                    accessible-label: CheckSaid.of(brief.mark) + brief.text;
                     color: brief.mark == 0 ? Theme.ok : brief.mark == 2 ? Theme.warn : Theme.text-dim;
                     font-size: Theme.text-body;
                     font-weight: 600;
@@ -910,6 +928,7 @@ component VerdictLine inherits Rectangle {
                 VerticalLayout { alignment: center; SafetyMark { mark: brief.mark; size: 16px; } }
                 Text {
                     text: brief.text;
+                    accessible-label: CheckSaid.of(brief.mark) + brief.text;
                     color: brief.mark == 0 ? Theme.ok : brief.mark == 2 ? Theme.warn : Theme.text-dim;
                     font-size: Theme.text-body;
                     font-weight: 600;
@@ -1325,6 +1344,16 @@ component DetailRow inherits Rectangle {
     height: max(34px, value.preferred-height + 14px);
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
     Text { x: 0; width: 130px; height: parent.height; text: detail.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+    // (The words can be chosen with the keyboard, so Tab stops here, and shows it.)
+    if value.has-focus : Rectangle {
+        x: value.x - 4px;
+        y: value.y - 4px;
+        width: value.width + 8px;
+        height: value.height + 8px;
+        border-radius: 6px;
+        border-width: 2px;
+        border-color: Theme.focus;
+    }
     value := TextInput {
         x: 140px;
         width: parent.width - 140px - (detail.copy || detail.url != "" ? 64px : 0px);
@@ -1769,7 +1798,7 @@ component CheckLine inherits HorizontalLayout {
         alignment: center;
         spacing: 1px;
         // (Over two lines where it is long, never cut short.)
-        Text { text: root.title; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+        Text { text: root.title; accessible-label: CheckSaid.of(root.mark) + root.title; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
         if root.note != "" : Text {
             text: root.note;
             color: Theme.text-dim;
@@ -1854,7 +1883,7 @@ component MainBar inherits Rectangle {
         // (Always there, empty where there is no note, so that its width is known.)
         aside := Text {
             text: root.note;
-            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(0.78) : Theme.text-dim;
+            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(0.78) : root.progress >= 0 ? Theme.text : Theme.text-dim;
             font-size: Theme.text-small;
             vertical-alignment: center;
         }
@@ -1890,6 +1919,8 @@ component SourceTabs inherits HorizontalLayout {
         border-color: Theme.stroke;
         accessible-role: tab;
         accessible-label: source.torrents > 0 ? source.label + ", " + source.fact : source.on ? @tr("Installing from {}", source.label) : @tr("Switch to {}", source.label);
+        accessible-description: source.torrents > 0 ? "" : source.fact + (source.was != "" ? ", " + @tr("was {}", source.was) : "") + (source.why-mark == 1 ? ". " + @tr("Best here") : "");
+        accessible-item-selectable: true;
         accessible-item-selected: source.on;
         accessible-action-default => { Store.switch-source(source.id); }
         if source.on : Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[source.hue]; }
@@ -1973,13 +2004,20 @@ component OriginLine inherits Rectangle {
     in property <string> value;
     in property <string> link;
     height: max(34px, v.preferred-height + 14px);
-    accessible-role: button;
-    accessible-label: root.name + ": " + root.value;
-    accessible-action-default => { Store.open-url(root.link); }
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
-    if root.link != "" : Press {
-        mouse-cursor: pointer;
-        clicked => { Store.open-url(root.link); }
+    if root.link != "" : Rectangle {
+        accessible-role: button;
+        accessible-label: root.name + ": " + root.value;
+        accessible-action-default => { Store.open-url(root.link); }
+        Press {
+            mouse-cursor: pointer;
+            clicked => { Store.open-url(root.link); }
+        }
+    }
+    // With no page to open it is words, not something to press.
+    if root.link == "" : Rectangle {
+        accessible-role: text;
+        accessible-label: root.name + ": " + root.value;
     }
     Text { x: 0; width: 170px; height: parent.height; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; accessible-role: none; }
     v := Text {
@@ -2064,6 +2102,7 @@ component TorrentsPanel inherits VerticalLayout {
                 background: choice.on ? Theme.surface-2 : pick.has-hover ? Theme.surface-2 : transparent;
                 accessible-role: button;
                 accessible-label: (choice.on ? @tr("Shown: torrent {}", choice.name) : @tr("Show torrent {}", choice.name)) + ". " + choice.origin-said + (choice.system-label != "" ? ". " + choice.system-label : "") + (choice.version != "" ? ". " + choice.version : "") + (choice.licence != "" ? ". " + choice.licence : "") + (choice.facts != "" ? ". " + choice.facts : "");
+                accessible-item-selectable: true;
                 accessible-item-selected: choice.on;
                 accessible-action-default => { Store.switch-source(choice.id); }
                 pick := Press {
@@ -2139,6 +2178,8 @@ component TabWord inherits Rectangle {
     height: 36px;
     accessible-role: tab;
     accessible-label: root.text;
+    accessible-description: root.count;
+    accessible-item-selectable: true;
     accessible-item-selected: root.on;
     accessible-action-default => { root.clicked(); }
     press := Press {
@@ -2276,19 +2317,26 @@ export component DetailsBody inherits Rectangle {
     property <string> main-note: root.going || root.paused ? (root.has-log ? @tr("Log") + "  ›" : "") : root.waiting || root.need-base || root.main-helper || root.main-off || root.failed || Store.details-error != "" || Store.details-loading ? "" : root.open-instead ? Store.played : root.outside && Store.outside-change != "" ? Store.outside-change : root.is-update || root.outside ? root.main-size : Store.app.price != "" && root.main-size != "" && Store.installed-version == "" ? Store.app.price + "  ·  " + root.main-size : Store.installed-version == "" && Store.app.price != "" ? Store.app.price : root.main-size;
     // What a screen reader (and a test) calls the main button: its words and what
     // they act on, as before.
-    property <string> main-label: Store.details-loading || Store.details-error != "" || root.need-base || root.main-helper || root.main-off || root.going || root.paused || root.waiting ? root.main-text : root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label);
+    property <string> main-label: Store.details-loading || Store.details-error != "" || root.need-base || root.main-helper || root.main-off || root.going || root.paused || root.waiting ? root.main-text + ((root.going || root.paused) && root.has-log ? ". " + (root.log-up ? @tr("Close the log") : @tr("See the log")) : "") : root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label);
     // Beside it, at most two more, by what they do: 1 open the app (an update is
     // the main step), 2 pause and 3 cancel what is coming down (while stopping is
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // what it needs first), 6 its page at its source (there is nothing to install),
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
     property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    // One more beside the main button has a line of its own on a phone where their words
+    // are too long for one: "Take it out" was pushed off the screen in Russian.
+    // (What a button is wider than its words by is Button's own padding.)
+    s1-words := Text { visible: false; text: root.second-text(root.s1); font-size: Theme.text-label; font-weight: 600; accessible-role: none; }
+    // (What stops a download always does: beside "Downloading Proton · 181 MB" it was
+    // off the screen, and it does not move as the steps' words get longer and shorter.)
+    property <bool> s1-below: root.tight && root.s1 != 0 && (root.s2 != 0 || root.going || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
     property <int> s2: root.going && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     pure function second-text(kind: int) -> string {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");
     }
     pure function second-label(kind: int) -> string {
-        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel") + " " + root.best.label : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume") + " " + root.best.label : kind == 8 ? @tr("Queued · take it out") + " " + root.best.label : kind == 1 ? @tr("Open") + " " + Store.app.name : root.second-text(kind);
+        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel {}", root.best.label) : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 && root.action == @tr("Open its store page") ? @tr("Store page") + ", " + Store.app.source : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume {}", root.best.label) : kind == 8 ? @tr("Queued · take it out {}", root.best.label) : kind == 1 ? @tr("Open {}", Store.app.name) : root.second-text(kind);
     }
     function second-press(kind: int) {
         if (kind == 1) {
@@ -2338,9 +2386,6 @@ export component DetailsBody inherits Rectangle {
     // them, it was cut where the checks' card begins ("It carries on if you leave
     // this p…"). On a phone it always has.
     property <bool> says-below: root.tight || root.s1 != 0;
-    // On a phone, what stops a download stands under the main button, also when it is
-    // the only one: beside "Downloading Proton · 181 MB" it was off the screen.
-    property <bool> buttons-below: root.tight && (root.s2 != 0 || (root.going && root.s1 != 0));
     property <string> band-says: Store.details-error != "" ? Store.details-error
         : root.locked ? @tr("It will finish first: stopping now could leave the system half-changed.")
         : root.going ? @tr("It carries on if you leave this page.")
@@ -2362,10 +2407,17 @@ export component DetailsBody inherits Rectangle {
     // Key art stands behind the name; a picture with words of its own, or a
     // screenshot, above it, so the two never run together.
     property <bool> behind: Store.hero.width > 0 ? Store.hero-behind : Store.hero-backdrop.width > 0;
+    // The maker's line lies on the art itself, which can be white or black: on a desk,
+    // where no tall cover beside it moves the words further down.
+    property <bool> words-on-art: !compact && Store.hero.width > 0 && Store.poster.width == 0;
     // On a wide screen the page is a column, never stretched across it: at most
     // 1240 wide, and nine tenths of the window. (The artwork runs the whole width.)
     property <length> side: compact ? pad : max(pad, (root.width - min(1240px, root.width * 0.9)) / 2);
     scroller := Flickable {
+        // (Never wider than the window, whatever a row of it asks for.)
+        content-width: self.width;
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => { self.content-y = Store.turned(self.content-y, self.height, self.content-height); }
         if root.has-hero : Rectangle {
             x: 0;
             y: 0;
@@ -2389,7 +2441,7 @@ export component DetailsBody inherits Rectangle {
             // they read on any picture, in either theme.
             Rectangle {
                 background: root.behind
-                    ? @linear-gradient(180deg, Theme.bg.with-alpha(0.10) 0%, Theme.bg.with-alpha(0.55) 50%, Theme.bg.with-alpha(0.92) 80%, Theme.bg 100%)
+                    ? @linear-gradient(180deg, Theme.bg.with-alpha(0.10) 0%, Theme.bg.with-alpha(root.words-on-art ? 0.72 : 0.55) 50%, Theme.bg.with-alpha(root.words-on-art ? 0.93 : 0.92) 80%, Theme.bg 100%)
                     : @linear-gradient(180deg, Theme.bg.with-alpha(0) 0%, Theme.bg.with-alpha(0) 70%, Theme.bg 100%);
             }
         }
@@ -2588,7 +2640,7 @@ export component DetailsBody inherits Rectangle {
                             spacing: 12px;
                             HorizontalLayout {
                                 spacing: 8px;
-                                MainBar {
+                                main-bar := MainBar {
                                     horizontal-stretch: 100;
                                     // (On a very wide window it does not run the
                                     // whole way across: its two ends stay one thing.)
@@ -2602,7 +2654,7 @@ export component DetailsBody inherits Rectangle {
                                     enabled: !root.main-off && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                                     clicked => { root.press-main(); }
                                 }
-                                if !root.buttons-below && root.s1 != 0 && !Store.details-loading : Button {
+                                if !root.s1-below && root.s1 != 0 && !Store.details-loading : Button {
                                     height: 44px;
                                     text: root.second-text(root.s1);
                                     accessible-label: root.second-label(root.s1);
@@ -2641,7 +2693,8 @@ export component DetailsBody inherits Rectangle {
                             }
                             // Two more buttons beside it would leave a phone's main
                             // button no room for its words: they share a line below.
-                            if root.buttons-below && !Store.details-loading : HorizontalLayout {
+                            // (So does one that does not fit beside it.)
+                            if root.s1-below && !Store.details-loading : HorizontalLayout {
                                 spacing: 10px;
                                 Button {
                                     height: 44px;
@@ -2685,6 +2738,7 @@ export component DetailsBody inherits Rectangle {
                                 color: root.failed && !root.going ? Theme.bad : root.locked || Store.details-error != "" ? Theme.warn : Theme.text-dim;
                                 font-size: Theme.text-small;
                                 wrap: word-wrap;
+                                accessible-live-region: AccessibleLiveness.polite;
                             }
                         }
                     }
@@ -2845,10 +2899,18 @@ export component DetailsBody inherits Rectangle {
             tab-line := Rectangle {
                 height: 38px;
                 tab-slide := Flickable {
-                    x: 0px;
-                    width: parent.width - fav-word.width - 12px;
+                    // (Reaching a little over the line and to its left: the ring round the
+                    // tab the keyboard is on is drawn outside it, and was cut off here.)
+                    x: -5px;
+                    y: -5px;
+                    width: parent.width - fav-word.width - 12px + 5px;
+                    height: parent.height + 5px;
                     content-width: max(self.width, tab-row.preferred-width);
                     tab-row := HorizontalLayout {
+                        accessible-role: tab-list;
+                        padding-top: 5px;
+                        padding-left: 5px;
+                        padding-right: 5px;
                         alignment: start;
                         spacing: compact ? 18px : 24px;
                         TabWord { text: @tr("Overview"); on: root.tab == 0; clicked => { root.tab-go(0); } }
@@ -2980,6 +3042,8 @@ export component DetailsBody inherits Rectangle {
                     }
                     if Store.need-more != "" : Button {
                         text: root.need-more-open ? @tr("Less info") : @tr("More info");
+                        accessible-expandable: true;
+                        accessible-expanded: root.need-more-open;
                         clicked => { root.need-more-open = !root.need-more-open; }
                     }
                 }
@@ -3169,8 +3233,8 @@ export component DetailsBody inherits Rectangle {
                     height: Store.log-open ? min(320px, log-text.preferred-height + 24px) : 0;
                     border-radius: Theme.corner;
                     background: Theme.surface-2;
-                    border-width: 1px;
-                    border-color: Theme.stroke;
+                    border-width: log-text.has-focus ? 2px : 1px;
+                    border-color: log-text.has-focus ? Theme.focus : Theme.stroke;
                     clip: true;
                     Flickable {
                         x: 12px;
@@ -3266,6 +3330,7 @@ export component DetailsBody inherits Rectangle {
                         border-color: Theme.stroke;
                         Image {
                             source: video.thumb;
+                            accessible-role: none;
                             width: parent.width;
                             height: parent.height;
                             image-fit: cover;
@@ -3275,7 +3340,7 @@ export component DetailsBody inherits Rectangle {
                             height: 56px;
                             border-radius: 28px;
                             background: #000000a8;
-                            Text { text: "▶"; color: white; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
+                            Text { text: "▶"; accessible-role: none; color: white; font-size: 22px; horizontal-alignment: center; vertical-alignment: center; }
                         }
                         accessible-role: button;
                         accessible-label: @tr("Play video: {}", video.name);
@@ -3295,6 +3360,7 @@ export component DetailsBody inherits Rectangle {
                         border-color: Theme.stroke;
                         Image {
                             source: shot;
+                            accessible-role: none;
                             width: parent.width;
                             height: parent.height;
                             image-fit: cover;
@@ -3407,6 +3473,8 @@ export component DetailsBody inherits Rectangle {
                 spacing: 6px;
                 Text { text: @tr("Updates by itself"); color: Theme.text-dim; font-size: Theme.text-small; }
                 ChipRow {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Updates by itself");
                     height: 36px;
                     ChoiceChip {
                         text: Store.auto-update ? @tr("As in Settings (on)") : @tr("As in Settings (off)");
@@ -3446,6 +3514,8 @@ export component DetailsBody inherits Rectangle {
                             primary: false;
                             font-size: Theme.text-small;
                             text: note.more ? @tr("Less info") : @tr("More info");
+                            accessible-expandable: true;
+                            accessible-expanded: note.more;
                             clicked => { note.more = !note.more; }
                         }
                     }
@@ -3483,7 +3553,7 @@ export component DetailsBody inherits Rectangle {
             if root.tab == 0 && (Store.torrent-status != "") : VerticalLayout {
                 spacing: 6px;
                 Text { text: Store.torrent-status; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
-                if Store.torrent-progress >= 0 : ProgressBar { value: Store.torrent-progress; }
+                if Store.torrent-progress >= 0 : ProgressBar { value: Store.torrent-progress; accessible-label: Store.app.name; accessible-value: round(Store.torrent-progress * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
                 if Store.torrent-detail != "" : Text { text: Store.torrent-detail; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
                 // Against its maker's checksum, once it is all here.
                 if Store.torrent-check > 0 : HorizontalLayout {
@@ -3609,7 +3679,7 @@ export component DetailsBody inherits Rectangle {
                             border-radius: Theme.corner;
                             clip: true;
                             background: Theme.surface-2;
-                            Image { width: parent.width; height: parent.height; source: post.picture; image-fit: cover; }
+                            Image { width: parent.width; height: parent.height; source: post.picture; image-fit: cover; accessible-role: none; }
                             if post.watch != "" : TouchArea {
                                 mouse-cursor: pointer;
                                 clicked => { Store.watch-news(i); }
@@ -3711,7 +3781,7 @@ export component DetailsBody inherits Rectangle {
                         spacing: 5px;
                         HorizontalLayout {
                             spacing: 10px;
-                            if review.stars != "" : Text { text: review.stars; color: Theme.warn; font-size: Theme.text-body; vertical-alignment: center; }
+                            if review.stars != "" : Text { text: review.stars; accessible-label: StarsSaid.of(review.stars); color: Theme.warn; font-size: Theme.text-body; vertical-alignment: center; }
                             Text {
                                 horizontal-stretch: 1;
                                 text: review.title;
@@ -3785,7 +3855,26 @@ export component DetailsBody inherits Rectangle {
                     background: Theme.surface;
                     border-width: 1px;
                     border-color: Theme.stroke;
-                    HorizontalLayout {
+                    if compact : VerticalLayout {
+                        padding: 14px;
+                        spacing: 12px;
+                        Text {
+                            text: @tr("Connect your Steam account to review this game.");
+                            color: Theme.text-dim;
+                            font-size: Theme.text-body;
+                            wrap: word-wrap;
+                        }
+                        HorizontalLayout {
+                            alignment: start;
+                            Button {
+                                text: @tr("Connect Steam");
+                                font-size: Theme.text-body;
+                                accessible-label: @tr("Connect your Steam account");
+                                clicked => { Store.connect-steam(); }
+                            }
+                        }
+                    }
+                    if !compact : HorizontalLayout {
                         padding: 14px;
                         spacing: 12px;
                         Text {
@@ -3853,7 +3942,7 @@ export component DetailsBody inherits Rectangle {
                 spacing: 0px;
                 Text { text: @tr("Information"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
                 Rectangle { height: 6px; }
-                if Store.app.author != "" && Store.app.author != Store.app.source : InfoRow { name: @tr("Made by"); value: Store.app.author + (Store.app.verified ? " " + @tr("(confirmed by {})", Store.app.source) : ""); }
+                if Store.app.author != "" && Store.app.author != Store.app.source : InfoRow { name: @tr("Made by"); value: Store.app.verified ? @tr("{0} (confirmed by {1})", Store.app.author, Store.app.source) : Store.app.author; }
                 if Store.release-date != "" : InfoRow { name: Store.release-date-latest ? @tr("Updated") : @tr("Released"); value: Store.release-date; }
                 if root.has-option && !root.blocked : InfoRow { name: @tr("Works on"); value: Store.platform-title; }
                 if Store.app.installed-size != "" : InfoRow { name: @tr("Size once installed"); value: Store.app.installed-size; }

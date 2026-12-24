@@ -55,7 +55,7 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         // Repositories in F-Droid's format (IzzyOnDroid, makers' own): each is a source
         // of its own, so not in F-Droid's colour.
         SourceKind::Repo => 23,
-        // (Games from the person's own folders: Crumpet Games shows them, and nothing here.)
+        // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
     }
 }
@@ -213,11 +213,11 @@ pub(crate) fn picks_of_the_day(cards: &[AppCard], day: u64, how_many: usize) -> 
 pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary) -> (SharedString, SharedString) {
     use crumpet_fetch::rank::Matched;
     match why {
-        Matched::Name => (l("Name"), app.name.clone().into()),
+        Matched::Name => (l("App name"), app.name.clone().into()),
         Matched::Developer => (l("Developer"), app.author.clone().into()),
         Matched::Tag(kind) => (l("Tag"), l(*kind)),
         Matched::Description(word) => (l("Description"), word.clone().into()),
-        Matched::Family(service) => (l("Family"), service.clone().into()),
+        Matched::Family(service) => (l("App family"), service.clone().into()),
         Matched::Source => (l("Source"), l(format!("{}’s own search", app.id.source.label()))),
     }
 }
@@ -616,7 +616,7 @@ impl App {
     pub(crate) fn library_card(&self, app: &InstalledApp) -> AppCard {
         let update = self.updates.lock().unwrap().get(&app.id).cloned();
         let (version, has_update) = match update {
-            Some(UpdateStatus::Available { version, .. }) => (format!("{} → {version}", app.version), true),
+            Some(UpdateStatus::Available { version, .. }) => (crate::outside::change(&app.version, &version), true),
             _ => (app.version.clone(), false),
         };
         let source = source_name(&app.id, &self.state.lock().unwrap().settings.repositories);
