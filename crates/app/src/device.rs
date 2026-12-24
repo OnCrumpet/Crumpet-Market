@@ -84,6 +84,8 @@ impl App {
             .iter()
             .map(|f| match (f.name, &storage) {
                 ("Storage", Some(now)) => Fact { name: l(f.name), value: l(now) },
+                // (By itself the word is read as the kind of computer, and was translated so.)
+                ("Desktop", _) => Fact { name: l("Desktop environment"), value: l(&f.value) },
                 _ => Fact { name: l(f.name), value: l(&f.value) },
             })
             .collect();
@@ -117,7 +119,7 @@ impl App {
             .iter()
             .map(|p| SystemUpdate {
                 name: p.name.as_str().into(),
-                change: if p.from.is_empty() { p.to.clone() } else { format!("{} → {}", p.from, p.to) }.into(),
+                change: if p.from.is_empty() { p.to.clone() } else { crate::outside::change(&p.from, &p.to) }.into(),
                 via: p.manager.label().into(),
             })
             .collect();

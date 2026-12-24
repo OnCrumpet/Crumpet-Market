@@ -1166,7 +1166,7 @@ msgstr "لم يصنع Crumpet Market أيٌّ من المتاجر والمشار
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
-msgstr "Crumpet Market جزء من هذا النظام ويُحدَّث معه."
+msgstr "‏Crumpet Market جزء من هذا النظام ويُحدَّث معه."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
@@ -1210,7 +1210,7 @@ msgstr "يتوفر Crumpet Market {0}. لديك {1}."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {}. Everything runs on this device: there is no account and no server of ours. The store talks directly to the places apps come from, and keeps your library and settings in a file on this device."
-msgstr "Crumpet Market {}. كل شيء يعمل على هذا الجهاز: لا حساب ولا خادم تابع لنا. يتصل المتجر مباشرة بالأماكن التي تأتي منها التطبيقات، ويحفظ مكتبتك وإعداداتك في ملف على هذا الجهاز."
+msgstr "‏Crumpet Market {}. كل شيء يعمل على هذا الجهاز: لا حساب ولا خادم تابع لنا. يتصل المتجر مباشرة بالأماكن التي تأتي منها التطبيقات، ويحفظ مكتبتك وإعداداتك في ملف على هذا الجهاز."
 
 msgctxt "RecipePanel"
 msgid "Crumpet Market's choice"
@@ -3932,6 +3932,10 @@ msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "البحث في Internet Archive"
 
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "ابحث، أو الصق رابط مشروع"
+
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
 msgstr "ابحث، أو الصق رابط مشروع"
@@ -4924,11 +4928,11 @@ msgstr "كلمة المرور غير صحيحة. حاول مجددًا."
 
 msgctxt "TvShell"
 msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
-msgstr "Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive."
+msgstr "‏Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive."
 
 msgctxt "UploadsNotice"
 msgid "The Internet Archive is a non-profit library, and Crumpet Market only shows what it holds. Uploaders choose the mark they give an upload, and may get it wrong or misuse the service. Rights holders file takedowns with the Internet Archive."
-msgstr "Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive."
+msgstr "‏Internet Archive مكتبة غير ربحية، وCrumpet Market لا يعرض إلا ما تحتفظ به. يختار الرافعون الوسم الذي يعطونه لما يرفعونه، وقد يخطئون فيه أو يسيئون استخدام الخدمة. يقدّم أصحاب الحقوق طلبات الإزالة إلى Internet Archive."
 
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."

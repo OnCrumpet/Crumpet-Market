@@ -15,10 +15,26 @@ use slint::ComponentHandle;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-/// "1.2 → 1.3", as much of it as the tool said.
+/// "1.2 → 1.3". Within a line of Arabic it is kept together and from left to right:
+/// there "5.2.0-1" was turned round to "1-5.2.0", and the arrow with it.
+pub(crate) fn change(from: &str, to: &str) -> String {
+    match crate::i18n::language() {
+        "ar" => format!("\u{2066}{from} → {to}\u{2069}"),
+        _ => format!("{from} → {to}"),
+    }
+}
+
+/// The two versions of such a change; none where it is no such line.
+pub(crate) fn versions_of(change: &str) -> Option<(String, String)> {
+    let (from, to) = change.split_once('→')?;
+    let bare = |version: &str| version.trim_matches([' ', '\u{2066}', '\u{2069}']).to_string();
+    Some((bare(from), bare(to)))
+}
+
+/// What a waiting update changes, as much of it as the tool said.
 pub(crate) fn change_of(pending: &Pending) -> String {
     match (pending.from.is_empty(), pending.to.is_empty()) {
-        (false, false) => format!("{} → {}", pending.from, pending.to),
+        (false, false) => change(&pending.from, &pending.to),
         _ => pending.to.clone(),
     }
 }

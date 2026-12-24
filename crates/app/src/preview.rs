@@ -149,8 +149,9 @@ impl App {
             Some(crumpet_fetch::catalog::UpdateStatus::Available { version, .. }) => Some(version.clone()),
             // (The system's own list says what changes in the card's line: "131 → 132".)
             _ if card.has_update => {
-                let said = [card.version.as_str(), card.summary.as_str()].into_iter().find(|said| said.contains('→'));
-                Some(said.and_then(|said| said.split_once('→')).map_or(String::new(), |(_, to)| to.trim().to_string()))
+                let said =
+                    [card.version.as_str(), card.summary.as_str()].into_iter().find_map(crate::outside::versions_of);
+                Some(said.map_or(String::new(), |(_, to)| to))
             }
             _ => None,
         };
@@ -184,7 +185,8 @@ impl App {
             figures.push(PreviewFigure { warn: true, ..figure(version.as_str(), l("new version")) });
             let now = [card.version.as_str(), card.summary.as_str()]
                 .into_iter()
-                .find_map(|said| said.split_once('→').map(|(from, _)| from.trim().to_string()))
+                .find_map(crate::outside::versions_of)
+                .map(|(from, _)| from)
                 .filter(|from| !from.is_empty());
             if let Some(now) = now {
                 figures.push(figure(now, l("installed")));

@@ -3922,6 +3922,10 @@ msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
 
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "검색하거나 프로젝트 링크 붙여 넣기"
+
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
 msgstr "검색하거나 프로젝트 링크 붙여 넣기"

@@ -118,15 +118,15 @@ msgstr "Prowlarr または Jackett の API キー"
 
 msgctxt "DetailsBody"
 msgid "About"
-msgstr "概要"
+msgstr "このアプリについて"
 
 msgctxt "SettingsCards"
 msgid "About"
-msgstr "概要"
+msgstr "このアプリについて"
 
 msgctxt "TvShell"
 msgid "About"
-msgstr "概要"
+msgstr "このアプリについて"
 
 msgctxt "TvShell"
 msgid "About this package"
@@ -3921,6 +3921,10 @@ msgstr "Internet Archive を検索"
 msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
+
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "検索、またはプロジェクトのリンクを貼り付け"
 
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"

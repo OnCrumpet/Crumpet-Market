@@ -1706,9 +1706,11 @@ export component ResultRow inherits Rectangle {
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
         }
         // What people think of it: the figure, and what it counts.
+        // (Wide enough for the figure where the word for downloads comes before it:
+        // Japanese lost the number.)
         VerticalLayout {
             alignment: center;
-            width: 110px;
+            width: 136px;
             Text {
                 text: app.rating != "" ? app.rating-mark : app.downloads;
                 color: Theme.text;

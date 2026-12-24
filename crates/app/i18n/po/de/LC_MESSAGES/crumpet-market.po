@@ -3924,6 +3924,10 @@ msgctxt "TvShell"
 msgid "Search the Internet Archive"
 msgstr "Das Internet Archive durchsuchen"
 
+msgctxt "DesktopShell"
+msgid "Search, or paste a project link"
+msgstr "Suchen oder Projektlink einfügen"
+
 msgctxt "MobileShell"
 msgid "Search, or paste a project link"
 msgstr "Suchen oder Projektlink einfügen"

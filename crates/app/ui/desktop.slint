@@ -147,7 +147,11 @@ export component DesktopShell inherits Rectangle {
         Store.page = page;
     }
 
-    keys := FocusScope {
+    // Measured only: what the search field says while it is empty.
+    hint := Text { visible: false; text: @tr("Search, or paste a project link   (Ctrl+K)"); font-size: Theme.text-field; accessible-role: none; }
+
+    keys := PageKeys {
+        typing: search.has-focus;
         // Shortcuts work wherever the focus is, including inside the search field.
         capture-key-pressed(event) => {
             // So has a video while it plays: Space or Enter pauses it and carries on,
@@ -371,10 +375,12 @@ export component DesktopShell inherits Rectangle {
                         Image { source: @image-url("icons/back.svg"); colorize: Theme.text; width: 18px; height: 18px; }
                     }
                     search := SearchField {
-                        horizontal-stretch: 1;
+                        // (All the room there is, up to what it needs.)
+                        horizontal-stretch: 1000;
                         max-width: 560px;
                         text <=> Store.query;
-                        placeholder: @tr("Search, or paste a project link   (Ctrl+K)");
+                        // Without its keys where they would be cut in the middle.
+                        placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
                         accepted(text) => { Store.search(text); }
                     }
                     Rectangle { horizontal-stretch: 1; }
