@@ -8078,7 +8078,9 @@ export component TvShell inherits Rectangle {
                         clip: true;
                         about4 := Text { y: 0; width: parent.width; text: Store.about != "" ? Store.about : Store.app.summary; color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; vertical-alignment: TextVerticalAlignment.top; }
                     }
-                    HorizontalLayout {
+                    // (An app can have six of these: they go onto a second line, not over
+                    // the facts beside them.)
+                    FlexboxLayout {
                         alignment: start;
                         spacing: 8 * u;
                         if root.c-home > 0 : TvButton {
@@ -9092,13 +9094,18 @@ export component TvShell inherits Rectangle {
                 height: parent.height - self.y - root.bottom;
                 Text { x: 0; y: 0; text: Store.app.name; color: Theme.text; font-size: 26 * u; font-weight: 800; }
                 // The links found in the text, to pick with Left and Right.
-                if Store.about-links.length > 0 : HorizontalLayout {
+                // On as many lines as they need: past the edge, OK would open an address
+                // nobody can see.
+                reader-links := FlexboxLayout {
+                    visible: Store.about-links.length > 0;
                     x: 0;
                     y: 44 * u;
-                    height: 30 * u;
+                    width: parent.width;
+                    height: self.preferred-height;
                     spacing: 8 * u;
                     alignment: start;
-                    Rectangle {
+                    if Store.about-links.length > 0 : Rectangle {
+                        height: 30 * u;
                         width: reading-label.preferred-width + 24 * u;
                         border-radius: 15 * u;
                         background: root.link == 0 ? Theme.surface-2 : transparent;
@@ -9108,6 +9115,7 @@ export component TvShell inherits Rectangle {
                     }
                     for address[i] in Store.about-links : Rectangle {
                         property <bool> focused: root.link == i + 1;
+                        height: 30 * u;
                         width: min(260 * u, link-label.preferred-width + 24 * u);
                         border-radius: 15 * u;
                         background: self.focused ? Theme.surface-2 : transparent;
@@ -9122,7 +9130,7 @@ export component TvShell inherits Rectangle {
                 }
                 reader := Rectangle {
                     x: 0;
-                    y: (Store.about-links.length > 0 ? 88 : 48) * u;
+                    y: Store.about-links.length > 0 ? 58 * u + reader-links.preferred-height : 48 * u;
                     width: parent.width;
                     height: parent.height - self.y;
                     clip: true;
