@@ -376,8 +376,9 @@ pub struct App {
     pictures_requested: Mutex<HashSet<String>>,
     /// Steam games whose picture Steam has been asked the address of, by number.
     art_asked: Mutex<HashSet<String>>,
-    /// How often fetching a picture failed for want of a network, by its key.
-    picture_failures: Mutex<HashMap<String, u8>>,
+    /// How often fetching a picture failed for want of a network, and when it last did,
+    /// by its key: asked for again after a while (see `load_pictures`).
+    picture_failures: Mutex<HashMap<String, (u8, std::time::Instant)>>,
     opener: Opener,
     launcher: Opener,
     /// Programs are started by the store's own launcher, which also says how long

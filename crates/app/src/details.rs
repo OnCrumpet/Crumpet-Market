@@ -32,7 +32,7 @@ fn decode_hero(path: &std::path::Path, width: u32) -> Option<slint::SharedPixelB
     if w < 200 || h < 120 || w > 8000 || h > 8000 {
         return None;
     }
-    let decoded = image::open(path).ok()?.to_rgba8();
+    let decoded = crate::pictures::read_picture(path)?.into_rgba8();
     let target = width.clamp(1280, 3840).min(w);
     let sized = if target < w {
         let height = ((h as f32 * target as f32 / w as f32).round() as u32).max(1);

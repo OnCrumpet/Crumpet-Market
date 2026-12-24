@@ -7,7 +7,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 thread_local! {
     /// How each of the day's picks is shown, by app id, once its pictures are fetched.
@@ -361,6 +361,47 @@ pub(crate) fn picture_sizes(ui: &AppWindow) -> Sizes {
 /// now give pictures up to 616 across, and a project's own logo can be any size.
 const LARGEST: u32 = 4096;
 
+/// The most pixels a picture may have, however they lie: read, four bytes are kept for
+/// each (eight, in some files), and a small file can hold very many of them. A 4K
+/// screenshot has half as many.
+const MOST_PIXELS: u64 = 4096 * 4096;
+
+/// From this many pixels on, pictures are read one at a time: a dozen are read at once
+/// otherwise, and a phone closes an app that takes that much memory together.
+const LARGE_PICTURE: u64 = 1920 * 1080;
+
+/// Read a picture's file, refused before it costs memory where it is absurdly large.
+pub(crate) fn read_picture(path: &std::path::Path) -> Option<image::DynamicImage> {
+    static ONE_LARGE: Mutex<()> = Mutex::new(());
+    let (width, height) = image::image_dimensions(path).ok()?;
+    let pixels = u64::from(width) * u64::from(height);
+    if pixels == 0 || pixels > MOST_PIXELS {
+        return None;
+    }
+    let _alone = (pixels > LARGE_PICTURE).then(|| ONE_LARGE.lock().unwrap_or_else(|e| e.into_inner()));
+    let mut reader = image::ImageReader::open(path).ok()?.with_guessed_format().ok()?;
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(MOST_PIXELS * 10);
+    reader.limits(limits);
+    reader.decode().ok()
+}
+
+/// How long a picture the network would not bring is left before it is asked for
+/// again, by how many times it has failed: soon at first (a device just woken has no
+/// Wi-Fi yet), then less often.
+fn picture_again_after(failed: u8) -> std::time::Duration {
+    std::time::Duration::from_secs(match failed {
+        0 | 1 => 10,
+        2 => 60,
+        _ => 600,
+    })
+}
+
+thread_local! {
+    /// Looks at the pictures again when the next one that failed is due.
+    static PICTURES_AGAIN: slint::Timer = slint::Timer::default();
+}
+
 /// Decode a cached PNG or JPEG at `edge` pixels across, as it is drawn. The drawing code
 /// scales a picture by picking pixels, which leaves a 128-pixel icon shown at 44 jagged;
 /// scaled here, with care, it is drawn as it is. Absurd sizes are refused before they
@@ -371,7 +412,7 @@ pub(crate) fn decode_pixels(path: &std::path::Path, edge: u32) -> Option<slint::
     if width == 0 || height == 0 || width > LARGEST || height > LARGEST {
         return None;
     }
-    let decoded = image::open(path).ok()?.to_rgba8();
+    let decoded = read_picture(path)?.into_rgba8();
     let (width, height) = decoded.dimensions();
     // The shorter side fills the square it is shown in; the rest is cropped there.
     // (Wide art, a game's, keeps its shape: where it is drawn wide, all of it shows.)
@@ -477,7 +518,7 @@ pub(crate) fn decode_screenshot(path: &std::path::Path) -> Option<slint::SharedP
     if width < 200 || height < 120 || width > 8000 || height > 8000 {
         return None;
     }
-    let decoded = image::open(path).ok()?;
+    let decoded = read_picture(path)?;
     let decoded = match social_preview(path) {
         true => image::DynamicImage::ImageRgba8(on_plate(decoded.into_rgba8())),
         false => decoded,
@@ -917,6 +958,14 @@ impl App {
             LARGE.with(|large| large.borrow_mut().clear());
             self.pictures_requested.lock().unwrap().clear();
         }
+        // Those the network would not bring, and whose time to be asked again has come.
+        for (key, (failed, at)) in self.picture_failures.lock().unwrap().iter_mut() {
+            if at.elapsed() >= picture_again_after(*failed) {
+                // (From now, so that it is not asked for twice while it is on its way.)
+                *at = std::time::Instant::now();
+                self.pictures_requested.lock().unwrap().remove(key);
+            }
+        }
         let mut shown: Vec<String> = Vec::new();
         // The home page's rows the person has had in view: a website's own icon is
         // fetched from the site, which learns of the visit, so not for rows never seen.
@@ -1139,19 +1188,20 @@ impl App {
                                 // Decoded here, off the interface's thread: a file
                                 // that will not decode is simply not shown.
                                 Ok(path) => {
+                                    app.picture_failures.lock().unwrap().remove(&key);
                                     let path = path?;
                                     let pixels = decode_pixels(&path, first_edge(&path, sizes).0)?;
                                     Some((key, path, pixels))
                                 }
                                 // The network let it down, which says nothing about the
-                                // picture: it is asked for again later, a couple of times.
+                                // picture: it is asked for again after a while. (Asked again
+                                // at once, as it was, every try was spent within moments of the
+                                // connection going, and the picture stayed missing.)
                                 Err(_) => {
                                     let mut failures = app.picture_failures.lock().unwrap();
-                                    let count = failures.entry(key.clone()).or_insert(0);
-                                    *count += 1;
-                                    if *count <= 2 {
-                                        app.pictures_requested.lock().unwrap().remove(&key);
-                                    }
+                                    let now = std::time::Instant::now();
+                                    let (count, at) = failures.entry(key).or_insert((0, now));
+                                    (*count, *at) = (count.saturating_add(1), now);
                                     None
                                 }
                             }
@@ -1159,6 +1209,7 @@ impl App {
                         .collect::<Vec<_>>()
                 },
                 move |app, ui, found| {
+                    app.ask_for_pictures_again();
                     if found.is_empty() {
                         return;
                     }
@@ -1219,6 +1270,29 @@ impl App {
                 }
             },
         );
+    }
+
+    /// Have the pictures looked at again when the next that failed is due, whether or
+    /// not anything else goes on until then.
+    fn ask_for_pictures_again(self: &Arc<Self>) {
+        if self.inline {
+            return;
+        }
+        let failures = self.picture_failures.lock().unwrap();
+        let left =
+            failures.values().map(|(failed, at)| picture_again_after(*failed).saturating_sub(at.elapsed())).min();
+        drop(failures);
+        let Some(left) = left else { return PICTURES_AGAIN.with(slint::Timer::stop) };
+        let (app, weak) = (self.clone(), self.ui.clone());
+        let left = left.max(std::time::Duration::from_secs(1));
+        PICTURES_AGAIN.with(|timer| {
+            timer.start(slint::TimerMode::SingleShot, left, move || {
+                if let Some(ui) = weak.upgrade() {
+                    app.load_pictures(&ui);
+                    app.ask_for_pictures_again();
+                }
+            });
+        });
     }
 
     fn ask_for_art(self: &Arc<Self>, keys: Vec<String>) {
@@ -1438,6 +1512,38 @@ mod tests {
         let desk = Sizes { small: 44, top: 88, pick: 132, wide: 180 };
         assert_eq!(first_edge(&capsule, desk), (180, true));
         assert_eq!(first_edge(&logo, desk).0, 44, "an app's icon stays an icon's size");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A picture that could not be had is asked for again, ever more seldom and never
+    /// given up on.
+    #[test]
+    fn a_picture_that_failed_is_asked_for_again() {
+        let waits: Vec<u64> = (1..=5).map(|failed| super::picture_again_after(failed).as_secs()).collect();
+        assert_eq!(waits, [10, 60, 600, 600, 600]);
+    }
+
+    /// A small file can hold very many pixels: such a one is refused by its own word of
+    /// how large it is, and one that says less than it holds by the reader's own limit.
+    #[test]
+    fn a_picture_with_too_many_pixels_is_not_read() {
+        use super::{decode_pixels, decode_screenshot, read_picture};
+        let dir = std::env::temp_dir().join(format!("crumpet-pixels-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let vast = dir.join("vast.png");
+        image::GrayImage::new(7000, 7000).save(&vast).unwrap();
+        assert!(std::fs::metadata(&vast).unwrap().len() < 6 * 1024 * 1024, "small enough to be fetched");
+        assert!(decode_screenshot(&vast).is_none());
+        assert!(read_picture(&vast).is_none());
+        // A 4K screenshot is read, in 16-bit colour too; so is a long one of a page.
+        for (name, wide, high) in [("4k.png", 3840, 2160), ("long.png", 1280, 7900)] {
+            let path = dir.join(name);
+            image::ImageBuffer::<image::Rgba<u16>, Vec<u16>>::new(wide, high).save(&path).unwrap();
+            assert!(decode_screenshot(&path).is_some(), "{name}");
+        }
+        let logo = dir.join("logo.png");
+        image::GrayImage::new(4000, 4000).save(&logo).unwrap();
+        assert!(decode_pixels(&logo, 64).is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
 
