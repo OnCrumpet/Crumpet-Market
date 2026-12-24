@@ -1575,6 +1575,9 @@ export global Store {
     // The text is in Chinese, Japanese or Korean: drawn with the CJK font Crumpet Market
     // carries, which a system may not have (see main.slint).
     in property <bool> cjk-text;
+    // Its letters join (Arabic, Hindi): set apart, as small headings otherwise are,
+    // the writing breaks up.
+    in property <bool> joined-letters;
     // By code ("fr"); empty for the system's own.
     callback set-language(string);
     // The one after the current one, for a remote.

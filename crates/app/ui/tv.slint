@@ -866,6 +866,9 @@ component TvMoreRow inherits Rectangle {
     in property <length> u;
     in property <bool> focused;
     in property <string> name;
+    // Before the name, where the row is one of several to choose between. (Drawn apart:
+    // within an Arabic name it went to the other side.)
+    in property <string> ring;
     in property <string> note;
     // It waits for a second OK: a line under it empties while it does.
     in property <bool> waiting;
@@ -887,6 +890,7 @@ component TvMoreRow inherits Rectangle {
         padding-left: 14 * u;
         padding-right: 14 * u;
         spacing: 12 * u;
+        if root.ring != "" : Text { text: root.ring; color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; }
         Text { text: root.name; color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
         if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; horizontal-alignment: right; overflow: elide; max-width: 380 * u; }
     }
@@ -6407,7 +6411,7 @@ export component TvShell inherits Rectangle {
                                             color: parent.ink;
                                             font-size: 9.5 * u;
                                             font-weight: 800;
-                                            letter-spacing: 0.6 * u;
+                                            letter-spacing: Store.joined-letters ? 0 : 0.6 * u;
                                             horizontal-alignment: center;
                                             vertical-alignment: center;
                                         }
@@ -7237,7 +7241,7 @@ export component TvShell inherits Rectangle {
                         root.about-open = true;
                     }
                 }
-                Text { x: 14 * u; y: 10 * u; text: @tr("What it is"); color: parent.focused ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                Text { x: 14 * u; y: 10 * u; text: @tr("What it is"); color: parent.focused ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                 Text {
                     x: parent.width - self.width - 14 * u;
                     y: 10 * u;
@@ -7473,7 +7477,7 @@ export component TvShell inherits Rectangle {
                                             padding-right: 6 * u;
                                             padding-top: 1.5 * u;
                                             padding-bottom: 1.5 * u;
-                                            Text { text: review.title; color: review.verdict == 1 ? Theme.ok : Theme.bad; font-size: 9 * u; font-weight: 700; letter-spacing: 0.4 * u; }
+                                            Text { text: review.title; color: review.verdict == 1 ? Theme.ok : Theme.bad; font-size: 9 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.4 * u; }
                                         }
                                     }
                                     if review.verdict == 0 && review.stars != "" : Text { text: review.stars; color: Theme.warn; font-size: 10.5 * u; vertical-alignment: center; }
@@ -7571,7 +7575,7 @@ export component TvShell inherits Rectangle {
                     width: (column.width - 18 * u) / 2;
                     alignment: start;
                     spacing: 4 * u;
-                    Text { height: 18 * u; text: @tr("What is known about it"); color: root.sec == 13 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                    Text { height: 18 * u; text: @tr("What is known about it"); color: root.sec == 13 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                     Rectangle {
                         height: Store.glance-all.length * 48 * u;
                         init => { root.saf-y = self.y; }
@@ -7602,7 +7606,7 @@ export component TvShell inherits Rectangle {
                     horizontal-stretch: 1;
                     alignment: start;
                     spacing: 7 * u;
-                    Text { height: 15 * u; text: @tr("What will happen when you install"); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                    Text { height: 15 * u; text: @tr("What will happen when you install"); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                     for step[i] in Store.options[root.steps-of].steps : HorizontalLayout {
                         spacing: 8 * u;
                         VerticalLayout {
@@ -7851,7 +7855,7 @@ export component TvShell inherits Rectangle {
                                         padding-right: 6 * u;
                                         padding-top: 1.5 * u;
                                         padding-bottom: 1.5 * u;
-                                        Text { text: root.post-kind(post.kind); color: post.kind == 0 ? Theme.ok : post.kind == 2 ? Theme.warn : Theme.accent; font-size: 9 * u; font-weight: 700; letter-spacing: 0.4 * u; }
+                                        Text { text: root.post-kind(post.kind); color: post.kind == 0 ? Theme.ok : post.kind == 2 ? Theme.warn : Theme.accent; font-size: 9 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.4 * u; }
                                     }
                                 }
                             }
@@ -7871,7 +7875,7 @@ export component TvShell inherits Rectangle {
                 property <bool> on: root.sec == 10;
                 changed on => { if (self.on) { root.see(self.y, self.height); } }
                 spacing: 6 * u;
-                Text { text: @tr("More like this"); color: root.sec == 10 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                Text { text: @tr("More like this"); color: root.sec == 10 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                 Rectangle {
                     height: 100 * u;
                     clip: true;
@@ -8201,7 +8205,7 @@ export component TvShell inherits Rectangle {
                     width: (column.width - 24 * u) * 0.58;
                     alignment: start;
                     spacing: 8 * u;
-                    Text { text: @tr("About"); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                    Text { text: @tr("About"); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                     Rectangle {
                         height: min(about4.preferred-height, 150 * u);
                         clip: true;
@@ -8242,7 +8246,7 @@ export component TvShell inherits Rectangle {
                         property <bool> on: root.sec == 8 && root.c-wiki > 0 && root.m == root.o-wiki;
                         changed on => { if (self.on) { root.see(self.y, self.height); } else { root.see(0, 0); } }
                         spacing: 6 * u;
-                        Text { text: @tr("From {}", Store.borrowed-about-credit.source); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                        Text { text: @tr("From {}", Store.borrowed-about-credit.source); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                         Rectangle {
                             height: min(wiki4.preferred-height, 110 * u);
                             clip: true;
@@ -8737,7 +8741,8 @@ export component TvShell inherits Rectangle {
                     u: root.u;
                     width: parent.width;
                     focused: root.which-at == i;
-                    name: (choice.shown ? "●  " : "○  ") + choice.name;
+                    ring: choice.shown ? "●" : "○";
+                    name: choice.name;
                     note: choice.line + (choice.shown ? (choice.line != "" ? "   ·   " : "") + @tr("shown now") : "");
                     clicked => { Store.choose-match(i); }
                 }
@@ -8745,7 +8750,8 @@ export component TvShell inherits Rectangle {
                     u: root.u;
                     width: parent.width;
                     focused: root.which-at == Store.match-choices.length;
-                    name: "○  " + @tr("None of these");
+                    ring: "○";
+                    name: @tr("None of these");
                     clicked => { Store.choose-match(-1); }
                 }
                 Text { text: @tr("Up and Down to choose. OK says it is that one, Back closes."); color: Theme.text-dim; font-size: 12 * u; }
