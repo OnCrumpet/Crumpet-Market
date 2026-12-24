@@ -394,7 +394,7 @@ pub(crate) fn decode_pixels(path: &std::path::Path, edge: u32) -> Option<slint::
     Some(slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(sized.as_raw(), w, h))
 }
 
-/// The option that has Crumpet Market draw one SVG and close (see [`draw_svg`]).
+/// The option that has Crumpet Market draw one SVG and close (see `draw_svg`).
 #[cfg(target_os = "linux")]
 pub const DRAW_SVG: &str = "--draw-svg";
 
