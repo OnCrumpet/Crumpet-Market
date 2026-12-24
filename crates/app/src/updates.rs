@@ -904,7 +904,17 @@ pub(crate) fn installed_copy(program: Option<&std::path::Path>, local_app_data: 
 /// among the installed apps, and its own update would not be held to its signed
 /// build record.
 pub(crate) fn is_own(own: Option<&AppId>, id: &str) -> bool {
-    let Some(own) = own.map(AppId::to_string) else { return false };
+    let Some(own) = own else { return false };
+    // Asked of every tile each time pictures arrive: most are told apart by their last
+    // letters, without writing either name out.
+    let ends = |with: &str| {
+        let at = id.len().wrapping_sub(with.len());
+        id.get(at..).is_some_and(|end| end.eq_ignore_ascii_case(with))
+    };
+    if !ends(&own.key) && !OWN_NAMES.iter().any(|name| ends(name)) {
+        return false;
+    }
+    let own = own.to_string();
     match OWN_NAMES.iter().find_map(|name| own.strip_suffix(name)) {
         Some(base) => OWN_NAMES.iter().any(|name| id.eq_ignore_ascii_case(&format!("{base}{name}"))),
         None => id.eq_ignore_ascii_case(&own),

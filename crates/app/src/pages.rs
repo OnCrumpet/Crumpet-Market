@@ -4,7 +4,7 @@
 use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD, SYSTEM_CARD};
 use crate::pictures::picture_for;
 use crate::state::now_unix;
-use crate::text::{initials, kind_of, l, ratings_text};
+use crate::text::{counted, initials, kind_of, l, ratings_text};
 use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
@@ -30,7 +30,7 @@ fn names_in_a_line(apps: &[AppCard]) -> SharedString {
     let said = match apps.len() {
         0 => String::new(),
         1 => name(0),
-        2 => l(format!("{} and {}", name(0), name(1))).to_string(),
+        2 => i18n::tr("{} and {}").replacen("{}", &name(0), 1).replacen("{}", &name(1), 1),
         3 => l(format!("{}, {} and {}", name(0), name(1), name(2))).to_string(),
         n => i18n::trn("{}, {} and {n} more", "{}, {} and {n} more", n - 2).replacen("{}", &name(0), 1).replacen(
             "{}",
@@ -139,7 +139,7 @@ impl App {
         let store = ui.global::<Store>();
         self.ask_how_played();
         // The bundled starter list first, then the lists the sources keep themselves.
-        let mut featured = self.catalog().featured();
+        let mut featured = self.catalog().featured_at_once();
         // Crumpet Market is not recommended in Crumpet Market: whoever sees this page has it.
         for row in &mut featured {
             row.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id));
@@ -396,15 +396,18 @@ impl App {
             .iter()
             .map(|app| {
                 // Entries that came from a backup or an older file have no install time.
-                let date = if app.installed_at == 0 {
+                let age = if app.installed_at == 0 {
                     String::new()
                 } else {
                     age_label(&date_from_unix(app.installed_at as i64), now)
                 };
                 // The kind of file is on the app's page; here the version and age are enough.
-                let mut detail = app.version.clone();
-                if !date.is_empty() {
-                    detail.push_str(&format!("  ·  installed {date}"));
+                // (Each put into the person's language by itself: together, with the version
+                // first, no text of ours would be known by its pattern.)
+                let mut detail = l(app.version.as_str()).to_string();
+                if !age.is_empty() {
+                    let installed = l(format!("installed {age}"));
+                    detail = if detail.is_empty() { installed.into() } else { format!("{detail}  ·  {installed}") };
                 }
                 let (status, status_text) = match updates.get(&app.id) {
                     None => (0, String::new()),
@@ -417,7 +420,6 @@ impl App {
                     Some(UpdateStatus::Unknown(why)) => (4, format!("Couldn't check: {why}")),
                 };
                 // How long it was played and when last, where it was started from here.
-                let mut detail = l(detail).to_string();
                 let played = self.played_text(&app.id);
                 if !played.is_empty() {
                     detail = format!("{detail}  ·  {played}");
@@ -472,8 +474,14 @@ impl App {
         store.set_last_checked(l(match now.saturating_sub(checked) {
             _ if checked == 0 => String::new(),
             s if s < 90 => "just now".to_string(),
-            s if s < 3600 => format!("{} minutes ago", s / 60),
-            s => format!("{} hours ago", s / 3600),
+            s if s < 3600 => {
+                let minutes = s / 60;
+                counted(minutes, "{n} minute ago", "{n} minutes ago")
+            }
+            s => {
+                let hours = s / 3600;
+                counted(hours, "{n} hour ago", "{n} hours ago")
+            }
         }));
         store.set_recent(ModelRc::new(VecModel::from(
             state.recent_searches.iter().map(SharedString::from).collect::<Vec<_>>(),
@@ -990,8 +998,10 @@ impl App {
             }
         } else if found.is_empty() {
             // The day's picks above everything, turning on their own; the remote starts on
-            // the row under them, and Up reaches them.
-            if !picks.is_empty() {
+            // the row under them, and Up reaches them. Not on the search page, which has
+            // these rows where a search found nothing: the banner is drawn on the home
+            // page alone, and the remote was on something nobody could see.
+            if !picks.is_empty() && store.get_page() != 1 {
                 tv.push(Section {
                     title: l("Today’s picks"),
                     apps: ModelRc::new(VecModel::from(picks)),
@@ -1670,8 +1680,10 @@ impl App {
     /// Under "You have reached the end": how much there was, and what Refresh does.
     pub(crate) fn home_end_note(&self, rows: usize) -> SharedString {
         let sources = self.catalog().active_sources().len();
-        crate::i18n::tr(&format!("{rows} rows from {sources} sources. Refresh asks every source again from the start."))
-            .into()
+        let rows = i18n::trn("{n} row", "{n} rows", rows);
+        let sources = i18n::trn("{n} source", "{n} sources", sources);
+        let refresh = i18n::tr("Refresh asks every source again from the start.");
+        format!("{rows}  ·  {sources}. {refresh}").into()
     }
 
     /// "Refresh" at the end of the home page: every source's lists fetched afresh,
@@ -1733,7 +1745,14 @@ impl App {
     pub fn warm_up_sources(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
         if self.real_device {
-            self.job(|app| app.catalog().warm_up(), |_, _, ()| {});
+            self.job(
+                |app| {
+                    app.catalog().warm_up();
+                    // Worked out here, so that the page shown next has it ready.
+                    app.catalog().featured();
+                },
+                |app, ui, ()| app.refresh(ui),
+            );
         }
         // On an Arch with multilib off: its list, fetched from the system's own mirror,
         // so that Steam is shown from there with the way to turn it on.

@@ -788,6 +788,7 @@ mod tests {
             project: None,
             adult: false,
             min_age: None,
+            beside: None,
             restricted: false,
             space: None,
             also_needs: None,

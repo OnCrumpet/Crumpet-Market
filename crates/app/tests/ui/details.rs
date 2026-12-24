@@ -597,8 +597,8 @@ fn an_apps_page_says_what_its_source_does_to_keep_the_person_safe() {
     s.click("Safety");
     s.click("Show the security details");
     s.click("Compare with the other sources");
-    assert!(s.has(&format!("Install from {} instead", others[0].label)));
-    s.click(&format!("Install from {} instead", others[0].label));
+    assert!(s.has(&format!("Use this source: {}", others[0].label)));
+    s.click(&format!("Use this source: {}", others[0].label));
     assert_eq!(s.store().get_app().id, others[0].id);
 }
 
@@ -637,7 +637,7 @@ fn the_safety_lines_follow_the_file_and_the_source_is_a_press_away() {
     // Its page at the source opens in the person's browser.
     s.click("Safety");
     s.click("Show the security details");
-    s.click("Open its page on GitHub");
+    s.click("See it on GitHub");
     assert_eq!(*s.opened.lock().unwrap(), [PathBuf::from("https://github.com/tidewave/tidewave")]);
 }
 
@@ -1181,7 +1181,10 @@ fn a_known_vulnerability_is_said_under_safety_and_beside_the_button() {
         assert_eq!(verdict, after, "{shell:?}: the verdict is the source's own");
         if shell == Shell::Desktop {
             s.activate("Safety");
-            assert!(s.has("GHSA-test-0001  ·  high. A crafted file can crash it. Fixed in 2.1.1."), "{shell:?}");
+            assert!(
+                s.has("Caution: GHSA-test-0001  ·  high. A crafted file can crash it. Fixed in 2.1.1."),
+                "{shell:?}"
+            );
         }
     }
 }
