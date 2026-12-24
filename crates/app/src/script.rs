@@ -20,7 +20,9 @@ pub(crate) fn screenshot_after_script(
     use slint::platform::{Key, PointerEventButton, WindowEvent};
     let settle = std::time::Duration::from_millis(if settle_ms == 0 { 600 } else { settle_ms });
     let weak = ui.as_weak();
-    let mut steps = script.into_iter().filter(|s| !s.is_empty());
+    let mut steps = script.into_iter().filter(|s| !s.is_empty()).peekable();
+    // Since when an `until:` step has been holding the script.
+    let mut held: Option<std::time::Instant> = None;
     let timer = std::rc::Rc::new(slint::Timer::default());
     let timer_handle = timer.clone();
     // How long the window takes to draw itself after each press of the script, to
@@ -41,6 +43,27 @@ pub(crate) fn screenshot_after_script(
             window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
             window.dispatch_event(WindowEvent::KeyReleased { text });
         };
+        // `until:` holds the script for what it names, however slow the machine: a
+        // number of `wait`s that is enough on one is too few on another (CI's, once:
+        // Install was pressed before the page had its choices, and nothing happened).
+        // Not for ever: after twenty seconds the script goes on as things are.
+        if let Some(what) = steps.peek().and_then(|s| s.strip_prefix("until:")) {
+            let store = ui.global::<Store>();
+            let there = match what {
+                "loaded" => !store.get_details_loading() && store.get_options().row_count() > 0,
+                "installed" => store.get_install_state() != 1,
+                _ => {
+                    eprintln!("unknown script step \"until:{what}\"");
+                    true
+                }
+            };
+            let since = *held.get_or_insert_with(std::time::Instant::now);
+            if there || since.elapsed() > std::time::Duration::from_secs(20) {
+                held = None;
+                steps.next();
+            }
+            return;
+        }
         let began = std::time::Instant::now();
         match steps.next() {
             Some(step) => match step.as_str() {
