@@ -472,6 +472,9 @@ impl App {
             Err(shared) => shared,
         };
         *self.catalog.write().unwrap() = fresh;
+        // What the old one was asked for the end of Home is not shown when it comes (see
+        // `load_later_collections`): the new one may be asked again.
+        self.later_paging.lock().unwrap().values_mut().for_each(|at| at.asked_again());
         self.share_gog_library();
     }
 

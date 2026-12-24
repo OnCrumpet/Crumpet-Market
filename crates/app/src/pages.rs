@@ -65,6 +65,13 @@ pub(crate) struct Paging {
     pub(crate) wait_until: Option<std::time::Instant>,
 }
 
+impl Paging {
+    /// Whoever was asked will not be heard: it may be asked again.
+    pub(crate) fn asked_again(&mut self) {
+        self.busy = false;
+    }
+}
+
 /// Between a row's title and its place in a run of rows of that name ("Top sellers
 /// on Steam", and its second and third helpings at the end of the home page): never
 /// shown, and in no title a source gives.
