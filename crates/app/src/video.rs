@@ -90,11 +90,17 @@ thread_local! {
 /// A number for each piece fetched, so that two never share a file.
 static FETCHED: AtomicU64 = AtomicU64::new(0);
 
+/// The most one piece, or a whole clip, may be. A trailer's piece is a few megabytes and a
+/// news post's clip some tens; it is read into memory whole.
+const LARGEST_PIECE: u64 = 128 * 1024 * 1024;
+
 /// Fetch one piece of a stream. Pieces are small; each is kept only long enough to read.
 fn fetch(http: &dyn Http, folder: &Path, url: &str, stop: &AtomicBool) -> Result<Vec<u8>, String> {
     std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
     let file = folder.join(format!("piece-{}-{}", std::process::id(), FETCHED.fetch_add(1, Ordering::SeqCst)));
-    let fetched = http.download(url, &file, &mut |_, _| !stop.load(Ordering::SeqCst));
+    let fetched = http.download(url, &file, &mut |come, whole| {
+        !stop.load(Ordering::SeqCst) && come <= LARGEST_PIECE && whole.is_none_or(|whole| whole <= LARGEST_PIECE)
+    });
     let bytes = fetched.map_err(|e| e.to_string()).and_then(|_| std::fs::read(&file).map_err(|e| e.to_string()));
     let _ = std::fs::remove_file(&file);
     bytes
@@ -103,6 +109,9 @@ fn fetch(http: &dyn Http, folder: &Path, url: &str, stop: &AtomicBool) -> Result
 /// How many pieces are fetched ahead of the one being played. A piece lasts a few
 /// seconds, so this is that many times a few seconds for the network to be slow in.
 const AHEAD: usize = 2;
+
+/// How long a piece that could not be had is left before it is asked for once more.
+const AGAIN_AFTER: Duration = Duration::from_millis(1500);
 
 /// The pieces of a stream, fetched one after another ahead of whoever plays them, each
 /// handed over whole and in order. Fetched only when its turn came, the next piece
@@ -122,7 +131,13 @@ fn ahead(
             if stop.load(Ordering::SeqCst) {
                 return;
             }
-            let got = fetch(http.as_ref(), &folder, &piece, &stop);
+            let mut got = fetch(http.as_ref(), &folder, &piece, &stop);
+            // Once more after a moment: a connection often drops for no longer than that,
+            // and the pieces already here play on meanwhile.
+            if got.is_err() && !stop.load(Ordering::SeqCst) {
+                std::thread::sleep(AGAIN_AFTER);
+                got = fetch(http.as_ref(), &folder, &piece, &stop);
+            }
             // A piece that could not be had ends it: what comes after cannot be played
             // without it. So does nobody being left to take them.
             let lost = got.is_err();
@@ -545,10 +560,15 @@ impl App {
             // Nothing was ever shown: another player may manage what this one could not.
             let never_started = PLAYER.with(|p| p.borrow().as_ref().is_some_and(|player| !player.started));
             self.stop_video(ui);
-            if let (true, Some((why, url))) = (never_started, failed) {
-                if self.play_outside(&url).is_err() {
-                    self.toast(ui, &format!("Couldn't play the video: {why}"), true);
+            match failed {
+                Some((why, url)) if never_started => {
+                    if self.play_outside(&url).is_err() {
+                        self.toast(ui, &format!("Couldn't play the video: {why}"), true);
+                    }
                 }
+                // It broke off half way: said, or it would seem to have ended there.
+                Some((why, _)) => self.toast(ui, &format!("The video stopped: {why}"), true),
+                None => {}
             }
         }
     }
@@ -702,7 +722,9 @@ mod tests {
         assert!(coming.recv().unwrap().is_ok());
         assert!(coming.recv().unwrap().is_err(), "said to whoever is playing");
         assert!(coming.recv().is_err(), "and nothing after it");
-        assert_eq!(http.asked.lock().unwrap().len(), 2, "what follows a lost piece is not asked for");
+        let asked: Vec<String> = http.asked.lock().unwrap().iter().map(|(url, _)| url.clone()).collect();
+        // (Asked for once more, in case the connection was only gone for a moment.)
+        assert_eq!(asked, [0, 1, 1].map(|n: usize| pieces[n].clone()), "what follows a lost piece is not asked for");
         let _ = std::fs::remove_dir_all(dir);
 
         // Stopped: of fifty pieces, only those already fetched or under way come, and

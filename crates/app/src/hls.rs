@@ -171,11 +171,13 @@ fn boxes(bytes: &[u8], within: Range<usize>) -> Vec<([u8; 4], usize, Range<usize
             0 => (8, within.end - at),
             1 => {
                 let Some(long) = bytes.get(at + 8..at + 16) else { break };
-                (16, u64::from_be_bytes(long.try_into().unwrap_or_default()) as usize)
+                (16, usize::try_from(u64::from_be_bytes(long.try_into().unwrap_or_default())).unwrap_or(usize::MAX))
             }
             size => (8, size as usize),
         };
-        if size < header || at + size > within.end {
+        // (Compared by what is left: a length near the largest number there is, added to
+        // where the box starts, would come round to somewhere before it.)
+        if size < header || size > within.end - at {
             break;
         }
         found.push((name, at, at + header..at + size));
@@ -280,6 +282,10 @@ impl Clip {
     }
 }
 
+/// More pictures than a clip or a piece of a trailer ever has (four hours of them, at
+/// sixty a second). A file's own count is not believed beyond it.
+const MOST_PICTURES: usize = 1_000_000;
+
 /// Read a whole MP4 file with its index at the front or the back (not a stream in
 /// pieces): its H.264 track and where each picture is, from the sample tables. A
 /// file with sound has it passed over: the clips this is for have none. [Read
@@ -299,6 +305,9 @@ pub fn clip(file: &[u8]) -> Option<Clip> {
         // How big each picture is: one size for all, or a size each.
         let sizes = held(b"stsz")?;
         let (one, count) = (be32(file, sizes.start + 4)?, be32(file, sizes.start + 8)? as usize);
+        if count > MOST_PICTURES {
+            return None;
+        }
         let size_of = |n: usize| if one != 0 { Some(one) } else { be32(file, sizes.start + 12 + 4 * n) };
         // Where each run of pictures (a "chunk") starts in the file.
         let chunks: Vec<u64> = if let Some(offsets) = held(b"stco") {
@@ -317,7 +326,8 @@ pub fn clip(file: &[u8]) -> Option<Clip> {
         // How many pictures each chunk holds, from the chunk where that begins on.
         let runs = held(b"stsc")?;
         let run_count = be32(file, runs.start + 4)? as usize;
-        let mut per_chunk: Vec<(usize, usize)> = Vec::with_capacity(run_count);
+        // (Grows as the runs are read: the count is only the file's word.)
+        let mut per_chunk: Vec<(usize, usize)> = Vec::new();
         for i in 0..run_count {
             let at = runs.start + 8 + 12 * i;
             per_chunk.push((be32(file, at)? as usize, be32(file, at + 4)? as usize));
@@ -341,7 +351,7 @@ pub fn clip(file: &[u8]) -> Option<Clip> {
                     break;
                 }
                 let size = size_of(picture)? as usize;
-                if size == 0 || at + size > file.len() {
+                if size == 0 || at.checked_add(size).is_none_or(|end| end > file.len()) {
                     return None;
                 }
                 samples.push((at..at + size, lengths.get(picture).copied().unwrap_or(0)));
@@ -353,7 +363,7 @@ pub fn clip(file: &[u8]) -> Option<Clip> {
             .map(|marks| {
                 let n = be32(file, marks.start + 4).unwrap_or(0) as usize;
                 (0..n)
-                    .filter_map(|i| be32(file, marks.start + 8 + 4 * i))
+                    .map_while(|i| be32(file, marks.start + 8 + 4 * i))
                     .map(|one| one.saturating_sub(1) as usize)
                     .collect()
             })
@@ -430,13 +440,13 @@ pub fn samples(track: &Track, piece: &[u8]) -> Vec<(Range<usize>, u32)> {
                         // Where the first sample is, counted from the start of this "moof".
                         let Some(offset) = take(0x1, 4) else { continue };
                         take(0x4, 4);
-                        let mut data = start + offset as i32 as usize;
+                        let Some(mut data) = start.checked_add_signed(offset as i32 as isize) else { continue };
                         for _ in 0..count {
                             let lasts = take(0x100, 4).unwrap_or(duration);
                             let long = take(0x200, 4).unwrap_or(size) as usize;
                             take(0x400, 4);
                             take(0x800, 4);
-                            if long == 0 || data + long > piece.len() {
+                            if long == 0 || data + long > piece.len() || found.len() >= MOST_PICTURES {
                                 return found;
                             }
                             found.push((data..data + long, lasts));
@@ -600,6 +610,27 @@ mod tests {
         // Not a file of this kind, or one whose index points past its end: nothing.
         assert!(clip(b"not a video").is_none());
         assert!(clip(&file[..file.len() - 3]).is_none());
+    }
+
+    /// A file's own numbers are only its word: one that says more than it holds is
+    /// refused, or read no further than it goes, and never given room for all it claims.
+    #[test]
+    fn a_file_that_claims_more_than_it_holds_costs_nothing() {
+        // The length of a box, near the largest there is.
+        let mut long = 1u32.to_be_bytes().to_vec();
+        long.extend(b"free");
+        long.extend((u64::MAX - 7).to_be_bytes());
+        let file = [boxed(b"ftyp", &[0; 8]), long].concat();
+        assert_eq!(boxes(&file, 0..file.len()).len(), 1, "only the one that is all there");
+        assert!(clip(&file).is_none());
+        // More pictures than any clip has, and more runs of them than the file is long.
+        let good = a_clip();
+        for (table, at) in [(b"stsz", 8), (b"stsz", 4), (b"stsc", 4), (b"stts", 4), (b"stco", 4), (b"stss", 4)] {
+            let mut file = good.clone();
+            let place = file.windows(4).position(|four| four == table).unwrap() + 4 + at;
+            file[place..place + 4].copy_from_slice(&[0xff; 4]);
+            assert!(clip(&file).is_none_or(|clip| clip.samples.len() <= 3), "{}", String::from_utf8_lossy(table));
+        }
     }
 
     #[test]
