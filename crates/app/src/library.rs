@@ -985,17 +985,21 @@ impl App {
     /// "3 h 20 min played  ·  Last played yesterday": how long something was played
     /// and when last. The longer of what its store says (Steam's own files, GOG's
     /// answer) and what was counted here when it was started from Crumpet Market; nothing
-    /// where neither knows of any.
+    /// where neither knows of any. Only what a store of games has is said to be played:
+    /// anything else, a video player say, was opened and used (true of a game too).
     pub(crate) fn played_text(&self, id: &str) -> SharedString {
         let (played, last_played) = self.played_and_last(id);
+        let game = AppId::parse(id).is_some_and(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog));
         if played < 60 && last_played == 0 {
             return SharedString::new();
         }
         let (hours, minutes) = (played / 3600, played % 3600 / 60);
         let long = match (hours, minutes) {
             (0, 0) => SharedString::new(),
-            (0, minutes) => crate::l(format!("{minutes} min played")),
-            (hours, minutes) => crate::l(format!("{hours} h {minutes} min played")),
+            (0, minutes) if game => crate::l(format!("{minutes} min played")),
+            (hours, minutes) if game => crate::l(format!("{hours} h {minutes} min played")),
+            (0, minutes) => crate::l(format!("{minutes} min used")),
+            (hours, minutes) => crate::l(format!("{hours} h {minutes} min used")),
         };
         let now = crate::state::now_unix();
         let when = crumpet_fetch::model::age_label(&crumpet_fetch::model::date_from_unix(last_played as i64), now);
@@ -1005,7 +1009,10 @@ impl App {
         if last_played == 0 {
             return long;
         }
-        let last = crate::l(format!("Last played {}", crate::l(when)));
+        let last = match game {
+            true => crate::l(format!("Last played {}", crate::l(when))),
+            false => crate::l(format!("Last opened {}", crate::l(when))),
+        };
         if long.is_empty() {
             last
         } else {

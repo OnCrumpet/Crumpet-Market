@@ -254,6 +254,8 @@ impl App {
             )
         } else if bilby {
             "A newer Crumpet Market is installed. Restart Crumpet Market to start using it.".to_string()
+        } else if self.restart_for() == crate::device::RESTART_REPAIR {
+            crate::device::REPAIRED_RESTART.to_string()
         } else {
             "Updates installed. Restart this device to finish.".to_string()
         };

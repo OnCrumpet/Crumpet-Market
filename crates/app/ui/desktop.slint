@@ -333,7 +333,7 @@ export component DesktopShell inherits Rectangle {
                         border-width: 1px;
                         border-color: Theme.stroke;
                         accessible-role: button;
-                        accessible-label: @tr("{}. Everything shown works here.", Store.device-name);
+                        accessible-label: Store.device-trouble != "" ? Store.device-name + ". " + Store.device-trouble + "." : @tr("{}. Everything shown works here.", Store.device-name);
                         accessible-action-default => { root.open-device(); }
                         dev-ta := Press {
                             mouse-cursor: pointer;
@@ -345,7 +345,7 @@ export component DesktopShell inherits Rectangle {
                             alignment: center;
                             spacing: 3px;
                             Text { text: Store.device-name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
-                            Text { text: @tr("Everything shown works here"); color: Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
+                            Text { text: Store.device-trouble != "" ? Store.device-trouble : @tr("Everything shown works here"); color: Store.device-trouble != "" ? Theme.warn : Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
                         }
                     }
                 }
