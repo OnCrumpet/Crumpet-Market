@@ -1625,7 +1625,6 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.3.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=e30d0f69b9c3861c2b14be5796bdfee2e9ad0738#e30d0f69b9c3861c2b14be5796bdfee2e9ad0738"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -4604,7 +4603,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=071d48702f0510e4a67d1a919c78aae9b00556f9#071d48702f0510e4a67d1a919c78aae9b00556f9"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=7538ae05139fe2c329030f8930ef0f6ca205c2a3#7538ae05139fe2c329030f8930ef0f6ca205c2a3"
 dependencies = [
  "anyhow",
  "async-stream",

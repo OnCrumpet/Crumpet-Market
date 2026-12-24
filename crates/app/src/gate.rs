@@ -45,6 +45,9 @@ pub(crate) enum Guarded {
     /// Not a guard: a newer Crumpet Market is in place and the question is whether to restart
     /// Crumpet Market into it now.
     RestartStore,
+    /// Not a guard: these apps were updated while they were open, and the question is
+    /// whether to restart them now (see `reopening`).
+    Reopen(Vec<crate::reopening::WasOpen>),
     /// Not a guard: updates that need the person are waiting, and the question is
     /// whether to finish them now.
     FinishUpdates,
@@ -638,6 +641,19 @@ impl App {
             self.close_as_chosen(ui);
             return;
         }
+        let reopening = match &*self.pending.lock().unwrap() {
+            Some(Guarded::Reopen(apps)) => Some(apps.clone()),
+            _ => None,
+        };
+        if let Some(apps) = reopening {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            match yes {
+                true => self.reopen(ui, apps),
+                false => self.toast(ui, "The new version starts the next time you open the app.", false),
+            }
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::RestartStore)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -759,6 +775,7 @@ impl App {
             | Guarded::FetchPacks(..)
             | Guarded::CloseOrTray
             | Guarded::RestartStore
+            | Guarded::Reopen(..)
             | Guarded::FinishUpdates
             | Guarded::UpdateSystem
             | Guarded::News(..)

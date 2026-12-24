@@ -1147,6 +1147,8 @@ impl App {
                                 // Built from the AUR: what is installed is looked at
                                 // again, and the next one waiting has its turn.
                                 if option.plan.action == Action::BuildFromAur {
+                                    let package = format!("pacman:{}", details.summary.id.key); // (not shown)
+                                    app.package_updated(&whose.0, &details.summary.name, &package);
                                     app.scan_installed(ui);
                                     app.toast(ui, &format!("{} is installed", details.summary.name), false);
                                     return app.next_in_line(ui);
@@ -1275,6 +1277,11 @@ impl App {
                         }
                         if let (Some(message), true) = (message, on_page) {
                             store.set_install_message(l(message));
+                        }
+                        // Still open in the version before, perhaps: asked about once
+                        // everything is done. (Crumpet Market asks for itself, above.)
+                        if let Some(before) = before.as_ref().filter(|b| !is_bilby && b.version != version) {
+                            app.library_updated(before, &finished.entry);
                         }
                         // What the open page held for it is spent.
                         let _ = app.guard.lock().unwrap().take_if(|(known, _, _)| *known == id);

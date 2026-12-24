@@ -552,6 +552,7 @@ impl App {
         store.set_system_by_steps(false);
         store.set_system_step(SharedString::new());
         self.show_system(ui, 4, "");
+        let updated = wanted.clone();
         let pending = wanted;
         let (weak, inline) = (self.ui.clone(), self.inline);
         self.job(
@@ -642,6 +643,7 @@ impl App {
                 let left = check.pending.iter().filter(|p| part.takes(p.manager)).count();
                 let others = check.pending.len() - left;
                 *app.system_check.lock().unwrap() = Some(check);
+                app.system_updated(&updated);
                 // (A restart from here on finishes this, not a repair before it.)
                 if result.is_ok() {
                     app.repaired.store(false, std::sync::atomic::Ordering::SeqCst);

@@ -37,6 +37,9 @@ mod library;
 mod outside;
 mod questions;
 mod remote;
+// (Which programs are running is only looked at on Linux.)
+#[cfg(target_os = "linux")]
+mod reopening;
 mod reviews;
 mod search;
 mod settings;

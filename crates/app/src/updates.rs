@@ -289,6 +289,7 @@ impl App {
         self.in_tray.store(false, Ordering::SeqCst);
         self.offered.store(false, Ordering::SeqCst);
         self.offer_to_finish(ui);
+        self.when_idle(ui);
     }
 
     /// The window has been closed and the store stays in the system tray.
@@ -836,7 +837,7 @@ impl App {
     /// Everything that was being installed has finished: what waited for that has
     /// its turn. A restart into the new Crumpet Market the person already said yes to
     /// happens now, and one they have yet to be asked about is asked now.
-    pub(crate) fn when_idle(&self, ui: &AppWindow) {
+    pub(crate) fn when_idle(self: &Arc<Self>, ui: &AppWindow) {
         self.keep_awake(ui);
         if self.working(ui) {
             return;
@@ -844,6 +845,10 @@ impl App {
         if self.restart_when_idle.swap(false, Ordering::SeqCst) {
             *self.restart_to_ask.lock().unwrap() = None;
             return self.restart_into_new(ui);
+        }
+        // The apps first: Crumpet Market's own restart would forget them.
+        if self.offer_to_reopen(ui) {
+            return;
         }
         let asked = self.restart_to_ask.lock().unwrap().take();
         if let Some(version) = asked {
@@ -891,7 +896,7 @@ impl App {
 
     /// A newer Crumpet Market is in place: restart into it now, or later? Asked once nothing
     /// else is being installed, so that the answer cannot cut an update off.
-    pub(crate) fn ask_restart_bilby(&self, ui: &AppWindow, version: &str) {
+    pub(crate) fn ask_restart_bilby(self: &Arc<Self>, ui: &AppWindow, version: &str) {
         *self.restart_to_ask.lock().unwrap() = Some(version.to_string());
         self.when_idle(ui);
     }

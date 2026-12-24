@@ -75,6 +75,7 @@ mod pages;
 mod pictures;
 pub mod power;
 mod recipes;
+mod reopening;
 mod search;
 mod text;
 
@@ -581,6 +582,10 @@ pub struct App {
     /// being installed: both wait until nothing is.
     restart_to_ask: Mutex<Option<String>>,
     restart_when_idle: std::sync::atomic::AtomicBool,
+    /// Apps updated since the person was last asked, which may still be open as they
+    /// were (see `reopening`), and whether a notification has told of them.
+    updated_open: Mutex<Vec<reopening::WasOpen>>,
+    told_of_open: std::sync::atomic::AtomicBool,
     /// The person has just said yes to installing a program a torrent brought: its
     /// id, good for that one install.
     program_confirmed: Mutex<Option<String>>,
