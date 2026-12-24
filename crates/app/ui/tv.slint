@@ -1538,7 +1538,15 @@ export component TvShell inherits Rectangle {
     }
     // The section the highlighted setting is in.
     property <int> set-in: root.sys-row >= root.r-dl ? 8 : root.sys-row >= root.r-check ? 7 : root.sys-row >= root.r-fam ? 6 : Store.windows-possible && root.sys-row >= root.win-row ? 5 : root.sys-row >= root.r-github ? 4 : root.sys-row >= root.r-ratings ? 3 : root.sys-row >= root.r-recs ? 2 : root.sys-row >= root.src-first ? 1 : 0;
-    changed on-settings => { root.set-nav = false; }
+    changed on-settings => {
+        root.set-nav = false;
+        // Sent there for one thing (Steam's account, what takes up room): on its row.
+        if (root.on-settings && Store.tv-settings-at >= 0) {
+            root.sys-row = Store.tv-settings-at == 4 && root.steam-rows > 0 ? root.r-steam : root.set-starts[Store.tv-settings-at];
+            root.zone = 0;
+        }
+        Store.tv-settings-at = -1;
+    }
     // A row whose OK cannot be taken back (sign out, remove, forget): the first OK only
     // arms it, and it says "Press OK again"; the second acts. Left for a few seconds,
     // or moved away from, it asks nothing again.

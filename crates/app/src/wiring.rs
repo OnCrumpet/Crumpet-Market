@@ -720,6 +720,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.close_details(ui);
         let store = ui.global::<Store>();
         store.set_settings_section(4);
+        store.set_tv_settings_at(4);
         store.set_page(3);
     });
     #[cfg(not(target_os = "android"))]

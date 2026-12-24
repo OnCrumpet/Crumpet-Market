@@ -735,6 +735,9 @@ export global Store {
     in-out property <int> page;
     // The page the device page was opened from, which its back arrow returns to.
     in-out property <int> system-from: 2;
+    // On a TV: the section of Settings the person was sent to, until it is shown; its
+    // list is one, and goes to that section's row. -1 when they went there themselves.
+    in-out property <int> tv-settings-at: -1;
     in-out property <string> query;
     in property <bool> searching;
     in property <bool> searched;
