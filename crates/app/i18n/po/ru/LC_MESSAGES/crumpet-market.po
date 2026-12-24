@@ -499,6 +499,14 @@ msgid "Ask for the PIN to install or remove apps"
 msgstr "Запрашивать PIN для установки и удаления приложений"
 
 msgctxt "SettingsCards"
+msgid "Ask other places about an app"
+msgstr "Спрашивать о приложении в других местах"
+
+msgctxt "TvShell"
+msgid "Ask other places about an app"
+msgstr "Спрашивать о приложении в других местах"
+
+msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "Спрашивать, куда сохранять каждую загрузку"
 
@@ -2532,6 +2540,10 @@ msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "Телефон"
 
+msgctxt "SettingsCards"
+msgid "More about an app"
+msgstr "Подробнее о приложении"
+
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "Подробнее о {}"
@@ -2801,6 +2813,14 @@ msgid "Nothing of it is sent to anyone"
 msgstr "Ничего из него никому не отправляется"
 
 msgctxt "SettingsCards"
+msgid "Nothing: it is switched off"
+msgstr "Ничего: это отключено"
+
+msgctxt "TvShell"
+msgid "Nothing: it is switched off"
+msgstr "Ничего: это отключено"
+
+msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
 msgstr "Ничего: они отключены"
 
@@ -2915,6 +2935,10 @@ msgstr "Вкл."
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "На вкладке «Цены» у игры — цена в каждом официальном магазине и самая низкая цена за всё время."
+
+msgctxt "SettingsWords"
+msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
+msgstr "На странице приложения Crumpet Market спрашивает у Wikidata и Wikipedia, что это за приложение, у OSV.dev и OpenSSF Scorecard — о его безопасности, у Repology и endoflife.date — насколько оно свежее, а у GitLab — что отмечает о нём F-Droid. Для значков на играх Steam он спрашивает ProtonDB. Каждый из них узнаёт, о каком приложении был запрос, и сетевой адрес этого устройства. О приложениях из списков, которые вы добавили сами, никогда не спрашивается."
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3099,6 +3123,22 @@ msgstr "Видеокодек OpenH264 предоставлен Cisco Systems, In
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "Видеокодек OpenH264 предоставлен Cisco Systems, Inc."
+
+msgctxt "SettingsCards"
+msgid "Opening a Steam game on Linux"
+msgstr "Открытие игры Steam в Linux"
+
+msgctxt "TvShell"
+msgid "Opening a Steam game on Linux"
+msgstr "Открытие игры Steam в Linux"
+
+msgctxt "SettingsCards"
+msgid "Opening the home page"
+msgstr "Открытие главной страницы"
+
+msgctxt "TvShell"
+msgid "Opening the home page"
+msgstr "Открытие главной страницы"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3479,6 +3519,14 @@ msgstr "Версия Proton"
 msgctxt "TvShell"
 msgid "Proton version for Windows apps"
 msgstr "Версия Proton для приложений Windows"
+
+msgctxt "SettingsCards"
+msgid "ProtonDB too, for how well it runs"
+msgstr "Ещё ProtonDB: насколько хорошо она работает"
+
+msgctxt "TvShell"
+msgid "ProtonDB too, for how well it runs"
+msgstr "Ещё ProtonDB: насколько хорошо она работает"
 
 msgctxt "SettingsCards"
 msgid "Prowlarr or Jackett"
@@ -5216,6 +5264,14 @@ msgid "The stores switched on for this device, or that app's own"
 msgstr "Магазины, включённые на этом устройстве, или магазин этого приложения"
 
 msgctxt "SettingsCards"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "Включённые магазины: что популярно, а также новости и отзывы о некоторых приложениях"
+
+msgctxt "TvShell"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "Включённые магазины: что популярно, а также новости и отзывы о некоторых приложениях"
+
+msgctxt "SettingsCards"
 msgid "The torrent app on this device"
 msgstr "Торрент-приложение на этом устройстве"
 
@@ -5708,8 +5764,8 @@ msgid "User name"
 msgstr "Имя пользователя"
 
 msgctxt "SettingsWords"
-msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
-msgstr "Тратит по одному запросу на каждое приложение в библиотеке. Выключите, если лимит GitHub на исходе; проверить можно и со страницы «Библиотека»."
+msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
+msgstr "Тратит по одному запросу на каждое приложение в библиотеке, а главная страница запрашивает новости о некоторых из них. Если выключить, не запрашивается ни то, ни другое. Выключите, если лимит GitHub на исходе; проверить можно и со страницы «Библиотека»."
 
 msgctxt "CardSaid"
 msgid "Usually {}"

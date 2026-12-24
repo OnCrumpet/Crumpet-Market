@@ -57,7 +57,7 @@ PUT_TOGETHER = [
     # Buttons to the other pages an app's makers name.
     "Donate", "Help",
     # What an app's permissions are about, on its security details.
-    "Files", "Network", "Devices",
+    "Files", "Network", "Devices", "Programs",
     # What a post of an app's makers carries beside its words.
     "video",
     # What a review on Steam says of a game, in place of stars.
@@ -110,6 +110,10 @@ FILLS = {"age": ["today", "yesterday"]}
 # that name that source in the list of every source.
 NOT_SHOWN_OF_FETCH = ("retro.rs", os.path.join("retro", "retroarch.rs"), os.path.join("retro", "systems.rs"))
 NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folders"}
+# What the gathering takes for words, and nobody is shown: how a line of pacman's own
+# output starts, which Crumpet Fetch looks for, and what a test in the middle of
+# its `window.rs` writes in a file.
+NOT_FOR_PEOPLE = {":: unable to satisfy"} | {"signed in", "someone else"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -140,7 +144,7 @@ def rust_strings():
         rust_paths(),
         one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs")),
     )
-    return [text for text in found if text not in NOT_SHOWN_TEXTS]
+    return [text for text in found if text not in NOT_SHOWN_TEXTS | NOT_FOR_PEOPLE]
 
 
 def rust_counted():

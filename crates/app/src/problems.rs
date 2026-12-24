@@ -3,6 +3,7 @@
 //! Fetch decides all three; here they are given words in the person's language and
 //! the button is made to do what it says.
 
+use crate::settings::Change;
 use crate::text::l;
 use crate::{App, AppWindow, Store};
 use crumpet_fetch::told::{Account, Action, Helper, Told};
@@ -86,7 +87,9 @@ impl App {
             Action::Repair => self.repair_system(ui),
             Action::Restart => self.ask_restart_for_updates(ui),
             Action::Install(Helper::Steam) => self.install_helper(ui),
-            Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => self.set_up(ui, helper),
+            Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => {
+                self.request_setting(ui, Change::SetUp(helper))
+            }
             Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => self.turn_on_flathub(ui),
             Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => self.turn_on_multilib(ui),
             Action::SwitchOffSource(file) => self.switch_off_source(ui, &file),

@@ -1484,10 +1484,11 @@ impl App {
         const SHOWN: usize = 3;
         // What is older than this is not news.
         const LATELY_DAYS: i64 = 90;
-        if self.state().settings.family_mode {
+        // Nor where the start is to contact nobody about the apps that are here.
+        let state = self.state();
+        if state.settings.family_mode || state.settings.skip_update_check_on_start {
             return;
         }
-        let state = self.state();
         let elsewhere = self.elsewhere.read().unwrap().apps.clone();
         let mut games: Vec<(AppId, String)> = state
             .library

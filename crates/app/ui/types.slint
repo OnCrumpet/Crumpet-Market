@@ -647,6 +647,8 @@ export struct RepositoryRow {
     name: string,
     // Who runs it and what it is, in a line.
     about: string,
+    // Where it is, for one the person added: its name is its own to choose.
+    address: string,
     on: bool,
     // The person added it by a link, so it can be taken away again.
     added: bool,
@@ -1378,6 +1380,9 @@ export global Store {
     // "Best here" is the cheapest source that works here.
     in property <bool> lowest-price;
     in property <bool> show-ratings;
+    // Other places than an app's own store are asked about it, on its page and for
+    // ProtonDB's badge.
+    in property <bool> look-ups;
     // Trailers play in Crumpet Market's own window, with Cisco's OpenH264 (not on Android, where
     // another player always has them), and whether that is switched on.
     in property <bool> plays-trailers;
@@ -1777,6 +1782,7 @@ export global Store {
     callback set-prereleases(bool);
     callback set-lowest-price(bool);
     callback set-ratings(bool);
+    callback set-look-ups(bool);
     callback set-openh264(bool);
     // Crumpet Market's licence and the notices it owes, opened as a file.
     callback open-licences();

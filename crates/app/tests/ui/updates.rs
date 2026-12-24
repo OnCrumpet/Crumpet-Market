@@ -327,11 +327,20 @@ fn an_app_whose_project_was_renamed_stays_one_app() {
         s.saved().shared.library.iter().map(|a| (a.id.clone(), a.version.clone())).collect()
     };
 
-    // Updated from the Library: the one entry, under its new name and at its new version.
+    // Updated from the Library: it is another owner's now, which is asked about first.
+    // Then the one entry, under its new name and at its new version.
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed("")));
     s.app.check_updates(&s.ui, false);
     assert_eq!(s.store().get_updates_count(), 1);
     s.app.update_app(&s.ui, &was);
+    assert_eq!(ids(&s), [(is.clone(), "v1.20.0".to_string())], "nothing is fetched before the answer");
+    assert_eq!(s.store().get_gate(), 1);
+    assert!(
+        s.store().get_gate_text().contains("It was kestrel-was when you installed it."),
+        "{}",
+        s.store().get_gate_text()
+    );
+    s.store().invoke_gate_answer(true);
     assert_eq!(ids(&s), [(is.clone(), "v1.21.0".to_string())]);
     assert_eq!((s.store().get_updates_count(), s.store().get_updating_id().as_str()), (0, ""));
 

@@ -1553,7 +1553,8 @@ export component TvShell inherits Rectangle {
     property <int> r-ratings: root.country-row + 1;
     // Whether trailers play here, with Cisco's OpenH264.
     property <int> c-h264: Store.plays-trailers ? 1 : 0;
-    property <int> r-h264: root.r-ratings + 1;
+    property <int> r-looks: root.r-ratings + 1;
+    property <int> r-h264: root.r-looks + 1;
     // Accounts: GitHub, Steam's (two while there is a choice of how to sign in), GOG.
     // Every licence the person accepted, each opened to read.
     property <int> r-acc: root.r-h264 + root.c-h264;
@@ -1561,7 +1562,7 @@ export component TvShell inherits Rectangle {
     // whole list, which is longer than a screen, and leave its middle unread. The last
     // line is only there where trailers play.
     property <int> r-told: root.r-acc + Store.accepted-agreements.length;
-    property <int> r-github: root.r-told + 10 + root.c-h264;
+    property <int> r-github: root.r-told + 12 + root.c-h264;
     property <int> steam-rows: !Store.steam-available ? 0 : Store.steam-signed-in || Store.steam-state != 0 ? 1 : 2;
     property <int> r-steam: root.r-github + 1;
     property <int> c-gog: Store.gog-available ? 1 : 0;
@@ -3543,6 +3544,8 @@ export component TvShell inherits Rectangle {
                     // surprise.
                     if (root.sys-row == root.r-ratings) {
                         Store.set-ratings(!Store.show-ratings);
+                    } else if (root.sys-row == root.r-looks) {
+                        Store.set-look-ups(!Store.look-ups);
                     } else if (root.sys-row == root.r-check) {
                         Store.set-check-on-start(!Store.check-updates-on-start);
                     } else if (root.sys-row == root.r-pre) {
@@ -5046,7 +5049,7 @@ export component TvShell inherits Rectangle {
                             u: root.u;
                             lift: repo-rows.y;
                             label: repo.name;
-                            explain: repo.about;
+                            explain: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
                             on: repo.on;
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo + i;
                             clicked => { root.sys-row = root.r-repo + i; root.extra-ok(); }
@@ -5055,7 +5058,7 @@ export component TvShell inherits Rectangle {
                             u: root.u;
                             lift: repo-rows.y;
                             label: @tr("Remove the repository {}", repo.name);
-                            explain: repo.about;
+                            explain: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
                             waiting: root.armed == root.r-repo-rm + i;
                             value: root.armed == root.r-repo-rm + i ? @tr("Press OK again") : "›";
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo-rm + i;
@@ -5252,6 +5255,14 @@ export component TvShell inherits Rectangle {
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-ratings;
                         clicked => { Store.set-ratings(!Store.show-ratings); }
                     }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Ask other places about an app");
+                        explain: SettingsWords.look-ups;
+                        on: Store.look-ups;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-looks;
+                        clicked => { Store.set-look-ups(!Store.look-ups); }
+                    }
                     if root.c-h264 > 0 : TvSetting {
                         u: root.u;
                         label: @tr("Play trailers in Crumpet Market, with Cisco's OpenH264");
@@ -5283,7 +5294,7 @@ export component TvShell inherits Rectangle {
                     }
                     // What goes where, a line for each occasion, as Settings has it on a desk.
                     TvFact { u: root.u; focused: root.told(0); name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
-                    TvFact { u: root.u; focused: root.told(1); name: @tr("What others know of an app"); value: SettingsWords.leaves-known; }
+                    TvFact { u: root.u; focused: root.told(1); name: @tr("What others know of an app"); value: Store.look-ups ? SettingsWords.leaves-known : @tr("Nothing: it is switched off"); }
                     TvFact { u: root.u; focused: root.told(2); name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                     TvFact { u: root.u; focused: root.told(3); name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
                     TvFact { u: root.u; focused: root.told(4); name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
@@ -5291,8 +5302,10 @@ export component TvShell inherits Rectangle {
                     TvFact { u: root.u; focused: root.told(6); name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
                     TvFact { u: root.u; focused: root.told(7); name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
                     TvFact { u: root.u; focused: root.told(8); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
-                    TvFact { u: root.u; focused: root.told(9); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
-                    if Store.plays-trailers : TvFact { u: root.u; focused: root.told(10); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                    TvFact { u: root.u; focused: root.told(9); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
+                    TvFact { u: root.u; focused: root.told(10); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
+                    TvFact { u: root.u; focused: root.told(11); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                    if Store.plays-trailers : TvFact { u: root.u; focused: root.told(12); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                     Rectangle { height: 4 * u; }
                     Text { text: @tr("Accounts"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
                     TvSetting {

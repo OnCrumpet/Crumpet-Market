@@ -37,9 +37,14 @@ impl App {
         let input = input.trim().to_string();
         self.job(
             move |app| -> Result<AppId, String> {
+                // A file of its own for each: two opened close together each read theirs.
+                static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+                let mut fetched = None;
                 let local = crumpet_fetch::torrent::local_path(&input);
                 let file = if input.starts_with("https://") || input.starts_with("http://") {
-                    let kept = app.dirs.cache.join("torrents").join("fetched.torrent");
+                    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    let name = format!("fetched-{}-{n}.torrent", std::process::id()); // (not shown)
+                    let kept = app.dirs.cache.join("torrents").join(name);
                     if let Some(folder) = kept.parent() {
                         std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
                     }
@@ -48,16 +53,23 @@ impl App {
                         .http()
                         .download(&input, &kept, &mut |done, _| done <= LARGEST)
                         .map_err(|e| e.to_string())?;
+                    fetched = Some(kept.clone());
                     kept
                 } else {
                     local
                 };
-                let size = std::fs::metadata(&file).map_err(|e| e.to_string())?.len();
-                if size > LARGEST {
-                    return Err("That is not a torrent file.".to_string());
+                let read = || -> Result<torrent::Torrent, String> {
+                    let size = std::fs::metadata(&file).map_err(|e| e.to_string())?.len();
+                    if size > LARGEST {
+                        return Err("That is not a torrent file.".to_string());
+                    }
+                    torrent::from_file(&std::fs::read(&file).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+                };
+                let read = read();
+                if let Some(done_with) = fetched {
+                    let _ = std::fs::remove_file(done_with);
                 }
-                let mut found =
-                    torrent::from_file(&std::fs::read(&file).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+                let mut found = read?;
                 // What a search said of it (who has it, where it was found) is not in
                 // the file: it is carried over from the result that led here.
                 if let Some(result) = torrent::all_remembered().into_iter().find(|known| known.file == input) {
@@ -167,7 +179,7 @@ impl App {
     fn ask_to_add_plugin(&self, ui: &AppWindow, name: String, from: String, text: String) {
         let fingerprint = crumpet_fetch::torrent_search::fingerprint(&text);
         let reach = if crumpet_fetch::torrent_search::shut_in_here() {
-            l("It is a program. It will run shut away from your files, with only the network.")
+            l("It is a program. It will run shut away from your files and your other programs, with only the network.")
         } else {
             l("It is a program. On this device it cannot be shut away: it runs as you, and can read and change everything you can. Add it only if you trust whoever wrote it.")
         };

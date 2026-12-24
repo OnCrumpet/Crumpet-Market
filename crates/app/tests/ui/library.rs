@@ -909,6 +909,10 @@ fn a_projects_newest_release_is_news_from_its_makers() {
     let post = posts.iter().find(|post| post.app.id == "github:tidewave/tidewave").expect("no news of Tidewave");
     assert_eq!(post.title, "Version 3.4.0", "the tag's v is not the version's");
     assert!(!post.text.is_empty() && !post.text.contains("##"), "{}", post.text);
+    // With looking for updates at the start switched off, nobody is asked for news either.
+    let quiet = seed.replace(r#""welcomed":true"#, r#""welcomed":true,"skip_update_check_on_start":true"#);
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&quiet));
+    assert_eq!(s.store().get_home_news().row_count(), 0);
 }
 
 #[test]
