@@ -195,6 +195,9 @@ crates/app      crumpet-market, the window
   src/video.rs, hls.rs, tray.rs, keyboard.rs
                                 trailers, the tray, the TV's keyboard (its keys, the sounds and
                                 the controller are Crumpet Kit's)
+  src/music.rs, music/          the music: what it is told, the mixer, the sound device
+                                (`CRUMPET_MUSIC=folder` plays an unpacked soundtrack from
+                                there, to hear one that is still being made)
   src/android.rs                what only Android can do, through its Java side (android/)
   i18n/                         the translations (see CONTRIBUTING.md)
   tests/                        the interface tests (ui/), and parity.rs: every layout
@@ -208,6 +211,7 @@ scripts/i18n.py               gathers the interface's text for translating
 scripts/changelog.py          checks changelog.d, and joins it into CHANGELOG.md at a release
 scripts/try.sh                runs the real app without a display and takes a picture
 scripts/screen-reader.sh      checks that a screen reader (AT-SPI, as Orca uses) finds the app's buttons
+scripts/music-pack.py         packs a soundtrack from its recordings (needs ffmpeg)
 scripts/cjk-font.py           remakes the cut-down Chinese, Japanese and Korean font Crumpet Market carries
 scripts/notices.py            lists the licences of everything the program is built from
 scripts/android-dex.sh        rebuilds the small Java part of the Android app

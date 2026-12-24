@@ -419,6 +419,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         search_said: Mutex::new((None, None, false)),
         heard: options.heard.clone(),
         player: std::sync::OnceLock::new(),
+        music: crate::music::Music::told_to(options.tune.clone()),
         silent: options.inline || options.screenshot.is_some(),
         browser: options.browser.clone().unwrap_or_else(|| Arc::new(install::open_url)),
         picker: options.picker.clone().unwrap_or_else(|| Arc::new(system_picker)),
@@ -936,6 +937,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // Switching them on is heard at once; switching them off, of course, is not.
         app.play(sound::Sound::Toggle);
     });
+    on!(on_set_music, |app, ui, level| { app.set_music(ui, level) });
     on!(on_add_own_source, |app, ui, url| { app.request_setting(ui, Change::AddOwnSource(url.into())) });
     on!(on_remove_own_source, |app, ui, url| { app.remove_own_source(ui, &url) });
     on!(on_add_repository, |app, ui, link| { app.request_setting(ui, Change::AddRepository(link.into())) });
@@ -1204,6 +1206,18 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
                 app.launch_granted(&ui, Some(token.clone().into_raw()));
             }
             return EventResult::Propagate;
+        }
+        // The music is quiet behind another window, and thins out where nobody is.
+        if let Some(app) = app.upgrade() {
+            match event {
+                Raw::Focused(front) => app.music_away(!front),
+                Raw::KeyboardInput { .. }
+                | Raw::MouseInput { .. }
+                | Raw::MouseWheel { .. }
+                | Raw::CursorMoved { .. }
+                | Raw::Touch(_) => app.music_touched(),
+                _ => {}
+            }
         }
         // (A key held down says so, or a remote's OK held would press again and again.)
         let held = matches!(event, Raw::KeyboardInput { event, .. } if event.repeat);

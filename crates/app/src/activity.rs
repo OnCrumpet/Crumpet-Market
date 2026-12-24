@@ -5,6 +5,7 @@
 //! view on the next.
 
 use crate::cards::SYSTEM_CARD;
+use crate::music::End;
 use crate::text::l;
 use crate::{ActivityRow, App, AppWindow, Store};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
@@ -19,8 +20,7 @@ pub(crate) struct Ended {
 }
 
 /// What happened to an install, told in one place ([`App::install_event`]): the
-/// Activity list, the corner of every page and, later, the sound that goes with it
-/// all hear of it from there.
+/// Activity list, the corner of every page and the music all hear of it from there.
 pub(crate) enum InstallEvent<'a> {
     Started,
     Ended { said: &'a str, failed: bool },
@@ -88,16 +88,18 @@ pub(crate) fn say(ui: &AppWindow, status: &slint::SharedString) {
 impl App {
     /// An install started or ended. Everything that tells the person of it hears it
     /// here: the Activity list, and the corner of every page, which keeps a failure
-    /// that happened away from its page until that page is opened. [A sound for an
-    /// install's end is to be played from here too; there is none yet.]
+    /// that happened away from its page until that page is opened. The
+    /// music hears it here as well (its bells, and the chime they end with).
     pub(crate) fn install_event(&self, ui: &AppWindow, id: &str, name: &str, event: InstallEvent) {
         let store = ui.global::<Store>();
         let on_page = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(id);
         match event {
             InstallEvent::Started => {
+                self.music_install_started(id);
                 let _ = self.corner_failed.lock().unwrap().take_if(|(failed, _, _)| failed.eq_ignore_ascii_case(id));
             }
             InstallEvent::Ended { said, failed } => {
+                self.music_install_ended(id, if failed { End::Failed } else { End::Finished });
                 self.note_ended(id, name, said, failed);
                 if failed && !on_page {
                     *self.corner_failed.lock().unwrap() = Some((id.to_string(), name.to_string(), said.to_string()));

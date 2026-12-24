@@ -104,6 +104,10 @@ pub struct Settings {
     /// then each layout has its own default (see `Settings::sounds_on`).
     #[serde(default)]
     pub sounds: Option<bool>,
+    /// The music, as the person chose: 0 off, or how loud, from 1 to 3. `None` until
+    /// they do (see `Settings::music_level`).
+    #[serde(default)]
+    pub music: Option<u8>,
     /// A game controller is not read. It is, unless this is set: for whoever has
     /// something else turning their controller into key presses already (Steam does,
     /// for one), where every press would count twice.
@@ -208,6 +212,16 @@ impl Settings {
         match self.sounds {
             Some(on) => on,
             None => !self.mute_sounds && shell == crate::Shell::Tv,
+        }
+    }
+
+    /// How loud the music is in `shell`, from 0, off, to 3. By the same rule as the
+    /// sounds: on, at its quietest, on a TV, and off on a desk and a phone, until the
+    /// person says otherwise. Whoever switched the sounds off has not asked for music.
+    pub fn music_level(&self, shell: crate::Shell) -> u8 {
+        match self.music {
+            Some(level) => level.min(3),
+            None => (shell == crate::Shell::Tv && self.sounds_on(shell)) as u8,
         }
     }
 }

@@ -665,6 +665,7 @@ impl App {
                                 // One UI update per percent is plenty.
                                 if percent != last_percent {
                                     last_percent = percent;
+                                    app.music_install_at(percent as f32 / 100.0);
                                     let set = move |ui: AppWindow| {
                                         ui.global::<Store>().set_install_progress(percent as f32 / 100.0);
                                         // The same in the Activity list, whatever page is open.
@@ -957,6 +958,8 @@ impl App {
                         app.install_event(ui, &whose.0, &whose.1, InstallEvent::Ended { said: &said, failed: true });
                     }
                 }
+                // Stopped, or handed on: its bells go, with nothing to mark.
+                app.music_install_ended(&whose.0, crate::music::End::Stopped);
                 // Said in the Activity list at once, whichever way the rest of this
                 // goes: a hand-over to another store ends here with nothing more to
                 // redraw, and its row would otherwise stand there as still starting.

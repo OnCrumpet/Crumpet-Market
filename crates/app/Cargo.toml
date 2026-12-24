@@ -48,6 +48,12 @@ fxtranslate = { version = "=0.5.1", default-features = false, features = ["porta
 sha2 = "0.11"
 ruzstd = "0.9.1"
 sys-locale = "0.3"
+# The music (src/music.rs): its layers are Ogg Vorbis files, in one tar. The same makers as
+# the decoder of a trailer's sound, below.
+symphonia-core = "0.6"
+symphonia-format-ogg = "0.6"
+symphonia-codec-vorbis = "0.6"
+tar = { version = "0.4", default-features = false }
 # App pictures are PNGs or JPEGs. Slint's own "image-default-formats" would pull in every
 # format the image crate knows (AVIF, EXR, WebP, ...); two decoders are enough.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
@@ -68,7 +74,6 @@ rodio = { version = "0.23", default-features = false, features = ["playback"] }
 # Loads Cisco's own build, fetched at run time (see crumpet_fetch::openh264): one
 # compiled in from source would not be covered by Cisco's H.264 licence.
 openh264 = { version = "0.9", default-features = false, features = ["libloading"] }
-symphonia-core = "0.6"
 symphonia-codec-aac = "0.6"
 
 # Asking a Wayland window system for leave to bring another program's window to the

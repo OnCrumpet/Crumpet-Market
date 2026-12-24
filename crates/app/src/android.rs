@@ -588,6 +588,48 @@ pub fn java() -> Option<jni::JavaVM> {
     APP.get().map(|app| unsafe { jni::JavaVM::from_raw(app.vm_as_ptr().cast()) })
 }
 
+/// The music's player, once there is one, to be told what only Android says.
+static MUSIC: std::sync::Mutex<Option<std::sync::mpsc::Sender<crate::music::Say>>> = std::sync::Mutex::new(None);
+
+pub(crate) fn tell_music(player: std::sync::mpsc::Sender<crate::music::Say>) {
+    *MUSIC.lock().unwrap() = Some(player);
+}
+
+/// What Android says of the app's window: whether it is the one on screen, and that
+/// somebody touched it or pressed a key.
+pub(crate) fn happened(event: &slint::android::android_activity::PollEvent) {
+    use crate::music::Say;
+    use slint::android::android_activity::{MainEvent, PollEvent};
+    let PollEvent::Main(event) = event else { return };
+    let say = match event {
+        MainEvent::Pause => Say::Away(true),
+        MainEvent::Resume { .. } => Say::Away(false),
+        MainEvent::InputAvailable => Say::Touched,
+        _ => return,
+    };
+    if let Some(player) = &*MUSIC.lock().unwrap() {
+        let _ = player.send(say);
+    }
+}
+
+/// Is another app playing music (or a film) just now?
+pub(crate) fn music_elsewhere() -> bool {
+    let Some(app) = APP.get() else { return false };
+    with_java(app, |env, activity| {
+        let name = env.new_string("audio")?; // (not shown)
+        let audio = env
+            .call_method(
+                activity,
+                jni_str!("getSystemService"),
+                jni_sig!("(Ljava/lang/String;)Ljava/lang/Object;"),
+                &[JValue::Object(&name)],
+            )?
+            .l()?;
+        env.call_method(&audio, jni_str!("isMusicActive"), jni_sig!("()Z"), &[])?.z()
+    })
+    .unwrap_or(false)
+}
+
 /// Let Android's own keyboard come up over Crumpet Market, or keep it away: on a TV,
 /// in the TV layout, the layout's own keyboard is for the remote, and Android's came up
 /// over it and took the letters (Gboard on Google TV). A real keyboard types either way.

@@ -320,6 +320,30 @@ export component SettingsCards inherits Rectangle {
                     checked: Store.sounds;
                     toggled(on) => { Store.set-sounds(on); }
                 }
+                Text {
+                    text: SettingsWords.music;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Music");
+                    spacing: 8px;
+                    alignment: start;
+                    for word[level] in SettingsWords.music-levels : ChoiceChip {
+                        text: word;
+                        accessible-label: @tr("Music") + ": " + word;
+                        selected: Store.music == level;
+                        clicked => { Store.set-music(level); }
+                    }
+                }
+                if SettingsWords.music-now != "" : Text {
+                    text: SettingsWords.music-now;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
                 ToggleRow {
                     about: @tr("Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses.");
                     label: @tr("Game controller");
@@ -880,6 +904,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
                     PrivacyRow { compact: root.compact; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
                     PrivacyRow { compact: root.compact; name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
+                    PrivacyRow { compact: root.compact; name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : PrivacyRow {

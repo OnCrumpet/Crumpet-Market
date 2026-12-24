@@ -63,6 +63,10 @@ opt-level = 3
 opt-level = 3
 [profile.dev.package.symphonia-codec-aac]
 opt-level = 3
+[profile.dev.package.symphonia-codec-vorbis]
+opt-level = 3
+[profile.dev.package.symphonia-format-ogg]
+opt-level = 3
 # So does the engine that translates reviews: unoptimised it is some hundred times
 # slower, and a sentence takes longer than anyone waits.
 [profile.dev.package.fxtranslate]

@@ -31,6 +31,11 @@ export global SettingsWords {
     out property <string> ratings: @tr("They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one file a day for every app. Written reviews are asked for when you open the page of an app that has them, which tells that service which app it was. Nothing that identifies you is sent.");
     out property <string> licences: @tr("None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.");
     out property <string> trailers: @tr("Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player.");
+    out property <string> music: @tr("Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on.");
+    // How loud it can be, from off up: `Store.music` is the place in this list.
+    out property <[string]> music-levels: [@tr("Off"), @tr("Low"), @tr("Medium"), @tr("High")];
+    // What is happening with it, if anything is.
+    out property <string> music-now: Store.music-fetching >= 0 ? @tr("Fetching the music… {}%", Store.music-fetching) : Store.music-failed ? @tr("The music could not be fetched. It is tried again when Crumpet Market is next opened.") : "";
     out property <string> what-leaves: @tr("Crumpet Market has no server of its own. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address.");
     // What each occasion tells whom, as lines of that list (Settings on a desk and a phone,
     // Privacy on a TV). They name every place Crumpet Fetch asks beside the stores: a new
@@ -40,6 +45,7 @@ export global SettingsWords {
     out property <string> leaves-lists: @tr("GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told.");
     out property <string> leaves-torrents: @tr("The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it.");
     out property <string> leaves-umu: @tr("The database of umu, which runs Windows games: the game's number at its store");
+    out property <string> leaves-music: @tr("GitHub, once, the first time the music is on: that this device fetched it");
     out property <string> leaves-system: @tr("This system's own update servers, and on Arch and CachyOS their news pages");
     out property <string> keys-file: @tr("No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login.");
     out property <string> keys-trouble: @tr("Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read.");
