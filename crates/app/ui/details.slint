@@ -743,14 +743,18 @@ component ReviewForm inherits Rectangle {
                     alignment: start;
                     spacing: 4px;
                     for n in 5 : Rectangle {
-                        width: 38px;
-                        height: 38px;
+                        // (A finger needs more room than a mouse; five of these fit the
+                        // narrowest phone.)
+                        width: root.compact ? 44px : 38px;
+                        height: self.width;
                         border-radius: Theme.corner-small;
                         background: star-touch.has-hover ? Theme.surface-2 : transparent;
                         border-width: star-focus.has-focus ? 2px : 0px;
                         border-color: Theme.focus;
                         accessible-role: button;
                         accessible-label: n == 0 ? @tr("1 star") : @tr("{} stars", n + 1);
+                        accessible-checkable: true;
+                        accessible-checked: n + 1 == root.stars;
                         accessible-action-default => { root.stars = n + 1; }
                         star-focus := FocusScope {
                             focus-on-click: false;
@@ -1886,6 +1890,8 @@ component SourceTabs inherits HorizontalLayout {
         border-color: Theme.stroke;
         accessible-role: tab;
         accessible-label: source.torrents > 0 ? source.label + ", " + source.fact : source.on ? @tr("Installing from {}", source.label) : @tr("Switch to {}", source.label);
+        accessible-description: source.torrents > 0 ? "" : source.fact + (source.was != "" ? ", " + @tr("was {}", source.was) : "") + (source.why-mark == 1 ? ". " + @tr("Best here") : "");
+        accessible-item-selectable: true;
         accessible-item-selected: source.on;
         accessible-action-default => { Store.switch-source(source.id); }
         if source.on : Rectangle { y: 0px; height: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; background: Theme.source-hues[source.hue]; }
@@ -2060,6 +2066,7 @@ component TorrentsPanel inherits VerticalLayout {
                 background: choice.on ? Theme.surface-2 : pick.has-hover ? Theme.surface-2 : transparent;
                 accessible-role: button;
                 accessible-label: (choice.on ? @tr("Shown: torrent {}", choice.name) : @tr("Show torrent {}", choice.name)) + ". " + choice.origin-said + (choice.system-label != "" ? ". " + choice.system-label : "") + (choice.version != "" ? ". " + choice.version : "") + (choice.licence != "" ? ". " + choice.licence : "") + (choice.facts != "" ? ". " + choice.facts : "");
+                accessible-item-selectable: true;
                 accessible-item-selected: choice.on;
                 accessible-action-default => { Store.switch-source(choice.id); }
                 pick := Press {
@@ -2135,6 +2142,8 @@ component TabWord inherits Rectangle {
     height: 36px;
     accessible-role: tab;
     accessible-label: root.text;
+    accessible-description: root.count;
+    accessible-item-selectable: true;
     accessible-item-selected: root.on;
     accessible-action-default => { root.clicked(); }
     press := Press {
@@ -3399,6 +3408,8 @@ export component DetailsBody inherits Rectangle {
                 spacing: 6px;
                 Text { text: @tr("Updates by itself"); color: Theme.text-dim; font-size: Theme.text-small; }
                 ChipRow {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Updates by itself");
                     height: 36px;
                     ChoiceChip {
                         text: Store.auto-update ? @tr("As in Settings (on)") : @tr("As in Settings (off)");

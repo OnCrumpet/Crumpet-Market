@@ -761,6 +761,7 @@ export component SaleBanner inherits Rectangle {
             ChoiceChip {
                 text: @tr("See all");
                 selected: false;
+                accessible-item-selectable: false;
                 accessible-label: @tr("See all {0} in {1}", section.apps.length, section.title);
                 clicked => { Store.category = section.title; Store.browse-category(section.title); }
             }
@@ -1092,6 +1093,7 @@ export component SourcesPanel inherits Rectangle {
             ChoiceChip {
                 text: @tr("Manage");
                 selected: false;
+                accessible-item-selectable: false;
                 accessible-label: @tr("Manage sources in Settings");
                 clicked => { Store.page = 3; }
             }
@@ -1939,6 +1941,8 @@ export component Welcome inherits Rectangle {
 
 // Under a search: the order the results are in, and only the free ones.
 export component ResultOrder inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Sort by");
     height: 36px;
     Text { text: @tr("Sort by"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 600; vertical-alignment: center; }
     ChoiceChip { text: @tr("Best match"); selected: Store.result-order == 0; clicked => { Store.order-results(0); } }
@@ -1951,6 +1955,8 @@ export component ResultOrder inherits ChipRow {
 
 // One source by itself: what it puts forward, and searches narrowed to it.
 export component SourceBrowser inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: Store.pinned-source != "" ? @tr("Browsing") : @tr("Browse one source");
     height: 36px;
     Text {
         text: Store.pinned-source != "" ? @tr("Browsing") : @tr("Browse one source");
@@ -1962,6 +1968,7 @@ export component SourceBrowser inherits ChipRow {
     if Store.pinned-source != "" : ChoiceChip {
         text: @tr("All sources");
         selected: false;
+        accessible-item-selectable: false;
         clicked => { Store.browse-source(""); }
     }
     for source in Store.browse-sources : ChoiceChip {
@@ -1974,6 +1981,8 @@ export component SourceBrowser inherits ChipRow {
 
 // On the Games page: its kinds, each a page of its own.
 export component GameKinds inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Kinds of game");
     height: 36px;
     for kind in Store.game-kinds : ChoiceChip {
         text: kind.label;
@@ -1984,6 +1993,8 @@ export component GameKinds inherits ChipRow {
 
 // Under a search: every kind of app it found, or only one kind.
 export component KindFilter inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Categories");
     height: 36px;
     ChoiceChip { text: @tr("All kinds"); selected: Store.kind-filter == ""; clicked => { Store.filter-kind(""); } }
     for kind in Store.result-kinds : ChoiceChip {
@@ -1995,6 +2006,8 @@ export component KindFilter inherits ChipRow {
 
 // Under a search: show everything, or only what one source gave.
 export component SourceFilter inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Sources");
     height: 36px;
     ChoiceChip { text: @tr("All"); selected: Store.source-filter == ""; clicked => { Store.filter-results(""); } }
     for source in Store.result-sources : ChoiceChip {

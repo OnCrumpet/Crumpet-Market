@@ -218,6 +218,8 @@ export component SettingsCards inherits Rectangle {
                 }
                 // Four in a row, or two rows of two where four do not fit (a narrow phone).
                 if !compact || root.width >= 400px : HorizontalLayout {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Layout");
                     spacing: 8px;
                     alignment: start;
                     ChoiceChip { text: @tr("Automatic"); selected: Store.interface-mode == 0; clicked => { Store.set-interface(0); } }
@@ -228,12 +230,16 @@ export component SettingsCards inherits Rectangle {
                 if compact && root.width < 400px : VerticalLayout {
                     spacing: 8px;
                     HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Layout");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Automatic"); selected: Store.interface-mode == 0; clicked => { Store.set-interface(0); } }
                         ChoiceChip { text: @tr("Desktop"); selected: Store.interface-mode == 1; clicked => { Store.set-interface(1); } }
                     }
                     HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Layout");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Phone"); selected: Store.interface-mode == 3; clicked => { Store.set-interface(3); } }
@@ -274,6 +280,8 @@ export component SettingsCards inherits Rectangle {
             if Store.settings-section == 0 : SettingsCard {
                 title: @tr("Appearance");
                 HorizontalLayout {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Appearance");
                     spacing: 8px;
                     alignment: start;
                     ChoiceChip { text: @tr("Match system"); selected: Store.theme-mode == 0; clicked => { Store.set-theme(0); } }
@@ -365,6 +373,8 @@ export component SettingsCards inherits Rectangle {
                 // side are wider than a phone, and a row that cannot shrink pushed every
                 // card of the section past the screen's edge.
                 ChipRow {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Preferred kind of app");
                     height: 32px;
                     under: Theme.surface;
                     ChoiceChip { text: @tr("Automatic"); selected: Store.prefer-kind == 0; clicked => { Store.set-prefer-kind(0); } }
@@ -1237,6 +1247,8 @@ export component SettingsCards inherits Rectangle {
                     }
                     // Four in a row, or two rows of two where four do not fit (a narrow phone).
                     if !compact || root.width >= 400px : HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("For ages");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Any age"); selected: Store.family-age == 0; clicked => { Store.set-family-age(0); } }
@@ -1245,12 +1257,16 @@ export component SettingsCards inherits Rectangle {
                         ChoiceChip { text: @tr("Up to {}", 16); selected: Store.family-age == 16; clicked => { Store.set-family-age(16); } }
                     }
                     if compact && root.width < 400px : HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("For ages");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Any age"); selected: Store.family-age == 0; clicked => { Store.set-family-age(0); } }
                         ChoiceChip { text: @tr("Up to {}", 7); selected: Store.family-age == 7; clicked => { Store.set-family-age(7); } }
                     }
                     if compact && root.width < 400px : HorizontalLayout {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("For ages");
                         spacing: 8px;
                         alignment: start;
                         ChoiceChip { text: @tr("Up to {}", 12); selected: Store.family-age == 12; clicked => { Store.set-family-age(12); } }
@@ -1318,6 +1334,8 @@ export component SettingsCards inherits Rectangle {
                     spacing: 6px;
                     Text { text: @tr("Look for updates while Crumpet Market stays open"); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
                     ChipRow {
+                        accessible-role: groupbox;
+                        accessible-label: @tr("Look for updates while Crumpet Market stays open");
                         height: 36px;
                         under: Theme.surface;
                         ChoiceChip { text: @tr("Only when it opens"); selected: Store.check-every == 0; clicked => { Store.set-check-every(0); } }

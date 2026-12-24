@@ -35,6 +35,7 @@ mod outside;
 mod reviews;
 mod search;
 mod settings;
+mod spoken;
 mod tv;
 mod updates;
 mod web_apps;

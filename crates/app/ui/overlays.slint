@@ -96,6 +96,10 @@ export component TvQuestion inherits Rectangle {
 // The question that stands in front of something guarded: "are you 18 or over?" or
 // the PIN. It covers the whole window; nothing behind it can be reached.
 export component GateOverlay inherits Rectangle {
+    // Its question is told with the answer that the keyboard starts on.
+    accessible-role: groupbox;
+    accessible-label: Store.gate-title;
+    accessible-description: Store.gate-text;
     property <string> entry;
     property <int> count: 0;
     // Which of the things to read the keyboard is on, past the two answers; -1 for none.
@@ -534,6 +538,8 @@ export component PictureOverlay inherits Rectangle {
 // The browser a computer's web apps open in, to choose: the system's own, those here,
 // and the well-known ones that are not, which are installed when chosen.
 export component BrowserPicker inherits Rectangle {
+    accessible-role: groupbox;
+    accessible-label: @tr("Web apps open in");
     background: #00000080;
     TouchArea { clicked => { Store.browser-picker-open = false; } }
     FocusScope {
@@ -572,6 +578,7 @@ export component BrowserPicker inherits Rectangle {
                 background: browser.on ? Theme.accent.with-alpha(0.12) : row-press.has-hover ? Theme.surface-2 : transparent;
                 accessible-role: button;
                 accessible-label: browser.name + (browser.note != "" ? ", " + browser.note : "");
+                accessible-item-selectable: true;
                 accessible-item-selected: browser.on;
                 accessible-action-default => { Store.pick-browser(browser.key); }
                 row-press := TouchArea {
@@ -600,6 +607,8 @@ export component BrowserPicker inherits Rectangle {
 // to say which it is, or that it is none of them. What About says of it then goes
 // by that (see `borrowed.rs`).
 export component MatchPicker inherits Rectangle {
+    accessible-role: groupbox;
+    accessible-label: @tr("Which of these is it?");
     background: #00000080;
     TouchArea { clicked => { Store.picker-open = false; } }
     FocusScope {
@@ -620,8 +629,6 @@ export component MatchPicker inherits Rectangle {
         background: Theme.surface;
         border-width: 1px;
         border-color: Theme.stroke;
-        accessible-role: AccessibleRole.groupbox;
-        accessible-label: @tr("Which of these is it?");
         TouchArea { }
         list := VerticalLayout {
             padding: 18px;
@@ -640,6 +647,7 @@ export component MatchPicker inherits Rectangle {
                 background: choice.shown ? Theme.accent.with-alpha(0.12) : choice-press.has-hover ? Theme.surface-2 : transparent;
                 accessible-role: button;
                 accessible-label: choice.name + (choice.line != "" ? ", " + choice.line : "") + (choice.shown ? ", " + @tr("shown now") : "");
+                accessible-item-selectable: true;
                 accessible-item-selected: choice.shown;
                 accessible-action-default => { Store.choose-match(i); }
                 choice-press := Press {
@@ -703,6 +711,8 @@ export component MatchPicker inherits Rectangle {
 // and a phone. The newest line stays in sight while the person has not scrolled up to
 // read what came before; scrolled up, it stays where they are.
 export component SystemLogPanel inherits Rectangle {
+    accessible-role: groupbox;
+    accessible-label: Store.system-log-title != "" ? Store.system-log-title : @tr("Update log");
     in property <bool> compact;
     background: #00000080;
     TouchArea { clicked => { Store.system-log-open = false; } }

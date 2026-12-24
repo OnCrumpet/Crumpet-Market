@@ -15,6 +15,8 @@ component NavItem inherits Rectangle {
     in property <image> icon;
     in property <bool> active;
     in property <int> badge;
+    // What the number on it means, for a screen reader.
+    in property <string> badge-said;
     callback clicked;
     height: 40px;
     border-radius: Theme.corner;
@@ -23,7 +25,8 @@ component NavItem inherits Rectangle {
     border-width: fs.has-focus ? 2px : 0px;
     border-color: Theme.focus;
     accessible-role: tab;
-    accessible-label: label;
+    accessible-label: label + (root.badge > 0 && root.badge-said != "" ? ", " + root.badge-said : "");
+    accessible-item-selectable: true;
     accessible-item-selected: active;
     accessible-action-default => { root.clicked(); }
     fs := FocusScope {
@@ -63,7 +66,7 @@ component NavItem inherits Rectangle {
                 height: 20px;
                 border-radius: Theme.corner;
                 background: Theme.accent;
-                count := Text { text: badge; color: Theme.on-accent; font-size: Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                count := Text { text: badge; accessible-role: none; color: Theme.on-accent; font-size: Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
             }
         }
     }
@@ -262,6 +265,7 @@ export component DesktopShell inherits Rectangle {
                         // The number the Library itself gives ("11 updates available"): every app
                         // with an update, whoever installed it. Else one, for the system's own.
                         badge: Store.updates-waiting > 0 ? Store.updates-waiting : (Store.system-state == 3 ? 1 : 0);
+                        badge-said: Store.updates-waiting > 0 ? @tr("{n} update available" | "{n} updates available" % Store.updates-waiting) : @tr("System updates are waiting");
                         active: (Store.page == 2 || (Store.page == 4 && Store.system-from == 2)) && !Store.details-open;
                         clicked => { root.go(2); }
                     }
@@ -517,6 +521,7 @@ export component DesktopShell inherits Rectangle {
                                                 visible: Store.category == "" && section.apps.length > grid.shown;
                                                 text: @tr("Show all {}", section.apps.length);
                                                 selected: false;
+                                                accessible-item-selectable: false;
                                                 accessible-label: @tr("Show all {0} in {1}", section.apps.length, section.title);
                                                 clicked => { Store.category = section.title; Store.browse-category(section.title); }
                                             }
@@ -547,11 +552,11 @@ export component DesktopShell inherits Rectangle {
                                             }
                                             VerticalLayout {
                                                 alignment: center;
-                                                ChoiceChip { text: @tr("Back to top"); selected: true; clicked => { home-flick.content-y = 0; } }
+                                                ChoiceChip { text: @tr("Back to top"); selected: true; accessible-item-selectable: false; clicked => { home-flick.content-y = 0; } }
                                             }
                                             VerticalLayout {
                                                 alignment: center;
-                                                ChoiceChip { text: @tr("Refresh"); selected: false; clicked => { Store.home-refresh(); } }
+                                                ChoiceChip { text: @tr("Refresh"); selected: false; accessible-item-selectable: false; clicked => { Store.home-refresh(); } }
                                             }
                                         }
                                     }
@@ -630,6 +635,7 @@ export component DesktopShell inherits Rectangle {
                                         for kind in Store.tv-categories : ChoiceChip {
                                             text: kind.name;
                                             accessible-label: @tr("Browse {}", kind.name);
+                                            accessible-item-selectable: false;
                                             clicked => { Store.open(kind.id); }
                                         }
                                     }
@@ -643,6 +649,7 @@ export component DesktopShell inherits Rectangle {
                                     for q in Store.recent : ChoiceChip {
                                         text: q;
                                         accessible-label: @tr("Search again for {}", q);
+                                        accessible-item-selectable: false;
                                         clicked => {
                                             Store.query = q;
                                             Store.search(q);

@@ -36,6 +36,8 @@ component DeviceEntry inherits Rectangle {
     border-color: here ? Theme.accent : Theme.stroke;
     accessible-role: tab;
     accessible-label: @tr("This device: {}", Store.device-name);
+    accessible-description: Store.system-state == 3 ? @tr("System updates are waiting") : "";
+    accessible-item-selectable: true;
     accessible-item-selected: here;
     accessible-action-default => { SettingsSections.open-device(); }
     ta := Press {
@@ -82,6 +84,7 @@ component SectionItem inherits Rectangle {
     animate background { duration: Theme.quick; }
     accessible-role: tab;
     accessible-label: text;
+    accessible-item-selectable: true;
     accessible-item-selected: selected;
     accessible-action-default => { root.clicked(); }
     ta := Press {
@@ -158,6 +161,7 @@ export component SettingsBody inherits Rectangle {
                 border-color: Theme.accent;
                 accessible-role: tab;
                 accessible-label: @tr("This device: {}", Store.device-name);
+                accessible-item-selectable: true;
                 accessible-item-selected: here;
                 accessible-action-default => { SettingsSections.open-device(); }
                 Press {
