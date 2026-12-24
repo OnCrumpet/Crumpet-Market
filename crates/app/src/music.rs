@@ -40,7 +40,7 @@ struct Pack {
 
 const PACK: Pack = Pack {
     name: "c4-1", // (not shown)
-    url: "https://github.com/OnCrumpet/Crumpet-Music/releases/download/c4-1/crumpet-music-c4-1.tar",
+    url: "https://raw.githubusercontent.com/OnCrumpet/Crumpet-Music/0149f10d5e5aac1d97da1e8162fd73269815fcf7/crumpet-music-c4-1.tar",
     size: 8_448_000,
     sha256: "a4a3e25c36601940c435ecceb36bdb8531d765d2e5fbdff6a4dc366bde615e47",
 };
