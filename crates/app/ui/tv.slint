@@ -287,7 +287,7 @@ component TvPicksBanner inherits Rectangle {
     if !Theme.plain : Rectangle {
         y: 0;
         height: 110 * u;
-        background: @linear-gradient(180deg, #07090dcc 0%, #07090d00 100%);
+        background: @linear-gradient(180deg, #07090dcc 0%, #07090dcc 45%, #07090d00 100%);
     }
     // A game's picture, whole, beside the words and clear of the darkening.
     if look.shape == 1 : Whole {
@@ -427,7 +427,7 @@ component TvSaleBanner inherits Rectangle {
     accessible-label: @tr("On sale now");
     accessible-description: root.section.note;
     border-radius: 14 * u;
-    background: root.focused ? Theme.surface-2.mix(Theme.ok, 0.85) : Theme.surface.mix(Theme.ok, 0.9);
+    background: root.focused ? Theme.surface-2.mix(Theme.ok, 0.86) : Theme.surface.mix(Theme.ok, 0.9);
     animate background { duration: Theme.quick; }
     clip: true;
     property <length> head-w: 230 * u;
@@ -4344,7 +4344,7 @@ export component TvShell inherits Rectangle {
             border-radius: 19 * u;
             background: search.has-focus || self.pointed ? Theme.surface-2 : Theme.surface;
             border-width: search.has-focus || self.pointed ? 2 * u : 0.5 * u;
-            border-color: search.has-focus || self.pointed ? Theme.focus : Theme.stroke;
+            border-color: search.has-focus || self.pointed ? Theme.focus : Theme.edge;
             accessible-role: button;
             accessible-label: @tr("Search");
             animate background, border-color { duration: Theme.quick; }
@@ -6209,7 +6209,7 @@ export component TvShell inherits Rectangle {
                             width: parent.width - 2 * margin;
                             height: row-h - 24 * u;
                             border-radius: 14 * u;
-                            background: here ? Theme.surface-2.mix(Theme.warn, 0.86) : Theme.surface.mix(Theme.warn, 0.9);
+                            background: here ? Theme.surface-2.mix(Theme.warn, 0.87) : Theme.surface.mix(Theme.warn, 0.9);
                             border-width: here ? 2 * u : 0;
                             border-color: Theme.focus;
                             accessible-role: text;
@@ -7384,7 +7384,7 @@ export component TvShell inherits Rectangle {
                         border-radius: 8 * u;
                         background: Theme.bg;
                         border-width: self.focused ? 2.5 * u : 1 * u;
-                        border-color: self.focused ? Theme.focus : Theme.stroke;
+                        border-color: self.focused ? Theme.focus : Theme.edge;
                         accessible-role: button;
                         accessible-label: @tr("Write a review");
                         accessible-action-default => { root.sec-go(3); root.rv-col = 1; root.rev = -1; root.rv-phone = false; root.w-open(); }
@@ -7407,7 +7407,7 @@ export component TvShell inherits Rectangle {
                             height: 24 * u;
                             border-radius: 6 * u;
                             border-width: self.focused ? 2.5 * u : 1 * u;
-                            border-color: self.focused ? Theme.focus : Theme.stroke;
+                            border-color: self.focused ? Theme.focus : Theme.edge;
                             accessible-role: button;
                             accessible-label: @tr("Write it on your phone");
                             accessible-action-default => { root.w-phone(); }
@@ -7532,7 +7532,7 @@ export component TvShell inherits Rectangle {
                         background: self.focused ? Theme.surface-2 : Theme.surface;
                         border-width: self.focused ? 2.5 * u : 0;
                         border-color: Theme.focus;
-                        opacity: one.earned || self.focused ? 1 : 0.5;
+                        opacity: one.earned || self.focused ? 1 : 0.78;
                         clip: true;
                         accessible-role: text;
                         accessible-label: one.name + (one.about != "" ? ". " + one.about : "") + ". " + (one.earned ? one.when : @tr("Not earned yet")) + (one.rarity != "" ? ". " + one.rarity : "");
@@ -9190,7 +9190,17 @@ export component TvShell inherits Rectangle {
                     opacity: parent.chrome ? 1 : 0;
                     animate opacity { duration: Theme.reduce-motion ? 0ms : 400ms; easing: ease-in-out; }
                 }
-                Text {
+                // (On a ground of its own: straight on the picture, a bright scene hid it.)
+                Rectangle {
+                    x: (parent.width - self.width) / 2;
+                    y: parent.height - 20 * u;
+                    width: min(parent.width, video-keys.preferred-width + 24 * u);
+                    height: 19 * u;
+                    border-radius: 6 * u;
+                    background: #14161ce8;
+                    opacity: video-keys.opacity;
+                }
+                video-keys := Text {
                     x: 0;
                     y: parent.height - 18 * u;
                     width: parent.width;
@@ -9567,7 +9577,7 @@ export component TvShell inherits Rectangle {
             border-radius: 7 * u;
             background: self.on ? Theme.tv-key-on : k.go ? Theme.accent : k.phone ? transparent : k.wide ? Theme.tv-key-wide : Theme.tv-key;
             border-width: self.on ? 2.4 * u : k.phone ? 1 * u : 0;
-            border-color: k.phone && !self.on ? Theme.tv-keys-edge : Theme.tv-key-edge;
+            border-color: k.phone && !self.on ? Theme.edge : Theme.tv-key-edge;
             accessible-role: button;
             accessible-label: k.label == " " ? @tr("space") : k.label;
             probe := Text { visible: false; text: k.label; font-size: (k.phone ? 11.5 : 14) * u; font-weight: 600; accessible-role: none; }
