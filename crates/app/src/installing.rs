@@ -653,6 +653,8 @@ impl App {
         // What it needs first (FUSE, for an AppImage) is installed first, as part of this.
         let layering = if lacks_fuse { self.layering.clone() } else { None };
         let log_id = details.summary.id.clone();
+        #[cfg(target_os = "linux")]
+        let offered = version.clone();
         let log_title = format!("{} · {}", details.summary.name, option.label());
         // For the question to restart, once FUSE has been added for it.
         let fuse_for = details.summary.name.clone();
@@ -840,6 +842,7 @@ impl App {
                                     http.as_ref(),
                                     &log_id.key,
                                     install::checkable_digest(&work_option.asset),
+                                    &offered,
                                 )?;
                             }
                             // A game from the person's GOG library is fetched with their
@@ -1094,6 +1097,10 @@ impl App {
                         // An app found on the computer gets its new version where the person
                         // keeps it: the file is moved there now (never Crumpet Market's own update).
                         let kept_at = if is_bilby { None } else { app.written_over_found(&id, &outcome) };
+                        let own_copy_stays = !is_bilby
+                            && kept_at.is_none()
+                            && outcome.store_managed
+                            && before.as_ref().is_some_and(|before| !before.found_at.is_empty());
                         // What the core makes of it (see `install::finish`); carried out here.
                         let offered = details.release.as_ref();
                         let mut finished = finish::finish(finish::Done {
@@ -1137,6 +1144,12 @@ impl App {
                             id.eq_ignore_ascii_case(&format!("github:{}", crumpet_fetch::source::web::BROWSER));
                         for step in &finished.steps {
                             match step {
+                                // Crumpet Market's own file from before stays until the new
+                                // one has started: if that never does, there is still one
+                                // to go back to (see `clear_left_behind`).
+                                Step::RemoveOld(old) if is_bilby => {
+                                    finished.entry.left_behind.push(old.display().to_string());
+                                }
                                 // A newer copy of the store itself. It offers to restart into
                                 // it now, wherever the update was started from, the Library
                                 // included, where there is no Open button to find. (Installed
@@ -1156,7 +1169,9 @@ impl App {
                                     }
                                 }
                                 Step::RemoveOld(old) => {
-                                    install::remove_placed(&app.dirs, old);
+                                    // (Not one that another app is started by: earlier
+                                    // versions could put two in one place.)
+                                    install::remove_replaced(&app.dirs, &app.state().shared, &id, old);
                                 }
                             }
                         }
@@ -1177,6 +1192,10 @@ impl App {
                         app.refresh(ui);
                         if updating_in_place {
                             store.set_install_state(0);
+                        }
+                        if own_copy_stays {
+                            app.toast(ui, &format!("{name} is updated, but your own copy of it could not be replaced and stays as it was. Open the new one from Crumpet Market."), true);
+                        } else if updating_in_place {
                             app.toast(ui, &format!("{name} updated to {version}"), false);
                         } else {
                             app.toast(ui, &format!("{name} is in your library"), false);
@@ -1368,9 +1387,18 @@ impl App {
             Error::Unsupported(format!("{} could not be installed: nothing to install was found.", package.key))
         })?;
         let http = self.catalog().http();
-        install::execute(&option.plan, &option.asset, http.as_ref(), &self.dirs, self.opener.as_ref(), &mut |_, _| {
-            true
-        })
+        let (id, state) = (package.to_string(), self.state());
+        install::execute_for(
+            Some(install::ForApp { id: &id, here: state.installed(&id) }),
+            self.host.as_ref(),
+            &option.plan,
+            &option.asset,
+            http.as_ref(),
+            &self.dirs,
+            self.opener.as_ref(),
+            &[],
+            &mut |_, _| true,
+        )
         .map_err(|e| {
             Error::Unsupported(format!("What this app needs ({}) could not be installed: {e}", package.key))
         })?;
@@ -1408,12 +1436,22 @@ impl App {
             .find(|o| matches!(o.plan.action, Action::PlaceAppImage | Action::FlatpakBundle))
             .ok_or_else(|| cannot("none of its files suits this device.".into()))?;
         let http = self.catalog().http();
-        let mut outcome =
-            install::execute(&option.plan, &option.asset, http.as_ref(), &self.dirs, self.opener.as_ref(), progress)
-                .map_err(|e| match e {
-                    Error::Cancelled => Error::Cancelled,
-                    e => cannot(e.to_string()),
-                })?;
+        let (known, state) = (id.to_string(), self.state());
+        let mut outcome = install::execute_for(
+            Some(install::ForApp { id: &known, here: state.installed(&known) }),
+            self.host.as_ref(),
+            &option.plan,
+            &option.asset,
+            http.as_ref(),
+            &self.dirs,
+            self.opener.as_ref(),
+            &[],
+            progress,
+        )
+        .map_err(|e| match e {
+            Error::Cancelled => Error::Cancelled,
+            e => cannot(e.to_string()),
+        })?;
         // An AppImage on a system that cannot start one as it is: unpacked, which needs
         // nothing more and no password.
         if let Some(file) = outcome.file.clone().filter(|_| outcome.store_managed) {
@@ -1556,8 +1594,16 @@ impl App {
             return None;
         }
         // Moved where that can be done; copied across to another disk where not.
+        // (Copied beside it first: a disk that fills up part way must not leave the
+        // person with half a file where theirs was.)
         if std::fs::rename(new, &kept).is_err() {
-            std::fs::copy(new, &kept).ok()?;
+            let mut beside = kept.file_name()?.to_os_string();
+            beside.push(".crumpet-new"); // (not shown)
+            let beside = kept.with_file_name(beside);
+            if std::fs::copy(new, &beside).and_then(|_| std::fs::rename(&beside, &kept)).is_err() {
+                let _ = std::fs::remove_file(&beside);
+                return None;
+            }
             let _ = std::fs::remove_file(new);
         }
         Some(kept)

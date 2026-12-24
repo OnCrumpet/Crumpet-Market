@@ -597,7 +597,18 @@ impl App {
     /// Take away the files that were left behind when two entries in the library
     /// turned out to be one app (see `install::clear_left_behind`).
     pub(crate) fn clear_left_behind(&self, ui: &AppWindow) {
-        let state = self.state();
+        let mut state = self.state();
+        // Crumpet Market's own file from before its last update goes once the new one has
+        // started, and that is the one running now. Until then it is the way back. (Where
+        // which file is running is not known, there is no telling, and it goes.)
+        for own in state.library.iter_mut().filter(|app| is_own(self.store_app.as_ref(), &app.id)) {
+            let running = self.self_program.as_ref().is_none_or(|program| {
+                own.path.as_deref().is_some_and(|path| std::path::Path::new(path) == program.as_path())
+            });
+            if !running {
+                own.left_behind.clear();
+            }
+        }
         if state.library.iter().all(|app| app.left_behind.is_empty()) {
             return;
         }
