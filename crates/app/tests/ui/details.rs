@@ -1428,6 +1428,9 @@ fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start("linux-x64-debian+windows", shell);
         let id = "launcher:battle-net/copper-tides";
+        s.app.search(&s.ui, "launcher");
+        let card = s.store().get_results().iter().find(|card| card.id == id).expect("found by its launcher's name");
+        assert_eq!((card.matched.as_str(), card.matched_what.as_str()), ("Source", "Marlin Launcher"), "{shell:?}");
         s.app.open(&s.ui, id);
         assert_eq!(s.store().get_app().name, "Copper Tides");
         assert!(s.store().get_handoff_only(), "{shell:?}: nothing to choose between");

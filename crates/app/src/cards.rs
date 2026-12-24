@@ -229,6 +229,10 @@ pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary)
         Matched::Tag(kind) => (l("Tag"), l(*kind)),
         Matched::Description(word) => (l("Description"), word.clone().into()),
         Matched::Family(service) => (l("App family"), service.clone().into()),
+        // (Found by the launcher's name: "battle.net".)
+        Matched::Source if app.id.source == SourceKind::Launchers => {
+            (l("Source"), app.origin.clone().unwrap_or_default().into())
+        }
         Matched::Source => (l("Source"), l(format!("{}’s own search", app.id.source.label()))),
     }
 }
