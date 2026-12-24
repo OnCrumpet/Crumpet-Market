@@ -20,6 +20,7 @@ component FamilyRow inherits Rectangle {
     border-color: fs.has-focus ? Theme.focus : Theme.stroke;
     accessible-role: button;
     accessible-label: choice.name + (choice.official ? "" : @tr(", unofficial"));
+    accessible-action-default => { root.clicked(); }
     fs := FocusScope {
         focus-on-click: false;
         key-pressed(event) => {
@@ -1085,9 +1086,12 @@ export component SettingsCards inherits Rectangle {
                         secret: true;
                         edited => { root.token-saved = false; }
                         accepted => {
-                            Store.save-token(self.text);
-                            self.text = "";
-                            root.token-saved = true;
+                            // Nothing written is no word to forget what is kept.
+                            if (self.text != "") {
+                                Store.save-token(self.text);
+                                self.text = "";
+                                root.token-saved = true;
+                            }
                         }
                     }
                     Button {
@@ -1132,7 +1136,13 @@ export component SettingsCards inherits Rectangle {
                             placeholder: place.kept ? @tr("Paste a new key to replace it") : @tr("Paste a key");
                             label: place.name;
                             secret: true;
-                            accepted => { Store.save-game-key(i, self.text); self.text = ""; }
+                            // Nothing written is no word to forget the one that is kept.
+                            accepted => {
+                                if (self.text != "") {
+                                    Store.save-game-key(i, self.text);
+                                    self.text = "";
+                                }
+                            }
                         }
                         Button {
                             text: @tr("Save");
@@ -1602,8 +1612,10 @@ export component SettingsCards inherits Rectangle {
                         placeholder: @tr("Or type a folder's full path and press Enter");
                         label: @tr("Downloads folder path");
                         accepted => {
-                            Store.set-downloads(self.text);
-                            self.text = "";
+                            if (self.text != "") {
+                                Store.set-downloads(self.text);
+                                self.text = "";
+                            }
                         }
                     }
                 }
@@ -1720,8 +1732,10 @@ export component SettingsCards inherits Rectangle {
                     placeholder: @tr("A synced folder's full path, then Enter");
                     label: @tr("Folder kept in sync between your devices");
                     accepted => {
-                        Store.set-sync-folder(self.text);
-                        self.text = "";
+                        if (self.text != "") {
+                            Store.set-sync-folder(self.text);
+                            self.text = "";
+                        }
                     }
                 }
             }

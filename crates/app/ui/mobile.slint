@@ -66,7 +66,19 @@ export component MobileShell inherits Rectangle {
     // Opening or leaving an app page hides whatever had the focus; take it back so
     // Escape, Back and the shortcuts keep working.
     property <bool> on-app-page: Store.details-open;
-    changed on-app-page => { keys.focus(); }
+    changed on-app-page => {
+        if (!root.covered) {
+            keys.focus();
+        }
+    }
+    // So does a question or a dialog over the page, which has the keyboard while it is
+    // up: without this, Back would close the app on a phone.
+    property <bool> covered: Store.gate != 0 || Store.picker-open || Store.browser-picker-open || Store.system-log-open;
+    changed covered => {
+        if (!root.covered) {
+            keys.focus();
+        }
+    }
 
     // Android's Back button and Escape leave the details page.
     keys := FocusScope {

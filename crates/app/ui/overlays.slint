@@ -93,6 +93,64 @@ export component TvQuestion inherits Rectangle {
     }
 }
 
+// What a dialog lies in: it has the keyboard while the dialog is up. Tab and the arrows
+// (a controller's, a remote's) go round the dialog's own controls and never to the page
+// behind it; Escape and Back leave it.
+component DialogKeys inherits FocusScope {
+    callback leave;
+    // Anything else that is typed.
+    callback typed(string);
+    property <bool> going-back;
+    // Asked a question over it, and answered: the keyboard comes back here.
+    property <bool> asked: Store.gate != 0;
+    property <bool> under;
+    changed asked => {
+        if (!root.asked && root.under) {
+            root.focus();
+        }
+    }
+    init => {
+        root.under = !root.asked;
+        root.focus();
+    }
+    key-pressed(event) => {
+        if (event.text == Key.Escape || event.text == Key.Back) {
+            root.leave();
+        } else if (event.text == Key.Backtab || event.text == Key.UpArrow || event.text == Key.LeftArrow) {
+            // Before the first control comes the last.
+            if (root.has-focus) {
+                root.going-back = true;
+                end.focus();
+                root.going-back = false;
+            } else if (event.text == Key.Backtab) {
+                return reject;
+            }
+            Store.step-focus(false);
+        } else if (event.text == Key.Tab) {
+            return reject;
+        } else if (event.text == Key.DownArrow || event.text == Key.RightArrow) {
+            Store.step-focus(true);
+        } else {
+            root.typed(event.text);
+        }
+        accept
+    }
+    @children
+    // After the last control: round to the start.
+    end := FocusScope {
+        x: 0;
+        y: 0;
+        width: 0px;
+        height: 0px;
+        focus-on-click: false;
+        focus-gained => {
+            if (!root.going-back) {
+                root.focus();
+            }
+        }
+    }
+}
+
 // The question that stands in front of something guarded: "are you 18 or over?" or
 // the PIN. It covers the whole window; nothing behind it can be reached.
 export component GateOverlay inherits Rectangle {
@@ -118,24 +176,6 @@ export component GateOverlay inherits Rectangle {
     }
     background: #000000b0;
     TouchArea { }
-    keys := FocusScope {
-        // A yes-or-no question puts the keyboard on its answers instead (below).
-        init => {
-            if (Store.gate != 1) {
-                self.focus();
-            }
-        }
-        key-pressed(event) => {
-            if (event.text == Key.Escape) {
-                Store.gate-cancel();
-            } else if (Store.gate >= 2 && (event.text == "0" || event.text == "1" || event.text == "2" || event.text == "3" || event.text == "4" || event.text == "5" || event.text == "6" || event.text == "7" || event.text == "8" || event.text == "9")) {
-                root.digit(event.text);
-            } else if (Store.gate >= 2 && event.text == Key.Backspace) {
-                root.rub();
-            }
-            accept
-        }
-    }
     Rectangle {
         width: min(parent.width - 32px, 420px);
         height: box.preferred-height;
@@ -188,7 +228,7 @@ export component GateOverlay inherits Rectangle {
                     no.focus();
                 }
                 key-pressed(event) => {
-                    if (event.text == Key.Escape) {
+                    if (event.text == Key.Escape || event.text == Key.Back) {
                         Store.gate-cancel();
                     } else if (event.text == Key.Return && root.link-at >= 0) {
                         Store.open-url(Store.gate-links[root.link-at].url);
@@ -234,32 +274,44 @@ export component GateOverlay inherits Rectangle {
                     }
                 }
             }
-            if Store.gate >= 2 : VerticalLayout {
-                spacing: 14px;
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 14px;
-                    for filled in [root.count > 0, root.count > 1, root.count > 2, root.count > 3] : Rectangle {
-                        width: 16px;
-                        height: 16px;
-                        border-radius: Theme.corner-small;
-                        background: filled ? Theme.accent : transparent;
-                        border-width: 2px;
-                        border-color: filled ? Theme.accent : Theme.stroke;
+            // The digits are typed, or gone round with a controller. A PIN asked straight
+            // after another question takes the keyboard over from it.
+            if Store.gate >= 2 : DialogKeys {
+                leave => { Store.gate-cancel(); }
+                typed(key) => {
+                    if (key == Key.Backspace) {
+                        root.rub();
+                    } else if (key == "0" || key == "1" || key == "2" || key == "3" || key == "4" || key == "5" || key == "6" || key == "7" || key == "8" || key == "9") {
+                        root.digit(key);
                     }
                 }
-                if Store.gate-error != "" : Text { text: Store.gate-error; color: Theme.bad; font-size: Theme.text-body; horizontal-alignment: center; }
-                for row in [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]] : HorizontalLayout {
-                    alignment: center;
-                    spacing: 10px;
-                    for d in row : Button { text: d; primary: false; min-width: 64px; accessible-label: @tr("Digit {}", d); clicked => { root.digit(d); } }
-                }
-                HorizontalLayout {
-                    alignment: center;
-                    spacing: 10px;
-                    Button { text: @tr("Clear"); primary: false; min-width: 64px; clicked => { root.rub(); } }
-                    Button { text: "0"; primary: false; min-width: 64px; accessible-label: @tr("Digit 0"); clicked => { root.digit("0"); } }
-                    Button { text: @tr("Cancel"); primary: false; min-width: 64px; accessible-label: @tr("Cancel the PIN"); clicked => { Store.gate-cancel(); } }
+                VerticalLayout {
+                    spacing: 14px;
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 14px;
+                        for filled in [root.count > 0, root.count > 1, root.count > 2, root.count > 3] : Rectangle {
+                            width: 16px;
+                            height: 16px;
+                            border-radius: Theme.corner-small;
+                            background: filled ? Theme.accent : transparent;
+                            border-width: 2px;
+                            border-color: filled ? Theme.accent : Theme.stroke;
+                        }
+                    }
+                    if Store.gate-error != "" : Text { text: Store.gate-error; color: Theme.bad; font-size: Theme.text-body; horizontal-alignment: center; }
+                    for row in [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]] : HorizontalLayout {
+                        alignment: center;
+                        spacing: 10px;
+                        for d in row : Button { text: d; primary: false; min-width: 64px; accessible-label: @tr("Digit {}", d); clicked => { root.digit(d); } }
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        spacing: 10px;
+                        Button { text: @tr("Clear"); primary: false; min-width: 64px; clicked => { root.rub(); } }
+                        Button { text: "0"; primary: false; min-width: 64px; accessible-label: @tr("Digit 0"); clicked => { root.digit("0"); } }
+                        Button { text: @tr("Cancel"); primary: false; min-width: 64px; accessible-label: @tr("Cancel the PIN"); clicked => { Store.gate-cancel(); } }
+                    }
                 }
             }
         }
@@ -536,61 +588,55 @@ export component PictureOverlay inherits Rectangle {
 export component BrowserPicker inherits Rectangle {
     background: #00000080;
     TouchArea { clicked => { Store.browser-picker-open = false; } }
-    FocusScope {
-        init => { self.focus(); }
-        key-pressed(event) => {
-            if (event.text == Key.Escape) {
-                Store.browser-picker-open = false;
-            }
-            accept
-        }
-    }
-    Rectangle {
-        width: min(420px, parent.width - 32px);
-        height: list.preferred-height;
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-        border-radius: Theme.corner-large;
-        background: Theme.surface;
-        border-width: 1px;
-        border-color: Theme.stroke;
-        TouchArea { }
-        list := VerticalLayout {
-            padding: 18px;
-            spacing: 4px;
-            Text { text: @tr("Web apps open in"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
-            Text {
-                text: @tr("One not installed is installed for you, and your web apps open in it once it is in.");
-                color: Theme.text-dim;
-                font-size: Theme.text-small;
-                wrap: word-wrap;
-            }
-            Rectangle { height: 6px; }
-            for browser in Store.browsers : Rectangle {
-                height: 44px;
-                border-radius: Theme.corner;
-                background: browser.on ? Theme.accent.with-alpha(0.12) : row-press.has-hover ? Theme.surface-2 : transparent;
-                accessible-role: button;
-                accessible-label: browser.name + (browser.note != "" ? ", " + browser.note : "");
-                accessible-item-selected: browser.on;
-                accessible-action-default => { Store.pick-browser(browser.key); }
-                row-press := TouchArea {
-                    mouse-cursor: pointer;
-                    clicked => { Store.pick-browser(browser.key); }
+    DialogKeys {
+        leave => { Store.browser-picker-open = false; }
+        Rectangle {
+            width: min(420px, parent.width - 32px);
+            height: list.preferred-height;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: Theme.corner-large;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.stroke;
+            TouchArea { }
+            list := VerticalLayout {
+                padding: 18px;
+                spacing: 4px;
+                Text { text: @tr("Web apps open in"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
+                Text {
+                    text: @tr("One not installed is installed for you, and your web apps open in it once it is in.");
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
                 }
+                Rectangle { height: 6px; }
+                for browser in Store.browsers : Rectangle {
+                    height: 44px;
+                    border-radius: Theme.corner;
+                    background: browser.on ? Theme.accent.with-alpha(0.12) : row-press.has-hover ? Theme.surface-2 : transparent;
+                    accessible-role: button;
+                    accessible-label: browser.name + (browser.note != "" ? ", " + browser.note : "");
+                    accessible-item-selected: browser.on;
+                    accessible-action-default => { Store.pick-browser(browser.key); }
+                    row-press := Press {
+                        ring-radius: Theme.corner;
+                        clicked => { Store.pick-browser(browser.key); }
+                    }
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 10px;
+                        Text { text: browser.on ? "✓" : ""; width: 14px; color: Theme.accent; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
+                        Text { horizontal-stretch: 1; text: browser.name; color: Theme.text; font-size: Theme.text-body; font-weight: browser.on ? 700 : 400; vertical-alignment: center; }
+                        Text { text: browser.note; color: browser.installed ? Theme.text-dim : Theme.warn; font-size: Theme.text-small; vertical-alignment: center; }
+                    }
+                }
+                Rectangle { height: 6px; }
                 HorizontalLayout {
-                    padding-left: 12px;
-                    padding-right: 12px;
-                    spacing: 10px;
-                    Text { text: browser.on ? "✓" : ""; width: 14px; color: Theme.accent; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
-                    Text { horizontal-stretch: 1; text: browser.name; color: Theme.text; font-size: Theme.text-body; font-weight: browser.on ? 700 : 400; vertical-alignment: center; }
-                    Text { text: browser.note; color: browser.installed ? Theme.text-dim : Theme.warn; font-size: Theme.text-small; vertical-alignment: center; }
+                    alignment: end;
+                    Button { text: @tr("Close"); clicked => { Store.browser-picker-open = false; } }
                 }
-            }
-            Rectangle { height: 6px; }
-            HorizontalLayout {
-                alignment: end;
-                Button { text: @tr("Close"); clicked => { Store.browser-picker-open = false; } }
             }
         }
     }
@@ -602,98 +648,92 @@ export component BrowserPicker inherits Rectangle {
 export component MatchPicker inherits Rectangle {
     background: #00000080;
     TouchArea { clicked => { Store.picker-open = false; } }
-    FocusScope {
-        init => { self.focus(); }
-        key-pressed(event) => {
-            if (event.text == Key.Escape) {
-                Store.picker-open = false;
-            }
-            accept
-        }
-    }
-    Rectangle {
-        width: min(460px, parent.width - 32px);
-        height: list.preferred-height;
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-        border-radius: Theme.corner-large;
-        background: Theme.surface;
-        border-width: 1px;
-        border-color: Theme.stroke;
-        accessible-role: AccessibleRole.groupbox;
-        accessible-label: @tr("Which of these is it?");
-        TouchArea { }
-        list := VerticalLayout {
-            padding: 18px;
-            spacing: 4px;
-            Text { text: @tr("Which of these is it?"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
-            Text {
-                text: @tr("Other places know more than one thing by this name. What the page says of it goes by your choice.");
-                color: Theme.text-dim;
-                font-size: Theme.text-small;
-                wrap: word-wrap;
-            }
-            Rectangle { height: 6px; }
-            for choice[i] in Store.match-choices : Rectangle {
-                height: max(48px, choice-words.preferred-height + 12px);
-                border-radius: Theme.corner;
-                background: choice.shown ? Theme.accent.with-alpha(0.12) : choice-press.has-hover ? Theme.surface-2 : transparent;
-                accessible-role: button;
-                accessible-label: choice.name + (choice.line != "" ? ", " + choice.line : "") + (choice.shown ? ", " + @tr("shown now") : "");
-                accessible-item-selected: choice.shown;
-                accessible-action-default => { Store.choose-match(i); }
-                choice-press := Press {
-                    ring-radius: Theme.corner;
-                    clicked => { Store.choose-match(i); }
+    DialogKeys {
+        leave => { Store.picker-open = false; }
+        Rectangle {
+            width: min(460px, parent.width - 32px);
+            height: list.preferred-height;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: Theme.corner-large;
+            background: Theme.surface;
+            border-width: 1px;
+            border-color: Theme.stroke;
+            accessible-role: AccessibleRole.groupbox;
+            accessible-label: @tr("Which of these is it?");
+            TouchArea { }
+            list := VerticalLayout {
+                padding: 18px;
+                spacing: 4px;
+                Text { text: @tr("Which of these is it?"); color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
+                Text {
+                    text: @tr("Other places know more than one thing by this name. What the page says of it goes by your choice.");
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
                 }
-                choice-words := HorizontalLayout {
-                    padding-left: 12px;
-                    padding-right: 12px;
-                    spacing: 10px;
-                    VerticalLayout {
-                        alignment: center;
-                        spacing: 2px;
-                        horizontal-stretch: 1;
-                        Text { text: choice.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
-                        if choice.line != "" || choice.shown : Text { text: choice.line + (choice.shown ? (choice.line != "" ? "  ·  " : "") + @tr("shown now") : ""); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                Rectangle { height: 6px; }
+                for choice[i] in Store.match-choices : Rectangle {
+                    height: max(48px, choice-words.preferred-height + 12px);
+                    border-radius: Theme.corner;
+                    background: choice.shown ? Theme.accent.with-alpha(0.12) : choice-press.has-hover ? Theme.surface-2 : transparent;
+                    accessible-role: button;
+                    accessible-label: choice.name + (choice.line != "" ? ", " + choice.line : "") + (choice.shown ? ", " + @tr("shown now") : "");
+                    accessible-item-selected: choice.shown;
+                    accessible-action-default => { Store.choose-match(i); }
+                    choice-press := Press {
+                        ring-radius: Theme.corner;
+                        clicked => { Store.choose-match(i); }
                     }
-                    // Its page, to look at before saying.
-                    if choice.link != "" : VerticalLayout {
-                        alignment: center;
-                        Rectangle {
-                            width: look-words.preferred-width + 12px;
-                            height: 28px;
-                            border-radius: Theme.corner-small;
-                            background: look-press.has-hover ? Theme.surface-2 : transparent;
-                            accessible-role: button;
-                            accessible-label: @tr("Look at {}", choice.name);
-                            accessible-action-default => { Store.open-url(choice.link); }
-                            look-press := Press {
-                                ring-radius: Theme.corner-small;
-                                clicked => { Store.open-url(choice.link); }
+                    choice-words := HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 2px;
+                            horizontal-stretch: 1;
+                            Text { text: choice.name; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+                            if choice.line != "" || choice.shown : Text { text: choice.line + (choice.shown ? (choice.line != "" ? "  ·  " : "") + @tr("shown now") : ""); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                        }
+                        // Its page, to look at before saying.
+                        if choice.link != "" : VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: look-words.preferred-width + 12px;
+                                height: 28px;
+                                border-radius: Theme.corner-small;
+                                background: look-press.has-hover ? Theme.surface-2 : transparent;
+                                accessible-role: button;
+                                accessible-label: @tr("Look at {}", choice.name);
+                                accessible-action-default => { Store.open-url(choice.link); }
+                                look-press := Press {
+                                    ring-radius: Theme.corner-small;
+                                    clicked => { Store.open-url(choice.link); }
+                                }
+                                look-words := Text { text: @tr("Look") + "  ↗"; color: Theme.accent; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
                             }
-                            look-words := Text { text: @tr("Look") + "  ↗"; color: Theme.accent; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
                         }
                     }
                 }
-            }
-            Rectangle {
-                height: 44px;
-                border-radius: Theme.corner;
-                background: none-press.has-hover ? Theme.surface-2 : transparent;
-                accessible-role: button;
-                accessible-label: @tr("None of these");
-                accessible-action-default => { Store.choose-match(-1); }
-                none-press := Press {
-                    ring-radius: Theme.corner;
-                    clicked => { Store.choose-match(-1); }
+                Rectangle {
+                    height: 44px;
+                    border-radius: Theme.corner;
+                    background: none-press.has-hover ? Theme.surface-2 : transparent;
+                    accessible-role: button;
+                    accessible-label: @tr("None of these");
+                    accessible-action-default => { Store.choose-match(-1); }
+                    none-press := Press {
+                        ring-radius: Theme.corner;
+                        clicked => { Store.choose-match(-1); }
+                    }
+                    Text { x: 12px; text: @tr("None of these"); color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
                 }
-                Text { x: 12px; text: @tr("None of these"); color: Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; accessible-role: none; }
-            }
-            Rectangle { height: 6px; }
-            HorizontalLayout {
-                alignment: end;
-                Button { text: @tr("Close"); clicked => { Store.picker-open = false; } }
+                Rectangle { height: 6px; }
+                HorizontalLayout {
+                    alignment: end;
+                    Button { text: @tr("Close"); clicked => { Store.picker-open = false; } }
+                }
             }
         }
     }
@@ -706,129 +746,123 @@ export component SystemLogPanel inherits Rectangle {
     in property <bool> compact;
     background: #00000080;
     TouchArea { clicked => { Store.system-log-open = false; } }
-    FocusScope {
-        init => { self.focus(); }
-        key-pressed(event) => {
-            if (event.text == Key.Escape) {
-                Store.system-log-open = false;
-            }
-            accept
-        }
-    }
     property <bool> copied;
     // Following the end: true until the person scrolls away from it.
     property <bool> follow: true;
-    Rectangle {
-        width: compact ? parent.width : min(900px, parent.width - 48px);
-        height: compact ? parent.height : min(680px, parent.height - 48px);
-        x: (parent.width - self.width) / 2;
-        y: (parent.height - self.height) / 2;
-        border-radius: compact ? 0 : Theme.corner-large;
-        background: Theme.surface;
-        border-width: compact ? 0 : 1px;
-        border-color: Theme.stroke;
-        TouchArea { }
-        VerticalLayout {
-            padding: compact ? 14px : 18px;
-            spacing: 10px;
-            HorizontalLayout {
+    DialogKeys {
+        leave => { Store.system-log-open = false; }
+        Rectangle {
+            width: compact ? parent.width : min(900px, parent.width - 48px);
+            height: compact ? parent.height : min(680px, parent.height - 48px);
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            border-radius: compact ? 0 : Theme.corner-large;
+            background: Theme.surface;
+            border-width: compact ? 0 : 1px;
+            border-color: Theme.stroke;
+            TouchArea { }
+            VerticalLayout {
+                padding: compact ? 14px : 18px;
                 spacing: 10px;
-                Text {
-                    horizontal-stretch: 1;
-                    text: Store.system-log-title != "" ? Store.system-log-title : @tr("Update log");
-                    color: Theme.text;
-                    font-size: Theme.text-field;
-                    font-weight: 700;
-                    overflow: elide;
-                    vertical-alignment: center;
+                HorizontalLayout {
+                    spacing: 10px;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: Store.system-log-title != "" ? Store.system-log-title : @tr("Update log");
+                        color: Theme.text;
+                        font-size: Theme.text-field;
+                        font-weight: 700;
+                        overflow: elide;
+                        vertical-alignment: center;
+                    }
+                    if Store.system-state == 4 : Text { text: @tr("Still going"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
                 }
-                if Store.system-state == 4 : Text { text: @tr("Still going"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; }
-            }
-            if Store.system-log-error != "" : Rectangle {
-                border-radius: Theme.corner;
-                background: Theme.bad.with-alpha(0.12);
-                height: error.preferred-height + 20px;
-                accessible-role: text;
-                accessible-label: Store.system-log-error;
-                error := Text { x: 12px; y: 10px; width: parent.width - 24px; text: Store.system-log-error; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
-            }
-            // The way out of what stopped it, where the person is reading why (a broken
-            // source's "Switch it off" was asked for in the words and nowhere to press).
-            if Store.system-log-error != "" && Store.system-repair && Store.system-state != 1 && Store.system-state != 4 : HorizontalLayout {
-                alignment: start;
-                Button { primary: true; text: Store.system-repair-label; clicked => { Store.system-repair-now(); } }
-            }
-            lines := Flickable {
-                vertical-stretch: 1;
-                content-height: max(self.height, shown.preferred-height + 24px);
-                // Kept at the end while following; the person scrolling away stops it.
-                changed content-height => {
-                    if (root.follow) {
-                        self.content-y = min(0px, self.height - self.content-height);
+                if Store.system-log-error != "" : Rectangle {
+                    border-radius: Theme.corner;
+                    background: Theme.bad.with-alpha(0.12);
+                    height: error.preferred-height + 20px;
+                    accessible-role: text;
+                    accessible-label: Store.system-log-error;
+                    error := Text { x: 12px; y: 10px; width: parent.width - 24px; text: Store.system-log-error; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                }
+                // The way out of what stopped it, where the person is reading why (a broken
+                // source's "Switch it off" was asked for in the words and nowhere to press).
+                if Store.system-log-error != "" && Store.system-repair && Store.system-state != 1 && Store.system-state != 4 : HorizontalLayout {
+                    alignment: start;
+                    Button { primary: true; text: Store.system-repair-label; clicked => { Store.system-repair-now(); } }
+                }
+                lines := Flickable {
+                    vertical-stretch: 1;
+                    content-height: max(self.height, shown.preferred-height + 24px);
+                    // Kept at the end while following; the person scrolling away stops it.
+                    changed content-height => {
+                        if (root.follow) {
+                            self.content-y = min(0px, self.height - self.content-height);
+                        }
+                    }
+                    flicked => { root.follow = self.content-y <= self.height - self.content-height + 4px; }
+                    Rectangle { background: Theme.bg; border-radius: Theme.corner; }
+                    shown := TextInput {
+                        x: 12px;
+                        y: 12px;
+                        width: lines.width - 24px;
+                        text: Store.system-log;
+                        read-only: true;
+                        single-line: false;
+                        wrap: char-wrap;
+                        color: Theme.text;
+                        font-family: Theme.mono;
+                        font-size: Theme.text-small;
+                        accessible-label: @tr("Update log");
                     }
                 }
-                flicked => { root.follow = self.content-y <= self.height - self.content-height + 4px; }
-                Rectangle { background: Theme.bg; border-radius: Theme.corner; }
-                shown := TextInput {
-                    x: 12px;
-                    y: 12px;
-                    width: lines.width - 24px;
-                    text: Store.system-log;
-                    read-only: true;
-                    single-line: false;
-                    wrap: char-wrap;
-                    color: Theme.text;
-                    font-family: Theme.mono;
-                    font-size: Theme.text-small;
-                    accessible-label: @tr("Update log");
+                // How it ends, where the person is reading: what is left to do.
+                if Store.system-restart && Store.system-state != 1 && Store.system-state != 4 : HorizontalLayout {
+                    spacing: 10px;
+                    Text {
+                        horizontal-stretch: 1;
+                        text: Store.restart-going-back ? @tr("Restart to go back") : @tr("Restart to finish updating");
+                        color: Theme.warn;
+                        font-size: Theme.text-body;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                    }
+                    Button { primary: false; text: @tr("Restart now"); clicked => { Store.system-restart-now(); } }
                 }
-            }
-            // How it ends, where the person is reading: what is left to do.
-            if Store.system-restart && Store.system-state != 1 && Store.system-state != 4 : HorizontalLayout {
-                spacing: 10px;
-                Text {
-                    horizontal-stretch: 1;
-                    text: Store.restart-going-back ? @tr("Restart to go back") : @tr("Restart to finish updating");
-                    color: Theme.warn;
-                    font-size: Theme.text-body;
-                    vertical-alignment: center;
+                if Store.system-log-file != "" : Text {
+                    text: @tr("All of it is kept in {}", Store.system-log-file);
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
                     wrap: word-wrap;
                 }
-                Button { primary: false; text: @tr("Restart now"); clicked => { Store.system-restart-now(); } }
-            }
-            if Store.system-log-file != "" : Text {
-                text: @tr("All of it is kept in {}", Store.system-log-file);
-                color: Theme.text-dim;
-                font-size: Theme.text-small;
-                wrap: word-wrap;
-            }
-            HorizontalLayout {
-                spacing: 8px;
-                alignment: start;
-                Button {
-                    text: root.copied ? @tr("Copied") : @tr("Copy log");
-                    primary: false;
-                    clicked => {
-                        shown.select-all();
-                        shown.copy();
-                        shown.clear-selection();
-                        root.copied = true;
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    Button {
+                        text: root.copied ? @tr("Copied") : @tr("Copy log");
+                        primary: false;
+                        clicked => {
+                            shown.select-all();
+                            shown.copy();
+                            shown.clear-selection();
+                            root.copied = true;
+                        }
                     }
+                    if Store.system-log-file != "" : Button {
+                        text: @tr("Open log file");
+                        primary: false;
+                        accessible-label: @tr("Open the file with everything the updater said");
+                        clicked => { Store.open-system-log(); }
+                    }
+                    if !compact : Button {
+                        text: @tr("Earlier logs");
+                        primary: false;
+                        accessible-label: @tr("Open the folder of update logs");
+                        clicked => { Store.open-system-logs(); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Button { text: @tr("Close"); primary: true; clicked => { Store.system-log-open = false; } }
                 }
-                if Store.system-log-file != "" : Button {
-                    text: @tr("Open log file");
-                    primary: false;
-                    accessible-label: @tr("Open the file with everything the updater said");
-                    clicked => { Store.open-system-log(); }
-                }
-                if !compact : Button {
-                    text: @tr("Earlier logs");
-                    primary: false;
-                    accessible-label: @tr("Open the folder of update logs");
-                    clicked => { Store.open-system-logs(); }
-                }
-                Rectangle { horizontal-stretch: 1; }
-                Button { text: @tr("Close"); primary: true; clicked => { Store.system-log-open = false; } }
             }
         }
     }
