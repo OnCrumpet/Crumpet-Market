@@ -61,6 +61,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Amazon => 14,
         // (Nor Google Play and a computer's launchers.)
         SourceKind::Launchers => 19,
+        // (The Microsoft Store's: it is the same shop's.)
+        SourceKind::XboxCloud => 17,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
     }

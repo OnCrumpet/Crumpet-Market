@@ -199,6 +199,7 @@ impl App {
                                         | SourceKind::Epic
                                         | SourceKind::Amazon
                                         | SourceKind::Launchers
+                                        | SourceKind::XboxCloud
                                 )
                             })
                     })

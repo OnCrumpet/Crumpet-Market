@@ -10,6 +10,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -85,7 +86,7 @@ fn row_title(title: &str) -> SharedString {
 fn removal(store_managed: bool, id: &str) -> &'static str {
     if store_managed {
         "This deletes the app's file from your Applications folder."
-    } else if id.starts_with("web:") {
+    } else if in_a_browser(id, "").is_some() {
         "This removes it from your apps."
     } else {
         "This only forgets the app here. To uninstall it, use your system's software manager."

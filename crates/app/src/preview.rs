@@ -120,7 +120,14 @@ impl App {
         let source = parsed.as_ref().map(|id| id.source);
         let game = matches!(
             source,
-            Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon | SourceKind::Launchers)
+            Some(
+                SourceKind::Steam
+                    | SourceKind::Gog
+                    | SourceKind::Epic
+                    | SourceKind::Amazon
+                    | SourceKind::Launchers
+                    | SourceKind::XboxCloud
+            )
         );
         let mine = self.state.lock().unwrap().installed(&id).cloned();
 

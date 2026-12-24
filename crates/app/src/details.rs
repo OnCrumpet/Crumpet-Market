@@ -830,10 +830,11 @@ impl App {
                 | SourceKind::Zypper
                 | SourceKind::Apk
                 | SourceKind::Web
+                | SourceKind::XboxCloud
                 | SourceKind::Snap
                 | SourceKind::Winget
         ));
-        store.set_is_website(details.summary.id.source == SourceKind::Web);
+        store.set_is_website(matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud));
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
         // By its name too, now that it is known: opened by its id alone (from a link,
         // or a list whose card shows another source of it), the page had no name to
@@ -1212,7 +1213,7 @@ impl App {
         store.set_runs_brief(l(brief));
         let said = runs.map(|(_, _, rest)| rest).unwrap_or(said);
         let mut warnings: Vec<String> = Some(said).filter(|said| !said.is_empty()).into_iter().collect();
-        if details.summary.id.source == SourceKind::Web
+        if matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud)
             && self.opens_sites_in_browser()
             && install::find_tv_browser(&self.dirs).is_none()
         {
@@ -1264,7 +1265,12 @@ impl App {
         // the day is shown, and nothing is said of how long ago it was "updated".
         let a_shop = matches!(
             details.summary.id.source,
-            SourceKind::Gog | SourceKind::Steam | SourceKind::Epic | SourceKind::Amazon | SourceKind::Launchers
+            SourceKind::Gog
+                | SourceKind::Steam
+                | SourceKind::Epic
+                | SourceKind::Amazon
+                | SourceKind::Launchers
+                | SourceKind::XboxCloud
         );
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
         // Elsewhere the date is the newest version's, not when the app came out: said

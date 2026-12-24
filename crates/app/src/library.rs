@@ -7,6 +7,7 @@ use crate::state::{InstalledApp, State};
 use crate::text::{l, plain, plural};
 use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch::Error;
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -176,11 +177,11 @@ impl App {
         if self.opens_sites_in_browser() || install::find_app_browser(&self.dirs).is_none() {
             return;
         }
-        for app in self.state().shared.library.iter().filter(|app| app.id.starts_with("web:")) {
+        for app in &self.state().shared.library {
+            let Some(url) = in_a_browser(&app.id, &app.name) else { continue };
             let entry = install::menu_entry_path(&self.dirs, &app.id);
             let plain = std::fs::read_to_string(&entry).is_ok_and(|text| !text.contains("--app="));
-            if let (true, Some(host)) = (plain, app.id.strip_prefix("web:")) {
-                let url = crumpet_fetch::source::web::address(host);
+            if plain {
                 let _ = install::write_web_shortcut(&self.dirs, &app.id, &app.name, &url);
             }
         }
@@ -256,7 +257,7 @@ impl App {
         let state = self.state.lock().unwrap();
         // A web app is opened by starting Crumpet Browser on its address on a TV, and in
         // the person's own browser anywhere else.
-        if id.starts_with("web:") {
+        if in_a_browser(id, "").is_some() {
             state.installed(id)?;
             if !self.opens_sites_in_browser() {
                 return Some(PathBuf::from("browser"));
@@ -392,19 +393,19 @@ impl App {
             }
             return;
         }
-        let started = if let Some(host) = id.strip_prefix("web:").filter(|_| !self.opens_sites_in_browser()) {
+        let address = in_a_browser(&id, &store.get_app().name);
+        let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
             // A window of its own where a browser here can give it one; else a page
             // in the usual browser.
-            let url = crumpet_fetch::source::web::address(host);
             match install::find_app_browser(&self.dirs) {
                 Some(browser) => (self.runner)(&browser.program, &browser.args(&url)),
                 None => (self.browser)(&url),
             }
-        } else if let Some(host) = id.strip_prefix("web:") {
+        } else if let Some(url) = address {
             match install::find_tv_browser(&self.dirs) {
                 Some(browser) => (self.runner)(
                     &browser.program,
-                    &browser.args(&[format!("--url={}", crumpet_fetch::source::web::address(host))]),
+                    &browser.args(&[format!("--url={url}")]), // (not shown)
                 ),
                 None => Err(crumpet_fetch::told::Told::new("Install Crumpet Browser to open this.")
                     .detail("Crumpet Browser is no longer on this device.")
@@ -1136,7 +1137,12 @@ impl App {
         let is_game = |id: &AppId| {
             matches!(
                 id.source,
-                SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Amazon | SourceKind::Launchers
+                SourceKind::Steam
+                    | SourceKind::Gog
+                    | SourceKind::Epic
+                    | SourceKind::Amazon
+                    | SourceKind::Launchers
+                    | SourceKind::XboxCloud
             )
         };
         let mut found: Vec<(u64, AppCard)> = Vec::new();
