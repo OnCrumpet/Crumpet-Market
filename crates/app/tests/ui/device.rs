@@ -901,8 +901,7 @@ fn crumpet_os_is_updated_whole_and_crumpet_market_with_it() {
         assert_eq!(*host.streamed.lock().unwrap(), ["crumpet-os-update install"], "{shell:?}");
         assert_eq!(s.store().get_system_headline(), "Restart to finish updating", "{shell:?}");
         assert!(s.has("Restart now"), "{shell:?}");
-        s.store().set_page(3);
-        s.store().set_settings_section(7);
+        to_updates_settings(&s);
         assert!(!s.has("Check for a newer Crumpet Market"), "{shell:?}");
         if shell != Shell::Tv {
             assert!(s.has("Crumpet Market is part of this system and is updated with it."), "{shell:?}");
@@ -940,4 +939,201 @@ fn a_crumpet_os_that_did_not_start_is_said_and_the_next_one_still_comes() {
     let s = start_on("crumpet-os-tv", Shell::Tv, seed, Some(host.clone()));
     s.app.check_system(&s.ui, false);
     assert_eq!(*host.streamed.lock().unwrap(), ["crumpet-os-update install"]);
+}
+
+/// Settings › Updates, on whichever layout this is.
+fn to_updates_settings(s: &Session) {
+    // (What has scrolled out of view is not there to be found.)
+    let wide = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
+    s.ui.window().set_size(slint::LogicalSize::new(wide, 2400.0));
+    s.store().set_page(3);
+    s.store().set_settings_section(7);
+}
+
+/// The TV's settings, from the first tab, as the remote gets there.
+fn open_tv_settings(s: &Session) {
+    (0..3).for_each(|_| s.press(Key::UpArrow));
+    (0..3).for_each(|_| s.press(Key::RightArrow));
+    s.press(Key::Return);
+    assert_eq!(s.store().get_page(), 3);
+}
+
+/// Crumpet OS as its command tells of it, with every change of it going well.
+fn changed_os(preset: &str, more: &str) -> Arc<crumpet_fetch_install::os::FakeHost> {
+    let status = format!(r#"{{"running":"2.1","tested":"2",{more}}}"#);
+    let mut host = crumpet_fetch_install::os::demo_host(&Platform::preset(preset).unwrap())
+        .command("crumpet-os-update status", 0, &status)
+        .command("crumpet-os-update check", 0, &status);
+    host.after_update.clear();
+    Arc::new(host)
+}
+
+const CRUMPET_OS: [(&str, Shell); 3] =
+    [("crumpet-os-desk", Shell::Desktop), ("crumpet-os-phone", Shell::Mobile), ("crumpet-os-tv", Shell::Tv)];
+
+/// On Crumpet OS, Arch's packages are found, chosen several at once and added, and one
+/// is taken away again, on every layout: asked first each time, and never the running
+/// system's own doing, so a restart is offered.
+#[test]
+fn packages_are_added_to_crumpet_os_and_removed_from_settings() {
+    let seed = Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#);
+    for (preset, shell) in CRUMPET_OS {
+        let host = changed_os(preset, r#""packages":["fernshell"]"#);
+        let s = start_on(preset, shell, seed, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        let ran = || host.streamed.lock().unwrap().clone();
+        let tv = shell == Shell::Tv;
+        if tv {
+            open_tv_settings(&s);
+            s.tv_down_to("Search Arch Linux's packages");
+            s.press(Key::Return);
+            assert_eq!(s.store().get_osk_target(), 5, "OK brings up the keyboard");
+            s.store().invoke_system_search("tidewatch".into());
+            s.press(Key::Escape);
+        } else {
+            to_updates_settings(&s);
+            assert!(s.has("This is the tested system, version 2. You added 1 package to it."), "{shell:?}");
+            s.app.search_system_packages(&s.ui, "tidewatch");
+        }
+        let found: Vec<String> = s.store().get_system_found().iter().map(|row| row.name.to_string()).collect();
+        assert_eq!(found, ["tidewatch", "tidewatch-plugins"], "{shell:?}");
+        if tv {
+            for name in ["tidewatch  3.4.1-1", "tidewatch-plugins  3.4.1-1", "Add 2 packages"] {
+                s.tv_down_to(name);
+                s.press(Key::Return);
+            }
+        } else {
+            s.click("Choose the package tidewatch");
+            // (Another search keeps what was chosen.)
+            s.app.search_system_packages(&s.ui, "plugins");
+            s.click("Choose the package tidewatch-plugins");
+            s.click("Add 2 packages");
+        }
+        assert!(ran().is_empty(), "{shell:?}: asked first");
+        assert_eq!(s.store().get_gate_title(), "Add 2 packages to the system?", "{shell:?}");
+        let text = s.store().get_gate_text().to_string();
+        assert!(text.contains("tidewatch, tidewatch-plugins") && text.contains("goes back by itself"), "{text}");
+        s.store().invoke_gate_answer(true);
+        assert_eq!(ran(), ["crumpet-os-update add tidewatch tidewatch-plugins"], "{shell:?}");
+        assert_eq!(s.store().get_gate_title(), "Restart to change the system", "{shell:?}");
+        s.store().invoke_gate_answer(false);
+        assert_eq!((s.store().get_system_chosen(), s.store().get_system_found().row_count()), (0, 0), "{shell:?}");
+        // And one is taken away.
+        match tv {
+            true => {
+                s.tv_up_to("Remove fernshell from the system");
+                s.press(Key::Return);
+            }
+            false => s.click("Remove fernshell from the system"),
+        }
+        assert_eq!(s.store().get_gate_title(), "Remove this from the system?", "{shell:?}");
+        s.store().invoke_gate_answer(true);
+        assert_eq!(ran()[1], "crumpet-os-update remove fernshell", "{shell:?}");
+    }
+}
+
+/// Arch's newest and the way back to the tested system, on every layout; nothing of it
+/// while another version waits for a restart, and none of it on another system.
+#[test]
+fn crumpet_os_moves_to_the_newest_and_back_to_what_was_tested() {
+    let seed = Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#);
+    for (preset, shell) in CRUMPET_OS {
+        for (row, title, ran) in [
+            ("Move everything to Arch's newest", "Move everything to Arch's newest?", "crumpet-os-update newest"),
+            ("Back to the tested system", "Go back to the tested system?", "crumpet-os-update tested"),
+        ] {
+            let host = changed_os(preset, r#""newest":true"#);
+            let s = start_on(preset, shell, seed, Some(host.clone()));
+            s.app.check_system(&s.ui, false);
+            if shell == Shell::Tv {
+                open_tv_settings(&s);
+                s.tv_down_to(row);
+                s.press(Key::Return);
+            } else {
+                to_updates_settings(&s);
+                s.click(row);
+            }
+            assert_eq!(s.store().get_gate_title(), title, "{shell:?}");
+            s.store().invoke_gate_answer(false);
+            assert!(host.streamed.lock().unwrap().is_empty(), "{shell:?}: a no is a no");
+            match row.starts_with("Back") {
+                true => s.store().invoke_system_to_tested(),
+                false => s.store().invoke_system_to_newest(),
+            }
+            s.store().invoke_gate_answer(true);
+            assert_eq!(*host.streamed.lock().unwrap(), [ran], "{shell:?}");
+        }
+        let host = changed_os(preset, r#""waiting":"2.2""#);
+        let s = start_on(preset, shell, seed, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        s.store().invoke_system_to_newest();
+        assert_eq!(s.store().get_gate(), 0, "{shell:?}: nothing is asked that cannot be done");
+        assert!(s.store().get_system_not_now().starts_with("Restart this device first"), "{shell:?}");
+        assert!(!s.store().get_system_changed(), "{shell:?}");
+    }
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.check_system(&s.ui, false);
+    assert!(!s.store().get_system_changeable());
+}
+
+/// A tested update that an added package holds back is said, with the package's name and
+/// one button that settles it; it is not tried by itself.
+#[test]
+fn an_update_held_back_by_an_added_package_says_so_and_how_to_go_on() {
+    let seed = Some(r#"{"settings":{"welcomed":true,"auto_update":true}}"#);
+    let held = |packages: &str| {
+        format!(
+            r#""available":"3","packages":["fernshell","rookery"],"held_back":{{"version":"3","why":"Arch has no package called: rookery.","packages":{packages}}}"#
+        )
+    };
+    for (preset, shell) in CRUMPET_OS {
+        for (at_fault, button, runs) in [
+            (r#"["rookery"]"#, "Remove and update", "crumpet-os-update install without rookery"),
+            ("[]", "Update without your changes", "crumpet-os-update install tested"),
+        ] {
+            let host = changed_os(preset, &held(at_fault));
+            let s = start_on(preset, shell, seed, Some(host.clone()));
+            s.app.check_system(&s.ui, false);
+            assert!(host.streamed.lock().unwrap().is_empty(), "{shell:?}: not tried by itself");
+            assert_eq!(s.store().get_system_headline(), "An update does not fit what you added", "{shell:?}");
+            let detail = s.store().get_system_detail().to_string();
+            assert_eq!(detail.contains("with what you added: rookery."), at_fault != "[]", "{detail}");
+            assert!(detail.contains("no system updates"), "{detail}");
+            s.store().set_page(4);
+            assert!(s.has(button), "{shell:?}");
+            s.store().invoke_system_repair_now();
+            assert_eq!(s.store().get_gate_no(), "Keep for now", "{shell:?}");
+            s.store().invoke_gate_answer(true);
+            assert_eq!(*host.streamed.lock().unwrap(), [runs], "{shell:?}");
+        }
+    }
+}
+
+/// Where this device asks for its PIN to install or remove apps, it does so for the
+/// system too, each time.
+#[test]
+fn changing_the_system_asks_for_the_pin_where_installing_does() {
+    let host = changed_os("crumpet-os-tv", r#""packages":["fernshell"]"#);
+    let s = start_on("crumpet-os-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true}}"#), Some(host.clone()));
+    s.app.check_system(&s.ui, false);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_set_pin_for_installs(true);
+    if s.store().get_gate() == 2 {
+        s.store().invoke_gate_pin("2468".into());
+    }
+    assert!(s.store().get_pin_for_installs());
+    for times in 0..2 {
+        s.store().invoke_system_remove("fernshell".into());
+        assert_eq!(s.store().get_gate(), 2, "the PIN first");
+        s.store().invoke_gate_answer(true);
+        assert_eq!(host.streamed.lock().unwrap().len(), times, "a yes is not the PIN");
+        s.store().invoke_system_remove("fernshell".into());
+        s.store().invoke_gate_pin("2468".into());
+        assert_eq!(s.store().get_gate_title(), "Remove this from the system?", "then the question");
+        s.store().invoke_gate_answer(true);
+        assert_eq!(host.streamed.lock().unwrap().len(), times + 1);
+        s.store().invoke_gate_answer(false);
+    }
 }

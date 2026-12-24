@@ -236,6 +236,18 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "विशलिस्ट के गेम पसंदीदा में जोड़ें"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "{n} पैकेज जोड़ें"
+msgstr[1] "{n} पैकेज जोड़ें"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "{n} पैकेज जोड़ें"
+msgstr[1] "{n} पैकेज जोड़ें"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "इसका ऐड-ऑन:"
@@ -259,6 +271,14 @@ msgstr "ऐड-ऑन"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "ऐड-ऑन"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "जोड़ा गया"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "जोड़ा गया"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -532,6 +552,14 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "बैक कीबोर्ड हटा देता है"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "परखे गए सिस्टम पर वापस"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "परखे गए सिस्टम पर वापस"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "ऊपर वापस जाएँ"
@@ -724,6 +752,10 @@ msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "डाउनलोड फ़ोल्डर बदलें"
 
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "सिस्टम बदलें"
+
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "वर्शन बदलें"
@@ -792,6 +824,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "जाँच हो रही है…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "चुनें"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "चुनें"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "वर्शन चुनें"
@@ -811,6 +851,18 @@ msgstr "लिख लेने पर «हो गया» चुनें। �
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "टाइप हो जाने पर “एंटर” चुनें। वापस बटन से रद्द होता है।"
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "पैकेज {} चुनें"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "चुना गया"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "चुना गया"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1220,6 +1272,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Crumpet Market की पसंद"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS को पूरे सिस्टम के रूप में परखा जाता है। फिर भी आप इसे अपने हिसाब से बदल सकते हैं: Arch Linux के अपने पैकेज से प्रोग्राम जोड़ें, या सब कुछ Arch के सबसे नए वर्शन पर ले जाएँ। परखे गए अपडेट आपको मिलते रहेंगे और आपकी जोड़ी हुई चीज़ें बनी रहेंगी। ज़्यादातर ऐप को Crumpet Market में उनके पेज से इंस्टॉल करना बेहतर है, जिससे सिस्टम जैसा है वैसा ही रहता है।"
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "डेस्कटॉप ऐप"
@@ -1559,6 +1615,10 @@ msgstr "इस डिवाइस के लिए ({})"
 msgctxt "TvShell"
 msgid "For this device ({})"
 msgstr "इस डिवाइस के लिए ({})"
+
+msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "उनके लिए जो सब कुछ उतना ही नया चाहते हैं जितना Arch Linux में है, यहाँ परखे जाने से पहले ही। आप कभी भी परखे गए सिस्टम पर वापस जा सकते हैं।"
 
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
@@ -2463,6 +2523,18 @@ msgstr "सबसे ज़्यादा शेयर"
 msgctxt "TvShell"
 msgid "Most shared"
 msgstr "सबसे ज़्यादा शेयर"
+
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "ले जाएँ"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "सब कुछ Arch के सबसे नए वर्शन पर ले जाएँ"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "सब कुछ Arch के सबसे नए वर्शन पर ले जाएँ"
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -3624,6 +3696,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} हटाएँ"
 
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "सिस्टम से {} हटाएँ"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "सिस्टम से {} हटाएँ"
+
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
 msgstr "Internet Archive को रिपोर्ट करें"
@@ -3880,9 +3960,21 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "खोजें"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "खोजें"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "खोजें"
+
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux के पैकेज में खोजें"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "Arch Linux के पैकेज में खोजें"
 
 msgctxt "DesktopShell"
 msgid "Search again for {}"
@@ -3891,6 +3983,10 @@ msgstr "{} फिर से खोजें"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "ऐप खोजें"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "पैकेज खोजें"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -4890,6 +4986,10 @@ msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "{} को सूची से हटाएँ"
 
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "आपकी जोड़ी हुई चीज़ें हटाता है और हर वर्शन को वापस उस पर लाता है जो एक साथ परखा गया था। आपके ऐप और फ़ाइलें जैसी हैं वैसी ही रहती हैं।"
+
 msgctxt "DetailsBody"
 msgid "Technical details"
 msgstr "तकनीकी विवरण"
@@ -5833,6 +5933,10 @@ msgstr "आप क्या सोचते हैं, लिखें"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "हाँ, मेरी उम्र 18 या उससे ज़्यादा है"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "इसे आपने सिस्टम में जोड़ा है।"
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
