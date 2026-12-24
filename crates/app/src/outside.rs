@@ -187,7 +187,8 @@ impl App {
         let system_busy = matches!(ui.global::<Store>().get_system_state(), 1 | 4);
         // (Nor over a question about the page that is open: once it is answered, that
         // install, and then this, goes on.)
-        if system_busy || self.installing.lock().unwrap().is_some() || self.asking_of_the_page() {
+        let updating = !ui.global::<Store>().get_updating_id().is_empty();
+        if system_busy || updating || self.installing.lock().unwrap().is_some() || self.asking_of_the_page() {
             return;
         }
         let Some(id) = self.aur_queue.lock().unwrap().pop_front() else { return };
@@ -200,6 +201,14 @@ impl App {
     /// counted as work under way for good.)
     pub(crate) fn stop_aur_updates(&self, ui: &AppWindow) {
         let left = std::mem::take(&mut *self.aur_queue.lock().unwrap());
+        if !left.is_empty() {
+            self.toast(ui, "The other updates wait in your Library.", false);
+        }
+    }
+
+    /// The same for the library's own updates.
+    pub(crate) fn stop_updates(&self, ui: &AppWindow) {
+        let left = std::mem::take(&mut *self.update_queue.lock().unwrap());
         if !left.is_empty() {
             self.toast(ui, "The other updates wait in your Library.", false);
         }

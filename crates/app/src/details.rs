@@ -461,11 +461,8 @@ impl App {
         store.set_played(self.played_text(id));
         store.set_versions(ModelRc::default());
         store.set_selected_version(0);
-        let before = self.current.lock().unwrap().id.clone();
+        let another = !self.current.lock().unwrap().id.eq_ignore_ascii_case(id);
         *self.current.lock().unwrap() = Current { id: id.to_string(), details: None, selected: None };
-        if !before.eq_ignore_ascii_case(id) {
-            self.close_the_page_s_question(ui);
-        }
         let mut card = known.unwrap_or_else(|| {
             let name = id.rsplit(['/', ':']).next().unwrap_or(id);
             AppCard {
@@ -483,6 +480,10 @@ impl App {
         card.version = SharedString::new();
         self.as_its_app(&mut card);
         store.set_app(at_the_top(card));
+        // (Only now: a question that waited behind it looks at whose page is open.)
+        if another {
+            self.close_the_page_s_question(ui);
+        }
         // Once the page is this app's: what its store says of how long it was played,
         // and how its saves stand in GOG's cloud.
         self.ask_gog_playtime(id);
@@ -533,6 +534,8 @@ impl App {
                     if for_aur.is_some() {
                         app.stop_aur_updates(ui);
                         app.when_idle(ui);
+                    } else if auto_install.is_some() {
+                        app.update_next(ui);
                     }
                     return;
                 }
@@ -602,6 +605,8 @@ impl App {
                             }
                             app.update_next_aur(ui);
                             app.when_idle(ui);
+                        } else if auto_install.is_some() {
+                            app.update_next(ui);
                         }
                     }
                     Err(message) => {
@@ -619,6 +624,8 @@ impl App {
                             }
                             app.update_next_aur(ui);
                             app.when_idle(ui);
+                        } else if auto_install.is_some() {
+                            app.update_next(ui);
                         }
                     }
                 }

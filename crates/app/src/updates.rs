@@ -171,7 +171,7 @@ impl App {
     pub fn update_everything(self: &Arc<Self>, ui: &AppWindow) {
         // An earlier update left the system to repair (pacman's lock, a kernel's files):
         // nothing is begun over it, the system's own packages least of all (A13).
-        if self.system_check.lock().unwrap().as_ref().is_some_and(|c| c.repair.is_some()) {
+        if self.repair_wanted().is_some() {
             self.toast(ui, "Repair the system first: an earlier update did not finish.", true);
             return;
         }
@@ -339,6 +339,10 @@ impl App {
                 // The store's own round is over: what it had to leave is the person's.
                 if self.unattended.swap(false, Ordering::SeqCst) {
                     self.offer_to_finish(ui);
+                }
+                // Then what is to be built from the AUR.
+                if !self.aur_queue.lock().unwrap().is_empty() {
+                    return self.update_next_aur(ui);
                 }
                 // A restart into a newer Crumpet Market waited for the round to be over.
                 self.when_idle(ui);

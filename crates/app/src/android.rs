@@ -104,8 +104,8 @@ pub fn is_tv(app: &AndroidApp) -> bool {
 /// Tell the engine whether this connection is paid for by the megabyte, as Android says
 /// it is: what is large and can wait then does. Android not answering leaves it as it was.
 pub fn note_metered() {
-    let Some(app) = APP.get() else { return };
-    let metered = with_java(app, |env, activity| {
+    let Some(app) = here() else { return };
+    let metered = with_java(&app, |env, activity| {
         let service = env.new_string("connectivity")?;
         let manager = env
             .call_method(
@@ -646,7 +646,7 @@ pub fn work_done() {
 /// The Java machine Crumpet Market runs in, for Crumpet Kit's quiet sounds of moving about.
 pub fn java() -> Option<jni::JavaVM> {
     // SAFETY: the machine the running app was started with, there for as long as it runs.
-    APP.get().map(|app| unsafe { jni::JavaVM::from_raw(app.vm_as_ptr().cast()) })
+    here().map(|app| unsafe { jni::JavaVM::from_raw(app.vm_as_ptr().cast()) })
 }
 
 /// Let Android's own keyboard come up over Crumpet Market, or keep it away: on a TV,

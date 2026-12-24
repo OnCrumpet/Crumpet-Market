@@ -240,6 +240,6 @@ impl App {
             }
         }
         self.show_activity(ui);
-        self.start_queued(ui);
+        self.next_in_line(ui);
     }
 }

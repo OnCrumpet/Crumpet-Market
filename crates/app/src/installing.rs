@@ -149,7 +149,6 @@ impl App {
     pub(crate) fn next_in_line(self: &Arc<Self>, ui: &AppWindow) {
         self.start_queued(ui);
         self.update_next(ui);
-        self.update_next_aur(ui);
     }
 
     /// Is Steam missing from this device? By what could start it (its own program, its
@@ -183,7 +182,14 @@ impl App {
         if helper == crate::pages::TURN_ON_MULTILIB {
             return self.turn_on_multilib(ui);
         }
-        self.install_helper_for(ui, helper, page);
+        // A new source of apps comes with these two, which the PIN guards wherever it is
+        // asked for.
+        use crumpet_fetch::told::Helper;
+        match helper_name(&helper) {
+            "Flatpak" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Flatpak)),
+            "snapd" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Snapd)),
+            _ => self.install_helper_for(ui, helper, page),
+        }
     }
 
     /// The same for `helper` (an app id), wherever it was asked for: `page` is the
@@ -232,9 +238,13 @@ impl App {
                 let owed = owed_licences(&details.summary, &release.options[0].plan, &app.state().shared.accepted);
                 if !owed.is_empty() {
                     store.set_helper_going(false);
-                    if let Some((helper, page)) = app.helper_install.lock().unwrap().take() {
+                    let asked = app.helper_install.lock().unwrap().take();
+                    if let Some((helper, page)) = asked {
                         let name = details.summary.name.clone();
-                        app.ask_to_accept(ui, &name, &owed, Guarded::AcceptForHelper(helper, page, owed.clone()));
+                        app.when_answered(ui, move |app, ui| {
+                            let then = Guarded::AcceptForHelper(helper, page, owed.clone());
+                            app.ask_to_accept(ui, &name, &owed, then);
+                        });
                     }
                     return;
                 }
@@ -603,6 +613,18 @@ impl App {
 
     pub(crate) fn start_install(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, queued: bool) {
         let store = ui.global::<Store>();
+        // One at a time: something was begun while this one was looked up, and this one
+        // takes its turn after it.
+        if self.installing.lock().unwrap().is_some() {
+            let id = waiting.details.summary.id.to_string();
+            if !self.is_queued(&id) {
+                self.download_queue.lock().unwrap().push_back(waiting);
+            }
+            if store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+                store.set_queued(true);
+            }
+            return self.show_activity(ui);
+        }
         // Kept whole, to be resumed from if it is paused.
         let again = waiting.clone();
         self.pausing.store(false, Ordering::SeqCst);

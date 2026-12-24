@@ -355,10 +355,14 @@ impl App {
         self.next_question(ui);
     }
 
-    /// The person said no to a question about an install. One of several updates from the
-    /// AUR: those after it are not begun either.
+    /// The person said no to a question about an install. One of several updates: those
+    /// after it are not begun either (unless something is still being installed: they go
+    /// on behind that).
     fn stepped_back(&self, ui: &AppWindow) {
         if self.asking_of_the_page() {
+            if self.installing.lock().unwrap().is_none() {
+                self.stop_updates(ui);
+            }
             self.stop_aur_updates(ui);
         }
     }

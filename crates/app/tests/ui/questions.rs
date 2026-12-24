@@ -98,3 +98,37 @@ fn a_question_that_comes_late_waits_for_the_one_on_screen() {
         assert_eq!((s.store().get_gate(), s.store().get_gate_title().as_str()), (1, "Read this before updating"));
     }
 }
+
+/// "Update all" that comes to a question: stepping back from it leaves the other updates
+/// where they are listed, and nothing counts as under way any more.
+#[test]
+fn stepping_back_from_a_question_ends_update_all() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:kestrel-sh/kestrel","name":"Kestrel","version":"v1.20.0"},
+        {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.0.0"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    with_a_pin(&s, true);
+    s.app.check_updates(&s.ui, false);
+    s.app.update_all(&s.ui);
+    assert_eq!(s.store().get_gate(), 2);
+    s.store().invoke_gate_cancel();
+    assert_eq!(s.store().get_gate(), 0);
+    assert_eq!(s.store().get_toast(), "The other updates wait in your Library.");
+    let versions: Vec<String> = s.saved().shared.library.iter().map(|app| app.version.clone()).collect();
+    assert!(versions.iter().all(|version| version == "v1.20.0" || version == "v3.0.0"), "{versions:?}");
+    assert_eq!(s.store().get_updates_count(), 2, "both are still offered");
+}
+
+/// Setting up a place apps come from is guarded by the PIN from an app's page as it is
+/// from Settings, also where installs are not.
+#[test]
+#[cfg(target_os = "linux")]
+fn setting_up_flatpak_from_a_page_asks_for_the_pin() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    with_a_pin(&s, false);
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.store().set_helper_id("apt:flatpak".into());
+    s.store().invoke_install_helper();
+    assert_eq!(s.store().get_gate(), 2);
+    assert!(!s.store().get_helper_going());
+}
