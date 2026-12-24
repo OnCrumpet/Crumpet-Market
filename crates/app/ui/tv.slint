@@ -686,7 +686,8 @@ component TvSetting inherits Rectangle {
     // It waits for a second OK: a line under it empties while it does.
     in property <bool> waiting;
     callback clicked;
-    height: 26 * u;
+    min-height: 26 * u;
+    vertical-stretch: 0;
     border-radius: 8 * u;
     background: focused ? Theme.surface-2 : transparent;
     border-width: focused ? 2 * u : 0;
@@ -705,8 +706,12 @@ component TvSetting inherits Rectangle {
     HorizontalLayout {
         padding-left: 10 * u;
         padding-right: 10 * u;
+        padding-top: 3 * u;
+        padding-bottom: 3 * u;
         spacing: 12 * u;
-        Text { horizontal-stretch: 1; text: root.label; color: Theme.text; font-size: 12 * u; vertical-alignment: center; overflow: elide; }
+        // (A long one goes onto more lines: cut short, a name at its end was lost,
+        // and in Arabic its beginning.)
+        Text { horizontal-stretch: 1; min-width: 60 * u; text: root.label; color: Theme.text; font-size: 12 * u; vertical-alignment: center; wrap: word-wrap; }
         Text { text: root.value != "" ? root.value : root.on ? @tr("On") : @tr("Off"); font-family: root.value-font; color: root.inert ? Theme.text-dim : root.value != "" ? Theme.accent : root.on ? Theme.ok : Theme.text-dim; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
     }
     EmptyingLine {
@@ -4586,7 +4591,7 @@ export component TvShell inherits Rectangle {
         // ---- settings: one list, top to bottom, the focused row always in view ----
         if root.on-settings : FadeIn {
             Text { x: margin; y: 70 * u; text: @tr("Settings"); color: Theme.text; font-size: 36 * u; font-weight: 800; }
-            Text {
+            set-intro := Text {
                 x: margin;
                 y: 124 * u;
                 width: 250 * u;
@@ -4598,7 +4603,8 @@ export component TvShell inherits Rectangle {
             // The sections, to jump between: the one the highlight is in is marked.
             VerticalLayout {
                 x: margin - 8 * u;
-                y: 186 * u;
+                // (Under the words above it, which take four lines in German.)
+                y: max(186 * u, set-intro.y + set-intro.preferred-height + 12 * u);
                 width: 250 * u;
                 spacing: 3 * u;
                 alignment: start;
