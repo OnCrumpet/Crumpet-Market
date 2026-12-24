@@ -3534,5 +3534,11 @@
  "Word, Excel and PowerPoint in the browser.": "在浏览器中使用 Word、Excel 和 PowerPoint。",
  "Words and pages in another language.": "把词语和网页翻译成另一种语言。",
  "Your photos, mail and files kept by Apple.": "由 Apple 保存的照片、邮件和文件。",
- "Up to date, where another source is not": "已是最新，而另一来源不是"
+ "Up to date, where another source is not": "已是最新，而另一来源不是",
+ "Adding what the app needs…": "正在添加应用所需的组件…",
+ "Checking its parts…": "正在检查组件…",
+ "Downloading Proton": "正在下载 Proton",
+ "Downloading its parts": "正在下载组件",
+ "Unpacking Proton…": "正在解压 Proton…",
+ "Unpacking its parts…": "正在解压组件…"
 }
