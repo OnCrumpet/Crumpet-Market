@@ -111,9 +111,9 @@ FILLS = {"age": ["today", "yesterday"]}
 NOT_SHOWN_OF_FETCH = ("retro.rs", os.path.join("retro", "retroarch.rs"), os.path.join("retro", "systems.rs"))
 NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folders"}
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
-# output starts, which Crumpet Fetch looks for, and what a test in the middle of
+# output starts and what Flatpak says, which Crumpet Fetch looks for, and what a test in the middle of
 # its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy"} | {"signed in", "someone else"}
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime"} | {"signed in", "someone else"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -134,7 +134,8 @@ def rust_paths():
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
     # their machines: compared and never shown.
     passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"))
-    return [path for path in paths if not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
+    in_tests = os.sep + "tests" + os.sep
+    return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
 
 
 def rust_strings():
