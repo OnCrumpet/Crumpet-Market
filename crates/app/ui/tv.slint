@@ -3622,10 +3622,14 @@ export component TvShell inherits Rectangle {
                             root.sec-down();
                         }
                     } else if (event.text == Key.Return || event.text == " ") {
-                        if (root.busy) {
-                            Store.cancel-install();
-                        } else if (root.opt < root.choices) {
+                        if (root.opt < root.choices) {
                             Store.open(Store.tv-choices[root.opt].id);
+                        } else if (root.busy) {
+                            // Only the file that is coming down has the cross that stops
+                            // it: OK on another, or on the version, leaves it alone.
+                            if (root.opt - root.pre == Store.install-index) {
+                                Store.cancel-install();
+                            }
                         } else if (root.opt < root.pre) {
                             root.ver-pick = Store.selected-version;
                             root.ver-open = true;
@@ -6783,6 +6787,8 @@ export component TvShell inherits Rectangle {
                     background: focused ? Theme.surface-2 : Theme.surface;
                     border-width: focused ? 2 * u : 0.5 * u;
                     border-color: focused ? Theme.focus : Theme.stroke;
+                    // (Not while something is being installed: neither can be changed then.)
+                    opacity: root.busy ? 0.6 : 1;
                     accessible-role: button;
                     accessible-label: @tr("Change version");
                     accessible-action-default => {
@@ -6792,9 +6798,11 @@ export component TvShell inherits Rectangle {
                     }
                     TouchArea {
                         clicked => {
-                            root.opt = root.choices;
-                            root.ver-pick = Store.selected-version;
-                            root.ver-open = true;
+                            if (!root.busy) {
+                                root.opt = root.choices;
+                                root.ver-pick = Store.selected-version;
+                                root.ver-open = true;
+                            }
                         }
                     }
                     Text { x: 14 * u; text: @tr("Version {}", Store.versions[Store.selected-version]) + "   ·   " + (Store.selected-version == 0 ? @tr("newest") : @tr("an older one")); color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; }
@@ -6873,7 +6881,8 @@ export component TvShell inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 // A download arrow on the focused file; a cross while it is coming down.
-                                if focused : Rectangle {
+                                // (None on another file meanwhile: one thing at a time.)
+                                if focused && (mine || !root.busy) : Rectangle {
                                     width: 32 * u;
                                     height: 32 * u;
                                     border-radius: 16 * u;
