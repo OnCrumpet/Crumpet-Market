@@ -360,6 +360,11 @@ impl Session {
     /// differs between systems), a person would scroll to it first; the test activates
     /// it directly instead, which exercises the same handler.
     fn click(&self, label: &str) {
+        // (A second question on the button just pressed is read first: a press that comes
+        // sooner is the first one's double click, and counts for nothing.)
+        if label.starts_with("Confirm") {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(450));
+        }
         let found = self.labelled(label);
         let element = found.first().unwrap_or_else(|| panic!("nothing on screen is labelled {label:?}"));
         let window = self.ui.window().size().to_logical(self.ui.window().scale_factor());
