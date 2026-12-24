@@ -372,6 +372,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "Toujours choisir le prix le plus bas"
 
+msgctxt "SettingsCards"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
+msgctxt "TvShell"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "Un module complémentaire pour {}. Il ne sert à rien sans elle."
@@ -1023,6 +1031,10 @@ msgstr "Confirmer la suppression de la source {}"
 msgctxt "LibraryItem"
 msgid "Confirm removing {}"
 msgstr "Confirmer la suppression de {}"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Amazon"
+msgstr "Confirmer la déconnexion d'Amazon"
 
 msgctxt "SettingsCards"
 msgid "Confirm signing out of Epic"
@@ -4425,6 +4437,10 @@ msgid "Show all installed apps"
 msgstr "Afficher toutes les applications installées"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Amazon games"
+msgstr "Afficher tous vos jeux Amazon"
+
+msgctxt "LibraryBody"
 msgid "Show all of your Epic games"
 msgstr "Afficher tous vos jeux Epic"
 
@@ -4491,6 +4507,10 @@ msgstr "Afficher moins"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Afficher moins d'applications installées"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Amazon games"
+msgstr "Afficher moins de vos jeux Amazon"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your Epic games"
@@ -4651,6 +4671,10 @@ msgid "Sign in in a browser"
 msgstr "Se connecter dans un navigateur"
 
 msgctxt "SettingsCards"
+msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
+msgstr "Connectez-vous sur la page d'Amazon dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
+
+msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Connectez-vous sur la page d'Epic dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
 
@@ -4669,6 +4693,14 @@ msgstr "Connectez-vous sur la page de Steam dans Crumpet Browser, puis partagez 
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Connectez-vous sur la page de Steam dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
+
+msgctxt "SettingsCards"
+msgid "Sign in to Amazon"
+msgstr "Se connecter à Amazon"
+
+msgctxt "TvShell"
+msgid "Sign in to Amazon"
+msgstr "Se connecter à Amazon"
 
 msgctxt "SettingsCards"
 msgid "Sign in to Epic"
@@ -4731,6 +4763,10 @@ msgid "Sign in to Steam with a QR code, to see what you own"
 msgstr "Se connecter à Steam avec un code QR, pour voir ce que vous possédez"
 
 msgctxt "SettingsWords"
+msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
+msgstr "Connectez-vous pour voir les jeux que vous avez obtenus chez Amazon, avec Prime par exemple, les installer et les lancer. La page de connexion d'Amazon s'ouvre, et votre mot de passe ne va qu'à Amazon. Amazon n'offre aucun moyen officiel aux autres applications de le faire : Crumpet Market utilise Nile, un programme ouvert conçu pour cela, récupéré à votre première connexion. Il peut cesser de fonctionner quand Amazon change quelque chose. Cet appareil apparaît alors sous le nom \"Amazon Games\" parmi les appareils de votre compte Amazon. La clé donnée par Amazon vaut pour votre compte, pas seulement pour les jeux : elle est conservée au même endroit que vos autres connexions et ne sert qu'aux jeux ; la déconnexion y met fin."
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "Connectez-vous pour voir quels jeux GOG vous possédez déjà. La page de connexion de GOG s'ouvre dans une petite fenêtre. Crumpet Market conserve la clé que GOG lui donne, au même endroit que vos autres connexions, afin de pouvoir récupérer vos jeux ; la déconnexion la supprime."
 
@@ -4757,6 +4793,10 @@ msgstr "Se déconnecter"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "Se déconnecter"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Amazon"
+msgstr "Se déconnecter d'Amazon"
 
 msgctxt "SettingsCards"
 msgid "Sign out of Epic"
@@ -4797,6 +4837,14 @@ msgstr "Connecté à Steam  ·  reconnectez-vous pour mettre à jour vos heures"
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Connecté à Steam  ·  {}"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Connecté. Crumpet Market connaît {} dans votre bibliothèque Amazon et les marque « Possédé »."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Connecté. Crumpet Market connaît {} dans votre bibliothèque Amazon et les marque « Possédé »."
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
@@ -5009,6 +5057,10 @@ msgstr "Ne plus attendre"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Ne plus attendre"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Amazon"
+msgstr "Ne plus attendre Amazon"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
@@ -6293,6 +6345,10 @@ msgstr "Le trousseau de votre système est verrouillé ou n'a pas répondu. Les 
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "Le trousseau de votre système est verrouillé ou n'a pas répondu. Les connexions qui y sont conservées ne sont pas utilisées tant que Crumpet Market n'est pas redémarré avec le trousseau déverrouillé, et une connexion faite entre-temps est conservée dans un fichier privé que vous seul pouvez lire."
+
+msgctxt "LibraryBody"
+msgid "Yours on Amazon"
+msgstr "À vous sur Amazon"
 
 msgctxt "LibraryBody"
 msgid "Yours on Epic"

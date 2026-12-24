@@ -782,3 +782,106 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         assert!(s.saved().shared.installed(id).is_some(), "the game stays");
     }
 }
+
+/// A stand-in for Nile where Crumpet Fetch keeps the real one: it signs in, lists two games,
+/// and puts one on the device. What it writes of a sign-in is what Nile 1.2.0 wrote for a
+/// made-up account. Whether there is a Python to run it.
+#[cfg(target_os = "linux")]
+pub(crate) fn nile_for(dirs: &crumpet_fetch::dirs::Dirs) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    let there = std::process::Command::new("python3").arg("-V").output().is_ok_and(|ran| ran.status.success());
+    const SAYS: &str = r#"#!/usr/bin/env python3
+import base64, json, os, struct, sys
+own = os.path.join(os.environ["NILE_CONFIG_PATH"], "nile")
+def at(name): return os.path.join(own, name)
+words = sys.argv[1:]
+with open("asked", "a") as asked: asked.write(" ".join(words) + "\n")
+os.makedirs(at("SDK/Amazon Games Services/Legacy"), exist_ok=True)
+open(at("SDK/Amazon Games Services/Legacy/FuelSDK_x64.dll"), "w").write("MZ")
+stored = base64.b64decode(
+    "rFeM/519/KVoOipGyfoqOHRZ6XseYMNmFUQDwQmP9+HedfEC7kQjBfqgcvvMM++ABB4sXgs72Eqcm4cv1xCgHmRzN6VHD0kuaacf"
+    "+mbJTWCqtvzwVLjV3jJZvbLAtAILMJ+QEZUXXsEZ//Fzr0+3K3hRgCxkwT240jdp/2NO2/bTAt6m4KZV5djFLssmrKGDqVquF8TD"
+    "rnWx693aWkQvgM2J3KLOjG4fiyD/la9Lnv6zY9M+0XhlIMl2w0KgC9e7IouLCjfvScq0pjo+dNlIttmSDx3Bh4Yqbd9nkhEIHw0D"
+    "rU1zPeT8tMZE9qYHV0iYjYaKq3kZlgOwXHO9NCxtLmWv31XJgn7/VdCt6TSneQPkbwJJDCB7C0gBa1wJV8s9")
+game = "amzn1.adg.product.tide-1"
+if words[0] == "register":
+    open(at("1bca8290dd2b1dd9d106a71c91a04892.enc"), "wb").write(stored)
+    json.dump({"name": "Ada", "user_id": "amzn1.account.MADEUP"}, open(at("current_user.json"), "w"))
+elif words[0] == "library":
+    json.dump([{"id": "e1", "product": {"id": game, "title": "Tidewater Lanterns", "sku": "S1"}},
+               {"id": "e2", "product": {"id": "amzn1.adg.product.moss-2", "title": "Mossgate", "sku": "S2"}}],
+              open(at("library.json"), "w"))
+elif words[0] == "auth":
+    print("INFO [AUTH_MANAGER]: Successfully deregistered a device", file=sys.stderr)
+elif words[0] == "launch":
+    here = json.load(open(at("installed.json")))[0]
+    print(json.dumps({"command": {"instruction": here["path"] + "/tide.exe", "arguments": []}, "env": {}}))
+elif words[0] == "install":
+    folder = words[words.index("--path") + 1]
+    os.makedirs(folder, exist_ok=True)
+    open(os.path.join(folder, "tide.exe"), "w").write("MZ")
+    def field(n, b): return bytes([n << 3 | 2, len(b)]) + b
+    heading = field(1, b"")
+    package = field(2, field(1, b"tide.exe") + bytes([3 << 3, 2]))
+    os.makedirs(at("manifests"), exist_ok=True)
+    open(at("manifests/" + game + ".raw"), "wb").write(struct.pack(">I", len(heading)) + heading + field(1, package))
+    json.dump([{"id": game, "version": "v1", "path": folder, "size": 2}], open(at("installed.json"), "w"))
+"#;
+    let home = crumpet_fetch_install::nile::home(dirs);
+    std::fs::create_dir_all(&home).unwrap();
+    let program = home.join(format!("nile-{}", crumpet_fetch_install::nile::VERSION));
+    std::fs::write(&program, SAYS).unwrap();
+    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+    there
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn an_amazon_library_is_signed_in_to_installed_from_and_signed_out_of() {
+    use std::os::unix::fs::PermissionsExt;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-debian+windows", shell);
+        let proton = s.dirs.applications.join("Windows").join(".runner");
+        std::fs::create_dir_all(&proton).unwrap();
+        std::fs::write(proton.join("umu-run"), "#!/bin/sh\n").unwrap();
+        std::fs::set_permissions(proton.join("umu-run"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        if !nile_for(&s.dirs) {
+            return;
+        }
+        s.store().set_settings_section(4);
+        s.store().set_page(3);
+        match shell {
+            Shell::Desktop => s.click("Sign in to Amazon"),
+            _ => s.app.amazon_signin(&s.ui),
+        }
+        assert!(s.store().get_amazon_signed_in(), "{shell:?}: {}", s.store().get_toast());
+        assert_eq!(s.store().get_amazon_summary(), "2 games");
+        // The list is kept with the library, the key only where sign-ins are.
+        let kept = std::fs::read_to_string(&s.state_file).unwrap();
+        assert!(!kept.contains("made-up"));
+        let vault = s.dirs.config.join("secrets.json");
+        assert!(std::fs::read_to_string(&vault).unwrap().contains("made-up"));
+        let yours: Vec<String> = s.store().get_owned_amazon().iter().map(|card| card.name.to_string()).collect();
+        assert_eq!(yours, ["Mossgate", "Tidewater Lanterns"], "{shell:?}");
+        let shelves = s.store().get_tv_library_rows();
+        assert!(shelves.iter().any(|shelf| shelf.title == "Yours on Amazon"), "no shelf on the TV");
+
+        // One is installed from its page, which only the account's own list gives it.
+        let id = "amazon:tide-1";
+        assert!(s.app.owns(&AppId::parse(id).unwrap()));
+        s.app.open(&s.ui, id);
+        assert_eq!(s.store().get_app().name, "Tidewater Lanterns");
+        s.app.install(&s.ui, 0);
+        assert!(s.saved().shared.installed(id).is_some(), "{shell:?}: {}", s.store().get_install_problem().summary);
+        assert_eq!(s.store().get_owned_amazon().row_count(), 1, "it is here now");
+        s.store().set_details_open(false);
+
+        s.app.amazon_signout(&s.ui);
+        assert!(!s.store().get_amazon_signed_in() && s.saved().shared.amazon.is_none());
+        assert!(!vault.exists(), "and so does Amazon's key");
+        let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
+        assert!(asked.ends_with("auth --logout\n"), "Amazon was not told: {asked}");
+        assert_eq!(s.store().get_owned_amazon().row_count(), 0);
+        assert!(s.saved().shared.installed(id).is_some(), "the game stays");
+    }
+}

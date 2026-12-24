@@ -197,6 +197,7 @@ impl App {
                                         | SourceKind::Steam
                                         | SourceKind::Gog
                                         | SourceKind::Epic
+                                        | SourceKind::Amazon
                                 )
                             })
                     })

@@ -1588,7 +1588,10 @@ export component TvShell inherits Rectangle {
     // Epic: one row, to sign in or out.
     property <int> c-epic: Store.epic-available ? 1 : 0;
     property <int> r-epic: root.r-time + root.c-time;
-    property <int> r-keys: root.r-epic + root.c-epic;
+    // Amazon: the same.
+    property <int> c-amazon: Store.amazon-available ? 1 : 0;
+    property <int> r-amazon: root.r-epic + root.c-epic;
+    property <int> r-keys: root.r-amazon + root.c-amazon;
     property <int> win-row: Store.windows-possible ? root.r-keys + root.c-keys : -1;
     property <int> proton-row: Store.windows-possible && Store.windows-apps ? root.win-row + 1 : -1;
     property <int> c-win: Store.windows-possible && Store.windows-apps ? 1 : 0;
@@ -1939,6 +1942,16 @@ export component TvShell inherits Rectangle {
                 }
             } else {
                 Store.epic-signin();
+            }
+        } else if (root.sys-row == root.r-amazon && root.c-amazon > 0) {
+            if (Store.amazon-state != 0) {
+                Store.amazon-cancel();
+            } else if (Store.amazon-signed-in) {
+                if (root.confirmed(root.r-amazon)) {
+                    Store.amazon-signout();
+                }
+            } else {
+                Store.amazon-signin();
             }
         } else if (root.sys-row == root.r-gog && root.c-gog > 0) {
             if (Store.gog-state != 0) {
@@ -5401,6 +5414,15 @@ export component TvShell inherits Rectangle {
                         value: Store.epic-state != 0 ? @tr("Stop waiting") : Store.epic-signed-in ? (root.armed == root.r-epic ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to Epic");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-epic;
                         clicked => { root.sys-row = root.r-epic; root.extra-ok(); }
+                    }
+                    if root.c-amazon > 0 : TvSetting {
+                        u: root.u;
+                        label: Store.amazon-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned.", Store.amazon-summary) : @tr("Amazon Games");
+                        explain: SettingsWords.amazon;
+                        waiting: root.armed == root.r-amazon;
+                        value: Store.amazon-state != 0 ? @tr("Stop waiting") : Store.amazon-signed-in ? (root.armed == root.r-amazon ? @tr("Press OK again") : @tr("Sign out")) : @tr("Sign in to Amazon");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-amazon;
+                        clicked => { root.sys-row = root.r-amazon; root.extra-ok(); }
                     }
                     // Where sign-ins are kept. A file, because no keyring answered:
                     // said, with the keyrings to install a press away.

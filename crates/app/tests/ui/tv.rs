@@ -645,6 +645,36 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
     assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
 }
 
+/// Signing in to Amazon, and out again, with nothing but the remote.
+#[cfg(target_os = "linux")]
+#[test]
+fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    if !crate::accounts::nile_for(&s.dirs) {
+        return;
+    }
+    s.store().set_page(3);
+    s.press(Key::DownArrow);
+    // (The first of that name is the source, to switch off; the account is further down.)
+    s.tv_down_to("Amazon Games");
+    s.press(Key::DownArrow);
+    s.tv_down_to("Amazon Games");
+    s.press(Key::Return);
+    let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
+    assert!(args.starts_with("--hand-back=amazon-sign-in --hand-back-to="), "{args}");
+    assert!(s.store().get_amazon_signed_in(), "{}", s.store().get_toast());
+    assert!(!s.dirs.config.join("amazon-session").exists(), "the store's own window was not opened");
+    let left = s.dirs.cache.join("hand-back");
+    assert!(!left.join("amazon.json").exists() && !left.join("amazon.json.asked").exists());
+    assert!(s.tv_on("Signed in. Crumpet Market knows 2 games in your Amazon library and marks them Owned."));
+    // Out: asked for twice.
+    s.press(Key::Return);
+    assert!(s.store().get_amazon_signed_in());
+    s.press(Key::Return);
+    assert!(!s.store().get_amazon_signed_in());
+    assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
+}
+
 /// Signing in to GOG with a phone: the TV shows a code, the phone signs in at GOG and
 /// hands the result back sealed, and the TV opens it. The phone here is a stand-in
 /// that does what the page does, over a real connection to the TV's own address.
@@ -890,6 +920,7 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         "Sign in to Steam with a QR code, to see what you own",
         "Or sign in to Steam in a browser (Crumpet Browser)",
         "Sign in to Epic",
+        "Sign in to Amazon",
         "Family mode: nothing for adults is shown anywhere",
         "Set a PIN to guard these settings, adult content and new sources",
         "Update apps automatically",

@@ -724,7 +724,12 @@ impl App {
                 && !matches!(
                     kind,
                     None | Some(
-                        SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Web | SourceKind::Torrent
+                        SourceKind::Steam
+                            | SourceKind::Gog
+                            | SourceKind::Epic
+                            | SourceKind::Amazon
+                            | SourceKind::Web
+                            | SourceKind::Torrent
                     )
                 )
                 && !unusable.contains(&id.to_lowercase())

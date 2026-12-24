@@ -378,6 +378,7 @@ impl State {
                 shared.steam = shared.steam.or(before.shared.steam);
                 shared.gog = shared.gog.or(before.shared.gog);
                 shared.epic = shared.epic.or(before.shared.epic);
+                shared.amazon = shared.amazon.or(before.shared.amazon);
                 if shared.sign_ins.is_empty() {
                     shared.sign_ins = before.settings;
                 }

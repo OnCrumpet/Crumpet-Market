@@ -21,7 +21,7 @@ pub(crate) fn close_signin_window() {
     SIGNIN_WINDOW.close();
 }
 
-/// Show a store's sign-in page (`steam`, `gog`, `epic`) in the store's own small window and
+/// Show a store's sign-in page (`steam`, `gog`, `epic`, `amazon`) in the store's own small window and
 /// wait for it to hand back its answer, or to be closed.
 pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_fetch::Result<Option<String>> {
     SIGNIN_WINDOW.ask_titled(site, data_dir, &window_titles(site))
@@ -31,11 +31,12 @@ pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_f
 /// window is a program of its own and knows only English.
 fn window_titles(site: &str) -> Titles {
     let store = match site {
-        _ if site.contains("gog") => SourceKind::Gog,
-        _ if site.contains("epic") => SourceKind::Epic,
-        _ => SourceKind::Steam,
-    }
-    .label();
+        _ if site.contains("gog") => SourceKind::Gog.label(),
+        _ if site.contains("epic") => SourceKind::Epic.label(),
+        // (The account is one for all of Amazon, not for its games alone.)
+        _ if site.contains("amazon") => "Amazon", // (not shown)
+        _ => SourceKind::Steam.label(),
+    };
     let named = |words: &str| tr(words).replacen("{}", store, 1);
     let posting = site.starts_with("post-"); // (not shown)
     let window = match site {
@@ -231,6 +232,7 @@ impl App {
             SourceKind::Steam => self.steam.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             SourceKind::Gog => self.gog.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             SourceKind::Epic => self.epic.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
+            SourceKind::Amazon => self.amazon.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             _ => false,
         }
     }
@@ -947,8 +949,8 @@ mod tests {
     /// The title is all that says whose page the window shows, so it never names another store.
     #[test]
     fn a_sign_in_window_is_named_after_its_own_store() {
-        for (site, store) in [("steam", SourceKind::Steam), ("gog", SourceKind::Gog), ("epic", SourceKind::Epic)] {
-            assert!(window_titles(site).window.contains(store.label()), "{site}: {}", window_titles(site).window);
+        for (site, store) in [("steam", "Steam"), ("gog", "GOG"), ("epic", "Epic Games"), ("amazon", "Amazon")] {
+            assert!(window_titles(site).window.contains(store), "{site}: {}", window_titles(site).window);
         }
     }
 }

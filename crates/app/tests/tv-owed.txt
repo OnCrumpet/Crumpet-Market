@@ -25,6 +25,7 @@ facts = the Information rows
 favourites = tv-library-rows
 owned = tv-library-rows (the shelf "Yours on GOG")
 owned-epic = tv-library-rows (the shelf "Yours on Epic")
+owned-amazon = tv-library-rows (the shelf "Yours on Amazon")
 favourites-to-install = the same tile, there only while some are not installed
 game-kinds = a row of tiles above the Games page's rows
 home-news = the row of the apps, each card titled with its post

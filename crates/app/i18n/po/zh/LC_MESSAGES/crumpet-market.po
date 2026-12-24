@@ -370,6 +370,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "总是选择最低价格"
 
+msgctxt "SettingsCards"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
+msgctxt "TvShell"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{} 的附加组件。没有它就毫无用处。"
@@ -1021,6 +1029,10 @@ msgstr "确认移除来源 {}"
 msgctxt "LibraryItem"
 msgid "Confirm removing {}"
 msgstr "确认移除 {}"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Amazon"
+msgstr "确认退出 Amazon"
 
 msgctxt "SettingsCards"
 msgid "Confirm signing out of Epic"
@@ -4421,6 +4433,10 @@ msgid "Show all installed apps"
 msgstr "显示所有已安装的应用"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Amazon games"
+msgstr "显示你的全部 Amazon 游戏"
+
+msgctxt "LibraryBody"
 msgid "Show all of your Epic games"
 msgstr "显示你的全部 Epic 游戏"
 
@@ -4487,6 +4503,10 @@ msgstr "显示更少"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "显示较少已安装的应用"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Amazon games"
+msgstr "显示较少的 Amazon 游戏"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your Epic games"
@@ -4646,6 +4666,10 @@ msgid "Sign in in a browser"
 msgstr "在浏览器中登录"
 
 msgctxt "SettingsCards"
+msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 Amazon 页面上登录。关闭窗口即可停止。"
+
+msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
 
@@ -4664,6 +4688,14 @@ msgstr "在 Crumpet Browser 中的 Steam 页面登录，然后共享你的 Steam
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Steam 页面上登录。关闭窗口即可停止。"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Amazon"
+msgstr "登录 Amazon"
+
+msgctxt "TvShell"
+msgid "Sign in to Amazon"
+msgstr "登录 Amazon"
 
 msgctxt "SettingsCards"
 msgid "Sign in to Epic"
@@ -4726,6 +4758,10 @@ msgid "Sign in to Steam with a QR code, to see what you own"
 msgstr "用二维码登录 Steam，查看你拥有的内容"
 
 msgctxt "SettingsWords"
+msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
+msgstr "登录后即可查看、安装和启动你从 Amazon 获得的游戏，例如随 Prime 获得的游戏。会打开 Amazon 自己的登录页面，你的密码只会发送给 Amazon。Amazon 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Nile，在你首次登录时获取。当 Amazon 做出更改时，它可能会停止工作。之后，此设备会以 \"Amazon Games\" 的名称出现在你 Amazon 账户的设备列表中。Amazon 给出的密钥适用于你的整个账户，而不只是游戏：它与你的其他登录信息保存在同一位置，并且只用于游戏；退出登录后即失效。"
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "登录以查看您已拥有哪些 GOG 游戏。GOG 自己的登录页面会在一个小窗口中打开。Crumpet Market 会把 GOG 给它的密钥与您的其他登录信息保存在同一处，以便获取您的游戏；退出登录会将其删除。"
 
@@ -4752,6 +4788,10 @@ msgstr "退出登录"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "退出登录"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Amazon"
+msgstr "退出 Amazon"
 
 msgctxt "SettingsCards"
 msgid "Sign out of Epic"
@@ -4792,6 +4832,14 @@ msgstr "已登录 Steam  ·  重新登录以更新游戏时长"
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "已登录 Steam  ·  {}"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "已登录。Crumpet Market 已知你的 Amazon 库中有 {}，并将它们标记为“已拥有”。"
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "已登录。Crumpet Market 已知你的 Amazon 库中有 {}，并将它们标记为“已拥有”。"
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
@@ -5004,6 +5052,10 @@ msgstr "停止等待"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "停止等待"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Amazon"
+msgstr "停止等待 Amazon"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
@@ -6288,6 +6340,10 @@ msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "系统的密钥环已锁定或没有响应。在密钥环解锁的情况下重新启动 Crumpet Market 之前，保存在其中的登录信息不会被使用；在此期间进行的登录会保存在只有您能读取的私有文件中。"
+
+msgctxt "LibraryBody"
+msgid "Yours on Amazon"
+msgstr "你在 Amazon 上的游戏"
 
 msgctxt "LibraryBody"
 msgid "Yours on Epic"

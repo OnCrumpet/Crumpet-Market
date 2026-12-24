@@ -95,14 +95,21 @@ crumpet-browser --hand-back=epic-sign-in --hand-back-to=/absolute/path/epic.json
 The one-time code is the one Epic's sign-in ends with. Crumpet Market gives it to
 Legendary, and keeps the sign-in that comes of it where sign-ins are kept.
 
-`steam-library`, `gog-sign-in` and `epic-sign-in` are the only things that can be asked for. A
-program cannot name an address, a page or a cookie for Crumpet Browser to hand back.
+## Signing in to Amazon
+
+The same again (`amazon_account.rs` in the same crate), with `--hand-back=amazon-sign-in` and
+`amazon.json`. A yes writes `{"code":"…","serial":"…","verifier":"…"}`: Crumpet Browser makes up
+the last two for each sign-in, and the code is worth nothing without them. They are not on the
+command line, which other programs can read. Crumpet Market gives all three to Nile.
+
+`steam-library`, `gog-sign-in`, `epic-sign-in` and `amazon-sign-in` are the only things that can
+be asked for. A program cannot name an address, a page or a cookie for Crumpet Browser to hand back.
 
 ## What has been tried
 
 Crumpet Market's half is tested against a stand-in, an invented Crumpet Browser
 (`crates/app/tests/ui/`). [What Crumpet Browser's own tests cover, and what it writes
 beyond the fields above, was not checked from here: its source was not at hand when
-this page was last corrected.] Nobody has yet completed a real Steam, GOG or Epic sign-in
+this page was last corrected.] Nobody has yet completed a real Steam, GOG, Epic or Amazon sign-in
 through the pair, and starting it under its new name, `crumpet-browser`, has not been
 tried against a released Crumpet Browser.

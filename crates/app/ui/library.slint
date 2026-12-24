@@ -618,13 +618,13 @@ export component LibraryBody inherits Rectangle {
     // "Update all". And "Update apps" where apps wait beside the system or firmware.
     property <int> all-waiting: Store.all-waiting;
     property <bool> apps-apart: Store.updates-count > 0 && Store.system-updates.length > 0;
-    if Store.everything.length == 0 && Store.favourites.length == 0 && Store.owned.length == 0 && Store.owned-epic.length == 0 && !Store.system-supported && Store.downloads.length == 0 && Store.activity.length == 0 : EmptyState {
+    if Store.everything.length == 0 && Store.favourites.length == 0 && Store.owned.length == 0 && Store.owned-epic.length == 0 && Store.owned-amazon.length == 0 && !Store.system-supported && Store.downloads.length == 0 && Store.activity.length == 0 : EmptyState {
         title: @tr("Your library is empty");
         body: @tr("Apps you install from the store show up here, and the store can tell you when they have a new release. Favourites are kept here too.");
         action: @tr("Browse apps");
         acted => { Store.page = 0; }
     }
-    if Store.everything.length > 0 || Store.favourites.length > 0 || Store.owned.length > 0 || Store.owned-epic.length > 0 || Store.system-supported || Store.downloads.length > 0 || Store.activity.length > 0 : Flickable {
+    if Store.everything.length > 0 || Store.favourites.length > 0 || Store.owned.length > 0 || Store.owned-epic.length > 0 || Store.owned-amazon.length > 0 || Store.system-supported || Store.downloads.length > 0 || Store.activity.length > 0 : Flickable {
         property <int> turn-tick: Store.turn-tick;
         changed turn-tick => {
             if (Store.page == 2 && !Store.details-open) {
@@ -794,6 +794,13 @@ export component LibraryBody inherits Rectangle {
                 title: @tr("Yours on Epic");
                 show-all: @tr("Show all of your Epic games");
                 show-fewer: @tr("Show fewer of your Epic games");
+            }
+            if Store.owned-amazon.length > 0 : OwnedGames {
+                compact: root.compact;
+                games: Store.owned-amazon;
+                title: @tr("Yours on Amazon");
+                show-all: @tr("Show all of your Amazon games");
+                show-fewer: @tr("Show fewer of your Amazon games");
             }
         }
     }

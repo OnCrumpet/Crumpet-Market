@@ -80,6 +80,7 @@ mod text;
 // What the person can do.
 mod accounts;
 mod agreements;
+mod amazon;
 mod cloud_saves;
 mod epic;
 mod gate;
@@ -450,6 +451,10 @@ pub struct App {
     epic: std::sync::RwLock<Option<crumpet_fetch::account::EpicAccount>>,
     epic_asked: Mutex<Option<std::time::Instant>>,
     epic_generation: std::sync::atomic::AtomicU64,
+    /// The Amazon account signed in to for its games, the same three.
+    amazon: std::sync::RwLock<Option<crumpet_fetch::account::AmazonAccount>>,
+    amazon_asked: Mutex<Option<std::time::Instant>>,
+    amazon_generation: std::sync::atomic::AtomicU64,
     /// Playing GOG games, and the keys to the person's GOG account.
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// What each favourite sold on Steam or GOG cost at the last look, by its id.
@@ -1113,6 +1118,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.check_prices();
             app.check_gog_wishlist();
             app.refresh_epic_quietly();
+            app.refresh_amazon_quietly();
         });
     }
     // Left open (as on a TV) or in the tray: look again as often as the person chose
@@ -1127,6 +1133,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.check_prices();
             app.check_gog_wishlist();
             app.refresh_epic_quietly();
+            app.refresh_amazon_quietly();
             let hours = app.state().check_every_hours();
             if hours > 0 && last.get().elapsed() >= std::time::Duration::from_secs(u64::from(hours) * 60 * 60) {
                 last.set(std::time::Instant::now());

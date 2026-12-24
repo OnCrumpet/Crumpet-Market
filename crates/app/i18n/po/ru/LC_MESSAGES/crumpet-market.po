@@ -374,6 +374,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "Всегда выбирать самую низкую цену"
 
+msgctxt "SettingsCards"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
+msgctxt "TvShell"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "Дополнение для {}. Без него оно бесполезно."
@@ -1025,6 +1033,10 @@ msgstr "Подтвердить удаление источника {}"
 msgctxt "LibraryItem"
 msgid "Confirm removing {}"
 msgstr "Подтвердить удаление {}"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Amazon"
+msgstr "Подтвердить выход из Amazon"
 
 msgctxt "SettingsCards"
 msgid "Confirm signing out of Epic"
@@ -4429,6 +4441,10 @@ msgid "Show all installed apps"
 msgstr "Показать все установленные приложения"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Amazon games"
+msgstr "Показать все ваши игры Amazon"
+
+msgctxt "LibraryBody"
 msgid "Show all of your Epic games"
 msgstr "Показать все ваши игры Epic"
 
@@ -4495,6 +4511,10 @@ msgstr "Показать меньше"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Показать меньше установленных приложений"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Amazon games"
+msgstr "Показать меньше ваших игр Amazon"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your Epic games"
@@ -4656,6 +4676,10 @@ msgid "Sign in in a browser"
 msgstr "Войти через браузер"
 
 msgctxt "SettingsCards"
+msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице Amazon в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
 
@@ -4674,6 +4698,14 @@ msgstr "Войдите на странице Steam в Crumpet Browser и раз�
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице Steam в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SettingsCards"
+msgid "Sign in to Amazon"
+msgstr "Войти в Amazon"
+
+msgctxt "TvShell"
+msgid "Sign in to Amazon"
+msgstr "Войти в Amazon"
 
 msgctxt "SettingsCards"
 msgid "Sign in to Epic"
@@ -4736,6 +4768,10 @@ msgid "Sign in to Steam with a QR code, to see what you own"
 msgstr "Войти в Steam по QR-коду, чтобы видеть свои игры"
 
 msgctxt "SettingsWords"
+msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
+msgstr "Войдите, чтобы видеть игры, полученные от Amazon, например с Prime, устанавливать и запускать их. Откроется страница входа самой Amazon, и ваш пароль получит только Amazon. Официального способа делать это из других приложений у Amazon нет: Crumpet Market использует Nile — открытую программу, созданную для этого; она загружается при первом входе. Она может перестать работать, когда Amazon что-то изменит. Это устройство появится под именем \"Amazon Games\" среди устройств вашей учётной записи Amazon. Ключ, который даёт Amazon, действует для всей учётной записи, а не только для игр: он хранится там же, где остальные данные входа, и используется только для игр; при выходе он перестаёт действовать."
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "Войдите, чтобы увидеть, какие игры GOG у вас уже есть. Страница входа GOG откроется в небольшом окне. Crumpet Market хранит ключ, который выдаёт GOG, там же, где и другие ваши данные входа, чтобы получать ваши игры; при выходе он удаляется."
 
@@ -4762,6 +4798,10 @@ msgstr "Выйти"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "Выйти"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Amazon"
+msgstr "Выйти из Amazon"
 
 msgctxt "SettingsCards"
 msgid "Sign out of Epic"
@@ -4802,6 +4842,14 @@ msgstr "Вход в Steam выполнен  ·  войдите снова, чт�
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Вы вошли в Steam  ·  {}"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Вход выполнен. В вашей библиотеке Amazon — {}; Crumpet Market помечает их «Уже есть»."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Вход выполнен. В вашей библиотеке Amazon — {}; Crumpet Market помечает их «Уже есть»."
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
@@ -5014,6 +5062,10 @@ msgstr "Не ждать"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Не ждать"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Amazon"
+msgstr "Не ждать Amazon"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
@@ -6298,6 +6350,10 @@ msgstr "Связка ключей вашей системы заблокиров
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "Связка ключей вашей системы заблокирована или не ответила. Хранящиеся в ней данные входа не используются, пока Crumpet Market не будет запущен снова с разблокированной связкой, а вход, выполненный за это время, хранится в личном файле, который можете прочитать только вы."
+
+msgctxt "LibraryBody"
+msgid "Yours on Amazon"
+msgstr "Ваши на Amazon"
 
 msgctxt "LibraryBody"
 msgid "Yours on Epic"

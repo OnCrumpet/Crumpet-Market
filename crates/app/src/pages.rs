@@ -920,12 +920,17 @@ impl App {
             tv_library.push(section("Yours on GOG", yours.clone()));
         }
         store.set_owned(ModelRc::new(VecModel::from(yours)));
-        // And on Epic, in the same way.
+        // And on Epic and Amazon, in the same way.
         let yours = self.epic_owned_cards(&state);
         if !yours.is_empty() {
             tv_library.push(section("Yours on Epic", yours.clone()));
         }
         store.set_owned_epic(ModelRc::new(VecModel::from(yours)));
+        let yours = self.amazon_owned_cards(&state);
+        if !yours.is_empty() {
+            tv_library.push(section("Yours on Amazon", yours.clone()));
+        }
+        store.set_owned_amazon(ModelRc::new(VecModel::from(yours)));
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);
         }
@@ -1547,7 +1552,7 @@ impl App {
         let games = state
             .library
             .iter()
-            .any(|app| app.id.starts_with("steam:") || app.id.starts_with("gog:") || app.id.starts_with("epic:"));
+            .any(|app| ["steam:", "gog:", "epic:", "amazon:"].iter().any(|shop| app.id.starts_with(shop)));
         if games && !kinds.iter().any(|kind| kind == "games") {
             kinds.insert(0, "games".to_string());
         }

@@ -214,6 +214,7 @@ and appears only on the systems it applies to:
 | Microsoft Store | ✓ | | | | Crumpet Market hands over to the Store app |
 | GOG | ✓ | ✓ | ✓ | | Crumpet Market opens the game's page on gog.com; a game the person owns it fetches and sets up itself |
 | Epic Games | ✓ | ✓ | ✓ | | Crumpet Market opens the game's page on epicgames.com; a game the person owns it installs through Legendary, a program of its own |
+| Amazon Games | ✓ | | ✓ | | The games the person's own account owns, installed through Nile, a program of its own; nothing before they sign in |
 | Google Play | | | | ✓ | Crumpet Market hands over to Google Play |
 | Web apps | ✓ | ✓ | ✓ | | Adds the site among the device's apps |
 

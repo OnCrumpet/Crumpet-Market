@@ -1260,7 +1260,10 @@ impl App {
         store.set_warning(warnings.join("\n").into());
         // A shop says when a game came out, which is not when it last changed:
         // the day is shown, and nothing is said of how long ago it was "updated".
-        let a_shop = matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Steam | SourceKind::Epic);
+        let a_shop = matches!(
+            details.summary.id.source,
+            SourceKind::Gog | SourceKind::Steam | SourceKind::Epic | SourceKind::Amazon
+        );
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
         // Elsewhere the date is the newest version's, not when the app came out: said
         // so. A torrent's own date is in its row in the list, not the app's.

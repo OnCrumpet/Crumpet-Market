@@ -158,6 +158,7 @@ impl App {
                     SourceKind::Steam
                         | SourceKind::Gog
                         | SourceKind::Epic
+                        | SourceKind::Amazon
                         | SourceKind::MicrosoftStore
                         | SourceKind::MacAppStore
                         | SourceKind::GooglePlay

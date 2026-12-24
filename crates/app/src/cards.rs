@@ -57,6 +57,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Repo => 23,
         // (No device has both: those are Android's, and Epic's games are a computer's.)
         SourceKind::Epic => 23,
+        // (Nor F-Droid and Amazon's games, in the same way.)
+        SourceKind::Amazon => 14,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
     }
