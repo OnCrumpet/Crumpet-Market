@@ -1686,8 +1686,8 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     s.press(Key::DownArrow);
     s.tv_down_to("Ratings and reviews");
     // (The list shares the screen with what is said of the highlighted setting, so
-    // its lines wrap: the last occasions come into view a row or two further down.)
-    for _ in 0..2 {
+    // its lines wrap: the last occasions come into view a few rows further down.)
+    for _ in 0..3 {
         s.press(Key::DownArrow);
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
     }

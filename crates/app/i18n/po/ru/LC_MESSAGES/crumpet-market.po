@@ -2501,10 +2501,6 @@ msgid "More about an app"
 msgstr "Подробнее о приложении"
 
 msgctxt "TvShell"
-msgid "More about an app"
-msgstr "Подробнее о приложении"
-
-msgctxt "TvShell"
 msgid "More about {}"
 msgstr "Подробнее о {}"
 
@@ -2776,15 +2772,7 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "Ничего: это отключено"
 
-msgctxt "TvShell"
-msgid "Nothing: it is switched off"
-msgstr "Ничего: это отключено"
-
 msgctxt "SettingsCards"
-msgid "Nothing: they are switched off"
-msgstr "Ничего: они отключены"
-
-msgctxt "TvShell"
 msgid "Nothing: they are switched off"
 msgstr "Ничего: они отключены"
 
@@ -5119,10 +5107,6 @@ msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "Сервис, которым пользуются GNOME и KDE"
 
-msgctxt "TvShell"
-msgid "The service GNOME and KDE use"
-msgstr "Сервис, которым пользуются GNOME и KDE"
-
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
 msgstr "Магазин показывает только приложения, у которых есть файл для установки на это устройство. Вот что он определил."
@@ -5920,10 +5904,6 @@ msgid "Which of these is it?"
 msgstr "Что из этого?"
 
 msgctxt "SettingsCards"
-msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
-msgstr "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date и GitLab; с вашим собственным ключом — SteamGridDB и IsThereAnyDeal"
-
-msgctxt "TvShell"
 msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
 msgstr "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date и GitLab; с вашим собственным ключом — SteamGridDB и IsThereAnyDeal"
 

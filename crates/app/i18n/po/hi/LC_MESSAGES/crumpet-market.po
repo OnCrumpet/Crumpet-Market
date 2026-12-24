@@ -2497,10 +2497,6 @@ msgid "More about an app"
 msgstr "ऐप के बारे में और जानकारी"
 
 msgctxt "TvShell"
-msgid "More about an app"
-msgstr "ऐप के बारे में और जानकारी"
-
-msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} के बारे में और"
 
@@ -2772,15 +2768,7 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "कुछ नहीं: यह बंद है"
 
-msgctxt "TvShell"
-msgid "Nothing: it is switched off"
-msgstr "कुछ नहीं: यह बंद है"
-
 msgctxt "SettingsCards"
-msgid "Nothing: they are switched off"
-msgstr "कुछ नहीं: ये बंद हैं"
-
-msgctxt "TvShell"
 msgid "Nothing: they are switched off"
 msgstr "कुछ नहीं: ये बंद हैं"
 
@@ -5114,10 +5102,6 @@ msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "वह सेवा जिसे GNOME और KDE इस्तेमाल करते हैं"
 
-msgctxt "TvShell"
-msgid "The service GNOME and KDE use"
-msgstr "वह सेवा जिसे GNOME और KDE इस्तेमाल करते हैं"
-
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
 msgstr "स्टोर सिर्फ़ वही ऐप दिखाता है जिनकी कोई फ़ाइल यहाँ इंस्टॉल हो सकती है। इसने यह पहचाना है।"
@@ -5915,10 +5899,6 @@ msgid "Which of these is it?"
 msgstr "इनमें से यह कौन-सा है?"
 
 msgctxt "SettingsCards"
-msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
-msgstr "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date और GitLab; आपकी अपनी कुंजी के साथ SteamGridDB और IsThereAnyDeal भी"
-
-msgctxt "TvShell"
 msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
 msgstr "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date और GitLab; आपकी अपनी कुंजी के साथ SteamGridDB और IsThereAnyDeal भी"
 

@@ -2513,10 +2513,6 @@ msgid "More about an app"
 msgstr "المزيد عن التطبيق"
 
 msgctxt "TvShell"
-msgid "More about an app"
-msgstr "المزيد عن التطبيق"
-
-msgctxt "TvShell"
 msgid "More about {}"
 msgstr "المزيد عن {}"
 
@@ -2788,15 +2784,7 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "لا شيء: هذا متوقف"
 
-msgctxt "TvShell"
-msgid "Nothing: it is switched off"
-msgstr "لا شيء: هذا متوقف"
-
 msgctxt "SettingsCards"
-msgid "Nothing: they are switched off"
-msgstr "لا شيء: إنها متوقفة"
-
-msgctxt "TvShell"
 msgid "Nothing: they are switched off"
 msgstr "لا شيء: إنها متوقفة"
 
@@ -5134,10 +5122,6 @@ msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "الخدمة التي يستخدمها GNOME وKDE"
 
-msgctxt "TvShell"
-msgid "The service GNOME and KDE use"
-msgstr "الخدمة التي يستخدمها GNOME وKDE"
-
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
 msgstr "يعرض المتجر فقط التطبيقات التي لها ملف يمكن تثبيته هنا. هذا ما اكتشفه."
@@ -5935,10 +5919,6 @@ msgid "Which of these is it?"
 msgstr "أيّ هذه هو؟"
 
 msgctxt "SettingsCards"
-msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
-msgstr "Wikidata وWikipedia وOSV.dev وOpenSSF Scorecard وRepology وendoflife.date وGitLab؛ ومع مفتاحك الخاص SteamGridDB وIsThereAnyDeal"
-
-msgctxt "TvShell"
 msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
 msgstr "Wikidata وWikipedia وOSV.dev وOpenSSF Scorecard وRepology وendoflife.date وGitLab؛ ومع مفتاحك الخاص SteamGridDB وIsThereAnyDeal"
 

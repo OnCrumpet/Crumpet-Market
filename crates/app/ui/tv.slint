@@ -4943,8 +4943,9 @@ export component TvShell inherits Rectangle {
                     // What goes where, a line for each occasion, as Settings has it on a desk.
                     TvFact { u: root.u; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
                     TvFact { u: root.u; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
-                    TvFact { u: root.u; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
-                    TvFact { u: root.u; name: @tr("More about an app"); value: Store.look-ups ? @tr("Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal") : @tr("Nothing: it is switched off"); }
+                    // (Who is asked for ratings, and more about an app, is said at their switches,
+                    // above: a line for each here as well made this longer than a screen, and the
+                    // remote passed over a part.)
                     TvFact { u: root.u; name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
                     TvFact { u: root.u; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
                     TvFact { u: root.u; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }

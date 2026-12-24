@@ -2493,10 +2493,6 @@ msgid "More about an app"
 msgstr "앱에 관한 추가 정보"
 
 msgctxt "TvShell"
-msgid "More about an app"
-msgstr "앱에 관한 추가 정보"
-
-msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
 
@@ -2768,15 +2764,7 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "없음: 꺼져 있습니다"
 
-msgctxt "TvShell"
-msgid "Nothing: it is switched off"
-msgstr "없음: 꺼져 있습니다"
-
 msgctxt "SettingsCards"
-msgid "Nothing: they are switched off"
-msgstr "없음: 꺼져 있습니다"
-
-msgctxt "TvShell"
 msgid "Nothing: they are switched off"
 msgstr "없음: 꺼져 있습니다"
 
@@ -5109,10 +5097,6 @@ msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "GNOME과 KDE가 쓰는 서비스"
 
-msgctxt "TvShell"
-msgid "The service GNOME and KDE use"
-msgstr "GNOME과 KDE가 쓰는 서비스"
-
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
 msgstr "스토어는 이 기기에 설치할 수 있는 파일이 있는 앱만 표시합니다. 감지한 내용은 다음과 같습니다."
@@ -5910,10 +5894,6 @@ msgid "Which of these is it?"
 msgstr "어느 것인가요?"
 
 msgctxt "SettingsCards"
-msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
-msgstr "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date, GitLab. 내 키가 있으면 SteamGridDB와 IsThereAnyDeal도"
-
-msgctxt "TvShell"
 msgid "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab; with your own key, SteamGridDB and IsThereAnyDeal"
 msgstr "Wikidata, Wikipedia, OSV.dev, OpenSSF Scorecard, Repology, endoflife.date, GitLab. 내 키가 있으면 SteamGridDB와 IsThereAnyDeal도"
 
