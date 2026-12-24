@@ -2465,12 +2465,28 @@ msgid "Lowest price"
 msgstr "价格最低"
 
 msgctxt "DetailsBody"
+msgid "MADE FOR TVS"
+msgstr "适合电视"
+
+msgctxt "TvShell"
+msgid "MADE FOR TVS"
+msgstr "适合电视"
+
+msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "开发者"
 
 msgctxt "TvShell"
 msgid "Made by"
 msgstr "开发者"
+
+msgctxt "CardSaid"
+msgid "Made for TVs"
+msgstr "适合电视"
+
+msgctxt "SourceChip"
+msgid "Made for TVs"
+msgstr "适合电视"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -5018,38 +5034,6 @@ msgid "TV"
 msgstr "电视"
 
 msgctxt "DetailsBody"
-msgid "TV READY"
-msgstr "适合电视"
-
-msgctxt "TvShell"
-msgid "TV READY"
-msgstr "适合电视"
-
-msgctxt "DetailsBody"
-msgid "TV WORKABLE"
-msgstr "电视可用"
-
-msgctxt "TvShell"
-msgid "TV WORKABLE"
-msgstr "电视可用"
-
-msgctxt "CardSaid"
-msgid "TV ready"
-msgstr "适合电视"
-
-msgctxt "SourceChip"
-msgid "TV ready"
-msgstr "适合电视"
-
-msgctxt "CardSaid"
-msgid "TV workable"
-msgstr "电视可用"
-
-msgctxt "SourceChip"
-msgid "TV workable"
-msgstr "电视可用"
-
-msgctxt "DetailsBody"
 msgid "Take it out"
 msgstr "从队列中移除"
 
@@ -5108,6 +5092,14 @@ msgstr "Internet Archive 是一家非营利图书馆，Crumpet Market 只是显�
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "电视布局使用大字，可用遥控器或键盘的方向键操作。要从中返回，请打开屏幕顶部的“这台电视”。"
+
+msgctxt "TvShell"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "应用来自许多不同的地方，Crumpet Market 不审核它们。请只安装你信任的应用。"
+
+msgctxt "Welcome"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "应用来自许多不同的地方，Crumpet Market 不审核它们。请只安装你信任的应用。"
 
 msgctxt "SettingsCards"
 msgid "The code refreshes by itself."
@@ -5749,6 +5741,14 @@ msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "可在手机上使用"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON TVS"
+msgstr "电视可用"
+
+msgctxt "TvShell"
+msgid "WORKS ON TVS"
+msgstr "电视可用"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "正在等待 Steam 应用…"
@@ -6046,6 +6046,14 @@ msgid "Works on"
 msgstr "适用于"
 
 msgctxt "CardSaid"
+msgid "Works on TVs"
+msgstr "电视可用"
+
+msgctxt "SourceChip"
+msgid "Works on TVs"
+msgstr "电视可用"
+
+msgctxt "CardSaid"
 msgid "Works on handhelds"
 msgstr "可在掌机上使用"
 
@@ -6089,17 +6097,17 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "这是你添加到系统中的。"
 
-msgctxt "TvShell"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "你看到的是适用于 {} 的应用。无法在此设备上安装的内容已隐藏。"
-
-msgctxt "Welcome"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "你看到的是适用于 {} 的应用。无法在此设备上安装的内容已隐藏。"
-
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "你已登录。GitHub 每小时允许 5,000 次请求。"
+
+msgctxt "TvShell"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "你不需要账户。你的应用库和设置都保存在此设备上。"
+
+msgctxt "Welcome"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "你不需要账户。你的应用库和设置都保存在此设备上。"
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6120,6 +6128,14 @@ msgstr "可能会要求你输入密码。完成前请保持设备开启。"
 msgctxt "TvShell"
 msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "可能会要求你输入密码。完成前请保持掌机开启。"
+
+msgctxt "TvShell"
+msgid "You only see apps that can be installed on this device."
+msgstr "你只会看到可以安装在此设备上的应用。"
+
+msgctxt "Welcome"
+msgid "You only see apps that can be installed on this device."
+msgstr "你只会看到可以安装在此设备上的应用。"
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -6499,22 +6515,6 @@ msgstr "{}。显示的内容都能在这里使用。"
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}：在下方查看全部"
-
-msgctxt "TvShell"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  应用来自许多地方：软件包管理器、其他商店和开发者自己的发布页面。Crumpet Market 不审核它们，所以请只安装你信任的软件。"
-
-msgctxt "Welcome"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  应用来自许多地方：软件包管理器、其他商店和开发者自己的发布页面。Crumpet Market 不审核它们，所以请只安装你信任的软件。"
-
-msgctxt "TvShell"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  没有账户，也没有我们的服务器。你的应用库和设置保存在此设备的一个文件中。"
-
-msgctxt "Welcome"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  没有账户，也没有我们的服务器。你的应用库和设置保存在此设备的一个文件中。"
 
 msgctxt "TvShell"
 msgid "★  In favourites"
