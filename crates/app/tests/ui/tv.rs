@@ -1209,7 +1209,7 @@ fn a_tv_sorts_and_narrows_a_search_and_browses_one_source_with_tiles() {
     // The home page ends with the sources that can be browsed by themselves.
     let sources = tiles(&s, "Browse one source");
     assert!(sources.contains(&"browse:github".to_string()), "{sources:?}");
-    s.store().invoke_search("player".into());
+    s.store().invoke_search("music".into());
     // Under the likeliest results: tiles to sort by, for what is free, and per source.
     assert_eq!(rows(&s)[1].title, "Sort and narrow");
     let narrow = tiles(&s, "Sort and narrow");
