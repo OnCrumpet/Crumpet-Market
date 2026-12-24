@@ -30,7 +30,12 @@ pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_f
 /// What the window that shows `site`'s page is called, in the person's language: the
 /// window is a program of its own and knows only English.
 fn window_titles(site: &str) -> Titles {
-    let store = if site.contains("gog") { SourceKind::Gog } else { SourceKind::Steam }.label();
+    let store = match site {
+        _ if site.contains("gog") => SourceKind::Gog,
+        _ if site.contains("epic") => SourceKind::Epic,
+        _ => SourceKind::Steam,
+    }
+    .label();
     let named = |words: &str| tr(words).replacen("{}", store, 1);
     let posting = site.starts_with("post-"); // (not shown)
     let window = match site {
@@ -932,5 +937,18 @@ impl App {
         let store = ui.global::<Store>();
         store.set_signin_state(0);
         store.set_signin_code(SharedString::new());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The title is all that says whose page the window shows, so it never names another store.
+    #[test]
+    fn a_sign_in_window_is_named_after_its_own_store() {
+        for (site, store) in [("steam", SourceKind::Steam), ("gog", SourceKind::Gog), ("epic", SourceKind::Epic)] {
+            assert!(window_titles(site).window.contains(store.label()), "{site}: {}", window_titles(site).window);
+        }
     }
 }
