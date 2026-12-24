@@ -18,6 +18,7 @@ use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::{Error, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
+use crumpet_fetch_install::os::Change as SystemChange;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -294,6 +295,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         system_check: Mutex::new(None),
         news_read: Default::default(),
         repairing: Default::default(),
+        changing: Default::default(),
+        system_words: Default::default(),
         collections: Mutex::new(Vec::new()),
         later: Mutex::new(Vec::new()),
         later_asked: AtomicBool::new(false),
@@ -936,6 +939,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_remove_repository, |app, ui, id| { app.remove_repository(ui, &id) });
     on!(on_restart_for_app, |app, ui| { app.ask_restart(ui, &ui.global::<Store>().get_app().name) });
     on!(on_system_roll_back, |app, ui| { app.ask_roll_back(ui) });
+    on!(on_system_search, |app, ui, words| { app.search_system_packages(ui, &words) });
+    on!(on_system_choose, |app, ui, name| { app.choose_system_package(ui, &name) });
+    on!(on_system_add_chosen, |app, ui| {
+        let chosen = app.chosen_packages(ui);
+        app.ask_change(ui, SystemChange::Add(chosen))
+    });
+    on!(on_system_remove, |app, ui, name| { app.ask_change(ui, SystemChange::Remove(vec![name.into()])) });
+    on!(on_system_to_newest, |app, ui| { app.ask_change(ui, SystemChange::Newest) });
+    on!(on_system_to_tested, |app, ui| { app.ask_change(ui, SystemChange::Tested) });
     on!(on_see_fallback_kernel, |app, ui| {
         let kernel = ui.global::<Store>().get_fallback_kernel();
         app.open(ui, &format!("pacman:{kernel}"))

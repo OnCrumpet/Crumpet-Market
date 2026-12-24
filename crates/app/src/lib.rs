@@ -95,6 +95,7 @@ pub mod sigbus;
 #[cfg(target_os = "linux")]
 pub mod stderr;
 mod steam_key;
+mod system_changes;
 mod torrents;
 mod updates;
 #[cfg(not(target_os = "android"))]
@@ -658,6 +659,10 @@ pub struct App {
     news_read: std::sync::atomic::AtomicBool,
     /// A repair of what a cut-off update left is running (its headline says so).
     repairing: std::sync::atomic::AtomicBool,
+    /// What the system is made of is being changed (its headline says so).
+    changing: std::sync::atomic::AtomicBool,
+    /// The words Arch's packages were last searched for (see `system_changes`).
+    system_words: Mutex<String>,
     /// Lists fetched from the sources (popular on Flathub, ...), shown under the
     /// bundled ones once they arrive.
     collections: Mutex<Vec<CoreSection>>,

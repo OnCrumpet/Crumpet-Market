@@ -236,6 +236,16 @@ msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "将愿望单中的游戏加入收藏"
 
+msgctxt "SettingsCards"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "添加 {n} 个软件包"
+
+msgctxt "TvShell"
+msgid "Add {n} package"
+msgid_plural "Add {n} packages"
+msgstr[0] "添加 {n} 个软件包"
+
 msgctxt "DetailsBody"
 msgid "Add-on for"
 msgstr "附加内容，属于"
@@ -259,6 +269,14 @@ msgstr "附加内容"
 msgctxt "TvShell"
 msgid "Add-ons"
 msgstr "附加内容"
+
+msgctxt "SettingsCards"
+msgid "Added"
+msgstr "已添加"
+
+msgctxt "TvShell"
+msgid "Added"
+msgstr "已添加"
 
 msgctxt "SettingsCards"
 msgid "Address of Prowlarr or Jackett"
@@ -532,6 +550,14 @@ msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "返回键收起键盘"
 
+msgctxt "SettingsCards"
+msgid "Back to the tested system"
+msgstr "退回到经过测试的系统"
+
+msgctxt "TvShell"
+msgid "Back to the tested system"
+msgstr "退回到经过测试的系统"
+
 msgctxt "DesktopShell"
 msgid "Back to top"
 msgstr "回到顶部"
@@ -724,6 +750,10 @@ msgctxt "TvShell"
 msgid "Change the downloads folder"
 msgstr "更改下载文件夹"
 
+msgctxt "SettingsCards"
+msgid "Change the system"
+msgstr "更改系统"
+
 msgctxt "TvShell"
 msgid "Change version"
 msgstr "更换版本"
@@ -792,6 +822,14 @@ msgctxt "TvShell"
 msgid "Checking…"
 msgstr "正在检查…"
 
+msgctxt "SettingsCards"
+msgid "Choose"
+msgstr "选择"
+
+msgctxt "TvShell"
+msgid "Choose"
+msgstr "选择"
+
 msgctxt "TvShell"
 msgid "Choose a version"
 msgstr "选择版本"
@@ -811,6 +849,18 @@ msgstr "输入完后选择“完成”。按返回可收起键盘。"
 msgctxt "TvShell"
 msgid "Choose enter when it is typed. Back cancels."
 msgstr "输入完成后选择“确定”。按返回键取消。"
+
+msgctxt "SettingsCards"
+msgid "Choose the package {}"
+msgstr "选择软件包 {}"
+
+msgctxt "SettingsCards"
+msgid "Chosen"
+msgstr "已选择"
+
+msgctxt "TvShell"
+msgid "Chosen"
+msgstr "已选择"
 
 msgctxt "SettingsCards"
 msgid "Cisco, once, for its video decoder"
@@ -1220,6 +1270,10 @@ msgctxt "TvShell"
 msgid "Crumpet Market's choice"
 msgstr "Crumpet Market 的选择"
 
+msgctxt "SettingsWords"
+msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
+msgstr "Crumpet OS 是作为一个整体测试的。你仍然可以把它变成自己的样子：从 Arch Linux 自己的软件包中添加程序，或把所有内容换成 Arch 的最新版本。经过测试的更新会继续提供，并保留你添加的内容。大多数应用更适合从它们在 Crumpet Market 中的页面安装，这样不会改动系统。"
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "桌面应用"
@@ -1559,6 +1613,10 @@ msgstr "适合这台设备（{}）"
 msgctxt "TvShell"
 msgid "For this device ({})"
 msgstr "适合这台设备（{}）"
+
+msgctxt "SettingsWords"
+msgid "For those who want everything as new as Arch Linux has it, before it was tested here. You can go back to the tested system at any time."
+msgstr "适合想让所有内容都与 Arch Linux 一样新的人，即使这些版本尚未在这里测试。你随时可以退回到经过测试的系统。"
 
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
@@ -2461,6 +2519,18 @@ msgstr "分享最多"
 msgctxt "TvShell"
 msgid "Most shared"
 msgstr "分享最多"
+
+msgctxt "SettingsCards"
+msgid "Move"
+msgstr "切换"
+
+msgctxt "SettingsCards"
+msgid "Move everything to Arch's newest"
+msgstr "全部换成 Arch 的最新版本"
+
+msgctxt "TvShell"
+msgid "Move everything to Arch's newest"
+msgstr "全部换成 Arch 的最新版本"
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -3622,6 +3692,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "移除 {}"
 
+msgctxt "SettingsCards"
+msgid "Remove {} from the system"
+msgstr "从系统中移除 {}"
+
+msgctxt "TvShell"
+msgid "Remove {} from the system"
+msgstr "从系统中移除 {}"
+
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
 msgstr "向 Internet Archive 举报"
@@ -3878,9 +3956,21 @@ msgctxt "SearchField"
 msgid "Search"
 msgstr "搜索"
 
+msgctxt "SettingsCards"
+msgid "Search"
+msgstr "搜索"
+
 msgctxt "TvShell"
 msgid "Search"
 msgstr "搜索"
+
+msgctxt "SettingsCards"
+msgid "Search Arch Linux's packages"
+msgstr "搜索 Arch Linux 的软件包"
+
+msgctxt "TvShell"
+msgid "Search Arch Linux's packages"
+msgstr "搜索 Arch Linux 的软件包"
 
 msgctxt "DesktopShell"
 msgid "Search again for {}"
@@ -3889,6 +3979,10 @@ msgstr "重新搜索 {}"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "搜索应用"
+
+msgctxt "SettingsCards"
+msgid "Search for a package"
+msgstr "搜索软件包"
 
 msgctxt "DesktopShell"
 msgid "Search for an app by name, or paste a project link."
@@ -4887,6 +4981,10 @@ msgctxt "TvShell"
 msgid "Take {} off the list"
 msgstr "将 {} 移出列表"
 
+msgctxt "SettingsWords"
+msgid "Takes away what you added and puts every version back to what was tested together. Your apps and files stay as they are."
+msgstr "移除你添加的内容，并让所有版本恢复为一起测试过的版本。你的应用和文件保持不变。"
+
 msgctxt "DetailsBody"
 msgid "Technical details"
 msgstr "技术详情"
@@ -5830,6 +5928,10 @@ msgstr "写下你的看法"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "是，我已满 18 岁"
+
+msgctxt "TvShell"
+msgid "You added this to the system."
+msgstr "这是你添加到系统中的。"
 
 msgctxt "TvShell"
 msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."

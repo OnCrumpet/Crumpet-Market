@@ -23,10 +23,10 @@ publish = false
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "6cd344244f32772438af0f3937af59a80bd89161" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "6cd344244f32772438af0f3937af59a80bd89161" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "6cd344244f32772438af0f3937af59a80bd89161" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "6cd344244f32772438af0f3937af59a80bd89161" }
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "588a1e567c8d166345e01f346d74cf440a9a15f1" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "588a1e567c8d166345e01f346d74cf440a9a15f1" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "588a1e567c8d166345e01f346d74cf440a9a15f1" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "588a1e567c8d166345e01f346d74cf440a9a15f1" }
 # What Crumpet Market and Crumpet Games have in common, from its own repository at a tag,
 # and worked on beside this one in the same way:
 #

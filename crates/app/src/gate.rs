@@ -65,6 +65,9 @@ pub(crate) enum Guarded {
     /// Not a guard: the question is whether to go back to the system image before
     /// this one.
     RollBack,
+    /// This change to what the system is made of: the PIN where one is wanted, then
+    /// the question whether to go on.
+    ChangeSystem(crumpet_fetch_install::os::Change),
     /// Not a guard: the system's makers posted news about a package in this update
     /// (the newest item's address), and the question is whether to read it first.
     News(crate::device::SystemPart, String),
@@ -469,6 +472,18 @@ impl App {
             }
             return;
         }
+        let changing = match &*self.pending.lock().unwrap() {
+            Some(Guarded::ChangeSystem(change)) => Some(change.clone()),
+            _ => None,
+        };
+        if let Some(change) = changing.filter(|_| ui.global::<Store>().get_gate() == 1) {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                self.change_system(ui, change);
+            }
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::UpdateSystem)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -586,6 +601,10 @@ impl App {
                 self.remove_from_library(ui, &id);
             }
             Guarded::Setting(change) => self.apply_setting(ui, change),
+            Guarded::ChangeSystem(change) => {
+                *self.install_cleared.lock().unwrap() = Some("system".to_string()); // (not shown)
+                self.ask_change(ui, change);
+            }
             Guarded::Restart
             | Guarded::FetchPacks(..)
             | Guarded::CloseOrTray
