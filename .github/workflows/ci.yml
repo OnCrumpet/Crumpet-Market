@@ -42,6 +42,10 @@ jobs:
       # Every text in the interface has been gathered for translating, and what Slint
       # reads matches the translations.
       - run: python3 scripts/i18n.py --check
+      # One Crumpet Fetch and one Crumpet Kit, from our own repositories, and a warning on a
+      # pull request where they are older than main's.
+      - run: python3 scripts/pins_test.py
+      - run: python3 scripts/pins.py
       - run: python3 scripts/changelog.py --check
       # The page a phone signs in on: the addresses it must refuse (ways a public
       # address can be dressed up as a home one) and that its sealing is unchanged.
