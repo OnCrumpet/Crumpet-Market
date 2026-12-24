@@ -56,7 +56,7 @@ pub struct Options {
     pub language: Option<String>,
     pub size: Option<(u32, u32)>,
     /// How large a TV's interface is drawn, 1 being the usual. Looked up when not given
-    /// (see [`text_size`]).
+    /// (see `text_size`).
     pub text_size: Option<f32>,
     pub screenshot: Option<PathBuf>,
     /// Input to replay before the screenshot: `down right ok back click:640,300 ...`.
