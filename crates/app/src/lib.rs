@@ -750,13 +750,13 @@ impl App {
                     written.sign_ins = self.keeper.stow(&state.sign_ins);
                     let mut was = self.library_on_disk.lock().unwrap();
                     let mut family_was = self.family_on_disk.lock().unwrap();
-                    let saved =
-                        written.save_beside(&self.state_path, &mut was, &mut family_was).map_err(|e| e.to_string());
+                    let (took_in, saved) = written.save_beside(&self.state_path, &mut was, &mut family_was);
                     state.settings.set_family(written.settings.family());
                     // What `crumpet-fetch` did meanwhile is now this library's too.
                     // The sign-ins stay as they are held here: the file's are the
-                    // ones the keyring does not hold.
-                    if saved == Ok(true) {
+                    // ones the keyring does not hold. (Also where a file after the library
+                    // could not be written: the library was.)
+                    if took_in {
                         let sign_ins = std::mem::take(&mut state.shared.sign_ins);
                         let before = std::mem::replace(&mut state.shared, written.shared);
                         state.shared.sign_ins = sign_ins;
@@ -765,7 +765,7 @@ impl App {
                         // its own.
                         self.library_stale.lock().unwrap().get_or_insert(before);
                     }
-                    saved
+                    saved.map_err(|e| e.to_string())
                 }
             };
             // The person's other devices see this one's list as it now is. (A folder

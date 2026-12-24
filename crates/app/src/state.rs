@@ -429,15 +429,29 @@ impl State {
     /// As [`State::save`], keeping what another Crumpet client (`crumpet-fetch`)
     /// wrote to the shared library since `was`, which is that file as this client
     /// last read or wrote it (see `Library::save_beside`). Says whether anything of
-    /// the other's was taken in: this state then has it too. `family_was` is the same of
-    /// the shared family mode and PIN.
-    pub fn save_beside(&mut self, files: &Files, was: &mut Library, family_was: &mut Family) -> Result<bool> {
-        let took_in = self.shared.save_beside(&files.library, was)?;
+    /// the other's was taken in (this state then has it too), and whether all of it was
+    /// written. `family_was` is the same of the shared family mode and PIN.
+    ///
+    /// What could not be written is not taken for written: `was` stays as it was then.
+    /// Moved on all the same, an app the other client had just installed looked, at the
+    /// next save, like one removed here, and left the file.
+    pub fn save_beside(&mut self, files: &Files, was: &mut Library, family_was: &mut Family) -> (bool, Result<()>) {
+        let before = was.clone();
+        let took_in = match self.shared.save_beside(&files.library, was) {
+            Ok(took_in) => took_in,
+            Err(e) => {
+                *was = before;
+                return (false, Err(e));
+            }
+        };
+        let family_before = family_was.clone();
         let mut family = self.settings.family();
-        family.save_beside(&Family::file(&files.library), family_was)?;
+        if let Err(e) = family.save_beside(&Family::file(&files.library), family_was) {
+            *family_was = family_before;
+            return (took_in, Err(e));
+        }
         self.settings.set_family(family);
-        self.save_own(files)?;
-        Ok(took_in)
+        (took_in, self.save_own(files))
     }
 
     /// Add or replace the library entry for an app; newest first.
@@ -507,6 +521,29 @@ mod tests {
             assert_eq!(read.library[0].version, "v0.1.25");
         }
         assert!(state.remove("GITHUB:andrewgbest/bilby").is_some() && state.library.is_empty());
+    }
+
+    /// The library was written and a file after it was not: what the other client had put
+    /// in is said to be taken in all the same, and it stays in the file at the next save.
+    #[test]
+    fn a_save_that_fails_part_way_loses_nothing_the_other_client_put_in() {
+        let files = temp("part-way");
+        let mut state = State::default();
+        state.record_install(app("github:a/one", "1"));
+        state.save(&files).unwrap();
+        let (mut was, mut family) = (state.shared.clone(), state.settings.family());
+        let mut theirs = State::load(&files);
+        theirs.record_install(app("github:b/two", "1"));
+        theirs.save(&files).unwrap();
+        // Where this client's own settings go there is a folder: they cannot be written.
+        std::fs::remove_file(&files.settings).unwrap();
+        std::fs::create_dir_all(files.settings.join("in the way")).unwrap();
+        let (took_in, saved) = state.save_beside(&files, &mut was, &mut family);
+        assert!(took_in && saved.is_err());
+        std::fs::remove_dir_all(&files.settings).unwrap();
+        let (_, saved) = state.save_beside(&files, &mut was, &mut family);
+        saved.unwrap();
+        assert_eq!(State::load(&files).library.len(), 2);
     }
 
     fn app(id: &str, version: &str) -> InstalledApp {
