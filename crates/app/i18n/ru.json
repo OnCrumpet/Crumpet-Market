@@ -2974,6 +2974,7 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "Вверх и вниз — читать. OK показывает пункт целиком. «Назад» закрывает.",
  "Up to date": "Обновлено",
  "Up to date  ·  skipping {}": "Обновлено  ·  пропускаем {}",
+ "Up to date, where another source is not": "Свежая версия, в отличие от другого источника",
  "Up to date, with updates held back": "Обновлено, но часть обновлений задержана",
  "Up to {}": "До {}",
  "Update": "Обновить",

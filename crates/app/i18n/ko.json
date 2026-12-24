@@ -2942,6 +2942,7 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "위아래로 읽습니다. 확인을 누르면 전체를 보여줍니다. 뒤로를 누르면 닫습니다.",
  "Up to date": "최신 상태",
  "Up to date  ·  skipping {}": "최신 상태  ·  {} 건너뜀",
+ "Up to date, where another source is not": "다른 출처와 달리 최신입니다",
  "Up to date, with updates held back": "최신 상태이며, 보류된 업데이트가 있습니다",
  "Up to {}": "{}세까지",
  "Update": "업데이트",

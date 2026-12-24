@@ -2942,6 +2942,7 @@
  "Up and Down to read. OK tells that one in full. Back closes.": "上下で読みます。決定で全文を表示。戻るで閉じます。",
  "Up to date": "最新です",
  "Up to date  ·  skipping {}": "最新です  ·  {} をスキップ中",
+ "Up to date, where another source is not": "別のソースと違い、最新です",
  "Up to date, with updates held back": "最新ですが、保留中の更新があります",
  "Up to {}": "{} 歳まで",
  "Update": "アップデート",
