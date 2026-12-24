@@ -613,7 +613,9 @@ mod tests {
             plain_notes(&line);
             brief_notes(&line);
         }
-        assert!(began.elapsed() < std::time::Duration::from_secs(10), "{:?}", began.elapsed());
+        // (Three seconds alone; a machine that does ten things at once needs longer. Gone
+        // through again from every bracket, it would be many minutes.)
+        assert!(began.elapsed() < std::time::Duration::from_secs(90), "{:?}", began.elapsed());
     }
 
     /// A README's rows of links, its choice of languages and its table of contents
