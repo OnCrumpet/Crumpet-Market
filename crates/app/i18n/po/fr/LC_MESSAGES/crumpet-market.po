@@ -1380,6 +1380,10 @@ msgctxt "SettingsCards"
 msgid "Downloads folder path"
 msgstr "Chemin du dossier des téléchargements"
 
+msgctxt "TvShell"
+msgid "Downloads folder path"
+msgstr "Chemin du dossier des téléchargements"
+
 msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "Les téléchargements vont dans"
@@ -2552,6 +2556,10 @@ msgctxt "MobileShell"
 msgid "No apps for this device"
 msgstr "Aucune application pour cet appareil"
 
+msgctxt "TvShell"
+msgid "No apps for this device"
+msgstr "Aucune application pour cet appareil"
+
 msgctxt "SettingsWords"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "Aucun trousseau n'a été trouvé sur ce système : Crumpet Market conserve donc vos connexions dans un fichier privé que vous seul pouvez lire. Un trousseau les conserve chiffrées et s'ouvre avec votre session."
@@ -3437,6 +3445,10 @@ msgid "Read more"
 msgstr "Lire la suite"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "Lire la suite"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "Lire la suite"
 
@@ -5135,6 +5147,10 @@ msgid "Translating…"
 msgstr "Traduction…"
 
 msgctxt "DesktopShell"
+msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
+msgstr "Essayez un autre nom ou vérifiez l’orthographe. Les projets sans fichier pour {} sont exclus."
+
+msgctxt "TvShell"
 msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
 msgstr "Essayez un autre nom ou vérifiez l’orthographe. Les projets sans fichier pour {} sont exclus."
 

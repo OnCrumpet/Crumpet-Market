@@ -1380,6 +1380,10 @@ msgctxt "SettingsCards"
 msgid "Downloads folder path"
 msgstr "다운로드 폴더 경로"
 
+msgctxt "TvShell"
+msgid "Downloads folder path"
+msgstr "다운로드 폴더 경로"
+
 msgctxt "SettingsCards"
 msgid "Downloads go to"
 msgstr "다운로드 위치"
@@ -2550,6 +2554,10 @@ msgctxt "MobileShell"
 msgid "No apps for this device"
 msgstr "이 기기용 앱이 없습니다"
 
+msgctxt "TvShell"
+msgid "No apps for this device"
+msgstr "이 기기용 앱이 없습니다"
+
 msgctxt "SettingsWords"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "이 시스템에서 키링을 찾지 못해 Crumpet Market는 로그인 정보를 본인만 읽을 수 있는 비공개 파일에 보관합니다. 키링은 이를 암호화해 보관하고 시스템에 로그인하면 열립니다."
@@ -3435,6 +3443,10 @@ msgid "Read more"
 msgstr "더 보기"
 
 msgctxt "SummaryLines"
+msgid "Read more"
+msgstr "더 보기"
+
+msgctxt "TvShell"
 msgid "Read more"
 msgstr "더 보기"
 
@@ -5132,6 +5144,10 @@ msgid "Translating…"
 msgstr "번역 중…"
 
 msgctxt "DesktopShell"
+msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
+msgstr "다른 이름으로 검색하거나 철자를 확인하세요. {}용 파일이 없는 프로젝트는 제외됩니다."
+
+msgctxt "TvShell"
 msgid "Try a different name, or check the spelling. Projects without a file for {} are left out."
 msgstr "다른 이름으로 검색하거나 철자를 확인하세요. {}용 파일이 없는 프로젝트는 제외됩니다."
 

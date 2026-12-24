@@ -1,0 +1,395 @@
+//! The TV layout, driven by a remote: what one press does, and that the highlight
+//! never leaves what can be seen.
+
+use super::*;
+use slint::{Model, ModelRc, VecModel};
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::time::Duration;
+
+const STILL: &str = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+
+fn wait(ms: u64) {
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(ms));
+}
+
+/// The key held down: pressed once, then sent again and again, as a remote does.
+fn hold(s: &Session, key: Key) {
+    let text: SharedString = key.into();
+    s.ui.window().dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+    for _ in 0..8 {
+        s.ui.window().dispatch_event(WindowEvent::KeyPressRepeated { text: text.clone() });
+    }
+    s.ui.window().dispatch_event(WindowEvent::KeyReleased { text });
+}
+
+/// Where the one with this label is drawn, top and bottom, left and right.
+fn drawn(s: &Session, label: &str) -> (f32, f32, f32, f32) {
+    let all = s.labelled(label);
+    let one = all.first().unwrap_or_else(|| panic!("nothing on screen is labelled {label:?}"));
+    let (at, size) = (one.absolute_position(), one.size());
+    (at.y, at.y + size.height, at.x, at.x + size.width)
+}
+
+fn height(s: &Session) -> f32 {
+    s.ui.window().size().to_logical(s.ui.window().scale_factor()).height
+}
+
+fn width(s: &Session) -> f32 {
+    s.ui.window().size().to_logical(s.ui.window().scale_factor()).width
+}
+
+#[test]
+fn a_held_ok_is_one_press() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    // From Home it opens the app, and does not go on to install it.
+    let installs = Rc::new(Cell::new(0));
+    let seen = installs.clone();
+    s.store().on_install(move |_| seen.set(seen.get() + 1));
+    s.press(Key::DownArrow);
+    hold(&s, Key::Return);
+    assert!(s.store().get_details_open());
+    assert_eq!(installs.get(), 0, "a second press is asked for by pressing again");
+    s.press(Key::Return);
+    assert_eq!(installs.get(), 1);
+    // A held arrow goes on moving.
+    s.press(Key::Escape);
+    s.press(Key::Escape);
+    s.app.check_system(&s.ui, false);
+    s.store().set_page(4);
+    wait(50);
+    hold(&s, Key::RightArrow);
+    assert!(s.tv_on("Desktop layout"), "the last of the buttons");
+}
+
+#[test]
+fn ok_on_another_file_leaves_a_running_install_alone() {
+    let s = start_with("linux-x64-fedora", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let stopped = Rc::new(Cell::new(0));
+    let seen = stopped.clone();
+    s.store().on_cancel_install(move || seen.set(seen.get() + 1));
+    s.store().set_install_state(1);
+    s.store().set_install_index(0);
+    s.activate("Files and versions");
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    s.press(Key::Return);
+    assert_eq!(stopped.get(), 0, "the second file is not the one being installed");
+    s.press(Key::UpArrow);
+    s.press(Key::Return);
+    assert_eq!(stopped.get(), 1, "on the file that is being installed, OK stops it");
+}
+
+#[test]
+fn shift_by_itself_types_nothing() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    let store = s.store();
+    store.set_osk_target(1);
+    store.invoke_osk_open();
+    for key in [Key::Shift, Key::CapsLock, Key::Control, Key::Alt, Key::AltGr, Key::Meta, Key::F1] {
+        let text: SharedString = key.into();
+        assert!(!store.invoke_typable(text.clone()), "{text:?}");
+        store.invoke_osk_type(text);
+    }
+    store.invoke_osk_type("É".into());
+    store.invoke_osk_type(" ".into());
+    assert_eq!(store.get_review_title(), "É ");
+    // The search bar, with the highlight on it, does not begin a search with it either.
+    store.set_osk_target(0);
+    s.press(Key::Shift);
+    assert_eq!(store.get_query(), "");
+}
+
+#[test]
+fn a_search_that_finds_nothing_says_so() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.store().invoke_search("zzqqxxyy".into());
+    assert!(s.has("No apps for this device"));
+    assert!(!s.has("Today’s picks"), "and today's picks do not stand there as its results");
+}
+
+#[test]
+fn the_last_setting_can_be_seen() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.store().set_page(3);
+    wait(50);
+    let selected = |s: &Session| -> Option<(f32, f32)> {
+        let root = s.ui.root_element();
+        root.query_descendants()
+            .match_predicate(|e| e.accessible_item_selected() == Some(true))
+            .find_all()
+            .iter()
+            .map(|e| (e.absolute_position().y, e.absolute_position().y + e.size().height))
+            .next()
+    };
+    s.press(Key::DownArrow);
+    for _ in 0..250 {
+        s.press(Key::DownArrow);
+    }
+    wait(1000);
+    let (top, bottom) = selected(&s).expect("a setting has the highlight, and is on the screen");
+    assert!(top > 0.0 && bottom < height(&s), "{top} to {bottom} of {}", height(&s));
+}
+
+#[test]
+fn githubs_code_is_shown_wherever_the_sign_in_was_started() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    let store = s.store();
+    let cancelled = Rc::new(Cell::new(0));
+    let seen = cancelled.clone();
+    store.on_github_cancel(move || seen.set(seen.get() + 1));
+    store.set_signin_code("ABCD-1234".into());
+    store.set_signin_state(2);
+    wait(50);
+    assert!(s.has("Sign-in code ABCD-1234"), "from Home, where nothing else shows it");
+    // OK does nothing under it, and Back stops the sign-in.
+    s.press(Key::Return);
+    assert!(!store.get_details_open());
+    s.press(Key::Escape);
+    assert_eq!(cancelled.get(), 1);
+    store.set_signin_state(0);
+    wait(50);
+    assert!(!s.has("Sign-in code ABCD-1234"));
+}
+
+#[test]
+fn a_long_message_stays_on_the_screen() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    let long = "The settings file could not be read. ".repeat(12);
+    s.store().set_toast(long.trim().into());
+    wait(50);
+    let (top, bottom, left, right) = drawn(&s, long.trim());
+    assert!(left >= 0.0 && right <= width(&s), "{left} to {right} of {}", width(&s));
+    assert!(top >= 0.0 && bottom <= height(&s), "{top} to {bottom} of {}", height(&s));
+}
+
+#[test]
+fn every_waiting_update_can_be_read_on_this_tv() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.check_system(&s.ui, false);
+    s.store().set_page(4);
+    wait(50);
+    let updates = s.store().get_system_updates();
+    let rows: Vec<String> = updates.iter().map(|u| format!("{}   {}", u.name, u.change)).collect();
+    assert!(rows.len() > 6, "{}", rows.len());
+    let last = rows.last().unwrap();
+    assert!(!s.has(last));
+    s.press(Key::DownArrow);
+    for _ in 0..rows.len() {
+        s.press(Key::DownArrow);
+    }
+    assert!(s.has(last), "Down goes through all of them");
+    // OK there starts nothing; Up returns to the buttons.
+    let state = s.store().get_system_state();
+    s.press(Key::Return);
+    assert_eq!(s.store().get_system_state(), state);
+    for _ in 0..rows.len() - 6 + 1 {
+        s.press(Key::UpArrow);
+    }
+    assert!(s.tv_on("Update system") && s.has(&rows[0]));
+}
+
+#[test]
+fn a_setting_typed_on_the_keyboard_is_kept_over_back_until_settings_is_left() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    let store = s.store();
+    store.set_page(3);
+    wait(50);
+    s.tv_down_to("Change the downloads folder");
+    s.press(Key::Return);
+    assert!(s.has("Downloads folder path"), "typed, not chosen in a window of the system's");
+    let before = store.get_tv_typed();
+    assert_eq!(before, store.get_downloads_dir());
+    store.set_tv_typed("/srv/half".into());
+    s.press(Key::Escape);
+    s.press(Key::Return);
+    assert_eq!(store.get_tv_typed(), "/srv/half");
+    s.press(Key::Escape);
+    store.set_page(0);
+    wait(50);
+    store.set_page(3);
+    wait(50);
+    s.tv_down_to("Change the downloads folder");
+    s.press(Key::Return);
+    assert_eq!(store.get_tv_typed(), before);
+}
+
+#[test]
+fn todays_picks_wait_once_they_are_turned_by_hand() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true}}"#));
+    let picks: Vec<String> =
+        s.store().get_tv_rows().row_data(0).unwrap().apps.iter().map(|a| a.id.to_string()).collect();
+    assert!(picks.len() > 2);
+    // Left alone they turn; an OK in the moment after opens the one that was read about.
+    wait(7050);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, picks[0]);
+    s.press(Key::Escape);
+    wait(50);
+    s.press(Key::RightArrow);
+    wait(30_000);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, picks[1], "no turning under the person's hand");
+}
+
+fn long_review() -> crumpet_market::ReviewRow {
+    crumpet_market::ReviewRow {
+        stars: "★★★★☆".into(),
+        title: "Long".into(),
+        text: "One line of what somebody wrote about it.\n".repeat(60).into(),
+        meta: "Ana".into(),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_long_review_is_read_to_its_end_before_the_next() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.load_ratings(&s.ui);
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    let mut next = long_review();
+    next.title = "Second".into();
+    s.store().set_reviews(ModelRc::new(VecModel::from(vec![long_review(), next])));
+    s.activate("Reviews");
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    s.press(Key::Return);
+    assert!(s.has("Review 1: Long"));
+    wait(50);
+    s.press(Key::DownArrow);
+    assert!(s.has("Review 1: Long"), "Down reads on");
+    for _ in 0..40 {
+        if s.has("Review 2: Second") {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    assert!(s.has("Review 2: Second"), "and past its end is the next");
+}
+
+#[test]
+fn back_closes_what_was_opened_last() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let name = s.store().get_app().name;
+    // The column beside the button, then all that is known, then one thing in full.
+    for _ in 0..5 {
+        s.press(Key::RightArrow);
+    }
+    s.press(Key::Return);
+    let list = s.store().get_glance_all().row_count();
+    let list = format!("All {list} things about it");
+    s.press(Key::Return);
+    assert!(s.has("OK or Back to close."), "{name}: {list}");
+    s.press(Key::Escape);
+    assert!(!s.has("OK or Back to close.") && s.store().get_details_open());
+}
+
+#[test]
+fn the_password_is_asked_for_in_front_of_the_updates_log() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    let store = s.store();
+    store.set_page(4);
+    store.set_system_log("Reading package lists".into());
+    store.set_system_log_open(true);
+    wait(50);
+    assert!(s.has("Update log"));
+    store.set_password_ask(true);
+    wait(50);
+    assert!(s.has("Your password is needed") && !s.has("Update log"));
+}
+
+#[test]
+fn the_links_of_a_description_stay_on_the_screen() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let links: Vec<SharedString> =
+        (0..6).map(|n| format!("https://example.org/a/rather/long/address/of/page/{n}").into()).collect();
+    s.store().set_about_links(ModelRc::new(VecModel::from(links.clone())));
+    let opened = Rc::new(RefCell::new(Vec::new()));
+    let seen = opened.clone();
+    s.store().on_open_url(move |url| seen.borrow_mut().push(url));
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    s.press(Key::Return);
+    for link in &links {
+        let (_, bottom, left, right) = drawn(&s, &format!("Open link {link}"));
+        assert!(left >= 0.0 && right <= width(&s) && bottom < height(&s) / 2.0, "{link}: {left} to {right}");
+    }
+    for _ in 0..6 {
+        s.press(Key::RightArrow);
+    }
+    s.press(Key::Return);
+    assert_eq!(*opened.borrow(), [links[5].clone()]);
+}
+
+#[test]
+fn what_wikipedia_says_can_be_read_to_its_end() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let words = "It is a made-up player, described here at some length. ".repeat(30);
+    s.store().set_borrowed_about("Short.".into());
+    s.activate("About");
+    wait(50);
+    assert!(!s.has("Read more"), "nothing more to read of a short one");
+    s.store().set_borrowed_about(words.trim().into());
+    wait(50);
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("Read more"));
+    s.press(Key::Return);
+    wait(50);
+    assert_eq!(s.labelled(words.trim()).len(), 2, "opened over the page, where they are cut");
+    // Back is the page again, on the same button.
+    s.press(Key::Escape);
+    assert!(s.tv_on("Read more") && s.store().get_details_open());
+}
+
+#[test]
+fn an_app_being_looked_up_has_the_highlight() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.store().set_details_loading(true);
+    wait(50);
+    assert!(s.tv_on("Looking it up…"));
+}
+
+#[test]
+fn ok_opens_a_page_only_from_a_button_that_is_seen() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let opened = Rc::new(Cell::new(0));
+    let seen = opened.clone();
+    s.store().on_open_url(move |_| seen.set(seen.get() + 1));
+    let facts: Vec<crumpet_market::CreditedNote> = (0..40)
+        .map(|n| crumpet_market::CreditedNote {
+            title: format!("Advisory {n}").into(),
+            text: "What it is about, in a sentence.".into(),
+            mark: 2,
+            ..Default::default()
+        })
+        .collect();
+    s.store().set_vulnerable("40 known vulnerabilities".into());
+    s.store().set_vulnerabilities(ModelRc::new(VecModel::from(facts)));
+    s.activate("Safety");
+    let known = s.store().get_glance_all().row_count();
+    for _ in 0..=known {
+        s.press(Key::DownArrow);
+    }
+    wait(50);
+    let button = format!("See it on {}  ↗", s.store().get_app().source);
+    assert!(!s.tv_on(&button), "its button is below the screen");
+    s.press(Key::Return);
+    assert_eq!(opened.get(), 0);
+    for _ in 0..40 {
+        if s.tv_on(&button) {
+            break;
+        }
+        s.press(Key::DownArrow);
+    }
+    assert!(s.tv_on(&button));
+    s.press(Key::Return);
+    assert_eq!(opened.get(), 1);
+}
