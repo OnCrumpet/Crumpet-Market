@@ -408,6 +408,7 @@ impl App {
             on: settings.language == code,
             count: 0,
         }));
+        store.set_joined_letters(matches!(i18n::language(), "ar" | "hi"));
         store.set_cjk_text(matches!(i18n::language(), "zh" | "ja" | "ko"));
         store.set_language_name(
             languages.iter().find(|choice| choice.on).map(|choice| choice.label.clone()).unwrap_or_default(),

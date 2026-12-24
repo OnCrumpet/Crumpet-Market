@@ -6,6 +6,19 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// Is what a key sent something to write: one letter, digit or sign? Slint sends
+/// every other key as a character as well: a control character (Return, Shift, Alt
+/// Gr, Caps Lock) or one of those set aside for private use (the arrows, F1). None of
+/// them shows, so a capital typed with Shift searched for a word with an invisible
+/// character before it, and would have spoiled a password.
+pub(crate) fn is_writing(text: &str) -> bool {
+    let mut letters = text.chars();
+    match (letters.next(), letters.next()) {
+        (Some(letter), None) => !letter.is_control() && !('\u{e000}'..='\u{f8ff}').contains(&letter),
+        _ => false,
+    }
+}
+
 impl App {
     /// Draw the on-screen keyboard as it now stands.
     pub(crate) fn show_osk(&self, ui: &AppWindow) {
@@ -33,6 +46,7 @@ impl App {
                     wide: key.kind != osk::Kind::Char,
                     go: key.kind == osk::Kind::Submit,
                     phone: key.kind == osk::Kind::Phone,
+                    erase: key.kind == osk::Kind::Delete,
                 });
             }
         }

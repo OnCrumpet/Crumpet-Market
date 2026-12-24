@@ -521,6 +521,8 @@ export struct OskKey {
     go: bool,
     // The key that asks for typing on a phone: drawn in the strip under the keys.
     phone: bool,
+    // The key that takes a letter off: held down, it takes off more.
+    erase: bool,
 }
 
 export struct TvChoice {
@@ -744,6 +746,9 @@ export global Store {
     in-out property <int> page;
     // The page the device page was opened from, which its back arrow returns to.
     in-out property <int> system-from: 2;
+    // On a TV: the section of Settings the person was sent to, until it is shown; its
+    // list is one, and goes to that section's row. -1 when they went there themselves.
+    in-out property <int> tv-settings-at: -1;
     in-out property <string> query;
     in property <bool> searching;
     in property <bool> searched;
@@ -1604,6 +1609,9 @@ export global Store {
     // The text is in Chinese, Japanese or Korean: drawn with the CJK font Crumpet Market
     // carries, which a system may not have (see main.slint).
     in property <bool> cjk-text;
+    // Its letters join (Arabic, Hindi): set apart, as small headings otherwise are,
+    // the writing breaks up.
+    in property <bool> joined-letters;
     // By code ("fr"); empty for the system's own.
     callback set-language(string);
     // The one after the current one, for a remote.
@@ -1643,6 +1651,9 @@ export global Store {
     callback osk-tap(int) -> bool;
     // From a real keyboard while it is up.
     callback osk-type(string);
+    // Is what a key sent something to write? Not an arrow, nor Shift or Caps Lock by
+    // itself: Slint sends each of those as a character too, one nobody sees.
+    pure callback typable(string) -> bool;
     callback osk-erase();
     // The system's password is wanted (TV): asked for on screen, with the keyboard.
     in property <bool> password-ask;

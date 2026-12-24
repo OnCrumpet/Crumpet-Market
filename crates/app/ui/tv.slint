@@ -287,7 +287,7 @@ component TvPicksBanner inherits Rectangle {
     if !Theme.plain : Rectangle {
         y: 0;
         height: 110 * u;
-        background: @linear-gradient(180deg, #07090dcc 0%, #07090d00 100%);
+        background: @linear-gradient(180deg, #07090dcc 0%, #07090dcc 45%, #07090d00 100%);
     }
     // A game's picture, whole, beside the words and clear of the darkening.
     if look.shape == 1 : Whole {
@@ -427,7 +427,7 @@ component TvSaleBanner inherits Rectangle {
     accessible-label: @tr("On sale now");
     accessible-description: root.section.note;
     border-radius: 14 * u;
-    background: root.focused ? Theme.surface-2.mix(Theme.ok, 0.85) : Theme.surface.mix(Theme.ok, 0.9);
+    background: root.focused ? Theme.surface-2.mix(Theme.ok, 0.86) : Theme.surface.mix(Theme.ok, 0.9);
     animate background { duration: Theme.quick; }
     clip: true;
     property <length> head-w: 230 * u;
@@ -610,8 +610,12 @@ component TvTab inherits Rectangle {
     in property <bool> focused;
     in property <bool> attention;
     in property <length> u;
+    // What is drawn of it: fewer words where the bar has no room for them all.
+    in property <string> shown: root.text;
+    // Drawn closer to its neighbours, where even that is too much.
+    in property <bool> tight;
     callback clicked;
-    width: label.preferred-width + 22 * u;
+    width: label.preferred-width + (root.tight ? 12 : 22) * u;
     border-radius: 14 * u;
     background: focused ? Theme.surface-2 : transparent;
     border-width: focused ? 2 * u : 0;
@@ -627,7 +631,7 @@ component TvTab inherits Rectangle {
     label := Text {
         width: parent.width;
         height: parent.height;
-        text: root.text;
+        text: root.shown;
         color: root.attention ? Theme.warn : root.current || root.focused ? Theme.text : Theme.text-dim;
         font-size: 12 * u;
         font-weight: root.current ? 700 : 600;
@@ -682,7 +686,8 @@ component TvSetting inherits Rectangle {
     // It waits for a second OK: a line under it empties while it does.
     in property <bool> waiting;
     callback clicked;
-    height: 26 * u;
+    min-height: 26 * u;
+    vertical-stretch: 0;
     border-radius: 8 * u;
     background: focused ? Theme.surface-2 : transparent;
     border-width: focused ? 2 * u : 0;
@@ -701,8 +706,12 @@ component TvSetting inherits Rectangle {
     HorizontalLayout {
         padding-left: 10 * u;
         padding-right: 10 * u;
+        padding-top: 3 * u;
+        padding-bottom: 3 * u;
         spacing: 12 * u;
-        Text { horizontal-stretch: 1; text: root.label; color: Theme.text; font-size: 12 * u; vertical-alignment: center; overflow: elide; }
+        // (A long one goes onto more lines: cut short, a name at its end was lost,
+        // and in Arabic its beginning.)
+        Text { horizontal-stretch: 1; min-width: 60 * u; text: root.label; color: Theme.text; font-size: 12 * u; vertical-alignment: center; wrap: word-wrap; }
         Text { text: root.value != "" ? root.value : root.on ? @tr("On") : @tr("Off"); font-family: root.value-font; color: root.inert ? Theme.text-dim : root.value != "" ? Theme.accent : root.on ? Theme.ok : Theme.text-dim; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
     }
     EmptyingLine {
@@ -790,7 +799,7 @@ component TvButton inherits Rectangle {
         background: primary ? Theme.accent : root.bar ? Theme.surface-2.brighter(0.5) : root.dark ? Theme.bg : Theme.surface-2;
         border-width: focused ? 2 * u : 0;
         border-color: Theme.focus;
-        opacity: !root.enabled ? 0.38 : focused || root.dark || root.bar ? 1 : 0.75;
+        opacity: !root.enabled ? (focused ? 0.7 : 0.38) : focused || root.dark || root.bar ? 1 : 0.75;
         animate x, y, width, height, border-width, opacity { duration: Theme.quick; easing: ease-out; }
         clip: root.progress >= 0;
         TouchArea {
@@ -825,7 +834,8 @@ component TvButton inherits Rectangle {
                 width: label.width;
                 height: parent.height;
                 text: root.text;
-                color: Theme.tv-on-light;
+                // (Standing still, the fill is dark, and the words on it stay light.)
+                color: root.still ? Theme.text : Theme.tv-on-light;
                 font-size: label.font-size;
                 font-weight: 700;
                 horizontal-alignment: label.horizontal-alignment;
@@ -842,8 +852,8 @@ component TvButton inherits Rectangle {
             x: parent.width - self.preferred-width - 16 * u;
             height: parent.height;
             text: root.note;
-            color: primary ? Theme.tv-on-light : Theme.text-dim;
-            opacity: 0.8;
+            // (Over the fill once that has come so far.)
+            color: root.progress * root.width > self.x ? (root.still ? Theme.text : Theme.tv-on-light) : primary ? Theme.tv-on-light : Theme.text-dim;
             font-size: 12 * u;
             font-weight: 600;
             vertical-alignment: center;
@@ -857,6 +867,9 @@ component TvMoreRow inherits Rectangle {
     in property <length> u;
     in property <bool> focused;
     in property <string> name;
+    // Before the name, where the row is one of several to choose between. (Drawn apart:
+    // within an Arabic name it went to the other side.)
+    in property <string> ring;
     in property <string> note;
     // It waits for a second OK: a line under it empties while it does.
     in property <bool> waiting;
@@ -878,6 +891,7 @@ component TvMoreRow inherits Rectangle {
         padding-left: 14 * u;
         padding-right: 14 * u;
         spacing: 12 * u;
+        if root.ring != "" : Text { text: root.ring; color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; }
         Text { text: root.name; color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
         if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; horizontal-alignment: right; overflow: elide; max-width: 380 * u; }
     }
@@ -1131,12 +1145,7 @@ export component TvShell inherits Rectangle {
     }
     // A letter, digit or symbol from a real keyboard, not a key that moves or acts.
     pure function typed(event: KeyEvent) -> bool {
-        !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && event.text.character-count == 1
-            && event.text != Key.UpArrow && event.text != Key.DownArrow && event.text != Key.LeftArrow
-            && event.text != Key.RightArrow && event.text != Key.Return && event.text != Key.Escape
-            && event.text != Key.Backspace && event.text != Key.Back && event.text != Key.Tab
-            && event.text != Key.Delete && event.text != Key.Home && event.text != Key.End
-            && event.text != Key.PageUp && event.text != Key.PageDown
+        !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && Store.typable(event.text)
     }
     property <[Section]> rows: Store.page == 2 ? Store.tv-library-rows : Store.tv-rows;
     property <int> cur-row: 0;
@@ -1168,7 +1177,9 @@ export component TvShell inherits Rectangle {
     property <bool> picks-big: Store.page == 0 && root.picks-on-top && root.cur-row == 0 && !Store.details-open && !root.on-cats;
     // On a banner about many apps (what is on sale), no one app is named large above it.
     // (Over what is on sale, the game the remote is on is shown above, as any other.)
-    property <bool> on-banner: rows.length > root.cur-row && rows[root.cur-row].look == 2;
+    // (Nor over the first row under a search that found nothing: that is said there.)
+    property <bool> on-banner: root.nothing-found || (rows.length > root.cur-row && rows[root.cur-row].look == 2);
+    property <bool> nothing-found: Store.page == 1 && !Store.details-open && Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && root.cur-row == 0;
     // Where a row starts, counted from the top of the rows.
     pure function row-y(r: int) -> length {
         r * row-h - (r > 0 ? root.picks-lead : 0)
@@ -1183,7 +1194,9 @@ export component TvShell inherits Rectangle {
     property <length> tile-w: 201 * u;
     // As tall as the desktop's card for its width: where it comes from, the name,
     // what it is, and what people think of it and what it costs.
-    property <length> tile-h: 124 * u;
+    // (Taller where the letters are: Japanese lines pushed the price onto the summary.)
+    tile-line := Text { visible: false; text: "X"; font-size: 12 * root.u; accessible-role: none; }
+    property <length> tile-h: 124 * u + clamp((tile-line.preferred-height - 15 * u) * 4, 0, 10 * u);
     property <length> tile-gap: 20 * u;
     property <length> row-h: 166 * u;
     // Android TV's overscan-safe margins: many sets cut off the outer 5% of the
@@ -1296,6 +1309,12 @@ export component TvShell inherits Rectangle {
         root.tab = root.on-cats || (root.cats-open && Store.details-open) ? 5 : Store.page == 2 ? 1 : Store.page == 3 ? 3 : Store.page == 4 ? 4 : Store.details-open ? 0 : 2;
         root.zone = 1;
     }
+    // The words of the top bar, and the two that can be said shorter.
+    property <string> bar-words: @tr("Home") + (root.has-cats ? @tr("Categories") : "") + @tr("Settings");
+    property <string> bar-library: Store.updates-waiting > 0 ? @tr("Library  ·  {n} update" | "Library  ·  {n} updates" % Store.updates-waiting) : @tr("Library");
+    property <string> bar-library-short: @tr("Library") + (Store.updates-waiting > 0 ? "  ·  " + Store.updates-waiting : "");
+    property <string> bar-device: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-headline : "");
+    property <string> bar-device-short: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-updates.length : "");
     // The entry of the top bar to the left or right of the focused one.
     pure function tab-left() -> int {
         root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
@@ -1405,6 +1424,16 @@ export component TvShell inherits Rectangle {
         }
     }
     property <bool> on-system: Store.page == 4 && !Store.details-open;
+    // On This TV, `sys-row` 1 is the list of what is waiting, where it is longer than
+    // what is shown, and this the first line of it that is.
+    property <int> sys-from: 0;
+    property <int> sys-from-last: max(0, Store.system-updates.length - 6);
+    changed sys-from-last => {
+        root.sys-from = min(root.sys-from, root.sys-from-last);
+        if (root.on-system && root.sys-from-last == 0) {
+            root.sys-row = 0;
+        }
+    }
     // Settings: `sys-row` is the focused one, from 1, in the order the rows are shown:
     // the same sections, in the same order, as on a desktop or a phone. Each row's
     // number follows from the one before; a row that is only sometimes there has a
@@ -1574,7 +1603,17 @@ export component TvShell inherits Rectangle {
     }
     // The section the highlighted setting is in.
     property <int> set-in: root.sys-row >= root.r-dl ? 8 : root.sys-row >= root.r-check ? 7 : root.sys-row >= root.r-fam ? 6 : Store.windows-possible && root.sys-row >= root.win-row ? 5 : root.sys-row >= root.r-github ? 4 : root.sys-row >= root.r-ratings ? 3 : root.sys-row >= root.r-recs ? 2 : root.sys-row >= root.src-first ? 1 : 0;
-    changed on-settings => { root.set-nav = false; }
+    changed on-settings => {
+        root.set-nav = false;
+        root.kept-for = 0;
+        root.kept-words = "";
+        // Sent there for one thing (Steam's account, what takes up room): on its row.
+        if (root.on-settings && Store.tv-settings-at >= 0) {
+            root.sys-row = Store.tv-settings-at == 4 && root.steam-rows > 0 ? root.r-steam : root.set-starts[Store.tv-settings-at];
+            root.zone = 0;
+        }
+        Store.tv-settings-at = -1;
+    }
     // A row whose OK cannot be taken back (sign out, remove, forget): the first OK only
     // arms it, and it says "Press OK again"; the second acts. Left for a few seconds,
     // or moved away from, it asks nothing again.
@@ -1595,7 +1634,7 @@ export component TvShell inherits Rectangle {
     // What is typed on the keyboard for a setting: which one (`typing`: 1 to 3
     // qBittorrent's address, name and password, 4 and 5 the address and key of
     // Prowlarr or Jackett, 6 a source to add, 7 a plugin, 8 a synced folder, 9 a
-    // repository, 10 a package of Arch's), and what was typed for
+    // repository, 10 a package of Arch's, 11 the downloads folder), and what was typed for
     // those that are sent together.
     property <int> typing: 0;
     property <string> qb-addr: Store.qbittorrent-address;
@@ -1603,9 +1642,13 @@ export component TvShell inherits Rectangle {
     property <string> qb-pass;
     property <string> ix-addr: Store.indexers-address;
     property <string> ix-key;
+    // What was typed when Back put the keyboard away, and for which setting: there
+    // again when that one is opened again, until Settings is left.
+    property <int> kept-for: 0;
+    property <string> kept-words;
     function type-setting(which: int, start: string) {
         root.typing = which;
-        Store.tv-typed = start;
+        Store.tv-typed = root.kept-for == which ? root.kept-words : start;
         Store.osk-target = 5;
         // qBittorrent's password and the indexers' key are secrets.
         Store.osk-secret = which == 3 || which == 5;
@@ -1633,9 +1676,13 @@ export component TvShell inherits Rectangle {
             Store.set-sync-folder(Store.tv-typed);
         } else if (root.typing == 10) {
             Store.system-search(Store.tv-typed);
+        } else if (root.typing == 11 && Store.tv-typed != "" && Store.tv-typed != Store.downloads-dir) {
+            Store.set-downloads(Store.tv-typed);
         }
         Store.tv-typed = "";
         root.typing = 0;
+        root.kept-for = 0;
+        root.kept-words = "";
     }
     // OK on one of those rows.
     function extra-ok() {
@@ -1648,7 +1695,9 @@ export component TvShell inherits Rectangle {
             if (Store.downloads-custom) {
                 Store.set-downloads("");
             } else {
-                Store.choose-downloads();
+                // (Typed, as the synced folder is: the system's own dialog cannot be
+                // worked with a remote, and some systems have none.)
+                root.type-setting(11, Store.downloads-dir);
             }
         } else if (root.sys-row == root.r-ask) {
             Store.set-ask-where(!Store.ask-where);
@@ -1896,6 +1945,9 @@ export component TvShell inherits Rectangle {
     property <int> share-row: Store.torrent-sharing > 0 ? 1 : 0;
     property <int> origin-rows: root.share-row + (Store.torrent-found-on != "" ? 1 : 0) + (Store.removal-link != "" ? 1 : 0);
     property <int> src-pick: 0;
+    // The first of the five torrents that are drawn at a time. (Never past the last:
+    // the rows under the list are reached after it.)
+    property <int> tor-first: min(max(0, root.src-pick - 3), max(0, Store.torrent-choices.length - 5));
     // The main button is the next sensible step, whatever that is. Something the
     // app needs first, which the store can install (Steam, for a Steam game), is
     // that step: the app's own button then waits beside it.
@@ -1912,6 +1964,10 @@ export component TvShell inherits Rectangle {
     // What the install is doing, or last did, line by line.
     property <bool> log-up: false;
     property <int> log-btn: 0;
+    // How far up from its newest line that is being read, and how far up it goes.
+    property <length> ilog-up: 0;
+    property <length> ilog-max: 0;
+    changed log-up => { root.ilog-up = 0; }
     property <bool> has-log: Store.install-live != "" || Store.install-log != "";
     // An add-on says what it is for, under its summary: that takes the remote too
     // (Up from the sources), and goes to the game. Without the game, seeing the
@@ -2218,7 +2274,11 @@ export component TvShell inherits Rectangle {
     // what comes with a GOG game the person owns, to download.
     property <int> o-pick: root.o-rem;
     property <int> o-cred: root.o-pick + root.c-pick;
-    property <int> o-hid: root.o-cred + root.c-cred;
+    // Reading what Wikipedia says of it in full, where only its beginning fits.
+    property <bool> wiki-cut: false;
+    property <int> c-wiki: Store.borrowed-about != "" && root.wiki-cut ? 1 : 0;
+    property <int> o-wiki: root.o-cred + root.c-cred;
+    property <int> o-hid: root.o-wiki + root.c-wiki;
     property <int> o-ext: root.o-hid + Store.hidden.length;
     property <int> m-count: root.o-ext + Store.extras.length;
     // Where a row is drawn: 44 apart, with room for each group's heading above it.
@@ -2348,6 +2408,11 @@ export component TvShell inherits Rectangle {
         } else if (root.m == root.o-cred && root.c-cred > 0) {
             root.cred-at = 0;
             root.cred-open = true;
+        } else if (root.m == root.o-wiki && root.c-wiki > 0) {
+            root.about-scroll = 0;
+            root.link = 0;
+            root.wiki-read = true;
+            root.about-open = true;
         }
     }
     // "Which of these is it?", full screen: `which-at` is the row the remote is on,
@@ -2509,6 +2574,13 @@ export component TvShell inherits Rectangle {
     // In the reader, a review that can be both translated and opened where it was
     // written has two things OK can do: which one it does now (0 translate, 1 open).
     property <int> rev-act: 0;
+    // How far down a review longer than its box has been read, how far it goes, and
+    // how much further one press goes (a little less than the box holds).
+    property <length> rev-scroll: 0;
+    property <length> rev-max: 0;
+    property <length> rev-page: 200 * u;
+    changed rev => { root.rev-scroll = 0; }
+    changed reading => { root.rev-scroll = 0; }
     property <bool> rev-both: root.rev < Store.reviews.length && Store.reviews[root.rev].translatable && Store.reviews[root.rev].link != "";
     changed has-reviews => {
         if (!root.has-reviews) {
@@ -2538,7 +2610,9 @@ export component TvShell inherits Rectangle {
     property <int> w-np: Store.review-places.length > 1 ? Store.review-places.length : 0;
     property <int> w-send: 4 + root.w-np;
     function w-move(d: int) {
-        root.w-row = max(root.w-copies ? 1 : 0, min(root.w-send + 1, root.w-row + d));
+        // (The first row there is: no stars where a store's own page asks for them,
+        // and no title where it takes none.)
+        root.w-row = max(!root.w-copies ? 0 : Store.review-titled ? 1 : 2, min(root.w-send + 1, root.w-row + d));
         // Where the review goes takes no title: its row is passed over.
         if (root.w-row == 1 && !Store.review-titled) {
             root.w-row += d;
@@ -2726,8 +2800,14 @@ export component TvShell inherits Rectangle {
     // has only the second.)
     property <int> post-act: 0;
     changed post-open => { root.post-act = 0; }
-    property <length> card-tall: root.dtab == 7 ? 70 * u : 88 * u;
+    property <length> card-tall: root.dtab == 7 ? 70 * u : max(88 * u, root.news-tall);
+    // What the tallest card of news needs: a script's lines may stand taller.
+    property <length> news-tall: 0;
     property <bool> about-open: false;
+    // It is Wikipedia's words that are opened, not the makers': no links to pick.
+    property <bool> wiki-read: false;
+    changed about-open => { if (!self.about-open) { self.wiki-read = false; } }
+    property <int> reader-n: root.wiki-read ? 0 : Store.about-links.length;
     property <length> about-scroll: 0;
     property <length> about-max: 0;
     // In the opened description: 0 is the text, 1 and up its links.
@@ -2794,6 +2874,8 @@ export component TvShell inherits Rectangle {
             root.sec-down();
         }
     }
+    // Its end, where a button may be, is still below the screen.
+    property <bool> reading-on: root.c-bot - root.c-top - root.c-extra > root.c-room;
     function read-up() {
         if (root.c-extra > 0) {
             root.c-extra = max(0, root.c-extra - 120 * root.u);
@@ -2846,6 +2928,21 @@ export component TvShell inherits Rectangle {
             root.gate-count = 0;
         }
     }
+    // Signing in to GitHub from somewhere with no place of its own for the code (a page
+    // or a search that has come to GitHub's hourly limit): it is shown over the whole
+    // screen. Settings has a place for it, and so has what asks for leave to post in
+    // the person's name.
+    property <bool> code-away: false;
+    property <int> signin-now: Store.signin-state;
+    changed signin-now => {
+        if (root.signin-now == 0) {
+            root.code-away = false;
+        } else if (!root.signin-under-way) {
+            root.code-away = !root.on-settings && !(Store.details-open && (Store.vote-state == 2 || Store.same-open));
+        }
+        root.signin-under-way = root.signin-now != 0;
+    }
+    property <bool> signin-under-way: false;
     // Remove asks twice: the first OK only arms it, for as long as a desk's button
     // waits.
     property <bool> remove-armed: false;
@@ -2890,6 +2987,8 @@ export component TvShell inherits Rectangle {
         root.ver-open = false;
         root.opt = 0;
         root.pic = 0;
+        root.like = 0;
+        root.rv-store = 0;
         root.viewer = false;
         root.about-open = false;
         root.about-scroll = 0;
@@ -2987,14 +3086,26 @@ export component TvShell inherits Rectangle {
         }
     }
     // The picks turn on their own while they are shown, the remote on them or on
-    // the bar above; a press that turns them by hand starts the wait again.
-    picks-turn := Timer {
+    // the bar above, until they are turned by hand: from then on they wait for the
+    // person, until the remote has been elsewhere.
+    property <bool> picks-held: false;
+    changed picks-big => { root.picks-held = false; }
+    // The one shown a moment ago, when they have only just turned: an OK already on
+    // its way was meant for that one.
+    property <int> pick-before: -1;
+    Timer {
         interval: 7s;
-        running: root.picks-big && !Theme.reduce-motion;
+        running: root.picks-big && !root.picks-held && !Theme.reduce-motion;
         triggered => {
+            root.pick-before = root.cur-col;
             root.cur-col = Math.mod(root.cur-col + 1, rows[0].apps.length);
             root.pick-at = root.cur-col;
         }
+    }
+    Timer {
+        interval: 600ms;
+        running: root.pick-before >= 0;
+        triggered => { root.pick-before = -1; }
     }
 
     scope := FocusScope {
@@ -3015,6 +3126,14 @@ export component TvShell inherits Rectangle {
             reject
         }
         key-pressed(event) => {
+            // OK held down is one press, however many the keyboard or a remote that
+            // acts as one sends: a long press opened a page and pressed its button as
+            // well, or removed an app without its second question. (Not on the
+            // on-screen keyboard's delete: held, it goes on taking letters off.)
+            if (event.repeat && !search.has-focus && (event.text == Key.Return || event.text == " ")
+                && !((root.osk || Store.password-ask) && event.text == Key.Return && Store.osk-at >= 0 && Store.osk-at < Store.osk-keys.length && Store.osk-keys[Store.osk-at].erase)) {
+                return accept;
+            }
             // A quiet sound for each press of the remote, unless the keys are typing.
             if (!search.has-focus) {
                 if (event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.LeftArrow || event.text == Key.RightArrow) {
@@ -3032,7 +3151,8 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
-            if (Store.system-log-open && Store.gate == 0) {
+            // (The system's password, when it is asked for meanwhile, comes first.)
+            if (Store.system-log-open && Store.gate == 0 && !Store.password-ask) {
                 // The update's log fills the screen: Up and Down read through it, Back
                 // closes it.
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
@@ -3044,6 +3164,14 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.Return || event.text == " ") {
                     // OK goes to its end, where an update says how it ended.
                     root.log-scroll = root.log-max;
+                }
+                return accept;
+            }
+            if (root.code-away && Store.gate == 0 && !Store.password-ask) {
+                // GitHub's code fills the screen: Back stops the sign-in. (Not OK: it
+                // is easily pressed by a hand reaching for a phone.)
+                if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
+                    Store.github-cancel();
                 }
                 return accept;
             }
@@ -3099,6 +3227,10 @@ export component TvShell inherits Rectangle {
                     if (Store.password-ask) {
                         Store.password-cancel();
                     } else {
+                        if (Store.osk-target == 5) {
+                            root.kept-for = root.typing;
+                            root.kept-words = Store.tv-typed;
+                        }
                         root.osk = false;
                         Store.osk-closed();
                         Store.osk-target = 0;
@@ -3404,6 +3536,20 @@ export component TvShell inherits Rectangle {
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     root.tab = 0;
                     root.activate-tab();
+                } else if (event.text == Key.UpArrow && root.sys-row == 1) {
+                    if (root.sys-from > 0) {
+                        root.sys-from -= 1;
+                    } else {
+                        root.sys-row = 0;
+                    }
+                } else if (event.text == Key.DownArrow && root.sys-from-last > 0) {
+                    if (root.sys-row == 1) {
+                        root.sys-from = min(root.sys-from-last, root.sys-from + 1);
+                    } else {
+                        root.sys-row = 1;
+                    }
+                } else if (root.sys-row == 1) {
+                    // (On the list: nothing to press.)
                 } else if (event.text == Key.UpArrow) {
                     root.enter-bar();
                 } else if (event.text == Key.RightArrow) {
@@ -3462,6 +3608,9 @@ export component TvShell inherits Rectangle {
                     // tab, goes up to the tabs; then leaves the page.
                     if (root.log-up) {
                         root.log-up = false;
+                    } else if (root.story-open) {
+                        // (Before the list it was opened from, which lies under it.)
+                        root.story-open = false;
                     } else if (Store.picker-open) {
                         Store.picker-open = false;
                     } else if (root.cred-open) {
@@ -3484,8 +3633,6 @@ export component TvShell inherits Rectangle {
                         root.viewer = false;
                     } else if (root.about-open) {
                         root.about-open = false;
-                    } else if (root.story-open) {
-                        root.story-open = false;
                     } else if (root.post-open) {
                         root.post-open = false;
                     } else if (root.reading) {
@@ -3501,8 +3648,13 @@ export component TvShell inherits Rectangle {
                         Store.details-back();
                     }
                 } else if (root.log-up) {
-                    // The log: sideways between Close and saving it to a file.
-                    if (event.text == Key.RightArrow) {
+                    // The log: Up and Down read through it, sideways between Close and
+                    // saving it to a file.
+                    if (event.text == Key.UpArrow) {
+                        root.ilog-up = min(root.ilog-max, root.ilog-up + 150 * root.u);
+                    } else if (event.text == Key.DownArrow) {
+                        root.ilog-up = max(0px, root.ilog-up - 150 * root.u);
+                    } else if (event.text == Key.RightArrow) {
                         root.log-btn = 1;
                     } else if (event.text == Key.LeftArrow) {
                         root.log-btn = 0;
@@ -3638,7 +3790,7 @@ export component TvShell inherits Rectangle {
                     } else if (event.text == Key.UpArrow) {
                         root.about-scroll = max(0, root.about-scroll - 150 * root.u);
                     } else if (event.text == Key.RightArrow) {
-                        root.link = min(Store.about-links.length, root.link + 1);
+                        root.link = min(root.reader-n, root.link + 1);
                     } else if (event.text == Key.LeftArrow) {
                         root.link = max(0, root.link - 1);
                     } else if (event.text == Key.Return || event.text == " ") {
@@ -3676,10 +3828,14 @@ export component TvShell inherits Rectangle {
                             root.sec-down();
                         }
                     } else if (event.text == Key.Return || event.text == " ") {
-                        if (root.busy) {
-                            Store.cancel-install();
-                        } else if (root.opt < root.choices) {
+                        if (root.opt < root.choices) {
                             Store.open(Store.tv-choices[root.opt].id);
+                        } else if (root.busy) {
+                            // Only the file that is coming down has the cross that stops
+                            // it: OK on another, or on the version, leaves it alone.
+                            if (root.opt - root.pre == Store.install-index) {
+                                Store.cancel-install();
+                            }
                         } else if (root.opt < root.pre) {
                             root.ver-pick = Store.selected-version;
                             root.ver-open = true;
@@ -3712,11 +3868,16 @@ export component TvShell inherits Rectangle {
                 } else if (root.reading) {
                     // OK on a review translates it, or opens it where it was written.
                     // Where it can do either, up and down choose which, and left and
-                    // right go from review to review.
+                    // right go from review to review. One longer than its box is read
+                    // down to its end first, and back up.
                     if ((event.text == Key.Return || event.text == " ") && Store.reviews[root.rev].translatable && (root.rev-act == 0 || !root.rev-both)) {
                         Store.translate-review(root.rev);
                     } else if ((event.text == Key.Return || event.text == " ") && Store.reviews[root.rev].link != "") {
                         Store.open-url(Store.reviews[root.rev].link);
+                    } else if (event.text == Key.DownArrow && root.rev-scroll < root.rev-max) {
+                        root.rev-scroll = min(root.rev-max, root.rev-scroll + root.rev-page);
+                    } else if (event.text == Key.UpArrow && root.rev-scroll > 0 && root.rev-act == 0) {
+                        root.rev-scroll = max(0px, root.rev-scroll - root.rev-page);
                     } else if (root.rev-both && event.text == Key.DownArrow && root.rev-act == 0) {
                         root.rev-act = 1;
                     } else if (root.rev-both && event.text == Key.UpArrow && root.rev-act == 1) {
@@ -3810,6 +3971,11 @@ export component TvShell inherits Rectangle {
                         root.m = min(root.m-hi - 1, root.m + 1);
                     } else if (event.text == Key.LeftArrow) {
                         root.m = max(root.m-lo, root.m - 1);
+                    } else if (event.text == Key.DownArrow && root.c-wiki > 0 && root.m < root.o-wiki) {
+                        // (Under Wikipedia's words, below that line.)
+                        root.m = root.o-wiki;
+                    } else if (event.text == Key.UpArrow && root.c-wiki > 0 && root.m == root.o-wiki && root.m-lo < root.o-wiki) {
+                        root.m = root.m-lo;
                     } else if (event.text == Key.DownArrow) {
                         root.sec-down();
                     } else if (event.text == Key.UpArrow) {
@@ -3969,7 +4135,10 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 5) {
                     // Where the app comes from: OK opens its page there, in Crumpet Browser.
-                    if ((event.text == Key.Return || event.text == " ") && Store.source-page != "") {
+                    // (Not from a button still below the screen: then OK reads on.)
+                    if ((event.text == Key.Return || event.text == " ") && root.reading-on) {
+                        root.read-down();
+                    } else if ((event.text == Key.Return || event.text == " ") && Store.source-page != "") {
                         Store.open-url(Store.source-page);
                     }
                 } else if (root.sec == 6) {
@@ -4017,8 +4186,16 @@ export component TvShell inherits Rectangle {
                 return accept;
             }
             if (root.zone == 2) {
-                // The library's own buttons, in their two lines.
-                if (event.text == Key.LeftArrow) {
+                // The library's own buttons. The apps' and the system's are two groups
+                // for Up and Down, drawn on one line: sideways goes from the one to
+                // the other, to the button that is seen beside this one.
+                if (event.text == Key.LeftArrow && root.lib-line == 0 && root.lib-act == 0) {
+                    root.lib-line = 1;
+                    root.lib-act = root.lib-leads;
+                } else if (event.text == Key.RightArrow && root.lib-line == 1 && root.lib-act == root.lib-last && root.lib-sys-n > 0) {
+                    root.lib-line = 0;
+                    root.lib-act = 0;
+                } else if (event.text == Key.LeftArrow) {
                     root.lib-act = max(0, root.lib-act - 1);
                 } else if (event.text == Key.RightArrow) {
                     root.lib-act = min(root.lib-last, root.lib-act + 1);
@@ -4043,13 +4220,15 @@ export component TvShell inherits Rectangle {
                 root.cur-col = max(0, min(rows[cur-row].apps.length - 1, root.cur-col + 1));
                 if (root.picks-big) {
                     root.pick-at = root.cur-col;
-                    picks-turn.restart();
+                    root.picks-held = true;
+                    root.pick-before = -1;
                 }
             } else if (event.text == Key.LeftArrow) {
                 root.cur-col = max(0, root.cur-col - 1);
                 if (root.picks-big) {
                     root.pick-at = root.cur-col;
-                    picks-turn.restart();
+                    root.picks-held = true;
+                    root.pick-before = -1;
                 }
             } else if (event.text == Key.DownArrow) {
                 if (root.picks-big) {
@@ -4077,6 +4256,11 @@ export component TvShell inherits Rectangle {
                     root.enter-bar();
                 }
             } else if (event.text == Key.Return || event.text == " ") {
+                if (root.picks-big && root.pick-before >= 0 && root.pick-before < rows[0].apps.length) {
+                    root.cur-col = root.pick-before;
+                    root.pick-at = root.cur-col;
+                    root.pick-before = -1;
+                }
                 if (current.id != "") {
                     Store.open(current.id);
                 }
@@ -4129,6 +4313,17 @@ export component TvShell inherits Rectangle {
         }
 
         // ---- top bar ----
+        // Its words as wide as they are in the person's language: all of them; with only
+        // the number of the system's updates; with only that of the apps' as well. The
+        // first that fits is drawn. (In Russian, French, Spanish, Italian and Portuguese
+        // the last entry ran off the screen.)
+        bar-all := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-device; font-size: 12 * u; font-weight: 700; }
+        bar-some := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
+        bar-few := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library-short + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
+        bar-demo := Text { visible: false; accessible-role: none; text: Store.demo ? @tr("Demo catalog") : ""; font-size: 10 * u; font-weight: 700; }
+        // (What stands beside the words: the logo, the name, the room in and between.)
+        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 290 : 258) * u;
+        property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : 3;
         HorizontalLayout {
             x: margin;
             y: top;
@@ -4153,13 +4348,16 @@ export component TvShell inherits Rectangle {
             TvTab {
                 u: root.u;
                 text: @tr("Home");
+                tight: scope.bar-tight >= 3;
                 current: Store.page == 0 && !Store.details-open && !root.cats-open;
                 focused: root.zone == 1 && root.tab == 0 && !search.has-focus;
                 clicked => { root.point-tab(0); }
             }
             TvTab {
                 u: root.u;
-                text: Store.updates-waiting > 0 ? @tr("Library  ·  {n} update" | "Library  ·  {n} updates" % Store.updates-waiting) : @tr("Library");
+                text: root.bar-library;
+                shown: scope.bar-tight >= 2 ? root.bar-library-short : self.text;
+                tight: scope.bar-tight >= 3;
                 current: root.on-library;
                 focused: root.zone == 1 && root.tab == 1 && !search.has-focus;
                 clicked => { root.point-tab(1); }
@@ -4168,6 +4366,7 @@ export component TvShell inherits Rectangle {
             if root.has-cats : TvTab {
                 u: root.u;
                 text: @tr("Categories");
+                tight: scope.bar-tight >= 3;
                 current: root.cats-open && (Store.page == 0 || Store.page == 1) && !Store.details-open;
                 focused: root.zone == 1 && root.tab == 5 && !search.has-focus;
                 clicked => { root.point-tab(5); }
@@ -4176,6 +4375,7 @@ export component TvShell inherits Rectangle {
             TvTab {
                 u: root.u;
                 text: @tr("Settings");
+                tight: scope.bar-tight >= 3;
                 current: root.on-settings;
                 focused: root.zone == 1 && root.tab == 3 && !search.has-focus;
                 clicked => { root.point-tab(3); }
@@ -4183,7 +4383,9 @@ export component TvShell inherits Rectangle {
             // The device, its updates, and the way back to the desktop layout.
             TvTab {
                 u: root.u;
-                text: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-headline : "");
+                text: root.bar-device;
+                shown: scope.bar-tight >= 1 ? root.bar-device-short : self.text;
+                tight: scope.bar-tight >= 3;
                 current: root.on-system;
                 focused: root.zone == 1 && root.tab == 4 && !search.has-focus;
                 clicked => { root.point-tab(4); }
@@ -4203,7 +4405,7 @@ export component TvShell inherits Rectangle {
             border-radius: 19 * u;
             background: search.has-focus || self.pointed ? Theme.surface-2 : Theme.surface;
             border-width: search.has-focus || self.pointed ? 2 * u : 0.5 * u;
-            border-color: search.has-focus || self.pointed ? Theme.focus : Theme.stroke;
+            border-color: search.has-focus || self.pointed ? Theme.focus : Theme.edge;
             accessible-role: button;
             accessible-label: @tr("Search");
             animate background, border-color { duration: Theme.quick; }
@@ -4311,7 +4513,9 @@ export component TvShell inherits Rectangle {
                     font-size: 12 * u;
                     wrap: word-wrap;
                 }
-                HorizontalLayout {
+                // (On to a second line where the words are long: in one, "Desktop
+                // layout" lay over the facts beside them in Russian or Spanish.)
+                FlexboxLayout {
                     spacing: 12 * u;
                     alignment: start;
                     padding-top: 6 * u;
@@ -4370,7 +4574,7 @@ export component TvShell inherits Rectangle {
                         clicked => { Store.set-interface(1); }
                     }
                 }
-                if root.sys-leads >= 2 : HorizontalLayout {
+                if root.sys-leads >= 2 : FlexboxLayout {
                     spacing: 12 * u;
                     alignment: start;
                     // (Restart comes down here when both update buttons are above:
@@ -4416,16 +4620,25 @@ export component TvShell inherits Rectangle {
                 if Store.system-updates.length > 0 : VerticalLayout {
                     spacing: 3 * u;
                     padding-top: 8 * u;
-                    Text { text: @tr("Waiting to be installed"); color: Theme.text; font-size: 13 * u; font-weight: 700; }
-                    for update[i] in Store.system-updates : Text {
-                        visible: i < 6;
-                        height: i < 6 ? self.preferred-height : 0;
-                        text: update.name + "   " + update.change;
-                        color: Theme.text-dim;
-                        font-size: 12 * u;
-                        overflow: elide;
+                    // (Six at a time: Down goes on to them, and through the rest.)
+                    TvHeading { u: root.u; text: @tr("Waiting to be installed"); focused: root.zone == 0 && root.sys-row == 1; }
+                    Rectangle {
+                        height: min(6, Store.system-updates.length) * 18 * u;
+                        clip: true;
+                        for update[i] in Store.system-updates : Text {
+                            visible: i >= root.sys-from && i < root.sys-from + 6;
+                            x: 0;
+                            width: parent.width;
+                            y: (i - root.sys-from) * 18 * u;
+                            height: 18 * u;
+                            text: update.name + "   " + update.change;
+                            color: Theme.text-dim;
+                            font-size: 12 * u;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
                     }
-                    if Store.system-updates.length > 6 : Text { text: @tr("and {} more", Store.system-updates.length - 6); color: Theme.text-dim; font-size: 12 * u; }
+                    if Store.system-updates.length > 6 : Text { text: root.sys-from + 6 < Store.system-updates.length ? @tr("and {} more", Store.system-updates.length - root.sys-from - 6) : ""; color: Theme.text-dim; font-size: 12 * u; }
                 }
             }
             VerticalLayout {
@@ -4439,7 +4652,7 @@ export component TvShell inherits Rectangle {
                     spacing: 12 * u;
                     accessible-role: text;
                     accessible-label: fact.name + ": " + fact.value;
-                    Text { width: 130 * u; text: fact.name; color: Theme.text-dim; font-size: 12 * u; }
+                    Text { width: 130 * u; text: fact.name; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                     Text { horizontal-stretch: 1; text: fact.value; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                 }
             }
@@ -4448,7 +4661,7 @@ export component TvShell inherits Rectangle {
         // ---- settings: one list, top to bottom, the focused row always in view ----
         if root.on-settings : FadeIn {
             Text { x: margin; y: 70 * u; text: @tr("Settings"); color: Theme.text; font-size: 36 * u; font-weight: 800; }
-            Text {
+            set-intro := Text {
                 x: margin;
                 y: 124 * u;
                 width: 250 * u;
@@ -4460,7 +4673,8 @@ export component TvShell inherits Rectangle {
             // The sections, to jump between: the one the highlight is in is marked.
             VerticalLayout {
                 x: margin - 8 * u;
-                y: 186 * u;
+                // (Under the words above it, which take four lines in German.)
+                y: max(186 * u, set-intro.y + set-intro.preferred-height + 12 * u);
                 width: 250 * u;
                 spacing: 3 * u;
                 alignment: start;
@@ -4570,8 +4784,10 @@ export component TvShell inherits Rectangle {
                     // Moved so that the highlighted row is in the middle of what is shown,
                     // stopping at the list's two ends. It goes by where the row really
                     // is: counting rows left the headings out, and the last section
-                    // ended up below the screen.
-                    y: -max(0px, min(TvSeen.y + TvSeen.height / 2 - parent.height / 2, self.min-height - parent.height));
+                    // ended up below the screen. (The list's end is the height it is
+                    // drawn at: its least height leaves out the lines its longer
+                    // texts wrap onto, and the last rows stayed below the screen.)
+                    y: -max(0px, min(TvSeen.y + TvSeen.height / 2 - parent.height / 2, self.height - parent.height));
                     width: parent.width - 8 * u;
                     height: self.preferred-height;
                     spacing: 7 * u;
@@ -5944,6 +6160,17 @@ export component TvShell inherits Rectangle {
                     clicked => { Store.check-updates(); }
                 }
             }
+            // A search that found nothing says so, in the words of the desk and the phone.
+            if root.nothing-found : VerticalLayout {
+                x: margin;
+                y: 112 * u;
+                width: parent.width - 2 * margin;
+                height: 100 * u;
+                spacing: 6 * u;
+                alignment: center;
+                Text { text: @tr("No apps for this device"); color: Theme.text; font-size: 26 * u; font-weight: 800; wrap: word-wrap; }
+                Text { text: @tr("Try a different name, or check the spelling. Projects without a file for {} are left out.", Store.platform-title); color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
+            }
             // A search that failed says why (GitHub's allowance used up, no connection)
             // in place of the note about what was found.
             if (Store.search-note != "" || Store.search-error != "") && !root.on-library : Text {
@@ -6099,7 +6326,7 @@ export component TvShell inherits Rectangle {
                             width: parent.width - 2 * margin;
                             height: row-h - 24 * u;
                             border-radius: 14 * u;
-                            background: here ? Theme.surface-2.mix(Theme.warn, 0.86) : Theme.surface.mix(Theme.warn, 0.9);
+                            background: here ? Theme.surface-2.mix(Theme.warn, 0.87) : Theme.surface.mix(Theme.warn, 0.9);
                             border-width: here ? 2 * u : 0;
                             border-color: Theme.focus;
                             accessible-role: text;
@@ -6302,7 +6529,7 @@ export component TvShell inherits Rectangle {
                                             color: parent.ink;
                                             font-size: 9.5 * u;
                                             font-weight: 800;
-                                            letter-spacing: 0.6 * u;
+                                            letter-spacing: Store.joined-letters ? 0 : 0.6 * u;
                                             horizontal-alignment: center;
                                             vertical-alignment: center;
                                         }
@@ -6536,6 +6763,8 @@ export component TvShell inherits Rectangle {
                                         bar: true;
                                         text: @tr("Looking it up…");
                                         enabled: false;
+                                        // (Nothing to press yet, but this is where the remote is.)
+                                        focused: root.eff-act == 0 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && !root.on-more && !root.on-tags && root.zone != 1 && !root.reading && !root.src-open;
                                         height: 38 * u;
                                     }
                                     if !Store.details-loading : TvButton {
@@ -6602,9 +6831,19 @@ export component TvShell inherits Rectangle {
                                         wrap: word-wrap;
                                         vertical-alignment: center;
                                     }
-                                    if root.band-says != "" : Text {
-                                        // (Beside Pause and Cancel there is room for less.)
-                                        width: (root.n-second > 1 ? 140 : 210) * u;
+                                    // (In what is left beside the buttons, whose words are
+                                    // longer in some languages, and with the band's own
+                                    // margins for a third line and a fourth: at a set size
+                                    // it ran under the column beside it, and lost its end.)
+                                    if root.band-says != "" : Rectangle {
+                                        horizontal-stretch: 0;
+                                        min-width: 70 * u;
+                                        preferred-width: (root.n-second > 1 ? 140 : 210) * u;
+                                        max-width: self.preferred-width;
+                                        Text {
+                                        y: -14 * u;
+                                        width: parent.width;
+                                        height: parent.height + 28 * u;
                                         text: root.band-says;
                                         color: root.failed && !root.main-going ? Theme.bad : root.locked || Store.details-error != "" ? Theme.warn : Theme.text-dim;
                                         font-size: 11 * u;
@@ -6613,6 +6852,7 @@ export component TvShell inherits Rectangle {
                                         // From its start where it is longer than the band: centred, a
                                         // long reason showed only its middle ("Flatpak, and nothing…").
                                         vertical-alignment: self.preferred-height > self.height ? TextVerticalAlignment.top : TextVerticalAlignment.center;
+                                        }
                                     }
                                 }
                             }
@@ -6778,6 +7018,17 @@ export component TvShell inherits Rectangle {
                 init => { root.c-room = self.height; }
                 changed height => { root.c-room = self.height; }
                 property <length> shift: max(0, min(max(0, min(root.c-top, root.c-bot + 14 * u - self.height)) + root.c-extra, column.preferred-height - self.height + 20 * u));
+                // What is read and not pressed (the facts under About, long security
+                // details) has a line down its side while the remote is on it, or
+                // nothing would say where the remote is.
+                if root.zone != 1 && !root.about-open && (root.sec == 4 || (root.sec == 5 && root.reading-on)) : Rectangle {
+                    x: margin + (root.sec == 4 ? (parent.width - 2 * margin - 24 * u) * 0.58 + 11 * u : -13 * u);
+                    y: max(2 * u, root.c-top - view.shift);
+                    width: 3 * u;
+                    height: max(0, min(parent.height, root.c-bot - view.shift) - self.y);
+                    border-radius: 1.5 * u;
+                    background: Theme.focus;
+                }
            column := VerticalLayout {
             x: margin;
             y: 2 * u - view.shift;
@@ -6893,6 +7144,8 @@ export component TvShell inherits Rectangle {
                     background: focused ? Theme.surface-2 : Theme.surface;
                     border-width: focused ? 2 * u : 0.5 * u;
                     border-color: focused ? Theme.focus : Theme.stroke;
+                    // (Not while something is being installed: neither can be changed then.)
+                    opacity: root.busy ? 0.6 : 1;
                     accessible-role: button;
                     accessible-label: @tr("Change version");
                     accessible-action-default => {
@@ -6902,9 +7155,11 @@ export component TvShell inherits Rectangle {
                     }
                     TouchArea {
                         clicked => {
-                            root.opt = root.choices;
-                            root.ver-pick = Store.selected-version;
-                            root.ver-open = true;
+                            if (!root.busy) {
+                                root.opt = root.choices;
+                                root.ver-pick = Store.selected-version;
+                                root.ver-open = true;
+                            }
                         }
                     }
                     Text { x: 14 * u; text: @tr("Version {}", Store.versions[Store.selected-version]) + "   ·   " + (Store.selected-version == 0 ? @tr("newest") : @tr("an older one")); color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; }
@@ -6983,7 +7238,8 @@ export component TvShell inherits Rectangle {
                             VerticalLayout {
                                 alignment: center;
                                 // A download arrow on the focused file; a cross while it is coming down.
-                                if focused : Rectangle {
+                                // (None on another file meanwhile: one thing at a time.)
+                                if focused && (mine || !root.busy) : Rectangle {
                                     width: 32 * u;
                                     height: 32 * u;
                                     border-radius: 16 * u;
@@ -7103,7 +7359,7 @@ export component TvShell inherits Rectangle {
                         root.about-open = true;
                     }
                 }
-                Text { x: 14 * u; y: 10 * u; text: @tr("What it is"); color: parent.focused ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                Text { x: 14 * u; y: 10 * u; text: @tr("What it is"); color: parent.focused ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                 Text {
                     x: parent.width - self.width - 14 * u;
                     y: 10 * u;
@@ -7245,7 +7501,7 @@ export component TvShell inherits Rectangle {
                         border-radius: 8 * u;
                         background: Theme.bg;
                         border-width: self.focused ? 2.5 * u : 1 * u;
-                        border-color: self.focused ? Theme.focus : Theme.stroke;
+                        border-color: self.focused ? Theme.focus : Theme.edge;
                         accessible-role: button;
                         accessible-label: @tr("Write a review");
                         accessible-action-default => { root.sec-go(3); root.rv-col = 1; root.rev = -1; root.rv-phone = false; root.w-open(); }
@@ -7268,7 +7524,7 @@ export component TvShell inherits Rectangle {
                             height: 24 * u;
                             border-radius: 6 * u;
                             border-width: self.focused ? 2.5 * u : 1 * u;
-                            border-color: self.focused ? Theme.focus : Theme.stroke;
+                            border-color: self.focused ? Theme.focus : Theme.edge;
                             accessible-role: button;
                             accessible-label: @tr("Write it on your phone");
                             accessible-action-default => { root.w-phone(); }
@@ -7339,7 +7595,7 @@ export component TvShell inherits Rectangle {
                                             padding-right: 6 * u;
                                             padding-top: 1.5 * u;
                                             padding-bottom: 1.5 * u;
-                                            Text { text: review.title; color: review.verdict == 1 ? Theme.ok : Theme.bad; font-size: 9 * u; font-weight: 700; letter-spacing: 0.4 * u; }
+                                            Text { text: review.title; color: review.verdict == 1 ? Theme.ok : Theme.bad; font-size: 9 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.4 * u; }
                                         }
                                     }
                                     if review.verdict == 0 && review.stars != "" : Text { text: review.stars; color: Theme.warn; font-size: 10.5 * u; vertical-alignment: center; }
@@ -7393,7 +7649,7 @@ export component TvShell inherits Rectangle {
                         background: self.focused ? Theme.surface-2 : Theme.surface;
                         border-width: self.focused ? 2.5 * u : 0;
                         border-color: Theme.focus;
-                        opacity: one.earned || self.focused ? 1 : 0.5;
+                        opacity: one.earned || self.focused ? 1 : 0.78;
                         clip: true;
                         accessible-role: text;
                         accessible-label: one.name + (one.about != "" ? ". " + one.about : "") + ". " + (one.earned ? one.when : @tr("Not earned yet")) + (one.rarity != "" ? ". " + one.rarity : "");
@@ -7437,7 +7693,7 @@ export component TvShell inherits Rectangle {
                     width: (column.width - 18 * u) / 2;
                     alignment: start;
                     spacing: 4 * u;
-                    Text { height: 18 * u; text: @tr("What is known about it"); color: root.sec == 13 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                    Text { height: 18 * u; text: @tr("What is known about it"); color: root.sec == 13 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                     Rectangle {
                         height: Store.glance-all.length * 48 * u;
                         init => { root.saf-y = self.y; }
@@ -7468,7 +7724,7 @@ export component TvShell inherits Rectangle {
                     horizontal-stretch: 1;
                     alignment: start;
                     spacing: 7 * u;
-                    Text { height: 15 * u; text: @tr("What will happen when you install"); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                    Text { height: 15 * u; text: @tr("What will happen when you install"); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                     for step[i] in Store.options[root.steps-of].steps : HorizontalLayout {
                         spacing: 8 * u;
                         VerticalLayout {
@@ -7568,7 +7824,7 @@ export component TvShell inherits Rectangle {
                     TvButton {
                         u: root.u;
                         text: @tr("See it on {}", Store.app.source) + "  ↗";
-                        focused: root.sec == 5 && !root.reading && root.zone != 1;
+                        focused: root.sec == 5 && !root.reading-on && !root.reading && root.zone != 1;
                         clicked => {
                             root.sec-go(5);
                             Store.open-url(Store.source-page);
@@ -7700,7 +7956,10 @@ export component TvShell inherits Rectangle {
                                 Text { text: "▶"; color: #ffffff; font-size: 11 * u; horizontal-alignment: center; vertical-alignment: center; }
                             }
                         }
-                        VerticalLayout {
+                        news-words := VerticalLayout {
+                            property <length> needs: self.preferred-height + 14 * u;
+                            init => { root.news-tall = max(root.news-tall, self.needs); }
+                            changed needs => { root.news-tall = max(root.news-tall, self.needs); }
                             alignment: center;
                             spacing: 3 * u;
                             horizontal-stretch: 1;
@@ -7714,7 +7973,7 @@ export component TvShell inherits Rectangle {
                                         padding-right: 6 * u;
                                         padding-top: 1.5 * u;
                                         padding-bottom: 1.5 * u;
-                                        Text { text: root.post-kind(post.kind); color: post.kind == 0 ? Theme.ok : post.kind == 2 ? Theme.warn : Theme.accent; font-size: 9 * u; font-weight: 700; letter-spacing: 0.4 * u; }
+                                        Text { text: root.post-kind(post.kind); color: post.kind == 0 ? Theme.ok : post.kind == 2 ? Theme.warn : Theme.accent; font-size: 9 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.4 * u; }
                                     }
                                 }
                             }
@@ -7734,7 +7993,7 @@ export component TvShell inherits Rectangle {
                 property <bool> on: root.sec == 10;
                 changed on => { if (self.on) { root.see(self.y, self.height); } }
                 spacing: 6 * u;
-                Text { text: @tr("More like this"); color: root.sec == 10 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                Text { text: @tr("More like this"); color: root.sec == 10 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                 Rectangle {
                     height: 100 * u;
                     clip: true;
@@ -8064,13 +8323,15 @@ export component TvShell inherits Rectangle {
                     width: (column.width - 24 * u) * 0.58;
                     alignment: start;
                     spacing: 8 * u;
-                    Text { text: @tr("About"); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                    Text { text: @tr("About"); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                     Rectangle {
                         height: min(about4.preferred-height, 150 * u);
                         clip: true;
                         about4 := Text { y: 0; width: parent.width; text: Store.about != "" ? Store.about : Store.app.summary; color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; vertical-alignment: TextVerticalAlignment.top; }
                     }
-                    HorizontalLayout {
+                    // (An app can have six of these: they go onto a second line, not over
+                    // the facts beside them.)
+                    FlexboxLayout {
                         alignment: start;
                         spacing: 8 * u;
                         if root.c-home > 0 : TvButton {
@@ -8100,14 +8361,28 @@ export component TvShell inherits Rectangle {
                     }
                     // What Wikipedia says of it, credited.
                     if Store.borrowed-about != "" : VerticalLayout {
+                        property <bool> on: root.sec == 8 && root.c-wiki > 0 && root.m == root.o-wiki;
+                        changed on => { if (self.on) { root.see(self.y, self.height); } else { root.see(0, 0); } }
                         spacing: 6 * u;
-                        Text { text: @tr("From {}", Store.borrowed-about-credit.source); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: 0.6 * u; }
+                        Text { text: @tr("From {}", Store.borrowed-about-credit.source); color: Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
                         Rectangle {
                             height: min(wiki4.preferred-height, 110 * u);
                             clip: true;
+                            property <bool> cut: wiki4.preferred-height > 110 * u;
+                            init => { root.wiki-cut = self.cut; }
+                            changed cut => { root.wiki-cut = self.cut; }
                             wiki4 := Text { y: 0; width: parent.width; text: Store.borrowed-about; color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; vertical-alignment: TextVerticalAlignment.top; }
                         }
                         Text { text: Store.borrowed-about-credit.source + "  ·  " + Store.borrowed-about-credit.licence; color: Theme.text-dim; font-size: 10.5 * u; }
+                        if root.c-wiki > 0 : HorizontalLayout {
+                            alignment: start;
+                            TvButton {
+                                u: root.u;
+                                text: @tr("Read more");
+                                focused: root.sec == 8 && root.m == root.o-wiki && root.zone != 1;
+                                clicked => { root.m = root.o-wiki; root.sec-go(8); root.more-ok(); }
+                            }
+                        }
                     }
                 }
                 VerticalLayout {
@@ -8535,10 +8810,27 @@ export component TvShell inherits Rectangle {
                     border-width: 0.5 * u;
                     border-color: Theme.stroke;
                     clip: true;
-                    // The newest line is always in view, at the bottom.
-                    Text {
+                    // The newest line is always in view, at the bottom, unless the person
+                    // went up to read: then what they read stays where it is.
+                    property <length> further: max(0px, ilog-lines.preferred-height + 20 * u - self.height);
+                    init => { root.ilog-max = self.further; }
+                    changed further => {
+                        if (root.ilog-up > 0) {
+                            root.ilog-up = max(0px, min(self.further, root.ilog-up + self.further - root.ilog-max));
+                        }
+                        root.ilog-max = self.further;
+                    }
+                    if self.further > 0 : Rectangle {
+                        x: parent.width - 6 * u;
+                        y: (parent.height - self.height) * (1 - min(root.ilog-up, parent.further) / max(1px, parent.further));
+                        width: 4 * u;
+                        height: max(30 * u, parent.height * parent.height / (parent.height + parent.further));
+                        border-radius: 2 * u;
+                        background: Theme.text-dim.with-alpha(0.55);
+                    }
+                    ilog-lines := Text {
                         x: 14 * u;
-                        y: min(10 * u, parent.height - self.preferred-height - 10 * u);
+                        y: min(10 * u, parent.height - self.preferred-height - 10 * u) + min(root.ilog-up, parent.further);
                         width: parent.width - 28 * u;
                         text: Store.install-live != "" ? Store.install-live : Store.install-log != "" ? Store.install-log : @tr("Nothing has been written down yet.");
                         color: Theme.text;
@@ -8567,7 +8859,8 @@ export component TvShell inherits Rectangle {
                     u: root.u;
                     width: parent.width;
                     focused: root.which-at == i;
-                    name: (choice.shown ? "●  " : "○  ") + choice.name;
+                    ring: choice.shown ? "●" : "○";
+                    name: choice.name;
                     note: choice.line + (choice.shown ? (choice.line != "" ? "   ·   " : "") + @tr("shown now") : "");
                     clicked => { Store.choose-match(i); }
                 }
@@ -8575,7 +8868,8 @@ export component TvShell inherits Rectangle {
                     u: root.u;
                     width: parent.width;
                     focused: root.which-at == Store.match-choices.length;
-                    name: "○  " + @tr("None of these");
+                    ring: "○";
+                    name: @tr("None of these");
                     clicked => { Store.choose-match(-1); }
                 }
                 Text { text: @tr("Up and Down to choose. OK says it is that one, Back closes."); color: Theme.text-dim; font-size: 12 * u; }
@@ -8599,9 +8893,14 @@ export component TvShell inherits Rectangle {
                 Text { text: @tr("Up and Down to choose. OK opens its page, Back closes."); color: Theme.text-dim; font-size: 12 * u; }
             }
             // ---- the app's torrents, to choose one: what a torrent is first ----
-            if root.src-open && root.src-torrents : VerticalLayout {
+            if root.src-open && root.src-torrents : tor-page := VerticalLayout {
+                // Longer than the screen with several torrents and the notice on
+                // uploads: moved up so far that what the remote is on is in view.
+                property <length> list-at;
+                property <length> pick-foot: root.tor-ctl >= 0 ? 0px : root.src-pick >= Store.torrent-choices.length ? self.preferred-height : self.list-at + (root.src-pick + 1 - root.tor-first) * 78 * u;
                 x: margin;
-                y: 14 * u;
+                y: 14 * u - max(0px, self.pick-foot + 24 * u - parent.height);
+                animate y { duration: Theme.quick; }
                 width: min(980 * u, parent.width - 2 * margin);
                 spacing: 8 * u;
                 alignment: start;
@@ -8667,11 +8966,12 @@ export component TvShell inherits Rectangle {
                     }
                 }
                 Rectangle {
+                    init => { tor-page.list-at = self.y; }
+                    changed y => { tor-page.list-at = self.y; }
                     height: min(Store.torrent-choices.length, 5) * 78 * u;
                     clip: true;
                     Rectangle {
-                        // (Never past the last: the rows under the list are reached after it.)
-                        y: -min(max(0, root.src-pick - 3), max(0, Store.torrent-choices.length - 5)) * 78 * u;
+                        y: -root.tor-first * 78 * u;
                         height: Store.torrent-choices.length * 78 * u;
                         animate y { duration: Theme.quick; }
                         // Each on two lines, as on a desk: its release name, then what its
@@ -9007,7 +9307,17 @@ export component TvShell inherits Rectangle {
                     opacity: parent.chrome ? 1 : 0;
                     animate opacity { duration: Theme.reduce-motion ? 0ms : 400ms; easing: ease-in-out; }
                 }
-                Text {
+                // (On a ground of its own: straight on the picture, a bright scene hid it.)
+                Rectangle {
+                    x: (parent.width - self.width) / 2;
+                    y: parent.height - 20 * u;
+                    width: min(parent.width, video-keys.preferred-width + 24 * u);
+                    height: 19 * u;
+                    border-radius: 6 * u;
+                    background: #14161ce8;
+                    opacity: video-keys.opacity;
+                }
+                video-keys := Text {
                     x: 0;
                     y: parent.height - 18 * u;
                     width: parent.width;
@@ -9061,13 +9371,18 @@ export component TvShell inherits Rectangle {
                 height: parent.height - self.y - root.bottom;
                 Text { x: 0; y: 0; text: Store.app.name; color: Theme.text; font-size: 26 * u; font-weight: 800; }
                 // The links found in the text, to pick with Left and Right.
-                if Store.about-links.length > 0 : HorizontalLayout {
+                // On as many lines as they need: past the edge, OK would open an address
+                // nobody can see.
+                reader-links := FlexboxLayout {
+                    visible: root.reader-n > 0;
                     x: 0;
                     y: 44 * u;
-                    height: 30 * u;
+                    width: parent.width;
+                    height: self.preferred-height;
                     spacing: 8 * u;
                     alignment: start;
-                    Rectangle {
+                    if root.reader-n > 0 : Rectangle {
+                        height: 30 * u;
                         width: reading-label.preferred-width + 24 * u;
                         border-radius: 15 * u;
                         background: root.link == 0 ? Theme.surface-2 : transparent;
@@ -9077,6 +9392,8 @@ export component TvShell inherits Rectangle {
                     }
                     for address[i] in Store.about-links : Rectangle {
                         property <bool> focused: root.link == i + 1;
+                        visible: root.reader-n > 0;
+                        height: 30 * u;
                         width: min(260 * u, link-label.preferred-width + 24 * u);
                         border-radius: 15 * u;
                         background: self.focused ? Theme.surface-2 : transparent;
@@ -9091,7 +9408,7 @@ export component TvShell inherits Rectangle {
                 }
                 reader := Rectangle {
                     x: 0;
-                    y: (Store.about-links.length > 0 ? 88 : 48) * u;
+                    y: root.reader-n > 0 ? 58 * u + reader-links.preferred-height : 48 * u;
                     width: parent.width;
                     height: parent.height - self.y;
                     clip: true;
@@ -9106,13 +9423,15 @@ export component TvShell inherits Rectangle {
                         spacing: 12 * u;
                         alignment: start;
                         animate y { duration: Theme.smooth; easing: ease-out; }
-                        if Store.about != "" || Store.app.summary != "" : Text { text: Store.about != "" ? Store.about : Store.app.summary; color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-                        if Store.notes != "" : Text { text: Store.is-website ? @tr("About this website") : Store.is-package ? @tr("About this package") : @tr("What's new in {}", Store.app.version); color: Theme.text; font-size: 15 * u; font-weight: 700; }
-                        if Store.notes != "" : Text { text: Store.notes; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
+                        if root.wiki-read : Text { text: Store.borrowed-about; color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+                        if root.wiki-read : Text { text: Store.borrowed-about-credit.source + "  ·  " + Store.borrowed-about-credit.licence; color: Theme.text-dim; font-size: 12 * u; }
+                        if !root.wiki-read && (Store.about != "" || Store.app.summary != "") : Text { text: Store.about != "" ? Store.about : Store.app.summary; color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+                        if !root.wiki-read && Store.notes != "" : Text { text: Store.is-website ? @tr("About this website") : Store.is-package ? @tr("About this package") : @tr("What's new in {}", Store.app.version); color: Theme.text; font-size: 15 * u; font-weight: 700; }
+                        if !root.wiki-read && Store.notes != "" : Text { text: Store.notes; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
                         // What the last install did, step by step: after everything
                         // else, for when someone wants to know why it went wrong.
-                        if Store.install-log != "" : Text { text: @tr("Install log"); color: Theme.text; font-size: 15 * u; font-weight: 700; }
-                        if Store.install-log != "" : Text {
+                        if !root.wiki-read && Store.install-log != "" : Text { text: @tr("Install log"); color: Theme.text; font-size: 15 * u; font-weight: 700; }
+                        if !root.wiki-read && Store.install-log != "" : Text {
                             text: Store.install-log;
                             color: Theme.text-dim;
                             font-family: Theme.mono;
@@ -9166,9 +9485,23 @@ export component TvShell inherits Rectangle {
                             review-line := Text { text: "X"; font-size: 13 * u; visible: false; }
                             height: min(review-text.preferred-height, floor(250 * u / review-line.preferred-height) * review-line.preferred-height);
                             clip: true;
+                            // (Whole lines at a time, one of them seen again.)
+                            property <length> page: max(review-line.preferred-height, self.height - review-line.preferred-height);
+                            property <length> further: max(0px, review-text.preferred-height - self.height);
+                            init => { root.rev-max = self.further; root.rev-page = self.page; }
+                            changed further => { root.rev-max = self.further; root.rev-scroll = min(root.rev-scroll, self.further); }
+                            changed page => { root.rev-page = self.page; }
+                            if self.further > 0 : Rectangle {
+                                x: parent.width - 4 * u;
+                                y: (parent.height - self.height) * min(root.rev-scroll, parent.further) / max(1px, parent.further);
+                                width: 4 * u;
+                                height: max(20 * u, parent.height * parent.height / (parent.height + parent.further));
+                                border-radius: 2 * u;
+                                background: Theme.text-dim.with-alpha(0.55);
+                            }
                             review-text := Text {
-                                y: 0;
-                                width: parent.width;
+                                y: -root.rev-scroll;
+                                width: parent.width - 12 * u;
                                 text: Store.reviews[root.rev].text;
                                 color: Theme.text;
                                 font-size: 13 * u;
@@ -9297,7 +9630,7 @@ export component TvShell inherits Rectangle {
             spacing: 8 * u;
             alignment: start;
             Text {
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("Address of a list of apps") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 9 ? @tr("Link to a repository") : root.typing == 10 ? @tr("Search Arch Linux's packages") : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("Address of a list of apps") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 9 ? @tr("Link to a repository") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;
@@ -9311,14 +9644,15 @@ export component TvShell inherits Rectangle {
                 clip: true;
                 accessible-role: text;
                 accessible-label: @tr("What you have typed");
+                // (The end of long text stays in view: that is where the typing is.)
                 Text {
-                    x: 12 * u;
-                    width: parent.width - 24 * u;
+                    x: min(12 * u, parent.width - 12 * u - self.preferred-width);
+                    width: self.preferred-width;
+                    height: parent.height;
                     text: (Store.osk-secret ? @tr("{n} character typed" | "{n} characters typed" % Store.tv-typed.character-count) : Store.tv-typed) + "▏";
                     color: Theme.text;
                     font-size: 15 * u;
                     vertical-alignment: center;
-                    overflow: elide;
                 }
             }
             Text { text: @tr("Choose done when it is typed. Back puts the keyboard away."); color: Theme.text-dim; font-size: 12 * u; }
@@ -9360,13 +9694,17 @@ export component TvShell inherits Rectangle {
             border-radius: 7 * u;
             background: self.on ? Theme.tv-key-on : k.go ? Theme.accent : k.phone ? transparent : k.wide ? Theme.tv-key-wide : Theme.tv-key;
             border-width: self.on ? 2.4 * u : k.phone ? 1 * u : 0;
-            border-color: k.phone && !self.on ? Theme.tv-keys-edge : Theme.tv-key-edge;
+            border-color: k.phone && !self.on ? Theme.edge : Theme.tv-key-edge;
             accessible-role: button;
             accessible-label: k.label == " " ? @tr("space") : k.label;
+            probe := Text { visible: false; text: k.label; font-size: (k.phone ? 11.5 : 14) * u; font-weight: 600; accessible-role: none; }
             Text {
                 text: k.label;
                 color: parent.on ? Theme.tv-key-text-on : k.go ? Theme.on-accent : k.wide ? Theme.tv-key-text-wide : Theme.tv-key-text;
-                font-size: (k.phone ? 11.5 : k.wide ? 14 : 19) * u;
+                // (Smaller where the word is longer than its key, "UMSCHALT": it lay
+                // over the key beside it.)
+                property <length> usual: (k.phone ? 11.5 : k.wide ? 14 : 19) * u;
+                font-size: k.wide || k.phone ? self.usual * min(1, (parent.width - 8 * u) / max(1px, probe.preferred-width)) : self.usual;
                 font-weight: k.wide ? 600 : 500;
                 horizontal-alignment: center;
                 vertical-alignment: center;
@@ -9388,6 +9726,8 @@ export component TvShell inherits Rectangle {
             text: Store.password-ask ? @tr("Back puts the keyboard away") : @tr("Back puts it away  ·  a real keyboard types too");
             color: Theme.text-dim;
             font-size: 11.5 * u;
+            // (On two lines where it is longer than the room beside the phone's key.)
+            wrap: word-wrap;
             vertical-alignment: center;
             overflow: elide;
         }
@@ -9473,7 +9813,7 @@ export component TvShell inherits Rectangle {
         }
     }
     // ---- what a system or firmware update printed: the whole screen, read with the remote ----
-    if Store.system-log-open && Store.gate == 0 : Rectangle {
+    if Store.system-log-open && Store.gate == 0 && !Store.password-ask : Rectangle {
         x: 0;
         y: 0;
         width: parent.width;
@@ -9579,6 +9919,34 @@ export component TvShell inherits Rectangle {
             overflow: elide;
         }
     }
+    // ---- GitHub's code, where the sign-in was started from no place that shows it ----
+    if root.code-away && Store.gate == 0 && !Store.password-ask : Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        background: Theme.bg;
+        accessible-role: AccessibleRole.groupbox;
+        accessible-label: @tr("Sign in to GitHub");
+        TouchArea { }
+        VerticalLayout {
+            x: (parent.width - self.width) / 2;
+            width: 640 * u;
+            alignment: center;
+            spacing: 14 * u;
+            Text { text: @tr("Sign in to GitHub"); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
+            Text { text: Store.signin-state == 2 ? @tr("On your phone or computer, open github.com/login/device and enter:") : @tr("Signing in to GitHub…"); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+            if Store.signin-state == 2 : Text {
+                text: Store.signin-code;
+                color: Theme.text;
+                font-size: 44 * u;
+                font-weight: 800;
+                letter-spacing: 4 * u;
+                accessible-label: @tr("Sign-in code {}", Store.signin-code);
+            }
+            Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; }
+        }
+    }
     // ---- a question in front of everything: "are you 18 or over?", or the PIN ----
     if Store.gate != 0 : Rectangle {
         x: 0;
@@ -9630,7 +9998,7 @@ export component TvShell inherits Rectangle {
                 spacing: 6 * u;
                 for d in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Rectangle {
                     property <bool> focused: root.gate-digit == d;
-                    width: (d == 10 ? 64 : 40) * u;
+                    width: d == 10 ? max(64 * u, digit-word.preferred-width + 24 * u) : 40 * u;
                     height: 44 * u;
                     border-radius: 10 * u;
                     background: focused ? Theme.surface-2 : Theme.surface;
@@ -9649,7 +10017,7 @@ export component TvShell inherits Rectangle {
                             }
                         }
                     }
-                    Text { text: d == 10 ? @tr("Clear") : d; color: Theme.text; font-size: (d == 10 ? 13 : 18) * u; font-weight: 700; }
+                    digit-word := Text { text: d == 10 ? @tr("Clear") : d; color: Theme.text; font-size: (d == 10 ? 13 : 18) * u; font-weight: 700; }
                 }
             }
             Text { text: @tr("Back cancels."); color: Theme.text-dim; font-size: 12 * u; horizontal-alignment: center; }
@@ -9659,13 +10027,17 @@ export component TvShell inherits Rectangle {
     // and the log says how the update went.)
     if Store.toast != "" && !Store.system-log-open : Rectangle {
         x: (parent.width - self.width) / 2;
-        // Clear of the bottom safe margin.
-        y: parent.height - top - 34 * u;
-        width: toast-label.preferred-width + 36 * u;
-        height: 30 * u;
+        // Clear of the bottom safe margin. A long one (a settings file that cannot be
+        // read, with where it is) is as wide as the page and goes on to more lines:
+        // on one line it ran off both sides of the screen.
+        y: parent.height - top - 4 * u - self.height;
+        width: min(toast-label.preferred-width + 36 * u, parent.width - 2 * margin);
+        height: max(30 * u, toast-label.preferred-height + 14 * u);
         border-radius: 15 * u;
         background: Theme.tv-toast;
         toast-label := Text {
+            width: parent.width - 36 * u;
+            wrap: word-wrap;
             text: Store.toast;
             color: Store.toast-is-error ? Theme.tv-toast-bad : Theme.tv-on-light;
             font-size: 12 * u;

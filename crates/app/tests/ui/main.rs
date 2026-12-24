@@ -36,6 +36,7 @@ mod reviews;
 mod search;
 mod settings;
 mod tv;
+mod tv_remote;
 mod updates;
 mod web_apps;
 
