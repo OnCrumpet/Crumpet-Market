@@ -62,6 +62,8 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` accepts these agreements for the person,
     /// and the question is whether they accept them.
     Accept(i32, Vec<crumpet_fetch::agreements::Agreement>),
+    /// The same, for what a page needs first: this app id, for that page.
+    AcceptForHelper(String, String, Vec<crumpet_fetch::agreements::Agreement>),
     /// Not a guard: the question is whether to go back to the system image before
     /// this one.
     RollBack,
@@ -347,6 +349,19 @@ impl App {
             }
             return;
         }
+        let accepting = match &*self.pending.lock().unwrap() {
+            Some(Guarded::AcceptForHelper(helper, page, owed)) => Some((helper.clone(), page.clone(), owed.clone())),
+            _ => None,
+        };
+        if let Some((helper, page, owed)) = accepting {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                self.accept(ui, owed);
+                self.install_helper_cleared(ui, helper, page);
+            }
+            return;
+        }
         let changed = match &*self.pending.lock().unwrap() {
             Some(Guarded::Changed(index)) => Some(*index),
             _ => None,
@@ -623,7 +638,8 @@ impl App {
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)
-            | Guarded::Accept(..) => {}
+            | Guarded::Accept(..)
+            | Guarded::AcceptForHelper(..) => {}
         }
     }
 }

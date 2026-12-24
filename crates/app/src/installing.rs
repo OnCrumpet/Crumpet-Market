@@ -39,17 +39,26 @@ impl App {
     }
 }
 
-/// Would installing this accept licences the person has not read yet? (winget's, which
-/// it is told to accept.)
+/// Would installing this accept licences the person has not read yet?
 fn owes_licences(
     app: &crumpet_fetch::model::AppSummary,
     plan: &install::InstallPlan,
     accepted: &[crumpet_fetch::agreements::Accepted],
 ) -> bool {
+    !owed_licences(app, plan, accepted).is_empty()
+}
+
+/// Those licences. (winget's, which it is told to accept.)
+fn owed_licences(
+    app: &crumpet_fetch::model::AppSummary,
+    plan: &install::InstallPlan,
+    accepted: &[crumpet_fetch::agreements::Accepted],
+) -> Vec<crumpet_fetch::agreements::Agreement> {
     use crumpet_fetch::agreements::{self, How};
-    plan.action == Action::RunCommand
-        && app.id.source == crumpet_fetch::model::SourceKind::Winget
-        && !agreements::not_yet(&agreements::of_app(app, How::Winget), accepted).is_empty()
+    if plan.action != Action::RunCommand || app.id.source != crumpet_fetch::model::SourceKind::Winget {
+        return Vec::new();
+    }
+    agreements::not_yet(&agreements::of_app(app, How::Winget), accepted).into_iter().cloned().collect()
 }
 
 impl App {
@@ -198,6 +207,17 @@ impl App {
                 let Some(release) = details.release.clone().filter(|r| !r.options.is_empty()) else {
                     return fail(crate::i18n::tr("it has no file for this device"));
                 };
+                // Licences it accepts for the person (winget's): read and accepted first,
+                // as before an install from its own page.
+                let owed = owed_licences(&details.summary, &release.options[0].plan, &app.state().shared.accepted);
+                if !owed.is_empty() {
+                    store.set_helper_going(false);
+                    if let Some((helper, page)) = app.helper_install.lock().unwrap().take() {
+                        let name = details.summary.name.clone();
+                        app.ask_to_accept(ui, &name, &owed, Guarded::AcceptForHelper(helper, page, owed.clone()));
+                    }
+                    return;
+                }
                 let waiting = Waiting {
                     option: release.options[0].clone(),
                     version: release.version.clone(),
@@ -234,7 +254,15 @@ impl App {
         let store = ui.global::<Store>();
         let page = if store.get_details_open() { store.get_app().id.to_string() } else { String::new() };
         self.toast(ui, &format!("Setting up {name}…"), false);
-        self.install_helper_for(ui, package.to_string(), page);
+        self.install_helper_cleared(ui, package.to_string(), page);
+    }
+
+    /// The same as `install_helper_for`, with the PIN given for it already where one is
+    /// wanted (see `Change::SetUp`): it is not asked for twice.
+    pub(crate) fn install_helper_cleared(self: &Arc<Self>, ui: &AppWindow, helper: String, page: String) {
+        *self.install_cleared.lock().unwrap() = Some(format!("install:{helper}"));
+        self.install_helper_for(ui, helper, page);
+        *self.install_cleared.lock().unwrap() = None;
     }
 
     /// A helper is installed. Flatpak gets Flathub added (it has no source of apps
