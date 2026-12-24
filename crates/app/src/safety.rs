@@ -8,7 +8,6 @@ use crate::{App, AppWindow, Brief, SourceSafety, Store};
 use crumpet_fetch::advice;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::safety::{self, About, Fact, Mark};
-use crumpet_fetch::source::in_a_browser;
 use crumpet_kit::ui::{SafetyFact, SafetyPermission};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::sync::atomic::Ordering;
@@ -367,7 +366,8 @@ impl App {
         let controls = store.get_app().controls.to_string();
         // A website: Crumpet Browser drives it, and shows it in its own TV interface
         // where it has one.
-        let website = in_a_browser(&store.get_app().id, "").is_some();
+        // (Not a game in the cloud, which a controller drives.)
+        let website = store.get_app().id.starts_with("web:"); // (not shown)
         match fit {
             1 if website => said.push((
                 0,

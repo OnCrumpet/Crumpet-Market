@@ -181,3 +181,48 @@ fn on_a_computer_a_web_app_opens_in_the_persons_own_browser() {
     store.invoke_launch();
     assert_eq!(*opened.lock().unwrap(), ["https://lichess.org/"]);
 }
+
+/// A game that runs on Microsoft's computers is kept and opened as a website is: at its own
+/// page, and nothing of it is downloaded.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_game_in_the_cloud_is_added_to_the_apps_and_opens_at_its_page() {
+    init_backend();
+    let dirs = dirs_in(&temp_root());
+    std::fs::create_dir_all(dirs.config.join("market")).unwrap();
+    std::fs::write(dirs.config.join("market").join("demo-settings.json"), r#"{"settings":{"welcomed":true}}"#).unwrap();
+    let opened: Arc<Mutex<Vec<String>>> = Arc::default();
+    let record = opened.clone();
+    let options = Options {
+        demo: true,
+        inline: true,
+        platform: Platform::preset("linux-x64-debian"),
+        shell: Some(Shell::Desktop),
+        dirs: Some(dirs.clone()),
+        browser: Some(Arc::new(move |url: &str| {
+            record.lock().unwrap().push(url.to_string());
+            Ok(())
+        })),
+        ..Default::default()
+    };
+    let (ui, app) = build(&options).unwrap();
+    let store = ui.global::<Store>();
+
+    app.search(&ui, "glass tramway");
+    let found = store.get_results().iter().find(|card| card.name == "Glass Tramway").expect("it is in search");
+    app.open(&ui, &found.id);
+    assert!(store.get_is_website(), "it is not said to be installed here");
+    assert_eq!(store.get_options().row_data(0).unwrap().verb, "Add to my apps");
+    store.invoke_install(0);
+    let page = "https://www.xbox.com/play/games/glass-tramway/9DEMOCLOUD01";
+    let entry = crumpet_fetch_install::install::menu_entry_path(&dirs, &found.id);
+    let written = std::fs::read_to_string(&entry).unwrap_or_else(|_| panic!("{}", store.get_toast()));
+    assert!(written.contains(page), "{written}");
+
+    assert!(store.get_can_open());
+    store.invoke_launch();
+    assert_eq!(*opened.lock().unwrap(), [page]);
+
+    app.remove_from_library(&ui, &found.id);
+    assert!(!entry.exists(), "taken out of the library, it leaves the menu");
+}
