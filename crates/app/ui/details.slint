@@ -1850,7 +1850,7 @@ component MainBar inherits Rectangle {
         // (Always there, empty where there is no note, so that its width is known.)
         aside := Text {
             text: root.note;
-            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(0.78) : Theme.text-dim;
+            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(0.78) : root.progress >= 0 ? Theme.text : Theme.text-dim;
             font-size: Theme.text-small;
             vertical-alignment: center;
         }
@@ -2355,6 +2355,9 @@ export component DetailsBody inherits Rectangle {
     // Key art stands behind the name; a picture with words of its own, or a
     // screenshot, above it, so the two never run together.
     property <bool> behind: Store.hero.width > 0 ? Store.hero-behind : Store.hero-backdrop.width > 0;
+    // The maker's line lies on the art itself, which can be white or black: on a desk,
+    // where no tall cover beside it moves the words further down.
+    property <bool> words-on-art: !compact && Store.hero.width > 0 && Store.poster.width == 0;
     // On a wide screen the page is a column, never stretched across it: at most
     // 1240 wide, and nine tenths of the window. (The artwork runs the whole width.)
     property <length> side: compact ? pad : max(pad, (root.width - min(1240px, root.width * 0.9)) / 2);
@@ -2382,7 +2385,7 @@ export component DetailsBody inherits Rectangle {
             // they read on any picture, in either theme.
             Rectangle {
                 background: root.behind
-                    ? @linear-gradient(180deg, Theme.bg.with-alpha(0.10) 0%, Theme.bg.with-alpha(0.55) 50%, Theme.bg.with-alpha(0.92) 80%, Theme.bg 100%)
+                    ? @linear-gradient(180deg, Theme.bg.with-alpha(0.10) 0%, Theme.bg.with-alpha(root.words-on-art ? 0.72 : 0.55) 50%, Theme.bg.with-alpha(root.words-on-art ? 0.93 : 0.92) 80%, Theme.bg 100%)
                     : @linear-gradient(180deg, Theme.bg.with-alpha(0) 0%, Theme.bg.with-alpha(0) 70%, Theme.bg 100%);
             }
         }

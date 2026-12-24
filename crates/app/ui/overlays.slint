@@ -245,7 +245,7 @@ export component GateOverlay inherits Rectangle {
                         border-radius: Theme.corner-small;
                         background: filled ? Theme.accent : transparent;
                         border-width: 2px;
-                        border-color: filled ? Theme.accent : Theme.stroke;
+                        border-color: filled ? Theme.accent : Theme.edge;
                     }
                 }
                 if Store.gate-error != "" : Text { text: Store.gate-error; color: Theme.bad; font-size: Theme.text-body; horizontal-alignment: center; }
@@ -270,11 +270,13 @@ export component GateOverlay inherits Rectangle {
 component RoundButton inherits Rectangle {
     in property <image> icon;
     in property <string> label;
+    // It may lie on the picture itself, which can be white: a dark ground of its own.
+    in property <bool> on-picture;
     callback clicked;
     width: 44px;
     height: 44px;
     border-radius: 22px;
-    background: ta.has-hover ? #ffffff40 : #ffffff22;
+    background: root.on-picture ? (ta.has-hover ? #0b0d12e0 : #0b0d12b8) : ta.has-hover ? #ffffff40 : #ffffff22;
     animate background { duration: Theme.quick; }
     accessible-role: button;
     accessible-label: root.label;
@@ -348,7 +350,8 @@ export component VideoControls inherits Rectangle {
                     x: 0;
                     width: parent.width * Store.video-progress;
                     border-radius: parent.border-radius;
-                    background: Theme.accent;
+                    // (The dark theme's accent in either: the bar is always dark.)
+                    background: #86b1ff;
                 }
             }
             Rectangle {
@@ -519,6 +522,7 @@ export component PictureOverlay inherits Rectangle {
         x: 14px;
         y: (parent.height - self.height) / 2;
         icon: @image-url("icons/back.svg");
+        on-picture: true;
         label: @tr("Previous picture");
         clicked => { root.step(-1); }
     }
@@ -526,6 +530,7 @@ export component PictureOverlay inherits Rectangle {
         x: parent.width - self.width - 14px;
         y: (parent.height - self.height) / 2;
         icon: @image-url("icons/forward.svg");
+        on-picture: true;
         label: @tr("Next picture");
         clicked => { root.step(1); }
     }
