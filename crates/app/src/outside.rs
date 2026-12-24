@@ -118,6 +118,7 @@ impl App {
         self.toast(ui, &format!("Updating {name}…"), false);
         let id = id.to_string();
         let (weak, inline) = (self.ui.clone(), self.inline);
+        let updated = pending.clone();
         self.job(
             move |app| {
                 let what = format!("Updating {}", pending.name); // (not shown)
@@ -135,6 +136,7 @@ impl App {
             },
             move |app, ui, (result, log, check)| {
                 *app.system_check.lock().unwrap() = Some(check);
+                app.system_updated(&[updated]);
                 app.show_system(ui, 0, if log.is_empty() { " " } else { &log });
                 // Whether it is still waiting is asked of the tool, not assumed.
                 let left = app.outside_update(&id).is_some();

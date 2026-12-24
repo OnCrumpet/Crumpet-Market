@@ -33,6 +33,7 @@ mod keyboard;
 mod layouts;
 mod library;
 mod outside;
+mod reopening;
 mod reviews;
 mod search;
 mod settings;

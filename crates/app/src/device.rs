@@ -541,6 +541,7 @@ impl App {
         store.set_system_by_steps(false);
         store.set_system_step(SharedString::new());
         self.show_system(ui, 4, "");
+        let updated = wanted.clone();
         let pending = wanted;
         let (weak, inline) = (self.ui.clone(), self.inline);
         self.job(
@@ -631,6 +632,7 @@ impl App {
                 let left = check.pending.iter().filter(|p| part.takes(p.manager)).count();
                 let others = check.pending.len() - left;
                 *app.system_check.lock().unwrap() = Some(check);
+                app.system_updated(&updated);
                 // The log says how it ended, in its heading: it went on saying
                 // "Updating the system" over an update that was done.
                 let ended = match (&result, part) {
