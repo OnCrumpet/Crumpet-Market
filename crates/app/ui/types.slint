@@ -702,6 +702,8 @@ export global Store {
     in property <string> platform-title;
     // The same in everyday words: "This Linux computer".
     in property <string> device-name;
+    // What is wrong with this device, in a line, where its page has a repair waiting.
+    in property <string> device-trouble;
     in property <[Fact]> facts;
     in property <bool> demo;
     // Is the version offered newer than the one installed, for this app? Answered by
@@ -1505,6 +1507,8 @@ export global Store {
     in property <string> quota-text;
     // First run: explain what this store is before anything is installed.
     in property <bool> show-welcome;
+    // How large the TV layout is drawn, 1 being the usual (see `options::text_size`).
+    in property <float> text-size: 1;
     // 0 decide for me, 1 desktop, 2 TV
     in property <int> interface-mode;
     // Every source that applies to this device, and whether it is switched on.
@@ -1869,9 +1873,11 @@ export global Store {
     // Arch's multilib is in pacman.conf but off (a fresh Arch): turning it on is
     // offered, with `set-up("multilib")`. Steam and 32-bit apps come from it.
     in property <bool> can-turn-on-multilib;
-    // The restart waiting goes back to an older system image (not an update): said
-    // as "Restart to go back" wherever the restart is offered.
-    in property <bool> restart-going-back;
+    // What the restart waiting is for, wherever it is offered: to finish updating, to
+    // finish a repair, or to go back to an older system image. The first has words of
+    // its own in places.
+    in property <string> restart-title;
+    in property <bool> restart-updates: true;
     // Set one of them up: "flatpak" or "snapd"; or "flathub", to turn Flathub on.
     callback set-up(string);
     // Restart now, to finish what an app needs (asked first).

@@ -2481,12 +2481,28 @@ msgid "Lowest price"
 msgstr "सबसे कम कीमत"
 
 msgctxt "DetailsBody"
+msgid "MADE FOR TVS"
+msgstr "टीवी के लिए तैयार"
+
+msgctxt "TvShell"
+msgid "MADE FOR TVS"
+msgstr "टीवी के लिए तैयार"
+
+msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "निर्माता"
 
 msgctxt "TvShell"
 msgid "Made by"
 msgstr "निर्माता"
+
+msgctxt "CardSaid"
+msgid "Made for TVs"
+msgstr "टीवी के लिए तैयार"
+
+msgctxt "SourceChip"
+msgid "Made for TVs"
+msgstr "टीवी के लिए तैयार"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -3824,30 +3840,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "अपडेट पूरा करने के लिए यह हैंडहेल्ड रीस्टार्ट करें।"
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "नतीजे"
@@ -5107,38 +5099,6 @@ msgid "TV"
 msgstr "TV"
 
 msgctxt "DetailsBody"
-msgid "TV READY"
-msgstr "टीवी के लिए तैयार"
-
-msgctxt "TvShell"
-msgid "TV READY"
-msgstr "टीवी के लिए तैयार"
-
-msgctxt "DetailsBody"
-msgid "TV WORKABLE"
-msgstr "टीवी पर चल सकता है"
-
-msgctxt "TvShell"
-msgid "TV WORKABLE"
-msgstr "टीवी पर चल सकता है"
-
-msgctxt "CardSaid"
-msgid "TV ready"
-msgstr "टीवी के लिए तैयार"
-
-msgctxt "SourceChip"
-msgid "TV ready"
-msgstr "टीवी के लिए तैयार"
-
-msgctxt "CardSaid"
-msgid "TV workable"
-msgstr "टीवी पर चल सकता है"
-
-msgctxt "SourceChip"
-msgid "TV workable"
-msgstr "टीवी पर चल सकता है"
-
-msgctxt "DetailsBody"
 msgid "Take it out"
 msgstr "कतार से हटाएँ"
 
@@ -5197,6 +5157,14 @@ msgstr "Internet Archive एक गैर-लाभकारी पुस्त�
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "TV लेआउट में बड़े अक्षर होते हैं और यह रिमोट या कीबोर्ड के तीर बटनों से चलता है। इससे वापस आने के लिए इसकी स्क्रीन पर सबसे ऊपर “यह TV” खोलें।"
+
+msgctxt "TvShell"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "ऐप कई अलग-अलग जगहों से आते हैं और Crumpet Market उनकी जाँच नहीं करता। वही इंस्टॉल करें जिस पर आपको भरोसा हो।"
+
+msgctxt "Welcome"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "ऐप कई अलग-अलग जगहों से आते हैं और Crumpet Market उनकी जाँच नहीं करता। वही इंस्टॉल करें जिस पर आपको भरोसा हो।"
 
 msgctxt "SettingsCards"
 msgid "The code refreshes by itself."
@@ -5838,6 +5806,14 @@ msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "फ़ोन पर चलता है"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON TVS"
+msgstr "टीवी पर चल सकता है"
+
+msgctxt "TvShell"
+msgid "WORKS ON TVS"
+msgstr "टीवी पर चल सकता है"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Steam ऐप का इंतज़ार है…"
@@ -6135,6 +6111,14 @@ msgid "Works on"
 msgstr "इन पर चलता है"
 
 msgctxt "CardSaid"
+msgid "Works on TVs"
+msgstr "टीवी पर चल सकता है"
+
+msgctxt "SourceChip"
+msgid "Works on TVs"
+msgstr "टीवी पर चल सकता है"
+
+msgctxt "CardSaid"
 msgid "Works on handhelds"
 msgstr "हैंडहेल्ड पर चलता है"
 
@@ -6178,17 +6162,17 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "इसे आपने सिस्टम में जोड़ा है।"
 
-msgctxt "TvShell"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "आप {} के ऐप देख रहे हैं। जो कुछ इस डिवाइस पर इंस्टॉल नहीं हो सकता, वह छिपा है।"
-
-msgctxt "Welcome"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "आप {} के ऐप देख रहे हैं। जो कुछ इस डिवाइस पर इंस्टॉल नहीं हो सकता, वह छिपा है।"
-
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "आप साइन इन हैं। GitHub घंटे में 5,000 अनुरोध देता है।"
+
+msgctxt "TvShell"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "आपको खाते की ज़रूरत नहीं है। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर रहती हैं।"
+
+msgctxt "Welcome"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "आपको खाते की ज़रूरत नहीं है। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर रहती हैं।"
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6209,6 +6193,14 @@ msgstr "आपसे पासवर्ड माँगा जा सकता �
 msgctxt "TvShell"
 msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "आपसे पासवर्ड माँगा जा सकता है। पूरा होने तक हैंडहेल्ड चालू रखें।"
+
+msgctxt "TvShell"
+msgid "You only see apps that can be installed on this device."
+msgstr "आपको सिर्फ़ वही ऐप दिखते हैं जो इस डिवाइस पर इंस्टॉल हो सकते हैं।"
+
+msgctxt "Welcome"
+msgid "You only see apps that can be installed on this device."
+msgstr "आपको सिर्फ़ वही ऐप दिखते हैं जो इस डिवाइस पर इंस्टॉल हो सकते हैं।"
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -6607,22 +6599,6 @@ msgstr "{}। यहाँ दिख रहा सब कुछ इस पर �
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: पूरा नीचे देखें"
-
-msgctxt "TvShell"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  ऐप कई जगहों से आते हैं: पैकेज मैनेजर, दूसरे स्टोर और डेवलपर के अपने रिलीज़ पेज। Crumpet Market उनकी जाँच नहीं करता, इसलिए वही सॉफ़्टवेयर इंस्टॉल करें जिस पर आपको भरोसा हो।"
-
-msgctxt "Welcome"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  ऐप कई जगहों से आते हैं: पैकेज मैनेजर, दूसरे स्टोर और डेवलपर के अपने रिलीज़ पेज। Crumpet Market उनकी जाँच नहीं करता, इसलिए वही सॉफ़्टवेयर इंस्टॉल करें जिस पर आपको भरोसा हो।"
-
-msgctxt "TvShell"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  न कोई खाता है, न हमारा कोई सर्वर। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर एक फ़ाइल में रहती हैं।"
-
-msgctxt "Welcome"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  न कोई खाता है, न हमारा कोई सर्वर। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर एक फ़ाइल में रहती हैं।"
 
 msgctxt "TvShell"
 msgid "★  In favourites"

@@ -2477,12 +2477,28 @@ msgid "Lowest price"
 msgstr "낮은 가격순"
 
 msgctxt "DetailsBody"
+msgid "MADE FOR TVS"
+msgstr "TV 지원"
+
+msgctxt "TvShell"
+msgid "MADE FOR TVS"
+msgstr "TV 지원"
+
+msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "제작"
 
 msgctxt "TvShell"
 msgid "Made by"
 msgstr "제작"
+
+msgctxt "CardSaid"
+msgid "Made for TVs"
+msgstr "TV 지원"
+
+msgctxt "SourceChip"
+msgid "Made for TVs"
+msgstr "TV 지원"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -3820,30 +3836,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "업데이트를 마치려면 이 휴대용 게임기를 다시 시작하세요."
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "다시 시작해 업데이트 완료"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "다시 시작해 업데이트 완료"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "다시 시작해 업데이트 완료"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "다시 시작하여 되돌리기"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "다시 시작하여 되돌리기"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "다시 시작하여 되돌리기"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "결과"
@@ -5102,38 +5094,6 @@ msgid "TV"
 msgstr "TV"
 
 msgctxt "DetailsBody"
-msgid "TV READY"
-msgstr "TV 지원"
-
-msgctxt "TvShell"
-msgid "TV READY"
-msgstr "TV 지원"
-
-msgctxt "DetailsBody"
-msgid "TV WORKABLE"
-msgstr "TV에서 사용 가능"
-
-msgctxt "TvShell"
-msgid "TV WORKABLE"
-msgstr "TV에서 사용 가능"
-
-msgctxt "CardSaid"
-msgid "TV ready"
-msgstr "TV 지원"
-
-msgctxt "SourceChip"
-msgid "TV ready"
-msgstr "TV 지원"
-
-msgctxt "CardSaid"
-msgid "TV workable"
-msgstr "TV에서 사용 가능"
-
-msgctxt "SourceChip"
-msgid "TV workable"
-msgstr "TV에서 사용 가능"
-
-msgctxt "DetailsBody"
 msgid "Take it out"
 msgstr "대기열에서 빼기"
 
@@ -5192,6 +5152,14 @@ msgstr "Internet Archive는 비영리 도서관이며, Crumpet Market는 그곳�
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "TV 레이아웃은 글자가 크고 리모컨이나 키보드의 방향키로 조작합니다. 돌아오려면 화면 위쪽의 ‘이 TV’를 여세요."
+
+msgctxt "TvShell"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "앱은 여러 곳에서 제공되며 Crumpet Market는 앱을 검토하지 않습니다. 믿을 수 있는 앱만 설치하세요."
+
+msgctxt "Welcome"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "앱은 여러 곳에서 제공되며 Crumpet Market는 앱을 검토하지 않습니다. 믿을 수 있는 앱만 설치하세요."
 
 msgctxt "SettingsCards"
 msgid "The code refreshes by itself."
@@ -5833,6 +5801,14 @@ msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "휴대폰에서 작동"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON TVS"
+msgstr "TV에서 사용 가능"
+
+msgctxt "TvShell"
+msgid "WORKS ON TVS"
+msgstr "TV에서 사용 가능"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Steam 앱을 기다리는 중…"
@@ -6130,6 +6106,14 @@ msgid "Works on"
 msgstr "지원 기기"
 
 msgctxt "CardSaid"
+msgid "Works on TVs"
+msgstr "TV에서 사용 가능"
+
+msgctxt "SourceChip"
+msgid "Works on TVs"
+msgstr "TV에서 사용 가능"
+
+msgctxt "CardSaid"
 msgid "Works on handhelds"
 msgstr "휴대용 게임기에서 작동함"
 
@@ -6173,17 +6157,17 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "직접 시스템에 추가한 항목입니다."
 
-msgctxt "TvShell"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "{}용 앱을 보고 있습니다. 이 기기에 설치할 수 없는 항목은 숨겨집니다."
-
-msgctxt "Welcome"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "{}용 앱을 보고 있습니다. 이 기기에 설치할 수 없는 항목은 숨겨집니다."
-
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "로그인되어 있습니다. GitHub가 시간당 5,000회의 요청을 허용합니다."
+
+msgctxt "TvShell"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "계정이 필요 없습니다. 라이브러리와 설정은 이 기기에 보관됩니다."
+
+msgctxt "Welcome"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "계정이 필요 없습니다. 라이브러리와 설정은 이 기기에 보관됩니다."
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6204,6 +6188,14 @@ msgstr "비밀번호를 물을 수 있습니다. 끝날 때까지 기기를 켜 
 msgctxt "TvShell"
 msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "비밀번호를 물을 수 있습니다. 끝날 때까지 게임기를 켜 두세요."
+
+msgctxt "TvShell"
+msgid "You only see apps that can be installed on this device."
+msgstr "이 기기에 설치할 수 있는 앱만 표시됩니다."
+
+msgctxt "Welcome"
+msgid "You only see apps that can be installed on this device."
+msgstr "이 기기에 설치할 수 있는 앱만 표시됩니다."
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -6587,22 +6579,6 @@ msgstr "{}. 표시된 항목은 모두 이 기기에서 작동합니다."
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: 아래에서 자세히 보기"
-
-msgctxt "TvShell"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  앱은 패키지 관리자, 다른 스토어, 개발자의 릴리스 페이지 등 여러 곳에서 제공됩니다. Crumpet Market는 앱을 검토하지 않으므로 믿을 수 있는 소프트웨어만 설치하세요."
-
-msgctxt "Welcome"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  앱은 패키지 관리자, 다른 스토어, 개발자의 릴리스 페이지 등 여러 곳에서 제공됩니다. Crumpet Market는 앱을 검토하지 않으므로 믿을 수 있는 소프트웨어만 설치하세요."
-
-msgctxt "TvShell"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  계정도 없고 저희 서버도 없습니다. 라이브러리와 설정은 이 기기의 파일에 보관됩니다."
-
-msgctxt "Welcome"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  계정도 없고 저희 서버도 없습니다. 라이브러리와 설정은 이 기기의 파일에 보관됩니다."
 
 msgctxt "TvShell"
 msgid "★  In favourites"

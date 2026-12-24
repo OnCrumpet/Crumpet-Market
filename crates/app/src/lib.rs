@@ -109,6 +109,8 @@ mod activation;
 mod activity;
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(any(target_os = "android", all(test, target_os = "linux")))]
+mod android_fonts;
 mod askpass;
 pub mod i18n;
 pub mod instance;
@@ -658,6 +660,9 @@ pub struct App {
     news_read: std::sync::atomic::AtomicBool,
     /// A repair of what a cut-off update left is running (its headline says so).
     repairing: std::sync::atomic::AtomicBool,
+    /// The last thing done to the system was a repair that worked: a restart that waits
+    /// finishes that, not an update.
+    repaired: std::sync::atomic::AtomicBool,
     /// What the system is made of is being changed (its headline says so).
     changing: std::sync::atomic::AtomicBool,
     /// The words Arch's packages were last searched for (see `system_changes`).

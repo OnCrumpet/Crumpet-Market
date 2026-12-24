@@ -2477,12 +2477,28 @@ msgid "Lowest price"
 msgstr "価格の安い順"
 
 msgctxt "DetailsBody"
+msgid "MADE FOR TVS"
+msgstr "テレビ対応"
+
+msgctxt "TvShell"
+msgid "MADE FOR TVS"
+msgstr "テレビ対応"
+
+msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "作成者"
 
 msgctxt "TvShell"
 msgid "Made by"
 msgstr "作成者"
+
+msgctxt "CardSaid"
+msgid "Made for TVs"
+msgstr "テレビ対応"
+
+msgctxt "SourceChip"
+msgid "Made for TVs"
+msgstr "テレビ対応"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -3820,30 +3836,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "アップデートを完了するには、この携帯ゲーム機を再起動してください。"
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "結果"
@@ -5102,38 +5094,6 @@ msgid "TV"
 msgstr "テレビ"
 
 msgctxt "DetailsBody"
-msgid "TV READY"
-msgstr "テレビ対応"
-
-msgctxt "TvShell"
-msgid "TV READY"
-msgstr "テレビ対応"
-
-msgctxt "DetailsBody"
-msgid "TV WORKABLE"
-msgstr "テレビで使用可"
-
-msgctxt "TvShell"
-msgid "TV WORKABLE"
-msgstr "テレビで使用可"
-
-msgctxt "CardSaid"
-msgid "TV ready"
-msgstr "テレビ対応"
-
-msgctxt "SourceChip"
-msgid "TV ready"
-msgstr "テレビ対応"
-
-msgctxt "CardSaid"
-msgid "TV workable"
-msgstr "テレビで使用可"
-
-msgctxt "SourceChip"
-msgid "TV workable"
-msgstr "テレビで使用可"
-
-msgctxt "DetailsBody"
 msgid "Take it out"
 msgstr "順番から外す"
 
@@ -5192,6 +5152,14 @@ msgstr "Internet Archive は非営利の図書館で、Crumpet Market はそこ�
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "テレビ用レイアウトは文字が大きく、リモコンやキーボードの矢印キーで操作します。元に戻すには、画面上部の「このテレビ」を開いてください。"
+
+msgctxt "TvShell"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "アプリはさまざまな場所から届き、Crumpet Market は審査を行いません。信頼できるものだけをインストールしてください。"
+
+msgctxt "Welcome"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "アプリはさまざまな場所から届き、Crumpet Market は審査を行いません。信頼できるものだけをインストールしてください。"
 
 msgctxt "SettingsCards"
 msgid "The code refreshes by itself."
@@ -5833,6 +5801,14 @@ msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "スマホで動作"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON TVS"
+msgstr "テレビで使用可"
+
+msgctxt "TvShell"
+msgid "WORKS ON TVS"
+msgstr "テレビで使用可"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Steam アプリを待っています…"
@@ -6130,6 +6106,14 @@ msgid "Works on"
 msgstr "対応環境"
 
 msgctxt "CardSaid"
+msgid "Works on TVs"
+msgstr "テレビで使用可"
+
+msgctxt "SourceChip"
+msgid "Works on TVs"
+msgstr "テレビで使用可"
+
+msgctxt "CardSaid"
 msgid "Works on handhelds"
 msgstr "携帯ゲーム機で動作します"
 
@@ -6173,17 +6157,17 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "あなたがシステムに追加したものです。"
 
-msgctxt "TvShell"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "{} 向けのアプリを表示しています。このデバイスにインストールできないものは表示されません。"
-
-msgctxt "Welcome"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "{} 向けのアプリを表示しています。このデバイスにインストールできないものは表示されません。"
-
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "サインインしています。GitHub は 1 時間に 5,000 回のリクエストを許可します。"
+
+msgctxt "TvShell"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "アカウントは必要ありません。ライブラリと設定はこのデバイスに保存されます。"
+
+msgctxt "Welcome"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "アカウントは必要ありません。ライブラリと設定はこのデバイスに保存されます。"
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6204,6 +6188,14 @@ msgstr "パスワードを求められることがあります。完了するま
 msgctxt "TvShell"
 msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "パスワードを求められることがあります。完了するまで携帯ゲーム機の電源を切らないでください。"
+
+msgctxt "TvShell"
+msgid "You only see apps that can be installed on this device."
+msgstr "このデバイスにインストールできるアプリだけが表示されます。"
+
+msgctxt "Welcome"
+msgid "You only see apps that can be installed on this device."
+msgstr "このデバイスにインストールできるアプリだけが表示されます。"
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -6587,22 +6579,6 @@ msgstr "{}。表示中のものはすべてここで使えます。"
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}：下で詳しく見る"
-
-msgctxt "TvShell"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  アプリは、パッケージマネージャー、ほかのストア、開発者自身のリリースページなど、さまざまな場所から届きます。Crumpet Market は審査を行わないため、信頼できるソフトウェアだけをインストールしてください。"
-
-msgctxt "Welcome"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  アプリは、パッケージマネージャー、ほかのストア、開発者自身のリリースページなど、さまざまな場所から届きます。Crumpet Market は審査を行わないため、信頼できるソフトウェアだけをインストールしてください。"
-
-msgctxt "TvShell"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  アカウントも、私たちのサーバーもありません。ライブラリと設定はこのデバイス上のファイルに保存されます。"
-
-msgctxt "Welcome"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  アカウントも、私たちのサーバーもありません。ライブラリと設定はこのデバイス上のファイルに保存されます。"
 
 msgctxt "TvShell"
 msgid "★  In favourites"
