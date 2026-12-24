@@ -79,14 +79,41 @@ fn row_title(title: &str) -> SharedString {
     }
 }
 
-/// What removing an app from the library does, said before it is done: a file the
-/// store placed is deleted, a web app leaves the person's apps, and anything else is
-/// only forgotten here.
-fn removal(store_managed: bool, id: &str) -> &'static str {
-    if store_managed {
+/// What removing an app from the library does, said before it is done (what it does is
+/// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
+/// person's apps, what Flatpak, Windows or the system's package manager has is
+/// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
+/// in the library (none for one that something else put on the device).
+pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
+    let source = AppId::parse(id).map(|id| id.source);
+    // (Windows' own packages; elsewhere an `.msi` runs in a Windows of its own, which
+    // the store placed.)
+    let by_windows = kept.is_some_and(|app| app.file.to_lowercase().ends_with(".msi")); // (not shown)
+    let purged = kept.is_some_and(|app| app.package.starts_with("apt:")); // (not shown)
+    if purged {
+        "This uninstalls it, with the settings it keeps on the system. Your own files stay."
+    } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
     } else if id.starts_with("web:") {
         "This removes it from your apps."
+    } else if kept.is_some_and(|app| !app.package.is_empty() || !app.flatpak.is_empty())
+        || by_windows
+        || matches!(
+            source,
+            Some(
+                SourceKind::Flathub
+                    | SourceKind::Steam
+                    | SourceKind::Snap
+                    | SourceKind::Winget
+                    | SourceKind::Pacman
+                    | SourceKind::Apt
+                    | SourceKind::Dnf
+                    | SourceKind::Zypper
+                    | SourceKind::Apk
+            )
+        )
+    {
+        "This uninstalls it from this device."
     } else {
         "This only forgets the app here. To uninstall it, use your system's software manager."
     }
@@ -428,7 +455,7 @@ impl App {
                     status,
                     status_text: l(status_text),
                     store_managed: app.store_managed,
-                    removal: l(removal(app.store_managed, &app.id)),
+                    removal: l(removal(&app.id, Some(app))),
                     outside: false,
                 }
             })
@@ -837,7 +864,7 @@ impl App {
                 (false, _) => SharedString::new(),
             },
             store_managed: false,
-            removal: l(removal(false, &card.id)),
+            removal: l(removal(&card.id, None)),
             outside: true,
             card: card.clone(),
         }));

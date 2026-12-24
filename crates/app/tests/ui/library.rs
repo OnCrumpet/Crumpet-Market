@@ -354,6 +354,8 @@ fn apps_the_store_did_not_install_can_be_uninstalled() {
 
     // A Flatpak from somewhere else, on a TV: its page has Uninstall, and Flatpak is asked.
     let s = start("linux-tv", Shell::Tv);
+    #[cfg(unix)]
+    let log = fake_flatpak(&s);
     let flatpak = s.dirs.flatpak_roots[0].join("app/org.example.Paint/current/active/export/share/applications");
     std::fs::create_dir_all(&flatpak).unwrap();
     std::fs::write(flatpak.join("org.example.Paint.desktop"), "[Desktop Entry]\nName=Paint Box\n").unwrap();
@@ -361,11 +363,15 @@ fn apps_the_store_did_not_install_can_be_uninstalled() {
     s.app.open(&s.ui, "flathub:org.example.Paint");
     assert!(s.store().get_can_uninstall() && !s.store().get_in_library());
     s.app.remove_from_library(&s.ui, "flathub:org.example.Paint");
-    let ran = s.web_opened.lock().unwrap().clone();
-    assert!(ran.iter().any(|(_, args)| args == "uninstall --noninteractive --assumeyes org.example.Paint"), "{ran:?}");
-    assert!(s.store().get_toast().starts_with("Uninstalling"));
-    let left: Vec<String> = s.store().get_also_installed().iter().map(|card| card.name.to_string()).collect();
-    assert!(!left.contains(&"Paint Box".to_string()), "and it leaves the library's list: {left:?}");
+    #[cfg(unix)]
+    {
+        let ran = std::fs::read_to_string(log).unwrap();
+        assert!(ran.lines().any(|call| call == "uninstall --noninteractive --assumeyes org.example.Paint"), "{ran}");
+        assert!(s.store().get_toast().ends_with(" uninstalled"), "{}", s.store().get_toast());
+        assert!(!s.store().get_can_uninstall());
+        let left: Vec<String> = s.store().get_also_installed().iter().map(|card| card.name.to_string()).collect();
+        assert!(!left.contains(&"Paint Box".to_string()), "and it leaves the library's list: {left:?}");
+    }
 }
 
 #[test]
@@ -1080,4 +1086,27 @@ fn a_windows_installer_app_that_stays_installed_is_not_said_to_be_removed() {
         s.store().get_toast(),
         "Lumen removed from your library. It is still installed: uninstall it in Windows' Settings, under Apps."
     );
+}
+
+/// What Remove will do is said before it is pressed, as it is.
+#[test]
+fn remove_says_what_it_does_to_each_kind_of_app() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:a/placed","name":"Placed","version":"1","file":"a.AppImage","store_managed":true},
+      {"id":"recipe:larkspur","name":"Larkspur","version":"1","package":"apt:larkspur"},
+      {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
+      {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
+      {"id":"github:a/known","name":"Known","version":"1","file":"a.tar.gz"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    let rows = s.store().get_everything();
+    let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
+    assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
+    assert_eq!(
+        said("recipe:larkspur"),
+        "This uninstalls it, with the settings it keeps on the system. Your own files stay."
+    );
+    for id in ["github:a/bundle", "flathub:org.example.Paint"] {
+        assert_eq!(said(id), "This uninstalls it from this device.", "{id}");
+    }
+    assert!(said("github:a/known").starts_with("This only forgets the app here."));
 }
