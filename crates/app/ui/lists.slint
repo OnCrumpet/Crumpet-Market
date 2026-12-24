@@ -23,6 +23,8 @@ export component TagChips inherits HorizontalLayout {
     // The one a TV's remote is on (-1 for none).
     in property <int> focused-at: -1;
     in property <length> u: 1px;
+    // Which of them the keyboard is on; -1 for none.
+    out property <int> keyboard-at: -1;
     callback pick(string);
     spacing: root.font-size * 0.45;
     alignment: start;
@@ -36,14 +38,22 @@ export component TagChips inherits HorizontalLayout {
         // (On a banner of any colour: a dark see-through ground and white words, as
         // its source's chip has there. A pale one was not read at a glance.)
         background: root.on-picture ? #0b0d12b8 : press.has-hover ? Theme.surface-2 : Theme.surface;
-        border-width: i == root.focused-at ? 2 * root.u : root.on-picture ? 0px : 1px;
-        border-color: i == root.focused-at ? Theme.focus : Theme.stroke;
+        // (There the keyboard's ring is white too, in either theme.)
+        border-width: i == root.focused-at ? 2 * root.u : root.on-picture ? (press.has-focus ? 2px : 0px) : 1px;
+        border-color: i == root.focused-at ? Theme.focus : root.on-picture ? white : Theme.stroke;
         accessible-role: button;
         accessible-label: @tr("Search for {}", tag);
         accessible-action-default => { root.pick(tag); }
         press := Press {
             mouse-cursor: pointer;
             clicked => { root.pick(tag); }
+            changed has-focus => {
+                if (self.has-focus) {
+                    root.keyboard-at = i;
+                } else if (root.keyboard-at == i) {
+                    root.keyboard-at = -1;
+                }
+            }
         }
         words := Text {
             text: tag;
@@ -70,6 +80,11 @@ export component SourceChip inherits Rectangle {
     in property <color> ring: Theme.surface;
     // On a picture: a dark ground and light words, whatever the theme.
     in property <bool> on-picture;
+    // A source's own colour, lighter on the label's dark ground: in the light theme it
+    // is a deep one, for white paper.
+    pure function hue(i: int) -> color {
+        return root.on-picture && !Theme.dark ? Theme.source-hues[i].mix(white, 0.5) : Theme.source-hues[i];
+    }
     property <length> dot: root.font-size * 0.85;
     property <length> step: root.dot * 0.7;
     // The one place these words are. Made for a TV and usable on one (a remote or a
@@ -101,9 +116,9 @@ export component SourceChip inherits Rectangle {
                 width: root.dot;
                 height: root.dot;
                 border-radius: self.width / 2;
-                background: Theme.source-hues[app.source-hue];
+                background: root.hue(app.source-hue);
             }
-            for hue[i] in app.more-hues : Rectangle {
+            for other[i] in app.more-hues : Rectangle {
                 x: (i + 1) * root.step - 1.5px;
                 y: (parent.height - self.height) / 2;
                 width: root.dot + 3px;
@@ -114,7 +129,7 @@ export component SourceChip inherits Rectangle {
                     width: root.dot;
                     height: root.dot;
                     border-radius: self.width / 2;
-                    background: Theme.source-hues[hue];
+                    background: root.hue(other);
                 }
             }
         }
@@ -135,12 +150,25 @@ export component SourceChip inherits Rectangle {
             // lettering showed through it. (Half filled stays half filled: the other
             // half is this ground alone.)
             background: root.on-picture ? #0b0d12 : transparent;
-            // (Half filled, the filled half is stronger than a whole one is: from
-            // across a room the two must not be taken for each other.)
+            // (No stronger than its word can be read on. Half filled is told from a whole
+            // one by the line round what is empty: a stronger filled half hid the "T".)
             Rectangle {
                 x: 0;
                 width: root.half ? parent.width / 2 : parent.width;
-                background: Theme.source-hues[app.source-hue].with-alpha(root.half ? 0.8 : root.on-picture ? 0.6 : 0.45);
+                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.5 : 0.24);
+            }
+            if root.half : Rectangle {
+                x: parent.width / 2;
+                width: parent.width / 2;
+                clip: true;
+                // (No line down the middle: it would cross the word.)
+                Rectangle {
+                    x: -parent.width;
+                    width: 2 * parent.width;
+                    border-radius: root.border-radius;
+                    border-width: max(1px, root.font-size * 0.1);
+                    border-color: Theme.source-hues[app.source-hue].with-alpha(0.7);
+                }
             }
             accessible-label: app.fit == 1 ? @tr("TV ready") : app.fit == 2 ? @tr("TV workable") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : @tr("Phone app");
             HorizontalLayout {
@@ -260,7 +288,7 @@ component PickPrice inherits HorizontalLayout {
         width: was.preferred-width;
         was := Text {
             text: app.was;
-            color: root.light ? #ffffffa8 : Theme.text-dim;
+            color: root.light ? #ffffffd0 : Theme.text-dim;
             font-size: root.font-size * 0.92;
             vertical-alignment: center;
             accessible-label: @tr("Usually {}", app.was);
@@ -268,15 +296,30 @@ component PickPrice inherits HorizontalLayout {
         Rectangle {
             y: (parent.height - self.height) / 2;
             height: 1px;
-            background: root.light ? #ffffffa8 : Theme.text-dim;
+            background: root.light ? #ffffffd0 : Theme.text-dim;
         }
     }
-    Text {
-        text: app.price;
-        color: app.was != "" ? (root.light ? #7be3b0 : Theme.ok) : (root.light ? white : Theme.text);
-        font-size: root.font-size;
-        font-weight: 700;
-        vertical-alignment: center;
+    // (On a colour, a sale's green has the dark ground its discount has: on a green
+    // banner it could not be read.)
+    Rectangle {
+        property <length> edge: root.light && app.was != "" ? root.font-size * 0.5 : 0px;
+        width: price.preferred-width + 2 * self.edge;
+        min-height: price.preferred-height;
+        Rectangle {
+            visible: root.light && app.was != "";
+            y: (parent.height - self.height) / 2;
+            height: price.preferred-height + root.font-size * 0.3;
+            border-radius: self.height / 2;
+            background: #0d3b26;
+        }
+        price := Text {
+            x: parent.edge;
+            text: app.price;
+            color: app.was != "" ? (root.light ? #7be3b0 : Theme.ok) : (root.light ? white : Theme.text);
+            font-size: root.font-size;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
     }
 }
 
@@ -362,12 +405,12 @@ export component OnePick inherits Rectangle {
     height: root.pictured ? 210px : inner.preferred-height;
     border-radius: Theme.corner-large;
     clip: true;
-    background: @linear-gradient(100deg, CardLook.tint(app).darker(55%) 0%, CardLook.tint(app).darker(20%) 100%);
+    background: @linear-gradient(100deg, CardLook.under-words(app, 55%) 0%, CardLook.under-words(app, 20%) 100%);
     border-width: fs.has-focus ? 2px : 0px;
-    border-color: Theme.focus;
+    border-color: white;
     accessible-role: button;
     accessible-label: @tr("View {}", app.name);
-    accessible-description: app.summary;
+    accessible-description: CardSaid.of(app, true);
     accessible-action-default => { Store.open(app.id); }
     fs := FocusScope {
         focus-on-click: false;
@@ -398,14 +441,14 @@ export component OnePick inherits Rectangle {
             spacing: 6px;
             horizontal-stretch: 1;
             min-width: 0px;
-            Text { text: @tr("Today’s picks"); color: #ffffffc8; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+            Text { text: @tr("Today’s picks"); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
             HorizontalLayout {
                 spacing: 12px;
                 if root.pictured : AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 44px; }
                 VerticalLayout {
                     alignment: center;
                     Text { text: app.name; color: white; font-size: compact ? 18px : 21px; font-weight: 800; overflow: elide; }
-                    if root.pictured && app.author != "" : Text { text: app.author; color: #ffffffc8; font-size: Theme.text-small; overflow: elide; }
+                    if root.pictured && app.author != "" : Text { text: app.author; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; }
                 }
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-body; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
@@ -454,11 +497,13 @@ export component Picks inherits Rectangle {
     clip: true;
     background: compact ? Theme.surface : @linear-gradient(100deg, CardLook.tint(app).darker(55%) 0%, CardLook.tint(app).darker(20%) 100%);
     border-width: compact ? 1px : fs.has-focus ? 2px : 0px;
-    border-color: fs.has-focus ? Theme.focus : Theme.stroke;
+    border-color: !fs.has-focus ? Theme.stroke : compact ? Theme.focus : white;
     accessible-role: button;
     accessible-label: @tr("View {}", app.name);
-    accessible-description: app.summary;
+    accessible-description: CardSaid.of(app, true);
     accessible-action-default => { Store.open(app.id); }
+    // The keyboard is on one of its tags: turned now, it would take the tag from under it.
+    property <bool> on-tag;
     changed picks => { root.at = 0; }
     function turn(by: int) {
         root.held = true;
@@ -466,7 +511,7 @@ export component Picks inherits Rectangle {
     }
     Timer {
         interval: 7s;
-        running: root.picks.length > 1 && !Theme.reduce-motion && !root.held && !over.has-hover && !fs.has-focus;
+        running: root.picks.length > 1 && !Theme.reduce-motion && !root.held && !over.has-hover && !fs.has-focus && !root.on-tag;
         triggered => { root.at = Math.mod(root.at + 1, root.picks.length); }
     }
     // The whole banner opens the app; with the keyboard on it, Enter does, and the
@@ -510,7 +555,11 @@ export component Picks inherits Rectangle {
         width: parent.width;
         height: root.picture-height;
         clip: true;
-        background: @linear-gradient(140deg, CardLook.tint(app).darker(50%) 0%, CardLook.tint(app).darker(15%) 60%, CardLook.tint(app).darker(60%) 100%);
+        // (On a phone no words are on it; beside a game's own picture they have a ground
+        // of their own, below.)
+        background: compact || look.shape == 1
+            ? @linear-gradient(140deg, CardLook.tint(app).darker(50%) 0%, CardLook.tint(app).darker(15%) 60%, CardLook.tint(app).darker(60%) 100%)
+            : @linear-gradient(140deg, CardLook.under-words(app, 50%) 0%, CardLook.under-words(app, 15%) 60%, CardLook.under-words(app, 60%) 100%);
         // (The ground is the picture's own colour, and can be as bright as yellow:
         // darkened under the words, so that they read.)
         if look.shape == 1 && !compact : Rectangle {
@@ -582,7 +631,7 @@ export component Picks inherits Rectangle {
             max-width: look.shape == 1 ? 378px : 10000px;
             min-width: 0px;
             horizontal-stretch: 1;
-            Text { text: @tr("Today’s picks"); color: #ffffffc8; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+            Text { text: @tr("Today’s picks"); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
             // With screenshots beside it, the icon goes by the name.
             HorizontalLayout {
                 spacing: 12px;
@@ -591,12 +640,12 @@ export component Picks inherits Rectangle {
                     alignment: center;
                     min-width: 0px;
                     Text { text: app.name; color: white; font-size: look.shape == 2 ? 26px : 30px; font-weight: 800; overflow: elide; }
-                    if look.shape == 2 && app.author != "" : Text { text: app.author; color: #ffffffc8; font-size: Theme.text-small; overflow: elide; }
+                    if look.shape == 2 && app.author != "" : Text { text: app.author; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; }
                 }
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-label; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
             // What kind of thing it is, at a glance.
-            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; pick(tag) => { Store.search(tag); } }
+            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.search(tag); } }
             PickFacts { app: root.app; }
         }
     }
@@ -616,7 +665,7 @@ export component Picks inherits Rectangle {
             if app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; }
         }
         Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-label; overflow: elide; }
-        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; whole-only: true; min-width: 0px; pick(tag) => { Store.search(tag); } }
+        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; whole-only: true; min-width: 0px; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.search(tag); } }
         HorizontalLayout {
             spacing: 8px;
             Popularity { app: root.app; font-size: Theme.text-small; horizontal-stretch: 1; min-width: 0px; }
@@ -662,6 +711,28 @@ export component Picks inherits Rectangle {
         }
     }
 
+    // On a phone the dots can be pressed as well, the one side to go back and the other
+    // to go on: not everyone can swipe, and once turned they stay where they are.
+    if compact && root.picks.length > 1 : HorizontalLayout {
+        y: parent.height - self.height;
+        height: 28px;
+        alignment: center;
+        for way in [-1, 1] : Rectangle {
+            width: 88px;
+            accessible-role: button;
+            accessible-label: way < 0 ? @tr("Previous pick") : @tr("Next pick");
+            accessible-action-default => { root.turn(way); }
+            way-press := Press {
+                changed has-focus => {
+                    if (self.has-focus) {
+                        root.held = true;
+                    }
+                }
+                clicked => { root.turn(way); }
+            }
+        }
+    }
+
     // Which of them this is: a dot for each, along the bottom.
     if root.picks.length > 1 : HorizontalLayout {
         y: parent.height - (compact ? 14px : 18px);
@@ -672,7 +743,7 @@ export component Picks inherits Rectangle {
             width: i == root.at ? 18px : 6px;
             height: 6px;
             border-radius: 3px;
-            background: compact ? Theme.text.with-alpha(i == root.at ? 1 : 0.4) : white.with-alpha(i == root.at ? 1 : 0.4);
+            background: compact ? Theme.text.with-alpha(i == root.at ? 1 : 0.5) : white.with-alpha(i == root.at ? 1 : 0.6);
             animate width { duration: Theme.quick; }
         }
     }
@@ -688,7 +759,7 @@ component SaleTile inherits Rectangle {
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : Theme.stroke;
     accessible-role: button;
     accessible-label: app.name;
-    accessible-description: app.matched != "" ? app.matched + ": " + app.matched-what + ". " + app.summary : app.summary;
+    accessible-description: CardSaid.of(app, true);
     accessible-action-default => { Store.open(app.id); }
     animate background, border-color { duration: Theme.quick; }
     fs := FocusScope {
@@ -761,6 +832,7 @@ export component SaleBanner inherits Rectangle {
             ChoiceChip {
                 text: @tr("See all");
                 selected: false;
+                accessible-item-selectable: false;
                 accessible-label: @tr("See all {0} in {1}", section.apps.length, section.title);
                 clicked => { Store.category = section.title; Store.browse-category(section.title); }
             }
@@ -787,7 +859,7 @@ component SideRow inherits Rectangle {
     background: ta.pressed ? Theme.surface-2 : root.mine ? Theme.accent.with-alpha(0.08) : transparent;
     accessible-role: button;
     accessible-label: app.name;
-    accessible-description: (app.rating != "" ? app.rating-said + ". " : "") + app.source + ". " + app.price;
+    accessible-description: CardSaid.of(app, false);
     accessible-action-default => { Store.open(app.id); }
     ta := Press {
         mouse-cursor: pointer;
@@ -944,7 +1016,7 @@ component ChartEntry inherits Rectangle {
     background: ta.pressed ? Theme.surface-2 : transparent;
     accessible-role: button;
     accessible-label: @tr("Number {0}: {1}", root.place, app.name);
-    accessible-description: app.summary;
+    accessible-description: CardSaid.of(app, true);
     accessible-action-default => { Store.open(app.id); }
     ta := Press {
         mouse-cursor: pointer;
@@ -1092,6 +1164,7 @@ export component SourcesPanel inherits Rectangle {
             ChoiceChip {
                 text: @tr("Manage");
                 selected: false;
+                accessible-item-selectable: false;
                 accessible-label: @tr("Manage sources in Settings");
                 clicked => { Store.page = 3; }
             }
@@ -1332,6 +1405,55 @@ export global CardLook {
     public pure function tint(app: AppCard) -> color {
         app.tinted || app.source-hue == 0 ? app.tint : Theme.source-banners[app.source-hue]
     }
+    // The same where white words lie on it, `how` much darker, and that much nearer to
+    // black that they read on an icon of any colour, a green one too (tests/contrast.rs).
+    public pure function under-words(app: AppCard, how: float) -> color {
+        CardLook.tint(app).darker(how).mix(#07090d, 0.6)
+    }
+}
+
+// What a card shows besides its app's name, in words for a screen reader, the first
+// first that choosing goes by: whether it is here or has an update, what to know before,
+// what it costs, what people think of it and where it is from. Then what it is.
+export global CardSaid {
+    pure function and(said: string, next: string) -> string {
+        next == "" ? said : said == "" ? next : said + ". " + next
+    }
+    pure function price(app: AppCard) -> string {
+        app.was == "" ? app.price : app.price + (app.discount != "" ? " (" + app.discount + ")" : "") + ", " + @tr("Usually {}", app.was)
+    }
+    // (What it was made for is said where the card says it: see SourceChip.)
+    pure function made-for(app: AppCard) -> string {
+        app.fit == 1 ? @tr("TV ready") : app.fit == 2 ? @tr("TV workable") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : app.fit == 4 || app.fit == 9 ? @tr("Phone app") : ""
+    }
+    // `about`: with its summary, where there is no other place to hear it.
+    public pure function of(app: AppCard, about: bool) -> string {
+        CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
+            app.matched != "" ? app.matched + ": " + app.matched-what : "",
+            app.has-update ? @tr("Update available") : app.installed && !app.recent ? @tr("Installed") : ""),
+            app.alert),
+            CardSaid.price(app)),
+            app.rating != "" ? app.rating-said : app.headline),
+            app.source),
+            CardSaid.made-for(app)),
+            about ? app.summary : "")
+    }
+}
+
+// The stars of a review ("★★★★☆") in words: read out, they are five times the name of
+// a sign.
+export global StarsSaid {
+    public pure function of(stars: string) -> string {
+        stars == "★☆☆☆☆" ? @tr("{} stars out of 5", 1) : stars == "★★☆☆☆" ? @tr("{} stars out of 5", 2) : stars == "★★★☆☆" ? @tr("{} stars out of 5", 3) : stars == "★★★★☆" ? @tr("{} stars out of 5", 4) : stars == "★★★★★" ? @tr("{} stars out of 5", 5) : stars
+    }
+}
+
+// What the sign beside a thing known of an app says (a tick, "!", a cross), as the word
+// before it for a screen reader. A plain fact has none.
+export global CheckSaid {
+    public pure function of(mark: int) -> string {
+        mark == 0 ? @tr("Good") + ": " : mark == 2 || mark == 4 ? @tr("Caution") + ": " : mark == 3 ? @tr("Problem") + ": " : ""
+    }
 }
 
 // What a card shows, at sizes the layout gives it: the desktop's grid and the TV's
@@ -1483,7 +1605,7 @@ export component AppTile inherits Rectangle {
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : CardLook.edge(app);
     accessible-role: button;
     accessible-label: app.name;
-    accessible-description: app.matched != "" ? app.matched + ": " + app.matched-what + ". " + app.summary : app.summary;
+    accessible-description: CardSaid.of(app, true);
     accessible-action-default => { root.clicked(); }
     // Under the pointer or a press the tile changes colour and edge, never size:
     // drawn larger or smaller, its words were stretched and came out smeared.
@@ -1558,7 +1680,7 @@ export component AppRow inherits Rectangle {
     background: ta.pressed ? Theme.surface-2 : CardLook.background(app);
     accessible-role: button;
     accessible-label: app.name;
-    accessible-description: app.matched != "" ? app.matched + ": " + app.matched-what + ". " + app.summary : app.summary;
+    accessible-description: CardSaid.of(app, true);
     accessible-action-default => { root.clicked(); }
     ta := Press {
         clicked => { root.clicked(); }
@@ -1629,7 +1751,7 @@ export component ResultRow inherits Rectangle {
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : CardLook.edge(app);
     accessible-role: button;
     accessible-label: app.name;
-    accessible-description: app.matched != "" ? app.matched + ": " + app.matched-what + ". " + app.summary : app.summary;
+    accessible-description: CardSaid.of(app, true);
     accessible-action-default => { root.clicked(); }
     animate background, border-color { duration: Theme.quick; }
     fs := FocusScope {
@@ -1676,9 +1798,11 @@ export component ResultRow inherits Rectangle {
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
         }
         // What people think of it: the figure, and what it counts.
+        // (Wide enough for the figure where the word for downloads comes before it:
+        // Japanese lost the number.)
         VerticalLayout {
             alignment: center;
-            width: 110px;
+            width: 136px;
             Text {
                 text: app.rating != "" ? app.rating-mark : app.downloads;
                 color: Theme.text;
@@ -1850,7 +1974,7 @@ export component ActivityStrip inherits Rectangle {
             }
             Text { text: root.now.status; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
         }
-        ProgressBar { value: root.now.progress; height: 4px; }
+        ProgressBar { value: root.now.progress; height: 4px; accessible-label: root.now.name; accessible-value: round(max(0, root.now.progress) * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
     }
 }
 
@@ -1895,6 +2019,8 @@ export component Welcome inherits Rectangle {
 
 // Under a search: the order the results are in, and only the free ones.
 export component ResultOrder inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Sort by");
     height: 36px;
     Text { text: @tr("Sort by"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 600; vertical-alignment: center; }
     ChoiceChip { text: @tr("Best match"); selected: Store.result-order == 0; clicked => { Store.order-results(0); } }
@@ -1907,6 +2033,8 @@ export component ResultOrder inherits ChipRow {
 
 // One source by itself: what it puts forward, and searches narrowed to it.
 export component SourceBrowser inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: Store.pinned-source != "" ? @tr("Browsing") : @tr("Browse one source");
     height: 36px;
     Text {
         text: Store.pinned-source != "" ? @tr("Browsing") : @tr("Browse one source");
@@ -1918,6 +2046,7 @@ export component SourceBrowser inherits ChipRow {
     if Store.pinned-source != "" : ChoiceChip {
         text: @tr("All sources");
         selected: false;
+        accessible-item-selectable: false;
         clicked => { Store.browse-source(""); }
     }
     for source in Store.browse-sources : ChoiceChip {
@@ -1930,6 +2059,8 @@ export component SourceBrowser inherits ChipRow {
 
 // On the Games page: its kinds, each a page of its own.
 export component GameKinds inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Kinds of game");
     height: 36px;
     for kind in Store.game-kinds : ChoiceChip {
         text: kind.label;
@@ -1940,6 +2071,8 @@ export component GameKinds inherits ChipRow {
 
 // Under a search: every kind of app it found, or only one kind.
 export component KindFilter inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Categories");
     height: 36px;
     ChoiceChip { text: @tr("All kinds"); selected: Store.kind-filter == ""; clicked => { Store.filter-kind(""); } }
     for kind in Store.result-kinds : ChoiceChip {
@@ -1951,6 +2084,8 @@ export component KindFilter inherits ChipRow {
 
 // Under a search: show everything, or only what one source gave.
 export component SourceFilter inherits ChipRow {
+    accessible-role: groupbox;
+    accessible-label: @tr("Sources");
     height: 36px;
     ChoiceChip { text: @tr("All"); selected: Store.source-filter == ""; clicked => { Store.filter-results(""); } }
     for source in Store.result-sources : ChoiceChip {

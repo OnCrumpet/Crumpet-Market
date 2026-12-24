@@ -7,17 +7,20 @@ import { ActivityStrip, OnePick, AppRow, RowPanel, GameKinds, KindFilter, Result
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
-import { Toast } from "overlays.slint";
+import { PageKeys, Toast } from "overlays.slint";
 
 component Tab inherits Rectangle {
     in property <string> label;
     in property <image> icon;
     in property <bool> active;
     in property <int> badge;
+    // What the number on it means, for a screen reader.
+    in property <string> badge-said;
     callback clicked;
     horizontal-stretch: 1;
     accessible-role: tab;
-    accessible-label: label;
+    accessible-label: label + (root.badge > 0 && root.badge-said != "" ? ", " + root.badge-said : "");
+    accessible-item-selectable: true;
     accessible-item-selected: active;
     accessible-action-default => { root.clicked(); }
     Press {
@@ -33,7 +36,7 @@ component Tab inherits Rectangle {
                 height: 28px;
                 border-radius: 14px;
                 background: active ? Theme.accent.with-alpha(0.18) : transparent;
-                Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 20px; height: 20px; }
+                Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 20px; height: 20px; accessible-role: none; }
                 if badge > 0 : Rectangle {
                     x: parent.width - 20px;
                     y: 0;
@@ -41,7 +44,7 @@ component Tab inherits Rectangle {
                     height: 16px;
                     border-radius: Theme.corner-small;
                     background: Theme.accent;
-                    Text { text: badge; color: Theme.on-accent; font-size: Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                    Text { text: badge; accessible-role: none; color: Theme.on-accent; font-size: Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
                 }
             }
         }
@@ -61,16 +64,10 @@ export component MobileShell inherits Rectangle {
     in property <length> inset-bottom;
     background: Theme.bg;
 
-    init => { keys.focus(); }
-
-    // Opening or leaving an app page hides whatever had the focus; take it back so
-    // Escape, Back and the shortcuts keep working.
-    property <bool> on-app-page: Store.details-open;
-    changed on-app-page => { keys.focus(); }
-
     // Android's Back button and Escape leave the details page.
-    keys := FocusScope {
+    keys := PageKeys {
         capture-key-pressed(event) => {
+            keys.note(event);
             // So has a video while it plays: Space or Enter pauses it and carries on,
             // the arrows step through it and change how loud it is, Escape ends it.
             if (Store.video-open) {
@@ -127,7 +124,7 @@ export component MobileShell inherits Rectangle {
                 Store.step-focus(false);
                 return accept;
             }
-            reject
+            return keys.page-key(event) ? accept : reject;
         }
 
         VerticalLayout {
@@ -209,6 +206,12 @@ export component MobileShell inherits Rectangle {
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
                             changed top-tick => { self.content-y = 0; }
+                            property <int> turn-tick: Store.turn-tick;
+                            changed turn-tick => {
+                                if (Store.page == 0 && !Store.details-open) {
+                                    self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                                }
+                            }
                             VerticalLayout {
                                 alignment: start;
                                 padding-bottom: 16px;
@@ -344,6 +347,7 @@ export component MobileShell inherits Rectangle {
                                             ChoiceChip {
                                                 text: @tr("Show all {}", section.apps.length);
                                                 selected: false;
+                                                accessible-item-selectable: false;
                                                 accessible-label: @tr("Show all {0} in {1}", section.apps.length, section.title);
                                                 clicked => { Store.category = section.title; Store.browse-category(section.title); }
                                             }
@@ -371,8 +375,8 @@ export component MobileShell inherits Rectangle {
                                             HorizontalLayout {
                                                 alignment: start;
                                                 spacing: 8px;
-                                                ChoiceChip { text: @tr("Back to top"); selected: true; clicked => { home-flick.content-y = 0; } }
-                                                ChoiceChip { text: @tr("Refresh"); selected: false; clicked => { Store.home-refresh(); } }
+                                                ChoiceChip { text: @tr("Back to top"); selected: true; accessible-item-selectable: false; clicked => { home-flick.content-y = 0; } }
+                                                ChoiceChip { text: @tr("Refresh"); selected: false; accessible-item-selectable: false; clicked => { Store.home-refresh(); } }
                                             }
                                         }
                                     }
@@ -391,6 +395,12 @@ export component MobileShell inherits Rectangle {
                 Appear {
                     shown: !Store.details-open && Store.page == 1;
                     Flickable {
+                        property <int> turn-tick: Store.turn-tick;
+                        changed turn-tick => {
+                            if (Store.page == 1 && !Store.details-open) {
+                                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+                            }
+                        }
                         VerticalLayout {
                             alignment: start;
                             padding-bottom: 16px;
@@ -404,6 +414,7 @@ export component MobileShell inherits Rectangle {
                                 padding-bottom: 8px;
                                 Text {
                                     text: Store.searching ? @tr("Searching…") : Store.search-note != "" ? Store.search-note : @tr("Only apps that work on this device are listed.");
+                                    accessible-live-region: AccessibleLiveness.polite;
                                     color: Theme.text-dim;
                                     font-size: Theme.text-body;
                                     wrap: word-wrap;
@@ -439,7 +450,7 @@ export component MobileShell inherits Rectangle {
                                 padding: 16px;
                                 padding-top: 4px;
                                 padding-bottom: 8px;
-                                Text { text: Store.search-error; color: Theme.bad; font-size: Theme.text-body; wrap: word-wrap; }
+                                Text { text: Store.search-error; color: Theme.bad; font-size: Theme.text-body; wrap: word-wrap; accessible-live-region: AccessibleLiveness.assertive; }
                             }
                             // Every kind of app, for whoever would sooner look than type.
                             if Store.tv-categories.length > 0 && !Store.searching && Store.results.length == 0 : ChipRow {
@@ -450,6 +461,7 @@ export component MobileShell inherits Rectangle {
                                 for kind in Store.tv-categories : ChoiceChip {
                                     text: kind.name;
                                     accessible-label: @tr("Browse {}", kind.name);
+                                    accessible-item-selectable: false;
                                     clicked => { Store.open(kind.id); }
                                 }
                             }
@@ -460,6 +472,8 @@ export component MobileShell inherits Rectangle {
                                 inset-bottom: 12px;
                                 for q in Store.recent : ChoiceChip {
                                     text: q;
+                                    accessible-label: @tr("Search again for {}", q);
+                                    accessible-item-selectable: false;
                                     clicked => {
                                         Store.query = q;
                                         Store.search(q);
@@ -521,6 +535,7 @@ export component MobileShell inherits Rectangle {
                         // The number the Library itself gives ("11 updates available"): every app
                         // with an update, whoever installed it. Else one, for the system's own.
                         badge: Store.updates-waiting > 0 ? Store.updates-waiting : (Store.system-state == 3 ? 1 : 0);
+                        badge-said: Store.updates-waiting > 0 ? @tr("{n} update available" | "{n} updates available" % Store.updates-waiting) : @tr("System updates are waiting");
                         active: Store.page == 2 || (Store.page == 4 && Store.system-from == 2);
                         clicked => { Store.close-details(); Store.page = 2; }
                     }
@@ -539,18 +554,22 @@ export component MobileShell inherits Rectangle {
                 }
             }
         }
+        // What is being installed, or failed to install away from its page: in the corner
+        // of every page but its own, one press from it.
+        // (Home has a strip of its own for what is under way at its top.)
+        if Store.corner-id != "" && !(Store.details-open && Store.app.id == Store.corner-id) && !(Store.page == 0 && !Store.details-open && !Store.corner-failed) : InstallCorner {
+            name: Store.corner-name;
+            status: Store.corner-status;
+            progress: Store.corner-progress;
+            failed: Store.corner-failed;
+            x: parent.width - self.width - 12px;
+            y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom;
+            clicked => { Store.open(Store.corner-id); }
+            Press {
+                ring-radius: Theme.corner-large;
+                clicked => { Store.open(Store.corner-id); }
+            }
+        }
+        Toast { bottom: Store.details-open ? 24px + root.inset-bottom : 84px + root.inset-bottom; }
     }
-    // What is being installed, or failed to install away from its page: in the corner
-    // of every page but its own, one press from it.
-    // (Home has a strip of its own for what is under way at its top.)
-    if Store.corner-id != "" && !(Store.details-open && Store.app.id == Store.corner-id) && !(Store.page == 0 && !Store.details-open && !Store.corner-failed) : InstallCorner {
-        name: Store.corner-name;
-        status: Store.corner-status;
-        progress: Store.corner-progress;
-        failed: Store.corner-failed;
-        x: parent.width - self.width - 12px;
-        y: parent.height - self.height - (Store.details-open ? 16px : 80px) - root.inset-bottom;
-        clicked => { Store.open(Store.corner-id); }
-    }
-    Toast { bottom: Store.details-open ? 24px + root.inset-bottom : 84px + root.inset-bottom; }
 }

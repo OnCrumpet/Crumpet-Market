@@ -51,7 +51,7 @@ fn clearing_the_cache_only_touches_the_cache() {
     s.store().invoke_clear_cache();
     assert!(!cached.exists());
     assert!(keep.is_file());
-    assert_eq!(s.store().get_toast(), "Cached catalog data cleared");
+    assert_eq!(s.store().get_toast(), "Cached catalogue data cleared");
 }
 
 #[test]

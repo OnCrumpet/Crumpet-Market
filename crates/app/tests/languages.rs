@@ -6,7 +6,8 @@
 use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::{build, i18n, Options, Shell, Store};
-use i_slint_backend_testing::ElementHandle;
+use i_slint_backend_testing::{ElementHandle, ElementRoot};
+use slint::private_unstable_api::re_exports::AccessibleRole;
 use slint::{ComponentHandle, Model};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -126,6 +127,27 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
         i18n::trn("{n} update", "{n} updates", 5),
         read("fr")["{n} update"][1].as_str().unwrap().replace("{n}", "5")
     );
+
+    // ---- texts with another text inside them ----
+    // Nothing of these may stay in English: a word filled in is a word as well.
+    i18n::set_language("de");
+    for (english, german) in [
+        ("installed 3 days ago", "installiert vor 3 Tagen"),
+        ("installed today", "installiert heute"),
+        (
+            "Built for a processor that Android rarely runs on",
+            "Für einen Prozessor gebaut, den Android-Geräte selten haben",
+        ),
+        (
+            "Architecture not stated; such files are normally x86-64",
+            "Architektur nicht angegeben; solche Dateien sind meist für x86-64",
+        ),
+        ("winget has no package called “Orbit”.", "winget hat kein Paket namens „Orbit“."),
+    ] {
+        assert_eq!(i18n::tr(english), german);
+    }
+    // An app may be called what a word is called: its name stays its name.
+    assert!(i18n::tr("Today is in your library").contains("Today"), "an app called Today");
     i18n::set_language("en");
     assert_eq!(i18n::tr("Plex HTPC is in your library"), "Plex HTPC is in your library");
     assert_eq!(i18n::trn("{n} update", "{n} updates", 5), "5 updates");
@@ -207,5 +229,65 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
     ui.global::<Store>().invoke_next_language();
     assert_eq!(i18n::language(), "es");
     assert!(shows(&ui, &library["es"]));
+    drop(ui);
+
+    // On a phone, with the longest words there are: a row of Settings that did not fit
+    // made the whole page wider than the screen, and the second button of an app's page
+    // was pushed off it.
+    std::fs::write(
+        &state,
+        r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+            "version":"v3.3.0","label":"APK · arm64","installed_at":1794000000}]}"#,
+    )
+    .unwrap();
+    for code in ["de", "ru", "fr", "es", "hi", "ar"] {
+        let options = Options {
+            demo: true,
+            inline: true,
+            platform: Platform::preset("android-arm64"),
+            shell: Some(Shell::Mobile),
+            dirs: Some(dirs.clone()),
+            opener: Some(Arc::new(|_| Ok(()))),
+            language: Some(code.to_string()),
+            ..Default::default()
+        };
+        let (ui, app) = build(&options).unwrap();
+        ui.window().set_size(slint::LogicalSize::new(360.0, 740.0));
+        ui.show().unwrap();
+        app.check_updates(&ui, true);
+        let store = ui.global::<Store>();
+        let inside = |what: &str, role: AccessibleRole| {
+            for element in ui.root_element().query_descendants().match_accessible_role(role).find_all() {
+                let right = element.absolute_position().x + element.size().width;
+                let label = element.accessible_label().unwrap_or_default();
+                assert!(right <= 360.5, "{code}, {what}: “{label}” ends at {right}, of 360");
+            }
+        };
+        if code == "ar" {
+            // An update's two versions stay from left to right within the Arabic.
+            let installed = store.get_library();
+            let said: Vec<String> = installed.iter().map(|row| row.card.version.to_string()).collect();
+            assert!(said.iter().any(|v| v.starts_with("\u{2066}v3.3.0 → ") && v.ends_with('\u{2069}')), "{said:?}");
+        }
+        store.set_page(3);
+        for section in 0..=8 {
+            store.set_settings_section(section);
+            // (The row of sections and that of languages go sideways; no switch does.)
+            inside(&format!("section {section} of Settings"), AccessibleRole::Switch);
+        }
+        app.open(&ui, "github:tidewave/tidewave");
+        for wanted in ["Update", "Open", "Uninstall"] {
+            for element in ElementHandle::find_by_accessible_label(&ui, &i18n::tr(wanted)) {
+                let right = element.absolute_position().x + element.size().width;
+                assert!(right <= 360.5, "{code}: {wanted} ends at {right}, of 360");
+            }
+        }
+    }
+    // In Japanese the colon is a wide one, with no space: what stands before it is
+    // still the title of a line about how safe an app is.
+    let (ui, app) = start(Some("ja"));
+    app.open(&ui, "github:tidewave/tidewave");
+    let titles: Vec<String> = ui.global::<Store>().get_glance().iter().map(|row| row.title.to_string()).collect();
+    assert!(!titles.is_empty() && !titles.iter().any(|title| title.contains('：')), "{titles:?}");
     let _ = std::fs::remove_dir_all(&root);
 }
