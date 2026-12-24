@@ -1566,7 +1566,8 @@ export component TvShell inherits Rectangle {
     }
     // What is typed on the keyboard for a setting: which one (`typing`: 1 to 3
     // qBittorrent's address, name and password, 4 and 5 the address and key of
-    // Prowlarr or Jackett, 6 a source to add, 7 a plugin, 8 a synced folder), and what was typed for
+    // Prowlarr or Jackett, 6 a source to add, 7 a plugin, 8 a synced folder,
+    // 9 a repository, 10 the downloads folder), and what was typed for
     // those that are sent together.
     property <int> typing: 0;
     property <string> qb-addr: Store.qbittorrent-address;
@@ -1602,6 +1603,8 @@ export component TvShell inherits Rectangle {
             Store.add-torrent-plugin(Store.tv-typed);
         } else if (root.typing == 8) {
             Store.set-sync-folder(Store.tv-typed);
+        } else if (root.typing == 10 && Store.tv-typed != "" && Store.tv-typed != Store.downloads-dir) {
+            Store.set-downloads(Store.tv-typed);
         }
         Store.tv-typed = "";
         root.typing = 0;
@@ -1617,7 +1620,9 @@ export component TvShell inherits Rectangle {
             if (Store.downloads-custom) {
                 Store.set-downloads("");
             } else {
-                Store.choose-downloads();
+                // (Typed, as the synced folder is: the system's own dialog cannot be
+                // worked with a remote, and some systems have none.)
+                root.type-setting(10, Store.downloads-dir);
             }
         } else if (root.sys-row == root.r-ask) {
             Store.set-ask-where(!Store.ask-where);
@@ -9422,7 +9427,7 @@ export component TvShell inherits Rectangle {
             spacing: 8 * u;
             alignment: start;
             Text {
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("Address of a list of apps") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 9 ? @tr("Link to a repository") : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("Address of a list of apps") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 9 ? @tr("Link to a repository") : root.typing == 10 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;

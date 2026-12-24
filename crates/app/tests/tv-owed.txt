@@ -36,6 +36,7 @@ picture = video-frame and the pictures row
 safety-open = the security details rows
 safety-tally = the security details rows
 sections = tv-rows
+choose-downloads = set-downloads, the path typed: the system's dialog cannot be worked with a remote
 set-close-to-tray = a TV has no tray
 set-gamepad = on a TV the controller is the way in: no switch there to lock oneself out with
 set-country = step-country
