@@ -126,6 +126,27 @@ fn every_language_says_everything_and_the_interface_follows_the_one_chosen() {
         i18n::trn("{n} update", "{n} updates", 5),
         read("fr")["{n} update"][1].as_str().unwrap().replace("{n}", "5")
     );
+
+    // ---- texts with another text inside them ----
+    // Nothing of these may stay in English: a word filled in is a word as well.
+    i18n::set_language("de");
+    for (english, german) in [
+        ("installed 3 days ago", "installiert vor 3 Tagen"),
+        ("installed today", "installiert heute"),
+        (
+            "Built for a processor that Android rarely runs on",
+            "Für einen Prozessor gebaut, den Android-Geräte selten haben",
+        ),
+        (
+            "Architecture not stated; such files are normally x86-64",
+            "Architektur nicht angegeben; solche Dateien sind meist für x86-64",
+        ),
+        ("winget has no package called “Orbit”.", "winget hat kein Paket namens „Orbit“."),
+    ] {
+        assert_eq!(i18n::tr(english), german);
+    }
+    // An app may be called what a word is called: its name stays its name.
+    assert!(i18n::tr("Today is in your library").contains("Today"), "an app called Today");
     i18n::set_language("en");
     assert_eq!(i18n::tr("Plex HTPC is in your library"), "Plex HTPC is in your library");
     assert_eq!(i18n::trn("{n} update", "{n} updates", 5), "5 updates");

@@ -861,7 +861,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             }
         });
         match result {
-            Ok(()) => app.toast(ui, "Cached catalog data cleared", false),
+            Ok(()) => app.toast(ui, "Cached catalogue data cleared", false),
             Err(e) => app.toast(ui, &format!("Couldn't clear the cache: {e}"), true),
         }
     });

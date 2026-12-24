@@ -4,14 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgctxt "DetailsBody"
-msgid "(confirmed by {})"
-msgstr "（{} が確認済み）"
-
-msgctxt "TvShell"
-msgid "(confirmed by {})"
-msgstr "（{} が確認済み）"
-
 msgctxt "ActivityStrip"
 msgid "+{} more"
 msgstr "ほか {} 件"
@@ -23,14 +15,6 @@ msgstr "ほか {} 件"
 msgctxt "FamilyRow"
 msgid ", unofficial"
 msgstr "、非公式"
-
-msgctxt "ReviewForm"
-msgid "1 star"
-msgstr "星 1 つ"
-
-msgctxt "TvShell"
-msgid "1 star"
-msgstr "星 1 つ"
 
 msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
@@ -445,8 +429,8 @@ msgid "Apps can also come from a list on your own server or storage: a small fil
 msgstr "アプリは、自分のサーバーやストレージにある一覧からも入手できます。一覧とは、どんなアプリがあり、ファイルがどこにあるかを記した小さなファイルです。そのアドレスを追加すると、一覧のアプリも検索やホームに表示され、ほかのアプリと同じようにインストールできます。こうした一覧の内容を保証するのは持ち主だけです。信頼できるものだけを追加してください。"
 
 msgctxt "SettingsCards"
-msgid "Apps come from the sources listed above and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
-msgstr "アプリは上記の提供元から届き、Crumpet Market による審査は行われていません。信頼できるソフトウェアをインストールしてください。Slint で作られています。"
+msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
+msgstr "アプリは「提供元」で選んだ提供元から届くもので、Crumpet Market は審査していません。信頼できるソフトウェアをインストールしてください。Slint で作られています。"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -692,6 +676,10 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "{} のアップデートをキャンセル"
 
+msgctxt "DetailsBody"
+msgid "Cancel {}"
+msgstr "{} をキャンセル"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "カテゴリ"
@@ -820,24 +808,20 @@ msgctxt "TvShell"
 msgid "Cisco, once, for its video decoder"
 msgstr "Cisco に一度だけ、動画デコーダーのため"
 
-msgctxt "ActivityBox"
-msgid "Clear"
-msgstr "一覧から外す"
-
 msgctxt "GateOverlay"
 msgid "Clear"
-msgstr "一覧から外す"
+msgstr "消去"
 
 msgctxt "TvShell"
 msgid "Clear"
-msgstr "一覧から外す"
+msgstr "消去"
 
 msgctxt "SettingsCards"
-msgid "Clear cached catalog data"
+msgid "Clear cached catalogue data"
 msgstr "カタログのキャッシュを消去"
 
 msgctxt "TvShell"
-msgid "Clear cached catalog data"
+msgid "Clear cached catalogue data"
 msgstr "カタログのキャッシュを消去"
 
 msgctxt "ActivityBox"
@@ -1121,8 +1105,8 @@ msgid "Crumpet Market checks the download is the genuine file before installing 
 msgstr "Crumpet Market がインストール前にダウンロードしたファイルが本物か確認します"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Nothing in a torrent is opened or run by Crumpet Market."
-msgstr "Crumpet Market が自分でトレントをダウンロードフォルダーにダウンロードし、トレントのページに進み具合を表示します。Crumpet Market を開いている間だけダウンロードし、次に開いたときは止まったところから続けます。トレントの中身を Crumpet Market が開いたり実行したりすることはありません。"
+msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Crumpet Market opens nothing in a torrent unless you choose to install from it."
+msgstr "Crumpet Market はトレントを自分でダウンロードフォルダーにダウンロードし、進み具合をトレントのページに表示します。Crumpet Market を開いている間にダウンロードし、次回は止まったところから続けます。トレントからインストールすることを選ばないかぎり、Crumpet Market が中身を開くことはありません。"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -1133,12 +1117,8 @@ msgid "Crumpet Market goes on looking for updates there. Its tray icon opens the
 msgstr "Crumpet Market はそこでアップデートの確認を続けます。トレイのアイコンからウィンドウを開き直したり、Crumpet Market を終了したりできます。"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market には独自のサーバーがありません。アプリの入手元と直接やり取りし、それぞれが知るのはどのウェブサイトとも同じこと、つまり何が求められたかと、このデバイスのネットワークアドレスだけです。"
-
-msgctxt "TvShell"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market には独自のサーバーがありません。アプリの入手元と直接やり取りし、それぞれが知るのはどのウェブサイトとも同じこと、つまり何が求められたかと、このデバイスのネットワークアドレスだけです。"
+msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
+msgstr "Crumpet Market には独自のサーバーがありません。アプリの提供元と、ここに挙げたほかのサービスに直接接続します。それぞれに伝わるのは、どのウェブサイトにも伝わる内容、つまり何が求められたかと、この端末のネットワークアドレスです。"
 
 msgctxt "DetailsBody"
 msgid "Crumpet Market has opened none of it. Check that it is what you expected before you open anything."
@@ -1200,11 +1180,11 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
 msgstr "Crumpet Market は Scoop でインストールされ、アップデートも Scoop で行います：scoop update crumpet-market"
 
-msgctxt "TvShell"
-msgid "Crumpet Market {0} is available. You have {1}"
-msgstr "Crumpet Market {0} が利用できます。現在のバージョンは {1} です"
-
 msgctxt "SettingsCards"
+msgid "Crumpet Market {0} is available. You have {1}."
+msgstr "Crumpet Market {0} が利用できます。現在のバージョンは {1} です。"
+
+msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "Crumpet Market {0} が利用できます。現在のバージョンは {1} です。"
 
@@ -1249,15 +1229,15 @@ msgid "Delete what it brought: it does not match its maker's checksum"
 msgstr "届いたものを削除：作成元のチェックサムと一致しません"
 
 msgctxt "DesktopShell"
-msgid "Demo catalog"
+msgid "Demo catalogue"
 msgstr "デモカタログ"
 
 msgctxt "TvShell"
-msgid "Demo catalog"
+msgid "Demo catalogue"
 msgstr "デモカタログ"
 
 msgctxt "SettingsCards"
-msgid "Demo mode: the catalog is fictional and nothing is fetched from the network."
+msgid "Demo mode: the catalogue is fictional and nothing is fetched from the network."
 msgstr "デモモード：カタログは架空のもので、ネットワークからは何も取得しません。"
 
 msgctxt "TvShell"
@@ -1444,6 +1424,14 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "サインインしなくてもすべて使えますが、その場合 GitHub はネットワーク全体で 1 時間に 60 回のリクエストしか許可しないため、数回の検索で使い切ることがあります。サインインすると 5,000 回に増えます。Crumpet Market がアカウントへのアクセスを求めることはありません。"
 
+msgctxt "SettingsCards"
+msgid "Extra pictures and prices"
+msgstr "追加の画像と価格"
+
+msgctxt "TvShell"
+msgid "Extra pictures and prices"
+msgstr "追加の画像と価格"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "ファミリー"
@@ -1527,6 +1515,14 @@ msgstr "このコンピューターに既にあるアプリを探す"
 msgctxt "TvShell"
 msgid "Find apps already on this computer"
 msgstr "このコンピューターに既にあるアプリを探す"
+
+msgctxt "SettingsCards"
+msgid "Finding and downloading torrents"
+msgstr "トレントの検索とダウンロード"
+
+msgctxt "TvShell"
+msgid "Finding and downloading torrents"
+msgstr "トレントの検索とダウンロード"
 
 msgctxt "SettingsCards"
 msgid "Flatpak"
@@ -1715,6 +1711,10 @@ msgstr "GitHub へのアクセス"
 msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub トークン"
+
+msgctxt "SettingsWords"
+msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
+msgstr "GitHub：アプリの設定方法、アンチチートのため Linux で動かないゲーム、テレビに向いたウェブサイト。どのアプリを見ているかは伝わりません。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -2302,6 +2302,14 @@ msgctxt "SettingsCards"
 msgid "List every repository"
 msgstr "すべてのリポジトリを表示"
 
+msgctxt "SettingsCards"
+msgid "Lists that are the same for everyone"
+msgstr "全員に同じ内容のリスト"
+
+msgctxt "TvShell"
+msgid "Lists that are the same for everyone"
+msgstr "全員に同じ内容のリスト"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "動画を読み込み中…"
@@ -2469,10 +2477,6 @@ msgstr "テレビでは未確認"
 msgctxt "TvShell"
 msgid "NOT CHECKED ON TVS"
 msgstr "テレビでは未確認"
-
-msgctxt "SettingsCards"
-msgid "Name"
-msgstr "名前"
 
 msgctxt "TvShell"
 msgid "Name"
@@ -3382,6 +3386,10 @@ msgctxt "DetailsBody"
 msgid "Queued · take it out"
 msgstr "待機中 · 取り消す"
 
+msgctxt "DetailsBody"
+msgid "Queued · take it out {}"
+msgstr "待機中 · {} を取り消す"
+
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
 msgstr "Crumpet Market を終了"
@@ -3713,6 +3721,10 @@ msgstr "再開"
 msgctxt "ActivityBox"
 msgid "Resume downloading {}"
 msgstr "{} のダウンロードを再開"
+
+msgctxt "DetailsBody"
+msgid "Resume {}"
+msgstr "{} を再開"
 
 msgctxt "TvShell"
 msgid "Review"
@@ -4153,6 +4165,14 @@ msgstr "セットアップ方法：{}"
 msgctxt "TvShell"
 msgid "Set up with: {}"
 msgstr "セットアップ方法：{}"
+
+msgctxt "SettingsCards"
+msgid "Setting up a Windows game on Linux"
+msgstr "Linux で Windows ゲームを設定するとき"
+
+msgctxt "TvShell"
+msgid "Setting up a Windows game on Linux"
+msgstr "Linux で Windows ゲームを設定するとき"
 
 msgctxt "DesktopShell"
 msgid "Settings"
@@ -4723,6 +4743,10 @@ msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "Steam 自身のサインインページが小さなウィンドウで開きます。ウィンドウ自身が所有ゲームとプレイ時間を Steam に尋ね、サインインしたままになって、1 日に 1 回ほど見えないところで更新します。Steam のサインインはそのウィンドウの中にとどまり、Crumpet Market が受け取ることはありません。"
 
+msgctxt "SettingsWords"
+msgid "SteamGridDB and IsThereAnyDeal, only once you give Crumpet Market your key for them: the game, that key and, for prices, your country"
+msgstr "SteamGridDB と IsThereAnyDeal（それぞれのキーを Crumpet Market に登録した場合のみ）：ゲーム、そのキー、価格についてはお住まいの国"
+
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB のキー"
@@ -4875,6 +4899,10 @@ msgctxt "TvShell"
 msgid "Take it out"
 msgstr "順番から外す"
 
+msgctxt "ActivityBox"
+msgid "Take off the list"
+msgstr "一覧から外す"
+
 msgctxt "SettingsWords"
 msgid "Take the apps you have and your favourites to another device, whatever system it runs. The list is saved as crumpet-market-apps.json in the downloads folder. On the other device, put that file in its downloads folder and bring it in: the apps that exist for that device become favourites there, each one press from installed. Your settings and accounts are not in the file."
 msgstr "お持ちのアプリとお気に入りを、どんなシステムの別のデバイスにも持っていけます。リストはダウンロードフォルダーに crumpet-market-apps.json として保存されます。別のデバイスでは、そのファイルをそちらのダウンロードフォルダーに置いて取り込んでください。そのデバイス向けにあるアプリがお気に入りに入り、ワンタッチでインストールできます。設定やアカウントはファイルに含まれません。"
@@ -4927,6 +4955,10 @@ msgctxt "TvShell"
 msgid "The code works once, for ten minutes at most, and only while it is on screen."
 msgstr "コードは一度だけ、最長十分間、画面に表示されている間だけ使えます。"
 
+msgctxt "SettingsWords"
+msgid "The database of umu, which runs Windows games: the game's number at its store"
+msgstr "Windows ゲームを動かす umu のデータベース：ストアでのゲームの番号"
+
 msgctxt "SettingsCards"
 msgid "The largest apps Crumpet Market placed"
 msgstr "Crumpet Market が配置した中で大きいアプリ"
@@ -4962,6 +4994,10 @@ msgstr "GNOME と KDE が使うサービス"
 msgctxt "TvShell"
 msgid "The service GNOME and KDE use"
 msgstr "GNOME と KDE が使うサービス"
+
+msgctxt "SettingsWords"
+msgid "The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it."
+msgstr "追加したサイトとプログラム、およびオフにするまでは Internet Archive。ダウンロード中のトレントは、そのトラッカーと共有している人たちにも接続します。"
 
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
@@ -5030,6 +5066,10 @@ msgstr "このデバイス：{}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "このデバイス：{}"
+
+msgctxt "SettingsWords"
+msgid "This system's own update servers, and on Arch and CachyOS their news pages"
+msgstr "このシステム自体の更新サーバー。Arch と CachyOS ではニュースページも"
 
 msgctxt "TvShell"
 msgid "Title"
@@ -5395,6 +5435,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "自動で更新"
 
+msgctxt "SettingsCards"
+msgid "Updating this system"
+msgstr "このシステムの更新"
+
+msgctxt "TvShell"
+msgid "Updating this system"
+msgstr "このシステムの更新"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "アップデート中…"
@@ -5442,6 +5490,10 @@ msgstr "利用状況"
 msgctxt "TvShell"
 msgid "Used by"
 msgstr "利用状況"
+
+msgctxt "SettingsCards"
+msgid "User name"
+msgstr "ユーザー名"
 
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
@@ -5643,6 +5695,14 @@ msgctxt "SettingsCards"
 msgid "What leaves this device"
 msgstr "このデバイスから出ていくもの"
 
+msgctxt "SettingsCards"
+msgid "What others know of an app"
+msgstr "ほかのサービスが持つアプリの情報"
+
+msgctxt "TvShell"
+msgid "What others know of an app"
+msgstr "ほかのサービスが持つアプリの情報"
+
 msgctxt "TvShell"
 msgid "What people wrote"
 msgstr "みんなのレビュー"
@@ -5698,6 +5758,10 @@ msgstr "{} の新着情報"
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."
 msgstr "Crumpet Market から起動した GOG のゲームが終わると、Crumpet Market は GOG Galaxy と同じように、いつ何分プレイしたかを GOG に伝え、その時間が GOG アカウントに表示されるようにします。GOG に接続できない場合は、次に接続できたときに伝えます。ゲームについてそれ以外の情報は送信されません。"
+
+msgctxt "SettingsWords"
+msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "アプリのページを開いたとき：Wikidata、ウィキペディア、OSV、OpenSSF Scorecard、endoflife.date、Repology、ProtonDB、GitHub、GitLab にある F-Droid の記録。それぞれにどのアプリか（一部にはバージョンや言語も）が伝わりますが、あなたが誰かは伝わりません。"
 
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
@@ -6059,6 +6123,14 @@ msgctxt "TvShell"
 msgid "you have it"
 msgstr "持っています"
 
+msgctxt "DetailsBody"
+msgid "{0} (confirmed by {1})"
+msgstr "{0}（{1} が確認）"
+
+msgctxt "TvShell"
+msgid "{0} (confirmed by {1})"
+msgstr "{0}（{1} が確認）"
+
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
@@ -6104,6 +6176,16 @@ msgctxt "SafetyTally"
 msgid "{n} risk"
 msgid_plural "{n} risks"
 msgstr[0] "リスク {n} 件"
+
+msgctxt "ReviewForm"
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "スター {n} 件"
+
+msgctxt "TvShell"
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "スター {n} 件"
 
 msgctxt "DetailsBody"
 msgid "{n} thing about it"
@@ -6186,14 +6268,6 @@ msgstr "{} のセキュリティの詳細"
 msgctxt "TvShell"
 msgid "{} security details"
 msgstr "{} のセキュリティの詳細"
-
-msgctxt "ReviewForm"
-msgid "{} stars"
-msgstr "星 {} つ"
-
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "星 {} つ"
 
 msgctxt "ReviewPanel"
 msgid "{} stars out of 5"

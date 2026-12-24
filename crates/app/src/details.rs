@@ -1168,7 +1168,7 @@ impl App {
         store.set_hidden(ModelRc::new(VecModel::from(
             hidden
                 .iter()
-                .map(|h| HiddenRow { file: h.name.clone().into(), reason: h.reason.clone().into() })
+                .map(|h| HiddenRow { file: h.name.clone().into(), reason: l(h.reason.as_str()) })
                 .collect::<Vec<_>>(),
         )));
         store.set_notes(notes.into());

@@ -3,6 +3,7 @@
 //! figures chosen by why it is on screen. Worked out at each move of the remote from
 //! what the card and the store already hold: no request is made for it.
 
+use crate::text::counted;
 use crate::{l, App, AppCard, AppWindow, PreviewChip, PreviewFigure, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -28,19 +29,27 @@ fn days_since(then: u64, now: u64) -> Option<(SharedString, &'static str)> {
     let days = (now - then) / 86_400;
     Some(match days {
         0 => (l("Today"), "last played"),
-        1 => (l("1 day"), "since last played"),
-        n => (l(format!("{n} days")), "since last played"),
+        n => (l(counted(n, "{n} day", "{n} days")), "since last played"),
     })
 }
 
-/// A figure that is a number and its words ("1.6k downloads"): the number large,
-/// the words under it.
-fn split_figure(said: &str, label: &str) -> PreviewFigure {
-    match said.split_once(' ') {
-        Some((value, words)) if label.is_empty() => figure(value.to_string(), words.to_string()),
-        Some((value, words)) => figure(value.to_string(), format!("{words} {label}")),
-        None => figure(said.to_string(), label.to_string()),
-    }
+/// A figure that is a number and its words ("1.6k downloads"): the number large, the
+/// words under it. Where a language puts words before the number ("スター 23k 件",
+/// "별 23k개"), what is left without it is no phrase: `label` says it, or, with none,
+/// the whole of it again.
+pub(crate) fn split_figure(said: &str, label: &str) -> PreviewFigure {
+    let Some(start) = said.find(|c: char| c.is_ascii_digit()) else {
+        return figure(said.to_string(), label.to_string());
+    };
+    let digits = said[start..].find(|c: char| !(c.is_ascii_digit() || c == '.')).map_or(said.len(), |end| start + end);
+    // (Thousands and millions are written short: "23k", "1.2M".)
+    let end = digits + usize::from(said[digits..].starts_with(['k', 'M']));
+    let words = match (label.is_empty(), start) {
+        (false, _) => label.to_string(),
+        (true, 0) => said[end..].trim().to_string(),
+        (true, _) => said.to_string(),
+    };
+    figure(said[start..end].to_string(), words)
 }
 
 /// How long, said short: "100 h", "1 h 20 min", "25 min".
@@ -48,8 +57,11 @@ fn hours(seconds: u64) -> Option<SharedString> {
     let (h, m) = (seconds / 3600, seconds % 3600 / 60);
     match (h, m) {
         (0, 0) => None,
-        (0, m) => Some(l(format!("{m} min"))),
-        (h, _) if h >= 10 => Some(l(format!("{} h", (seconds + 1800) / 3600))),
+        (0, m) => Some(l(counted(m, "{n} min", "{n} min"))),
+        (h, _) if h >= 10 => {
+            let rounded = (seconds + 1800) / 3600;
+            Some(l(counted(rounded, "{n} h", "{n} h")))
+        }
         (h, m) => Some(l(format!("{h} h {m} min"))),
     }
 }
@@ -193,7 +205,7 @@ impl App {
                 figures.push(figure(card.rating_mark.clone(), card.rating_count.clone()));
             }
             if !card.downloads.is_empty() {
-                figures.push(split_figure(&card.downloads, ""));
+                figures.push(split_figure(&card.downloads, &l("downloads")));
             }
         } else if game && (mine.is_some() || played > 0 || last > 0) {
             if let Some(long) = hours(played) {
@@ -211,15 +223,14 @@ impl App {
                 figures.push(figure(card.fig1.clone(), card.fig1_note.clone()));
             } else if !card.popularity.is_empty() && !github {
                 // "12k installs a month": the number large, its words under it.
-                let said = card.popularity.to_string();
-                let (value, label) = said.split_once(' ').unwrap_or((said.as_str(), ""));
-                figures.push(figure(value.to_string(), label.to_string()));
+                figures.push(split_figure(&card.popularity, ""));
             }
             if !card.downloads.is_empty() {
-                figures.push(split_figure(&card.downloads, ""));
+                figures.push(split_figure(&card.downloads, &l("downloads")));
             }
             if github && !card.popularity.is_empty() {
-                figures.push(split_figure(&card.popularity, ""));
+                let label = crate::i18n::tr("stars on {}").replacen("{}", SourceKind::GitHub.label(), 1);
+                figures.push(split_figure(&card.popularity, &label));
             }
             if github && !card.version.is_empty() {
                 figures.push(figure(card.version.clone(), l("newest version")));
@@ -251,5 +262,26 @@ impl App {
         store.set_preview_chips(ModelRc::new(VecModel::from(chips)));
         store.set_preview_figures(ModelRc::new(VecModel::from(figures)));
         store.set_preview_line(line);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::split_figure;
+
+    #[test]
+    fn the_number_is_the_large_figure_wherever_a_language_puts_it() {
+        let split = |said: &str, label: &str| {
+            let figure = split_figure(said, label);
+            (figure.value.to_string(), figure.label.to_string())
+        };
+        let made = |value: &str, label: &str| (value.to_string(), label.to_string());
+        assert_eq!(split("1.6k downloads", ""), made("1.6k", "downloads"));
+        assert_eq!(split("スター 23k 件", "GitHub のスター"), made("23k", "GitHub のスター"));
+        // With no words of its own for the figure, the whole phrase stands under it.
+        assert_eq!(split("月間インストール 12k 件", ""), made("12k", "月間インストール 12k 件"));
+        assert_eq!(split("별 23k개", ""), made("23k", "별 23k개"));
+        assert_eq!(split("900 marks", ""), made("900", "marks"));
+        assert_eq!(split("New", ""), made("New", ""));
     }
 }
