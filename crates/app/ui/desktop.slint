@@ -49,7 +49,7 @@ component NavItem inherits Rectangle {
         spacing: 12px;
         VerticalLayout {
             alignment: center;
-            Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 18px; height: 18px; }
+            Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 18px; height: 18px; accessible-role: none; }
         }
         Text {
             horizontal-stretch: 1;
@@ -231,6 +231,7 @@ export component DesktopShell inherits Rectangle {
             Rectangle {
                 width: 228px;
                 background: Theme.surface.with-alpha(0.6);
+                accessible-role: navigation;
                 VerticalLayout {
                     padding: 14px;
                     spacing: 4px;
@@ -305,7 +306,7 @@ export component DesktopShell inherits Rectangle {
                                 overflow: elide;
                             }
                             Text { text: Store.activity[0].status; color: Theme.text-dim; font-size: Theme.text-tiny; overflow: elide; }
-                            ProgressBar { value: Store.activity[0].progress; height: 4px; }
+                            ProgressBar { value: Store.activity[0].progress; height: 4px; accessible-label: Store.activity[0].name; accessible-value: round(max(0, Store.activity[0].progress) * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
                         }
                     }
                     // Or an install that failed while its page was not open, until it is.

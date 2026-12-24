@@ -345,7 +345,15 @@ export component VideoControls inherits Rectangle {
             horizontal-stretch: 1;
             accessible-role: slider;
             accessible-label: @tr("Where the video is");
-            accessible-value: Store.video-time;
+            // (Plain numbers, which every system's screen reader takes; the times are said after.)
+            accessible-value: round(Store.video-progress * 100);
+            accessible-value-minimum: 0;
+            accessible-value-maximum: 100;
+            accessible-value-step: 5;
+            accessible-description: Store.video-time;
+            accessible-action-increment => { Store.skip-video(10); }
+            accessible-action-decrement => { Store.skip-video(-10); }
+            accessible-action-set-value(v) => { Store.seek-video(clamp(v.to-float() / 100, 0, 1)); }
             Rectangle {
                 y: (parent.height - self.height) / 2;
                 height: 5 * u;
@@ -398,7 +406,13 @@ export component VideoControls inherits Rectangle {
             width: 70 * u;
             accessible-role: slider;
             accessible-label: @tr("How loud the video is");
-            accessible-value: round(Store.video-volume * 100) + "%";
+            accessible-value: round(Store.video-volume * 100);
+            accessible-value-minimum: 0;
+            accessible-value-maximum: 100;
+            accessible-value-step: 10;
+            accessible-action-increment => { Store.set-video-volume(min(1, Store.video-volume + 0.1)); }
+            accessible-action-decrement => { Store.set-video-volume(max(0, Store.video-volume - 0.1)); }
+            accessible-action-set-value(v) => { Store.set-video-volume(clamp(v.to-float() / 100, 0, 1)); }
             Rectangle {
                 y: (parent.height - self.height) / 2;
                 height: 5 * u;

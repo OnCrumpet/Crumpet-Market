@@ -20,6 +20,8 @@ component FamilyRow inherits Rectangle {
     border-color: fs.has-focus ? Theme.focus : Theme.stroke;
     accessible-role: button;
     accessible-label: choice.name + (choice.official ? "" : @tr(", unofficial"));
+    accessible-description: choice.note;
+    accessible-action-default => { root.clicked(); }
     fs := FocusScope {
         focus-on-click: false;
         key-pressed(event) => {
@@ -88,7 +90,9 @@ component SourceRow inherits VerticalLayout {
                 text: root.open ? @tr("Hide") : @tr("How safe is it?");
                 primary: false;
                 font-size: Theme.text-small;
-                accessible-label: @tr("How safe is {}?", source.label);
+                accessible-label: (root.open ? self.text + ". " : "") + @tr("How safe is {}?", source.label);
+                accessible-expandable: true;
+                accessible-expanded: root.open;
                 clicked => { root.open = !root.open; }
             }
         }
@@ -456,7 +460,7 @@ export component SettingsCards inherits Rectangle {
                     alignment: start;
                     Button {
                         text: @tr("More repositories ({})", Store.repositories-folded);
-                        accessible-label: @tr("List every repository");
+                        accessible-label: self.text + ". " + @tr("List every repository");
                         clicked => { Store.unfold-repositories(); }
                     }
                 }
@@ -1203,23 +1207,23 @@ export component SettingsCards inherits Rectangle {
                         spacing: 8px;
                         alignment: start;
                         Text { text: @tr("Proton version"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
-                        ChoiceChip { text: @tr("Same as the others"); selected: app.proton == 0; clicked => { Store.set-windows-app(app.id, 0, app.overlay); } }
-                        ChoiceChip { text: @tr("Standard"); selected: app.proton == 1; clicked => { Store.set-windows-app(app.id, 1, app.overlay); } }
-                        ChoiceChip { text: @tr("GE-Proton"); selected: app.proton == 2; clicked => { Store.set-windows-app(app.id, 2, app.overlay); } }
+                        ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 0; clicked => { Store.set-windows-app(app.id, 0, app.overlay); } }
+                        ChoiceChip { text: @tr("Standard"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 1; clicked => { Store.set-windows-app(app.id, 1, app.overlay); } }
+                        ChoiceChip { text: @tr("GE-Proton"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 2; clicked => { Store.set-windows-app(app.id, 2, app.overlay); } }
                     }
                     HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
                         Text { text: @tr("Performance figures"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
-                        ChoiceChip { text: @tr("Same as the others"); selected: app.overlay == 0; clicked => { Store.set-windows-app(app.id, app.proton, 0); } }
-                        ChoiceChip { text: @tr("On"); selected: app.overlay == 1; clicked => { Store.set-windows-app(app.id, app.proton, 1); } }
-                        ChoiceChip { text: @tr("Off"); selected: app.overlay == 2; clicked => { Store.set-windows-app(app.id, app.proton, 2); } }
+                        ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 0; clicked => { Store.set-windows-app(app.id, app.proton, 0); } }
+                        ChoiceChip { text: @tr("On"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 1; clicked => { Store.set-windows-app(app.id, app.proton, 1); } }
+                        ChoiceChip { text: @tr("Off"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 2; clicked => { Store.set-windows-app(app.id, app.proton, 2); } }
                     }
                     HorizontalLayout {
                         spacing: 8px;
                         alignment: start;
-                        Button { text: @tr("Windows settings"); clicked => { Store.open-windows-tool(app.id); } }
-                        Button { text: @tr("Open its folder"); clicked => { Store.open-windows-folder(app.id); } }
+                        Button { text: @tr("Windows settings"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-tool(app.id); } }
+                        Button { text: @tr("Open its folder"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-folder(app.id); } }
                     }
                 }
             }
@@ -1374,7 +1378,7 @@ export component SettingsCards inherits Rectangle {
                             wrap: word-wrap;
                         }
                     }
-                    VerticalLayout { alignment: center; Button { text: @tr("Go back"); clicked => { Store.system-roll-back(); } } }
+                    VerticalLayout { alignment: center; Button { text: @tr("Go back"); accessible-label: @tr("Go back to the previous system"); clicked => { Store.system-roll-back(); } } }
                 }
                 if Store.can-find-apps : HorizontalLayout {
                     spacing: 12px;

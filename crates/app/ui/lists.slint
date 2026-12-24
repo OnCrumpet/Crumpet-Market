@@ -23,6 +23,8 @@ export component TagChips inherits HorizontalLayout {
     // The one a TV's remote is on (-1 for none).
     in property <int> focused-at: -1;
     in property <length> u: 1px;
+    // Which of them the keyboard is on; -1 for none.
+    out property <int> keyboard-at: -1;
     callback pick(string);
     spacing: root.font-size * 0.45;
     alignment: start;
@@ -44,6 +46,13 @@ export component TagChips inherits HorizontalLayout {
         press := Press {
             mouse-cursor: pointer;
             clicked => { root.pick(tag); }
+            changed has-focus => {
+                if (self.has-focus) {
+                    root.keyboard-at = i;
+                } else if (root.keyboard-at == i) {
+                    root.keyboard-at = -1;
+                }
+            }
         }
         words := Text {
             text: tag;
@@ -459,6 +468,8 @@ export component Picks inherits Rectangle {
     accessible-label: @tr("View {}", app.name);
     accessible-description: CardSaid.of(app, true);
     accessible-action-default => { Store.open(app.id); }
+    // The keyboard is on one of its tags: turned now, it would take the tag from under it.
+    property <bool> on-tag;
     changed picks => { root.at = 0; }
     function turn(by: int) {
         root.held = true;
@@ -466,7 +477,7 @@ export component Picks inherits Rectangle {
     }
     Timer {
         interval: 7s;
-        running: root.picks.length > 1 && !Theme.reduce-motion && !root.held && !over.has-hover && !fs.has-focus;
+        running: root.picks.length > 1 && !Theme.reduce-motion && !root.held && !over.has-hover && !fs.has-focus && !root.on-tag;
         triggered => { root.at = Math.mod(root.at + 1, root.picks.length); }
     }
     // The whole banner opens the app; with the keyboard on it, Enter does, and the
@@ -596,7 +607,7 @@ export component Picks inherits Rectangle {
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-label; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
             // What kind of thing it is, at a glance.
-            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; pick(tag) => { Store.search(tag); } }
+            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.search(tag); } }
             PickFacts { app: root.app; }
         }
     }
@@ -616,7 +627,7 @@ export component Picks inherits Rectangle {
             if app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; }
         }
         Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-label; overflow: elide; }
-        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; whole-only: true; min-width: 0px; pick(tag) => { Store.search(tag); } }
+        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; whole-only: true; min-width: 0px; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.search(tag); } }
         HorizontalLayout {
             spacing: 8px;
             Popularity { app: root.app; font-size: Theme.text-small; horizontal-stretch: 1; min-width: 0px; }
@@ -1896,7 +1907,7 @@ export component ActivityStrip inherits Rectangle {
             }
             Text { text: root.now.status; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
         }
-        ProgressBar { value: root.now.progress; height: 4px; }
+        ProgressBar { value: root.now.progress; height: 4px; accessible-label: root.now.name; accessible-value: round(max(0, root.now.progress) * 100); accessible-value-minimum: 0; accessible-value-maximum: 100; }
     }
 }
 

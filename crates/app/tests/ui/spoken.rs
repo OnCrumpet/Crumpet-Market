@@ -59,3 +59,17 @@ fn a_short_message_is_said_when_it_comes() {
         assert_eq!(live(), Some(AccessibleLiveness::Assertive), "{preset}");
     }
 }
+
+/// Where a video is and how loud it is are numbers that can be changed, not only bars
+/// to press somewhere along.
+#[test]
+fn a_videos_loudness_can_be_changed_without_a_pointer() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().set_video_volume(0.5);
+    s.store().set_video_open(true);
+    let bar = s.labelled("How loud the video is").into_iter().next().expect("the bar");
+    assert_eq!(bar.accessible_value().as_deref(), Some("50"));
+    assert_eq!((bar.accessible_value_minimum(), bar.accessible_value_maximum()), (Some(0.0), Some(100.0)));
+    bar.invoke_accessible_increment_action();
+    assert_eq!((s.store().get_video_volume() * 100.0).round(), 60.0);
+}

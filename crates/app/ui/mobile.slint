@@ -36,7 +36,7 @@ component Tab inherits Rectangle {
                 height: 28px;
                 border-radius: 14px;
                 background: active ? Theme.accent.with-alpha(0.18) : transparent;
-                Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 20px; height: 20px; }
+                Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 20px; height: 20px; accessible-role: none; }
                 if badge > 0 : Rectangle {
                     x: parent.width - 20px;
                     y: 0;
