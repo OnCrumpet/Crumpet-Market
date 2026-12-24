@@ -59,7 +59,7 @@ PUT_TOGETHER = [
     # Buttons to the other pages an app's makers name.
     "Donate", "Help",
     # What an app's permissions are about, on its security details.
-    "Files", "Network", "Devices",
+    "Files", "Network", "Devices", "Programs",
     # What a post of an app's makers carries beside its words.
     "video",
     # What a review on Steam says of a game, in place of stars.
@@ -89,6 +89,10 @@ COUNTED = [
     ("{n} app", "{n} apps"), ("{n} update", "{n} updates"),
     ("{n} day ago", "{n} days ago"), ("{n} week ago", "{n} weeks ago"), ("{n} month ago", "{n} months ago"), ("{n} year ago", "{n} years ago"),
 ]
+# What the gathering takes for words, and nobody is shown: how a line of pacman's own
+# output starts, which Crumpet Fetch looks for, and what a test in the middle of
+# its `window.rs` writes in a file.
+NOT_FOR_PEOPLE = {":: unable to satisfy"} | {"signed in", "someone else"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -107,12 +111,14 @@ def rust_strings():
     paths += sorted(os.path.join(app, name) for name in os.listdir(app) if name.endswith(".rs") and name not in NOT_SHOWN)
     # recipe.rs speaks to whoever writes a recipe, at a terminal; categories/map.rs
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
-    # their machines: compared and never shown.
-    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"))
-    return words.rust_strings(
+    # their machines: compared and never shown. retro/systems.rs holds the names of old
+    # consoles, and of the folders they are kept in: the same in every language.
+    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"), os.path.join("retro", "systems.rs"))
+    found = words.rust_strings(
         [path for path in paths if not path.endswith(passed_over)],
         one_word=lambda path: os.path.dirname(path) == app or path.endswith(("lib.rs", "os.rs", "categories.rs")),
     )
+    return [text for text in found if text not in NOT_FOR_PEOPLE]
 
 
 def rust_counted():
