@@ -1822,7 +1822,10 @@ component MainBar inherits Rectangle {
     height: 44px;
     // Its words and its note whole: squeezed by what stood beside it, it read
     // "Downloadi…" beside "Log ›". (With its padding and the room between them.)
-    min-width: max(180px, words.preferred-width + aside.preferred-width + 48px);
+    // (On a phone the words of a step, which may be long, go over two smaller lines
+    // instead: "Téléchargement de Proton · 4…" lost the figure that shows it moves.)
+    in property <bool> two-lines;
+    min-width: root.two-lines ? 180px : max(180px, words.preferred-width + aside.preferred-width + 48px);
     border-radius: Theme.corner;
     clip: root.progress >= 0;
     background: !root.enabled ? Theme.surface : root.primary ? (ta.pressed ? Theme.accent.darker(15%) : ta.has-hover ? Theme.accent.brighter(8%) : Theme.accent) : (ta.has-hover ? Theme.surface : Theme.bg);
@@ -1871,9 +1874,10 @@ component MainBar inherits Rectangle {
             horizontal-stretch: 1;
             text: root.text;
             color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent : Theme.text;
-            font-size: Theme.text-field;
+            font-size: root.two-lines ? Theme.text-small : Theme.text-field;
             font-weight: 700;
             vertical-alignment: center;
+            wrap: root.two-lines ? word-wrap : no-wrap;
             overflow: elide;
         }
         // (Always there, empty where there is no note, so that its width is known.)
@@ -2324,7 +2328,9 @@ export component DetailsBody inherits Rectangle {
     // are too long for one: "Take it out" was pushed off the screen in Russian.
     // (What a button is wider than its words by is Button's own padding.)
     s1-words := Text { visible: false; text: root.second-text(root.s1); font-size: Theme.text-label; font-weight: 600; accessible-role: none; }
-    property <bool> s1-below: root.tight && root.s1 != 0 && (root.s2 != 0 || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
+    // (What stops a download always does: beside "Downloading Proton · 181 MB" it was
+    // off the screen, and it does not move as the steps' words get longer and shorter.)
+    property <bool> s1-below: root.tight && root.s1 != 0 && (root.s2 != 0 || root.going || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
     property <int> s2: root.going && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     pure function second-text(kind: int) -> string {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");
@@ -2642,6 +2648,7 @@ export component DetailsBody inherits Rectangle {
                                     text: root.main-text;
                                     note: root.main-note;
                                     label: root.main-label;
+                                    two-lines: root.tight && root.going && Store.install-step != "";
                                     progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
                                     primary: !root.main-off && !root.going && !root.paused && !root.waiting && !Store.details-loading;
                                     enabled: !root.main-off && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
