@@ -6,8 +6,8 @@
 //! reach) and writes the port's number beside its cache; a later start finds the
 //! number, says what it was asked to do, and leaves.
 //!
-//! What can be said is small and harmless: show the window, open an app's page, or
-//! search. Anything else is ignored. Only a start by the same person can say it: the
+//! What can be said is small and harmless: show the window, open an app's page, go to
+//! one of the store's own pages, or search. Anything else is ignored. Only a start by the same person can say it: the
 //! note also holds a secret word, in a file only they can read, which the running
 //! store must hear before it listens. [Other people's programs on a shared computer
 //! can reach the port, but not the note.]
@@ -138,13 +138,16 @@ pub fn listen(listening: Listening, heard: impl Fn(String) + Send + 'static) {
     });
 }
 
-/// What a later start says to the one that is running: open this, search for that,
-/// or only show the window.
-pub fn message(open: Option<&str>, search: Option<&str>) -> String {
-    match (open, search) {
-        (Some(target), _) => format!("open {target}"),
-        (None, Some(query)) => format!("search {query}"),
-        (None, None) => "show".to_string(),
+/// What a later start says to the one that is running: open this, search for that, go
+/// to that page (a number of `Store.page`, said by its name), or only show the window.
+/// (A store from before pages were said hears a message it does not know, and only
+/// shows its window, as it would have.)
+pub fn message(open: Option<&str>, search: Option<&str>, page: Option<i32>) -> String {
+    match (open, search, page.and_then(crate::options::page_name)) {
+        (Some(target), _, _) => format!("open {target}"),
+        (None, Some(query), _) => format!("search {query}"),
+        (None, None, Some(page)) => format!("page {page}"),
+        (None, None, None) => "show".to_string(),
     }
 }
 
@@ -205,7 +208,7 @@ mod tests {
 
     #[test]
     fn a_second_start_passes_on_the_launchers_token() {
-        let said = with_token(&message(Some("github:a/b"), None), Some("kwin-42 \u{7}x"));
+        let said = with_token(&message(Some("github:a/b"), None, None), Some("kwin-42 \u{7}x"));
         assert_eq!(said, "token kwin-42x open github:a/b");
         assert_eq!(token_of(&said), (Some("kwin-42x"), "open github:a/b"));
         // Started from a terminal, there is none; and nothing is made of a search
@@ -213,6 +216,16 @@ mod tests {
         assert_eq!(with_token("show", None), "show");
         assert_eq!(token_of("show"), (None, "show"));
         assert_eq!(token_of("search token gesture"), (None, "search token gesture"));
+    }
+
+    #[test]
+    fn a_second_start_says_which_page_it_was_asked_for() {
+        assert_eq!(message(None, None, Some(0)), "page discover");
+        assert_eq!(message(None, None, Some(2)), "page library");
+        assert_eq!(message(None, None, None), "show");
+        // An app or a search says more than a page does.
+        assert_eq!(message(None, Some("vlc"), Some(1)), "search vlc");
+        assert_eq!(message(Some("github:a/b"), None, Some(0)), "open github:a/b");
     }
 
     #[test]

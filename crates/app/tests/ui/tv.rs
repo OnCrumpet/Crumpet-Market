@@ -2201,3 +2201,74 @@ fn a_screen_reader_is_told_of_the_keys_on_the_screen_and_can_press_them() {
     s.activate("Digit 2");
     assert!(s.has("1 of 4 digits"));
 }
+
+/// The TV's home screen starts Crumpet Market again for one of its pages ("More to
+/// find"): it goes there from wherever it was left, the keyboard and an app's page put
+/// away, and again when the same page is asked for twice.
+#[test]
+fn a_later_start_goes_to_the_page_it_was_asked_for() {
+    let s = start("linux-tv", Shell::Tv);
+    let store = s.store();
+    // (What the page does about it comes with its next moment, as on a screen.)
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    // Left on an app's page.
+    s.press(Key::DownArrow);
+    s.press(Key::Return);
+    assert!(store.get_details_open());
+    s.app.go_to_page(&s.ui, 0);
+    settle();
+    assert_eq!((store.get_page(), store.get_details_open()), (0, false));
+    // The remote is where Home begins: OK opens an app, not an entry of the bar.
+    s.press(Key::Return);
+    assert!(store.get_details_open(), "the remote is on Home's first row");
+    s.app.go_to_page(&s.ui, 2);
+    settle();
+    assert_eq!((store.get_page(), store.get_details_open()), (2, false));
+    s.app.go_to_page(&s.ui, 3);
+    settle();
+    assert_eq!(store.get_page(), 3);
+    // Back in the Library, its heading speaks of what the remote is on there.
+    store.set_preview_for("github:kestrel-sh/kestrel".into());
+    s.app.go_to_page(&s.ui, 2);
+    settle();
+    let first = store.get_tv_library_rows().row_data(0).unwrap().apps.row_data(0).unwrap();
+    assert_eq!(store.get_preview_for(), first.id);
+    s.app.go_to_page(&s.ui, 3);
+    settle();
+    // Settings, and back to Home twice over, a search open the second time.
+    for _ in 0..2 {
+        s.app.go_to_page(&s.ui, 0);
+        settle();
+        assert_eq!(store.get_page(), 0);
+        store.set_query("kestrel".into());
+        s.app.search(&s.ui, "kestrel");
+    }
+    s.app.go_to_page(&s.ui, 0);
+    settle();
+    assert_eq!((store.get_page(), store.get_query().as_str()), (0, ""));
+    // The search: with the keyboard up, as its entry in the bar brings it.
+    s.app.go_to_page(&s.ui, 1);
+    settle();
+    assert!(!s.labelled("On-screen keyboard").is_empty());
+    s.app.go_to_page(&s.ui, 2);
+    settle();
+    assert!(s.labelled("On-screen keyboard").is_empty(), "put away with the page it was for");
+    // A question that is being asked is answered first.
+    store.set_gate(1);
+    s.app.go_to_page(&s.ui, 0);
+    settle();
+    assert_eq!(store.get_page(), 2);
+}
+
+/// The same on a desk, which has no remote to put anywhere.
+#[test]
+fn a_later_start_goes_to_its_page_on_a_desk_too() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    let store = s.store();
+    s.app.open_named(&s.ui, "github:kestrel-sh/kestrel");
+    assert!(store.get_details_open());
+    s.app.go_to_page(&s.ui, 3);
+    assert_eq!((store.get_page(), store.get_details_open()), (3, false));
+    s.app.go_to_page(&s.ui, 0);
+    assert_eq!(store.get_page(), 0);
+}

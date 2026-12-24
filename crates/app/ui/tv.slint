@@ -1443,6 +1443,23 @@ export component TvShell inherits Rectangle {
         root.tab = tab;
         root.activate-tab();
     }
+    // A later start asked for a page (from the TV's home screen): as though its entry in
+    // the bar had been pressed, with whatever lay open over the page put away.
+    property <int> times-sent: Store.times-sent;
+    changed times-sent => {
+        root.reading = false;
+        root.viewer = false;
+        root.about-open = false;
+        root.story-open = false;
+        root.post-open = false;
+        root.writing = false;
+        root.more = false;
+        root.src-open = false;
+        root.all-open = false;
+        root.log-up = false;
+        root.cred-open = false;
+        root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : 4);
+    }
     // Go where the focused entry of the top bar leads.
     function activate-tab() {
         // The corner: the app's page it is about.
@@ -6032,6 +6049,9 @@ export component TvShell inherits Rectangle {
             property <length> slot-h: (self.head-low ? 96 : 140) * u;
             property <length> slot-w: self.head-app.id == "" ? 0 : self.slot-h * 1.78;
             property <length> figs-w: self.head-app.id == "" || root.tight ? 0 : 320 * u;
+            // (Also as the page comes up with it: that is no change, and the Library was headed
+            // with what had last been said of an app on another page.)
+            init => { Store.preview(self.head-app, rows.length > root.cur-row ? rows[root.cur-row].title : "", root.cur-col); }
             changed head-app => { Store.preview(self.head-app, rows.length > root.cur-row ? rows[root.cur-row].title : "", root.cur-col); }
             if self.head-app.id != "" && !root.on-banner && !self.on-sys-line : Rectangle {
                 x: margin;
@@ -9960,7 +9980,9 @@ export component TvShell inherits Rectangle {
         // Half a key and the gap beside it: rows of ten, nine and eleven keys sit
         // centred under one another.
         property <length> half: 22.5 * u;
-        property <length> key: 40 * u;
+        // (Lower where text is drawn larger: with a row for a language's own letters, or
+        // the signs, it covered what was being typed.)
+        property <length> key: (root.tight ? 34 : 40) * u;
         property <length> gap: 5 * u;
         property <length> pad: 12 * u;
         property <length> strip: 34 * u;
