@@ -469,6 +469,14 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     s.press(Key::Return);
     assert!(s.has("Press OK again to remove Tidewave from this TV") || s.has("Confirm"));
     assert_eq!(s.saved().shared.library.len(), 1, "the first OK only asks");
+    // However long it takes to read, it still asks; moved away from, it does not.
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(120));
+    assert!(s.has("Press OK again to remove Tidewave from this TV"), "there is no hurry");
+    s.press(Key::UpArrow);
+    assert!(!s.has("Press OK again to remove Tidewave from this TV"), "moving away takes it back");
+    s.press(Key::DownArrow);
+    s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1, "and it asks from the start");
     s.press(Key::Return);
     assert!(s.saved().shared.library.is_empty());
     assert!(!s.store().get_in_library() && !s.has("Remove"));

@@ -69,6 +69,12 @@ impl SystemPart {
 /// Crumpet Market's page on copyright and takedowns.
 pub(crate) const COPYRIGHT: &str = "https://github.com/OnCrumpet/Crumpet-Market/blob/main/docs/COPYRIGHT.md"; // (not shown)
 
+/// What a restart that is waiting is for.
+pub(crate) const RESTART_BACK: &str = "Restart to go back";
+pub(crate) const RESTART_REPAIR: &str = "Restart to finish the repair";
+pub(crate) const RESTART_UPDATES: &str = "Restart to finish updating";
+pub(crate) const REPAIRED_RESTART: &str = "The repair is done. Restart this device to finish.";
+
 impl App {
     /// Put the system's details and the last look for updates on screen. `state` is
     /// what is going on right now: 0 for "as last found", 1 checking, 4 installing.
@@ -151,7 +157,9 @@ impl App {
             None => "Repair",
         }));
         self.show_changes(ui, check.as_ref().and_then(|c| c.changes.as_ref()));
-        store.set_restart_going_back(check.as_ref().is_some_and(|c| c.goes_back));
+        let restart_for = self.restart_for();
+        store.set_restart_title(l(restart_for));
+        store.set_restart_updates(restart_for == RESTART_UPDATES);
         let problems = check.as_ref().map(|c| c.problems.join(" ")).unwrap_or_default();
         use crumpet_fetch_install::os::Manager;
         let system_own = report.managers.is_empty()
@@ -192,9 +200,8 @@ impl App {
             // what was never looked at, only the way to its own updater.
             (_, Some(_)) if !system_own => (0, "Use this system's own updater".to_string()),
             (_, Some(_)) if !problems.is_empty() => (5, "Could not check for updates".to_string()),
-            // (An older image waiting: the restart goes back, it does not update.)
-            (_, Some(c)) if c.restart_needed && c.goes_back => (2, "Restart to go back".to_string()),
-            (_, Some(c)) if c.restart_needed => (2, "Restart to finish updating".to_string()),
+            // (An older image waiting goes back, and a repair is no update: each said as that.)
+            (_, Some(c)) if c.restart_needed => (2, restart_for.to_string()),
             // Nothing apt will install, but something it keeps back: not "up to date".
             (_, Some(c)) if !c.held.is_empty() => (2, "Up to date, with updates held back".to_string()),
             (_, Some(_)) => (2, "Up to date".to_string()),
@@ -307,6 +314,8 @@ impl App {
             store.set_system_step(SharedString::new());
         }
         store.set_system_state(state);
+        // The card that opens this page doesn't say that all is well over it.
+        store.set_device_trouble(if repair.is_some() { l(headline.as_str()) } else { SharedString::new() });
         self.show_activity(ui);
         store.set_system_headline(l(headline));
         store.set_system_detail(detail.into());
@@ -633,6 +642,10 @@ impl App {
                 let left = check.pending.iter().filter(|p| part.takes(p.manager)).count();
                 let others = check.pending.len() - left;
                 *app.system_check.lock().unwrap() = Some(check);
+                // (A restart from here on finishes this, not a repair before it.)
+                if result.is_ok() {
+                    app.repaired.store(false, std::sync::atomic::Ordering::SeqCst);
+                }
                 // The log says how it ended, in its heading: it went on saying
                 // "Updating the system" over an update that was done.
                 let ended = match (&result, part) {
@@ -744,6 +757,7 @@ impl App {
                     app.kernels_reported.store(false, std::sync::atomic::Ordering::SeqCst);
                 }
                 let still = check.repair.is_some();
+                app.repaired.store(result.is_ok() && !still, std::sync::atomic::Ordering::SeqCst);
                 // Kernels still missing: the computer may not start, said over what
                 // stopped the repair too, as the log's panel covers the page that says it
                 // (retest 4, Arch: Repair refused on a full disk said only "The disk is full").
@@ -854,21 +868,27 @@ impl App {
         );
     }
 
+    /// What the restart that is waiting is for, as its heading says it.
+    pub(crate) fn restart_for(&self) -> &'static str {
+        if self.system_check.lock().unwrap().as_ref().is_some_and(|c| c.goes_back) {
+            RESTART_BACK
+        } else if self.repaired.load(std::sync::atomic::Ordering::SeqCst) {
+            RESTART_REPAIR
+        } else {
+            RESTART_UPDATES
+        }
+    }
+
     /// Updates are in place and wait for a restart: offer one, and ask before doing it.
     pub fn ask_restart_for_updates(&self, ui: &AppWindow) {
         // An older image waiting (gone back to, or put there by hand) is no update.
-        let back = self.system_check.lock().unwrap().as_ref().is_some_and(|c| c.goes_back);
-        if back {
-            self.ask(ui, 1, "Restart to go back", "The previous system starts after a restart.", Guarded::Restart);
-        } else {
-            self.ask(
-                ui,
-                1,
-                "Restart to finish updating",
-                "Updates installed. Restart this device to finish.",
-                Guarded::Restart,
-            );
-        }
+        let title = self.restart_for();
+        let text = match title {
+            RESTART_BACK => "The previous system starts after a restart.",
+            RESTART_REPAIR => REPAIRED_RESTART,
+            _ => "Updates installed. Restart this device to finish.",
+        };
+        self.ask(ui, 1, title, text, Guarded::Restart);
         let store = ui.global::<Store>();
         store.set_gate_no(l("Restart later"));
         store.set_gate_yes(l("Restart now"));

@@ -162,6 +162,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let catalog = catalog_factory(&platform, &state.settings, &state.sign_ins.github_token, &dirs);
 
     let ui = AppWindow::new()?;
+    #[cfg(target_os = "android")]
+    crate::android_fonts::carry();
     // Slint's own text follows, now that there is a window to follow it.
     apply_language(&language);
     let store = ui.global::<Store>();
@@ -174,6 +176,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     store.set_shell(shell);
     store.set_adaptive(adaptive);
     store.set_ask_tv(ask_tv);
+    let told = std::env::var("CRUMPET_SIZE").ok(); // (not shown)
+    store.set_text_size(options.text_size.unwrap_or_else(|| crate::options::text_size(told.as_deref())));
     store.set_demo(options.demo);
     store.set_app_version(crate::shown_version().into());
     store.set_platform_title(l(platform.title()));
@@ -315,6 +319,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         system_check: Mutex::new(None),
         news_read: Default::default(),
         repairing: Default::default(),
+        repaired: Default::default(),
         changing: Default::default(),
         system_words: Default::default(),
         collections: Mutex::new(Vec::new()),

@@ -2481,12 +2481,28 @@ msgid "Lowest price"
 msgstr "Сначала дешёвые"
 
 msgctxt "DetailsBody"
+msgid "MADE FOR TVS"
+msgstr "ГОТОВО ДЛЯ ТВ"
+
+msgctxt "TvShell"
+msgid "MADE FOR TVS"
+msgstr "ГОТОВО ДЛЯ ТВ"
+
+msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "Разработчик"
 
 msgctxt "TvShell"
 msgid "Made by"
 msgstr "Разработчик"
+
+msgctxt "CardSaid"
+msgid "Made for TVs"
+msgstr "Готово для ТВ"
+
+msgctxt "SourceChip"
+msgid "Made for TVs"
+msgstr "Готово для ТВ"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -3864,30 +3880,6 @@ msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "Перезагрузите консоль, чтобы завершить обновление."
 
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "Перезагрузите, чтобы завершить обновление"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "Перезагрузите, чтобы завершить обновление"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "Перезагрузите, чтобы завершить обновление"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "Перезагрузите, чтобы вернуться"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "Перезагрузите, чтобы вернуться"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "Перезагрузите, чтобы вернуться"
-
 msgctxt "DesktopShell"
 msgid "Results"
 msgstr "Результаты"
@@ -5108,38 +5100,6 @@ msgid "TV"
 msgstr "ТВ"
 
 msgctxt "DetailsBody"
-msgid "TV READY"
-msgstr "ГОТОВО ДЛЯ ТВ"
-
-msgctxt "TvShell"
-msgid "TV READY"
-msgstr "ГОТОВО ДЛЯ ТВ"
-
-msgctxt "DetailsBody"
-msgid "TV WORKABLE"
-msgstr "РАБОТАЕТ НА ТВ"
-
-msgctxt "TvShell"
-msgid "TV WORKABLE"
-msgstr "РАБОТАЕТ НА ТВ"
-
-msgctxt "CardSaid"
-msgid "TV ready"
-msgstr "Готово для ТВ"
-
-msgctxt "SourceChip"
-msgid "TV ready"
-msgstr "Готово для ТВ"
-
-msgctxt "CardSaid"
-msgid "TV workable"
-msgstr "Работает на ТВ"
-
-msgctxt "SourceChip"
-msgid "TV workable"
-msgstr "Работает на ТВ"
-
-msgctxt "DetailsBody"
 msgid "Take it out"
 msgstr "Убрать из очереди"
 
@@ -5198,6 +5158,14 @@ msgstr "Internet Archive — некоммерческая библиотека, 
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "В интерфейсе для ТВ крупный текст, а управляют им стрелками пульта или клавиатуры. Чтобы вернуться, откройте «Этот телевизор» вверху его экрана."
+
+msgctxt "TvShell"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "Приложения берутся из множества разных мест, и Crumpet Market их не проверяет. Устанавливайте только то, чему доверяете."
+
+msgctxt "Welcome"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "Приложения берутся из множества разных мест, и Crumpet Market их не проверяет. Устанавливайте только то, чему доверяете."
 
 msgctxt "SettingsCards"
 msgid "The code refreshes by itself."
@@ -5851,6 +5819,14 @@ msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "РАБОТАЕТ НА ТЕЛЕФОНАХ"
 
+msgctxt "DetailsBody"
+msgid "WORKS ON TVS"
+msgstr "РАБОТАЕТ НА ТВ"
+
+msgctxt "TvShell"
+msgid "WORKS ON TVS"
+msgstr "РАБОТАЕТ НА ТВ"
+
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
 msgstr "Ожидание приложения Steam…"
@@ -6148,6 +6124,14 @@ msgid "Works on"
 msgstr "Работает на"
 
 msgctxt "CardSaid"
+msgid "Works on TVs"
+msgstr "Работает на ТВ"
+
+msgctxt "SourceChip"
+msgid "Works on TVs"
+msgstr "Работает на ТВ"
+
+msgctxt "CardSaid"
 msgid "Works on handhelds"
 msgstr "Работает на портативных консолях"
 
@@ -6191,17 +6175,17 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "Вы добавили это в систему."
 
-msgctxt "TvShell"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "Показаны приложения для {}. Всё, что нельзя установить на это устройство, скрыто."
-
-msgctxt "Welcome"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "Показаны приложения для {}. Всё, что нельзя установить на это устройство, скрыто."
-
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "Вы вошли. GitHub разрешает 5000 запросов в час."
+
+msgctxt "TvShell"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "Аккаунт не нужен. Библиотека и настройки хранятся на этом устройстве."
+
+msgctxt "Welcome"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "Аккаунт не нужен. Библиотека и настройки хранятся на этом устройстве."
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6222,6 +6206,14 @@ msgstr "Может потребоваться пароль. Не выключа�
 msgctxt "TvShell"
 msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "Может потребоваться пароль. Не выключайте консоль, пока всё не завершится."
+
+msgctxt "TvShell"
+msgid "You only see apps that can be installed on this device."
+msgstr "Показаны только приложения, которые можно установить на это устройство."
+
+msgctxt "Welcome"
+msgid "You only see apps that can be installed on this device."
+msgstr "Показаны только приложения, которые можно установить на это устройство."
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -6631,22 +6623,6 @@ msgstr "{}. Всё показанное здесь работает."
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: подробно ниже"
-
-msgctxt "TvShell"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  Приложения берутся из разных мест: менеджеров пакетов, других магазинов и страниц выпусков самих разработчиков. Crumpet Market их не проверяет, поэтому устанавливайте только то, чему доверяете."
-
-msgctxt "Welcome"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  Приложения берутся из разных мест: менеджеров пакетов, других магазинов и страниц выпусков самих разработчиков. Crumpet Market их не проверяет, поэтому устанавливайте только то, чему доверяете."
-
-msgctxt "TvShell"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  Нет ни аккаунта, ни нашего сервера. Библиотека и настройки хранятся в файле на этом устройстве."
-
-msgctxt "Welcome"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  Нет ни аккаунта, ни нашего сервера. Библиотека и настройки хранятся в файле на этом устройстве."
 
 msgctxt "TvShell"
 msgid "★  In favourites"

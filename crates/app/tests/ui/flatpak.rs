@@ -44,6 +44,29 @@ fn a_flathub_app_is_found_installed_opened_and_removed() {
     assert!(s.saved().shared.library.is_empty());
 }
 
+/// The button says what comes down in all, the runtime with it, and the steps say why it
+/// is more than the app. With the runtime here already, the app's own size stands.
+#[test]
+#[cfg(unix)]
+fn a_flathub_app_says_what_comes_down_with_it() {
+    let s = start("linux-tv", Shell::Tv);
+    fake_flatpak(&s);
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    let own = s.store().get_options().row_data(0).unwrap().size.to_string();
+    assert!(!own.is_empty() && !own.starts_with("about"), "{own}");
+
+    let script = "#!/bin/sh\ncase \"$*\" in\n  --default-arch) echo x86_64 ;;\n  remote-ls*) \
+        printf 'app/io.quillpad.Quillpad/x86_64/stable\\t10.0 MB\\nruntime/org.example.Platform/x86_64/6\\t514.3 MB\\n' ;;\n  \
+        *runtime/*) echo '[Runtime]' ;;\n  remote-info*) echo 'runtime=org.example.Platform/x86_64/6' ;;\nesac\n";
+    std::fs::write(&s.dirs.flatpak, script).unwrap();
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    let row = s.store().get_options().row_data(0).unwrap();
+    assert_eq!(row.size, "about 500 MB");
+    let line =
+        format!("The app itself is {own}. The rest is parts that other apps use too, and it comes down only once.");
+    assert!(row.steps.iter().any(|step| step == line.as_str()), "{:?}", row.steps.iter().collect::<Vec<_>>());
+}
+
 /// A Flatpak bundle from a developer's own release page: Flatpak takes the app out of
 /// it, so the page must offer Open afterwards, nothing may be left in the downloads
 /// folder, and installing it again must go through.

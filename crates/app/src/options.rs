@@ -55,6 +55,9 @@ pub struct Options {
     /// The language to run in for this once, as a code such as `fr`.
     pub language: Option<String>,
     pub size: Option<(u32, u32)>,
+    /// How large a TV's interface is drawn, 1 being the usual. Looked up when not given
+    /// (see `text_size`).
+    pub text_size: Option<f32>,
     pub screenshot: Option<PathBuf>,
     /// Input to replay before the screenshot: `down right ok back click:640,300 ...`.
     pub script: Vec<String>,
@@ -126,6 +129,17 @@ pub struct Options {
     /// What keeps this copy up to date, instead of finding out from where it runs. For
     /// tests.
     pub kept_by: Option<crate::updates::KeptBy>,
+}
+
+/// How large the person set text to be on the TV's home screen: Crumpet OS starts every
+/// app with it in `CRUMPET_SIZE`, from 0.8 to 1.6. Anything that is no number is the usual
+/// size. The TV layout is drawn up to 1.3 times as large and no more: beyond that a row of
+/// apps no longer fits under the search bar.
+pub(crate) fn text_size(said: Option<&str>) -> f32 {
+    match said.and_then(|said| said.trim().parse::<f32>().ok()) {
+        Some(size) if size.is_finite() => size.clamp(0.8, 1.3),
+        _ => 1.0,
+    }
 }
 
 pub type Opener = Arc<dyn Fn(&std::path::Path) -> crumpet_fetch::Result<()> + Send + Sync>;
@@ -307,6 +321,16 @@ mod tests {
         assert_eq!(handed("file:///home/me/My%20Linux%20%C3%A9.torrent"), "/home/me/My Linux é.torrent");
         assert_eq!(handed("file:///home/me/a+b.torrent"), "/home/me/a+b.torrent");
         assert_eq!(handed("/home/me/plain.torrent"), "/home/me/plain.torrent");
+    }
+
+    #[test]
+    fn the_text_size_of_the_home_screen_is_kept_to_what_it_offers() {
+        assert_eq!(text_size(None), 1.0);
+        assert_eq!(text_size(Some("1.15")), 1.15);
+        assert_eq!(text_size(Some("1.6")), 1.3);
+        assert_eq!(text_size(Some("0")), 0.8);
+        assert_eq!(text_size(Some("large")), 1.0);
+        assert_eq!(text_size(Some("NaN")), 1.0);
     }
 
     #[test]

@@ -688,7 +688,8 @@ impl App {
         let silent_self = crate::updates::is_own(self.store_app.as_ref(), &details.summary.id.to_string())
             && cfg!(target_os = "windows")
             && crate::updates::installed_copy(
-                self.self_program.as_deref(),
+                // (Only on Linux is `self_program` filled in at the start.)
+                self.self_program.clone().or_else(|| std::env::current_exe().ok()).as_deref(),
                 std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).as_deref(),
             )
             && work_option.plan.action == Action::OpenFile
