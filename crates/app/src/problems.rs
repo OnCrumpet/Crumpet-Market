@@ -54,6 +54,16 @@ pub(crate) fn not_uninstalled(error: &crumpet_fetch::Error, name: &str) -> Strin
 }
 
 impl App {
+    /// Take the person to the part of Settings that holds what they are to do next.
+    /// `sent` is where the TV puts the remote (see `Store.settings-sent`).
+    pub(crate) fn show_settings(self: &Arc<Self>, ui: &AppWindow, section: i32, sent: i32) {
+        self.close_details(ui);
+        let store = ui.global::<Store>();
+        store.set_settings_section(section);
+        store.set_page(3);
+        store.set_settings_sent(sent);
+    }
+
     /// Say on the app's page why its install stopped, or (with `None`) say nothing.
     pub(crate) fn show_problem(&self, store: &Store, told: Option<Told>) {
         let shown = match &told {
@@ -90,14 +100,12 @@ impl App {
             Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => self.turn_on_flathub(ui),
             Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => self.turn_on_multilib(ui),
             Action::SwitchOffSource(file) => self.switch_off_source(ui, &file),
-            Action::SignIn(Account::GitHub) => self.github_signin(ui),
+            Action::SignIn(Account::GitHub) => self.github_signin_shown(ui),
             Action::SignIn(Account::Gog) => self.gog_signin(ui),
             Action::SignIn(Account::Steam) => self.steam_signin(ui),
             // Settings › Storage, which lists what takes room and can clear it.
             Action::FreeRoom => {
-                self.close_details(ui);
-                store.set_settings_section(8);
-                store.set_page(3);
+                self.show_settings(ui, 8, 8);
             }
             Action::OpenPage(id) => self.open(ui, &id.to_string()),
             Action::OpenAddress(address) => {

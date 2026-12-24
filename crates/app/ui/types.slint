@@ -1443,6 +1443,9 @@ export global Store {
     in property <bool> gog-available;
     in property <bool> gog-signed-in;
     in property <string> gog-summary;
+    // Nobody is signed in here, and the window reviews are posted from still is.
+    in property <bool> steam-session-left;
+    in property <bool> gog-session-left;
     in property <int> signin-state;
     in property <string> signin-code;
     in property <string> downloads-dir;
@@ -1530,6 +1533,10 @@ export global Store {
     // Which part of the settings is showing: 0 general, 1 stores, 2 accounts,
     // 3 Windows apps, 4 family, 5 updates, 6 storage and about.
     in-out property <int> settings-section;
+    // The person was sent there for one thing: that section's number, or 9 for Steam's
+    // sign-in, until the TV has put the remote on it; -1 when not. (The others show the
+    // section, which is all they need.)
+    in-out property <int> settings-sent: -1;
     // How Windows apps run in general: 0 the standard Proton, 1 GE-Proton; whether
     // performance figures are drawn and GameMode used, and whether those are installed.
     in property <int> windows-proton;

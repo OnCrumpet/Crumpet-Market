@@ -517,7 +517,10 @@ impl App {
                 }
                 (lines, wrong)
             },
-            move |_app, ui, (lines, wrong)| {
+            move |app, ui, (lines, wrong)| {
+                // The store's window may have been signed in to for it: something to sign
+                // out of, in Settings.
+                app.refresh_settings(ui);
                 let store = ui.global::<Store>();
                 // Another app's page by now: its form is not this review's.
                 if store.get_app().id != page.as_str() {
@@ -546,6 +549,8 @@ impl App {
             .ok_or_else(|| Error::Unsupported("That store cannot be posted to from here.".into()))?;
         // The same folder its sign-in uses: that is where it is still signed in.
         let folder = self.dirs.config.join(format!("{}-session", place.id));
+        // One signed out of goes first, or the review would go with it.
+        crate::accounts::settle_session(&place.id, &folder)?;
         crumpet_fetch_accounts::window::private_folder(&folder)?;
         let waiting = folder.join("review.json"); // (not shown)
         std::fs::write(&waiting, reviewing::posting_file(place, draft, i18n::language()))?;

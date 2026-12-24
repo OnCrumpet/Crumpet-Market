@@ -3451,5 +3451,7 @@
  "This is the tested system, version {}.": "테스트된 시스템 버전 {}입니다.",
  "You added {n} package to it.": [
   "직접 추가한 패키지가 {n}개 있습니다."
- ]
+ ],
+ "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device.": "리뷰를 게시하는 창이 아직 {}에 로그인되어 있습니다. 로그아웃하면 이 기기에서 지워집니다.",
+ "The video stopped: {}": "동영상이 중단되었습니다: {}"
 }

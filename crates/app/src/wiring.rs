@@ -463,7 +463,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // What was played while GOG could not be told, or as the store was last closed.
     app.tell_gog_playtime();
     app.read_steam_playtime();
-    app.settle_owed_revoke(&ui);
+    app.settle_signed_out(&ui);
     app.apply_menu_entry(&ui);
     app.show_system(&ui, 0, "");
     // (Not under test: a test has no window that is drawn.)
@@ -733,10 +733,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_remove_torrent_plugin, |app, ui, name| { app.remove_torrent_plugin(ui, &name) });
     on!(on_connect_steam, |app, ui| {
-        app.close_details(ui);
-        let store = ui.global::<Store>();
-        store.set_settings_section(4);
-        store.set_page(3);
+        app.show_settings(ui, 4, 9);
     });
     #[cfg(not(target_os = "android"))]
     {
@@ -801,7 +798,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.toast(ui, &format!("Couldn't open the downloads folder: {e}"), true);
         }
     });
-    on!(on_github_signin, |app, ui| { app.github_signin(ui) });
+    on!(on_github_signin, |app, ui| { app.github_signin_shown(ui) });
     on!(on_preview, |app, ui, card, row, place| { app.preview(ui, &card, &row, place) });
     on!(on_find_keyring, |app, ui| { app.find_keyring(ui) });
     on!(on_github_cancel, |app, ui| { app.github_cancel(ui) });

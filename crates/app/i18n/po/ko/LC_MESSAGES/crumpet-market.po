@@ -4625,11 +4625,19 @@ msgctxt "SettingsCards"
 msgid "Sign out of GOG"
 msgstr "GOG에서 로그아웃"
 
+msgctxt "TvShell"
+msgid "Sign out of GOG"
+msgstr "GOG에서 로그아웃"
+
 msgctxt "SettingsCards"
 msgid "Sign out of GitHub"
 msgstr "GitHub에서 로그아웃"
 
 msgctxt "SettingsCards"
+msgid "Sign out of Steam"
+msgstr "Steam에서 로그아웃"
+
+msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
@@ -5088,6 +5096,10 @@ msgstr "이 기기의 토렌트 앱"
 msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "이 기기의 토렌트 앱"
+
+msgctxt "SettingsWords"
+msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
+msgstr "리뷰를 게시하는 창이 아직 {}에 로그인되어 있습니다. 로그아웃하면 이 기기에서 지워집니다."
 
 msgctxt "SettingsWords"
 msgid "Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player."

@@ -1,6 +1,7 @@
 //! Signing in to GitHub, Steam and GOG.
 
 use super::*;
+use crumpet_fetch_accounts::window::session_kept;
 
 #[test]
 fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
@@ -176,6 +177,48 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
     assert!(!s.dirs.config.join("steam-key-revoke-owed").exists(), "asked again, and done");
 }
 
+/// Has Steam make a key, for whoever is signed in.
+fn with_a_key_made() -> Session {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().set_page(3);
+    s.click("Sign in to Steam in a browser");
+    s.click("Keep them up to date");
+    s.click("Accept and ask Steam");
+    assert_eq!(s.store().get_steam_key_state(), 4);
+    s
+}
+
+#[test]
+fn signed_out_with_a_key_steam_did_not_take_away_the_person_is_told_and_nothing_is_owed() {
+    let s = with_a_key_made();
+    let session = s.dirs.config.join("steam-session");
+    std::fs::write(session.join("refuse-revoke"), "").unwrap();
+    s.app.steam_signout(&s.ui);
+    assert!(!session_kept(&session), "signed out all the same");
+    // (The last word is the signing out's own; what is owed is what the next start reads.)
+    assert!(!s.dirs.config.join("steam-key-revoke-owed").exists(), "nothing is left to ask with");
+    assert!(!s.dirs.config.join("steam-key").exists());
+}
+
+#[test]
+fn a_key_is_never_taken_away_from_another_account() {
+    let s = with_a_key_made();
+    let session = s.dirs.config.join("steam-session");
+    std::fs::write(session.join("refuse-revoke"), "").unwrap();
+    s.click("Remove the key");
+    assert!(s.dirs.config.join("steam-key-revoke-owed").exists());
+    std::fs::remove_file(session.join("refuse-revoke")).unwrap();
+    std::fs::remove_file(session.join("asked-revoke")).unwrap();
+    // Somebody else is signed in by the next start.
+    let mut other = s.saved().shared.steam.unwrap();
+    other.steamid = "76561198000000002".into();
+    s.app.steam_signed_in(&s.ui, other);
+    s.app.settle_owed_revoke(&s.ui);
+    assert!(!session.join("asked-revoke").exists(), "their key is left alone");
+    assert!(s.store().get_toast().contains("may still be on your Steam account"), "{}", s.store().get_toast());
+    assert!(!s.dirs.config.join("steam-key-revoke-owed").exists(), "said once");
+}
+
 #[test]
 fn a_steam_key_is_never_used_for_another_account() {
     let s = start("linux-x64-debian", Shell::Desktop);
@@ -253,7 +296,7 @@ fn signing_in_to_gog_keeps_the_list_in_the_settings_and_gogs_key_where_sign_ins_
     assert!(s.store().get_gog_signed_in(), "one press only asks");
     s.click("Confirm signing out of GOG");
     assert!(!s.store().get_gog_signed_in() && s.saved().shared.gog.is_none());
-    assert!(!s.dirs.config.join("gog-session").exists(), "the sign-in window's own data goes too");
+    assert!(!session_kept(&s.dirs.config.join("gog-session")), "the sign-in window's own data goes too");
     assert!(!vault.exists(), "and so does GOG's key");
     assert_eq!(s.store().get_owned().row_count(), 0, "what it owned is no longer listed");
     s.app.open(&s.ui, "gog:1207658924");
@@ -323,7 +366,7 @@ fn signing_in_to_steam_in_the_stores_window_records_what_the_account_owns() {
     assert!(s.store().get_steam_signed_in(), "one press only asks");
     s.click("Confirm signing out of Steam");
     assert!(!s.store().get_steam_signed_in() && s.saved().shared.steam.is_none());
-    assert!(!s.dirs.config.join("steam-session").exists());
+    assert!(!session_kept(&s.dirs.config.join("steam-session")));
     assert!(!s.app.owns(&AppId::parse("steam:440").unwrap()));
 }
 
@@ -338,7 +381,7 @@ fn signing_in_to_steam_with_a_code_shows_it_and_keeps_only_the_list() {
     let on_disk = std::fs::read_to_string(&s.state_file).unwrap();
     assert!(!on_disk.contains("demo.") && !on_disk.contains("refresh"), "no key from Steam is kept: {on_disk}");
     assert_eq!(s.store().get_steam_qr().size().width, 0, "the code is taken down afterwards");
-    assert!(!s.dirs.config.join("steam-session").exists(), "and no browser was involved");
+    assert!(!session_kept(&s.dirs.config.join("steam-session")), "and no browser was involved");
     // The same answer said how long each game was played: on its page, whether or
     // not the game is here. Kept in a file of its own, not with the settings.
     s.app.open(&s.ui, "steam:620");

@@ -3499,5 +3499,7 @@
  "You added {n} package to it.": [
   "इसमें आपका जोड़ा हुआ {n} पैकेज है।",
   "इसमें आपके जोड़े हुए {n} पैकेज हैं।"
- ]
+ ],
+ "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device.": "जिस विंडो से आपकी समीक्षाएँ पोस्ट होती हैं, वह अब भी {} में साइन इन है। इसे इस डिवाइस से हटाने के लिए साइन आउट करें।",
+ "The video stopped: {}": "वीडियो रुक गया: {}"
 }

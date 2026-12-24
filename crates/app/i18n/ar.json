@@ -3691,5 +3691,7 @@
   "أضفتَ إليه {n} حزم.",
   "أضفتَ إليه {n} حزمة.",
   "أضفتَ إليه {n} حزمة."
- ]
+ ],
+ "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device.": "النافذة التي تُنشر منها مراجعاتك ما زالت مسجّلة الدخول إلى {}. سجّل الخروج لمحو ذلك من هذا الجهاز.",
+ "The video stopped: {}": "توقف الفيديو: {}"
 }

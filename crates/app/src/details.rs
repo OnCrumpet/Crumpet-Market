@@ -231,7 +231,7 @@ impl App {
             return self.home_refresh(ui);
         }
         if id == crate::cards::LIMIT_SIGNIN_CARD {
-            return self.github_signin(ui);
+            return self.github_signin_shown(ui);
         }
         if id == SYSTEM_CARD {
             store.set_details_open(false);

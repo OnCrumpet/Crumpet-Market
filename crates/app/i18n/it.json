@@ -3499,5 +3499,7 @@
  "You added {n} package to it.": [
   "Hai aggiunto {n} pacchetto.",
   "Hai aggiunto {n} pacchetti."
- ]
+ ],
+ "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device.": "La finestra da cui vengono pubblicate le tue recensioni è ancora collegata a {}. Esci per cancellare l'accesso da questo dispositivo.",
+ "The video stopped: {}": "Il video si è interrotto: {}"
 }

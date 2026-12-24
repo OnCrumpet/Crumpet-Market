@@ -3547,5 +3547,7 @@
   "Вы добавили {n} пакет.",
   "Вы добавили {n} пакета.",
   "Вы добавили {n} пакетов."
- ]
+ ],
+ "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device.": "В окне, через которое публикуются ваши отзывы, всё ещё выполнен вход в {}. Выйдите, чтобы удалить его с этого устройства.",
+ "The video stopped: {}": "Видео остановилось: {}"
 }
