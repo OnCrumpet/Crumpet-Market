@@ -1016,9 +1016,16 @@ fn a_page_opens_on_a_source_that_installs_here() {
         // Fern Launcher is made for Android only; known here as the same as
         // Glacier, which runs here. (Two that no other test opens: what is known to
         // be one app is known to the whole run.)
-        let windows = AppSummary::new(AppId::parse("github:openfern/fern-launcher").unwrap(), "Fern Launcher");
-        let here = AppSummary::new(AppId::parse("github:glacier-tools/glacier").unwrap(), "Glacier");
-        crumpet_fetch::merge::remember([&windows, &here]);
+        let mut android = AppSummary::new(AppId::parse("github:openfern/fern-launcher").unwrap(), "Fern Launcher");
+        android.homepage = "https://github.com/openfern/fern-launcher".into();
+        let mut here = AppSummary::new(AppId::parse("github:glacier-tools/glacier").unwrap(), "Glacier");
+        here.homepage = "https://github.com/glacier-tools/glacier".into();
+        // (Two projects are one app only by the word of an entry that names both, here
+        // one of a store this device does not use.)
+        let mut entry = AppSummary::new(AppId::parse("brew:glacier").unwrap(), "Glacier");
+        entry.homepage = here.homepage.clone();
+        entry.links = vec![("source", android.homepage.clone())];
+        crumpet_fetch::merge::remember([&android, &here, &entry]);
         s.app.open(&s.ui, "github:openfern/fern-launcher");
         assert_eq!(s.store().get_app().id, "github:glacier-tools/glacier", "{shell:?}: on to the one that installs");
         let tabs: Vec<crumpet_market::SourceTab> = s.store().get_source_tabs().iter().collect();
