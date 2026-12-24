@@ -3361,6 +3361,8 @@
  "Getting it ready for the next start": "次回の起動に向けて準備中",
  "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market はこのシステムのパッケージマネージャーでインストールされ、アップデートもそこから行われます。",
  "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market は Scoop でインストールされ、アップデートも Scoop で行います：scoop update crumpet-market",
+ "Retro games": "レトロゲーム",
+ "Games for older consoles, from your own folders": "自分のフォルダーにある、昔のゲーム機のゲーム",
  "Remove this from the system?": "これをシステムから削除しますか？",
  "The packages do not go together with this version of Crumpet OS. Nothing was changed.": "これらのパッケージは、このバージョンの Crumpet OS に合いません。何も変更されていません。",
  "This can only be done by someone at the device.": "この操作は、デバイスの前にいる人だけができます。",
@@ -3436,5 +3438,11 @@
  "This is the tested system, version {}.": "テスト済みのシステム、バージョン {} です。",
  "You added {n} package to it.": [
   "あなたが追加したパッケージが {n} 個あります。"
- ]
+ ],
+ "Adding what the app needs…": "アプリに必要なものを追加しています…",
+ "Checking its parts…": "関連部品を確認中…",
+ "Downloading Proton": "Proton をダウンロード中",
+ "Downloading its parts": "関連部品をダウンロード中",
+ "Unpacking Proton…": "Proton を展開中…",
+ "Unpacking its parts…": "関連部品を展開中…"
 }

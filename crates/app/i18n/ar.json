@@ -3586,6 +3586,8 @@
  "Getting it ready for the next start": "جارٍ التجهيز للتشغيل التالي",
  "Crumpet Market was installed by this system's package manager, which also updates it.": "ثبّت مدير الحزم في هذا النظام Crumpet Market، وهو يحدّثه أيضًا.",
  "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "ثُبّت Crumpet Market باستخدام Scoop، وهو يحدّثه أيضًا: scoop update crumpet-market",
+ "Retro games": "ألعاب قديمة",
+ "Games for older consoles, from your own folders": "ألعاب الأجهزة القديمة، من مجلداتك",
  "Remove this from the system?": "هل تريد إزالة هذا من النظام؟",
  "The packages do not go together with this version of Crumpet OS. Nothing was changed.": "لا تتوافق الحزم مع هذا الإصدار من Crumpet OS. لم يتغير شيء.",
  "This can only be done by someone at the device.": "لا يمكن أن يفعل هذا إلا شخص موجود أمام الجهاز.",
@@ -3676,5 +3678,11 @@
   "أضفتَ إليه {n} حزم.",
   "أضفتَ إليه {n} حزمة.",
   "أضفتَ إليه {n} حزمة."
- ]
+ ],
+ "Adding what the app needs…": "جارٍ إضافة ما يحتاجه التطبيق…",
+ "Checking its parts…": "جارٍ التحقق من المكونات…",
+ "Downloading Proton": "جارٍ تنزيل Proton",
+ "Downloading its parts": "جارٍ تنزيل المكونات",
+ "Unpacking Proton…": "جارٍ فك ضغط Proton…",
+ "Unpacking its parts…": "جارٍ فك ضغط المكونات…"
 }

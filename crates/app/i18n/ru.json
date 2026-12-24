@@ -3451,6 +3451,8 @@
  "Getting it ready for the next start": "Подготовка к следующему запуску",
  "Crumpet Market was installed by this system's package manager, which also updates it.": "Crumpet Market установлен менеджером пакетов этой системы, он же его и обновляет.",
  "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market": "Crumpet Market установлен через Scoop, он же его и обновляет: scoop update crumpet-market",
+ "Retro games": "Ретроигры",
+ "Games for older consoles, from your own folders": "Игры для старых консолей из ваших собственных папок",
  "Remove this from the system?": "Удалить это из системы?",
  "The packages do not go together with this version of Crumpet OS. Nothing was changed.": "Эти пакеты не сочетаются с этой версией Crumpet OS. Ничего не изменено.",
  "This can only be done by someone at the device.": "Это может сделать только тот, кто находится у самого устройства.",
@@ -3532,5 +3534,11 @@
   "Вы добавили {n} пакет.",
   "Вы добавили {n} пакета.",
   "Вы добавили {n} пакетов."
- ]
+ ],
+ "Adding what the app needs…": "Добавляется то, что нужно приложению…",
+ "Checking its parts…": "Проверка компонентов…",
+ "Downloading Proton": "Загрузка Proton",
+ "Downloading its parts": "Загрузка компонентов",
+ "Unpacking Proton…": "Распаковка Proton…",
+ "Unpacking its parts…": "Распаковка компонентов…"
 }

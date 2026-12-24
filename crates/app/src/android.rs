@@ -582,22 +582,10 @@ pub fn work_done() {
     });
 }
 
-/// Play one of the quiet sounds of moving about (`which` names it, for Android to
-/// keep it ready; `pcm` is the sound itself, mono, at `rate`).
-pub fn play_sound(which: i32, pcm: &[i16], rate: i32) {
-    let Some(app) = APP.get() else { return };
-    let _ = with_java(app, |env, activity| {
-        let class = our_class(env, activity, "Sounds")?;
-        let samples = env.new_short_array(pcm.len())?;
-        samples.set_region(env, 0, pcm)?;
-        env.call_static_method(
-            &class,
-            jni_str!("play"),
-            jni_sig!("(I[SI)Z"),
-            &[JValue::Int(which), JValue::Object(&samples), JValue::Int(rate)],
-        )?;
-        Ok(())
-    });
+/// The Java machine Crumpet Market runs in, for Crumpet Kit's quiet sounds of moving about.
+pub fn java() -> Option<jni::JavaVM> {
+    // SAFETY: the machine the running app was started with, there for as long as it runs.
+    APP.get().map(|app| unsafe { jni::JavaVM::from_raw(app.vm_as_ptr().cast()) })
 }
 
 /// Let Android's own keyboard come up over Crumpet Market, or keep it away: on a TV,

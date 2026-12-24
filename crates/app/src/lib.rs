@@ -863,7 +863,7 @@ impl App {
                 if let Some(ui) = weak.upgrade() {
                     done(&app, &ui, result);
                     app.refresh_quota(&ui);
-                    app.load_pictures(&ui);
+                    app.load_pictures_soon(&ui);
                     app.keep_awake(&ui);
                 }
             });
