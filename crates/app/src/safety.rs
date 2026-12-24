@@ -705,6 +705,8 @@ impl App {
                 "Installs it for you, with nothing to set up"
             } else if why == Why::Native.sentence() {
                 "Made for this system"
+            } else if why == Why::Current.sentence() {
+                "Up to date, where another source is not"
             } else {
                 "The closest match, and the most used"
             }
