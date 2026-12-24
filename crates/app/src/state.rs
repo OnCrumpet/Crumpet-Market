@@ -761,7 +761,6 @@ mod tests {
         AppSummary {
             id: crumpet_fetch::model::AppId::parse(id).unwrap(),
             name: "Thing".into(),
-            beside: None,
             author: "someone".into(),
             summary: "Does things".into(),
             popularity: None,
@@ -787,6 +786,7 @@ mod tests {
             controls: Default::default(),
             adult: false,
             min_age: None,
+            beside: None,
             restricted: false,
             space: None,
             also_needs: None,

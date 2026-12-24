@@ -23,16 +23,22 @@ publish = false
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "588a1e567c8d166345e01f346d74cf440a9a15f1" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "588a1e567c8d166345e01f346d74cf440a9a15f1" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "588a1e567c8d166345e01f346d74cf440a9a15f1" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "588a1e567c8d166345e01f346d74cf440a9a15f1" }
-# What Crumpet Market and Crumpet Games have in common, from its own repository at a tag,
-# and worked on beside this one in the same way:
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "2a9d41fd5eeb3fe076e37aafa5a339fd1f91838d" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "2a9d41fd5eeb3fe076e37aafa5a339fd1f91838d" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "2a9d41fd5eeb3fe076e37aafa5a339fd1f91838d" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "2a9d41fd5eeb3fe076e37aafa5a339fd1f91838d" }
+# What Crumpet Market and Crumpet Games have in common, from its own repository at a tag
+# (or a commit, as above), and worked on beside this one in the same way:
 #
 #     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
 #     crumpet-kit = { path = "../Crumpet-Kit" }
-crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", tag = "v0.1.0" }
+crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "e127473b4fea43754914bd13d9ec4c5f7a2c1595" }
+
+# The torrent client's part that asks trackers by UDP does not start where the system has
+# no IPv6. Fetch has a copy that does, which only the program that is built can choose: at
+# the same commit or tag as the lines above.
+[patch.crates-io]
+librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "2a9d41fd5eeb3fe076e37aafa5a339fd1f91838d" }
 
 # The same few extra checks for every crate. `cargo clippy -- -D warnings` in CI makes
 # them errors.

@@ -137,7 +137,10 @@ fn page_keys_move_a_page_along() {
     s.press(Key::End);
     // (The list under it is longer than the window: its heading leaves at the top.)
     let after = top(heading);
-    assert!(after.is_none_or(|after| after < before), "End brings the foot of the page into view: {before} to {after:?}");
+    assert!(
+        after.is_none_or(|after| after < before),
+        "End brings the foot of the page into view: {before} to {after:?}"
+    );
     s.press(Key::Home);
     assert_eq!(top(heading), Some(before));
     s.press(Key::PageDown);

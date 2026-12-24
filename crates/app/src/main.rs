@@ -14,6 +14,15 @@ fn main() -> std::process::ExitCode {
         println!("crumpet-market {}", env!("CARGO_PKG_VERSION"));
         return std::process::ExitCode::SUCCESS;
     }
+    // glibc raises, by itself, the size from which memory is given back to the system as
+    // soon as it is freed, up to 32 MB: after the package lists and pictures of the first
+    // page, a hundred megabytes nothing uses stayed with the store. Kept where it begins.
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    // SAFETY: plain calls, before there is any other thread.
+    unsafe {
+        libc::mallopt(libc::M_MMAP_THRESHOLD, 128 * 1024);
+        libc::mallopt(libc::M_TRIM_THRESHOLD, 256 * 1024);
+    }
     // A file it reads cut short by a full disk ends it at once: it starts again instead.
     #[cfg(target_os = "linux")]
     crumpet_market::sigbus::guard();

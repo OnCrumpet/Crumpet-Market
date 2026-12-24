@@ -183,7 +183,8 @@ fn everything_on_an_apps_own_colour_can_be_read_whatever_that_colour_is() {
 #[test]
 fn the_word_for_what_an_app_was_made_for_reads_on_every_sources_colour() {
     for shade in Shade::both() {
-        let strengths = between(LISTS, "// (No stronger than its word can be read on.", "with-alpha(root.on-picture ? ", ")");
+        let strengths =
+            between(LISTS, "// (No stronger than its word can be read on.", "with-alpha(root.on-picture ? ", ")");
         let (on_picture, on_card) = strengths.split_once(" : ").unwrap();
         let (on_picture, on_card): (f64, f64) = (on_picture.parse().unwrap(), on_card.parse().unwrap());
         let theme = shade.theme();

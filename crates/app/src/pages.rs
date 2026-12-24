@@ -139,7 +139,7 @@ impl App {
         let store = ui.global::<Store>();
         self.ask_how_played();
         // The bundled starter list first, then the lists the sources keep themselves.
-        let mut featured = self.catalog().featured();
+        let mut featured = self.catalog().featured_at_once();
         // Crumpet Market is not recommended in Crumpet Market: whoever sees this page has it.
         for row in &mut featured {
             row.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id));
@@ -1745,7 +1745,14 @@ impl App {
     pub fn warm_up_sources(self: &Arc<Self>, ui: &AppWindow) {
         let _ = ui;
         if self.real_device {
-            self.job(|app| app.catalog().warm_up(), |_, _, ()| {});
+            self.job(
+                |app| {
+                    app.catalog().warm_up();
+                    // Worked out here, so that the page shown next has it ready.
+                    app.catalog().featured();
+                },
+                |app, ui, ()| app.refresh(ui),
+            );
         }
         // On an Arch with multilib off: its list, fetched from the system's own mirror,
         // so that Steam is shown from there with the way to turn it on.
