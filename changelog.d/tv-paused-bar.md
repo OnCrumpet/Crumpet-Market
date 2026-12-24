@@ -1,0 +1,1 @@
+- On a TV, a paused download's words can be read on its bar, and so can the note at the bar's end.

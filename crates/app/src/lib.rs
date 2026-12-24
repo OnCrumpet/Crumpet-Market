@@ -67,6 +67,7 @@ mod details;
 mod device;
 mod drawing;
 mod extras;
+mod focus;
 mod models;
 mod one;
 mod pages;
@@ -896,17 +897,25 @@ impl App {
         if self.inline || self.toasts_stay {
             return;
         }
-        // Errors stay longer. The timer only clears the toast it was started for.
-        let latest = self.toast_generation.clone();
-        let weak = self.ui.clone();
-        slint::Timer::single_shot(std::time::Duration::from_secs(if is_error { 7 } else { 4 }), move || {
-            if latest.load(Ordering::SeqCst) == generation {
-                if let Some(ui) = weak.upgrade() {
-                    ui.global::<Store>().set_toast(SharedString::new());
-                }
-            }
-        });
+        // Errors stay longer.
+        clear_toast_in(if is_error { 7 } else { 4 }, self.ui.clone(), generation, self.toast_generation.clone());
     }
+}
+
+/// Take the message away after so many seconds, if it is still the one this was started
+/// for (`latest` counts them); while the keyboard is on it, a little later.
+fn clear_toast_in(seconds: u64, ui: slint::Weak<AppWindow>, generation: u64, latest: Arc<AtomicU64>) {
+    slint::Timer::single_shot(std::time::Duration::from_secs(seconds), move || {
+        if latest.load(Ordering::SeqCst) != generation {
+            return;
+        }
+        let Some(window) = ui.upgrade() else { return };
+        let store = window.global::<Store>();
+        match store.get_toast_held() {
+            true => clear_toast_in(2, ui, generation, latest),
+            false => store.set_toast(SharedString::new()),
+        }
+    });
 }
 
 impl App {

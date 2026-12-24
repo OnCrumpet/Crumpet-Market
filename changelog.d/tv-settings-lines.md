@@ -1,0 +1,1 @@
+- On a TV, long names in Settings go onto a second line instead of being cut, and the list of sections stands clear of the words above it.

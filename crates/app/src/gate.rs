@@ -1,6 +1,7 @@
 //! Questions that stand in front of an action: is the person an adult, what is the PIN,
 //! restart now or later.
 
+use crate::i18n::trn;
 use crate::settings::Change;
 use crate::text::l;
 use crate::{App, AppWindow, Store};
@@ -82,6 +83,23 @@ pub(crate) enum AfterPlainHttp {
     Plugin(String),
     /// Adding this list of apps.
     OwnSource(String),
+}
+
+/// After three wrong PINs, how long until the next is taken: in seconds under a minute,
+/// in whole minutes from there up (it grows to an hour, which nobody counts in seconds).
+fn too_many_tries(seconds: u64) -> String {
+    match seconds {
+        0..60 => trn(
+            "Too many wrong tries. Try again in {n} second.",
+            "Too many wrong tries. Try again in {n} seconds.",
+            seconds as usize,
+        ),
+        _ => trn(
+            "Too many wrong tries. Try again in {n} minute.",
+            "Too many wrong tries. Try again in {n} minutes.",
+            seconds.div_ceil(60) as usize,
+        ),
+    }
 }
 
 impl App {
@@ -519,7 +537,7 @@ impl App {
                 // After three wrong in a row, a wait before the next is taken.
                 let now = std::time::Instant::now();
                 if let Some(seconds) = self.pin_misses.lock().unwrap().wait(now) {
-                    store.set_gate_error(l(format!("Too many wrong tries. Try again in {seconds} seconds.")));
+                    store.set_gate_error(too_many_tries(seconds).into());
                     return;
                 }
                 let right = self.state().settings.family().is_the_pin(entry);
@@ -605,5 +623,16 @@ impl App {
             | Guarded::DeleteDownload(..)
             | Guarded::Accept(..) => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_long_wait_after_wrong_pins_is_said_in_minutes() {
+        assert_eq!(super::too_many_tries(1), "Too many wrong tries. Try again in 1 second.");
+        assert_eq!(super::too_many_tries(30), "Too many wrong tries. Try again in 30 seconds.");
+        assert_eq!(super::too_many_tries(60), "Too many wrong tries. Try again in 1 minute.");
+        assert_eq!(super::too_many_tries(3600), "Too many wrong tries. Try again in 60 minutes.");
     }
 }
