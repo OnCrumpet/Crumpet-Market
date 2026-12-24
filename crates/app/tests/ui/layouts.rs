@@ -457,3 +457,78 @@ fn an_installs_bar_has_its_words_whole_beside_its_buttons() {
         }
     }
 }
+
+/// A Windows program's own download is over in a moment, and Proton is fetched for
+/// minutes after it: what it is on is said in every layout, in place of "Downloading ·
+/// 100%". It can be stopped then, but not paused: there is nothing to carry on from.
+#[test]
+fn a_windows_program_being_set_up_says_what_it_is_on_in_every_layout() {
+    use crumpet_fetch_install::install::stage::Stage;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        let store = s.store();
+        store.set_install_index(0);
+        store.set_install_state(1);
+        store.set_install_progress(1.0);
+        assert!(s.has("Pause"), "{shell:?}: a download can be paused");
+        for stage in [Stage::DownloadingProton(341_000_000), Stage::Installing] {
+            let words = match stage.downloaded() {
+                Some(size) => format!("{}  ·  {size}", stage.line("Tidewave")),
+                None => stage.line("Tidewave"),
+            };
+            store.set_install_step(words.as_str().into());
+            store.set_install_progress(stage.share());
+            assert!(s.has(&words), "{shell:?}: {words:?} is on the page");
+            assert!(!s.has("Downloading  ·  100%") && !s.has("Pause"), "{shell:?}");
+            assert!(s.has("Cancel"), "{shell:?}: it can be stopped");
+        }
+    }
+}
+
+/// On a phone "Downloading Proton · 181 MB" pushed Cancel off the screen. The longest
+/// words of any language, and an app's name of any length, leave it where it is.
+#[test]
+fn on_a_phone_the_step_leaves_room_for_cancel() {
+    let s = start("android-arm64", Shell::Mobile);
+    s.ui.window().set_size(slint::LogicalSize::new(320.0, 640.0));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let store = s.store();
+    store.set_install_index(0);
+    store.set_install_state(1);
+    store.set_install_live("Fetching it…".into());
+    for step in [
+        "Unpacking Proton…",
+        "Téléchargement de ses composants  ·  181 MB",
+        "Installing The Witcher 3: Wild Hunt - Complete Edition…",
+    ] {
+        store.set_install_step(step.into());
+        assert!(s.has(step) && s.has("Cancel"), "{step}");
+        assert_fits(&s, step);
+    }
+}
+
+/// On a TV the remote was on Pause when Pause went away: OK pressed then must not
+/// stop the install, which is what the button in its place does.
+#[test]
+fn on_a_tv_ok_does_not_cancel_when_pause_gives_way_to_cancel() {
+    let s = start("linux-x64-arch", Shell::Tv);
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let store = s.store();
+    let cancelled = std::rc::Rc::new(std::cell::Cell::new(0));
+    let count = cancelled.clone();
+    store.on_cancel_install(move || count.set(count.get() + 1));
+    store.set_install_index(0);
+    store.set_install_state(1);
+    store.set_install_live("Fetching it…".into());
+    // To Pause, and then its own download is over.
+    s.press(Key::RightArrow);
+    store.set_install_step("Downloading Proton".into());
+    slint::platform::update_timers_and_animations();
+    s.press(Key::Return);
+    assert_eq!(cancelled.get(), 0, "the log is opened, nothing is stopped");
+    s.press(Key::Escape);
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    assert_eq!(cancelled.get(), 1, "Cancel is one step to the right");
+}

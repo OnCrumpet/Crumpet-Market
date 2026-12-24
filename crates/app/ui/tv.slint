@@ -2167,8 +2167,17 @@ export component TvShell inherits Rectangle {
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // what it needs first), 6 its page at its source (there is nothing to install).
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.busy ? (root.locked ? 0 : 2) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
-    property <int> s2: root.busy && !root.locked ? 3 : root.paused ? 4 : 0;
+    property <int> s1: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    property <int> s2: root.busy && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
+    // Its own download over, what is left cannot be paused: Pause goes, and Cancel
+    // takes its place. Whoever was on Pause is put on the log, not on Cancel under
+    // their thumb; whoever was on Cancel stays on it.
+    property <bool> past-pausing: root.busy && !root.locked && Store.install-step != "";
+    changed past-pausing => {
+        if (root.past-pausing && root.act > 0) {
+            root.act -= 1;
+        }
+    }
     property <int> n-second: (root.s1 != 0 ? 1 : 0) + (root.s2 != 0 ? 1 : 0);
     property <int> last-act: root.n-second;
     // The favourite is the last thing along the tabs' line.
@@ -7348,7 +7357,7 @@ export component TvShell inherits Rectangle {
                     // (It opens out once the remote is on it: seen to its new foot.)
                     changed height => { if (self.focused) { root.see(self.y, self.height); } }
                     property <bool> mine: Store.install-index == j && Store.install-state != 0;
-                    property <string> line: mine ? (Store.install-state == 1 ? @tr("Downloading…  {}%", round(Store.install-progress * 100)) : Store.install-message) : option.note != "" ? option.note : (option.size != "" ? option.file + "  ·  " + option.size : option.file) + (option.host != "" ? "  ·  " + option.host : "");
+                    property <string> line: mine ? (Store.install-state == 1 && Store.install-step != "" ? Store.install-step : Store.install-state == 1 ? @tr("Downloading…  {}%", round(Store.install-progress * 100)) : Store.install-message) : option.note != "" ? option.note : (option.size != "" ? option.file + "  ·  " + option.size : option.file) + (option.host != "" ? "  ·  " + option.host : "");
                     accessible-role: button;
                     accessible-label: option.verb + ": " + option.label;
                     accessible-description: self.line + (j == 0 ? ". " + (Store.handheld ? @tr("picked for this handheld") : @tr("picked for this TV")) : "");

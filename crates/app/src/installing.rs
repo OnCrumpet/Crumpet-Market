@@ -615,6 +615,8 @@ impl App {
         let log_title = format!("{} · {}", details.summary.name, option.label());
         // For the question to restart, once FUSE has been added for it.
         let fuse_for = details.summary.name.clone();
+        // For "Installing …", once it is here.
+        let its_name = details.summary.name.clone();
         self.job(
             move |app| {
                 // Everything it does is noted, for the person to read on the app's
@@ -648,6 +650,41 @@ impl App {
                         }
                     }
                 };
+                // What it is on once its own download is over (Proton being fetched for a
+                // Windows program, its installer running): said in place of the
+                // download's figure, which stood at 100% all that while.
+                let by_steps = std::rc::Rc::new(std::cell::Cell::new(false));
+                let say_step = {
+                    let (weak, by_steps) = (weak.clone(), by_steps.clone());
+                    let name = its_name.clone();
+                    move |stage: install::stage::Stage| {
+                        by_steps.set(true);
+                        let mut line = crate::i18n::tr(&stage.line(&name));
+                        if let Some(size) = stage.downloaded() {
+                            line = format!("{line}  ·  {size}");
+                        }
+                        let share = stage.share();
+                        let say = move |ui: AppWindow| {
+                            let store = ui.global::<Store>();
+                            store.set_install_step(line.into());
+                            store.set_install_progress(share);
+                            // The same in the Activity list and the corner.
+                            crate::activity::tick(&ui);
+                        };
+                        if inline {
+                            if let Some(ui) = weak.upgrade() {
+                                say(ui);
+                            }
+                        } else {
+                            let weak = weak.clone();
+                            let _ = slint::invoke_from_event_loop(move || {
+                                if let Some(ui) = weak.upgrade() {
+                                    say(ui);
+                                }
+                            });
+                        }
+                    }
+                };
                 let (result, lines) =
                     install::journal::keep_telling(tell, || -> crumpet_fetch::Result<install::Outcome> {
                         // FUSE from the system's repositories where it can be had. Where it
@@ -660,7 +697,7 @@ impl App {
                         }
                         let mut last_percent = 0u64;
                         let mut progress = |done: u64, total: Option<u64>| {
-                            if let Some(total) = total.filter(|t| *t > 0) {
+                            if let Some(total) = total.filter(|t| *t > 0 && !by_steps.get()) {
                                 let percent = done * 100 / total;
                                 // One UI update per percent is plenty.
                                 if percent != last_percent {
@@ -816,16 +853,18 @@ impl App {
                             // On the machine the store asks of its system updates: on a TV, a
                             // package file's password is asked for on screen; in the demo and
                             // the tests, the machine is made up.
-                            let done = install::execute_on(
-                                app.host.as_ref(),
-                                &work_option.plan,
-                                &work_option.asset,
-                                http.as_ref(),
-                                &app.dirs_with(folder.clone()),
-                                app.opener.as_ref(),
-                                &app.accepted_keys(),
-                                &mut progress,
-                            );
+                            let done = install::stage::telling(say_step, || {
+                                install::execute_on(
+                                    app.host.as_ref(),
+                                    &work_option.plan,
+                                    &work_option.asset,
+                                    http.as_ref(),
+                                    &app.dirs_with(folder.clone()),
+                                    app.opener.as_ref(),
+                                    &app.accepted_keys(),
+                                    &mut progress,
+                                )
+                            });
                             if from_gog {
                                 crumpet_fetch_accounts::gog_account::take_back();
                             }
