@@ -4309,7 +4309,9 @@ export component TvShell inherits Rectangle {
                     font-size: 12 * u;
                     wrap: word-wrap;
                 }
-                HorizontalLayout {
+                // (On to a second line where the words are long: in one, "Desktop
+                // layout" lay over the facts beside them in Russian or Spanish.)
+                FlexboxLayout {
                     spacing: 12 * u;
                     alignment: start;
                     padding-top: 6 * u;
@@ -4368,7 +4370,7 @@ export component TvShell inherits Rectangle {
                         clicked => { Store.set-interface(1); }
                     }
                 }
-                if root.sys-leads >= 2 : HorizontalLayout {
+                if root.sys-leads >= 2 : FlexboxLayout {
                     spacing: 12 * u;
                     alignment: start;
                     // (Restart comes down here when both update buttons are above:
@@ -4437,7 +4439,7 @@ export component TvShell inherits Rectangle {
                     spacing: 12 * u;
                     accessible-role: text;
                     accessible-label: fact.name + ": " + fact.value;
-                    Text { width: 130 * u; text: fact.name; color: Theme.text-dim; font-size: 12 * u; }
+                    Text { width: 130 * u; text: fact.name; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                     Text { horizontal-stretch: 1; text: fact.value; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                 }
             }
