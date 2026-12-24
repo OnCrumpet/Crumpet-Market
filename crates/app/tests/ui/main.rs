@@ -160,6 +160,12 @@ fn start_on(
         std::fs::write(&dirs.elevate, format!("#!/bin/sh\necho \"$@\" >> '{}'\n", log.display())).unwrap();
         std::fs::set_permissions(&dirs.elevate, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
+    // Crumpet OS has Crumpet Browser in its image, with an entry in the app menu.
+    if preset.starts_with("crumpet-os") {
+        std::fs::create_dir_all(&dirs.menu).unwrap();
+        let entry = "[Desktop Entry]\nType=Application\nName=Crumpet Browser\nExec=crumpet-browser %U\n";
+        std::fs::write(dirs.menu.join("io.github.oncrumpet.browser.desktop"), entry).unwrap();
+    }
     let opened: Arc<Mutex<Vec<PathBuf>>> = Arc::default();
     let record = opened.clone();
     let launched = opened.clone();

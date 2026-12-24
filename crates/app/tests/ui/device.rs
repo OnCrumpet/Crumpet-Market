@@ -1216,3 +1216,39 @@ fn repair_works_where_only_the_update_could_see_that_the_kernel_is_not_whole() {
         assert_eq!(after.len(), ran + 1, "{shell:?}: {after:?}");
     }
 }
+
+/// Crumpet Browser comes with Crumpet OS, where no package manager knows of it: it was
+/// offered for installing, and "Nobody has vetted it" stood first on its page.
+#[test]
+fn crumpet_browser_is_part_of_crumpet_os_and_said_to_be_crumpets_own() {
+    const BROWSER: &str = "github:OnCrumpet/Crumpet-Browser";
+    let known = |s: &Session| -> Vec<(i32, String, String)> {
+        let row = |c: crumpet_market::Check| (c.mark, c.title.to_string(), c.note.to_string());
+        s.store().get_glance_all().iter().map(row).collect()
+    };
+    let has = |known: &[(i32, String, String)], title: &str| known.iter().any(|(_, t, _)| t == title);
+    for (preset, shell) in
+        [("crumpet-os-desk", Shell::Desktop), ("crumpet-os-phone", Shell::Mobile), ("crumpet-os-tv", Shell::Tv)]
+    {
+        let s = start_with(preset, shell, None);
+        s.app.open(&s.ui, BROWSER);
+        let store = s.store();
+        assert!(store.get_can_open() && !store.get_can_uninstall(), "{shell:?}");
+        assert!(s.has("Open Crumpet Browser") || s.has("Open"), "{shell:?}");
+        let said = known(&s);
+        assert!(said.iter().any(|(_, t, n)| t == "Installed" && n == "Part of this system"), "{shell:?}: {said:?}");
+        // Said for what it is: no warning, and no review either.
+        let own = said.iter().find(|(_, title, _)| title == "Made by Crumpet").expect("who made it");
+        assert_eq!((own.0, own.2.as_str()), (1, "Nobody else has reviewed it"), "{shell:?}");
+        assert!(!has(&said, "Not reviewed"));
+        // It is among what is on the device, and starts as its menu entry says.
+        assert!(store.get_also_installed().iter().any(|card| card.id == BROWSER), "{shell:?}");
+        s.app.launch(&s.ui);
+        assert_eq!(s.web_opened.lock().unwrap().last().unwrap().0, PathBuf::from("crumpet-browser"), "{shell:?}");
+    }
+    // Anywhere else it is an app to install, and still nobody else's to vouch for.
+    let s = start_with("linux-tv", Shell::Tv, None);
+    s.app.open(&s.ui, BROWSER);
+    let said = known(&s);
+    assert!(has(&said, "Made by Crumpet") && !has(&said, "Installed"), "{said:?}");
+}

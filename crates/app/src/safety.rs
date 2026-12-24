@@ -317,8 +317,20 @@ impl App {
         }
         let installed = store.get_installed_version().to_string();
         if !installed.is_empty() {
-            let version = if installed == "installed" { tr("On this device") } else { installed };
-            said.push((0, 0, tr("Installed"), version, String::new()));
+            // Part of the system (Crumpet Browser on Crumpet OS): what brings its new
+            // versions is said, since no update of it is offered here.
+            let app = store.get_app();
+            let built_in = AppId::parse(app.id.as_str()).is_some_and(|id| self.catalog().is_built_in(&id));
+            let ours = self.state.lock().unwrap().installed(app.id.as_str()).is_some();
+            let (line, whole) = match installed == "installed" {
+                true if built_in && !ours => {
+                    let whole = tr("{} is part of this system and is updated with it.").replacen("{}", &app.name, 1);
+                    (tr("Part of this system"), whole)
+                }
+                true => (tr("On this device"), String::new()),
+                false => (installed, String::new()),
+            };
+            said.push((0, 0, tr("Installed"), line, whole));
         }
         // The page could not be asked for afresh: what is shown is what was kept.
         if !store.get_details_error().is_empty() {
@@ -490,6 +502,8 @@ impl App {
                 "Anyone can publish a torrent"
             } else if text == tr("Not reviewed") {
                 "Nobody has vetted it"
+            } else if text == tr("Made by Crumpet") {
+                "Nobody else has reviewed it"
             } else if text == tr("Sandboxed") {
                 "Kept apart from your files"
             } else if text == tr("Not sandboxed") {
