@@ -1598,6 +1598,11 @@ fn the_tv_library_has_the_systems_buttons_and_the_apps_on_lines_of_their_own() {
     assert!(s.tv_on("Update all"));
     s.press(Key::UpArrow);
     assert!(s.tv_on("Update system"));
+    // They are drawn on one line, the apps' first: sideways goes through them all.
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("Check again"), "Left of the system's first is the apps' last");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Update system"));
     // While something is being installed nothing more is started, and nothing moves.
     s.store().set_system_state(4);
     assert!(s.has("Update system") && s.has("Update all"), "the buttons stay");

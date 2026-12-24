@@ -4035,8 +4035,16 @@ export component TvShell inherits Rectangle {
                 return accept;
             }
             if (root.zone == 2) {
-                // The library's own buttons, in their two lines.
-                if (event.text == Key.LeftArrow) {
+                // The library's own buttons. The apps' and the system's are two groups
+                // for Up and Down, drawn on one line: sideways goes from the one to
+                // the other, to the button that is seen beside this one.
+                if (event.text == Key.LeftArrow && root.lib-line == 0 && root.lib-act == 0) {
+                    root.lib-line = 1;
+                    root.lib-act = root.lib-leads;
+                } else if (event.text == Key.RightArrow && root.lib-line == 1 && root.lib-act == root.lib-last && root.lib-sys-n > 0) {
+                    root.lib-line = 0;
+                    root.lib-act = 0;
+                } else if (event.text == Key.LeftArrow) {
                     root.lib-act = max(0, root.lib-act - 1);
                 } else if (event.text == Key.RightArrow) {
                     root.lib-act = min(root.lib-last, root.lib-act + 1);
