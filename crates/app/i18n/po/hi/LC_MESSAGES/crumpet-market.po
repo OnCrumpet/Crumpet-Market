@@ -858,7 +858,7 @@ msgstr "खोज इतिहास साफ़ करें"
 
 msgctxt "TvShell"
 msgid "Clear the PIN"
-msgstr "PIN हटाएँ"
+msgstr "डाला गया PIN साफ़ करें"
 
 msgctxt "ActivityBox"
 msgid "Clear what has finished"
@@ -1550,7 +1550,7 @@ msgstr "उम्र के लिए (फ़ैमिली मोड में
 
 msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
-msgstr "उम्र के लिए: बड़े बच्चों के लिए रेटेड चीज़ें भी हटा दी जाती हैं"
+msgstr "किस उम्र के लिए: बड़े बच्चों के लिए रेटेड चीज़ें भी नहीं दिखाई जातीं"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -1670,7 +1670,7 @@ msgstr "गेम कंट्रोलर: इसका डी-पैड या
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
-msgstr "बड़े बच्चों के लिए रेटेड गेम और ऐप भी हटा दिए जाते हैं, आपके देश की रेटिंग (PEGI, ESRB, USK) या ऐप की अपनी रेटिंग के अनुसार। बहुत से ऐप की कोई रेटिंग नहीं होती, और वे दिखाए जाते हैं।"
+msgstr "बड़े बच्चों के लिए रेटेड गेम और ऐप भी नहीं दिखाए जाते, आपके देश की रेटिंग (PEGI, ESRB, USK) या ऐप की अपनी रेटिंग के अनुसार। बहुत से ऐप की कोई रेटिंग नहीं होती, और वे दिखाए जाते हैं।"
 
 msgctxt "LibraryBody"
 msgid "Games you own there and have not installed. Open one to install it."
@@ -4736,19 +4736,19 @@ msgstr "अभी चल रहा है"
 
 msgctxt "ActivityBox"
 msgid "Stop"
-msgstr "रोकें"
+msgstr "बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Stop"
-msgstr "रोकें"
+msgstr "बंद करें"
 
 msgctxt "ActivityBox"
 msgid "Stop downloading {}"
-msgstr "{} का डाउनलोड रोकें"
+msgstr "{} का डाउनलोड बंद करें"
 
 msgctxt "TvShell"
 msgid "Stop downloading {}"
-msgstr "{} का डाउनलोड रोकें"
+msgstr "{} का डाउनलोड बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
@@ -4780,7 +4780,7 @@ msgstr "समीक्षा लिखना बंद करें"
 
 msgctxt "ActivityBox"
 msgid "Stop {}"
-msgstr "{} रोकें"
+msgstr "{} का इंस्टॉल बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Storage"

@@ -822,15 +822,15 @@ msgstr "Cisco, una vez, por su decodificador de vídeo"
 
 msgctxt "ActivityBox"
 msgid "Clear"
-msgstr "Borrar"
+msgstr "Quitar"
 
 msgctxt "GateOverlay"
 msgid "Clear"
-msgstr "Borrar"
+msgstr "Quitar"
 
 msgctxt "TvShell"
 msgid "Clear"
-msgstr "Borrar"
+msgstr "Quitar"
 
 msgctxt "SettingsCards"
 msgid "Clear cached catalog data"
@@ -1738,7 +1738,7 @@ msgstr "Entendido"
 
 msgctxt "SourceChip"
 msgid "Handheld"
-msgstr "Portátil"
+msgstr "Consola portátil"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -1804,11 +1804,11 @@ msgstr "Cómo se encontró: {}"
 
 msgctxt "BorrowedSafety"
 msgid "How its project keeps house"
-msgstr "Cómo cuida su proyecto la casa"
+msgstr "Cómo se mantiene su proyecto"
 
 msgctxt "TvShell"
 msgid "How its project keeps house"
-msgstr "Cómo cuida su proyecto la casa"
+msgstr "Cómo se mantiene su proyecto"
 
 msgctxt "VideoControls"
 msgid "How loud the video is"
@@ -2774,7 +2774,7 @@ msgstr "Ofrece betas y candidatas a versión final en cuanto se publican. Pueden
 
 msgctxt "TvShell"
 msgid "Offer test versions of apps"
-msgstr "Ofrecer versiones de prueba de las apps"
+msgstr "Ofrecer versiones preliminares de las apps"
 
 msgctxt "FamilyRow"
 msgid "Official"

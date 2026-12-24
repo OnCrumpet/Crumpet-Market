@@ -822,15 +822,15 @@ msgstr "Cisco, einmal, für seinen Videodecoder"
 
 msgctxt "ActivityBox"
 msgid "Clear"
-msgstr "Löschen"
+msgstr "Aus Liste entfernen"
 
 msgctxt "GateOverlay"
 msgid "Clear"
-msgstr "Löschen"
+msgstr "Aus Liste entfernen"
 
 msgctxt "TvShell"
 msgid "Clear"
-msgstr "Löschen"
+msgstr "Aus Liste entfernen"
 
 msgctxt "SettingsCards"
 msgid "Clear cached catalog data"
@@ -1158,11 +1158,11 @@ msgstr "Crumpet Market installiert Updates deiner Apps, sobald es sie findet. Up
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."
-msgstr "Crumpet Market wird von keinem der Stores und Projekte, die es zeigt, gemacht, unterstützt oder ist mit ihnen verbunden. Ihre Namen, Logos und Apps gehören ihren Eigentümern."
+msgstr "Crumpet Market wird von keinem der Stores und Projekte, die es zeigt, hergestellt oder unterstützt und ist mit keinem von ihnen verbunden. Ihre Namen, Logos und Apps gehören ihren Eigentümern."
 
 msgctxt "TvShell"
 msgid "Crumpet Market is not made by, endorsed by or affiliated with any of the stores and projects it shows. Their names, logos and apps belong to their owners."
-msgstr "Crumpet Market wird von keinem der Stores und Projekte, die es zeigt, gemacht, unterstützt oder ist mit ihnen verbunden. Ihre Namen, Logos und Apps gehören ihren Eigentümern."
+msgstr "Crumpet Market wird von keinem der Stores und Projekte, die es zeigt, hergestellt oder unterstützt und ist mit keinem von ihnen verbunden. Ihre Namen, Logos und Apps gehören ihren Eigentümern."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
@@ -1718,7 +1718,7 @@ msgstr "GitHub-Token"
 
 msgctxt "SettingsCards"
 msgid "Go back"
-msgstr "Zurück"
+msgstr "Zurückkehren"
 
 msgctxt "SettingsCards"
 msgid "Go back to the previous system"
@@ -2216,11 +2216,11 @@ msgstr "Hinterlasse sie bei:"
 
 msgctxt "ReviewForm"
 msgid "Leave the review at {}"
-msgstr "Rezension für {} schreiben"
+msgstr "Rezension bei {} hinterlassen"
 
 msgctxt "TvShell"
 msgid "Leave the review at {}"
-msgstr "Rezension für {} schreiben"
+msgstr "Rezension bei {} hinterlassen"
 
 msgctxt "TvShell"
 msgid "Left and Right for more apps. OK or Back to close."
@@ -2774,7 +2774,7 @@ msgstr "Betas und Release Candidates anbieten, sobald sie erscheinen. Sie könne
 
 msgctxt "TvShell"
 msgid "Offer test versions of apps"
-msgstr "Testversionen von Apps anbieten"
+msgstr "Vorabversionen von Apps anbieten"
 
 msgctxt "FamilyRow"
 msgid "Official"
@@ -3170,7 +3170,7 @@ msgstr "Handy"
 
 msgctxt "SourceChip"
 msgid "Phone app"
-msgstr "Telefon-App"
+msgstr "Handy-App"
 
 msgctxt "TvShell"
 msgid "Pick letters, then choose search"

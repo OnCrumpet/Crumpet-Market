@@ -822,15 +822,15 @@ msgstr "Cisco に一度だけ、動画デコーダーのため"
 
 msgctxt "ActivityBox"
 msgid "Clear"
-msgstr "消去"
+msgstr "一覧から外す"
 
 msgctxt "GateOverlay"
 msgid "Clear"
-msgstr "消去"
+msgstr "一覧から外す"
 
 msgctxt "TvShell"
 msgid "Clear"
-msgstr "消去"
+msgstr "一覧から外す"
 
 msgctxt "SettingsCards"
 msgid "Clear cached catalog data"
@@ -842,7 +842,7 @@ msgstr "カタログのキャッシュを消去"
 
 msgctxt "ActivityBox"
 msgid "Clear finished"
-msgstr "完了したものを消す"
+msgstr "完了したものを一覧から外す"
 
 msgctxt "SearchField"
 msgid "Clear search"
@@ -3092,7 +3092,7 @@ msgstr "キーを貼り付け"
 
 msgctxt "SettingsWords"
 msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
-msgstr "検索欄にマグネットリンクやトレントファイルのアドレスを貼り付けると、そのトレントに専用のページができます。Crumpet Market は独自のトレントサイトを持ちません。検索で見つかるのは、作者が自分のソフトウェア用に公開しているトレント、Internet Archive のもの（下記、オフにするまで）、ここで追加したものだけです。ファミリーモードでは作者自身のものだけになります。"
+msgstr "検索欄にマグネットリンクやトレントファイルのアドレスを貼り付けると、そのトレントに専用のページができます。Crumpet Market にはトレントサイトがあらかじめ登録されていません。検索で見つかるのは、開発元が自分のソフトウェア用に公開しているトレント、Internet Archive のもの（下記、オフにするまで）、ここで追加したものだけです。ファミリーモードでは開発元自身のものだけになります。"
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"
@@ -6189,11 +6189,11 @@ msgstr "{} のセキュリティの詳細"
 
 msgctxt "ReviewForm"
 msgid "{} stars"
-msgstr "スター {} 件"
+msgstr "星 {} つ"
 
 msgctxt "TvShell"
 msgid "{} stars"
-msgstr "スター {} 件"
+msgstr "星 {} つ"
 
 msgctxt "ReviewPanel"
 msgid "{} stars out of 5"

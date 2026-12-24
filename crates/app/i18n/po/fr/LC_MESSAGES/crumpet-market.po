@@ -822,15 +822,15 @@ msgstr "Cisco, une fois, pour son décodeur vidéo"
 
 msgctxt "ActivityBox"
 msgid "Clear"
-msgstr "Effacer"
+msgstr "Retirer de la liste"
 
 msgctxt "GateOverlay"
 msgid "Clear"
-msgstr "Effacer"
+msgstr "Retirer de la liste"
 
 msgctxt "TvShell"
 msgid "Clear"
-msgstr "Effacer"
+msgstr "Retirer de la liste"
 
 msgctxt "SettingsCards"
 msgid "Clear cached catalog data"
@@ -1738,7 +1738,7 @@ msgstr "Compris"
 
 msgctxt "SourceChip"
 msgid "Handheld"
-msgstr "Portable"
+msgstr "Console portable"
 
 msgctxt "SourceRow"
 msgid "Hide"

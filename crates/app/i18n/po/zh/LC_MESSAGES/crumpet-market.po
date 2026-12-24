@@ -986,7 +986,7 @@ msgstr "确认退出 GitHub"
 
 msgctxt "SettingsCards"
 msgid "Confirm signing out of Steam"
-msgstr "确认退出 Steam"
+msgstr "确认退出 Steam 账户"
 
 msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
@@ -1118,7 +1118,7 @@ msgstr "Crumpet Market 暂时无法写入该文件夹。文件夹恢复后，你
 
 msgctxt "OptionCard"
 msgid "Crumpet Market checks the download is the genuine file before installing it"
-msgstr "Crumpet Market 会在安装前检查下载的是否为正版文件"
+msgstr "Crumpet Market 会在安装前检查下载的文件是否为未经改动的原始文件"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Nothing in a torrent is opened or run by Crumpet Market."
@@ -1979,7 +1979,7 @@ msgstr "Crumpet Market 下载的安装程序和其他文件保存在这里。单
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
-msgstr "正在从 {} 安装"
+msgstr "从 {} 安装"
 
 msgctxt "TvShell"
 msgid "Installing updates"
@@ -2932,15 +2932,15 @@ msgstr "打开包含更新程序全部输出的文件"
 
 msgctxt "SystemBody"
 msgid "Open the folder of update logs"
-msgstr "打开更新日志文件夹"
+msgstr "打开更新过程日志文件夹"
 
 msgctxt "SystemLogPanel"
 msgid "Open the folder of update logs"
-msgstr "打开更新日志文件夹"
+msgstr "打开更新过程日志文件夹"
 
 msgctxt "TvShell"
 msgid "Open the folder of update logs"
-msgstr "打开更新日志文件夹"
+msgstr "打开更新过程日志文件夹"
 
 msgctxt "SystemBody"
 msgid "Open the full log"
@@ -3840,7 +3840,7 @@ msgstr "GOG 云存档"
 
 msgctxt "SettingsWords"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Market a key to your account, which Crumpet Market uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
-msgstr "用手机上的 Steam 应用扫描代码，无需输入。Steam 会给 Crumpet Market 一个你账户的密钥，Crumpet Market 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
+msgstr "用手机上的 Steam 应用扫描二维码，无需输入。Steam 会给 Crumpet Market 一个你账户的密钥，Crumpet Market 只用它读取一次你拥有的游戏和游玩时长，然后丢弃。要更新时长，请重新登录。"
 
 msgctxt "TvShell"
 msgid "Scan the code with the Steam app on your phone"
@@ -4264,7 +4264,7 @@ msgstr "显示来自 {} 的应用"
 
 msgctxt "TvShell"
 msgid "Show code"
-msgstr "显示代码"
+msgstr "显示二维码"
 
 msgctxt "AchievementsPanel"
 msgid "Show fewer"
@@ -4364,19 +4364,19 @@ msgstr "显示安全详情"
 
 msgctxt "ActivityBox"
 msgid "Show the update log"
-msgstr "显示更新日志"
+msgstr "显示更新过程日志"
 
 msgctxt "SystemBody"
 msgid "Show the update log"
-msgstr "显示更新日志"
+msgstr "显示更新过程日志"
 
 msgctxt "SystemCard"
 msgid "Show the update log"
-msgstr "显示更新日志"
+msgstr "显示更新过程日志"
 
 msgctxt "TvShell"
 msgid "Show the update log"
-msgstr "显示更新日志"
+msgstr "显示更新过程日志"
 
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
@@ -4537,7 +4537,7 @@ msgstr "退出 GitHub"
 
 msgctxt "SettingsCards"
 msgid "Sign out of Steam"
-msgstr "退出 Steam"
+msgstr "退出 Steam 账户"
 
 msgctxt "GitHubLeave"
 msgid "Sign-in code {}"
@@ -5341,11 +5341,11 @@ msgstr "更新固件"
 
 msgctxt "SystemLogPanel"
 msgid "Update log"
-msgstr "更新日志"
+msgstr "更新过程日志"
 
 msgctxt "TvShell"
 msgid "Update log"
-msgstr "更新日志"
+msgstr "更新过程日志"
 
 msgctxt "SystemBody"
 msgid "Update system"
@@ -5681,11 +5681,11 @@ msgstr "你已输入的内容"
 
 msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this TV must be on the same home network."
-msgstr "手机发送的内容用仅存在于此二维码中的密钥加密：请在你会输入密码的场合扫描它。手机和这台电视必须在同一个家庭网络中。"
+msgstr "手机发送的内容用仅存在于此二维码中的密钥加密：请只在你能放心输入密码的地方扫描它。手机和这台电视必须在同一个家庭网络中。"
 
 msgctxt "TvShell"
 msgid "What your phone sends is sealed with a key that is only in this code: scan it where you would type a password. Your phone and this handheld must be on the same home network."
-msgstr "手机发送的内容用仅存在于此二维码中的密钥加密：请在你会输入密码的场合扫描它。手机和这台掌机必须在同一个家庭网络中。"
+msgstr "手机发送的内容用仅存在于此二维码中的密钥加密：请只在你能放心输入密码的地方扫描它。手机和这台掌机必须在同一个家庭网络中。"
 
 msgctxt "WhatsNew"
 msgid "What's new"

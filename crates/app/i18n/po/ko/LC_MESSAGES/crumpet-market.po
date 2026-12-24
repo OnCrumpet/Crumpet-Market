@@ -1118,7 +1118,7 @@ msgstr "Crumpet Market가 지금 그 폴더에 쓸 수 없습니다. 폴더가 �
 
 msgctxt "OptionCard"
 msgid "Crumpet Market checks the download is the genuine file before installing it"
-msgstr "Crumpet Market가 설치하기 전에 다운로드한 파일이 정품인지 확인합니다"
+msgstr "Crumpet Market이 설치하기 전에 다운로드한 파일이 진본인지 확인합니다"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Nothing in a torrent is opened or run by Crumpet Market."

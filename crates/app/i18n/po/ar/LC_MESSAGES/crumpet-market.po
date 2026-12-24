@@ -66,11 +66,11 @@ msgstr "خطر"
 
 msgctxt "RecipePanel"
 msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "وصف التشغيل هو ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصف الذي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنه يعمل يُستخدم دون سؤال؛ وأي وصف آخر لك أن تختاره."
+msgstr "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها."
 
 msgctxt "TvShell"
 msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "وصف التشغيل هو ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصف الذي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنه يعمل يُستخدم دون سؤال؛ وأي وصف آخر لك أن تختاره."
+msgstr "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها."
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -238,15 +238,15 @@ msgstr "إضافة ألعاب قائمة الرغبات إلى المفضلة"
 
 msgctxt "DetailsBody"
 msgid "Add-on for"
-msgstr "إضافة للعبة"
+msgstr "إضافة لـ"
 
 msgctxt "TvShell"
 msgid "Add-on for"
-msgstr "إضافة للعبة"
+msgstr "إضافة لـ"
 
 msgctxt "TvShell"
 msgid "Add-on for {}"
-msgstr "إضافة للعبة {}"
+msgstr "إضافة لـ {}"
 
 msgctxt "AddOnsPanel"
 msgid "Add-ons"
@@ -822,15 +822,15 @@ msgstr "Cisco، مرة واحدة، لجلب مفكّك الفيديو الخا�
 
 msgctxt "ActivityBox"
 msgid "Clear"
-msgstr "مسح"
+msgstr "إزالة من القائمة"
 
 msgctxt "GateOverlay"
 msgid "Clear"
-msgstr "مسح"
+msgstr "إزالة من القائمة"
 
 msgctxt "TvShell"
 msgid "Clear"
-msgstr "مسح"
+msgstr "إزالة من القائمة"
 
 msgctxt "SettingsCards"
 msgid "Clear cached catalog data"
@@ -1290,11 +1290,11 @@ msgstr "تفاصيل {}"
 
 msgctxt "TvShell"
 msgid "Did {} work with the recipe \"{}\"?"
-msgstr "هل عمل {} بالوصف «{}»؟"
+msgstr "هل عمل {} بالوصفة «{}»؟"
 
 msgctxt "VotePanel"
 msgid "Did {} work with the recipe \"{}\"?"
-msgstr "هل عمل {} بالوصف «{}»؟"
+msgstr "هل عمل {} بالوصفة «{}»؟"
 
 msgctxt "GateOverlay"
 msgid "Digit 0"
@@ -1738,7 +1738,7 @@ msgstr "فهمت"
 
 msgctxt "SourceChip"
 msgid "Handheld"
-msgstr "محمول"
+msgstr "جهاز ألعاب محمول"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -2782,7 +2782,7 @@ msgstr "عرض النسخ التجريبية والمرشحة للإصدار ف�
 
 msgctxt "TvShell"
 msgid "Offer test versions of apps"
-msgstr "عرض النسخ التجريبية من التطبيقات"
+msgstr "عرض الإصدارات التجريبية (غير النهائية) من التطبيقات"
 
 msgctxt "FamilyRow"
 msgid "Official"
@@ -3046,7 +3046,7 @@ msgstr "طرق أخرى لاستخدام {}"
 
 msgctxt "SettingsWords"
 msgid "Others can download a torrent from this device while it arrives and once it is here. Off, nothing of it is sent to anyone; some clients send less to one that shares nothing back, so it may download more slowly. Each torrent's page can say otherwise for that one."
-msgstr "يمكن لغيرك تنزيل التورنت من هذا الجهاز أثناء وصوله وبعده. عند الإيقاف، لا يُرسل أي جزء منه لأحد؛ بعض العملاء يرسلون أقل لمن لا يشارك شيئًا بالمقابل، لذا قد يكون التنزيل أبطأ. يمكن لصفحة كل تورنت أن تقول غير ذلك له."
+msgstr "يمكن لغيرك تنزيل التورنت من هذا الجهاز أثناء وصوله وبعده. عند الإيقاف، لا يُرسل أي جزء منه لأحد؛ بعض برامج التورنت ترسل أقل لمن لا يشارك شيئًا بالمقابل، لذا قد يكون التنزيل أبطأ. يمكن لصفحة كل تورنت أن تحدد غير ذلك له."
 
 msgctxt "TvShell"
 msgid "Others can download it from this device"
@@ -5540,11 +5540,11 @@ msgstr "في انتظار تطبيق Steam…"
 
 msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "في انتظار إدخالك للرمز. تتحدث هذه الصفحة تلقائيًا."
+msgstr "في انتظار إدخالك للرمز. تُحدَّث هذه الصفحة تلقائيًا."
 
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
-msgstr "في انتظار إدخالك للرمز. تتحدث هذه الصفحة تلقائيًا."
+msgstr "في انتظار إدخالك للرمز. تُحدَّث هذه الصفحة تلقائيًا."
 
 msgctxt "TvShell"
 msgid "Waiting for your phone…"

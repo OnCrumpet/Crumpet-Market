@@ -1270,7 +1270,7 @@ msgstr "ПК"
 
 msgctxt "SettingsCards"
 msgid "Desktop"
-msgstr "Компьютер"
+msgstr "Рабочий стол"
 
 msgctxt "SourceChip"
 msgid "Desktop app"
@@ -1446,11 +1446,11 @@ msgstr "Всё работает и без входа, но тогда GitHub р�
 
 msgctxt "SettingsSections"
 msgid "Family"
-msgstr "Семья"
+msgstr "Семейство"
 
 msgctxt "TvShell"
 msgid "Family"
-msgstr "Семья"
+msgstr "Семейство"
 
 msgctxt "SettingsCards"
 msgid "Family and adult content"

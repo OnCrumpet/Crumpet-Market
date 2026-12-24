@@ -1270,7 +1270,7 @@ msgstr "Desktop"
 
 msgctxt "SettingsCards"
 msgid "Desktop"
-msgstr "Computador"
+msgstr "Desktop"
 
 msgctxt "SourceChip"
 msgid "Desktop app"
@@ -2774,7 +2774,7 @@ msgstr "Oferecer betas e candidatos a lançamento assim que são publicados. Ele
 
 msgctxt "TvShell"
 msgid "Offer test versions of apps"
-msgstr "Oferecer versões de teste dos apps"
+msgstr "Oferecer versões de pré-lançamento dos apps"
 
 msgctxt "FamilyRow"
 msgid "Official"
@@ -5788,7 +5788,7 @@ msgstr "Listas de desejos"
 
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
-msgstr "Com a sua própria chave do IsThereAnyDeal, em Definições › Contas, aqui aparecem também o preço de cada loja autorizada e o mais baixo que já teve."
+msgstr "Com a sua própria chave do IsThereAnyDeal, em Configurações › Contas, aqui aparecem também o preço de cada loja autorizada e o mais baixo que já teve."
 
 msgctxt "Busy"
 msgid "Working"
@@ -5868,7 +5868,7 @@ msgstr "Sua senha pode ser pedida. Mantenha o console ligado até isto terminar.
 
 msgctxt "TvShell"
 msgid "You saw"
-msgstr "Visto por si"
+msgstr "Você viu"
 
 msgctxt "SettingsCards"
 msgid "Your Windows apps"

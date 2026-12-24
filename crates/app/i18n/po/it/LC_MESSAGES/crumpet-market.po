@@ -822,15 +822,15 @@ msgstr "Cisco, una volta, per il suo decodificatore video"
 
 msgctxt "ActivityBox"
 msgid "Clear"
-msgstr "Cancella"
+msgstr "Togli"
 
 msgctxt "GateOverlay"
 msgid "Clear"
-msgstr "Cancella"
+msgstr "Togli"
 
 msgctxt "TvShell"
 msgid "Clear"
-msgstr "Cancella"
+msgstr "Togli"
 
 msgctxt "SettingsCards"
 msgid "Clear cached catalog data"
@@ -1658,7 +1658,7 @@ msgstr "GOG"
 
 msgctxt "SettingsWords"
 msgid "GOG games keep achievements, statistics and leaderboards through GOG Galaxy, which Crumpet Market does not use. While a GOG game you started from Crumpet Market runs, Crumpet Market runs Comet in its place, an open program made for this, so that what you earn reaches your GOG account. Comet is fetched from its makers the first time. It is given your GOG sign-in while it runs, and keeps none of it. A few games do not find it yet."
-msgstr "I giochi GOG salvano obiettivi, statistiche e classifiche tramite GOG Galaxy, che Crumpet Market non usa. Mentre è in esecuzione un gioco GOG avviato da Crumpet Market, Crumpet Market esegue Comet al suo posto, un programma aperto fatto per questo, così ciò che ottieni arriva al tuo account GOG. Comet viene scaricato dai suoi autori la prima volta. Riceve il tuo accesso a GOG mentre è in esecuzione e non ne conserva nulla. Alcuni giochi non lo trovano ancora."
+msgstr "I giochi GOG salvano obiettivi, statistiche e classifiche tramite GOG Galaxy, che Crumpet Market non usa. Mentre è in esecuzione un gioco GOG avviato da Crumpet Market, Crumpet Market esegue Comet, un programma open source fatto per questo, al posto di Galaxy, così ciò che ottieni arriva al tuo account GOG. Comet viene scaricato dal sito dei suoi autori la prima volta. Riceve il tuo accesso a GOG mentre è in esecuzione e non ne conserva nulla. Alcuni giochi non lo trovano ancora."
 
 msgctxt "SettingsCards"
 msgid "Game controller"
@@ -1738,7 +1738,7 @@ msgstr "Ho capito"
 
 msgctxt "SourceChip"
 msgid "Handheld"
-msgstr "Portatile"
+msgstr "Console portatile"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -2674,7 +2674,7 @@ msgstr "Non è stato ancora annotato nulla."
 
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Market's takes any room yet."
-msgstr "Niente di Crumpet Market occupa ancora spazio."
+msgstr "Per ora nulla di Crumpet Market occupa spazio."
 
 msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
@@ -2774,7 +2774,7 @@ msgstr "Proponi beta e release candidate appena vengono pubblicate. Potrebbero e
 
 msgctxt "TvShell"
 msgid "Offer test versions of apps"
-msgstr "Proponi versioni di prova delle app"
+msgstr "Proponi versioni preliminari delle app"
 
 msgctxt "FamilyRow"
 msgid "Official"
