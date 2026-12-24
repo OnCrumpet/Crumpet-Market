@@ -37,8 +37,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if !options.inline {
         crumpet_fetch::http::keep_resume_notes_in(&dirs.cache.join("resume")); // (not shown)
     }
-    // Parcels left from a run that ended mid-install are of no use to this one.
-    crumpet_fetch_install::install::sweep_parcels(&dirs);
+    // Parcels left from a run that ended mid-install are of no use to this one. (Only at
+    // the first window of a run: an install may be under way at a later one.)
+    if options.carried.first() {
+        crumpet_fetch_install::install::sweep_parcels(&dirs);
+    }
     // The made-up catalog and a preview of another device never look at what is
     // really on this computer: not at its Flatpaks either, which would otherwise
     // turn up in a made-up library, even a phone's. (A test brings folders of its own.)
@@ -246,6 +249,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         cancel_install: Mutex::new(Arc::new(AtomicBool::new(false))),
         install_changes_system: AtomicBool::new(false),
         pausing: AtomicBool::new(false),
+        carried: options.carried.clone(),
+        unheard: Mutex::default(),
+        queued_at: Mutex::default(),
         pause_next: AtomicBool::new(false),
         paused: Mutex::new(Vec::new()),
         cancel_hidden: Mutex::new(Arc::new(AtomicBool::new(false))),
@@ -461,6 +467,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.say_family_was_unread(&ui);
     }
     app.restore_known_sources();
+    app.take_over(&ui);
     app.scan_installed(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
     *app.gog.write().unwrap() = app.state().shared.gog;
@@ -469,7 +476,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // What was played while GOG could not be told, or as the store was last closed.
     app.tell_gog_playtime();
     app.read_steam_playtime();
-    app.settle_owed_revoke(&ui);
+    app.settle_signed_out(&ui);
     app.apply_menu_entry(&ui);
     app.show_system(&ui, 0, "");
     // (Not under test: a test has no window that is drawn.)
@@ -619,7 +626,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
     });
     on!(on_select_version, |app, ui, index| { app.select_version(ui, index) });
-    on!(on_install, |app, ui, index| { app.install(ui, index) });
+    on!(on_install, |app, ui, index| {
+        // Pressed twice, it is not taken out of the queue the first press put it in.
+        let just_queued = app.queued_at.lock().unwrap().is_some_and(|at| at.elapsed() < crate::SAME_PRESS);
+        if !(ui.global::<Store>().get_queued() && just_queued) {
+            app.install(ui, index);
+        }
+    });
     // Whether a version is an update, as the store's own check decides it.
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
     // Larger pictures are decoded off this thread, where there is another to do it on.
@@ -656,7 +669,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_cancel_install, |app, ui| {
         let _ = ui;
         let started = *app.install_started.lock().unwrap();
-        if !started.is_some_and(|at| at.elapsed() < std::time::Duration::from_secs(1)) {
+        if !started.is_some_and(|at| at.elapsed() < crate::SAME_PRESS) {
             // The Cancel pressed is the one of what this page is fetching.
             let hidden = ui.global::<Store>().get_install_index() >= crate::cards::HIDDEN_BASE;
             // The system's package manager at work: stopped half way it can leave
@@ -681,7 +694,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // Pause the install under way: stopped as a cancel is, what has come kept.
     on!(on_pause_install, |app, ui| {
         let _ = ui;
-        if app.installing.lock().unwrap().is_some() {
+        // (Not by a second press of Install, whose place on the page Pause takes.)
+        let just_begun = app.install_started.lock().unwrap().is_some_and(|at| at.elapsed() < crate::SAME_PRESS);
+        if !just_begun && app.installing.lock().unwrap().is_some() {
             app.pausing.store(true, Ordering::SeqCst);
             app.cancel_install.lock().unwrap().store(true, Ordering::SeqCst);
         }
@@ -736,11 +751,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_remove_torrent_plugin, |app, ui, name| { app.remove_torrent_plugin(ui, &name) });
     on!(on_connect_steam, |app, ui| {
-        app.close_details(ui);
-        let store = ui.global::<Store>();
-        store.set_settings_section(4);
-        store.set_tv_settings_at(4);
-        store.set_page(3);
+        app.show_settings(ui, 4, 9);
     });
     #[cfg(not(target_os = "android"))]
     {
@@ -811,7 +822,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.toast(ui, &format!("Couldn't open the downloads folder: {e}"), true);
         }
     });
-    on!(on_github_signin, |app, ui| { app.github_signin(ui) });
+    on!(on_github_signin, |app, ui| { app.github_signin_shown(ui) });
     on!(on_preview, |app, ui, card, row, place| { app.preview(ui, &card, &row, place) });
     on!(on_find_keyring, |app, ui| { app.find_keyring(ui) });
     on!(on_github_cancel, |app, ui| { app.github_cancel(ui) });

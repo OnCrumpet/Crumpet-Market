@@ -50,7 +50,9 @@ GitHub sign-in, the torrent client's password and the Prowlarr or Jackett key in
 `library.json`, GOG's key and the Steam key in `secrets.json`. Settings › Accounts
 then says so and shows the keyrings your system can install. (On Android they are
 always in those files, inside the app's own storage, which Android keeps from other
-apps.) Signing out removes a sign-in from the keyring. Removing Crumpet
+apps. Android's own backup, to your Google account or to a new phone, is told to leave all
+of Crumpet Market's files out: on a new phone the library starts empty.) Signing out removes
+a sign-in from the keyring. Removing Crumpet
 Market without signing out does not: what is left is listed under "Crumpet" in your
 keyring's own app (as "GitHub sign-in", "GOG sign-in" and so on), where it can be
 removed.

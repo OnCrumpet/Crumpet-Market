@@ -1349,10 +1349,41 @@ export component TvShell inherits Rectangle {
         } else if (root.lib-apps && root.lib-act == root.lib-leads - 1) {
             if (root.lib-can-update) { Store.update-all(); }
         } else if (!Store.checking-updates && Store.updating-id == "") {
+            root.lib-asked = true;
             Store.check-updates();
         }
     }
+    // The check for updates was pressed, and the remote has not moved since: when what it
+    // finds puts "Update all" in front of it, the highlight stays on the check. Else a
+    // second press, by whoever thought the first did nothing, started every update.
+    property <bool> lib-asked: false;
+    changed lib-leads => {
+        if (root.lib-asked && root.lib-line == 1) {
+            root.lib-act = root.lib-leads;
+        }
+    }
     property <int> sys-act: 0;
+    // "Check again" was pressed there and the remote has not moved since (as `lib-asked`).
+    property <bool> sys-asked: false;
+    // However that page was come to, it opens on its first button. (Come to from the
+    // Library, with a setting looked at before, nothing was lit, and OK pressed the
+    // first button all the same.)
+    changed on-system => {
+        if (root.on-system) {
+            root.sys-row = 0;
+            root.sys-act = 0;
+            root.sys-asked = false;
+        }
+    }
+    // What the remote is on came to be there by itself (a row went and the next slid into
+    // its place, or another page was opened): for a moment OK does nothing, so that the
+    // second of two quick presses is not taken by something the person never chose.
+    property <bool> just-moved: false;
+    Timer {
+        interval: 800ms;
+        running: root.just-moved;
+        triggered => { root.just-moved = false; }
+    }
     // On the device page: 0 is the row of buttons, 1 to 3 the settings below them.
     property <int> sys-row: 0;
     // Where the highlight lands in the row just moved to. Each row starts from its
@@ -1578,7 +1609,12 @@ export component TvShell inherits Rectangle {
     // Whether games on a Steam or GOG wishlist come into the favourites: while signed
     // in to either.
     property <int> c-wish: Store.steam-signed-in || Store.gog-signed-in ? 1 : 0;
-    property <int> r-wish: root.r-gog + root.gog-rows;
+    // A session in the store's own window with nobody signed in here (a review was posted
+    // through it): a row each to sign out of it.
+    property <int> c-left-steam: Store.steam-session-left ? 1 : 0;
+    property <int> c-left-gog: Store.gog-session-left ? 1 : 0;
+    property <int> r-sess: root.r-gog + root.gog-rows;
+    property <int> r-wish: root.r-sess + root.c-left-steam + root.c-left-gog;
     // Whether GOG games started here get Comet: while signed in to GOG, where Comet is
     // made for the system.
     property <int> c-gal: Store.gog-signed-in && Store.gog-galaxy-possible ? 1 : 0;
@@ -1672,7 +1708,9 @@ export component TvShell inherits Rectangle {
         root.kept-words = "";
         // Sent there for one thing (Steam's account, what takes up room): on its row.
         if (root.on-settings && Store.tv-settings-at >= 0) {
-            root.sys-row = Store.tv-settings-at == 4 && root.steam-rows > 0 ? root.r-steam : root.set-starts[Store.tv-settings-at];
+            root.just-moved = true;
+            root.armed = -1;
+            root.sys-row = Store.tv-settings-at == 9 ? (root.steam-rows > 0 ? root.r-steam : root.r-github) : root.set-starts[Store.tv-settings-at];
             root.zone = 0;
         }
         Store.tv-settings-at = -1;
@@ -1821,8 +1859,10 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row == root.r-cache) {
             Store.clear-cache();
         } else if (root.sys-row == root.r-recent && root.c-recent > 0) {
+            root.just-moved = true;
             Store.clear-recent();
         } else if (root.sys-row == root.r-packs && root.c-packs > 0) {
+            root.just-moved = true;
             Store.remove-language-packs();
         } else if (root.sys-row == root.r-menu && root.c-menu > 0) {
             Store.set-in-menu(!Store.in-menu);
@@ -1845,6 +1885,7 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row == root.r-find && root.c-find > 0) {
             Store.find-apps();
         } else if (root.sys-row == root.r-act && root.c-act > 0) {
+            root.just-moved = true;
             Store.clear-activity();
         } else if (root.sys-row == root.r-measure) {
             Store.measure-storage();
@@ -1940,6 +1981,16 @@ export component TvShell inherits Rectangle {
             }
         } else if (root.sys-row == root.r-gog + 1 && root.gog-rows > 1) {
             Store.gog-signin-phone();
+        } else if (root.sys-row == root.r-sess && root.c-left-steam > 0) {
+            if (root.confirmed(root.r-sess)) {
+                root.just-moved = true;
+                Store.steam-signout();
+            }
+        } else if (root.sys-row == root.r-sess + root.c-left-steam && root.c-left-gog > 0) {
+            if (root.confirmed(root.r-sess + root.c-left-steam)) {
+                root.just-moved = true;
+                Store.gog-signout();
+            }
         } else if (root.sys-row == root.r-keys && root.c-keys > 0) {
             Store.find-keyring();
         } else if (root.sys-row >= root.r-dls && root.sys-row <= root.set-last) {
@@ -1995,7 +2046,11 @@ export component TvShell inherits Rectangle {
     // The last update's log, just before the way out: while it runs, and after.
     property <bool> sys-log: Store.system-supported && Store.system-log != "";
     property <int> sys-last: (!Store.system-supported || sys-working ? 0 : root.sys-leads + 1) + (root.sys-log ? 1 : 0);
-    changed sys-last => { root.sys-act = min(root.sys-act, root.sys-last); }
+    changed sys-last => { root.keep-sys-act(); }
+    changed sys-leads => { root.keep-sys-act(); }
+    function keep-sys-act() {
+        root.sys-act = min(root.sys-asked && !root.sys-working ? root.sys-leads : root.sys-act, root.sys-last);
+    }
     property <bool> busy: Store.install-state == 1;
     property <bool> is-update: Store.installed-version != "" && Store.installed-version != "installed" && Store.app.version != "" && Store.newer(Store.app.id, Store.app.version, Store.installed-version);
     // An update is waiting with the tool that installed it, not with the store.
@@ -2472,6 +2527,7 @@ export component TvShell inherits Rectangle {
         } else if (root.m == root.o-cloud + 2 && root.c-cloud > 2) {
             Store.cloud-saves-sync(2);
         } else if (root.m == root.o-skip && root.c-skip > 0) {
+            root.just-moved = true;
             Store.skip-update(Store.app.id);
         } else if (root.m == root.o-steam && root.c-steam > 0) {
             Store.connect-steam();
@@ -2742,6 +2798,11 @@ export component TvShell inherits Rectangle {
         if (root.w-row == 3 && !Store.review-from-here) {
             root.w-row += d;
         }
+        // (Never past the first row there is: the stars are not shown where they are
+        // chosen on the store's own page, and OK there set them unseen.)
+        if (root.w-copies) {
+            root.w-row = max(Store.review-titled ? 1 : 2, root.w-row);
+        }
     }
     // (What was written before stays: a draft is not thrown away by looking at it.)
     function w-open() {
@@ -2779,6 +2840,7 @@ export component TvShell inherits Rectangle {
             root.writing = false;
             Store.review-title = "";
             Store.review-text = "";
+            root.w-stars = 0;
         } else if (Store.review-state == 1) {
             // Being sent: nothing to press.
         } else if (root.w-row == 0) {
@@ -3005,7 +3067,7 @@ export component TvShell inherits Rectangle {
             root.sec-up();
         }
     }
-    function seg-press(held: bool) {
+    function seg-press() {
         if (root.lone-torrent || (root.seg < Store.source-tabs.length && Store.source-tabs[root.seg].torrents > 0)) {
             // All the app's torrents: OK lists them, to choose one.
             root.src-torrents = true;
@@ -3248,10 +3310,17 @@ export component TvShell inherits Rectangle {
             reject
         }
         key-pressed(event) => {
-            // OK held down is one press, however many the keyboard or a remote that
+            // OK and Back held down are one press, however many the keyboard or a remote that
             // acts as one sends: a long press opened a page and pressed its button as
             // well, or removed an app without its second question. (Not on the
-            // on-screen keyboard's delete: held, it goes on taking letters off.)
+            // on-screen keyboard's delete: held, it goes on taking letters off. Backspace
+            // does too while something is being typed.)
+            if (event.repeat && (event.text == Key.Escape || event.text == Key.Back || (event.text == Key.Backspace && !root.osk && !Store.password-ask))) {
+                return accept;
+            }
+            if (root.just-moved && (event.text == Key.Return || event.text == " ") && !search.has-focus && !root.osk && !Store.password-ask && Store.gate == 0) {
+                return accept;
+            }
             if (event.repeat && !search.has-focus && (event.text == Key.Return || event.text == " ")
                 && !((root.osk || Store.password-ask) && event.text == Key.Return && Store.osk-at >= 0 && Store.osk-at < Store.osk-keys.length && Store.osk-keys[Store.osk-at].erase)) {
                 return accept;
@@ -3625,11 +3694,15 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.UpArrow) {
                     root.enter-bar();
                 } else if (event.text == Key.RightArrow) {
+                    root.sys-asked = false;
                     root.sys-act = min(root.sys-last, root.sys-act + 1);
                 } else if (event.text == Key.LeftArrow) {
+                    root.sys-asked = false;
                     root.sys-act = max(0, root.sys-act - 1);
                 } else if (event.text == Key.Return || event.text == " ") {
-                    if (root.sys-act == root.sys-last) {
+                    if (root.sys-asked && root.sys-working) {
+                        // Being looked at: the button pressed is gone until that is done.
+                    } else if (root.sys-act == root.sys-last) {
                         Store.set-interface(1);
                     } else if (root.sys-log && root.sys-act == root.sys-last - 1) {
                         root.log-scroll = 0;
@@ -3645,6 +3718,7 @@ export component TvShell inherits Rectangle {
                             Store.system-restart-now();
                         }
                     } else {
+                        root.sys-asked = true;
                         Store.system-check();
                     }
                 }
@@ -3687,6 +3761,9 @@ export component TvShell inherits Rectangle {
                         Store.picker-open = false;
                     } else if (root.cred-open) {
                         root.cred-open = false;
+                    } else if (root.story-open) {
+                        // (Before the list it may have been opened from, which is under it.)
+                        root.story-open = false;
                     } else if (root.all-open) {
                         root.all-open = false;
                     } else if (root.src-open) {
@@ -4114,8 +4191,8 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 0 && root.line == 0 && root.has-switch) {
                     // The switch between its sources: sideways along it; OK on
-                    // another source shows the page from there, OK on the one it
-                    // is on (or held down) lists them all with what sets each apart.
+                    // another source shows the page from there, OK past the last lists
+                    // them all with what sets each apart.
                     if (event.text == Key.RightArrow) {
                         root.seg = min(root.seg-last, root.seg + 1);
                     } else if (event.text == Key.LeftArrow) {
@@ -4131,7 +4208,7 @@ export component TvShell inherits Rectangle {
                             root.up-from-head();
                         }
                     } else if (event.text == Key.Return || event.text == " ") {
-                        root.seg-press(event.repeat);
+                        root.seg-press();
                     }
                 } else if (root.sec == 7) {
                     // The tabs: sideways changes what is under them, Down goes in.
@@ -4258,6 +4335,9 @@ export component TvShell inherits Rectangle {
                 return accept;
             }
             if (root.zone == 2) {
+                if (event.text != Key.Return && event.text != " ") {
+                    root.lib-asked = false;
+                }
                 // The library's own buttons. The apps' and the system's are two groups
                 // for Up and Down, drawn on one line: sideways goes from the one to
                 // the other, to the button that is seen beside this one.
@@ -5368,6 +5448,24 @@ export component TvShell inherits Rectangle {
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-gog + 1;
                         clicked => { root.sys-row = root.r-gog + 1; root.extra-ok(); }
+                    }
+                    if root.c-left-steam > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Sign out of Steam");
+                        explain: SettingsWords.steam-left;
+                        waiting: root.armed == root.r-sess;
+                        value: root.armed == root.r-sess ? @tr("Press OK again") : @tr("Sign out");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sess;
+                        clicked => { root.sys-row = root.r-sess; root.extra-ok(); }
+                    }
+                    if root.c-left-gog > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Sign out of GOG");
+                        explain: SettingsWords.gog-left;
+                        waiting: root.armed == root.r-sess + root.c-left-steam;
+                        value: root.armed == root.r-sess + root.c-left-steam ? @tr("Press OK again") : @tr("Sign out");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sess + root.c-left-steam;
+                        clicked => { root.sys-row = root.r-sess + root.c-left-steam; root.extra-ok(); }
                     }
                     if root.c-wish > 0 : TvSetting {
                         u: root.u;
@@ -6750,14 +6848,14 @@ export component TvShell inherits Rectangle {
                                         root.sec-go(0);
                                         root.line = 0;
                                         root.seg = i;
-                                        root.seg-press(false);
+                                        root.seg-press();
                                     }
                                     TouchArea {
                                         clicked => {
                                             root.sec-go(0);
                                             root.line = 0;
                                             root.seg = i;
-                                            root.seg-press(false);
+                                            root.seg-press();
                                         }
                                     }
                                     if source.on : Rectangle { y: 0; height: 2.5 * u; border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; background: Theme.source-hues[source.hue]; }

@@ -4786,11 +4786,19 @@ msgctxt "SettingsCards"
 msgid "Sign out of GOG"
 msgstr "تسجيل الخروج من GOG"
 
+msgctxt "TvShell"
+msgid "Sign out of GOG"
+msgstr "تسجيل الخروج من GOG"
+
 msgctxt "SettingsCards"
 msgid "Sign out of GitHub"
 msgstr "تسجيل الخروج من GitHub"
 
 msgctxt "SettingsCards"
+msgid "Sign out of Steam"
+msgstr "تسجيل الخروج من Steam"
+
+msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "تسجيل الخروج من Steam"
 
@@ -5293,6 +5301,10 @@ msgstr "تطبيق التورنت على هذا الجهاز"
 msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "تطبيق التورنت على هذا الجهاز"
+
+msgctxt "SettingsWords"
+msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
+msgstr "النافذة التي تُنشر منها مراجعاتك ما زالت مسجّلة الدخول إلى {}. سجّل الخروج لمحو ذلك من هذا الجهاز."
 
 msgctxt "SettingsWords"
 msgid "Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player."

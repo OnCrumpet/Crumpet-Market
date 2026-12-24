@@ -366,6 +366,10 @@ impl App {
         store
             .set_gog_summary(gog.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into());
         store.set_steam_signed_in(steam.is_some());
+        // The window that posts reviews keeps a session of its own.
+        let left = |folder: std::path::PathBuf| crumpet_fetch_accounts::window::session_kept(&folder);
+        store.set_steam_session_left(steam.is_none() && left(self.steam_session()));
+        store.set_gog_session_left(!store.get_gog_signed_in() && left(self.gog_session()));
         // Steam, asked again unseen, no longer knew the sign-in: said here, and nowhere
         // louder, since nothing is lost but how fresh the hours are.
         let stale = steam.is_some() && self.steam_refreshed().is_some_and(|(_, outcome)| outcome == "nobody");

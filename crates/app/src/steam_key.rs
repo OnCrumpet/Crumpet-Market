@@ -11,7 +11,8 @@
 use crate::text::l;
 use crate::{App, AppWindow, Store};
 use crumpet_fetch::Error;
-use crumpet_fetch_accounts::secrets;
+use crumpet_fetch_accounts::steam_key::{self, Owed};
+use crumpet_fetch_accounts::{secrets, window};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -48,20 +49,12 @@ impl App {
 
     /// Is a key kept, and did Crumpet Market make it?
     pub(crate) fn steam_key_kept(&self) -> Option<bool> {
-        std::fs::read_to_string(self.steam_key_marker()).ok().map(|said| said.starts_with("made"))
+        steam_key::kept(&self.dirs.config).map(|key| key.made)
     }
 
     /// The account the kept key is for: a key is never used for another one.
     pub(crate) fn steam_key_account(&self) -> Option<String> {
-        let said = std::fs::read_to_string(self.steam_key_marker()).ok()?;
-        said.split_whitespace().nth(1).map(str::to_string)
-    }
-
-    /// Where it is noted that a key Crumpet Market made is still to be taken away on Steam
-    /// (the store was closed, or Steam did not answer, when it was asked): tried
-    /// again at the next start, and said in Settings until it is done.
-    fn revoke_owed(&self) -> PathBuf {
-        self.dirs.config.join("steam-key-revoke-owed") // (not shown)
+        steam_key::kept(&self.dirs.config).map(|key| key.account).filter(|account| !account.is_empty())
     }
 
     /// After a sign-in in Crumpet Market's own window: offered, once, unless a key is kept or
@@ -114,7 +107,7 @@ impl App {
     /// Run the key's window (unseen; it shows itself only where Steam's page is not
     /// as expected while a key is being made), and take what it says.
     fn steam_key_task(self: &Arc<Self>, task: &'static str) {
-        let session = self.dirs.config.join("steam-session");
+        let session = self.steam_session();
         self.job(
             move |app| (app.signin)(task, &session),
             move |app, ui, said: crumpet_fetch::Result<Option<String>>| {
@@ -154,7 +147,7 @@ impl App {
         if let Err(e) = self.keeper.put(secrets::STEAM_KEY, key) {
             return self.say_steam_key(ui, 5, &format!("The key could not be kept: {e}"));
         }
-        let _ = std::fs::write(self.steam_key_marker(), format!("{} {account}", if made { "made" } else { "read" }));
+        let _ = steam_key::keep(&self.dirs.config, &account, made);
         // Where no keyring answered, it is in a file only the person can read, as their
         // other sign-ins are then: said, not hidden.
         let in_file = self.keeper.place() == secrets::Place::File;
@@ -171,48 +164,46 @@ impl App {
     /// (in the window, signed in from before). `signing_out`: the window's own Steam
     /// session goes afterwards, once that is done.
     pub(crate) fn remove_steam_key(self: &Arc<Self>, ui: &AppWindow, signing_out: bool) {
-        let made = self.steam_key_kept() == Some(true);
         self.keeper.forget(secrets::STEAM_KEY);
-        let _ = std::fs::remove_file(self.steam_key_marker());
+        // Noted before Steam is asked, with whose key it is: closed before Steam has
+        // answered, it is asked again next time.
+        let made = steam_key::forget(&self.dirs.config);
         if !signing_out {
             let _ = std::fs::write(self.steam_key_declined(), "");
         }
         self.say_steam_key(ui, 0, "");
         // What was shown with it goes with it.
         crate::achievements::clear_achievements_of(ui, "steam:"); // (not shown)
-        let session = self.dirs.config.join("steam-session");
-        if !made {
-            if signing_out {
-                let _ = std::fs::remove_dir_all(&session);
-            }
-            return;
+        if made {
+            self.revoke_steam_key(signing_out);
+        } else if signing_out {
+            self.sign_steam_window_out();
         }
-        // Noted first: closed before Steam has answered, it is asked again next time.
-        let _ = std::fs::write(self.revoke_owed(), "");
-        self.revoke_steam_key(ui, signing_out);
     }
 
     /// Ask Steam, in the window signed in from before, to take away the key Crumpet Market
     /// made. Only Steam's own word that it is gone counts as done; anything else is
     /// said, and the asking is owed. `signing_out`: the window's own Steam session goes
     /// afterwards, unless the person has signed in again meanwhile.
-    fn revoke_steam_key(self: &Arc<Self>, ui: &AppWindow, signing_out: bool) {
-        let session = self.dirs.config.join("steam-session");
+    fn revoke_steam_key(self: &Arc<Self>, signing_out: bool) {
+        let session = self.steam_session();
         let generation = self.steam_generation.load(std::sync::atomic::Ordering::SeqCst);
-        let _ = ui;
         self.job(
             move |app| (app.signin)("steam-key-revoke", &session), // (not shown)
             move |app, ui, said: crumpet_fetch::Result<Option<String>>| {
                 let revoked = matches!(said.ok().flatten().and_then(|line| answer_of(&line)), Some(Answer::Word(word)) if word == "revoked");
                 if revoked {
-                    let _ = std::fs::remove_file(app.revoke_owed());
+                    steam_key::settled(&app.dirs.config);
                 }
                 // Signed in again meanwhile: the window's session is the new sign-in's.
                 let again = app.steam_generation.load(std::sync::atomic::Ordering::SeqCst) != generation;
                 if signing_out && !again {
-                    let _ = std::fs::remove_dir_all(app.dirs.config.join("steam-session"));
-                }
-                if !revoked {
+                    app.sign_steam_window_out();
+                    // With the session goes the only way to ask again.
+                    if !revoked {
+                        app.say_key_may_be_left(ui);
+                    }
+                } else if !revoked {
                     let note = "The key Crumpet Market made could not be taken away on Steam just now. Crumpet Market asks again next time it starts, or you can remove it on Steam's own page for it.";
                     if signing_out {
                         app.toast(ui, note, true);
@@ -224,18 +215,21 @@ impl App {
         );
     }
 
+    /// A key Crumpet Market made, and nothing left to ask Steam with: the person is told
+    /// once, and it is no longer owed.
+    fn say_key_may_be_left(&self, ui: &AppWindow) {
+        steam_key::settled(&self.dirs.config);
+        self.toast(ui, "A Steam Web API key Crumpet Market made may still be on your Steam account. You can remove it on Steam's own page for it.", true);
+    }
+
     /// At start: a key Crumpet Market made that is still to be taken away on Steam is asked
-    /// for again, where the window's session is still there to ask with.
+    /// for again, where the window is still signed in to that same account.
     pub fn settle_owed_revoke(self: &Arc<Self>, ui: &AppWindow) {
-        if !self.revoke_owed().exists() {
-            return;
-        }
-        if self.dirs.config.join("steam-session").is_dir() && self.steam_key_kept().is_none() {
-            self.revoke_steam_key(ui, self.steam.read().unwrap().is_none());
-        } else if self.steam_key_kept().is_none() {
-            // Nothing left to ask with: said once, and no longer owed.
-            let _ = std::fs::remove_file(self.revoke_owed());
-            self.toast(ui, "A Steam Web API key Crumpet Market made may still be on your Steam account. You can remove it on Steam's own page for it.", true);
+        let signed_in = self.steam.read().unwrap().as_ref().map(|account| account.steamid.clone());
+        match steam_key::owed(&self.dirs.config, signed_in.as_deref(), window::session_kept(&self.steam_session())) {
+            Owed::Nothing => {}
+            Owed::Ask => self.revoke_steam_key(signed_in.is_none()),
+            Owed::Tell => self.say_key_may_be_left(ui),
         }
     }
 
@@ -247,9 +241,10 @@ impl App {
         if account == steamid {
             return;
         }
-        let made = self.steam_key_kept() == Some(true);
         self.keeper.forget(secrets::STEAM_KEY);
-        let _ = std::fs::remove_file(self.steam_key_marker());
+        let made = steam_key::forget(&self.dirs.config);
+        // The window is the new account's now: nothing is asked in it about this key.
+        steam_key::settled(&self.dirs.config);
         // Said in Settings, beside the sign-in, where it stays to be read (the sign-in's
         // own word takes the place of a passing one).
         if made {

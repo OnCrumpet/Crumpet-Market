@@ -183,7 +183,10 @@ banner = "@drawable/banner"
 [package.metadata.android.application.activity]
 label = "Crumpet Market"
 launch_mode = "singleTask"
-config_changes = "orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+# What the window takes in its stride. Anything else makes Android build it anew, which a
+# download survives (src/carried.rs) but the page before the person does not. Not here:
+# `locale`, so that a new language is taken up at once.
+config_changes = "orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection"
 
 [[package.metadata.android.application.activity.intent_filter]]
 actions = ["android.intent.action.MAIN"]

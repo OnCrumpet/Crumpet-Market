@@ -749,7 +749,7 @@ export global Store {
     // The page the device page was opened from, which its back arrow returns to.
     in-out property <int> system-from: 2;
     // On a TV: the section of Settings the person was sent to, until it is shown; its
-    // list is one, and goes to that section's row. -1 when they went there themselves.
+    // list is one, and goes to that section's row (9: to Steam's sign-in). -1 when they went there themselves.
     in-out property <int> tv-settings-at: -1;
     in-out property <string> query;
     in property <bool> searching;
@@ -1453,6 +1453,9 @@ export global Store {
     in property <bool> gog-available;
     in property <bool> gog-signed-in;
     in property <string> gog-summary;
+    // Nobody is signed in here, and the window reviews are posted from still is.
+    in property <bool> steam-session-left;
+    in property <bool> gog-session-left;
     in property <int> signin-state;
     in property <string> signin-code;
     in property <string> downloads-dir;
