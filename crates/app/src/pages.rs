@@ -990,8 +990,10 @@ impl App {
             }
         } else if found.is_empty() {
             // The day's picks above everything, turning on their own; the remote starts on
-            // the row under them, and Up reaches them.
-            if !picks.is_empty() {
+            // the row under them, and Up reaches them. Not on the search page, which has
+            // these rows where a search found nothing: the banner is drawn on the home
+            // page alone, and the remote was on something nobody could see.
+            if !picks.is_empty() && store.get_page() != 1 {
                 tv.push(Section {
                     title: l("Today’s picks"),
                     apps: ModelRc::new(VecModel::from(picks)),

@@ -1136,7 +1136,9 @@ export component TvShell inherits Rectangle {
     property <bool> picks-big: Store.page == 0 && root.picks-on-top && root.cur-row == 0 && !Store.details-open && !root.on-cats;
     // On a banner about many apps (what is on sale), no one app is named large above it.
     // (Over what is on sale, the game the remote is on is shown above, as any other.)
-    property <bool> on-banner: rows.length > root.cur-row && rows[root.cur-row].look == 2;
+    // (Nor over the first row under a search that found nothing: that is said there.)
+    property <bool> on-banner: root.nothing-found || (rows.length > root.cur-row && rows[root.cur-row].look == 2);
+    property <bool> nothing-found: Store.page == 1 && !Store.details-open && Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && root.cur-row == 0;
     // Where a row starts, counted from the top of the rows.
     pure function row-y(r: int) -> length {
         r * row-h - (r > 0 ? root.picks-lead : 0)
@@ -5832,6 +5834,17 @@ export component TvShell inherits Rectangle {
                     focused: root.zone == 2 && root.lib-line == 1 && root.lib-act == root.lib-leads;
                     clicked => { Store.check-updates(); }
                 }
+            }
+            // A search that found nothing says so, in the words of the desk and the phone.
+            if root.nothing-found : VerticalLayout {
+                x: margin;
+                y: 112 * u;
+                width: parent.width - 2 * margin;
+                height: 100 * u;
+                spacing: 6 * u;
+                alignment: center;
+                Text { text: @tr("No apps for this device"); color: Theme.text; font-size: 26 * u; font-weight: 800; wrap: word-wrap; }
+                Text { text: @tr("Try a different name, or check the spelling. Projects without a file for {} are left out.", Store.platform-title); color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
             }
             // A search that failed says why (GitHub's allowance used up, no connection)
             // in place of the note about what was found.
