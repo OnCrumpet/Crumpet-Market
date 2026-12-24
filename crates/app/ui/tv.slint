@@ -1104,12 +1104,7 @@ export component TvShell inherits Rectangle {
     }
     // A letter, digit or symbol from a real keyboard, not a key that moves or acts.
     pure function typed(event: KeyEvent) -> bool {
-        !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && event.text.character-count == 1
-            && event.text != Key.UpArrow && event.text != Key.DownArrow && event.text != Key.LeftArrow
-            && event.text != Key.RightArrow && event.text != Key.Return && event.text != Key.Escape
-            && event.text != Key.Backspace && event.text != Key.Back && event.text != Key.Tab
-            && event.text != Key.Delete && event.text != Key.Home && event.text != Key.End
-            && event.text != Key.PageUp && event.text != Key.PageDown
+        !event.modifiers.control && !event.modifiers.alt && !event.modifiers.meta && Store.typable(event.text)
     }
     property <[Section]> rows: Store.page == 2 ? Store.tv-library-rows : Store.tv-rows;
     property <int> cur-row: 0;

@@ -1611,6 +1611,9 @@ export global Store {
     callback osk-tap(int) -> bool;
     // From a real keyboard while it is up.
     callback osk-type(string);
+    // Is what a key sent something to write? Not an arrow, nor Shift or Caps Lock by
+    // itself: Slint sends each of those as a character too, one nobody sees.
+    pure callback typable(string) -> bool;
     callback osk-erase();
     // The system's password is wanted (TV): asked for on screen, with the keyboard.
     in property <bool> password-ask;

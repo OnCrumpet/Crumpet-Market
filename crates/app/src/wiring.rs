@@ -547,10 +547,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // A letter from a real keyboard while the on-screen one is up: typed as it is,
     // and the highlight goes to "search", so Enter then searches.
     on!(on_osk_type, |app, ui, text| {
+        if !crate::keyboard::is_writing(&text) {
+            return;
+        }
         app.osk_add(ui, &text);
         app.osk.lock().unwrap().point_to(osk::Kind::Submit);
         ui.global::<Store>().set_osk_at(app.osk.lock().unwrap().flat() as i32);
     });
+    ui.global::<Store>().on_typable(|text| crate::keyboard::is_writing(&text));
     on!(on_password_submit, |app, ui| { app.answer_password(ui, true) });
     on!(on_password_cancel, |app, ui| { app.answer_password(ui, false) });
     // The system wants its password: asked for here, on the screen, and waited for.
