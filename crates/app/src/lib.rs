@@ -63,6 +63,7 @@ mod wiring;
 mod achievements;
 mod borrowed;
 mod cards;
+pub mod carried;
 mod details;
 mod device;
 mod drawing;
@@ -298,6 +299,12 @@ pub struct App {
     install_changes_system: AtomicBool,
     /// The stop asked for is a pause: what has come is kept, to carry on from.
     pausing: AtomicBool,
+    /// What goes on when this window is gone, and how an install ended until it has heard
+    /// of it (see `carried`).
+    carried: Arc<carried::Carried>,
+    unheard: Mutex<carried::Unheard>,
+    /// When something was last put in the queue: a second press just after is the same one.
+    queued_at: Mutex<Option<std::time::Instant>>,
     /// For tests, where a download is over before Pause could be pressed: the next
     /// one pauses itself part-way, as if it had been.
     pause_next: AtomicBool,
@@ -724,6 +731,10 @@ pub struct App {
     /// The version each of those entries had when the search found it, by app id.
     alternate_versions: Mutex<HashMap<String, String>>,
 }
+
+/// A press this soon after the one that began something is that one bounced or repeated,
+/// not a wish to stop it.
+const SAME_PRESS: std::time::Duration = std::time::Duration::from_secs(1);
 
 /// The store's icon, written beside its app-menu entry.
 const ICON_PNG: &[u8] = include_bytes!("../../../packaging/crumpet-market.png");
@@ -1179,7 +1190,11 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         let script = options.script.clone();
         screenshot_after_script(&ui, app.clone(), script, options.settle_ms, path, options.report.clone());
     }
-    ui.run()?;
+    let ran = ui.run();
+    // On Android the program can go on without its window, and so does an install.
+    #[cfg(target_os = "android")]
+    app.window_gone();
+    ran?;
     Ok(())
 }
 
@@ -1209,8 +1224,11 @@ fn android_main(android_app: slint::android::AndroidApp) {
         desktop: None,
     };
     // Addresses and other stores' pages are shown by Android: its browser, Google Play.
+    // What an earlier window of this same run left under way.
+    static CARRIED: std::sync::LazyLock<Arc<carried::Carried>> = std::sync::LazyLock::new(Arc::default);
     let options = Options {
         dirs: Some(dirs),
+        carried: CARRIED.clone(),
         browser: Some(Arc::new(android::view)),
         // An APK is installed through Android's own installer; anything else, shown.
         opener: Some(Arc::new(|what: &std::path::Path| {

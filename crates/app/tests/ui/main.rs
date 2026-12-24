@@ -23,8 +23,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 mod accounts;
+mod carried;
 mod details;
 mod device;
+mod dialogs;
 mod discover;
 mod family;
 mod flatpak;

@@ -403,6 +403,7 @@ impl App {
         if let Some(busy) = busy {
             let name = waiting.name.clone();
             self.download_queue.lock().unwrap().push_back(waiting);
+            *self.queued_at.lock().unwrap() = Some(std::time::Instant::now());
             store.set_queued(true);
             self.show_activity(ui);
             self.toast(ui, &format!("{name} is queued. It starts when {busy} has finished."), false);
@@ -591,6 +592,7 @@ impl App {
         self.install_event(ui, &details.summary.id.to_string(), &asked_name, InstallEvent::Started);
         let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
         *self.cancel_install.lock().unwrap() = cancel.clone();
+        self.carried.begins(&again, &cancel);
         // A package manager at work (a package, or a package file handed to it) is
         // let finish: stopping it half way can leave the system broken. (A package
         // file's download could be stopped, but the button would then be there for
@@ -634,6 +636,7 @@ impl App {
         let log_title = format!("{} · {}", details.summary.name, option.label());
         // For the question to restart, once FUSE has been added for it.
         let fuse_for = details.summary.name.clone();
+        let whole = again.clone();
         self.job(
             move |app| {
                 // Everything it does is noted, for the person to read on the app's
@@ -684,6 +687,7 @@ impl App {
                                 // One UI update per percent is plenty.
                                 if percent != last_percent {
                                     last_percent = percent;
+                                    app.carried_so_far(&whole.name, percent as u32);
                                     let set = move |ui: AppWindow| {
                                         ui.global::<Store>().set_install_progress(percent as f32 / 100.0);
                                         // The same in the Activity list, whatever page is open.
@@ -888,9 +892,10 @@ impl App {
                 } else {
                     app.keep_install_log(&log_id, &log_title, &lines);
                 }
-                result
+                app.install_ended(whole, result);
             },
-            move |app, ui, result| {
+            move |app, ui, ()| {
+                let Some(result) = app.take_ended() else { return };
                 ui.global::<Store>().set_install_step(SharedString::new());
                 app.show_install_log(ui);
                 if app.fuse_just_staged.swap(false, Ordering::SeqCst) {
@@ -1828,6 +1833,7 @@ impl App {
     /// and the download stopped. [Run on the Lab's Android images.]
     pub(crate) fn watch_android(self: &Arc<Self>, ui: &AppWindow, said: &std::cell::RefCell<AndroidSaid>) {
         use crate::android::Asking;
+        self.watch_carried(ui);
         let store = ui.global::<Store>();
         let asking = crate::android::asking();
         let words = match asking {
