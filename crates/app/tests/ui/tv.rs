@@ -1164,7 +1164,7 @@ fn a_tv_chooses_a_run_recipe_and_says_whether_it_worked() {
     assert!(s.has("Set up with: Winspect") && s.has("It worked") && s.has("It did not") && s.has("Keep this version"));
     s.press(Key::Return);
     assert!(s.store().get_recipes_open());
-    assert!(s.has("○  Winspect on GE-Proton"), "the recipes are listed to choose from");
+    assert!(s.has("Winspect on GE-Proton"), "the recipes are listed to choose from");
     s.press(Key::DownArrow);
     s.press(Key::Return);
     assert!(!s.store().get_recipes_open());

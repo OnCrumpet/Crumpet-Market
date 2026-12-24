@@ -1008,7 +1008,7 @@ component TvFact inherits Rectangle {
     min-height: max(16 * root.u, name-text.preferred-height, value-text.preferred-height);
     accessible-role: text;
     accessible-label: root.name + ": " + root.value;
-    accessible-item-selected: root.focused;
+    accessible-item-index: root.focused ? TvTold.page : -1;
     // (Drawn into the room between two lines, so that the words stay where they are.)
     if root.focused : Rectangle {
         // (The list cuts off what is further out than this.)

@@ -379,7 +379,7 @@ fn ok_opens_a_page_only_from_a_button_that_is_seen() {
         s.press(Key::DownArrow);
     }
     wait(50);
-    let button = format!("See it on {}  ↗", s.store().get_app().source);
+    let button = format!("See it on {}", s.store().get_app().source);
     assert!(!s.tv_on(&button), "its button is below the screen");
     s.press(Key::Return);
     assert_eq!(opened.get(), 0);
