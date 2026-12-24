@@ -687,6 +687,28 @@ export component Picks inherits Rectangle {
         }
     }
 
+    // On a phone the dots can be pressed as well, the one side to go back and the other
+    // to go on: not everyone can swipe, and once turned they stay where they are.
+    if compact && root.picks.length > 1 : HorizontalLayout {
+        y: parent.height - self.height;
+        height: 28px;
+        alignment: center;
+        for way in [-1, 1] : Rectangle {
+            width: 88px;
+            accessible-role: button;
+            accessible-label: way < 0 ? @tr("Previous pick") : @tr("Next pick");
+            accessible-action-default => { root.turn(way); }
+            way-press := Press {
+                changed has-focus => {
+                    if (self.has-focus) {
+                        root.held = true;
+                    }
+                }
+                clicked => { root.turn(way); }
+            }
+        }
+    }
+
     // Which of them this is: a dot for each, along the bottom.
     if root.picks.length > 1 : HorizontalLayout {
         y: parent.height - (compact ? 14px : 18px);

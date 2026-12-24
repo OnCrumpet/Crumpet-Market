@@ -107,8 +107,8 @@ component CommandBox inherits Rectangle {
     height: max(34px, cmd.preferred-height + 14px);
     border-radius: Theme.corner-small;
     background: Theme.bg;
-    border-width: 1px;
-    border-color: Theme.stroke;
+    border-width: cmd.has-focus ? 2px : 1px;
+    border-color: cmd.has-focus ? Theme.focus : Theme.stroke;
     HorizontalLayout {
         padding-left: 10px;
         padding-right: 4px;
@@ -1327,6 +1327,16 @@ component DetailRow inherits Rectangle {
     height: max(34px, value.preferred-height + 14px);
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
     Text { x: 0; width: 130px; height: parent.height; text: detail.name; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; wrap: word-wrap; }
+    // (The words can be chosen with the keyboard, so Tab stops here, and shows it.)
+    if value.has-focus : Rectangle {
+        x: value.x - 4px;
+        y: value.y - 4px;
+        width: value.width + 8px;
+        height: value.height + 8px;
+        border-radius: 6px;
+        border-width: 2px;
+        border-color: Theme.focus;
+    }
     value := TextInput {
         x: 140px;
         width: parent.width - 140px - (detail.copy || detail.url != "" ? 64px : 0px);
@@ -2364,6 +2374,10 @@ export component DetailsBody inherits Rectangle {
     // 1240 wide, and nine tenths of the window. (The artwork runs the whole width.)
     property <length> side: compact ? pad : max(pad, (root.width - min(1240px, root.width * 0.9)) / 2);
     scroller := Flickable {
+        // (Never wider than the window, whatever a row of it asks for.)
+        content-width: self.width;
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => { self.content-y = Store.turned(self.content-y, self.height, self.content-height); }
         if root.has-hero : Rectangle {
             x: 0;
             y: 0;
@@ -2842,10 +2856,17 @@ export component DetailsBody inherits Rectangle {
             tab-line := Rectangle {
                 height: 38px;
                 tab-slide := Flickable {
-                    x: 0px;
-                    width: parent.width - fav-word.width - 12px;
+                    // (Reaching a little over the line and to its left: the ring round the
+                    // tab the keyboard is on is drawn outside it, and was cut off here.)
+                    x: -5px;
+                    y: -5px;
+                    width: parent.width - fav-word.width - 12px + 5px;
+                    height: parent.height + 5px;
                     content-width: max(self.width, tab-row.preferred-width);
                     tab-row := HorizontalLayout {
+                        padding-top: 5px;
+                        padding-left: 5px;
+                        padding-right: 5px;
                         alignment: start;
                         spacing: compact ? 18px : 24px;
                         TabWord { text: @tr("Overview"); on: root.tab == 0; clicked => { root.tab-go(0); } }
@@ -3166,8 +3187,8 @@ export component DetailsBody inherits Rectangle {
                     height: Store.log-open ? min(320px, log-text.preferred-height + 24px) : 0;
                     border-radius: Theme.corner;
                     background: Theme.surface-2;
-                    border-width: 1px;
-                    border-color: Theme.stroke;
+                    border-width: log-text.has-focus ? 2px : 1px;
+                    border-color: log-text.has-focus ? Theme.focus : Theme.stroke;
                     clip: true;
                     Flickable {
                         x: 12px;

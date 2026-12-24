@@ -231,6 +231,12 @@ export component SystemBody inherits Rectangle {
     property <bool> all-updates: false;
     property <int> shown: root.all-updates ? Store.system-updates.length : min(Store.system-updates.length, 8);
     Flickable {
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (Store.page == 4 && !Store.details-open) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
         VerticalLayout {
             padding: compact ? 16px : 32px;
             padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
@@ -570,6 +576,12 @@ export component LibraryBody inherits Rectangle {
         acted => { Store.page = 0; }
     }
     if Store.everything.length > 0 || Store.favourites.length > 0 || Store.owned.length > 0 || Store.system-supported || Store.downloads.length > 0 || Store.activity.length > 0 : Flickable {
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (Store.page == 2 && !Store.details-open) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
         VerticalLayout {
             padding: compact ? 16px : 32px;
             padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);

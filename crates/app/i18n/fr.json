@@ -1279,6 +1279,7 @@
  "yesterday": "hier",
  "zypper repositories": "dépôts zypper",
  "{0} of {1}": "{0} sur {1}",
+ "{0} of {1} digits": "{0} chiffres sur {1}",
  "{0} on {1}": "{0} sur {1}",
  "{0} out of 5, from {1}": "{0} sur 5 ({1})",
  "{n} app": [

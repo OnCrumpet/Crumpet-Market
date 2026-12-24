@@ -1274,6 +1274,7 @@
  "yesterday": "昨日",
  "zypper repositories": "zypper リポジトリ",
  "{0} of {1}": "{0} / {1}",
+ "{0} of {1} digits": "{1} 桁中 {0} 桁",
  "{0} on {1}": "{0}（{1}）",
  "{0} out of 5, from {1}": "5 点満点中 {0}（{1} より）",
  "{n} app": [

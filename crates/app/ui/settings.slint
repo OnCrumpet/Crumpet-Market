@@ -159,6 +159,15 @@ export component SettingsCards inherits Rectangle {
     in property <bool> compact;
     property <bool> token-saved: false;
     Flickable {
+        // Never wider than the window: a row too long for it is cut by itself, and does
+        // not push every switch and line of its section past the edge.
+        content-width: self.width;
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (Store.page == 3 && !Store.details-open) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
         VerticalLayout {
             padding: compact ? 16px : 32px;
             padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
@@ -793,13 +802,25 @@ export component SettingsCards inherits Rectangle {
                     wrap: word-wrap;
                 }
                 // Selectable, to copy into a message.
-                TextInput {
-                    text: Store.reviewer-number;
-                    read-only: true;
-                    color: Theme.text;
-                    font-size: Theme.text-body;
-                    font-family: Theme.mono;
-                    accessible-label: @tr("Your reviewer number");
+                Rectangle {
+                    height: number.preferred-height;
+                    if number.has-focus : Rectangle {
+                        x: -5px;
+                        y: -5px;
+                        width: parent.width + 10px;
+                        height: parent.height + 10px;
+                        border-radius: 6px;
+                        border-width: 2px;
+                        border-color: Theme.focus;
+                    }
+                    number := TextInput {
+                        text: Store.reviewer-number;
+                        read-only: true;
+                        color: Theme.text;
+                        font-size: Theme.text-body;
+                        font-family: Theme.mono;
+                        accessible-label: @tr("Your reviewer number");
+                    }
                 }
                 HorizontalLayout {
                     alignment: start;

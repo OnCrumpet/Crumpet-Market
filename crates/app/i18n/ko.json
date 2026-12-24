@@ -1274,6 +1274,7 @@
  "yesterday": "어제",
  "zypper repositories": "zypper 저장소",
  "{0} of {1}": "{0}/{1}",
+ "{0} of {1} digits": "{1}자리 중 {0}자리",
  "{0} on {1}": "{0} ({1} 기준)",
  "{0} out of 5, from {1}": "5점 만점에 {0}점, {1}",
  "{n} app": [

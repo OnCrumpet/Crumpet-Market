@@ -6074,6 +6074,10 @@ msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} de {1}"
 
+msgctxt "GateOverlay"
+msgid "{0} of {1} digits"
+msgstr "{0} de {1} dígitos"
+
 msgctxt "TvShell"
 msgid "{0} on {1}"
 msgstr "{0} em {1}"

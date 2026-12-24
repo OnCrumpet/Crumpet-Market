@@ -1645,6 +1645,35 @@ export global Store {
     // An arrow nothing on the page took, outside the TV layout: the focus moves on
     // (true) or back, as Tab and Shift+Tab move it, so a remote's D-pad gets about.
     callback step-focus(bool);
+    // What has the keyboard, and what gets it when that is gone (src/focus.rs).
+    // Said by the layout at every key; true for one that presses, which may take the
+    // control it was pressed on away.
+    callback note-focus(bool);
+    // No control has the keyboard: then no key is heard, Tab apart.
+    callback focus-lost() -> bool;
+    // An app's page has opened (false), or a window over the page (true): the keyboard
+    // comes back to what it was on.
+    callback note-opener(bool);
+    // It comes back: from an app's page (0), or from as many windows as have closed.
+    // False where what opened it is gone too.
+    callback focus-opener(int) -> bool;
+    // On to what followed the control that is gone; false where there is nothing.
+    callback focus-past() -> bool;
+    // How many windows are open over the page, which have the keyboard to themselves.
+    out property <int> windows: (self.gate != 0 ? 1 : 0) + (self.browser-picker-open ? 1 : 0) + (self.picker-open ? 1 : 0) + (self.system-log-open ? 1 : 0);
+    // Page Up, Page Down, Home and End on the page in view, which has a scroller of its
+    // own: each watches `turn-tick`, and goes to where `turned` says.
+    out property <int> turn-tick;
+    property <int> turn;
+    public function turn-page(how: int) {
+        self.turn = how;
+        self.turn-tick += 1;
+    }
+    // Where a page that is scrolled to `at` (below zero, as `content-y` is) goes. A page
+    // down leaves the last lines read in view.
+    public pure function turned(at: length, view: length, whole: length) -> length {
+        return self.turn == 3 ? 0px : self.turn == 4 ? min(0px, view - whole) : clamp(at + (self.turn == 2 ? 0.85 : -0.85) * view, min(0px, view - whole), 0px);
+    }
     callback close-details();
     // Back from an app's page: to the page it was opened from, else out of them.
     callback details-back();
@@ -1751,6 +1780,8 @@ export global Store {
     // The person says which of `match-choices` it is, or -1 for none of them.
     callback choose-match(int);
     callback dismiss-toast();
+    // The keyboard is on the message (its "Show"): it does not leave while it is.
+    in-out property <bool> toast-held;
     callback dismiss-welcome();
     callback view-store-update();
     // Look for a newer version of the store itself, and say what was found.
