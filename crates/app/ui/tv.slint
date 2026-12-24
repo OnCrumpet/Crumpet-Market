@@ -2465,6 +2465,13 @@ export component TvShell inherits Rectangle {
     // In the reader, a review that can be both translated and opened where it was
     // written has two things OK can do: which one it does now (0 translate, 1 open).
     property <int> rev-act: 0;
+    // How far down a review longer than its box has been read, how far it goes, and
+    // how much further one press goes (a little less than the box holds).
+    property <length> rev-scroll: 0;
+    property <length> rev-max: 0;
+    property <length> rev-page: 200 * u;
+    changed rev => { root.rev-scroll = 0; }
+    changed reading => { root.rev-scroll = 0; }
     property <bool> rev-both: root.rev < Store.reviews.length && Store.reviews[root.rev].translatable && Store.reviews[root.rev].link != "";
     changed has-reviews => {
         if (!root.has-reviews) {
@@ -3703,11 +3710,16 @@ export component TvShell inherits Rectangle {
                 } else if (root.reading) {
                     // OK on a review translates it, or opens it where it was written.
                     // Where it can do either, up and down choose which, and left and
-                    // right go from review to review.
+                    // right go from review to review. One longer than its box is read
+                    // down to its end first, and back up.
                     if ((event.text == Key.Return || event.text == " ") && Store.reviews[root.rev].translatable && (root.rev-act == 0 || !root.rev-both)) {
                         Store.translate-review(root.rev);
                     } else if ((event.text == Key.Return || event.text == " ") && Store.reviews[root.rev].link != "") {
                         Store.open-url(Store.reviews[root.rev].link);
+                    } else if (event.text == Key.DownArrow && root.rev-scroll < root.rev-max) {
+                        root.rev-scroll = min(root.rev-max, root.rev-scroll + root.rev-page);
+                    } else if (event.text == Key.UpArrow && root.rev-scroll > 0 && root.rev-act == 0) {
+                        root.rev-scroll = max(0px, root.rev-scroll - root.rev-page);
                     } else if (root.rev-both && event.text == Key.DownArrow && root.rev-act == 0) {
                         root.rev-act = 1;
                     } else if (root.rev-both && event.text == Key.UpArrow && root.rev-act == 1) {
@@ -9145,9 +9157,23 @@ export component TvShell inherits Rectangle {
                             review-line := Text { text: "X"; font-size: 13 * u; visible: false; }
                             height: min(review-text.preferred-height, floor(250 * u / review-line.preferred-height) * review-line.preferred-height);
                             clip: true;
+                            // (Whole lines at a time, one of them seen again.)
+                            property <length> page: max(review-line.preferred-height, self.height - review-line.preferred-height);
+                            property <length> further: max(0px, review-text.preferred-height - self.height);
+                            init => { root.rev-max = self.further; root.rev-page = self.page; }
+                            changed further => { root.rev-max = self.further; root.rev-scroll = min(root.rev-scroll, self.further); }
+                            changed page => { root.rev-page = self.page; }
+                            if self.further > 0 : Rectangle {
+                                x: parent.width - 4 * u;
+                                y: (parent.height - self.height) * min(root.rev-scroll, parent.further) / max(1px, parent.further);
+                                width: 4 * u;
+                                height: max(20 * u, parent.height * parent.height / (parent.height + parent.further));
+                                border-radius: 2 * u;
+                                background: Theme.text-dim.with-alpha(0.55);
+                            }
                             review-text := Text {
-                                y: 0;
-                                width: parent.width;
+                                y: -root.rev-scroll;
+                                width: parent.width - 12 * u;
                                 text: Store.reviews[root.rev].text;
                                 color: Theme.text;
                                 font-size: 13 * u;
