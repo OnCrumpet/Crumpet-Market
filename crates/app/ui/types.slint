@@ -650,6 +650,17 @@ export struct RepositoryRow {
     added: bool,
 }
 
+// A package of Arch's own that could be added to the system (Crumpet OS).
+export struct SystemPackage {
+    name: string,
+    version: string,
+    about: string,
+    // To be added with the others that are chosen.
+    chosen: bool,
+    // Part of the system already, as the person added it.
+    added: bool,
+}
+
 export struct SourceChoice {
     // Its short name: "flathub", "steam".
     id: string,
@@ -1455,6 +1466,29 @@ export global Store {
     in property <string> system-rollback;
     // Go back to it (asked first).
     callback system-roll-back();
+    // On Crumpet OS: what the system is made of can be changed, and is it. What it is
+    // made of now, in a sentence, and why it cannot be changed at this moment ("" where
+    // it can). Each change is asked about first.
+    in property <bool> system-changeable;
+    in property <bool> system-changed;
+    in property <string> system-made-of;
+    in property <string> system-not-now;
+    // The packages the person added, by name.
+    in property <[string]> system-added;
+    callback system-remove(string);
+    // Arch's packages found for the words searched for: 0 nothing asked, 1 looking, 2
+    // found; what went wrong or "none"; and how many of them are chosen to be added.
+    in property <string> system-words;
+    in property <int> system-search-state;
+    in property <string> system-search-note;
+    in property <[SystemPackage]> system-found;
+    in property <int> system-chosen;
+    callback system-search(string);
+    callback system-choose(string);
+    callback system-add-chosen();
+    // Everything as new as Arch has it; and back to what was tested.
+    callback system-to-newest();
+    callback system-to-tested();
     // GitHub's remaining request allowance, in words. Empty until known.
     in property <string> quota-text;
     // First run: explain what this store is before anything is installed.
