@@ -411,7 +411,14 @@ impl App {
             // (Asked "recommended or not", nobody was shown stars to choose.)
             Some("Say whether you recommend it first.")
         } else {
-            draft
+            // Stars are asked for only where Crumpet Market hands them on: a store that
+            // takes a review on its own page alone asks for them there, and the form shows
+            // none to choose.
+            let mut asked = draft.clone();
+            if !places.iter().any(|place| place.from_here || place.account) {
+                asked.stars = asked.stars.max(1);
+            }
+            asked
                 .problem()
                 .or_else(|| from_here.as_ref().and_then(|_| draft.problem_from_here()))
                 // (not shown: the store's short name)

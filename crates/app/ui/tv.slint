@@ -1250,10 +1250,66 @@ export component TvShell inherits Rectangle {
         } else if (root.lib-apps && root.lib-act == root.lib-leads - 1) {
             if (root.lib-can-update) { Store.update-all(); }
         } else if (!Store.checking-updates && Store.updating-id == "") {
+            root.lib-asked = true;
             Store.check-updates();
         }
     }
+    // The check for updates was pressed, and the remote has not moved since: when what it
+    // finds puts "Update all" in front of it, the highlight stays on the check. Else a
+    // second press, by whoever thought the first did nothing, started every update.
+    property <bool> lib-asked: false;
+    changed lib-leads => {
+        if (root.lib-asked && root.lib-line == 1) {
+            root.lib-act = root.lib-leads;
+        }
+    }
     property <int> sys-act: 0;
+    // "Check again" was pressed there and the remote has not moved since (as `lib-asked`).
+    property <bool> sys-asked: false;
+    // However that page was come to, it opens on its first button. (Come to from the
+    // Library, with a setting looked at before, nothing was lit, and OK pressed the
+    // first button all the same.)
+    changed on-system => {
+        if (root.on-system) {
+            root.sys-row = 0;
+            root.sys-act = 0;
+            root.sys-asked = false;
+        }
+    }
+    // Sent to Settings for one thing (to sign in, to make room): that is where the
+    // remote is, not at the setting it was on last. By section, or 9 for Steam's row.
+    property <int> sent-to: Store.settings-sent;
+    changed sent-to => {
+        if (root.sent-to >= 0) {
+            // (Lit once the list is there: a row says where it is, for the list to scroll
+            // to it, as the remote comes to it.)
+            root.sys-row = 0;
+            root.sent-row = root.sent-to == 9 ? root.r-steam : root.set-starts[root.sent-to];
+            root.set-nav = false;
+            root.zone = 0;
+            root.armed = -1;
+            root.just-moved = true;
+            Store.settings-sent = -1;
+        }
+    }
+    property <int> sent-row: 0;
+    Timer {
+        interval: 60ms;
+        running: root.sent-row > 0;
+        triggered => {
+            root.sys-row = root.sent-row;
+            root.sent-row = 0;
+        }
+    }
+    // What the remote is on came to be there by itself (a row went and the next slid into
+    // its place, or another page was opened): for a moment OK does nothing, so that the
+    // second of two quick presses is not taken by something the person never chose.
+    property <bool> just-moved: false;
+    Timer {
+        interval: 800ms;
+        running: root.just-moved;
+        triggered => { root.just-moved = false; }
+    }
     // On the device page: 0 is the row of buttons, 1 to 3 the settings below them.
     property <int> sys-row: 0;
     // Where the highlight lands in the row just moved to. Each row starts from its
@@ -1458,7 +1514,12 @@ export component TvShell inherits Rectangle {
     // Whether games on a Steam or GOG wishlist come into the favourites: while signed
     // in to either.
     property <int> c-wish: Store.steam-signed-in || Store.gog-signed-in ? 1 : 0;
-    property <int> r-wish: root.r-gog + root.gog-rows;
+    // A session in the store's own window with nobody signed in here (a review was posted
+    // through it): a row each to sign out of it.
+    property <int> c-left-steam: Store.steam-session-left ? 1 : 0;
+    property <int> c-left-gog: Store.gog-session-left ? 1 : 0;
+    property <int> r-sess: root.r-gog + root.gog-rows;
+    property <int> r-wish: root.r-sess + root.c-left-steam + root.c-left-gog;
     // Whether GOG games started here get Comet: while signed in to GOG, where Comet is
     // made for the system.
     property <int> c-gal: Store.gog-signed-in && Store.gog-galaxy-possible ? 1 : 0;
@@ -1606,6 +1667,65 @@ export component TvShell inherits Rectangle {
         Store.tv-typed = "";
         root.typing = 0;
     }
+    // OK on a row of Accounts, Family or Updates, from the remote or pressed itself.
+    function github-ok() {
+        if (Store.has-token) {
+            if (root.confirmed(root.r-github)) {
+                Store.save-token("");
+            }
+        } else if (Store.signin-state == 0) {
+            Store.github-signin();
+        } else {
+            Store.github-cancel();
+        }
+    }
+    function steam-ok() {
+        if (Store.steam-state != 0) {
+            Store.steam-cancel();
+        } else if (Store.steam-signed-in && Store.steam-note != "") {
+            // Steam no longer knows the sign-in: OK signs in again.
+            Store.steam-signin-qr();
+        } else if (Store.steam-signed-in) {
+            if (root.confirmed(root.r-steam)) {
+                Store.steam-signout();
+            }
+        } else {
+            Store.steam-signin-qr();
+        }
+    }
+    function steam-browser-ok() {
+        // The row goes away while signing in; the highlight moves to the one that
+        // stays: Steam's own, just above.
+        root.sys-row = root.r-steam;
+        Store.steam-signin();
+    }
+    function adult-home-ok() {
+        if (!Store.family-mode) {
+            Store.set-adult-on-home(!Store.adult-on-home);
+        }
+    }
+    function uncovered-ok() {
+        if (!Store.family-mode) {
+            Store.set-adult-uncovered(!Store.adult-uncovered);
+        }
+    }
+    function pin-installs-ok() {
+        if (Store.has-pin) {
+            Store.set-pin-for-installs(!Store.pin-for-installs);
+        }
+    }
+    function pin-remove-ok() {
+        if (Store.has-pin) {
+            Store.remove-pin();
+        }
+    }
+    function own-ok() {
+        if (Store.store-update != "") {
+            Store.view-store-update();
+        } else {
+            Store.check-store-update();
+        }
+    }
     // OK on one of those rows.
     function extra-ok() {
         if (root.sys-row == root.r-theme) {
@@ -1626,8 +1746,10 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row == root.r-cache) {
             Store.clear-cache();
         } else if (root.sys-row == root.r-recent && root.c-recent > 0) {
+            root.just-moved = true;
             Store.clear-recent();
         } else if (root.sys-row == root.r-packs && root.c-packs > 0) {
+            root.just-moved = true;
             Store.remove-language-packs();
         } else if (root.sys-row == root.r-menu && root.c-menu > 0) {
             Store.set-in-menu(!Store.in-menu);
@@ -1650,6 +1772,7 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row == root.r-find && root.c-find > 0) {
             Store.find-apps();
         } else if (root.sys-row == root.r-act && root.c-act > 0) {
+            root.just-moved = true;
             Store.clear-activity();
         } else if (root.sys-row == root.r-measure) {
             Store.measure-storage();
@@ -1745,6 +1868,16 @@ export component TvShell inherits Rectangle {
             }
         } else if (root.sys-row == root.r-gog + 1 && root.gog-rows > 1) {
             Store.gog-signin-phone();
+        } else if (root.sys-row == root.r-sess && root.c-left-steam > 0) {
+            if (root.confirmed(root.r-sess)) {
+                root.just-moved = true;
+                Store.steam-signout();
+            }
+        } else if (root.sys-row == root.r-sess + root.c-left-steam && root.c-left-gog > 0) {
+            if (root.confirmed(root.r-sess + root.c-left-steam)) {
+                root.just-moved = true;
+                Store.gog-signout();
+            }
         } else if (root.sys-row == root.r-keys && root.c-keys > 0) {
             Store.find-keyring();
         } else if (root.sys-row >= root.r-dls && root.sys-row <= root.set-last) {
@@ -1796,7 +1929,11 @@ export component TvShell inherits Rectangle {
     // The last update's log, just before the way out: while it runs, and after.
     property <bool> sys-log: Store.system-supported && Store.system-log != "";
     property <int> sys-last: (!Store.system-supported || sys-working ? 0 : root.sys-leads + 1) + (root.sys-log ? 1 : 0);
-    changed sys-last => { root.sys-act = min(root.sys-act, root.sys-last); }
+    changed sys-last => { root.keep-sys-act(); }
+    changed sys-leads => { root.keep-sys-act(); }
+    function keep-sys-act() {
+        root.sys-act = min(root.sys-asked && !root.sys-working ? root.sys-leads : root.sys-act, root.sys-last);
+    }
     property <bool> busy: Store.install-state == 1;
     property <bool> is-update: Store.installed-version != "" && Store.installed-version != "installed" && Store.app.version != "" && Store.newer(Store.app.id, Store.app.version, Store.installed-version);
     // An update is waiting with the tool that installed it, not with the store.
@@ -2255,6 +2392,7 @@ export component TvShell inherits Rectangle {
         } else if (root.m == root.o-cloud + 2 && root.c-cloud > 2) {
             Store.cloud-saves-sync(2);
         } else if (root.m == root.o-skip && root.c-skip > 0) {
+            root.just-moved = true;
             Store.skip-update(Store.app.id);
         } else if (root.m == root.o-steam && root.c-steam > 0) {
             Store.connect-steam();
@@ -2511,6 +2649,11 @@ export component TvShell inherits Rectangle {
         if (root.w-row == 3 && !Store.review-from-here) {
             root.w-row += d;
         }
+        // (Never past the first row there is: the stars are not shown where they are
+        // chosen on the store's own page, and OK there set them unseen.)
+        if (root.w-copies) {
+            root.w-row = max(Store.review-titled ? 1 : 2, root.w-row);
+        }
     }
     // (What was written before stays: a draft is not thrown away by looking at it.)
     function w-open() {
@@ -2548,6 +2691,7 @@ export component TvShell inherits Rectangle {
             root.writing = false;
             Store.review-title = "";
             Store.review-text = "";
+            root.w-stars = 0;
         } else if (Store.review-state == 1) {
             // Being sent: nothing to press.
         } else if (root.w-row == 0) {
@@ -2766,7 +2910,7 @@ export component TvShell inherits Rectangle {
             root.sec-up();
         }
     }
-    function seg-press(held: bool) {
+    function seg-press() {
         if (root.lone-torrent || (root.seg < Store.source-tabs.length && Store.source-tabs[root.seg].torrents > 0)) {
             // All the app's torrents: OK lists them, to choose one.
             root.src-torrents = true;
@@ -2980,6 +3124,15 @@ export component TvShell inherits Rectangle {
             reject
         }
         key-pressed(event) => {
+            // OK and Back act once for each press, however long it lasts: held down they
+            // come again and again, and answered "Press OK again" by themselves. (A
+            // controller's never do. Backspace does while something is being typed.)
+            if (event.repeat && (event.text == Key.Return || event.text == " " || event.text == Key.Escape || event.text == Key.Back || (event.text == Key.Backspace && !root.osk && !Store.password-ask))) {
+                return accept;
+            }
+            if (root.just-moved && (event.text == Key.Return || event.text == " ") && !search.has-focus && !root.osk && !Store.password-ask && Store.gate == 0) {
+                return accept;
+            }
             // A quiet sound for each press of the remote, unless the keys are typing.
             if (!search.has-focus) {
                 if (event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.LeftArrow || event.text == Key.RightArrow) {
@@ -2997,7 +3150,7 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
-            if (Store.system-log-open && Store.gate == 0) {
+            if (Store.system-log-open && Store.gate == 0 && !Store.password-ask) {
                 // The update's log fills the screen: Up and Down read through it, Back
                 // closes it.
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
@@ -3280,29 +3433,17 @@ export component TvShell inherits Rectangle {
                             Store.set-family-age(Store.family-age == 0 ? 7 : Store.family-age == 7 ? 12 : Store.family-age == 12 ? 16 : 0);
                         }
                     } else if (root.sys-row == root.r-fam + 2) {
-                        if (!Store.family-mode) {
-                            Store.set-adult-on-home(!Store.adult-on-home);
-                        }
+                        root.adult-home-ok();
                     } else if (root.sys-row == root.r-fam + 3) {
-                        if (!Store.family-mode) {
-                            Store.set-adult-uncovered(!Store.adult-uncovered);
-                        }
+                        root.uncovered-ok();
                     } else if (root.sys-row == root.r-fam + 4) {
                         Store.set-pin();
                     } else if (root.sys-row == root.r-fam + 5) {
-                        if (Store.has-pin) {
-                            Store.set-pin-for-installs(!Store.pin-for-installs);
-                        }
+                        root.pin-installs-ok();
                     } else if (root.sys-row == root.r-fam + 6) {
-                        if (Store.has-pin) {
-                            Store.remove-pin();
-                        }
+                        root.pin-remove-ok();
                     } else if (root.sys-row == root.r-store) {
-                        if (Store.store-update != "") {
-                            Store.view-store-update();
-                        } else {
-                            Store.check-store-update();
-                        }
+                        root.own-ok();
                     } else if (root.sys-row >= root.r-acc && root.sys-row < root.r-github) {
                         Store.open-url(Store.accepted-agreements[root.sys-row - root.r-acc].url);
                     } else if (root.sys-row == root.r-lic) {
@@ -3312,33 +3453,11 @@ export component TvShell inherits Rectangle {
                     } else if (root.sys-row == root.r-h264 && root.c-h264 > 0) {
                         Store.set-openh264(!Store.openh264);
                     } else if (root.sys-row == root.r-github) {
-                        if (Store.has-token) {
-                            if (root.confirmed(root.r-github)) {
-                                Store.save-token("");
-                            }
-                        } else if (Store.signin-state == 0) {
-                            Store.github-signin();
-                        } else {
-                            Store.github-cancel();
-                        }
+                        root.github-ok();
                     } else if (root.sys-row == root.r-steam && root.steam-rows > 0) {
-                        if (Store.steam-state != 0) {
-                            Store.steam-cancel();
-                        } else if (Store.steam-signed-in && Store.steam-note != "") {
-                            // Steam no longer knows the sign-in: OK signs in again.
-                            Store.steam-signin-qr();
-                        } else if (Store.steam-signed-in) {
-                            if (root.confirmed(root.r-steam)) {
-                                Store.steam-signout();
-                            }
-                        } else {
-                            Store.steam-signin-qr();
-                        }
+                        root.steam-ok();
                     } else if (root.sys-row == root.r-steam + 1 && root.steam-rows > 1) {
-                        // The row goes away while signing in; the highlight moves to the one that
-                        // stays: Steam's own, just above.
-                        root.sys-row = root.r-steam;
-                        Store.steam-signin();
+                        root.steam-browser-ok();
                     } else if (root.sys-row == root.r-wish && root.c-wish > 0) {
                         Store.set-wishlists(!Store.wishlists);
                     } else if (root.sys-row == root.r-gal && root.c-gal > 0) {
@@ -3372,11 +3491,15 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.UpArrow) {
                     root.enter-bar();
                 } else if (event.text == Key.RightArrow) {
+                    root.sys-asked = false;
                     root.sys-act = min(root.sys-last, root.sys-act + 1);
                 } else if (event.text == Key.LeftArrow) {
+                    root.sys-asked = false;
                     root.sys-act = max(0, root.sys-act - 1);
                 } else if (event.text == Key.Return || event.text == " ") {
-                    if (root.sys-act == root.sys-last) {
+                    if (root.sys-asked && root.sys-working) {
+                        // Being looked at: the button pressed is gone until that is done.
+                    } else if (root.sys-act == root.sys-last) {
                         Store.set-interface(1);
                     } else if (root.sys-log && root.sys-act == root.sys-last - 1) {
                         root.log-scroll = 0;
@@ -3392,6 +3515,7 @@ export component TvShell inherits Rectangle {
                             Store.system-restart-now();
                         }
                     } else {
+                        root.sys-asked = true;
                         Store.system-check();
                     }
                 }
@@ -3431,6 +3555,9 @@ export component TvShell inherits Rectangle {
                         Store.picker-open = false;
                     } else if (root.cred-open) {
                         root.cred-open = false;
+                    } else if (root.story-open) {
+                        // (Before the list it may have been opened from, which is under it.)
+                        root.story-open = false;
                     } else if (root.all-open) {
                         root.all-open = false;
                     } else if (root.src-open) {
@@ -3449,8 +3576,6 @@ export component TvShell inherits Rectangle {
                         root.viewer = false;
                     } else if (root.about-open) {
                         root.about-open = false;
-                    } else if (root.story-open) {
-                        root.story-open = false;
                     } else if (root.post-open) {
                         root.post-open = false;
                     } else if (root.reading) {
@@ -3641,8 +3766,12 @@ export component TvShell inherits Rectangle {
                             root.sec-down();
                         }
                     } else if (event.text == Key.Return || event.text == " ") {
-                        if (root.busy) {
-                            Store.cancel-install();
+                        // While something is coming down, only its own row, which shows a
+                        // cross, stops it; another file waits until it has ended.
+                        if (root.busy && root.opt >= root.pre) {
+                            if (root.opt - root.pre == Store.install-index) {
+                                Store.cancel-install();
+                            }
                         } else if (root.opt < root.choices) {
                             Store.open(Store.tv-choices[root.opt].id);
                         } else if (root.opt < root.pre) {
@@ -3841,8 +3970,8 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 0 && root.line == 0 && root.has-switch) {
                     // The switch between its sources: sideways along it; OK on
-                    // another source shows the page from there, OK on the one it
-                    // is on (or held down) lists them all with what sets each apart.
+                    // another source shows the page from there, OK past the last lists
+                    // them all with what sets each apart.
                     if (event.text == Key.RightArrow) {
                         root.seg = min(root.seg-last, root.seg + 1);
                     } else if (event.text == Key.LeftArrow) {
@@ -3858,7 +3987,7 @@ export component TvShell inherits Rectangle {
                             root.up-from-head();
                         }
                     } else if (event.text == Key.Return || event.text == " ") {
-                        root.seg-press(event.repeat);
+                        root.seg-press();
                     }
                 } else if (root.sec == 7) {
                     // The tabs: sideways changes what is under them, Down goes in.
@@ -3983,6 +4112,9 @@ export component TvShell inherits Rectangle {
             }
             if (root.zone == 2) {
                 // The library's own buttons, in their two lines.
+                if (event.text != Key.Return && event.text != " ") {
+                    root.lib-asked = false;
+                }
                 if (event.text == Key.LeftArrow) {
                     root.lib-act = max(0, root.lib-act - 1);
                 } else if (event.text == Key.RightArrow) {
@@ -4945,6 +5077,7 @@ export component TvShell inherits Rectangle {
                         value: Store.has-token ? (root.armed == root.r-github ? @tr("Press OK again") : @tr("Sign out")) : Store.signin-state != 0 ? @tr("Cancel") : @tr("Sign in");
                         on: Store.has-token;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-github;
+                        clicked => { root.sys-row = root.r-github; root.github-ok(); }
                     }
                     // The code to enter at GitHub, on a phone or computer.
                     if Store.signin-state == 2 : VerticalLayout {
@@ -4968,6 +5101,7 @@ export component TvShell inherits Rectangle {
                         value: Store.steam-state != 0 ? @tr("Cancel") : Store.steam-signed-in && Store.steam-note != "" ? @tr("Show code") : Store.steam-signed-in ? (root.armed == root.r-steam ? @tr("Press OK again") : @tr("Sign out")) : @tr("Show code");
                         on: Store.steam-signed-in;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-steam;
+                        clicked => { root.sys-row = root.r-steam; root.steam-ok(); }
                     }
                     if root.steam-rows > 1 : TvSetting {
                         u: root.u;
@@ -4976,6 +5110,7 @@ export component TvShell inherits Rectangle {
                         value: @tr("Open");
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-steam + 1;
+                        clicked => { root.steam-browser-ok(); }
                     }
                     if root.c-gog > 0 : TvSetting {
                         u: root.u;
@@ -4994,6 +5129,24 @@ export component TvShell inherits Rectangle {
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-gog + 1;
                         clicked => { root.sys-row = root.r-gog + 1; root.extra-ok(); }
+                    }
+                    if root.c-left-steam > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Sign out of Steam");
+                        explain: SettingsWords.steam-left;
+                        waiting: root.armed == root.r-sess;
+                        value: root.armed == root.r-sess ? @tr("Press OK again") : @tr("Sign out");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sess;
+                        clicked => { root.sys-row = root.r-sess; root.extra-ok(); }
+                    }
+                    if root.c-left-gog > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Sign out of GOG");
+                        explain: SettingsWords.gog-left;
+                        waiting: root.armed == root.r-sess + root.c-left-steam;
+                        value: root.armed == root.r-sess + root.c-left-steam ? @tr("Press OK again") : @tr("Sign out");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sess + root.c-left-steam;
+                        clicked => { root.sys-row = root.r-sess + root.c-left-steam; root.extra-ok(); }
                     }
                     if root.c-wish > 0 : TvSetting {
                         u: root.u;
@@ -5157,6 +5310,7 @@ export component TvShell inherits Rectangle {
                         explain: SettingsWords.adult-home;
                         on: Store.adult-on-home && !Store.family-mode;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-fam + 2;
+                        clicked => { root.sys-row = root.r-fam + 2; root.adult-home-ok(); }
                     }
                     TvSetting {
                         u: root.u;
@@ -5164,6 +5318,7 @@ export component TvShell inherits Rectangle {
                         explain: SettingsWords.uncovered;
                         on: Store.adult-uncovered && !Store.family-mode;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-fam + 3;
+                        clicked => { root.sys-row = root.r-fam + 3; root.uncovered-ok(); }
                     }
                     TvSetting {
                         u: root.u;
@@ -5172,6 +5327,7 @@ export component TvShell inherits Rectangle {
                         value: Store.has-pin ? @tr("Change") : @tr("Set a PIN");
                         on: Store.has-pin;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-fam + 4;
+                        clicked => { root.sys-row = root.r-fam + 4; Store.set-pin(); }
                     }
                     TvSetting {
                         u: root.u;
@@ -5180,6 +5336,7 @@ export component TvShell inherits Rectangle {
                         explain: Store.has-pin ? SettingsWords.pin-installs : @tr("Set a PIN first to switch this on.");
                         on: Store.pin-for-installs;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-fam + 5;
+                        clicked => { root.sys-row = root.r-fam + 5; root.pin-installs-ok(); }
                     }
                     TvSetting {
                         u: root.u;
@@ -5188,6 +5345,7 @@ export component TvShell inherits Rectangle {
                         value: Store.has-pin ? @tr("Remove") : "—";
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-fam + 6;
+                        clicked => { root.sys-row = root.r-fam + 6; root.pin-remove-ok(); }
                     }
                     Rectangle { height: 4 * u; }
                     Text { text: @tr("Updates"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
@@ -5297,7 +5455,7 @@ export component TvShell inherits Rectangle {
                         value: Store.store-update != "" ? @tr("Update") : @tr("Check for updates");
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-store;
-                        clicked => { Store.check-store-update(); }
+                        clicked => { root.sys-row = root.r-store; root.own-ok(); }
                     }
                     Text {
                         text: @tr("Copyright © the Crumpet Market contributors. Crumpet Market is free software: you may share and change it under the GNU General Public License, version 3. It comes with no warranty.");
@@ -6346,14 +6504,14 @@ export component TvShell inherits Rectangle {
                                         root.sec-go(0);
                                         root.line = 0;
                                         root.seg = i;
-                                        root.seg-press(false);
+                                        root.seg-press();
                                     }
                                     TouchArea {
                                         clicked => {
                                             root.sec-go(0);
                                             root.line = 0;
                                             root.seg = i;
-                                            root.seg-press(false);
+                                            root.seg-press();
                                         }
                                     }
                                     if source.on : Rectangle { y: 0; height: 2.5 * u; border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; background: Theme.source-hues[source.hue]; }
@@ -9432,7 +9590,7 @@ export component TvShell inherits Rectangle {
         }
     }
     // ---- what a system or firmware update printed: the whole screen, read with the remote ----
-    if Store.system-log-open && Store.gate == 0 : Rectangle {
+    if Store.system-log-open && Store.gate == 0 && !Store.password-ask : Rectangle {
         x: 0;
         y: 0;
         width: parent.width;
