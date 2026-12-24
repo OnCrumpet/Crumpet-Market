@@ -23,10 +23,10 @@ publish = false
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "a70a29b3b1249cd9ec4831a1222653e7d4fcbdcd" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "a70a29b3b1249cd9ec4831a1222653e7d4fcbdcd" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "a70a29b3b1249cd9ec4831a1222653e7d4fcbdcd" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "a70a29b3b1249cd9ec4831a1222653e7d4fcbdcd" }
 # What Crumpet Market and Crumpet Games have in common, from its own repository at a tag
 # (or a commit, as above), and worked on beside this one in the same way:
 #
@@ -38,7 +38,7 @@ crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "4f25d42
 # no IPv6. Fetch has a copy that does, which only the program that is built can choose: at
 # the same commit or tag as the lines above.
 [patch.crates-io]
-librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
+librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "a70a29b3b1249cd9ec4831a1222653e7d4fcbdcd" }
 
 # The same few extra checks for every crate. `cargo clippy -- -D warnings` in CI makes
 # them errors.

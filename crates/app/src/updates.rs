@@ -472,7 +472,12 @@ impl App {
                 }
                 // Handed straight to the install: the page that is open, whichever
                 // app's it is, is left as it is.
-                let name = app.library_card(&entry).name.to_string();
+                // (Of a project that publishes several apps, by its own name, where it was
+                // kept under the project's until its page was its own.)
+                let name = match details.summary.id.program() {
+                    Some(_) => details.summary.name.clone(),
+                    None => app.library_card(&entry).name.to_string(),
+                };
                 let waiting = Waiting {
                     option: release.options[option].clone(),
                     version: release.version.clone(),
