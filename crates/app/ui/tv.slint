@@ -834,7 +834,8 @@ component TvButton inherits Rectangle {
                 width: label.width;
                 height: parent.height;
                 text: root.text;
-                color: Theme.tv-on-light;
+                // (Standing still, the fill is dark, and the words on it stay light.)
+                color: root.still ? Theme.text : Theme.tv-on-light;
                 font-size: label.font-size;
                 font-weight: 700;
                 horizontal-alignment: label.horizontal-alignment;
@@ -851,8 +852,8 @@ component TvButton inherits Rectangle {
             x: parent.width - self.preferred-width - 16 * u;
             height: parent.height;
             text: root.note;
-            color: primary ? Theme.tv-on-light : Theme.text-dim;
-            opacity: 0.8;
+            // (Over the fill once that has come so far.)
+            color: root.progress * root.width > self.x ? (root.still ? Theme.text : Theme.tv-on-light) : primary ? Theme.tv-on-light : Theme.text-dim;
             font-size: 12 * u;
             font-weight: 600;
             vertical-alignment: center;
