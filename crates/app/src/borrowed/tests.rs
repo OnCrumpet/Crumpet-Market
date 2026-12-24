@@ -144,9 +144,9 @@ fn what_others_know_of_its_safety_is_said_plainly_and_credited() {
     assert_eq!(
         weak,
         [
-            ("Releases signed".to_string(), "0 out of 10".to_string(), 2),
-            ("Changes looked at by a second person".to_string(), "2 out of 10".to_string(), 2),
-            ("Says how to report a problem".to_string(), "4 out of 10".to_string(), 1),
+            ("Signing of releases".to_string(), "0 out of 10".to_string(), 2),
+            ("Review of changes by a second person".to_string(), "2 out of 10".to_string(), 2),
+            ("Instructions for reporting a security problem".to_string(), "4 out of 10".to_string(), 1),
         ]
     );
     let notes: Vec<(String, String)> =

@@ -934,13 +934,40 @@ component TvFact inherits Rectangle {
     in property <length> u;
     // In a narrow column: the name takes less of it, and the value stands at the right.
     in property <bool> narrow;
-    min-height: 16 * root.u;
+    // In Settings the remote stops at it, to read on: nothing happens on OK.
+    in property <bool> focused;
+    changed focused => { root.seen(); }
+    changed y => { root.seen(); }
+    function seen() {
+        if (self.focused) {
+            TvSeen.y = self.y;
+            TvSeen.height = self.height;
+            TvSeen.title = self.name;
+            TvSeen.explain = "";
+        }
+    }
+    // (Its words' whole height: with less, a list of these would think itself shorter
+    // than it is, and stop short of its end.)
+    min-height: max(16 * root.u, name-text.preferred-height, value-text.preferred-height);
     accessible-role: text;
     accessible-label: root.name + ": " + root.value;
+    accessible-item-selected: root.focused;
+    // (Drawn into the room between two lines, so that the words stay where they are.)
+    if root.focused : Rectangle {
+        // (The list cuts off what is further out than this.)
+        x: -4 * root.u;
+        y: -3 * root.u;
+        width: root.width + 8 * root.u;
+        height: root.height + 6 * root.u;
+        border-radius: 8 * root.u;
+        background: Theme.surface-2;
+        border-width: 2 * root.u;
+        border-color: Theme.focus;
+    }
     HorizontalLayout {
         spacing: 12 * root.u;
-        Text { width: (root.narrow ? 96 : 130) * root.u; text: root.name; color: Theme.text-dim; font-size: 12 * root.u; wrap: word-wrap; }
-        Text { horizontal-stretch: 1; text: root.value; color: Theme.text; font-size: 12 * root.u; font-weight: root.narrow ? 600 : 400; horizontal-alignment: root.narrow ? right : left; wrap: word-wrap; }
+        name-text := Text { width: (root.narrow ? 96 : 130) * root.u; text: root.name; color: Theme.text-dim; font-size: 12 * root.u; wrap: word-wrap; }
+        value-text := Text { horizontal-stretch: 1; text: root.value; color: Theme.text; font-size: 12 * root.u; font-weight: root.narrow ? 600 : 400; horizontal-alignment: root.narrow ? right : left; wrap: word-wrap; }
     }
 }
 
@@ -1442,7 +1469,11 @@ export component TvShell inherits Rectangle {
     // Accounts: GitHub, Steam's (two while there is a choice of how to sign in), GOG.
     // Every licence the person accepted, each opened to read.
     property <int> r-acc: root.r-h264 + root.c-h264;
-    property <int> r-github: root.r-acc + Store.accepted-agreements.length;
+    // What leaves this device: every line is a stop, or the remote would pass over the
+    // whole list, which is longer than a screen, and leave its middle unread. The last
+    // line is only there where trailers play.
+    property <int> r-told: root.r-acc + Store.accepted-agreements.length;
+    property <int> r-github: root.r-told + 10 + root.c-h264;
     property <int> steam-rows: !Store.steam-available ? 0 : Store.steam-signed-in || Store.steam-state != 0 ? 1 : 2;
     property <int> r-steam: root.r-github + 1;
     property <int> c-gog: Store.gog-available ? 1 : 0;
@@ -1764,6 +1795,10 @@ export component TvShell inherits Rectangle {
     }
     // One Windows program's four rows: its Proton, its performance figures (each
     // round its three choices), Windows' own settings for it, and its folder.
+    // Is the remote on this line of what leaves the device?
+    pure function told(at: int) -> bool {
+        return root.zone == 0 && !root.set-nav && root.sys-row == root.r-told + at;
+    }
     function windows-ok(at: int, what: int) {
         if (what == 0) {
             Store.set-windows-app(Store.windows-installed[at].id, Math.mod(Store.windows-installed[at].proton + 1, 3), Store.windows-installed[at].overlay);
@@ -3303,7 +3338,7 @@ export component TvShell inherits Rectangle {
                         } else {
                             Store.check-store-update();
                         }
-                    } else if (root.sys-row >= root.r-acc && root.sys-row < root.r-github) {
+                    } else if (root.sys-row >= root.r-acc && root.sys-row < root.r-told) {
                         Store.open-url(Store.accepted-agreements[root.sys-row - root.r-acc].url);
                     } else if (root.sys-row == root.r-lic) {
                         Store.open-licences();
@@ -4111,8 +4146,8 @@ export component TvShell inherits Rectangle {
                 border-radius: 10 * u;
                 background: Theme.warn.with-alpha(0.18);
                 accessible-role: text;
-                accessible-label: @tr("Demo catalog");
-                demo-label := Text { width: parent.width; height: parent.height; text: @tr("Demo catalog"); color: Theme.warn; font-size: 10 * u; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                accessible-label: @tr("Demo catalogue");
+                demo-label := Text { width: parent.width; height: parent.height; text: @tr("Demo catalogue"); color: Theme.warn; font-size: 10 * u; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
             }
             Rectangle { width: 14 * u; }
             TvTab {
@@ -4924,17 +4959,23 @@ export component TvShell inherits Rectangle {
                         wrap: word-wrap;
                     }
                     Text {
-                        text: @tr("Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address.");
+                        text: SettingsWords.what-leaves;
                         color: Theme.text-dim;
                         font-size: 12 * u;
                         wrap: word-wrap;
                     }
                     // What goes where, a line for each occasion, as Settings has it on a desk.
-                    TvFact { u: root.u; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
-                    TvFact { u: root.u; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
-                    TvFact { u: root.u; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
-                    TvFact { u: root.u; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
-                    if Store.plays-trailers : TvFact { u: root.u; name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                    TvFact { u: root.u; focused: root.told(0); name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
+                    TvFact { u: root.u; focused: root.told(1); name: @tr("What others know of an app"); value: SettingsWords.leaves-known; }
+                    TvFact { u: root.u; focused: root.told(2); name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
+                    TvFact { u: root.u; focused: root.told(3); name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
+                    TvFact { u: root.u; focused: root.told(4); name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
+                    TvFact { u: root.u; focused: root.told(5); name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
+                    TvFact { u: root.u; focused: root.told(6); name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
+                    TvFact { u: root.u; focused: root.told(7); name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
+                    TvFact { u: root.u; focused: root.told(8); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
+                    TvFact { u: root.u; focused: root.told(9); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                    if Store.plays-trailers : TvFact { u: root.u; focused: root.told(10); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                     Rectangle { height: 4 * u; }
                     Text { text: @tr("Accounts"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
                     TvSetting {
@@ -5292,7 +5333,7 @@ export component TvShell inherits Rectangle {
                     }
                     TvSetting {
                         u: root.u;
-                        label: Store.store-update != "" ? @tr("Crumpet Market {0} is available. You have {1}", Store.store-update, Store.app-version) : "Crumpet Market " + Store.app-version;
+                        label: Store.store-update != "" ? @tr("Crumpet Market {0} is available. You have {1}.", Store.store-update, Store.app-version) : "Crumpet Market " + Store.app-version;
                         explain: SettingsWords.kept-by;
                         value: Store.store-update != "" ? @tr("Update") : @tr("Check for updates");
                         on: false;
@@ -5376,7 +5417,7 @@ export component TvShell inherits Rectangle {
                     }
                     TvSetting {
                         u: root.u;
-                        label: @tr("Clear cached catalog data");
+                        label: @tr("Clear cached catalogue data");
                         value: "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-cache;
                         clicked => { root.sys-row = root.r-cache; root.extra-ok(); }
@@ -8076,7 +8117,7 @@ export component TvShell inherits Rectangle {
                     property <bool> on: root.sec == 4;
                     changed on => { if (self.on) { root.see(self.y, self.height); } }
                     if Store.app.source != "" : TvFact { u: root.u; narrow: true; name: @tr("From"); value: Store.app.source; }
-                    if Store.app.author != "" && Store.app.author != Store.app.source : TvFact { u: root.u; narrow: true; name: @tr("Made by"); value: Store.app.author + (Store.app.verified ? " " + @tr("(confirmed by {})", Store.app.source) : ""); }
+                    if Store.app.author != "" && Store.app.author != Store.app.source : TvFact { u: root.u; narrow: true; name: @tr("Made by"); value: Store.app.verified ? @tr("{0} (confirmed by {1})", Store.app.author, Store.app.source) : Store.app.author; }
                     if Store.app.price != "" && Store.price-rows.length == 0 : TvFact { u: root.u; narrow: true; name: @tr("Price"); value: @tr("{0} on {1}", Store.app.price, Store.app.source) + (Store.app.was != "" ? "  ·  " + @tr("was {}", Store.app.was) : ""); }
                     // (Its prices at each store, as its Prices tab has them elsewhere.)
                     for row in Store.price-rows : TvFact { u: root.u; narrow: true; name: row.store; value: row.price + (row.was != "" ? "  ·  " + @tr("was {}", row.was) : ""); }
@@ -8822,7 +8863,7 @@ export component TvShell inherits Rectangle {
                     hint: @tr("Left and Right to change");
                     gold: root.w-stars > 0;
                     focused: root.w-row == 0;
-                    accessible-label: root.w-stars == 1 ? @tr("1 star") : @tr("{} stars", root.w-stars);
+                    accessible-label: @tr("{n} star" | "{n} stars" % root.w-stars);
                     clicked => { root.w-row = 0; root.w-ok(); }
                 }
                 if Store.review-state != 2 && Store.review-titled : TvWriteRow {

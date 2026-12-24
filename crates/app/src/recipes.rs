@@ -27,9 +27,10 @@ fn said_of(offer: &Offer, system: &str) -> String {
     let line = match (here.0 + here.1, everywhere.0 + everywhere.1) {
         (0, 0) => return none(),
         (0, all) => {
-            l(format!("Works for {} of {} people, none of them on a system like yours", everywhere.0, all)).to_string()
+            l(format!("Works for {} of {} who tried it, none of them on a system like yours", everywhere.0, all))
+                .to_string()
         }
-        (mine, _) => l(format!("Works for {} of {} people on systems like yours", here.0, mine)).to_string(),
+        (mine, _) => l(format!("Works for {} of {} who tried it on systems like yours", here.0, mine)).to_string(),
     };
     match record.last.is_empty() {
         true => line,

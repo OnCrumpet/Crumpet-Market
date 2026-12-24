@@ -169,7 +169,7 @@ fn pictures_appear_are_cached_and_their_absence_is_harmless() {
     assert_eq!(icon_width(&again, "Lumen"), 0);
     assert_eq!(again.downloads.load(Ordering::SeqCst), 0);
 
-    // "Clear cached catalog data" removes them.
+    // "Clear cached catalogue data" removes them.
     again.ui.global::<Store>().invoke_clear_cache();
     assert!(!icons.exists());
 }

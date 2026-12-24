@@ -347,7 +347,8 @@ impl App {
         let gog = self.gog.read().unwrap().clone();
         store.set_gog_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         store.set_gog_signed_in(gog.is_some());
-        store.set_gog_summary(l(gog.map(|a| format!("{} games", a.owned.len())).unwrap_or_default()));
+        store
+            .set_gog_summary(gog.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into());
         store.set_steam_signed_in(steam.is_some());
         // Steam, asked again unseen, no longer knew the sign-in: said here, and nowhere
         // louder, since nothing is lost but how fresh the hours are.
@@ -357,7 +358,12 @@ impl App {
         } else {
             SharedString::new()
         });
-        store.set_steam_summary(l(steam.map(|a| format!("{} games and tools", a.owned.len())).unwrap_or_default()));
+        store.set_steam_summary(
+            steam
+                .map(|a| i18n::trn("{n} game or tool", "{n} games and tools", a.owned.len()))
+                .unwrap_or_default()
+                .into(),
+        );
         // A key kept to keep the hours up to date: said, with a way to remove it.
         if store.get_steam_key_state() == 0 && self.steam_key_kept().is_some() && store.get_steam_signed_in() {
             store.set_steam_key_state(4);

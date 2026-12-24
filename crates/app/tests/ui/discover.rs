@@ -409,7 +409,7 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
         assert!(s.store().get_home_ended(), "{shell:?}");
         assert_eq!(titles(&s), now, "{shell:?}: and the same page comes of it");
         assert!(
-            s.store().get_home_end_note().starts_with(&format!("{} rows from ", now.len())),
+            s.store().get_home_end_note().starts_with(&format!("{} rows  ·  ", now.len())),
             "{}",
             s.store().get_home_end_note()
         );
@@ -429,7 +429,7 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
         (end.title.as_str(), end.look, buttons),
         ("You have reached the end", 12, vec!["Back to top".to_string(), "Refresh".to_string()])
     );
-    assert!(end.note.contains(" rows from ") && end.note.contains("Refresh asks every source again"), "{}", end.note);
+    assert!(end.note.contains(" rows  ·  ") && end.note.contains("Refresh asks every source again"), "{}", end.note);
     let top = tv.store().get_home_top_tick();
     tv.store().invoke_open("home:top".into());
     assert_eq!(tv.store().get_home_top_tick(), top + 1);

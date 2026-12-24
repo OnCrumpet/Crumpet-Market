@@ -1653,7 +1653,7 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     assert!(!s.store().get_show_welcome() && !s.has("Welcome to Crumpet Market"));
     assert!(s.saved().settings.welcomed);
     // A made-up catalog says so on a TV too.
-    assert!(s.has("Demo catalog"));
+    assert!(s.has("Demo catalogue"));
 
     // Apps that do the same job, side by side, under Safety. (Without motion: the
     // page is where it is going at once, as the test's clock stands still.)
@@ -1685,14 +1685,7 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     s.store().set_page(3);
     s.press(Key::DownArrow);
     s.tv_down_to("Ratings and reviews");
-    // (The list shares the screen with what is said of the highlighted setting, so
-    // its lines wrap: the last occasions come into view a row or two further down.)
-    for _ in 0..2 {
-        s.press(Key::DownArrow);
-        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
-    }
-    let said = |text: &str| s.has(text) || s.has(&format!("{text}: Only the store signed in to"));
-    assert!(said("Signing in"), "what leaves the device is not said by occasion");
+    s.tv_down_to("Signing in: Only the store signed in to");
 }
 
 /// Beside an app's main button a TV shows the three things most worth knowing and
@@ -2105,4 +2098,23 @@ fn the_wheel_and_a_finger_move_through_the_page() {
     assert!(!s.store().get_details_open(), "a drag is not a press");
     s.press(Key::Return);
     assert_eq!(s.store().get_app().id, two_down);
+}
+
+/// The list of what leaves the device is longer than a TV's screen: the remote stops at
+/// each line of it, or its middle could never be read, and OK there does nothing.
+#[test]
+fn a_remote_can_read_every_line_of_what_leaves_the_device() {
+    let s = start("android-arm64", Shell::Tv);
+    s.store().set_page(3);
+    s.press(Key::DownArrow);
+    for line in [
+        "Searching or opening an app: The stores switched on for this device, or that app's own",
+        "Setting up a Windows game on Linux: The database of umu, which runs Windows games: the game's number at its store",
+        "Signing in: Only the store signed in to",
+    ] {
+        s.tv_down_to(line);
+        s.press(Key::Return);
+        assert!(s.tv_on(line), "OK leaves the remote where it is");
+    }
+    s.tv_down_to("Sign in to GitHub for more searches an hour");
 }

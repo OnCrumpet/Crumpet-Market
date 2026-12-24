@@ -750,7 +750,7 @@ component ReviewForm inherits Rectangle {
                         border-width: star-focus.has-focus ? 2px : 0px;
                         border-color: Theme.focus;
                         accessible-role: button;
-                        accessible-label: n == 0 ? @tr("1 star") : @tr("{} stars", n + 1);
+                        accessible-label: @tr("{n} star" | "{n} stars" % n + 1);
                         accessible-action-default => { root.stars = n + 1; }
                         star-focus := FocusScope {
                             focus-on-click: false;
@@ -2284,7 +2284,7 @@ export component DetailsBody inherits Rectangle {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");
     }
     pure function second-label(kind: int) -> string {
-        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel") + " " + root.best.label : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume") + " " + root.best.label : kind == 8 ? @tr("Queued · take it out") + " " + root.best.label : kind == 1 ? @tr("Open") + " " + Store.app.name : root.second-text(kind);
+        return kind == 2 ? @tr("Pause downloading {}", Store.app.name) : kind == 3 ? @tr("Cancel {}", root.best.label) : kind == 4 ? @tr("Cancel downloading {}", Store.app.name) : kind == 5 ? root.action + " " + (root.open-instead || root.outside ? Store.app.name : root.best.label) : kind == 7 ? @tr("Resume {}", root.best.label) : kind == 8 ? @tr("Queued · take it out {}", root.best.label) : kind == 1 ? @tr("Open {}", Store.app.name) : root.second-text(kind);
     }
     function second-press(kind: int) {
         if (kind == 1) {
@@ -3845,7 +3845,7 @@ export component DetailsBody inherits Rectangle {
                 spacing: 0px;
                 Text { text: @tr("Information"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
                 Rectangle { height: 6px; }
-                if Store.app.author != "" && Store.app.author != Store.app.source : InfoRow { name: @tr("Made by"); value: Store.app.author + (Store.app.verified ? " " + @tr("(confirmed by {})", Store.app.source) : ""); }
+                if Store.app.author != "" && Store.app.author != Store.app.source : InfoRow { name: @tr("Made by"); value: Store.app.verified ? @tr("{0} (confirmed by {1})", Store.app.author, Store.app.source) : Store.app.author; }
                 if Store.release-date != "" : InfoRow { name: Store.release-date-latest ? @tr("Updated") : @tr("Released"); value: Store.release-date; }
                 if root.has-option && !root.blocked : InfoRow { name: @tr("Works on"); value: Store.platform-title; }
                 if Store.app.installed-size != "" : InfoRow { name: @tr("Size once installed"); value: Store.app.installed-size; }

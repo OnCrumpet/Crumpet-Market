@@ -213,11 +213,11 @@ pub(crate) fn picks_of_the_day(cards: &[AppCard], day: u64, how_many: usize) -> 
 pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary) -> (SharedString, SharedString) {
     use crumpet_fetch::rank::Matched;
     match why {
-        Matched::Name => (l("Name"), app.name.clone().into()),
+        Matched::Name => (l("App name"), app.name.clone().into()),
         Matched::Developer => (l("Developer"), app.author.clone().into()),
         Matched::Tag(kind) => (l("Tag"), l(*kind)),
         Matched::Description(word) => (l("Description"), word.clone().into()),
-        Matched::Family(service) => (l("Family"), service.clone().into()),
+        Matched::Family(service) => (l("App family"), service.clone().into()),
         Matched::Source => (l("Source"), l(format!("{}’s own search", app.id.source.label()))),
     }
 }

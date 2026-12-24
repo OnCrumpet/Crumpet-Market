@@ -534,7 +534,7 @@ component ActivityBox inherits Rectangle {
                                 clicked => { Store.show-download-files(row.place); }
                             }
                             Button {
-                                text: row.place != "" ? @tr("Clear") : @tr("Stop");
+                                text: row.place != "" ? @tr("Take off the list") : @tr("Stop");
                                 primary: false;
                                 font-size: Theme.text-small;
                                 accessible-label: row.place != "" ? @tr("Take {} off the list", row.name) : @tr("Stop downloading {}", row.name);

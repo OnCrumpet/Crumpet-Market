@@ -4,14 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgctxt "DetailsBody"
-msgid "(confirmed by {})"
-msgstr "(bestätigt von {})"
-
-msgctxt "TvShell"
-msgid "(confirmed by {})"
-msgstr "(bestätigt von {})"
-
 msgctxt "ActivityStrip"
 msgid "+{} more"
 msgstr "+{} weitere"
@@ -23,14 +15,6 @@ msgstr "+{} weitere"
 msgctxt "FamilyRow"
 msgid ", unofficial"
 msgstr ", inoffiziell"
-
-msgctxt "ReviewForm"
-msgid "1 star"
-msgstr "1 Stern"
-
-msgctxt "TvShell"
-msgid "1 star"
-msgstr "1 Stern"
 
 msgctxt "TvShell"
 msgid "A PIN guards these settings, adult content and new sources"
@@ -445,8 +429,8 @@ msgid "Apps can also come from a list on your own server or storage: a small fil
 msgstr "Apps können auch aus einer Liste auf deinem eigenen Server oder Speicher kommen: einer kleinen Datei, die angibt, welche Apps es gibt und wo ihre Dateien liegen. Füge ihre Adresse hinzu, dann werden ihre Apps durchsucht, auf der Startseite gezeigt und wie alle anderen installiert. Für den Inhalt einer solchen Liste bürgt nur ihr Besitzer – füge also nur Listen hinzu, denen du vertraust."
 
 msgctxt "SettingsCards"
-msgid "Apps come from the sources listed above and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
-msgstr "Apps stammen aus den oben genannten Quellen und werden von Crumpet Market nicht geprüft. Installiere nur Software, der du vertraust. Erstellt mit Slint."
+msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
+msgstr "Apps stammen aus den Quellen, die du unter „Quellen“ auswählst, und werden von Crumpet Market nicht geprüft. Installiere nur Software, der du vertraust. Erstellt mit Slint."
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -692,6 +676,10 @@ msgctxt "LibraryItem"
 msgid "Cancel updating {}"
 msgstr "Update von {} abbrechen"
 
+msgctxt "DetailsBody"
+msgid "Cancel {}"
+msgstr "{} abbrechen"
+
 msgctxt "TvShell"
 msgid "Categories"
 msgstr "Kategorien"
@@ -820,24 +808,20 @@ msgctxt "TvShell"
 msgid "Cisco, once, for its video decoder"
 msgstr "Cisco, einmal, für seinen Videodecoder"
 
-msgctxt "ActivityBox"
-msgid "Clear"
-msgstr "Aus Liste entfernen"
-
 msgctxt "GateOverlay"
 msgid "Clear"
-msgstr "Aus Liste entfernen"
+msgstr "Löschen"
 
 msgctxt "TvShell"
 msgid "Clear"
-msgstr "Aus Liste entfernen"
+msgstr "Löschen"
 
 msgctxt "SettingsCards"
-msgid "Clear cached catalog data"
+msgid "Clear cached catalogue data"
 msgstr "Zwischengespeicherte Katalogdaten löschen"
 
 msgctxt "TvShell"
-msgid "Clear cached catalog data"
+msgid "Clear cached catalogue data"
 msgstr "Zwischengespeicherte Katalogdaten löschen"
 
 msgctxt "ActivityBox"
@@ -1121,8 +1105,8 @@ msgid "Crumpet Market checks the download is the genuine file before installing 
 msgstr "Crumpet Market prüft vor der Installation, ob der Download die echte Datei ist"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Nothing in a torrent is opened or run by Crumpet Market."
-msgstr "Crumpet Market lädt Torrents selbst herunter, in deinen Download-Ordner, und sagt auf der Seite eines Torrents, wie weit es ist. Es lädt, solange Crumpet Market geöffnet ist, und macht beim nächsten Mal dort weiter, wo es aufgehört hat. Nichts aus einem Torrent wird von Crumpet Market geöffnet oder ausgeführt."
+msgid "Crumpet Market downloads torrents itself, into your downloads folder, and says on a torrent's page how far it has got. It downloads while Crumpet Market is open, and goes on where it stopped the next time. Crumpet Market opens nothing in a torrent unless you choose to install from it."
+msgstr "Crumpet Market lädt Torrents selbst herunter, in deinen Download-Ordner, und zeigt auf der Seite eines Torrents, wie weit es ist. Es lädt, solange Crumpet Market geöffnet ist, und macht beim nächsten Mal dort weiter, wo es aufgehört hat. Crumpet Market öffnet nichts aus einem Torrent, außer du entscheidest dich, daraus zu installieren."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -1133,12 +1117,8 @@ msgid "Crumpet Market goes on looking for updates there. Its tray icon opens the
 msgstr "Crumpet Market sucht dort weiter nach Updates. Sein Symbol im Infobereich öffnet das Fenster wieder oder beendet Crumpet Market."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market hat keinen eigenen Server. Es spricht direkt mit den Orten, von denen Apps kommen, und jeder davon erfährt, was auch eine Website erfahren würde: worum gebeten wurde und die Netzwerkadresse dieses Geräts."
-
-msgctxt "TvShell"
-msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from, and each of them learns what any website would: what was asked for, and this device's network address."
-msgstr "Crumpet Market hat keinen eigenen Server. Es spricht direkt mit den Orten, von denen Apps kommen, und jeder davon erfährt, was auch eine Website erfahren würde: worum gebeten wurde und die Netzwerkadresse dieses Geräts."
+msgid "Crumpet Market has no server of its own. It talks directly to the places apps come from and the others named here, and each of them learns what any website would: what was asked for, and this device's network address."
+msgstr "Crumpet Market hat keinen eigenen Server. Es spricht direkt mit den Stellen, von denen Apps kommen, und mit den anderen, die hier genannt sind. Jede davon erfährt, was jede Website erfahren würde: was angefragt wurde und die Netzwerkadresse dieses Geräts."
 
 msgctxt "DetailsBody"
 msgid "Crumpet Market has opened none of it. Check that it is what you expected before you open anything."
@@ -1200,11 +1180,11 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market was installed with Scoop, which also updates it: scoop update crumpet-market"
 msgstr "Crumpet Market wurde mit Scoop installiert, das es auch aktualisiert: scoop update crumpet-market"
 
-msgctxt "TvShell"
-msgid "Crumpet Market {0} is available. You have {1}"
-msgstr "Crumpet Market {0} ist verfügbar. Du hast {1}"
-
 msgctxt "SettingsCards"
+msgid "Crumpet Market {0} is available. You have {1}."
+msgstr "Crumpet Market {0} ist verfügbar. Du hast {1}."
+
+msgctxt "TvShell"
 msgid "Crumpet Market {0} is available. You have {1}."
 msgstr "Crumpet Market {0} ist verfügbar. Du hast {1}."
 
@@ -1249,15 +1229,15 @@ msgid "Delete what it brought: it does not match its maker's checksum"
 msgstr "Löschen, was es gebracht hat: Es stimmt nicht mit der Prüfsumme des Herstellers überein"
 
 msgctxt "DesktopShell"
-msgid "Demo catalog"
+msgid "Demo catalogue"
 msgstr "Demo-Katalog"
 
 msgctxt "TvShell"
-msgid "Demo catalog"
+msgid "Demo catalogue"
 msgstr "Demo-Katalog"
 
 msgctxt "SettingsCards"
-msgid "Demo mode: the catalog is fictional and nothing is fetched from the network."
+msgid "Demo mode: the catalogue is fictional and nothing is fetched from the network."
 msgstr "Demo-Modus: Der Katalog ist erfunden, und es wird nichts aus dem Netz geladen."
 
 msgctxt "TvShell"
@@ -1444,6 +1424,14 @@ msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "Alles funktioniert auch ohne Anmeldung, aber GitHub erlaubt dann nur 60 Anfragen pro Stunde für dein ganzes Netzwerk – ein paar Suchen können das aufbrauchen. Mit Anmeldung sind es 5.000. Crumpet Market verlangt keinen Zugriff auf dein Konto."
 
+msgctxt "SettingsCards"
+msgid "Extra pictures and prices"
+msgstr "Zusätzliche Bilder und Preise"
+
+msgctxt "TvShell"
+msgid "Extra pictures and prices"
+msgstr "Zusätzliche Bilder und Preise"
+
 msgctxt "SettingsSections"
 msgid "Family"
 msgstr "Familie"
@@ -1527,6 +1515,14 @@ msgstr "Apps finden, die schon auf diesem Computer sind"
 msgctxt "TvShell"
 msgid "Find apps already on this computer"
 msgstr "Apps finden, die schon auf diesem Computer sind"
+
+msgctxt "SettingsCards"
+msgid "Finding and downloading torrents"
+msgstr "Torrents finden und herunterladen"
+
+msgctxt "TvShell"
+msgid "Finding and downloading torrents"
+msgstr "Torrents finden und herunterladen"
 
 msgctxt "SettingsCards"
 msgid "Flatpak"
@@ -1715,6 +1711,10 @@ msgstr "GitHub-Zugang"
 msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub-Token"
+
+msgctxt "SettingsWords"
+msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
+msgstr "GitHub: wie Apps eingerichtet werden, welche Spiele unter Linux an ihrem Anti-Cheat scheitern und welche Websites sich für einen Fernseher eignen. Welche App du dir ansiehst, wird nicht mitgeteilt."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -2304,6 +2304,14 @@ msgctxt "SettingsCards"
 msgid "List every repository"
 msgstr "Alle Repositorys anzeigen"
 
+msgctxt "SettingsCards"
+msgid "Lists that are the same for everyone"
+msgstr "Listen, die für alle gleich sind"
+
+msgctxt "TvShell"
+msgid "Lists that are the same for everyone"
+msgstr "Listen, die für alle gleich sind"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "Video wird geladen…"
@@ -2471,10 +2479,6 @@ msgstr "NICHT AM TV GEPRÜFT"
 msgctxt "TvShell"
 msgid "NOT CHECKED ON TVS"
 msgstr "NICHT AM TV GEPRÜFT"
-
-msgctxt "SettingsCards"
-msgid "Name"
-msgstr "Name"
 
 msgctxt "TvShell"
 msgid "Name"
@@ -3384,6 +3388,10 @@ msgctxt "DetailsBody"
 msgid "Queued · take it out"
 msgstr "In der Warteschlange · herausnehmen"
 
+msgctxt "DetailsBody"
+msgid "Queued · take it out {}"
+msgstr "In der Warteschlange · {} herausnehmen"
+
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
 msgstr "Crumpet Market beenden"
@@ -3715,6 +3723,10 @@ msgstr "Fortsetzen"
 msgctxt "ActivityBox"
 msgid "Resume downloading {}"
 msgstr "Download von {} fortsetzen"
+
+msgctxt "DetailsBody"
+msgid "Resume {}"
+msgstr "{} fortsetzen"
 
 msgctxt "TvShell"
 msgid "Review"
@@ -4155,6 +4167,14 @@ msgstr "Eingerichtet mit: {}"
 msgctxt "TvShell"
 msgid "Set up with: {}"
 msgstr "Eingerichtet mit: {}"
+
+msgctxt "SettingsCards"
+msgid "Setting up a Windows game on Linux"
+msgstr "Ein Windows-Spiel unter Linux einrichten"
+
+msgctxt "TvShell"
+msgid "Setting up a Windows game on Linux"
+msgstr "Ein Windows-Spiel unter Linux einrichten"
 
 msgctxt "DesktopShell"
 msgid "Settings"
@@ -4726,6 +4746,10 @@ msgctxt "SettingsCards"
 msgid "Steam's own sign-in page opens in a small window. The window asks Steam for what you own and your hours itself, and stays signed in so that it can bring them up to date about once a day, unseen. Your Steam sign-in stays in that window: Crumpet Market never gets it."
 msgstr "Steams eigene Anmeldeseite öffnet sich in einem kleinen Fenster. Das Fenster fragt Steam selbst nach dem, was du besitzt, und deinen Stunden, und bleibt angemeldet, um sie etwa einmal am Tag unsichtbar zu aktualisieren. Deine Steam-Anmeldung bleibt in diesem Fenster: Crumpet Market bekommt sie nie."
 
+msgctxt "SettingsWords"
+msgid "SteamGridDB and IsThereAnyDeal, only once you give Crumpet Market your key for them: the game, that key and, for prices, your country"
+msgstr "SteamGridDB und IsThereAnyDeal, erst wenn du Crumpet Market deinen Schlüssel dafür gibst: das Spiel, dieser Schlüssel und für Preise dein Land"
+
 msgctxt "SettingsCards"
 msgid "SteamGridDB key"
 msgstr "SteamGridDB-Schlüssel"
@@ -4878,6 +4902,10 @@ msgctxt "TvShell"
 msgid "Take it out"
 msgstr "Aus der Reihe nehmen"
 
+msgctxt "ActivityBox"
+msgid "Take off the list"
+msgstr "Aus Liste entfernen"
+
 msgctxt "SettingsWords"
 msgid "Take the apps you have and your favourites to another device, whatever system it runs. The list is saved as crumpet-market-apps.json in the downloads folder. On the other device, put that file in its downloads folder and bring it in: the apps that exist for that device become favourites there, each one press from installed. Your settings and accounts are not in the file."
 msgstr "Nimm deine Apps und Favoriten auf ein anderes Gerät mit, egal mit welchem System. Die Liste wird als crumpet-market-apps.json im Download-Ordner gespeichert. Leg die Datei auf dem anderen Gerät in dessen Download-Ordner und übernimm sie: Die Apps, die es für dieses Gerät gibt, werden dort zu Favoriten, jeweils einen Klick von der Installation entfernt. Deine Einstellungen und Konten stehen nicht in der Datei."
@@ -4930,6 +4958,10 @@ msgctxt "TvShell"
 msgid "The code works once, for ten minutes at most, and only while it is on screen."
 msgstr "Der Code gilt einmal, höchstens zehn Minuten und nur, solange er angezeigt wird."
 
+msgctxt "SettingsWords"
+msgid "The database of umu, which runs Windows games: the game's number at its store"
+msgstr "Die Datenbank von umu, das Windows-Spiele ausführt: die Nummer des Spiels in seinem Store"
+
 msgctxt "SettingsCards"
 msgid "The largest apps Crumpet Market placed"
 msgstr "Die größten von Crumpet Market abgelegten Apps"
@@ -4965,6 +4997,10 @@ msgstr "Der Dienst, den GNOME und KDE nutzen"
 msgctxt "TvShell"
 msgid "The service GNOME and KDE use"
 msgstr "Der Dienst, den GNOME und KDE nutzen"
+
+msgctxt "SettingsWords"
+msgid "The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it."
+msgstr "Die Websites und Programme, die du hinzugefügt hast, und das Internet Archive, bis du es ausschaltest. Ein Torrent, der gerade lädt, erreicht außerdem seine Tracker und die Leute, die ihn teilen."
 
 msgctxt "SystemBody"
 msgid "The store only lists apps with a file that can be installed here. This is what it detected."
@@ -5033,6 +5069,10 @@ msgstr "Dieses Gerät: {}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "Dieses Gerät: {}"
+
+msgctxt "SettingsWords"
+msgid "This system's own update servers, and on Arch and CachyOS their news pages"
+msgstr "Die eigenen Update-Server dieses Systems, bei Arch und CachyOS auch deren Seiten mit Neuigkeiten"
 
 msgctxt "TvShell"
 msgid "Title"
@@ -5398,6 +5438,14 @@ msgctxt "TvShell"
 msgid "Updates by itself"
 msgstr "Aktualisiert sich selbst"
 
+msgctxt "SettingsCards"
+msgid "Updating this system"
+msgstr "Dieses System aktualisieren"
+
+msgctxt "TvShell"
+msgid "Updating this system"
+msgstr "Dieses System aktualisieren"
+
 msgctxt "LibraryItem"
 msgid "Updating…"
 msgstr "Aktualisiere…"
@@ -5445,6 +5493,10 @@ msgstr "Nutzung"
 msgctxt "TvShell"
 msgid "Used by"
 msgstr "Nutzung"
+
+msgctxt "SettingsCards"
+msgid "User name"
+msgstr "Benutzername"
 
 msgctxt "SettingsWords"
 msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
@@ -5646,6 +5698,14 @@ msgctxt "SettingsCards"
 msgid "What leaves this device"
 msgstr "Was dieses Gerät verlässt"
 
+msgctxt "SettingsCards"
+msgid "What others know of an app"
+msgstr "Was andere über eine App wissen"
+
+msgctxt "TvShell"
+msgid "What others know of an app"
+msgstr "Was andere über eine App wissen"
+
 msgctxt "TvShell"
 msgid "What people wrote"
 msgstr "Was andere schreiben"
@@ -5701,6 +5761,10 @@ msgstr "Neu in {}"
 msgctxt "SettingsWords"
 msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tells GOG when you played it and for how many minutes, as GOG Galaxy does, so that the time shows in your GOG account. If GOG cannot be reached, Crumpet Market tells it the next time it can. Nothing else about the game is sent."
 msgstr "Wenn ein GOG-Spiel endet, das du aus Crumpet Market gestartet hast, teilt Crumpet Market GOG mit, wann du es gespielt hast und wie viele Minuten lang, wie GOG Galaxy es tut, damit die Zeit in deinem GOG-Konto erscheint. Ist GOG nicht erreichbar, teilt Crumpet Market es beim nächsten Mal mit, wenn es geht. Sonst wird nichts über das Spiel gesendet."
+
+msgctxt "SettingsWords"
+msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "Wenn ihre Seite geöffnet wird: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub und die Daten von F-Droid bei GitLab. Jede Stelle erfährt, um welche App es geht (manche auch ihre Version oder deine Sprache), aber nicht, wer du bist."
 
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
@@ -6062,6 +6126,14 @@ msgctxt "TvShell"
 msgid "you have it"
 msgstr "hast du"
 
+msgctxt "DetailsBody"
+msgid "{0} (confirmed by {1})"
+msgstr "{0} (bestätigt von {1})"
+
+msgctxt "TvShell"
+msgid "{0} (confirmed by {1})"
+msgstr "{0} (bestätigt von {1})"
+
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0} von {1}"
@@ -6113,6 +6185,18 @@ msgid "{n} risk"
 msgid_plural "{n} risks"
 msgstr[0] "{n} Risiko"
 msgstr[1] "{n} Risiken"
+
+msgctxt "ReviewForm"
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} Stern"
+msgstr[1] "{n} Sterne"
+
+msgctxt "TvShell"
+msgid "{n} star"
+msgid_plural "{n} stars"
+msgstr[0] "{n} Stern"
+msgstr[1] "{n} Sterne"
 
 msgctxt "DetailsBody"
 msgid "{n} thing about it"
@@ -6201,14 +6285,6 @@ msgstr "Sicherheitsdetails zu {}"
 msgctxt "TvShell"
 msgid "{} security details"
 msgstr "Sicherheitsdetails zu {}"
-
-msgctxt "ReviewForm"
-msgid "{} stars"
-msgstr "{} Sterne"
-
-msgctxt "TvShell"
-msgid "{} stars"
-msgstr "{} Sterne"
 
 msgctxt "ReviewPanel"
 msgid "{} stars out of 5"
