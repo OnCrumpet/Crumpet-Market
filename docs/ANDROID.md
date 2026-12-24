@@ -109,6 +109,8 @@ not made for the device.
 
 The `Release` workflow builds the package and signs it with the project's key, which
 is kept in the repository's secrets (`ANDROID_KEYSTORE_BASE64`,
-`ANDROID_KEYSTORE_PASSWORD`). Without the key the release goes ahead with no Android
+`ANDROID_KEYSTORE_PASSWORD`). It is signed in a job of its own (`sign-android`), on a
+machine that runs only Android's own tools: a build runs every library's own build
+script, and a later step on the same machine is not out of their reach. Without the key the release goes ahead with no Android
 package. A package signed with a different key cannot update an installed one, so the
 key must not be replaced.
