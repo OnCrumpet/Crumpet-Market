@@ -548,7 +548,7 @@ export component SettingsCards inherits Rectangle {
                         qbt-name := TextField {
                             horizontal-stretch: 1;
                             text: Store.qbittorrent-name;
-                            placeholder: @tr("Name");
+                            placeholder: @tr("User name");
                             label: @tr("Name to sign in to qBittorrent with");
                         }
                         qbt-password := TextField {
@@ -828,7 +828,13 @@ export component SettingsCards inherits Rectangle {
                 VerticalLayout {
                     spacing: 0px;
                     PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
+                    PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: SettingsWords.leaves-known; }
+                    PrivacyRow { compact: root.compact; name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
+                    PrivacyRow { compact: root.compact; name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
+                    PrivacyRow { compact: root.compact; name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
+                    PrivacyRow { compact: root.compact; name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
                     PrivacyRow { compact: root.compact; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : PrivacyRow {
@@ -1458,13 +1464,13 @@ export component SettingsCards inherits Rectangle {
                     wrap: word-wrap;
                 }
                 Text {
-                    text: @tr("Apps come from the sources listed above and are not reviewed by Crumpet Market. Install software you trust. Made with Slint.");
+                    text: @tr("Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint.");
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
                 }
                 if Store.demo : Text {
-                    text: @tr("Demo mode: the catalog is fictional and nothing is fetched from the network.");
+                    text: @tr("Demo mode: the catalogue is fictional and nothing is fetched from the network.");
                     color: Theme.warn;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
@@ -1513,13 +1519,13 @@ export component SettingsCards inherits Rectangle {
                     spacing: 8px;
                     alignment: start;
                     Button { text: @tr("Open folder"); primary: false; accessible-label: @tr("Open downloads folder"); clicked => { Store.open-downloads(); } }
-                    Button { text: @tr("Clear cached catalog data"); primary: false; clicked => { Store.clear-cache(); } }
+                    Button { text: @tr("Clear cached catalogue data"); primary: false; clicked => { Store.clear-cache(); } }
                     if Store.recent.length > 0 : Button { text: @tr("Clear search history"); primary: false; clicked => { Store.clear-recent(); } }
                 }
                 if compact : VerticalLayout {
                     spacing: 8px;
                     Button { text: @tr("Open folder"); primary: false; accessible-label: @tr("Open downloads folder"); clicked => { Store.open-downloads(); } }
-                    Button { text: @tr("Clear cached catalog data"); primary: false; clicked => { Store.clear-cache(); } }
+                    Button { text: @tr("Clear cached catalogue data"); primary: false; clicked => { Store.clear-cache(); } }
                     if Store.recent.length > 0 : Button { text: @tr("Clear search history"); primary: false; clicked => { Store.clear-recent(); } }
                 }
                 // The language packs fetched for translating reviews, and taking them off.
