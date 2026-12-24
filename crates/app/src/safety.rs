@@ -720,7 +720,9 @@ impl App {
             !through_proton(kind)
                 && !matches!(
                     kind,
-                    None | Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Web | SourceKind::Torrent)
+                    None | Some(
+                        SourceKind::Steam | SourceKind::Gog | SourceKind::Epic | SourceKind::Web | SourceKind::Torrent
+                    )
                 )
                 && !unusable.contains(&id.to_lowercase())
         };
@@ -821,7 +823,8 @@ impl App {
                 };
                 // A price is what differs between shops; between places that give
                 // it away, the version.
-                let priced = matches!(kind, Some(SourceKind::Steam | SourceKind::Gog)) && !price.is_empty();
+                let priced =
+                    matches!(kind, Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Epic)) && !price.is_empty();
                 let (fact, was) = if installed {
                     (crate::i18n::tr("Installed"), String::new())
                 } else if owned {
@@ -1179,7 +1182,7 @@ impl App {
             std::iter::once(here.clone())
                 .chain(store.get_app_sources().iter().map(|source| source.id.to_string()))
                 .filter_map(|id| AppId::parse(&id))
-                .filter(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog))
+                .filter(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Epic))
                 .filter(|id| !priced.contains(&id.to_string().to_lowercase()))
                 .filter(|id| asked.insert(id.to_string().to_lowercase()))
                 .collect()
@@ -1191,7 +1194,7 @@ impl App {
             move |app| {
                 let catalog = app.catalog();
                 let mut found = Vec::new();
-                for kind in [SourceKind::Steam, SourceKind::Gog] {
+                for kind in [SourceKind::Steam, SourceKind::Gog, SourceKind::Epic] {
                     let keys: Vec<String> =
                         wanted.iter().filter(|id| id.source == kind).map(|id| id.key.clone()).collect();
                     if keys.is_empty() {

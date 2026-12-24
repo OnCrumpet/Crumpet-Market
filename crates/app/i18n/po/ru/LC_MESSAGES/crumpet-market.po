@@ -1031,6 +1031,10 @@ msgid "Confirm removing {}"
 msgstr "Подтвердить удаление {}"
 
 msgctxt "SettingsCards"
+msgid "Confirm signing out of Epic"
+msgstr "Подтвердить выход из Epic"
+
+msgctxt "SettingsCards"
 msgid "Confirm signing out of GOG"
 msgstr "Подтвердить выход из GOG"
 
@@ -1454,6 +1458,14 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Прежние журналы"
 
+msgctxt "SettingsCards"
+msgid "Epic Games"
+msgstr "Epic Games"
+
+msgctxt "TvShell"
+msgid "Epic Games"
+msgstr "Epic Games"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "Событие"
@@ -1734,7 +1746,7 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
 msgstr "Игры и приложения, рассчитанные на детей постарше, тоже скрываются — по рейтингу в вашей стране (PEGI, ESRB, USK) или по собственному рейтингу приложения. У многих приложений рейтинга нет, и они показываются."
 
-msgctxt "LibraryBody"
+msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
 msgstr "Игры, которые у вас там есть и ещё не установлены. Откройте игру, чтобы установить её."
 
@@ -4329,6 +4341,10 @@ msgid "Show all installed apps"
 msgstr "Показать все установленные приложения"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Epic games"
+msgstr "Показать все ваши игры Epic"
+
+msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "Показать все ваши игры GOG"
 
@@ -4356,6 +4372,10 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "Показать все: {}"
 
+msgctxt "OwnedGames"
+msgid "Show all {}"
+msgstr "Показать все: {}"
+
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Показать все: {}"
@@ -4376,6 +4396,10 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "Показать меньше"
 
+msgctxt "OwnedGames"
+msgid "Show fewer"
+msgstr "Показать меньше"
+
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "Показать меньше"
@@ -4383,6 +4407,10 @@ msgstr "Показать меньше"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Показать меньше установленных приложений"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Epic games"
+msgstr "Показать меньше ваших игр Epic"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
@@ -4540,6 +4568,10 @@ msgid "Sign in in a browser"
 msgstr "Войти через браузер"
 
 msgctxt "SettingsCards"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SettingsCards"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
 
@@ -4554,6 +4586,14 @@ msgstr "Войдите на странице Steam в Crumpet Browser и раз�
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице Steam в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SettingsCards"
+msgid "Sign in to Epic"
+msgstr "Войти в Epic"
+
+msgctxt "TvShell"
+msgid "Sign in to Epic"
+msgstr "Войти в Epic"
 
 msgctxt "SettingsCards"
 msgid "Sign in to GOG"
@@ -4615,6 +4655,10 @@ msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "Войдите, чтобы увидеть, какие игры Steam у вас уже есть и сколько вы в них играли. Crumpet Market хранит этот список на этом устройстве. Выберите способ:"
 
+msgctxt "SettingsWords"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "Войдите, чтобы видеть здесь свои игры Epic, устанавливать и запускать их. Откроется страница входа самой Epic, и ваш пароль получит только Epic. В небольшом окне нельзя войти через Google, Apple или консоль. Официального способа делать это из других приложений у Epic нет: Crumpet Market использует Legendary — открытую программу, созданную для этого; она загружается при первом входе. Она может перестать работать, когда Epic что-то изменит. Данные входа хранятся там же, где и остальные; при выходе они удаляются."
+
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
 msgstr "Войти через GitHub"
@@ -4630,6 +4674,10 @@ msgstr "Выйти"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "Выйти"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Epic"
+msgstr "Выйти из Epic"
 
 msgctxt "SettingsCards"
 msgid "Sign out of GOG"
@@ -4666,6 +4714,14 @@ msgstr "Вход в Steam выполнен  ·  войдите снова, чт�
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Вы вошли в Steam  ·  {}"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "Вход выполнен. В вашей библиотеке Epic — {}; Crumpet Market помечает их «Уже есть»."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "Вход выполнен. В вашей библиотеке Epic — {}; Crumpet Market помечает их «Уже есть»."
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
@@ -4862,6 +4918,10 @@ msgstr "Не ждать"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Не ждать"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Epic"
+msgstr "Не ждать Epic"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for GOG"
@@ -6058,6 +6118,10 @@ msgstr "Связка ключей вашей системы заблокиров
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "Связка ключей вашей системы заблокирована или не ответила. Хранящиеся в ней данные входа не используются, пока Crumpet Market не будет запущен снова с разблокированной связкой, а вход, выполненный за это время, хранится в личном файле, который можете прочитать только вы."
+
+msgctxt "LibraryBody"
+msgid "Yours on Epic"
+msgstr "Ваши на Epic"
 
 msgctxt "LibraryBody"
 msgid "Yours on GOG"

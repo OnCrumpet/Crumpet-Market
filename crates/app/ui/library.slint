@@ -2,7 +2,7 @@
 // layouts.
 
 import { Theme } from "theme.slint";
-import { LibraryRow, Store } from "types.slint";
+import { AppCard, LibraryRow, Store } from "types.slint";
 import { AppIcon, Button, Busy, ConfirmButton, ProgressBar, EmptyState, Press, Toggle } from "widgets.slint";
 import { AppRow } from "lists.slint";
 import { InfoRow } from "details.slint";
@@ -549,13 +549,62 @@ component ActivityBox inherits Rectangle {
     }
 }
 
+// What the person owns in a store they are signed in to, and has not installed: a few,
+// and the rest on asking, as with what is installed.
+component OwnedGames inherits VerticalLayout {
+    in property <bool> compact;
+    in property <string> title;
+    in property <[AppCard]> games;
+    // What the button under a long list is called.
+    in property <string> show-all;
+    in property <string> show-fewer;
+    property <bool> all: false;
+    spacing: compact ? 12px : 16px;
+    Text {
+        text: root.title;
+        color: Theme.text;
+        font-size: compact ? 16px : 20px;
+        font-weight: 700;
+    }
+    Text {
+        text: @tr("Games you own there and have not installed. Open one to install it.");
+        color: Theme.text-dim;
+        font-size: Theme.text-small;
+        wrap: word-wrap;
+    }
+    Rectangle {
+        border-radius: Theme.corner-large;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.stroke;
+        clip: true;
+        VerticalLayout {
+            for app[i] in root.games : VerticalLayout {
+                if root.all || i < 12 : AppRow {
+                    app: app;
+                    first: i == 0;
+                    clicked => { Store.open(app.id); }
+                }
+            }
+        }
+    }
+    if root.games.length > 12 : HorizontalLayout {
+        alignment: start;
+        Button {
+            text: root.all ? @tr("Show fewer") : @tr("Show all {}", root.games.length);
+            primary: false;
+            accessible-label: root.all ? root.show-fewer : root.show-all;
+            clicked => { root.all = !root.all; }
+        }
+    }
+}
+
 export component LibraryBody inherits Rectangle {
     // How wide what is on the page may be. The page itself fills the window, so the
     // wheel scrolls it wherever the pointer is, also beside what it shows.
     in property <length> widest: 100000px;
     // The list of apps: the first of them, or all.
     property <bool> all-installed: false;
-    property <bool> all-owned: false;
     in property <bool> compact;
     // One round of updates at a time, the store's own or the system's.
     property <bool> can-update: Store.updating-id == "" && Store.system-state != 1 && Store.system-state != 4;
@@ -563,13 +612,13 @@ export component LibraryBody inherits Rectangle {
     // "Update all". And "Update apps" where apps wait beside the system or firmware.
     property <int> all-waiting: Store.all-waiting;
     property <bool> apps-apart: Store.updates-count > 0 && Store.system-updates.length > 0;
-    if Store.everything.length == 0 && Store.favourites.length == 0 && Store.owned.length == 0 && !Store.system-supported && Store.downloads.length == 0 && Store.activity.length == 0 : EmptyState {
+    if Store.everything.length == 0 && Store.favourites.length == 0 && Store.owned.length == 0 && Store.owned-epic.length == 0 && !Store.system-supported && Store.downloads.length == 0 && Store.activity.length == 0 : EmptyState {
         title: @tr("Your library is empty");
         body: @tr("Apps you install from the store show up here, and the store can tell you when they have a new release. Favourites are kept here too.");
         action: @tr("Browse apps");
         acted => { Store.page = 0; }
     }
-    if Store.everything.length > 0 || Store.favourites.length > 0 || Store.owned.length > 0 || Store.system-supported || Store.downloads.length > 0 || Store.activity.length > 0 : Flickable {
+    if Store.everything.length > 0 || Store.favourites.length > 0 || Store.owned.length > 0 || Store.owned-epic.length > 0 || Store.system-supported || Store.downloads.length > 0 || Store.activity.length > 0 : Flickable {
         VerticalLayout {
             padding: compact ? 16px : 32px;
             padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
@@ -720,44 +769,19 @@ export component LibraryBody inherits Rectangle {
                     }
                 }
             }
-            // What the person owns in a store they are signed in to, and has not
-            // installed: a few, and the rest on asking, as with what is installed.
-            if Store.owned.length > 0 : Text {
-                text: @tr("Yours on GOG");
-                color: Theme.text;
-                font-size: compact ? 16px : 20px;
-                font-weight: 700;
+            if Store.owned.length > 0 : OwnedGames {
+                compact: root.compact;
+                games: Store.owned;
+                title: @tr("Yours on GOG");
+                show-all: @tr("Show all of your GOG games");
+                show-fewer: @tr("Show fewer of your GOG games");
             }
-            if Store.owned.length > 0 : Text {
-                text: @tr("Games you own there and have not installed. Open one to install it.");
-                color: Theme.text-dim;
-                font-size: Theme.text-small;
-                wrap: word-wrap;
-            }
-            if Store.owned.length > 0 : Rectangle {
-                border-radius: Theme.corner-large;
-                background: Theme.surface;
-                border-width: 1px;
-                border-color: Theme.stroke;
-                clip: true;
-                VerticalLayout {
-                    for app[i] in Store.owned : VerticalLayout {
-                        if root.all-owned || i < 12 : AppRow {
-                            app: app;
-                            first: i == 0;
-                            clicked => { Store.open(app.id); }
-                        }
-                    }
-                }
-            }
-            if Store.owned.length > 12 : HorizontalLayout {
-                alignment: start;
-                Button {
-                    text: root.all-owned ? @tr("Show fewer") : @tr("Show all {}", Store.owned.length);
-                    primary: false;
-                    accessible-label: root.all-owned ? @tr("Show fewer of your GOG games") : @tr("Show all of your GOG games");
-                    clicked => { root.all-owned = !root.all-owned; }
-                }
+            if Store.owned-epic.length > 0 : OwnedGames {
+                compact: root.compact;
+                games: Store.owned-epic;
+                title: @tr("Yours on Epic");
+                show-all: @tr("Show all of your Epic games");
+                show-fewer: @tr("Show fewer of your Epic games");
             }
         }
     }

@@ -810,7 +810,8 @@ impl App {
         let source_page = crumpet_fetch::model::source_page(&details.summary.id, &distro).or_else(|| {
             // A store whose pages go by a name: the page its own entry gives.
             let page = details.summary.homepage.clone();
-            (details.summary.id.source == SourceKind::Gog && install::store_link_ok(&page)).then_some(page)
+            (matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Epic) && install::store_link_ok(&page))
+                .then_some(page)
         });
         store.set_source_page(source_page.unwrap_or_default().into());
         store.set_unavailable(l(details.unavailable_reason.clone().unwrap_or_default()));
@@ -1259,7 +1260,7 @@ impl App {
         store.set_warning(warnings.join("\n").into());
         // A shop says when a game came out, which is not when it last changed:
         // the day is shown, and nothing is said of how long ago it was "updated".
-        let a_shop = matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Steam);
+        let a_shop = matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Steam | SourceKind::Epic);
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
         // Elsewhere the date is the newest version's, not when the app came out: said
         // so. A torrent's own date is in its row in the list, not the app's.

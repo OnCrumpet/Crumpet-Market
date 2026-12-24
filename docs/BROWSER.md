@@ -84,7 +84,18 @@ on, and then:
 Crumpet Market removes both files once it has read the answer, when the person stops
 waiting, and on signing out, so that a code handed back late is not left lying there.
 
-`steam-library` and `gog-sign-in` are the only things that can be asked for. A
+## Signing in to Epic
+
+As for GOG, with a file of its own (`epic_account.rs` in the same crate):
+
+```
+crumpet-browser --hand-back=epic-sign-in --hand-back-to=/absolute/path/epic.json
+```
+
+The one-time code is the one Epic's sign-in ends with. Crumpet Market gives it to
+Legendary, and keeps the sign-in that comes of it where sign-ins are kept.
+
+`steam-library`, `gog-sign-in` and `epic-sign-in` are the only things that can be asked for. A
 program cannot name an address, a page or a cookie for Crumpet Browser to hand back.
 
 ## What has been tried
@@ -92,6 +103,6 @@ program cannot name an address, a page or a cookie for Crumpet Browser to hand b
 Crumpet Market's half is tested against a stand-in, an invented Crumpet Browser
 (`crates/app/tests/ui/`). [What Crumpet Browser's own tests cover, and what it writes
 beyond the fields above, was not checked from here: its source was not at hand when
-this page was last corrected.] Nobody has yet completed a real Steam or GOG sign-in
+this page was last corrected.] Nobody has yet completed a real Steam, GOG or Epic sign-in
 through the pair, and starting it under its new name, `crumpet-browser`, has not been
 tried against a released Crumpet Browser.

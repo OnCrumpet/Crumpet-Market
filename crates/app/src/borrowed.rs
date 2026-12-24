@@ -157,6 +157,7 @@ impl App {
                     id.source,
                     SourceKind::Steam
                         | SourceKind::Gog
+                        | SourceKind::Epic
                         | SourceKind::MicrosoftStore
                         | SourceKind::MacAppStore
                         | SourceKind::GooglePlay

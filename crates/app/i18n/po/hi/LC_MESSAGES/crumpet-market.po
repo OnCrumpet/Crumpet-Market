@@ -1029,6 +1029,10 @@ msgid "Confirm removing {}"
 msgstr "{} हटाने की पुष्टि करें"
 
 msgctxt "SettingsCards"
+msgid "Confirm signing out of Epic"
+msgstr "Epic से साइन आउट करने की पुष्टि करें"
+
+msgctxt "SettingsCards"
 msgid "Confirm signing out of GOG"
 msgstr "GOG से साइन आउट करने की पुष्टि करें"
 
@@ -1452,6 +1456,14 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "पिछले लॉग"
 
+msgctxt "SettingsCards"
+msgid "Epic Games"
+msgstr "Epic Games"
+
+msgctxt "TvShell"
+msgid "Epic Games"
+msgstr "Epic Games"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "आयोजन"
@@ -1732,7 +1744,7 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
 msgstr "बड़े बच्चों के लिए रेटेड गेम और ऐप भी हटा दिए जाते हैं, आपके देश की रेटिंग (PEGI, ESRB, USK) या ऐप की अपनी रेटिंग के अनुसार। बहुत से ऐप की कोई रेटिंग नहीं होती, और वे दिखाए जाते हैं।"
 
-msgctxt "LibraryBody"
+msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
 msgstr "वे गेम जो वहाँ आपके हैं और आपने इंस्टॉल नहीं किए हैं। इंस्टॉल करने के लिए कोई एक खोलें।"
 
@@ -4325,6 +4337,10 @@ msgid "Show all installed apps"
 msgstr "सभी इंस्टॉल किए गए ऐप दिखाएँ"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Epic games"
+msgstr "अपने सभी Epic गेम दिखाएँ"
+
+msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "अपने सभी GOG गेम दिखाएँ"
 
@@ -4352,6 +4368,10 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "सभी {} दिखाएँ"
 
+msgctxt "OwnedGames"
+msgid "Show all {}"
+msgstr "सभी {} दिखाएँ"
+
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "सभी {} दिखाएँ"
@@ -4372,6 +4392,10 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "कम दिखाएँ"
 
+msgctxt "OwnedGames"
+msgid "Show fewer"
+msgstr "कम दिखाएँ"
+
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "कम दिखाएँ"
@@ -4379,6 +4403,10 @@ msgstr "कम दिखाएँ"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "कम इंस्टॉल किए गए ऐप दिखाएँ"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Epic games"
+msgstr "अपने कम Epic गेम दिखाएँ"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
@@ -4535,6 +4563,10 @@ msgid "Sign in in a browser"
 msgstr "ब्राउज़र में साइन इन करें"
 
 msgctxt "SettingsCards"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "जो विंडो खुली है उसमें Epic के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
+msgctxt "SettingsCards"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें GOG के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
 
@@ -4549,6 +4581,14 @@ msgstr "Crumpet Browser में Steam के पेज पर साइन इ
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "जो विंडो खुली है उसमें Steam के पेज पर साइन इन करें। रोकने के लिए उसे बंद करें।"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Epic"
+msgstr "Epic में साइन इन करें"
+
+msgctxt "TvShell"
+msgid "Sign in to Epic"
+msgstr "Epic में साइन इन करें"
 
 msgctxt "SettingsCards"
 msgid "Sign in to GOG"
@@ -4610,6 +4650,10 @@ msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "साइन इन करें और देखें कि आपके पास कौन-से Steam गेम पहले से हैं और आपने उन्हें कितनी देर खेला। Crumpet Market वह सूची इसी डिवाइस पर रखता है। तरीका चुनें:"
 
+msgctxt "SettingsWords"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "अपने Epic गेम यहाँ देखने, इंस्टॉल करने और शुरू करने के लिए साइन इन करें। Epic का अपना साइन-इन पेज खुलता है, और आपका पासवर्ड केवल Epic को जाता है। छोटी विंडो में आप Google, Apple या किसी कंसोल से साइन इन नहीं कर सकते। दूसरे ऐप के लिए Epic का कोई आधिकारिक तरीका नहीं है: Crumpet Market इसके लिए बना एक खुला प्रोग्राम Legendary इस्तेमाल करता है, जो आपके पहली बार साइन इन करने पर लाया जाता है। Epic के कुछ बदलने पर यह काम करना बंद कर सकता है। आपका साइन-इन आपके अन्य साइन-इन वाली ही जगह पर रखा जाता है; साइन आउट करने पर वह हटा दिया जाता है।"
+
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
 msgstr "GitHub से साइन इन करें"
@@ -4625,6 +4669,10 @@ msgstr "साइन आउट करें"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "साइन आउट करें"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Epic"
+msgstr "Epic से साइन आउट करें"
 
 msgctxt "SettingsCards"
 msgid "Sign out of GOG"
@@ -4661,6 +4709,14 @@ msgstr "Steam में साइन इन है  ·  घंटे अपड�
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Steam में साइन इन है  ·  {}"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "साइन इन हो गया। Crumpet Market आपकी Epic लाइब्रेरी के {} जानता है और उन पर “आपके पास है” लगाता है।"
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "साइन इन हो गया। Crumpet Market आपकी Epic लाइब्रेरी के {} जानता है और उन पर “आपके पास है” लगाता है।"
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
@@ -4857,6 +4913,10 @@ msgstr "इंतज़ार बंद करें"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "इंतज़ार बंद करें"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Epic"
+msgstr "Epic का इंतज़ार बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for GOG"
@@ -6053,6 +6113,10 @@ msgstr "आपके सिस्टम की कीरिंग लॉक ह�
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "आपके सिस्टम की कीरिंग लॉक है या उसने जवाब नहीं दिया। वहाँ रखे साइन-इन तब तक उपयोग में नहीं आएँगे जब तक Crumpet Market को कीरिंग अनलॉक करके दोबारा शुरू न किया जाए, और इस बीच किया गया साइन-इन एक निजी फ़ाइल में रखा जाता है जिसे केवल आप पढ़ सकते हैं।"
+
+msgctxt "LibraryBody"
+msgid "Yours on Epic"
+msgstr "Epic पर आपके गेम"
 
 msgctxt "LibraryBody"
 msgid "Yours on GOG"

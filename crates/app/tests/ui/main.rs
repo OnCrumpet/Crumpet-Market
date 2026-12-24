@@ -86,7 +86,7 @@ fn dirs_in(root: &std::path::Path) -> Dirs {
         elevate: root.join("elevate-program"),
         terminal: None,
         flatpak_roots: vec![root.join("flatpak")],
-        programs: Vec::new(),
+        programs: vec![root.join("programs")],
         cache: root.join("cache"),
         config: root.join("config"),
         desktop: Some(root.join("Desktop")),
@@ -207,12 +207,13 @@ fn start_on(
             web_record.lock().unwrap().push((program.to_path_buf(), args.join(" ")));
             // A Crumpet Browser asked to hand something back: it says at once that it knows
             // what was asked for, and the person agrees. A Steam library, or a
-            // sign-in to GOG (GOG's one-time code).
+            // sign-in to GOG or Epic (the store's one-time code).
             if let Some(to) = args.iter().find_map(|a| a.strip_prefix("--hand-back-to=")) {
                 std::fs::write(format!("{to}.asked"), b"").unwrap();
-                let answer = match args.iter().any(|a| a == "--hand-back=gog-sign-in") {
-                    true => r#"{"code":"one-time-code-1"}"#,
-                    false => r#"{"steamid":"76561198000000001","owned":[570,440]}"#,
+                let answer = match args.iter().find_map(|a| a.strip_prefix("--hand-back=")) {
+                    Some("gog-sign-in") => r#"{"code":"one-time-code-1"}"#,
+                    Some("epic-sign-in") => r#"{"code":"0123456789abcdef0123456789abcdef"}"#,
+                    _ => r#"{"steamid":"76561198000000001","owned":[570,440]}"#,
                 };
                 std::fs::write(to, answer).unwrap();
             }
@@ -272,6 +273,7 @@ fn start_on(
             Ok(Some(match site {
                 // GOG hands back a one-time code, which the store then asks GOG about.
                 "gog" => r#"{"code":"one-time-code-1"}"#.to_string(),
+                "epic" => r#"{"code":"0123456789abcdef0123456789abcdef"}"#.to_string(),
                 _ => r#"{"steamid":"76561198000000001","owned":[620,440,10]}"#.to_string(),
             }))
         })),

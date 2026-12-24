@@ -681,3 +681,100 @@ fn a_game_here_from_steam_and_owned_on_gog_is_one_card_in_the_library() {
         assert!(sources.iter().any(|id| id == "gog:1495134320"), "{sources:?}");
     }
 }
+
+/// A stand-in for Legendary where Crumpet Fetch keeps the real one: it signs in, lists two
+/// games, and puts one on the device, in the words the real one uses. It needs Python, as
+/// the real one does here: whether there is one.
+#[cfg(target_os = "linux")]
+pub(crate) fn legendary_for(dirs: &crumpet_fetch::dirs::Dirs) -> bool {
+    let python = std::env::var_os("PATH")
+        .and_then(|path| std::env::split_paths(&path).map(|dir| dir.join("python3")).find(|file| file.is_file()));
+    let Some(python) = python else { return false };
+    const SAYS: &str = r#"
+import json, os, sys
+home = os.environ["LEGENDARY_CONFIG_PATH"]
+user = os.path.join(home, "user.json")
+words = [w for w in sys.argv[1:] if w != "-y"]
+if words[0] != "auth" and not os.path.exists(user):
+    sys.exit(1)
+json.dump({"access_token": "a", "refresh_token": "epic-lasting-key", "account_id": "7", "displayName": "Ada",
+           "expires_at": "2099-01-01T00:00:00.000Z"}, open(user, "w"))
+def game(app, title, key):
+    return {"app_name": app, "app_title": title, "asset_infos": {"Windows": {"build_version": "1.2"}},
+            "metadata": {"namespace": key}, "dlcs": []}
+if words[0] == "list":
+    print(json.dumps([game("Salt", "Saltmarsh Couriers", "d1f00000000000000000000000000001"),
+                      game("Gone", "No Longer Sold", "d1f000000000000000000000000000ff")]))
+elif words[0] == "launch":
+    print(json.dumps({"egl_parameters": ["-AUTH_PASSWORD=once"]}))
+elif words[0] == "install":
+    folder = os.path.join(words[words.index("--base-path") + 1], words[words.index("--game-folder") + 1])
+    os.makedirs(folder, exist_ok=True)
+    open(os.path.join(folder, "salt.exe"), "w").write("MZ")
+    json.dump({"Salt": {"install_path": folder, "executable": "salt.exe", "launch_parameters": "", "version": "1.2"}},
+              open(os.path.join(home, "installed.json"), "w"))
+"#;
+    let home = crumpet_fetch_install::legendary::home(dirs);
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::write(home.join(format!("legendary-{}", crumpet_fetch_install::legendary::VERSION)), SAYS).unwrap();
+    std::fs::create_dir_all(&dirs.programs[0]).unwrap();
+    std::os::unix::fs::symlink(&python, dirs.programs[0].join("python3")).unwrap();
+    true
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
+    use std::os::unix::fs::PermissionsExt;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-debian+windows", shell);
+        let proton = s.dirs.applications.join("Windows").join(".runner");
+        std::fs::create_dir_all(&proton).unwrap();
+        std::fs::write(proton.join("umu-run"), "#!/bin/sh\n").unwrap();
+        std::fs::set_permissions(proton.join("umu-run"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        if !legendary_for(&s.dirs) {
+            return;
+        }
+        s.store().set_settings_section(4);
+        s.store().set_page(3);
+        // (The TV's row is pressed with the remote in `tv`, a phone's card is further down
+        // than the page draws.)
+        match shell {
+            Shell::Desktop => s.click("Sign in to Epic"),
+            _ => s.app.epic_signin(&s.ui),
+        }
+        assert!(s.store().get_epic_signed_in(), "{shell:?}: {}", s.store().get_toast());
+        assert_eq!(s.store().get_epic_summary(), "2 games");
+        // The list is kept with the library, the key only where sign-ins are.
+        let kept = std::fs::read_to_string(&s.state_file).unwrap();
+        assert!(!kept.contains("epic-lasting-key"));
+        assert_eq!(s.saved().shared.epic.unwrap().owned.len(), 2);
+        let vault = s.dirs.config.join("secrets.json");
+        assert!(std::fs::read_to_string(&vault).unwrap().contains("epic-lasting-key"));
+        let yours: Vec<String> = s.store().get_owned_epic().iter().map(|card| card.name.to_string()).collect();
+        assert_eq!(yours, ["No Longer Sold", "Saltmarsh Couriers"], "{shell:?}");
+        let shelves = s.store().get_tv_library_rows();
+        assert!(shelves.iter().any(|shelf| shelf.title == "Yours on Epic"), "no shelf on the TV");
+
+        // One that Epic sells is installed from its page, and started with who is playing.
+        let id = "epic:d1f00000000000000000000000000001";
+        assert!(s.app.owns(&AppId::parse(id).unwrap()));
+        s.app.open(&s.ui, id);
+        s.app.install(&s.ui, 0);
+        assert!(s.saved().shared.installed(id).is_some(), "{shell:?}: {}", s.store().get_install_problem().summary);
+        assert_eq!(s.store().get_owned_epic().row_count(), 1, "it is here now");
+        let program = PathBuf::from(s.saved().shared.installed(id).unwrap().path.clone().unwrap());
+        assert_eq!(s.app.epic_words(id, &program), ["-AUTH_PASSWORD=once"]);
+        assert!(s.app.epic_words("gog:7", &program).is_empty());
+        // One it no longer sells has its page all the same.
+        s.app.open(&s.ui, "epic:d1f000000000000000000000000000ff");
+        assert_eq!(s.store().get_app().name, "No Longer Sold");
+        s.store().set_details_open(false);
+
+        s.app.epic_signout(&s.ui);
+        assert!(!s.store().get_epic_signed_in() && s.saved().shared.epic.is_none());
+        assert!(!vault.exists(), "and so does Epic's key");
+        assert_eq!(s.store().get_owned_epic().row_count(), 0);
+        assert!(s.saved().shared.installed(id).is_some(), "the game stays");
+    }
+}

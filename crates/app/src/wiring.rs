@@ -366,6 +366,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         steam: std::sync::RwLock::new(None),
         steam_generation: AtomicU64::new(0),
         gog: std::sync::RwLock::new(None),
+        epic: std::sync::RwLock::new(None),
+        epic_asked: Mutex::new(None),
+        epic_generation: Default::default(),
         fav_prices: Mutex::new(HashMap::new()),
         prices_asked: Mutex::new(None),
         asking_prices: std::sync::atomic::AtomicBool::new(false),
@@ -449,7 +452,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.scan_installed(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
     *app.gog.write().unwrap() = app.state().shared.gog;
+    *app.epic.write().unwrap() = app.state().shared.epic;
     app.share_gog_library();
+    app.share_epic_library();
     app.name_gog_games();
     // What was played while GOG could not be told, or as the store was last closed.
     app.tell_gog_playtime();
@@ -799,6 +804,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_steam_signin_qr, |app, ui| { app.steam_signin_qr(ui) });
     on!(on_steam_cancel, |app, ui| { app.steam_cancel(ui) });
     on!(on_steam_signout, |app, ui| { app.steam_signout(ui) });
+    on!(on_epic_signin, |app, ui| { app.epic_signin(ui) });
+    on!(on_epic_cancel, |app, ui| { app.epic_cancel(ui) });
+    on!(on_epic_signout, |app, ui| { app.epic_signout(ui) });
     on!(on_gog_signin, |app, ui| { app.gog_signin(ui) });
     on!(on_gog_signin_phone, |app, ui| { app.gog_signin_phone(ui) });
     on!(on_cloud_saves_look, |app, ui| {

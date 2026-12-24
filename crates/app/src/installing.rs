@@ -808,6 +808,11 @@ impl App {
                             if from_gog {
                                 app.lend_gog_key()?;
                             }
+                            // One from their Epic library likewise.
+                            let from_epic = work_option.plan.action == install::Action::EpicGame;
+                            if from_epic {
+                                app.lend_epic()?;
+                            }
                             // On the machine the store asks of its system updates: on a TV, a
                             // package file's password is asked for on screen; in the demo and
                             // the tests, the machine is made up.
@@ -823,6 +828,9 @@ impl App {
                             );
                             if from_gog {
                                 crumpet_fetch_accounts::gog_account::take_back();
+                            }
+                            if from_epic {
+                                crumpet_fetch_accounts::epic_account::take_back();
                             }
                             done?
                         };

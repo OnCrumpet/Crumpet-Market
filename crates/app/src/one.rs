@@ -192,7 +192,11 @@ impl App {
                             && AppId::parse(member).is_some_and(|m| {
                                 !matches!(
                                     m.source,
-                                    SourceKind::Web | SourceKind::Torrent | SourceKind::Steam | SourceKind::Gog
+                                    SourceKind::Web
+                                        | SourceKind::Torrent
+                                        | SourceKind::Steam
+                                        | SourceKind::Gog
+                                        | SourceKind::Epic
                                 )
                             })
                     })

@@ -711,7 +711,7 @@ pub(crate) const MAKER_SITE: &str = "maker:"; // (not shown)
 fn pick_pictures(app: &App, id: &AppId) -> (i32, Vec<slint::SharedPixelBuffer<slint::Rgba8Pixel>>, bool) {
     let catalog = app.catalog();
     let http = catalog.http();
-    let wide = matches!(id.source, SourceKind::Steam | SourceKind::Gog);
+    let wide = matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Epic);
     let mut urls = catalog.pictures(id);
     if urls.is_empty() && id.source == SourceKind::GitHub {
         let readme = catalog.about(id).ok().flatten().unwrap_or_default();

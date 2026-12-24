@@ -377,6 +377,7 @@ impl State {
                 }
                 shared.steam = shared.steam.or(before.shared.steam);
                 shared.gog = shared.gog.or(before.shared.gog);
+                shared.epic = shared.epic.or(before.shared.epic);
                 if shared.sign_ins.is_empty() {
                     shared.sign_ins = before.settings;
                 }
@@ -759,6 +760,7 @@ mod tests {
 
     fn summary(id: &str) -> AppSummary {
         AppSummary {
+            beside: None,
             id: crumpet_fetch::model::AppId::parse(id).unwrap(),
             name: "Thing".into(),
             author: "someone".into(),
