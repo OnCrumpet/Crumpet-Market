@@ -358,11 +358,6 @@ impl App {
             let answered = current.details.as_ref().map(|details| details.summary.id.to_string());
             (current.id.clone(), answered.unwrap_or_else(|| current.id.clone()))
         };
-        // (By the name its source answers to: a page opened under a project's old name
-        // is the same app.)
-        if self.updated_elsewhere(ui, &answered_as) {
-            return;
-        }
         // Already waiting its turn: asking again takes it out of the queue.
         let gone = {
             let mut queue = self.download_queue.lock().unwrap();
@@ -373,6 +368,11 @@ impl App {
             store.set_queued(false);
             self.show_activity(ui);
             self.toast(ui, &format!("{} is no longer queued", gone.name), false);
+            return;
+        }
+        // (By the name its source answers to: a page opened under a project's old name
+        // is the same app.)
+        if self.updated_elsewhere(ui, &answered_as) {
             return;
         }
         // (An update the store installs by itself does not come this way, and asks
@@ -621,13 +621,34 @@ impl App {
         }
     }
 
+    /// An install that is not to be begun after all: what it had downloaded goes, its page
+    /// and the Library no longer say that it is on its way, and the next one has its turn.
+    fn let_go_of(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting) {
+        let id = waiting.details.summary.id.to_string();
+        install::discard_unfinished(
+            &waiting.option.plan,
+            &waiting.option.asset,
+            &self.dirs_with(waiting.folder.clone()),
+        );
+        let store = ui.global::<Store>();
+        if store.get_updating_id().as_str().eq_ignore_ascii_case(&id) {
+            store.set_updating_id(SharedString::new());
+        }
+        if store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+            store.set_install_state(0);
+            store.set_install_message(SharedString::new());
+            store.set_queued(false);
+        }
+        self.show_activity(ui);
+        self.next_in_line(ui);
+    }
+
     pub(crate) fn start_install(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, queued: bool) {
         let store = ui.global::<Store>();
         // An update of a copy the person had beside the system's, and has removed since:
         // resumed or come to its turn, it would put that copy back.
         if self.updated_elsewhere(ui, &waiting.details.summary.id.to_string()) {
-            self.show_activity(ui);
-            return self.start_queued(ui);
+            return self.let_go_of(ui, waiting);
         }
         // One at a time: something was begun while this one was looked up, and this one
         // takes its turn after it.

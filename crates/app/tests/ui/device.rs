@@ -1294,3 +1294,46 @@ fn a_second_copy_of_the_systems_own_browser_is_the_persons_until_it_is_removed()
     assert_eq!((line().as_str(), system_updates()), ("Part of this system", true));
     assert_eq!(verb(), "Part of this system");
 }
+
+/// An update of that second copy that was paused, waiting or being looked up when the
+/// copy was removed is let go of: it does not put the copy back, and neither its page nor
+/// the updates after it are left waiting for it.
+#[test]
+fn an_update_of_a_removed_second_copy_is_let_go_of() {
+    const BROWSER: &str = "github:OnCrumpet/Crumpet-Browser";
+    const SECOND: &str = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:OnCrumpet/Crumpet-Browser","name":"Crumpet Browser","version":"0.0.1"}]}"#;
+    let other = || Some(("github:kestrel-sh/kestrel".to_string(), "Kestrel".to_string()));
+    let gone = |s: &Session, how: &str| {
+        let store = s.store();
+        assert_eq!((store.get_install_state(), store.get_queued()), (0, false), "{how}");
+        assert_eq!(store.get_updating_id(), "", "{how}");
+        assert!(s.app.state().installed(BROWSER).is_none(), "{how}");
+    };
+
+    let s = start_with("crumpet-os-tv", Shell::Tv, Some(SECOND));
+    s.app.open(&s.ui, BROWSER);
+    s.app.pause_the_next_download();
+    s.app.install(&s.ui, 0);
+    assert_eq!(s.store().get_install_state(), 4, "paused");
+    s.app.remove_from_library(&s.ui, BROWSER);
+    // (Under test a look-up is over at once: as it was while it went on.)
+    s.store().set_updating_id(BROWSER.into());
+    s.store().invoke_resume_install(BROWSER.into());
+    gone(&s, "resumed");
+
+    for by_hand in [true, false] {
+        let s = start_with("crumpet-os-tv", Shell::Tv, Some(SECOND));
+        s.app.open(&s.ui, BROWSER);
+        s.app.hold_download(&s.ui, other());
+        s.app.install(&s.ui, 0);
+        assert!(s.store().get_queued());
+        s.app.remove_from_library(&s.ui, BROWSER);
+        if by_hand {
+            s.app.install(&s.ui, 0);
+            assert_eq!(s.store().get_toast(), "Crumpet Browser is no longer queued");
+        }
+        s.app.hold_download(&s.ui, None);
+        gone(&s, if by_hand { "taken out" } else { "its turn came" });
+    }
+}
