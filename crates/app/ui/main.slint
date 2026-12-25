@@ -68,10 +68,16 @@ export component AppWindow inherits Window {
     property <bool> fingers: effective == Shell.mobile;
     init => { Theme.touch = root.fingers; }
     changed fingers => { Theme.touch = root.fingers; }
-    if effective == Shell.desktop : DesktopShell { }
+    // (Above a keyboard that lies over the window: every page ends where it begins.)
+    if effective == Shell.desktop : DesktopShell {
+        y: 0;
+        height: root.height - Store.system-keyboard-height;
+    }
     if effective == Shell.mobile : MobileShell {
+        y: 0;
+        height: root.height - Store.system-keyboard-height;
         inset-top: root.safe-area-insets.top;
-        inset-bottom: max(root.safe-area-insets.bottom, Store.system-keyboard-height);
+        inset-bottom: max(0px, root.safe-area-insets.bottom - Store.system-keyboard-height);
     }
     // The TV layout moves by a remote's arrows. A gaming handheld's desktop shows it too,
     // where there is a wheel or trackpad, and a touch screen: each stretch of scrolling

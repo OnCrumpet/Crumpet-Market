@@ -436,6 +436,7 @@
  "Checking what the build needs. Your system may ask for your password…": "正在检查构建所需的内容。系统可能会要求输入密码…",
  "Checking…": "正在检查…",
  "Checksum (SHA-256)": "校验和（SHA-256）",
+ "Checksum (SHA-512)": "校验和（SHA-512）",
  "Checksum verified. ": "校验和已验证。 ",
  "Checksum verified. Crumpet Market is downloading it.": "校验和已验证。Crumpet Market 正在下载。",
  "Checksum verified. qBittorrent has it, and is downloading it.": "校验和已验证。qBittorrent 已收到，正在下载。",

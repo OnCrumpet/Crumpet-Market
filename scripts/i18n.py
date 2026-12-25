@@ -51,7 +51,7 @@ PUT_TOGETHER = [
     # One of the things that take room, in Settings.
     "Crumpet Market's cache",
     # How another source of an app differs, and what an app costs where nothing does.
-    "reviewed", "sandboxed", "Free", "newer version ({})", "older version ({})", "Checksum (SHA-256)",
+    "reviewed", "sandboxed", "Free", "newer version ({})", "older version ({})", "Checksum (SHA-256)", "Checksum (SHA-512)",
     # The security details in a word, and a licence's kind.
     "Sandboxed", "Proprietary",
     # Buttons to the other pages an app's makers name.

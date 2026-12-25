@@ -13,7 +13,7 @@ use slint::{ComponentHandle, SharedString};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use zbus::blocking::{connection, Connection};
 use zbus::zvariant::Value;
@@ -43,9 +43,7 @@ pub fn serve(ui: &AppWindow) {
     let (ask, asked) = channel::<Typing>();
     // The person put the keyboard away: the field is to let go of the focus.
     let put_away = Arc::new(AtomicBool::new(false));
-    let window =
-        Window { ui: ui.as_weak(), put_away: put_away.clone(), sent_away: Arc::default(), unfinished: Arc::default() };
-    let unfinished = window.unfinished.clone();
+    let window = Window { ui: ui.as_weak(), put_away: put_away.clone(), sent_away: Arc::default() };
     let started = std::thread::Builder::new().name("keyboard".into()).spawn(move || run(&asked, &window));
     if started.is_err() {
         return;
@@ -55,14 +53,36 @@ pub fn serve(ui: &AppWindow) {
         let away = put_away.swap(false, Ordering::SeqCst) && !first;
         if first {
             // A word begun in another field is not to be taken back in this one.
-            unfinished.lock().unwrap_or_else(|e| e.into_inner()).clear();
+            unfinished().clear();
         }
+        // (Asked for as if anew, the keyboard forgets the word too.)
+        let first = BEGIN_ANEW.swap(false, Ordering::SeqCst) || first;
         if !away {
             let _ = ask.send(Typing { field: Field { secret, lines }, first, at: Instant::now() });
         }
         !away
     });
     fields.set_asked_for(true);
+}
+
+/// The word being put together (Chinese, Japanese), which is typed as it stands and taken
+/// back when it changes. (One window, one keyboard.)
+static UNFINISHED: Mutex<String> = Mutex::new(String::new());
+/// The keyboard still has a word that was left as it stood.
+static BEGIN_ANEW: AtomicBool = AtomicBool::new(false);
+
+fn unfinished() -> MutexGuard<'static, String> {
+    UNFINISHED.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// The person touched the window, or pressed a key of another keyboard: the cursor may be
+/// elsewhere now, where taking a word back would delete something else. It stays as it is.
+pub fn touched() {
+    let mut word = unfinished();
+    if !word.is_empty() {
+        word.clear();
+        BEGIN_ANEW.store(true, Ordering::SeqCst);
+    }
 }
 
 /// Of what the fields said while the keyboard was waited for, only the last counts; and
@@ -116,7 +136,7 @@ fn run(asked: &Receiver<Typing>, window: &Window) {
             Err(RecvTimeoutError::Timeout) => {
                 shown = None;
                 window.keyboard_is(0);
-                window.forget_unfinished();
+                unfinished().clear();
                 *window.sent_away.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
                 if line.as_ref().is_some_and(|keyboard| hide(keyboard).is_err()) {
                     line = None;
@@ -237,9 +257,6 @@ struct Window {
     put_away: Arc<AtomicBool>,
     /// When this program itself last sent the keyboard away.
     sent_away: Arc<Mutex<Option<Instant>>>,
-    /// The word being put together (Chinese, Japanese), which is typed as it stands and
-    /// taken back when it changes.
-    unfinished: Arc<Mutex<String>>,
 }
 
 impl Window {
@@ -253,13 +270,9 @@ impl Window {
     }
 
     fn write(&self, text: &str, start: i32, length: i32, finished: bool) {
-        let mut unfinished = self.unfinished.lock().unwrap_or_else(|e| e.into_inner());
-        self.press(presses(&unfinished, text, start, length));
-        *unfinished = if finished { String::new() } else { text.to_string() };
-    }
-
-    fn forget_unfinished(&self) {
-        self.unfinished.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        let mut before = unfinished();
+        self.press(presses(&before, text, start, length));
+        *before = if finished { String::new() } else { text.to_string() };
     }
 
     /// So many of the screen's pixels are under the keyboard, from below.
@@ -347,7 +360,7 @@ impl Window {
         if kind != PRESSED {
             return;
         }
-        self.forget_unfinished();
+        unfinished().clear();
         match named(key) {
             Some(key) => self.press(vec![key.into()]),
             None if !text.is_empty() => self.press(vec![text.into()]),
@@ -402,6 +415,16 @@ mod tests {
         assert!(asked.try_recv().is_err(), "nothing is left over");
         let Some(long_ago) = now.checked_sub(Duration::from_secs(5)) else { return };
         assert!(newest(say(false, true, long_ago), &asked).is_none(), "nobody may be typing any more");
+    }
+
+    #[test]
+    fn a_word_left_unfinished_by_a_touch_is_not_taken_back() {
+        touched();
+        assert!(!BEGIN_ANEW.load(Ordering::SeqCst), "no word, nothing to begin anew");
+        *unfinished() = "ni".into();
+        touched();
+        assert!(unfinished().is_empty() && BEGIN_ANEW.swap(false, Ordering::SeqCst));
+        assert_eq!(presses(&unfinished(), "ha", 0, 0), ["ha"], "nothing is deleted where the cursor is now");
     }
 
     #[test]

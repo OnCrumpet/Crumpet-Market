@@ -1900,7 +1900,10 @@ fn technical(
             row("File", option.asset.name.clone(), false);
         }
         let digest = option.asset.digest.clone().unwrap_or_default();
-        row("Checksum (SHA-256)", digest.strip_prefix("sha256:").unwrap_or(&digest).to_string(), true);
+        match digest.strip_prefix("sha512:") {
+            Some(sum) => row("Checksum (SHA-512)", sum.to_string(), true),
+            None => row("Checksum (SHA-256)", digest.strip_prefix("sha256:").unwrap_or(&digest).to_string(), true),
+        }
     }
     // (A website's, or an app's from its makers' site, is the address it comes from.)
     let origin = match summary.id.source {

@@ -243,25 +243,51 @@ fn a_phones_picks_are_turned_by_a_press() {
 #[test]
 #[cfg(target_os = "linux")]
 fn a_field_is_brought_above_the_phones_keyboard() {
-    let s = start("android-arm64", Shell::Mobile);
-    s.click("Settings");
-    s.store().set_settings_section(1);
-    let label = "Address of a list of apps";
-    let high = s.ui.window().size().to_logical(s.ui.window().scale_factor()).height;
-    let bottom = || {
-        let field = s.labelled(label).into_iter().next().expect("the field is in view");
-        field.absolute_position().y + field.size().height
-    };
-    assert!(s.has(label), "the settings show the section with it");
-    while s.focused().as_deref() != Some(label) {
-        s.press(Key::Tab);
+    // (Held sideways, or on a tablet, there is room for the desktop's layout.)
+    for (shell, wide, tall) in [(Shell::Mobile, 400.0, 760.0), (Shell::Desktop, 1000.0, 500.0)] {
+        let s = start("android-arm64", shell);
+        s.ui.window().set_size(slint::LogicalSize::new(wide, tall));
+        s.click("Settings");
+        s.store().set_settings_section(1);
+        let label = "Address of a list of apps";
+        let bottom = || {
+            let field = s.labelled(label).into_iter().next().expect("the field is in view");
+            field.absolute_position().y + field.size().height
+        };
+        let comes = (0..300).any(|_| {
+            s.press(Key::Tab);
+            s.focused().as_deref() == Some(label)
+        });
+        assert!(comes, "{shell:?}: Tab comes to the field");
+        let wait = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        wait();
+        let before = bottom();
+        let keyboard = tall - before + 40.0;
+        assert!(before > tall / 3.0 && before < tall + 1.0, "{shell:?}: it starts in view, at {before} of {tall}");
+        crumpet_market::keyboard_covers(&s.ui, keyboard);
+        wait();
+        assert!(
+            bottom() < tall - keyboard + 1.0,
+            "{shell:?}: {} is under the keyboard at {}",
+            bottom(),
+            tall - keyboard
+        );
     }
-    let wait = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
-    wait();
-    let before = bottom();
-    let keyboard = high - before + 40.0;
-    assert!(before > high / 3.0 && before < high, "it starts in view, at {before} of {high}");
-    crumpet_market::keyboard_covers(&s.ui, keyboard);
-    wait();
-    assert!(bottom() <= high - keyboard, "{} is under the keyboard, which begins at {}", bottom(), high - keyboard);
+}
+
+/// So is what is written in an app's own page, which has no tabs below it to rise.
+#[test]
+#[cfg(target_os = "linux")]
+fn an_apps_page_ends_where_the_phones_keyboard_begins() {
+    let s = start("android-arm64", Shell::Mobile);
+    let lowest = || {
+        let all = s.ui.root_element().query_descendants().match_inherits("DetailsBody").find_all();
+        all.first().map(|body| body.absolute_position().y + body.size().height).expect("an app's page")
+    };
+    s.click("Tidewave");
+    let whole = lowest();
+    crumpet_market::keyboard_covers(&s.ui, 300.0);
+    assert_eq!(lowest(), whole - 300.0);
+    crumpet_market::keyboard_covers(&s.ui, 0.0);
+    assert_eq!(lowest(), whole);
 }

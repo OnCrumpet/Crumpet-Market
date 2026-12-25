@@ -440,6 +440,7 @@
  "Checking what the build needs. Your system may ask for your password…": "Comprobando lo que necesita la compilación. Tu sistema puede pedirte la contraseña…",
  "Checking…": "Comprobando…",
  "Checksum (SHA-256)": "Suma de comprobación (SHA-256)",
+ "Checksum (SHA-512)": "Suma de comprobación (SHA-512)",
  "Checksum verified. ": "Suma de comprobación verificada. ",
  "Checksum verified. Crumpet Market is downloading it.": "Suma de comprobación verificada. Crumpet Market lo está descargando.",
  "Checksum verified. qBittorrent has it, and is downloading it.": "Suma de comprobación verificada. qBittorrent lo tiene y lo está descargando.",

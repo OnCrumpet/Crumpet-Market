@@ -436,6 +436,7 @@
  "Checking what the build needs. Your system may ask for your password…": "ビルドに必要なものを確認しています。システムがパスワードを求めることがあります…",
  "Checking…": "確認中…",
  "Checksum (SHA-256)": "チェックサム（SHA-256）",
+ "Checksum (SHA-512)": "チェックサム（SHA-512）",
  "Checksum verified. ": "チェックサムを確認しました。 ",
  "Checksum verified. Crumpet Market is downloading it.": "チェックサムを確認しました。Crumpet Market がダウンロードしています。",
  "Checksum verified. qBittorrent has it, and is downloading it.": "チェックサムを確認しました。qBittorrent が受け取り、ダウンロードしています。",

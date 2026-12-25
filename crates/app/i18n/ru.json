@@ -444,6 +444,7 @@
  "Checking what the build needs. Your system may ask for your password…": "Проверяется, что нужно для сборки. Система может запросить ваш пароль…",
  "Checking…": "Проверка…",
  "Checksum (SHA-256)": "Контрольная сумма (SHA-256)",
+ "Checksum (SHA-512)": "Контрольная сумма (SHA-512)",
  "Checksum verified. ": "Контрольная сумма проверена. ",
  "Checksum verified. Crumpet Market is downloading it.": "Контрольная сумма проверена. Crumpet Market скачивает его.",
  "Checksum verified. qBittorrent has it, and is downloading it.": "Контрольная сумма проверена. qBittorrent получил его и скачивает.",

@@ -582,7 +582,7 @@ impl App {
             // What the figure counts: every install there has been, or the files of
             // the last few releases.
             downloads_note: l(match app.id.source {
-                SourceKind::Flathub | SourceKind::GooglePlay => "in total",
+                SourceKind::Flathub | SourceKind::GooglePlay | SourceKind::OpenStore => "in total",
                 _ => "of recent versions",
             }),
             downloads: downloads.into(),

@@ -440,6 +440,7 @@
  "Checking what the build needs. Your system may ask for your password…": "जाँचा जा रहा है कि बिल्ड को क्या चाहिए। आपका सिस्टम पासवर्ड माँग सकता है…",
  "Checking…": "जाँच हो रही है…",
  "Checksum (SHA-256)": "चेकसम (SHA-256)",
+ "Checksum (SHA-512)": "चेकसम (SHA-512)",
  "Checksum verified. ": "चेकसम सही पाया गया। ",
  "Checksum verified. Crumpet Market is downloading it.": "चेकसम सही पाया गया। Crumpet Market इसे डाउनलोड कर रहा है।",
  "Checksum verified. qBittorrent has it, and is downloading it.": "चेकसम सही पाया गया। qBittorrent को मिल गया है और वह इसे डाउनलोड कर रहा है।",

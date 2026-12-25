@@ -1204,6 +1204,10 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
                 wayland_activation(&ui, |activation| activation.listen());
             }
         }
+        #[cfg(target_os = "linux")]
+        if matches!(event, Raw::KeyboardInput { .. } | Raw::MouseInput { .. } | Raw::Touch(_)) {
+            crate::maliit::touched();
+        }
         // Leave to bring another window to the front has arrived: start what waited for it.
         if let Raw::ActivationTokenDone { token, .. } = event {
             if let (Some(app), Some(ui)) = (app.upgrade(), weak.upgrade()) {

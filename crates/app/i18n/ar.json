@@ -456,6 +456,7 @@
  "Checking what the build needs. Your system may ask for your password…": "جارٍ التحقق مما يحتاجه البناء. قد يطلب نظامك كلمة المرور…",
  "Checking…": "جارٍ التحقق…",
  "Checksum (SHA-256)": "المجموع الاختباري (SHA-256)",
+ "Checksum (SHA-512)": "المجموع الاختباري (SHA-512)",
  "Checksum verified. ": "تم التحقق من المجموع الاختباري. ",
  "Checksum verified. Crumpet Market is downloading it.": "تم التحقق من المجموع الاختباري. Crumpet Market ينزّله الآن.",
  "Checksum verified. qBittorrent has it, and is downloading it.": "تم التحقق من المجموع الاختباري. استلمه qBittorrent وهو ينزّله الآن.",
