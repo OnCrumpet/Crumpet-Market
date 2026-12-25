@@ -382,7 +382,7 @@ impl App {
 
     /// What a torrent search plugin found, arriving after the rest: added to the
     /// results, at their end, if the page is still showing that search.
-    fn add_late_results(&self, ui: &AppWindow, query: &str, found: Vec<crumpet_fetch::model::AppSummary>) {
+    pub fn add_late_results(&self, ui: &AppWindow, query: &str, found: Vec<crumpet_fetch::model::AppSummary>) {
         let store = ui.global::<Store>();
         // (Counted down on the interface's own thread, where every answer arrives.)
         let left = self.plugins_asked.load(Ordering::SeqCst);
@@ -390,6 +390,7 @@ impl App {
         self.late_results.lock().unwrap().1.extend(found.iter().cloned());
         // Before the rest has come in, they wait: `show_search` puts them in then.
         let was_out = self.out_of_order();
+        let held = self.results_keep_their_places(ui);
         let before = shown_now(&store);
         let shown = {
             let mut results = self.results.lock().unwrap();
@@ -404,7 +405,7 @@ impl App {
                     ranked.push(app);
                 }
             }
-            self.put_in_place(&mut results, query, ranked, was_out, store.get_results_held());
+            self.put_in_place(&mut results, query, ranked, was_out, held);
             tiles(&results.1)
         };
         store.set_search_note(self.search_note(query, shown));
@@ -459,6 +460,13 @@ impl App {
     pub(crate) fn out_of_order(&self) -> bool {
         let shown = self.results.lock().unwrap().0.clone();
         !shown.is_empty() && self.best_order.lock().unwrap().as_ref().is_some_and(|(query, _)| *query == shown)
+    }
+
+    /// Must what is on screen stay where it is? While somebody is among the results, or on
+    /// the page of one, and after that until they choose an order or search again.
+    pub(crate) fn results_keep_their_places(&self, ui: &AppWindow) -> bool {
+        let store = ui.global::<Store>();
+        store.get_results_held() || store.get_details_open() || self.out_of_order()
     }
 
     /// The person chose an order for the results: what was held in its place while they were
@@ -542,7 +550,7 @@ impl App {
         // Somebody is among the results, or on the page of one: what they see keeps its
         // place, and what came since goes after it. The likeliest came to the top at
         // every answer, and OK on Discord opened a game that had just taken its place.
-        let held = store.get_results_held() || store.get_details_open();
+        let held = self.results_keep_their_places(ui);
         let was_out = self.out_of_order();
         self.put_in_place(&mut self.results.lock().unwrap(), query, apps, was_out, held);
         store.set_search_note(self.search_note(query, shown));
@@ -620,9 +628,15 @@ mod tests {
     #[test]
     fn results_have_moved_only_when_one_is_not_where_it_was() {
         let names = |names: &[&str]| [names.iter().map(|name| SharedString::from(*name)).collect(), Vec::new()];
-        assert!(!moved(&[], &names(&["Discord"])), "nothing was there to press");
+        assert!(!moved(&names(&[]), &names(&["Discord"])), "nothing was there to press");
         assert!(!moved(&names(&["Discord"]), &names(&["Discord", "Disco"])));
         assert!(moved(&names(&["Discord"]), &names(&["Disco", "Discord"])));
         assert!(moved(&names(&["Discord", "Disco"]), &names(&["Discord"])));
+        // The rows of a TV count as well: one that comes in between pushes the rest down.
+        let rows = |rows: &[&str]| {
+            [vec!["harbor".into()], rows.iter().map(|row| SharedString::from(*row)).collect::<Vec<_>>()]
+        };
+        assert!(moved(&rows(&["Web apps"]), &rows(&["Apps", "Web apps"])));
+        assert!(!moved(&rows(&["Web apps"]), &rows(&["Web apps", "Apps"])));
     }
 }

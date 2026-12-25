@@ -1206,7 +1206,7 @@ impl App {
             }
             // The remote is among them while the rest of the sources answer: a kind that is
             // new comes last, and moves no row that is there.
-            if store.get_results_held() {
+            if self.results_keep_their_places(ui) {
                 let shown: Vec<SharedString> = store.get_tv_rows().iter().map(|row| row.title).collect();
                 crate::search::in_their_places(&shown, &mut tv[kinds_from..], |row| &row.title);
             }

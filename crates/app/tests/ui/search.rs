@@ -1635,3 +1635,39 @@ fn on_a_tv_a_new_kind_of_result_comes_under_the_rows_that_are_there() {
     assert_eq!(rows(false), ["Apps", "Web apps"]);
     assert_eq!(rows(true), ["Web apps", "Apps"]);
 }
+
+/// Results that kept their places while the page of one was open stay there when a torrent
+/// search answers late, also with nothing, and once the page is closed again.
+#[test]
+fn a_late_torrent_answer_moves_no_result_after_a_page_was_opened() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |name: &str, people: u64| {
+        let mut app = AppSummary::new(AppId::parse(&format!("flathub:org.example.{name}")).unwrap(), name);
+        app.popularity = Some(people);
+        app
+    };
+    let (harbor, lantern) = (app("Harbor", 500), app("Lantern", 10));
+    let first = SearchOutcome { apps: vec![harbor.clone(), lantern.clone()], ..Default::default() };
+    let whole = SearchOutcome { apps: vec![app("Tidewatch", 90_000), lantern, harbor], ..Default::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        // The best match first, and the most popular.
+        for order in [0, 1] {
+            let s = start("linux-tv", shell);
+            let store = s.store();
+            store.set_page(1);
+            store.invoke_order_results(order);
+            let names = || store.get_results().iter().map(|card| card.name.to_string()).collect::<Vec<_>>().join(" ");
+            s.app.show_search(&s.ui, "sea", &first, true);
+            store.set_details_open(true);
+            s.app.show_search(&s.ui, "sea", &whole, false);
+            assert_eq!(names(), "Harbor Lantern Tidewatch", "{shell:?} {order}");
+            s.app.add_late_results(&s.ui, "sea", Vec::new());
+            assert_eq!(names(), "Harbor Lantern Tidewatch", "{shell:?} {order}: nothing came");
+            store.set_details_open(false);
+            s.app.add_late_results(&s.ui, "sea", vec![app("Saltmarsh", 95_000)]);
+            assert_eq!(names(), "Harbor Lantern Tidewatch Saltmarsh", "{shell:?} {order}");
+            s.app.show_search(&s.ui, "sea", &whole, false);
+            assert!(names().starts_with("Harbor Lantern Tidewatch"), "{shell:?} {order}: {}", names());
+        }
+    }
+}
