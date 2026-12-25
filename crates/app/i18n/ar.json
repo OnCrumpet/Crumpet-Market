@@ -1650,6 +1650,7 @@
  "None of them can be installed with nobody there.": "لا يمكن تثبيت أيٍّ منها دون وجودك.",
  "None of them is made for this device: all are listed.": "لا شيء منها مصنوع لهذا الجهاز: عُرضت كلها.",
  "None of these": "لا شيء من هذه",
+ "None of this project's newest releases is of the app you have.": "لا يخص أي من أحدث إصدارات هذا المشروع التطبيق الموجود لديك.",
  "None of this system's repositories has a package called “{}”.": "لا يحتوي أي من مستودعات هذا النظام على حزمة باسم “{}”.",
  "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.": "لا شيء بعد. عندما يقبل تثبيتٌ ترخيصًا نيابةً عنك (winget، أو برنامج Windows يُعَدّ عبر Proton)، يعرضه Crumpet Market أولًا ويسأل، ثم يُدرجه هنا لتقرأه مجددًا.",
  "Not added. {}": "لم تتم الإضافة. {}",

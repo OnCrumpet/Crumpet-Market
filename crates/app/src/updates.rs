@@ -606,9 +606,20 @@ impl App {
             // What was found for it under the old name is still so.
             let mut updates = self.updates.lock().unwrap();
             if let (Some(found), None) = (updates.get(&old).cloned(), updates.get(&new)) {
-                updates.insert(new, found);
+                updates.insert(new.clone(), found);
             }
             updates.remove(&old);
+        }
+        // What waits for its turn, and what waits for a yes, waits by the new name.
+        for waiting in self.update_queue.lock().unwrap().iter_mut().filter(|id| id.eq_ignore_ascii_case(&old)) {
+            *waiting = new.clone();
+        }
+        if self.left_for_a_yes.lock().unwrap().remove(&old) {
+            self.left_for_a_yes.lock().unwrap().insert(new.clone());
+        }
+        let failed = self.failed_away.lock().unwrap().remove(&old.to_lowercase());
+        if let Some(told) = failed {
+            self.failed_away.lock().unwrap().insert(new.to_lowercase(), told);
         }
         self.clear_left_behind(ui);
         true

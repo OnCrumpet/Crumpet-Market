@@ -2522,6 +2522,7 @@
   "None of its build records holds.",
   "None of the files in recent releases work on {}.",
   "None of them can be installed with nobody there.",
+  "None of this project's newest releases is of the app you have.",
   "None of this system's repositories has a package called “{}”.",
   "Not added. {}",
   "Not all of them are fixed in a version yet.",

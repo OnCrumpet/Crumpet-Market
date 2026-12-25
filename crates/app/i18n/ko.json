@@ -1605,6 +1605,7 @@
  "None of them can be installed with nobody there.": "어느 것도 사용자 없이 설치할 수 없습니다.",
  "None of them is made for this device: all are listed.": "이 기기용은 없습니다: 모두 보여 줍니다.",
  "None of these": "모두 아님",
+ "None of this project's newest releases is of the app you have.": "이 프로젝트의 최신 릴리스 중에는 사용 중인 앱의 릴리스가 없습니다.",
  "None of this system's repositories has a package called “{}”.": "이 시스템의 저장소에 “{}”(이)라는 패키지가 없습니다.",
  "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.": "아직 없습니다. 설치가 대신 라이선스에 동의하는 경우(winget, 또는 Proton으로 설정하는 Windows 프로그램) Crumpet Market가 먼저 보여 주고 묻습니다. 그다음 다시 읽을 수 있도록 여기에 나열합니다.",
  "Not added. {}": "추가하지 않았습니다. {}",

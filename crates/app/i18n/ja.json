@@ -1605,6 +1605,7 @@
  "None of them can be installed with nobody there.": "どれも、あなたがいないとインストールできません。",
  "None of them is made for this device: all are listed.": "このデバイス向けのものはありません：すべて表示しています。",
  "None of these": "どれでもない",
+ "None of this project's newest releases is of the app you have.": "このプロジェクトの最新リリースの中に、お使いのアプリのものはありません。",
  "None of this system's repositories has a package called “{}”.": "このシステムのリポジトリには「{}」というパッケージはありません。",
  "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.": "まだありません。インストールがあなたに代わってライセンスを承諾する場合（winget、または Proton で設定する Windows プログラム）、Crumpet Market はまずそれを見せて確認し、ここに一覧して読み返せるようにします。",
  "Not added. {}": "追加されませんでした。{}",

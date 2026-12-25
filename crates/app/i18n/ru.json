@@ -1623,6 +1623,7 @@
  "None of them can be installed with nobody there.": "Ни одно из них нельзя установить без вашего участия.",
  "None of them is made for this device: all are listed.": "Ни один не сделан для этого устройства: показаны все.",
  "None of these": "Ничего из этого",
+ "None of this project's newest releases is of the app you have.": "Ни один из новейших выпусков этого проекта не относится к приложению, которое у вас есть.",
  "None of this system's repositories has a package called “{}”.": "Ни в одном репозитории этой системы нет пакета «{}».",
  "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.": "Пока нет. Когда установка принимает лицензию за вас (winget или программа Windows, настроенная через Proton), Crumpet Market сначала показывает её и спрашивает, а затем перечисляет здесь, чтобы её можно было перечитать.",
  "Not added. {}": "Не добавлено. {}",

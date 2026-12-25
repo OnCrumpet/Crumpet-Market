@@ -1614,6 +1614,7 @@
  "None of them can be installed with nobody there.": "Nessuna può essere installata senza di te.",
  "None of them is made for this device: all are listed.": "Nessuno è fatto per questo dispositivo: sono elencati tutti.",
  "None of these": "Nessuno di questi",
+ "None of this project's newest releases is of the app you have.": "Nessuna delle versioni più recenti di questo progetto è dell’app che hai.",
  "None of this system's repositories has a package called “{}”.": "Nessun repository di questo sistema ha un pacchetto chiamato “{}”.",
  "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.": "Nessuna per ora. Quando un'installazione accetta una licenza per te (winget, o un programma Windows preparato con Proton), Crumpet Market te la mostra prima e chiede, poi la elenca qui da rileggere.",
  "Not added. {}": "Aggiunta non riuscita. {}",

@@ -1614,6 +1614,7 @@
  "None of them can be installed with nobody there.": "इनमें से कोई भी आपके बिना इंस्टॉल नहीं हो सकता।",
  "None of them is made for this device: all are listed.": "कोई भी इस डिवाइस के लिए नहीं बना: सभी दिखाए गए हैं।",
  "None of these": "इनमें से कोई नहीं",
+ "None of this project's newest releases is of the app you have.": "इस प्रोजेक्ट की नवीनतम रिलीज़ में से कोई भी आपके पास मौजूद ऐप की नहीं है।",
  "None of this system's repositories has a package called “{}”.": "इस सिस्टम की किसी भी रिपॉज़िटरी में “{}” नाम का पैकेज नहीं है।",
  "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.": "अभी कोई नहीं। जब कोई इंस्टॉल आपकी ओर से लाइसेंस स्वीकार करता है (winget, या Proton के ज़रिए सेट किया गया Windows प्रोग्राम), तो Crumpet Market पहले उसे दिखाकर पूछता है, फिर दोबारा पढ़ने के लिए उसे यहाँ सूचीबद्ध करता है।",
  "Not added. {}": "नहीं जोड़ा गया। {}",

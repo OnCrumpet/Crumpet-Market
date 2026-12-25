@@ -1605,6 +1605,7 @@
  "None of them can be installed with nobody there.": "它们都无法在无人值守时安装。",
  "None of them is made for this device: all are listed.": "没有为这台设备制作的：已列出全部。",
  "None of these": "都不是",
+ "None of this project's newest releases is of the app you have.": "此项目的最新版本中，没有一个属于你已有的应用。",
  "None of this system's repositories has a package called “{}”.": "此系统的仓库中没有名为“{}”的软件包。",
  "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again.": "暂无。当某次安装会替你接受许可（winget，或通过 Proton 设置的 Windows 程序）时，Crumpet Market 会先展示并询问，然后列在这里供你再次阅读。",
  "Not added. {}": "未添加。{}",
