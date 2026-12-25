@@ -4,7 +4,10 @@
 use super::*;
 use std::path::PathBuf;
 
+// (The players are heard 4.5 dB under the level they were made at, the bells and chimes at it.)
 const PADS: f32 = 200.0;
+const DRONE: f32 = 300.0;
+const TEXTURE: f32 = 1100.0;
 const MELODY: f32 = 500.0;
 const BEATS: f32 = 1300.0;
 const BETWEEN: f32 = 1700.0;
@@ -104,7 +107,7 @@ fn it_goes_round_without_a_seam() {
     let steepest = [200.0, 300.0, 500.0, 700.0, 1100.0].iter().map(|f| 0.1 * std::f32::consts::TAU * f / 48_000.0);
     let jump = left.windows(2).map(|two| (two[1] - two[0]).abs()).fold(0.0, f32::max);
     assert!(jump < steepest.sum::<f32>() * 1.05, "{jump}");
-    assert!(near(heard.now(PADS), 0.0) && near(heard.now(MELODY), 0.0) && heard.now(BEATS) < -60.0);
+    assert!(near(heard.now(PADS), -4.5) && near(heard.now(MELODY), -4.5) && heard.now(BEATS) < -60.0);
 }
 
 #[test]
@@ -113,7 +116,7 @@ fn an_install_brings_its_bells_and_the_octave_follows_how_far_it_is() {
     heard.mixer.install_started();
     heard.go(4.1);
     assert!(near(heard.now(BEATS), 9.5) && near(heard.now(BETWEEN), 9.5), "{}", heard.now(BEATS));
-    assert!(near(heard.now(PADS), -5.0) && near(heard.now(MELODY), -11.0));
+    assert!(near(heard.now(PADS), -9.5) && near(heard.now(MELODY), -15.5));
     heard.mixer.install_at(0.6);
     heard.go(3.0);
     assert!(heard.now(OCTAVE) < -60.0, "not before its last third");
@@ -148,7 +151,7 @@ fn an_install_ends_on_the_beat_with_the_chime_for_how_it_went() {
         }
         assert!(heard.first(ended, other).is_none());
         // And the music is back.
-        assert!(near(heard.now(PADS), 0.0) && near(heard.now(MELODY), 0.0));
+        assert!(near(heard.now(PADS), -4.5) && near(heard.now(MELODY), -4.5));
     }
 }
 
@@ -161,7 +164,7 @@ fn one_that_was_stopped_ends_with_no_chime() {
     heard.mixer.install_ended(End::Stopped);
     heard.go(5.0);
     assert!(heard.first(ended, FINISHED).is_none() && heard.first(ended, FAILED).is_none());
-    assert!(heard.level(ended + samples(0.4), BEATS) < -50.0 && near(heard.now(PADS), 0.0));
+    assert!(heard.level(ended + samples(0.4), BEATS) < -50.0 && near(heard.now(PADS), -4.5));
 }
 
 #[test]
@@ -174,7 +177,7 @@ fn one_over_before_its_first_note_still_has_its_chime() {
     assert!(heard.first(ended, FINISHED).is_some_and(|at| at < ended + 3 * BEAT));
     // Its bells were hardly there.
     let loudest = (ended..ended + 2 * BEAT).step_by(1200).map(|at| heard.level(at, BEATS)).fold(-99.0, f32::max);
-    assert!(loudest < -8.0 && near(heard.now(PADS), 0.0), "{loudest}");
+    assert!(loudest < -8.0 && near(heard.now(PADS), -4.5), "{loudest}");
 }
 
 #[test]
@@ -189,7 +192,7 @@ fn the_next_install_waits_for_the_chime_of_the_last() {
     let chime = heard.first(from, FINISHED).unwrap();
     let quiet = chime + samples(1.8);
     assert!(heard.level(chime, BEATS) < -50.0 && heard.level(quiet, BEATS) < -50.0);
-    assert!(near(heard.now(BEATS), 9.5) && near(heard.now(PADS), -5.0));
+    assert!(near(heard.now(BEATS), 9.5) && near(heard.now(PADS), -9.5));
     // One over while it still waited: its chime, and never its bells.
     heard.mixer.install_ended(End::Failed);
     heard.mixer.install_started();
@@ -198,7 +201,7 @@ fn the_next_install_waits_for_the_chime_of_the_last() {
     heard.go(9.0);
     let failed = heard.first(from, FAILED).unwrap();
     assert!(heard.first(failed, FINISHED).is_some_and(|at| at >= failed + samples(1.8)));
-    assert!(heard.level(failed + samples(4.0), BEATS) < -50.0 && near(heard.now(PADS), 0.0));
+    assert!(heard.level(failed + samples(4.0), BEATS) < -50.0 && near(heard.now(PADS), -4.5));
 }
 
 #[test]
@@ -217,7 +220,7 @@ fn under_a_video_it_is_silent_and_then_goes_on_from_there() {
     assert!(heard.all[silent as usize * 2..].iter().all(|sample| *sample == 0.0));
     heard.mixer.want(true);
     heard.go(5.0);
-    assert!(near(heard.now(PADS), 0.0) && heard.now(BEATS) < -50.0);
+    assert!(near(heard.now(PADS), -4.5) && heard.now(BEATS) < -50.0);
     assert!(heard.first(silent, FINISHED).is_none());
 }
 
@@ -226,18 +229,25 @@ fn with_nobody_there_the_tune_goes_and_later_all_of_it() {
     let mut heard = Heard::playing();
     heard.pass(56.0);
     heard.go(9.0);
-    assert!(heard.now(MELODY) < -50.0 && near(heard.now(PADS), -2.5));
+    assert!(heard.now(MELODY) < -50.0 && near(heard.now(PADS), -7.0));
     heard.mixer.touched();
     heard.go(4.5);
-    assert!(near(heard.now(MELODY), 0.0) && near(heard.now(PADS), 0.0));
+    assert!(near(heard.now(MELODY), -4.5) && near(heard.now(PADS), -4.5));
 
-    heard.pass(15.0 * 60.0);
+    // After five minutes only the ambience is left, and after ten nothing.
+    heard.mixer.loudness(-20.0);
+    heard.pass(5.0 * 60.0);
+    heard.go(12.5);
+    assert!(heard.now(MELODY) < -50.0 && heard.now(PADS) < -50.0 && near(heard.now(DRONE), -23.5));
+    assert!(near(heard.now(TEXTURE), 2.5), "{}", heard.now(TEXTURE));
+    heard.mixer.loudness(0.0);
+    heard.pass(5.0 * 60.0);
     heard.go(9.0);
     assert!(heard.mixer.resting());
     heard.mixer.touched();
     assert!(!heard.mixer.resting());
     heard.go(5.0);
-    assert!(near(heard.now(PADS), 0.0));
+    assert!(near(heard.now(PADS), -4.5));
     // But not while something is being installed: its end is to be heard.
     heard.mixer.install_started();
     heard.pass(20.0 * 60.0);
@@ -246,11 +256,42 @@ fn with_nobody_there_the_tune_goes_and_later_all_of_it() {
 }
 
 #[test]
+fn whoever_types_or_reads_is_left_with_the_ambience() {
+    let mut heard = Heard::playing();
+    // (Quiet enough that a made-up tone, as loud as the real one is faint, is not cut off.)
+    heard.mixer.loudness(-20.0);
+    heard.mixer.busy(true);
+    heard.go(1.0);
+    assert!(heard.now(MELODY) > -40.0, "it fades, and does not stop dead");
+    heard.go(3.2);
+    assert!(heard.now(MELODY) < -50.0 && heard.now(PADS) < -50.0 && near(heard.now(DRONE), -23.5));
+    assert!(near(heard.now(TEXTURE), 2.5));
+    // Pressing something while it is open changes nothing; an install has its bells.
+    heard.mixer.touched();
+    heard.mixer.install_started();
+    heard.go(4.2);
+    assert!(heard.now(MELODY) < -50.0 && near(heard.now(BEATS), -10.5));
+    heard.mixer.install_ended(End::Stopped);
+    heard.mixer.busy(false);
+    heard.go(9.0);
+    assert!(near(heard.now(PADS), -24.5) && near(heard.now(MELODY), -24.5) && near(heard.now(TEXTURE), -24.5));
+
+    // Letters, one now and then: the players wait until some seconds after the last.
+    for _ in 0..3 {
+        heard.mixer.typed();
+        heard.go(5.0);
+    }
+    assert!(heard.now(MELODY) < -50.0);
+    heard.go(6.0);
+    assert!(near(heard.now(PADS), -24.5) && near(heard.now(MELODY), -24.5));
+}
+
+#[test]
 fn louder_is_louder_for_all_of_it_and_never_too_much() {
     let mut heard = Heard::playing();
     heard.mixer.loudness(5.0);
     heard.go(1.0);
-    assert!(near(heard.now(PADS), 5.0));
+    assert!(near(heard.now(PADS), 0.5));
     assert!((heard.mixer.press_level() - gain(5.0)).abs() < 0.01);
     heard.mixer.loudness(60.0);
     heard.go(1.0);

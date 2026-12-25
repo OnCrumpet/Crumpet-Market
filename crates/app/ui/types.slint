@@ -1894,6 +1894,10 @@ export global Store {
     callback restart-for-app();
     callback set-sounds(bool);
     callback set-music(int);
+    // For the music, which leaves only its ambience to somebody who types or reads: a
+    // letter was typed; and a long text, or the keyboard on the screen, is open or not.
+    callback typed();
+    callback busy(bool);
     // Translate the review at this place in the list, or show it as it was written
     // again.
     callback translate-review(int);

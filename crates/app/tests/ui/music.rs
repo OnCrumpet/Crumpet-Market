@@ -24,8 +24,16 @@ impl Session {
     /// came and that somebody is there: they are asked after where they matter.
     fn told(&self) -> Vec<Say> {
         let mut told = std::mem::take(&mut *self.told.lock().unwrap());
-        told.retain(|say| !matches!(say, Say::Progress(_) | Say::Touched | Say::Level(_)));
+        told.retain(|say| !matches!(say, Say::Progress(_) | Say::Touched | Say::Typed | Say::Busy(_) | Say::Level(_)));
         told
+    }
+
+    /// Whether it was last told that somebody types on the screen's keyboard, or reads.
+    fn busy(&self) -> Option<bool> {
+        self.told.lock().unwrap().iter().rev().find_map(|say| match say {
+            Say::Busy(busy) => Some(*busy),
+            _ => None,
+        })
     }
 
     /// How loud it was last told to be.
@@ -172,4 +180,43 @@ fn privacy_says_where_the_music_comes_from() {
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
     s.press(Key::DownArrow);
     s.tv_down_to(&format!("Having the music on: {says}"));
+}
+
+/// On a TV, the keyboard on the screen and a long text leave only the ambience.
+#[test]
+fn a_tv_says_when_somebody_types_or_reads() {
+    let s = start("linux-tv", Shell::Tv).with_music();
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    settle();
+    assert_ne!(s.busy(), Some(true));
+    s.press(Key::UpArrow);
+    s.press(Key::Return);
+    settle();
+    assert_eq!(s.busy(), Some(true), "the search's keyboard is up");
+    s.press(Key::Escape);
+    settle();
+    assert_eq!(s.busy(), Some(false));
+    s.store().set_system_log_open(true);
+    settle();
+    assert_eq!(s.busy(), Some(true));
+}
+
+/// On a desk and a phone, each letter of a search says so, and a long text as on a TV.
+#[test]
+fn a_letter_typed_in_the_search_is_told_of() {
+    for (preset, shell) in [("linux-x64-arch", Shell::Desktop), ("android-arm64", Shell::Mobile)] {
+        let s = start(preset, shell).with_music();
+        let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+        settle();
+        s.told.lock().unwrap().clear();
+        s.store().set_query("cal".into());
+        settle();
+        assert_eq!(*s.told.lock().unwrap(), [Say::Typed], "{shell:?}");
+        s.store().set_system_log_open(true);
+        settle();
+        assert_eq!(s.busy(), Some(true), "{shell:?}");
+        s.store().set_system_log_open(false);
+        settle();
+        assert_eq!(s.busy(), Some(false), "{shell:?}");
+    }
 }

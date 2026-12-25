@@ -68,6 +68,10 @@ pub(crate) struct Music {
     fetched: AtomicU64,
     /// When the player last heard that somebody is there, in milliseconds.
     touched: AtomicU64,
+    /// The same for a letter that was typed.
+    typed: AtomicU64,
+    /// A long text, or the keyboard on the screen, is open.
+    busy: AtomicBool,
     /// The install whose bells are playing, by its id.
     install: Mutex<Option<String>>,
 }
@@ -164,6 +168,7 @@ impl App {
                     crate::android::tell_music(player.sender());
                     player.say(Say::Here(folder));
                     player.say(Say::Video(ui.global::<Store>().get_video_open()));
+                    player.say(Say::Busy(music.busy.load(Ordering::SeqCst)));
                     // An install that is under way already.
                     if music.install.lock().unwrap().is_some() {
                         player.say(Say::Started);
@@ -237,6 +242,21 @@ impl App {
             self.music.touched.store(now, Ordering::Relaxed);
             self.music.say(Say::Touched);
         }
+    }
+
+    /// The person typed a letter. Said once a second at most.
+    pub(crate) fn music_typed(&self) {
+        let now = std::time::UNIX_EPOCH.elapsed().map_or(0, |since| since.as_millis() as u64);
+        if now.abs_diff(self.music.typed.load(Ordering::Relaxed)) >= 1000 {
+            self.music.typed.store(now, Ordering::Relaxed);
+            self.music.say(Say::Typed);
+        }
+    }
+
+    /// A long text, or the keyboard on the screen, was opened or closed.
+    pub(crate) fn music_busy(&self, busy: bool) {
+        self.music.busy.store(busy, Ordering::SeqCst);
+        self.music.say(Say::Busy(busy));
     }
 
     #[cfg(not(target_os = "android"))]

@@ -996,6 +996,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.play(sound::Sound::Toggle);
     });
     on!(on_set_music, |app, ui, level| { app.set_music(ui, level) });
+    on!(on_typed, |app, _ui| { app.music_typed() });
+    on!(on_busy, |app, _ui, busy| { app.music_busy(busy) });
     on!(on_add_own_source, |app, ui, url| { app.request_setting(ui, Change::AddOwnSource(url.into())) });
     on!(on_remove_own_source, |app, ui, url| { app.remove_own_source(ui, &url) });
     on!(on_add_repository, |app, ui, link| { app.request_setting(ui, Change::AddRepository(link.into())) });

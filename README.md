@@ -475,8 +475,9 @@ only as trustworthy as whoever published it.
   turn them off.
 - **Music.** Soft music while you look about: on quietly on a TV, off on a computer and
   a phone until you switch it on. While something installs, bells join in, and a chime
-  says how it ended. It is silent during a video or behind another window, thins out
-  after a minute without a key press, and stops after a quarter of an hour. Settings
+  says how it ended. While you type or read a long text, only its ambience stays. It is silent
+  during a video or behind another window, thins out after a minute without a key
+  press, and stops after ten. Settings
   has three levels and Off.
 - **Your preferred kind of app.** Where an app comes more than one way on Linux
   (a Flatpak, an AppImage, a system package), Crumpet Market offers first what suits the

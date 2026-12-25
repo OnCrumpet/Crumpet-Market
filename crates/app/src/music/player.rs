@@ -23,6 +23,10 @@ pub enum Say {
     Video(bool),
     /// The person pressed or moved something.
     Touched,
+    /// The person typed a letter.
+    Typed,
+    /// A long text, or the keyboard on the screen, is open.
+    Busy(bool),
     Started,
     /// How far the install is, from 0 to 1.
     Progress(f32),
@@ -52,6 +56,7 @@ struct Told {
     level: u8,
     away: bool,
     video: bool,
+    busy: bool,
 }
 
 impl Told {
@@ -97,7 +102,7 @@ impl Player {
 
 fn run(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
     // Nothing to play until the soundtrack is here; what is told meanwhile is kept.
-    let mut now = Told { level: 0, away: false, video: false };
+    let mut now = Told { level: 0, away: false, video: false, busy: false };
     let mut installing = None;
     let folder = loop {
         match told.recv() {
@@ -112,6 +117,7 @@ fn run(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
     let mut mixer = Mixer::open(&folder)?;
     let presses = Presses::read(&folder)?;
     mixer.loudness(decibels(now.level));
+    mixer.busy(now.busy);
     mixer.want(now.wanted());
     if let Some(progress) = installing {
         mixer.install_started();
@@ -149,6 +155,7 @@ fn run(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
             Ok(what) => {
                 match what {
                     Say::Touched => mixer.touched(),
+                    Say::Typed => mixer.typed(),
                     Say::Started => mixer.install_started(),
                     Say::Progress(progress) => mixer.install_at(progress),
                     Say::Ended(end) => mixer.install_ended(end),
@@ -158,6 +165,7 @@ fn run(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
                         if now.level != was && now.level > 0 {
                             mixer.loudness(decibels(now.level));
                         }
+                        mixer.busy(now.busy);
                         mixer.want(now.wanted());
                     }
                 }
@@ -191,6 +199,7 @@ fn keep(now: &mut Told, what: &Say) {
         Say::Level(level) => now.level = *level,
         Say::Away(away) => now.away = *away,
         Say::Video(video) => now.video = *video,
+        Say::Busy(busy) => now.busy = *busy,
         _ => {}
     }
 }

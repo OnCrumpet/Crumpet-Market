@@ -35,9 +35,24 @@ const MUSIC_BACK: f32 = 4.0;
 const CHIME_NOTES: f32 = 2.0;
 const IDLE_AFTER: f32 = 60.0;
 const IDLE_FADE: f32 = 8.0;
-/// Nobody has pressed anything for this long: a TV left on is not to play all night.
-/// [Chosen here, not by ear: the rules it was settled by say nothing of it.]
-const ASLEEP_AFTER: f32 = 15.0 * 60.0;
+/// The music, over the level it was made at, in decibels: Crumpet OS's home screen plays
+/// softer, and going from there into Crumpet Market must not get suddenly louder. The bells,
+/// the chimes and the sounds of moving about stay as they were made: too quiet, they were
+/// easy to miss.
+const MUSIC_DB: f32 = -4.5;
+/// While somebody types or reads, and once nobody has been there for a while, the players
+/// leave and these stay, this much louder than in the tune (in decibels). `texture` is
+/// nearly nothing there, and needs all of it to be heard by itself.
+/// [Chosen by measuring, not yet by ear on a TV.]
+const AMBIENCE: [(&str, f32); 2] = [("drone", 1.0), ("texture", 27.0)];
+const AMBIENCE_FADE: f32 = 4.0;
+const ALONE_AFTER: f32 = 5.0 * 60.0;
+const ALONE_FADE: f32 = 12.0;
+/// Whoever typed a letter is typing still, this long after it.
+const TYPES_FOR: f32 = 6.0;
+/// Nobody has pressed anything for this long: a TV left on is not to play all night. The
+/// same as Crumpet OS's own music.
+const ASLEEP_AFTER: f32 = 10.0 * 60.0;
 const QUIET: f32 = 1.0;
 const BACK: f32 = 4.5;
 /// How long the bells' octave takes to follow a jump from nothing done to all of it.
@@ -56,6 +71,16 @@ pub enum End {
     Stopped,
 }
 
+/// Who of the players is there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Players {
+    All,
+    /// Nobody has pressed anything for a minute: the tune is gone.
+    Few,
+    /// Only the ambience.
+    None,
+}
+
 /// The short sounds that are played on the beat.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Cue {
@@ -68,8 +93,8 @@ struct Part {
     layer: Layer,
     /// What brings it to the level it was made for.
     level: f32,
-    /// With nobody there, and under an install's bells (in decibels).
-    idle: Line,
+    /// By which players are there, and under an install's bells (in decibels).
+    there: Line,
     duck: Line,
     /// It is being read. One that is silent is not, and is brought to the place when it is needed.
     awake: bool,
@@ -86,8 +111,11 @@ pub struct Mixer {
     loudness: Line,
     wanted: bool,
     asleep: bool,
-    idle: bool,
+    players: Players,
     touched: u64,
+    /// A long text or the keyboard is open, and until when a letter counts as typing.
+    busy: bool,
+    types_until: u64,
     /// The install under way: since when its bells have been coming in.
     install: Option<u64>,
     /// An earlier one's bells and chime are done by then.
@@ -110,7 +138,7 @@ impl Mixer {
             .iter()
             .map(|name| {
                 let (layer, level) = track.layer(folder, name)?;
-                Ok(Part { layer, level, idle: Line::at(1.0), duck: Line::decibels(0.0), awake: false })
+                Ok(Part { layer, level, there: Line::at(1.0), duck: Line::decibels(0.0), awake: false })
             })
             .collect::<Result<Vec<_>, String>>()?;
         let level = gain(track.rules.chime_db);
@@ -127,8 +155,10 @@ impl Mixer {
             loudness: Line::decibels(0.0),
             wanted: false,
             asleep: false,
-            idle: false,
+            players: Players::All,
             touched: 0,
+            busy: false,
+            types_until: 0,
             install: None,
             free: 0,
             bells: Line::at(0.0),
@@ -169,17 +199,23 @@ impl Mixer {
     /// The person pressed something.
     pub fn touched(&mut self) {
         self.touched = self.now;
-        if self.idle {
-            self.idle = false;
-            for (name, part) in LAYERS.iter().zip(&mut self.parts).take(MUSIC) {
-                let back = self.track.rules.idle_back_s.get(*name).copied().unwrap_or(FADE_IN);
-                part.idle.go(self.now, samples(back), 1.0);
-            }
-        }
+        self.call_players();
         if self.asleep {
             self.asleep = false;
             self.present_or_not(QUIET);
         }
+    }
+
+    /// The person typed a letter.
+    pub fn typed(&mut self) {
+        self.types_until = self.now + samples(TYPES_FOR);
+        self.touched();
+    }
+
+    /// A long text or the keyboard is open, or no longer.
+    pub fn busy(&mut self, busy: bool) {
+        self.busy = busy;
+        self.call_players();
     }
 
     /// The first beat at or after `from`.
@@ -289,7 +325,7 @@ impl Mixer {
     fn level(&self, which: usize, at: u64, octave: f32) -> f32 {
         let part = &self.parts[which];
         if which < MUSIC {
-            return part.idle.value(at) * gain(part.duck.value(at));
+            return part.there.value(at) * gain(part.duck.value(at) + MUSIC_DB);
         }
         let rules = &self.track.rules;
         self.bells.value(at)
@@ -313,7 +349,8 @@ impl Mixer {
         out.fill(0.0);
         let frames = out.len() / 2;
         let (now, ends) = (self.now, self.now + frames as u64);
-        self.go_idle();
+        self.call_players();
+        self.fall_asleep();
 
         let most = frames as f32 / (FOLLOWS * RATE as f32);
         let before = self.octave(self.followed);
@@ -378,16 +415,40 @@ impl Mixer {
         Ok(())
     }
 
-    /// Nobody has pressed anything for a while.
-    fn go_idle(&mut self) {
+    /// The players come and go by what the person does, or that nobody is there.
+    fn call_players(&mut self) {
         let since = self.now - self.touched;
-        if !self.idle && since >= samples(IDLE_AFTER) {
-            self.idle = true;
-            for (name, part) in LAYERS.iter().zip(&mut self.parts).take(MUSIC) {
-                let to = self.track.rules.idle_db.get(*name).copied().unwrap_or(Some(0.0));
-                part.idle.go(self.now, samples(IDLE_FADE), to.map_or(0.0, gain));
-            }
+        let alone = since >= samples(ALONE_AFTER);
+        let players = if self.busy || alone || self.now < self.types_until {
+            Players::None
+        } else if since >= samples(IDLE_AFTER) {
+            Players::Few
+        } else {
+            Players::All
+        };
+        if players == self.players {
+            return;
         }
+        self.players = players;
+        let rules = &self.track.rules;
+        for (name, part) in LAYERS.iter().zip(&mut self.parts).take(MUSIC) {
+            let (seconds, to) = match players {
+                Players::All => (rules.idle_back_s.get(*name).copied().unwrap_or(FADE_IN), 1.0),
+                Players::Few => {
+                    let to = rules.idle_db.get(*name).copied().unwrap_or(Some(0.0));
+                    (IDLE_FADE, to.map_or(0.0, gain))
+                }
+                Players::None => {
+                    let stays = AMBIENCE.iter().find(|(stays, _)| stays == name);
+                    (if alone { ALONE_FADE } else { AMBIENCE_FADE }, stays.map_or(0.0, |(_, louder)| gain(*louder)))
+                }
+            };
+            part.there.go(self.now, samples(seconds), to);
+        }
+    }
+
+    fn fall_asleep(&mut self) {
+        let since = self.now - self.touched;
         // (Not while something is being installed: its end is worth hearing from the sofa.)
         if !self.asleep && since >= samples(ASLEEP_AFTER) && self.install.is_none() && self.now >= self.free {
             self.asleep = true;
@@ -401,7 +462,7 @@ impl Mixer {
             line.tidy(now);
         }
         self.parts.iter_mut().for_each(|part| {
-            part.idle.tidy(now);
+            part.there.tidy(now);
             part.duck.tidy(now);
         });
     }

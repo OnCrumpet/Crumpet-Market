@@ -1159,6 +1159,10 @@ export component TvShell inherits Rectangle {
         : TvTold.page;
     // Something lies open over an app's page: a list to choose from, or a text to read.
     property <bool> over-page: root.reading || root.viewer || root.about-open || root.writing || root.more || root.src-open || root.all-open || root.log-up || root.post-open || root.story-open || Store.picker-open || root.cred-open;
+    // Somebody types on the screen's keyboard, or reads a long text: the music leaves
+    // only its ambience.
+    property <bool> engrossed: root.osk || Store.password-ask || Store.gate != 0 || root.about-open || root.reading || root.log-up || root.post-open || root.story-open || Store.system-log-open;
+    changed engrossed => { Store.busy(root.engrossed); }
     // (Times the size of text the person set on the TV's home screen.)
     property <length> u: root.height / 540 * Store.text-size;
     // Drawn larger, less fits across: what stands beside something else goes under it,
