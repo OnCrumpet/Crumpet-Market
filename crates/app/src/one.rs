@@ -170,7 +170,7 @@ impl App {
     /// another source is not (then that one). Somebody who has the game on GOG and presses its Steam
     /// card on the home page gets the page with their own copy's Play button, and
     /// the other store one press away.
-    pub(crate) fn lead_of(&self, id: &str) -> String {
+    pub fn lead_of(&self, id: &str) -> String {
         let members = self.sources_of(id);
         // Installed, by Crumpet Market or any other way (pacman's Firefox, where the
         // card was Flathub's): the copy that is here, as the cards say.
