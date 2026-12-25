@@ -89,16 +89,23 @@ fn row_title(title: &str) -> SharedString {
 
 /// What removing an app from the library does, said before it is done (what it does is
 /// `App::forget_removed`): a file the store placed is deleted, a web app leaves the
-/// person's apps, what Flatpak, Windows or the system's package manager has is
+/// person's apps, what Flatpak, Windows, Android or the system's package manager has is
 /// uninstalled by them, and anything else is only forgotten here. `kept` is its entry
 /// in the library (none for one that something else put on the device).
 pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
+    removal_on(cfg!(target_os = "android"), id, kept)
+}
+
+/// The same, told whether this is Android, where every app is Android's to take off.
+fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
     let source = AppId::parse(id).map(|id| id.source);
     // (Windows' own packages; elsewhere an `.msi` runs in a Windows of its own, which
     // the store placed.)
     let by_windows = kept.is_some_and(|app| app.file.to_lowercase().ends_with(".msi")); // (not shown)
     let purged = kept.is_some_and(|app| app.package.starts_with("apt:")); // (not shown)
-    if purged {
+    if android && in_a_browser(id, "").is_none() {
+        "This uninstalls it from this device."
+    } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
@@ -1908,5 +1915,19 @@ pub(crate) fn auto_choice(app: Option<&crate::state::InstalledApp>) -> i32 {
         None => 0,
         Some(true) => 1,
         Some(false) => 2,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn removing_is_told_as_what_it_does() {
+        let said = |android, id| removal_on(android, id, None);
+        assert_eq!(said(true, "fdroid:org.example.Harbor"), "This uninstalls it from this device.");
+        assert_eq!(said(true, "github:harbor/harbor"), "This uninstalls it from this device.");
+        assert_eq!(said(true, "web:example.org"), "This removes it from your apps.");
+        assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));
     }
 }

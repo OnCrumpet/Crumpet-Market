@@ -354,6 +354,12 @@ impl App {
             let path = PathBuf::from(&found.found_at);
             return path.is_file().then_some(path);
         }
+        // What winget installed is started by its place in Windows' Start menu: its own
+        // installer put it wherever it liked, and winget does not say where.
+        let by_winget = id.strip_prefix("winget:").zip(state.installed(id));
+        if let Some(entry) = by_winget.and_then(|(key, app)| install::start_menu_entry(key, &app.name)) {
+            return Some(entry);
+        }
         let app = state.installed(id).filter(|a| a.store_managed)?;
         let path = PathBuf::from(app.path.as_deref()?);
         (path.starts_with(&self.dirs.applications) && path.is_file()).then_some(path)
@@ -493,6 +499,9 @@ impl App {
             (self.runner)(&path, &["run".to_string(), app_id])
         } else if id.starts_with("steam:") {
             // A link, handed to the system, which passes it to Steam.
+            (self.opener)(&path)
+        } else if path.extension().is_some_and(|end| end.eq_ignore_ascii_case("lnk")) {
+            // A shortcut in the Start menu: Windows knows what it stands for.
             (self.opener)(&path)
         } else if path.extension().is_some_and(|end| end == "desktop")
             || self.outside_entry(&id).is_some_and(|entry| entry == path)
