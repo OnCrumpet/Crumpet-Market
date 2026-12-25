@@ -25,6 +25,7 @@ every other app.)
 | Opening and uninstalling an app | Through Android: its launcher entry (a TV's own first), and Android's own question before it is removed. The library lets an app go only once Android has removed it, and follows what was removed in Android's settings |
 | The TV's keyboard | In the TV layout, Android's own keyboard is kept away: the layout has one for the remote, and a real keyboard types as well |
 | Sounds | The quiet sounds of moving about, through Android's own player. On a TV they are on from the start |
+| Music | On quietly from the start on a TV, off on a phone. Through an `AudioTrack` of its own; silent while another app is on screen, and it does not begin where another app is already playing. Tried in an emulator of Android 17, in the TV layout |
 | A real phone or a real TV | Not tried |
 
 **Google Play Protect currently refuses to install or update Crumpet Market** on

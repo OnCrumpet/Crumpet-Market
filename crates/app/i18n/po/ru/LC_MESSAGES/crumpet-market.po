@@ -1570,6 +1570,10 @@ msgctxt "TvShell"
 msgid "Fetching the language pack… {}%"
 msgstr "Загрузка языкового пакета… {}%"
 
+msgctxt "SettingsWords"
+msgid "Fetching the music… {}%"
+msgstr "Загрузка музыки… {}%"
+
 msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "Загружается то, что написали люди…"
@@ -1811,6 +1815,10 @@ msgid "GitHub token"
 msgstr "Токен GitHub"
 
 msgctxt "SettingsWords"
+msgid "GitHub, once, the first time the music is on: that this device fetched it"
+msgstr "GitHub, один раз, при первом включении музыки: что это устройство её загрузило"
+
+msgctxt "SettingsWords"
 msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
 msgstr "GitHub: как настраивать приложения, каким играм античит не даёт работать в Linux и какие сайты удобны на ТВ. Какое приложение вы смотрите, не сообщается."
 
@@ -1841,6 +1849,14 @@ msgstr "Понятно"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "Консоль"
+
+msgctxt "SettingsCards"
+msgid "Having the music on"
+msgstr "Включённая музыка"
+
+msgctxt "TvShell"
+msgid "Having the music on"
+msgstr "Включённая музыка"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -1880,6 +1896,10 @@ msgid_plural "Hide {n} files for other devices"
 msgstr[0] "Скрыть {n} файл для других устройств"
 msgstr[1] "Скрыть {n} файла для других устройств"
 msgstr[2] "Скрыть {n} файлов для других устройств"
+
+msgctxt "SettingsWords"
+msgid "High"
+msgstr "Громко"
 
 msgctxt "ResultOrder"
 msgid "Highest price"
@@ -2472,6 +2492,10 @@ msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Market did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "Ищет в ваших папках файлы AppImage, которые Crumpet Market не устанавливал. Тот, что сообщает, откуда берутся его обновления, добавляется в библиотеку. Он остаётся на месте, а обновление записывается поверх него."
 
+msgctxt "SettingsWords"
+msgid "Low"
+msgstr "Тихо"
+
 msgctxt "TvShell"
 msgid "Lowest"
 msgstr "Минимум"
@@ -2552,6 +2576,10 @@ msgctxt "TvShell"
 msgid "Measuring…"
 msgstr "Измерение…"
 
+msgctxt "SettingsWords"
+msgid "Medium"
+msgstr "Средне"
+
 msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "Телефон"
@@ -2611,6 +2639,18 @@ msgstr "Перевести всё на новейшие версии Arch"
 msgctxt "TvShell"
 msgid "Move everything to Arch's newest"
 msgstr "Перевести всё на новейшие версии Arch"
+
+msgctxt "SettingsCards"
+msgid "Music"
+msgstr "Музыка"
+
+msgctxt "TvShell"
+msgid "Music"
+msgstr "Музыка"
+
+msgctxt "SettingsWords"
+msgid "Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on."
+msgstr "Музыка: негромкая музыка, пока вы просматриваете страницы. Во время установки она уступает место колокольчикам, которые завершаются перезвоном, и умолкает, когда идёт видео или впереди другое окно. Загружается один раз (8 МБ), при первом включении."
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -2897,6 +2937,10 @@ msgid "OK: translate"
 msgstr "OK: перевести"
 
 msgctxt "SettingsCards"
+msgid "Off"
+msgstr "Выкл."
+
+msgctxt "SettingsWords"
 msgid "Off"
 msgstr "Выкл."
 
@@ -5190,6 +5234,10 @@ msgstr "Последняя установка {}"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "Журнал последней установки"
+
+msgctxt "SettingsWords"
+msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
+msgstr "Не удалось загрузить музыку. Новая попытка будет при следующем открытии Crumpet Market."
 
 msgctxt "ReviewForm"
 msgid "The name to show next to it"

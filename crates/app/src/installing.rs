@@ -1,9 +1,10 @@
 //! Downloading and installing: the button, the queue, what an app needs first, and
 //! reporting how it went.
 
-use crate::activity::InstallEvent;
+use crate::activity::{is_there, InstallEvent};
 use crate::cards::HIDDEN_BASE;
 use crate::gate::Guarded;
+use crate::music::End;
 use crate::options::Picked;
 use crate::state::{now_unix, InstalledApp};
 use crate::text::{l, plural};
@@ -12,6 +13,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
 use crumpet_fetch::Error;
+use crumpet_fetch_install::install::finish::{self, keeper_of, Keeper, Step};
 use crumpet_fetch_install::install::{self, Action, Dirs};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
@@ -853,6 +855,7 @@ impl App {
                                 // One UI update per percent is plenty.
                                 if percent != last_percent {
                                     last_percent = percent;
+                                    app.music_install_at(percent as f32 / 100.0);
                                     app.carried_so_far(&whole.name, percent as u32);
                                     let set = move |ui: AppWindow| {
                                         ui.global::<Store>().set_install_progress(percent as f32 / 100.0);
@@ -1148,7 +1151,8 @@ impl App {
                     }
                     Ok(outcome) if page_only => app.toast(ui, &outcome.message, false),
                     Ok(outcome) => {
-                        let event = InstallEvent::Ended { said: &outcome.message, failed: false };
+                        let how = is_there(&option.plan.action, details.summary.id.source, outcome);
+                        let event = InstallEvent::Ended { said: &outcome.message, how };
                         app.install_event(ui, &whose.0, &whose.1, event);
                         // The browser chosen for web apps, now here: they open in it.
                         #[cfg(not(target_os = "android"))]
@@ -1159,9 +1163,11 @@ impl App {
                     // room for more, and its page has the rest.)
                     Err(e) => {
                         let said = e.told(&whose.1).summary;
-                        app.install_event(ui, &whose.0, &whose.1, InstallEvent::Ended { said: &said, failed: true });
+                        app.install_event(ui, &whose.0, &whose.1, InstallEvent::Ended { said: &said, how: End::Failed });
                     }
                 }
+                // Stopped, or handed on: its bells go, with nothing to mark.
+                app.music_install_ended(&whose.0, End::Stopped);
                 // Said in the Activity list at once, whichever way the rest of this
                 // goes: a hand-over to another store ends here with nothing more to
                 // redraw, and its row would otherwise stand there as still starting.
@@ -1179,8 +1185,7 @@ impl App {
                         } else if on_page {
                             store.set_install_state(0);
                         }
-                        use crumpet_fetch_install::install::finish::{self, Keeper, Step};
-                        match finish::keeper_of(&option.plan.action, details.summary.id.source) {
+                        match keeper_of(&option.plan.action, details.summary.id.source) {
                             // A command to run, or another store taking over: nothing was
                             // installed by this store, so nothing goes in its library.
                             Keeper::Nobody => {
@@ -1787,7 +1792,7 @@ impl App {
                 match &then {
                     // What Steam does now, where the install would have said it.
                     Some((id, name, said)) => {
-                        app.install_event(&ui, id, name, InstallEvent::Ended { said, failed: false });
+                        app.install_event(&ui, id, name, InstallEvent::Ended { said, how: End::Stopped });
                         let store = ui.global::<Store>();
                         if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
                             store.set_install_state(2);
