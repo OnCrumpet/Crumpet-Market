@@ -1001,6 +1001,15 @@ impl App {
                             if from_gog {
                                 app.lend_gog_key()?;
                             }
+                            // One from their Epic or Amazon library likewise.
+                            let from_epic = work_option.plan.action == install::Action::EpicGame;
+                            if from_epic {
+                                app.lend_epic()?;
+                            }
+                            let from_amazon = work_option.plan.action == install::Action::AmazonGame;
+                            if from_amazon {
+                                app.lend_amazon()?;
+                            }
                             // On the machine the store asks of its system updates: on a TV, a
                             // package file's password is asked for on screen; in the demo and
                             // the tests, the machine is made up.
@@ -1022,6 +1031,12 @@ impl App {
                             });
                             if from_gog {
                                 crumpet_fetch_accounts::gog_account::take_back();
+                            }
+                            if from_epic {
+                                crumpet_fetch_accounts::epic_account::take_back();
+                            }
+                            if from_amazon {
+                                crumpet_fetch_accounts::amazon_account::take_back();
                             }
                             done?
                         };
@@ -1059,7 +1074,7 @@ impl App {
                 // Handed to another store, and it took it: nothing was installed here,
                 // and a log of that would give the page a Manage tab holding only the
                 // hand-over, as if the game were here. (One that failed is kept.)
-                if result.is_ok() && work_option.plan.action == Action::OpenStore {
+                if result.is_ok() && matches!(work_option.plan.action, Action::OpenStore | Action::OpenLauncher) {
                     let _ = std::fs::remove_file(app.install_log_path(&log_id));
                 } else {
                     app.keep_install_log(&log_id, &log_title, &lines);

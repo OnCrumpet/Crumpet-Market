@@ -375,7 +375,9 @@ impl App {
         let controls = store.get_app().controls.to_string();
         // A website: Crumpet Browser drives it, and shows it in its own TV interface
         // where it has one.
+        // (Not a game in the cloud, which a controller drives.)
         let website = store.get_app().id.starts_with("web:"); // (not shown)
+        let in_the_cloud = store.get_app().id.starts_with("xcloud:"); // (not shown)
         match fit {
             1 if website => said.push((
                 0,
@@ -390,6 +392,14 @@ impl App {
                 tr("Works on TVs"),
                 tr("Crumpet Browser drives it with a remote"),
                 tr("Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text."),
+            )),
+            // A remote opens it and plays few of them.
+            2 if in_the_cloud => said.push((
+                2,
+                2,
+                tr("Played with a controller"),
+                tr("Most of these games need a controller"),
+                tr("Crumpet Market opens the game with a remote control, but most games in the cloud are played with a game controller. Connect one to this device first."),
             )),
             1 => said.push((
                 0,
@@ -736,7 +746,16 @@ impl App {
             !through_proton(kind)
                 && !matches!(
                     kind,
-                    None | Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Web | SourceKind::Torrent)
+                    None | Some(
+                        SourceKind::Steam
+                            | SourceKind::Gog
+                            | SourceKind::Epic
+                            | SourceKind::Amazon
+                            | SourceKind::Launchers
+                            | SourceKind::XboxCloud
+                            | SourceKind::Web
+                            | SourceKind::Torrent
+                    )
                 )
                 && !unusable.contains(&id.to_lowercase())
         };
@@ -837,7 +856,8 @@ impl App {
                 };
                 // A price is what differs between shops; between places that give
                 // it away, the version.
-                let priced = matches!(kind, Some(SourceKind::Steam | SourceKind::Gog)) && !price.is_empty();
+                let priced =
+                    matches!(kind, Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Epic)) && !price.is_empty();
                 let (fact, was) = if installed {
                     (crate::i18n::tr("Installed"), String::new())
                 } else if owned {
@@ -1195,7 +1215,7 @@ impl App {
             std::iter::once(here.clone())
                 .chain(store.get_app_sources().iter().map(|source| source.id.to_string()))
                 .filter_map(|id| AppId::parse(&id))
-                .filter(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog))
+                .filter(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Epic))
                 .filter(|id| !priced.contains(&id.to_string().to_lowercase()))
                 .filter(|id| asked.insert(id.to_string().to_lowercase()))
                 .collect()
@@ -1207,7 +1227,7 @@ impl App {
             move |app| {
                 let catalog = app.catalog();
                 let mut found = Vec::new();
-                for kind in [SourceKind::Steam, SourceKind::Gog] {
+                for kind in [SourceKind::Steam, SourceKind::Gog, SourceKind::Epic] {
                     let keys: Vec<String> =
                         wanted.iter().filter(|id| id.source == kind).map(|id| id.key.clone()).collect();
                     if keys.is_empty() {

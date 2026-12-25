@@ -1336,6 +1336,10 @@ export global Store {
     // Games the person owns in a store they are signed in to (GOG) and has not
     // installed: each opens its page, to install from there.
     in property <[AppCard]> owned;
+    // The same, of Epic.
+    in property <[AppCard]> owned-epic;
+    // The same, of Amazon.
+    in property <[AppCard]> owned-amazon;
 
     // --- this device ------------------------------------------------------------
     // "Ubuntu 24.04.1 LTS" and "Linux 6.8.0 · x86_64".
@@ -1459,6 +1463,16 @@ export global Store {
     // That code, while it is shown.
     in property <image> gog-qr;
     in property <bool> gog-available;
+    // Epic: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Epic.
+    in property <int> epic-state;
+    in property <bool> epic-available;
+    in property <bool> epic-signed-in;
+    in property <string> epic-summary;
+    // Amazon: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Amazon.
+    in property <int> amazon-state;
+    in property <bool> amazon-available;
+    in property <bool> amazon-signed-in;
+    in property <string> amazon-summary;
     in property <bool> gog-signed-in;
     in property <string> gog-summary;
     // Nobody is signed in here, and the window reviews are posted from still is.
@@ -1836,6 +1850,12 @@ export global Store {
     callback steam-cancel();
     callback steam-signout();
     callback gog-signin();
+    callback epic-signin();
+    callback epic-cancel();
+    callback epic-signout();
+    callback amazon-signin();
+    callback amazon-cancel();
+    callback amazon-signout();
     // Sign in to GOG with the person's phone: a code on screen to scan.
     callback gog-signin-phone();
     // The open GOG game's saves in GOG's cloud: look how they stand, or bring them into

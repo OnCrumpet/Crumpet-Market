@@ -87,9 +87,8 @@ impl App {
             return;
         }
         let library = self.state().library.clone();
-        for app in library.iter().filter(|app| app.id.starts_with("web:")) {
-            let host = app.id.trim_start_matches("web:");
-            let url = crumpet_fetch::source::web::address(host);
+        for app in library.iter() {
+            let Some(url) = crumpet_fetch::source::in_a_browser(&app.id, &app.name) else { continue };
             let _ = install::write_web_shortcut(&self.dirs, &app.id, &app.name, &url);
         }
     }
