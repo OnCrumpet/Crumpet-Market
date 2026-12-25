@@ -25,16 +25,27 @@ every other app.)
 | Sounds | The quiet sounds of moving about, through Android's own player. On a TV they are on from the start |
 | A real phone or a real TV | Not tried |
 
+**Google Play Protect currently refuses to install or update Crumpet Market** on
+devices with Google's services, saying "Harmful app blocked. This app can install
+potentially harmful apps without your permission." Installing apps is what a store is
+for, but it does not do so without permission: every install goes through Android's own
+installer, which asks. Seen in December 2026 in the Lab's phone (Android 17) and Google
+TV images, for 0.10.0 to 0.10.4. Google holds it against the app's id
+(`io.github.oncrumpet.market`): an almost empty app with that id is refused, and this
+one under another id is not. A copy already installed kept working.
+
 ## Build it
 
-You need the Android SDK and NDK, and `cargo-apk`:
+You need the Android SDK and NDK, `cargo-apk`, and a current Rust (`rustup update`): a
+release package built with Rust 1.97 closed as it started in an Android 17 emulator, and
+the same code built with 1.101 opened.
 
 ```sh
 rustup target add aarch64-linux-android
 cargo install cargo-apk --locked
 
 # With the SDK's command-line tools:
-sdkmanager "ndk;30.0.16248370" "platforms;android-34" "build-tools;34.0.0"
+sdkmanager "ndk;30.0.16248370" "platforms;android-36" "build-tools;34.0.0"
 
 export ANDROID_HOME="$HOME/Android/Sdk"
 export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/30.0.16248370"
@@ -65,8 +76,9 @@ cargo-apk cannot write everything the manifest needs: the TV banner (without it 
 TV's home screen shows an empty tile) and the foreground service that keeps a
 download going when the person leaves. `scripts/android-finish.py` takes the manifest
 cargo-apk wrote, adds those, packages it again and puts the Java part in as the
-package's own code. A package built by cargo-apk alone still works, without the
-banner and the service. (`--strip` makes a debug build small enough to copy about.)
+package's own code. A debug package built by cargo-apk alone still works, without the
+banner and the service: it loads the Java part from a file it writes out. A release
+build has no such way in, and must be finished. (`--strip` makes a debug build small enough to copy about.)
 
 The package's settings (its name, permissions, the launcher entries for a phone and
 for a TV's home screen) are in `crates/app/Cargo.toml` under

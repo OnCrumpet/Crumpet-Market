@@ -136,7 +136,7 @@ jobs:
           cache-all-crates: true
       - name: Android NDK
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-36" "build-tools;34.0.0" > /dev/null
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
       # The committed installer.dex is what its Java source makes: a binary nobody
       # can read is otherwise taken on trust. With the Java and build-tools the

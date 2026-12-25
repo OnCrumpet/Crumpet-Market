@@ -1,8 +1,8 @@
 // Installing an APK through Android's own installer (a PackageInstaller session), for
 // the native app, which cannot receive the broadcast Android answers with.
 //
-// Built into android/installer.dex by scripts/android-dex.sh, and loaded by
-// src/android.rs at run time. [Run in an Android 14 emulator.]
+// Built into android/installer.dex by scripts/android-dex.sh, which
+// scripts/android-finish.py puts in the package as its code. [Run in an Android 14 emulator.]
 package io.github.andrewgbest.bilby;
 
 import android.app.Activity;
@@ -136,7 +136,7 @@ public class Installer extends BroadcastReceiver {
         boolean front = foreground() && activity.hasWindowFocus();
         if (status(id) == ASK_LATER && front) {
             showAgain(activity, id);
-        } else if (status(id) == ASKING && front) {
+        } else if (status(id) == ASKING && front && !answered(activity, id)) {
             // Android's question is up, yet Crumpet Market is in front of it: the person
             // came back to it (its icon, Recents) and the question went behind. After a
             // moment (the question takes one to come up) it is shown again.
@@ -152,6 +152,25 @@ public class Installer extends BroadcastReceiver {
         }
         return status(id);
     }
+
+    /**
+     * Has the person said yes already? Android then works on the install, and tells
+     * Crumpet Market only a few seconds later: asked again in between, they were asked
+     * to update the app they had just installed. Android's own record of the session
+     * says it sooner: it moves on once they have agreed, and is gone when all is done.
+     * (Removing an app has no such record.) [Seen on the Lab's Android 17 phone.]
+     */
+    static boolean answered(Activity activity, int id) {
+        Float asked = ASKED_AT.get(id);
+        if (id < 0 || asked == null) {
+            return false;
+        }
+        PackageInstaller.SessionInfo session = activity.getPackageManager().getPackageInstaller().getSessionInfo(id);
+        return session == null || session.getProgress() > asked;
+    }
+
+    /** How far Android was with each session when it asked. */
+    static final Map<Integer, Float> ASKED_AT = new ConcurrentHashMap<>();
 
     /** Since when Crumpet Market has been in front of a question that is up (0: it is not). */
     static long frontSince;
@@ -300,6 +319,10 @@ public class Installer extends BroadcastReceiver {
             }
             confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             CONFIRM.put(id, confirm);
+            PackageInstaller.SessionInfo session = id < 0 ? null : context.getPackageManager().getPackageInstaller().getSessionInfo(id);
+            if (session != null) {
+                ASKED_AT.put(id, session.getProgress());
+            }
             if (foreground()) {
                 STATUS.put(id, ASKING);
                 context.startActivity(confirm);
