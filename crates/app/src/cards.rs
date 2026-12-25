@@ -301,6 +301,7 @@ impl App {
             card.more_hues = hues_beside(app.id.source, others.into_iter());
         }
         card.proton = self.proton_badge(app).into();
+        self.mark_tested(&mut card, app);
         card
     }
 
@@ -538,6 +539,9 @@ impl App {
         let figure = |n: usize| figures.get(n).cloned().unwrap_or_default();
         AppCard {
             proton: SharedString::new(),
+            tested: SharedString::new(),
+            tested_short: SharedString::new(),
+            tested_bad: false,
             fig1: figure(0).0.into(),
             fig1_note: figure(0).1.into(),
             fig2: figure(1).0.into(),
@@ -625,6 +629,9 @@ impl App {
         let source = source_name(&app.id, &self.state.lock().unwrap().settings.repositories);
         AppCard {
             proton: SharedString::new(),
+            tested: SharedString::new(),
+            tested_short: SharedString::new(),
+            tested_bad: false,
             // How it is played, where that is known of it (its store's list, or the
             // batch asked for what the person has: see `ask_how_played`).
             fit: AppId::parse(&app.id)
@@ -696,6 +703,9 @@ impl App {
         let missing = self.is_missing(&state, &favourite.id);
         AppCard {
             proton: SharedString::new(),
+            tested: SharedString::new(),
+            tested_short: SharedString::new(),
+            tested_bad: false,
             fit: AppId::parse(&favourite.id)
                 .map(|id| fit_code(&AppSummary::new(id, favourite.name.clone()), &self.platform.read().unwrap()))
                 .unwrap_or(0),

@@ -1605,7 +1605,8 @@ export component TvShell inherits Rectangle {
     // (Then where a rights holder has something taken down.)
     property <int> r-arch-copy: root.r-arch + 1 + root.c-arch2;
     property <int> r-recs: root.r-arch-copy + 1;
-    property <int> all-row: root.r-recs + 1;
+    property <int> r-owntests: root.r-recs + 1;
+    property <int> all-row: root.r-owntests + 1;
     property <int> r-pre: root.all-row + 1;
     // Best here: the lowest price, or the safest (as on a desk, before the country).
     property <int> r-cheap: root.r-pre + 1;
@@ -3680,6 +3681,8 @@ export component TvShell inherits Rectangle {
                         Store.set-interface(1);
                     } else if (root.sys-row == root.r-recs) {
                         Store.set-essentials(!Store.show-essentials);
+                    } else if (root.sys-row == root.r-owntests) {
+                        Store.set-own-tests(!Store.own-tests);
                     } else if (root.sys-row == root.r-sound) {
                         Store.set-sounds(!Store.sounds);
                     } else if (root.sys-row == root.r-kind) {
@@ -5345,6 +5348,14 @@ export component TvShell inherits Rectangle {
                         on: Store.show-essentials;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-recs;
                         clicked => { Store.set-essentials(!Store.show-essentials); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Show Crumpet's own tests");
+                        explain: SettingsWords.own-tests;
+                        on: Store.own-tests;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-owntests;
+                        clicked => { Store.set-own-tests(!Store.own-tests); }
                     }
                     TvSetting {
                         u: root.u;

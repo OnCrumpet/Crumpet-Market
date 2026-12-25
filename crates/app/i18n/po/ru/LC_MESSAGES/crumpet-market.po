@@ -1278,6 +1278,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS проверяется как единое целое. Но вы можете настроить её под себя: добавить программы из собственных пакетов Arch Linux или перевести всё на новейшие версии Arch. Проверенные обновления будут приходить и дальше и сохранят то, что вы добавили. Большинство приложений лучше устанавливать с их страниц в Crumpet Market: тогда система остаётся как есть."
 
+msgctxt "SettingsWords"
+msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
+msgstr "Тестировщики Crumpet, люди и ИИ, пробуют приложения на настоящих устройствах и виртуальных машинах и рассказывают, что вышло, в том числе когда не заработало. Заплатить за проверку нельзя. Если включено, приложение, работавшее на таком устройстве, как ваше, стоит в поиске чуть выше, а версия, которая там не заработала, ниже. Если выключено, проверки не показываются, не учитываются и не загружаются."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "ПРОГРАММА ДЛЯ ПК"
@@ -1811,8 +1815,8 @@ msgid "GitHub token"
 msgstr "Токен GitHub"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
-msgstr "GitHub: как настраивать приложения, каким играм античит не даёт работать в Linux и какие сайты удобны на ТВ. Какое приложение вы смотрите, не сообщается."
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
+msgstr "GitHub: как настраивать приложения, какие из них попробовали тестировщики Crumpet, каким играм античит не даёт работать в Linux и какие сайты удобны на ТВ. Какое приложение вы смотрите, не сообщается."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -4439,6 +4443,14 @@ msgstr "Показывать Crumpet Market в меню приложений"
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "Показывать Crumpet Market в меню приложений"
+
+msgctxt "SettingsCards"
+msgid "Show Crumpet's own tests"
+msgstr "Показывать собственные проверки Crumpet"
+
+msgctxt "TvShell"
+msgid "Show Crumpet's own tests"
+msgstr "Показывать собственные проверки Crumpet"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"

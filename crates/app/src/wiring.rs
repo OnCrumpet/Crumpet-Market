@@ -1159,6 +1159,18 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.search(ui, &query);
         }
     });
+    on!(on_set_own_tests, |app, ui, on| {
+        app.update_state(ui, |state| state.settings.hide_own_tests = !on);
+        // A search counts them, and every tile shows them.
+        app.rebuild_catalog();
+        app.refresh_settings(ui);
+        app.refresh(ui);
+        app.load_own_tests();
+        let query = ui.global::<Store>().get_query().to_string();
+        if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
+            app.search(ui, &query);
+        }
+    });
     on!(on_set_essentials, |app, ui, on| {
         app.update_state(ui, |state| state.settings.hide_essentials = !on);
         // What is recommended depends on it: build the catalog again and redraw.

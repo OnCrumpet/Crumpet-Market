@@ -1276,6 +1276,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS viene testato nel suo insieme. Puoi comunque personalizzarlo: aggiungi programmi dai pacchetti di Arch Linux, oppure passa tutto alle versioni più recenti di Arch. Gli aggiornamenti testati continuano ad arrivare e mantengono ciò che hai aggiunto. La maggior parte delle app è meglio installarla dalla sua pagina in Crumpet Market, che lascia il sistema com'è."
 
+msgctxt "SettingsWords"
+msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
+msgstr "I tester di Crumpet, persone e IA, provano le app su dispositivi reali e macchine virtuali e dicono com'è andata, anche quando non hanno funzionato. Nessuno può pagare per un test. Se attivo, un'app che ha funzionato su un dispositivo come il tuo appare un po' più in alto nelle ricerche, e una versione che lì non ha funzionato più in basso. Se disattivato, i test non vengono mostrati, contati né scaricati."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "APP DESKTOP"
@@ -1809,8 +1813,8 @@ msgid "GitHub token"
 msgstr "Token GitHub"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
-msgstr "GitHub: come configurare le app, quali giochi sono bloccati su Linux dal loro anti-cheat e quali siti web vanno bene su una TV. L'app che stai guardando non viene indicata."
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
+msgstr "GitHub: come configurare le app, quali di esse hanno provato i tester di Crumpet, quali giochi sono bloccati su Linux dal loro anti-cheat e quali siti web vanno bene su una TV. L'app che stai guardando non viene indicata."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -4435,6 +4439,14 @@ msgstr "Mostra Crumpet Market nel menu delle app"
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "Mostra Crumpet Market nel menu delle app"
+
+msgctxt "SettingsCards"
+msgid "Show Crumpet's own tests"
+msgstr "Mostra i test di Crumpet"
+
+msgctxt "TvShell"
+msgid "Show Crumpet's own tests"
+msgstr "Mostra i test di Crumpet"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"

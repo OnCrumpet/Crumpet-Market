@@ -83,6 +83,8 @@ from other people's. The
   Fedora's list of releases, or the place a system's image is kept;
 - a Linux distribution's own list of torrents, when a search names it;
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
+- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless "Show
+  Crumpet's own tests" is switched off;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated

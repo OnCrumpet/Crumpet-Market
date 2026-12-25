@@ -730,6 +730,12 @@ export component SettingsCards inherits Rectangle {
                     checked: Store.show-essentials;
                     toggled(on) => { Store.set-essentials(on); }
                 }
+                ToggleRow {
+                    title: @tr("Show Crumpet's own tests");
+                    about: SettingsWords.own-tests;
+                    checked: Store.own-tests;
+                    toggled(on) => { Store.set-own-tests(on); }
+                }
             }
 
             if Store.settings-section == 2 : SettingsCard {
