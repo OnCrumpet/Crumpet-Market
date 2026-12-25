@@ -206,6 +206,7 @@ and appears only on the systems it applies to:
 | The distribution's repositories | | | pacman, apt, dnf, zypper | | Crumpet Market runs the package manager behind the system's password prompt |
 | AUR | | | Arch family | | Crumpet Market opens a terminal on the build |
 | Snap Store | | | with snapd | | Crumpet Market runs `snap install` |
+| OpenStore | | | Ubuntu Touch | | Crumpet Market fetches the package, checks its SHA-512 and hands it to the phone's own installing service |
 | winget | ✓ | | | | Crumpet Market runs `winget install` |
 | Homebrew casks | | ✓ | | | Crumpet Market fetches the publisher's own download and checks it against the cask's SHA-256; Homebrew itself is not needed |
 | F-Droid | | | | ✓ | Crumpet Market fetches the APK |

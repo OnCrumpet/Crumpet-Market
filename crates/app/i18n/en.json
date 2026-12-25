@@ -1708,6 +1708,7 @@
   "Checking what is already here…",
   "Checking what the build needs. Your system may ask for your password…",
   "Checksum (SHA-256)",
+  "Checksum (SHA-512)",
   "Checksum verified. ",
   "Checksum verified. Crumpet Market is downloading it.",
   "Checksum verified. qBittorrent has it, and is downloading it.",

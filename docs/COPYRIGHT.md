@@ -40,6 +40,7 @@ of doing it.
 | **Epic Games** | [Epic's page for reporting infringement](https://www.epicgames.com/site/infringement) |
 | **Flathub** | Flathub's admins, at admins@flathub.org |
 | **Snap Store** | "Report a Snap Store violation" on the snap's own page at snapcraft.io |
+| **OpenStore** | OpenStore's admins, through the contacts on [open-store.io](https://open-store.io/about) |
 | **F-Droid** | [F-Droid's take-down requests](https://f-droid.org/en/docs/Take-Down_Requests) |
 | **GitHub**, and winget's and Homebrew's lists, which are kept on GitHub | [GitHub's DMCA takedown policy](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy) |
 | **GitLab** | [GitLab's content removal guidelines](https://handbook.gitlab.com/handbook/legal/dmca/) |

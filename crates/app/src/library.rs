@@ -752,7 +752,12 @@ impl App {
         let system = self.real_device
             && matches!(
                 app_id.source,
-                SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
+                SourceKind::Pacman
+                    | SourceKind::Apt
+                    | SourceKind::Dnf
+                    | SourceKind::Zypper
+                    | SourceKind::Apk
+                    | SourceKind::OpenStore
             );
         self.job(
             move |app| {
@@ -2346,7 +2351,7 @@ impl App {
         // What the system's package manager installed for the store, it removes too.
         if let Some(app_id) = AppId::parse(id) {
             let there = self.catalog().installed_packages().contains(&app_id.key);
-            if there || matches!(app_id.source, SourceKind::Snap | SourceKind::Winget) {
+            if there || matches!(app_id.source, SourceKind::Snap | SourceKind::OpenStore | SourceKind::Winget) {
                 self.uninstall_with_system(ui, &app_id, &entry.name);
             }
         }
