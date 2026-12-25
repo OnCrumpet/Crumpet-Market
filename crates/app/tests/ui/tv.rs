@@ -654,7 +654,7 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
 }
 
 /// Signing in to Amazon, and out again, with nothing but the remote.
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
@@ -939,7 +939,10 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         s.press(Key::DownArrow);
     }
     for label in wanted {
-        assert!(seen.contains(&label), "{label}");
+        // (Crumpet Fetch has Nile, which fetches Amazon's games, for x86-64 Windows and Linux
+        // only: elsewhere nobody is asked to sign in for games that could not come.)
+        let expected = label != "Sign in to Amazon" || crumpet_fetch_install::nile::release().is_some();
+        assert_eq!(seen.contains(&label), expected, "{label}");
     }
     // Sources can be switched off from the sofa too: up to the first of them, OK.
     let sources: Vec<SourceChoice> = s.store().get_sources().iter().collect();

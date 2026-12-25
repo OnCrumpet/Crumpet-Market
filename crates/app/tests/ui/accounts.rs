@@ -880,8 +880,10 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
 
 /// A stand-in for Nile where Crumpet Fetch keeps the real one: it signs in, lists two games,
 /// and puts one on the device. What it writes of a sign-in is what Nile 1.2.0 wrote for a
-/// made-up account. Whether there is a Python to run it.
-#[cfg(target_os = "linux")]
+/// made-up account. Whether there is a Python to run it. (On Linux, Crumpet Fetch fetches the
+/// real one for this processor only; elsewhere Amazon is not offered, as the TV's settings
+/// test sees.)
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 pub(crate) fn nile_for(dirs: &crumpet_fetch::dirs::Dirs) -> bool {
     use std::os::unix::fs::PermissionsExt;
     let there = std::process::Command::new("python3").arg("-V").output().is_ok_and(|ran| ran.status.success());
@@ -931,7 +933,7 @@ elif words[0] == "install":
     there
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn an_amazon_library_is_signed_in_to_installed_from_and_signed_out_of() {
     use std::os::unix::fs::PermissionsExt;
@@ -1083,7 +1085,7 @@ fn an_epic_sign_in_that_cannot_be_written_down_is_none() {
     assert_eq!(s.app.session().unwrap(), None);
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #[test]
 fn an_amazon_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
     use crumpet_fetch_accounts::window;
