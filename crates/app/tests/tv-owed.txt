@@ -16,6 +16,7 @@ browse-category = tv-categories
 categories = tv-categories
 category = tv-categories
 close-to-tray = a TV has no tray
+stores-added = empties the box for the address after a store was added; on a TV the address is typed on the on-screen keyboard, which is emptied when it closes
 step-focus = the TV layout moves by the arrows itself
 turn-tick = Page Up and Page Down: the TV layout moves by its rows, and scrolls to the one the remote is on
 turned = (as turn-tick)
