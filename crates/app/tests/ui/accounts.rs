@@ -793,6 +793,7 @@ elif words[0] == "install":
     open(os.path.join(folder, "salt.exe"), "w").write("MZ")
     json.dump({"Salt": {"install_path": folder, "executable": "salt.exe", "launch_parameters": "", "version": "1.2"}},
               open(os.path.join(home, "installed.json"), "w"))
+    print("[DLManager] INFO: All done! Download manager quitting...", file=sys.stderr)
     print("[cli] INFO: Finished installation process in 1.00 seconds.", file=sys.stderr)
 "#;
     let home = crumpet_fetch_install::legendary::home(dirs);
