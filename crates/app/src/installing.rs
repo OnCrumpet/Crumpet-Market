@@ -1,7 +1,7 @@
 //! Downloading and installing: the button, the queue, what an app needs first, and
 //! reporting how it went.
 
-use crate::activity::InstallEvent;
+use crate::activity::{is_there, InstallEvent};
 use crate::cards::HIDDEN_BASE;
 use crate::gate::Guarded;
 use crate::music::End;
@@ -1097,14 +1097,7 @@ impl App {
                     }
                     Ok(outcome) if page_only => app.toast(ui, &outcome.message, false),
                     Ok(outcome) => {
-                        // Handed to another store or a torrent client, or a file for the
-                        // person to open: it is not there yet.
-                        let action = &option.plan.action;
-                        let how = match keeper_of(action, details.summary.id.source) {
-                            Keeper::Nobody => End::Stopped,
-                            _ if matches!(action, Action::OpenFile | Action::Reveal) => End::Stopped,
-                            _ => End::Finished,
-                        };
+                        let how = is_there(&option.plan.action, details.summary.id.source, outcome);
                         let event = InstallEvent::Ended { said: &outcome.message, how };
                         app.install_event(ui, &whose.0, &whose.1, event);
                         // The browser chosen for web apps, now here: they open in it.

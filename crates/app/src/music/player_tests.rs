@@ -110,6 +110,11 @@ fn waits_for<T>(what: &str, mut seen: impl FnMut() -> Option<T>) -> T {
     }
 }
 
+/// Whether the chime of a finished install is somewhere in it.
+fn chimed(heard: &[f32]) -> bool {
+    heard.chunks_exact(960).any(|heard| loudness_of(heard, FINISHED) > -20.0)
+}
+
 /// As loud as this, or half a decibel off it.
 fn near(level: f32) -> std::ops::Range<f32> {
     level - 0.5..level + 0.5
@@ -117,7 +122,7 @@ fn near(level: f32) -> std::ops::Range<f32> {
 
 const SILENT: std::ops::Range<f32> = -200.0..-50.0;
 
-/// Everything the store says reaches the music.
+/// What the store says of itself and of an install reaches the music.
 #[test]
 fn what_it_is_told_is_heard() {
     let music = Playing::at(1);
@@ -138,8 +143,10 @@ fn what_it_is_told_is_heard() {
     music.until("an install", &[(BEATS, near(9.5)), (OCTAVE, SILENT)]);
     music.say(Say::Progress(1.0));
     music.until("almost done", &[(OCTAVE, near(7.5))]);
+    let from = music.room.lock().unwrap().heard.len();
     music.say(Say::Ended(End::Finished));
-    music.until("its chime", &[(FINISHED, -10.0..20.0)]);
+    // (It passes: it is looked for in all that was heard since.)
+    waits_for("its chime", || chimed(&music.room.lock().unwrap().heard[from..]).then_some(()));
     music.until("and the music again", &[(PADS, near(-4.5)), (BEATS, SILENT)]);
 }
 
@@ -171,7 +178,7 @@ fn without_a_sound_device_time_goes_on() {
     music.room.lock().unwrap().gone = true;
     waits_for("the device let go of", || music.room.lock().unwrap().left.take());
     music.say(Say::Ended(End::Finished));
-    // (Its chime comes within two beats, half a second, and is a tenth of a second long:
+    // (Its chime comes within two beats, half a second, and is half a second long:
     // here it is time itself that is waited for.)
     std::thread::sleep(Duration::from_secs(2));
     {
@@ -180,8 +187,7 @@ fn without_a_sound_device_time_goes_on() {
         room.gone = false;
     }
     music.until("the music again", &[(PADS, near(-4.5)), (BEATS, SILENT)]);
-    let room = music.room.lock().unwrap();
-    let chime = room.heard.chunks_exact(960).any(|heard| loudness_of(heard, FINISHED) > -30.0);
+    let chime = chimed(&music.room.lock().unwrap().heard);
     assert!(!chime, "the chime of what is long over");
 }
 

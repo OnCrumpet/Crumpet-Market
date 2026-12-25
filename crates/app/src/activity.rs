@@ -8,6 +8,9 @@ use crate::cards::SYSTEM_CARD;
 use crate::music::End;
 use crate::text::l;
 use crate::{ActivityRow, App, AppWindow, Store};
+use crumpet_fetch::model::SourceKind;
+use crumpet_fetch_install::install::finish::{keeper_of, Keeper};
+use crumpet_fetch_install::install::{Action, Outcome};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 /// How an install ended: whose it was, and what was said of it.
@@ -29,6 +32,22 @@ pub(crate) enum InstallEvent<'a> {
         said: &'a str,
         how: End,
     },
+}
+
+/// Is what an install brought there now, for the music to mark? Not where another store or
+/// a torrent client has taken over, or where a file was only saved or opened for the person
+/// to go on with (GOG's own installer as well, which is then the one file it names).
+pub(crate) fn is_there(action: &Action, source: SourceKind, outcome: &Outcome) -> End {
+    let opened = match action {
+        Action::OpenFile | Action::Reveal => true,
+        Action::GogGame => outcome.file.is_some() && !outcome.store_managed,
+        _ => false,
+    };
+    if opened || keeper_of(action, source) == Keeper::Nobody {
+        End::Stopped
+    } else {
+        End::Finished
+    }
 }
 
 /// How many endings are kept: the last few of this sitting.

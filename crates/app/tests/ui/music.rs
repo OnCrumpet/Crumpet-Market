@@ -298,4 +298,7 @@ fn closed_into_the_tray_it_is_silent() {
     assert_eq!(s.told(), [Say::Away(true)]);
     s.app.window_opened(&s.ui);
     assert_eq!(s.told(), [Say::Away(false)]);
+    // Started a second time while it is open, it may still be behind another window.
+    s.app.window_opened(&s.ui);
+    assert_eq!(s.told(), []);
 }
