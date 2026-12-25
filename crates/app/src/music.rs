@@ -93,18 +93,18 @@ impl Music {
         }
     }
 
-    /// What a player that begins only now has missed: its soundtrack may have been coming
-    /// for minutes.
-    fn missed(&self, video: bool) -> Vec<Say> {
-        let mut missed = vec![Say::Video(video), Say::Busy(self.busy.load(Ordering::SeqCst))];
+    /// What a player that begins only now is told: its soundtrack, which may have been coming
+    /// for minutes, and what it missed meanwhile.
+    fn so_far(&self, folder: PathBuf, video: bool) -> Vec<Say> {
+        let mut told = vec![Say::Here(folder), Say::Video(video), Say::Busy(self.busy.load(Ordering::SeqCst))];
         if cfg!(not(target_os = "android")) {
-            missed.push(Say::Away(self.away.load(Ordering::SeqCst)));
+            told.push(Say::Away(self.away.load(Ordering::SeqCst)));
         }
         // An install that is under way already.
         if self.install.lock().unwrap().is_some() {
-            missed.push(Say::Started);
+            told.push(Say::Started);
         }
-        missed
+        told
     }
 
     /// An install ended, or (`Stopped`) was let go of with nothing to say. One that has
@@ -241,10 +241,8 @@ impl App {
         });
         #[cfg(target_os = "android")]
         crate::android::tell_music(player.sender());
-        player.say(Say::Here(folder));
-        for missed in self.music.missed(ui.global::<Store>().get_video_open()) {
-            player.say(missed);
-        }
+        let so_far = self.music.so_far(folder, ui.global::<Store>().get_video_open());
+        so_far.into_iter().for_each(|say| player.say(say));
         *playing = Some(player);
     }
 

@@ -286,10 +286,13 @@ impl App {
     /// The window has been opened again from the system tray (or the store started a
     /// second time): what is waiting for the person is offered afresh.
     pub fn window_opened(self: &Arc<Self>, ui: &AppWindow) {
+        // (Only where it had gone: one that was open may still be behind another.)
+        #[cfg(not(target_os = "android"))]
+        if self.in_tray.load(Ordering::SeqCst) {
+            self.music_away(false);
+        }
         self.in_tray.store(false, Ordering::SeqCst);
         self.offered.store(false, Ordering::SeqCst);
-        #[cfg(not(target_os = "android"))]
-        self.music_away(false);
         self.offer_to_finish(ui);
         self.when_idle(ui);
     }

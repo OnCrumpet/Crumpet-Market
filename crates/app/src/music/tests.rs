@@ -31,7 +31,8 @@ fn a_soundtrack_is_kept_only_when_it_is_the_one_that_was_asked_for() {
     changed[600] ^= 1;
     assert!(fetch(&Gives(changed), &pack, &into, &mut |_| {}).is_err() && nothing_left());
     let longer = [&tones[..], b"more"].concat();
-    assert!(fetch(&Gives(longer), &pack, &into, &mut |_| {}).is_err() && nothing_left());
+    // (Let go of while it comes, not refused once it is all here: it might never end.)
+    assert!(matches!(fetch(&Gives(longer), &pack, &into, &mut |_| {}), Err(Error::Cancelled)) && nothing_left());
 
     let mut so_far = 0;
     fetch(&Gives(tones), &pack, &into, &mut |now| so_far = now).unwrap();
@@ -49,10 +50,14 @@ fn a_soundtrack_is_kept_only_when_it_is_the_one_that_was_asked_for() {
 #[cfg(not(target_os = "android"))]
 fn a_player_that_begins_late_hears_what_it_missed() {
     let music = Music::default();
-    assert_eq!(music.missed(false), [Say::Video(false), Say::Busy(false), Say::Away(false)]);
+    let folder = PathBuf::from("c4-1");
+    let here = Say::Here(folder.clone());
+    let first = [here.clone(), Say::Video(false), Say::Busy(false), Say::Away(false)];
+    assert_eq!(music.so_far(folder.clone(), false), first);
     music.away.store(true, Ordering::SeqCst);
     *music.install.lock().unwrap() = Some("github:tidewave/tidewave".to_string());
-    assert_eq!(music.missed(true), [Say::Video(true), Say::Busy(false), Say::Away(true), Say::Started]);
+    let later = [here, Say::Video(true), Say::Busy(false), Say::Away(true), Say::Started];
+    assert_eq!(music.so_far(folder, true), later);
 }
 
 /// What the store fetched goes when it is damaged; a folder the person named is theirs.

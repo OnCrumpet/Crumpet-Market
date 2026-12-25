@@ -1097,9 +1097,12 @@ impl App {
                     }
                     Ok(outcome) if page_only => app.toast(ui, &outcome.message, false),
                     Ok(outcome) => {
-                        // Handed to another store or a torrent client, it is not there yet.
-                        let how = match keeper_of(&option.plan.action, details.summary.id.source) {
+                        // Handed to another store or a torrent client, or a file for the
+                        // person to open: it is not there yet.
+                        let action = &option.plan.action;
+                        let how = match keeper_of(action, details.summary.id.source) {
                             Keeper::Nobody => End::Stopped,
+                            _ if matches!(action, Action::OpenFile | Action::Reveal) => End::Stopped,
                             _ => End::Finished,
                         };
                         let event = InstallEvent::Ended { said: &outcome.message, how };

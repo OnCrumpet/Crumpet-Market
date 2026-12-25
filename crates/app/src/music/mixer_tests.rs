@@ -5,15 +5,16 @@ use super::*;
 use std::path::PathBuf;
 
 // (The players are heard 4.5 dB under the level they were made at, the bells and chimes at it.)
-const PADS: f32 = 200.0;
+pub(in crate::music) const PADS: f32 = 200.0;
 const DRONE: f32 = 300.0;
 const TEXTURE: f32 = 1100.0;
-const MELODY: f32 = 500.0;
-const BEATS: f32 = 1300.0;
+pub(in crate::music) const MELODY: f32 = 500.0;
+pub(in crate::music) const BEATS: f32 = 1300.0;
 const BETWEEN: f32 = 1700.0;
-const OCTAVE: f32 = 1900.0;
-const FINISHED: f32 = 2300.0;
+pub(in crate::music) const OCTAVE: f32 = 1900.0;
+pub(in crate::music) const FINISHED: f32 = 2300.0;
 const FAILED: f32 = 2900.0;
+const STARTED: f32 = 3100.0;
 /// One beat of it, in samples.
 const BEAT: u64 = 12_000;
 
@@ -65,19 +66,9 @@ impl Heard {
         self.all.resize(self.mixer.now as usize * 2, 0.0);
     }
 
-    /// How loud a tone is from that sample on, over a twentieth of a second, in decibels
-    /// against the level every one of them was made at.
+    /// How loud a tone is from that sample on, over a twentieth of a second.
     fn level(&self, at: u64, tone: f32) -> f32 {
-        let (mut sine, mut cosine) = (0.0, 0.0);
-        let span = 2400;
-        for n in 0..span {
-            let turn = std::f32::consts::TAU * ((tone as usize * n) % RATE as usize) as f32 / RATE as f32;
-            let sample = self.all[(at as usize + n) * 2];
-            sine += sample * turn.sin();
-            cosine += sample * turn.cos();
-        }
-        let amplitude = 2.0 * (sine * sine + cosine * cosine).sqrt() / span as f32;
-        20.0 * (amplitude / 0.1).max(1e-5).log10()
+        loudness_of(&self.all[at as usize * 2..][..4800], tone)
     }
 
     fn now(&self, tone: f32) -> f32 {
@@ -88,6 +79,20 @@ impl Heard {
     fn first(&self, from: u64, tone: f32) -> Option<u64> {
         (from..self.mixer.now - 2400).step_by(480).find(|at| self.level(*at, tone) > -20.0)
     }
+}
+
+/// How loud a tone is in this stretch, left and right in turn, in decibels against the level
+/// every one of them was made at.
+pub(in crate::music) fn loudness_of(heard: &[f32], tone: f32) -> f32 {
+    let (mut sine, mut cosine) = (0.0, 0.0);
+    let span = heard.len() / 2;
+    for n in 0..span {
+        let turn = std::f32::consts::TAU * ((tone as usize * n) % RATE as usize) as f32 / RATE as f32;
+        sine += heard[n * 2] * turn.sin();
+        cosine += heard[n * 2] * turn.cos();
+    }
+    let amplitude = 2.0 * (sine * sine + cosine * cosine).sqrt() / span as f32;
+    20.0 * (amplitude / 0.1).max(1e-5).log10()
 }
 
 fn near(level: f32, wanted: f32) -> bool {
@@ -113,8 +118,10 @@ fn it_goes_round_without_a_seam() {
 #[test]
 fn an_install_brings_its_bells_and_the_octave_follows_how_far_it_is() {
     let mut heard = Heard::playing();
+    let from = heard.mixer.now;
     heard.mixer.install_started();
     heard.go(4.1);
+    assert!(heard.first(from, STARTED).is_some_and(|at| at <= from + BEAT), "it is said to begin");
     assert!(near(heard.now(BEATS), 9.5) && near(heard.now(BETWEEN), 9.5), "{}", heard.now(BEATS));
     assert!(near(heard.now(PADS), -9.5) && near(heard.now(MELODY), -15.5));
     heard.mixer.install_at(0.6);
@@ -333,4 +340,19 @@ fn what_nobody_could_hear_is_not_played_later() {
     assert!(!heard.mixer.resting());
     heard.mixer.unheard(0.01);
     assert!(heard.mixer.resting());
+}
+
+/// Whatever was silent comes back where the others are by then, not where it had stopped.
+#[test]
+fn what_was_silent_is_in_time_again_when_it_comes_back() {
+    let (mut heard, mut other) = (Heard::playing(), Heard::playing());
+    heard.mixer.want(false);
+    heard.go(3.1);
+    assert!(heard.mixer.resting() && heard.mixer.parts.iter().all(|part| !part.awake));
+    heard.mixer.want(true);
+    heard.go(5.0);
+    other.go((heard.mixer.now - other.mixer.now) as f32 / RATE as f32);
+    let ends = heard.all.len().min(other.all.len());
+    let apart = |at: usize| (heard.all[at] - other.all[at]).abs();
+    assert!((ends - 4800..ends).all(|at| apart(at) < 0.001), "it is out of step");
 }

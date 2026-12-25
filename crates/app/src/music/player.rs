@@ -82,7 +82,7 @@ impl Player {
         let playing = Arc::new(AtomicBool::new(false));
         let plays = playing.clone();
         let _ = std::thread::Builder::new().name("music".into()).spawn(move || {
-            if let Err(why) = run::<Speakers>(&told, &plays) {
+            if let Err(why) = run(&told, &plays, Speakers::open, TRIED_AGAIN) {
                 eprintln!("crumpet-market: the music stopped: {why}");
                 plays.store(false, Ordering::SeqCst);
                 broke();
@@ -106,7 +106,13 @@ impl Player {
     }
 }
 
-fn run<Device: Listens>(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
+/// (`open` gives the sound device, and is asked again `later` where there is none.)
+fn run<Device: Listens>(
+    told: &Receiver<Say>,
+    playing: &AtomicBool,
+    mut open: impl FnMut() -> Option<Device>,
+    later: Duration,
+) -> Result<(), String> {
     // Nothing to play until the soundtrack is here; what is told meanwhile is kept.
     let mut now = Told { level: 0, away: false, video: false, busy: false };
     let mut installing = None;
@@ -141,9 +147,7 @@ fn run<Device: Listens>(told: &Receiver<Say>, playing: &AtomicBool) -> Result<()
     // Since when there has been no sound device to play to.
     let mut lost: Option<Instant> = None;
     loop {
-        if let Some(since) = &mut lost {
-            mixer.unheard(std::mem::replace(since, Instant::now()).elapsed().as_secs_f32());
-        }
+        pass(&mut lost, &mut mixer);
         let resting = mixer.resting();
         if resting {
             playing.store(false, Ordering::SeqCst);
@@ -157,7 +161,7 @@ fn run<Device: Listens>(told: &Receiver<Say>, playing: &AtomicBool) -> Result<()
             told.recv().map_err(|_| RecvTimeoutError::Disconnected)
         } else {
             told.recv_timeout(match failed {
-                Some(at) => TRIED_AGAIN.saturating_sub(at.elapsed()),
+                Some(at) => later.saturating_sub(at.elapsed()),
                 // Not longer than a press can wait to be heard.
                 None if waiting => Duration::from_millis(10),
                 None => Duration::ZERO,
@@ -194,15 +198,23 @@ fn run<Device: Listens>(told: &Receiver<Say>, playing: &AtomicBool) -> Result<()
             Err(RecvTimeoutError::Timeout) => {}
         }
         if speakers.is_none() {
-            speakers = Device::open();
+            // (That wait counts as well, and somebody may not want it any more after it.)
+            pass(&mut lost, &mut mixer);
+            if mixer.resting() {
+                continue;
+            }
+            speakers = open();
             failed = speakers.is_none().then(Instant::now);
-            lost = failed;
+            match speakers {
+                Some(_) => lost = None,
+                None => lost = lost.or(failed),
+            }
         }
-        let Some(open) = &mut speakers else { continue };
+        let Some(device) = &mut speakers else { continue };
         if !waiting {
             mixer.fill(&mut block)?;
         }
-        match open.put(&block) {
+        match device.put(&block) {
             Took::It => {
                 waiting = false;
                 last = if resting { last - 1 } else { LAST };
@@ -215,6 +227,13 @@ fn run<Device: Listens>(told: &Receiver<Say>, playing: &AtomicBool) -> Result<()
                 playing.store(false, Ordering::SeqCst);
             }
         }
+    }
+}
+
+/// Time goes on for the music while there is no sound device to play it to.
+fn pass(lost: &mut Option<Instant>, mixer: &mut Mixer) {
+    if let Some(since) = lost {
+        mixer.unheard(std::mem::replace(since, Instant::now()).elapsed().as_secs_f32());
     }
 }
 
@@ -258,89 +277,5 @@ impl Presses {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::super::mixer::tests::tones;
-    use super::super::speakers::AHEAD;
-    use super::*;
-    use std::collections::VecDeque;
-    use std::sync::Mutex;
-
-    /// Holds as many blocks as a real one, and plays one whenever it is full.
-    #[derive(Default)]
-    struct Slow(VecDeque<f32>);
-
-    /// How loud each block was that waited in it still when it was let go of.
-    static LEFT: Mutex<Option<Vec<f32>>> = Mutex::new(None);
-    /// The loudest block it was given.
-    static LOUDEST: Mutex<f32> = Mutex::new(0.0);
-
-    impl Listens for Slow {
-        fn open() -> Option<Slow> {
-            Some(Slow::default())
-        }
-
-        fn put(&mut self, block: &[f32]) -> Took {
-            if self.0.len() == AHEAD {
-                self.0.pop_front();
-                return Took::Full;
-            }
-            let loud = block.iter().fold(0.0, |most: f32, sample| most.max(sample.abs()));
-            self.0.push_back(loud);
-            let mut loudest = LOUDEST.lock().unwrap();
-            *loudest = loudest.max(loud);
-            Took::It
-        }
-
-        fn press(&self, _: &Arc<[f32]>, _: f32) {}
-    }
-
-    impl Drop for Slow {
-        fn drop(&mut self) {
-            *LEFT.lock().unwrap() = Some(self.0.iter().copied().collect());
-        }
-    }
-
-    fn waits_for<T>(mut seen: impl FnMut() -> Option<T>) -> T {
-        let since = Instant::now();
-        loop {
-            if let Some(seen) = seen() {
-                return seen;
-            }
-            assert!(since.elapsed() < Duration::from_secs(60), "it never came");
-            std::thread::sleep(Duration::from_millis(5));
-        }
-    }
-
-    /// The sound device is let go of only once the end of the fade has been heard.
-    #[test]
-    fn a_fade_is_played_to_its_end() {
-        let folder = tones();
-        let (say, told) = std::sync::mpsc::channel();
-        let playing = Arc::new(AtomicBool::new(false));
-        let plays = playing.clone();
-        let thread = std::thread::spawn(move || run::<Slow>(&told, &plays));
-        say.send(Say::Here(folder.clone())).unwrap();
-        say.send(Say::Level(1)).unwrap();
-        waits_for(|| (*LOUDEST.lock().unwrap() > 0.1).then_some(()));
-        assert!(playing.load(Ordering::SeqCst));
-        say.send(Say::Away(true)).unwrap();
-        let left = waits_for(|| LEFT.lock().unwrap().take());
-        assert!(!playing.load(Ordering::SeqCst));
-        assert!(left.iter().all(|level| *level == 0.0), "cut off: {left:?}");
-        drop(say);
-        thread.join().unwrap().unwrap();
-        std::fs::remove_dir_all(folder).unwrap();
-    }
-
-    /// A soundtrack that cannot be read is told of, and not taken for silence.
-    #[test]
-    fn a_damaged_soundtrack_is_told_of() {
-        let folder = tones();
-        std::fs::remove_file(folder.join("drone.ogg")).unwrap();
-        let (tell, broke) = std::sync::mpsc::channel();
-        let player = Player::start(move || tell.send(()).unwrap());
-        player.say(Say::Here(folder.clone()));
-        broke.recv_timeout(Duration::from_secs(60)).expect("told of");
-        std::fs::remove_dir_all(folder).unwrap();
-    }
-}
+#[path = "player_tests.rs"]
+mod tests;

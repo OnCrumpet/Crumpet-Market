@@ -254,6 +254,41 @@ fn a_torrent_handed_on_has_no_chime() {
     assert_eq!(s.told(), [Say::Started, Say::Ended(End::Stopped)]);
 }
 
+/// A video that opens silences the music, and one that is put away brings it back.
+#[test]
+fn a_video_that_opens_or_closes_is_told_of() {
+    let s = start("linux-tv", Shell::Tv).with_music();
+    s.app.open(&s.ui, "steam:4100010");
+    s.told();
+    // (A clip in a post of the makers', which plays here.)
+    let clip = s.store().get_news().iter().position(|post| post.watch_here).expect("a clip");
+    s.app.watch_news(&s.ui, clip as i32);
+    assert_eq!(s.told(), [Say::Video(true)]);
+    s.app.stop_video(&s.ui);
+    assert_eq!(s.told(), [Say::Video(false)]);
+    s.app.stop_video(&s.ui);
+    assert_eq!(s.told(), [], "none was open");
+}
+
+/// What cannot be fetched is said, is no longer being fetched, and is tried again when the
+/// music is next switched on. (The demo's network has no soundtrack to give.)
+#[test]
+fn a_soundtrack_that_does_not_come_is_said_and_tried_again() {
+    let s = start("linux-tv", Shell::Tv);
+    s.store().set_demo(false);
+    let s = s.with_music();
+    assert!(s.store().get_music_failed());
+    assert_eq!(s.store().get_music_fetching(), -1);
+    s.store().invoke_set_music(0);
+    assert!(!s.store().get_music_failed(), "nothing is missing while it is off");
+    // Here by now, and switched on again:
+    let folder = s.dirs.cache.join("music/c4-1");
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("track.json"), "{}").unwrap();
+    s.store().invoke_set_music(1);
+    assert!(!s.store().get_music_failed());
+}
+
 /// Closed into the tray it is silent, also where the system says nothing of the window.
 #[test]
 fn closed_into_the_tray_it_is_silent() {

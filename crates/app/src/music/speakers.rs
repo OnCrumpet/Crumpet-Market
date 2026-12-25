@@ -18,9 +18,7 @@ pub enum Took {
 }
 
 /// What the player plays to: the device's speakers, or in a test something that listens.
-pub trait Listens: Sized {
-    /// None where there is no sound device to be had just now.
-    fn open() -> Option<Self>;
+pub trait Listens {
     fn put(&mut self, block: &[f32]) -> Took;
     /// A sound of moving about.
     fn press(&self, sound: &Arc<[f32]>, level: f32);
@@ -51,14 +49,17 @@ mod computer {
         took: Instant,
     }
 
-    impl Listens for Speakers {
-        fn open() -> Option<Speakers> {
+    impl Speakers {
+        /// None where there is no sound device to be had just now.
+        pub fn open() -> Option<Speakers> {
             let device = crate::sound::device()?;
             let (blocks, coming) = sync_channel(AHEAD);
             device.mixer().add(Stream { coming, block: Vec::new().into_iter() });
             Some(Speakers { device, blocks, took: Instant::now() })
         }
+    }
 
+    impl Listens for Speakers {
         fn put(&mut self, block: &[f32]) -> Took {
             match self.blocks.try_send(block.to_vec()) {
                 Ok(()) => {
@@ -143,10 +144,10 @@ mod phone {
         player: Global<JObject<'static>>,
     }
 
-    impl Listens for Speakers {
+    impl Speakers {
         /// None where another app is playing something: that is what the person chose to
         /// hear. [Asked as the music begins, and not again while it plays.]
-        fn open() -> Option<Speakers> {
+        pub fn open() -> Option<Speakers> {
             if crate::android::music_elsewhere() {
                 return None;
             }
@@ -154,7 +155,9 @@ mod phone {
             let player = java.attach_current_thread(made).ok()??;
             Some(Speakers { java, player })
         }
+    }
 
+    impl Listens for Speakers {
         fn put(&mut self, block: &[f32]) -> Took {
             let pcm: Vec<i16> = block.iter().map(|s| (s * i16::MAX as f32) as i16).collect();
             let wrote = self.java.attach_current_thread(|env| {
