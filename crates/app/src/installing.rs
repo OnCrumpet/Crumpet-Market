@@ -826,7 +826,7 @@ impl App {
                             // (Not back from where the download had brought it, for the last step.)
                             let last = stage == install::stage::Stage::Installing;
                             store.set_install_progress(if last {
-                                share.max(store.get_install_progress())
+                                share.max(store.get_install_progress().min(0.98))
                             } else {
                                 share
                             });

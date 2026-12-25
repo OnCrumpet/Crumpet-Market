@@ -1537,8 +1537,10 @@ fn a_torrent_file_from_an_address_is_not_kept_once_it_is_read() {
 /// A result that has just moved is not opened by a press that was meant for another.
 #[test]
 fn a_press_on_results_that_have_just_moved_opens_nothing() {
-    for shell in [Shell::Desktop, Shell::Mobile] {
-        let s = start("linux-x64-arch", shell);
+    for (preset, shell) in
+        [("linux-x64-arch", Shell::Desktop), ("linux-x64-arch", Shell::Mobile), ("linux-tv", Shell::Tv)]
+    {
+        let s = start(preset, shell);
         s.app.search(&s.ui, "your");
         let name = s.store().get_results().row_data(0).unwrap().name;
         s.store().set_results_just_moved(true);
@@ -1590,6 +1592,27 @@ fn a_later_answer_moves_no_result_from_under_somebody_who_is_among_them() {
         assert!(!store.get_search_note().contains("first"), "{}", store.get_search_note());
         store.invoke_order_results(0);
         assert_eq!((names(), store.get_result_order()), (best.map(String::from).to_vec(), 0), "{shell:?}");
+        assert!(store.get_search_note().contains("The first are"), "{}", store.get_search_note());
+        // In another order that was chosen, the same: what is there stays.
+        let used = |name: &str, people: u64| {
+            let mut app = app(name);
+            app.popularity = Some(people);
+            app
+        };
+        let (harbor, lantern) = (used("Harbor", 10), used("Lantern", 500));
+        store.invoke_order_results(1);
+        assert!(!store.get_search_note().contains("first"), "{}", store.get_search_note());
+        let few = SearchOutcome { apps: vec![harbor.clone(), lantern.clone()], ..Default::default() };
+        s.app.show_search(&s.ui, "sea", &few, true);
+        assert_eq!(names(), ["Lantern", "Harbor"], "{shell:?}: by how many use them");
+        store.set_results_held(true);
+        let more = SearchOutcome { apps: vec![harbor, used("Tidewatch", 90_000), lantern], ..Default::default() };
+        s.app.show_search(&s.ui, "sea", &more, false);
+        assert_eq!((names().join(" "), store.get_result_order()), ("Lantern Harbor Tidewatch".into(), -1), "{shell:?}");
+        store.invoke_order_results(1);
+        assert_eq!((names().join(" "), store.get_result_order()), ("Tidewatch Lantern Harbor".into(), 1), "{shell:?}");
+        store.invoke_order_results(0);
+        assert_eq!(names(), ["Harbor", "Tidewatch", "Lantern"], "{shell:?}: the likeliest order was kept whole");
     }
 }
 

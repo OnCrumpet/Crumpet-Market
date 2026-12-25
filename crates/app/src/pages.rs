@@ -526,8 +526,9 @@ impl App {
         let (query, results) = self.results.lock().unwrap().clone();
         // In the order the person asked for, and only what is free where they asked.
         let (order, free_only) = *self.result_refine.lock().unwrap();
-        // (None is marked as chosen while they stand as they came: "Best match" puts them right.)
-        let marked = if order == 0 && self.out_of_order() { -1 } else { order };
+        // (Held as they stood for somebody who is among them, they are in none of the orders,
+        // and none is marked as chosen: pressing one puts them right.)
+        let (order, marked) = if self.out_of_order() { (0, -1) } else { (order, order) };
         store.set_result_order(marked);
         store.set_free_only(free_only);
         store.set_results_found(results.len() as i32);

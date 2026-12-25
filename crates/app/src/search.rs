@@ -3,7 +3,7 @@
 use crate::text::{counted, l, plural};
 use crate::{i18n, App, AppWindow, Shell, Store};
 use crumpet_fetch::catalog::SearchOutcome;
-use crumpet_fetch::model::AppId;
+use crumpet_fetch::model::{AppId, AppSummary};
 use slint::{ComponentHandle, Model, ModelRc, SharedString};
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -389,32 +389,38 @@ impl App {
         self.plugins_asked.store(left.saturating_sub(1), Ordering::SeqCst);
         self.late_results.lock().unwrap().1.extend(found.iter().cloned());
         // Before the rest has come in, they wait: `show_search` puts them in then.
+        let was_out = self.out_of_order();
+        let before = shown_now(&store);
         let shown = {
             let mut results = self.results.lock().unwrap();
             if results.0 != query || store.get_searching() {
                 return;
             }
-            let mut best = self.best_order.lock().unwrap();
+            // (In the likeliest order where that is kept apart, so that it stays whole.)
+            let best = self.best_order.lock().unwrap().take();
+            let mut ranked = best.map_or_else(|| results.1.clone(), |(_, best)| best);
             for app in found {
-                if !results.1.iter().any(|known| known.id == app.id) {
-                    if let Some((_, best)) = best.as_mut() {
-                        best.push(app.clone());
-                    }
-                    results.1.push(app);
+                if !ranked.iter().any(|known| known.id == app.id) {
+                    ranked.push(app);
                 }
             }
+            self.put_in_place(&mut results, query, ranked, was_out, store.get_results_held());
             tiles(&results.1)
         };
         store.set_search_note(self.search_note(query, shown));
         self.refresh(ui);
+        if moved(&before, &shown_now(&store)) {
+            self.results_moved(ui);
+        }
     }
 
     /// "3 apps for “harbor”.", and how many more matched that do not work here, in the
     /// language in use: each sentence by itself, as each is known by itself.
     fn search_note(&self, query: &str, shown: usize) -> SharedString {
         let (meant, about, meant_first) = self.search_said.lock().unwrap().clone();
-        // (Nothing is said of what comes first where that was held back: see `show_search`.)
-        let held = self.out_of_order();
+        // (Nothing is said of what comes first where that was held back, or another order was
+        // chosen: see `show_search`.)
+        let held = self.out_of_order() || self.result_refine.lock().unwrap().0 != 0;
         let mut note = Vec::new();
         match (&meant, shown) {
             (_, 0) => {}
@@ -467,7 +473,48 @@ impl App {
             }
         }
         self.result_refine.lock().unwrap().0 = order;
+        // What is said above them speaks of their order. (Only of a search's: a list that was
+        // browsed to has words of its own.)
+        let (query, shown) = {
+            let results = self.results.lock().unwrap();
+            (results.0.clone(), tiles(&results.1))
+        };
+        if !query.is_empty() {
+            ui.global::<Store>().set_search_note(self.search_note(&query, shown));
+        }
         self.refresh(ui);
+    }
+
+    /// Take in what a search has found, `ranked` with the likeliest first. Where somebody is
+    /// among the results (`held`), what is on screen keeps its place, in whichever order they
+    /// had chosen, and the rest goes after it; the likeliest order is then kept beside it.
+    fn put_in_place(
+        &self,
+        results: &mut (String, Vec<AppSummary>),
+        query: &str,
+        ranked: Vec<AppSummary>,
+        was_out: bool,
+        held: bool,
+    ) {
+        use crumpet_fetch::refine::{arrange, Order};
+        let mut best = None;
+        let mut shown = ranked.clone();
+        if held && !query.is_empty() && results.0 == query {
+            let order = Order::from_number(self.result_refine.lock().unwrap().0);
+            let chosen = |apps: Vec<AppSummary>| arrange(apps, order, false);
+            // (Held before, they are listed as they stand; else in the order chosen.)
+            let now = std::mem::take(&mut results.1);
+            let now = if was_out { now } else { chosen(now) };
+            let ids: Vec<AppId> = now.into_iter().map(|app| app.id).collect();
+            let mut placed = ranked.clone();
+            in_their_places(&ids, &mut placed, |app| &app.id);
+            if !placed.iter().map(|app| &app.id).eq(chosen(ranked.clone()).iter().map(|app| &app.id)) {
+                best = Some((query.to_string(), ranked));
+                shown = placed;
+            }
+        }
+        *self.best_order.lock().unwrap() = best;
+        *results = (query.to_string(), shown);
     }
 
     /// Show what a search has found so far; `more` while some sources have yet to answer.
@@ -492,31 +539,20 @@ impl App {
         *self.search_said.lock().unwrap() = (outcome.meant.clone(), outcome.about.clone(), outcome.meant_first);
         store.set_search_error(l(outcome.errors.join("\n")));
         let shown = tiles(&apps);
-        {
-            let mut results = self.results.lock().unwrap();
-            // Somebody is among the results, or on the page of one: what they see keeps its
-            // place, and what came since goes after it. The likeliest came to the top at
-            // every answer, and OK on Discord opened a game that had just taken its place.
-            let mut best = None;
-            if !query.is_empty() && results.0 == query && (store.get_results_held() || store.get_details_open()) {
-                let shown: Vec<AppId> = results.1.iter().map(|app| app.id.clone()).collect();
-                let likeliest = apps.clone();
-                in_their_places(&shown, &mut apps, |app| &app.id);
-                let differs = apps.iter().zip(&likeliest).any(|(shown, best)| shown.id != best.id);
-                best = differs.then(|| (query.to_string(), likeliest));
-            }
-            *self.best_order.lock().unwrap() = best;
-            *results = (query.to_string(), apps);
-        }
+        // Somebody is among the results, or on the page of one: what they see keeps its
+        // place, and what came since goes after it. The likeliest came to the top at
+        // every answer, and OK on Discord opened a game that had just taken its place.
+        let held = store.get_results_held() || store.get_details_open();
+        let was_out = self.out_of_order();
+        self.put_in_place(&mut self.results.lock().unwrap(), query, apps, was_out, held);
         store.set_search_note(self.search_note(query, shown));
-        let ids = || store.get_results().iter().map(|card| card.id).collect::<Vec<_>>();
-        let before = ids();
+        let before = shown_now(&store);
         self.refresh(ui);
         // On a desk and a phone the ways to narrow the results come in above them with the
         // last answer, and move them all. (On a TV this is for a pointer: it watches what its
         // remote is on itself.)
-        let pushed = ending && !self.inline && !before.is_empty();
-        if pushed || moved(&before, &ids()) {
+        let pushed = ending && !self.inline && before.iter().any(|row| !row.is_empty());
+        if pushed || moved(&before, &shown_now(&store)) {
             self.results_moved(ui);
         }
     }
@@ -549,10 +585,20 @@ pub(crate) fn in_their_places<T, K: Eq + Hash>(shown: &[K], found: &mut [T], whi
     found.sort_by_key(|one| places.get(which(one)).copied().unwrap_or(usize::MAX));
 }
 
+/// What the page of results shows, for `moved`: the results and, on a TV, the rows under
+/// the first (whose own words change with the order, not its place).
+fn shown_now(store: &Store) -> [Vec<SharedString>; 2] {
+    let rows = match store.get_shell() {
+        Shell::Tv => store.get_tv_rows().iter().skip(1).map(|row| row.title).collect(),
+        _ => Vec::new(),
+    };
+    [store.get_results().iter().map(|card| card.id).collect(), rows]
+}
+
 /// Is anything that was listed no longer where it was? What is only added after it moves
 /// nothing.
-fn moved(before: &[SharedString], after: &[SharedString]) -> bool {
-    !after.starts_with(before)
+fn moved(before: &[Vec<SharedString>; 2], after: &[Vec<SharedString>; 2]) -> bool {
+    !before[0].is_empty() && before.iter().zip(after).any(|(before, after)| !after.starts_with(before))
 }
 
 #[cfg(test)]
@@ -573,7 +619,7 @@ mod tests {
 
     #[test]
     fn results_have_moved_only_when_one_is_not_where_it_was() {
-        let names = |names: &[&str]| names.iter().map(|name| SharedString::from(*name)).collect::<Vec<_>>();
+        let names = |names: &[&str]| [names.iter().map(|name| SharedString::from(*name)).collect(), Vec::new()];
         assert!(!moved(&[], &names(&["Discord"])), "nothing was there to press");
         assert!(!moved(&names(&["Discord"]), &names(&["Discord", "Disco"])));
         assert!(moved(&names(&["Discord"]), &names(&["Disco", "Discord"])));
