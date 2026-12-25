@@ -301,6 +301,7 @@ impl App {
         let store = ui.global::<Store>();
         store.set_video_frame(slint::Image::default());
         store.set_video_open(true);
+        self.music_video(true);
         // Its controls, at first; gone a few seconds into playing.
         self.video_activity(ui);
         self.play_from(ui, url, Duration::ZERO, false, 1.0);
@@ -579,6 +580,10 @@ impl App {
             player.stop.store(true, Ordering::SeqCst);
         }
         let store = ui.global::<Store>();
+        // (Asked of every page that is left, whether or not a video was open on it.)
+        if store.get_video_open() {
+            self.music_video(false);
+        }
         store.set_video_open(false);
         store.set_video_frame(slint::Image::default());
         store.set_video_time(slint::SharedString::new());

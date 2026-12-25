@@ -1159,6 +1159,10 @@ export component TvShell inherits Rectangle {
         : TvTold.page;
     // Something lies open over an app's page: a list to choose from, or a text to read.
     property <bool> over-page: root.reading || root.viewer || root.about-open || root.writing || root.more || root.src-open || root.all-open || root.log-up || root.post-open || root.story-open || Store.picker-open || root.cred-open;
+    // Somebody types on the screen's keyboard, or reads a long text: the music leaves
+    // only its ambience.
+    property <bool> engrossed: root.osk || Store.password-ask || Store.gate != 0 || root.about-open || root.reading || root.log-up || root.post-open || root.story-open || Store.system-log-open;
+    changed engrossed => { Store.busy(root.engrossed); }
     // (Times the size of text the person set on the TV's home screen.)
     property <length> u: root.height / 540 * Store.text-size;
     // Drawn larger, less fits across: what stands beside something else goes under it,
@@ -1566,7 +1570,8 @@ export component TvShell inherits Rectangle {
     property <int> r-motion: root.r-theme + 1;
     property <int> r-sound: root.r-motion + 1;
     property <int> c-menu: Store.can-register ? 1 : 0;
-    property <int> r-menu: root.r-sound + 1;
+    property <int> r-music: root.r-sound + 1;
+    property <int> r-menu: root.r-music + 1;
     // Sources: a switch for each, the kind of app to prefer, the person's own sources,
     // then torrents.
     property <int> src-first: root.r-menu + root.c-menu;
@@ -1623,7 +1628,7 @@ export component TvShell inherits Rectangle {
     // whole list, which is longer than a screen, and leave its middle unread. The last
     // line is only there where trailers play.
     property <int> r-told: root.r-acc + Store.accepted-agreements.length;
-    property <int> r-github: root.r-told + 12 + root.c-h264;
+    property <int> r-github: root.r-told + 13 + root.c-h264;
     property <int> steam-rows: !Store.steam-available ? 0 : Store.steam-signed-in || Store.steam-state != 0 ? 1 : 2;
     property <int> r-steam: root.r-github + 1;
     property <int> c-gog: Store.gog-available ? 1 : 0;
@@ -3708,6 +3713,8 @@ export component TvShell inherits Rectangle {
                         Store.set-essentials(!Store.show-essentials);
                     } else if (root.sys-row == root.r-sound) {
                         Store.set-sounds(!Store.sounds);
+                    } else if (root.sys-row == root.r-music) {
+                        Store.set-music(Store.music >= 3 ? 0 : Store.music + 1);
                     } else if (root.sys-row == root.r-kind) {
                         // Where it does not apply, the row says so and changes nothing unseen.
                         if (Store.prefer-applies) {
@@ -4686,6 +4693,7 @@ export component TvShell inherits Rectangle {
                 font-size: 15 * u;
                 single-line: true;
                 vertical-alignment: center;
+                edited => { Store.typed(); }
                 accepted => {
                     root.cats-open = false;
                     Store.search(self.text);
@@ -5110,6 +5118,21 @@ export component TvShell inherits Rectangle {
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sound;
                         clicked => { Store.set-sounds(!Store.sounds); }
                     }
+                    TvSetting {
+                        u: root.u;
+                        // Off, or how loud: OK is the next.
+                        label: @tr("Music");
+                        explain: SettingsWords.music;
+                        value: SettingsWords.music-levels[Store.music];
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-music;
+                        clicked => { Store.set-music(Store.music >= 3 ? 0 : Store.music + 1); }
+                    }
+                    if SettingsWords.music-now != "" : Text {
+                        text: SettingsWords.music-now;
+                        color: Theme.text-dim;
+                        font-size: 12 * u;
+                        wrap: word-wrap;
+                    }
                     if root.c-menu > 0 : TvSetting {
                         u: root.u;
                         label: @tr("Show Crumpet Market in the app menu");
@@ -5468,7 +5491,8 @@ export component TvShell inherits Rectangle {
                     TvFact { u: root.u; focused: root.told(9); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
                     TvFact { u: root.u; focused: root.told(10); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
                     TvFact { u: root.u; focused: root.told(11); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
-                    if Store.plays-trailers : TvFact { u: root.u; focused: root.told(12); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                    TvFact { u: root.u; focused: root.told(12); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
+                    if Store.plays-trailers : TvFact { u: root.u; focused: root.told(13); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                     Rectangle { height: 4 * u; }
                     Text { text: @tr("Accounts"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
                     TvSetting {

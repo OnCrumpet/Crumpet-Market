@@ -1590,6 +1590,10 @@ msgctxt "TvShell"
 msgid "Fetching the language pack… {}%"
 msgstr "언어 팩을 받는 중… {}%"
 
+msgctxt "SettingsWords"
+msgid "Fetching the music… {}%"
+msgstr "음악을 받는 중… {}%"
+
 msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "사람들이 쓴 글을 가져오는 중…"
@@ -1831,6 +1835,10 @@ msgid "GitHub token"
 msgstr "GitHub 토큰"
 
 msgctxt "SettingsWords"
+msgid "GitHub, once, the first time the music is on: that this device fetched it"
+msgstr "GitHub, 한 번, 음악을 처음 켤 때: 이 기기가 음악을 받았다는 사실"
+
+msgctxt "SettingsWords"
 msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
 msgstr "GitHub: 앱 설정 방법, 안티치트 때문에 Linux에서 실행되지 않는 게임, TV에 알맞은 웹사이트. 어떤 앱을 보고 있는지는 알리지 않습니다."
 
@@ -1861,6 +1869,14 @@ msgstr "확인"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "휴대용"
+
+msgctxt "SettingsCards"
+msgid "Having the music on"
+msgstr "음악을 켤 때"
+
+msgctxt "TvShell"
+msgid "Having the music on"
+msgstr "음악을 켤 때"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -1898,6 +1914,10 @@ msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
 msgid_plural "Hide {n} files for other devices"
 msgstr[0] "다른 기기용 파일 {n}개 숨기기"
+
+msgctxt "SettingsWords"
+msgid "High"
+msgstr "크게"
 
 msgctxt "ResultOrder"
 msgid "Highest price"
@@ -2488,6 +2508,10 @@ msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Market did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "Crumpet Market가 설치하지 않은 AppImage를 폴더에서 찾습니다. 업데이트 출처를 알려 주는 것은 라이브러리에 추가됩니다. 파일은 그 자리에 남고, 업데이트는 그 위에 덮어씁니다."
 
+msgctxt "SettingsWords"
+msgid "Low"
+msgstr "작게"
+
 msgctxt "TvShell"
 msgid "Lowest"
 msgstr "최저"
@@ -2568,6 +2592,10 @@ msgctxt "TvShell"
 msgid "Measuring…"
 msgstr "측정 중…"
 
+msgctxt "SettingsWords"
+msgid "Medium"
+msgstr "중간"
+
 msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "모바일"
@@ -2627,6 +2655,18 @@ msgstr "모두 Arch 최신 버전으로 전환"
 msgctxt "TvShell"
 msgid "Move everything to Arch's newest"
 msgstr "모두 Arch 최신 버전으로 전환"
+
+msgctxt "SettingsCards"
+msgid "Music"
+msgstr "음악"
+
+msgctxt "TvShell"
+msgid "Music"
+msgstr "음악"
+
+msgctxt "SettingsWords"
+msgid "Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on."
+msgstr "음악: 둘러보는 동안 잔잔한 음악이 나옵니다. 설치 중에는 음악이 작아지고 종소리가 들리며, 설치가 끝나면 차임이 울립니다. 동영상을 재생하거나 다른 창이 앞에 있을 때는 소리가 나지 않습니다. 처음 켤 때 한 번만 받습니다(8 MB)."
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -2913,6 +2953,10 @@ msgid "OK: translate"
 msgstr "확인: 번역"
 
 msgctxt "SettingsCards"
+msgid "Off"
+msgstr "끔"
+
+msgctxt "SettingsWords"
 msgid "Off"
 msgstr "끔"
 
@@ -5292,6 +5336,10 @@ msgstr "{}의 마지막 설치"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "마지막 설치 기록"
+
+msgctxt "SettingsWords"
+msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
+msgstr "음악을 받을 수 없었습니다. 다음에 Crumpet Market을 열 때 다시 시도합니다."
 
 msgctxt "ReviewForm"
 msgid "The name to show next to it"

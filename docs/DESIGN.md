@@ -699,6 +699,26 @@ within a few hundredths of a second, so nothing is recorded or borrowed. They ar
 quiet by design, play from a thread of their own, and a device without sound simply
 stays silent. One switch turns them off.
 
+**Music** (`app/src/music.rs` and `app/src/music/`). Made for Crumpet Market as code from sounds in
+the public domain, and kept out of the program: eight layers of one loop, three short
+sounds and what goes with them (`track.json`), packed by `scripts/music-pack.py` and
+fetched once from a repository of its own, at one exact commit, checked against the SHA-256 in `music.rs`.
+
+- The layers play in step and only their levels change, so an install's bells come in on
+  the beat of whatever is playing. The levels, the fades and the chimes on the beat were
+  settled by ear from recordings first; `mixer.rs` holds them, and its tests measure them.
+- Ogg Vorbis, because its decoder is plain Rust and builds for Android as it is. Vorbis
+  drops very quiet sound, so each layer is packed loud and played at its own level. A
+  little of the loop is packed again before and after it, so that its two ends meet
+  without a seam.
+- It is mixed on a thread of its own, which lets go of the sound device while there is
+  nothing to hear. A device without sound stays silent.
+- It follows Crumpet's music guide: at most 4 dB over the music of Crumpet OS's home screen,
+  and only the ambience while somebody types, reads a long text or has been away for five
+  minutes. In the tune that layer is nearly silent, so there it is brought up.
+- The person's to decide: on, at its quietest, only on a TV; never over a video; never
+  behind another window.
+
 ### Signing in to GitHub (`github_login.rs`)
 
 Nothing needs a GitHub account. Signing in only lifts GitHub's allowance from 60
