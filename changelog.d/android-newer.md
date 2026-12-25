@@ -1,0 +1,1 @@
+- On Android, Crumpet Market is built for Android 16.

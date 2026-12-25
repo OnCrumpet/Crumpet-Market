@@ -28,6 +28,9 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` sets up its maker's own software source,
     /// and the question is whether to go on.
     AddsSource(i32),
+    /// Not a guard: the Flatpak file of option `.0` would take the place of the app of
+    /// this id, which came from elsewhere, and the question is whether it may.
+    Replaces(i32, String),
     /// Not a guard: the Android app repository a link named was fetched and checked,
     /// and the question is whether to add it (the offer is `App::repository_offer`).
     AddRepository,
@@ -42,6 +45,9 @@ pub(crate) enum Guarded {
     /// Not a guard: a newer Crumpet Market is in place and the question is whether to restart
     /// Crumpet Market into it now.
     RestartStore,
+    /// Not a guard: these apps were updated while they were open, and the question is
+    /// whether to restart them now (see `reopening`).
+    Reopen(Vec<crate::reopening::WasOpen>),
     /// Not a guard: updates that need the person are waiting, and the question is
     /// whether to finish them now.
     FinishUpdates,
@@ -60,6 +66,8 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` accepts these agreements for the person,
     /// and the question is whether they accept them.
     Accept(i32, Vec<crumpet_fetch::agreements::Agreement>),
+    /// The same, for what a page needs first: this app id, for that page.
+    AcceptForHelper(String, String, Vec<crumpet_fetch::agreements::Agreement>),
     /// Not a guard: the question is whether to go back to the system image before
     /// this one.
     RollBack,
@@ -69,10 +77,40 @@ pub(crate) enum Guarded {
     /// Not a guard: the system's makers posted news about a package in this update
     /// (the newest item's address), and the question is whether to read it first.
     News(crate::device::SystemPart, String),
+    /// What a page needs first (this app id, for the page of this one), once the PIN is
+    /// given (see `App::install_helper_for`).
+    Helper(String, String),
+    /// Turning on a source of apps the system ships switched off, once the PIN is given.
+    TurnOn(crumpet_fetch::told::Switched),
     /// Not a guard: what this torrent (by its hash) brought does not match what its
     /// maker published, and the question is whether to delete it.
     DeleteDownload(String),
 }
+
+/// What the PIN is given for where a source of apps is turned on.
+pub(crate) const TURNING_ON: &str = "turn-on"; // (not shown)
+
+impl Guarded {
+    /// Is this about installing what the open page offers? Its answer holds for that page
+    /// alone.
+    fn is_of_the_page(&self) -> bool {
+        matches!(
+            self,
+            Guarded::Install(_)
+                | Guarded::FirstFrom(..)
+                | Guarded::ShareFirst(_)
+                | Guarded::Changed(_)
+                | Guarded::AddsSource(_)
+                | Guarded::Replaces(..)
+                | Guarded::Accept(..)
+                | Guarded::PlainHttp(_, AfterPlainHttp::Install(_))
+        )
+    }
+}
+
+/// A question that came while another was on screen: how to put it, once that one is
+/// answered.
+pub(crate) type Later = Box<dyn FnOnce(&Arc<App>, &AppWindow) + Send>;
 
 /// What goes on once the person has said to fetch an address over plain http.
 #[derive(Debug, Clone)]
@@ -135,6 +173,46 @@ impl App {
         *self.program_confirmed.lock().unwrap() = None;
         *self.change_accepted.lock().unwrap() = None;
         *self.source_accepted.lock().unwrap() = None;
+        *self.replace_accepted.lock().unwrap() = None;
+    }
+
+    /// Something came back that ends in a question (a repository that was looked at, an
+    /// install that found a surprise): `ask` puts it now, or once the question on screen
+    /// is answered. Put over it, the first one's answer would have gone to the wrong
+    /// question, and what it was for would never have happened.
+    pub(crate) fn when_answered(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        ask: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static,
+    ) {
+        if ui.global::<Store>().get_gate() != 0 {
+            self.later_questions.lock().unwrap().push_back(Box::new(ask));
+            return;
+        }
+        ask(self, ui);
+    }
+
+    /// The question on screen is dealt with, and what it led to has asked its own: the
+    /// next that waited has its turn.
+    fn next_question(self: &Arc<Self>, ui: &AppWindow) {
+        while ui.global::<Store>().get_gate() == 0 {
+            let Some(ask) = self.later_questions.lock().unwrap().pop_front() else { return };
+            ask(self, ui);
+        }
+    }
+
+    /// Is a question about installing what the open page offers on screen?
+    pub(crate) fn asking_of_the_page(&self) -> bool {
+        self.pending.lock().unwrap().as_ref().is_some_and(Guarded::is_of_the_page)
+    }
+
+    /// The page that is open is another app's now (a link can open one while a question
+    /// is up): a question about installing the one before goes with its page. Its answer
+    /// would have counted for the app that took its place.
+    pub(crate) fn close_the_page_s_question(self: &Arc<Self>, ui: &AppWindow) {
+        if self.asking_of_the_page() {
+            self.gate_cancel(ui);
+        }
     }
 
     /// Put the question on screen: 1 "are you an adult?", 2 the PIN, 3 a new PIN,
@@ -266,7 +344,8 @@ impl App {
     }
 
     /// The person stepped back from the question: nothing happens.
-    pub fn gate_cancel(&self, ui: &AppWindow) {
+    pub fn gate_cancel(self: &Arc<Self>, ui: &AppWindow) {
+        self.stepped_back(ui);
         *self.pending.lock().unwrap() = None;
         // What was fetched to look at a repository the person then did not add.
         if let Some(offer) = self.repository_offer.lock().unwrap().take() {
@@ -276,10 +355,34 @@ impl App {
         *self.new_pin.lock().unwrap() = None;
         self.close_gate(ui);
         self.refresh_settings(ui);
+        self.next_question(ui);
+    }
+
+    /// The person said no to a question about an install. One of several updates: those
+    /// after it are not begun either (unless something is still being installed: they go
+    /// on behind that).
+    fn stepped_back(&self, ui: &AppWindow) {
+        if self.asking_of_the_page() {
+            if self.installing.lock().unwrap().is_none() {
+                self.stop_updates(ui);
+            }
+            self.stop_aur_updates(ui);
+        }
+    }
+
+    /// The question on screen is answered.
+    pub fn gate_answer(self: &Arc<Self>, ui: &AppWindow, yes: bool) {
+        // (Whether to share what is downloaded is no word on the download itself.)
+        if !yes && !matches!(*self.pending.lock().unwrap(), Some(Guarded::ShareFirst(_))) {
+            self.stepped_back(ui);
+        }
+        self.take_answer_to_gate(ui, yes);
+        self.next_question(ui);
     }
 
     /// The answer to "are you 18 or over?". A yes is remembered; a no changes nothing.
-    pub fn gate_answer(self: &Arc<Self>, ui: &AppWindow, yes: bool) {
+    /// And that to every other question there is.
+    fn take_answer_to_gate(self: &Arc<Self>, ui: &AppWindow, yes: bool) {
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::Restart)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -361,6 +464,19 @@ impl App {
             }
             return;
         }
+        let accepting = match &*self.pending.lock().unwrap() {
+            Some(Guarded::AcceptForHelper(helper, page, owed)) => Some((helper.clone(), page.clone(), owed.clone())),
+            _ => None,
+        };
+        if let Some((helper, page, owed)) = accepting {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                self.accept(ui, owed);
+                self.install_helper_cleared(ui, helper, page);
+            }
+            return;
+        }
         let changed = match &*self.pending.lock().unwrap() {
             Some(Guarded::Changed(index)) => Some(*index),
             _ => None,
@@ -385,6 +501,21 @@ impl App {
             if yes {
                 // For this install only: asked again the next time.
                 *self.source_accepted.lock().unwrap() = Some(self.current.lock().unwrap().id.clone());
+                self.install(ui, index);
+            }
+            return;
+        }
+        let replacing = match &*self.pending.lock().unwrap() {
+            Some(Guarded::Replaces(index, flatpak)) => Some((*index, flatpak.clone())),
+            _ => None,
+        };
+        if let Some((index, flatpak)) = replacing {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            if yes {
+                // For this install, and for that app alone.
+                let here = self.current.lock().unwrap().id.clone();
+                *self.replace_accepted.lock().unwrap() = Some((here, flatpak));
                 self.install(ui, index);
             }
             return;
@@ -510,6 +641,19 @@ impl App {
             self.close_as_chosen(ui);
             return;
         }
+        let reopening = match &*self.pending.lock().unwrap() {
+            Some(Guarded::Reopen(apps)) => Some(apps.clone()),
+            _ => None,
+        };
+        if let Some(apps) = reopening {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            match yes {
+                true => self.reopen(ui, apps),
+                false => self.toast(ui, "The new version starts the next time you open the app.", false),
+            }
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::RestartStore)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -530,18 +674,26 @@ impl App {
 
     /// Four digits were entered at the gate.
     pub fn gate_pin(self: &Arc<Self>, ui: &AppWindow, entry: &str) {
+        self.take_pin(ui, entry);
+        self.next_question(ui);
+    }
+
+    fn take_pin(self: &Arc<Self>, ui: &AppWindow, entry: &str) {
         use crumpet_fetch::parental;
         let store = ui.global::<Store>();
         match store.get_gate() {
             2 => {
                 // After three wrong in a row, a wait before the next is taken.
-                let now = std::time::Instant::now();
-                if let Some(seconds) = self.pin_misses.lock().unwrap().wait(now) {
+                let now = crate::state::now_unix();
+                if let Some(seconds) = self.state.lock().unwrap().settings.pin_wait(now) {
                     store.set_gate_error(too_many_tries(seconds).into());
                     return;
                 }
-                let right = self.state().settings.family().is_the_pin(entry);
-                self.pin_misses.lock().unwrap().entered(right, now);
+                let settings = self.state().settings;
+                let right = settings.family().is_the_pin(entry);
+                if !right || settings.pin_misses > 0 {
+                    self.update_state(ui, |state| state.settings.pin_entered(right, now));
+                }
                 if right {
                     // Given to open adult content, it holds for the rest of this
                     // sitting; given for anything else, it covers that one thing.
@@ -566,7 +718,7 @@ impl App {
             4 => {
                 let first = self.new_pin.lock().unwrap().take();
                 if first.as_deref() == Some(entry) && parental::valid_pin(entry) {
-                    self.update_state(ui, |state| {
+                    let saved = self.saved_state(ui, |state| {
                         let mut family = state.settings.family();
                         family.set_pin(entry);
                         state.settings.set_family(family);
@@ -574,7 +726,11 @@ impl App {
                     *self.pending.lock().unwrap() = None;
                     self.close_gate(ui);
                     self.refresh_settings(ui);
-                    self.toast(ui, "The PIN is set. Remember it: it cannot be shown again.", false);
+                    // (Not saved, it is asked for until Crumpet Market closes and gone
+                    // after that: what went wrong is what is said.)
+                    if saved {
+                        self.toast(ui, "The PIN is set. Remember it: it cannot be shown again.", false);
+                    }
                 } else {
                     store.set_gate_title(l("Choose a PIN"));
                     store.set_gate_text(l("Those two were not the same. Choose four digits."));
@@ -595,6 +751,17 @@ impl App {
                 *self.install_cleared.lock().unwrap() = Some(format!("install:{here}"));
                 self.install(ui, index);
             }
+            Guarded::Helper(helper, page) => {
+                *self.install_cleared.lock().unwrap() = Some(format!("install:{helper}"));
+                self.install_helper_for(ui, helper, page);
+            }
+            Guarded::TurnOn(what) => {
+                *self.install_cleared.lock().unwrap() = Some(TURNING_ON.to_string());
+                match what {
+                    crumpet_fetch::told::Switched::Flathub => self.turn_on_flathub(ui),
+                    crumpet_fetch::told::Switched::Multilib => self.turn_on_multilib(ui),
+                }
+            }
             Guarded::Remove(id) => {
                 *self.install_cleared.lock().unwrap() = Some(format!("remove:{id}"));
                 self.remove_from_library(ui, &id);
@@ -608,6 +775,7 @@ impl App {
             | Guarded::FetchPacks(..)
             | Guarded::CloseOrTray
             | Guarded::RestartStore
+            | Guarded::Reopen(..)
             | Guarded::FinishUpdates
             | Guarded::UpdateSystem
             | Guarded::News(..)
@@ -617,11 +785,13 @@ impl App {
             | Guarded::PlainHttp(..)
             | Guarded::Changed(..)
             | Guarded::AddsSource(..)
+            | Guarded::Replaces(..)
             | Guarded::AddRepository
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)
-            | Guarded::Accept(..) => {}
+            | Guarded::Accept(..)
+            | Guarded::AcceptForHelper(..) => {}
         }
     }
 }

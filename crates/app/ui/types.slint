@@ -358,6 +358,8 @@ export struct RecipeRow {
     name: string,
     said: string,
     notes: string,
+    // The program it starts and what it is told, where the recipe says ("" where not).
+    starts: string,
     chosen: bool,
     usual: bool,
 }
@@ -647,6 +649,8 @@ export struct RepositoryRow {
     name: string,
     // Who runs it and what it is, in a line.
     about: string,
+    // Where it is, for one the person added: its name is its own to choose.
+    address: string,
     on: bool,
     // The person added it by a link, so it can be taken away again.
     added: bool,
@@ -702,6 +706,8 @@ export global Store {
     in property <string> platform-title;
     // The same in everyday words: "This Linux computer".
     in property <string> device-name;
+    // What is wrong with this device, in a line, where its page has a repair waiting.
+    in property <string> device-trouble;
     in property <[Fact]> facts;
     in property <bool> demo;
     // Is the version offered newer than the one installed, for this app? Answered by
@@ -747,7 +753,7 @@ export global Store {
     // The page the device page was opened from, which its back arrow returns to.
     in-out property <int> system-from: 2;
     // On a TV: the section of Settings the person was sent to, until it is shown; its
-    // list is one, and goes to that section's row. -1 when they went there themselves.
+    // list is one, and goes to that section's row (9: to Steam's sign-in). -1 when they went there themselves.
     in-out property <int> tv-settings-at: -1;
     in-out property <string> query;
     in property <bool> searching;
@@ -1378,6 +1384,9 @@ export global Store {
     // "Best here" is the cheapest source that works here.
     in property <bool> lowest-price;
     in property <bool> show-ratings;
+    // Other places than an app's own store are asked about it, on its page and for
+    // ProtonDB's badge.
+    in property <bool> look-ups;
     // Trailers play in Crumpet Market's own window, with Cisco's OpenH264 (not on Android, where
     // another player always has them), and whether that is switched on.
     in property <bool> plays-trailers;
@@ -1448,6 +1457,9 @@ export global Store {
     in property <bool> gog-available;
     in property <bool> gog-signed-in;
     in property <string> gog-summary;
+    // Nobody is signed in here, and the window reviews are posted from still is.
+    in property <bool> steam-session-left;
+    in property <bool> gog-session-left;
     in property <int> signin-state;
     in property <string> signin-code;
     in property <string> downloads-dir;
@@ -1498,6 +1510,8 @@ export global Store {
     in property <string> quota-text;
     // First run: explain what this store is before anything is installed.
     in property <bool> show-welcome;
+    // How large the TV layout is drawn, 1 being the usual (see `options::text_size`).
+    in property <float> text-size: 1;
     // 0 decide for me, 1 desktop, 2 TV
     in property <int> interface-mode;
     // Every source that applies to this device, and whether it is switched on.
@@ -1629,6 +1643,10 @@ export global Store {
     callback set-country(string);
     // The one after the current one (or, with `false`, before it), for a remote.
     callback step-country(bool);
+    // A later start of the store asked for one of its pages: which, and how many times that
+    // has happened, so that the same page asked for twice is seen both times.
+    in property <int> sent-to;
+    in-out property <int> times-sent;
     // The TV's on-screen keyboard: its keys as they now show, and which is highlighted.
     in property <[OskKey]> osk-keys;
     in property <int> osk-at;
@@ -1782,6 +1800,7 @@ export global Store {
     callback set-prereleases(bool);
     callback set-lowest-price(bool);
     callback set-ratings(bool);
+    callback set-look-ups(bool);
     callback set-openh264(bool);
     // Crumpet Market's licence and the notices it owes, opened as a file.
     callback open-licences();
@@ -1864,9 +1883,11 @@ export global Store {
     // Arch's multilib is in pacman.conf but off (a fresh Arch): turning it on is
     // offered, with `set-up("multilib")`. Steam and 32-bit apps come from it.
     in property <bool> can-turn-on-multilib;
-    // The restart waiting goes back to an older system image (not an update): said
-    // as "Restart to go back" wherever the restart is offered.
-    in property <bool> restart-going-back;
+    // What the restart waiting is for, wherever it is offered: to finish updating, to
+    // finish a repair, or to go back to an older system image. The first has words of
+    // its own in places.
+    in property <string> restart-title;
+    in property <bool> restart-updates: true;
     // Set one of them up: "flatpak" or "snapd"; or "flathub", to turn Flathub on.
     callback set-up(string);
     // Restart now, to finish what an app needs (asked first).

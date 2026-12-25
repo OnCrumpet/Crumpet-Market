@@ -24,8 +24,9 @@ impl App {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
         clear(&store);
-        // (A torrent by itself is not asked about: nothing ties it to anything.)
-        if id.source == SourceKind::Torrent {
+        // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
+        // app from a list of the person's own, whose name may be nobody else's to know.)
+        if matches!(id.source, SourceKind::Torrent | SourceKind::Own) || self.state().settings.no_look_ups {
             return;
         }
         let shown: Option<AppSummary> = {
@@ -35,8 +36,8 @@ impl App {
         let mut known =
             Known::of(&shown.clone().unwrap_or_else(|| AppSummary::new(id.clone(), store.get_app().name.to_string())));
         for (member, _) in self.sources_of(&id.to_string()) {
-            if let Some(other) =
-                AppId::parse(&member).filter(|other| *other != id && other.source != SourceKind::Torrent)
+            if let Some(other) = AppId::parse(&member)
+                .filter(|other| *other != id && !matches!(other.source, SourceKind::Torrent | SourceKind::Own))
             {
                 known.also(&AppSummary::new(other, known.name.clone()));
             }

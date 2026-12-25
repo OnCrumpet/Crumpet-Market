@@ -54,6 +54,13 @@ until hdiutil create -volname "Crumpet Market" -srcfolder "$work/dmg" -ov -forma
     [ "$tries" -lt 3 ] || { echo "hdiutil could not make the image" >&2; exit 1; }
     sleep 5
 done
-# It opens, and what was put in is there whole.
-hdiutil verify "$out" > /dev/null
+# It opens, and what was put in is there whole. Asked right after it was made, macOS can
+# still be holding the file ("Resource temporarily unavailable"): tried three times too.
+# An image that is really broken fails all three.
+tries=0
+until hdiutil verify "$out" > /dev/null; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 3 ] || { echo "the image does not verify" >&2; exit 1; }
+    sleep 5
+done
 echo "$out: $(du -m "$out" | cut -f1) MB, from ${megabytes} MB"

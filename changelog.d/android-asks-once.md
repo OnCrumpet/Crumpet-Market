@@ -1,0 +1,1 @@
+- On an Android phone or TV, an install is confirmed once: Crumpet Market no longer asks again while Android is still working on it.

@@ -307,7 +307,8 @@ impl App {
     /// next where it has not been.
     fn proton_badge(&self, app: &AppSummary) -> String {
         let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
-        if !(linux && app.through_proton && app.id.source == SourceKind::Steam) {
+        let asks = !self.state.lock().unwrap().settings.no_look_ups;
+        if !(linux && asks && app.through_proton && app.id.source == SourceKind::Steam) {
             return String::new();
         }
         let mut proton = self.proton.lock().unwrap();

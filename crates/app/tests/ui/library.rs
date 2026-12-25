@@ -82,7 +82,7 @@ fn a_package_whose_recipe_does_not_name_its_source_is_asked_about_by_what_it_set
 }
 
 #[test]
-fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
+fn how_long_something_was_used_is_said_in_the_library_and_on_its_page() {
     let s = start("linux-x64-debian", Shell::Desktop);
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.click("Install Debian package · x86_64");
@@ -91,14 +91,14 @@ fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
     assert_eq!(s.store().get_played(), "");
     // Started, and it has run for a while since: told as it goes, a minute at a time.
     s.app.note_played(&s.ui, id, 0);
-    assert_eq!(s.store().get_played(), "Last played today");
+    assert_eq!(s.store().get_played(), "Last opened today");
     for _ in 0..80 {
         s.app.note_played(&s.ui, id, 60);
     }
     s.app.note_played(&s.ui, id, 15);
-    assert_eq!(s.store().get_played(), "1 h 20 min played  ·  Last played today");
+    assert_eq!(s.store().get_played(), "1 h 20 min used  ·  Last opened today");
     s.click("Manage");
-    assert!(s.has("1 h 20 min played  ·  Last played today"));
+    assert!(s.has("1 h 20 min used  ·  Last opened today"));
     let saved = s.saved();
     assert_eq!(saved.library[0].played, 80 * 60 + 15);
     assert!(saved.library[0].last_played > 0);
@@ -107,7 +107,7 @@ fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
     s.store().set_page(2);
     s.app.note_played(&s.ui, id, 0);
     let row = s.store().get_library().row_data(0).unwrap();
-    assert!(row.detail.ends_with("  ·  1 h 20 min played  ·  Last played today"), "{}", row.detail);
+    assert!(row.detail.ends_with("  ·  1 h 20 min used  ·  Last opened today"), "{}", row.detail);
     // Something that is not in the library is not kept track of, and another page
     // does not show this one's time.
     s.app.note_played(&s.ui, "github:nobody/nothing", 600);
@@ -117,12 +117,12 @@ fn how_long_something_was_played_is_said_in_the_library_and_on_its_page() {
 }
 
 #[test]
-fn the_tv_says_how_long_something_was_played() {
+fn the_tv_says_how_long_something_was_used() {
     let s = start("linux-x64-debian", Shell::Tv);
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     s.store().invoke_install(0);
     s.app.note_played(&s.ui, "github:lumen-labs/lumen", 25 * 60);
-    assert_eq!(s.store().get_played(), "25 min played  ·  Last played today");
+    assert_eq!(s.store().get_played(), "25 min used  ·  Last opened today");
 }
 
 #[test]
@@ -354,6 +354,8 @@ fn apps_the_store_did_not_install_can_be_uninstalled() {
 
     // A Flatpak from somewhere else, on a TV: its page has Uninstall, and Flatpak is asked.
     let s = start("linux-tv", Shell::Tv);
+    #[cfg(unix)]
+    let log = fake_flatpak(&s);
     let flatpak = s.dirs.flatpak_roots[0].join("app/org.example.Paint/current/active/export/share/applications");
     std::fs::create_dir_all(&flatpak).unwrap();
     std::fs::write(flatpak.join("org.example.Paint.desktop"), "[Desktop Entry]\nName=Paint Box\n").unwrap();
@@ -361,11 +363,15 @@ fn apps_the_store_did_not_install_can_be_uninstalled() {
     s.app.open(&s.ui, "flathub:org.example.Paint");
     assert!(s.store().get_can_uninstall() && !s.store().get_in_library());
     s.app.remove_from_library(&s.ui, "flathub:org.example.Paint");
-    let ran = s.web_opened.lock().unwrap().clone();
-    assert!(ran.iter().any(|(_, args)| args == "uninstall --noninteractive --assumeyes org.example.Paint"), "{ran:?}");
-    assert!(s.store().get_toast().starts_with("Uninstalling"));
-    let left: Vec<String> = s.store().get_also_installed().iter().map(|card| card.name.to_string()).collect();
-    assert!(!left.contains(&"Paint Box".to_string()), "and it leaves the library's list: {left:?}");
+    #[cfg(unix)]
+    {
+        let ran = std::fs::read_to_string(log).unwrap();
+        assert!(ran.lines().any(|call| call == "uninstall --noninteractive --assumeyes org.example.Paint"), "{ran}");
+        assert!(s.store().get_toast().ends_with(" uninstalled"), "{}", s.store().get_toast());
+        assert!(!s.store().get_can_uninstall());
+        let left: Vec<String> = s.store().get_also_installed().iter().map(|card| card.name.to_string()).collect();
+        assert!(!left.contains(&"Paint Box".to_string()), "and it leaves the library's list: {left:?}");
+    }
 }
 
 #[test]
@@ -909,6 +915,10 @@ fn a_projects_newest_release_is_news_from_its_makers() {
     let post = posts.iter().find(|post| post.app.id == "github:tidewave/tidewave").expect("no news of Tidewave");
     assert_eq!(post.title, "Version 3.4.0", "the tag's v is not the version's");
     assert!(!post.text.is_empty() && !post.text.contains("##"), "{}", post.text);
+    // With looking for updates at the start switched off, nobody is asked for news either.
+    let quiet = seed.replace(r#""welcomed":true"#, r#""welcomed":true,"skip_update_check_on_start":true"#);
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&quiet));
+    assert_eq!(s.store().get_home_news().row_count(), 0);
 }
 
 #[test]
@@ -1080,4 +1090,27 @@ fn a_windows_installer_app_that_stays_installed_is_not_said_to_be_removed() {
         s.store().get_toast(),
         "Lumen removed from your library. It is still installed: uninstall it in Windows' Settings, under Apps."
     );
+}
+
+/// What Remove will do is said before it is pressed, as it is.
+#[test]
+fn remove_says_what_it_does_to_each_kind_of_app() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:a/placed","name":"Placed","version":"1","file":"a.AppImage","store_managed":true},
+      {"id":"recipe:larkspur","name":"Larkspur","version":"1","package":"apt:larkspur"},
+      {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
+      {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
+      {"id":"github:a/known","name":"Known","version":"1","file":"a.tar.gz"}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    let rows = s.store().get_everything();
+    let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
+    assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
+    assert_eq!(
+        said("recipe:larkspur"),
+        "This uninstalls it, with the settings it keeps on the system. Your own files stay."
+    );
+    for id in ["github:a/bundle", "flathub:org.example.Paint"] {
+        assert_eq!(said(id), "This uninstalls it from this device.", "{id}");
+    }
+    assert!(said("github:a/known").starts_with("This only forgets the app here."));
 }
