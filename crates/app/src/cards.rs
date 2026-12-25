@@ -693,6 +693,7 @@ impl App {
         let stat = if discount.is_empty() { price.clone() } else { format!("{discount}  {price}") };
         let state = self.state.lock().unwrap();
         let installed = state.installed(&favourite.id);
+        let missing = self.is_missing(&state, &favourite.id);
         AppCard {
             proton: SharedString::new(),
             fit: AppId::parse(&favourite.id)
@@ -716,7 +717,7 @@ impl App {
             tint: tint_for(&favourite.id),
             tinted: false,
             icon: picture_for(&favourite.id),
-            installed: installed.is_some(),
+            installed: !missing,
             rating: SharedString::new(),
             rating_count: SharedString::new(),
             rating_mark: SharedString::new(),

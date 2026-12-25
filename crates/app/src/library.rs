@@ -2283,12 +2283,19 @@ impl App {
         }
         let store = ui.global::<Store>();
         if store.get_app().id == id {
-            store.set_installed_version(SharedString::new());
+            // (The system's own copy, where it has one, is what is left.)
+            let left = if self.is_part_of_system(id) { "installed" } else { "" }; // (not shown)
+            store.set_installed_version(left.into());
             // Gone from the library: its page has nothing left to manage, and how its
             // last install went is no longer what the page is about.
             store.set_in_library(false);
             store.set_install_log(SharedString::new());
             store.set_install_message(SharedString::new());
+            // What is said of its files and its updates is about the system's copy now.
+            if !left.is_empty() {
+                self.show_release(ui);
+                self.show_safety(ui);
+            }
         }
         // (And the log of the install that is now undone: kept, it kept the page's
         // Manage tab there with nothing in it but that.)
