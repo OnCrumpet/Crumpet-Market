@@ -260,6 +260,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         details_generation: AtomicU64::new(0),
         install_when_loaded: Mutex::new(None),
         toast_generation: Arc::new(AtomicU64::new(0)),
+        results_moves: Arc::new(AtomicU64::new(0)),
+        opening: AtomicU64::new(0),
         cancel_install: Mutex::new(Arc::new(AtomicBool::new(false))),
         install_changes_system: AtomicBool::new(false),
         pausing: AtomicBool::new(false),
@@ -1271,6 +1273,11 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
         #[cfg(target_os = "linux")]
         if matches!(event, Raw::KeyboardInput { .. } | Raw::MouseInput { .. } | Raw::Touch(_)) {
             crate::maliit::touched();
+        }
+        if matches!(event, Raw::Focused(false)) {
+            if let (Some(app), Some(ui)) = (app.upgrade(), weak.upgrade()) {
+                app.another_window_is_in_front(&ui);
+            }
         }
         // Leave to bring another window to the front has arrived: start what waited for it.
         if let Raw::ActivationTokenDone { token, .. } = event {

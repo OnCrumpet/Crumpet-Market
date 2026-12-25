@@ -53,7 +53,8 @@ fn a_flathub_app_says_what_comes_down_with_it() {
     fake_flatpak(&s);
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
     let own = s.store().get_options().row_data(0).unwrap().size.to_string();
-    assert!(!own.is_empty() && !own.starts_with("about"), "{own}");
+    // (Asked, Flatpak said nothing of more: no "or more" is left on the button.)
+    assert!(!own.is_empty() && !own.starts_with("about") && !own.contains("more"), "{own}");
 
     let script = "#!/bin/sh\ncase \"$*\" in\n  --default-arch) echo x86_64 ;;\n  remote-ls*) \
         printf 'app/io.quillpad.Quillpad/x86_64/stable\\t10.0 MB\\nruntime/org.example.Platform/x86_64/6\\t514.3 MB\\n' ;;\n  \

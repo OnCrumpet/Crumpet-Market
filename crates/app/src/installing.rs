@@ -709,6 +709,11 @@ impl App {
             store.set_install_state(1);
             store.set_install_message(SharedString::new());
             store.set_queued(false);
+            // (What stopped the last try goes from the list of what is known of it: "The
+            // install stopped" stood there in red all through the next one, and after it.)
+            if on_page {
+                self.show_glance(&store);
+            }
         }
         store.set_install_progress(0.0);
         store.set_install_live(SharedString::new());

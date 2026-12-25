@@ -1160,16 +1160,26 @@ impl App {
             return;
         }
         let generation = self.details_generation.load(Ordering::SeqCst);
+        // Until Flatpak has answered, its own size is only the least there can be to fetch:
+        // the button said 127 MB, and about 779 MB to whoever looked again.
+        let options = store.get_options();
+        let Some(mut row) = options.row_data(0) else { return };
+        let own = row.size.clone();
+        row.size = l(format!("{own} or more"));
+        options.set_row_data(0, row);
         self.job(
             move |app| crumpet_fetch_install::install::flatpak_brings(&app.dirs, &key),
             move |app, ui, brought| {
-                let Some((_, bytes)) = brought else { return };
                 if app.details_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
                 let options = ui.global::<Store>().get_options();
                 let Some(mut row) = options.row_data(0) else { return };
-                let own = row.size.to_string();
+                let Some((_, bytes)) = brought else {
+                    // Nothing else is needed, or Flatpak could not say.
+                    row.size = own;
+                    return options.set_row_data(0, row);
+                };
                 row.size = l(format!("about {}", crumpet_fetch::model::human_size(bytes)));
                 let mut steps: Vec<SharedString> = row.steps.iter().collect();
                 let line = format!(

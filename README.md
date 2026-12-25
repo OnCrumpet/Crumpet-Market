@@ -365,6 +365,7 @@ from other people's, since few people use it.
 | See the home page | Steam, for news of up to five of your games, and the code hosts, for that of up to five projects you installed; the ratings service GNOME and KDE use, or the app's own store, for a review of up to ten of the apps shown | Which apps were asked about. The news follows the switch for looking for updates at start-up, and is not asked for in Family mode; the review follows the one for ratings |
 | See a Steam news post with a video in it | YouTube (i.ytimg.com) | Which video's still picture was fetched |
 | Update your system | What the system's own updater contacts, and, for the news its makers want read first, Arch Linux's site (and CachyOS's, there); on Fedora, its list of releases; on a system that comes as an image, the place that image is kept; the firmware service of `fwupd`, where the system has it | Which system is asked about |
+| Look for one of Arch Linux's packages to add to Crumpet OS (in Settings) | Arch Linux's site (archlinux.org) | The words you typed. Nobody is asked until you do |
 | Search for Debian, Ubuntu, Fedora, Arch or Kali by name | That project's own list of torrents | That someone read the list. What you searched for is not sent there |
 | Use Crumpet Market on a TV | GitHub, for the site profiles of Crumpet Browser, at most once a day | That someone fetched them |
 | Use Family mode with an age | Steam | The country its age ratings are asked for (the same as for prices), and, for a game your country does not rate, that Germany's rating was asked for |

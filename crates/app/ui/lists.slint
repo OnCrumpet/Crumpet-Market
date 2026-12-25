@@ -1558,11 +1558,15 @@ export component CardFace inherits VerticalLayout {
         preferred-height: 0px;
         // One line's height, to show whole lines only.
         line := Text { text: "X"; font-size: root.body; visible: false; }
-        Rectangle {
+        // (None where not even one fits: a chosen card whose long name takes two lines, as
+        // it does where nothing may move, had it drawn across the source's name. A line
+        // short of a hair of its height still fits.)
+        property <int> lines: floor(self.height / line.preferred-height + 0.15);
+        if self.lines > 0 : Rectangle {
             x: 0;
             y: 0;
             width: parent.width;
-            height: max(1, floor(parent.height / line.preferred-height)) * line.preferred-height;
+            height: parent.lines * line.preferred-height;
             clip: true;
             Text {
                 x: 0;
@@ -1741,6 +1745,8 @@ export component ResultRow inherits Rectangle {
     in property <AppCard> app;
     property <bool> wide: CardLook.wide(app);
     callback clicked;
+    // The pointer moved over it, or the keyboard came to it.
+    callback pointed;
     height: 92px;
     border-radius: 14px;
     background: ta.pressed ? Theme.stroke : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
@@ -1766,7 +1772,14 @@ export component ResultRow inherits Rectangle {
                 Sounds.play(1);
                 root.clicked();
             }
+            pointer-event(event) => {
+                // (A pointer that only lies there while the results come in is not at them.)
+                if (event.kind == PointerEventKind.move) {
+                    root.pointed();
+                }
+            }
         }
+        changed has-focus => { if (self.has-focus) { root.pointed(); } }
     }
     HorizontalLayout {
         padding-left: 16px;

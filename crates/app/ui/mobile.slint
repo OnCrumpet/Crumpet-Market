@@ -403,6 +403,7 @@ export component MobileShell inherits Rectangle {
                 Appear {
                     shown: !Store.details-open && Store.page == 1;
                     Flickable {
+                        flicked => { Store.results-held = true; }
                         property <int> turn-tick: Store.turn-tick;
                         changed turn-tick => {
                             if (Store.page == 1 && !Store.details-open) {
@@ -495,7 +496,7 @@ export component MobileShell inherits Rectangle {
                                     for app[i] in Store.results : AppRow {
                                         app: app;
                                         first: i == 0;
-                                        clicked => { Store.open(app.id); }
+                                        clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
                                     }
                                 }
                             }

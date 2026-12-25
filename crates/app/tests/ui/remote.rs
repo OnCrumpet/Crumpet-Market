@@ -244,3 +244,65 @@ fn a_session_left_by_a_review_can_be_signed_out_of_on_every_layout() {
         assert!(!s.has("Sign out of Steam"), "{shell:?}");
     }
 }
+
+/// Found by Crumpet OS's audience: OK on Discord opened a paid game that another source had
+/// just put in its place.
+#[test]
+fn ok_does_nothing_for_a_moment_on_a_result_that_has_just_taken_anothers_place() {
+    let s = tv();
+    s.app.search(&s.ui, "your");
+    settle();
+    let first = || s.store().get_tv_rows().row_data(0).unwrap().apps.row_data(0).unwrap().id;
+    let was = first();
+    // (Another order stands for another source's answer: both move them under the remote.)
+    let changed = (1..=3).any(|order| {
+        s.store().invoke_order_results(order);
+        first() != was
+    });
+    assert!(changed);
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(20));
+    s.press(Key::Return);
+    assert!(!s.store().get_details_open(), "not the one that was meant");
+    settle();
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, first());
+}
+
+/// While the last sources answer, a picture that arrives redraws the page: what was found
+/// stays, and so does the remote. And a search knows that somebody is among its results.
+#[test]
+fn a_redraw_during_a_search_leaves_the_results_and_the_remote_where_they_are() {
+    let s = tv();
+    s.app.search(&s.ui, "your");
+    settle();
+    let names = || s.store().get_tv_rows().iter().map(|row| row.title.to_string()).collect::<Vec<_>>();
+    let before = names();
+    assert!(before.len() > 2 && !s.store().get_results_held());
+    s.store().set_searching(true);
+    s.press(Key::RightArrow);
+    assert!(s.store().get_results_held());
+    s.store().invoke_set_ratings(false);
+    assert_eq!(names(), before);
+    settle();
+    s.press(Key::Return);
+    let second = s.store().get_results().row_data(1).unwrap().id;
+    assert_eq!(s.store().get_app().id, second, "the remote was still on the second result");
+    // The next search begins afresh.
+    s.app.search(&s.ui, "music");
+    assert!(!s.store().get_results_held());
+}
+
+/// Start on a controller, which arrives as the Menu key, is the keyboard's last key.
+#[test]
+fn start_on_a_controller_searches_for_what_was_typed() {
+    let s = tv();
+    s.press(Key::UpArrow);
+    s.press(Key::Return);
+    s.press("y");
+    s.press("o");
+    s.press("u");
+    assert!(!s.store().get_searched());
+    s.press(Key::Menu);
+    assert!(s.store().get_searched(), "{:?}", s.store().get_query());
+    assert_eq!(s.store().get_query(), "you");
+}

@@ -986,9 +986,11 @@ impl App {
         // kind, so a game is not buried under packages or the other way round.
         let mut tv = Vec::new();
         let browsed = browsing.filter(|_| store.get_page() == 1 && found.is_empty());
-        if store.get_searching() {
+        if store.get_searching() && found.is_empty() {
             // A search is under way: the page waits for it, empty, however often the
             // rest of the store is redrawn meanwhile (a picture arriving does that).
+            // (What the first sources found stays while the rest are asked: it went at
+            // every such redraw, and the remote was back at the first result.)
         } else if let Some((title, apps)) = browsed {
             // A category in full. A game's kinds first, each a way to narrow it; then
             // a row for each source's list, under what its order is, the first also
@@ -1196,6 +1198,12 @@ impl App {
                         ..Default::default()
                     });
                 }
+            }
+            // The remote is among them while the rest of the sources answer: a kind that is
+            // new comes last, and moves no row that is there.
+            if store.get_results_held() {
+                let shown: Vec<SharedString> = store.get_tv_rows().iter().map(|row| row.title).collect();
+                crate::search::in_their_places(&shown, &mut tv, |row| &row.title);
             }
         }
         if let Some(made) = crate::models::put_sections(store.get_tv_rows(), tv) {

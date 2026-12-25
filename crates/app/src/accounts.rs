@@ -111,7 +111,7 @@ impl App {
         store.set_search_error(SharedString::new());
         store.set_page(1);
         let outcome = crumpet_fetch::catalog::SearchOutcome { apps, ..Default::default() };
-        self.show_search(ui, "", &outcome);
+        self.show_search(ui, "", &outcome, false);
         store.set_search_note(crate::text::l(
             "Keyring apps for this system. Crumpet Market uses one the next time it starts.",
         ));

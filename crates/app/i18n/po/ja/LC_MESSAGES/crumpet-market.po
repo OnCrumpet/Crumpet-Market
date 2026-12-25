@@ -2444,6 +2444,10 @@ msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Crumpet Market を開いている間に更新を確認"
 
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "Arch Linux のパッケージを探すときは archlinux.org に問い合わせ、入力した言葉が伝わります"
+
 msgctxt "DetailsBody"
 msgid "Looking it up…"
 msgstr "調べています…"

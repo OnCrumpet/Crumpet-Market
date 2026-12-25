@@ -1,0 +1,1 @@
+- "Opening…" stays until the app's window is there, not only for four seconds.

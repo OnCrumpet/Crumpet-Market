@@ -2272,3 +2272,68 @@ fn a_later_start_goes_to_its_page_on_a_desk_too() {
     s.app.go_to_page(&s.ui, 0);
     assert_eq!(store.get_page(), 0);
 }
+
+/// Found by Crumpet OS's audience: "All 8 things" opened a list of seven, with no word of the
+/// eighth.
+#[test]
+fn the_list_of_everything_known_of_an_app_shows_as_many_as_there_is_room_for() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let known = |n: usize| {
+        let row = |at: usize| crumpet_market::Check {
+            title: format!("Thing {at}").into(),
+            note: "Said".into(),
+            mark: 1,
+            ..Default::default()
+        };
+        s.store().set_glance_all(slint::ModelRc::new(slint::VecModel::from((1..=n).map(row).collect::<Vec<_>>())));
+    };
+    // Of a row: whether the whole of it is in sight, above the line on how to read them.
+    let in_sight = |at: usize| {
+        // (What is cut off whole is not found at all.)
+        let Some(row) = s.labelled(&format!("Thing {at}. Said")).pop() else { return false };
+        let line = s.labelled("Up and Down to read. OK tells that one in full. Back closes.").pop().unwrap();
+        let top = s.labelled("Everything about Tidewave").pop().unwrap();
+        let over = top.absolute_position().y + top.size().height;
+        let end = row.absolute_position().y + row.size().height;
+        assert!(line.absolute_position().y + line.size().height <= 1080.0, "the line itself is on the screen");
+        row.absolute_position().y >= over && end <= line.absolute_position().y
+    };
+    known(8);
+    for _ in 0..3 {
+        s.press(Key::RightArrow);
+    }
+    s.press(Key::Return);
+    assert!((1..=8).all(&in_sight), "all eight");
+    // More than fit: the remote's own is always whole, and the next one is seen to follow.
+    known(20);
+    assert!(!in_sight(20));
+    for at in 2..=20 {
+        s.press(Key::DownArrow);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        assert!(in_sight(at) && in_sight((at + 1).min(20)), "{at}");
+    }
+}
+
+/// Where nothing may move, the chosen card shows a long name on two lines: what the app does
+/// is then left out of the card, not drawn across where it is from.
+#[test]
+fn a_chosen_card_with_a_long_name_draws_nothing_over_anything() {
+    let s = start_with("crumpet-os-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    s.app.search(&s.ui, "weather channel");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let card = s.labelled("The Weather Channel").into_iter().next().unwrap();
+    let top = card.absolute_position().y;
+    // (Both are also said above the cards, of the one the remote is on.)
+    let on_card = |label: &str| {
+        s.labelled(label).into_iter().filter(|text| text.absolute_position().y >= top).collect::<Vec<_>>()
+    };
+    let from = on_card("weather.com");
+    assert!(!from.is_empty(), "where it is from is on the card");
+    for about in on_card("Forecasts and radar.") {
+        let end = about.absolute_position().y + about.size().height;
+        assert!(end <= from[0].absolute_position().y, "{end}");
+    }
+}

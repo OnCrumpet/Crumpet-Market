@@ -42,6 +42,12 @@ fn install_an_appimage_end_to_end() {
     s.click("Open Tidewave");
     assert_eq!(s.opened.lock().unwrap().last(), Some(&file), "the AppImage itself is started");
     assert_eq!(s.store().get_toast(), "Opening Tidewave…");
+    // That stays until its window is there. Any other message has nothing to do with it.
+    s.app.another_window_is_in_front(&s.ui);
+    assert_eq!(s.store().get_toast(), "");
+    s.store().set_toast("Saved".into());
+    s.app.another_window_is_in_front(&s.ui);
+    assert_eq!(s.store().get_toast(), "Saved");
 
     // Back on Discover the tile now says so.
     s.click("Back");
@@ -311,6 +317,8 @@ fn a_failed_install_says_a_short_line_and_keeps_the_reason_for_whoever_asks() {
         s.store().invoke_install(0);
         assert_eq!(s.store().get_install_state(), 2, "{shell:?}");
         assert_eq!(s.store().get_install_problem().summary, "", "{shell:?}");
+        // Also from that list: it stood there in red after the second try had gone well.
+        assert!(!s.store().get_glance_all().iter().any(|check| check.title == "The install stopped"), "{shell:?}");
     }
 }
 

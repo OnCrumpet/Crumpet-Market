@@ -4,7 +4,9 @@ use crate::text::{counted, l, plural};
 use crate::{i18n, App, AppWindow, Shell, Store};
 use crumpet_fetch::catalog::SearchOutcome;
 use crumpet_fetch::model::AppId;
-use slint::{ComponentHandle, ModelRc, SharedString};
+use slint::{ComponentHandle, Model, ModelRc, SharedString};
+use std::collections::HashMap;
+use std::hash::Hash;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -230,8 +232,12 @@ impl App {
         store.set_searching(true);
         // What was on screen before (the home page's rows) goes now: the search page
         // waits, with its own animation, until the results come.
+        // (Put away here too, or the next redraw, which a picture arriving asks for, would
+        // bring the last search's results back.)
+        *self.results.lock().unwrap() = (String::new(), Vec::new());
         store.set_results(ModelRc::default());
         store.set_tv_rows(ModelRc::default());
+        store.set_results_held(false);
         store.set_search_note(SharedString::new());
         store.set_search_error(SharedString::new());
         self.update_state(ui, |state| state.add_search(&query));
@@ -250,8 +256,7 @@ impl App {
                     let (me, query) = (me.clone(), partial_query.clone());
                     let show = move |ui: AppWindow| {
                         if me.search_generation.load(Ordering::SeqCst) == generation {
-                            me.show_search(&ui, &query, &outcome);
-                            ui.global::<Store>().set_searching(true);
+                            me.show_search(&ui, &query, &outcome, true);
                         }
                     };
                     if inline {
@@ -271,7 +276,7 @@ impl App {
             },
             move |app, ui, outcome| {
                 if app.search_generation.load(Ordering::SeqCst) == generation {
-                    app.show_search(ui, &shown_query, &outcome);
+                    app.show_search(ui, &shown_query, &outcome, false);
                 }
             },
         );
@@ -436,9 +441,11 @@ impl App {
         note.iter().map(|sentence| i18n::tr(sentence)).collect::<Vec<_>>().join(" ").into()
     }
 
-    pub(crate) fn show_search(&self, ui: &AppWindow, query: &str, outcome: &SearchOutcome) {
+    /// Show what a search has found so far; `more` while some sources have yet to answer.
+    pub(crate) fn show_search(&self, ui: &AppWindow, query: &str, outcome: &SearchOutcome, more: bool) {
         let store = ui.global::<Store>();
-        store.set_searching(false);
+        let ending = store.get_searching() && !more;
+        store.set_searching(more);
         store.set_searched(true);
         // With what the torrent plugins have found so far, if they were quicker.
         let mut apps = outcome.apps.clone();
@@ -456,8 +463,40 @@ impl App {
         *self.search_said.lock().unwrap() = (outcome.meant.clone(), outcome.about.clone(), outcome.meant_first);
         store.set_search_note(self.search_note(query, tiles(&apps)));
         store.set_search_error(l(outcome.errors.join("\n")));
-        *self.results.lock().unwrap() = (query.to_string(), apps);
+        {
+            let mut results = self.results.lock().unwrap();
+            // Somebody is among the results, or on the page of one: what they see keeps its
+            // place, and what came since goes after it. The likeliest came to the top at
+            // every answer, and OK on Discord opened a game that had just taken its place.
+            if results.0 == query && (store.get_results_held() || store.get_details_open()) {
+                let shown: Vec<AppId> = results.1.iter().map(|app| app.id.clone()).collect();
+                in_their_places(&shown, &mut apps, |app| &app.id);
+            }
+            *results = (query.to_string(), apps);
+        }
+        let ids = || store.get_results().iter().map(|card| card.id).collect::<Vec<_>>();
+        let before = ids();
         self.refresh(ui);
+        // On a desk and a phone the ways to narrow the results come in above them with the
+        // last answer, and move them all. (A TV watches what its remote is on itself.)
+        let pushed = ending && !self.inline && !before.is_empty();
+        if store.get_shell() != Shell::Tv && (pushed || moved(&before, &ids())) {
+            self.results_moved(ui);
+        }
+    }
+
+    /// The results are not where they were a moment ago: for as long as it takes to see
+    /// that, pressing one does nothing, since it may not be the one that was meant.
+    fn results_moved(&self, ui: &AppWindow) {
+        ui.global::<Store>().set_results_just_moved(true);
+        let latest = self.results_moves.clone();
+        let this = latest.fetch_add(1, Ordering::SeqCst) + 1;
+        let weak = ui.as_weak();
+        slint::Timer::single_shot(std::time::Duration::from_millis(800), move || {
+            if let Some(ui) = weak.upgrade().filter(|_| latest.load(Ordering::SeqCst) == this) {
+                ui.global::<Store>().set_results_just_moved(false);
+            }
+        });
     }
 }
 
@@ -465,4 +504,43 @@ impl App {
 /// once, as the page groups them (see `refresh`), and counted once.
 fn tiles(apps: &[crumpet_fetch::model::AppSummary]) -> usize {
     crumpet_fetch::merge::group(apps.to_vec()).len()
+}
+
+/// Put what is already on screen first, in the order it is shown in, and what is new after
+/// it as it comes. `shown` is what tells each from the others.
+pub(crate) fn in_their_places<T, K: Eq + Hash>(shown: &[K], found: &mut [T], which: impl Fn(&T) -> &K) {
+    let places: HashMap<&K, usize> = shown.iter().enumerate().map(|(at, which)| (which, at)).collect();
+    found.sort_by_key(|one| places.get(which(one)).copied().unwrap_or(usize::MAX));
+}
+
+/// Is anything that was listed no longer where it was? What is only added after it moves
+/// nothing.
+fn moved(before: &[SharedString], after: &[SharedString]) -> bool {
+    !after.starts_with(before)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_is_on_screen_keeps_its_place_and_what_is_new_comes_after_it() {
+        let ranked = ["Disco", "Vesktop", "Discord", "Disc"];
+        let placed = |shown: &[&'static str]| {
+            let mut found = ranked;
+            in_their_places(shown, &mut found, |name| name);
+            found
+        };
+        assert_eq!(placed(&["Discord", "Vesktop", "Gone"]), ["Discord", "Vesktop", "Disco", "Disc"]);
+        assert_eq!(placed(&[]), ranked, "nothing is there yet: the likeliest first");
+    }
+
+    #[test]
+    fn results_have_moved_only_when_one_is_not_where_it_was() {
+        let names = |names: &[&str]| names.iter().map(SharedString::from).collect::<Vec<_>>();
+        assert!(!moved(&[], &names(&["Discord"])), "nothing was there to press");
+        assert!(!moved(&names(&["Discord"]), &names(&["Discord", "Disco"])));
+        assert!(moved(&names(&["Discord"]), &names(&["Disco", "Discord"])));
+        assert!(moved(&names(&["Discord", "Disco"]), &names(&["Discord"])));
+    }
 }

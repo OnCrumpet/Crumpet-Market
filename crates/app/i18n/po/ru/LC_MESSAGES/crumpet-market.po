@@ -2452,6 +2452,10 @@ msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Искать обновления, пока Crumpet Market открыт"
 
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "При поиске пакета Arch Linux запрос идёт на archlinux.org, который узнаёт введённые вами слова"
+
 msgctxt "DetailsBody"
 msgid "Looking it up…"
 msgstr "Ищем…"

@@ -1533,3 +1533,19 @@ fn a_torrent_file_from_an_address_is_not_kept_once_it_is_read() {
     });
     assert_eq!(left, 0);
 }
+
+/// A result that has just moved is not opened by a press that was meant for another.
+#[test]
+fn a_press_on_results_that_have_just_moved_opens_nothing() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.app.search(&s.ui, "your");
+        let name = s.store().get_results().row_data(0).unwrap().name;
+        s.store().set_results_just_moved(true);
+        s.click(&name);
+        assert!(!s.store().get_details_open(), "{shell:?}");
+        s.store().set_results_just_moved(false);
+        s.click(&name);
+        assert!(s.store().get_details_open(), "{shell:?}");
+    }
+}
