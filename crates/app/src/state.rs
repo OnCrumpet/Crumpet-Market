@@ -116,6 +116,8 @@ pub struct Settings {
     pub ignore_gamepad: bool,
     /// Lists of apps on the person's own servers or storage, added by address.
     pub own_sources: Vec<OwnSource>,
+    /// Flatpak stores the person added, beside Flathub.
+    pub flatpak_stores: Vec<FlatpakStore>,
     /// Android app repositories in F-Droid's format: the built-in ones the person
     /// switched on or off, by id, and the ones they added by a link.
     pub repositories: Repositories,
@@ -311,6 +313,43 @@ impl Repositories {
 pub struct OwnSource {
     pub name: String,
     pub url: String,
+    /// The key the person agreed to, for a store that signs what it lists. Empty for a
+    /// plain list.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub key: String,
+}
+
+impl OwnSource {
+    /// As Crumpet Fetch takes it.
+    pub fn for_fetch(&self) -> crumpet_fetch::source::own::Added {
+        crumpet_fetch::source::own::Added { name: self.name.clone(), url: self.url.clone(), key: self.key.clone() }
+    }
+}
+
+/// A Flatpak store the person added: Flatpak's name for it on this device, its own,
+/// where it is, and the fingerprint of the key it signs with.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FlatpakStore {
+    pub remote: String,
+    pub name: String,
+    pub address: String,
+    pub fingerprint: String,
+    /// Flatpak had it before it was added here, and keeps it when it is taken out here.
+    pub was_here: bool,
+}
+
+impl FlatpakStore {
+    /// As Crumpet Fetch takes it.
+    pub fn for_fetch(&self) -> crumpet_fetch::source::flatpaks::Added {
+        crumpet_fetch::source::flatpaks::Added {
+            remote: self.remote.clone(),
+            name: self.name.clone(),
+            address: self.address.clone(),
+            fingerprint: self.fingerprint.clone(),
+            was_here: self.was_here,
+        }
+    }
 }
 
 /// The store's own settings and the shared library, as one value in memory.

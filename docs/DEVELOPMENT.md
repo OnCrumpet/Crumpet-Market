@@ -265,7 +265,9 @@ More to read:
 | [ANDROID.md](ANDROID.md) | Building and running the Android package |
 | [PACKAGES.md](PACKAGES.md) | Offering Crumpet Market through winget, Scoop and the AUR |
 | [BROWSER.md](BROWSER.md) | What Crumpet Market asks of Crumpet Browser on a TV |
+| [STORES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/STORES.md) | Stores people can add, and the format of a signed one (in Fetch) |
 | [OWN-SOURCES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/OWN-SOURCES.md) | The format of a list of apps on your own server (in Fetch) |
+| [CRUMPET-JSON.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/CRUMPET-JSON.md) | What an app's makers can say about it in a file of their own (in Fetch) |
 | [RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md) | Recipes: how an app is fetched from its maker's website, and how they are shared (in Fetch) |
 | [RUN-RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RUN-RECIPES.md) | Run recipes: what a Windows program needs in order to run on Linux (in Fetch) |
 | [VERSIONING.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/VERSIONING.md) | How the lists published online stay readable by every supported release (in Fetch) |

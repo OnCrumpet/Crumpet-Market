@@ -1586,16 +1586,36 @@ export component TvShell inherits Rectangle {
     property <int> r-winget: root.r-multilib + root.c-multilib;
     property <int> r-kind: root.r-winget + root.c-winget;
     property <int> r-own: root.r-kind + 1;
-    property <int> r-ownadd: root.r-own + Store.own-sources.length;
+    // The stores the person added: a row to sign in to or out of each that has
+    // accounts, one to remove each, and one to add another.
+    property <int> r-ownrm: root.r-own + Store.store-accounts.length;
+    property <int> r-ownadd: root.r-ownrm + Store.added-stores.length;
     // Android app repositories, where this device installs Android apps: a switch
-    // for each, a row to remove each one the person added (those come last), and a
-    // row to add one by its link.
+    // for each, and a row to remove each one the person added (those come last).
     property <int> r-repo: root.r-ownadd + 1;
+    // Rows come and go here by themselves (a store answers whether it has accounts), and
+    // rows are known by their numbers: the remote stays on the row it was on, and nothing
+    // waits any more for a second OK, which would be another row's by now.
+    property <int> own-rows: (root.r-own * 1000 + Store.store-accounts.length) * 1000 + Store.added-stores.length;
+    property <int> own-before: 0;
+    property <int> ownrm-before: 0;
+    property <int> ownadd-before: 0;
+    changed own-rows => {
+        root.armed = -1;
+        if (root.on-settings && !root.set-nav) {
+            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.own-before ? root.r-own - root.own-before : 0;
+        }
+        root.own-rows-seen();
+    }
+    function own-rows-seen() {
+        root.own-before = root.r-own;
+        root.ownrm-before = root.r-ownrm;
+        root.ownadd-before = root.r-ownadd;
+    }
     property <int> c-repo: Store.repositories-here ? Store.repositories.length : 0;
     property <int> c-repo-added: Store.repositories-here ? Store.repositories-added.length : 0;
     property <int> r-repo-rm: root.r-repo + root.c-repo;
-    property <int> r-repo-add: root.r-repo-rm + root.c-repo-added;
-    property <int> r-client: root.r-repo-add + (Store.repositories-here ? 1 : 0);
+    property <int> r-client: root.r-repo-rm + root.c-repo-added;
     property <int> c-share: Store.torrent-client == 0 ? 1 : 0;
     property <int> r-share: root.r-client + 1;
     property <int> c-qb: Store.torrent-client == 2 ? 4 : 0;
@@ -1791,8 +1811,8 @@ export component TvShell inherits Rectangle {
     }
     // What is typed on the keyboard for a setting: which one (`typing`: 1 to 3
     // qBittorrent's address, name and password, 4 and 5 the address and key of
-    // Prowlarr or Jackett, 6 a source to add, 7 a plugin, 8 a synced folder, 9 a
-    // repository, 10 a package of Arch's, 11 the downloads folder), and what was typed for
+    // Prowlarr or Jackett, 6 a store to add, 7 a plugin, 8 a synced folder,
+    // 10 a package of Arch's, 11 the downloads folder), and what was typed for
     // those that are sent together.
     property <int> typing: 0;
     property <string> qb-addr: Store.qbittorrent-address;
@@ -1825,9 +1845,7 @@ export component TvShell inherits Rectangle {
         } else if (root.typing == 5) {
             root.ix-key = Store.tv-typed;
         } else if (root.typing == 6 && Store.tv-typed != "") {
-            Store.add-own-source(Store.tv-typed);
-        } else if (root.typing == 9 && Store.tv-typed != "") {
-            Store.add-repository(Store.tv-typed);
+            Store.add-store(Store.tv-typed);
         } else if (root.typing == 7 && Store.tv-typed != "") {
             Store.add-torrent-plugin(Store.tv-typed);
         } else if (root.typing == 8) {
@@ -1996,9 +2014,17 @@ export component TvShell inherits Rectangle {
             Store.set-archive-search(true, !Store.archive-unstated);
         } else if (root.sys-row == root.r-arch-copy) {
             Store.open-copyright();
-        } else if (root.sys-row >= root.r-own && root.sys-row < root.r-ownadd) {
+        } else if (root.sys-row >= root.r-own && root.sys-row < root.r-ownrm) {
+            if (Store.store-signin-state != 0) {
+                Store.store-signin-stop();
+            } else if (Store.store-accounts[root.sys-row - root.r-own].account != 2) {
+                Store.store-signin(Store.store-accounts[root.sys-row - root.r-own].id);
+            } else if (root.confirmed(root.sys-row)) {
+                Store.store-signout(Store.store-accounts[root.sys-row - root.r-own].id);
+            }
+        } else if (root.sys-row >= root.r-ownrm && root.sys-row < root.r-ownadd) {
             if (root.confirmed(root.sys-row)) {
-                Store.remove-own-source(Store.own-sources[root.sys-row - root.r-own].id);
+                Store.remove-store(Store.added-stores[root.sys-row - root.r-ownrm].id);
             }
         } else if (root.sys-row == root.r-ownadd) {
             root.type-setting(6, "");
@@ -2014,12 +2040,10 @@ export component TvShell inherits Rectangle {
             Store.set-up("winget");
         } else if (root.sys-row >= root.r-repo && root.sys-row < root.r-repo-rm) {
             Store.switch-repository(Store.repositories[root.sys-row - root.r-repo].id, !Store.repositories[root.sys-row - root.r-repo].on);
-        } else if (root.sys-row >= root.r-repo-rm && root.sys-row < root.r-repo-add) {
+        } else if (root.sys-row >= root.r-repo-rm && root.sys-row < root.r-client) {
             if (root.confirmed(root.sys-row)) {
                 Store.remove-repository(Store.repositories-added[root.sys-row - root.r-repo-rm].id);
             }
-        } else if (root.sys-row == root.r-repo-add && Store.repositories-here) {
-            root.type-setting(9, "");
         } else if (root.sys-row == root.r-gm && root.c-win > 0) {
             Store.set-windows-gamemode(!Store.windows-gamemode);
         } else if (root.sys-row == root.r-gm + 1 && root.c-win > 0) {
@@ -3189,6 +3213,13 @@ export component TvShell inherits Rectangle {
         root.gate-entry = "";
         root.gate-count = 0;
     }
+    function gate-read(at: int) {
+        Store.gate-read(at);
+        // "More info" is gone once read: back to the answers.
+        if (Store.gate-links.length == 0) {
+            root.gate-choice = 0;
+        }
+    }
     function gate-add(d: string) {
         root.gate-entry += d;
         root.gate-count += 1;
@@ -3305,6 +3336,7 @@ export component TvShell inherits Rectangle {
     background: Theme.plain ? Theme.tv-sky-bottom : @linear-gradient(180deg, Theme.tv-sky-top 0%, Theme.tv-sky-bottom 70%);
 
     init => {
+        root.own-rows-seen();
         scope.focus();
         root.settle();
     }
@@ -3466,7 +3498,7 @@ export component TvShell inherits Rectangle {
                     } else if (event.text == Key.DownArrow && root.gate-choice >= 2) {
                         root.gate-choice = root.gate-choice + 1 < 2 + Store.gate-links.length ? root.gate-choice + 1 : 0;
                     } else if ((event.text == Key.Return || event.text == " ") && root.gate-choice >= 2) {
-                        Store.open-url(Store.gate-links[root.gate-choice - 2].url);
+                        root.gate-read(root.gate-choice - 2);
                     } else if (event.text == Key.Return || event.text == " ") {
                         Store.gate-answer(root.gate-choice == 1);
                     }
@@ -3628,7 +3660,12 @@ export component TvShell inherits Rectangle {
                 return accept;
             }
             if (root.on-settings) {
-                if (Store.gog-state == 3) {
+                if (Store.store-signin-state == 2) {
+                    // An added store's code fills the screen, and Back takes it down.
+                    if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
+                        Store.store-signin-stop();
+                    }
+                } else if (Store.gog-state == 3) {
                     // The code for the person's phone fills the screen: Back takes it
                     // down. (Not OK: it is easily pressed by a hand reaching for a phone.)
                     if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
@@ -5210,21 +5247,30 @@ export component TvShell inherits Rectangle {
                             }
                         }
                     }
-                    Text { text: @tr("Your own sources"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
-                    for own[i] in Store.own-sources : TvSetting {
+                    Text { text: @tr("Other stores"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
+                    for added[i] in Store.store-accounts : TvSetting {
                         u: root.u;
-                        label: @tr("Remove the source {}", own.label);
-                        explain: SettingsWords.own-sources;
+                        label: added.account != 2 ? @tr("Sign in to {}", added.name) : added.who != "" ? @tr("Signed in to {0} as {1}", added.name, added.who) : @tr("Signed in to {}", added.name);
+                        explain: added.about;
                         waiting: root.armed == root.r-own + i;
-                        value: root.armed == root.r-own + i ? @tr("Press OK again") : "›";
+                        value: Store.store-signin-id == added.id ? @tr("Cancel") : added.account != 2 ? @tr("Show code") : root.armed == root.r-own + i ? @tr("Press OK again") : @tr("Sign out");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-own + i;
                         clicked => { root.sys-row = root.r-own + i; root.extra-ok(); }
                     }
+                    for added[i] in Store.added-stores : TvSetting {
+                        u: root.u;
+                        label: @tr("Remove the store {}", added.name);
+                        explain: added.about;
+                        waiting: root.armed == root.r-ownrm + i;
+                        value: root.armed == root.r-ownrm + i ? @tr("Press OK again") : "›";
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-ownrm + i;
+                        clicked => { root.sys-row = root.r-ownrm + i; root.extra-ok(); }
+                    }
                     TvSetting {
                         u: root.u;
-                        label: @tr("Add this source");
-                        explain: SettingsWords.own-sources;
-                        value: @tr("Address of a list of apps");
+                        label: @tr("Add a store");
+                        explain: Store.store-refused != "" ? Store.store-refused : SettingsWords.other-stores;
+                        value: Store.store-looking ? @tr("Looking at that store…") : @tr("A store's address");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-ownadd;
                         clicked => { root.sys-row = root.r-ownadd; root.extra-ok(); }
                     }
@@ -5250,14 +5296,6 @@ export component TvShell inherits Rectangle {
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo-rm + i;
                             clicked => { root.sys-row = root.r-repo-rm + i; root.extra-ok(); }
                         }
-                    }
-                    if Store.repositories-here : TvSetting {
-                        u: root.u;
-                        label: @tr("Add this repository");
-                        explain: SettingsWords.repositories;
-                        value: @tr("Link to a repository");
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo-add;
-                        clicked => { root.sys-row = root.r-repo-add; root.extra-ok(); }
                     }
                     Text { text: @tr("Torrents"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
                     TvSetting {
@@ -6080,6 +6118,55 @@ export component TvShell inherits Rectangle {
                         }
                     }
                     Rectangle { height: 8 * u; }
+                }
+            }
+            // Signing in to a store the person added: its code to scan, and the same to
+            // type, large enough to read across the room.
+            if Store.store-signin-state == 2 : Rectangle {
+                x: 0;
+                y: 0;
+                width: parent.width;
+                height: parent.height;
+                background: Theme.bg;
+                TouchArea { }
+                HorizontalLayout {
+                    alignment: center;
+                    spacing: 40 * u;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 280 * u;
+                            height: 280 * u;
+                            border-radius: 14 * u;
+                            background: Theme.tv-qr-paper;
+                            accessible-role: AccessibleRole.image;
+                            accessible-label: @tr("QR code to scan with your phone's camera");
+                            Image {
+                                width: 256 * u;
+                                height: 256 * u;
+                                source: Store.store-signin-picture;
+                                image-rendering: pixelated;
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 10 * u;
+                        width: 380 * u;
+                        Text { text: @tr("Sign in to {}", Store.store-signin-name); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
+                        Text { text: @tr("Scan this with your phone, or open {} and enter this code:", Store.store-signin-page); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+                        Text {
+                            text: Store.store-signin-code;
+                            color: Theme.text;
+                            font-size: 34 * u;
+                            font-weight: 800;
+                            letter-spacing: 3 * u;
+                            wrap: char-wrap;
+                            accessible-label: @tr("Sign-in code {}", Store.store-signin-code);
+                        }
+                        Text { text: @tr("Waiting for you to enter it. This page updates by itself."); color: Theme.accent; font-size: 14 * u; font-weight: 700; wrap: word-wrap; }
+                        Text { text: @tr("Press Back to stop."); color: Theme.text-dim; font-size: 12 * u; }
+                    }
                 }
             }
             // Signing in to GOG with a phone: the whole screen, so a phone across the
@@ -10155,7 +10242,7 @@ export component TvShell inherits Rectangle {
             alignment: start;
             Text {
                 accessible-live-region: polite;
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("Address of a list of apps") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 9 ? @tr("Link to a repository") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;
@@ -10504,11 +10591,11 @@ export component TvShell inherits Rectangle {
             for link[i] in Store.gate-links : TvSetting {
                 u: root.u;
                 label: link.label;
-                value: @tr("Read");
+                value: link.url == "" ? "›" : @tr("Read");
                 on: false;
                 focused: root.gate-choice == 2 + i;
                 layer: TvTold.top;
-                clicked => { Store.open-url(link.url); }
+                clicked => { root.gate-read(i); }
             }
             if Store.gate == 1 : HorizontalLayout {
                 alignment: center;

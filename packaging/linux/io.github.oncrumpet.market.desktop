@@ -41,5 +41,5 @@ Keywords[ja]=ストア;アプリストア;マーケット;ソフトウェア;ゲ
 Keywords[ko]=스토어;앱 스토어;마켓;소프트웨어;게임;설치;업데이트;store;app store;appstore;market;shop;software center;apps;games;install;update;flathub;flatpak;steam;gog;github;appimage;
 Keywords[hi]=स्टोर;ऐप स्टोर;बाज़ार;सॉफ़्टवेयर;गेम;इंस्टॉल;अपडेट;store;app store;appstore;market;shop;software center;apps;games;install;update;flathub;flatpak;steam;gog;github;appimage;
 Keywords[ar]=متجر;متجر تطبيقات;سوق;برامج;ألعاب;تثبيت;تحديث;store;app store;appstore;market;shop;software center;apps;games;install;update;flathub;flatpak;steam;gog;github;appimage;
-MimeType=application/x-bittorrent;x-scheme-handler/magnet;application/vnd.flatpak.ref;x-scheme-handler/appstream;x-scheme-handler/flatpak+https;
+MimeType=application/x-bittorrent;x-scheme-handler/magnet;application/vnd.flatpak.ref;application/vnd.flatpak.repo;x-scheme-handler/appstream;x-scheme-handler/flatpak+https;
 StartupWMClass=io.github.oncrumpet.market

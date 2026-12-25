@@ -515,6 +515,7 @@ impl App {
         self.job(
             move |app| {
                 let catalog = app.catalog();
+                app.ask_whether_bought(&app_id);
                 let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
                 // Also what is for another system, and shown because everything is.
                 let (app_shown, family) = (&details.summary, app.state().settings.family().policy());
@@ -1416,7 +1417,7 @@ impl App {
                 let mut news: Vec<(String, crumpet_fetch::model::News)> = Vec::new();
                 for (member, label) in &members {
                     let label = match label.is_empty() {
-                        true => crate::cards::source_name(&member.to_string(), &app.state().settings.repositories),
+                        true => crate::cards::source_name(&member.to_string(), &app.state().settings),
                         false => label.clone(),
                     };
                     let mut said = catalog.news(member);

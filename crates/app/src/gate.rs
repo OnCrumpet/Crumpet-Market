@@ -28,12 +28,12 @@ pub(crate) enum Guarded {
     /// Not a guard: installing option `.0` sets up its maker's own software source,
     /// and the question is whether to go on.
     AddsSource(i32),
+    /// Not a guard: the store at an address was fetched and checked, and the question
+    /// is whether to add it (the offer is `App::store_offer`).
+    AddStore,
     /// Not a guard: the Flatpak file of option `.0` would take the place of the app of
     /// this id, which came from elsewhere, and the question is whether it may.
     Replaces(i32, String),
-    /// Not a guard: the Android app repository a link named was fetched and checked,
-    /// and the question is whether to add it (the offer is `App::repository_offer`).
-    AddRepository,
     /// Not a guard: FUSE was added and the question is whether to restart now.
     Restart,
     /// Not a guard: translating the review at this place needs a language pack that
@@ -119,8 +119,8 @@ pub(crate) enum AfterPlainHttp {
     Install(i32),
     /// Looking at this search plugin.
     Plugin(String),
-    /// Adding this list of apps.
-    OwnSource(String),
+    /// Looking at the store at this address.
+    Store(String),
 }
 
 /// After three wrong PINs, how long until the next is taken: in seconds under a minute,
@@ -336,6 +336,19 @@ impl App {
         store.set_gate_yes(l("Restart now"));
     }
 
+    /// One of the things to read under the question: a page, opened where it is
+    /// published, or "More info", which stays with the question and opens nothing.
+    pub fn gate_read(&self, ui: &AppWindow, at: i32) {
+        let store = ui.global::<Store>();
+        let Some(link) = slint::Model::row_data(&store.get_gate_links(), at.max(0) as usize) else { return };
+        if !link.url.is_empty() {
+            return self.open_address(ui, &link.url);
+        }
+        let more = std::mem::take(&mut *self.gate_more.lock().unwrap());
+        store.set_gate_text(more.into());
+        store.set_gate_links(slint::ModelRc::default());
+    }
+
     pub(crate) fn close_gate(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         store.set_gate(0);
@@ -347,10 +360,7 @@ impl App {
     pub fn gate_cancel(self: &Arc<Self>, ui: &AppWindow) {
         self.stepped_back(ui);
         *self.pending.lock().unwrap() = None;
-        // What was fetched to look at a repository the person then did not add.
-        if let Some(offer) = self.repository_offer.lock().unwrap().take() {
-            self.catalog().forget_repository(&offer);
-        }
+        self.forget_offer();
         self.forget_answers();
         *self.new_pin.lock().unwrap() = None;
         self.close_gate(ui);
@@ -547,7 +557,7 @@ impl App {
                 match then {
                     AfterPlainHttp::Install(index) => self.install(ui, index),
                     AfterPlainHttp::Plugin(from) => self.add_torrent_plugin(ui, &from),
-                    AfterPlainHttp::OwnSource(address) => self.add_own_source(ui, &address),
+                    AfterPlainHttp::Store(address) => self.look_at_store(ui, &address),
                 }
             }
             return;
@@ -578,10 +588,10 @@ impl App {
             }
             return;
         }
-        if matches!(*self.pending.lock().unwrap(), Some(Guarded::AddRepository)) {
+        if matches!(*self.pending.lock().unwrap(), Some(Guarded::AddStore)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
-            self.answer_repository(ui, yes);
+            self.answer_store(ui, yes);
             return;
         }
         let news = match &*self.pending.lock().unwrap() {
@@ -786,7 +796,7 @@ impl App {
             | Guarded::Changed(..)
             | Guarded::AddsSource(..)
             | Guarded::Replaces(..)
-            | Guarded::AddRepository
+            | Guarded::AddStore
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)

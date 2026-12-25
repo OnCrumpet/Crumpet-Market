@@ -179,7 +179,7 @@ fn a_pin_guards_the_settings_adult_content_and_installs() {
     s.store().invoke_set_source("GitHub".into(), true);
     enter("2580");
     assert!(!s.saved().settings.disabled_sources.contains(&"GitHub".to_string()));
-    s.store().invoke_add_own_source("https://lists.example/apps.json".into());
+    s.store().invoke_add_store("https://lists.example/apps.json".into());
     assert_eq!(s.store().get_gate(), 2);
     s.store().invoke_gate_cancel();
     s.store().invoke_add_torrent_plugin("https://plugins.example/made_up.py".into());

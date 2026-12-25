@@ -291,14 +291,14 @@ impl Options {
 }
 
 /// Is this something handed to Crumpet Market to open, and not an option: a magnet link, a
-/// torrent file or a Flathub app's `.flatpakref` by its place or its `file://`
+/// torrent file, a Flathub app's `.flatpakref` or a store's `.flatpakrepo` by its place or its `file://`
 /// address, or one of Flathub's install links (`appstream://`, `flatpak+https://`)?
 fn opens(argument: &str) -> bool {
     let small = argument.to_lowercase();
     small.starts_with("magnet:?") // (not shown)
         || small.starts_with("appstream:") // (not shown)
         || small.starts_with("flatpak+https://") // (not shown)
-        || (!small.starts_with('-') && (small.ends_with(".torrent") || small.ends_with(".flatpakref")))
+        || (!small.starts_with('-') && [".torrent", ".flatpakref", ".flatpakrepo"].iter().any(|end| small.ends_with(end)))
     // (not shown)
 }
 

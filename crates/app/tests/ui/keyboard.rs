@@ -249,7 +249,7 @@ fn a_field_is_brought_above_the_phones_keyboard() {
         s.ui.window().set_size(slint::LogicalSize::new(wide, tall));
         s.click("Settings");
         s.store().set_settings_section(1);
-        let label = "Address of a list of apps";
+        let label = "A store's address";
         let bottom = || {
             let field = s.labelled(label).into_iter().next().expect("the field is in view");
             field.absolute_position().y + field.size().height

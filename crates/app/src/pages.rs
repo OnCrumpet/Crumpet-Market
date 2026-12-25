@@ -110,6 +110,7 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'
             source,
             Some(
                 SourceKind::Flathub
+                    | SourceKind::FlatpakStore
                     | SourceKind::Steam
                     | SourceKind::Snap
                     | SourceKind::OpenStore
@@ -853,8 +854,8 @@ impl App {
             .map(|(id, name)| AppCard {
                 id: id.as_str().into(),
                 name: name.as_str().into(),
-                source: l(AppId::parse(id).map(|id| id.source.label()).unwrap_or("")),
-                author: l(AppId::parse(id).map(|id| id.source.label()).unwrap_or("")),
+                source: l(crate::cards::source_name(id, &state.settings)),
+                author: l(crate::cards::source_name(id, &state.settings)),
                 installed: true,
                 tint: tint_for(id),
                 initials: initials(name).into(),

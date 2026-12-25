@@ -82,6 +82,7 @@ mod text;
 
 // What the person can do.
 mod accounts;
+mod added;
 mod agreements;
 mod amazon;
 mod cloud_saves;
@@ -635,8 +636,18 @@ pub struct App {
     change_accepted: Mutex<Option<String>>,
     /// The person said yes to the software source this app's package sets up, for
     /// the install that is about to happen.
-    /// The Android app repository being asked about, until the person answers.
-    repository_offer: Mutex<Option<crumpet_fetch::fdroid::Offer>>,
+    /// The store being asked about, until the person answers.
+    store_offer: Mutex<Option<crumpet_fetch::stores::Offer>>,
+    /// What the question says once "More info" under it is pressed.
+    gate_more: Mutex<String>,
+    /// The added stores that have accounts, and the person's there (see `added`).
+    store_accounts: Mutex<Vec<added::Account>>,
+    /// Counts up whenever a sign-in to an added store starts or is stopped, so that an
+    /// earlier one is known for over.
+    store_signin_turn: AtomicU64,
+    /// Counts up whenever those accounts are asked for, so that an earlier answer that
+    /// comes late is known for out of date.
+    store_accounts_turn: AtomicU64,
     /// Every Android app repository is listed in Settings, not only those in use:
     /// the person asked for the rest, this time Crumpet Market is open. And those
     /// switched since it opened, which stay listed, so that one switched off does not

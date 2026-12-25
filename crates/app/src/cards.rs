@@ -51,7 +51,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::MicrosoftStore => 17,
         SourceKind::Gog => 18,
         SourceKind::GooglePlay => 19,
-        SourceKind::Own => 20,
+        // (Stores the person added, whatever their format, share a colour.)
+        SourceKind::Own | SourceKind::FlatpakStore => 20,
         SourceKind::Recipe => 21,
         SourceKind::Torrent => 22,
         // Repositories in F-Droid's format (IzzyOnDroid, makers' own): each is a source
@@ -72,16 +73,31 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
 
 /// What the source an app id names is called on its card: an Android app
 /// repository by its own name ("IzzyOnDroid", or the name one the person added gave
-/// itself), never by the kind's; the rest by their kind's name. The repositories are
-/// the person's, passed in, since a caller may already hold the state.
-pub(crate) fn source_name(id: &str, repositories: &crate::state::Repositories) -> String {
+/// itself), never by the kind's, and so any store the person added; the rest by their
+/// kind's name. The settings are passed in, since a caller may already hold the state.
+pub(crate) fn source_name(id: &str, settings: &crate::state::Settings) -> String {
     let Some(id) = AppId::parse(id) else { return String::new() };
     if id.source == SourceKind::Repo {
         let repository = id.key.split_once('/').map_or("", |(repository, _)| repository);
-        let listed = crumpet_fetch::fdroid::listed(&repositories.for_fetch());
+        let listed = crumpet_fetch::fdroid::listed(&settings.repositories.for_fetch());
         if let Some(listed) = listed.into_iter().find(|listed| listed.id == repository) {
             return listed.name;
         }
+    }
+    let store = id.key.split_once('/').map_or("", |(store, _)| store);
+    let added = match id.source {
+        SourceKind::Own => settings
+            .own_sources
+            .iter()
+            .find(|own| crumpet_fetch::source::own::slug(&own.name) == store)
+            .map(|own| &own.name),
+        SourceKind::FlatpakStore => {
+            settings.flatpak_stores.iter().find(|kept| kept.remote == store).map(|kept| &kept.name)
+        }
+        _ => None,
+    };
+    if let Some(name) = added {
+        return name.clone();
     }
     id.source.label().to_string()
 }
@@ -641,7 +657,7 @@ impl App {
             Some(UpdateStatus::Available { version, .. }) => (crate::outside::change(&app.version, &version), true),
             _ => (app.version.clone(), false),
         };
-        let source = source_name(&app.id, &self.state.lock().unwrap().settings.repositories);
+        let source = source_name(&app.id, &self.state.lock().unwrap().settings);
         AppCard {
             proton: SharedString::new(),
             // How it is played, where that is known of it (its store's list, or the
@@ -723,7 +739,7 @@ impl App {
             author: favourite.author.as_str().into(),
             summary: i18n::exact(&favourite.summary).into(),
             whole: SharedString::new(),
-            source: l(source_name(&favourite.id, &state.settings.repositories)),
+            source: l(source_name(&favourite.id, &state.settings)),
             download_only: false,
             badge: SharedString::new(),
             version: installed.map(|a| a.version.clone()).unwrap_or_default().into(),

@@ -15,7 +15,30 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// The Flatpak app an id names, from Flathub (`flathub:org.example.App`) or from a
+/// store the person added (`flatpak:store/org.example.App`).
+pub(crate) fn flatpak_of(id: &str) -> Option<&str> {
+    let added = || id.strip_prefix("flatpak:")?.split_once('/').map(|(_, app)| app); // (not shown)
+    id.strip_prefix("flathub:").or_else(added)
+}
+
+/// The Flatpak stores the person added, as Crumpet Fetch takes them.
+fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> {
+    state.settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect()
+}
+
 impl App {
+    /// Is the copy of a Flatpak app that Flatpak starts the one `id` means, and not one
+    /// of the same name from another store? Also where Flatpak doesn't say whose it is.
+    fn is_the_copy(&self, state: &State, id: &str, app_id: &str) -> bool {
+        use crumpet_fetch::source::flatpaks;
+        let roots = &self.dirs.flatpak_roots;
+        match id.strip_prefix("flatpak:").and_then(|key| key.split_once('/')) {
+            Some((store, _)) => flatpaks::origin(roots, app_id).is_none_or(|from| from == store),
+            None => flatpaks::id_of_installed(roots, &flatpak_stores(state), app_id).is_none(),
+        }
+    }
+
     /// Find what is installed on the device that the store did not install: Flatpaks,
     /// Steam games and the system's packages. Read from disk, in the background.
     pub fn scan_installed(self: &Arc<Self>, ui: &AppWindow) {
@@ -25,13 +48,27 @@ impl App {
                 let os = app.platform.read().unwrap().os;
                 // (A Flatpak the store installed from a bundle is in its library
                 // under the project it came from, and is not listed again here.)
-                let bundles: Vec<String> =
-                    app.state().shared.library.iter().map(|entry| entry.flatpak.clone()).collect();
+                // Nor one from a store since taken away, which the library still names.
+                let state = app.state();
+                let bundles: Vec<String> = state
+                    .shared
+                    .library
+                    .iter()
+                    .map(|entry| match entry.id.strip_prefix("flatpak:") {
+                        Some(_) => flatpak_of(&entry.id).unwrap_or_default().to_string(),
+                        None => entry.flatpak.clone(),
+                    })
+                    .collect();
+                let stores = flatpak_stores(&state);
+                let id_of = |id: &str| {
+                    crumpet_fetch::source::flatpaks::id_of_installed(&app.dirs.flatpak_roots, &stores, id)
+                        .map_or_else(|| format!("flathub:{id}"), |id| id.to_string())
+                };
                 let mut apps: Vec<(String, String)> =
                     crumpet_fetch::source::flathub::installed_apps(&app.dirs.flatpak_roots)
                         .into_iter()
                         .filter(|(id, _)| !bundles.iter().any(|bundle| bundle == id))
-                        .map(|(id, name)| (format!("flathub:{id}"), name))
+                        .map(|(id, name)| (id_of(&id), name))
                         .collect();
                 let libraries =
                     app.steam_libraries.clone().unwrap_or_else(|| crumpet_fetch::source::steam::default_libraries(os));
@@ -208,6 +245,10 @@ impl App {
     /// app marked "Installed" can also open it.
     pub(crate) fn same_app_here(&self, id: &str, name: &str) -> Option<String> {
         let app = AppId::parse(id)?;
+        // An app of a store the person added is itself alone: that store chose its name.
+        if app.source == SourceKind::FlatpakStore {
+            return None;
+        }
         let tail_of = |key: &str| plain(key.rsplit(['/', '.']).next().unwrap_or(key));
         let tail = tail_of(&app.key);
         if tail.chars().count() < 3 || tail != plain(name) {
@@ -217,7 +258,7 @@ impl App {
         known
             .apps
             .iter()
-            .filter(|(other, _)| !other.eq_ignore_ascii_case(id))
+            .filter(|(other, _)| !other.eq_ignore_ascii_case(id) && !other.starts_with("flatpak:")) // (not shown)
             .find(|(other, other_name)| {
                 plain(other_name) == tail || AppId::parse(other).is_some_and(|other| tail_of(&other.key) == tail)
             })
@@ -265,9 +306,14 @@ impl App {
             return install::find_tv_browser(&self.dirs).map(|browser| browser.program);
         }
         // A Flatpak is run by Flatpak, whoever installed it.
-        if let Some(app_id) = id.strip_prefix("flathub:") {
+        if let Some(app_id) = flatpak_of(id) {
             // (Being removed: still on disk for a moment, and not to be started.)
             if self.leaving.lock().unwrap().contains(&app_id.to_lowercase()) {
+                return None;
+            }
+            // Flatpak starts the copy there is, and which store that is from is said on
+            // the page: another store's has no Open here.
+            if !self.is_the_copy(&state, id, app_id) {
                 return None;
             }
             // (An add-on from Flathub has nothing to start: no Open for it.)
@@ -319,10 +365,10 @@ impl App {
         !package.is_empty() && self.package_entry(&package).is_some_and(|entry| entry == path)
     }
 
-    /// The Flatpak app behind this entry, when Flatpak is what runs it: one from Flathub,
-    /// or one the store installed from a downloaded bundle.
+    /// The Flatpak app behind this entry, when Flatpak is what runs it: one from Flathub
+    /// or another Flatpak store, or one the store installed from a downloaded bundle.
     pub(crate) fn flatpak_app(&self, id: &str) -> Option<String> {
-        if let Some(app_id) = id.strip_prefix("flathub:") {
+        if let Some(app_id) = flatpak_of(id) {
             return Some(app_id.to_string());
         }
         let state = self.state.lock().unwrap();
@@ -615,8 +661,23 @@ impl App {
         match app.source {
             SourceKind::Flathub => {
                 !self.leaving.lock().unwrap().contains(&app.key.to_lowercase())
-                    && crumpet_fetch::source::flathub::is_installed(&self.dirs.flatpak_roots, &app.key)
+                    && crumpet_fetch::source::flathub::is_here(
+                        &self.dirs.flatpak_roots,
+                        &flatpak_stores(state),
+                        &app.key,
+                    )
             }
+            // The same app may be here from another store: only that one's page offers it.
+            // (It is the person's own copy: the last of the folders.)
+            SourceKind::FlatpakStore => app.key.split_once('/').is_some_and(|(remote, key)| {
+                !self.leaving.lock().unwrap().contains(&key.to_lowercase())
+                    && crumpet_fetch::source::flatpaks::origin(
+                        self.dirs.flatpak_roots.last().map_or(&[], std::slice::from_ref),
+                        key,
+                    )
+                    .as_deref()
+                        == Some(remote)
+            }),
             SourceKind::Steam => {
                 self.elsewhere.read().unwrap().apps.iter().any(|(known, _)| known.eq_ignore_ascii_case(&id))
             }
@@ -650,13 +711,22 @@ impl App {
         self.refresh(ui);
         let (id, key, name) = (id.to_string(), key.to_string(), name.to_string());
         let asked = key.clone();
+        let store_of = id.strip_prefix("flatpak:").and_then(|key| key.split_once('/')); // (not shown)
+        let of_store = store_of.map(|(store, _)| store.to_string());
         self.job(
             move |app| {
                 // (The person's own folder is the last of them.)
                 let roots = &app.dirs.flatpak_roots;
-                let roots = if from_file { &roots[roots.len().saturating_sub(1)..] } else { &roots[..] };
+                let roots =
+                    if from_file || of_store.is_some() { &roots[roots.len().saturating_sub(1)..] } else { &roots[..] };
                 let there = || crumpet_fetch::source::flathub::is_installed(roots, &asked);
-                match install::uninstall_flatpak(&app.dirs, &asked, from_file) {
+                let stores = flatpak_stores(&app.state());
+                // From a store the person added: that copy, and no other.
+                let taken = match of_store {
+                    Some(store) => install::uninstall_from_store(&app.dirs, &store, &asked).map(|_was_there| ()),
+                    None => install::uninstall_flatpak(&app.dirs, &asked, from_file, &stores),
+                };
+                match taken {
                     // (Taken off some other way meanwhile: it is as gone as was asked.)
                     Err(e) if there() => return Err(e),
                     _ => {}
@@ -698,7 +768,10 @@ impl App {
         let shown = store.get_app();
         let name = if shown.id == id && !shown.name.is_empty() { shown.name.to_string() } else { app_id.key.clone() };
         match app_id.source {
-            SourceKind::Flathub => self.uninstall_flatpak(ui, id, &app_id.key, &name, false),
+            SourceKind::Flathub | SourceKind::FlatpakStore => {
+                let Some(key) = flatpak_of(id) else { return };
+                self.uninstall_flatpak(ui, id, key, &name, false)
+            }
             SourceKind::Steam => {
                 // Steam removes its own games, and asks first: handed the address the
                 // way an install is (straight to Steam, waiting for it to start), and
@@ -1935,9 +2008,9 @@ impl App {
                             .iter()
                             .find(|(number, _)| parsed.as_ref().is_some_and(|id| id.key == *number))
                             .map(|(_, bytes)| *bytes),
-                        Some(SourceKind::Flathub) => {
+                        Some(SourceKind::Flathub | SourceKind::FlatpakStore) => {
                             let key = if flatpak.is_empty() {
-                                parsed.as_ref().map(|id| id.key.clone()).unwrap_or_default()
+                                flatpak_of(&id).unwrap_or_default().to_string()
                             } else {
                                 flatpak.clone()
                             };
@@ -2250,7 +2323,7 @@ impl App {
         // A Flatpak is removed by Flatpak, and stays in the library until it has been.
         let flatpak = self.state().installed(id).and_then(|entry| {
             let bundled = Some(entry.flatpak.as_str()).filter(|f| install::flatpak_app_id_ok(f));
-            let known = id.strip_prefix("flathub:");
+            let known = flatpak_of(id);
             known.or(bundled).map(|key| (key.to_string(), entry.name.clone(), known.is_none()))
         });
         if let Some((key, name, from_file)) = flatpak {

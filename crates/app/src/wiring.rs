@@ -447,9 +447,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
+        store_offer: Mutex::new(None),
+        gate_more: Mutex::default(),
+        store_accounts: Mutex::default(),
+        store_signin_turn: Default::default(),
+        store_accounts_turn: Default::default(),
         replace_accepted: Mutex::new(None),
         left_for_a_yes: Mutex::default(),
-        repository_offer: Mutex::new(None),
         repositories_unfolded: Mutex::default(),
         proton: Mutex::default(),
         recipe_pieces: Mutex::new(None),
@@ -501,6 +505,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     *app.epic.write().unwrap() = app.state().shared.epic;
     *app.amazon.write().unwrap() = app.state().shared.amazon;
     app.share_gog_library();
+    app.ask_store_accounts();
     app.share_epic_library();
     app.share_amazon_library();
     app.name_gog_games();
@@ -1022,12 +1027,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // Switching them on is heard at once; switching them off, of course, is not.
         app.play(sound::Sound::Toggle);
     });
+    on!(on_add_store, |app, ui, address| { app.request_setting(ui, Change::AddStore(address.into())) });
+    on!(on_remove_store, |app, ui, id| { app.remove_store(ui, &id) });
+    on!(on_store_signin, |app, ui, id| { app.store_signin(ui, &id) });
+    on!(on_store_signin_stop, |app, ui| { app.stop_store_signin(ui) });
+    on!(on_store_signout, |app, ui, id| { app.store_signout(ui, &id) });
     on!(on_set_music, |app, ui, level| { app.set_music(ui, level) });
     on!(on_typed, |app, _ui| { app.music_typed() });
     on!(on_busy, |app, _ui, busy| { app.music_busy(busy) });
-    on!(on_add_own_source, |app, ui, url| { app.request_setting(ui, Change::AddOwnSource(url.into())) });
-    on!(on_remove_own_source, |app, ui, url| { app.remove_own_source(ui, &url) });
-    on!(on_add_repository, |app, ui, link| { app.request_setting(ui, Change::AddRepository(link.into())) });
     on!(on_switch_repository, |app, ui, id, on| { app.request_setting(ui, Change::Repository(id.into(), on)) });
     on!(on_remove_repository, |app, ui, id| { app.remove_repository(ui, &id) });
     on!(on_restart_for_app, |app, ui| { app.ask_restart(ui, &ui.global::<Store>().get_app().name) });
@@ -1204,6 +1211,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.gate_answer(ui, yes);
         app.gate_done(ui);
     });
+    on!(on_gate_read, |app, ui, at| { app.gate_read(ui, at) });
     on!(on_gate_pin, |app, ui, entry| { app.gate_pin(ui, &entry) });
     on!(on_gate_cancel, |app, ui| {
         app.gate_cancel(ui);
@@ -1291,6 +1299,11 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
         if matches!(event, Raw::KeyboardInput { .. } | Raw::MouseInput { .. } | Raw::Focused(true)) {
             if let Some(ui) = weak.upgrade() {
                 wayland_activation(&ui, |activation| activation.listen());
+            }
+        }
+        if matches!(event, Raw::Focused(true)) {
+            if let (Some(app), Some(ui)) = (app.upgrade(), weak.upgrade()) {
+                app.back_from_buying(&ui);
             }
         }
         #[cfg(target_os = "linux")]
