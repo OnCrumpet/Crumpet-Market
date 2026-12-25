@@ -1,1 +1,0 @@
-- On a TV, the words beside an app's main button (why it waits, what a stop would do) are no longer cut short.

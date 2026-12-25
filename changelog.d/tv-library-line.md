@@ -1,1 +1,0 @@
-- On a TV, Right and Left go through all the buttons above the Library, the system's too.
