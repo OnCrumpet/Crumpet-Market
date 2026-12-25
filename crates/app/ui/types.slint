@@ -1628,6 +1628,10 @@ export global Store {
     callback set-country(string);
     // The one after the current one (or, with `false`, before it), for a remote.
     callback step-country(bool);
+    // A later start of the store asked for one of its pages: which, and how many times that
+    // has happened, so that the same page asked for twice is seen both times.
+    in property <int> sent-to;
+    in-out property <int> times-sent;
     // The TV's on-screen keyboard: its keys as they now show, and which is highlighted.
     in property <[OskKey]> osk-keys;
     in property <int> osk-at;
