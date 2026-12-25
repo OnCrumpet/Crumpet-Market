@@ -1,1 +1,0 @@
-- On a TV, what Wikipedia says about an app can be opened and read to its end.

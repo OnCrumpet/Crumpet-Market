@@ -1561,7 +1561,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.10.8"
+version = "0.11.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1580,7 +1581,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.10.8"
+version = "0.11.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1595,7 +1597,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.10.8"
+version = "0.11.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1617,7 +1620,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-signin"
-version = "0.10.8"
+version = "0.11.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -1628,8 +1632,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-kit"
-version = "0.3.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=4f25d42dc8575a6e25265e294424472b6bfaefb2#4f25d42dc8575a6e25265e294424472b6bfaefb2"
+version = "0.4.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.4.0#0c360926be3191dbb092f53753656a82fff4598a"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -1641,7 +1645,7 @@ dependencies = [
 
 [[package]]
 name = "crumpet-market"
-version = "0.10.4"
+version = "0.11.0"
 dependencies = [
  "crumpet-fetch",
  "crumpet-fetch-accounts",
@@ -1675,7 +1679,7 @@ dependencies = [
 
 [[package]]
 name = "crumpet-market-signin"
-version = "0.10.4"
+version = "0.11.0"
 dependencies = [
  "crumpet-fetch-signin",
 ]
@@ -4608,7 +4612,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4d8666c399fe0e897fb1fa689954510dd9589e23#4d8666c399fe0e897fb1fa689954510dd9589e23"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=3e6dd1fcbc2c58d17172c8ccd09953dce479bd84#3e6dd1fcbc2c58d17172c8ccd09953dce479bd84"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -9386,7 +9390,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
