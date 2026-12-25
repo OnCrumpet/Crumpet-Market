@@ -230,6 +230,15 @@ fn start_on(
         })),
         // The store's sign-in window: the person signs in and Steam answers.
         signin: Some(Arc::new(|site: &str, session: &std::path::Path| {
+            // Signed out before, and not cleared yet: that goes first, as with the real
+            // window. (On a Mac clearing takes the real sign-in program, which the
+            // tests have none of, so there it is always left to this.)
+            let mut left = session.as_os_str().to_os_string();
+            left.push("-to-forget");
+            if std::path::Path::new(&left).exists() {
+                let _ = std::fs::remove_dir_all(session);
+                std::fs::remove_file(&left)?;
+            }
             std::fs::create_dir_all(session)?;
             // Posting a review: the window takes the review out of its folder, and
             // the store's page answers. The stand-in keeps what it was given, and
