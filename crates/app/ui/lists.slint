@@ -1493,15 +1493,15 @@ export component ProtonBadge inherits Rectangle {
 // colour is never all of it.
 component TestedBadge inherits Rectangle {
     in property <AppCard> app;
-    // With its short words, and never cut: "Did not …" says nothing. What stands beside
-    // it gives way.
+    // With its short words. (Never cut either way: "Did not …" says nothing, and German
+    // has its "not" at the end. What stands beside it gives way.)
     in property <bool> narrow;
     in property <length> font-size: Theme.text-tiny;
     property <color> ink: app.tested-bad ? Theme.warn : Theme.ok;
     height: words.preferred-height + 4px;
     preferred-width: words.preferred-width + 10px;
     max-width: words.preferred-width + 10px;
-    min-width: root.narrow ? words.preferred-width + 10px : 0px;
+    min-width: words.preferred-width + 10px;
     border-radius: Theme.corner-small;
     border-width: 1px;
     border-color: root.ink.with-alpha(0.5);
@@ -1616,7 +1616,7 @@ export component CardFace inherits VerticalLayout {
     HorizontalLayout {
         spacing: 8px;
         Popularity { app: root.app; font-size: root.small; horizontal-stretch: 1; min-width: 0px; }
-        if (root.narrow ? app.tested-short : app.tested) != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: root.narrow; font-size: root.small * 0.9; } }
+        if (root.narrow ? app.tested-short : app.tested) != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; font-size: root.small * 0.9; } }
         if app.proton != "" : VerticalLayout { alignment: center; ProtonBadge { text: app.proton; font-size: root.small * 0.9; } }
         // (Where another of its sources costs less: "$17.99 on GOG".)
         if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: root.small; font-weight: 600; vertical-alignment: center; }
@@ -1743,8 +1743,9 @@ export component AppRow inherits Rectangle {
             HorizontalLayout {
                 spacing: 6px;
                 Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
-                if app.tested != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
-                CornerPill { app: root.app; font-size: Theme.text-tiny; }
+                // (Not beside the pill: together they left a phone no room for the name.)
+                if app.tested != "" && pill.says == 0 : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
+                pill := CornerPill { app: root.app; font-size: Theme.text-tiny; }
             }
             // In a search, why this app was found, on a line of its own.
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }

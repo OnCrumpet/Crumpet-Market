@@ -1180,8 +1180,9 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.refresh_steam_quietly(&ui);
             app.check_prices();
             app.check_gog_wishlist();
-            // (Once a day, also while it cannot be had.)
-            if tests_asked.get().elapsed() >= std::time::Duration::from_secs(24 * 60 * 60) {
+            // (Once a day, also while it cannot be had; and an hour, or the copy kept
+            // would be just too new to fetch another.)
+            if tests_asked.get().elapsed() >= std::time::Duration::from_secs(25 * 60 * 60) {
                 tests_asked.set(std::time::Instant::now());
                 app.load_own_tests();
             }
