@@ -317,7 +317,6 @@ fn a_failed_install_says_a_short_line_and_keeps_the_reason_for_whoever_asks() {
         s.store().invoke_install(0);
         assert_eq!(s.store().get_install_state(), 2, "{shell:?}");
         assert_eq!(s.store().get_install_problem().summary, "", "{shell:?}");
-        // Also from that list: it stood there in red after the second try had gone well.
         assert!(!s.store().get_glance_all().iter().any(|check| check.title == "The install stopped"), "{shell:?}");
     }
 }
