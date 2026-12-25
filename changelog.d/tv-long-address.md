@@ -1,1 +1,0 @@
-- On a TV, the end of a long address stays in view while it is typed into a setting.

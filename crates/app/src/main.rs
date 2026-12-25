@@ -14,6 +14,11 @@ fn main() -> std::process::ExitCode {
         println!("crumpet-market {}", env!("CARGO_PKG_VERSION"));
         return std::process::ExitCode::SUCCESS;
     }
+    // One picture is drawn by a copy of this program of its own, which can be stopped.
+    #[cfg(target_os = "linux")]
+    if std::env::args().nth(1).is_some_and(|a| a == crumpet_market::DRAW_SVG) {
+        return crumpet_market::draw_svg_for_another();
+    }
     // glibc raises, by itself, the size from which memory is given back to the system as
     // soon as it is freed, up to 32 MB: after the package lists and pictures of the first
     // page, a hundred megabytes nothing uses stayed with the store. Kept where it begins.

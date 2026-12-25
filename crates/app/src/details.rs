@@ -1217,10 +1217,16 @@ impl App {
         // A file fetched from a website says from which (Discord's, from
         // dl.discordapp.net): what the person is trusting.
         let from_site = matches!(details.summary.id.source, SourceKind::Recipe | SourceKind::Own);
+        let part_of_system = self.is_part_of_system(&details.summary.id.to_string());
         let rows: Vec<crate::OptionRow> = options
             .iter()
             .map(|option| {
                 let mut row = option_row(option);
+                // Pressing it says why (see `updated_elsewhere`): not "Reinstall", which
+                // would put a second copy beside the system's.
+                if part_of_system {
+                    row.verb = l("Part of this system");
+                }
                 if from_site {
                     let host = crumpet_fetch::recipe::host_of(&option.asset.url).unwrap_or_default();
                     row.host = host.trim_start_matches("www.").into();
@@ -2002,7 +2008,10 @@ fn technical(
             row("File", option.asset.name.clone(), false);
         }
         let digest = option.asset.digest.clone().unwrap_or_default();
-        row("Checksum (SHA-256)", digest.strip_prefix("sha256:").unwrap_or(&digest).to_string(), true);
+        match digest.strip_prefix("sha512:") {
+            Some(sum) => row("Checksum (SHA-512)", sum.to_string(), true),
+            None => row("Checksum (SHA-256)", digest.strip_prefix("sha256:").unwrap_or(&digest).to_string(), true),
+        }
     }
     // (A website's, or an app's from its makers' site, is the address it comes from.)
     let origin = match summary.id.source {

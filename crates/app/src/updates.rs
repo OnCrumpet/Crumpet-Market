@@ -561,9 +561,21 @@ impl App {
         );
     }
 
-    /// Whether `id` is Crumpet Market itself and something else keeps this copy up to
-    /// date: then that is said, and nothing is fetched to stand beside it.
+    /// Is the copy of `id` that is here the one in the system's own image (Crumpet Browser
+    /// on Crumpet OS), and not one the person put beside it before?
+    pub(crate) fn is_part_of_system(&self, id: &str) -> bool {
+        AppId::parse(id).is_some_and(|app| self.catalog().is_built_in(&app)) && self.state().installed(id).is_none()
+    }
+
+    /// Whether something else keeps the copy of `id` that is here up to date: Crumpet
+    /// Market itself where a package brought it, or an app that is part of the system.
+    /// Then that is said, and nothing is fetched to stand beside it.
     pub(crate) fn updated_elsewhere(&self, ui: &AppWindow, id: &str) -> bool {
+        if self.is_part_of_system(id) {
+            let name = AppId::parse(id).and_then(|app| self.catalog().built_in_name(&app)).unwrap_or_default();
+            self.toast(ui, &format!("{name} is part of this system and is updated with it."), false);
+            return true;
+        }
         if self.kept_by.is_none() || !is_own(self.store_app.as_ref(), id) {
             return false;
         }

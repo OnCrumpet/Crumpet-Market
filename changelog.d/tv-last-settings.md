@@ -1,1 +1,0 @@
-- On a TV, the last rows of Settings come into view when the remote reaches them.

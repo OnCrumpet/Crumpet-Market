@@ -111,6 +111,7 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'
                 SourceKind::Flathub
                     | SourceKind::Steam
                     | SourceKind::Snap
+                    | SourceKind::OpenStore
                     | SourceKind::Winget
                     | SourceKind::Pacman
                     | SourceKind::Apt
@@ -493,7 +494,7 @@ impl App {
         }
         // How many of them are not on this device yet: "Install them all" is for those.
         store.set_favourites_to_install(
-            state.favourites.iter().filter(|f| state.installed(&f.id).is_none()).count() as i32
+            state.favourites.iter().filter(|f| self.is_missing(&state, &f.id)).count() as i32
         );
         store.set_is_favourite(state.is_favourite(store.get_app().id.as_str()));
         store.set_can_open(self.to_start(store.get_app().id.as_str(), store.get_app().name.as_str()).is_some());
@@ -935,7 +936,7 @@ impl App {
         if !state.favourites.is_empty() {
             // First in the row, where some are not here yet: a tile to install them all.
             let mut cards: Vec<AppCard> = Vec::new();
-            if state.favourites.iter().any(|f| state.installed(&f.id).is_none()) {
+            if state.favourites.iter().any(|f| self.is_missing(&state, &f.id)) {
                 let id = crate::cards::INSTALL_ALL_CARD;
                 cards.push(AppCard {
                     name: l("Install them all"),
