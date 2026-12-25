@@ -64,6 +64,8 @@ jobs:
           # A release is built on versions of Crumpet Fetch and Crumpet Kit that will not change under it.
           if grep -E '^crumpet-(fetch[a-z-]*|kit) *=.*(branch|path) *=' Cargo.toml; then echo "::error::Cargo.toml names a branch or a folder of Crumpet Fetch or Crumpet Kit. Name a tag."; exit 1; fi
           grep -qx "version = \"${VERSION#v}\"" Cargo.toml || { echo "::error::Cargo.toml does not say ${VERSION#v}. Change it and commit first."; exit 1; }
+      # Built on commits that are merged there, and none older than the last release's.
+      - run: python3 scripts/pins.py --release
 
   build:
     needs: version
