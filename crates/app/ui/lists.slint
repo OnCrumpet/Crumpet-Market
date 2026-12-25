@@ -1493,13 +1493,15 @@ export component ProtonBadge inherits Rectangle {
 // colour is never all of it.
 component TestedBadge inherits Rectangle {
     in property <AppCard> app;
+    // With its short words, and never cut: "Did not …" says nothing. What stands beside
+    // it gives way.
     in property <bool> narrow;
     in property <length> font-size: Theme.text-tiny;
     property <color> ink: app.tested-bad ? Theme.warn : Theme.ok;
     height: words.preferred-height + 4px;
     preferred-width: words.preferred-width + 10px;
     max-width: words.preferred-width + 10px;
-    min-width: 0px;
+    min-width: root.narrow ? words.preferred-width + 10px : 0px;
     border-radius: Theme.corner-small;
     border-width: 1px;
     border-color: root.ink.with-alpha(0.5);
@@ -1508,7 +1510,7 @@ component TestedBadge inherits Rectangle {
     words := Text {
         x: 5px;
         width: parent.width - 10px;
-        text: (app.tested-bad ? "! " : "✓ ") + (root.narrow ? app.tested-short : app.tested);
+        text: (app.tested-bad ? "! " : "✓ ") + (root.narrow && app.tested-short != "" ? app.tested-short : app.tested);
         color: root.ink;
         font-size: root.font-size;
         font-weight: 600;
@@ -1741,6 +1743,7 @@ export component AppRow inherits Rectangle {
             HorizontalLayout {
                 spacing: 6px;
                 Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
+                if app.tested != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
                 CornerPill { app: root.app; font-size: Theme.text-tiny; }
             }
             // In a search, why this app was found, on a line of its own.
@@ -1755,7 +1758,6 @@ export component AppRow inherits Rectangle {
                     // Room for the figures beside it; a long name is cut short first.
                     max-width: 150px;
                 }
-                if app.tested != "" : TestedBadge { app: root.app; }
                 if app.proton != "" : ProtonBadge { text: app.proton; }
                 Popularity { app: root.app; brief: app.cheaper != ""; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
                 // (Where another of its sources costs less: "$17.99 on GOG".)
