@@ -24,7 +24,7 @@ OPTIONS:
     --demo                     Built-in fictional catalog, no network
     --open <id or link>        Start on an app's page (github:owner/repo, aur:package, URL)
     --search <words>           Start with a search
-    --page <name>              Start on discover, search, library, settings or system
+    --page <name>              Start on discover, search, library, settings, system or tips
     --theme <system|light|dark>  Override the saved appearance for this run
     --lang <code>              Override the language for this run (en, es, fr, de, ...)
     --size <WxH>               Initial window size
@@ -197,7 +197,7 @@ pub type Runner = Arc<dyn Fn(&std::path::Path, &[String]) -> crumpet_fetch::Resu
 pub type CatalogFactory = Arc<dyn Fn(&Platform, &Settings, &str, &Dirs) -> Arc<Catalog> + Send + Sync>;
 
 /// The store's own pages, as `--page` calls them and in the order `Store.page` counts them.
-const PAGES: [&str; 5] = ["discover", "search", "library", "settings", "system"];
+const PAGES: [&str; 6] = ["discover", "search", "library", "settings", "system", "tips"];
 
 /// The number of the page with this name.
 pub(crate) fn page_named(name: &str) -> Option<i32> {

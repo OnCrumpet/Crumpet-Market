@@ -362,11 +362,12 @@ fn a_tv_remote_reaches_the_system_page_and_updates_from_it() {
     let s = start("linux-tv", Shell::Tv);
     s.app.check_system(&s.ui, false);
     assert_eq!(s.store().get_system_state(), 3);
-    // Up to search, Up to the tabs, Right along them (past Library, Categories and Settings) to the device's, OK.
+    // Up to search, Up to the tabs, Right along them (past Library, Categories, Tips and Settings) to the device's, OK.
     // Up past today's picks first.
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
+    s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
@@ -397,6 +398,7 @@ fn the_tv_layout_has_a_way_back_that_a_remote_can_reach() {
     press(Key::UpArrow);
     press(Key::UpArrow);
     press(Key::UpArrow);
+    press(Key::RightArrow);
     press(Key::RightArrow);
     press(Key::RightArrow);
     press(Key::RightArrow);
@@ -432,6 +434,7 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
+    s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
@@ -812,7 +815,7 @@ fn on_a_tv_only_ok_changes_a_setting_and_leaving_the_tv_layout_is_asked_about() 
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -851,6 +854,7 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
+    s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
@@ -1298,7 +1302,7 @@ fn on_a_tv_back_goes_up_one_level_and_left_does_not_leave_a_page() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -1334,7 +1338,7 @@ fn on_a_tv_signing_out_takes_a_second_ok() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -1493,7 +1497,7 @@ fn a_secret_is_never_typed_on_a_phone() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);

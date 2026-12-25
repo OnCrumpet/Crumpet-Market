@@ -78,6 +78,7 @@ mod recipes;
 mod reopening;
 mod search;
 mod text;
+mod tips;
 
 // What the person can do.
 mod accounts;
@@ -242,6 +243,11 @@ pub struct App {
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a
     /// preview of another device).
     system_motion: bool,
+    /// A game controller is attached, as last looked; and a test's word for it.
+    controller: std::sync::atomic::AtomicBool,
+    controller_given: Option<bool>,
+    /// The suggestion last pressed, and when.
+    tip_pressed: Mutex<Option<(String, std::time::Instant)>>,
     /// What the device was found to be, before any choice of layout was applied.
     detected: FormFactor,
     /// A theme given on the command line, which outranks the saved one.
