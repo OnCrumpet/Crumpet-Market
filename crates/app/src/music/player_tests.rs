@@ -112,7 +112,7 @@ fn waits_for<T>(what: &str, mut seen: impl FnMut() -> Option<T>) -> T {
 
 /// Whether the chime of a finished install is somewhere in it.
 fn chimed(heard: &[f32]) -> bool {
-    heard.chunks_exact(960).any(|heard| loudness_of(heard, FINISHED) > -20.0)
+    heard.as_chunks::<960>().0.iter().any(|heard| loudness_of(heard, FINISHED) > -20.0)
 }
 
 /// As loud as this, or half a decibel off it.
