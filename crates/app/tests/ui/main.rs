@@ -177,6 +177,11 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            // A Linux computer with snapd.
+            let (preset, snap) = match preset.strip_suffix("+snapd") {
+                Some(preset) => (preset, true),
+                None => (preset, false),
+            };
             let mut platform = match preset.strip_suffix("+windows") {
                 // A Linux computer on which Windows programs are offered (see `winrun`).
                 Some(preset) => {
@@ -186,6 +191,9 @@ fn start_on(
                 }
                 None => Platform::preset(preset).unwrap(),
             };
+            if snap {
+                platform.linux.as_mut().unwrap().snap = true;
+            }
             if multilib_off {
                 platform.linux.as_mut().unwrap().multilib_off = true;
             }

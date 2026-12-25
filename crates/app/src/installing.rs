@@ -357,6 +357,10 @@ impl App {
         if self.updated_elsewhere(ui, &here) {
             return;
         }
+        // (Put back while it is being taken off, the two would get in each other's way.)
+        if self.is_leaving(&here) {
+            return self.toast(ui, &format!("Uninstalling {}…", store.get_app().name), false);
+        }
         // Already waiting its turn: asking again takes it out of the queue.
         let gone = {
             let mut queue = self.download_queue.lock().unwrap();
@@ -605,14 +609,21 @@ impl App {
         if self.installing.lock().unwrap().is_some() {
             return;
         }
-        let next = self.download_queue.lock().unwrap().pop_front();
-        if let Some(next) = next {
-            self.start_install(ui, next, true);
+        loop {
+            let Some(next) = self.download_queue.lock().unwrap().pop_front() else { return };
+            // (What was asked to be uninstalled since then is not put back.)
+            if !self.is_leaving(&next.details.summary.id.to_string()) {
+                return self.start_install(ui, next, true);
+            }
         }
     }
 
     pub(crate) fn start_install(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, queued: bool) {
         let store = ui.global::<Store>();
+        // Asked to be uninstalled while it was looked up.
+        if self.is_leaving(&waiting.details.summary.id.to_string()) {
+            return;
+        }
         // One at a time: something was begun while this one was looked up, and this one
         // takes its turn after it.
         if self.installing.lock().unwrap().is_some() {

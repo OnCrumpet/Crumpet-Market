@@ -361,6 +361,10 @@ impl App {
     /// Update a library app in place: look up its newest release for this device and
     /// install the best option, without leaving the Library page.
     pub fn update_app(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        // (An update would put back what is just being taken off.)
+        if self.is_leaving(id) {
+            return;
+        }
         if self.updated_elsewhere(ui, id) {
             return;
         }
