@@ -1013,7 +1013,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     let mut later_starts = None;
     if real && options.dirs.is_none() && options.state_file.is_none() {
         let token = ["XDG_ACTIVATION_TOKEN", "DESKTOP_STARTUP_ID"].iter().find_map(|name| std::env::var(name).ok()); // (not shown)
-        let message = instance::message(options.open.as_deref(), options.search.as_deref());
+        let message = instance::message(options.open.as_deref(), options.search.as_deref(), options.page);
         let message = instance::with_token(&message, token.as_deref());
         match instance::claim(&Dirs::for_current_user().cache, &message) {
             instance::Claim::Second => return Ok(()),
@@ -1051,6 +1051,8 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 } else if let Some(query) = message.strip_prefix("search ") {
                     ui.global::<Store>().set_query(query.into());
                     app.search(&ui, query);
+                } else if let Some(page) = message.strip_prefix("page ").and_then(options::page_named) {
+                    app.go_to_page(&ui, page);
                 }
             });
         };

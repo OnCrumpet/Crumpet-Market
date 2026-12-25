@@ -141,7 +141,7 @@ impl App {
         self.stop_handoff(ui);
         let lines = ui.global::<Store>().get_osk_target() == 2;
         let phone = self.phone_may_type(ui);
-        *self.osk.lock().unwrap() = osk::Model { lines, phone, ..osk::Model::default() };
+        *self.osk.lock().unwrap() = osk::Model { lines, phone, ..osk::Model::in_language(i18n::language()) };
         self.show_osk(ui);
     }
 
@@ -237,7 +237,7 @@ impl App {
             let _ = earlier.send(None);
         }
         self.password.lock().unwrap().clear();
-        *self.osk.lock().unwrap() = osk::Model::default();
+        *self.osk.lock().unwrap() = osk::Model::in_language(i18n::language());
         let store = ui.global::<Store>();
         store.set_password_length(0);
         store.set_password_wrong(again);
