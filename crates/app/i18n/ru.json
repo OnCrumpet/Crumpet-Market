@@ -2429,7 +2429,11 @@
  "Sign out of Steam": "Выйти из Steam",
  "Sign-in code {}": "Код для входа: {}",
  "Signed by {} and checked before it is installed.": "Подписано {} и проверяется перед установкой.",
- "Signed in to Epic. {} games are in your library.": "Вы вошли в Epic. Игр в вашей библиотеке: {}.",
+ "Signed in to Epic. {n} game is in your library.": [
+  "Вы вошли в Epic. В вашей библиотеке {n} игра.",
+  "Вы вошли в Epic. В вашей библиотеке {n} игры.",
+  "Вы вошли в Epic. В вашей библиотеке {n} игр."
+ ],
  "Signed in to GOG. {n} game is in your library.": [
   "Вы вошли в GOG. В вашей библиотеке {n} игра.",
   "Вы вошли в GOG. В вашей библиотеке {n} игры.",

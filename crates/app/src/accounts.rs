@@ -14,7 +14,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 /// A store's sign-in window (Crumpet Fetch opens it, and has it closed again from here).
-static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
+pub(crate) static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
 
 /// The window's name for a store, as it settles its session.
 const STEAM: &str = "steam"; // (not shown)

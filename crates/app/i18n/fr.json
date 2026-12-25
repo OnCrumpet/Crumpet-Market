@@ -2419,7 +2419,10 @@
  "Sign out of Steam": "Se déconnecter de Steam",
  "Sign-in code {}": "Code de connexion {}",
  "Signed by {} and checked before it is installed.": "Signé par {} et vérifié avant l'installation.",
- "Signed in to Epic. {} games are in your library.": "Connecté à Epic. {} jeux sont dans votre bibliothèque.",
+ "Signed in to Epic. {n} game is in your library.": [
+  "Connecté à Epic. {n} jeu est dans votre bibliothèque.",
+  "Connecté à Epic. {n} jeux sont dans votre bibliothèque."
+ ],
  "Signed in to GOG. {n} game is in your library.": [
   "Connecté à GOG. {n} jeu est dans votre bibliothèque.",
   "Connecté à GOG. {n} jeux sont dans votre bibliothèque."

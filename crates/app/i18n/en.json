@@ -1120,6 +1120,10 @@
    "Show {n} files for other devices"
   ],
   [
+   "Signed in to Epic. {n} game is in your library.",
+   "Signed in to Epic. {n} games are in your library."
+  ],
+  [
    "Signed in to GOG. {n} game is in your library.",
    "Signed in to GOG. {n} games are in your library."
   ],
@@ -3026,7 +3030,6 @@
   "Sign in to {}",
   "Sign in to {} to post your review",
   "Signed by {} and checked before it is installed.",
-  "Signed in to Epic. {} games are in your library.",
   "Signed in to GitHub",
   "Signed out of Epic on this device",
   "Signed out of GOG on this device",

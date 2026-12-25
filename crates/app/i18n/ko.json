@@ -2409,7 +2409,9 @@
  "Sign out of Steam": "Steam에서 로그아웃",
  "Sign-in code {}": "로그인 코드 {}",
  "Signed by {} and checked before it is installed.": "{}이(가) 서명했으며, 설치 전에 서명을 확인합니다.",
- "Signed in to Epic. {} games are in your library.": "Epic에 로그인했습니다. 라이브러리에 게임 {}개가 있습니다.",
+ "Signed in to Epic. {n} game is in your library.": [
+  "Epic에 로그인했습니다. 라이브러리에 게임 {n}개가 있습니다."
+ ],
  "Signed in to GOG. {n} game is in your library.": [
   "GOG에 로그인했습니다. 라이브러리에 게임 {n}개가 있습니다."
  ],

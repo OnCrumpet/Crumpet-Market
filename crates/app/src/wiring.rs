@@ -496,6 +496,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.tell_gog_playtime();
     app.read_steam_playtime();
     app.settle_signed_out(&ui);
+    // (Made-up apps have a library of their own, which says nothing of who is signed in.)
+    if !options.demo {
+        app.settle_epic_sign_in(&ui);
+    }
     app.apply_menu_entry(&ui);
     app.show_system(&ui, 0, "");
     // (Not under test: a test has no window that is drawn.)

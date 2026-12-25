@@ -2459,7 +2459,14 @@
  "Sign out of Steam": "تسجيل الخروج من Steam",
  "Sign-in code {}": "رمز تسجيل الدخول {}",
  "Signed by {} and checked before it is installed.": "موقَّع من {} ويُتحقق منه قبل التثبيت.",
- "Signed in to Epic. {} games are in your library.": "تم تسجيل الدخول إلى Epic. في مكتبتك {} من الألعاب.",
+ "Signed in to Epic. {n} game is in your library.": [
+  "تم تسجيل الدخول إلى Epic. لا ألعاب في مكتبتك ({n}).",
+  "تم تسجيل الدخول إلى Epic. في مكتبتك {n} لعبة.",
+  "تم تسجيل الدخول إلى Epic. في مكتبتك لعبتان ({n}).",
+  "تم تسجيل الدخول إلى Epic. في مكتبتك {n} ألعاب.",
+  "تم تسجيل الدخول إلى Epic. في مكتبتك {n} لعبة.",
+  "تم تسجيل الدخول إلى Epic. في مكتبتك {n} لعبة."
+ ],
  "Signed in to GOG. {n} game is in your library.": [
   "تم تسجيل الدخول إلى GOG. لا ألعاب في مكتبتك ({n}).",
   "تم تسجيل الدخول إلى GOG. في مكتبتك {n} لعبة.",

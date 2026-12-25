@@ -2409,7 +2409,9 @@
  "Sign out of Steam": "Steam からサインアウト",
  "Sign-in code {}": "サインインコード {}",
  "Signed by {} and checked before it is installed.": "{} が署名し、インストール前に確認されます。",
- "Signed in to Epic. {} games are in your library.": "Epic にサインインしました。ライブラリには {} 本のゲームがあります。",
+ "Signed in to Epic. {n} game is in your library.": [
+  "Epic にサインイン済み。ライブラリに {n} 本のゲームがあります。"
+ ],
  "Signed in to GOG. {n} game is in your library.": [
   "GOG にサインイン済み。ライブラリに {n} 本のゲームがあります。"
  ],

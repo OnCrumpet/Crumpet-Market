@@ -1013,7 +1013,7 @@ impl App {
     /// anything else, a video player say, was opened and used (true of a game too).
     pub(crate) fn played_text(&self, id: &str) -> SharedString {
         let (played, last_played) = self.played_and_last(id);
-        let game = AppId::parse(id).is_some_and(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog));
+        let game = AppId::parse(id).is_some_and(|id| id.source.has_only_games());
         if played < 60 && last_played == 0 {
             return SharedString::new();
         }
@@ -1222,14 +1222,15 @@ impl App {
     }
 
     /// Of the games an account at `store` owns, those that are not on this device. None
-    /// while Family mode has an age limit: the account's list does not say for whom each is.
+    /// in Family mode: the account's list does not say which are for adults, nor for what
+    /// age each is.
     pub(crate) fn not_here_yet(
         &self,
         state: &crate::state::State,
         store: SourceKind,
         owned: Vec<crumpet_fetch::model::AppSummary>,
     ) -> Vec<AppCard> {
-        if state.settings.family_mode && state.settings.family_age.is_some() {
+        if state.settings.family_mode {
             return Vec::new();
         }
         // A game that is on the device from another store is in the library

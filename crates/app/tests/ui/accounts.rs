@@ -837,8 +837,8 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         let shelves = s.store().get_tv_library_rows();
         assert!(shelves.iter().any(|shelf| shelf.title == "Yours on Epic"), "no shelf on the TV");
 
-        // While Family mode has an age limit, none is listed: nothing here says for whom
-        // each is, and its page asks Epic.
+        // In Family mode none is listed: nothing here says for whom each is, and its page
+        // asks Epic.
         let member = |id: &str| crumpet_fetch::merge::Member {
             id: id.to_string(),
             label: "Saltmarsh".to_string(),
@@ -848,9 +848,8 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         crumpet_fetch::merge::restore(vec![vec![member(steam), member(own)]]);
         assert_eq!(s.app.lead_of(steam), own, "a page opens on the copy the person owns");
         s.store().invoke_set_family_mode(true);
-        assert_eq!(s.store().get_owned_epic().row_count(), 2);
-        s.store().invoke_set_family_age(12);
         assert_eq!(s.store().get_owned_epic().row_count(), 0);
+        s.store().invoke_set_family_age(12);
         assert_eq!(s.app.lead_of(steam), steam, "nor led to: it may be for older people there");
         s.store().invoke_set_family_mode(false);
         assert_eq!(s.store().get_owned_epic().row_count(), 2);
@@ -876,4 +875,72 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         assert_eq!(s.store().get_owned_epic().row_count(), 0);
         assert!(s.saved().shared.installed(id).is_some(), "the game stays");
     }
+}
+
+#[test]
+fn an_epic_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
+    use crumpet_fetch_accounts::{epic_account::Kept, window};
+    let s = start("linux-x64-debian+windows", Shell::Desktop);
+    let session = s.dirs.config.join("epic-session");
+    // (On a Mac it takes the real window to clear it.)
+    let cleared = || cfg!(target_os = "macos") || !session.exists();
+    let half = || {
+        std::fs::create_dir_all(&session).unwrap();
+        std::fs::write(session.join("cookies"), "stand-in").unwrap();
+    };
+
+    // The window was closed after Epic's page knew who it is.
+    half();
+    std::fs::write(session.join("closed-early"), "").unwrap();
+    s.app.epic_signin(&s.ui);
+    assert!(!s.store().get_epic_signed_in() && s.store().get_epic_state() == 0);
+    assert!(cleared());
+
+    // Legendary cannot be fetched here: said, and nothing stays either.
+    s.app.epic_signin(&s.ui);
+    assert!(s.store().get_toast().starts_with("Could not sign in to Epic"), "{}", s.store().get_toast());
+    assert!(cleared() && s.app.session().unwrap().is_none());
+
+    // At the next start, after one that Crumpet Market was closed in the middle of. While
+    // another sign-in is under way, here or in another Crumpet app, that one clears up.
+    half();
+    s.store().set_epic_state(1);
+    s.app.settle_epic_sign_in(&s.ui);
+    assert!(session.join("cookies").exists());
+    s.store().set_epic_state(0);
+    let theirs = window::signing_in(&session);
+    s.app.settle_epic_sign_in(&s.ui);
+    assert!(session.join("cookies").exists());
+    drop(theirs);
+    s.app.settle_epic_sign_in(&s.ui);
+    assert!(cleared());
+
+    // Another Crumpet app was signed in meanwhile: the session is that one's.
+    half();
+    let library = s.dirs.config.join("demo-library.json");
+    let mut theirs: serde_json::Value = std::fs::read_to_string(&library)
+        .map(|text| serde_json::from_str(&text).unwrap())
+        .unwrap_or_else(|_| serde_json::json!({}));
+    theirs["epic"] = serde_json::json!({ "name": "Ada", "owned": [] });
+    std::fs::write(&library, theirs.to_string()).unwrap();
+    s.app.settle_epic_sign_in(&s.ui);
+    assert!(session.join("cookies").exists());
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn an_epic_sign_in_that_cannot_be_written_down_is_none() {
+    use crumpet_fetch_accounts::epic_account::Kept;
+    let s = start("linux-x64-debian+windows", Shell::Desktop);
+    if !legendary_for(&s.dirs) {
+        return;
+    }
+    // (A folder where the library's file goes: it cannot be written, by root either.)
+    let library = s.dirs.config.join("demo-library.json");
+    let _ = std::fs::remove_file(&library);
+    std::fs::create_dir_all(library.join("in the way")).unwrap();
+    s.app.epic_signin(&s.ui);
+    assert!(!s.store().get_epic_signed_in());
+    assert!(!s.store().get_toast().starts_with("Signed in"), "{}", s.store().get_toast());
+    assert_eq!(s.app.session().unwrap(), None);
 }
