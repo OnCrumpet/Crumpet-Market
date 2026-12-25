@@ -5,8 +5,12 @@
 //! view on the next.
 
 use crate::cards::SYSTEM_CARD;
+use crate::music::End;
 use crate::text::l;
 use crate::{ActivityRow, App, AppWindow, Store};
+use crumpet_fetch::model::SourceKind;
+use crumpet_fetch_install::install::finish::{keeper_of, Keeper};
+use crumpet_fetch_install::install::{Action, Outcome};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 /// How an install ended: whose it was, and what was said of it.
@@ -19,11 +23,31 @@ pub(crate) struct Ended {
 }
 
 /// What happened to an install, told in one place ([`App::install_event`]): the
-/// Activity list, the corner of every page and, later, the sound that goes with it
-/// all hear of it from there.
+/// Activity list, the corner of every page and the music all hear of it from there.
 pub(crate) enum InstallEvent<'a> {
     Started,
-    Ended { said: &'a str, failed: bool },
+    /// (`Stopped`: it went on in another store or a torrent client, and nothing is
+    /// installed yet.)
+    Ended {
+        said: &'a str,
+        how: End,
+    },
+}
+
+/// Is what an install brought there now, for the music to mark? Not where another store or
+/// a torrent client has taken over, or where a file was only saved or opened for the person
+/// to go on with (GOG's own installer as well, which is then the one file it names).
+pub(crate) fn is_there(action: &Action, source: SourceKind, outcome: &Outcome) -> End {
+    let opened = match action {
+        Action::OpenFile | Action::Reveal => true,
+        Action::GogGame => outcome.file.is_some() && !outcome.store_managed,
+        _ => false,
+    };
+    if opened || keeper_of(action, source) == Keeper::Nobody {
+        End::Stopped
+    } else {
+        End::Finished
+    }
 }
 
 /// How many endings are kept: the last few of this sitting.
@@ -91,16 +115,19 @@ pub(crate) fn say(ui: &AppWindow, status: &slint::SharedString) {
 impl App {
     /// An install started or ended. Everything that tells the person of it hears it
     /// here: the Activity list, and the corner of every page, which keeps a failure
-    /// that happened away from its page until that page is opened. [A sound for an
-    /// install's end is to be played from here too; there is none yet.]
+    /// that happened away from its page until that page is opened. The
+    /// music hears it here as well (its bells, and the chime they end with).
     pub(crate) fn install_event(&self, ui: &AppWindow, id: &str, name: &str, event: InstallEvent) {
         let store = ui.global::<Store>();
         let on_page = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(id);
         match event {
             InstallEvent::Started => {
+                self.music_install_started(id);
                 let _ = self.corner_failed.lock().unwrap().take_if(|(failed, _, _)| failed.eq_ignore_ascii_case(id));
             }
-            InstallEvent::Ended { said, failed } => {
+            InstallEvent::Ended { said, how } => {
+                let failed = how == End::Failed;
+                self.music_install_ended(id, how);
                 self.note_ended(id, name, said, failed);
                 if failed && !on_page {
                     *self.corner_failed.lock().unwrap() = Some((id.to_string(), name.to_string(), said.to_string()));

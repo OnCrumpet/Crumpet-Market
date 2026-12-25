@@ -1570,6 +1570,10 @@ msgctxt "TvShell"
 msgid "Fetching the language pack… {}%"
 msgstr "言語パックを取得中… {}%"
 
+msgctxt "SettingsWords"
+msgid "Fetching the music… {}%"
+msgstr "音楽を取得しています… {}%"
+
 msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "みんなの書いたものを取得中…"
@@ -1811,6 +1815,10 @@ msgid "GitHub token"
 msgstr "GitHub トークン"
 
 msgctxt "SettingsWords"
+msgid "GitHub, once, the first time the music is on: that this device fetched it"
+msgstr "GitHub に一度だけ、音楽を初めてオンにしたとき：このデバイスが音楽を取得したこと"
+
+msgctxt "SettingsWords"
 msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
 msgstr "GitHub：アプリの設定方法、Crumpet のテスターが試したアプリ、アンチチートのため Linux で動かないゲーム、テレビに向いたウェブサイト。どのアプリを見ているかは伝わりません。"
 
@@ -1841,6 +1849,14 @@ msgstr "OK"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "携帯機"
+
+msgctxt "SettingsCards"
+msgid "Having the music on"
+msgstr "音楽をオンにするとき"
+
+msgctxt "TvShell"
+msgid "Having the music on"
+msgstr "音楽をオンにするとき"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -1878,6 +1894,10 @@ msgctxt "DetailsBody"
 msgid "Hide {n} file for other devices"
 msgid_plural "Hide {n} files for other devices"
 msgstr[0] "ほかのデバイス用のファイル {n} 件を隠す"
+
+msgctxt "SettingsWords"
+msgid "High"
+msgstr "大"
 
 msgctxt "ResultOrder"
 msgid "Highest price"
@@ -2468,6 +2488,10 @@ msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Market did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "Crumpet Market がインストールしていない AppImage をフォルダーから探します。アップデートの入手先がわかるものはライブラリに追加されます。ファイルはそのままの場所に残り、アップデートで上書きされます。"
 
+msgctxt "SettingsWords"
+msgid "Low"
+msgstr "小"
+
 msgctxt "TvShell"
 msgid "Lowest"
 msgstr "最安"
@@ -2548,6 +2572,10 @@ msgctxt "TvShell"
 msgid "Measuring…"
 msgstr "測定中…"
 
+msgctxt "SettingsWords"
+msgid "Medium"
+msgstr "中"
+
 msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "モバイル"
@@ -2607,6 +2635,18 @@ msgstr "すべてを Arch の最新版に切り替える"
 msgctxt "TvShell"
 msgid "Move everything to Arch's newest"
 msgstr "すべてを Arch の最新版に切り替える"
+
+msgctxt "SettingsCards"
+msgid "Music"
+msgstr "ミュージック"
+
+msgctxt "TvShell"
+msgid "Music"
+msgstr "ミュージック"
+
+msgctxt "SettingsWords"
+msgid "Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on."
+msgstr "音楽：見て回る間に流れる静かな音楽です。インストール中は音楽が控えめになってベルの音が加わり、終わるとチャイムが鳴ります。動画の再生中や、ほかのウィンドウが前にあるときは鳴りません。初めてオンにしたときに一度だけ取得します（8 MB）。"
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -2893,6 +2933,10 @@ msgid "OK: translate"
 msgstr "OK：翻訳"
 
 msgctxt "SettingsCards"
+msgid "Off"
+msgstr "オフ"
+
+msgctxt "SettingsWords"
 msgid "Off"
 msgstr "オフ"
 
@@ -5192,6 +5236,10 @@ msgstr "{} の前回のインストール"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "前回のインストールのログ"
+
+msgctxt "SettingsWords"
+msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
+msgstr "音楽を取得できませんでした。次に Crumpet Market を開いたときにもう一度試します。"
 
 msgctxt "ReviewForm"
 msgid "The name to show next to it"

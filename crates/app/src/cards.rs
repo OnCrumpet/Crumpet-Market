@@ -465,10 +465,12 @@ impl App {
             self.priced.lock().unwrap().insert(id.to_lowercase());
         }
         // In the store's library, or already installed by the system's package manager.
-        let installed = self.state.lock().unwrap().installed(&id).is_some()
-            || app.installed_version.is_some()
-            || self.installed_elsewhere(&app.id, &app.name);
-        let has_update = matches!(self.updates.lock().unwrap().get(&id), Some(UpdateStatus::Available { .. }));
+        // (There by its project's id, it may be, from before each app had its own.)
+        let entry = self.state.lock().unwrap().installed_as(&app.id).map(|entry| entry.id.clone());
+        let installed =
+            entry.is_some() || app.installed_version.is_some() || self.installed_elsewhere(&app.id, &app.name);
+        let listed = entry.as_ref().unwrap_or(&id);
+        let has_update = matches!(self.updates.lock().unwrap().get(listed), Some(UpdateStatus::Available { .. }));
         let rating_stars: SharedString = rating.map(crumpet_fetch::ratings::stars_text).unwrap_or_default().into();
         // A game whose anti-cheat keeps it from being played here says so first. On a
         // TV, what was made for a computer or a phone says so: it may want a mouse and

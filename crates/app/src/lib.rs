@@ -70,6 +70,7 @@ mod drawing;
 mod extras;
 mod focus;
 mod models;
+pub mod music;
 mod one;
 mod pages;
 mod pictures;
@@ -538,6 +539,8 @@ pub struct App {
     /// one picture and leaves makes none.
     heard: Option<Heard>,
     player: std::sync::OnceLock<sound::Player>,
+    /// The music, and what it has been told (see `music.rs`).
+    music: music::Music,
     /// Never play through the speakers: a test, or a run that only takes a picture.
     silent: bool,
     /// How an address is opened in the person's browser. Tests record it instead.
@@ -1065,6 +1068,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         };
         std::thread::spawn(move || heard.into_iter().for_each(hear));
     }
+    app.start_music(&ui);
     // Downloads that were going when Crumpet Market was last closed go on by themselves
     // (see `own_torrent_client`): once they have had a moment to start, the
     // Library lists them. (Also when a picture of the window is being taken.)
@@ -1260,7 +1264,9 @@ fn android_main(android_app: slint::android::AndroidApp) {
     crumpet_fetch::platform::android_says_tv(android::is_tv(&android_app));
     // And what it has: its features, and whether Google Play is there to hand apps to.
     crumpet_fetch::platform::android_says_device(android::features(), android::enabled("com.android.vending")); // (not shown)
-    slint::android::init(android_app).expect("Slint Android backend failed to start");
+                                                                                                                // (Whether it is the app on screen is Android's to say, and the music's to know.)
+    slint::android::init_with_event_listener(android_app, android::happened)
+        .expect("Slint Android backend failed to start");
     let dirs = Dirs {
         downloads: downloads.join("downloads"),
         applications: internal.join("apps"),

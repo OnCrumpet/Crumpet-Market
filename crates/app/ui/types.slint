@@ -1531,6 +1531,11 @@ export global Store {
     // Recommend the hand-kept list of apps nearly everyone expects.
     // The quiet sounds of moving about.
     in property <bool> sounds;
+    // The music: 0 off, or how loud, from 1 to 3. How much of it has been fetched, in
+    // hundredths, or -1 while none is being; and that it could not be.
+    in property <int> music;
+    in property <int> music-fetching: -1;
+    in property <bool> music-failed;
     // The review being translated just now (its place in the list), or -1; and how
     // far a language pack being fetched for it has come, from 0 to 1 (0 while none is).
     in property <int> translating: -1;
@@ -1899,6 +1904,11 @@ export global Store {
     // Restart now, to finish what an app needs (asked first).
     callback restart-for-app();
     callback set-sounds(bool);
+    callback set-music(int);
+    // For the music, which leaves only its ambience to somebody who types or reads: a
+    // letter was typed; and a long text, or the keyboard on the screen, is open or not.
+    callback typed();
+    callback busy(bool);
     // Translate the review at this place in the list, or show it as it was written
     // again.
     callback translate-review(int);

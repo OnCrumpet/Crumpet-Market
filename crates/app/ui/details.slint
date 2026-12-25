@@ -798,17 +798,20 @@ component ReviewForm inherits Rectangle {
                     height: self.visible ? 40px : 0px;
                     placeholder: @tr("A short title");
                     label: @tr("Title of your review");
+                    edited => { Store.typed(); }
                 }
                 text-input := TextField {
                     placeholder: @tr("What do you think of it?");
                     label: @tr("Your review");
                     lines: true;
+                    edited => { Store.typed(); }
                 }
                 name-input := TextField {
                     visible: Store.review-from-here;
                     height: self.visible ? 40px : 0px;
                     placeholder: @tr("The name to show next to it");
                     label: @tr("Name to show next to your review");
+                    edited => { Store.typed(); }
                 }
                 Text {
                     text: Store.review-places.length > 1 ? @tr("Leave it at:") : @tr("It goes to:");
@@ -1691,6 +1694,7 @@ component SamePanel inherits VerticalLayout {
             if Store.same-state == 0 : SearchField {
                 placeholder: @tr("Search for the other listing");
                 accepted(words) => { Store.same-search(words); }
+                edited => { Store.typed(); }
             }
             if Store.same-state == 0 && Store.same-searching : Busy { }
             if Store.same-state == 0 && Store.same-picked.id == "" : VerticalLayout {

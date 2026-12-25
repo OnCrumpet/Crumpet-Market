@@ -286,6 +286,11 @@ impl App {
     /// The window has been opened again from the system tray (or the store started a
     /// second time): what is waiting for the person is offered afresh.
     pub fn window_opened(self: &Arc<Self>, ui: &AppWindow) {
+        // (Only where it had gone: one that was open may still be behind another.)
+        #[cfg(not(target_os = "android"))]
+        if self.in_tray.load(Ordering::SeqCst) {
+            self.music_away(false);
+        }
         self.in_tray.store(false, Ordering::SeqCst);
         self.offered.store(false, Ordering::SeqCst);
         self.offer_to_finish(ui);
@@ -295,6 +300,9 @@ impl App {
     /// The window has been closed and the store stays in the system tray.
     pub fn window_closed_to_tray(&self) {
         self.in_tray.store(true, Ordering::SeqCst);
+        // (Not every system says that a window which is gone is no longer in front.)
+        #[cfg(not(target_os = "android"))]
+        self.music_away(true);
         // The PIN opened adult content for this sitting, and the sitting ends with
         // the window: whoever opens it next is asked again.
         self.adult_unlocked.store(false, Ordering::SeqCst);
@@ -472,7 +480,12 @@ impl App {
                 }
                 // Handed straight to the install: the page that is open, whichever
                 // app's it is, is left as it is.
-                let name = app.library_card(&entry).name.to_string();
+                // (Of a project that publishes several apps, by its own name, where it was
+                // kept under the project's until its page was its own.)
+                let name = match details.summary.id.program() {
+                    Some(_) => details.summary.name.clone(),
+                    None => app.library_card(&entry).name.to_string(),
+                };
                 let waiting = Waiting {
                     option: release.options[option].clone(),
                     version: release.version.clone(),
@@ -613,9 +626,20 @@ impl App {
             // What was found for it under the old name is still so.
             let mut updates = self.updates.lock().unwrap();
             if let (Some(found), None) = (updates.get(&old).cloned(), updates.get(&new)) {
-                updates.insert(new, found);
+                updates.insert(new.clone(), found);
             }
             updates.remove(&old);
+        }
+        // What waits for its turn, and what waits for a yes, waits by the new name.
+        for waiting in self.update_queue.lock().unwrap().iter_mut().filter(|id| id.eq_ignore_ascii_case(&old)) {
+            *waiting = new.clone();
+        }
+        if self.left_for_a_yes.lock().unwrap().remove(&old) {
+            self.left_for_a_yes.lock().unwrap().insert(new.clone());
+        }
+        let failed = self.failed_away.lock().unwrap().remove(&old.to_lowercase());
+        if let Some(told) = failed {
+            self.failed_away.lock().unwrap().insert(new.to_lowercase(), told);
         }
         self.clear_left_behind(ui);
         true
