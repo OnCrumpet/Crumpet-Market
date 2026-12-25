@@ -29,7 +29,7 @@ an account, Crumpet Market works as it does today and its makers learn nothing.
 Everything is kept in Crumpet's folder on your device (`~/.config/crumpet` on Linux),
 in files only you can read:
 
-- **Crumpet Market's own settings and your recent searches**, in `store/settings.json`
+- **Crumpet Market's own settings and your recent searches**, in `market/settings.json`
   there.
 - **Your library**, in `library.json`: the apps you installed, your favourites, the
   torrents you brought, the licences you accepted, and, if you signed in to Steam or
@@ -50,8 +50,10 @@ GitHub sign-in, the torrent client's password and the Prowlarr or Jackett key in
 `library.json`, GOG's key and the Steam key in `secrets.json`. Settings › Accounts
 then says so and shows the keyrings your system can install. (On Android they are
 always in those files, inside the app's own storage, which Android keeps from other
-apps.) Signing out removes a sign-in from the keyring. Removing Crumpet
-Store without signing out does not: what is left is listed under "Crumpet" in your
+apps. Android's own backup, to your Google account or to a new phone, is told to leave all
+of Crumpet Market's files out: on a new phone the library starts empty.) Signing out removes
+a sign-in from the keyring. Removing Crumpet
+Market without signing out does not: what is left is listed under "Crumpet" in your
 keyring's own app (as "GitHub sign-in", "GOG sign-in" and so on), where it can be
 removed.
 
@@ -59,12 +61,28 @@ removed.
 
 To find, install and update apps, Crumpet Market talks directly to the stores and sites they
 come from, as a web browser would. Each of them sees your network address and what
-was asked of it, and its own privacy policy applies. The
+was asked of it, and its own privacy policy applies. Each also sees that Crumpet asks:
+every request names `crumpet-fetch` and its version, as some of these services want.
+Few people use it, so together with your network address that can tell your requests
+from other people's. The
 [README](README.md#your-privacy) lists every one, when, and what it learns; in short:
 
 - the stores and sources switched on in Settings, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
+- when you open an app's page, places that know more about it: Wikidata, Wikipedia,
+  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
+  and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
+  from lists you added yourself are never asked about, and one switch turns all of it
+  off (Settings, Privacy);
+- for the home page, the stores and code hosts of a few of your games and apps, for
+  their news, unless looking for updates at start-up is switched off, and the ratings
+  services, for a review, unless ratings are;
+- YouTube, for the still picture of a video in a Steam news post you see;
+- when you update your system: whatever its own updater contacts, its makers' news,
+  Fedora's list of releases, or the place a system's image is kept;
+- a Linux distribution's own list of torrents, when a search names it;
+- GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
@@ -78,9 +96,11 @@ was asked of it, and its own privacy policy applies. The
   brought from there before it starts, as GOG's own app does. Nothing is deleted
   there or on your device, and before a save is replaced on either side a copy of
   it is kept on your device;
+- GOG, for the names of the games you own there (its public listing, without your
+  sign-in) and, when you open the page of one, your achievements in it;
 - Steam, with your own Steam Web API key, if you chose to keep one (Settings,
   Steam): about once a day, what your account owns and how long you have played
-  each game. The key is kept where your sign-ins are kept: your system's keyring,
+  each game, and, when you open the page of one, your achievements in it. The key is kept where your sign-ins are kept: your system's keyring,
   or, where there is none, a file only you can read;
 - the umu database (Open Wine Components), when a Windows game from your GOG library
   is installed or updated on Linux: asked, with GOG's number for the game, whether

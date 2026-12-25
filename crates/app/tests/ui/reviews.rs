@@ -65,10 +65,11 @@ fn each_app_shows_the_signs_of_use_its_source_has_and_no_others() {
     assert!(!s.has("4.6 out of 5, from 821 ratings") && s.has("lumen-labs"));
 
     // A tile has room for one figure: the rating where there is one, else downloads or stars.
+    // (A website has none of them.)
     s.app.search(&s.ui, "notes");
     let results = s.store().get_results();
     assert!(
-        results.iter().all(|c| !c.rating.is_empty() || !c.headline.is_empty()),
+        results.iter().filter(|c| !c.id.starts_with("web:")).all(|c| !c.rating.is_empty() || !c.headline.is_empty()),
         "every demo app has some sign of use"
     );
 }

@@ -23,22 +23,22 @@ publish = false
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "796c407f4c4344f604c63308eabfa3729bb2dc38" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "796c407f4c4344f604c63308eabfa3729bb2dc38" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "796c407f4c4344f604c63308eabfa3729bb2dc38" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "796c407f4c4344f604c63308eabfa3729bb2dc38" }
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9648f53f56583050a8b52ac389c64e54580421b0" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9648f53f56583050a8b52ac389c64e54580421b0" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9648f53f56583050a8b52ac389c64e54580421b0" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9648f53f56583050a8b52ac389c64e54580421b0" }
 # What Crumpet Market and Crumpet Games have in common, from its own repository at a tag
 # (or a commit, as above), and worked on beside this one in the same way:
 #
 #     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
 #     crumpet-kit = { path = "../Crumpet-Kit" }
-crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "4251eb3810955a0a721715d4fc9f888cd3455c25" }
+crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "cde0e1fe8b05231dd93d5a649712b401552e4db1" }
 
 # The torrent client's part that asks trackers by UDP does not start where the system has
 # no IPv6. Fetch has a copy that does, which only the program that is built can choose: at
 # the same commit or tag as the lines above.
 [patch.crates-io]
-librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "796c407f4c4344f604c63308eabfa3729bb2dc38" }
+librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "9648f53f56583050a8b52ac389c64e54580421b0" }
 
 # The same few extra checks for every crate. `cargo clippy -- -D warnings` in CI makes
 # them errors.

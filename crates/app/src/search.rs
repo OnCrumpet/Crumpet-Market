@@ -1,7 +1,7 @@
 //! Searching and browsing a category.
 
 use crate::text::{counted, l, plural};
-use crate::{i18n, App, AppWindow, Store};
+use crate::{i18n, App, AppWindow, Shell, Store};
 use crumpet_fetch::catalog::SearchOutcome;
 use crumpet_fetch::model::AppId;
 use slint::{ComponentHandle, ModelRc, SharedString};
@@ -127,6 +127,38 @@ impl App {
                 app.refresh(ui);
             },
         );
+    }
+
+    /// Go to one of the store's own pages from wherever it is: a later start asked for it
+    /// (`--page`, as from a TV's home screen). Not while a question is being asked or the
+    /// system's password typed: that is answered first, and the window is shown with it.
+    pub fn go_to_page(&self, ui: &AppWindow, page: i32) {
+        let store = ui.global::<Store>();
+        if store.get_gate() != 0 || store.get_password_ask() {
+            return;
+        }
+        store.set_picker_open(false);
+        store.set_system_log_open(false);
+        if store.get_shell() == Shell::Tv {
+            // The TV's page knows where its remote is and what lies open over it: it goes
+            // there itself, as when the entry in its bar is pressed.
+            store.set_sent_to(page);
+            store.set_times_sent(store.get_times_sent() + 1);
+            return;
+        }
+        if page == 0 {
+            // Home is Home: a search that was open is put away.
+            return self.leave_search(ui);
+        }
+        self.close_details(ui);
+        // As pressed in the bar: Settings opens on General, and the way back from the
+        // device's page is to Settings, which lists it.
+        match page {
+            3 => store.set_settings_section(0),
+            4 => store.set_system_from(3),
+            _ => {}
+        }
+        store.set_page(page);
     }
 
     pub fn leave_search(&self, ui: &AppWindow) {

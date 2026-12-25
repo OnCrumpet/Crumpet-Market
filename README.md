@@ -125,8 +125,9 @@ On Linux, Crumpet Market adds itself to your app menu the first time it runs.
 > macOS warnings are about.
 
 There is no Flatpak ([why not](docs/DESIGN.md#appearing-among-the-devices-apps)).
-The Android package is new and has only been run in emulators (phones, a tablet,
-Android TV and Google TV); see [how ready it is](#how-ready-is-it).
+Google Play Protect currently refuses to install or update the Android package, calling
+it harmful ([what is known](docs/ANDROID.md#what-works)). The package is new and has only
+been run in emulators (phones, a tablet, Android TV and Google TV); see [how ready it is](#how-ready-is-it).
 
 Each release lists a `SHA256SUMS` file to check a download against, and
 [SECURITY.md](SECURITY.md) says how to check where a file was built.
@@ -209,7 +210,7 @@ Each release lists a `SHA256SUMS` file to check a download against, and
 - To search for torrents, add search plugins made for qBittorrent in Settings: each
   is a small program for one site, written by somebody else and chosen by you. What
   they find shows in a search beside everything else. They need Python, and on Linux
-  they are run shut in, with the network and none of your files.
+  they are run shut in, with the network and none of your files or other programs.
 - A search also covers the software the Internet Archive offers by torrent. The
   Archive is a non-profit library, and what it holds is other people's uploads:
   each is marked "Someone's upload, not checked", and what its uploader marked it
@@ -291,6 +292,9 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   and Flatpak, and the device's firmware where fwupd is installed. "Update all" does
   everything (apps, system, firmware); the system, the firmware and the apps each have
   a button of their own as well. On Ubuntu it says when a newer release is out.
+- On Linux, an app that was open while it was updated goes on as its old version, so
+  Crumpet Market asks whether to restart it once the updates are done. It asks the app
+  to close and never forces it to.
 - A download can be paused and carried on later, and each app can be set to update by
   itself or never, whatever the setting for all of them says.
 - Your list of apps can live in a folder you keep in sync between your devices
@@ -315,22 +319,23 @@ Each source only appears on devices it applies to. A Windows user never sees the
 
 | Source | Shown on | What you get |
 |---|---|---|
-| **GitHub Releases** | Windows, macOS, Linux | Any project, open source or not, that publishes files with its releases |
-| **GitLab** | Windows, macOS, Linux | The same, for projects on GitLab.com |
+| **GitHub Releases** | Everywhere | Any project, open source or not, that publishes files with its releases |
+| **GitLab** | Everywhere | The same, for projects on GitLab.com |
 | **winget** | Windows; Linux through Proton | The Windows Package Manager's catalog. On Linux, the programs whose installers Proton can run |
 | **Homebrew** | macOS | Thousands of Mac apps. Crumpet Market downloads each from its publisher and checks it; Homebrew itself is not needed |
 | **Flathub** | Linux with Flatpak | Its whole catalog, with ratings, reviews and install counts. An app's add-ons (another Proton for Steam, a plugin) are listed on its page, each installed and removed from a page of its own |
-| **Your distribution** | Arch (pacman), Debian and Ubuntu (apt), Fedora (dnf) and openSUSE (zypper) families | Every package your system is already set up to install |
+| **Your distribution** | Arch (pacman), Debian and Ubuntu (apt), Fedora (dnf), openSUSE (zypper), and Alpine and postmarketOS (apk) families | Every package your system is already set up to install |
 | **The AUR** | Arch-based systems | Community build scripts, built and updated by Crumpet Market without a terminal |
 | **Snap Store** | Linux with snapd | Its whole catalog |
 | **OpenStore** | Ubuntu Touch | Its apps made for your phone's version of Ubuntu Touch, except those for adults |
 | **F-Droid** | Android | Its catalog of free Android apps |
+| **F-Droid-format repositories** | Android | IzzyOnDroid's apps, and those of makers' own repositories you switch on or add by their link |
 | **Steam** | Windows, macOS, Linux | Games and apps, free and paid, with their prices. Crumpet Market hands over to the Steam app, which sells, installs and runs them |
 | **Mac App Store** | macOS | Its catalog, free and paid, with prices and ratings. Crumpet Market hands over to the App Store app |
 | **Microsoft Store** | Windows | Its catalog of apps, and the PC games the Xbox app sells, with prices and ratings. Crumpet Market hands over to the Store app |
 | **GOG** | Windows, macOS, Linux | Games sold without copy protection, with prices, ratings and reviews; each device is offered the games made for it. A game is bought on its page on gog.com, which Crumpet Market opens. One you already own, once you have signed in to GOG, Crumpet Market fetches and sets up itself |
 | **Google Play** | Android | An app's own page: rating, installs and price, for a pasted link and for about 75 well-known apps found by name. Google forbids programs from using its search, so Crumpet Market does not search Google Play. Crumpet Market hands over to Google Play |
-| **Codeberg** | Windows, macOS, Linux | Projects by link and from the home page. Codeberg is turning away searches at the moment |
+| **Codeberg** | Everywhere | Projects by link and from the home page. Codeberg is turning away searches at the moment |
 | **Makers' websites** | Everywhere | Apps that are on no store, fetched from where their maker publishes them by following a shared recipe ([how recipes work, and how to write one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md)) |
 | **Torrents** | Windows, macOS, Linux | The ones you bring (a magnet link or a `.torrent` file), the Internet Archive's software (on unless switched off), and what search plugins, Prowlarr, Jackett or qBittorrent you add find. Handed to your torrent client. A torrent whose title names an app, with one more fact that agrees (a size that could be it, its year, its maker, its system), is offered in that app's Torrents tab as one more source of it, never the first; a maker's own comes first there, and the tab says that anyone can name a torrent anything |
 | **Your own sources** | Everywhere | A list of apps on your own server or storage, added by its address ([how to publish one](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/OWN-SOURCES.md)) |
@@ -342,7 +347,9 @@ Crumpet Market is serverless: it runs entirely on your device, with no server an
 its own, so there is nobody for it to report to. Your library and your settings are
 files on your device ([which, and where sign-ins are kept](PRIVACY.md#what-stays-on-your-device)).
 Crumpet Market talks directly to the sources, and what leaves your device is what those
-requests carry:
+requests carry. Each names the program that asks, `crumpet-fetch` and its version, as some
+of these services want: together with your network address, that can tell your requests
+from other people's, since few people use it.
 
 | When you | Crumpet Market contacts | It learns |
 |---|---|---|
@@ -350,10 +357,16 @@ requests carry:
 | Search | The Internet Archive, unless switched off (Settings › Sources › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
 | See prices | The stores that sell (Steam, GOG, Microsoft, Apple, Google Play) | The country prices are asked for: the one chosen in Settings, or this device's |
 | Keep a Steam or GOG game among your favourites | Steam or GOG, a minute after Crumpet Market opens and then about every six hours while it is open | Which of its games are asked about (the store's own numbers for them, up to fifty in one request) and the country prices are asked for, so that Crumpet Market can tell you when one goes on sale. No sign-in is sent with it, and a game you already have is not asked about |
-| Open a Steam game | ProtonDB, besides Steam | Which game (its Steam number), to say how well it runs on Linux |
+| Open an app's page | Wikidata and Wikipedia (what it is, and where else it is found), OSV.dev and OpenSSF Scorecard (its security), Repology and endoflife.date (how current it is), GitLab (F-Droid's notes on it), as far as each has something to say of it; SteamGridDB and IsThereAnyDeal only with a key of your own | Which app: its store's id, the address of its code or website, its name and version, and your language. What they answered is kept on your device, from a day to a month. An app from a list you added yourself is never asked about. Can be switched off in Settings › Privacy |
+| Open a Steam game on Linux, or see its tile | ProtonDB, besides Steam | Which game (its Steam number), to say how well it runs on Linux. The tiles are covered by the same switch in Settings › Privacy |
 | Open Crumpet Market, or check for updates | The sources of the apps in your library, and GitHub for Crumpet Market's own releases | Which apps were checked for updates. Can be switched off for start-up |
 | Use Crumpet Market | GitHub (AreWeAntiCheatYet's list of games their anti-cheat keeps off Linux, and the shared lists of recipes), and Microsoft for winget's index where Windows apps are offered | That someone fetched those lists: the anti-cheat list once a day, the others when the copy kept on your device is old |
 | Open Crumpet Market | The stores switched on that keep lists of their own (Flathub, Steam, F-Droid, the Microsoft Store), for what is popular, new or on sale | That someone fetched those lists. Nothing about you or your device |
+| See the home page | Steam, for news of up to five of your games, and the code hosts, for that of up to five projects you installed; the ratings service GNOME and KDE use, or the app's own store, for a review of up to ten of the apps shown | Which apps were asked about. The news follows the switch for looking for updates at start-up, and is not asked for in Family mode; the review follows the one for ratings |
+| See a Steam news post with a video in it | YouTube (i.ytimg.com) | Which video's still picture was fetched |
+| Update your system | What the system's own updater contacts, and, for the news its makers want read first, Arch Linux's site (and CachyOS's, there); on Fedora, its list of releases; on a system that comes as an image, the place that image is kept; the firmware service of `fwupd`, where the system has it | Which system is asked about |
+| Search for Debian, Ubuntu, Fedora, Arch or Kali by name | That project's own list of torrents | That someone read the list. What you searched for is not sent there |
+| Use Crumpet Market on a TV | GitHub, for the site profiles of Crumpet Browser, at most once a day | That someone fetched them |
 | Use Family mode with an age | Steam | The country its age ratings are asked for (the same as for prices), and, for a game your country does not rate, that Germany's rating was asked for |
 | Type on a phone for a TV | Nobody outside your home: the TV answers a page to phones on your own network, at an address with a long random part, while its keyboard is open | Anyone on your home network who could watch its traffic could read what is typed, which is why passwords and keys are never offered this way |
 | Keep your list in a synced folder | Nobody: Crumpet Market only writes a file into the folder you chose | Whoever can read that folder (a sync service, the other people it is shared with) can read which apps you have and your favourites |
@@ -369,6 +382,8 @@ requests carry:
 | Sign in to GOG | GOG | That this device signed in. Optional. On a TV the sign-in page is shown by Crumpet Browser, which a remote can drive, and Crumpet Browser asks before it hands Crumpet Market the sign-in. GOG gives Crumpet Market a key to your account there, which Crumpet Market keeps where your sign-ins are kept (your system's keyring, where there is one) and uses to read what you own, to fetch a game's installer from GOG when you install one of those games, when you open the page of a game you own, to ask GOG how long you have played it, and, for a game run through Proton that has cloud saves, to bring its saves from GOG's cloud before it starts and send them there after it ends, and, on Linux, to hand to Comet while a GOG game you started from Crumpet Market runs and to tell GOG how long you played it (see below); signing out removes it |
 | Have "Add wishlist games to Favourites" on (Settings, Accounts) while signed in to GOG or Steam | GOG; Steam | Your wishlist is asked for under your account: GOG's about a minute after Crumpet Market starts and then about every six hours while it is open, with the key GOG gave Crumpet Market; Steam's each time the list of what you own is read. Games new on it are added to your Favourites, on this device. GOG's is not asked in family mode, nor either with the switch off |
 | Sign in to GOG on a TV with your phone | GitHub Pages, where the small page your phone opens is kept (`site/signin` in this repository); GOG, from your phone's own browser | GitHub learns that the page was opened, as any website does. **Not** which TV, nor the key: those come after the `#` of the address, which a browser sends to no server. What GOG's sign-in ends with is sealed in your phone's browser with a key that was shown only in the code on your TV's screen, and handed to your TV on your home network. Whoever sees that code on the screen has the key too, so scan it where you would type a password |
+| Open the page of a game you own, signed in to GOG or with a Steam Web API key kept | GOG; Steam | Which game's achievements were asked for, under your account |
+| Have a GOG library in Crumpet Market | GOG's public listing, without your sign-in | The numbers of the games you own, to give each its name |
 | Sign in to GitHub | GitHub | Which account is asking. Optional; it raises GitHub's hourly limit, and for that asks for no access to the account. Reporting a problem with a recipe, or voting on one, asks for more: GitHub's `public_repo`, which can write to your public repositories, because GitHub has no narrower way to let an app open an issue. The sign-in is kept where your sign-ins are kept (your system's keyring, or where there is none your library file, which only you can read), and Sign out removes it |
 | Play a GOG game you started from Crumpet Market, on Linux, with "Record achievements in GOG games" on (Settings, Accounts) | GitHub, where Comet's makers publish it (when a GOG game is first installed or started); GOG | GitHub learns that this device fetched Comet, an open program that stands in for GOG Galaxy, and the stand-in for Galaxy's service that some Windows games look for first (put into each Windows game's own Windows once). GOG learns your account's name (Crumpet Market asks it once, to pass on to games) and gets what the game records while you play (achievements, statistics, leaderboard scores) under your account, as Galaxy would send it. While it runs, Comet also keeps a connection to GOG's notification service open, as Galaxy does, and each time it starts checks for GOG's own Galaxy files, which some games need, fetching them where they are missing or GOG has updated them (about 100 MB). Comet is given your GOG sign-in through a pipe, never on its command line or a disk, and ends once the last such game has, after sending GOG what the game recorded (it is given up to 20 seconds for that, and 3 when you sign out of GOG), or with Crumpet Market. It does not tell GOG how long you played: Crumpet Market does that (next row) |
 | Play a GOG game you started from Crumpet Market, on Linux, with "Tell GOG how long you play" on (Settings, Accounts) | GOG | When the game ends, GOG learns under your account that you played it, when you started and for how many whole minutes, as GOG Galaxy and Heroic tell it; under a minute is not sent. Until GOG has it, that is kept on this device in a file only you can read, and sent when a game next ends, Crumpet Market next opens or you next sign in to GOG; signing out of GOG or switching this off deletes what was waiting, unsent |
@@ -420,7 +435,7 @@ is written and tested but not yet tried on a real machine. Plainly:
 | **Windows, macOS** | Downloads are published and the tests pass on both. Nobody has checked the window by eye yet, so expect rough edges |
 | **winget** (Windows) | Written without a Windows machine to try it on. English-language Windows only |
 | **Homebrew** (macOS) | Searching and choosing the right download work against the real catalog. Installing from it has not been tried on a Mac |
-| **Android** (phone, tablet, TV) | A package is published. It has been run in emulators of Android 13 to 17 phones, a tablet, a foldable, Android TV and Google TV, not on a real phone or TV. Apps from F-Droid and GitHub are installed, opened and uninstalled through Android's own installer, which asks you each time ([details](docs/ANDROID.md)) |
+| **Android** (phone, tablet, TV) | A package is published, but Google Play Protect currently refuses to install or update it on devices with Google's services ([what is known](docs/ANDROID.md#what-works)). It has been run in emulators of Android 13 to 17 phones, a tablet, a foldable, Android TV and Google TV, not on a real phone or TV. Apps from F-Droid and GitHub are installed, opened and uninstalled through Android's own installer, which asks you each time ([details](docs/ANDROID.md)) |
 | **Ubuntu Touch** | Tried on Ubuntu Touch 24.04's PC image, in phone mode, not on a real phone: an app from OpenStore was found, installed, opened and removed. The phone's own keyboard took Crumpet Market's requests, but what it types was tried with a stand-in. There is no package for Ubuntu Touch yet: the program was copied over and started by hand. An AppImage and a website were added and opened there too. Snaps and Windows programs are not offered |
 | **Windows programs on Linux** | One program from winget has been installed and opened through Proton on Arch. Installers that are `.msi` files or archives are not handled yet |
 | **Signing in to GOG** | Done for real by the maintainer: the sign-in, the list of what the account owns, and GOG's key kept in the keyring |
@@ -430,6 +445,7 @@ is written and tested but not yet tried on a real machine. Plainly:
 | **Writing reviews** | Written and tested against stand-ins. Nobody has yet sent a real review |
 | **iOS** | Could only ever browse, not install ([why](docs/DESIGN.md#ios)) |
 | **System updates** | A real update of over a hundred packages was installed through the app on Arch. Finds updates correctly on Debian. On openSUSE Tumbleweed the one update waiting was installed for real inside a container, and Ubuntu's notice of a newer release was seen in one. Fedora's have not been installed through the app. Firmware updates were run against fwupd's own test device, never on real firmware |
+| **Restarting apps updated while open** | On Linux only. Tried for real on Ubuntu 24.04, in a container with a stand-in for the password prompt: a Flatpak and a package were each updated while open, one at a time and together, then closed and opened again in the new version. An AppImage was replaced while open and found and closed, but not by updating it through Crumpet Market. pacman, dnf, zypper and apk are tested only against stand-ins. Windows programs run through Proton or Wine are not covered |
 | **TV** | Works with arrow keys, OK and Back. Used on a Linux TV with a physical remote by the project's owner, whose reports shaped the layout; not tried on other TVs or remotes |
 
 Crumpet Market does not review apps itself. Some sources do (Flathub, Steam, the Mac App Store,

@@ -3,8 +3,8 @@
 
 cargo-apk (0.10) writes the manifest from crates/app/Cargo.toml, but knows no TV banner
 (a TV's home screen showed an empty grey tile) and no service (downloads stopped when
-the person pressed Home, see android/java/.../Working.java). This takes the manifest
-cargo-apk wrote, adds those, packages it again with the same resources, puts the Java
+the person pressed Home, see android/java/.../Working.java), nor that the app's files
+stay out of Android's backups. This takes the manifest cargo-apk wrote, adds those, packages it again with the same resources, puts the Java
 part in as the package's own code and keeps the native libraries as they were. Then it
 aligns the package and signs it with the key given, or leaves it unsigned for a
 release, which is signed afterwards with the project's key.
@@ -12,7 +12,7 @@ release, which is signed afterwards with the project's key.
     python3 scripts/android-finish.py target/x86_64-linux-android/debug/apk          # debug key
     python3 scripts/android-finish.py target/release/apk --unsigned --out aligned.apk
 
-Needs ANDROID_HOME, with build-tools 34.0.0 and platforms;android-34, as cargo-apk does.
+Needs ANDROID_HOME, with build-tools 34.0.0 and platforms;android-36, as cargo-apk does.
 """
 
 import argparse
@@ -45,9 +45,19 @@ def patched(manifest: str) -> bytes:
     application.set(A + "banner", "@drawable/banner")
     for activity in application.findall("activity"):
         activity.set(A + "banner", "@drawable/banner")
+    # Android copies an app's files to the person's Google account, and to a new phone,
+    # unless told not to. Crumpet Market's hold their sign-ins, which are to stay on this
+    # device. (The first is for the account and for older Androids; from Android 12 on,
+    # some phones move files to a new one all the same, and go by the second.)
+    application.set(A + "allowBackup", "false")
+    application.set(A + "fullBackupContent", "false")
+    application.set(A + "dataExtractionRules", "@xml/data_extraction_rules")
     # The service is Java, so the package now has code of its own: the same file
     # Crumpet Market otherwise loads at run time (src/android.rs).
     application.set(A + "hasCode", "true")
+    # Back still reaches the app as a key, which is how its pages and its TV layout go
+    # back. An app built for Android 16 is otherwise sent no such key.
+    application.set(A + "enableOnBackInvokedCallback", "false")
     if not any(s.get(A + "name") == SERVICE for s in application.findall("service")):
         service = ET.SubElement(application, "service")
         service.set(A + "name", SERVICE)
@@ -102,7 +112,7 @@ def main() -> None:
         text = os.path.join(work, "AndroidManifest.xml")
         with open(text, "wb") as f:
             f.write(patched(manifest))
-        jar = os.path.join(sdk, "platforms", "android-34", "android.jar")
+        jar = os.path.join(sdk, "platforms", "android-36", "android.jar")
         packaged = os.path.join(work, "packaged.apk")
         # The same call cargo-apk makes, with the finished manifest: the resources
         # are compiled again, and the manifest with them.

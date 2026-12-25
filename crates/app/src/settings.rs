@@ -44,7 +44,14 @@ pub enum Change {
     Source(String, bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
     ArchiveSearch(bool, bool),
+    /// Flatpak or snapd installed, and with it the apps of Flathub or the Snap Store.
+    SetUp(crumpet_fetch::told::Helper),
+    /// The country whose prices, and whose age ratings, the stores are asked for.
+    Country(String),
 }
+
+/// How long after a change of country the next asks for no PIN.
+const COUNTRY_CLEARED_FOR: std::time::Duration = std::time::Duration::from_secs(20);
 
 /// The country the system is set to, for prices: the United States where it does not say.
 pub(crate) fn system_country() -> String {
@@ -166,6 +173,12 @@ pub(crate) fn make_catalog(
     });
     // In the language Crumpet Market is being shown in, which is set before any catalog is made.
     catalog.use_flatpak(dirs.flatpak_roots.clone(), i18n::language());
+    // And the app repositories', whose lists carry their texts in many languages.
+    // Another language means reading a list whole again, which for F-Droid is 78 MB: not
+    // on a connection paid for by the megabyte, where the device says so.
+    catalog.set_language(i18n::language());
+    #[cfg(target_os = "android")]
+    crate::android::note_metered();
     // Steam's own words in the same language as Flathub's.
     crumpet_fetch::source::steam::speak(i18n::language());
     Arc::new(catalog)
@@ -194,6 +207,7 @@ impl App {
         store.set_include_prereleases(settings.include_prereleases);
         store.set_lowest_price(settings.best_lowest_price);
         store.set_show_ratings(!settings.hide_ratings);
+        store.set_look_ups(!settings.no_look_ups);
         store.set_reviewer_number(self.state().reviewer.into());
         self.show_accepted(ui);
         store.set_plays_trailers(cfg!(not(target_os = "android")));
@@ -316,6 +330,8 @@ impl App {
                 id: listed.id.as_str().into(),
                 name: listed.name.as_str().into(),
                 about: l(listed.about.as_str()),
+                // Its name is its own to choose: where it is tells it from another.
+                address: if listed.built_in { SharedString::new() } else { listed.address.as_str().into() },
                 on: listed.on,
                 added: !listed.built_in,
             })
@@ -350,6 +366,10 @@ impl App {
         store
             .set_gog_summary(gog.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into());
         store.set_steam_signed_in(steam.is_some());
+        // The window that posts reviews keeps a session of its own.
+        let left = |folder: std::path::PathBuf| crumpet_fetch_accounts::window::session_kept(&folder);
+        store.set_steam_session_left(steam.is_none() && left(self.steam_session()));
+        store.set_gog_session_left(!store.get_gog_signed_in() && left(self.gog_session()));
         // Steam, asked again unseen, no longer knew the sign-in: said here, and nowhere
         // louder, since nothing is lost but how fresh the hours are.
         let stale = steam.is_some() && self.steam_refreshed().is_some_and(|(_, outcome)| outcome == "nobody");
@@ -479,6 +499,9 @@ impl App {
             Err(shared) => shared,
         };
         *self.catalog.write().unwrap() = fresh;
+        // What the old one was asked for the end of Home is not shown when it comes (see
+        // `load_later_collections`): the new one may be asked again.
+        self.later_paging.lock().unwrap().values_mut().for_each(|at| at.asked_again());
         self.share_gog_library();
     }
 
@@ -630,6 +653,23 @@ impl App {
         if !known || self.state().settings.country == code {
             return;
         }
+        // Given a moment ago, the PIN holds while a remote steps on through the list:
+        // asked at every country on the way, none far down it would ever be reached.
+        if self.country_cleared.lock().unwrap().is_some_and(|until| std::time::Instant::now() < until) {
+            return self.country_chosen(ui, code);
+        }
+        self.request_setting(ui, Change::Country(code.to_string()));
+        // The list shows what is so while the question is up.
+        self.refresh_settings(ui);
+    }
+
+    fn country_chosen(self: &Arc<Self>, ui: &AppWindow, code: &str) {
+        // (Reached without a PIN where the change asks for none: nothing is cleared then.)
+        let guarded = {
+            let settings = self.state().settings;
+            settings.family().has_pin() && settings.family_mode && settings.family_age.is_some()
+        };
+        *self.country_cleared.lock().unwrap() = guarded.then(|| std::time::Instant::now() + COUNTRY_CLEARED_FOR);
         self.update_state(ui, |state| state.settings.country = code.to_string());
         // The stores are asked afresh: what is on screen carries the old prices.
         self.rebuild_catalog();
@@ -690,20 +730,9 @@ impl App {
             move |app, ui, found| match found {
                 Ok((name, apps)) => {
                     // Two sources may not go by the same short name: their apps' ids would clash.
-                    let taken = |candidate: &str| {
-                        let slug = crumpet_fetch::source::own::slug(candidate);
-                        app.state()
-                            .settings
-                            .own_sources
-                            .iter()
-                            .any(|own| crumpet_fetch::source::own::slug(&own.name) == slug)
-                    };
-                    let mut called = name.clone();
-                    let mut n = 2;
-                    while taken(&called) {
-                        called = format!("{name} {n}");
-                        n += 1;
-                    }
+                    let settings = app.state().settings;
+                    let there: Vec<&str> = settings.own_sources.iter().map(|own| own.name.as_str()).collect();
+                    let called = crumpet_fetch::source::own::free_name(&name, &there);
                     let own = crate::state::OwnSource { name: called.clone(), url: url.clone() };
                     app.update_state(ui, |state| state.settings.own_sources.push(own));
                     app.rebuild_catalog();
@@ -715,7 +744,8 @@ impl App {
                     app.toast(ui, &format!("Added “{called}”: {apps}"), false);
                 }
                 Err(crumpet_fetch::Error::PlainHttp { url, host }) => {
-                    app.ask_plain_http(ui, &url, &host, None, crate::gate::AfterPlainHttp::OwnSource(url.clone()))
+                    let then = crate::gate::AfterPlainHttp::OwnSource(url.clone());
+                    app.when_answered(ui, move |app, ui| app.ask_plain_http(ui, &url, &host, None, then))
                 }
                 Err(e) => app.toast(ui, &format!("Not added. {e}"), true),
             },
@@ -747,15 +777,21 @@ impl App {
                         1 => crate::i18n::tr("It has 1 app."),
                         n => crate::i18n::tr(&format!("It has {n} apps.")),
                     };
-                    let text =
-                        format!("{apps} {}\n\n{}", crate::i18n::tr(&offer.warning), crate::i18n::tr(&offer.detail));
+                    let text = format!(
+                        "{}\n\n{apps} {}\n\n{}",
+                        offer.address,
+                        crate::i18n::tr(&offer.warning),
+                        crate::i18n::tr(&offer.detail)
+                    );
                     let title = format!("Add {}?", offer.name);
-                    *app.repository_offer.lock().unwrap() = Some(offer);
-                    app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
-                    let store = ui.global::<Store>();
-                    store.set_gate_text(text.into());
-                    store.set_gate_no(l("Cancel"));
-                    store.set_gate_yes(l("Add"));
+                    app.when_answered(ui, move |app, ui| {
+                        *app.repository_offer.lock().unwrap() = Some(offer);
+                        app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
+                        let store = ui.global::<Store>();
+                        store.set_gate_text(text.into());
+                        store.set_gate_no(l("Cancel"));
+                        store.set_gate_yes(l("Add"));
+                    });
                 }
                 Err(e) => {
                     let told = e.told("");
@@ -911,11 +947,48 @@ impl App {
         let written = std::fs::create_dir_all(&folder)
             .map_err(|e| e.to_string())
             .and_then(|_| self.state().backup_json().map_err(|e| e.to_string()))
-            .and_then(|text| std::fs::write(&file, text).map_err(|e| e.to_string()));
+            .and_then(|text| {
+                // Another device's list may be waiting there to be brought in: it is kept.
+                let kept = self.keep_list_with_more(&file)?;
+                crumpet_fetch::library::write_private(&file, text.as_bytes()).map_err(|e| e.to_string())?;
+                Ok(kept)
+            });
         match written {
-            Ok(()) => self.toast(ui, &format!("Your list of apps was saved to {}", file.display()), false),
+            Ok(None) => self.toast(ui, &format!("Your list of apps was saved to {}", file.display()), false),
+            Ok(Some(kept)) => self.toast(
+                ui,
+                &format!(
+                    "Your list of apps was saved to {}. The list that was there has apps this device does not, and is kept as {}.",
+                    file.display(),
+                    kept.display()
+                ),
+                false,
+            ),
             Err(e) => self.toast(ui, &format!("The list could not be saved: {e}"), true),
         }
+    }
+
+    /// Before a list is saved at `file`: one that is there and names an app this device
+    /// has neither installed nor among its favourites is moved to a name of its own,
+    /// with the day. Where to, if one was.
+    fn keep_list_with_more(&self, file: &std::path::Path) -> Result<Option<PathBuf>, String> {
+        let Ok(there) = std::fs::read_to_string(file) else { return Ok(None) };
+        let state = self.state();
+        let known = |id: &str| state.installed(id).is_some() || state.is_favourite(id);
+        // (What cannot be read as a list is not known to be nothing: kept too.)
+        let more =
+            crumpet_fetch_accounts::bundle::read(&there).is_none_or(|apps| !apps.iter().all(|app| known(&app.id)));
+        if !more {
+            return Ok(None);
+        }
+        let day = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64);
+        let name = |n: u32| match n {
+            1 => format!("crumpet-market-apps {day}.json"),       // (not shown)
+            n => format!("crumpet-market-apps {day} ({n}).json"), // (not shown)
+        };
+        let to = (1..).map(|n| file.with_file_name(name(n))).find(|to| !to.exists()).ok_or_else(String::new)?;
+        std::fs::rename(file, &to).map_err(|e| e.to_string())?;
+        Ok(Some(to))
     }
 
     /// Keep this device's list of apps in a folder kept in sync between the person's
@@ -1122,7 +1195,10 @@ impl App {
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
             }
-            Change::SetPin
+            // Another country's board may rate a game for younger children.
+            Change::Country(_) => !(settings.family_mode && settings.family_age.is_some()),
+            Change::SetUp(_)
+            | Change::SetPin
             | Change::RemovePin
             | Change::AddPlugin(_)
             | Change::AddOwnSource(_)
@@ -1170,6 +1246,17 @@ impl App {
         }
     }
 
+    /// At the start: the file with Family mode and the PIN could not be read. What
+    /// stands in for it is Crumpet Market's own copy, or Family mode where there is none.
+    pub(crate) fn say_family_was_unread(&self, ui: &AppWindow) {
+        let family = self.state().settings.family();
+        let said = match family.family_mode && !family.has_pin() {
+            true => "Your Family mode settings could not be read. Family mode is on, and there is no PIN. Set them again in Settings.",
+            false => "Your Family mode settings could not be read, so Crumpet Market went back to its own copy of them. Look at them in Settings.",
+        };
+        self.toast(ui, said, true);
+    }
+
     /// Switch one of the places apps come from on or off.
     pub(crate) fn set_source(self: &Arc<Self>, ui: &AppWindow, name: &str, on: bool) {
         self.update_state(ui, |state| {
@@ -1198,6 +1285,8 @@ impl App {
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
+            Change::SetUp(helper) => return self.set_up(ui, helper),
+            Change::Country(code) => return self.country_chosen(ui, &code),
             Change::SetPin => {
                 *self.pending.lock().unwrap() = None;
                 let store = ui.global::<Store>();

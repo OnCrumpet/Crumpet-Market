@@ -34,6 +34,7 @@ OPTIONS:
     --script <steps>           With --screenshot: replay input first. Steps are separated by
                                spaces: up down left right ok back tab wait click:X,Y
                                text:WORD install:N pause resume:ID
+                               until:loaded until:installed
     --settle <ms>              With --screenshot: wait after the script (default 600)
     --report <file>            With --screenshot: also write the interface's state as text
     -V, --version              Print the version
@@ -55,6 +56,9 @@ pub struct Options {
     /// The language to run in for this once, as a code such as `fr`.
     pub language: Option<String>,
     pub size: Option<(u32, u32)>,
+    /// How large a TV's interface is drawn, 1 being the usual. Looked up when not given
+    /// (see `text_size`).
+    pub text_size: Option<f32>,
     pub screenshot: Option<PathBuf>,
     /// Input to replay before the screenshot: `down right ok back click:640,300 ...`.
     pub script: Vec<String>,
@@ -70,6 +74,8 @@ pub struct Options {
     /// How downloaded files are handed to the system. Defaults to the desktop's own
     /// handler; tests record the call instead of launching installers.
     pub opener: Option<Opener>,
+    /// What one window leaves for the next, where the program outlives its window (Android).
+    pub carried: Arc<crate::carried::Carried>,
     /// Tests: a Windows whose winget is missing or too old (see `winget::ready`).
     pub winget_missing: bool,
     /// How an installed app is started ([`install::launch`] unless a test says otherwise).
@@ -126,6 +132,17 @@ pub struct Options {
     pub kept_by: Option<crate::updates::KeptBy>,
 }
 
+/// How large the person set text to be on the TV's home screen: Crumpet OS starts every
+/// app with it in `CRUMPET_SIZE`, from 0.8 to 1.6. Anything that is no number is the usual
+/// size. The TV layout is drawn up to 1.3 times as large and no more: beyond that a row of
+/// apps no longer fits under the search bar.
+pub(crate) fn text_size(said: Option<&str>) -> f32 {
+    match said.and_then(|said| said.trim().parse::<f32>().ok()) {
+        Some(size) if size.is_finite() => size.clamp(0.8, 1.3),
+        _ => 1.0,
+    }
+}
+
 pub type Opener = Arc<dyn Fn(&std::path::Path) -> crumpet_fetch::Result<()> + Send + Sync>;
 
 pub type SignIn = Arc<dyn Fn(&str, &std::path::Path) -> crumpet_fetch::Result<Option<String>> + Send + Sync>;
@@ -179,6 +196,19 @@ pub type Runner = Arc<dyn Fn(&std::path::Path, &[String]) -> crumpet_fetch::Resu
 /// the sign-ins every Crumpet client shares; empty where there is none) and the folders.
 pub type CatalogFactory = Arc<dyn Fn(&Platform, &Settings, &str, &Dirs) -> Arc<Catalog> + Send + Sync>;
 
+/// The store's own pages, as `--page` calls them and in the order `Store.page` counts them.
+const PAGES: [&str; 5] = ["discover", "search", "library", "settings", "system"];
+
+/// The number of the page with this name.
+pub(crate) fn page_named(name: &str) -> Option<i32> {
+    PAGES.iter().position(|page| *page == name).map(|page| page as i32)
+}
+
+/// The name of the page with this number.
+pub(crate) fn page_name(page: i32) -> Option<&'static str> {
+    PAGES.get(usize::try_from(page).ok()?).copied()
+}
+
 impl Options {
     pub fn from_args(args: impl Iterator<Item = String>) -> Result<Options, String> {
         let mut o = Options::default();
@@ -223,18 +253,9 @@ impl Options {
                 "--steam-library" => o.steam_libraries = Some(vec![PathBuf::from(value("--steam-library")?)]),
                 "--search" => o.search = Some(value("--search")?),
                 "--page" => {
-                    o.page = Some(match value("--page")?.as_str() {
-                        "discover" => 0,
-                        "search" => 1,
-                        "library" => 2,
-                        "settings" => 3,
-                        "system" => 4,
-                        other => {
-                            return Err(format!(
-                                "unknown page \"{other}\" (discover, search, library, settings, system)" // (not shown)
-                            ));
-                        }
-                    })
+                    let name = value("--page")?;
+                    let unknown = format!("unknown page \"{name}\" ({})", PAGES.join(", ")); // (not shown)
+                    o.page = Some(page_named(&name).ok_or(unknown)?);
                 }
                 "--lang" => o.language = Some(value("--lang")?),
                 "--theme" => {
@@ -305,6 +326,16 @@ mod tests {
         assert_eq!(handed("file:///home/me/My%20Linux%20%C3%A9.torrent"), "/home/me/My Linux é.torrent");
         assert_eq!(handed("file:///home/me/a+b.torrent"), "/home/me/a+b.torrent");
         assert_eq!(handed("/home/me/plain.torrent"), "/home/me/plain.torrent");
+    }
+
+    #[test]
+    fn the_text_size_of_the_home_screen_is_kept_to_what_it_offers() {
+        assert_eq!(text_size(None), 1.0);
+        assert_eq!(text_size(Some("1.15")), 1.15);
+        assert_eq!(text_size(Some("1.6")), 1.3);
+        assert_eq!(text_size(Some("0")), 0.8);
+        assert_eq!(text_size(Some("large")), 1.0);
+        assert_eq!(text_size(Some("NaN")), 1.0);
     }
 
     #[test]

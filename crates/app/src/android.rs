@@ -11,13 +11,32 @@ use jni::objects::{JClass, JObject, JString, JValue};
 use jni::refs::Global;
 use jni::{jni_sig, jni_str, Env};
 use slint::android::AndroidApp;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
-static APP: OnceLock<AndroidApp> = OnceLock::new();
+/// The activity there is now. Android makes a new one while the program goes on (the
+/// language is changed, say, or Crumpet Market was swiped away during a download and is
+/// opened again), and the one before then answers for nothing on screen.
+static APP: Mutex<Option<AndroidApp>> = Mutex::new(None);
 
-/// Keep hold of the activity, once, at start-up.
+/// Keep hold of the activity, at each start of one.
 pub fn remember(app: &AndroidApp) {
-    let _ = APP.set(app.clone());
+    *APP.lock().unwrap() = Some(app.clone());
+}
+
+/// The activity as it is now.
+fn here() -> Option<AndroidApp> {
+    APP.lock().unwrap().clone()
+}
+
+/// Run `work` with the activity of now: whoever waits long looks at it anew each time.
+fn with_activity_now<T>(env: &mut Env, before: &JObject, work: impl FnOnce(&mut Env, &JObject) -> T) -> T {
+    match here() {
+        Some(app) => {
+            let activity = unsafe { JObject::from_raw(env, app.activity_as_ptr().cast()) };
+            work(env, &activity)
+        }
+        None => work(env, before),
+    }
 }
 
 /// Do something through Java, with the activity. The virtual machine and the activity
@@ -82,14 +101,38 @@ pub fn is_tv(app: &AndroidApp) -> bool {
     .unwrap_or(false)
 }
 
+/// Tell the engine whether this connection is paid for by the megabyte, as Android says
+/// it is: what is large and can wait then does. Android not answering leaves it as it was.
+pub fn note_metered() {
+    let Some(app) = here() else { return };
+    let metered = with_java(&app, |env, activity| {
+        let service = env.new_string("connectivity")?;
+        let manager = env
+            .call_method(
+                activity,
+                jni_str!("getSystemService"),
+                jni_sig!("(Ljava/lang/String;)Ljava/lang/Object;"),
+                &[JValue::Object(&service)],
+            )?
+            .l()?;
+        if manager.is_null() {
+            return Ok(false);
+        }
+        env.call_method(&manager, jni_str!("isActiveNetworkMetered"), jni_sig!("()Z"), &[])?.z()
+    });
+    if let Ok(metered) = metered {
+        crumpet_fetch::fdroid::on_metered_connection(metered);
+    }
+}
+
 /// Ask Android to show an address: a web page in the browser, an app's page in
 /// Google Play. Only https addresses; the caller has checked which.
 pub fn view(url: &str) -> Result<()> {
     if !url.starts_with("https://") || url.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return Err(Error::Unsupported(format!("Refusing to open \"{url}\": not an https link")));
     }
-    let app = APP.get().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
-    let outcome = with_java(app, |env, activity| {
+    let app = here().ok_or_else(|| Error::Unsupported("Android is not ready to open things yet.".to_string()))?;
+    let outcome = with_java(&app, |env, activity| {
         let address = env.new_string(url)?;
         let uri = env
             .call_static_method(
@@ -143,13 +186,17 @@ fn in_short(error: &jni::errors::Error) -> String {
 }
 
 /// The Java part that installs an APK (`android/java/…/Installer.java`, built into
-/// this file by `scripts/android-dex.sh`), loaded once.
+/// this file by `scripts/android-dex.sh`), for a debug package built by cargo-apk alone.
+/// A released package carries it as its own code and has none of this: an app that
+/// writes code out and loads it while running looks like a harmful one. (Slint's Android
+/// backend still loads its own small Java helper from memory, in every build.)
+#[cfg(debug_assertions)]
 static INSTALLER_DEX: &[u8] = include_bytes!("../android/installer.dex");
 /// The classes loaded from it, by name ("Installer", "Working"...).
-static CLASSES: std::sync::Mutex<Vec<(&'static str, Global<JClass<'static>>)>> = std::sync::Mutex::new(Vec::new());
+static CLASSES: Mutex<Vec<(&'static str, Global<JClass<'static>>)>> = Mutex::new(Vec::new());
 /// What loads them: the package's own code where the package carries it (a package
 /// finished by `scripts/android-finish.py`, where Android itself must find the
-/// service), else the file above, written out and loaded at run time.
+/// service), else, in a debug build only, the file above, written out and loaded.
 static LOADER: OnceLock<Global<JObject<'static>>> = OnceLock::new();
 
 /// One of Crumpet Market's own Java classes, loaded once.
@@ -196,12 +243,12 @@ pub enum Asking {
     Later,
 }
 
-static ASKING: std::sync::Mutex<Asking> = std::sync::Mutex::new(Asking::Nothing);
+static ASKING: Mutex<Asking> = Mutex::new(Asking::Nothing);
 /// The person pressed Cancel while Android was asking.
 static STOP_ASKING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// The package the APK last installed held: what the library keeps, to open it, to
 /// see it is still there and to remove it. (One install at a time.)
-static INSTALLED: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+static INSTALLED: Mutex<Option<String>> = Mutex::new(None);
 
 /// What waits on the person, if anything.
 pub fn asking() -> Asking {
@@ -228,23 +275,31 @@ fn await_answer(env: &mut Env, activity: &JObject, class: &JClass, session: i32)
     let started = std::time::Instant::now();
     STOP_ASKING.store(false, std::sync::atomic::Ordering::SeqCst);
     let answer = loop {
+        // The session thrown away, and Android's question and its notification with it.
+        let give_up = |env: &mut Env| {
+            with_activity_now(env, activity, |env, activity| {
+                env.call_static_method(
+                    class,
+                    jni_str!("cancel"),
+                    jni_sig!("(Landroid/app/Activity;I)V"),
+                    &[JValue::Object(activity), JValue::Int(session)],
+                )
+                .map(|_| ())
+            })
+        };
         if STOP_ASKING.swap(false, std::sync::atomic::Ordering::SeqCst) {
-            env.call_static_method(
-                class,
-                jni_str!("cancel"),
-                jni_sig!("(Landroid/app/Activity;I)V"),
-                &[JValue::Object(activity), JValue::Int(session)],
-            )?;
+            give_up(env)?;
             break Err(Error::Cancelled);
         }
-        let status = env
-            .call_static_method(
+        let status = with_activity_now(env, activity, |env, activity| {
+            env.call_static_method(
                 class,
                 jni_str!("nudge"),
                 jni_sig!("(Landroid/app/Activity;I)I"),
                 &[JValue::Object(activity), JValue::Int(session)],
             )?
-            .i()?;
+            .i()
+        })?;
         *ASKING.lock().unwrap() = match status {
             -2 => Asking::Later,
             -1 => Asking::OnScreen,
@@ -255,7 +310,12 @@ fn await_answer(env: &mut Env, activity: &JObject, class: &JClass, session: i32)
             -999 | -1 | -2 if started.elapsed() < std::time::Duration::from_secs(30 * 60) => {
                 std::thread::sleep(std::time::Duration::from_millis(400));
             }
-            -999 | -1 | -2 => break Err(Error::Unsupported("Android gave no answer.".to_string())),
+            // Nobody waits for the answer any more: left there, the question could still
+            // be answered, and the app installed without the library knowing of it.
+            -999 | -1 | -2 => {
+                give_up(env)?;
+                break Err(Error::Unsupported("Android gave no answer.".to_string()));
+            }
             // Turned down on Android's screen.
             3 => break Err(Error::Cancelled),
             other => break Ok(other),
@@ -271,19 +331,21 @@ fn await_answer(env: &mut Env, activity: &JObject, class: &JClass, session: i32)
 /// the person has allowed it there.
 /// [Run on the Lab's Android 13-17 phone and Google TV images.]
 pub fn install_apk(apk: &std::path::Path) -> Result<()> {
-    let app = APP.get().ok_or_else(|| Error::Unsupported("Android is not ready to install things yet.".to_string()))?;
+    let app = here().ok_or_else(|| Error::Unsupported("Android is not ready to install things yet.".to_string()))?;
     let failed = |what: &str| Error::Unsupported(format!("Android could not install it: {what}"));
     // What Android answered, or what went wrong on the way to asking it.
-    let asked = with_java(app, |env, activity| -> jni::errors::Result<Result<()>> {
+    let asked = with_java(&app, |env, activity| -> jni::errors::Result<Result<()>> {
         let class = &our_class(env, activity, "Installer")?; // (not shown)
         let allowed = |env: &mut Env| -> jni::errors::Result<bool> {
-            env.call_static_method(
-                class,
-                jni_str!("allowed"),
-                jni_sig!("(Landroid/app/Activity;Z)Z"),
-                &[JValue::Object(activity), JValue::Bool(false)],
-            )?
-            .z()
+            with_activity_now(env, activity, |env, activity| {
+                env.call_static_method(
+                    class,
+                    jni_str!("allowed"),
+                    jni_sig!("(Landroid/app/Activity;Z)Z"),
+                    &[JValue::Object(activity), JValue::Bool(false)],
+                )?
+                .z()
+            })
         };
         if !allowed(env)? {
             // Android's setting is opened once; the person allows it there and comes
@@ -310,12 +372,15 @@ pub fn install_apk(apk: &std::path::Path) -> Result<()> {
                     break;
                 }
                 if !opened && front(env)? {
-                    env.call_static_method(
-                        class,
-                        jni_str!("allowed"),
-                        jni_sig!("(Landroid/app/Activity;Z)Z"),
-                        &[JValue::Object(activity), JValue::Bool(true)],
-                    )?;
+                    with_activity_now(env, activity, |env, activity| {
+                        env.call_static_method(
+                            class,
+                            jni_str!("allowed"),
+                            jni_sig!("(Landroid/app/Activity;Z)Z"),
+                            &[JValue::Object(activity), JValue::Bool(true)],
+                        )
+                        .map(|_| ())
+                    })?;
                     opened = true;
                     started = std::time::Instant::now();
                 }
@@ -405,8 +470,8 @@ fn said_of(env: &mut Env, class: &JClass, session: i32) -> String {
 /// the store said "removed" over an app that stayed.
 /// [Run on the Lab's Android 15 and 16 phone images.]
 pub fn uninstall(package: &str) -> Result<()> {
-    let app = APP.get().ok_or_else(|| Error::Unsupported("Android is not ready yet.".to_string()))?;
-    let asked = with_java(app, |env, activity| -> jni::errors::Result<Result<()>> {
+    let app = here().ok_or_else(|| Error::Unsupported("Android is not ready yet.".to_string()))?;
+    let asked = with_java(&app, |env, activity| -> jni::errors::Result<Result<()>> {
         let class = &our_class(env, activity, "Installer")?; // (not shown)
         let name = env.new_string(package)?;
         let session = env
@@ -453,8 +518,8 @@ pub fn launch(package: &str) -> Result<()> {
 }
 
 fn launch_or_look(package: &str, start: bool) -> jni::errors::Result<bool> {
-    let app = APP.get().ok_or(jni::errors::Error::JavaException)?;
-    with_java(app, |env, activity| {
+    let app = here().ok_or(jni::errors::Error::JavaException)?;
+    with_java(&app, |env, activity| {
         let class = &our_class(env, activity, "Installer")?; // (not shown)
         let name = env.new_string(package)?;
         env.call_static_method(
@@ -471,8 +536,8 @@ fn launch_or_look(package: &str, start: bool) -> jni::errors::Result<bool> {
 /// ("android.software.leanback", "android.hardware.camera"); empty where Android
 /// could not be asked.
 pub fn features() -> Vec<String> {
-    let Some(app) = APP.get() else { return Vec::new() };
-    with_java(app, |env, activity| {
+    let Some(app) = here() else { return Vec::new() };
+    with_java(&app, |env, activity| {
         let class = our_class(env, activity, "Installer")?; // (not shown)
         let all = env
             .call_static_method(
@@ -492,8 +557,8 @@ pub fn features() -> Vec<String> {
 /// it switched off, cannot be handed an app to install.) `false` when Android could
 /// not be asked.
 pub fn enabled(package: &str) -> bool {
-    let Some(app) = APP.get() else { return false };
-    with_java(app, |env, activity| {
+    let Some(app) = here() else { return false };
+    with_java(&app, |env, activity| {
         let class = &our_class(env, activity, "Installer")?; // (not shown)
         let name = env.new_string(package)?;
         env.call_static_method(
@@ -513,8 +578,8 @@ pub fn enabled(package: &str) -> bool {
 /// time, Android 13 and newer ask the person's leave for notifications.
 pub fn working(title: &str, text: &str, percent: i32) {
     static ASKED_LEAVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    let Some(app) = APP.get() else { return };
-    let _ = with_java(app, |env, activity| {
+    let Some(app) = here() else { return };
+    let _ = with_java(&app, |env, activity| {
         if !ASKED_LEAVE.swap(true, std::sync::atomic::Ordering::SeqCst) {
             let notices = our_class(env, activity, "Notices")?; // (not shown)
             let words = [
@@ -559,8 +624,8 @@ pub fn working(title: &str, text: &str, percent: i32) {
 
 /// Is Crumpet Market on screen?
 pub fn in_front() -> bool {
-    let Some(app) = APP.get() else { return false };
-    with_java(app, |env, activity| {
+    let Some(app) = here() else { return false };
+    with_java(&app, |env, activity| {
         let class = our_class(env, activity, "Installer")?; // (not shown)
         env.call_static_method(&class, jni_str!("foreground"), jni_sig!("()Z"), &[])?.z()
     })
@@ -569,8 +634,8 @@ pub fn in_front() -> bool {
 
 /// Nothing is under way any more: the notification goes.
 pub fn work_done() {
-    let Some(app) = APP.get() else { return };
-    let _ = with_java(app, |env, activity| {
+    let Some(app) = here() else { return };
+    let _ = with_java(&app, |env, activity| {
         let class = our_class(env, activity, "Working")?;
         env.call_static_method(
             &class,
@@ -585,15 +650,15 @@ pub fn work_done() {
 /// The Java machine Crumpet Market runs in, for Crumpet Kit's quiet sounds of moving about.
 pub fn java() -> Option<jni::JavaVM> {
     // SAFETY: the machine the running app was started with, there for as long as it runs.
-    APP.get().map(|app| unsafe { jni::JavaVM::from_raw(app.vm_as_ptr().cast()) })
+    here().map(|app| unsafe { jni::JavaVM::from_raw(app.vm_as_ptr().cast()) })
 }
 
 /// Let Android's own keyboard come up over Crumpet Market, or keep it away: on a TV,
 /// in the TV layout, the layout's own keyboard is for the remote, and Android's came up
 /// over it and took the letters (Gboard on Google TV). A real keyboard types either way.
 pub fn system_keyboard(allowed: bool) {
-    let Some(app) = APP.get() else { return };
-    let _ = with_java(app, |env, activity| {
+    let Some(app) = here() else { return };
+    let _ = with_java(&app, |env, activity| {
         let class = our_class(env, activity, "Installer")?; // (not shown)
         env.call_static_method(
             &class,
@@ -605,9 +670,9 @@ pub fn system_keyboard(allowed: bool) {
     });
 }
 
-/// The package's own class loader where it has Crumpet Market's Java in it; else the
-/// Java part written beside the app's own code, read-only (Android refuses one that
-/// can be written to), and loaded from there.
+/// The package's own class loader, which has Crumpet Market's Java in it once
+/// `scripts/android-finish.py` has finished the package. In a debug build that was not
+/// finished, what `unfinished_loader` makes instead.
 fn make_loader(env: &mut Env, activity: &JObject) -> jni::errors::Result<Global<JObject<'static>>> {
     let own = env.call_method(activity, jni_str!("getClassLoader"), jni_sig!("()Ljava/lang/ClassLoader;"), &[])?.l()?;
     let probe = env.new_string("io.github.andrewgbest.bilby.Installer")?;
@@ -622,6 +687,17 @@ fn make_loader(env: &mut Env, activity: &JObject) -> jni::errors::Result<Global<
     }
     // Not in the package (built by cargo-apk alone): ClassNotFoundException, cleared.
     env.exception_clear();
+    #[cfg(debug_assertions)]
+    return unfinished_loader(env, activity);
+    #[cfg(not(debug_assertions))]
+    Err(jni::errors::Error::JavaException)
+}
+
+/// For trying a debug build without finishing its package (`cargo apk run`): the Java
+/// part written beside the app's own code, read-only (Android refuses one that can be
+/// written to), and loaded from there. Never in a release (see `INSTALLER_DEX`).
+#[cfg(debug_assertions)]
+fn unfinished_loader(env: &mut Env, activity: &JObject) -> jni::errors::Result<Global<JObject<'static>>> {
     let dir = env.call_method(activity, jni_str!("getCodeCacheDir"), jni_sig!("()Ljava/io/File;"), &[])?.l()?;
     let dir_path = env.call_method(&dir, jni_str!("getAbsolutePath"), jni_sig!("()Ljava/lang/String;"), &[])?.l()?;
     let dir_path: String = JString::cast_local(env, dir_path)?.try_to_string(env)?;
@@ -657,8 +733,8 @@ fn make_loader(env: &mut Env, activity: &JObject) -> jni::errors::Result<Global<
 /// app only the packages it may see: an app store may see them all
 /// (`QUERY_ALL_PACKAGES`, in the manifest), without which every one is "not found".
 pub fn has_package(name: &str) -> Option<bool> {
-    let app = APP.get()?;
-    let asked = with_java(app, |env, activity| {
+    let app = here()?;
+    let asked = with_java(&app, |env, activity| {
         let manager = env
             .call_method(
                 activity,

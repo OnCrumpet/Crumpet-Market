@@ -6,7 +6,7 @@ use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::{build, i18n, Options, Shell, Store};
 use i_slint_backend_testing::ElementQuery;
-use slint::ComponentHandle;
+use slint::{ComponentHandle, Model};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -130,6 +130,14 @@ fn every_page_is_in_german() {
     store.set_page(4);
     look("this device");
     let _ = std::fs::remove_dir_all(&root);
+
+    // A TV's keyboard has German's own letters, over the others, and begins on the q.
+    store.invoke_osk_open();
+    let keys: Vec<String> = store.get_osk_keys().iter().map(|key| key.label.to_string()).collect();
+    assert_eq!(keys[..5].concat(), "äöüßq");
+    assert_eq!((store.get_osk_at(), store.get_osk_rows()), (4, 5));
+    store.invoke_osk_tap(1);
+    assert_eq!(store.get_query(), "ö");
 
     // What the code asked to have translated and could not: not names and figures
     // (a number, one word, words that all begin with a capital, text already in

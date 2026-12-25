@@ -25,6 +25,7 @@ fn words(saves: Saves) -> (String, bool) {
         Saves::Differ => {
             l("Your saves changed here and in GOG's cloud since they were last in step. Choose which to keep.")
         }
+        Saves::InStep { files: 0 } => l("GOG's cloud has no saves of this game yet."),
         Saves::InStep { files } => {
             trn("In step with GOG's cloud: {n} saved file.", "In step with GOG's cloud: {n} saved files.", files).into()
         }
@@ -91,6 +92,8 @@ impl App {
             return;
         }
         let generation = self.gog_play.keys.sign_in();
+        // After a game, with its page shut: that there is a choice to make is said anyway.
+        let after_playing = matches!(keep, Some(Keep::SendOnly));
         let shown = id.to_string();
         let store = ui.global::<Store>();
         if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
@@ -104,6 +107,11 @@ impl App {
             move |app| app.gog_play.saves(app, game, keep),
             move |app, ui, said| {
                 if app.gog_play.keys.sign_in() == generation {
+                    let store = ui.global::<Store>();
+                    let seen = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&shown);
+                    if after_playing && !seen && matches!(said, Ok(Some(Saves::Differ))) {
+                        app.toast_about(ui, &words(Saves::Differ).0, &shown);
+                    }
                     app.show_saves(ui, &shown, said);
                 }
             },

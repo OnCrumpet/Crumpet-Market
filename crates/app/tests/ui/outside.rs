@@ -255,14 +255,42 @@ fn the_library_is_one_list_and_shows_a_system_update_going() {
 /// An Arch machine with one package from the AUR on it, which builds whatever it is
 /// asked to: every command a build runs is answered, and the ones that change the
 /// machine are kept, in order.
-struct ArchBox {
+pub(crate) struct ArchBox {
     inner: FakeHost,
     /// What `pacman -Qm` says: the AUR's packages here, and their versions.
     foreign: Mutex<String>,
     changed: Mutex<Vec<String>>,
+    /// The package whose build stops.
+    broken: &'static str,
+    /// What the person does while a command is running (the command is given).
+    meanwhile: Mutex<Option<Meanwhile>>,
+}
+
+type Meanwhile = Box<dyn FnMut(&str) + Send>;
+
+/// An Arch with these packages from the AUR on it.
+fn arch_box(foreign: &str, broken: &'static str) -> Arc<ArchBox> {
+    Arc::new(ArchBox {
+        inner: crumpet_fetch_install::os::demo_host(&Platform::preset("linux-x64-arch").unwrap()),
+        foreign: Mutex::new(foreign.to_string()),
+        changed: Mutex::default(),
+        broken,
+        meanwhile: Mutex::default(),
+    })
+}
+
+/// The package a build's folder is for.
+fn package_in(folder: &str) -> String {
+    ["lumen-bin", "kestrel-git"].into_iter().find(|name| folder.contains(name)).unwrap_or("lumen-bin").to_string()
 }
 
 impl crumpet_fetch_install::os::Host for ArchBox {
+    fn link(&self, path: &str) -> Option<String> {
+        self.inner.link(path)
+    }
+    fn ask_to_close(&self, pid: u32) {
+        self.inner.ask_to_close(pid)
+    }
     fn read(&self, path: &str) -> Option<String> {
         self.inner.read(path)
     }
@@ -288,16 +316,30 @@ impl crumpet_fetch_install::os::Host for ArchBox {
             // The old one is older than anything; what was just built is the newest.
             ("vercmp", [have, _]) => said(0, if have.starts_with("0.") { "-1" } else { "1" }.to_string()),
             ("tar", _) => said(0, String::new()),
-            ("env", [.., "--packagelist"]) => said(0, format!("{}/lumen-bin-9.9-1-x86_64.pkg.tar.zst\n", args[1])),
+            ("env", [.., "--packagelist"]) => {
+                said(0, format!("{}/{}-9.9-1-x86_64.pkg.tar.zst\n", args[1], package_in(args[1])))
+            }
             _ => self.inner.run(program, args),
         }
     }
     fn stream(&self, program: &str, args: &[&str], line: &mut dyn FnMut(&str)) -> crumpet_fetch::Result<i32> {
         let whole = std::iter::once(program).chain(args.iter().copied()).collect::<Vec<_>>().join(" ");
         line("==> Making package: lumen-bin");
+        if let Some(does) = self.meanwhile.lock().unwrap().as_mut() {
+            does(&whole);
+        }
+        if !self.broken.is_empty() && whole.contains(self.broken) && whole.contains("makepkg") {
+            self.changed.lock().unwrap().push(whole);
+            return Ok(4);
+        }
         // Once pacman has installed what was built, that is the version here.
         if whole.contains("pacman -U") {
-            *self.foreign.lock().unwrap() = "lumen-bin 9.9-1\n".to_string();
+            let mut foreign = self.foreign.lock().unwrap();
+            let updated = |line: &str| match line.split_once(' ') {
+                Some((name, _)) if whole.contains(&format!("/{name}-9.9-1")) => format!("{name} 9.9-1\n"),
+                _ => format!("{line}\n"),
+            };
+            *foreign = foreign.lines().map(updated).collect();
         }
         self.changed.lock().unwrap().push(whole);
         Ok(0)
@@ -306,11 +348,7 @@ impl crumpet_fetch_install::os::Host for ArchBox {
 
 #[test]
 fn a_package_from_the_aur_is_updated_from_the_library_with_no_terminal() {
-    let host = Arc::new(ArchBox {
-        inner: crumpet_fetch_install::os::demo_host(&Platform::preset("linux-x64-arch").unwrap()),
-        foreign: Mutex::new("lumen-bin 0.1.0-1\n".to_string()),
-        changed: Mutex::default(),
-    });
+    let host = arch_box("lumen-bin 0.1.0-1\n", "");
     let s = start_on("linux-x64-arch", Shell::Desktop, Some(r#"{"settings":{"welcomed":true}}"#), Some(host.clone()));
     looked(&s);
     // It is in the Library with the others, and says an update is waiting.
@@ -351,4 +389,75 @@ fn a_package_from_the_aur_is_updated_from_the_library_with_no_terminal() {
     assert_eq!(s.store().get_installed_version(), "9.9-1");
     assert!(!s.store().get_outside_update());
     assert!(s.saved().shared.library.is_empty());
+}
+
+const WELCOMED: Option<&str> = Some(r#"{"settings":{"welcomed":true}}"#);
+
+/// One of several updates from the AUR does not build: the others go in all the same,
+/// and nothing goes on counting as under way.
+#[test]
+fn an_update_from_the_aur_that_fails_does_not_hold_up_the_ones_behind_it() {
+    let host = arch_box("kestrel-git 0.1.0-1\nlumen-bin 0.1.0-1\n", "kestrel-git");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    // (The demo's AUR answers about one package at a time, so these are put in line here.)
+    s.app.build_in_turn(&s.ui, vec!["aur:kestrel-git".into(), "aur:lumen-bin".into()]);
+    let changed = host.changed.lock().unwrap().clone();
+    assert!(changed.iter().any(|ran| ran.contains("makepkg") && ran.contains("kestrel-git")), "{changed:?}");
+    assert!(changed.iter().any(|ran| ran.contains("pacman -U") && ran.contains("lumen-bin")), "{changed:?}");
+    assert_eq!(*host.foreign.lock().unwrap(), "kestrel-git 0.1.0-1\nlumen-bin 9.9-1\n");
+    // Why the first stopped is on its own page.
+    s.app.open(&s.ui, "aur:kestrel-git");
+    assert_eq!(s.store().get_install_state(), 3);
+    assert!(!s.store().get_install_problem().summary.is_empty());
+    // Nothing is left going: closing the window has nothing to wait for.
+    assert!(!s.awake.lock().unwrap().last().copied().unwrap_or(false), "the device may sleep again");
+}
+
+/// Its page is shut, and another opened, while it is installed: when it is done nothing
+/// is said to be under way any more, and the next install goes ahead.
+#[test]
+fn an_install_whose_page_was_shut_leaves_nothing_under_way() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = arch_box("lumen-bin 0.1.0-1\n", "");
+        let s = start_on("linux-x64-arch", shell, WELCOMED, Some(host.clone()));
+        looked(&s);
+        s.app.open(&s.ui, "aur:lumen-bin");
+        let weak = s.ui.as_weak();
+        *host.meanwhile.lock().unwrap() = Some(Box::new(move |_| {
+            weak.unwrap().global::<Store>().invoke_close_details();
+        }));
+        s.store().invoke_install(0);
+        assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n", "{shell:?}: it went in");
+        assert!(!s.store().get_details_open());
+        assert_eq!(s.store().get_install_state(), 0, "{shell:?}: and nothing is under way");
+        assert!(!s.awake.lock().unwrap().last().copied().unwrap_or(false), "{shell:?}");
+        *host.meanwhile.lock().unwrap() = None;
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_install_state(), 2, "{shell:?}: {}", s.store().get_install_message());
+    }
+}
+
+/// While the package manager is at work neither Pause nor Stop does anything, and both
+/// say so.
+#[test]
+#[cfg(unix)]
+fn pause_says_why_it_waits_for_the_package_manager() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open(&s.ui, "pacman:swiftkernel");
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+    // (Under test it is over at once: as it was while it went on.)
+    s.app.hold_download(&s.ui, Some(("pacman:swiftkernel".into(), "Swiftkernel".into())));
+    for stop in [false, true] {
+        s.store().set_toast("".into());
+        // (A press in the first second is one meant for Install.)
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        match stop {
+            false => s.store().invoke_pause_install(),
+            true => s.store().invoke_cancel_install(),
+        }
+        assert!(s.store().get_toast().starts_with("It will finish first:"), "{stop}: {}", s.store().get_toast());
+    }
 }

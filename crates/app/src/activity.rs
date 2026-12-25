@@ -40,7 +40,10 @@ pub(crate) fn tick(ui: &AppWindow) {
     };
     let progress = store.get_install_progress();
     row.progress = progress;
-    if store.get_install_step().is_empty() && progress > 0.01 {
+    let step = store.get_install_step();
+    if !step.is_empty() {
+        row.status = step;
+    } else if progress > 0.01 {
         row.status = l(format!("Downloading…  {}%", (progress * 100.0).round() as u32));
     }
     // And the corner, which shows the same install.

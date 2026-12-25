@@ -497,6 +497,14 @@ msgid "Ask for the PIN to install or remove apps"
 msgstr "ऐप इंस्टॉल करने या हटाने के लिए PIN माँगें"
 
 msgctxt "SettingsCards"
+msgid "Ask other places about an app"
+msgstr "ऐप के बारे में दूसरी जगहों से पूछें"
+
+msgctxt "TvShell"
+msgid "Ask other places about an app"
+msgstr "ऐप के बारे में दूसरी जगहों से पूछें"
+
+msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "हर डाउनलोड के लिए पूछें कि कहाँ सेव करना है"
 
@@ -2469,12 +2477,28 @@ msgid "Lowest price"
 msgstr "सबसे कम कीमत"
 
 msgctxt "DetailsBody"
+msgid "MADE FOR TVS"
+msgstr "टीवी के लिए तैयार"
+
+msgctxt "TvShell"
+msgid "MADE FOR TVS"
+msgstr "टीवी के लिए तैयार"
+
+msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "निर्माता"
 
 msgctxt "TvShell"
 msgid "Made by"
 msgstr "निर्माता"
+
+msgctxt "CardSaid"
+msgid "Made for TVs"
+msgstr "टीवी के लिए तैयार"
+
+msgctxt "SourceChip"
+msgid "Made for TVs"
+msgstr "टीवी के लिए तैयार"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -2527,6 +2551,10 @@ msgstr "मापा जा रहा है…"
 msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "मोबाइल"
+
+msgctxt "SettingsCards"
+msgid "More about an app"
+msgstr "ऐप के बारे में और जानकारी"
 
 msgctxt "TvShell"
 msgid "More about {}"
@@ -2797,6 +2825,14 @@ msgid "Nothing of it is sent to anyone"
 msgstr "इसका कुछ भी किसी को नहीं भेजा जाता"
 
 msgctxt "SettingsCards"
+msgid "Nothing: it is switched off"
+msgstr "कुछ नहीं: यह बंद है"
+
+msgctxt "TvShell"
+msgid "Nothing: it is switched off"
+msgstr "कुछ नहीं: यह बंद है"
+
+msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
 msgstr "कुछ नहीं: ये बंद हैं"
 
@@ -2911,6 +2947,10 @@ msgstr "चालू"
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "किसी गेम के कीमतें टैब पर, हर अधिकृत स्टोर की कीमत और अब तक की सबसे कम कीमत।"
+
+msgctxt "SettingsWords"
+msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
+msgstr "ऐप के पेज पर Crumpet Market, Wikidata और Wikipedia से पूछता है कि ऐप क्या है, OSV.dev और OpenSSF Scorecard से उसकी सुरक्षा के बारे में, Repology और endoflife.date से कि वह कितना नया है, और GitLab से कि F-Droid ने उसके बारे में क्या लिखा है। Steam गेम्स के बैज के लिए यह ProtonDB से पूछता है। हर एक को पता चलता है कि किस ऐप के बारे में पूछा गया, और इस डिवाइस का नेटवर्क पता। आपकी अपनी जोड़ी गई सूचियों के ऐप्स के बारे में कभी नहीं पूछा जाता।"
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3095,6 +3135,22 @@ msgstr "OpenH264 वीडियो कोडेक Cisco Systems, Inc. द्�
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 वीडियो कोडेक Cisco Systems, Inc. द्वारा प्रदान किया गया"
+
+msgctxt "SettingsCards"
+msgid "Opening a Steam game on Linux"
+msgstr "Linux पर Steam का गेम खोलना"
+
+msgctxt "TvShell"
+msgid "Opening a Steam game on Linux"
+msgstr "Linux पर Steam का गेम खोलना"
+
+msgctxt "SettingsCards"
+msgid "Opening the home page"
+msgstr "होम पेज खोलना"
+
+msgctxt "TvShell"
+msgid "Opening the home page"
+msgstr "होम पेज खोलना"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3477,6 +3533,14 @@ msgid "Proton version for Windows apps"
 msgstr "Windows ऐप के लिए Proton संस्करण"
 
 msgctxt "SettingsCards"
+msgid "ProtonDB too, for how well it runs"
+msgstr "ProtonDB से भी, कि यह कितना अच्छा चलता है"
+
+msgctxt "TvShell"
+msgid "ProtonDB too, for how well it runs"
+msgstr "ProtonDB से भी, कि यह कितना अच्छा चलता है"
+
+msgctxt "SettingsCards"
 msgid "Prowlarr or Jackett"
 msgstr "Prowlarr या Jackett"
 
@@ -3811,30 +3875,6 @@ msgstr "पूरा करने के लिए यह डिवाइस र
 msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "अपडेट पूरा करने के लिए यह हैंडहेल्ड रीस्टार्ट करें।"
-
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "अपडेट पूरा करने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "वापस जाने के लिए रीस्टार्ट करें"
 
 msgctxt "DesktopShell"
 msgid "Results"
@@ -4718,11 +4758,19 @@ msgctxt "SettingsCards"
 msgid "Sign out of GOG"
 msgstr "GOG से साइन आउट करें"
 
+msgctxt "TvShell"
+msgid "Sign out of GOG"
+msgstr "GOG से साइन आउट करें"
+
 msgctxt "SettingsCards"
 msgid "Sign out of GitHub"
 msgstr "GitHub से साइन आउट करें"
 
 msgctxt "SettingsCards"
+msgid "Sign out of Steam"
+msgstr "Steam से साइन आउट करें"
+
+msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam से साइन आउट करें"
 
@@ -5047,38 +5095,6 @@ msgid "TV"
 msgstr "TV"
 
 msgctxt "DetailsBody"
-msgid "TV READY"
-msgstr "टीवी के लिए तैयार"
-
-msgctxt "TvShell"
-msgid "TV READY"
-msgstr "टीवी के लिए तैयार"
-
-msgctxt "DetailsBody"
-msgid "TV WORKABLE"
-msgstr "टीवी पर चल सकता है"
-
-msgctxt "TvShell"
-msgid "TV WORKABLE"
-msgstr "टीवी पर चल सकता है"
-
-msgctxt "CardSaid"
-msgid "TV ready"
-msgstr "टीवी के लिए तैयार"
-
-msgctxt "SourceChip"
-msgid "TV ready"
-msgstr "टीवी के लिए तैयार"
-
-msgctxt "CardSaid"
-msgid "TV workable"
-msgstr "टीवी पर चल सकता है"
-
-msgctxt "SourceChip"
-msgid "TV workable"
-msgstr "टीवी पर चल सकता है"
-
-msgctxt "DetailsBody"
 msgid "Take it out"
 msgstr "कतार से हटाएँ"
 
@@ -5137,6 +5153,14 @@ msgstr "Internet Archive एक गैर-लाभकारी पुस्त�
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "TV लेआउट में बड़े अक्षर होते हैं और यह रिमोट या कीबोर्ड के तीर बटनों से चलता है। इससे वापस आने के लिए इसकी स्क्रीन पर सबसे ऊपर “यह TV” खोलें।"
+
+msgctxt "TvShell"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "ऐप कई अलग-अलग जगहों से आते हैं और Crumpet Market उनकी जाँच नहीं करता। वही इंस्टॉल करें जिस पर आपको भरोसा हो।"
+
+msgctxt "Welcome"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "ऐप कई अलग-अलग जगहों से आते हैं और Crumpet Market उनकी जाँच नहीं करता। वही इंस्टॉल करें जिस पर आपको भरोसा हो।"
 
 msgctxt "SettingsCards"
 msgid "The code refreshes by itself."
@@ -5211,12 +5235,24 @@ msgid "The stores switched on for this device, or that app's own"
 msgstr "इस डिवाइस पर चालू स्टोर, या उस ऐप का अपना"
 
 msgctxt "SettingsCards"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "चालू स्टोर, यह जानने के लिए कि क्या लोकप्रिय है, और कुछ ऐप्स की ख़बरों और समीक्षाओं के लिए"
+
+msgctxt "TvShell"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "चालू स्टोर, यह जानने के लिए कि क्या लोकप्रिय है, और कुछ ऐप्स की ख़बरों और समीक्षाओं के लिए"
+
+msgctxt "SettingsCards"
 msgid "The torrent app on this device"
 msgstr "इस डिवाइस का टॉरेंट ऐप"
 
 msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "इस डिवाइस का टॉरेंट ऐप"
+
+msgctxt "SettingsWords"
+msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
+msgstr "जिस विंडो से आपकी समीक्षाएँ पोस्ट होती हैं, वह अब भी {} में साइन इन है। इसे इस डिवाइस से हटाने के लिए साइन आउट करें।"
 
 msgctxt "SettingsWords"
 msgid "Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player."
@@ -5703,8 +5739,8 @@ msgid "User name"
 msgstr "उपयोगकर्ता नाम"
 
 msgctxt "SettingsWords"
-msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
-msgstr "आपकी लाइब्रेरी के हर ऐप के लिए एक अनुरोध लगता है। GitHub की सीमा कम पड़ रही हो तो इसे बंद कर दें; लाइब्रेरी पेज से आप फिर भी जाँच सकते हैं।"
+msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
+msgstr "आपकी लाइब्रेरी के हर ऐप के लिए एक अनुरोध लगता है, और होम पेज उनमें से कुछ की ख़बरें माँगता है। बंद होने पर दोनों में से कुछ नहीं माँगा जाता। GitHub की सीमा कम पड़ रही हो तो इसे बंद कर दें; लाइब्रेरी पेज से आप फिर भी जाँच सकते हैं।"
 
 msgctxt "CardSaid"
 msgid "Usually {}"
@@ -5777,6 +5813,14 @@ msgstr "हैंडहेल्ड पर चलता है"
 msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "फ़ोन पर चलता है"
+
+msgctxt "DetailsBody"
+msgid "WORKS ON TVS"
+msgstr "टीवी पर चल सकता है"
+
+msgctxt "TvShell"
+msgid "WORKS ON TVS"
+msgstr "टीवी पर चल सकता है"
 
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
@@ -6075,6 +6119,14 @@ msgid "Works on"
 msgstr "इन पर चलता है"
 
 msgctxt "CardSaid"
+msgid "Works on TVs"
+msgstr "टीवी पर चल सकता है"
+
+msgctxt "SourceChip"
+msgid "Works on TVs"
+msgstr "टीवी पर चल सकता है"
+
+msgctxt "CardSaid"
 msgid "Works on handhelds"
 msgstr "हैंडहेल्ड पर चलता है"
 
@@ -6118,17 +6170,17 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "इसे आपने सिस्टम में जोड़ा है।"
 
-msgctxt "TvShell"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "आप {} के ऐप देख रहे हैं। जो कुछ इस डिवाइस पर इंस्टॉल नहीं हो सकता, वह छिपा है।"
-
-msgctxt "Welcome"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "आप {} के ऐप देख रहे हैं। जो कुछ इस डिवाइस पर इंस्टॉल नहीं हो सकता, वह छिपा है।"
-
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "आप साइन इन हैं। GitHub घंटे में 5,000 अनुरोध देता है।"
+
+msgctxt "TvShell"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "आपको खाते की ज़रूरत नहीं है। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर रहती हैं।"
+
+msgctxt "Welcome"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "आपको खाते की ज़रूरत नहीं है। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर रहती हैं।"
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6149,6 +6201,14 @@ msgstr "आपसे पासवर्ड माँगा जा सकता �
 msgctxt "TvShell"
 msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "आपसे पासवर्ड माँगा जा सकता है। पूरा होने तक हैंडहेल्ड चालू रखें।"
+
+msgctxt "TvShell"
+msgid "You only see apps that can be installed on this device."
+msgstr "आपको सिर्फ़ वही ऐप दिखते हैं जो इस डिवाइस पर इंस्टॉल हो सकते हैं।"
+
+msgctxt "Welcome"
+msgid "You only see apps that can be installed on this device."
+msgstr "आपको सिर्फ़ वही ऐप दिखते हैं जो इस डिवाइस पर इंस्टॉल हो सकते हैं।"
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -6543,22 +6603,6 @@ msgstr "{}। यहाँ दिख रहा सब कुछ इस पर �
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}: पूरा नीचे देखें"
-
-msgctxt "TvShell"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  ऐप कई जगहों से आते हैं: पैकेज मैनेजर, दूसरे स्टोर और डेवलपर के अपने रिलीज़ पेज। Crumpet Market उनकी जाँच नहीं करता, इसलिए वही सॉफ़्टवेयर इंस्टॉल करें जिस पर आपको भरोसा हो।"
-
-msgctxt "Welcome"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  ऐप कई जगहों से आते हैं: पैकेज मैनेजर, दूसरे स्टोर और डेवलपर के अपने रिलीज़ पेज। Crumpet Market उनकी जाँच नहीं करता, इसलिए वही सॉफ़्टवेयर इंस्टॉल करें जिस पर आपको भरोसा हो।"
-
-msgctxt "TvShell"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  न कोई खाता है, न हमारा कोई सर्वर। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर एक फ़ाइल में रहती हैं।"
-
-msgctxt "Welcome"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  न कोई खाता है, न हमारा कोई सर्वर। आपकी लाइब्रेरी और सेटिंग्स इसी डिवाइस पर एक फ़ाइल में रहती हैं।"
 
 msgctxt "TvShell"
 msgid "★  In favourites"

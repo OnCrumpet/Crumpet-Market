@@ -389,6 +389,18 @@ Crumpet Market remembers which Flatpak it became, so its page offers Open and Re
 other; the bundle itself never lands in the downloads folder and is discarded once
 Flatpak has taken the app out of it.
 
+What such a file is, is read from it before Flatpak sees it, and Flatpak is given a copy
+whose header holds only what the app's files need. A bundle's maker writes in it which
+app it is, where its runtime and its later versions come from and which keys to trust,
+and Flatpak acts on all of that unasked. So a runtime is refused, no source but Flathub
+is passed on, and later versions come through Crumpet Market. Where the file goes by
+the name of an app that came from elsewhere, the person is asked, by that app's name:
+makers do publish test versions under the name Flathub has. An update, by itself or
+with the rest, is left instead.
+
+Flathub's apps are installed only from a source that is Flathub's by its address, not
+its name. Where the person's own `flathub` points elsewhere, the system's is used.
+
 ### Other stores, handed over to
 
 Some things can only be installed by the store that sells them. For those Crumpet Market is

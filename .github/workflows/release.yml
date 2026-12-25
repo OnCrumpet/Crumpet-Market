@@ -1,7 +1,6 @@
 name: Release
 
-# Pushing a tag like v0.2.0 builds the store for each desktop system and attaches the
-# files to a GitHub release. The file names follow the convention the store's own
+# Builds the store for each desktop system and attaches the files to a GitHub release. The file names follow the convention the store's own
 # classifier understands, which is how an installed copy finds its update.
 #
 # What is published, per system:
@@ -17,8 +16,9 @@ name: Release
 # The command-line tool, crumpet-fetch, is released by Crumpet Fetch itself
 # (github.com/OnCrumpet/Crumpet-Fetch); Crumpet Market's releases carried it up to 0.6.0.
 #
-# It can also be started by hand from the Actions page with the version to release;
-# the release then creates the tag, on the commit the workflow ran from.
+# It is started by hand, from the Actions page and on main, with the version to release;
+# the release then creates the tag, on the commit the workflow ran from. Pushing a tag
+# starts nothing: a tag can be put on any commit, also one nobody has reviewed.
 #
 # Every file carries Crumpet Market's licence and the notices owed to everything it is built
 # from (scripts/notices.py): inside the program, where About opens them, and beside it
@@ -29,8 +29,6 @@ name: Release
 # copy checks that record before it takes an update of itself (crates/app/src/provenance.rs);
 # on Windows, macOS and Android it checks the download against GitHub's own checksum only.
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       version:
@@ -38,7 +36,7 @@ on:
         required: true
 
 env:
-  VERSION: ${{ inputs.version || github.ref_name }}
+  VERSION: ${{ inputs.version }}
 
 # One release at a time, and one that has started is never cut short half published.
 concurrency:
@@ -57,13 +55,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the version
         run: |
-          # Only from main, or from a version's tag: a copy that updates itself takes
-          # nothing built from anywhere else, and a release cannot be taken back.
-          case "$GITHUB_REF" in refs/heads/main|refs/tags/v*) ;; *) echo "::error::a release is made from main or a v tag, not $GITHUB_REF"; exit 1;; esac
+          # Only from main: every copy that updates itself takes what is made here, and
+          # a release cannot be taken back.
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::a release is made from main, not $GITHUB_REF"; exit 1; }
           [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || { echo "::error::not a version: $VERSION"; exit 1; }
           # A release is built on versions of Crumpet Fetch and Crumpet Kit that will not change under it.
           if grep -E '^crumpet-(fetch[a-z-]*|kit) *=.*(branch|path) *=' Cargo.toml; then echo "::error::Cargo.toml names a branch or a folder of Crumpet Fetch or Crumpet Kit. Name a tag."; exit 1; fi
           grep -qx "version = \"${VERSION#v}\"" Cargo.toml || { echo "::error::Cargo.toml does not say ${VERSION#v}. Change it and commit first."; exit 1; }
+      # Built on commits that are merged there, and none older than the last release's.
+      - run: python3 scripts/pins.py --release
 
   build:
     needs: version
@@ -245,7 +245,7 @@ jobs:
           targets: aarch64-linux-android
       - name: Android NDK
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" "platforms;android-36" "build-tools;34.0.0" > /dev/null
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
       - run: cargo install cargo-apk --version 0.10.0 --locked
       - name: Notices
@@ -253,7 +253,8 @@ jobs:
           python3 scripts/notices.py THIRD-PARTY-NOTICES.md
           echo "CRUMPET_NOTICES=$PWD/THIRD-PARTY-NOTICES.md" >> "$GITHUB_ENV"
       # Built without the project's key: the build runs every dependency's own build
-      # script, and none of them is to see it. cargo-apk will not build a release
+      # script, and none of them is to see it, nor share a machine with it (see
+      # `sign-android`). cargo-apk will not build a release
       # without some key, so it is given one made for this run and thrown away.
       - name: Build
         working-directory: crates/app
@@ -265,11 +266,30 @@ jobs:
           rm -f "$RUNNER_TEMP/throwaway.jks"
       # What cargo-apk cannot write into the manifest (the TV banner, the service that
       # keeps a download going when the person leaves), added, with the Java part as
-      # the package's own code. Left unsigned: the next step signs it.
+      # the package's own code. Left unsigned: the next job signs it.
       - name: Finish the package
         run: python3 scripts/android-finish.py target/release/apk --unsigned
-      # Signed apart, by Android's own tool alone, which replaces the throwaway
-      # signature with the project's.
+      - run: cp target/release/apk/crumpet-market.apk unsigned.apk
+      # (Not among what is published, which is only what is called crumpet-market-*.)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-unsigned
+          path: unsigned.apk
+          if-no-files-found: error
+
+  # Signed on a machine of its own, where nothing has run but GitHub's image and
+  # Android's own tools: not Crumpet Market's code either, so nothing is checked out. A
+  # bad library could spoil one release; it cannot take the key along.
+  sign-android:
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-unsigned
+      - name: Android's signing tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" > /dev/null
       - name: Sign
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -279,7 +299,7 @@ jobs:
           [ -n "$KEYSTORE" ] || { echo "::warning::No Android package: the signing key is not in the repository's secrets"; exit 0; }
           tools="$ANDROID_HOME/build-tools/34.0.0"
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
-          "$tools/zipalign" -f -p 4 target/release/apk/crumpet-market.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/zipalign" -f -p 4 unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS \
             --out "crumpet-market-${VERSION}-android-arm64.apk" "$RUNNER_TEMP/aligned.apk"
           rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/aligned.apk"
@@ -291,7 +311,7 @@ jobs:
           if-no-files-found: ignore
 
   publish:
-    needs: [build, musl, android]
+    needs: [build, musl, sign-android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -332,5 +352,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$VERSION" dist/crumpet-market-* dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+          # A version such as v1.0.0-beta.1 is marked as one to try, so that GitHub does
+          # not call it the latest: that is what the Download buttons give people.
+          kind=(); case "$VERSION" in *-*) kind=(--prerelease) ;; esac
+          gh release create "$VERSION" dist/crumpet-market-* dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" "${kind[@]}" \
             --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md --generate-notes
