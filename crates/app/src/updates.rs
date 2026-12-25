@@ -171,7 +171,7 @@ impl App {
     pub fn update_everything(self: &Arc<Self>, ui: &AppWindow) {
         // An earlier update left the system to repair (pacman's lock, a kernel's files):
         // nothing is begun over it, the system's own packages least of all (A13).
-        if self.system_check.lock().unwrap().as_ref().is_some_and(|c| c.repair.is_some()) {
+        if self.repair_wanted().is_some() {
             self.toast(ui, "Repair the system first: an earlier update did not finish.", true);
             return;
         }
@@ -321,6 +321,8 @@ impl App {
                 .filter(|app| matches!(updates.get(&app.id), Some(UpdateStatus::Available { .. })))
                 // With nobody asked, only the apps that update by themselves.
                 .filter(|app| !unattended || state.updates_itself(app))
+                // (Nor one that turned out to need a yes: see `ask_about_replacing`.)
+                .filter(|app| !unattended || !self.left_for_a_yes.lock().unwrap().contains(&app.id))
                 .map(|app| app.id.clone())
                 .collect()
         };
@@ -329,17 +331,24 @@ impl App {
         self.update_next(ui);
     }
 
-    /// Start the next queued update, if any and if nothing is running.
+    /// Start the next queued update, if any and if nothing is running. (Nor while an
+    /// update's own page asks something: that is answered first.)
     pub(crate) fn update_next(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         while store.get_updating_id().is_empty()
             && store.get_install_state() != 1
             && self.installing.lock().unwrap().is_none()
+            && self.install_when_loaded.lock().unwrap().is_none()
+            && !self.asking_of_the_page()
         {
             let Some(id) = self.update_queue.lock().unwrap().pop_front() else {
                 // The store's own round is over: what it had to leave is the person's.
                 if self.unattended.swap(false, Ordering::SeqCst) {
                     self.offer_to_finish(ui);
+                }
+                // Then what is to be built from the AUR.
+                if !self.aur_queue.lock().unwrap().is_empty() {
+                    return self.update_next_aur(ui);
                 }
                 // A restart into a newer Crumpet Market waited for the round to be over.
                 self.when_idle(ui);
@@ -377,10 +386,13 @@ impl App {
         store.set_install_progress(0.0);
         let id = id.to_string();
         let asked = app_id.clone();
+        let version = entry.version.clone();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                let details = catalog.details(&app_id).map_err(|e| e.to_string())?;
+                // (By the version it is: a project that releases several programs has this
+                // one's next, not another's.)
+                let details = catalog.details_for(&app_id, Some(&version)).map_err(|e| e.to_string())?;
                 // Who publishes it and what its build does now, as a page finds it.
                 let seen = catalog.seen_now(&details.summary);
                 Ok::<_, String>((details, seen))
@@ -433,7 +445,9 @@ impl App {
                         crumpet_fetch::source::own::slug(&source.name) == list && source.url.starts_with("http://")
                     })
                 };
-                if quiet && (plain_list || !install::unattended(&release.options[option].plan)) {
+                // Nor what comes over plain http itself, with nothing to check it against.
+                let open_to_change = plain_list || release.options[option].asset.may_be_changed_on_the_way();
+                if quiet && (open_to_change || !install::unattended(&release.options[option].plan)) {
                     // It needs the person: it stays waiting in the Library.
                     store.set_updating_id(SharedString::new());
                     return app.update_next(ui);
@@ -468,6 +482,7 @@ impl App {
                     requirement: None,
                     lacks_fuse: false,
                     seen: Some(seen),
+                    replaces: None,
                     details,
                 };
                 app.start_install(ui, waiting, true);
@@ -597,7 +612,18 @@ impl App {
     /// Take away the files that were left behind when two entries in the library
     /// turned out to be one app (see `install::clear_left_behind`).
     pub(crate) fn clear_left_behind(&self, ui: &AppWindow) {
-        let state = self.state();
+        let mut state = self.state();
+        // Crumpet Market's own file from before its last update goes once the new one has
+        // started, and that is the one running now. Until then it is the way back. (Where
+        // which file is running is not known, there is no telling, and it goes.)
+        for own in state.library.iter_mut().filter(|app| is_own(self.store_app.as_ref(), &app.id)) {
+            let running = self.self_program.as_ref().is_none_or(|program| {
+                own.path.as_deref().is_some_and(|path| std::path::Path::new(path) == program.as_path())
+            });
+            if !running {
+                own.left_behind.clear();
+            }
+        }
         if state.library.iter().all(|app| app.left_behind.is_empty()) {
             return;
         }

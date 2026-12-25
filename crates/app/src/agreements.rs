@@ -72,16 +72,21 @@ impl App {
             return false;
         }
         let name = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.name.clone()).unwrap_or_default();
+        self.ask_to_accept(ui, &name, &owed, Guarded::Accept(index, owed.clone()));
+        true
+    }
+
+    /// The question itself, for installing `name`: what it accepts, each to read.
+    pub(crate) fn ask_to_accept(&self, ui: &AppWindow, name: &str, owed: &[Agreement], waiting: Guarded) {
         let text = format!(
             "Installing {} accepts these for you, without showing them on the way. Read them before you go on: they stay listed in Settings › Privacy.",
             name
         );
-        self.ask(ui, 1, "Licences you accept", &text, Guarded::Accept(index, owed.clone()));
+        self.ask(ui, 1, "Licences you accept", &text, waiting);
         let store = ui.global::<Store>();
         store.set_gate_links(ModelRc::new(VecModel::from(owed.iter().map(link_row).collect::<Vec<_>>())));
         store.set_gate_no(l("Cancel"));
         store.set_gate_yes(l("Accept and install"));
-        true
     }
 
     /// The person accepted these: kept with the day, never asked again.

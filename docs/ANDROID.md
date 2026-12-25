@@ -20,6 +20,8 @@ every other app.)
 | Opening a link or another store's page | Through Android's own "view" request (`crates/app/src/android.rs`) |
 | Installing a downloaded `.apk` | Through Android's own installer, which asks the person each time. Where Crumpet Market may not install apps yet, Android's setting for that opens, and the install goes on once it is allowed |
 | Leaving while it downloads | A notification stays while anything downloads or installs (a foreground service), so Android does not freeze Crumpet Market. Android's question about an install that comes while Crumpet Market is away waits in a notification, and comes up when Crumpet Market is back |
+| Closing it while it downloads | Swiped away from the recent apps, or its window made anew by Android (the device's language is changed): the download goes on with its notification, the app is written into the library when it is done, and the next window takes up what is still under way (`crates/app/src/carried.rs`). Not tried on a device |
+| Android's backup | Switched off, to the cloud and to a new phone: the app's files hold the person's sign-ins |
 | Opening and uninstalling an app | Through Android: its launcher entry (a TV's own first), and Android's own question before it is removed. The library lets an app go only once Android has removed it, and follows what was removed in Android's settings |
 | The TV's keyboard | In the TV layout, Android's own keyboard is kept away: the layout has one for the remote, and a real keyboard types as well |
 | Sounds | The quiet sounds of moving about, through Android's own player. On a TV they are on from the start |
@@ -73,12 +75,13 @@ python3 ../../scripts/android-finish.py ../../target/debug/apk    # signed with 
 ```
 
 cargo-apk cannot write everything the manifest needs: the TV banner (without it a
-TV's home screen shows an empty tile) and the foreground service that keeps a
-download going when the person leaves. `scripts/android-finish.py` takes the manifest
+TV's home screen shows an empty tile), the foreground service that keeps a
+download going when the person leaves, and that Android's backup leaves the app out. `scripts/android-finish.py` takes the manifest
 cargo-apk wrote, adds those, packages it again and puts the Java part in as the
 package's own code. A debug package built by cargo-apk alone still works, without the
-banner and the service: it loads the Java part from a file it writes out. A release
-build has no such way in, and must be finished. (`--strip` makes a debug build small enough to copy about.)
+banner, the service and the word to the backup: it loads the Java part from a file it
+writes out. A release build has no such way in, and must be finished. (`--strip` makes
+a debug build small enough to copy about.)
 
 The package's settings (its name, permissions, the launcher entries for a phone and
 for a TV's home screen) are in `crates/app/Cargo.toml` under
@@ -121,6 +124,8 @@ not made for the device.
 
 The `Release` workflow builds the package and signs it with the project's key, which
 is kept in the repository's secrets (`ANDROID_KEYSTORE_BASE64`,
-`ANDROID_KEYSTORE_PASSWORD`). Without the key the release goes ahead with no Android
+`ANDROID_KEYSTORE_PASSWORD`). It is signed in a job of its own (`sign-android`), on a
+machine that runs only Android's own tools: a build runs every library's own build
+script, and a later step on the same machine is not out of their reach. Without the key the release goes ahead with no Android
 package. A package signed with a different key cannot update an installed one, so the
 key must not be replaced.

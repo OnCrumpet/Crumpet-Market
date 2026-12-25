@@ -274,15 +274,18 @@ impl App {
                         store.set_system_found(ModelRc::default());
                         store.set_system_chosen(0);
                         app.search_system_packages(ui, "");
-                        app.ask(
-                            ui,
-                            1,
-                            "Restart to change the system",
-                            "Your version of the system is ready, and starts at the next restart.",
-                            Guarded::Restart,
-                        );
-                        store.set_gate_no(l("Restart later"));
-                        store.set_gate_yes(l("Restart now"));
+                        app.when_answered(ui, |app, ui| {
+                            app.ask(
+                                ui,
+                                1,
+                                "Restart to change the system",
+                                "Your version of the system is ready, and starts at the next restart.",
+                                Guarded::Restart,
+                            );
+                            let store = ui.global::<Store>();
+                            store.set_gate_no(l("Restart later"));
+                            store.set_gate_yes(l("Restart now"));
+                        });
                     }
                     Err(e) => {
                         let told = e.told("");

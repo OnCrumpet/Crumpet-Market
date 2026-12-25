@@ -19,6 +19,9 @@ use std::time::Duration;
 
 const HELLO: &str = "crumpet-market 1 ";
 const HEARD: &str = "crumpet-market ok";
+/// The longest message, in bytes: a magnet link with a few dozen trackers is some
+/// thousands. What is heard has room for the greeting and the word before it.
+const LONGEST: usize = 16 * 1024;
 
 /// Whether this start is the one that stays.
 pub enum Claim {
@@ -103,7 +106,13 @@ fn tell(port: u16, word: &str, message: &str) -> bool {
     let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(400)) else { return false };
     let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(1500)));
-    let line: String = message.chars().filter(|c| !c.is_control()).take(900).collect();
+    let mut line = String::new();
+    for c in message.chars().filter(|c| !c.is_control()) {
+        if line.len() + c.len_utf8() > LONGEST {
+            break;
+        }
+        line.push(c);
+    }
     if stream.write_all(format!("{HELLO}{word} {line}\n").as_bytes()).is_err() {
         return false;
     }
@@ -112,15 +121,19 @@ fn tell(port: u16, word: &str, message: &str) -> bool {
     answer.trim() == HEARD
 }
 
-/// Hear what later starts say, for as long as the program runs.
-pub fn listen(listening: Listening, heard: impl Fn(String) + Send + 'static) {
+/// Hear what later starts say, for as long as the program runs. To be called straight
+/// after [`claim`], before the window is made: what is said meanwhile waits in the
+/// answer. (On a slow device the window takes longer than a second start waits for its
+/// answer, and there were two stores.)
+pub fn listen(listening: Listening) -> std::sync::mpsc::Receiver<String> {
     let Listening { listener, word } = listening;
+    let (said, heard) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
             let _ = stream.set_write_timeout(Some(Duration::from_millis(1500)));
             let mut line = String::new();
-            let mut reader = BufReader::new(std::io::Read::take(&stream, 1024));
+            let mut reader = BufReader::new(std::io::Read::take(&stream, LONGEST as u64 + 1024));
             if reader.read_line(&mut line).is_err() {
                 continue;
             }
@@ -132,10 +145,11 @@ pub fn listen(listening: Listening, heard: impl Fn(String) + Send + 'static) {
             };
             let mut stream = &stream;
             if stream.write_all(format!("{HEARD}\n").as_bytes()).is_ok() {
-                heard(message.to_string());
+                let _ = said.send(message.to_string());
             }
         }
     });
+    heard
 }
 
 /// What a later start says to the one that is running: open this, search for that, go
@@ -204,7 +218,25 @@ pub fn has_a_tray() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::mpsc;
+
+    /// What is passed on arrives whole, however long: a magnet link with every tracker
+    /// its page names, a file deep in folders whose names take several bytes a letter.
+    #[test]
+    fn a_long_link_or_path_arrives_whole() {
+        let cache = std::env::temp_dir().join(format!("bilby-long-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&cache);
+        let Claim::First(listener) = claim(&cache, "show") else { panic!("nothing was running") };
+        let heard = listen(listener);
+        let trackers: String = (0..60).map(|n| format!("&tr=udp%3A%2F%2Ftracker{n}.example.org%3A6969")).collect();
+        let magnet = format!("open magnet:?xt=urn:btih:{}{trackers}", "ab12".repeat(10));
+        let path = format!("open /home/me/{}/写真.torrent", "とても長い名前のフォルダー/".repeat(50));
+        for message in [magnet, path] {
+            assert!(message.len() > 1_400);
+            assert!(matches!(claim(&cache, &message), Claim::Second));
+            assert_eq!(heard.recv_timeout(Duration::from_secs(5)).unwrap(), message);
+        }
+        let _ = std::fs::remove_dir_all(&cache);
+    }
 
     #[test]
     fn a_second_start_passes_on_the_launchers_token() {
@@ -233,8 +265,9 @@ mod tests {
         let cache = std::env::temp_dir().join(format!("bilby-instance-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&cache);
         let Claim::First(listener) = claim(&cache, "show") else { panic!("nothing was running") };
-        let (said, heard) = mpsc::channel();
-        listen(listener, move |message| said.send(message).unwrap());
+        // Nothing has asked for what is said yet, as while the first is still starting:
+        // the second is answered all the same, and it is not lost.
+        let heard = listen(listener);
         assert!(matches!(claim(&cache, "open github:kestrel-sh/kestrel"), Claim::Second));
         assert_eq!(heard.recv_timeout(Duration::from_secs(5)).unwrap(), "open github:kestrel-sh/kestrel");
         // The note is the person's alone, and without its word nothing is heard.

@@ -149,9 +149,12 @@ Releases are built by the `Release` workflow, and made by the maintainer with th
    `Cargo.lock` follows, and commit both.
 4. Push, and wait for CI to pass.
 5. Start the workflow from the Actions page (or `gh workflow run release.yml -f
-   version=vX.Y.Z`). It checks that the version matches `Cargo.toml`, builds each
+   version=vX.Y.Z`), on `main`: it refuses any other branch, and pushing a tag starts
+   nothing. It checks that the version matches `Cargo.toml`, builds each
    system's files, creates the tag and publishes the release with a `SHA256SUMS` file
-   and a signed record of where the files were built. The `crumpet-fetch` command is
+   and a signed record of where the files were built. A version with a `-` in it
+   (`vX.Y.Z-beta.1`) is published as a pre-release, which nobody is offered as the
+   latest. The `crumpet-fetch` command is
    not among them: it is in Fetch's releases.
 
 Published releases and their tags cannot be changed afterwards. A release that went

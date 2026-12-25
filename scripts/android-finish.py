@@ -3,8 +3,8 @@
 
 cargo-apk (0.10) writes the manifest from crates/app/Cargo.toml, but knows no TV banner
 (a TV's home screen showed an empty grey tile) and no service (downloads stopped when
-the person pressed Home, see android/java/.../Working.java). This takes the manifest
-cargo-apk wrote, adds those, packages it again with the same resources, puts the Java
+the person pressed Home, see android/java/.../Working.java), nor that the app's files
+stay out of Android's backups. This takes the manifest cargo-apk wrote, adds those, packages it again with the same resources, puts the Java
 part in as the package's own code and keeps the native libraries as they were. Then it
 aligns the package and signs it with the key given, or leaves it unsigned for a
 release, which is signed afterwards with the project's key.
@@ -45,6 +45,13 @@ def patched(manifest: str) -> bytes:
     application.set(A + "banner", "@drawable/banner")
     for activity in application.findall("activity"):
         activity.set(A + "banner", "@drawable/banner")
+    # Android copies an app's files to the person's Google account, and to a new phone,
+    # unless told not to. Crumpet Market's hold their sign-ins, which are to stay on this
+    # device. (The first is for the account and for older Androids; from Android 12 on,
+    # some phones move files to a new one all the same, and go by the second.)
+    application.set(A + "allowBackup", "false")
+    application.set(A + "fullBackupContent", "false")
+    application.set(A + "dataExtractionRules", "@xml/data_extraction_rules")
     # The service is Java, so the package now has code of its own: the same file
     # Crumpet Market otherwise loads at run time (src/android.rs).
     application.set(A + "hasCode", "true")

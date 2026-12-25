@@ -23,8 +23,10 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 mod accounts;
+mod carried;
 mod details;
 mod device;
+mod dialogs;
 mod discover;
 mod family;
 mod flatpak;
@@ -33,6 +35,8 @@ mod keyboard;
 mod layouts;
 mod library;
 mod outside;
+mod questions;
+mod remote;
 // (Which programs are running is only looked at on Linux.)
 #[cfg(target_os = "linux")]
 mod reopening;
@@ -226,6 +230,15 @@ fn start_on(
         })),
         // The store's sign-in window: the person signs in and Steam answers.
         signin: Some(Arc::new(|site: &str, session: &std::path::Path| {
+            // Signed out before, and not cleared yet: that goes first, as with the real
+            // window. (On a Mac clearing takes the real sign-in program, which the
+            // tests have none of, so there it is always left to this.)
+            let mut left = session.as_os_str().to_os_string();
+            left.push("-to-forget");
+            if std::path::Path::new(&left).exists() {
+                let _ = std::fs::remove_dir_all(session);
+                std::fs::remove_file(&left)?;
+            }
             std::fs::create_dir_all(session)?;
             // Posting a review: the window takes the review out of its folder, and
             // the store's page answers. The stand-in keeps what it was given, and
@@ -359,6 +372,11 @@ impl Session {
     /// differs between systems), a person would scroll to it first; the test activates
     /// it directly instead, which exercises the same handler.
     fn click(&self, label: &str) {
+        // (A second question on the button just pressed is read first: a press that comes
+        // sooner is the first one's double click, and counts for nothing.)
+        if label.starts_with("Confirm") {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(450));
+        }
         let found = self.labelled(label);
         let element = found.first().unwrap_or_else(|| panic!("nothing on screen is labelled {label:?}"));
         let window = self.ui.window().size().to_logical(self.ui.window().scale_factor());
@@ -576,7 +594,7 @@ fn fake_flatpak(s: &Session) -> PathBuf {
     let log = s.dirs.cache.join("flatpak-calls.txt");
     let apps = s.dirs.flatpak_roots[0].join("app");
     let script = format!(
-        "#!/bin/sh\necho \"$@\" >> '{log}'\ncase \"$1\" in\n  install) for last; do :; done; mkdir -p '{apps}'/\"$last\" ;;\nesac\nexit 0\n",
+        "#!/bin/sh\necho \"$@\" >> '{log}'\ncase \"$1\" in\n  install) for last; do :; done; mkdir -p '{apps}'/\"$last\" ;;\n  uninstall) for last; do :; done; rm -rf '{apps}'/\"$last\" ;;\nesac\nexit 0\n",
         log = log.display(),
         apps = apps.display(),
     );

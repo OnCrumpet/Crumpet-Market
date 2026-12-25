@@ -139,6 +139,10 @@ target_sdk_version = 36
 [[package.metadata.android.uses_permission]]
 name = "android.permission.INTERNET"
 
+# Whether the connection is paid for by the megabyte (src/android.rs, `note_metered`).
+[[package.metadata.android.uses_permission]]
+name = "android.permission.ACCESS_NETWORK_STATE"
+
 # Handing a downloaded APK to Android's own installer (src/android.rs).
 [[package.metadata.android.uses_permission]]
 name = "android.permission.REQUEST_INSTALL_PACKAGES"
@@ -185,7 +189,10 @@ banner = "@drawable/banner"
 [package.metadata.android.application.activity]
 label = "Crumpet Market"
 launch_mode = "singleTask"
-config_changes = "orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+# What the window takes in its stride. Anything else makes Android build it anew, which a
+# download survives (src/carried.rs) but the page before the person does not. Not here:
+# `locale`, so that a new language is taken up at once.
+config_changes = "orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection"
 
 [[package.metadata.android.application.activity.intent_filter]]
 actions = ["android.intent.action.MAIN"]
