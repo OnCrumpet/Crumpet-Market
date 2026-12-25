@@ -81,6 +81,16 @@ public class Working extends Service {
         return START_NOT_STICKY;
     }
 
+    /**
+     * Android's limit for such a service is up (six hours in a day, for an app built for
+     * Android 15 or newer): it must stop within seconds, or Android ends the app. The
+     * work goes on while Crumpet Market is on screen. [Not run into.]
+     */
+    @Override
+    public void onTimeout(int startId, int type) {
+        stopSelf();
+    }
+
     @Override
     public void onDestroy() {
         running = false;

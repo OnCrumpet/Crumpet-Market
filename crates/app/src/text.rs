@@ -310,7 +310,7 @@ fn without_reference_badges(line: &str) -> String {
     let mut out = String::new();
     let mut rest = line;
     while let Some(at) = rest.find("![") {
-        let opened = at.checked_sub(1).filter(|before| rest[*before..].starts_with("[![")).unwrap_or(at);
+        let opened = if rest[..at].ends_with('[') { at - 1 } else { at };
         let after = &rest[at + 2..];
         // `![alt][ref]`, then for a badge `][ref]` closing the link around it.
         let picture_end = after.find("][").and_then(|close| {
@@ -411,11 +411,15 @@ fn plain_up_to(markdown: &str, most: usize) -> String {
     out.trim().to_string()
 }
 
+/// How much of one line is gone through, in characters: the rest of one longer than
+/// anybody writes is not shown. (A line of nothing but brackets took seconds.)
+const LONGEST_LINE: usize = 8000;
+
 /// `[words](url)` -> `words`, `![alt](url)` -> nothing, `<tag>` -> nothing, and the
 /// emphasis markers `**`, `__` and backticks are dropped.
 pub(crate) fn strip_inline_markup(line: &str) -> String {
-    let chars: Vec<char> = line.chars().collect();
-    let mut out = String::with_capacity(line.len());
+    let chars: Vec<char> = line.chars().take(LONGEST_LINE).collect();
+    let mut out = String::with_capacity(chars.len());
     let mut i = 0;
     while i < chars.len() {
         let c = chars[i];
@@ -588,6 +592,30 @@ mod tests {
         let readme = "# LocalSend\n\n[![CI status][ci-badge]][ci-workflow]\n[![Translation status][weblate-badge]][weblate-url]\n\nLocalSend is a free app to [share files][docs] with devices nearby.\n\n![logo][logo]\n\n[ci-badge]: https://github.com/localsend/localsend/actions/workflows/ci.yml/badge.svg\n[ci-workflow]: https://github.com/localsend/localsend/actions/workflows/ci.yml\n[docs]: https://localsend.org\n";
         let said = plain_about(readme);
         assert_eq!(said.trim(), "LocalSend is a free app to share files with devices nearby.", "{said:?}");
+    }
+
+    /// Whatever stands before a picture, in any alphabet, the README is read.
+    #[test]
+    fn letters_of_any_alphabet_may_stand_before_a_picture() {
+        for before in ["图：", "é", "\u{a0}", "🎮", "a"] {
+            let said = plain_about(&format!("# App\n\n{before}![logo][logo] An app to share files with others.\n"));
+            assert!(said.contains("An app to share files"), "{before:?}: {said:?}");
+            let said = plain_about(&format!("# App\n\n{before}![logo](logo.png)\n\nAn app to share files.\n"));
+            assert!(said.contains("An app to share files."), "{before:?}: {said:?}");
+        }
+    }
+
+    /// A line of brackets without end is gone through in no time.
+    #[test]
+    fn a_line_of_nothing_but_brackets_takes_no_time() {
+        let began = std::time::Instant::now();
+        for line in ["[".repeat(200_000), "<".repeat(200_000), "[![".repeat(70_000)] {
+            plain_notes(&line);
+            brief_notes(&line);
+        }
+        // (Three seconds alone; a machine that does ten things at once needs longer. Gone
+        // through again from every bracket, it would be many minutes.)
+        assert!(began.elapsed() < std::time::Duration::from_secs(90), "{:?}", began.elapsed());
     }
 
     /// A README's rows of links, its choice of languages and its table of contents

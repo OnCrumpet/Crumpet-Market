@@ -5,3 +5,6 @@
   install them and to start them, on a computer or a TV. Epic has no official way for
   other apps to do this: Crumpet Market uses Legendary, an open program, and it can stop
   working when Epic changes something. On Linux the games run through Proton.
+- **With an age limit in Family mode, the games you own on GOG and Epic are not listed**:
+  their lists do not say who each is for. A game's own page still opens, if it is for the
+  age you chose.

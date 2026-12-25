@@ -5,7 +5,7 @@
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } from "types.slint";
-import { Whole, AppIcon, Busy, EmptyingLine, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SummaryLines, Waiting } from "widgets.slint";
+import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SummaryLines } from "widgets.slint";
 import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { VideoControls } from "overlays.slint";
@@ -77,8 +77,10 @@ component TvTile inherits Rectangle {
         if !root.wide : CardFace {
             app: root.app;
             ring: focused ? Theme.surface-2 : CardLook.background(app);
-            pad: 10 * u;
-            gap: 6 * u;
+            pad: 8 * u;
+            // (No more: Chinese letters stand taller, and what the app does ran into
+            // the line under it.)
+            gap: 4 * u;
             icon: 30 * u;
             small: 12 * u;
             body: 12 * u;
@@ -258,6 +260,10 @@ component TvPicksBanner inherits Rectangle {
     property <int> at: Math.max(0, Math.min(root.shown, picks.length - 1));
     property <AppCard> app: picks[root.at];
     property <PickLook> look: root.at < looks.length ? looks[root.at] : { shape: 0 };
+    // The room two screenshots take. One alone where text is drawn larger: beside two,
+    // the app's name was cut short.
+    property <bool> one-shot: root.width < 860 * u;
+    property <length> shots-width: root.one-shot ? 224 * u : 2 * 224 * u + 16 * u;
     accessible-role: button;
     accessible-label: @tr("Today’s picks") + ": " + root.app.name;
     accessible-description: CardSaid.of(root.app, true);
@@ -273,13 +279,14 @@ component TvPicksBanner inherits Rectangle {
     if look.shape == 2 : HorizontalLayout {
         x: parent.width - self.width - root.margin;
         y: 116 * u;
-        width: 2 * 224 * u + 16 * u;
+        width: root.shots-width;
         height: 140 * u;
-        spacing: 16 * u;
+        spacing: root.one-shot ? 0px : 16 * u;
         alignment: end;
         // (Each as wide as its own shape makes it, so that they stand side by side.)
-        for shot in [look.first, look.second] : Rectangle {
-            width: shot.height > 0 ? min(224 * u, 140 * u * shot.width / shot.height) : 0px;
+        for shot[i] in [look.first, look.second] : Rectangle {
+            visible: i == 0 || !root.one-shot;
+            width: shot.height > 0 && self.visible ? min(224 * u, 140 * u * shot.width / shot.height) : 0px;
             Whole { picture: shot; corner: 10 * u; edge: #ffffff1f; }
         }
     }
@@ -325,7 +332,7 @@ component TvPicksBanner inherits Rectangle {
         y: 112 * u;
         // Beside screenshots, the words stop well short of them: on a narrower screen
         // a long summary would otherwise run into the first.
-        width: look.shape == 2 ? min(430 * u, root.width - 2 * root.margin - (2 * 224 * u + 16 * u) - 40 * u) : 430 * u;
+        width: look.shape == 2 ? min(430 * u, root.width - 2 * root.margin - root.shots-width - 40 * u) : 430 * u;
         height: 222 * u;
         spacing: 5 * u;
         alignment: start;
@@ -704,7 +711,7 @@ component TvSetting inherits Rectangle {
     in property <bool> inert;
     in property <bool> focused;
     in property <length> u;
-    // It waits for a second OK: a line under it empties while it does.
+    // It waits for a second OK: a line under it while it does.
     in property <bool> waiting;
     // What a screen reader calls it, where its words alone do not say what it sets.
     in property <string> name: root.label;
@@ -742,12 +749,13 @@ component TvSetting inherits Rectangle {
         Text { horizontal-stretch: 1; min-width: 60 * u; text: root.label; color: Theme.text; font-size: 12 * u; vertical-alignment: center; wrap: word-wrap; }
         Text { text: root.value != "" ? root.value : root.on ? @tr("On") : @tr("Off"); font-family: root.value-font; color: root.inert ? Theme.text-dim : root.value != "" ? Theme.accent : root.on ? Theme.ok : Theme.text-dim; font-size: 12 * u; font-weight: 700; vertical-alignment: center; }
     }
-    EmptyingLine {
-        running: root.waiting;
+    if root.waiting : Rectangle {
         x: 10 * u;
         y: root.height - self.height - 2 * u;
         width: root.width - 20 * u;
         height: 2 * u;
+        border-radius: 1 * u;
+        background: Theme.bad;
     }
 }
 
@@ -882,7 +890,7 @@ component TvButton inherits Rectangle {
         // (What it brings is dropped before the button's own words are cut short:
         // in a language whose words run long, the label is what must be read.)
         note-probe := Text { visible: false; text: root.note; font-size: 12 * u; font-weight: 600; }
-        if root.bar && root.note != "" && label.preferred-width + note-probe.preferred-width + 48 * u <= root.width : Text {
+        if root.bar && root.note != "" && label.preferred-width + note-probe.preferred-width + 40 * u <= root.width : Text {
             x: parent.width - self.preferred-width - 16 * u;
             height: parent.height;
             text: root.note;
@@ -902,7 +910,7 @@ component TvMoreRow inherits Rectangle {
     in property <bool> focused;
     in property <string> name;
     in property <string> note;
-    // It waits for a second OK: a line under it empties while it does.
+    // It waits for a second OK: a line under it while it does.
     in property <bool> waiting;
     // One of several to choose between: chosen or not, by the mark before its name.
     // (Drawn apart: within an Arabic name it went to the other side.)
@@ -936,12 +944,13 @@ component TvMoreRow inherits Rectangle {
         Text { text: root.name + (root.outside ? "  ↗" : ""); color: Theme.text; font-size: 13 * u; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
         if root.note != "" : Text { text: root.note; color: Theme.text-dim; font-size: 12 * u; vertical-alignment: center; horizontal-alignment: right; overflow: elide; max-width: 380 * u; }
     }
-    EmptyingLine {
-        running: root.waiting;
+    if root.waiting : Rectangle {
         x: 14 * u;
         y: root.height - self.height - 3 * u;
         width: root.width - 28 * u;
         height: 2 * u;
+        border-radius: 1 * u;
+        background: Theme.bad;
     }
 }
 
@@ -1150,7 +1159,11 @@ export component TvShell inherits Rectangle {
         : TvTold.page;
     // Something lies open over an app's page: a list to choose from, or a text to read.
     property <bool> over-page: root.reading || root.viewer || root.about-open || root.writing || root.more || root.src-open || root.all-open || root.log-up || root.post-open || root.story-open || Store.picker-open || root.cred-open;
-    property <length> u: root.height / 540;
+    // (Times the size of text the person set on the TV's home screen.)
+    property <length> u: root.height / 540 * Store.text-size;
+    // Drawn larger, less fits across: what stands beside something else goes under it,
+    // or is left to the app's own page. (A Steam Deck's screen, 864 across, has room.)
+    property <bool> tight: root.width < 860 * u;
     property <bool> on-library: Store.page == 2 && !Store.details-open;
     // Home and a page of search results both have the search bar: it stays where it
     // is when a search has been made, so the next one is one press away.
@@ -1349,10 +1362,41 @@ export component TvShell inherits Rectangle {
         } else if (root.lib-apps && root.lib-act == root.lib-leads - 1) {
             if (root.lib-can-update) { Store.update-all(); }
         } else if (!Store.checking-updates && Store.updating-id == "") {
+            root.lib-asked = true;
             Store.check-updates();
         }
     }
+    // The check for updates was pressed, and the remote has not moved since: when what it
+    // finds puts "Update all" in front of it, the highlight stays on the check. Else a
+    // second press, by whoever thought the first did nothing, started every update.
+    property <bool> lib-asked: false;
+    changed lib-leads => {
+        if (root.lib-asked && root.lib-line == 1) {
+            root.lib-act = root.lib-leads;
+        }
+    }
     property <int> sys-act: 0;
+    // "Check again" was pressed there and the remote has not moved since (as `lib-asked`).
+    property <bool> sys-asked: false;
+    // However that page was come to, it opens on its first button. (Come to from the
+    // Library, with a setting looked at before, nothing was lit, and OK pressed the
+    // first button all the same.)
+    changed on-system => {
+        if (root.on-system) {
+            root.sys-row = 0;
+            root.sys-act = 0;
+            root.sys-asked = false;
+        }
+    }
+    // What the remote is on came to be there by itself (a row went and the next slid into
+    // its place, or another page was opened): for a moment OK does nothing, so that the
+    // second of two quick presses is not taken by something the person never chose.
+    property <bool> just-moved: false;
+    Timer {
+        interval: 800ms;
+        running: root.just-moved;
+        triggered => { root.just-moved = false; }
+    }
     // On the device page: 0 is the row of buttons, 1 to 3 the settings below them.
     property <int> sys-row: 0;
     // Where the highlight lands in the row just moved to. Each row starts from its
@@ -1372,8 +1416,8 @@ export component TvShell inherits Rectangle {
     property <string> bar-words: @tr("Home") + (root.has-cats ? @tr("Categories") : "") + @tr("Settings");
     property <string> bar-library: Store.updates-waiting > 0 ? @tr("Library  ·  {n} update" | "Library  ·  {n} updates" % Store.updates-waiting) : @tr("Library");
     property <string> bar-library-short: @tr("Library") + (Store.updates-waiting > 0 ? "  ·  " + Store.updates-waiting : "");
-    property <string> bar-device: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-headline : "");
-    property <string> bar-device-short: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-updates.length : "");
+    property <string> bar-device: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-headline : Store.device-trouble != "" ? "  ·  " + Store.device-trouble : "");
+    property <string> bar-device-short: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-updates.length : Store.device-trouble != "" ? "  ·  !" : "");
     // The entry of the top bar to the left or right of the focused one.
     pure function tab-left() -> int {
         root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
@@ -1429,6 +1473,23 @@ export component TvShell inherits Rectangle {
         root.zone = 1;
         root.tab = tab;
         root.activate-tab();
+    }
+    // A later start asked for a page (from the TV's home screen): as though its entry in
+    // the bar had been pressed, with whatever lay open over the page put away.
+    property <int> times-sent: Store.times-sent;
+    changed times-sent => {
+        root.reading = false;
+        root.viewer = false;
+        root.about-open = false;
+        root.story-open = false;
+        root.post-open = false;
+        root.writing = false;
+        root.more = false;
+        root.src-open = false;
+        root.all-open = false;
+        root.log-up = false;
+        root.cred-open = false;
+        root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : 4);
     }
     // Go where the focused entry of the top bar leads.
     function activate-tab() {
@@ -1553,7 +1614,8 @@ export component TvShell inherits Rectangle {
     property <int> r-ratings: root.country-row + 1;
     // Whether trailers play here, with Cisco's OpenH264.
     property <int> c-h264: Store.plays-trailers ? 1 : 0;
-    property <int> r-h264: root.r-ratings + 1;
+    property <int> r-looks: root.r-ratings + 1;
+    property <int> r-h264: root.r-looks + 1;
     // Accounts: GitHub, Steam's (two while there is a choice of how to sign in), GOG.
     // Every licence the person accepted, each opened to read.
     property <int> r-acc: root.r-h264 + root.c-h264;
@@ -1561,7 +1623,7 @@ export component TvShell inherits Rectangle {
     // whole list, which is longer than a screen, and leave its middle unread. The last
     // line is only there where trailers play.
     property <int> r-told: root.r-acc + Store.accepted-agreements.length;
-    property <int> r-github: root.r-told + 10 + root.c-h264;
+    property <int> r-github: root.r-told + 12 + root.c-h264;
     property <int> steam-rows: !Store.steam-available ? 0 : Store.steam-signed-in || Store.steam-state != 0 ? 1 : 2;
     property <int> r-steam: root.r-github + 1;
     property <int> c-gog: Store.gog-available ? 1 : 0;
@@ -1577,7 +1639,12 @@ export component TvShell inherits Rectangle {
     // Whether games on a Steam or GOG wishlist come into the favourites: while signed
     // in to either.
     property <int> c-wish: Store.steam-signed-in || Store.gog-signed-in ? 1 : 0;
-    property <int> r-wish: root.r-gog + root.gog-rows;
+    // A session in the store's own window with nobody signed in here (a review was posted
+    // through it): a row each to sign out of it.
+    property <int> c-left-steam: Store.steam-session-left ? 1 : 0;
+    property <int> c-left-gog: Store.gog-session-left ? 1 : 0;
+    property <int> r-sess: root.r-gog + root.gog-rows;
+    property <int> r-wish: root.r-sess + root.c-left-steam + root.c-left-gog;
     // Whether GOG games started here get Comet: while signed in to GOG, where Comet is
     // made for the system.
     property <int> c-gal: Store.gog-signed-in && Store.gog-galaxy-possible ? 1 : 0;
@@ -1675,16 +1742,39 @@ export component TvShell inherits Rectangle {
         root.set-nav = false;
         root.kept-for = 0;
         root.kept-words = "";
-        // Sent there for one thing (Steam's account, what takes up room): on its row.
+        root.go-where-sent();
+    }
+    // Sent there for one thing (Steam's account, what takes up room): on its row. Also
+    // where Settings was the page already.
+    property <int> sent-at: Store.tv-settings-at;
+    changed sent-at => { if (root.on-settings) { root.go-where-sent(); } }
+    function go-where-sent() {
         if (root.on-settings && Store.tv-settings-at >= 0) {
-            root.sys-row = Store.tv-settings-at == 4 && root.steam-rows > 0 ? root.r-steam : root.set-starts[Store.tv-settings-at];
+            root.just-moved = true;
+            root.armed = -1;
+            // (Lit once the list is there: a row says where it is, for the list to scroll
+            // to it, as the remote comes to it.)
+            root.sys-row = 0;
+            root.sent-row = Store.tv-settings-at == 9 ? (root.steam-rows > 0 ? root.r-steam : root.r-github) : root.set-starts[Store.tv-settings-at];
             root.zone = 0;
         }
         Store.tv-settings-at = -1;
     }
+    property <int> sent-row: 0;
+    Timer {
+        interval: 60ms;
+        running: root.sent-row > 0;
+        triggered => {
+            root.sys-row = root.sent-row;
+            root.sent-row = 0;
+        }
+    }
+    // Where the list of settings begins, beside the list of sections.
+    property <length> set-list-x: (root.tight ? 200 : 280) * u;
     // A row whose OK cannot be taken back (sign out, remove, forget): the first OK only
-    // arms it, and it says "Press OK again"; the second acts. Left for a few seconds,
-    // or moved away from, it asks nothing again.
+    // arms it, and it says "Press OK again"; the second acts. It waits for as long as the
+    // remote stays there: any other key and it asks nothing again (see `key-pressed`).
+    // (It gave up after five seconds, and to whoever reads slowly OK did nothing.)
     property <int> armed: -1;
     function confirmed(row: int) -> bool {
         if (root.armed == row) {
@@ -1693,11 +1783,6 @@ export component TvShell inherits Rectangle {
         }
         root.armed = row;
         return false;
-    }
-    Timer {
-        interval: Waiting.for-second-press;
-        running: root.armed >= 0;
-        triggered => { root.armed = -1; }
     }
     // What is typed on the keyboard for a setting: which one (`typing`: 1 to 3
     // qBittorrent's address, name and password, 4 and 5 the address and key of
@@ -1826,8 +1911,10 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row == root.r-cache) {
             Store.clear-cache();
         } else if (root.sys-row == root.r-recent && root.c-recent > 0) {
+            root.just-moved = true;
             Store.clear-recent();
         } else if (root.sys-row == root.r-packs && root.c-packs > 0) {
+            root.just-moved = true;
             Store.remove-language-packs();
         } else if (root.sys-row == root.r-menu && root.c-menu > 0) {
             Store.set-in-menu(!Store.in-menu);
@@ -1850,6 +1937,7 @@ export component TvShell inherits Rectangle {
         } else if (root.sys-row == root.r-find && root.c-find > 0) {
             Store.find-apps();
         } else if (root.sys-row == root.r-act && root.c-act > 0) {
+            root.just-moved = true;
             Store.clear-activity();
         } else if (root.sys-row == root.r-measure) {
             Store.measure-storage();
@@ -1965,6 +2053,16 @@ export component TvShell inherits Rectangle {
             }
         } else if (root.sys-row == root.r-gog + 1 && root.gog-rows > 1) {
             Store.gog-signin-phone();
+        } else if (root.sys-row == root.r-sess && root.c-left-steam > 0) {
+            if (root.confirmed(root.r-sess)) {
+                root.just-moved = true;
+                Store.steam-signout();
+            }
+        } else if (root.sys-row == root.r-sess + root.c-left-steam && root.c-left-gog > 0) {
+            if (root.confirmed(root.r-sess + root.c-left-steam)) {
+                root.just-moved = true;
+                Store.gog-signout();
+            }
         } else if (root.sys-row == root.r-keys && root.c-keys > 0) {
             Store.find-keyring();
         } else if (root.sys-row >= root.r-dls && root.sys-row <= root.set-last) {
@@ -2020,7 +2118,11 @@ export component TvShell inherits Rectangle {
     // The last update's log, just before the way out: while it runs, and after.
     property <bool> sys-log: Store.system-supported && Store.system-log != "";
     property <int> sys-last: (!Store.system-supported || sys-working ? 0 : root.sys-leads + 1) + (root.sys-log ? 1 : 0);
-    changed sys-last => { root.sys-act = min(root.sys-act, root.sys-last); }
+    changed sys-last => { root.keep-sys-act(); }
+    changed sys-leads => { root.keep-sys-act(); }
+    function keep-sys-act() {
+        root.sys-act = min(root.sys-asked && !root.sys-working ? root.sys-leads : root.sys-act, root.sys-last);
+    }
     property <bool> busy: Store.install-state == 1;
     property <bool> is-update: Store.installed-version != "" && Store.installed-version != "installed" && Store.app.version != "" && Store.newer(Store.app.id, Store.app.version, Store.installed-version);
     // An update is waiting with the tool that installed it, not with the store.
@@ -2506,6 +2608,7 @@ export component TvShell inherits Rectangle {
         } else if (root.m == root.o-cloud + 2 && root.c-cloud > 2) {
             Store.cloud-saves-sync(2);
         } else if (root.m == root.o-skip && root.c-skip > 0) {
+            root.just-moved = true;
             Store.skip-update(Store.app.id);
         } else if (root.m == root.o-steam && root.c-steam > 0) {
             Store.connect-steam();
@@ -2776,6 +2879,11 @@ export component TvShell inherits Rectangle {
         if (root.w-row == 3 && !Store.review-from-here) {
             root.w-row += d;
         }
+        // (Never past the first row there is: the stars are not shown where they are
+        // chosen on the store's own page, and OK there set them unseen.)
+        if (root.w-copies) {
+            root.w-row = max(Store.review-titled ? 1 : 2, root.w-row);
+        }
     }
     // (What was written before stays: a draft is not thrown away by looking at it.)
     function w-open() {
@@ -2813,6 +2921,7 @@ export component TvShell inherits Rectangle {
             root.writing = false;
             Store.review-title = "";
             Store.review-text = "";
+            root.w-stars = 0;
         } else if (Store.review-state == 1) {
             // Being sent: nothing to press.
         } else if (root.w-row == 0) {
@@ -3039,7 +3148,7 @@ export component TvShell inherits Rectangle {
             root.sec-up();
         }
     }
-    function seg-press(held: bool) {
+    function seg-press() {
         if (root.lone-torrent || (root.seg < Store.source-tabs.length && Store.source-tabs[root.seg].torrents > 0)) {
             // All the app's torrents: OK lists them, to choose one.
             root.src-torrents = true;
@@ -3099,14 +3208,8 @@ export component TvShell inherits Rectangle {
         root.signin-under-way = root.signin-now != 0;
     }
     property <bool> signin-under-way: false;
-    // Remove asks twice: the first OK only arms it, for as long as a desk's button
-    // waits.
+    // Remove asks twice: the first OK only arms it, until the remote moves on.
     property <bool> remove-armed: false;
-    Timer {
-        interval: Waiting.for-second-press;
-        running: root.remove-armed;
-        triggered => { root.remove-armed = false; }
-    }
     changed last-act => { root.act = min(root.act, root.last-act); }
     // What is coming down has the remote on Pause, not on a bar that does nothing;
     // and when it is done, on the main button again.
@@ -3282,13 +3385,26 @@ export component TvShell inherits Rectangle {
             reject
         }
         key-pressed(event) => {
-            // OK held down is one press, however many the keyboard or a remote that
+            // OK and Back held down are one press, however many the keyboard or a remote that
             // acts as one sends: a long press opened a page and pressed its button as
             // well, or removed an app without its second question. (Not on the
-            // on-screen keyboard's delete: held, it goes on taking letters off.)
+            // on-screen keyboard's delete: held, it goes on taking letters off. Backspace
+            // does too while something is being typed.)
+            if (event.repeat && (event.text == Key.Escape || event.text == Key.Back || (event.text == Key.Backspace && !root.osk && !Store.password-ask))) {
+                return accept;
+            }
+            if (root.just-moved && (event.text == Key.Return || event.text == " ") && !search.has-focus && !root.osk && !Store.password-ask && Store.gate == 0) {
+                return accept;
+            }
             if (event.repeat && !search.has-focus && (event.text == Key.Return || event.text == " ")
                 && !((root.osk || Store.password-ask) && event.text == Key.Return && Store.osk-at >= 0 && Store.osk-at < Store.osk-keys.length && Store.osk-keys[Store.osk-at].erase)) {
                 return accept;
+            }
+            // What waits for a second OK waits for nothing else: moved away from, left
+            // with Back or typed over, it has to be asked for again.
+            if (event.text != Key.Return && event.text != " ") {
+                root.armed = -1;
+                root.remove-armed = false;
             }
             // A quiet sound for each press of the remote, unless the keys are typing.
             if (!search.has-focus) {
@@ -3578,6 +3694,8 @@ export component TvShell inherits Rectangle {
                     // surprise.
                     if (root.sys-row == root.r-ratings) {
                         Store.set-ratings(!Store.show-ratings);
+                    } else if (root.sys-row == root.r-looks) {
+                        Store.set-look-ups(!Store.look-ups);
                     } else if (root.sys-row == root.r-check) {
                         Store.set-check-on-start(!Store.check-updates-on-start);
                     } else if (root.sys-row == root.r-pre) {
@@ -3657,11 +3775,15 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.UpArrow) {
                     root.enter-bar();
                 } else if (event.text == Key.RightArrow) {
+                    root.sys-asked = false;
                     root.sys-act = min(root.sys-last, root.sys-act + 1);
                 } else if (event.text == Key.LeftArrow) {
+                    root.sys-asked = false;
                     root.sys-act = max(0, root.sys-act - 1);
                 } else if (event.text == Key.Return || event.text == " ") {
-                    if (root.sys-act == root.sys-last) {
+                    if (root.sys-asked && root.sys-working) {
+                        // Being looked at: the button pressed is gone until that is done.
+                    } else if (root.sys-act == root.sys-last) {
                         Store.set-interface(1);
                     } else if (root.sys-log && root.sys-act == root.sys-last - 1) {
                         root.log-scroll = 0;
@@ -3677,6 +3799,7 @@ export component TvShell inherits Rectangle {
                             Store.system-restart-now();
                         }
                     } else {
+                        root.sys-asked = true;
                         Store.system-check();
                     }
                 }
@@ -3719,6 +3842,9 @@ export component TvShell inherits Rectangle {
                         Store.picker-open = false;
                     } else if (root.cred-open) {
                         root.cred-open = false;
+                    } else if (root.story-open) {
+                        // (Before the list it may have been opened from, which is under it.)
+                        root.story-open = false;
                     } else if (root.all-open) {
                         root.all-open = false;
                     } else if (root.src-open) {
@@ -4146,8 +4272,8 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 0 && root.line == 0 && root.has-switch) {
                     // The switch between its sources: sideways along it; OK on
-                    // another source shows the page from there, OK on the one it
-                    // is on (or held down) lists them all with what sets each apart.
+                    // another source shows the page from there, OK past the last lists
+                    // them all with what sets each apart.
                     if (event.text == Key.RightArrow) {
                         root.seg = min(root.seg-last, root.seg + 1);
                     } else if (event.text == Key.LeftArrow) {
@@ -4163,7 +4289,7 @@ export component TvShell inherits Rectangle {
                             root.up-from-head();
                         }
                     } else if (event.text == Key.Return || event.text == " ") {
-                        root.seg-press(event.repeat);
+                        root.seg-press();
                     }
                 } else if (root.sec == 7) {
                     // The tabs: sideways changes what is under them, Down goes in.
@@ -4290,6 +4416,9 @@ export component TvShell inherits Rectangle {
                 return accept;
             }
             if (root.zone == 2) {
+                if (event.text != Key.Return && event.text != " ") {
+                    root.lib-asked = false;
+                }
                 // The library's own buttons. The apps' and the system's are two groups
                 // for Up and Down, drawn on one line: sideways goes from the one to
                 // the other, to the button that is seen beside this one.
@@ -4433,7 +4562,7 @@ export component TvShell inherits Rectangle {
             y: top;
             width: parent.width - 2 * margin;
             height: 28 * u;
-            spacing: 10 * u;
+            spacing: (root.tight ? 4 : 10) * u;
             Image { width: 20 * u; height: 20 * u; y: 4 * u; source: @image-url("icons/logo.svg"); accessible-role: none; }
             // ("Market" alone beside the logo, as on a desk; its whole name for a screen reader.)
             Text { text: "Market"; accessible-label: "Crumpet Market"; color: Theme.text; font-size: 14 * u; font-weight: 700; vertical-alignment: center; } // (not shown)
@@ -4448,7 +4577,7 @@ export component TvShell inherits Rectangle {
                 accessible-label: @tr("Demo catalogue");
                 demo-label := Text { width: parent.width; height: parent.height; text: @tr("Demo catalogue"); color: Theme.warn; font-size: 10 * u; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
             }
-            Rectangle { width: 14 * u; }
+            if !root.tight : Rectangle { width: 14 * u; }
             TvTab {
                 u: root.u;
                 text: @tr("Home");
@@ -4597,7 +4726,7 @@ export component TvShell inherits Rectangle {
                     wrap: word-wrap;
                 }
                 if Store.system-detail != "" : Text { text: Store.system-detail; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
-                if Store.system-restart : Text { text: (Store.handheld ? @tr("Restart this handheld to finish updating.") : @tr("Restart this TV to finish updating.")); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
+                if Store.system-restart : Text { text: !Store.restart-updates ? Store.restart-title : Store.handheld ? @tr("Restart this handheld to finish updating.") : @tr("Restart this TV to finish updating."); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; }
                 if Store.system-note != "" : Text { text: Store.system-note; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                 // Where the file is, for whoever wants it (the log itself is "Show log").
                 if Store.system-log-file != "" : Text { text: @tr("What the updater said is kept in {}", Store.system-log-file); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
@@ -4788,10 +4917,11 @@ export component TvShell inherits Rectangle {
 
         // ---- settings: one list, top to bottom, the focused row always in view ----
         if root.on-settings : FadeIn {
-            Text { x: margin; y: 70 * u; text: @tr("Settings"); color: Theme.text; font-size: 36 * u; font-weight: 800; }
+            Text { x: margin; y: (root.tight ? 76 : 70) * u; width: root.set-list-x - 8 * u; text: @tr("Settings"); color: Theme.text; font-size: (root.tight ? 25 : 36) * u; font-weight: 800; overflow: elide; }
             set-intro := Text {
                 x: margin;
                 y: 124 * u;
+                visible: !root.tight;
                 width: 250 * u;
                 text: @tr("Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections.");
                 color: Theme.text-dim;
@@ -4802,8 +4932,8 @@ export component TvShell inherits Rectangle {
             VerticalLayout {
                 x: margin - 8 * u;
                 // (Under the words above it, which take four lines in German.)
-                y: max(186 * u, set-intro.y + set-intro.preferred-height + 12 * u);
-                width: 250 * u;
+                y: root.tight ? 122 * u : max(186 * u, set-intro.y + set-intro.preferred-height + 12 * u);
+                width: (root.tight ? 184 : 250) * u;
                 spacing: 3 * u;
                 alignment: start;
                 // This TV: a page of its own, listed above the sections and drawn apart
@@ -4891,9 +5021,9 @@ export component TvShell inherits Rectangle {
             // What the setting the remote is on is and does: the panel follows the
             // highlight, and is empty of a setting that says it all in its name.
             if !root.set-nav && root.zone == 0 && TvSeen.explain != "" : Rectangle {
-                x: parent.width - margin - self.width;
-                y: 76 * u;
-                width: 268 * u;
+                x: root.tight ? margin + root.set-list-x : parent.width - margin - self.width;
+                y: root.tight ? parent.height - root.bottom - self.height : 76 * u;
+                width: root.tight ? parent.width - 2 * margin - root.set-list-x : 268 * u;
                 height: why.preferred-height;
                 border-radius: 14 * u;
                 background: Theme.surface-2;
@@ -4901,17 +5031,18 @@ export component TvShell inherits Rectangle {
                 accessible-label: TvSeen.explain;
                 why := VerticalLayout {
                     width: parent.width;
-                    padding: 16 * u;
-                    spacing: 8 * u;
+                    padding: (root.tight ? 10 : 16) * u;
+                    spacing: (root.tight ? 3 : 8) * u;
                     Text { text: TvSeen.title; color: Theme.text; font-size: 14 * u; font-weight: 700; wrap: word-wrap; }
                     Text { text: TvSeen.explain; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
                 }
             }
             Rectangle {
-                x: margin + 280 * u;
+                x: margin + root.set-list-x;
                 y: 70 * u;
-                width: parent.width - self.x - margin - 284 * u;
-                height: parent.height - self.y - root.bottom;
+                width: parent.width - self.x - margin - (root.tight ? 0 : 284 * u);
+                // (Its last part is kept for the panel, which is under it when tight.)
+                height: parent.height - self.y - root.bottom - (root.tight ? 92 * u : 0);
                 clip: true;
                 VerticalLayout {
                     x: 4 * u;
@@ -5081,7 +5212,7 @@ export component TvShell inherits Rectangle {
                             u: root.u;
                             lift: repo-rows.y;
                             label: repo.name;
-                            explain: repo.about;
+                            explain: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
                             on: repo.on;
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo + i;
                             clicked => { root.sys-row = root.r-repo + i; root.extra-ok(); }
@@ -5090,7 +5221,7 @@ export component TvShell inherits Rectangle {
                             u: root.u;
                             lift: repo-rows.y;
                             label: @tr("Remove the repository {}", repo.name);
-                            explain: repo.about;
+                            explain: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
                             waiting: root.armed == root.r-repo-rm + i;
                             value: root.armed == root.r-repo-rm + i ? @tr("Press OK again") : "›";
                             focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-repo-rm + i;
@@ -5287,6 +5418,14 @@ export component TvShell inherits Rectangle {
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-ratings;
                         clicked => { Store.set-ratings(!Store.show-ratings); }
                     }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Ask other places about an app");
+                        explain: SettingsWords.look-ups;
+                        on: Store.look-ups;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-looks;
+                        clicked => { Store.set-look-ups(!Store.look-ups); }
+                    }
                     if root.c-h264 > 0 : TvSetting {
                         u: root.u;
                         label: @tr("Play trailers in Crumpet Market, with Cisco's OpenH264");
@@ -5318,7 +5457,7 @@ export component TvShell inherits Rectangle {
                     }
                     // What goes where, a line for each occasion, as Settings has it on a desk.
                     TvFact { u: root.u; focused: root.told(0); name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
-                    TvFact { u: root.u; focused: root.told(1); name: @tr("What others know of an app"); value: SettingsWords.leaves-known; }
+                    TvFact { u: root.u; focused: root.told(1); name: @tr("What others know of an app"); value: Store.look-ups ? SettingsWords.leaves-known : @tr("Nothing: it is switched off"); }
                     TvFact { u: root.u; focused: root.told(2); name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                     TvFact { u: root.u; focused: root.told(3); name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
                     TvFact { u: root.u; focused: root.told(4); name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
@@ -5326,8 +5465,10 @@ export component TvShell inherits Rectangle {
                     TvFact { u: root.u; focused: root.told(6); name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
                     TvFact { u: root.u; focused: root.told(7); name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
                     TvFact { u: root.u; focused: root.told(8); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
-                    TvFact { u: root.u; focused: root.told(9); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
-                    if Store.plays-trailers : TvFact { u: root.u; focused: root.told(10); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                    TvFact { u: root.u; focused: root.told(9); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
+                    TvFact { u: root.u; focused: root.told(10); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
+                    TvFact { u: root.u; focused: root.told(11); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                    if Store.plays-trailers : TvFact { u: root.u; focused: root.told(12); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                     Rectangle { height: 4 * u; }
                     Text { text: @tr("Accounts"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
                     TvSetting {
@@ -5390,6 +5531,24 @@ export component TvShell inherits Rectangle {
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-gog + 1;
                         clicked => { root.sys-row = root.r-gog + 1; root.extra-ok(); }
+                    }
+                    if root.c-left-steam > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Sign out of Steam");
+                        explain: SettingsWords.steam-left;
+                        waiting: root.armed == root.r-sess;
+                        value: root.armed == root.r-sess ? @tr("Press OK again") : @tr("Sign out");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sess;
+                        clicked => { root.sys-row = root.r-sess; root.extra-ok(); }
+                    }
+                    if root.c-left-gog > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Sign out of GOG");
+                        explain: SettingsWords.gog-left;
+                        waiting: root.armed == root.r-sess + root.c-left-steam;
+                        value: root.armed == root.r-sess + root.c-left-steam ? @tr("Press OK again") : @tr("Sign out");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sess + root.c-left-steam;
+                        clicked => { root.sys-row = root.r-sess + root.c-left-steam; root.extra-ok(); }
                     }
                     if root.c-wish > 0 : TvSetting {
                         u: root.u;
@@ -6071,7 +6230,10 @@ export component TvShell inherits Rectangle {
             // count of what it found.)
             property <length> slot-h: (self.head-low ? 96 : 140) * u;
             property <length> slot-w: self.head-app.id == "" ? 0 : self.slot-h * 1.78;
-            property <length> figs-w: self.head-app.id == "" ? 0 : 320 * u;
+            property <length> figs-w: self.head-app.id == "" || root.tight ? 0 : 320 * u;
+            // (Also as the page comes up with it: that is no change, and the Library was headed
+            // with what had last been said of an app on another page.)
+            init => { Store.preview(self.head-app, rows.length > root.cur-row ? rows[root.cur-row].title : "", root.cur-col); }
             changed head-app => { Store.preview(self.head-app, rows.length > root.cur-row ? rows[root.cur-row].title : "", root.cur-col); }
             if self.head-app.id != "" && !root.on-banner && !self.on-sys-line : Rectangle {
                 x: margin;
@@ -6631,7 +6793,7 @@ export component TvShell inherits Rectangle {
                     visible: !root.slim;
                     // (None when there is nothing to say beside the button: the band has
                     // the width.)
-                    property <length> col-w: Store.glance.length > 0 || Store.details-loading ? 268 * u : 0;
+                    property <length> col-w: Store.glance.length > 0 || Store.details-loading ? (root.tight ? 232 : 268) * u : 0;
                     eleft := VerticalLayout {
                         x: 0;
                         y: 0;
@@ -6690,7 +6852,7 @@ export component TvShell inherits Rectangle {
                                         accessible-role: AccessibleRole.text;
                                         accessible-label: fit-words.text;
                                         fit-words := Text {
-                                            text: Store.app.fit == 1 ? @tr("TV READY") : Store.app.fit == 2 ? @tr("TV WORKABLE") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : Store.app.fit == 7 ? @tr("WORKS ON HANDHELDS") : Store.app.fit == 8 ? @tr("UNSUPPORTED ON STEAM DECK") : @tr("PHONE APP");
+                                            text: Store.app.fit == 1 ? @tr("MADE FOR TVS") : Store.app.fit == 2 ? @tr("WORKS ON TVS") : Store.app.fit == 3 ? @tr("DESKTOP APP") : Store.app.fit == 5 ? @tr("NOT CHECKED ON TVS") : Store.app.fit == 7 ? @tr("WORKS ON HANDHELDS") : Store.app.fit == 8 ? @tr("UNSUPPORTED ON STEAM DECK") : @tr("PHONE APP");
                                             color: parent.ink;
                                             font-size: 9.5 * u;
                                             font-weight: 800;
@@ -6790,14 +6952,14 @@ export component TvShell inherits Rectangle {
                                         root.sec-go(0);
                                         root.line = 0;
                                         root.seg = i;
-                                        root.seg-press(false);
+                                        root.seg-press();
                                     }
                                     TouchArea {
                                         clicked => {
                                             root.sec-go(0);
                                             root.line = 0;
                                             root.seg = i;
-                                            root.seg-press(false);
+                                            root.seg-press();
                                         }
                                     }
                                     if source.on : Rectangle { y: 0; height: 2.5 * u; border-top-left-radius: 7 * u; border-top-right-radius: 7 * u; background: Theme.source-hues[source.hue]; }
@@ -8851,6 +9013,13 @@ export component TvShell inherits Rectangle {
                         }
                     }
                 }
+                // What the one the remote is on starts, where it says.
+                if Store.recipes-open && Store.recipes[root.rec-pick].starts != "" : Text {
+                    text: Store.recipes[root.rec-pick].starts;
+                    color: Theme.text-dim;
+                    font-size: 12 * u;
+                    wrap: word-wrap;
+                }
 
                 // The technical details, to read.
                 // What installing it will do, in order, and the command it runs.
@@ -10000,7 +10169,9 @@ export component TvShell inherits Rectangle {
         // Half a key and the gap beside it: rows of ten, nine and eleven keys sit
         // centred under one another.
         property <length> half: 22.5 * u;
-        property <length> key: 40 * u;
+        // (Lower where text is drawn larger: with a row for a language's own letters, or
+        // the signs, it covered what was being typed.)
+        property <length> key: (root.tight ? 34 : 40) * u;
         property <length> gap: 5 * u;
         property <length> pad: 12 * u;
         property <length> strip: 34 * u;
@@ -10141,13 +10312,13 @@ export component TvShell inherits Rectangle {
         TouchArea { }
         VerticalLayout {
             x: (parent.width - self.width) / 2;
-            width: 640 * u;
+            width: min(640 * u, parent.width - 96 * u);
             alignment: center;
             spacing: 14 * u;
             welcome-title := Text { text: @tr("Welcome to Crumpet Market"); color: Theme.text; font-size: 30 * u; font-weight: 800; wrap: word-wrap; }
-            welcome-first := Text { text: "•  " + @tr("You are seeing apps for {}. Anything that cannot be installed on this device is hidden.", Store.platform-title); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-            welcome-second := Text { text: @tr("•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
-            welcome-third := Text { text: @tr("•  There is no account and no server of ours. Your library and settings stay in a file on this device."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+            welcome-first := Text { text: "•  " + @tr("You only see apps that can be installed on this device."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+            welcome-second := Text { text: "•  " + @tr("The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
+            welcome-third := Text { text: "•  " + @tr("You do not need an account. Your library and settings stay on this device."); color: Theme.text; font-size: 15 * u; wrap: word-wrap; }
             HorizontalLayout {
                 alignment: start;
                 padding-top: 10 * u;
@@ -10192,7 +10363,7 @@ export component TvShell inherits Rectangle {
             x: margin;
             y: 70 * u;
             width: parent.width - 2 * margin;
-            text: (Store.restart-going-back ? @tr("Restart to go back") : @tr("Restart to finish updating"));
+            text: Store.restart-title;
             accessible-live-region: polite;
             color: Theme.warn;
             font-size: 14 * u;

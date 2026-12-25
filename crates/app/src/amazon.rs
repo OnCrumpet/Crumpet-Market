@@ -63,7 +63,7 @@ impl App {
                         if let Some(why) = why {
                             let _ = app.ui.upgrade_in_event_loop(move |ui| me.toast(&ui, &why, false));
                         }
-                        match (app.signin)("amazon", &app.dirs.config.join("amazon-session"))? {
+                        match (app.signin)(crate::accounts::AMAZON, &app.amazon_session())? {
                             Some(line) => line,
                             None => return Ok(None),
                         }
@@ -121,7 +121,7 @@ impl App {
         let kept = self.amazon_kept().ok();
         self.keeper.forget(AMAZON);
         self.take_amazon_account(ui, None);
-        let _ = std::fs::remove_dir_all(self.dirs.config.join("amazon-session"));
+        self.sign_window_out(crate::accounts::AMAZON, self.amazon_session());
         self.toast(ui, "Signed out of Amazon on this device", false);
         self.job(
             move |app| nile::signed_out(&app.dirs, kept.as_deref()),

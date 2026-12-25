@@ -63,6 +63,7 @@ mod wiring;
 mod achievements;
 mod borrowed;
 mod cards;
+pub mod carried;
 mod details;
 mod device;
 mod drawing;
@@ -74,6 +75,7 @@ mod pages;
 mod pictures;
 pub mod power;
 mod recipes;
+mod reopening;
 mod search;
 mod text;
 
@@ -110,6 +112,8 @@ mod activation;
 mod activity;
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(any(target_os = "android", all(test, target_os = "linux")))]
+mod android_fonts;
 mod askpass;
 pub mod i18n;
 pub mod instance;
@@ -199,6 +203,8 @@ struct Waiting {
     /// Who published it and what its build did, as found before this install: kept
     /// with it as what the next install is set against.
     seen: Option<crumpet_fetch::guard::Seen>,
+    /// The Flatpak app (its id) the person said this file may take the place of.
+    replaces: Option<String>,
 }
 
 /// The app currently on the details page.
@@ -299,6 +305,12 @@ pub struct App {
     install_changes_system: AtomicBool,
     /// The stop asked for is a pause: what has come is kept, to carry on from.
     pausing: AtomicBool,
+    /// What goes on when this window is gone, and how an install ended until it has heard
+    /// of it (see `carried`).
+    carried: Arc<carried::Carried>,
+    unheard: Mutex<carried::Unheard>,
+    /// When something was last put in the queue: a second press just after is the same one.
+    queued_at: Mutex<Option<std::time::Instant>>,
     /// For tests, where a download is over before Pause could be pressed: the next
     /// one pauses itself part-way, as if it had been.
     pause_next: AtomicBool,
@@ -377,8 +389,9 @@ pub struct App {
     pictures_requested: Mutex<HashSet<String>>,
     /// Steam games whose picture Steam has been asked the address of, by number.
     art_asked: Mutex<HashSet<String>>,
-    /// How often fetching a picture failed for want of a network, by its key.
-    picture_failures: Mutex<HashMap<String, u8>>,
+    /// How often fetching a picture failed for want of a network, and when it last did,
+    /// by its key: asked for again after a while (see `load_pictures`).
+    picture_failures: Mutex<HashMap<String, (u8, std::time::Instant)>>,
     opener: Opener,
     launcher: Opener,
     /// Programs are started by the store's own launcher, which also says how long
@@ -550,8 +563,9 @@ pub struct App {
     known_adult: Mutex<HashSet<String>>,
     /// A new PIN entered once, waiting to be entered again.
     new_pin: Mutex<Option<String>>,
-    /// Wrong PINs entered in a row, and until when no PIN is taken after them.
-    pin_misses: Mutex<crumpet_fetch::parental::Misses>,
+    /// The PIN was given to change the country: until when stepping on through the
+    /// list asks for none (see `App::set_country`).
+    country_cleared: Mutex<Option<std::time::Instant>>,
     /// The PIN was entered in this sitting, so adult content opens without asking again.
     adult_unlocked: std::sync::atomic::AtomicBool,
     /// The PIN was just entered for one install or removal: which (`install:` or
@@ -579,6 +593,10 @@ pub struct App {
     /// being installed: both wait until nothing is.
     restart_to_ask: Mutex<Option<String>>,
     restart_when_idle: std::sync::atomic::AtomicBool,
+    /// Apps updated since the person was last asked, which may still be open as they
+    /// were (see `reopening`), and whether a notification has told of them.
+    updated_open: Mutex<Vec<reopening::WasOpen>>,
+    told_of_open: std::sync::atomic::AtomicBool,
     /// The person has just said yes to installing a program a torrent brought: its
     /// id, good for that one install.
     program_confirmed: Mutex<Option<String>>,
@@ -621,6 +639,12 @@ pub struct App {
     /// stores in one process (the tests) do not answer for each other.
     proton: Mutex<(std::collections::BTreeMap<String, String>, std::collections::BTreeSet<String>)>,
     source_accepted: Mutex<Option<String>>,
+    /// The person said that the file of this app (its id here) may take the place of
+    /// the Flatpak app of that id, for the install that is about to happen.
+    replace_accepted: Mutex<Option<(String, String)>>,
+    /// Apps whose new version would take another app's place: with nobody asked they
+    /// are not fetched again until Crumpet Market is next started.
+    left_for_a_yes: Mutex<std::collections::HashSet<String>>,
     /// For the app on the page, by its id: the winetricks pieces of the run recipe an
     /// install would follow, once read (whose licences an install accepts).
     recipe_pieces: Mutex<Option<(String, Vec<String>)>>,
@@ -630,6 +654,13 @@ pub struct App {
     torrents: Option<Arc<dyn crumpet_fetch::torrent::Client>>,
     /// AUR packages waiting to be updated one after another ("Update all").
     aur_queue: Mutex<VecDeque<String>>,
+    /// Questions that came while another was on screen (see `App::when_answered`).
+    later_questions: Mutex<VecDeque<gate::Later>>,
+    /// Which file of its page the install under way is (`Store.install-index`).
+    installing_index: std::sync::atomic::AtomicI32,
+    /// An update of the system stopped with a kernel's files gone, where the look at the
+    /// system itself could not see it: Repair is offered all the same.
+    kernels_reported: AtomicBool,
     /// Icon addresses the sources gave, by app id.
     icon_urls: Mutex<HashMap<String, String>>,
     /// What each app cost or which version it had when it was last on a card, by
@@ -663,6 +694,9 @@ pub struct App {
     news_read: std::sync::atomic::AtomicBool,
     /// A repair of what a cut-off update left is running (its headline says so).
     repairing: std::sync::atomic::AtomicBool,
+    /// The last thing done to the system was a repair that worked: a restart that waits
+    /// finishes that, not an update.
+    repaired: std::sync::atomic::AtomicBool,
     /// What the system is made of is being changed (its headline says so).
     changing: std::sync::atomic::AtomicBool,
     /// The words Arch's packages were last searched for (see `system_changes`).
@@ -728,6 +762,10 @@ pub struct App {
     alternate_versions: Mutex<HashMap<String, String>>,
 }
 
+/// A press this soon after the one that began something is that one bounced or repeated,
+/// not a wish to stop it.
+const SAME_PRESS: std::time::Duration = std::time::Duration::from_secs(1);
+
 /// The store's icon, written beside its app-menu entry.
 const ICON_PNG: &[u8] = include_bytes!("../../../packaging/crumpet-market.png");
 
@@ -743,6 +781,12 @@ impl App {
 
     /// Change the saved state and write it to disk. A failed write is reported, not fatal.
     fn update_state(&self, ui: &AppWindow, change: impl FnOnce(&mut State)) {
+        self.saved_state(ui, change);
+    }
+
+    /// The same, saying whether it was saved: for what is not to be called done when a
+    /// restart would undo it.
+    fn saved_state(&self, ui: &AppWindow, change: impl FnOnce(&mut State)) -> bool {
         let result = {
             let mut state = self.state.lock().unwrap();
             change(&mut state);
@@ -754,13 +798,13 @@ impl App {
                     written.sign_ins = self.keeper.stow(&state.sign_ins);
                     let mut was = self.library_on_disk.lock().unwrap();
                     let mut family_was = self.family_on_disk.lock().unwrap();
-                    let saved =
-                        written.save_beside(&self.state_path, &mut was, &mut family_was).map_err(|e| e.to_string());
+                    let (took_in, saved) = written.save_beside(&self.state_path, &mut was, &mut family_was);
                     state.settings.set_family(written.settings.family());
                     // What `crumpet-fetch` did meanwhile is now this library's too.
                     // The sign-ins stay as they are held here: the file's are the
-                    // ones the keyring does not hold.
-                    if saved == Ok(true) {
+                    // ones the keyring does not hold. (Also where a file after the library
+                    // could not be written: the library was.)
+                    if took_in {
                         let sign_ins = std::mem::take(&mut state.shared.sign_ins);
                         let before = std::mem::replace(&mut state.shared, written.shared);
                         state.shared.sign_ins = sign_ins;
@@ -769,7 +813,7 @@ impl App {
                         // its own.
                         self.library_stale.lock().unwrap().get_or_insert(before);
                     }
-                    saved
+                    saved.map_err(|e| e.to_string())
                 }
             };
             // The person's other devices see this one's list as it now is. (A folder
@@ -785,9 +829,10 @@ impl App {
             }
             saved
         };
-        if let Err(e) = result {
+        if let Err(e) = &result {
             self.toast(ui, &format!("Couldn't save your settings: {e}"), true);
         }
+        result.is_ok()
     }
 
     /// Family mode or the PIN was changed in another Crumpet app: this one goes by it at
@@ -979,11 +1024,11 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     let mut later_starts = None;
     if real && options.dirs.is_none() && options.state_file.is_none() {
         let token = ["XDG_ACTIVATION_TOKEN", "DESKTOP_STARTUP_ID"].iter().find_map(|name| std::env::var(name).ok()); // (not shown)
-        let message = instance::message(options.open.as_deref(), options.search.as_deref());
+        let message = instance::message(options.open.as_deref(), options.search.as_deref(), options.page);
         let message = instance::with_token(&message, token.as_deref());
         match instance::claim(&Dirs::for_current_user().cache, &message) {
             instance::Claim::Second => return Ok(()),
-            instance::Claim::First(listener) => later_starts = Some(listener),
+            instance::Claim::First(listener) => later_starts = Some(instance::listen(listener)),
         }
     }
     let (ui, app) = build(&options)?;
@@ -999,9 +1044,9 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     }
     #[cfg(not(target_os = "android"))]
     translate_remote_keys(&ui, &app);
-    if let Some(listener) = later_starts {
+    if let Some(heard) = later_starts {
         let (app, weak) = (app.clone(), ui.as_weak());
-        instance::listen(listener, move |message| {
+        let hear = move |message: String| {
             let (app, weak) = (app.clone(), weak.clone());
             let _ = slint::invoke_from_event_loop(move || {
                 let Some(ui) = weak.upgrade() else { return };
@@ -1017,9 +1062,12 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 } else if let Some(query) = message.strip_prefix("search ") {
                     ui.global::<Store>().set_query(query.into());
                     app.search(&ui, query);
+                } else if let Some(page) = message.strip_prefix("page ").and_then(options::page_named) {
+                    app.go_to_page(&ui, page);
                 }
             });
-        });
+        };
+        std::thread::spawn(move || heard.into_iter().for_each(hear));
     }
     // Downloads that were going when Crumpet Market was last closed go on by themselves
     // (see `own_torrent_client`): once they have had a moment to start, the
@@ -1194,7 +1242,11 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         let script = options.script.clone();
         screenshot_after_script(&ui, app.clone(), script, options.settle_ms, path, options.report.clone());
     }
-    ui.run()?;
+    let ran = ui.run();
+    // On Android the program can go on without its window, and so does an install.
+    #[cfg(target_os = "android")]
+    app.window_gone();
+    ran?;
     Ok(())
 }
 
@@ -1224,8 +1276,11 @@ fn android_main(android_app: slint::android::AndroidApp) {
         desktop: None,
     };
     // Addresses and other stores' pages are shown by Android: its browser, Google Play.
+    // What an earlier window of this same run left under way.
+    static CARRIED: std::sync::LazyLock<Arc<carried::Carried>> = std::sync::LazyLock::new(Arc::default);
     let options = Options {
         dirs: Some(dirs),
+        carried: CARRIED.clone(),
         browser: Some(Arc::new(android::view)),
         // An APK is installed through Android's own installer; anything else, shown.
         opener: Some(Arc::new(|what: &std::path::Path| {

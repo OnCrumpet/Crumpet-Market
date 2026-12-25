@@ -466,6 +466,56 @@ fn what_a_cut_off_update_left_is_said_and_repaired() {
     }
 }
 
+/// A repair that wants a restart is not called an update, and until it is done the card
+/// that opens the device's page says what is wrong, not that everything works.
+#[test]
+fn a_restart_after_a_repair_is_said_to_finish_the_repair() {
+    let platform = Platform::preset("linux-x64-debian").unwrap();
+    let seed = Some(r#"{"settings":{"welcomed":true,"auto_update":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = crumpet_fetch_install::os::demo_host(&platform)
+            .command("dpkg --audit", 0, "The following packages are only half configured:\n libc6\n")
+            .then("dpkg --audit", 0, "")
+            .file("/run/reboot-required", "");
+        let s = start_on("linux-x64-debian", shell, seed, Some(Arc::new(host)));
+        let device = s.store().get_device_name();
+        s.app.check_system(&s.ui, false);
+        assert_eq!(s.store().get_device_trouble(), "An earlier update did not finish", "{shell:?}");
+        if shell == Shell::Desktop {
+            s.click(&format!("{device}. An earlier update did not finish."));
+        } else {
+            // The phone's heading and the TV's top bar say it too.
+            assert!(
+                s.has(
+                    match shell {
+                        Shell::Tv => format!("{device}  ·  An earlier update did not finish"),
+                        _ => "An earlier update did not finish".to_string(),
+                    }
+                    .as_str()
+                ),
+                "{shell:?}"
+            );
+        }
+        s.store().set_page(4);
+        match shell {
+            Shell::Tv => s.press(Key::Return),
+            _ => s.click("Repair"),
+        }
+        assert_eq!(s.store().get_device_trouble(), "", "{shell:?}");
+        if shell == Shell::Desktop {
+            assert!(s.has(&format!("{device}. Everything shown works here.")));
+        }
+        assert_eq!(s.store().get_restart_title(), "Restart to finish the repair", "{shell:?}");
+        s.app.ask_restart_for_updates(&s.ui);
+        assert_eq!(
+            (s.store().get_gate_title().as_str(), s.store().get_gate_text().as_str()),
+            ("Restart to finish the repair", "The repair is done. Restart this device to finish."),
+            "{shell:?}"
+        );
+        assert!(!s.has("Restart to finish updating"), "{shell:?}");
+    }
+}
+
 /// Arch with a kernel's files missing, and Repair refused on a full disk: what stopped
 /// it is said with the warning that the computer may not start, as the log's panel
 /// covers the page that says so (retest 4, Arch: it said only "The disk is full").
@@ -784,7 +834,11 @@ fn postmarketos_updates_through_apk_and_an_unknown_linux_points_to_its_own_updat
         assert_eq!(s.store().get_system_headline(), "1 update available", "{shell:?}");
         s.app.update_system(&s.ui);
         let ran = host.streamed.lock().unwrap().clone();
-        assert!(ran.iter().any(|line| line.ends_with("apk update && exec apk upgrade --no-interactive")), "{ran:?}");
+        assert!(
+            ran.iter()
+                .any(|line| line.contains("apk update && ") && line.ends_with("exec apk upgrade --no-interactive")),
+            "{ran:?}"
+        );
 
         let s = start_on("linux-x64-alpine", shell, seed, Some(Arc::new(machine(false))));
         s.app.check_system(&s.ui, false);
@@ -1135,5 +1189,30 @@ fn changing_the_system_asks_for_the_pin_where_installing_does() {
         s.store().invoke_gate_answer(true);
         assert_eq!(host.streamed.lock().unwrap().len(), times + 1);
         s.store().invoke_gate_answer(false);
+    }
+}
+
+/// An update that ends with a kernel's files missing, where the folder the computer
+/// starts from is closed to the look at the system: Repair, which it is offered with,
+/// repairs.
+#[test]
+fn repair_works_where_only_the_update_could_see_that_the_kernel_is_not_whole() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let mut host = crumpet_fetch_install::os::demo_host(&platform);
+        host.install_code = 77; // (Fetch: a kernel is not whole.)
+        let host = Arc::new(host);
+        let s = start_on("linux-x64-arch", shell, seed, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        assert!(!s.store().get_system_repair(), "{shell:?}: nothing to repair as far as could be seen");
+        s.store().set_page(4);
+        s.app.update_system(&s.ui);
+        let ran = host.streamed.lock().unwrap().len();
+        assert!(ran > 0);
+        assert!(s.store().get_system_repair(), "{shell:?}: {}", s.store().get_system_detail());
+        s.store().invoke_system_repair_now();
+        let after = host.streamed.lock().unwrap().clone();
+        assert_eq!(after.len(), ran + 1, "{shell:?}: {after:?}");
     }
 }

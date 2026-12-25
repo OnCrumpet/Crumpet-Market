@@ -3,6 +3,7 @@
 //! Fetch decides all three; here they are given words in the person's language and
 //! the button is made to do what it says.
 
+use crate::settings::Change;
 use crate::text::l;
 use crate::{App, AppWindow, Store};
 use crumpet_fetch::told::{Account, Action, Helper, Told};
@@ -33,6 +34,8 @@ fn label(action: &Action) -> &'static str {
         Action::None | Action::TryAgain | Action::Install(_) | Action::AllowInstalls | Action::Settings(_) => "",
         // (Asked as a question at once: see `installing::ask_about_found_source`.)
         Action::AllowSource(_) => "",
+        // (The same: see `installing::ask_about_replacing`.)
+        Action::AllowReplacing { .. } => "",
         Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => "Turn on Flathub",
         Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => "Turn on multilib",
         Action::SwitchOffSource(_) => "Switch it off",
@@ -54,6 +57,16 @@ pub(crate) fn not_uninstalled(error: &crumpet_fetch::Error, name: &str) -> Strin
 }
 
 impl App {
+    /// Take the person to the part of Settings that holds what they are to do next.
+    /// `tv` is where a TV puts the remote (see `Store.tv-settings-at`).
+    pub(crate) fn show_settings(self: &Arc<Self>, ui: &AppWindow, section: i32, tv: i32) {
+        self.close_details(ui);
+        let store = ui.global::<Store>();
+        store.set_settings_section(section);
+        store.set_tv_settings_at(tv);
+        store.set_page(3);
+    }
+
     /// Say on the app's page why its install stopped, or (with `None`) say nothing.
     pub(crate) fn show_problem(&self, store: &Store, told: Option<Told>) {
         let shown = match &told {
@@ -83,24 +96,26 @@ impl App {
                 store.set_page(2);
                 self.update_system(ui);
             }
-            Action::Repair => self.repair_system(ui),
+            Action::Repair => {
+                self.note_repair(&told);
+                self.repair_system(ui)
+            }
             Action::Restart => self.ask_restart_for_updates(ui),
             Action::Install(Helper::Steam) => self.install_helper(ui),
-            Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => self.set_up(ui, helper),
+            Action::Install(helper @ (Helper::Flatpak | Helper::Snapd)) => {
+                self.request_setting(ui, Change::SetUp(helper))
+            }
             Action::TurnOn(crumpet_fetch::told::Switched::Flathub) => self.turn_on_flathub(ui),
             Action::TurnOn(crumpet_fetch::told::Switched::Multilib) => self.turn_on_multilib(ui),
             Action::SwitchOffSource(file) => self.switch_off_source(ui, &file),
-            Action::SignIn(Account::GitHub) => self.github_signin(ui),
+            Action::SignIn(Account::GitHub) => self.github_signin_shown(ui),
             Action::SignIn(Account::Gog) => self.gog_signin(ui),
             Action::SignIn(Account::Epic) => self.epic_signin(ui),
             Action::SignIn(Account::Amazon) => self.amazon_signin(ui),
             Action::SignIn(Account::Steam) => self.steam_signin(ui),
             // Settings › Storage, which lists what takes room and can clear it.
             Action::FreeRoom => {
-                self.close_details(ui);
-                store.set_settings_section(8);
-                store.set_tv_settings_at(8);
-                store.set_page(3);
+                self.show_settings(ui, 8, 8);
             }
             Action::OpenPage(id) => self.open(ui, &id.to_string()),
             Action::OpenAddress(address) => {

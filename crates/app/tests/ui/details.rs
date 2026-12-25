@@ -1016,9 +1016,16 @@ fn a_page_opens_on_a_source_that_installs_here() {
         // Fern Launcher is made for Android only; known here as the same as
         // Glacier, which runs here. (Two that no other test opens: what is known to
         // be one app is known to the whole run.)
-        let windows = AppSummary::new(AppId::parse("github:openfern/fern-launcher").unwrap(), "Fern Launcher");
-        let here = AppSummary::new(AppId::parse("github:glacier-tools/glacier").unwrap(), "Glacier");
-        crumpet_fetch::merge::remember([&windows, &here]);
+        let mut android = AppSummary::new(AppId::parse("github:openfern/fern-launcher").unwrap(), "Fern Launcher");
+        android.homepage = "https://github.com/openfern/fern-launcher".into();
+        let mut here = AppSummary::new(AppId::parse("github:glacier-tools/glacier").unwrap(), "Glacier");
+        here.homepage = "https://github.com/glacier-tools/glacier".into();
+        // (Two projects are one app only by the word of an entry that names both, here
+        // one of a store this device does not use.)
+        let mut entry = AppSummary::new(AppId::parse("brew:glacier").unwrap(), "Glacier");
+        entry.homepage = here.homepage.clone();
+        entry.links = vec![("source", android.homepage.clone())];
+        crumpet_fetch::merge::remember([&android, &here, &entry]);
         s.app.open(&s.ui, "github:openfern/fern-launcher");
         assert_eq!(s.store().get_app().id, "github:glacier-tools/glacier", "{shell:?}: on to the one that installs");
         let tabs: Vec<crumpet_market::SourceTab> = s.store().get_source_tabs().iter().collect();
@@ -1451,4 +1458,16 @@ fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
         assert_eq!(s.store().get_install_problem().summary, "", "{shell:?}");
         assert!(s.saved().shared.installed(id).is_none(), "{shell:?}: the launcher's to install");
     }
+}
+
+/// After "Download anyway" the Library's Stop and Cancel are about the next install
+/// again, not about the file that has come.
+#[test]
+fn a_file_for_another_device_leaves_nothing_behind_for_the_next_install() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let of_its_own = s.store().get_install_index();
+    s.store().invoke_download_hidden(0);
+    assert_eq!((s.store().get_install_state(), s.store().get_install_index()), (0, of_its_own));
+    assert!(s.saved().shared.library.is_empty());
 }

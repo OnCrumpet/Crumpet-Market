@@ -468,7 +468,7 @@ export component SettingsCards inherits Rectangle {
                     ToggleRow {
                         horizontal-stretch: 1;
                         title: repo.name;
-                        about: repo.about;
+                        about: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
                         checked: repo.on;
                         label: @tr("Use {}", repo.name);
                         toggled(on) => { Store.switch-repository(repo.id, on); }
@@ -789,6 +789,16 @@ export component SettingsCards inherits Rectangle {
             }
 
             if Store.settings-section == 3 : SettingsCard {
+                title: @tr("More about an app");
+                ToggleRow {
+                    title: @tr("Ask other places about an app");
+                    about: SettingsWords.look-ups;
+                    checked: Store.look-ups;
+                    toggled(on) => { Store.set-look-ups(on); }
+                }
+            }
+
+            if Store.settings-section == 3 : SettingsCard {
                 title: @tr("Licences you accepted");
                 Text {
                     text: Store.accepted-agreements.length == 0 ? SettingsWords.licences : SettingsWords.agreements;
@@ -873,7 +883,7 @@ export component SettingsCards inherits Rectangle {
                 VerticalLayout {
                     spacing: 0px;
                     PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
-                    PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: SettingsWords.leaves-known; }
+                    PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: Store.look-ups ? SettingsWords.leaves-known : @tr("Nothing: it is switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                     PrivacyRow { compact: root.compact; name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
                     PrivacyRow { compact: root.compact; name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
@@ -881,6 +891,8 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
                     PrivacyRow { compact: root.compact; name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
+                    PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
                     PrivacyRow { compact: root.compact; name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
                     if Store.plays-trailers : PrivacyRow {
                         compact: root.compact;
@@ -1007,11 +1019,18 @@ export component SettingsCards inherits Rectangle {
                         Text { text: @tr("The code refreshes by itself."); color: Theme.text-dim; font-size: Theme.text-small; }
                     }
                 }
+                // A review posted from here signed them in there, with nobody signed in above.
+                if Store.steam-session-left && Store.steam-state == 0 : Text {
+                    text: SettingsWords.steam-left;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
                 HorizontalLayout {
                     alignment: start;
                     spacing: 8px;
                     if Store.steam-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Steam"); clicked => { Store.steam-cancel(); } }
-                    if Store.steam-signed-in && Store.steam-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Steam"); ask-name: @tr("Confirm signing out of Steam"); confirmed => { Store.steam-signout(); } }
+                    if (Store.steam-signed-in || Store.steam-session-left) && Store.steam-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Steam"); ask-name: @tr("Confirm signing out of Steam"); confirmed => { Store.steam-signout(); } }
                 }
             }
 
@@ -1023,12 +1042,18 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-body;
                     wrap: word-wrap;
                 }
+                if Store.gog-session-left && Store.gog-state == 0 : Text {
+                    text: SettingsWords.gog-left;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
                 HorizontalLayout {
                     alignment: start;
                     spacing: 8px;
                     if !Store.gog-signed-in && Store.gog-state == 0 : Button { primary: true; text: @tr("Sign in to GOG"); clicked => { Store.gog-signin(); } }
                     if Store.gog-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for GOG"); clicked => { Store.gog-cancel(); } }
-                    if Store.gog-signed-in && Store.gog-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of GOG"); ask-name: @tr("Confirm signing out of GOG"); confirmed => { Store.gog-signout(); } }
+                    if (Store.gog-signed-in || Store.gog-session-left) && Store.gog-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of GOG"); ask-name: @tr("Confirm signing out of GOG"); confirmed => { Store.gog-signout(); } }
                 }
                 if Store.gog-signed-in && Store.gog-galaxy-possible : ToggleRow {
                     title: @tr("Record achievements in GOG games");
@@ -1158,9 +1183,12 @@ export component SettingsCards inherits Rectangle {
                         secret: true;
                         edited => { root.token-saved = false; }
                         accepted => {
-                            Store.save-token(self.text);
-                            self.text = "";
-                            root.token-saved = true;
+                            // Nothing written is no word to forget what is kept.
+                            if (self.text != "") {
+                                Store.save-token(self.text);
+                                self.text = "";
+                                root.token-saved = true;
+                            }
                         }
                     }
                     Button {
@@ -1205,7 +1233,13 @@ export component SettingsCards inherits Rectangle {
                             placeholder: place.kept ? @tr("Paste a new key to replace it") : @tr("Paste a key");
                             label: place.name;
                             secret: true;
-                            accepted => { Store.save-game-key(i, self.text); self.text = ""; }
+                            // Nothing written is no word to forget the one that is kept.
+                            accepted => {
+                                if (self.text != "") {
+                                    Store.save-game-key(i, self.text);
+                                    self.text = "";
+                                }
+                            }
                         }
                         Button {
                             text: @tr("Save");
@@ -1679,8 +1713,10 @@ export component SettingsCards inherits Rectangle {
                         placeholder: @tr("Or type a folder's full path and press Enter");
                         label: @tr("Downloads folder path");
                         accepted => {
-                            Store.set-downloads(self.text);
-                            self.text = "";
+                            if (self.text != "") {
+                                Store.set-downloads(self.text);
+                                self.text = "";
+                            }
                         }
                     }
                 }
@@ -1795,8 +1831,10 @@ export component SettingsCards inherits Rectangle {
                     placeholder: @tr("A synced folder's full path, then Enter");
                     label: @tr("Folder kept in sync between your devices");
                     accepted => {
-                        Store.set-sync-folder(self.text);
-                        self.text = "";
+                        if (self.text != "") {
+                            Store.set-sync-folder(self.text);
+                            self.text = "";
+                        }
                     }
                 }
             }

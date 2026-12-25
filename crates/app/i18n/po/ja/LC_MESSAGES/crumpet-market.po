@@ -503,6 +503,14 @@ msgid "Ask for the PIN to install or remove apps"
 msgstr "アプリのインストールや削除のときに PIN を確認"
 
 msgctxt "SettingsCards"
+msgid "Ask other places about an app"
+msgstr "アプリについて他のサービスに問い合わせる"
+
+msgctxt "TvShell"
+msgid "Ask other places about an app"
+msgstr "アプリについて他のサービスに問い合わせる"
+
+msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "ダウンロードのたびに保存先を確認"
 
@@ -2489,12 +2497,28 @@ msgid "Lowest price"
 msgstr "価格の安い順"
 
 msgctxt "DetailsBody"
+msgid "MADE FOR TVS"
+msgstr "テレビ対応"
+
+msgctxt "TvShell"
+msgid "MADE FOR TVS"
+msgstr "テレビ対応"
+
+msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "作成者"
 
 msgctxt "TvShell"
 msgid "Made by"
 msgstr "作成者"
+
+msgctxt "CardSaid"
+msgid "Made for TVs"
+msgstr "テレビ対応"
+
+msgctxt "SourceChip"
+msgid "Made for TVs"
+msgstr "テレビ対応"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -2547,6 +2571,10 @@ msgstr "測定中…"
 msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "モバイル"
+
+msgctxt "SettingsCards"
+msgid "More about an app"
+msgstr "アプリの詳しい情報"
 
 msgctxt "TvShell"
 msgid "More about {}"
@@ -2817,6 +2845,14 @@ msgid "Nothing of it is sent to anyone"
 msgstr "その一部も誰にも送りません"
 
 msgctxt "SettingsCards"
+msgid "Nothing: it is switched off"
+msgstr "なし：オフになっています"
+
+msgctxt "TvShell"
+msgid "Nothing: it is switched off"
+msgstr "なし：オフになっています"
+
+msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
 msgstr "なし：オフになっています"
 
@@ -2931,6 +2967,10 @@ msgstr "オン"
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "ゲームの「価格」タブに、各正規ストアの価格とこれまでの最安値を表示します。"
+
+msgctxt "SettingsWords"
+msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
+msgstr "アプリのページでは、Crumpet Market が Wikidata と Wikipedia にどんなアプリかを、OSV.dev と OpenSSF Scorecard に安全性を、Repology と endoflife.date にどのくらい新しいかを、GitLab に F-Droid の注記を問い合わせます。Steam のゲームのバッジについては ProtonDB に問い合わせます。どの問い合わせ先にも、どのアプリについてかと、このデバイスのネットワークアドレスが伝わります。自分で追加したリストのアプリについては、決して問い合わせません。"
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3115,6 +3155,22 @@ msgstr "OpenH264 Video Codec は Cisco Systems, Inc. が提供しています"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 Video Codec は Cisco Systems, Inc. が提供しています"
+
+msgctxt "SettingsCards"
+msgid "Opening a Steam game on Linux"
+msgstr "Linux で Steam のゲームを開くとき"
+
+msgctxt "TvShell"
+msgid "Opening a Steam game on Linux"
+msgstr "Linux で Steam のゲームを開くとき"
+
+msgctxt "SettingsCards"
+msgid "Opening the home page"
+msgstr "ホームを開くとき"
+
+msgctxt "TvShell"
+msgid "Opening the home page"
+msgstr "ホームを開くとき"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3497,6 +3553,14 @@ msgid "Proton version for Windows apps"
 msgstr "Windows アプリ用の Proton バージョン"
 
 msgctxt "SettingsCards"
+msgid "ProtonDB too, for how well it runs"
+msgstr "どの程度動くかを知るため、ProtonDB にも"
+
+msgctxt "TvShell"
+msgid "ProtonDB too, for how well it runs"
+msgstr "どの程度動くかを知るため、ProtonDB にも"
+
+msgctxt "SettingsCards"
 msgid "Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett"
 
@@ -3831,30 +3895,6 @@ msgstr "完了するにはこのデバイスを再起動してください。ア
 msgctxt "TvShell"
 msgid "Restart this handheld to finish updating."
 msgstr "アップデートを完了するには、この携帯ゲーム機を再起動してください。"
-
-msgctxt "SystemCard"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "TvShell"
-msgid "Restart to finish updating"
-msgstr "再起動してアップデートを完了"
-
-msgctxt "SystemCard"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
-
-msgctxt "SystemLogPanel"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
-
-msgctxt "TvShell"
-msgid "Restart to go back"
-msgstr "再起動して前に戻す"
 
 msgctxt "DesktopShell"
 msgid "Results"
@@ -4801,11 +4841,19 @@ msgctxt "SettingsCards"
 msgid "Sign out of GOG"
 msgstr "GOG からサインアウト"
 
+msgctxt "TvShell"
+msgid "Sign out of GOG"
+msgstr "GOG からサインアウト"
+
 msgctxt "SettingsCards"
 msgid "Sign out of GitHub"
 msgstr "GitHub からサインアウト"
 
 msgctxt "SettingsCards"
+msgid "Sign out of Steam"
+msgstr "Steam からサインアウト"
+
+msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam からサインアウト"
 
@@ -5154,38 +5202,6 @@ msgid "TV"
 msgstr "テレビ"
 
 msgctxt "DetailsBody"
-msgid "TV READY"
-msgstr "テレビ対応"
-
-msgctxt "TvShell"
-msgid "TV READY"
-msgstr "テレビ対応"
-
-msgctxt "DetailsBody"
-msgid "TV WORKABLE"
-msgstr "テレビで使用可"
-
-msgctxt "TvShell"
-msgid "TV WORKABLE"
-msgstr "テレビで使用可"
-
-msgctxt "CardSaid"
-msgid "TV ready"
-msgstr "テレビ対応"
-
-msgctxt "SourceChip"
-msgid "TV ready"
-msgstr "テレビ対応"
-
-msgctxt "CardSaid"
-msgid "TV workable"
-msgstr "テレビで使用可"
-
-msgctxt "SourceChip"
-msgid "TV workable"
-msgstr "テレビで使用可"
-
-msgctxt "DetailsBody"
 msgid "Take it out"
 msgstr "順番から外す"
 
@@ -5244,6 +5260,14 @@ msgstr "Internet Archive は非営利の図書館で、Crumpet Market はそこ�
 msgctxt "SettingsWords"
 msgid "The TV layout has large text and is driven with the arrow keys of a remote or keyboard. To come back from it, open This TV at the top of its screen."
 msgstr "テレビ用レイアウトは文字が大きく、リモコンやキーボードの矢印キーで操作します。元に戻すには、画面上部の「このテレビ」を開いてください。"
+
+msgctxt "TvShell"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "アプリはさまざまな場所から届き、Crumpet Market は審査を行いません。信頼できるものだけをインストールしてください。"
+
+msgctxt "Welcome"
+msgid "The apps come from many different places, and Crumpet Market does not review them. Only install what you trust."
+msgstr "アプリはさまざまな場所から届き、Crumpet Market は審査を行いません。信頼できるものだけをインストールしてください。"
 
 msgctxt "SettingsCards"
 msgid "The code refreshes by itself."
@@ -5318,12 +5342,24 @@ msgid "The stores switched on for this device, or that app's own"
 msgstr "このデバイスでオンにしているストア、またはそのアプリのストア"
 
 msgctxt "SettingsCards"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "オンにしているストア：人気のアプリと、一部のアプリのニュースやレビューのため"
+
+msgctxt "TvShell"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "オンにしているストア：人気のアプリと、一部のアプリのニュースやレビューのため"
+
+msgctxt "SettingsCards"
 msgid "The torrent app on this device"
 msgstr "このデバイスのトレントアプリ"
 
 msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "このデバイスのトレントアプリ"
+
+msgctxt "SettingsWords"
+msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
+msgstr "レビューの投稿に使うウィンドウは、まだ {} にサインインしたままです。サインアウトすると、この端末から消去されます。"
 
 msgctxt "SettingsWords"
 msgid "Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player."
@@ -5810,8 +5846,8 @@ msgid "User name"
 msgstr "ユーザー名"
 
 msgctxt "SettingsWords"
-msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
-msgstr "ライブラリのアプリ 1 つにつき 1 回のリクエストを使います。GitHub の利用枠が厳しいときはオフにしてください。ライブラリのページからはいつでも確認できます。"
+msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
+msgstr "ライブラリのアプリ 1 つにつき 1 回のリクエストを使い、ホームでは一部のアプリのニュースも取得します。オフにすると、どちらも行いません。GitHub の利用枠が厳しいときはオフにしてください。ライブラリのページからはいつでも確認できます。"
 
 msgctxt "CardSaid"
 msgid "Usually {}"
@@ -5884,6 +5920,14 @@ msgstr "携帯ゲーム機で動作"
 msgctxt "DetailsBody"
 msgid "WORKS ON PHONES"
 msgstr "スマホで動作"
+
+msgctxt "DetailsBody"
+msgid "WORKS ON TVS"
+msgstr "テレビで使用可"
+
+msgctxt "TvShell"
+msgid "WORKS ON TVS"
+msgstr "テレビで使用可"
 
 msgctxt "SettingsCards"
 msgid "Waiting for the Steam app…"
@@ -6182,6 +6226,14 @@ msgid "Works on"
 msgstr "対応環境"
 
 msgctxt "CardSaid"
+msgid "Works on TVs"
+msgstr "テレビで使用可"
+
+msgctxt "SourceChip"
+msgid "Works on TVs"
+msgstr "テレビで使用可"
+
+msgctxt "CardSaid"
 msgid "Works on handhelds"
 msgstr "携帯ゲーム機で動作します"
 
@@ -6225,17 +6277,17 @@ msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "あなたがシステムに追加したものです。"
 
-msgctxt "TvShell"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "{} 向けのアプリを表示しています。このデバイスにインストールできないものは表示されません。"
-
-msgctxt "Welcome"
-msgid "You are seeing apps for {}. Anything that cannot be installed on this device is hidden."
-msgstr "{} 向けのアプリを表示しています。このデバイスにインストールできないものは表示されません。"
-
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "サインインしています。GitHub は 1 時間に 5,000 回のリクエストを許可します。"
+
+msgctxt "TvShell"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "アカウントは必要ありません。ライブラリと設定はこのデバイスに保存されます。"
+
+msgctxt "Welcome"
+msgid "You do not need an account. Your library and settings stay on this device."
+msgstr "アカウントは必要ありません。ライブラリと設定はこのデバイスに保存されます。"
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6256,6 +6308,14 @@ msgstr "パスワードを求められることがあります。完了するま
 msgctxt "TvShell"
 msgid "You may be asked for your password. Keep the handheld on until this finishes."
 msgstr "パスワードを求められることがあります。完了するまで携帯ゲーム機の電源を切らないでください。"
+
+msgctxt "TvShell"
+msgid "You only see apps that can be installed on this device."
+msgstr "このデバイスにインストールできるアプリだけが表示されます。"
+
+msgctxt "Welcome"
+msgid "You only see apps that can be installed on this device."
+msgstr "このデバイスにインストールできるアプリだけが表示されます。"
 
 msgctxt "TvShell"
 msgid "You saw"
@@ -6643,22 +6703,6 @@ msgstr "{}。表示中のものはすべてここで使えます。"
 msgctxt "DetailsBody"
 msgid "{}: see it in full below"
 msgstr "{}：下で詳しく見る"
-
-msgctxt "TvShell"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  アプリは、パッケージマネージャー、ほかのストア、開発者自身のリリースページなど、さまざまな場所から届きます。Crumpet Market は審査を行わないため、信頼できるソフトウェアだけをインストールしてください。"
-
-msgctxt "Welcome"
-msgid "•  Apps come from many places: package managers, other stores and developers' own release pages. Crumpet Market does not review them, so only install software you trust."
-msgstr "•  アプリは、パッケージマネージャー、ほかのストア、開発者自身のリリースページなど、さまざまな場所から届きます。Crumpet Market は審査を行わないため、信頼できるソフトウェアだけをインストールしてください。"
-
-msgctxt "TvShell"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  アカウントも、私たちのサーバーもありません。ライブラリと設定はこのデバイス上のファイルに保存されます。"
-
-msgctxt "Welcome"
-msgid "•  There is no account and no server of ours. Your library and settings stay in a file on this device."
-msgstr "•  アカウントも、私たちのサーバーもありません。ライブラリと設定はこのデバイス上のファイルに保存されます。"
 
 msgctxt "TvShell"
 msgid "★  In favourites"
