@@ -34,6 +34,7 @@ OPTIONS:
     --script <steps>           With --screenshot: replay input first. Steps are separated by
                                spaces: up down left right ok back tab wait click:X,Y
                                text:WORD install:N pause resume:ID
+                               until:loaded until:installed
     --settle <ms>              With --screenshot: wait after the script (default 600)
     --report <file>            With --screenshot: also write the interface's state as text
     -V, --version              Print the version
