@@ -1,1 +1,0 @@
-- On a TV, the whole list of waiting system updates can be read under This TV: Down goes through it.

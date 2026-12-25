@@ -1,1 +1,0 @@
-- On a TV, Up and Down read through the log of an install, while it runs and after.
