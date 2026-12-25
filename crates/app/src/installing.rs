@@ -361,6 +361,10 @@ impl App {
             let answered = current.details.as_ref().map(|details| details.summary.id.to_string());
             (current.id.clone(), answered.unwrap_or_else(|| current.id.clone()))
         };
+        // (Put back while it is being taken off, the two would get in each other's way.)
+        if self.is_leaving(&here) {
+            return self.toast(ui, &format!("Uninstalling {}…", store.get_app().name), false);
+        }
         // Already waiting its turn: asking again takes it out of the queue.
         let gone = {
             let mut queue = self.download_queue.lock().unwrap();
@@ -634,9 +638,12 @@ impl App {
         if self.installing.lock().unwrap().is_some() {
             return;
         }
-        let next = self.download_queue.lock().unwrap().pop_front();
-        if let Some(next) = next {
-            self.start_install(ui, next, true);
+        loop {
+            let Some(next) = self.download_queue.lock().unwrap().pop_front() else { return };
+            // (What was asked to be uninstalled since then is not put back.)
+            if !self.is_leaving(&next.details.summary.id.to_string()) {
+                return self.start_install(ui, next, true);
+            }
         }
     }
 
@@ -664,6 +671,10 @@ impl App {
 
     pub(crate) fn start_install(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, queued: bool) {
         let store = ui.global::<Store>();
+        // Asked to be uninstalled while it was looked up.
+        if self.is_leaving(&waiting.details.summary.id.to_string()) {
+            return;
+        }
         // An update of a copy the person had beside the system's, and has removed since:
         // resumed or come to its turn, it would put that copy back.
         if self.updated_elsewhere(ui, &waiting.details.summary.id.to_string()) {

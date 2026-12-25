@@ -282,8 +282,19 @@ impl App {
         Some((twin, path))
     }
 
+    /// Is the app on its way off the device, asked for and not done yet?
+    pub(crate) fn is_leaving(&self, id: &str) -> bool {
+        let id = id.to_lowercase();
+        let leaving = self.leaving.lock().unwrap();
+        leaving.contains(&id) || flatpak_of(&id).is_some_and(|key| leaving.contains(key))
+    }
+
     /// The file to run for an app the store placed itself, if it is still there.
     pub(crate) fn launchable(&self, id: &str) -> Option<PathBuf> {
+        // (Being removed: still on disk for a moment, and not to be started.)
+        if self.is_leaving(id) {
+            return None;
+        }
         // The store itself is already open. Only a newer copy just placed can be
         // "opened": that restarts into it.
         if crate::updates::is_own(self.store_app.as_ref(), id) {
@@ -307,10 +318,6 @@ impl App {
         }
         // A Flatpak is run by Flatpak, whoever installed it.
         if let Some(app_id) = flatpak_of(id) {
-            // (Being removed: still on disk for a moment, and not to be started.)
-            if self.leaving.lock().unwrap().contains(&app_id.to_lowercase()) {
-                return None;
-            }
             // Flatpak starts the copy there is, and which store that is from is said on
             // the page: another store's has no Open here.
             if !self.is_the_copy(&state, id, app_id) {
@@ -657,26 +664,20 @@ impl App {
         if id.is_empty() || state.installed(&id).is_some() {
             return false;
         }
-        let Some(app) = AppId::parse(&id) else { return false };
+        let Some(app) = AppId::parse(&id).filter(|_| !self.is_leaving(&id)) else { return false };
         match app.source {
             SourceKind::Flathub => {
-                !self.leaving.lock().unwrap().contains(&app.key.to_lowercase())
-                    && crumpet_fetch::source::flathub::is_here(
-                        &self.dirs.flatpak_roots,
-                        &flatpak_stores(state),
-                        &app.key,
-                    )
+                crumpet_fetch::source::flathub::is_here(&self.dirs.flatpak_roots, &flatpak_stores(state), &app.key)
             }
             // The same app may be here from another store: only that one's page offers it.
             // (It is the person's own copy: the last of the folders.)
             SourceKind::FlatpakStore => app.key.split_once('/').is_some_and(|(remote, key)| {
-                !self.leaving.lock().unwrap().contains(&key.to_lowercase())
-                    && crumpet_fetch::source::flatpaks::origin(
-                        self.dirs.flatpak_roots.last().map_or(&[], std::slice::from_ref),
-                        key,
-                    )
-                    .as_deref()
-                        == Some(remote)
+                crumpet_fetch::source::flatpaks::origin(
+                    self.dirs.flatpak_roots.last().map_or(&[], std::slice::from_ref),
+                    key,
+                )
+                .as_deref()
+                    == Some(remote)
             }),
             SourceKind::Steam => {
                 self.elsewhere.read().unwrap().apps.iter().any(|(known, _)| known.eq_ignore_ascii_case(&id))
@@ -790,14 +791,21 @@ impl App {
 
     /// Have the system's own tool remove a package, a snap or a winget package.
     pub(crate) fn uninstall_with_system(self: &Arc<Self>, ui: &AppWindow, app_id: &AppId, name: &str) {
-        self.uninstall_by_system(ui, app_id, name, None)
+        self.uninstall_by_system(ui, app_id, name, None, false)
     }
 
-    /// The same, for the package a package file became, which the library keeps as
-    /// `entry` (its page's id): taken off with what it set up for itself (purged, on
-    /// apt), and out of the library only once that has gone through. A password not
-    /// given leaves both as they were.
-    fn uninstall_by_system(self: &Arc<Self>, ui: &AppWindow, app_id: &AppId, name: &str, entry: Option<String>) {
+    /// The same, for what the library keeps as `entry` (its page's id): out of the
+    /// library only once it is off the device. Permission not given, or a tool that
+    /// refuses, leaves both as they were. `from_file` is that a package file became it:
+    /// what that set up for itself is taken off too (purged, on apt).
+    fn uninstall_by_system(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        app_id: &AppId,
+        name: &str,
+        entry: Option<String>,
+        from_file: bool,
+    ) {
         // Never what the computer needs to start: its kernel, its init, its boot loader.
         if let Some(why) = install::keeps_the_system_running(self.host.as_ref(), app_id) {
             return self.toast(ui, why, true);
@@ -806,14 +814,26 @@ impl App {
         let source =
             entry.as_deref().and_then(|id| self.state().installed(id).map(|a| a.source.clone())).unwrap_or_default();
         let platform = self.platform.read().unwrap().clone();
-        let removal = match entry {
-            Some(_) => install::removal_purging(app_id, &platform),
-            None => install::removal(app_id, &platform),
+        let removal = match from_file {
+            true => install::removal_purging(app_id, &platform),
+            false => install::removal(app_id, &platform),
         };
         let Some(removal) = removal else { return };
-        let from_file = entry.is_some();
+        let on_its_way = entry.clone().unwrap_or_else(|| app_id.to_string()).to_lowercase();
+        // An install of it that is under way would put it back.
+        if self.installing_is(&on_its_way)
+            || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(&on_its_way)
+        {
+            let why = format!("{name} is being installed or updated. Remove it when that has finished.");
+            return self.toast(ui, &why, true);
+        }
+        // (Asked twice: the first is still at it.)
+        if !self.leaving.lock().unwrap().insert(on_its_way.clone()) {
+            return;
+        }
         let later = removal.command.contains("rpm-ostree");
         self.toast(ui, &format!("Uninstalling {name}…"), false);
+        self.refresh(ui);
         let (id, name) = (app_id.to_string(), name.to_string());
         // The system's own package manager is asked afterwards whether it is gone:
         // its tool can end well and leave the package (held back, or put back by
@@ -822,6 +842,7 @@ impl App {
         // [Not tried: no test has a package manager whose packages go; on a real
         // Arch or Debian this was not run.]
         let asked = app_id.clone();
+        let called = name.clone();
         let system = self.real_device
             && matches!(
                 app_id.source,
@@ -836,10 +857,12 @@ impl App {
             move |app| {
                 // One installed from a package file goes as it came: through the
                 // machine the store installs with (on a TV, its password on screen).
-                match from_file {
-                    true => install::remove_on(app.host.as_ref(), &removal)?,
-                    false => install::remove_with(&removal, &app.dirs)?,
-                }
+                let ran = match from_file {
+                    true => install::remove_on(app.host.as_ref(), &removal),
+                    false => install::remove_with(&removal, &app.dirs),
+                };
+                // (winget may have nothing by that name while Windows still lists it.)
+                install::msi::unless_listed(ran, &called)?;
                 let still = system && !later && app.catalog().package_on_device(&asked).is_some();
                 // Its package's own removal takes its source with it (Chrome's does,
                 // when purged); what is left is said, never quietly kept.
@@ -851,6 +874,7 @@ impl App {
                 Ok((still, left.map(|file| (source, file))))
             },
             move |app, ui, result: Result<(bool, Option<(String, PathBuf)>), Error>| {
+                app.leaving.lock().unwrap().remove(&on_its_way);
                 let (result, left) = match result {
                     Ok((still, left)) => (Ok(still), left),
                     Err(e) => (Err(e), None),
@@ -858,13 +882,15 @@ impl App {
                 let store = ui.global::<Store>();
                 // The page and the library know it by its page's id.
                 let id = entry.clone().unwrap_or(id);
-                if let (Ok(false), Some(gone)) = (&result, &entry) {
+                if let (Ok(false) | Err(Error::NotFound(_)), Some(gone)) = (&result, &entry) {
                     app.update_state(ui, |state| {
                         state.remove(gone);
                     });
                     app.updates.lock().unwrap().remove(gone);
                     if store.get_app().id == gone.as_str() {
                         store.set_in_library(false);
+                        store.set_installed_version(SharedString::new());
+                        store.set_install_log(SharedString::new());
                         // ("Installed." stayed under Steam's page after it went, C notes.)
                         store.set_install_message(SharedString::new());
                     }
@@ -899,6 +925,15 @@ impl App {
                         }
                     }
                     Err(Error::Cancelled) => app.toast(ui, &format!("{name} was not uninstalled"), false),
+                    // winget has nothing to take off, and Windows does not list it: most
+                    // likely it went some other way, and the library lets it go. That is
+                    // not certain, so it is not said to be gone.
+                    Err(Error::NotFound(_)) if entry.is_some() => {
+                        if let Some(gone) = AppId::parse(&id) {
+                            let _ = std::fs::remove_file(app.install_log_path(&gone));
+                        }
+                        app.toast(ui, &format!("{name} removed from your library. If it is still installed, uninstall it in Windows' Settings, under Apps."), false)
+                    }
                     Err(e) => app.toast(ui, &crate::problems::not_uninstalled(&e, &name), true),
                 }
                 app.scan_installed(ui);
@@ -2317,7 +2352,7 @@ impl App {
         let from_file = self.state().installed(id).map(|entry| (entry.package.clone(), entry.name.clone()));
         if let Some((package, name)) = from_file.filter(|(package, _)| !package.is_empty()) {
             if let Some(package) = AppId::parse(&package) {
-                return self.uninstall_by_system(ui, &package, &name, Some(id.to_string()));
+                return self.uninstall_by_system(ui, &package, &name, Some(id.to_string()), true);
             }
         }
         // A Flatpak is removed by Flatpak, and stays in the library until it has been.
@@ -2328,6 +2363,24 @@ impl App {
         });
         if let Some((key, name, from_file)) = flatpak {
             return self.uninstall_flatpak(ui, id, &key, &name, from_file);
+        }
+        // What the system's own tools look after stays until they have taken it off: gone
+        // from the library first, a winget that refused left the app on the device with
+        // nothing here to say so.
+        if let (Some(app_id), Some(entry)) = (AppId::parse(id), self.state().installed(id).cloned()) {
+            let platform = self.platform.read().unwrap().clone();
+            // (Without the tool, as after a move to another computer, nothing could take
+            // it off, and it would never leave. A Windows app that Crumpet Market set up on
+            // Linux is in its own folder, which goes with the entry.)
+            let there = match app_id.source {
+                SourceKind::Snap => platform.linux.as_ref().is_some_and(|linux| linux.snap),
+                SourceKind::OpenStore => platform.linux.as_ref().is_some_and(|linux| linux.ubuntu_touch),
+                SourceKind::Winget => platform.os == crumpet_fetch::platform::Os::Windows && !entry.store_managed,
+                _ => self.catalog().installed_packages().contains(&app_id.key),
+            };
+            if there && install::removal(&app_id, &platform).is_some() {
+                return self.uninstall_by_system(ui, &app_id, &entry.name, Some(id.to_string()), false);
+            }
         }
         self.forget_entry(ui, id, false)
     }
@@ -2421,13 +2474,6 @@ impl App {
         }
         self.refresh(ui);
         self.toast(ui, &message, false);
-        // What the system's package manager installed for the store, it removes too.
-        if let Some(app_id) = AppId::parse(id) {
-            let there = self.catalog().installed_packages().contains(&app_id.key);
-            if there || matches!(app_id.source, SourceKind::Snap | SourceKind::OpenStore | SourceKind::Winget) {
-                self.uninstall_with_system(ui, &app_id, &entry.name);
-            }
-        }
     }
 }
 
