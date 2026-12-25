@@ -417,7 +417,7 @@ impl App {
             }
             return;
         }
-        let address = in_a_browser(&id, &store.get_app().name);
+        let address = in_a_browser(&id, &name);
         let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
             // A window of its own where a browser here can give it one; else a page
             // in the usual browser.
