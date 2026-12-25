@@ -706,6 +706,10 @@ export global Store {
     in property <string> platform-title;
     // The same in everyday words: "This Linux computer".
     in property <string> device-name;
+    // The system draws a bar of its own over every window (Ubuntu Touch): none here.
+    in property <bool> no-frame;
+    // How much of the window the system's own on-screen keyboard covers (see src/maliit.rs).
+    in property <length> system-keyboard-height;
     // What is wrong with this device, in a line, where its page has a repair waiting.
     in property <string> device-trouble;
     in property <[Fact]> facts;
