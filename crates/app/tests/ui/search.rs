@@ -1549,3 +1549,66 @@ fn a_press_on_results_that_have_just_moved_opens_nothing() {
         assert!(s.store().get_details_open(), "{shell:?}");
     }
 }
+
+/// Found by Crumpet OS's audience: results changed places while somebody pressed them. What
+/// is on screen stays there once they are among it; nothing untrue is said of the order
+/// then, and "Best match" puts the likeliest first.
+#[test]
+fn a_later_answer_moves_no_result_from_under_somebody_who_is_among_them() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |name: &str| AppSummary::new(AppId::parse(&format!("flathub:org.example.{name}")).unwrap(), name);
+    let first = SearchOutcome { apps: vec![app("Harbor"), app("Lantern")], ..Default::default() };
+    let whole = SearchOutcome {
+        apps: vec![app("Pdfling"), app("Lantern"), app("Harbor")],
+        about: Some("PDF editors".into()),
+        ..Default::default()
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-tv", shell);
+        let store = s.store();
+        store.set_page(1);
+        let names = || store.get_results().iter().map(|card| card.name.to_string()).collect::<Vec<_>>();
+        let best = ["Pdfling", "Lantern", "Harbor"];
+        // Nobody is among them: the likeliest come first, and a press waits a moment.
+        s.app.show_search(&s.ui, "pdf", &first, true);
+        assert!(!store.get_results_just_moved(), "{shell:?}: nothing was there to move");
+        s.app.show_search(&s.ui, "pdf", &whole, false);
+        assert_eq!(names(), best, "{shell:?}");
+        assert_eq!(store.get_result_order(), 0);
+        assert!(store.get_search_note().contains("The first are"), "{}", store.get_search_note());
+        assert!(store.get_results_just_moved(), "{shell:?}");
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        assert!(!store.get_results_just_moved(), "{shell:?}: and is let go");
+        // Somebody is.
+        s.app.show_search(&s.ui, "edit", &first, true);
+        store.set_results_held(true);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        s.app.show_search(&s.ui, "edit", &whole, false);
+        assert_eq!(names(), ["Harbor", "Lantern", "Pdfling"], "{shell:?}");
+        assert!(!store.get_results_just_moved(), "{shell:?}: nothing moved");
+        assert_eq!(store.get_result_order(), -1, "{shell:?}: not the best match first");
+        assert!(!store.get_search_note().contains("first"), "{}", store.get_search_note());
+        store.invoke_order_results(0);
+        assert_eq!((names(), store.get_result_order()), (best.map(String::from).to_vec(), 0), "{shell:?}");
+    }
+}
+
+/// On a TV the rows of kinds under the likeliest keep their places too: a new kind comes last.
+#[test]
+fn on_a_tv_a_new_kind_of_result_comes_under_the_rows_that_are_there() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |id: String| AppSummary::new(AppId::parse(&id).unwrap(), id.clone());
+    let sites: Vec<AppSummary> = (0..8).map(|n| app(format!("web:site{n}.example"))).collect();
+    let mut more = sites.clone();
+    more.push(app("flathub:org.example.Harbor".into()));
+    let rows = |held: bool| {
+        let s = start("linux-tv", Shell::Tv);
+        s.store().set_page(1);
+        s.app.show_search(&s.ui, "harbor", &SearchOutcome { apps: sites.clone(), ..Default::default() }, true);
+        s.store().set_results_held(held);
+        s.app.show_search(&s.ui, "harbor", &SearchOutcome { apps: more.clone(), ..Default::default() }, false);
+        s.store().get_tv_rows().iter().skip(2).map(|row| row.title.to_string()).collect::<Vec<_>>()
+    };
+    assert_eq!(rows(false), ["Apps", "Web apps"]);
+    assert_eq!(rows(true), ["Web apps", "Apps"]);
+}

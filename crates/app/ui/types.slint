@@ -1931,6 +1931,7 @@ export global Store {
     // The order results are shown in (0 best match, 1 most popular, 2 lowest price,
     // 3 highest price), whether only what costs nothing is shown, and how many
     // there are before any narrowing.
+    // (-1: they stand as they came, since somebody was among them when the rest did.)
     in property <int> result-order;
     in property <bool> free-only;
     in property <int> results-found;

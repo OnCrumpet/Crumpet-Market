@@ -3378,7 +3378,7 @@ export component TvShell inherits Rectangle {
             // well, or removed an app without its second question. (Not on the
             // on-screen keyboard's delete: held, it goes on taking letters off. Backspace
             // does too while something is being typed.)
-            if (event.repeat && (event.text == Key.Escape || event.text == Key.Back || (event.text == Key.Backspace && !root.osk && !Store.password-ask))) {
+            if (event.repeat && (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Menu || (event.text == Key.Backspace && !root.osk && !Store.password-ask))) {
                 return accept;
             }
             if (root.just-moved && (event.text == Key.Return || event.text == " ") && !search.has-focus && !root.osk && !Store.password-ask && Store.gate == 0) {
@@ -6701,6 +6701,10 @@ export component TvShell inherits Rectangle {
                                     near: parent.near && drawn;
                                     focused: parent.on;
                                     clicked => {
+                                        // (By a pointer: it may lie on one that has just come there.)
+                                        if (Store.page == 1 && Store.results-just-moved) {
+                                            return;
+                                        }
                                         root.cur-row = r;
                                         root.cur-col = c;
                                         root.zone = 0;

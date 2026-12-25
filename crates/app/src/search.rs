@@ -394,8 +394,12 @@ impl App {
             if results.0 != query || store.get_searching() {
                 return;
             }
+            let mut best = self.best_order.lock().unwrap();
             for app in found {
                 if !results.1.iter().any(|known| known.id == app.id) {
+                    if let Some((_, best)) = best.as_mut() {
+                        best.push(app.clone());
+                    }
                     results.1.push(app);
                 }
             }
@@ -409,10 +413,13 @@ impl App {
     /// language in use: each sentence by itself, as each is known by itself.
     fn search_note(&self, query: &str, shown: usize) -> SharedString {
         let (meant, about, meant_first) = self.search_said.lock().unwrap().clone();
+        // (Nothing is said of what comes first where that was held back: see `show_search`.)
+        let held = self.out_of_order();
         let mut note = Vec::new();
         match (&meant, shown) {
             (_, 0) => {}
             // The words typed found things, but none named so: what was meant leads.
+            (Some(_), _) if meant_first && held => note.push(format!("{} for “{query}”.", plural(shown, "app"))),
             (Some(meant), _) if meant_first => {
                 note.push(format!("{} for “{query}”, those for “{meant}” first.", plural(shown, "app")))
             }
@@ -423,7 +430,7 @@ impl App {
             (None, _) => note.push(format!("{} for “{query}”.", plural(shown, "app"))),
         }
         // A search that described a job: the apps kept on record for it lead.
-        if let Some(kind) = about.filter(|_| shown > 0) {
+        if let Some(kind) = about.filter(|_| shown > 0 && !held) {
             note.push(format!("The first are what Crumpet Market knows for this: {kind}."));
         }
         let hidden = self.search_hidden.load(Ordering::SeqCst) as u64;
@@ -441,8 +448,30 @@ impl App {
         note.iter().map(|sentence| i18n::tr(sentence)).collect::<Vec<_>>().join(" ").into()
     }
 
+    /// Are the results of the search on screen in another order than the likeliest first,
+    /// because somebody was among them when the rest came?
+    pub(crate) fn out_of_order(&self) -> bool {
+        let shown = self.results.lock().unwrap().0.clone();
+        !shown.is_empty() && self.best_order.lock().unwrap().as_ref().is_some_and(|(query, _)| *query == shown)
+    }
+
+    /// The person chose an order for the results: what was held in its place while they were
+    /// among them is let go, also for "Best match".
+    pub(crate) fn order_results(&self, ui: &AppWindow, order: i32) {
+        ui.global::<Store>().set_results_held(false);
+        let best = self.best_order.lock().unwrap().take();
+        if let Some((query, best)) = best {
+            let mut results = self.results.lock().unwrap();
+            if !query.is_empty() && results.0 == query {
+                results.1 = best;
+            }
+        }
+        self.result_refine.lock().unwrap().0 = order;
+        self.refresh(ui);
+    }
+
     /// Show what a search has found so far; `more` while some sources have yet to answer.
-    pub(crate) fn show_search(&self, ui: &AppWindow, query: &str, outcome: &SearchOutcome, more: bool) {
+    pub fn show_search(&self, ui: &AppWindow, query: &str, outcome: &SearchOutcome, more: bool) {
         let store = ui.global::<Store>();
         let ending = store.get_searching() && !more;
         store.set_searching(more);
@@ -461,26 +490,33 @@ impl App {
         }
         self.search_hidden.store(outcome.hidden, Ordering::SeqCst);
         *self.search_said.lock().unwrap() = (outcome.meant.clone(), outcome.about.clone(), outcome.meant_first);
-        store.set_search_note(self.search_note(query, tiles(&apps)));
         store.set_search_error(l(outcome.errors.join("\n")));
+        let shown = tiles(&apps);
         {
             let mut results = self.results.lock().unwrap();
             // Somebody is among the results, or on the page of one: what they see keeps its
             // place, and what came since goes after it. The likeliest came to the top at
             // every answer, and OK on Discord opened a game that had just taken its place.
-            if results.0 == query && (store.get_results_held() || store.get_details_open()) {
+            let mut best = None;
+            if !query.is_empty() && results.0 == query && (store.get_results_held() || store.get_details_open()) {
                 let shown: Vec<AppId> = results.1.iter().map(|app| app.id.clone()).collect();
+                let likeliest = apps.clone();
                 in_their_places(&shown, &mut apps, |app| &app.id);
+                let differs = apps.iter().zip(&likeliest).any(|(shown, best)| shown.id != best.id);
+                best = differs.then(|| (query.to_string(), likeliest));
             }
+            *self.best_order.lock().unwrap() = best;
             *results = (query.to_string(), apps);
         }
+        store.set_search_note(self.search_note(query, shown));
         let ids = || store.get_results().iter().map(|card| card.id).collect::<Vec<_>>();
         let before = ids();
         self.refresh(ui);
         // On a desk and a phone the ways to narrow the results come in above them with the
-        // last answer, and move them all. (A TV watches what its remote is on itself.)
+        // last answer, and move them all. (On a TV this is for a pointer: it watches what its
+        // remote is on itself.)
         let pushed = ending && !self.inline && !before.is_empty();
-        if store.get_shell() != Shell::Tv && (pushed || moved(&before, &ids())) {
+        if pushed || moved(&before, &ids()) {
             self.results_moved(ui);
         }
     }
@@ -537,7 +573,7 @@ mod tests {
 
     #[test]
     fn results_have_moved_only_when_one_is_not_where_it_was() {
-        let names = |names: &[&str]| names.iter().map(SharedString::from).collect::<Vec<_>>();
+        let names = |names: &[&str]| names.iter().map(|name| SharedString::from(*name)).collect::<Vec<_>>();
         assert!(!moved(&[], &names(&["Discord"])), "nothing was there to press");
         assert!(!moved(&names(&["Discord"]), &names(&["Discord", "Disco"])));
         assert!(moved(&names(&["Discord"]), &names(&["Disco", "Discord"])));

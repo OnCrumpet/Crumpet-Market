@@ -260,6 +260,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         details_generation: AtomicU64::new(0),
         install_when_loaded: Mutex::new(None),
         toast_generation: Arc::new(AtomicU64::new(0)),
+        best_order: Mutex::new(None),
         results_moves: Arc::new(AtomicU64::new(0)),
         opening: AtomicU64::new(0),
         cancel_install: Mutex::new(Arc::new(AtomicBool::new(false))),
@@ -1196,8 +1197,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.refresh(ui);
     });
     on!(on_order_results, |app, ui, order| {
-        app.result_refine.lock().unwrap().0 = order;
-        app.refresh(ui);
+        app.order_results(ui, order);
     });
     on!(on_set_free_only, |app, ui, on| {
         app.result_refine.lock().unwrap().1 = on;

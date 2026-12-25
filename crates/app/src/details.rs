@@ -253,8 +253,7 @@ impl App {
         }
         // A TV's tiles for sorting and narrowing what a search found.
         if let Some(order) = id.strip_prefix(crate::cards::SORT_CARD) {
-            self.result_refine.lock().unwrap().0 = order.parse().unwrap_or(0);
-            return self.refresh(ui);
+            return self.order_results(ui, order.parse().unwrap_or(0));
         }
         if id == crate::cards::FREE_CARD {
             let mut refine = self.result_refine.lock().unwrap();

@@ -301,6 +301,9 @@ pub struct App {
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     toast_generation: Arc<AtomicU64>,
+    /// What a search found with the likeliest first, and the words it was for, while it is
+    /// shown in another order (see `App::show_search`).
+    best_order: Mutex<Option<(String, Vec<crumpet_fetch::model::AppSummary>)>>,
     /// How often a search's results have changed places (see `App::results_moved`).
     results_moves: Arc<AtomicU64>,
     /// Which message, by the count of them, says that an app is opening (see `App::toast_opening`).

@@ -526,7 +526,9 @@ impl App {
         let (query, results) = self.results.lock().unwrap().clone();
         // In the order the person asked for, and only what is free where they asked.
         let (order, free_only) = *self.result_refine.lock().unwrap();
-        store.set_result_order(order);
+        // (None is marked as chosen while they stand as they came: "Best match" puts them right.)
+        let marked = if order == 0 && self.out_of_order() { -1 } else { order };
+        store.set_result_order(marked);
         store.set_free_only(free_only);
         store.set_results_found(results.len() as i32);
         let results =
@@ -1123,6 +1125,7 @@ impl App {
                     // (One source being browsed has no words that were searched for.)
                     title: match (query.is_empty(), pinned) {
                         (true, Some(kind)) => l(format!("What {} puts forward", kind.label())),
+                        _ if marked == -1 => l(format!("Results for “{query}”")),
                         _ => l(format!("Top results for “{query}”")),
                     },
                     apps: ModelRc::new(VecModel::from(top)),
@@ -1143,7 +1146,7 @@ impl App {
                 .iter()
                 .enumerate()
                 .map(|(n, name)| {
-                    tile(format!("{}{n}", crate::cards::SORT_CARD), name, order == n as i32, l("Sort by").to_string())
+                    tile(format!("{}{n}", crate::cards::SORT_CARD), name, marked == n as i32, l("Sort by").to_string())
                 })
                 .collect();
             narrow.push(tile(crate::cards::FREE_CARD.to_string(), "Free only", free_only, String::new()));
@@ -1183,6 +1186,7 @@ impl App {
                 ..Default::default()
             });
             tv.extend(self.tv_browse_row(ui, pinned, &found).filter(|_| pinned.is_some()));
+            let kinds_from = tv.len();
             for kind in
                 ["Apps", "Games", "Web apps", "From your own sources", "From developers", "System packages", "Adult"]
             {
@@ -1203,7 +1207,7 @@ impl App {
             // new comes last, and moves no row that is there.
             if store.get_results_held() {
                 let shown: Vec<SharedString> = store.get_tv_rows().iter().map(|row| row.title).collect();
-                crate::search::in_their_places(&shown, &mut tv, |row| &row.title);
+                crate::search::in_their_places(&shown, &mut tv[kinds_from..], |row| &row.title);
             }
         }
         if let Some(made) = crate::models::put_sections(store.get_tv_rows(), tv) {

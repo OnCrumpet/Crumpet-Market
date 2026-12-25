@@ -823,7 +823,13 @@ impl App {
                         let say = move |ui: AppWindow| {
                             let store = ui.global::<Store>();
                             store.set_install_step(line.into());
-                            store.set_install_progress(share);
+                            // (Not back from where the download had brought it, for the last step.)
+                            let last = stage == install::stage::Stage::Installing;
+                            store.set_install_progress(if last {
+                                share.max(store.get_install_progress())
+                            } else {
+                                share
+                            });
                             // The same in the Activity list and the corner.
                             crate::activity::tick(&ui);
                         };
