@@ -14,11 +14,13 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 /// A store's sign-in window (Crumpet Fetch opens it, and has it closed again from here).
-static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
+pub(crate) static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
 
 /// The window's name for a store, as it settles its session.
 const STEAM: &str = "steam"; // (not shown)
 const GOG: &str = "gog"; // (not shown)
+pub(crate) const EPIC: &str = "epic"; // (not shown)
+pub(crate) const AMAZON: &str = "amazon"; // (not shown)
 
 /// Clear a session that was signed out of, if one is still there.
 pub(crate) fn settle_session(site: &str, session: &std::path::Path) -> crumpet_fetch::Result<()> {
@@ -30,7 +32,7 @@ pub(crate) fn close_signin_window() {
     SIGNIN_WINDOW.close();
 }
 
-/// Show a store's sign-in page (`steam`, `gog`) in the store's own small window and
+/// Show a store's sign-in page (`steam`, `gog`, `epic`, `amazon`) in the store's own small window and
 /// wait for it to hand back its answer, or to be closed.
 pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_fetch::Result<Option<String>> {
     SIGNIN_WINDOW.ask_titled(site, data_dir, &window_titles(site))
@@ -39,7 +41,13 @@ pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_f
 /// What the window that shows `site`'s page is called, in the person's language: the
 /// window is a program of its own and knows only English.
 fn window_titles(site: &str) -> Titles {
-    let store = if site.contains("gog") { SourceKind::Gog } else { SourceKind::Steam }.label();
+    let store = match site {
+        _ if site.contains("gog") => SourceKind::Gog.label(),
+        _ if site.contains("epic") => SourceKind::Epic.label(),
+        // (The account is one for all of Amazon, not for its games alone.)
+        _ if site.contains("amazon") => "Amazon", // (not shown)
+        _ => SourceKind::Steam.label(),
+    };
     let named = |words: &str| tr(words).replacen("{}", store, 1);
     let posting = site.starts_with("post-"); // (not shown)
     let window = match site {
@@ -65,8 +73,8 @@ fn serde_line(account: &crumpet_fetch_accounts::steam_account::Account) -> Strin
 /// for such answers.
 const GOG_HAND_BACK: &str = "gog.json"; // (not shown)
 
-/// How asking Crumpet Browser to sign the person in to GOG went.
-enum ViaBrowser {
+/// How asking Crumpet Browser to sign the person in to GOG or Epic went.
+pub(crate) enum ViaBrowser {
     /// Not a TV: it was not asked.
     NotTried,
     /// It answered: a code, a no, or (never saying it was asked) that it is too old.
@@ -75,6 +83,17 @@ enum ViaBrowser {
     NeedsPin,
     /// It could not be fetched or started, and why.
     Failed(String),
+}
+
+impl ViaBrowser {
+    /// Why the sign-in window opens instead, where Crumpet Browser could not be asked.
+    pub(crate) fn why_not(&self) -> Option<String> {
+        match self {
+            ViaBrowser::NeedsPin => Some("Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.".to_string()),
+            ViaBrowser::Failed(e) => Some(format!("Crumpet Browser could not be used to sign in ({e}). The sign-in window is opening instead.")),
+            ViaBrowser::NotTried | ViaBrowser::Answered(_) => None,
+        }
+    }
 }
 
 impl App {
@@ -236,6 +255,8 @@ impl App {
         match id.source {
             SourceKind::Steam => self.steam.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             SourceKind::Gog => self.gog.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
+            SourceKind::Epic => self.epic.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
+            SourceKind::Amazon => self.amazon.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             _ => false,
         }
     }
@@ -249,7 +270,7 @@ impl App {
         let via_browser = ui.global::<Store>().get_shell() == Shell::Tv;
         ui.global::<Store>().set_gog_state(1);
         // Nothing of an earlier try is left to be taken for this one's answer.
-        self.forget_gog_hand_back();
+        self.forget_hand_back(GOG_HAND_BACK);
         let me = self.clone();
         self.job(
             move |app| -> crumpet_fetch::Result<Option<(crumpet_fetch_accounts::gog_account::Account, String)>> {
@@ -258,7 +279,9 @@ impl App {
                 // drive; where the Crumpet Browser here is from before it knew how, or
                 // anywhere else, in the store's own small window.
                 let asked = match via_browser {
-                    true => app.gog_ask_browser(generation),
+                    true => app.ask_browser(GOG_HAND_BACK, &gog_account::browser_args, &|| {
+                        app.gog_play.keys.sign_in() == generation
+                    }),
                     false => ViaBrowser::NotTried,
                 };
                 let code = match asked {
@@ -269,9 +292,7 @@ impl App {
                     other => {
                         let why = match other {
                             ViaBrowser::Answered(_) => Some("The Crumpet Browser on this device is from before it could sign you in to GOG. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
-                            ViaBrowser::NeedsPin => Some("Crumpet Browser, which a remote can drive, is not on this device, and installing it needs the device's PIN. The sign-in window is opening instead.".to_string()),
-                            ViaBrowser::Failed(e) => Some(format!("Crumpet Browser could not be used to sign in ({e}). The sign-in window is opening instead.")),
-                            ViaBrowser::NotTried => None,
+                            other => other.why_not(),
                         };
                         if let Some(why) = why {
                             let me = me.clone();
@@ -488,13 +509,17 @@ impl App {
         Ok(working.access)
     }
 
-    /// Ask Crumpet Browser to sign the person in to GOG and hand back the one-time code
-    /// GOG's page ends with. Crumpet Browser asks the person first, in its own words. That
+    /// Ask Crumpet Browser to sign the person in to a store (which one, `args` says) and
+    /// hand back the one-time code the store's page ends with, in the file `name`. Crumpet Browser asks the person first, in its own words. That
     /// Crumpet Browser cannot be had or used (no such thing on this system, nothing to
     /// fetch it with, an error starting it) is an answer too, not a failed sign-in.
-    fn gog_ask_browser(&self, generation: u64) -> ViaBrowser {
+    pub(crate) fn ask_browser(
+        &self,
+        name: &str,
+        args: &dyn Fn(&std::path::Path) -> Vec<String>,
+        going: &dyn Fn() -> bool,
+    ) -> ViaBrowser {
         use crumpet_fetch_accounts::gog_account;
-        let going = || self.gog_play.keys.sign_in() == generation;
         // Installing is behind the PIN where one is set, and nobody was asked for it here.
         if install::find_tv_browser(&self.dirs).is_none() && self.needs_pin_to_install("") {
             return ViaBrowser::NeedsPin;
@@ -509,15 +534,15 @@ impl App {
                 use std::os::unix::fs::PermissionsExt;
                 let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
             }
-            let file = dir.join(GOG_HAND_BACK);
-            self.forget_gog_hand_back();
-            (self.runner)(&browser.program, &browser.args_writing(&gog_account::browser_args(&file), &dir))?;
+            let file = dir.join(name);
+            self.forget_hand_back(name);
+            (self.runner)(&browser.program, &browser.args_writing(&args(&file), &dir))?;
             // A Crumpet Browser that knows the request says so as soon as it has started.
             // (Under test nothing is started, and nothing is waited for.)
             let understood_within = std::time::Duration::from_millis(if self.inline { 150 } else { 25_000 });
-            gog_account::await_hand_back(&file, understood_within, std::time::Duration::from_secs(600), &going)
+            gog_account::await_hand_back(&file, understood_within, std::time::Duration::from_secs(600), going)
         })();
-        self.forget_gog_hand_back();
+        self.forget_hand_back(name);
         match asked {
             Ok(answer) => ViaBrowser::Answered(answer),
             // Stopped by the person while Crumpet Browser was being fetched: a no.
@@ -526,20 +551,20 @@ impl App {
         }
     }
 
-    /// Remove what a hand-back from Crumpet Browser may have left: its answer (GOG's
+    /// Remove what a hand-back from Crumpet Browser may have left: its answer (a
     /// one-time code) and the mark that said it was asked. Done before asking, after
     /// the answer is read, when the person stops waiting, and on signing out: a
     /// Crumpet Browser that answers late, to nobody, must not leave a code lying there.
-    fn forget_gog_hand_back(&self) {
+    pub(crate) fn forget_hand_back(&self, name: &str) {
         let dir = self.dirs.cache.join("hand-back");
-        let _ = std::fs::remove_file(dir.join(GOG_HAND_BACK));
-        let _ = std::fs::remove_file(dir.join(format!("{GOG_HAND_BACK}.asked")));
+        let _ = std::fs::remove_file(dir.join(name));
+        let _ = std::fs::remove_file(dir.join(format!("{name}.asked")));
     }
 
     /// Stop waiting for a GOG sign-in, closing the sign-in window if it is open.
     pub fn gog_cancel(&self, ui: &AppWindow) {
         self.gog_play.keys.changed();
-        self.forget_gog_hand_back();
+        self.forget_hand_back(GOG_HAND_BACK);
         close_signin_window();
         ui.global::<Store>().set_gog_state(0);
         ui.global::<Store>().set_gog_qr(slint::Image::default());
@@ -554,11 +579,19 @@ impl App {
         self.dirs.config.join("gog-session") // (not shown)
     }
 
+    pub(crate) fn epic_session(&self) -> std::path::PathBuf {
+        self.dirs.config.join("epic-session") // (not shown)
+    }
+
+    pub(crate) fn amazon_session(&self) -> std::path::PathBuf {
+        self.dirs.config.join("amazon-session") // (not shown)
+    }
+
     /// Signed out of a store: the window's own session with it goes too. Noted at once,
     /// so that nobody is shown it again, and cleared in a job of its own: on Windows the
     /// window's web engine holds its files for a moment after it is gone, and on a Mac
     /// they are not in the folder at all.
-    fn sign_window_out(self: &Arc<Self>, site: &'static str, session: std::path::PathBuf) {
+    pub(crate) fn sign_window_out(self: &Arc<Self>, site: &'static str, session: std::path::PathBuf) {
         SIGNIN_WINDOW.sign_out(&session);
         self.settle_window(site, session);
     }
@@ -582,7 +615,13 @@ impl App {
 
     /// At start: what an earlier signing out could not finish before the app was closed.
     pub(crate) fn settle_signed_out(self: &Arc<Self>, ui: &AppWindow) {
-        for (site, session) in [(STEAM, self.steam_session()), (GOG, self.gog_session())] {
+        let sessions = [
+            (STEAM, self.steam_session()),
+            (GOG, self.gog_session()),
+            (EPIC, self.epic_session()),
+            (AMAZON, self.amazon_session()),
+        ];
+        for (site, session) in sessions {
             self.settle_window(site, session);
         }
         self.settle_owed_revoke(ui);
@@ -591,7 +630,7 @@ impl App {
     /// Forget the GOG account: what it owns, and the sign-in window's own data.
     pub fn gog_signout(self: &Arc<Self>, ui: &AppWindow) {
         self.gog_play.keys.changed();
-        self.forget_gog_hand_back();
+        self.forget_hand_back(GOG_HAND_BACK);
         *self.gog.write().unwrap() = None;
         // What GOG said of its playing is let go of.
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("gog:"));
@@ -981,5 +1020,18 @@ impl App {
         let store = ui.global::<Store>();
         store.set_signin_state(0);
         store.set_signin_code(SharedString::new());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The title is all that says whose page the window shows, so it never names another store.
+    #[test]
+    fn a_sign_in_window_is_named_after_its_own_store() {
+        for (site, store) in [("steam", "Steam"), ("gog", "GOG"), ("epic", "Epic Games"), ("amazon", "Amazon")] {
+            assert!(window_titles(site).window.contains(store), "{site}: {}", window_titles(site).window);
+        }
     }
 }
