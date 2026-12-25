@@ -1054,7 +1054,7 @@ fn arch_with_one_kernel_is_offered_a_second_to_start_from() {
                 for _ in 0..3 {
                     s.press(Key::UpArrow);
                 }
-                for _ in 0..3 {
+                for _ in 0..4 {
                     s.press(Key::RightArrow);
                 }
                 s.press(Key::Return);
@@ -1113,7 +1113,7 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
                 for _ in 0..3 {
                     s.press(Key::UpArrow);
                 }
-                for _ in 0..3 {
+                for _ in 0..4 {
                     s.press(Key::RightArrow);
                 }
                 s.press(Key::Return);

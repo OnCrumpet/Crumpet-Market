@@ -455,6 +455,7 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     }
     s.press(Key::LeftArrow);
     s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 2, "Library, from the top bar");
 

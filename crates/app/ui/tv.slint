@@ -1541,10 +1541,11 @@ export component TvShell inherits Rectangle {
             root.sys-row = 1;
             root.zone = 0;
         } else if (root.tab == 6) {
-            root.tips-at = 0;
             root.tips-act = 0;
             root.zone = 0;
             Store.open-tips();
+            root.tips-go(0);
+            root.just-moved = true;
         } else {
             Store.page = 4;
             root.sys-row = 0;
@@ -1561,6 +1562,38 @@ export component TvShell inherits Rectangle {
     property <int> tips-back: max(1, Store.tips.length);
     property <int> tips-last: root.tips-back - (Store.tips-away > 0 ? 0 : 1);
     changed tips-last => { root.tips-at = min(root.tips-at, root.tips-last); }
+    // The suggestion the remote was moved to, and the one it is on. When the list changes
+    // by itself the highlight goes along with its suggestion; where that is gone, what
+    // took its place was not chosen, and OK waits a moment.
+    property <string> tips-chosen;
+    // Or it was moved to the way to have back those put away.
+    property <bool> tips-on-back;
+    property <string> tips-under: root.tips-at < Store.tips.length ? Store.tips[root.tips-at].id : "";
+    changed tips-under => {
+        if (root.on-tips && root.tips-under != root.tips-chosen) {
+            if (root.tips-on-back && Store.tips-away > 0) {
+                root.tips-at = root.tips-back;
+            } else if (root.tips-chosen != "" && Store.tips.length > 0 && Store.tips[0].id == root.tips-chosen) {
+                root.tips-at = 0;
+            } else if (root.tips-chosen != "" && Store.tips.length > 1 && Store.tips[1].id == root.tips-chosen) {
+                root.tips-at = 1;
+            } else if (root.tips-chosen != "" && Store.tips.length > 2 && Store.tips[2].id == root.tips-chosen) {
+                root.tips-at = 2;
+            } else if (root.tips-chosen != "" && Store.tips.length > 3 && Store.tips[3].id == root.tips-chosen) {
+                root.tips-at = 3;
+            } else {
+                root.tips-chosen = root.tips-under;
+                root.tips-on-back = root.tips-at == root.tips-back;
+                root.just-moved = true;
+            }
+        }
+    }
+    function tips-go(at: int) {
+        root.tips-at = at;
+        root.tips-act = 0;
+        root.tips-chosen = root.tips-under;
+        root.tips-on-back = root.tips-at == root.tips-back;
+    }
     property <bool> on-system: Store.page == 4 && !Store.details-open;
     // On This TV, `sys-row` 1 is the list of what is waiting, where it is longer than
     // what is shown, and this the first line of it that is.
@@ -3754,13 +3787,11 @@ export component TvShell inherits Rectangle {
                     if (root.tips-at == 0) {
                         root.enter-bar();
                     } else {
-                        root.tips-at -= 1;
-                        root.tips-act = 0;
+                        root.tips-go(root.tips-at - 1);
                     }
                 } else if (event.text == Key.DownArrow) {
                     if (root.tips-at < root.tips-last) {
-                        root.tips-at += 1;
-                        root.tips-act = 0;
+                        root.tips-go(root.tips-at + 1);
                     }
                 } else if (event.text == Key.RightArrow) {
                     root.tips-act = 1;
@@ -3768,9 +3799,9 @@ export component TvShell inherits Rectangle {
                     root.tips-act = 0;
                 } else if (event.text == Key.Return || event.text == " ") {
                     if (root.tips-at == root.tips-back) {
-                        root.tips-at = 0;
-                        root.tips-act = 0;
                         Store.bring-tips-back();
+                        root.tips-go(0);
+                        root.just-moved = true;
                     } else if (root.tips-at < Store.tips.length && root.tips-act == 0) {
                         Store.take-tip(Store.tips[root.tips-at].id);
                     } else if (root.tips-at < Store.tips.length) {
@@ -4812,8 +4843,9 @@ export component TvShell inherits Rectangle {
                     if Store.tips.length == 0 : VerticalLayout {
                         padding: 8 * u;
                         spacing: 6 * u;
-                        TvHeading { u: root.u; text: TipsWords.none; focused: root.zone == 0 && root.tips-at == 0; }
-                        Text { text: TipsWords.none-more; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
+                        // ("Set up well" is not said of what was only put away.)
+                        TvHeading { u: root.u; text: Store.tips-away > 0 ? TipsWords.none-more : TipsWords.none; focused: root.zone == 0 && root.tips-at == 0; }
+                        if Store.tips-away == 0 : Text { text: TipsWords.none-more; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
                     }
                     if Store.tips-away > 0 : HorizontalLayout {
                         alignment: start;

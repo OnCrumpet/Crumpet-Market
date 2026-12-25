@@ -77,7 +77,8 @@ export component TipsBody inherits Rectangle {
                 VerticalLayout {
                     padding: 16px;
                     spacing: 6px;
-                    Text { text: TipsWords.none; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+                    // ("Set up well" is not said of what was only put away.)
+                    if Store.tips-away == 0 : Text { text: TipsWords.none; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
                     Text { text: TipsWords.none-more; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
                 }
             }
