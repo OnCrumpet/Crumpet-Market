@@ -39,6 +39,7 @@ of doing it.
 | **GOG** | GOG's Infringing Content and Copyright Policy, on [GOG's support site](https://support.gog.com/hc/articles/212632089) |
 | **Flathub** | Flathub's admins, at admins@flathub.org |
 | **Snap Store** | "Report a Snap Store violation" on the snap's own page at snapcraft.io |
+| **OpenStore** | OpenStore's admins, through the contacts on [open-store.io](https://open-store.io/about) |
 | **F-Droid** | [F-Droid's take-down requests](https://f-droid.org/en/docs/Take-Down_Requests) |
 | **GitHub**, and winget's and Homebrew's lists, which are kept on GitHub | [GitHub's DMCA takedown policy](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy) |
 | **GitLab** | [GitLab's content removal guidelines](https://handbook.gitlab.com/handbook/legal/dmca/) |

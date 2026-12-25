@@ -1562,7 +1562,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.11.0#fe7a248ac0a6d1123fcfeb9df9db157e3a35433f"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=c97b7cdc640b0265aa8622c1c513392f9160a310#c97b7cdc640b0265aa8622c1c513392f9160a310"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1582,7 +1582,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.11.0#fe7a248ac0a6d1123fcfeb9df9db157e3a35433f"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=c97b7cdc640b0265aa8622c1c513392f9160a310#c97b7cdc640b0265aa8622c1c513392f9160a310"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1597,7 +1597,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.11.0#fe7a248ac0a6d1123fcfeb9df9db157e3a35433f"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=c97b7cdc640b0265aa8622c1c513392f9160a310#c97b7cdc640b0265aa8622c1c513392f9160a310"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1619,7 +1619,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.11.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.11.0#fe7a248ac0a6d1123fcfeb9df9db157e3a35433f"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=c97b7cdc640b0265aa8622c1c513392f9160a310#c97b7cdc640b0265aa8622c1c513392f9160a310"
 dependencies = [
  "serde_json",
  "tao",
@@ -1629,7 +1629,7 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.4.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.4.0#0c360926be3191dbb092f53753656a82fff4598a"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=cde0e1fe8b05231dd93d5a649712b401552e4db1#cde0e1fe8b05231dd93d5a649712b401552e4db1"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -1656,6 +1656,7 @@ dependencies = [
  "libc",
  "openh264",
  "png",
+ "resvg",
  "rodio",
  "ruzstd",
  "serde",
@@ -1671,6 +1672,7 @@ dependencies = [
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
+ "zbus",
 ]
 
 [[package]]
@@ -4608,7 +4610,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.11.0#fe7a248ac0a6d1123fcfeb9df9db157e3a35433f"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=c97b7cdc640b0265aa8622c1c513392f9160a310#c97b7cdc640b0265aa8622c1c513392f9160a310"
 dependencies = [
  "anyhow",
  "async-stream",

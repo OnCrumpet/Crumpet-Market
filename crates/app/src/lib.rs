@@ -89,10 +89,14 @@ mod gog_play;
 mod installing;
 mod keyboard;
 mod library;
+#[cfg(target_os = "linux")]
+mod maliit;
 mod outside;
 mod reviews;
 mod safety;
 mod same;
+#[cfg(target_os = "linux")]
+pub use pictures::{draw_svg_for_another, DRAW_SVG};
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -118,6 +122,8 @@ pub mod i18n;
 pub mod instance;
 pub use crumpet_kit::{osk, sound};
 
+#[cfg(target_os = "linux")]
+pub use maliit::covers as keyboard_covers;
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
 pub use text::links_in;

@@ -497,6 +497,9 @@ impl App {
             .filter(|app| self.is_missing(&state, &app.id) && !self.installing_is(&app.id) && !self.is_queued(&app.id))
             .filter_map(|app| Some((AppId::parse(&app.id)?, app.name.clone(), app.brought)))
             .collect();
+        // (One of a project's several apps may be here by another of its ids.)
+        let library = state.shared.library.clone();
+        let library = crumpet_fetch::library::Library { library, ..Default::default() };
         let warned = state.settings.warned_sources.clone();
         let accepted = state.accepted.clone();
         if wanted.is_empty() {
@@ -518,12 +521,23 @@ impl App {
                         left.push(name);
                         continue;
                     }
-                    let found = catalog.details(&id).ok().and_then(|details| {
+                    let looked = catalog.details_here(&id, &library.of_project(&id)).ok();
+                    if looked.as_ref().is_some_and(|(details, known)| {
+                        known.is_some() || library.installed(&details.summary.id.to_string()).is_some()
+                    }) {
+                        continue;
+                    }
+                    let found = looked.and_then(|(details, _)| {
                         let release = details.release.clone()?;
                         let option = release.options.first().cloned()?;
                         Some((details, option, release.version))
                     });
+                    // (Liked by two of its addresses, it is one app and one file.)
+                    let twice = |option: &crumpet_fetch::model::InstallOption| {
+                        ready.iter().any(|other: &Waiting| other.option.asset.url == option.asset.url)
+                    };
                     match found {
+                        Some((_, option, _)) if twice(&option) => {}
                         // Only what can be done with nobody there.
                         Some((details, option, version))
                             if install::unattended(&option.plan)
@@ -559,7 +573,9 @@ impl App {
                 });
                 let count = ready.len();
                 app.download_queue.lock().unwrap().extend(ready);
+                let waiting = !app.download_queue.lock().unwrap().is_empty();
                 let mut said = match count {
+                    0 if left.is_empty() && !waiting => "Every one of your favourites is already here.".to_string(),
                     0 => "None of them can be installed with nobody there.".to_string(),
                     n => format!("Installing {}, one after another.", plural(n, "app")),
                 };
@@ -702,11 +718,12 @@ impl App {
         let cancel = Arc::new(std::sync::atomic::AtomicBool::new(false));
         *self.cancel_install.lock().unwrap() = cancel.clone();
         self.carried.begins(&again, &cancel);
-        // A package manager at work (a package, or a package file handed to it) is
+        // A package manager at work (a package, or a package file handed to it, or Ubuntu
+        // Touch's installing service, which goes on whoever asked it) is
         // let finish: stopping it half way can leave the system broken. (A package
         // file's download could be stopped, but the button would then be there for
         // the first part only, and gone as the person reaches for it.)
-        let changes_system = matches!(option.plan.action, Action::RunCommand | Action::SystemPackage);
+        let changes_system = matches!(option.plan.action, Action::RunCommand | Action::SystemPackage | Action::Click);
         self.install_changes_system.store(changes_system, Ordering::SeqCst);
         if on_page || !queued {
             // Its page offers no Cancel for what cannot be stopped half way.

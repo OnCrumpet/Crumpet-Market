@@ -435,6 +435,74 @@ pub(crate) fn decode_pixels(path: &std::path::Path, edge: u32) -> Option<slint::
     Some(slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(sized.as_raw(), w, h))
 }
 
+/// The option that has Crumpet Market draw one SVG and close (see `draw_svg`).
+#[cfg(target_os = "linux")]
+pub const DRAW_SVG: &str = "--draw-svg";
+
+/// An SVG icon as a PNG, drawn by another copy of this program that may work on it for
+/// two seconds: a file of 1 KB can ask for minutes of drawing (blurs on blurs, one
+/// shape repeated ten thousand times), and a thread cannot be stopped.
+#[cfg(target_os = "linux")]
+pub(crate) fn draw_svg(svg: &[u8]) -> Option<Vec<u8>> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut other = Command::new(std::env::current_exe().ok()?)
+        .arg(DRAW_SVG)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    // (It reads all of it before it says anything: neither waits for the other.)
+    let given = other.stdin.take().is_some_and(|mut stdin| stdin.write_all(svg).is_ok());
+    let said = other.wait_with_output().ok()?;
+    (given && said.status.success() && !said.stdout.is_empty()).then_some(said.stdout)
+}
+
+/// That other copy: the SVG comes in, the PNG goes out. The system ends it when it has
+/// worked for two seconds, and gives it no more than 1 GB of memory.
+#[cfg(target_os = "linux")]
+pub fn draw_svg_for_another() -> std::process::ExitCode {
+    use std::io::{Read, Write};
+    for (what, most) in [(libc::RLIMIT_CPU, 2), (libc::RLIMIT_AS, 1 << 30)] {
+        let limit = libc::rlimit { rlim_cur: most, rlim_max: most };
+        // SAFETY: a plain call that reads `limit`.
+        if unsafe { libc::setrlimit(what, &limit) } != 0 {
+            return std::process::ExitCode::FAILURE;
+        }
+    }
+    let mut svg = Vec::new();
+    let drawn = std::io::stdin().take(8 << 20).read_to_end(&mut svg).ok().and_then(|_| svg_as_png(&svg));
+    match drawn.map(|png| std::io::stdout().write_all(&png)) {
+        Some(Ok(())) => std::process::ExitCode::SUCCESS,
+        _ => std::process::ExitCode::FAILURE,
+    }
+}
+
+/// An SVG as a PNG of 256 pixels across. It comes from whoever published the app:
+/// nothing outside itself is read for it (no file of this device, no address), and one
+/// the drawing code falls over is no picture.
+#[cfg(target_os = "linux")]
+fn svg_as_png(svg: &[u8]) -> Option<Vec<u8>> {
+    use resvg::{tiny_skia, usvg};
+    const ACROSS: f32 = 256.0;
+    let draw = || {
+        let mut options = usvg::Options::default();
+        options.image_href_resolver.resolve_string = Box::new(|_, _| None);
+        let tree = usvg::Tree::from_data(svg, &options).ok()?;
+        let (width, height) = (tree.size().width(), tree.size().height());
+        let scale = ACROSS / width.max(height);
+        let mut drawn = tiny_skia::Pixmap::new(ACROSS as u32, ACROSS as u32)?;
+        // In the middle, where it is not square.
+        let at = tiny_skia::Transform::from_scale(scale, scale)
+            .post_translate((ACROSS - width * scale) / 2.0, (ACROSS - height * scale) / 2.0);
+        resvg::render(&tree, at, &mut drawn.as_mut());
+        // One of which nothing is left (all of it was read from elsewhere) shows nothing.
+        drawn.data().iter().any(|byte| *byte != 0).then(|| drawn.encode_png().ok()).flatten()
+    };
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(draw)).ok().flatten()
+}
+
 /// Is the picture at `path` a project's social preview (see
 /// `crumpet_fetch::icons::social_preview`), as the note kept beside it says where
 /// it came from?
@@ -885,9 +953,10 @@ impl App {
             }
             None => {
                 let Some(app_id) = AppId::parse(&id) else { return };
+                let installed = self.state().installed(&id).map(|installed| installed.version.clone());
                 self.job(
                     move |app| {
-                        let details = app.catalog().details(&app_id).ok();
+                        let details = app.catalog().details_for(&app_id, installed.as_deref()).ok();
                         let notes = details.and_then(|d| d.release).map(|r| r.notes).unwrap_or_default();
                         let (_, shots, _) = pick_pictures(app, &app_id);
                         (id, crate::text::brief_notes(&notes), shots.into_iter().next())
@@ -1030,7 +1099,8 @@ impl App {
         // Steam games known by their number and name only (one installed, a
         // favourite, one in "Continue playing"): no list from Steam has said where
         // their picture is, and for most newer games that cannot be worked out.
-        let mut unpictured: Vec<String> = Vec::new();
+        // OpenStore's apps that came with the phone or were installed before, the same.
+        let mut unpictured: Vec<AppId> = Vec::new();
         let mut borrowed_now = false;
         let mut wanted: Vec<(String, AppId, Option<String>)> = {
             let mut requested = self.pictures_requested.lock().unwrap();
@@ -1066,8 +1136,8 @@ impl App {
                     }
                     None if requested.contains(&own) => {}
                     None => {
-                        if id.source == SourceKind::Steam {
-                            unpictured.push(id.key.clone());
+                        if matches!(id.source, SourceKind::Steam | SourceKind::OpenStore) {
+                            unpictured.push(id.clone());
                         }
                         let kept = crumpet_fetch::icons::cached(&icons, &own);
                         // Where the address follows from the app's name, or the project
@@ -1312,21 +1382,28 @@ impl App {
         });
     }
 
-    fn ask_for_art(self: &Arc<Self>, keys: Vec<String>) {
+    fn ask_for_art(self: &Arc<Self>, apps: Vec<AppId>) {
+        let (steam, others): (Vec<AppId>, Vec<AppId>) =
+            apps.into_iter().partition(|app| app.source == SourceKind::Steam);
+        self.ask_for_art_of(SourceKind::Steam, steam);
+        self.ask_for_art_of(SourceKind::OpenStore, others);
+    }
+
+    fn ask_for_art_of(self: &Arc<Self>, source: SourceKind, apps: Vec<AppId>) {
         let keys: Vec<String> = {
             let mut asked = self.art_asked.lock().unwrap();
-            keys.into_iter().filter(|key| asked.insert(key.clone())).collect()
+            apps.into_iter().map(|app| app.key).filter(|key| asked.insert(key.clone())).collect()
         };
         if keys.is_empty() {
             return;
         }
         self.job(
-            move |app| app.catalog().art(SourceKind::Steam, &keys),
-            |app, _, found| {
+            move |app| app.catalog().art(source, &keys),
+            move |app, _, found| {
                 let mut urls = app.icon_urls.lock().unwrap();
                 let mut requested = app.pictures_requested.lock().unwrap();
                 for (key, url) in found {
-                    let id = AppId::new(SourceKind::Steam, key);
+                    let id = AppId::new(source, key);
                     // Looked for again, now that there is somewhere to look. (This
                     // runs before the look that follows every job.)
                     requested.remove(&crumpet_fetch::icons::app_key(&id));
@@ -1478,6 +1555,8 @@ pub(crate) fn tint_banners(ui: &AppWindow) {
 #[cfg(test)]
 mod tests {
     use super::icon_colour;
+    #[cfg(target_os = "linux")]
+    use super::svg_as_png;
     use slint::Rgba8Pixel;
 
     /// A pixel's red, green, blue and how opaque it is.
@@ -1562,6 +1641,28 @@ mod tests {
         image::GrayImage::new(4000, 4000).save(&logo).unwrap();
         assert!(decode_pixels(&logo, 64).is_some());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn an_svg_icon_is_drawn_from_itself_alone() {
+        let svg = |inside: &str| {
+            let head = r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink""#;
+            format!(r#"{head} width="40" height="20">{inside}</svg>"#)
+        };
+        let png = svg_as_png(svg(r##"<rect width="40" height="20" fill="#ff0000"/>"##).as_bytes()).unwrap();
+        let drawn = image::load_from_memory(&png).unwrap().to_rgba8();
+        assert_eq!(drawn.dimensions(), (256, 256));
+        assert_eq!((drawn.get_pixel(128, 128).0, drawn.get_pixel(128, 10).0[3]), ([255, 0, 0, 255], 0));
+        // A picture of the device's own, named in it, is not read.
+        let there = std::env::temp_dir().join(format!("crumpet-svg-{}.png", std::process::id()));
+        std::fs::write(&there, &png).unwrap();
+        for file in [there.display().to_string(), format!("file://{}", there.display())] {
+            let asks = svg(&format!(r#"<image width="40" height="20" xlink:href="{file}"/>"#));
+            assert_eq!(svg_as_png(asks.as_bytes()), None, "{file}");
+        }
+        let _ = std::fs::remove_file(&there);
+        assert_eq!(svg_as_png(b"<svg"), None);
     }
 
     #[test]

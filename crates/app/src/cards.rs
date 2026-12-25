@@ -41,6 +41,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Web => 9,
         SourceKind::GitLab => 10,
         SourceKind::Homebrew => 11,
+        // (No device has both: this is Ubuntu Touch's store, and Homebrew is for Macs.)
+        SourceKind::OpenStore => 11,
         SourceKind::Winget => 12,
         SourceKind::Snap => 13,
         SourceKind::FDroid => 14,
@@ -462,10 +464,12 @@ impl App {
             self.priced.lock().unwrap().insert(id.to_lowercase());
         }
         // In the store's library, or already installed by the system's package manager.
-        let installed = self.state.lock().unwrap().installed(&id).is_some()
-            || app.installed_version.is_some()
-            || self.installed_elsewhere(&app.id, &app.name);
-        let has_update = matches!(self.updates.lock().unwrap().get(&id), Some(UpdateStatus::Available { .. }));
+        // (There by its project's id, it may be, from before each app had its own.)
+        let entry = self.state.lock().unwrap().installed_as(&app.id).map(|entry| entry.id.clone());
+        let installed =
+            entry.is_some() || app.installed_version.is_some() || self.installed_elsewhere(&app.id, &app.name);
+        let listed = entry.as_ref().unwrap_or(&id);
+        let has_update = matches!(self.updates.lock().unwrap().get(listed), Some(UpdateStatus::Available { .. }));
         let rating_stars: SharedString = rating.map(crumpet_fetch::ratings::stars_text).unwrap_or_default().into();
         // A game whose anti-cheat keeps it from being played here says so first. On a
         // TV, what was made for a computer or a phone says so: it may want a mouse and
@@ -581,7 +585,7 @@ impl App {
             // What the figure counts: every install there has been, or the files of
             // the last few releases.
             downloads_note: l(match app.id.source {
-                SourceKind::Flathub | SourceKind::GooglePlay => "in total",
+                SourceKind::Flathub | SourceKind::GooglePlay | SourceKind::OpenStore => "in total",
                 _ => "of recent versions",
             }),
             downloads: downloads.into(),
