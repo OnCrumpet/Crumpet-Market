@@ -363,12 +363,20 @@ impl App {
         let gog = self.gog.read().unwrap().clone();
         let epic = self.epic.read().unwrap().clone();
         let amazon = self.amazon.read().unwrap().clone();
-        store.set_epic_available(crumpet_fetch_install::legendary::release().is_some() && store.get_steam_available());
+        // Where its games run, which is not on every computer that Legendary is made for.
+        let runs = self.platform.read().unwrap().arch == crumpet_fetch::platform::Arch::X86_64 || os != Os::Linux;
+        store.set_epic_available(
+            crumpet_fetch_install::legendary::release().is_some() && store.get_steam_available() && runs,
+        );
         store.set_epic_signed_in(epic.is_some());
-        store.set_epic_summary(l(epic.map(|a| format!("{} games", a.owned.len())).unwrap_or_default()));
+        store.set_epic_summary(
+            epic.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
+        );
         store.set_amazon_available(crumpet_fetch_install::nile::release().is_some() && store.get_steam_available());
         store.set_amazon_signed_in(amazon.is_some());
-        store.set_amazon_summary(l(amazon.map(|a| format!("{} games", a.owned.len())).unwrap_or_default()));
+        store.set_amazon_summary(
+            amazon.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
+        );
         store.set_gog_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         store.set_gog_signed_in(gog.is_some());
         store

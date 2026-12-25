@@ -7,14 +7,17 @@
 //!
 //! [Tried with a stand-in for Nile. Nobody has signed in to a real account here yet.]
 
-use crate::accounts::{close_signin_window, ViaBrowser};
+use crate::accounts::{close_signin_window, ViaBrowser, SIGNIN_WINDOW};
+use crate::i18n::trn;
 use crate::{App, AppCard, AppWindow, Shell, Store};
 use crumpet_fetch::account::AmazonAccount;
+use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::Error;
 use crumpet_fetch_accounts::amazon_account;
 use crumpet_fetch_accounts::gog_account::HandedBack;
 use crumpet_fetch_accounts::secrets::AMAZON;
+use crumpet_fetch_accounts::window;
 use crumpet_fetch_install::{nile, said};
 use slint::ComponentHandle;
 use std::sync::atomic::Ordering;
@@ -45,61 +48,115 @@ impl App {
         store.set_amazon_state(1);
         self.forget_hand_back(HAND_BACK);
         let me = self.clone();
-        self.job(
-            move |app| -> crumpet_fetch::Result<Option<(String, AmazonAccount)>> {
-                let mut going = || app.amazon_goes_on(generation);
-                let asked = match via_browser {
-                    true => app.ask_browser(HAND_BACK, &amazon_account::browser_args, &going),
-                    false => ViaBrowser::NotTried,
-                };
-                let line = match asked {
-                    ViaBrowser::Answered(HandedBack::Code(line)) => line,
-                    ViaBrowser::Answered(HandedBack::Declined) => return Ok(None),
-                    other => {
-                        let why = match other {
+        let ask = move |app: &App| -> crumpet_fetch::Result<Option<(String, AmazonAccount)>> {
+            let mut going = || app.amazon_goes_on(generation);
+            let asked = match via_browser {
+                true => app.ask_browser(HAND_BACK, &amazon_account::browser_args, &going),
+                false => ViaBrowser::NotTried,
+            };
+            let line = match asked {
+                ViaBrowser::Answered(HandedBack::Code(line)) => line,
+                ViaBrowser::Answered(HandedBack::Declined) => return Ok(None),
+                other => {
+                    let why = match other {
                             ViaBrowser::Answered(_) => Some("The Crumpet Browser on this device is from before it could sign you in to Amazon. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
                             other => other.why_not(),
                         };
-                        if let Some(why) = why {
-                            let _ = app.ui.upgrade_in_event_loop(move |ui| me.toast(&ui, &why, false));
-                        }
-                        match (app.signin)(crate::accounts::AMAZON, &app.amazon_session())? {
-                            Some(line) => line,
-                            None => return Ok(None),
-                        }
+                    if let Some(why) = why {
+                        let _ = app.ui.upgrade_in_event_loop(move |ui| me.toast(&ui, &why, false));
                     }
-                };
-                let said = amazon_account::signed_in(&line).ok_or_else(said::sign_in_to_amazon_again)?;
-                match nile::sign_in(app.catalog().http().as_ref(), &app.dirs, &said, &mut going) {
-                    Err(Error::Cancelled) => Ok(None),
-                    answer => answer.map(Some),
+                    match (app.signin)(crate::accounts::AMAZON, &app.amazon_session())? {
+                        Some(line) => line,
+                        None => return Ok(None),
+                    }
                 }
-            },
-            move |app, ui, result| {
+            };
+            let said = amazon_account::signed_in(&line).ok_or_else(said::sign_in_to_amazon_again)?;
+            match nile::sign_in(app.catalog().http().as_ref(), &app.dirs, &said, &mut going) {
+                Err(Error::Cancelled) => Ok(None),
+                answer => answer.map(Some),
+            }
+        };
+        self.job(
+            // (No other Crumpet app takes the window's session for one left over meanwhile.)
+            move |app| (window::signing_in(&app.amazon_session()), ask(app)),
+            move |app, ui, (turn, result)| {
                 app.record_fetched(ui);
                 let going = app.amazon_goes_on(generation);
                 if going {
                     ui.global::<Store>().set_amazon_state(0);
                 }
-                match result {
-                    Ok(Some((kept, account))) => {
-                        let stored = if going { app.keeper.put(AMAZON, &kept) } else { Err(Error::Cancelled) };
-                        if let Err(e) = stored {
+                let signed_in = match result {
+                    Ok(Some((key, account))) => {
+                        let kept = going && app.keep_amazon_account(ui, &key, account);
+                        if !kept {
                             // Called off, or nowhere to keep it: Amazon is told that this
                             // device is none of the account's after all.
-                            app.job(move |app| nile::signed_out(&app.dirs, Some(&kept)), |_, _, _| {});
-                            if going {
-                                app.toast(ui, &format!("Could not sign in to Amazon: {e}"), true);
-                            }
-                            return;
+                            app.job(move |app| nile::signed_out(&app.dirs, Some(&key)), |_, _, _| {});
                         }
-                        let count = account.owned.len();
-                        app.take_amazon_account(ui, Some(account));
-                        app.toast(ui, &format!("Signed in to Amazon. {count} games are in your library."), false);
+                        kept
                     }
-                    Err(e) if going => app.toast(ui, &format!("Could not sign in to Amazon: {e}"), true),
+                    Err(e) if going => {
+                        app.toast(ui, &format!("Could not sign in to Amazon: {e}"), true);
+                        false
+                    }
                     // Closed or called off: nothing changes.
-                    _ => {}
+                    _ => false,
+                };
+                drop(turn);
+                if !signed_in {
+                    app.settle_amazon_sign_in(ui);
+                }
+            },
+        );
+    }
+
+    /// The key goes to the keyring and what is owned to the library: both, or neither.
+    fn keep_amazon_account(self: &Arc<Self>, ui: &AppWindow, key: &str, account: AmazonAccount) -> bool {
+        let count = account.owned.len();
+        if let Err(e) = self.keeper.put(AMAZON, key) {
+            // (As with Epic's: that it is to be forgotten is written with the next save.)
+            self.keeper.forget(AMAZON);
+            self.update_state(ui, |_| {});
+            self.toast(ui, &format!("Could not sign in to Amazon: {e}"), true);
+            return false;
+        }
+        // (Where it could not be saved, that is what is said.)
+        if !self.take_amazon_account(ui, Some(account)) {
+            self.keeper.forget(AMAZON);
+            self.take_amazon_account(ui, None);
+            return false;
+        }
+        let said = trn(
+            "Signed in to Amazon. {n} game is in your library.",
+            "Signed in to Amazon. {n} games are in your library.",
+            count,
+        );
+        self.toast(ui, &said, false);
+        true
+    }
+
+    /// As [`App::settle_epic_sign_in`], for Amazon and Nile.
+    pub fn settle_amazon_sign_in(self: &Arc<Self>, ui: &AppWindow) {
+        let nothing = !window::session_kept(&self.amazon_session()) && !nile::home(&self.dirs).exists();
+        if nothing || ui.global::<Store>().get_amazon_state() != 0 || self.amazon.read().unwrap().is_some() {
+            return;
+        }
+        let library = self.state_path.library.clone();
+        let nobody = move || match Library::open(&library) {
+            (library, Opened::Read | Opened::Fresh) => library.amazon.is_none(),
+            _ => false,
+        };
+        self.job(
+            move |app| {
+                SIGNIN_WINDOW.came_to_nothing(crate::accounts::AMAZON, &app.amazon_session(), nobody, || {
+                    app.forget_hand_back(HAND_BACK);
+                    nile::signed_out(&app.dirs, None);
+                })
+            },
+            |app, ui, settled| {
+                if let Err(e) = settled {
+                    app.toast(ui, &e.to_string(), true);
                 }
             },
         );
@@ -133,13 +190,15 @@ impl App {
         );
     }
 
-    fn take_amazon_account(&self, ui: &AppWindow, account: Option<AmazonAccount>) {
+    /// Says whether it could be saved.
+    fn take_amazon_account(&self, ui: &AppWindow, account: Option<AmazonAccount>) -> bool {
         *self.amazon.write().unwrap() = account.clone();
         *self.amazon_asked.lock().unwrap() = account.is_some().then(std::time::Instant::now);
         self.share_amazon_library();
-        self.update_state(ui, |state| state.amazon = account);
+        let saved = self.saved_state(ui, |state| state.amazon = account);
         self.refresh_settings(ui);
         self.refresh(ui);
+        saved
     }
 
     /// Tell the catalog which games the person owns: they are all it has of Amazon's.
@@ -170,6 +229,10 @@ impl App {
                     }
                 }
                 Ok(_) => {}
+                // Quiet, unless only the person can mend it.
+                Err(e) if e.to_string() == said::sign_in_to_amazon_again().to_string() => {
+                    app.toast(ui, &e.to_string(), true)
+                }
                 Err(e) => eprintln!("crumpet-market: Amazon did not say what is owned: {e}"),
             },
         );

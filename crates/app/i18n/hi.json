@@ -2468,8 +2468,14 @@
  "Sign out of Steam": "Steam से साइन आउट करें",
  "Sign-in code {}": "साइन-इन कोड {}",
  "Signed by {} and checked before it is installed.": "{} द्वारा हस्ताक्षरित, और इंस्टॉल से पहले जाँचा जाता है।",
- "Signed in to Amazon. {} games are in your library.": "Amazon में साइन इन हो गया। आपकी लाइब्रेरी में {} गेम हैं।",
- "Signed in to Epic. {} games are in your library.": "Epic में साइन इन हो गया। आपकी लाइब्रेरी में {} गेम हैं।",
+ "Signed in to Amazon. {n} game is in your library.": [
+  "Amazon में साइन इन है। आपकी लाइब्रेरी में {n} गेम है।",
+  "Amazon में साइन इन है। आपकी लाइब्रेरी में {n} गेम हैं।"
+ ],
+ "Signed in to Epic. {n} game is in your library.": [
+  "Epic में साइन इन है। आपकी लाइब्रेरी में {n} गेम है।",
+  "Epic में साइन इन है। आपकी लाइब्रेरी में {n} गेम हैं।"
+ ],
  "Signed in to GOG. {n} game is in your library.": [
   "GOG में साइन इन है। आपकी लाइब्रेरी में {n} गेम है।",
   "GOG में साइन इन है। आपकी लाइब्रेरी में {n} गेम हैं।"

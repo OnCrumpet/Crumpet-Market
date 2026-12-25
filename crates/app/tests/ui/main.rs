@@ -293,6 +293,10 @@ fn start_on(
                 ));
             }
             std::fs::write(session.join("cookies"), b"stand-in")?;
+            // Signed in on the page, and the window closed before it answered.
+            if session.join("closed-early").exists() {
+                return Ok(None);
+            }
             Ok(Some(match site {
                 // GOG hands back a one-time code, which the store then asks GOG about.
                 "gog" => r#"{"code":"one-time-code-1"}"#.to_string(),

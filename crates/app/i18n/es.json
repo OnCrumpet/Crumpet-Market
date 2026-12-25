@@ -2468,8 +2468,14 @@
  "Sign out of Steam": "Cerrar sesión en Steam",
  "Sign-in code {}": "Código de inicio de sesión {}",
  "Signed by {} and checked before it is installed.": "Firmado por {} y comprobado antes de instalarse.",
- "Signed in to Amazon. {} games are in your library.": "Sesión iniciada en Amazon. Hay {} juegos en tu biblioteca.",
- "Signed in to Epic. {} games are in your library.": "Sesión iniciada en Epic. Hay {} juegos en tu biblioteca.",
+ "Signed in to Amazon. {n} game is in your library.": [
+  "Sesión iniciada en Amazon. Hay {n} juego en tu biblioteca.",
+  "Sesión iniciada en Amazon. Hay {n} juegos en tu biblioteca."
+ ],
+ "Signed in to Epic. {n} game is in your library.": [
+  "Sesión iniciada en Epic. Hay {n} juego en tu biblioteca.",
+  "Sesión iniciada en Epic. Hay {n} juegos en tu biblioteca."
+ ],
  "Signed in to GOG. {n} game is in your library.": [
   "Sesión iniciada en GOG. Hay {n} juego en tu biblioteca.",
   "Sesión iniciada en GOG. Hay {n} juegos en tu biblioteca."

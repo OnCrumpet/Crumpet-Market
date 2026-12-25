@@ -32,22 +32,27 @@ in files only you can read:
 - **Crumpet Market's own settings and your recent searches**, in `market/settings.json`
   there.
 - **Your library**, in `library.json`: the apps you installed, your favourites, the
-  torrents you brought, the licences you accepted, and, if you signed in to Steam or
-  GOG, the list of what you own there. Every Crumpet program on the device reads this
+  torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG,
+  Epic or Amazon, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
 
-Uninstalling Crumpet Market and removing that folder removes them. On a computer where
+If you signed in to Epic, what Epic says of the games you own is also kept by Legendary, the
+program that speaks to Epic for you, in the folder `Epic` where the programs Crumpet Market
+installs go (`~/Applications` on Linux). For Amazon it is Nile, in the folder `Amazon`
+there. Signing out removes it.
+
+Uninstalling Crumpet Market and removing Crumpet's folder removes the rest. On a computer where
 Bilby (as Crumpet Market was called until 0.5.2) was used, its folder is moved to
 Crumpet's the first time Crumpet Market starts. On Android, Crumpet Market is a new app
 and brings nothing across from Bilby.
 
-Sign-ins (a GitHub sign-in, GOG's key to your account there, a Steam Web API key if you
+Sign-ins (a GitHub sign-in, GOG's, Epic's and Amazon's keys to your accounts there, a Steam Web API key if you
 chose to keep one, a torrent client's password, a Prowlarr or Jackett key) are
 kept in your system's keyring where there is one: encrypted, opened by your login, and
 not in Crumpet's own files, so not in a backup or a synced folder of them either. Where
 no keyring answers, they are kept in files only you can read, in the same folder: the
 GitHub sign-in, the torrent client's password and the Prowlarr or Jackett key in
-`library.json`, GOG's key and the Steam key in `secrets.json`. Settings › Accounts
+`library.json`, GOG's, Epic's and Amazon's keys and the Steam key in `secrets.json`. Settings › Accounts
 then says so and shows the keyrings your system can install. (On Android they are
 always in those files, inside the app's own storage, which Android keeps from other
 apps. Android's own backup, to your Google account or to a new phone, is told to leave all
@@ -102,9 +107,17 @@ from other people's. The
   Steam): about once a day, what your account owns and how long you have played
   each game, and, when you open the page of one, your achievements in it. The key is kept where your sign-ins are kept: your system's keyring,
   or, where there is none, a file only you can read;
-- the umu database (Open Wine Components), when a Windows game from your GOG library
-  is installed or updated on Linux: asked, with GOG's number for the game, whether
-  it knows that game;
+- Epic, if you sign in to it: what you own there, a few times a day, the files of the
+  games you install, and, when you start one, a one-time code for it. Legendary, the
+  program that does this, comes from GitHub, and asks a server of its makers
+  (`api.legendary.gl`), at most once a day, for the numbers Epic's launcher goes by;
+- Amazon, if you sign in to it: what you own there, a few times a day, and the files of the
+  games you install. Nile, the program that does this, comes from GitHub, and signs in as
+  Amazon's own app does, so this device is on your account's list of devices until you
+  sign out;
+- the umu database (Open Wine Components), when a Windows game from your GOG or Epic
+  library is installed or updated on Linux: asked, with GOG's number or Epic's name for
+  the game, whether it knows that game;
 - nobody, for three things that stay with you: a TV's page for typing on a phone is
   answered only on your own network, and never for a password; a list of your apps
   kept in a synced folder is a file there, readable by whoever can read that folder;
@@ -112,12 +125,12 @@ from other people's. The
   files on this device, with nothing asked of Steam;
 - for a torrent, everyone else sharing it: they see your network address and which
   torrent you are fetching, in public;
-- Steam and GOG, for the games of theirs among your favourites that you do not have
+- Steam, GOG and Epic, for the games of theirs among your favourites that you do not have
   yet: about every six hours while Crumpet Market is open, each is asked what those
   games cost now, so that you can be told when one goes on sale. The store learns
   which games (by its own numbers for them) and the country prices are asked for; no
   sign-in is sent with it;
-- Steam, GOG and GitHub, only if you sign in to them, and only for what the README
+- Steam, GOG, Epic, Amazon and GitHub, only if you sign in to them, and only for what the README
   says.
 
 ## Reviews

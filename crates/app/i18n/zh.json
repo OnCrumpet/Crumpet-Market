@@ -2458,8 +2458,12 @@
  "Sign out of Steam": "退出 Steam 账户",
  "Sign-in code {}": "登录代码 {}",
  "Signed by {} and checked before it is installed.": "由 {} 签名，并在安装前检查。",
- "Signed in to Amazon. {} games are in your library.": "已登录 Amazon。你的库中有 {} 个游戏。",
- "Signed in to Epic. {} games are in your library.": "已登录 Epic。你的库中有 {} 个游戏。",
+ "Signed in to Amazon. {n} game is in your library.": [
+  "已登录 Amazon。你的库中有 {n} 个游戏。"
+ ],
+ "Signed in to Epic. {n} game is in your library.": [
+  "已登录 Epic。你的库中有 {n} 个游戏。"
+ ],
  "Signed in to GOG. {n} game is in your library.": [
   "已登录 GOG。你的库中有 {n} 个游戏。"
  ],
