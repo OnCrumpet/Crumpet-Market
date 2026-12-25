@@ -1,1 +1,0 @@
-- On a TV, achievements not yet earned, the keys' line under a video, Settings over today's picks and the outlines of what is typed into are easier to see.

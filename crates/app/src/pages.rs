@@ -111,6 +111,7 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'
                 SourceKind::Flathub
                     | SourceKind::Steam
                     | SourceKind::Snap
+                    | SourceKind::OpenStore
                     | SourceKind::Winget
                     | SourceKind::Pacman
                     | SourceKind::Apt

@@ -1,1 +1,0 @@
-- The home page goes on growing as you scroll after a setting was changed meanwhile.
