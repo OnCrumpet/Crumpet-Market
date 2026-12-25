@@ -507,14 +507,15 @@ impl App {
         };
         store.set_details_loading(true);
         let about_id = app_id.clone();
-        // Of a project that releases several programs, the one that is installed.
-        let version = self.state().installed(id).map(|installed| installed.version.clone());
+        // Of a project that publishes several apps, the one that is installed, though the
+        // library may have it by another of the project's ids.
+        let here = self.state().of_project(&app_id);
         // Taken now, so it applies to this opening only and never to a later visit.
         let auto_install = self.install_when_loaded.lock().unwrap().take();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                let details = catalog.details_for(&app_id, version.as_deref()).map_err(|e| e.to_string())?;
+                let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
                 // Also what is for another system, and shown because everything is.
                 let (app_shown, family) = (&details.summary, app.state().settings.family().policy());
                 let kept_out = family.family_mode && (app_shown.adult || app_shown.restricted);
@@ -524,7 +525,7 @@ impl App {
                 // Who publishes it and what its build does, now: kept at an install,
                 // and set against what was kept at the last one.
                 let seen = catalog.seen_now(&details.summary);
-                Ok::<_, String>((details, seen))
+                Ok::<_, String>((details, seen, known))
             },
             move |app, ui, result| {
                 // It was to be updated from the AUR as soon as its page was here.
@@ -540,18 +541,25 @@ impl App {
                     return;
                 }
                 match result {
-                    Ok((details, seen)) => {
+                    Ok((details, seen, known)) => {
                         let id = details.summary.id.to_string();
                         // Opened under a name its project no longer has: what the
                         // library knows of it is known of this page too.
-                        let renamed = app.follow_rename(ui, &about_id, &details.summary.id);
+                        let from = known.as_ref().unwrap_or(&about_id);
+                        let renamed = app.follow_rename(ui, from, &details.summary.id);
+                        let moved = renamed || !details.summary.id.same(&about_id);
                         let before = app.state().installed(&id).and_then(|installed| installed.seen.clone());
                         let changes = before
                             .map(|before| crumpet_fetch::guard::changes(details.summary.id.source, &before, &seen))
                             .unwrap_or_default();
                         *app.guard.lock().unwrap() = Some((id.clone(), seen, changes));
                         app.show_details(ui, details);
-                        if renamed {
+                        if moved {
+                            // (Said for the id that was asked for when the page opened.)
+                            let version = app.state().installed(&id).map(|a| a.version.clone()).unwrap_or_default();
+                            let store = ui.global::<Store>();
+                            store.set_installed_version(version.into());
+                            store.set_played(app.played_text(&id));
                             app.refresh(ui);
                         }
                         // Nothing here for this device, where another source may have it.

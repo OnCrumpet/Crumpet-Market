@@ -961,9 +961,10 @@ impl App {
             }
             None => {
                 let Some(app_id) = AppId::parse(&id) else { return };
+                let installed = self.state().installed(&id).map(|installed| installed.version.clone());
                 self.job(
                     move |app| {
-                        let details = app.catalog().details(&app_id).ok();
+                        let details = app.catalog().details_for(&app_id, installed.as_deref()).ok();
                         let notes = details.and_then(|d| d.release).map(|r| r.notes).unwrap_or_default();
                         let (_, shots, _) = pick_pictures(app, &app_id);
                         (id, crate::text::brief_notes(&notes), shots.into_iter().next())
