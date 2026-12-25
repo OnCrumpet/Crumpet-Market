@@ -1243,6 +1243,23 @@ fn crumpet_browser_is_part_of_crumpet_os_and_said_to_be_crumpets_own() {
         assert!(!has(&said, "Not reviewed"));
         // It is among what is on the device, and starts as its menu entry says.
         assert!(store.get_also_installed().iter().any(|card| card.id == BROWSER), "{shell:?}");
+        // The system brings its updates, and no second copy is put beside it: not by a
+        // file's own button, and not with the rest of the favourites.
+        let facts: Vec<String> = store.get_safety().iter().map(|fact| fact.text.to_string()).collect();
+        assert!(
+            facts.iter().any(|text| text == "Updated together with the rest of your system."),
+            "{shell:?}: {facts:?}"
+        );
+        assert!(!facts.iter().any(|text| text.starts_with("Crumpet Market updates it")), "{shell:?}: {facts:?}");
+        assert_eq!(store.get_options().row_data(0).expect("a file").verb, "Part of this system", "{shell:?}");
+        s.app.install(&s.ui, 0);
+        assert_eq!(store.get_toast(), "Crumpet Browser is part of this system and is updated with it.", "{shell:?}");
+        store.invoke_toggle_favourite();
+        assert!(store.get_is_favourite() && store.get_favourites_to_install() == 0, "{shell:?}");
+        assert!(store.get_favourites().iter().all(|card| card.installed), "{shell:?}");
+        s.app.install_favourites(&s.ui);
+        assert_eq!(store.get_toast(), "Every one of your favourites is already here.", "{shell:?}");
+        assert!(s.app.state().installed(BROWSER).is_none(), "{shell:?}");
         s.app.launch(&s.ui);
         assert_eq!(s.web_opened.lock().unwrap().last().unwrap().0, PathBuf::from("crumpet-browser"), "{shell:?}");
     }
@@ -1251,4 +1268,29 @@ fn crumpet_browser_is_part_of_crumpet_os_and_said_to_be_crumpets_own() {
     s.app.open(&s.ui, BROWSER);
     let said = known(&s);
     assert!(has(&said, "Made by Crumpet") && !has(&said, "Installed"), "{said:?}");
+}
+
+/// A copy the person put beside the system's own is theirs: Crumpet Market updates it and
+/// can remove it, and then the page is about the system's copy again.
+#[test]
+fn a_second_copy_of_the_systems_own_browser_is_the_persons_until_it_is_removed() {
+    const BROWSER: &str = "github:OnCrumpet/Crumpet-Browser";
+    const SECOND: &str = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:OnCrumpet/Crumpet-Browser","name":"Crumpet Browser","version":"0.0.1"}]}"#;
+    let s = start_with("crumpet-os-tv", Shell::Tv, Some(SECOND));
+    s.app.open(&s.ui, BROWSER);
+    let line = || {
+        let all = s.store().get_glance_all();
+        let found = all.iter().find(|check| check.title == "Installed").expect("it is installed");
+        found.note.to_string()
+    };
+    let system_updates = || s.store().get_safety().iter().any(|fact| fact.text.starts_with("Updated together with"));
+    let verb = || s.store().get_options().row_data(0).expect("a file").verb.to_string();
+    assert_eq!((line().as_str(), system_updates()), ("0.0.1", false));
+    assert_ne!(verb(), "Part of this system");
+
+    s.app.remove_from_library(&s.ui, BROWSER);
+    assert!(s.app.state().installed(BROWSER).is_none());
+    assert_eq!((line().as_str(), system_updates()), ("Part of this system", true));
+    assert_eq!(verb(), "Part of this system");
 }

@@ -118,21 +118,24 @@ impl App {
     pub(crate) fn show_safety(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let system = self.platform.read().unwrap().os_name.clone();
+        let part_of_system = self.is_part_of_system(store.get_app().id.as_str());
         let (facts, others, summary) = {
             let current = self.current.lock().unwrap();
             let Some(details) = current.details.as_ref() else { return };
             let options = current.release().map(|release| release.options.as_slice()).unwrap_or_default();
             let own = self.safety_own.lock().unwrap().clone();
-            let facts = safety::of_app(&details.summary, options.first(), own.clone(), &system);
+            let of_file = |option| {
+                let mut facts = safety::of_app(&details.summary, option, own.clone(), &system);
+                if part_of_system {
+                    safety::as_part_of_system(&mut facts);
+                }
+                facts
+            };
+            let facts = of_file(options.first());
             let others: Vec<Vec<Fact>> = options
                 .iter()
                 .skip(1)
-                .map(|option| {
-                    safety::of_app(&details.summary, Some(option), own.clone(), &system)
-                        .into_iter()
-                        .filter(|fact| !facts.contains(fact))
-                        .collect()
-                })
+                .map(|option| of_file(Some(option)).into_iter().filter(|fact| !facts.contains(fact)).collect())
                 .collect();
             (facts, others, details.summary.clone())
         };
@@ -316,21 +319,15 @@ impl App {
             return;
         }
         let installed = store.get_installed_version().to_string();
-        if !installed.is_empty() {
-            // Part of the system (Crumpet Browser on Crumpet OS): what brings its new
-            // versions is said, since no update of it is offered here.
-            let app = store.get_app();
-            let built_in = AppId::parse(app.id.as_str()).is_some_and(|id| self.catalog().is_built_in(&id));
-            let ours = self.state.lock().unwrap().installed(app.id.as_str()).is_some();
-            let (line, whole) = match installed == "installed" {
-                true if built_in && !ours => {
-                    let whole = tr("{} is part of this system and is updated with it.").replacen("{}", &app.name, 1);
-                    (tr("Part of this system"), whole)
-                }
-                true => (tr("On this device"), String::new()),
-                false => (installed, String::new()),
-            };
-            said.push((0, 0, tr("Installed"), line, whole));
+        let app = store.get_app();
+        if self.is_part_of_system(app.id.as_str()) {
+            // What brings its new versions is said, since no update of it is offered here.
+            // (Known without asking anyone: also when the page could not be fetched.)
+            let whole = tr("{} is part of this system and is updated with it.").replacen("{}", &app.name, 1);
+            said.push((0, 0, tr("Installed"), tr("Part of this system"), whole));
+        } else if !installed.is_empty() {
+            let version = if installed == "installed" { tr("On this device") } else { installed };
+            said.push((0, 0, tr("Installed"), version, String::new()));
         }
         // The page could not be asked for afresh: what is shown is what was kept.
         if !store.get_details_error().is_empty() {
