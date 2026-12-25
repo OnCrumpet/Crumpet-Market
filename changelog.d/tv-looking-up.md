@@ -1,1 +1,0 @@
-- On a TV, the highlight stays on the main button while an app is being looked up.

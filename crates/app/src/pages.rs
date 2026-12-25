@@ -10,6 +10,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -101,7 +102,7 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
-    } else if id.starts_with("web:") {
+    } else if in_a_browser(id, "").is_some() {
         "This removes it from your apps."
     } else if kept.is_some_and(|app| !app.package.is_empty() || !app.flatpak.is_empty())
         || by_windows
@@ -111,6 +112,7 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'
                 SourceKind::Flathub
                     | SourceKind::Steam
                     | SourceKind::Snap
+                    | SourceKind::OpenStore
                     | SourceKind::Winget
                     | SourceKind::Pacman
                     | SourceKind::Apt
@@ -493,7 +495,7 @@ impl App {
         }
         // How many of them are not on this device yet: "Install them all" is for those.
         store.set_favourites_to_install(
-            state.favourites.iter().filter(|f| state.installed(&f.id).is_none()).count() as i32
+            state.favourites.iter().filter(|f| self.is_missing(&state, &f.id)).count() as i32
         );
         store.set_is_favourite(state.is_favourite(store.get_app().id.as_str()));
         store.set_can_open(self.to_start(store.get_app().id.as_str(), store.get_app().name.as_str()).is_some());
@@ -935,7 +937,7 @@ impl App {
         if !state.favourites.is_empty() {
             // First in the row, where some are not here yet: a tile to install them all.
             let mut cards: Vec<AppCard> = Vec::new();
-            if state.favourites.iter().any(|f| state.installed(&f.id).is_none()) {
+            if state.favourites.iter().any(|f| self.is_missing(&state, &f.id)) {
                 let id = crate::cards::INSTALL_ALL_CARD;
                 cards.push(AppCard {
                     name: l("Install them all"),
@@ -955,6 +957,17 @@ impl App {
             tv_library.push(section("Yours on GOG", yours.clone()));
         }
         store.set_owned(ModelRc::new(VecModel::from(yours)));
+        // And on Epic and Amazon, in the same way.
+        let yours = self.epic_owned_cards(&state);
+        if !yours.is_empty() {
+            tv_library.push(section("Yours on Epic", yours.clone()));
+        }
+        store.set_owned_epic(ModelRc::new(VecModel::from(yours)));
+        let yours = self.amazon_owned_cards(&state);
+        if !yours.is_empty() {
+            tv_library.push(section("Yours on Amazon", yours.clone()));
+        }
+        store.set_owned_amazon(ModelRc::new(VecModel::from(yours)));
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);
         }
@@ -1573,7 +1586,10 @@ impl App {
                 kinds.push(key.to_string());
             }
         }
-        let games = state.library.iter().any(|app| app.id.starts_with("steam:") || app.id.starts_with("gog:"));
+        let games = state
+            .library
+            .iter()
+            .any(|app| ["steam:", "gog:", "epic:", "amazon:"].iter().any(|shop| app.id.starts_with(shop)));
         if games && !kinds.iter().any(|kind| kind == "games") {
             kinds.insert(0, "games".to_string());
         }

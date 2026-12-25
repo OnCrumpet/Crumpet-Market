@@ -118,21 +118,24 @@ impl App {
     pub(crate) fn show_safety(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let system = self.platform.read().unwrap().os_name.clone();
+        let part_of_system = self.is_part_of_system(store.get_app().id.as_str());
         let (facts, others, summary) = {
             let current = self.current.lock().unwrap();
             let Some(details) = current.details.as_ref() else { return };
             let options = current.release().map(|release| release.options.as_slice()).unwrap_or_default();
             let own = self.safety_own.lock().unwrap().clone();
-            let facts = safety::of_app(&details.summary, options.first(), own.clone(), &system);
+            let of_file = |option| {
+                let mut facts = safety::of_app(&details.summary, option, own.clone(), &system);
+                if part_of_system {
+                    safety::as_part_of_system(&mut facts);
+                }
+                facts
+            };
+            let facts = of_file(options.first());
             let others: Vec<Vec<Fact>> = options
                 .iter()
                 .skip(1)
-                .map(|option| {
-                    safety::of_app(&details.summary, Some(option), own.clone(), &system)
-                        .into_iter()
-                        .filter(|fact| !facts.contains(fact))
-                        .collect()
-                })
+                .map(|option| of_file(Some(option)).into_iter().filter(|fact| !facts.contains(fact)).collect())
                 .collect();
             (facts, others, details.summary.clone())
         };
@@ -316,7 +319,13 @@ impl App {
             return;
         }
         let installed = store.get_installed_version().to_string();
-        if !installed.is_empty() {
+        let app = store.get_app();
+        if self.is_part_of_system(app.id.as_str()) {
+            // What brings its new versions is said, since no update of it is offered here.
+            // (Known without asking anyone: also when the page could not be fetched.)
+            let whole = tr("{} is part of this system and is updated with it.").replacen("{}", &app.name, 1);
+            said.push((0, 0, tr("Installed"), tr("Part of this system"), whole));
+        } else if !installed.is_empty() {
             let version = if installed == "installed" { tr("On this device") } else { installed };
             said.push((0, 0, tr("Installed"), version, String::new()));
         }
@@ -366,7 +375,9 @@ impl App {
         let controls = store.get_app().controls.to_string();
         // A website: Crumpet Browser drives it, and shows it in its own TV interface
         // where it has one.
+        // (Not a game in the cloud, which a controller drives.)
         let website = store.get_app().id.starts_with("web:"); // (not shown)
+        let in_the_cloud = store.get_app().id.starts_with("xcloud:"); // (not shown)
         match fit {
             1 if website => said.push((
                 0,
@@ -381,6 +392,14 @@ impl App {
                 tr("Works on TVs"),
                 tr("Crumpet Browser drives it with a remote"),
                 tr("Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text."),
+            )),
+            // A remote opens it and plays few of them.
+            2 if in_the_cloud => said.push((
+                2,
+                2,
+                tr("Played with a controller"),
+                tr("Most of these games need a controller"),
+                tr("Crumpet Market opens the game with a remote control, but most games in the cloud are played with a game controller. Connect one to this device first."),
             )),
             1 => said.push((
                 0,
@@ -490,6 +509,8 @@ impl App {
                 "Anyone can publish a torrent"
             } else if text == tr("Not reviewed") {
                 "Nobody has vetted it"
+            } else if text == tr("Made by Crumpet") {
+                "Nobody else has reviewed it"
             } else if text == tr("Sandboxed") {
                 "Kept apart from your files"
             } else if text == tr("Not sandboxed") {
@@ -725,7 +746,16 @@ impl App {
             !through_proton(kind)
                 && !matches!(
                     kind,
-                    None | Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Web | SourceKind::Torrent)
+                    None | Some(
+                        SourceKind::Steam
+                            | SourceKind::Gog
+                            | SourceKind::Epic
+                            | SourceKind::Amazon
+                            | SourceKind::Launchers
+                            | SourceKind::XboxCloud
+                            | SourceKind::Web
+                            | SourceKind::Torrent
+                    )
                 )
                 && !unusable.contains(&id.to_lowercase())
         };
@@ -826,7 +856,8 @@ impl App {
                 };
                 // A price is what differs between shops; between places that give
                 // it away, the version.
-                let priced = matches!(kind, Some(SourceKind::Steam | SourceKind::Gog)) && !price.is_empty();
+                let priced =
+                    matches!(kind, Some(SourceKind::Steam | SourceKind::Gog | SourceKind::Epic)) && !price.is_empty();
                 let (fact, was) = if installed {
                     (crate::i18n::tr("Installed"), String::new())
                 } else if owned {
@@ -1184,7 +1215,7 @@ impl App {
             std::iter::once(here.clone())
                 .chain(store.get_app_sources().iter().map(|source| source.id.to_string()))
                 .filter_map(|id| AppId::parse(&id))
-                .filter(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog))
+                .filter(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Epic))
                 .filter(|id| !priced.contains(&id.to_string().to_lowercase()))
                 .filter(|id| asked.insert(id.to_string().to_lowercase()))
                 .collect()
@@ -1196,7 +1227,7 @@ impl App {
             move |app| {
                 let catalog = app.catalog();
                 let mut found = Vec::new();
-                for kind in [SourceKind::Steam, SourceKind::Gog] {
+                for kind in [SourceKind::Steam, SourceKind::Gog, SourceKind::Epic] {
                     let keys: Vec<String> =
                         wanted.iter().filter(|id| id.source == kind).map(|id| id.key.clone()).collect();
                     if keys.is_empty() {

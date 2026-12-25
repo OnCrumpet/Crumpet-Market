@@ -7,6 +7,7 @@ use crate::state::{InstalledApp, State};
 use crate::text::{l, plain, plural};
 use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch::Error;
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -176,11 +177,11 @@ impl App {
         if self.opens_sites_in_browser() || install::find_app_browser(&self.dirs).is_none() {
             return;
         }
-        for app in self.state().shared.library.iter().filter(|app| app.id.starts_with("web:")) {
+        for app in &self.state().shared.library {
+            let Some(url) = in_a_browser(&app.id, &app.name) else { continue };
             let entry = install::menu_entry_path(&self.dirs, &app.id);
             let plain = std::fs::read_to_string(&entry).is_ok_and(|text| !text.contains("--app="));
-            if let (true, Some(host)) = (plain, app.id.strip_prefix("web:")) {
-                let url = crumpet_fetch::source::web::address(host);
+            if plain {
                 let _ = install::write_web_shortcut(&self.dirs, &app.id, &app.name, &url);
             }
         }
@@ -267,7 +268,7 @@ impl App {
         let state = self.state.lock().unwrap();
         // A web app is opened by starting Crumpet Browser on its address on a TV, and in
         // the person's own browser anywhere else.
-        if id.starts_with("web:") {
+        if in_a_browser(id, "").is_some() {
             state.installed(id)?;
             if !self.opens_sites_in_browser() {
                 return Some(PathBuf::from("browser"));
@@ -423,19 +424,19 @@ impl App {
             }
             return;
         }
-        let started = if let Some(host) = id.strip_prefix("web:").filter(|_| !self.opens_sites_in_browser()) {
+        let address = in_a_browser(&id, &name);
+        let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
             // A window of its own where a browser here can give it one; else a page
             // in the usual browser.
-            let url = crumpet_fetch::source::web::address(host);
             match install::find_app_browser(&self.dirs) {
                 Some(browser) => (self.runner)(&browser.program, &browser.args(&url)),
                 None => (self.browser)(&url),
             }
-        } else if let Some(host) = id.strip_prefix("web:") {
+        } else if let Some(url) = address {
             match install::find_tv_browser(&self.dirs) {
                 Some(browser) => (self.runner)(
                     &browser.program,
-                    &browser.args(&[format!("--url={}", crumpet_fetch::source::web::address(host))]),
+                    &browser.args(&[format!("--url={url}")]), // (not shown)
                 ),
                 None => Err(crumpet_fetch::told::Told::new("Install Crumpet Browser to open this.")
                     .detail("Crumpet Browser is no longer on this device.")
@@ -497,6 +498,8 @@ impl App {
                     // there. Where they changed on both sides, it is not started: the
                     // person chooses on its page which to keep.
                     me.saves_before_play(&timed_id)?;
+                    // An Epic game is told who is playing.
+                    let words = app.epic_words(&timed_id, &program);
                     if app.times_play {
                         app.playing.lock().unwrap().insert(timed_id.clone());
                         // What a GOG game records goes to GOG through Comet, started
@@ -538,7 +541,7 @@ impl App {
                                 }
                             });
                         };
-                        match install::launch_timed(&program, Box::new(played)) {
+                        match install::launch_timed_with(&program, &words, Box::new(played)) {
                             Ok(true) => {}
                             Ok(false) => app.gog_play.comet_done(&gone_at_once),
                             Err(e) => {
@@ -546,6 +549,8 @@ impl App {
                                 return Err(e);
                             }
                         }
+                    } else if !words.is_empty() {
+                        (app.runner)(&program, &words)?;
                     } else {
                         launcher(&program)?;
                     }
@@ -771,7 +776,12 @@ impl App {
         let system = self.real_device
             && matches!(
                 app_id.source,
-                SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
+                SourceKind::Pacman
+                    | SourceKind::Apt
+                    | SourceKind::Dnf
+                    | SourceKind::Zypper
+                    | SourceKind::Apk
+                    | SourceKind::OpenStore
             );
         self.job(
             move |app| {
@@ -1047,7 +1057,7 @@ impl App {
     /// anything else, a video player say, was opened and used (true of a game too).
     pub(crate) fn played_text(&self, id: &str) -> SharedString {
         let (played, last_played) = self.played_and_last(id);
-        let game = AppId::parse(id).is_some_and(|id| matches!(id.source, SourceKind::Steam | SourceKind::Gog));
+        let game = AppId::parse(id).is_some_and(|id| id.source.has_only_games());
         if played < 60 && last_played == 0 {
             return SharedString::new();
         }
@@ -1078,8 +1088,8 @@ impl App {
         }
     }
 
-    /// Ask the stores what the person's favourites cost now (those sold on Steam or
-    /// GOG, and not already theirs): shown on the favourites, and the person told when
+    /// Ask the stores what the person's favourites cost now (those sold on Steam,
+    /// GOG or Epic, and not already theirs): shown on the favourites, and the person told when
     /// one goes on sale. A minute after start and then every six hours, whether or not
     /// updates are looked for; never two looks at once.
     pub(crate) fn check_prices(self: &Arc<Self>) {
@@ -1093,7 +1103,7 @@ impl App {
         let wanted: Vec<crate::state::Favourite> = state
             .favourites
             .iter()
-            .filter(|favourite| favourite.id.starts_with("steam:") || favourite.id.starts_with("gog:"))
+            .filter(|favourite| ["steam:", "gog:", "epic:"].iter().any(|shop| favourite.id.starts_with(shop)))
             .filter(|favourite| state.installed(&favourite.id).is_none())
             .filter(|favourite| AppId::parse(&favourite.id).is_none_or(|id| !self.owns(&id)))
             .cloned()
@@ -1194,7 +1204,17 @@ impl App {
         let of_store = self.store_played.lock().unwrap().clone();
         let elsewhere = self.elsewhere.read().unwrap().apps.clone();
         let last_by_store = |id: &str| of_store.get(&id.to_lowercase()).map_or(0, |played| played.last);
-        let is_game = |id: &AppId| matches!(id.source, SourceKind::Steam | SourceKind::Gog);
+        let is_game = |id: &AppId| {
+            matches!(
+                id.source,
+                SourceKind::Steam
+                    | SourceKind::Gog
+                    | SourceKind::Epic
+                    | SourceKind::Amazon
+                    | SourceKind::Launchers
+                    | SourceKind::XboxCloud
+            )
+        };
         let mut found: Vec<(u64, AppCard)> = Vec::new();
         for app in &state.library {
             if !AppId::parse(&app.id).is_some_and(|id| is_game(&id)) || (app.adult && !adult_ok) {
@@ -1240,21 +1260,8 @@ impl App {
     /// Games the person's GOG account owns that are not on this device: each opens
     /// its page, where its installer is fetched with their sign-in.
     pub(crate) fn gog_owned_cards(&self, state: &crate::state::State) -> Vec<AppCard> {
-        // A game that is on the device from the other store is in the library
-        // already: owned here as well, it is that one card, not a second one below
-        // it. (The two are remembered as one thing, so its page offers GOG's copy.)
-        let here: std::collections::HashMap<String, crumpet_fetch::model::AppSummary> = state
-            .library
-            .iter()
-            .filter_map(|app| {
-                let id = AppId::parse(&app.id).filter(|id| id.source != SourceKind::Gog)?;
-                let summary = crumpet_fetch::model::AppSummary::new(id, app.name.clone());
-                Some((crumpet_fetch::merge::game_key(&summary)?, summary))
-            })
-            .collect();
-        self.gog_titles
-            .lock()
-            .unwrap()
+        let titles = self.gog_titles.lock().unwrap().clone();
+        let games = titles
             .iter()
             .filter(|title| title.is_a_game())
             .map(|title| {
@@ -1264,6 +1271,36 @@ impl App {
                 app.icon_url = Some(title.picture.clone()).filter(|picture| !picture.is_empty());
                 app
             })
+            .collect();
+        self.not_here_yet(state, SourceKind::Gog, games)
+    }
+
+    /// Of the games an account at `store` owns, those that are not on this device. None
+    /// in Family mode: the account's list does not say which are for adults, nor for what
+    /// age each is.
+    pub(crate) fn not_here_yet(
+        &self,
+        state: &crate::state::State,
+        store: SourceKind,
+        owned: Vec<crumpet_fetch::model::AppSummary>,
+    ) -> Vec<AppCard> {
+        if state.settings.family_mode {
+            return Vec::new();
+        }
+        // A game that is on the device from another store is in the library
+        // already: owned here as well, it is that one card, not a second one below
+        // it. (The two are remembered as one thing, so its page offers this copy.)
+        let here: std::collections::HashMap<String, crumpet_fetch::model::AppSummary> = state
+            .library
+            .iter()
+            .filter_map(|app| {
+                let id = AppId::parse(&app.id).filter(|id| id.source != store)?;
+                let summary = crumpet_fetch::model::AppSummary::new(id, app.name.clone());
+                Some((crumpet_fetch::merge::game_key(&summary)?, summary))
+            })
+            .collect();
+        owned
+            .into_iter()
             .filter(|app| state.installed(&app.id.to_string()).is_none())
             .filter(|app| match crumpet_fetch::merge::game_key(app).and_then(|key| here.get(&key)) {
                 Some(installed) => {
@@ -1277,7 +1314,7 @@ impl App {
     }
 
     /// What is the person's and could be on this device but is not, the likeliest
-    /// next install of all: games their GOG account owns first, then their
+    /// next install of all: games their GOG, Epic and Amazon accounts own first, then their
     /// favourites from sources this device can use. As little as is kept of each: see
     /// `yours_listed` for the rest. Nothing in family mode: favourites carry no word
     /// of whether they are for adults, and whoever is using the device then did not
@@ -1301,6 +1338,8 @@ impl App {
             app.icon_url = Some(title.picture.clone()).filter(|picture| !picture.is_empty());
             found.push(app);
         }
+        found.extend(self.epic_owned().into_iter().filter(|app| state.installed(&app.id.to_string()).is_none()));
+        found.extend(self.amazon_owned().into_iter().filter(|app| state.installed(&app.id.to_string()).is_none()));
         let here = self.catalog().active_sources();
         // Games the Steam account owns, played last first: Steam gives only their
         // numbers, so each has no name until its store page is asked (`load_yours`),
@@ -1815,6 +1854,8 @@ impl App {
         let store = ui.global::<Store>();
         let steam = self.steam.read().unwrap().as_ref().map(|account| account.owned.len());
         let gog = self.gog.read().unwrap().as_ref().map(|account| account.owned.len());
+        let epic = self.epic.read().unwrap().as_ref().map(|account| account.owned.len());
+        let amazon = self.amazon.read().unwrap().as_ref().map(|account| account.owned.len());
         kinds
             .iter()
             .map(|&kind| {
@@ -1826,6 +1867,14 @@ impl App {
                     }
                     (SourceKind::Gog, _, Some(owned)) => crate::i18n::trn("{n} owned", "{n} owned", owned),
                     (SourceKind::Gog, _, None) if store.get_gog_available() => crate::l("Not signed in").to_string(),
+                    (SourceKind::Epic, ..) if epic.is_some() => {
+                        crate::i18n::trn("{n} owned", "{n} owned", epic.unwrap_or_default())
+                    }
+                    (SourceKind::Epic, ..) if store.get_epic_available() => crate::l("Not signed in").to_string(),
+                    (SourceKind::Amazon, ..) if amazon.is_some() => {
+                        crate::i18n::trn("{n} owned", "{n} owned", amazon.unwrap_or_default())
+                    }
+                    (SourceKind::Amazon, ..) if store.get_amazon_available() => crate::l("Not signed in").to_string(),
                     _ if yours > 0 => crate::i18n::trn("{n} of yours", "{n} of yours", yours),
                     _ => crate::l("On").to_string(),
                 };
@@ -2255,6 +2304,7 @@ impl App {
             // Linux is in its own folder, which goes with the entry.)
             let there = match app_id.source {
                 SourceKind::Snap => platform.linux.as_ref().is_some_and(|linux| linux.snap),
+                SourceKind::OpenStore => platform.linux.as_ref().is_some_and(|linux| linux.ubuntu_touch),
                 SourceKind::Winget => platform.os == crumpet_fetch::platform::Os::Windows && !entry.store_managed,
                 _ => self.catalog().installed_packages().contains(&app_id.key),
             };
@@ -2333,12 +2383,19 @@ impl App {
         }
         let store = ui.global::<Store>();
         if store.get_app().id == id {
-            store.set_installed_version(SharedString::new());
+            // (The system's own copy, where it has one, is what is left.)
+            let left = if self.is_part_of_system(id) { "installed" } else { "" }; // (not shown)
+            store.set_installed_version(left.into());
             // Gone from the library: its page has nothing left to manage, and how its
             // last install went is no longer what the page is about.
             store.set_in_library(false);
             store.set_install_log(SharedString::new());
             store.set_install_message(SharedString::new());
+            // What is said of its files and its updates is about the system's copy now.
+            if !left.is_empty() {
+                self.show_release(ui);
+                self.show_safety(ui);
+            }
         }
         // (And the log of the install that is now undone: kept, it kept the page's
         // Manage tab there with nothing in it but that.)

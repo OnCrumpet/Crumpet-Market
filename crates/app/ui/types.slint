@@ -706,6 +706,10 @@ export global Store {
     in property <string> platform-title;
     // The same in everyday words: "This Linux computer".
     in property <string> device-name;
+    // The system draws a bar of its own over every window (Ubuntu Touch): none here.
+    in property <bool> no-frame;
+    // How much of the window the system's own on-screen keyboard covers (see src/maliit.rs).
+    in property <length> system-keyboard-height;
     // What is wrong with this device, in a line, where its page has a repair waiting.
     in property <string> device-trouble;
     in property <[Fact]> facts;
@@ -1332,6 +1336,10 @@ export global Store {
     // Games the person owns in a store they are signed in to (GOG) and has not
     // installed: each opens its page, to install from there.
     in property <[AppCard]> owned;
+    // The same, of Epic.
+    in property <[AppCard]> owned-epic;
+    // The same, of Amazon.
+    in property <[AppCard]> owned-amazon;
 
     // --- this device ------------------------------------------------------------
     // "Ubuntu 24.04.1 LTS" and "Linux 6.8.0 · x86_64".
@@ -1455,6 +1463,16 @@ export global Store {
     // That code, while it is shown.
     in property <image> gog-qr;
     in property <bool> gog-available;
+    // Epic: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Epic.
+    in property <int> epic-state;
+    in property <bool> epic-available;
+    in property <bool> epic-signed-in;
+    in property <string> epic-summary;
+    // Amazon: 0 idle, 1 waiting for the sign-in window (or Crumpet Browser) and for Amazon.
+    in property <int> amazon-state;
+    in property <bool> amazon-available;
+    in property <bool> amazon-signed-in;
+    in property <string> amazon-summary;
     in property <bool> gog-signed-in;
     in property <string> gog-summary;
     // Nobody is signed in here, and the window reviews are posted from still is.
@@ -1521,6 +1539,11 @@ export global Store {
     // Recommend the hand-kept list of apps nearly everyone expects.
     // The quiet sounds of moving about.
     in property <bool> sounds;
+    // The music: 0 off, or how loud, from 1 to 3. How much of it has been fetched, in
+    // hundredths, or -1 while none is being; and that it could not be.
+    in property <int> music;
+    in property <int> music-fetching: -1;
+    in property <bool> music-failed;
     // The review being translated just now (its place in the list), or -1; and how
     // far a language pack being fetched for it has come, from 0 to 1 (0 while none is).
     in property <int> translating: -1;
@@ -1827,6 +1850,12 @@ export global Store {
     callback steam-cancel();
     callback steam-signout();
     callback gog-signin();
+    callback epic-signin();
+    callback epic-cancel();
+    callback epic-signout();
+    callback amazon-signin();
+    callback amazon-cancel();
+    callback amazon-signout();
     // Sign in to GOG with the person's phone: a code on screen to scan.
     callback gog-signin-phone();
     // The open GOG game's saves in GOG's cloud: look how they stand, or bring them into
@@ -1888,6 +1917,11 @@ export global Store {
     // Restart now, to finish what an app needs (asked first).
     callback restart-for-app();
     callback set-sounds(bool);
+    callback set-music(int);
+    // For the music, which leaves only its ambience to somebody who types or reads: a
+    // letter was typed; and a long text, or the keyboard on the screen, is open or not.
+    callback typed();
+    callback busy(bool);
     // Translate the review at this place in the list, or show it as it was written
     // again.
     callback translate-review(int);

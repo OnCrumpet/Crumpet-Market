@@ -34,6 +34,7 @@ mod fuse;
 mod keyboard;
 mod layouts;
 mod library;
+mod music;
 mod outside;
 mod questions;
 mod remote;
@@ -62,6 +63,8 @@ struct Session {
     notified: Arc<Mutex<Vec<String>>>,
     /// Each time the system was asked to stay on (true) or let go again (false).
     awake: Arc<Mutex<Vec<bool>>>,
+    /// What the music was told.
+    told: Arc<Mutex<Vec<crumpet_market::music::Say>>>,
 }
 
 /// A session's folder goes with it: a few hundred of them, left behind by every
@@ -87,6 +90,9 @@ fn temp_root() -> PathBuf {
     root
 }
 
+/// What a sign-in to Amazon ends with, in the store's own window or in Crumpet Browser.
+const AMAZON_ANSWER: &str = r#"{"code":"ANabcdefgh","serial":"0A1B0A1B","verifier":"0a1b0a1b"}"#;
+
 fn dirs_in(root: &std::path::Path) -> Dirs {
     Dirs {
         downloads: root.join("downloads"),
@@ -96,7 +102,7 @@ fn dirs_in(root: &std::path::Path) -> Dirs {
         elevate: root.join("elevate-program"),
         terminal: None,
         flatpak_roots: vec![root.join("flatpak")],
-        programs: Vec::new(),
+        programs: vec![root.join("programs")],
         cache: root.join("cache"),
         config: root.join("config"),
         desktop: Some(root.join("Desktop")),
@@ -130,6 +136,7 @@ fn start_on(
     init_backend();
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let awake: Arc<Mutex<Vec<bool>>> = Arc::default();
+    let told: Arc<Mutex<Vec<crumpet_market::music::Say>>> = Arc::default();
     let root = temp_root();
     let dirs = dirs_in(&root);
     let state_file = dirs.config.join("market").join("demo-settings.json");
@@ -159,6 +166,12 @@ fn start_on(
         let log = dirs.elevate.with_extension("log");
         std::fs::write(&dirs.elevate, format!("#!/bin/sh\necho \"$@\" >> '{}'\n", log.display())).unwrap();
         std::fs::set_permissions(&dirs.elevate, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    // Crumpet OS has Crumpet Browser in its image, with an entry in the app menu.
+    if preset.starts_with("crumpet-os") {
+        std::fs::create_dir_all(&dirs.menu).unwrap();
+        let entry = "[Desktop Entry]\nType=Application\nName=Crumpet Browser\nExec=crumpet-browser %U\n";
+        std::fs::write(dirs.menu.join("io.github.oncrumpet.browser.desktop"), entry).unwrap();
     }
     let opened: Arc<Mutex<Vec<PathBuf>>> = Arc::default();
     let record = opened.clone();
@@ -225,12 +238,14 @@ fn start_on(
             web_record.lock().unwrap().push((program.to_path_buf(), args.join(" ")));
             // A Crumpet Browser asked to hand something back: it says at once that it knows
             // what was asked for, and the person agrees. A Steam library, or a
-            // sign-in to GOG (GOG's one-time code).
+            // sign-in to GOG, Epic or Amazon (the store's one-time code).
             if let Some(to) = args.iter().find_map(|a| a.strip_prefix("--hand-back-to=")) {
                 std::fs::write(format!("{to}.asked"), b"").unwrap();
-                let answer = match args.iter().any(|a| a == "--hand-back=gog-sign-in") {
-                    true => r#"{"code":"one-time-code-1"}"#,
-                    false => r#"{"steamid":"76561198000000001","owned":[570,440]}"#,
+                let answer = match args.iter().find_map(|a| a.strip_prefix("--hand-back=")) {
+                    Some("gog-sign-in") => r#"{"code":"one-time-code-1"}"#,
+                    Some("epic-sign-in") => r#"{"code":"0123456789abcdef0123456789abcdef"}"#,
+                    Some("amazon-sign-in") => AMAZON_ANSWER,
+                    _ => r#"{"steamid":"76561198000000001","owned":[570,440]}"#,
                 };
                 std::fs::write(to, answer).unwrap();
             }
@@ -296,9 +311,15 @@ fn start_on(
                 ));
             }
             std::fs::write(session.join("cookies"), b"stand-in")?;
+            // Signed in on the page, and the window closed before it answered.
+            if session.join("closed-early").exists() {
+                return Ok(None);
+            }
             Ok(Some(match site {
                 // GOG hands back a one-time code, which the store then asks GOG about.
                 "gog" => r#"{"code":"one-time-code-1"}"#.to_string(),
+                "epic" => r#"{"code":"0123456789abcdef0123456789abcdef"}"#.to_string(),
+                "amazon" => AMAZON_ANSWER.to_string(),
                 _ => r#"{"steamid":"76561198000000001","owned":[620,440,10]}"#.to_string(),
             }))
         })),
@@ -310,6 +331,11 @@ fn start_on(
                 crumpet_fetch::source::steam::assume_installed(Some(true));
             }
             given
+        }),
+        // No sound device is opened: what the music would have been told is noted.
+        tune: Some({
+            let told = told.clone();
+            Arc::new(move |what| told.lock().unwrap().push(what))
         }),
         awake: Some({
             let asked = awake.clone();
@@ -327,7 +353,7 @@ fn start_on(
     };
     ui.window().set_size(slint::LogicalSize::new(w, h));
     ui.show().unwrap();
-    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake }
+    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told }
 }
 
 thread_local! {
@@ -547,6 +573,7 @@ fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> S
         web_opened: Arc::default(),
         notified: Arc::default(),
         awake: Arc::default(),
+        told: Arc::default(),
     }
 }
 

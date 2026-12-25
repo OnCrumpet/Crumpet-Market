@@ -8,8 +8,8 @@ Crumpet Market is a program that runs on the person's own device. It hosts nothi
 It runs no index, keeps no list of torrents, and ships no torrent site and no search
 plugin. Everything it shows, it reads at the moment from one of these:
 
-- **The stores and package sources it supports** (Steam, GOG, Flathub, GitHub and the
-  others below), through their public pages and interfaces.
+- **The stores and package sources it supports** (Steam, GOG, Epic, Amazon, Flathub, GitHub
+  and the others below), through their public pages and interfaces.
 - **The Internet Archive**, a non-profit library, for the software people uploaded
   there. Its search is on unless the person switches it off. Crumpet Market shows
   what the Archive holds and hosts none of it: each item is somebody's upload, marked
@@ -37,8 +37,10 @@ of doing it.
 | **The Internet Archive** | The Internet Archive's Copyright Agent, as its [Copyright Policy](https://archive.org/about/terms.php) says (also linked from its [removal page](https://help.archive.org/help/how-do-i-request-to-remove-something-from-archive-org/)). "Report to the Internet Archive", above such an app's Torrents and on the item's page, opens that policy. |
 | **Steam** | [Valve's copyright notice form](https://steamcommunity.com/dmca/create/) |
 | **GOG** | GOG's Infringing Content and Copyright Policy, on [GOG's support site](https://support.gog.com/hc/articles/212632089) |
+| **Epic Games** | [Epic's page for reporting infringement](https://www.epicgames.com/site/infringement) |
 | **Flathub** | Flathub's admins, at admins@flathub.org |
 | **Snap Store** | "Report a Snap Store violation" on the snap's own page at snapcraft.io |
+| **OpenStore** | OpenStore's admins, through the contacts on [open-store.io](https://open-store.io/about) |
 | **F-Droid** | [F-Droid's take-down requests](https://f-droid.org/en/docs/Take-Down_Requests) |
 | **GitHub**, and winget's and Homebrew's lists, which are kept on GitHub | [GitHub's DMCA takedown policy](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy) |
 | **GitLab** | [GitLab's content removal guidelines](https://handbook.gitlab.com/handbook/legal/dmca/) |
@@ -58,4 +60,4 @@ Crumpet Market's code is on GitHub. A notice about the code itself goes through
 ([its form](https://github.com/contact/dmca)).
 
 [Links checked on 2026-12-14; the Internet Archive's on 2026-12-19. GOG's support site turned away the check, so its link
-is as GOG's own terms give it, not opened.]
+is as GOG's own terms give it, not opened. Epic's was found by a web search on 2026-12-24, not opened.]

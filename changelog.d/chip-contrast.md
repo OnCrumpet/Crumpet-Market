@@ -1,1 +1,0 @@
-- The word at the end of a source's label (TV, Desk, Mobile) is easier to read; one that is only workable on a TV has its empty half outlined.

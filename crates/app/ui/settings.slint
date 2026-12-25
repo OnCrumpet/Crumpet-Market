@@ -320,6 +320,30 @@ export component SettingsCards inherits Rectangle {
                     checked: Store.sounds;
                     toggled(on) => { Store.set-sounds(on); }
                 }
+                Text {
+                    text: SettingsWords.music;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Music");
+                    spacing: 8px;
+                    alignment: start;
+                    for word[level] in SettingsWords.music-levels : ChoiceChip {
+                        text: word;
+                        accessible-label: @tr("Music") + ": " + word;
+                        selected: Store.music == level;
+                        clicked => { Store.set-music(level); }
+                    }
+                }
+                if SettingsWords.music-now != "" : Text {
+                    text: SettingsWords.music-now;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
                 ToggleRow {
                     about: @tr("Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses.");
                     label: @tr("Game controller");
@@ -890,6 +914,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
                     PrivacyRow { compact: root.compact; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
                     PrivacyRow { compact: root.compact; name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
+                    PrivacyRow { compact: root.compact; name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
                     PrivacyRow { compact: root.compact; name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
                     PrivacyRow { compact: root.compact; name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
@@ -1066,6 +1091,40 @@ export component SettingsCards inherits Rectangle {
                     about: SettingsWords.gog-playtime;
                     checked: Store.gog-playtime;
                     toggled(on) => { Store.set-gog-playtime(on); }
+                }
+            }
+
+            if Store.settings-section == 4 && (Store.epic-available) : SettingsCard {
+                title: @tr("Epic Games");
+                Text {
+                    text: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 1 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.") : SettingsWords.epic;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    if !Store.epic-signed-in && Store.epic-state == 0 : Button { primary: true; text: @tr("Sign in to Epic"); clicked => { Store.epic-signin(); } }
+                    if Store.epic-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Epic"); clicked => { Store.epic-cancel(); } }
+                    if Store.epic-signed-in && Store.epic-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Epic"); ask-name: @tr("Confirm signing out of Epic"); confirmed => { Store.epic-signout(); } }
+                }
+            }
+
+            if Store.settings-section == 4 && (Store.amazon-available) : SettingsCard {
+                title: @tr("Amazon Games");
+                Text {
+                    text: Store.amazon-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned.", Store.amazon-summary) : Store.amazon-state == 1 ? @tr("Sign in on Amazon's page in the window that opened. Close it to stop.") : SettingsWords.amazon;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    if !Store.amazon-signed-in && Store.amazon-state == 0 : Button { primary: true; text: @tr("Sign in to Amazon"); clicked => { Store.amazon-signin(); } }
+                    if Store.amazon-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Amazon"); clicked => { Store.amazon-cancel(); } }
+                    if Store.amazon-signed-in && Store.amazon-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Amazon"); ask-name: @tr("Confirm signing out of Amazon"); confirmed => { Store.amazon-signout(); } }
                 }
             }
 

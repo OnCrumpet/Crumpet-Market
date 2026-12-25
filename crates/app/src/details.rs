@@ -507,14 +507,15 @@ impl App {
         };
         store.set_details_loading(true);
         let about_id = app_id.clone();
-        // Of a project that releases several programs, the one that is installed.
-        let version = self.state().installed(id).map(|installed| installed.version.clone());
+        // Of a project that publishes several apps, the one that is installed, though the
+        // library may have it by another of the project's ids.
+        let here = self.state().of_project(&app_id);
         // Taken now, so it applies to this opening only and never to a later visit.
         let auto_install = self.install_when_loaded.lock().unwrap().take();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                let details = catalog.details_for(&app_id, version.as_deref()).map_err(|e| e.to_string())?;
+                let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
                 // Also what is for another system, and shown because everything is.
                 let (app_shown, family) = (&details.summary, app.state().settings.family().policy());
                 let kept_out = family.family_mode && (app_shown.adult || app_shown.restricted);
@@ -524,7 +525,7 @@ impl App {
                 // Who publishes it and what its build does, now: kept at an install,
                 // and set against what was kept at the last one.
                 let seen = catalog.seen_now(&details.summary);
-                Ok::<_, String>((details, seen))
+                Ok::<_, String>((details, seen, known))
             },
             move |app, ui, result| {
                 // It was to be updated from the AUR as soon as its page was here.
@@ -540,18 +541,25 @@ impl App {
                     return;
                 }
                 match result {
-                    Ok((details, seen)) => {
+                    Ok((details, seen, known)) => {
                         let id = details.summary.id.to_string();
                         // Opened under a name its project no longer has: what the
                         // library knows of it is known of this page too.
-                        let renamed = app.follow_rename(ui, &about_id, &details.summary.id);
+                        let from = known.as_ref().unwrap_or(&about_id);
+                        let renamed = app.follow_rename(ui, from, &details.summary.id);
+                        let moved = renamed || !details.summary.id.same(&about_id);
                         let before = app.state().installed(&id).and_then(|installed| installed.seen.clone());
                         let changes = before
                             .map(|before| crumpet_fetch::guard::changes(details.summary.id.source, &before, &seen))
                             .unwrap_or_default();
                         *app.guard.lock().unwrap() = Some((id.clone(), seen, changes));
                         app.show_details(ui, details);
-                        if renamed {
+                        if moved {
+                            // (Said for the id that was asked for when the page opened.)
+                            let version = app.state().installed(&id).map(|a| a.version.clone()).unwrap_or_default();
+                            let store = ui.global::<Store>();
+                            store.set_installed_version(version.into());
+                            store.set_played(app.played_text(&id));
                             app.refresh(ui);
                         }
                         // Nothing here for this device, where another source may have it.
@@ -867,7 +875,9 @@ impl App {
         let source_page = crumpet_fetch::model::source_page(&details.summary.id, &distro).or_else(|| {
             // A store whose pages go by a name: the page its own entry gives.
             let page = details.summary.homepage.clone();
-            (details.summary.id.source == SourceKind::Gog && install::store_link_ok(&page)).then_some(page)
+            (matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Epic | SourceKind::XboxCloud)
+                && install::store_link_ok(&page))
+            .then_some(page)
         });
         store.set_source_page(source_page.unwrap_or_default().into());
         store.set_unavailable(l(details.unavailable_reason.clone().unwrap_or_default()));
@@ -886,10 +896,11 @@ impl App {
                 | SourceKind::Zypper
                 | SourceKind::Apk
                 | SourceKind::Web
+                | SourceKind::XboxCloud
                 | SourceKind::Snap
                 | SourceKind::Winget
         ));
-        store.set_is_website(details.summary.id.source == SourceKind::Web);
+        store.set_is_website(matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud));
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
         // By its name too, now that it is known: opened by its id alone (from a link,
         // or a list whose card shows another source of it), the page had no name to
@@ -1209,10 +1220,16 @@ impl App {
         // A file fetched from a website says from which (Discord's, from
         // dl.discordapp.net): what the person is trusting.
         let from_site = matches!(details.summary.id.source, SourceKind::Recipe | SourceKind::Own);
+        let part_of_system = self.is_part_of_system(&details.summary.id.to_string());
         let rows: Vec<crate::OptionRow> = options
             .iter()
             .map(|option| {
                 let mut row = option_row(option);
+                // Pressing it says why (see `updated_elsewhere`): not "Reinstall", which
+                // would put a second copy beside the system's.
+                if part_of_system {
+                    row.verb = l("Part of this system");
+                }
                 if from_site {
                     let host = crumpet_fetch::recipe::host_of(&option.asset.url).unwrap_or_default();
                     row.host = host.trim_start_matches("www.").into();
@@ -1245,7 +1262,9 @@ impl App {
         store.set_options(ModelRc::new(VecModel::from(rows)));
         // Every choice hands over to another store (a Steam game: "Install with Steam",
         // its page there): none of them is a file or a version to choose between.
-        let handoffs = |o: &crumpet_fetch::model::InstallOption| o.plan.action == install::Action::OpenStore;
+        let handoffs = |o: &crumpet_fetch::model::InstallOption| {
+            matches!(o.plan.action, install::Action::OpenStore | install::Action::OpenLauncher)
+        };
         store.set_handoff_only(!options.is_empty() && options.iter().all(handoffs));
         // A torrent is never "Free", a maker's own included: its button says its size.
         if options.first().is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent) {
@@ -1301,7 +1320,7 @@ impl App {
         store.set_runs_brief(l(brief));
         let said = runs.map(|(_, _, rest)| rest).unwrap_or(said);
         let mut warnings: Vec<String> = Some(said).filter(|said| !said.is_empty()).into_iter().collect();
-        if details.summary.id.source == SourceKind::Web
+        if matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud)
             && self.opens_sites_in_browser()
             && install::find_tv_browser(&self.dirs).is_none()
         {
@@ -1352,7 +1371,15 @@ impl App {
         store.set_warning(warnings.join("\n").into());
         // A shop says when a game came out, which is not when it last changed:
         // the day is shown, and nothing is said of how long ago it was "updated".
-        let a_shop = matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Steam);
+        let a_shop = matches!(
+            details.summary.id.source,
+            SourceKind::Gog
+                | SourceKind::Steam
+                | SourceKind::Epic
+                | SourceKind::Amazon
+                | SourceKind::Launchers
+                | SourceKind::XboxCloud
+        );
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
         // Elsewhere the date is the newest version's, not when the app came out: said
         // so. A torrent's own date is in its row in the list, not the app's.
@@ -1994,7 +2021,10 @@ fn technical(
             row("File", option.asset.name.clone(), false);
         }
         let digest = option.asset.digest.clone().unwrap_or_default();
-        row("Checksum (SHA-256)", digest.strip_prefix("sha256:").unwrap_or(&digest).to_string(), true);
+        match digest.strip_prefix("sha512:") {
+            Some(sum) => row("Checksum (SHA-512)", sum.to_string(), true),
+            None => row("Checksum (SHA-256)", digest.strip_prefix("sha256:").unwrap_or(&digest).to_string(), true),
+        }
     }
     // (A website's, or an app's from its makers' site, is the address it comes from.)
     let origin = match summary.id.source {

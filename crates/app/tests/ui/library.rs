@@ -1173,6 +1173,7 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
       {"id":"recipe:larkspur","name":"Larkspur","version":"1","package":"apt:larkspur"},
       {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
       {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
+      {"id":"openstore:weather.example","name":"Weather","version":"1"},
       {"id":"github:a/known","name":"Known","version":"1","file":"a.tar.gz"}]}"#;
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
     let rows = s.store().get_everything();
@@ -1182,7 +1183,7 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
         said("recipe:larkspur"),
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
     );
-    for id in ["github:a/bundle", "flathub:org.example.Paint"] {
+    for id in ["github:a/bundle", "flathub:org.example.Paint", "openstore:weather.example"] {
         assert_eq!(said(id), "This uninstalls it from this device.", "{id}");
     }
     assert!(said("github:a/known").starts_with("This only forgets the app here."));

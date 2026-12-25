@@ -1216,3 +1216,124 @@ fn repair_works_where_only_the_update_could_see_that_the_kernel_is_not_whole() {
         assert_eq!(after.len(), ran + 1, "{shell:?}: {after:?}");
     }
 }
+
+/// Crumpet Browser comes with Crumpet OS, where no package manager knows of it: it was
+/// offered for installing, and "Nobody has vetted it" stood first on its page.
+#[test]
+fn crumpet_browser_is_part_of_crumpet_os_and_said_to_be_crumpets_own() {
+    const BROWSER: &str = "github:OnCrumpet/Crumpet-Browser";
+    let known = |s: &Session| -> Vec<(i32, String, String)> {
+        let row = |c: crumpet_market::Check| (c.mark, c.title.to_string(), c.note.to_string());
+        s.store().get_glance_all().iter().map(row).collect()
+    };
+    let has = |known: &[(i32, String, String)], title: &str| known.iter().any(|(_, t, _)| t == title);
+    for (preset, shell) in
+        [("crumpet-os-desk", Shell::Desktop), ("crumpet-os-phone", Shell::Mobile), ("crumpet-os-tv", Shell::Tv)]
+    {
+        let s = start_with(preset, shell, None);
+        s.app.open(&s.ui, BROWSER);
+        let store = s.store();
+        assert!(store.get_can_open() && !store.get_can_uninstall(), "{shell:?}");
+        assert!(s.has("Open Crumpet Browser") || s.has("Open"), "{shell:?}");
+        let said = known(&s);
+        assert!(said.iter().any(|(_, t, n)| t == "Installed" && n == "Part of this system"), "{shell:?}: {said:?}");
+        // Said for what it is: no warning, and no review either.
+        let own = said.iter().find(|(_, title, _)| title == "Made by Crumpet").expect("who made it");
+        assert_eq!((own.0, own.2.as_str()), (1, "Nobody else has reviewed it"), "{shell:?}");
+        assert!(!has(&said, "Not reviewed"));
+        // It is among what is on the device, and starts as its menu entry says.
+        assert!(store.get_also_installed().iter().any(|card| card.id == BROWSER), "{shell:?}");
+        // The system brings its updates, and no second copy is put beside it: not by a
+        // file's own button, and not with the rest of the favourites.
+        let facts: Vec<String> = store.get_safety().iter().map(|fact| fact.text.to_string()).collect();
+        assert!(
+            facts.iter().any(|text| text == "Updated together with the rest of your system."),
+            "{shell:?}: {facts:?}"
+        );
+        assert!(!facts.iter().any(|text| text.starts_with("Crumpet Market updates it")), "{shell:?}: {facts:?}");
+        assert_eq!(store.get_options().row_data(0).expect("a file").verb, "Part of this system", "{shell:?}");
+        s.app.install(&s.ui, 0);
+        assert_eq!(store.get_toast(), "Crumpet Browser is part of this system and is updated with it.", "{shell:?}");
+        store.invoke_toggle_favourite();
+        assert!(store.get_is_favourite() && store.get_favourites_to_install() == 0, "{shell:?}");
+        assert!(store.get_favourites().iter().all(|card| card.installed), "{shell:?}");
+        s.app.install_favourites(&s.ui);
+        assert_eq!(store.get_toast(), "Every one of your favourites is already here.", "{shell:?}");
+        assert!(s.app.state().installed(BROWSER).is_none(), "{shell:?}");
+        s.app.launch(&s.ui);
+        assert_eq!(s.web_opened.lock().unwrap().last().unwrap().0, PathBuf::from("crumpet-browser"), "{shell:?}");
+    }
+    // Anywhere else it is an app to install, and still nobody else's to vouch for.
+    let s = start_with("linux-tv", Shell::Tv, None);
+    s.app.open(&s.ui, BROWSER);
+    let said = known(&s);
+    assert!(has(&said, "Made by Crumpet") && !has(&said, "Installed"), "{said:?}");
+}
+
+/// A copy the person put beside the system's own is theirs: Crumpet Market updates it and
+/// can remove it, and then the page is about the system's copy again.
+#[test]
+fn a_second_copy_of_the_systems_own_browser_is_the_persons_until_it_is_removed() {
+    const BROWSER: &str = "github:OnCrumpet/Crumpet-Browser";
+    const SECOND: &str = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:OnCrumpet/Crumpet-Browser","name":"Crumpet Browser","version":"0.0.1"}]}"#;
+    let s = start_with("crumpet-os-tv", Shell::Tv, Some(SECOND));
+    s.app.open(&s.ui, BROWSER);
+    let line = || {
+        let all = s.store().get_glance_all();
+        let found = all.iter().find(|check| check.title == "Installed").expect("it is installed");
+        found.note.to_string()
+    };
+    let system_updates = || s.store().get_safety().iter().any(|fact| fact.text.starts_with("Updated together with"));
+    let verb = || s.store().get_options().row_data(0).expect("a file").verb.to_string();
+    assert_eq!((line().as_str(), system_updates()), ("0.0.1", false));
+    assert_ne!(verb(), "Part of this system");
+
+    s.app.remove_from_library(&s.ui, BROWSER);
+    assert!(s.app.state().installed(BROWSER).is_none());
+    assert_eq!((line().as_str(), system_updates()), ("Part of this system", true));
+    assert_eq!(verb(), "Part of this system");
+}
+
+/// An update of that second copy that was paused, waiting or being looked up when the
+/// copy was removed is let go of: it does not put the copy back, and neither its page nor
+/// the updates after it are left waiting for it.
+#[test]
+fn an_update_of_a_removed_second_copy_is_let_go_of() {
+    const BROWSER: &str = "github:OnCrumpet/Crumpet-Browser";
+    const SECOND: &str = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:OnCrumpet/Crumpet-Browser","name":"Crumpet Browser","version":"0.0.1"}]}"#;
+    let other = || Some(("github:kestrel-sh/kestrel".to_string(), "Kestrel".to_string()));
+    let gone = |s: &Session, how: &str| {
+        let store = s.store();
+        assert_eq!((store.get_install_state(), store.get_queued()), (0, false), "{how}");
+        assert_eq!(store.get_updating_id(), "", "{how}");
+        assert!(s.app.state().installed(BROWSER).is_none(), "{how}");
+    };
+
+    let s = start_with("crumpet-os-tv", Shell::Tv, Some(SECOND));
+    s.app.open(&s.ui, BROWSER);
+    s.app.pause_the_next_download();
+    s.app.install(&s.ui, 0);
+    assert_eq!(s.store().get_install_state(), 4, "paused");
+    s.app.remove_from_library(&s.ui, BROWSER);
+    // (Under test a look-up is over at once: as it was while it went on.)
+    s.store().set_updating_id(BROWSER.into());
+    s.store().invoke_resume_install(BROWSER.into());
+    gone(&s, "resumed");
+
+    for by_hand in [true, false] {
+        let s = start_with("crumpet-os-tv", Shell::Tv, Some(SECOND));
+        s.app.open(&s.ui, BROWSER);
+        s.app.hold_download(&s.ui, other());
+        s.app.install(&s.ui, 0);
+        assert!(s.store().get_queued());
+        s.app.remove_from_library(&s.ui, BROWSER);
+        if by_hand {
+            s.app.install(&s.ui, 0);
+            assert_eq!(s.store().get_toast(), "Crumpet Browser is no longer queued");
+        }
+        s.app.hold_download(&s.ui, None);
+        gone(&s, if by_hand { "taken out" } else { "its turn came" });
+    }
+}

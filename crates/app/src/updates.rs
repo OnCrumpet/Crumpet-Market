@@ -286,6 +286,11 @@ impl App {
     /// The window has been opened again from the system tray (or the store started a
     /// second time): what is waiting for the person is offered afresh.
     pub fn window_opened(self: &Arc<Self>, ui: &AppWindow) {
+        // (Only where it had gone: one that was open may still be behind another.)
+        #[cfg(not(target_os = "android"))]
+        if self.in_tray.load(Ordering::SeqCst) {
+            self.music_away(false);
+        }
         self.in_tray.store(false, Ordering::SeqCst);
         self.offered.store(false, Ordering::SeqCst);
         self.offer_to_finish(ui);
@@ -295,6 +300,9 @@ impl App {
     /// The window has been closed and the store stays in the system tray.
     pub fn window_closed_to_tray(&self) {
         self.in_tray.store(true, Ordering::SeqCst);
+        // (Not every system says that a window which is gone is no longer in front.)
+        #[cfg(not(target_os = "android"))]
+        self.music_away(true);
         // The PIN opened adult content for this sitting, and the sitting ends with
         // the window: whoever opens it next is asked again.
         self.adult_unlocked.store(false, Ordering::SeqCst);
@@ -476,7 +484,12 @@ impl App {
                 }
                 // Handed straight to the install: the page that is open, whichever
                 // app's it is, is left as it is.
-                let name = app.library_card(&entry).name.to_string();
+                // (Of a project that publishes several apps, by its own name, where it was
+                // kept under the project's until its page was its own.)
+                let name = match details.summary.id.program() {
+                    Some(_) => details.summary.name.clone(),
+                    None => app.library_card(&entry).name.to_string(),
+                };
                 let waiting = Waiting {
                     option: release.options[option].clone(),
                     version: release.version.clone(),
@@ -560,9 +573,21 @@ impl App {
         );
     }
 
-    /// Whether `id` is Crumpet Market itself and something else keeps this copy up to
-    /// date: then that is said, and nothing is fetched to stand beside it.
+    /// Is the copy of `id` that is here the one in the system's own image (Crumpet Browser
+    /// on Crumpet OS), and not one the person put beside it before?
+    pub(crate) fn is_part_of_system(&self, id: &str) -> bool {
+        AppId::parse(id).is_some_and(|app| self.catalog().is_built_in(&app)) && self.state().installed(id).is_none()
+    }
+
+    /// Whether something else keeps the copy of `id` that is here up to date: Crumpet
+    /// Market itself where a package brought it, or an app that is part of the system.
+    /// Then that is said, and nothing is fetched to stand beside it.
     pub(crate) fn updated_elsewhere(&self, ui: &AppWindow, id: &str) -> bool {
+        if self.is_part_of_system(id) {
+            let name = AppId::parse(id).and_then(|app| self.catalog().built_in_name(&app)).unwrap_or_default();
+            self.toast(ui, &format!("{name} is part of this system and is updated with it."), false);
+            return true;
+        }
         if self.kept_by.is_none() || !is_own(self.store_app.as_ref(), id) {
             return false;
         }
@@ -605,9 +630,20 @@ impl App {
             // What was found for it under the old name is still so.
             let mut updates = self.updates.lock().unwrap();
             if let (Some(found), None) = (updates.get(&old).cloned(), updates.get(&new)) {
-                updates.insert(new, found);
+                updates.insert(new.clone(), found);
             }
             updates.remove(&old);
+        }
+        // What waits for its turn, and what waits for a yes, waits by the new name.
+        for waiting in self.update_queue.lock().unwrap().iter_mut().filter(|id| id.eq_ignore_ascii_case(&old)) {
+            *waiting = new.clone();
+        }
+        if self.left_for_a_yes.lock().unwrap().remove(&old) {
+            self.left_for_a_yes.lock().unwrap().insert(new.clone());
+        }
+        let failed = self.failed_away.lock().unwrap().remove(&old.to_lowercase());
+        if let Some(told) = failed {
+            self.failed_away.lock().unwrap().insert(new.to_lowercase(), told);
         }
         self.clear_left_behind(ui);
         true

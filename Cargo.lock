@@ -1561,8 +1561,8 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "crumpet-fetch"
-version = "0.10.8"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1ade09f74eafa17cab8bf1af3b0f7615c5788ea1#1ade09f74eafa17cab8bf1af3b0f7615c5788ea1"
+version = "0.11.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3d5a3f02ed013571985e6fd67937380a0dd254d#f3d5a3f02ed013571985e6fd67937380a0dd254d"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1581,8 +1581,8 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-accounts"
-version = "0.10.8"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1ade09f74eafa17cab8bf1af3b0f7615c5788ea1#1ade09f74eafa17cab8bf1af3b0f7615c5788ea1"
+version = "0.11.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3d5a3f02ed013571985e6fd67937380a0dd254d#f3d5a3f02ed013571985e6fd67937380a0dd254d"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1592,12 +1592,13 @@ dependencies = [
  "qrcode",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
 ]
 
 [[package]]
 name = "crumpet-fetch-install"
-version = "0.10.8"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1ade09f74eafa17cab8bf1af3b0f7615c5788ea1#1ade09f74eafa17cab8bf1af3b0f7615c5788ea1"
+version = "0.11.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3d5a3f02ed013571985e6fd67937380a0dd254d#f3d5a3f02ed013571985e6fd67937380a0dd254d"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1606,6 +1607,7 @@ dependencies = [
  "getrandom 0.3.4",
  "libc",
  "librqbit",
+ "lzma-rust2",
  "md-5",
  "serde",
  "serde_json",
@@ -1618,18 +1620,20 @@ dependencies = [
 
 [[package]]
 name = "crumpet-fetch-signin"
-version = "0.10.8"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1ade09f74eafa17cab8bf1af3b0f7615c5788ea1#1ade09f74eafa17cab8bf1af3b0f7615c5788ea1"
+version = "0.11.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3d5a3f02ed013571985e6fd67937380a0dd254d#f3d5a3f02ed013571985e6fd67937380a0dd254d"
 dependencies = [
+ "getrandom 0.3.4",
  "serde_json",
+ "sha2 0.11.3",
  "tao",
  "wry",
 ]
 
 [[package]]
 name = "crumpet-kit"
-version = "0.3.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=4f25d42dc8575a6e25265e294424472b6bfaefb2#4f25d42dc8575a6e25265e294424472b6bfaefb2"
+version = "0.4.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=d9c20f962b03012d714020579499784c76a95a6c#d9c20f962b03012d714020579499784c76a95a6c"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -1641,7 +1645,7 @@ dependencies = [
 
 [[package]]
 name = "crumpet-market"
-version = "0.10.4"
+version = "0.11.0"
 dependencies = [
  "crumpet-fetch",
  "crumpet-fetch-accounts",
@@ -1656,6 +1660,7 @@ dependencies = [
  "libc",
  "openh264",
  "png",
+ "resvg",
  "rodio",
  "ruzstd",
  "serde",
@@ -1666,16 +1671,20 @@ dependencies = [
  "slint",
  "slint-build",
  "symphonia-codec-aac",
+ "symphonia-codec-vorbis",
  "symphonia-core",
+ "symphonia-format-ogg",
  "sys-locale",
+ "tar",
  "wayland-backend",
  "wayland-client",
  "wayland-protocols",
+ "zbus",
 ]
 
 [[package]]
 name = "crumpet-market-signin"
-version = "0.10.4"
+version = "0.11.0"
 dependencies = [
  "crumpet-fetch-signin",
 ]
@@ -4608,7 +4617,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=1ade09f74eafa17cab8bf1af3b0f7615c5788ea1#1ade09f74eafa17cab8bf1af3b0f7615c5788ea1"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=f3d5a3f02ed013571985e6fd67937380a0dd254d#f3d5a3f02ed013571985e6fd67937380a0dd254d"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -4822,6 +4831,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f56455fff36934a9500d69062aec1c77037179b6f0669e4d5d6b72b84722d6a3"
 dependencies = [
  "twox-hash",
+]
+
+[[package]]
+name = "lzma-rust2"
+version = "0.27.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20067898f0c218545f6e00c366a15d9e266ef4214de13dd68923f4d57a62ce9f"
+dependencies = [
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -7898,6 +7916,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symphonia-codec-vorbis"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "73d90b4fcf796137cc683c538282804ff9629f8ad9dbfd881fcbba331ac4e986"
+dependencies = [
+ "log",
+ "symphonia-common",
+ "symphonia-core",
+]
+
+[[package]]
 name = "symphonia-common"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7920,6 +7949,18 @@ dependencies = [
  "log",
  "num-complex 0.4.6",
  "smallvec",
+]
+
+[[package]]
+name = "symphonia-format-ogg"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0b5495e7f7e3c7035328d82b6d6e377eef289bb0c4105bdeb557fc93a833f994"
+dependencies = [
+ "log",
+ "symphonia-common",
+ "symphonia-core",
+ "symphonia-metadata",
 ]
 
 [[package]]
@@ -9377,7 +9418,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.48.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

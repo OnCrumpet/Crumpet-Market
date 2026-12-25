@@ -41,6 +41,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Web => 9,
         SourceKind::GitLab => 10,
         SourceKind::Homebrew => 11,
+        // (No device has both: this is Ubuntu Touch's store, and Homebrew is for Macs.)
+        SourceKind::OpenStore => 11,
         SourceKind::Winget => 12,
         SourceKind::Snap => 13,
         SourceKind::FDroid => 14,
@@ -55,6 +57,14 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         // Repositories in F-Droid's format (IzzyOnDroid, makers' own): each is a source
         // of its own, so not in F-Droid's colour.
         SourceKind::Repo => 23,
+        // (No device has both: those are Android's, and Epic's games are a computer's.)
+        SourceKind::Epic => 23,
+        // (Nor F-Droid and Amazon's games, in the same way.)
+        SourceKind::Amazon => 14,
+        // (Nor Google Play and a computer's launchers.)
+        SourceKind::Launchers => 19,
+        // (The Microsoft Store's: it is the same shop's.)
+        SourceKind::XboxCloud => 17,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
     }
@@ -142,8 +152,13 @@ pub(crate) fn spread_shares(rating: crumpet_fetch::model::Rating) -> ModelRc<f32
 pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
     // Something another store installs is not a file: it goes by what pressing it
     // does ("Install with Steam"), with a line on what that means.
-    let handover = o.info.format == crumpet_fetch::asset::Format::StoreApp;
+    use crumpet_fetch::asset::Format;
+    let handover = o.info.format == Format::StoreApp;
     let (label, file) = match (handover, o.plan.verb.starts_with("Install")) {
+        // A game its maker's launcher installs and starts: what pressing it does.
+        (false, _) if o.info.format == Format::LauncherGame => {
+            (l(&o.plan.verb), l("It installs the game there, keeps it up to date and starts it."))
+        }
         // (not shown)
         // "Portable archive · x86_64": each part by itself, the kind of file in words
         // and the processor as it is named.
@@ -155,7 +170,7 @@ pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
         (true, false) => (l(&o.asset.name), l("Opens its page there, where it can be bought or looked at.")),
     };
     OptionRow {
-        handover,
+        handover: handover || o.info.format == Format::LauncherGame,
         file,
         label,
         size: human_size(o.asset.size).into(),
@@ -218,6 +233,10 @@ pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary)
         Matched::Tag(kind) => (l("Tag"), l(*kind)),
         Matched::Description(word) => (l("Description"), word.clone().into()),
         Matched::Family(service) => (l("App family"), service.clone().into()),
+        // (Found by the launcher's name: "battle.net".)
+        Matched::Source if app.id.source == SourceKind::Launchers => {
+            (l("Source"), app.origin.clone().unwrap_or_default().into())
+        }
         Matched::Source => (l("Source"), l(format!("{}’s own search", app.id.source.label()))),
     }
 }
@@ -462,10 +481,12 @@ impl App {
             self.priced.lock().unwrap().insert(id.to_lowercase());
         }
         // In the store's library, or already installed by the system's package manager.
-        let installed = self.state.lock().unwrap().installed(&id).is_some()
-            || app.installed_version.is_some()
-            || self.installed_elsewhere(&app.id, &app.name);
-        let has_update = matches!(self.updates.lock().unwrap().get(&id), Some(UpdateStatus::Available { .. }));
+        // (There by its project's id, it may be, from before each app had its own.)
+        let entry = self.state.lock().unwrap().installed_as(&app.id).map(|entry| entry.id.clone());
+        let installed =
+            entry.is_some() || app.installed_version.is_some() || self.installed_elsewhere(&app.id, &app.name);
+        let listed = entry.as_ref().unwrap_or(&id);
+        let has_update = matches!(self.updates.lock().unwrap().get(listed), Some(UpdateStatus::Available { .. }));
         let rating_stars: SharedString = rating.map(crumpet_fetch::ratings::stars_text).unwrap_or_default().into();
         // A game whose anti-cheat keeps it from being played here says so first. On a
         // TV, what was made for a computer or a phone says so: it may want a mouse and
@@ -581,7 +602,7 @@ impl App {
             // What the figure counts: every install there has been, or the files of
             // the last few releases.
             downloads_note: l(match app.id.source {
-                SourceKind::Flathub | SourceKind::GooglePlay => "in total",
+                SourceKind::Flathub | SourceKind::GooglePlay | SourceKind::OpenStore => "in total",
                 _ => "of recent versions",
             }),
             downloads: downloads.into(),
@@ -691,6 +712,7 @@ impl App {
         let stat = if discount.is_empty() { price.clone() } else { format!("{discount}  {price}") };
         let state = self.state.lock().unwrap();
         let installed = state.installed(&favourite.id);
+        let missing = self.is_missing(&state, &favourite.id);
         AppCard {
             proton: SharedString::new(),
             fit: AppId::parse(&favourite.id)
@@ -714,7 +736,7 @@ impl App {
             tint: tint_for(&favourite.id),
             tinted: false,
             icon: picture_for(&favourite.id),
-            installed: installed.is_some(),
+            installed: !missing,
             rating: SharedString::new(),
             rating_count: SharedString::new(),
             rating_mark: SharedString::new(),

@@ -48,6 +48,12 @@ fxtranslate = { version = "=0.5.1", default-features = false, features = ["porta
 sha2 = "0.11"
 ruzstd = "0.9.1"
 sys-locale = "0.3"
+# The music (src/music.rs): its layers are Ogg Vorbis files, in one tar. The same makers as
+# the decoder of a trailer's sound, below.
+symphonia-core = "0.6"
+symphonia-format-ogg = "0.6"
+symphonia-codec-vorbis = "0.6"
+tar = { version = "0.4", default-features = false }
 # App pictures are PNGs or JPEGs. Slint's own "image-default-formats" would pull in every
 # format the image crate knows (AVIF, EXR, WebP, ...); two decoders are enough.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
@@ -68,7 +74,6 @@ rodio = { version = "0.23", default-features = false, features = ["playback"] }
 # Loads Cisco's own build, fetched at run time (see crumpet_fetch::openh264): one
 # compiled in from source would not be covered by Cisco's H.264 licence.
 openh264 = { version = "0.9", default-features = false, features = ["libloading"] }
-symphonia-core = "0.6"
 symphonia-codec-aac = "0.6"
 
 # Asking a Wayland window system for leave to bring another program's window to the
@@ -76,6 +81,11 @@ symphonia-codec-aac = "0.6"
 # same libraries, at the same versions, that the windowing code underneath already uses.
 [target.'cfg(target_os = "linux")'.dependencies]
 wayland-client = "0.31"
+# Ubuntu Touch's on-screen keyboard (src/maliit.rs). The interface brings it already, for
+# screen readers.
+zbus = { version = "5", default-features = false, features = ["async-io", "blocking-api", "p2p"] }
+# Drawing OpenStore's icons, most of which are SVGs. The interface brings it already.
+resvg = { version = "0.49", default-features = false }
 wayland-backend = { version = "0.3", features = ["client_system"] }
 wayland-protocols = { version = "0.32", features = ["client", "staging"] }
 # Checking that an update of Crumpet Market itself was built by its own release workflow

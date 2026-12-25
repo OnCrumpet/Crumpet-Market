@@ -142,7 +142,10 @@ pub(crate) fn make_catalog(
     dirs: &Dirs,
 ) -> Arc<Catalog> {
     let mut catalog = if demo {
-        Catalog::demo(platform.clone())
+        let mut catalog = Catalog::demo(platform.clone());
+        // What a made-up Crumpet OS has in its image is in the menu of the demo's own folders.
+        catalog.look_for_built_in(&dirs.menu);
+        catalog
     } else {
         // A token typed into Settings wins over the environment.
         let token =
@@ -230,6 +233,9 @@ impl App {
         store.set_keys_trouble(self.keeper.in_trouble());
         store.set_keyring_apps(self.keys_in_file && !self.keyrings_to_offer().is_empty());
         store.set_sounds(settings.sounds_on(ui.get_effective()));
+        if let Some(app) = self.me.get().and_then(|app| app.upgrade()) {
+            app.tune_music(ui);
+        }
         store.set_language_packs(self.language_packs_line().into());
         store.set_gamepad(!settings.ignore_gamepad);
         store.set_wishlists(!settings.leave_wishlists);
@@ -361,6 +367,22 @@ impl App {
         let os = self.platform.read().unwrap().os;
         store.set_steam_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         let gog = self.gog.read().unwrap().clone();
+        let epic = self.epic.read().unwrap().clone();
+        let amazon = self.amazon.read().unwrap().clone();
+        // Where its games run, which is not on every computer that Legendary is made for.
+        let runs = self.platform.read().unwrap().arch == crumpet_fetch::platform::Arch::X86_64 || os != Os::Linux;
+        store.set_epic_available(
+            crumpet_fetch_install::legendary::release().is_some() && store.get_steam_available() && runs,
+        );
+        store.set_epic_signed_in(epic.is_some());
+        store.set_epic_summary(
+            epic.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
+        );
+        store.set_amazon_available(crumpet_fetch_install::nile::release().is_some() && store.get_steam_available());
+        store.set_amazon_signed_in(amazon.is_some());
+        store.set_amazon_summary(
+            amazon.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
+        );
         store.set_gog_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         store.set_gog_signed_in(gog.is_some());
         store
@@ -503,6 +525,8 @@ impl App {
         // `load_later_collections`): the new one may be asked again.
         self.later_paging.lock().unwrap().values_mut().for_each(|at| at.asked_again());
         self.share_gog_library();
+        self.share_epic_library();
+        self.share_amazon_library();
     }
 
     /// Use the desktop or the TV layout, now and from the next start on. `mode` is 0 to
@@ -1162,6 +1186,11 @@ impl App {
 
     /// Make one of the quiet sounds of moving about, unless they are switched off.
     pub fn play(&self, sound: sound::Sound) {
+        self.music_touched();
+        // Nothing of the store's own is heard over a video.
+        if self.ui.upgrade().is_some_and(|ui| ui.global::<Store>().get_video_open()) {
+            return;
+        }
         if !self.state.lock().unwrap().settings.sounds_on(self.shell_now()) {
             return;
         }
@@ -1170,6 +1199,10 @@ impl App {
             return;
         }
         if !self.silent {
+            #[cfg(not(target_os = "android"))]
+            if self.music_press(sound) {
+                return;
+            }
             #[cfg(not(target_os = "android"))]
             self.player.get_or_init(sound::Player::start).play(sound);
             #[cfg(target_os = "android")]

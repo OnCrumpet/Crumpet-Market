@@ -1426,6 +1426,40 @@ fn a_page_opens_on_the_copy_that_is_installed_whoever_installed_it() {
     }
 }
 
+/// A game played through its maker's own launcher (see `crumpet_fetch::launchers`): its
+/// button opens the launcher on it, or leads to the launcher's page where it is not here.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
+    use std::os::unix::fs::PermissionsExt;
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-debian+windows", shell);
+        let id = "launcher:battle-net/copper-tides";
+        s.app.search(&s.ui, "launcher");
+        let card = s.store().get_results().iter().find(|card| card.id == id).expect("found by its launcher's name");
+        assert_eq!((card.matched.as_str(), card.matched_what.as_str()), ("Source", "Marlin Launcher"), "{shell:?}");
+        s.app.open(&s.ui, id);
+        assert_eq!(s.store().get_app().name, "Copper Tides");
+        assert!(s.store().get_handoff_only(), "{shell:?}: nothing to choose between");
+        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Open in Marlin Launcher");
+        s.app.install(&s.ui, 0);
+        let problem = s.store().get_install_problem();
+        assert_eq!(problem.summary, "Install Marlin Launcher first.", "{shell:?}: {}", s.store().get_toast());
+        assert!(!problem.action_label.is_empty(), "{shell:?}: no way to its page");
+
+        // Set up through Proton: it is started, and the game is not taken for installed.
+        let own = s.dirs.applications.join("Windows").join("somewhere-setup");
+        let here = own.join("prefix/drive_c/Program Files (x86)/Battle.net");
+        std::fs::create_dir_all(&here).unwrap();
+        std::fs::write(here.join("Battle.net.exe"), "MZ").unwrap();
+        std::fs::write(own.join("run"), "#!/bin/sh\nexit 0\n").unwrap();
+        std::fs::set_permissions(own.join("run"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        s.app.install(&s.ui, 0);
+        assert_eq!(s.store().get_install_problem().summary, "", "{shell:?}");
+        assert!(s.saved().shared.installed(id).is_none(), "{shell:?}: the launcher's to install");
+    }
+}
+
 /// After "Download anyway" the Library's Stop and Cancel are about the next install
 /// again, not about the file that has come.
 #[test]

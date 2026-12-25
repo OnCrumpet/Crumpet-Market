@@ -158,6 +158,10 @@ impl App {
                     id.source,
                     SourceKind::Steam
                         | SourceKind::Gog
+                        | SourceKind::Epic
+                        | SourceKind::Amazon
+                        | SourceKind::Launchers
+                        | SourceKind::XboxCloud
                         | SourceKind::MicrosoftStore
                         | SourceKind::MacAppStore
                         | SourceKind::GooglePlay

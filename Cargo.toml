@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/app", "crates/signin"]
 
 [workspace.package]
-version = "0.10.4"
+version = "0.11.0"
 edition = "2021"
 # The oldest Rust that builds it: what Slint, the interface toolkit, asks for.
 rust-version = "1.95"
@@ -23,22 +23,22 @@ publish = false
 #     crumpet-fetch-install = { path = "../Crumpet-Fetch/crates/install" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "f3d5a3f02ed013571985e6fd67937380a0dd254d" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "f3d5a3f02ed013571985e6fd67937380a0dd254d" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "f3d5a3f02ed013571985e6fd67937380a0dd254d" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "f3d5a3f02ed013571985e6fd67937380a0dd254d" }
 # What Crumpet Market and Crumpet Games have in common, from its own repository at a tag
 # (or a commit, as above), and worked on beside this one in the same way:
 #
 #     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
 #     crumpet-kit = { path = "../Crumpet-Kit" }
-crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "4f25d42dc8575a6e25265e294424472b6bfaefb2" }
+crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "d9c20f962b03012d714020579499784c76a95a6c" }
 
 # The torrent client's part that asks trackers by UDP does not start where the system has
 # no IPv6. Fetch has a copy that does, which only the program that is built can choose: at
 # the same commit or tag as the lines above.
 [patch.crates-io]
-librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "1ade09f74eafa17cab8bf1af3b0f7615c5788ea1" }
+librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "f3d5a3f02ed013571985e6fd67937380a0dd254d" }
 
 # The same few extra checks for every crate. `cargo clippy -- -D warnings` in CI makes
 # them errors.
@@ -62,6 +62,10 @@ opt-level = 3
 [profile.dev.package.symphonia-core]
 opt-level = 3
 [profile.dev.package.symphonia-codec-aac]
+opt-level = 3
+[profile.dev.package.symphonia-codec-vorbis]
+opt-level = 3
+[profile.dev.package.symphonia-format-ogg]
 opt-level = 3
 # So does the engine that translates reviews: unoptimised it is some hundred times
 # slower, and a sentence takes longer than anyone waits.
