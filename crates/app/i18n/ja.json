@@ -1035,7 +1035,7 @@
  "Game streaming client for Android phones, tablets and TVs.": "Android スマートフォン、タブレット、テレビ用のゲームストリーミングクライアント。",
  "Game streaming client for Sunshine and GameStream hosts.": "Sunshine と GameStream ホスト用のゲームストリーミングクライアント。",
  "Games": "ゲーム",
- "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown.": "年上の子ども向けに区分されたゲームやアプリも、あなたの国の区分（PEGI、ESRB、USK）またはアプリ自身の区分に従って除外します。区分のないアプリも多く、それらは表示されます。",
+ "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered.": "年上の子ども向けに区分されたゲームやアプリも、あなたの国の区分（PEGI、ESRB、USK）またはアプリ自身の区分に従って除外します。区分のないアプリも多く、それらは表示されます。ただし、誰でも公開できる GitHub、GitLab、Codeberg からは、人が選んだものだけを表示します。",
  "Games from Valve's store, played through Steam": "Valve のストアのゲーム。Steam で遊びます",
  "Games made and played by millions of people.": "何百万もの人が作って遊ぶゲーム。",
  "Games played in the browser, with an Xbox Game Pass membership": "Xbox Game Pass のメンバーシップがあれば、ブラウザーで遊べるゲーム",

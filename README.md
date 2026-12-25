@@ -182,7 +182,9 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   that. Those who want no cover at all can switch it off.
 - **Family mode** removes adult content altogether, and gambling and piracy sites
   with it: not listed, not covered, not openable. It can be set for an age (up to 7,
-  12 or 16), which also leaves out what is rated for older children. A four-digit **PIN** can guard that, the other family settings, adult
+  12 or 16), which also leaves out what is
+  rated for older children, and from GitHub, GitLab and Codeberg, where nothing is rated,
+  all but what people picked. A four-digit **PIN** can guard that, the other family settings, adult
   content, and, if you want, installing or removing anything.
 
 **Install it**
