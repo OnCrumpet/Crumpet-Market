@@ -834,7 +834,11 @@ fn postmarketos_updates_through_apk_and_an_unknown_linux_points_to_its_own_updat
         assert_eq!(s.store().get_system_headline(), "1 update available", "{shell:?}");
         s.app.update_system(&s.ui);
         let ran = host.streamed.lock().unwrap().clone();
-        assert!(ran.iter().any(|line| line.ends_with("apk update && exec apk upgrade --no-interactive")), "{ran:?}");
+        assert!(
+            ran.iter()
+                .any(|line| line.contains("apk update && ") && line.ends_with("exec apk upgrade --no-interactive")),
+            "{ran:?}"
+        );
 
         let s = start_on("linux-x64-alpine", shell, seed, Some(Arc::new(machine(false))));
         s.app.check_system(&s.ui, false);
@@ -1185,5 +1189,30 @@ fn changing_the_system_asks_for_the_pin_where_installing_does() {
         s.store().invoke_gate_answer(true);
         assert_eq!(host.streamed.lock().unwrap().len(), times + 1);
         s.store().invoke_gate_answer(false);
+    }
+}
+
+/// An update that ends with a kernel's files missing, where the folder the computer
+/// starts from is closed to the look at the system: Repair, which it is offered with,
+/// repairs.
+#[test]
+fn repair_works_where_only_the_update_could_see_that_the_kernel_is_not_whole() {
+    let platform = Platform::preset("linux-x64-arch").unwrap();
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let mut host = crumpet_fetch_install::os::demo_host(&platform);
+        host.install_code = 77; // (Fetch: a kernel is not whole.)
+        let host = Arc::new(host);
+        let s = start_on("linux-x64-arch", shell, seed, Some(host.clone()));
+        s.app.check_system(&s.ui, false);
+        assert!(!s.store().get_system_repair(), "{shell:?}: nothing to repair as far as could be seen");
+        s.store().set_page(4);
+        s.app.update_system(&s.ui);
+        let ran = host.streamed.lock().unwrap().len();
+        assert!(ran > 0);
+        assert!(s.store().get_system_repair(), "{shell:?}: {}", s.store().get_system_detail());
+        s.store().invoke_system_repair_now();
+        let after = host.streamed.lock().unwrap().clone();
+        assert_eq!(after.len(), ran + 1, "{shell:?}: {after:?}");
     }
 }

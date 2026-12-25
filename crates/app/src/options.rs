@@ -73,6 +73,8 @@ pub struct Options {
     /// How downloaded files are handed to the system. Defaults to the desktop's own
     /// handler; tests record the call instead of launching installers.
     pub opener: Option<Opener>,
+    /// What one window leaves for the next, where the program outlives its window (Android).
+    pub carried: Arc<crate::carried::Carried>,
     /// Tests: a Windows whose winget is missing or too old (see `winget::ready`).
     pub winget_missing: bool,
     /// How an installed app is started ([`install::launch`] unless a test says otherwise).
@@ -193,6 +195,19 @@ pub type Runner = Arc<dyn Fn(&std::path::Path, &[String]) -> crumpet_fetch::Resu
 /// the sign-ins every Crumpet client shares; empty where there is none) and the folders.
 pub type CatalogFactory = Arc<dyn Fn(&Platform, &Settings, &str, &Dirs) -> Arc<Catalog> + Send + Sync>;
 
+/// The store's own pages, as `--page` calls them and in the order `Store.page` counts them.
+const PAGES: [&str; 5] = ["discover", "search", "library", "settings", "system"];
+
+/// The number of the page with this name.
+pub(crate) fn page_named(name: &str) -> Option<i32> {
+    PAGES.iter().position(|page| *page == name).map(|page| page as i32)
+}
+
+/// The name of the page with this number.
+pub(crate) fn page_name(page: i32) -> Option<&'static str> {
+    PAGES.get(usize::try_from(page).ok()?).copied()
+}
+
 impl Options {
     pub fn from_args(args: impl Iterator<Item = String>) -> Result<Options, String> {
         let mut o = Options::default();
@@ -237,18 +252,9 @@ impl Options {
                 "--steam-library" => o.steam_libraries = Some(vec![PathBuf::from(value("--steam-library")?)]),
                 "--search" => o.search = Some(value("--search")?),
                 "--page" => {
-                    o.page = Some(match value("--page")?.as_str() {
-                        "discover" => 0,
-                        "search" => 1,
-                        "library" => 2,
-                        "settings" => 3,
-                        "system" => 4,
-                        other => {
-                            return Err(format!(
-                                "unknown page \"{other}\" (discover, search, library, settings, system)" // (not shown)
-                            ));
-                        }
-                    })
+                    let name = value("--page")?;
+                    let unknown = format!("unknown page \"{name}\" ({})", PAGES.join(", ")); // (not shown)
+                    o.page = Some(page_named(&name).ok_or(unknown)?);
                 }
                 "--lang" => o.language = Some(value("--lang")?),
                 "--theme" => {

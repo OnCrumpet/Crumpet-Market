@@ -1149,7 +1149,10 @@ export component SourcesPanel inherits Rectangle {
                 selected: false;
                 accessible-item-selectable: false;
                 accessible-label: @tr("Manage sources in Settings");
-                clicked => { Store.page = 3; }
+                clicked => {
+                    Store.settings-section = 1;
+                    Store.page = 3;
+                }
             }
         }
     }

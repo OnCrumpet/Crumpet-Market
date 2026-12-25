@@ -16,6 +16,15 @@ use std::sync::Arc;
 /// A store's sign-in window (Crumpet Fetch opens it, and has it closed again from here).
 static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
 
+/// The window's name for a store, as it settles its session.
+const STEAM: &str = "steam"; // (not shown)
+const GOG: &str = "gog"; // (not shown)
+
+/// Clear a session that was signed out of, if one is still there.
+pub(crate) fn settle_session(site: &str, session: &std::path::Path) -> crumpet_fetch::Result<()> {
+    SIGNIN_WINDOW.settle(site, session)
+}
+
 /// Close the sign-in window, if one is open.
 pub(crate) fn close_signin_window() {
     SIGNIN_WINDOW.close();
@@ -122,6 +131,19 @@ impl App {
         store.set_search_note(crate::text::l(
             "Keyring apps for this system. Crumpet Market uses one the next time it starts.",
         ));
+    }
+
+    /// The same from wherever GitHub's limit was met (Home, an app's page): the code to
+    /// enter is shown in Settings, so that is where the person is taken. Pressed again
+    /// while a code waits, that code stays the one to enter.
+    pub(crate) fn github_signin_shown(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        if store.get_page() != 3 || store.get_details_open() {
+            self.show_settings(ui, 4, 4);
+        }
+        if store.get_signin_state() == 0 {
+            self.github_signin(ui);
+        }
     }
 
     pub fn github_signin(self: &Arc<Self>, ui: &AppWindow) {
@@ -272,7 +294,7 @@ impl App {
                             let me = me.clone();
                             let _ = app.ui.upgrade_in_event_loop(move |ui| me.toast(&ui, &why, false));
                         }
-                        let Some(line) = (app.signin)("gog", &app.dirs.config.join("gog-session"))? else { return Ok(None) };
+                        let Some(line) = (app.signin)("gog", &app.gog_session())? else { return Ok(None) };
                         gog_account::code_of(&line).ok_or_else(|| Error::Parse("GOG's answer could not be read.".into()))?
                     }
                 };
@@ -544,8 +566,51 @@ impl App {
         ui.global::<Store>().set_gog_qr(slint::Image::default());
     }
 
+    /// Where the sign-in window keeps its session with Steam, and with GOG.
+    pub(crate) fn steam_session(&self) -> std::path::PathBuf {
+        self.dirs.config.join("steam-session") // (not shown)
+    }
+
+    pub(crate) fn gog_session(&self) -> std::path::PathBuf {
+        self.dirs.config.join("gog-session") // (not shown)
+    }
+
+    /// Signed out of a store: the window's own session with it goes too. Noted at once,
+    /// so that nobody is shown it again, and cleared in a job of its own: on Windows the
+    /// window's web engine holds its files for a moment after it is gone, and on a Mac
+    /// they are not in the folder at all.
+    fn sign_window_out(self: &Arc<Self>, site: &'static str, session: std::path::PathBuf) {
+        SIGNIN_WINDOW.sign_out(&session);
+        self.settle_window(site, session);
+    }
+
+    fn settle_window(self: &Arc<Self>, site: &'static str, session: std::path::PathBuf) {
+        self.job(
+            move |_| settle_session(site, &session),
+            |app, ui, settled| {
+                if let Err(e) = settled {
+                    app.toast(ui, &e.to_string(), true);
+                }
+                app.refresh_settings(ui);
+            },
+        );
+    }
+
+    /// Steam's session, as [`App::remove_steam_key`] is done with it.
+    pub(crate) fn sign_steam_window_out(self: &Arc<Self>) {
+        self.sign_window_out(STEAM, self.steam_session());
+    }
+
+    /// At start: what an earlier signing out could not finish before the app was closed.
+    pub(crate) fn settle_signed_out(self: &Arc<Self>, ui: &AppWindow) {
+        for (site, session) in [(STEAM, self.steam_session()), (GOG, self.gog_session())] {
+            self.settle_window(site, session);
+        }
+        self.settle_owed_revoke(ui);
+    }
+
     /// Forget the GOG account: what it owns, and the sign-in window's own data.
-    pub fn gog_signout(&self, ui: &AppWindow) {
+    pub fn gog_signout(self: &Arc<Self>, ui: &AppWindow) {
         self.gog_play.keys.changed();
         self.forget_hand_back(GOG_HAND_BACK);
         *self.gog.write().unwrap() = None;
@@ -554,7 +619,7 @@ impl App {
         // What it owned is no longer shown, nor kept.
         self.gog_titles.lock().unwrap().clear();
         my_games::forget(&self.dirs.cache, SourceKind::Gog);
-        self.gog_play.signed_out(self);
+        self.gog_play.signed_out(&**self);
         let gog = "gog:"; // (not shown)
         crate::achievements::clear_achievements_of(ui, gog);
         // Before the save, which writes down a key the keyring could not be told to
@@ -562,7 +627,7 @@ impl App {
         self.keeper.forget(crumpet_fetch_accounts::secrets::GOG);
         self.share_gog_library();
         self.update_state(ui, |state| state.gog = None);
-        let _ = std::fs::remove_dir_all(self.dirs.config.join("gog-session"));
+        self.sign_window_out(GOG, self.gog_session());
         self.refresh_settings(ui);
         self.refresh(ui);
         self.toast(ui, "Signed out of GOG on this device", false);
@@ -677,7 +742,7 @@ impl App {
     /// shown: the hours stay as they were.
     pub fn refresh_steam_quietly(self: &Arc<Self>, ui: &AppWindow) {
         const EVERY: u64 = 20 * 60 * 60;
-        let session = self.dirs.config.join("steam-session");
+        let session = self.steam_session();
         let Some(steamid) = self.steam.read().unwrap().as_ref().map(|account| account.steamid.clone()) else { return };
         // With a key kept, Steam is asked with it (see `steam_key`); else, the window's
         // own session, where the person signed in that way.
@@ -859,7 +924,7 @@ impl App {
     ) -> crumpet_fetch::Result<Option<crumpet_fetch_accounts::steam_account::Account>> {
         use crumpet_fetch_accounts::steam_account;
         if !via_browser {
-            let line = (self.signin)("steam", &self.dirs.config.join("steam-session"))?;
+            let line = (self.signin)("steam", &self.steam_session())?;
             return line
                 .map(|line| {
                     steam_account::parse(&line).ok_or_else(|| Error::Parse("Steam's answer could not be read.".into()))
@@ -914,7 +979,7 @@ impl App {
         if self.steam_key_kept().is_some() {
             self.remove_steam_key(ui, true);
         } else {
-            let _ = std::fs::remove_dir_all(self.dirs.config.join("steam-session"));
+            self.sign_window_out(STEAM, self.steam_session());
         }
         let _ = std::fs::remove_file(self.steam_refreshed_file());
         // What the sign-in learnt of the account's playing goes with it. What the

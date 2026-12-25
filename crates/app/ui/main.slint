@@ -67,7 +67,13 @@ export component AppWindow inherits Window {
     property <bool> fingers: effective == Shell.mobile;
     init => { Theme.touch = root.fingers; }
     changed fingers => { Theme.touch = root.fingers; }
-    if effective == Shell.desktop : DesktopShell { }
+    // (A tablet's status bar and gesture bar lie over the window; on a computer both are 0.)
+    if effective == Shell.desktop : DesktopShell {
+        x: 0;
+        y: root.safe-area-insets.top;
+        width: parent.width;
+        height: parent.height - root.safe-area-insets.top - root.safe-area-insets.bottom;
+    }
     if effective == Shell.mobile : MobileShell {
         inset-top: root.safe-area-insets.top;
         inset-bottom: root.safe-area-insets.bottom;

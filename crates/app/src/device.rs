@@ -142,7 +142,7 @@ impl App {
         // it would go round again. What happened is said instead.)
         let not_applied = check.as_ref().and_then(|c| c.restart_failed.clone());
         store.set_system_restart(check.as_ref().is_some_and(|c| c.restart_needed) && not_applied.is_none());
-        let repair = check.as_ref().and_then(|c| c.repair);
+        let repair = self.repair_wanted();
         // A software source that stops every update: its way out stands where Repair's
         // would, and what it is replaces "the list has not been fetched yet", which
         // Check again only said again (the source was never named).
@@ -395,6 +395,8 @@ impl App {
                         if matches!(told.action, crumpet_fetch::told::Action::SwitchOffSource(_)) {
                             *app.broken_source.lock().unwrap() = Some(told);
                             app.show_system(ui, 0, "");
+                        } else {
+                            app.source_can_be_read_again(ui, &told);
                         }
                     }
                 }
@@ -538,7 +540,7 @@ impl App {
                         app.news_read.store(true, std::sync::atomic::Ordering::SeqCst);
                         app.update_system_part(ui, part);
                     }
-                    false => app.ask_about_news(ui, part, &news),
+                    false => app.when_answered(ui, move |app, ui| app.ask_about_news(ui, part, &news)),
                 },
             );
             return;
@@ -550,6 +552,7 @@ impl App {
         store.set_system_by_steps(false);
         store.set_system_step(SharedString::new());
         self.show_system(ui, 4, "");
+        let updated = wanted.clone();
         let pending = wanted;
         let (weak, inline) = (self.ui.clone(), self.inline);
         self.job(
@@ -640,6 +643,7 @@ impl App {
                 let left = check.pending.iter().filter(|p| part.takes(p.manager)).count();
                 let others = check.pending.len() - left;
                 *app.system_check.lock().unwrap() = Some(check);
+                app.system_updated(&updated);
                 // (A restart from here on finishes this, not a repair before it.)
                 if result.is_ok() {
                     app.repaired.store(false, std::sync::atomic::Ordering::SeqCst);
@@ -689,12 +693,30 @@ impl App {
         );
     }
 
+    /// What Repair would put right, if anything: as the look at the system found it, or as
+    /// an update that stopped said. (Where the folder the computer starts from can only be
+    /// read by the administrator, the update sees that a kernel's files are gone and the
+    /// look does not: Repair was offered, and did nothing when pressed.)
+    pub(crate) fn repair_wanted(&self) -> Option<crumpet_fetch_install::os::Repair> {
+        let found = self.system_check.lock().unwrap().as_ref().and_then(|c| c.repair);
+        let reported = self.kernels_reported.load(std::sync::atomic::Ordering::SeqCst);
+        found.or(reported.then_some(crumpet_fetch_install::os::Repair::ArchKernels))
+    }
+
+    /// Something ended with Repair as its way out: kept, where the system is pacman's.
+    pub(crate) fn note_repair(&self, told: &crumpet_fetch::told::Told) {
+        let pacman = self.system.managers.contains(&crumpet_fetch_install::os::Manager::Pacman);
+        if pacman && told.action == crumpet_fetch::told::Action::Repair {
+            self.kernels_reported.store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+    }
+
     /// Put right what an update that was cut off left behind (see `os::Repair`), so
     /// that updates can be installed again. Asks for the password as an update does.
     pub fn repair_system(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         // Where Repair's button stands for switching a broken source off.
-        let wanted = self.system_check.lock().unwrap().as_ref().and_then(|c| c.repair);
+        let wanted = self.repair_wanted();
         let off = self.broken_source.lock().unwrap().as_ref().and_then(|told| match &told.action {
             crumpet_fetch::told::Action::SwitchOffSource(off) => Some(off.clone()),
             _ => None,
@@ -711,7 +733,6 @@ impl App {
                 false => self.ask_change(ui, Change::UpdateWithout(held.packages)),
             };
         }
-        let wanted = self.system_check.lock().unwrap().as_ref().and_then(|c| c.repair);
         let Some(repair) = wanted.filter(|_| !matches!(store.get_system_state(), 1 | 4)) else { return };
         self.repairing.store(true, std::sync::atomic::Ordering::SeqCst);
         store.set_system_progress(0.0);
@@ -734,12 +755,16 @@ impl App {
             },
             move |app, ui, (result, log, check)| {
                 app.repairing.store(false, std::sync::atomic::Ordering::SeqCst);
+                if result.is_ok() {
+                    app.kernels_reported.store(false, std::sync::atomic::Ordering::SeqCst);
+                }
                 let still = check.repair.is_some();
                 app.repaired.store(result.is_ok() && !still, std::sync::atomic::Ordering::SeqCst);
                 // Kernels still missing: the computer may not start, said over what
                 // stopped the repair too, as the log's panel covers the page that says it
                 // (retest 4, Arch: Repair refused on a full disk said only "The disk is full").
-                let unsafe_start = check.repair == Some(crumpet_fetch_install::os::Repair::ArchKernels);
+                let unsafe_start = check.repair == Some(crumpet_fetch_install::os::Repair::ArchKernels)
+                    || app.kernels_reported.load(std::sync::atomic::Ordering::SeqCst);
                 *app.system_check.lock().unwrap() = Some(check);
                 app.show_system(ui, 0, if log.is_empty() { " " } else { &log });
                 app.refresh(ui);
@@ -825,13 +850,15 @@ impl App {
                 match result {
                     // (Said as going back, not as updates installed, K08.)
                     Ok(()) => {
-                        app.ask(ui, 1, "Restart to go back", "", Guarded::Restart);
-                        let store = ui.global::<Store>();
                         let text =
                             i18n::tr("The system starts {} again from the next restart.").replacen("{}", &before, 1);
-                        store.set_gate_text(text.into());
-                        store.set_gate_no(l("Restart later"));
-                        store.set_gate_yes(l("Restart now"));
+                        app.when_answered(ui, move |app, ui| {
+                            app.ask(ui, 1, "Restart to go back", "", Guarded::Restart);
+                            let store = ui.global::<Store>();
+                            store.set_gate_text(text.into());
+                            store.set_gate_no(l("Restart later"));
+                            store.set_gate_yes(l("Restart now"));
+                        });
                     }
                     Err(e) => {
                         let told = e.told("");
@@ -1133,11 +1160,26 @@ pub(crate) fn steam_start_kept(folder: &std::path::Path, now: i64) -> Vec<String
 }
 
 impl App {
+    /// A source that could not be read this time is worth another try, not switching off
+    /// (the system's own): what was kept of one to switch off is over.
+    fn source_can_be_read_again(&self, ui: &AppWindow, told: &crumpet_fetch::told::Told) {
+        // (A password not given is to be tried again too, and says nothing of a source.)
+        let own = crumpet_fetch_install::said::system_source_unread("").told("").summary;
+        if told.summary == own && self.broken_source.lock().unwrap().take().is_some() {
+            self.show_system(ui, 0, "");
+        }
+    }
+
     /// An update of the system went wrong: what went wrong, over its log, opened by
     /// itself, so that what the updater said is in front of the person and not a
     /// button away.
     pub(crate) fn show_update_failed(&self, ui: &AppWindow, told: &crumpet_fetch::told::Told) {
         let store = ui.global::<Store>();
+        self.note_repair(told);
+        if self.repair_wanted().is_some() {
+            self.show_system(ui, 0, "");
+        }
+        self.source_can_be_read_again(ui, told);
         // A broken software source is kept, with its way out, until it is switched off.
         if matches!(told.action, crumpet_fetch::told::Action::SwitchOffSource(_)) {
             *self.broken_source.lock().unwrap() = Some(told.clone());

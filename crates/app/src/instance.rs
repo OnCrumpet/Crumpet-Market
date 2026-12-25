@@ -6,8 +6,8 @@
 //! reach) and writes the port's number beside its cache; a later start finds the
 //! number, says what it was asked to do, and leaves.
 //!
-//! What can be said is small and harmless: show the window, open an app's page, or
-//! search. Anything else is ignored. Only a start by the same person can say it: the
+//! What can be said is small and harmless: show the window, open an app's page, go to
+//! one of the store's own pages, or search. Anything else is ignored. Only a start by the same person can say it: the
 //! note also holds a secret word, in a file only they can read, which the running
 //! store must hear before it listens. [Other people's programs on a shared computer
 //! can reach the port, but not the note.]
@@ -19,6 +19,9 @@ use std::time::Duration;
 
 const HELLO: &str = "crumpet-market 1 ";
 const HEARD: &str = "crumpet-market ok";
+/// The longest message, in bytes: a magnet link with a few dozen trackers is some
+/// thousands. What is heard has room for the greeting and the word before it.
+const LONGEST: usize = 16 * 1024;
 
 /// Whether this start is the one that stays.
 pub enum Claim {
@@ -103,7 +106,13 @@ fn tell(port: u16, word: &str, message: &str) -> bool {
     let Ok(mut stream) = TcpStream::connect_timeout(&address, Duration::from_millis(400)) else { return false };
     let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(1500)));
-    let line: String = message.chars().filter(|c| !c.is_control()).take(900).collect();
+    let mut line = String::new();
+    for c in message.chars().filter(|c| !c.is_control()) {
+        if line.len() + c.len_utf8() > LONGEST {
+            break;
+        }
+        line.push(c);
+    }
     if stream.write_all(format!("{HELLO}{word} {line}\n").as_bytes()).is_err() {
         return false;
     }
@@ -112,15 +121,19 @@ fn tell(port: u16, word: &str, message: &str) -> bool {
     answer.trim() == HEARD
 }
 
-/// Hear what later starts say, for as long as the program runs.
-pub fn listen(listening: Listening, heard: impl Fn(String) + Send + 'static) {
+/// Hear what later starts say, for as long as the program runs. To be called straight
+/// after [`claim`], before the window is made: what is said meanwhile waits in the
+/// answer. (On a slow device the window takes longer than a second start waits for its
+/// answer, and there were two stores.)
+pub fn listen(listening: Listening) -> std::sync::mpsc::Receiver<String> {
     let Listening { listener, word } = listening;
+    let (said, heard) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let _ = stream.set_read_timeout(Some(Duration::from_millis(1500)));
             let _ = stream.set_write_timeout(Some(Duration::from_millis(1500)));
             let mut line = String::new();
-            let mut reader = BufReader::new(std::io::Read::take(&stream, 1024));
+            let mut reader = BufReader::new(std::io::Read::take(&stream, LONGEST as u64 + 1024));
             if reader.read_line(&mut line).is_err() {
                 continue;
             }
@@ -132,19 +145,23 @@ pub fn listen(listening: Listening, heard: impl Fn(String) + Send + 'static) {
             };
             let mut stream = &stream;
             if stream.write_all(format!("{HEARD}\n").as_bytes()).is_ok() {
-                heard(message.to_string());
+                let _ = said.send(message.to_string());
             }
         }
     });
+    heard
 }
 
-/// What a later start says to the one that is running: open this, search for that,
-/// or only show the window.
-pub fn message(open: Option<&str>, search: Option<&str>) -> String {
-    match (open, search) {
-        (Some(target), _) => format!("open {target}"),
-        (None, Some(query)) => format!("search {query}"),
-        (None, None) => "show".to_string(),
+/// What a later start says to the one that is running: open this, search for that, go
+/// to that page (a number of `Store.page`, said by its name), or only show the window.
+/// (A store from before pages were said hears a message it does not know, and only
+/// shows its window, as it would have.)
+pub fn message(open: Option<&str>, search: Option<&str>, page: Option<i32>) -> String {
+    match (open, search, page.and_then(crate::options::page_name)) {
+        (Some(target), _, _) => format!("open {target}"),
+        (None, Some(query), _) => format!("search {query}"),
+        (None, None, Some(page)) => format!("page {page}"),
+        (None, None, None) => "show".to_string(),
     }
 }
 
@@ -201,11 +218,29 @@ pub fn has_a_tray() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::mpsc;
+
+    /// What is passed on arrives whole, however long: a magnet link with every tracker
+    /// its page names, a file deep in folders whose names take several bytes a letter.
+    #[test]
+    fn a_long_link_or_path_arrives_whole() {
+        let cache = std::env::temp_dir().join(format!("bilby-long-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&cache);
+        let Claim::First(listener) = claim(&cache, "show") else { panic!("nothing was running") };
+        let heard = listen(listener);
+        let trackers: String = (0..60).map(|n| format!("&tr=udp%3A%2F%2Ftracker{n}.example.org%3A6969")).collect();
+        let magnet = format!("open magnet:?xt=urn:btih:{}{trackers}", "ab12".repeat(10));
+        let path = format!("open /home/me/{}/写真.torrent", "とても長い名前のフォルダー/".repeat(50));
+        for message in [magnet, path] {
+            assert!(message.len() > 1_400);
+            assert!(matches!(claim(&cache, &message), Claim::Second));
+            assert_eq!(heard.recv_timeout(Duration::from_secs(5)).unwrap(), message);
+        }
+        let _ = std::fs::remove_dir_all(&cache);
+    }
 
     #[test]
     fn a_second_start_passes_on_the_launchers_token() {
-        let said = with_token(&message(Some("github:a/b"), None), Some("kwin-42 \u{7}x"));
+        let said = with_token(&message(Some("github:a/b"), None, None), Some("kwin-42 \u{7}x"));
         assert_eq!(said, "token kwin-42x open github:a/b");
         assert_eq!(token_of(&said), (Some("kwin-42x"), "open github:a/b"));
         // Started from a terminal, there is none; and nothing is made of a search
@@ -216,12 +251,23 @@ mod tests {
     }
 
     #[test]
+    fn a_second_start_says_which_page_it_was_asked_for() {
+        assert_eq!(message(None, None, Some(0)), "page discover");
+        assert_eq!(message(None, None, Some(2)), "page library");
+        assert_eq!(message(None, None, None), "show");
+        // An app or a search says more than a page does.
+        assert_eq!(message(None, Some("vlc"), Some(1)), "search vlc");
+        assert_eq!(message(Some("github:a/b"), None, Some(0)), "open github:a/b");
+    }
+
+    #[test]
     fn a_second_start_tells_the_first_and_leaves() {
         let cache = std::env::temp_dir().join(format!("bilby-instance-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&cache);
         let Claim::First(listener) = claim(&cache, "show") else { panic!("nothing was running") };
-        let (said, heard) = mpsc::channel();
-        listen(listener, move |message| said.send(message).unwrap());
+        // Nothing has asked for what is said yet, as while the first is still starting:
+        // the second is answered all the same, and it is not lost.
+        let heard = listen(listener);
         assert!(matches!(claim(&cache, "open github:kestrel-sh/kestrel"), Claim::Second));
         assert_eq!(heard.recv_timeout(Duration::from_secs(5)).unwrap(), "open github:kestrel-sh/kestrel");
         // The note is the person's alone, and without its word nothing is heard.

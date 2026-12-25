@@ -495,6 +495,14 @@ msgid "Ask for the PIN to install or remove apps"
 msgstr "安装或移除应用时要求输入 PIN"
 
 msgctxt "SettingsCards"
+msgid "Ask other places about an app"
+msgstr "向其他网站查询应用信息"
+
+msgctxt "TvShell"
+msgid "Ask other places about an app"
+msgstr "向其他网站查询应用信息"
+
+msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "每次下载都询问保存位置"
 
@@ -2552,6 +2560,10 @@ msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "手机"
 
+msgctxt "SettingsCards"
+msgid "More about an app"
+msgstr "应用的更多信息"
+
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "关于 {} 的更多内容"
@@ -2821,6 +2833,14 @@ msgid "Nothing of it is sent to anyone"
 msgstr "不会发送任何部分给任何人"
 
 msgctxt "SettingsCards"
+msgid "Nothing: it is switched off"
+msgstr "无：已关闭"
+
+msgctxt "TvShell"
+msgid "Nothing: it is switched off"
+msgstr "无：已关闭"
+
+msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
 msgstr "无：已关闭"
 
@@ -2935,6 +2955,10 @@ msgstr "开"
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "在游戏的“价格”标签页中，显示每家授权商店的价格和历史最低价。"
+
+msgctxt "SettingsWords"
+msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
+msgstr "在应用页面上，Crumpet Market 会向 Wikidata 和 Wikipedia 查询这是什么应用，向 OSV.dev 和 OpenSSF Scorecard 查询其安全性，向 Repology 和 endoflife.date 查询其版本是否较新，并向 GitLab 查询 F-Droid 对它的说明。Steam 游戏上的标记则向 ProtonDB 查询。每一方都会知道查询的是哪个应用，以及本设备的网络地址。你自己添加的列表中的应用绝不会被查询。"
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3119,6 +3143,22 @@ msgstr "OpenH264 视频编解码器由 Cisco Systems, Inc. 提供"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 视频编解码器由 Cisco Systems, Inc. 提供"
+
+msgctxt "SettingsCards"
+msgid "Opening a Steam game on Linux"
+msgstr "在 Linux 上打开 Steam 游戏"
+
+msgctxt "TvShell"
+msgid "Opening a Steam game on Linux"
+msgstr "在 Linux 上打开 Steam 游戏"
+
+msgctxt "SettingsCards"
+msgid "Opening the home page"
+msgstr "打开首页"
+
+msgctxt "TvShell"
+msgid "Opening the home page"
+msgstr "打开首页"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3499,6 +3539,14 @@ msgstr "Proton 版本"
 msgctxt "TvShell"
 msgid "Proton version for Windows apps"
 msgstr "Windows 应用使用的 Proton 版本"
+
+msgctxt "SettingsCards"
+msgid "ProtonDB too, for how well it runs"
+msgstr "还有 ProtonDB，用于了解运行情况"
+
+msgctxt "TvShell"
+msgid "ProtonDB too, for how well it runs"
+msgstr "还有 ProtonDB，用于了解运行情况"
 
 msgctxt "SettingsCards"
 msgid "Prowlarr or Jackett"
@@ -4753,11 +4801,19 @@ msgctxt "SettingsCards"
 msgid "Sign out of GOG"
 msgstr "退出 GOG"
 
+msgctxt "TvShell"
+msgid "Sign out of GOG"
+msgstr "退出 GOG"
+
 msgctxt "SettingsCards"
 msgid "Sign out of GitHub"
 msgstr "退出 GitHub"
 
 msgctxt "SettingsCards"
+msgid "Sign out of Steam"
+msgstr "退出 Steam 账户"
+
+msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "退出 Steam 账户"
 
@@ -5234,12 +5290,24 @@ msgid "The stores switched on for this device, or that app's own"
 msgstr "本设备上已开启的商店，或该应用自己的商店"
 
 msgctxt "SettingsCards"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "已开启的商店，用于获取热门内容以及部分应用的新闻和评价"
+
+msgctxt "TvShell"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "已开启的商店，用于获取热门内容以及部分应用的新闻和评价"
+
+msgctxt "SettingsCards"
 msgid "The torrent app on this device"
 msgstr "此设备上的种子应用"
 
 msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "此设备上的种子应用"
+
+msgctxt "SettingsWords"
+msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
+msgstr "用于发布您的评价的窗口仍登录着 {}。退出登录即可将其从此设备上清除。"
 
 msgctxt "SettingsWords"
 msgid "Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player."
@@ -5726,8 +5794,8 @@ msgid "User name"
 msgstr "用户名"
 
 msgctxt "SettingsWords"
-msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
-msgstr "应用库中的每个应用会用掉一次请求。如果 GitHub 的额度紧张，可将其关闭；你仍可在“应用库”页面检查。"
+msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
+msgstr "应用库中的每个应用会用掉一次请求，首页还会获取其中部分应用的新闻。关闭后，两者都不再请求。如果 GitHub 的额度紧张，可将其关闭；你仍可在“应用库”页面检查。"
 
 msgctxt "CardSaid"
 msgid "Usually {}"

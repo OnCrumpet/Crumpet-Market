@@ -1,0 +1,1 @@
+- On an Android tablet, Crumpet Market's name and search field no longer lie under the status bar.

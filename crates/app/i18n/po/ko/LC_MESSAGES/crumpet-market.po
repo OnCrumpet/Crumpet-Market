@@ -495,6 +495,14 @@ msgid "Ask for the PIN to install or remove apps"
 msgstr "앱을 설치하거나 제거할 때 PIN 요청"
 
 msgctxt "SettingsCards"
+msgid "Ask other places about an app"
+msgstr "앱에 관해 다른 곳에 물어보기"
+
+msgctxt "TvShell"
+msgid "Ask other places about an app"
+msgstr "앱에 관해 다른 곳에 물어보기"
+
+msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "다운로드할 때마다 저장 위치 묻기"
 
@@ -2552,6 +2560,10 @@ msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "모바일"
 
+msgctxt "SettingsCards"
+msgid "More about an app"
+msgstr "앱에 관한 추가 정보"
+
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
@@ -2821,6 +2833,14 @@ msgid "Nothing of it is sent to anyone"
 msgstr "어떤 부분도 누구에게도 보내지 않습니다"
 
 msgctxt "SettingsCards"
+msgid "Nothing: it is switched off"
+msgstr "없음: 꺼져 있습니다"
+
+msgctxt "TvShell"
+msgid "Nothing: it is switched off"
+msgstr "없음: 꺼져 있습니다"
+
+msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
 msgstr "없음: 꺼져 있습니다"
 
@@ -2935,6 +2955,10 @@ msgstr "켬"
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "게임의 가격 탭에 공식 판매처별 가격과 역대 최저가를 보여 줍니다."
+
+msgctxt "SettingsWords"
+msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
+msgstr "앱 페이지에서 Crumpet Market은 Wikidata와 Wikipedia에 어떤 앱인지, OSV.dev와 OpenSSF Scorecard에 보안은 어떤지, Repology와 endoflife.date에 얼마나 최신인지, GitLab에 F-Droid가 무엇을 적어 두었는지 물어봅니다. Steam 게임의 배지는 ProtonDB에 물어봅니다. 각 서비스는 어떤 앱에 관한 요청인지와 이 기기의 네트워크 주소를 알게 됩니다. 직접 추가한 목록의 앱에 관해서는 절대 물어보지 않습니다."
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3119,6 +3143,22 @@ msgstr "OpenH264 동영상 코덱은 Cisco Systems, Inc.가 제공합니다"
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 동영상 코덱은 Cisco Systems, Inc.가 제공합니다"
+
+msgctxt "SettingsCards"
+msgid "Opening a Steam game on Linux"
+msgstr "Linux에서 Steam 게임 열기"
+
+msgctxt "TvShell"
+msgid "Opening a Steam game on Linux"
+msgstr "Linux에서 Steam 게임 열기"
+
+msgctxt "SettingsCards"
+msgid "Opening the home page"
+msgstr "홈 열기"
+
+msgctxt "TvShell"
+msgid "Opening the home page"
+msgstr "홈 열기"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3499,6 +3539,14 @@ msgstr "Proton 버전"
 msgctxt "TvShell"
 msgid "Proton version for Windows apps"
 msgstr "Windows 앱용 Proton 버전"
+
+msgctxt "SettingsCards"
+msgid "ProtonDB too, for how well it runs"
+msgstr "얼마나 잘 실행되는지 알기 위해 ProtonDB에도"
+
+msgctxt "TvShell"
+msgid "ProtonDB too, for how well it runs"
+msgstr "얼마나 잘 실행되는지 알기 위해 ProtonDB에도"
 
 msgctxt "SettingsCards"
 msgid "Prowlarr or Jackett"
@@ -4753,11 +4801,19 @@ msgctxt "SettingsCards"
 msgid "Sign out of GOG"
 msgstr "GOG에서 로그아웃"
 
+msgctxt "TvShell"
+msgid "Sign out of GOG"
+msgstr "GOG에서 로그아웃"
+
 msgctxt "SettingsCards"
 msgid "Sign out of GitHub"
 msgstr "GitHub에서 로그아웃"
 
 msgctxt "SettingsCards"
+msgid "Sign out of Steam"
+msgstr "Steam에서 로그아웃"
+
+msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
@@ -5234,12 +5290,24 @@ msgid "The stores switched on for this device, or that app's own"
 msgstr "이 기기에서 켜 둔 스토어, 또는 그 앱의 스토어"
 
 msgctxt "SettingsCards"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "켜 둔 스토어: 인기 항목과 일부 앱의 소식 및 리뷰를 위해"
+
+msgctxt "TvShell"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "켜 둔 스토어: 인기 항목과 일부 앱의 소식 및 리뷰를 위해"
+
+msgctxt "SettingsCards"
 msgid "The torrent app on this device"
 msgstr "이 기기의 토렌트 앱"
 
 msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "이 기기의 토렌트 앱"
+
+msgctxt "SettingsWords"
+msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
+msgstr "리뷰를 게시하는 창이 아직 {}에 로그인되어 있습니다. 로그아웃하면 이 기기에서 지워집니다."
 
 msgctxt "SettingsWords"
 msgid "Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player."
@@ -5726,8 +5794,8 @@ msgid "User name"
 msgstr "사용자 이름"
 
 msgctxt "SettingsWords"
-msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
-msgstr "라이브러리의 앱 하나당 요청을 한 번 사용합니다. GitHub 허용량이 부족하면 끄세요. 라이브러리 페이지에서 직접 확인할 수 있습니다."
+msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
+msgstr "라이브러리의 앱 하나당 요청을 한 번 사용하고, 홈에서는 일부 앱의 소식도 가져옵니다. 끄면 둘 다 요청하지 않습니다. GitHub 허용량이 부족하면 끄세요. 라이브러리 페이지에서 직접 확인할 수 있습니다."
 
 msgctxt "CardSaid"
 msgid "Usually {}"

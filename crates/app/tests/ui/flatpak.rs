@@ -26,8 +26,8 @@ fn a_flathub_app_is_found_installed_opened_and_removed() {
     s.click("Install Flatpak");
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     assert_eq!(
-        std::fs::read_to_string(&log).unwrap().lines().last(),
-        Some("install --assumeyes --or-update flathub io.quillpad.Quillpad")
+        installs(&std::fs::read_to_string(&log).unwrap()),
+        ["install --assumeyes --or-update flathub io.quillpad.Quillpad"]
     );
     assert_eq!(s.saved().shared.library[0].id, "flathub:io.quillpad.Quillpad");
 
@@ -38,11 +38,10 @@ fn a_flathub_app_is_found_installed_opened_and_removed() {
 
     // Removing it from the library has Flatpak uninstall it.
     s.app.remove_from_library(&s.ui, "flathub:io.quillpad.Quillpad");
-    assert_eq!(
-        s.web_opened.lock().unwrap().last().unwrap().1,
-        "uninstall --noninteractive --assumeyes io.quillpad.Quillpad"
-    );
-    assert_eq!(s.store().get_toast(), "Uninstalling Quillpad…");
+    let calls = std::fs::read_to_string(&log).unwrap();
+    assert!(calls.lines().any(|call| call == "uninstall --noninteractive --assumeyes io.quillpad.Quillpad"), "{calls}");
+    assert_eq!(s.store().get_toast(), "Quillpad uninstalled");
+    assert!(s.saved().shared.library.is_empty());
 }
 
 /// The button says what comes down in all, the runtime with it, and the steps say why it
@@ -97,8 +96,9 @@ fn a_flatpak_bundle_is_opened_installed_again_and_removed() {
         assert_eq!(s.store().get_install_state(), 2, "round {round}: {}", s.store().get_install_message());
     }
     let calls = std::fs::read_to_string(&log).unwrap();
-    assert_eq!(calls.lines().count(), 2);
-    assert!(calls.lines().all(|l| l.starts_with("install --user --noninteractive --reinstall ")), "{calls}");
+    let calls = installs(&calls);
+    assert_eq!(calls.len(), 2);
+    assert!(calls.iter().all(|l| l.starts_with("install --user --noninteractive --reinstall ")), "{calls:?}");
 
     // The bundle was a parcel: it is not in the downloads folder, nor kept anywhere.
     assert!(!s.dirs.downloads.join("Drift-2.2.0.flatpak").exists());
@@ -120,10 +120,118 @@ fn a_flatpak_bundle_is_opened_installed_again_and_removed() {
 
     // Removing it from the library has Flatpak uninstall it.
     s.app.remove_from_library(&s.ui, "github:driftnotes/drift");
-    assert_eq!(
-        s.web_opened.lock().unwrap().last().unwrap().1,
-        "uninstall --noninteractive --assumeyes org.driftnotes.Drift"
+    let calls = std::fs::read_to_string(&log).unwrap();
+    assert!(
+        calls.lines().any(|call| call == "uninstall --noninteractive --assumeyes --user org.driftnotes.Drift"),
+        "{calls}"
     );
+    assert!(s.saved().shared.library.is_empty());
+}
+
+/// Flatpak could not take it off (a password not given, say): that is said, and the app
+/// stays in the library and can be opened, as it is still there. Then it can.
+#[test]
+#[cfg(unix)]
+fn a_flatpak_that_could_not_be_uninstalled_stays_in_the_library() {
+    use std::os::unix::fs::PermissionsExt;
+    let id = "flathub:io.quillpad.Quillpad";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-fedora", shell);
+        fake_flatpak(&s);
+        s.app.open(&s.ui, id);
+        s.store().invoke_install(0);
+        assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+        let willing = std::fs::read_to_string(&s.dirs.flatpak).unwrap();
+        let refusing = "#!/bin/sh\n[ \"$1\" = uninstall ] && { echo 'error: Not authorized' >&2; exit 1; }\nexit 0\n";
+        std::fs::write(&s.dirs.flatpak, refusing).unwrap();
+        std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+        s.app.remove_from_library(&s.ui, id);
+        assert!(s.store().get_toast_is_error(), "{shell:?}: {}", s.store().get_toast());
+        assert_eq!(s.saved().shared.library.len(), 1, "{shell:?}: still listed");
+        assert!(s.store().get_can_open(), "{shell:?}: and still opened");
+        std::fs::write(&s.dirs.flatpak, willing).unwrap();
+        s.app.remove_from_library(&s.ui, id);
+        assert_eq!(s.store().get_toast(), "Quillpad uninstalled", "{shell:?}");
+        assert!(s.saved().shared.library.is_empty() && !s.store().get_can_open(), "{shell:?}");
+    }
+}
+
+/// What a stand-in for Flatpak was asked to install (and not what it was only asked).
+#[cfg(unix)]
+fn installs(calls: &str) -> Vec<&str> {
+    calls.lines().filter(|call| call.starts_with("install ")).collect()
+}
+
+/// A Flatpak the device has already, under the name the bundle of Drift goes by.
+#[cfg(unix)]
+fn vault_is_there(s: &Session) {
+    let app = s.dirs.flatpak_roots[0].join("app/org.driftnotes.Drift/current/active/export/share/applications");
+    std::fs::create_dir_all(&app).unwrap();
+    std::fs::write(app.join("org.driftnotes.Drift.desktop"), "[Desktop Entry]\nName=Driftwood Vault\n").unwrap();
+}
+
+/// A bundle that goes by the name of an app which came from somewhere else is asked
+/// about, by that app's name, on a desk, a phone and a TV. No leaves it; yes is for
+/// that install, and from then on it is this app's own to update.
+#[test]
+#[cfg(unix)]
+fn a_flatpak_file_that_would_replace_another_app_is_asked_about() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-debian", shell);
+        let log = fake_flatpak(&s);
+        let asked = || installs(&std::fs::read_to_string(&log).unwrap_or_default()).len();
+        vault_is_there(&s);
+        s.app.open(&s.ui, "github:driftnotes/drift");
+        let bundle = s.option_labels().iter().position(|l| l.contains("Flatpak")).unwrap() as i32;
+        s.app.install(&s.ui, bundle);
+        assert_eq!((s.store().get_gate(), s.store().get_gate_title().as_str()), (1, "Replace Driftwood Vault?"));
+        assert_eq!((s.store().get_gate_no().as_str(), s.store().get_gate_yes().as_str()), ("Cancel", "Replace it"));
+        let text = s.store().get_gate_text();
+        assert!(text.contains("Driftwood Vault") && text.contains("org.driftnotes.Drift"), "{text}");
+        assert!(s.has("Replace Driftwood Vault?") && s.has("Replace it"));
+        assert_eq!((s.store().get_install_state(), asked()), (0, 0), "nothing is installed yet");
+        s.store().invoke_gate_answer(false);
+        assert_eq!((s.store().get_install_state(), asked()), (0, 0));
+        assert!(s.saved().shared.library.is_empty(), "no is no");
+
+        s.app.install(&s.ui, bundle);
+        assert_eq!(s.store().get_gate(), 1, "asked again");
+        s.store().invoke_gate_answer(true);
+        assert_eq!((s.store().get_install_state(), asked()), (2, 1), "{}", s.store().get_install_message());
+        assert_eq!(s.saved().shared.library[0].flatpak, "org.driftnotes.Drift");
+        s.app.install(&s.ui, bundle);
+        assert_eq!((s.store().get_gate(), asked()), (0, 2), "its own now");
+    }
+}
+
+/// The library's entry never held that app: its update is left, with nobody asked and
+/// with "Update all", and the way to its page is given.
+#[test]
+#[cfg(unix)]
+fn an_update_never_replaces_another_app() {
+    const OLD_DRIFT: &str = r#"{"settings":{"welcomed":true,"auto_update":true,"prefer_kind":"flatpak"},"library":[{"id":"github:driftnotes/drift",
+      "name":"Drift","version":"v2.1.0","label":"Flatpak","file":"Drift-2.1.0.flatpak","flatpak":"org.driftnotes.Old","installed_at":1700000000}]}"#;
+    for unattended in [true, false] {
+        let s = start_with("linux-x64-debian", Shell::Desktop, Some(OLD_DRIFT));
+        let log = fake_flatpak(&s);
+        vault_is_there(&s);
+        s.app.check_updates(&s.ui, false);
+        match unattended {
+            true => s.app.update_unattended(&s.ui),
+            false => s.app.update_all(&s.ui),
+        }
+        let calls = std::fs::read_to_string(&log).unwrap_or_default();
+        assert!(calls.contains("list ") && installs(&calls).is_empty(), "{calls}");
+        assert_ne!(s.store().get_gate_title(), "Replace Driftwood Vault?");
+        assert_eq!(s.saved().shared.library[0].version, "v2.1.0");
+        assert_eq!(s.store().get_toast_opens(), "github:driftnotes/drift");
+        let said =
+            "Drift was not installed, because it would take the place of the Driftwood Vault already on this device.";
+        assert_eq!(s.store().get_toast(), said);
+        // Not fetched again by itself.
+        s.app.update_unattended(&s.ui);
+        assert_eq!(std::fs::read_to_string(&log).unwrap_or_default(), calls);
+    }
 }
 
 #[test]

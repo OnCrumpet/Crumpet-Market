@@ -497,6 +497,14 @@ msgid "Ask for the PIN to install or remove apps"
 msgstr "Chiedi il PIN per installare o rimuovere app"
 
 msgctxt "SettingsCards"
+msgid "Ask other places about an app"
+msgstr "Chiedere ad altri servizi di un'app"
+
+msgctxt "TvShell"
+msgid "Ask other places about an app"
+msgstr "Chiedere ad altri servizi di un'app"
+
+msgctxt "SettingsCards"
 msgid "Ask where to save each download"
 msgstr "Chiedi dove salvare ogni download"
 
@@ -2556,6 +2564,10 @@ msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "Mobile"
 
+msgctxt "SettingsCards"
+msgid "More about an app"
+msgstr "Altro su un'app"
+
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "Altro su {}"
@@ -2825,6 +2837,14 @@ msgid "Nothing of it is sent to anyone"
 msgstr "Non ne viene inviato nulla a nessuno"
 
 msgctxt "SettingsCards"
+msgid "Nothing: it is switched off"
+msgstr "Niente: è disattivato"
+
+msgctxt "TvShell"
+msgid "Nothing: it is switched off"
+msgstr "Niente: è disattivato"
+
+msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
 msgstr "Niente: sono disattivate"
 
@@ -2939,6 +2959,10 @@ msgstr "Attivo"
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "Nella scheda Prezzi di un gioco, il prezzo di ogni negozio autorizzato e il più basso che abbia avuto."
+
+msgctxt "SettingsWords"
+msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
+msgstr "Nella pagina di un'app, Crumpet Market chiede a Wikidata e Wikipedia che cos'è l'app, a OSV.dev e OpenSSF Scorecard informazioni sulla sua sicurezza, a Repology ed endoflife.date quanto è aggiornata, e a GitLab che cosa segnala F-Droid al riguardo. Per i distintivi dei giochi di Steam chiede a ProtonDB. Ognuno viene a sapere di quale app si tratta e l'indirizzo di rete di questo dispositivo. Non si chiede mai nulla sulle app degli elenchi aggiunti da te."
 
 msgctxt "SaleBanner"
 msgid "On sale now"
@@ -3123,6 +3147,22 @@ msgstr "Codec video OpenH264 fornito da Cisco Systems, Inc."
 msgctxt "TvShell"
 msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "Codec video OpenH264 fornito da Cisco Systems, Inc."
+
+msgctxt "SettingsCards"
+msgid "Opening a Steam game on Linux"
+msgstr "Aprire un gioco di Steam su Linux"
+
+msgctxt "TvShell"
+msgid "Opening a Steam game on Linux"
+msgstr "Aprire un gioco di Steam su Linux"
+
+msgctxt "SettingsCards"
+msgid "Opening the home page"
+msgstr "Aprire la pagina iniziale"
+
+msgctxt "TvShell"
+msgid "Opening the home page"
+msgstr "Aprire la pagina iniziale"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3503,6 +3543,14 @@ msgstr "Versione di Proton"
 msgctxt "TvShell"
 msgid "Proton version for Windows apps"
 msgstr "Versione di Proton per le app Windows"
+
+msgctxt "SettingsCards"
+msgid "ProtonDB too, for how well it runs"
+msgstr "Anche ProtonDB, per sapere quanto funziona bene"
+
+msgctxt "TvShell"
+msgid "ProtonDB too, for how well it runs"
+msgstr "Anche ProtonDB, per sapere quanto funziona bene"
 
 msgctxt "SettingsCards"
 msgid "Prowlarr or Jackett"
@@ -4758,11 +4806,19 @@ msgctxt "SettingsCards"
 msgid "Sign out of GOG"
 msgstr "Esci da GOG"
 
+msgctxt "TvShell"
+msgid "Sign out of GOG"
+msgstr "Esci da GOG"
+
 msgctxt "SettingsCards"
 msgid "Sign out of GitHub"
 msgstr "Esci da GitHub"
 
 msgctxt "SettingsCards"
+msgid "Sign out of Steam"
+msgstr "Esci da Steam"
+
+msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Esci da Steam"
 
@@ -5239,12 +5295,24 @@ msgid "The stores switched on for this device, or that app's own"
 msgstr "Gli store attivi su questo dispositivo, o quello di quell'app"
 
 msgctxt "SettingsCards"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "Gli store attivi, per sapere cosa è popolare e per novità e recensioni di alcune app"
+
+msgctxt "TvShell"
+msgid "The stores switched on, for what is popular and for news and reviews of some apps"
+msgstr "Gli store attivi, per sapere cosa è popolare e per novità e recensioni di alcune app"
+
+msgctxt "SettingsCards"
 msgid "The torrent app on this device"
 msgstr "L'app per i torrent di questo dispositivo"
 
 msgctxt "TvShell"
 msgid "The torrent app on this device"
 msgstr "L'app per i torrent di questo dispositivo"
+
+msgctxt "SettingsWords"
+msgid "The window your reviews are posted from is still signed in to {}. Sign out to clear that from this device."
+msgstr "La finestra da cui vengono pubblicate le tue recensioni è ancora collegata a {}. Esci per cancellare l'accesso da questo dispositivo."
 
 msgctxt "SettingsWords"
 msgid "Their pictures are decoded by OpenH264, which Crumpet Market fetches from Cisco the first time a trailer plays, as Cisco's licence for it asks. Cisco learns that this device fetched it. Switched off, trailers open in another player."
@@ -5731,8 +5799,8 @@ msgid "User name"
 msgstr "Nome utente"
 
 msgctxt "SettingsWords"
-msgid "Uses one request per app in your library. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
-msgstr "Usa una richiesta per ogni app della tua libreria. Disattivalo se il limite di GitHub è stretto; puoi sempre controllare dalla pagina Libreria."
+msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
+msgstr "Usa una richiesta per ogni app della tua libreria, e la pagina iniziale chiede le novità di alcune di esse. Se è disattivato, non viene chiesto nulla di tutto ciò. Disattivalo se il limite di GitHub è stretto; puoi sempre controllare dalla pagina Libreria."
 
 msgctxt "CardSaid"
 msgid "Usually {}"

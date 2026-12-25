@@ -523,6 +523,8 @@ fn android_app_repositories_are_switched_on_and_off_and_one_added_can_be_removed
         (added.name.as_str(), added.about.as_str(), added.on, added.added),
         ("Example Apps", "A repository you added", true, true)
     );
+    // Any repository may call itself anything: where an added one is, is said beside it.
+    assert_eq!((added.address.as_str(), izzy.address.as_str()), ("https://apps.example.org/fdroid/repo", ""));
     assert_eq!(s.store().get_repositories_added().row_count(), 1, "only that one can be removed");
     // A desk and a phone list those in use, and the rest on asking.
     let shown: Vec<String> = s.store().get_repositories_shown().iter().map(|row| row.name.to_string()).collect();
@@ -1164,4 +1166,53 @@ fn a_windows_without_a_usable_winget_is_offered_to_set_it_up() {
     }
     let s = start("windows-x64", Shell::Desktop);
     assert!(!s.store().get_can_set_up_winget(), "a played Windows has a winget");
+}
+
+/// A list from another device waits in the downloads folder under the name Crumpet
+/// Market saves its own by: saving puts it aside, and does not write over it.
+#[test]
+fn saving_the_list_keeps_one_from_another_device_that_waits_there() {
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(OLD_KESTREL));
+    let file = s.dirs.downloads.join("crumpet-market-apps.json");
+    std::fs::create_dir_all(&s.dirs.downloads).unwrap();
+    let theirs =
+        r#"{"crumpet_backup":1,"library":[{"id":"github:tidewave/tidewave","name":"Tidewave","version":"1"}]}"#;
+    std::fs::write(&file, theirs).unwrap();
+    s.store().invoke_save_app_list();
+    let lists = || -> Vec<PathBuf> {
+        let mut all: Vec<PathBuf> =
+            std::fs::read_dir(&s.dirs.downloads).unwrap().map(|entry| entry.unwrap().path()).collect();
+        all.sort();
+        all
+    };
+    let kept = lists().into_iter().find(|path| *path != file).expect("the other list is gone");
+    assert_eq!(std::fs::read_to_string(&kept).unwrap(), theirs);
+    assert!(s.store().get_toast().contains(&kept.display().to_string()), "{}", s.store().get_toast());
+    assert!(std::fs::read_to_string(&file).unwrap().contains("kestrel-sh/kestrel"));
+    // Its own from before is only brought up to date.
+    s.store().invoke_save_app_list();
+    assert_eq!(lists().len(), 2);
+    assert_eq!(s.store().get_toast(), format!("Your list of apps was saved to {}", file.display()));
+}
+
+/// Other places are asked about an app only where the switch is on, and never about one
+/// from a list the person added.
+#[test]
+fn other_places_are_not_asked_about_an_app_where_that_is_off_or_the_list_is_the_persons() {
+    let asked = |s: &Session| std::fs::read_dir(s.dirs.cache.join("meta")).map_or(0, |found| found.count());
+    for shell in [Shell::Desktop, Shell::Tv] {
+        let s = start("linux-x64-debian", shell);
+        s.store().invoke_add_own_source(crumpet_fetch::demo::OWN_SOURCE.into());
+        s.app.open(&s.ui, "own:workshop-apps/gauge");
+        assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
+        assert_eq!(asked(&s), 0, "{shell:?}: a list of the person's own");
+        assert!(s.store().get_look_ups(), "on, as before");
+        s.store().invoke_set_look_ups(false);
+        assert!(s.saved().settings.no_look_ups && !s.store().get_look_ups());
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert_eq!(asked(&s), 0, "{shell:?}: switched off");
+        s.store().invoke_set_look_ups(true);
+        s.app.open(&s.ui, "github:relay-app/relay");
+        assert!(asked(&s) > 0, "{shell:?}: switched on again");
+    }
 }

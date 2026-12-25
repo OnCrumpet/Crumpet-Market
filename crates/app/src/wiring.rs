@@ -24,6 +24,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
+/// Why neither Cancel nor Pause does anything while a package is being installed.
+const FINISHES_FIRST: &str =
+    "It will finish first: stopping the system's package manager half way could leave the system broken.";
+
 /// Create the window and wire it to the catalog, without starting the event loop.
 pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::error::Error>> {
     let mut platform = options.platform.clone().unwrap_or_else(Platform::detect);
@@ -37,8 +41,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if !options.inline {
         crumpet_fetch::http::keep_resume_notes_in(&dirs.cache.join("resume")); // (not shown)
     }
-    // Parcels left from a run that ended mid-install are of no use to this one.
-    crumpet_fetch_install::install::sweep_parcels(&dirs);
+    // Parcels left from a run that ended mid-install are of no use to this one. (Only at
+    // the first window of a run: an install may be under way at a later one.)
+    if options.carried.first() {
+        crumpet_fetch_install::install::sweep_parcels(&dirs);
+    }
     // The made-up catalog and a preview of another device never look at what is
     // really on this computer: not at its Flatpaks either, which would otherwise
     // turn up in a made-up library, even a phone's. (A test brings folders of its own.)
@@ -57,14 +64,22 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // stand-in that asks for it on screen when the TV layout is showing (see
     // `askpass`), since nobody can type in the system's own prompt with a remote.
     let asking = (cfg!(target_os = "linux") && !options.demo && options.platform.is_none() && options.dirs.is_none())
-        .then(|| askpass::set_up(&dirs.cache.join("askpass")))
+        .then(|| askpass::set_up(&askpass::own_folder(&dirs.cache.join("askpass"))))
         .flatten();
     if let Some(asking) = &asking {
         dirs.elevate = asking.elevate.clone();
     }
     // The demo catalog gets its own library so fictional apps never mix with real ones.
     let state_path = crate::files_of(options, &dirs);
+    // Looked at first: a damaged one is set aside here, with what stands in for it
+    // written in its place, and the person is told (below).
+    let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
     let (mut state, opened) = State::open(&state_path);
+    let family_unread =
+        matches!(family_opened.1, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_));
+    if family_unread {
+        state.settings.set_family(family_opened.0.clone());
+    }
     // The library file as it is, apart from what an older settings file added to the
     // state just now: what differs from this later is another client's doing.
     let library_on_disk = match opened {
@@ -76,7 +91,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // (Where there is no such file yet, what is chosen here makes one at the next save.)
     let family_on_disk = {
         use crumpet_fetch::parental::Family;
-        Family::read(&Family::file(&state_path.library)).unwrap_or_default()
+        // (One that is there and cannot be read is not written over for the start alone.)
+        let unread = family_unread.then(|| family_opened.0.clone());
+        Family::read(&Family::file(&state_path.library)).or(unread).unwrap_or_default()
     };
     // Sign-ins are kept in the system's keyring where one answers. Only the real
     // device asks it: the demo and a preview of another device keep to a file of their
@@ -240,6 +257,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         cancel_install: Mutex::new(Arc::new(AtomicBool::new(false))),
         install_changes_system: AtomicBool::new(false),
         pausing: AtomicBool::new(false),
+        carried: options.carried.clone(),
+        unheard: Mutex::default(),
+        queued_at: Mutex::default(),
         pause_next: AtomicBool::new(false),
         paused: Mutex::new(Vec::new()),
         cancel_hidden: Mutex::new(Arc::new(AtomicBool::new(false))),
@@ -403,6 +423,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         elsewhere: std::sync::RwLock::new(Elsewhere::default()),
         aur: Mutex::default(),
         aur_queue: Mutex::default(),
+        later_questions: Mutex::default(),
+        installing_index: std::sync::atomic::AtomicI32::new(0),
+        kernels_reported: std::sync::atomic::AtomicBool::new(false),
         restart_to_ask: Mutex::default(),
         watching_downloads: std::sync::atomic::AtomicBool::new(false),
         program_confirmed: Mutex::new(None),
@@ -415,11 +438,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
+        replace_accepted: Mutex::new(None),
+        left_for_a_yes: Mutex::default(),
         repository_offer: Mutex::new(None),
         repositories_unfolded: Mutex::default(),
         proton: Mutex::default(),
         recipe_pieces: Mutex::new(None),
         restart_when_idle: std::sync::atomic::AtomicBool::new(false),
+        updated_open: Mutex::default(),
+        told_of_open: std::sync::atomic::AtomicBool::new(false),
         torrents: own_torrent_client(pretend, &torrent_folders, torrent_share),
         late_results: Mutex::default(),
         plugins_asked: std::sync::atomic::AtomicUsize::new(0),
@@ -437,7 +464,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         pending: Mutex::new(None),
         known_adult: Mutex::new(HashSet::new()),
         new_pin: Mutex::new(None),
-        pin_misses: Mutex::new(Default::default()),
+        country_cleared: Mutex::new(None),
         adult_unlocked: std::sync::atomic::AtomicBool::new(false),
         install_cleared: Mutex::new(None),
     });
@@ -453,7 +480,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     #[cfg(not(target_os = "android"))]
     app.show_browsers(&ui.global::<Store>());
     app.say_how_settings_opened(&ui, &opened);
+    if family_unread && matches!(opened, crate::state::Opened::Read | crate::state::Opened::Fresh) {
+        app.say_family_was_unread(&ui);
+    }
     app.restore_known_sources();
+    app.take_over(&ui);
     app.scan_installed(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
     *app.gog.write().unwrap() = app.state().shared.gog;
@@ -464,7 +495,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // What was played while GOG could not be told, or as the store was last closed.
     app.tell_gog_playtime();
     app.read_steam_playtime();
-    app.settle_owed_revoke(&ui);
+    app.settle_signed_out(&ui);
     app.apply_menu_entry(&ui);
     app.show_system(&ui, 0, "");
     // (Not under test: a test has no window that is drawn.)
@@ -614,7 +645,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
     });
     on!(on_select_version, |app, ui, index| { app.select_version(ui, index) });
-    on!(on_install, |app, ui, index| { app.install(ui, index) });
+    on!(on_install, |app, ui, index| {
+        // Pressed twice, it is not taken out of the queue the first press put it in.
+        let just_queued = app.queued_at.lock().unwrap().is_some_and(|at| at.elapsed() < crate::SAME_PRESS);
+        if !(ui.global::<Store>().get_queued() && just_queued) {
+            app.install(ui, index);
+        }
+    });
     // Whether a version is an update, as the store's own check decides it.
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
     // Larger pictures are decoded off this thread, where there is another to do it on.
@@ -649,20 +686,26 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
     });
     on!(on_cancel_install, |app, ui| {
-        let _ = ui;
         let started = *app.install_started.lock().unwrap();
-        if !started.is_some_and(|at| at.elapsed() < std::time::Duration::from_secs(1)) {
-            // The Cancel pressed is the one of what this page is fetching.
-            let hidden = ui.global::<Store>().get_install_index() >= crate::cards::HIDDEN_BASE;
+        if !started.is_some_and(|at| at.elapsed() < crate::SAME_PRESS) {
+            // On a page that is fetching a file for another device ("Download anyway"),
+            // Cancel is that file's; anywhere else (the Library), the install's.
+            let store = ui.global::<Store>();
+            let hidden = store.get_details_open()
+                && store.get_install_state() == 1
+                && store.get_install_index() >= crate::cards::HIDDEN_BASE
+                && app.hidden_downloads.load(Ordering::SeqCst) > 0;
+            if hidden {
+                app.cancel_hidden.lock().unwrap().store(true, Ordering::SeqCst);
+                return;
+            }
             // The system's package manager at work: stopped half way it can leave
             // packages half put in place, and a system that does not start. It is
             // let finish (Crumpet Fetch would not stop it either), and that is said.
-            if !hidden && app.install_changes_system.load(Ordering::SeqCst) {
-                let why = "It will finish first: stopping the system's package manager half way could leave the system broken.";
-                return app.toast(ui, why, false);
+            if app.install_changes_system.load(Ordering::SeqCst) {
+                return app.toast(ui, FINISHES_FIRST, false);
             }
-            let flag = if hidden { &app.cancel_hidden } else { &app.cancel_install };
-            flag.lock().unwrap().store(true, Ordering::SeqCst);
+            app.cancel_install.lock().unwrap().store(true, Ordering::SeqCst);
             // Android asking the person (its question, its setting to allow installs):
             // given up, as the download would be.
             #[cfg(target_os = "android")]
@@ -675,8 +718,16 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     // Pause the install under way: stopped as a cancel is, what has come kept.
     on!(on_pause_install, |app, ui| {
-        let _ = ui;
-        if app.installing.lock().unwrap().is_some() {
+        // (Not by a second press of Install, whose place on the page Pause takes.)
+        let just_begun = app.install_started.lock().unwrap().is_some_and(|at| at.elapsed() < crate::SAME_PRESS);
+        if !just_begun && app.installing.lock().unwrap().is_some() {
+            // A package file can be paused while it is still coming. Once the package
+            // manager is at work it is let finish, and that is said, as for a cancel.
+            let arrived = ui.global::<Store>().get_install_progress();
+            let still_coming = arrived > 0.0 && arrived < 1.0;
+            if app.install_changes_system.load(Ordering::SeqCst) && !still_coming {
+                return app.toast(ui, FINISHES_FIRST, false);
+            }
             app.pausing.store(true, Ordering::SeqCst);
             app.cancel_install.lock().unwrap().store(true, Ordering::SeqCst);
         }
@@ -731,11 +782,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_remove_torrent_plugin, |app, ui, name| { app.remove_torrent_plugin(ui, &name) });
     on!(on_connect_steam, |app, ui| {
-        app.close_details(ui);
-        let store = ui.global::<Store>();
-        store.set_settings_section(4);
-        store.set_tv_settings_at(4);
-        store.set_page(3);
+        app.show_settings(ui, 4, 9);
     });
     #[cfg(not(target_os = "android"))]
     {
@@ -772,6 +819,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.no_openh264 = !on);
         app.refresh_settings(ui);
     });
+    // Whether other places than an app's own store are asked about it.
+    on!(on_set_look_ups, |app, ui, on| {
+        app.update_state(ui, |state| state.settings.no_look_ups = !on);
+        app.refresh_settings(ui);
+        app.refresh(ui);
+    });
     on!(on_set_ratings, |app, ui, enabled| {
         app.update_state(ui, |state| state.settings.hide_ratings = !enabled);
         if enabled {
@@ -800,7 +853,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.toast(ui, &format!("Couldn't open the downloads folder: {e}"), true);
         }
     });
-    on!(on_github_signin, |app, ui| { app.github_signin(ui) });
+    on!(on_github_signin, |app, ui| { app.github_signin_shown(ui) });
     on!(on_preview, |app, ui, card, row, place| { app.preview(ui, &card, &row, place) });
     on!(on_find_keyring, |app, ui| { app.find_keyring(ui) });
     on!(on_github_cancel, |app, ui| { app.github_cancel(ui) });
@@ -974,9 +1027,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         match what.as_str() {
             "flathub" => app.turn_on_flathub(ui),
             "multilib" => app.turn_on_multilib(ui),
-            "snapd" => app.set_up(ui, Helper::Snapd),
+            "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd)),
             "winget" => app.open_app_installer(ui),
-            _ => app.set_up(ui, Helper::Flatpak),
+            _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak)),
         }
     });
     on!(on_unfold_repositories, |app, ui| {
@@ -1124,9 +1177,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_set_pin_for_installs, |app, ui, on| { app.request_setting(ui, Change::PinForInstalls(on)) });
     on!(on_set_pin, |app, ui| { app.request_setting(ui, Change::SetPin) });
     on!(on_remove_pin, |app, ui| { app.request_setting(ui, Change::RemovePin) });
-    on!(on_gate_answer, |app, ui, yes| { app.gate_answer(ui, yes) });
+    on!(on_gate_answer, |app, ui, yes| {
+        app.gate_answer(ui, yes);
+        app.gate_done(ui);
+    });
     on!(on_gate_pin, |app, ui, entry| { app.gate_pin(ui, &entry) });
-    on!(on_gate_cancel, |app, ui| { app.gate_cancel(ui) });
+    on!(on_gate_cancel, |app, ui| {
+        app.gate_cancel(ui);
+        app.gate_done(ui);
+    });
     on!(on_set_source, |app, ui, name, on| { app.request_setting(ui, Change::Source(name.into(), on)) });
     on!(on_filter_results, |app, ui, name| {
         *app.result_filter.lock().unwrap() = source_named(name.as_str());
