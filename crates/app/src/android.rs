@@ -186,13 +186,17 @@ fn in_short(error: &jni::errors::Error) -> String {
 }
 
 /// The Java part that installs an APK (`android/java/…/Installer.java`, built into
-/// this file by `scripts/android-dex.sh`), loaded once.
+/// this file by `scripts/android-dex.sh`), for a debug package built by cargo-apk alone.
+/// A released package carries it as its own code and has none of this: an app that
+/// writes code out and loads it while running looks like a harmful one. (Slint's Android
+/// backend still loads its own small Java helper from memory, in every build.)
+#[cfg(debug_assertions)]
 static INSTALLER_DEX: &[u8] = include_bytes!("../android/installer.dex");
 /// The classes loaded from it, by name ("Installer", "Working"...).
 static CLASSES: Mutex<Vec<(&'static str, Global<JClass<'static>>)>> = Mutex::new(Vec::new());
 /// What loads them: the package's own code where the package carries it (a package
 /// finished by `scripts/android-finish.py`, where Android itself must find the
-/// service), else the file above, written out and loaded at run time.
+/// service), else, in a debug build only, the file above, written out and loaded.
 static LOADER: OnceLock<Global<JObject<'static>>> = OnceLock::new();
 
 /// One of Crumpet Market's own Java classes, loaded once.
@@ -666,9 +670,9 @@ pub fn system_keyboard(allowed: bool) {
     });
 }
 
-/// The package's own class loader where it has Crumpet Market's Java in it; else the
-/// Java part written beside the app's own code, read-only (Android refuses one that
-/// can be written to), and loaded from there.
+/// The package's own class loader, which has Crumpet Market's Java in it once
+/// `scripts/android-finish.py` has finished the package. In a debug build that was not
+/// finished, what `unfinished_loader` makes instead.
 fn make_loader(env: &mut Env, activity: &JObject) -> jni::errors::Result<Global<JObject<'static>>> {
     let own = env.call_method(activity, jni_str!("getClassLoader"), jni_sig!("()Ljava/lang/ClassLoader;"), &[])?.l()?;
     let probe = env.new_string("io.github.andrewgbest.bilby.Installer")?;
@@ -683,6 +687,17 @@ fn make_loader(env: &mut Env, activity: &JObject) -> jni::errors::Result<Global<
     }
     // Not in the package (built by cargo-apk alone): ClassNotFoundException, cleared.
     env.exception_clear();
+    #[cfg(debug_assertions)]
+    return unfinished_loader(env, activity);
+    #[cfg(not(debug_assertions))]
+    Err(jni::errors::Error::JavaException)
+}
+
+/// For trying a debug build without finishing its package (`cargo apk run`): the Java
+/// part written beside the app's own code, read-only (Android refuses one that can be
+/// written to), and loaded from there. Never in a release (see `INSTALLER_DEX`).
+#[cfg(debug_assertions)]
+fn unfinished_loader(env: &mut Env, activity: &JObject) -> jni::errors::Result<Global<JObject<'static>>> {
     let dir = env.call_method(activity, jni_str!("getCodeCacheDir"), jni_sig!("()Ljava/io/File;"), &[])?.l()?;
     let dir_path = env.call_method(&dir, jni_str!("getAbsolutePath"), jni_sig!("()Ljava/lang/String;"), &[])?.l()?;
     let dir_path: String = JString::cast_local(env, dir_path)?.try_to_string(env)?;

@@ -132,7 +132,9 @@ resources = "../../packaging/android/res"
 
 [package.metadata.android.sdk]
 min_sdk_version = 24
-target_sdk_version = 34
+# Android 16. Google Play Protect warns about an app built for more than two versions
+# before the device's own, so this moves up as Android does.
+target_sdk_version = 36
 
 [[package.metadata.android.uses_permission]]
 name = "android.permission.INTERNET"

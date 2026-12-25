@@ -12,7 +12,7 @@ release, which is signed afterwards with the project's key.
     python3 scripts/android-finish.py target/x86_64-linux-android/debug/apk          # debug key
     python3 scripts/android-finish.py target/release/apk --unsigned --out aligned.apk
 
-Needs ANDROID_HOME, with build-tools 34.0.0 and platforms;android-34, as cargo-apk does.
+Needs ANDROID_HOME, with build-tools 34.0.0 and platforms;android-36, as cargo-apk does.
 """
 
 import argparse
@@ -55,6 +55,9 @@ def patched(manifest: str) -> bytes:
     # The service is Java, so the package now has code of its own: the same file
     # Crumpet Market otherwise loads at run time (src/android.rs).
     application.set(A + "hasCode", "true")
+    # Back still reaches the app as a key, which is how its pages and its TV layout go
+    # back. An app built for Android 16 is otherwise sent no such key.
+    application.set(A + "enableOnBackInvokedCallback", "false")
     if not any(s.get(A + "name") == SERVICE for s in application.findall("service")):
         service = ET.SubElement(application, "service")
         service.set(A + "name", SERVICE)
@@ -109,7 +112,7 @@ def main() -> None:
         text = os.path.join(work, "AndroidManifest.xml")
         with open(text, "wb") as f:
             f.write(patched(manifest))
-        jar = os.path.join(sdk, "platforms", "android-34", "android.jar")
+        jar = os.path.join(sdk, "platforms", "android-36", "android.jar")
         packaged = os.path.join(work, "packaged.apk")
         # The same call cargo-apk makes, with the finished manifest: the resources
         # are compiled again, and the manifest with them.
