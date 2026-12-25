@@ -385,6 +385,7 @@ export component DesktopShell inherits Rectangle {
                         // Without its keys where they would be cut in the middle.
                         placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
                         accepted(text) => { Store.search(text); }
+                        edited => { Store.typed(); }
                     }
                     Rectangle { horizontal-stretch: 1; }
                 }

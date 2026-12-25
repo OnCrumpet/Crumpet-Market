@@ -34,6 +34,7 @@ mod fuse;
 mod keyboard;
 mod layouts;
 mod library;
+mod music;
 mod outside;
 mod questions;
 mod remote;
@@ -62,6 +63,8 @@ struct Session {
     notified: Arc<Mutex<Vec<String>>>,
     /// Each time the system was asked to stay on (true) or let go again (false).
     awake: Arc<Mutex<Vec<bool>>>,
+    /// What the music was told.
+    told: Arc<Mutex<Vec<crumpet_market::music::Say>>>,
 }
 
 /// A session's folder goes with it: a few hundred of them, left behind by every
@@ -130,6 +133,7 @@ fn start_on(
     init_backend();
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let awake: Arc<Mutex<Vec<bool>>> = Arc::default();
+    let told: Arc<Mutex<Vec<crumpet_market::music::Say>>> = Arc::default();
     let root = temp_root();
     let dirs = dirs_in(&root);
     let state_file = dirs.config.join("market").join("demo-settings.json");
@@ -309,6 +313,11 @@ fn start_on(
             }
             given
         }),
+        // No sound device is opened: what the music would have been told is noted.
+        tune: Some({
+            let told = told.clone();
+            Arc::new(move |what| told.lock().unwrap().push(what))
+        }),
         awake: Some({
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
@@ -325,7 +334,7 @@ fn start_on(
     };
     ui.window().set_size(slint::LogicalSize::new(w, h));
     ui.show().unwrap();
-    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake }
+    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told }
 }
 
 thread_local! {
@@ -545,6 +554,7 @@ fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> S
         web_opened: Arc::default(),
         notified: Arc::default(),
         awake: Arc::default(),
+        told: Arc::default(),
     }
 }
 

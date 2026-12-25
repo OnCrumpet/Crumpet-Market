@@ -233,6 +233,9 @@ impl App {
         store.set_keys_trouble(self.keeper.in_trouble());
         store.set_keyring_apps(self.keys_in_file && !self.keyrings_to_offer().is_empty());
         store.set_sounds(settings.sounds_on(ui.get_effective()));
+        if let Some(app) = self.me.get().and_then(|app| app.upgrade()) {
+            app.tune_music(ui);
+        }
         store.set_language_packs(self.language_packs_line().into());
         store.set_gamepad(!settings.ignore_gamepad);
         store.set_wishlists(!settings.leave_wishlists);
@@ -1165,6 +1168,11 @@ impl App {
 
     /// Make one of the quiet sounds of moving about, unless they are switched off.
     pub fn play(&self, sound: sound::Sound) {
+        self.music_touched();
+        // Nothing of the store's own is heard over a video.
+        if self.ui.upgrade().is_some_and(|ui| ui.global::<Store>().get_video_open()) {
+            return;
+        }
         if !self.state.lock().unwrap().settings.sounds_on(self.shell_now()) {
             return;
         }
@@ -1173,6 +1181,10 @@ impl App {
             return;
         }
         if !self.silent {
+            #[cfg(not(target_os = "android"))]
+            if self.music_press(sound) {
+                return;
+            }
             #[cfg(not(target_os = "android"))]
             self.player.get_or_init(sound::Player::start).play(sound);
             #[cfg(target_os = "android")]

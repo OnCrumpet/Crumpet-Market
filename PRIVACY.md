@@ -90,6 +90,8 @@ from other people's. The
 - GitHub, for a language pack, the first time you ask for a review to be translated
   from or into a language: GitHub learns that a pack was fetched and for which two
   languages (the review itself is translated on your device and goes nowhere);
+- GitHub, for the music, once, the first time it is on (on a TV it is from the start):
+  GitHub learns that this device fetched it;
 - GitHub Pages, when you sign in to a store on a TV with your phone: your phone
   opens a small page kept there for Crumpet Market. The page is sent nothing of yours; what
   it hands your TV is sealed with a key shown only in the code on your TV's screen;

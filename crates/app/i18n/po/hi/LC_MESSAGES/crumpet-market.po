@@ -1568,6 +1568,10 @@ msgctxt "TvShell"
 msgid "Fetching the language pack… {}%"
 msgstr "भाषा पैक लाया जा रहा है… {}%"
 
+msgctxt "SettingsWords"
+msgid "Fetching the music… {}%"
+msgstr "संगीत लाया जा रहा है… {}%"
+
 msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "लोगों ने जो लिखा वह ला रहे हैं…"
@@ -1809,6 +1813,10 @@ msgid "GitHub token"
 msgstr "GitHub टोकन"
 
 msgctxt "SettingsWords"
+msgid "GitHub, once, the first time the music is on: that this device fetched it"
+msgstr "GitHub को, एक बार, जब संगीत पहली बार चालू हो: कि इस डिवाइस ने उसे डाउनलोड किया"
+
+msgctxt "SettingsWords"
 msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
 msgstr "GitHub: ऐप कैसे सेट करें, किन गेम को उनका एंटी-चीट Linux पर नहीं चलने देता और कौन-सी वेबसाइटें TV के लिए ठीक हैं। आप कौन-सा ऐप देख रहे हैं, यह नहीं बताया जाता।"
 
@@ -1839,6 +1847,14 @@ msgstr "ठीक है"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "हैंडहेल्ड"
+
+msgctxt "SettingsCards"
+msgid "Having the music on"
+msgstr "संगीत चालू रखना"
+
+msgctxt "TvShell"
+msgid "Having the music on"
+msgstr "संगीत चालू रखना"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -1877,6 +1893,10 @@ msgid "Hide {n} file for other devices"
 msgid_plural "Hide {n} files for other devices"
 msgstr[0] "अन्य डिवाइस की {n} फ़ाइल छिपाएँ"
 msgstr[1] "अन्य डिवाइस की {n} फ़ाइलें छिपाएँ"
+
+msgctxt "SettingsWords"
+msgid "High"
+msgstr "तेज़"
 
 msgctxt "ResultOrder"
 msgid "Highest price"
@@ -2472,6 +2492,10 @@ msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Market did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "आपके फ़ोल्डरों में वे AppImage खोजता है जिन्हें Crumpet Market ने इंस्टॉल नहीं किया। जो बताता है कि उसके अपडेट कहाँ से आते हैं, वह आपकी लाइब्रेरी में जुड़ जाता है। वह जहाँ है वहीं रहता है, और अपडेट उसी के ऊपर लिखा जाता है।"
 
+msgctxt "SettingsWords"
+msgid "Low"
+msgstr "धीमा"
+
 msgctxt "TvShell"
 msgid "Lowest"
 msgstr "सबसे कम"
@@ -2552,6 +2576,10 @@ msgctxt "TvShell"
 msgid "Measuring…"
 msgstr "मापा जा रहा है…"
 
+msgctxt "SettingsWords"
+msgid "Medium"
+msgstr "मध्यम"
+
 msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "मोबाइल"
@@ -2611,6 +2639,18 @@ msgstr "सब कुछ Arch के सबसे नए वर्शन पर 
 msgctxt "TvShell"
 msgid "Move everything to Arch's newest"
 msgstr "सब कुछ Arch के सबसे नए वर्शन पर ले जाएँ"
+
+msgctxt "SettingsCards"
+msgid "Music"
+msgstr "संगीत"
+
+msgctxt "TvShell"
+msgid "Music"
+msgstr "संगीत"
+
+msgctxt "SettingsWords"
+msgid "Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on."
+msgstr "संगीत: जब आप ऐप देख रहे हों, तब हल्का संगीत। इंस्टॉल के समय यह धीमा हो जाता है और घंटियाँ बजती हैं, जो आख़िर में एक झंकार पर ख़त्म होती हैं। वीडियो के दौरान या जब कोई दूसरी विंडो सामने हो, तब यह चुप रहता है। यह पहली बार चालू होने पर एक ही बार डाउनलोड होता है (8 MB)।"
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -2897,6 +2937,10 @@ msgid "OK: translate"
 msgstr "OK: अनुवाद करें"
 
 msgctxt "SettingsCards"
+msgid "Off"
+msgstr "बंद"
+
+msgctxt "SettingsWords"
 msgid "Off"
 msgstr "बंद"
 
@@ -5189,6 +5233,10 @@ msgstr "{} का पिछला इंस्टॉल"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "पिछले इंस्टॉल का लॉग"
+
+msgctxt "SettingsWords"
+msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
+msgstr "संगीत डाउनलोड नहीं हो सका। अगली बार Crumpet Market खोलने पर फिर कोशिश की जाएगी।"
 
 msgctxt "ReviewForm"
 msgid "The name to show next to it"

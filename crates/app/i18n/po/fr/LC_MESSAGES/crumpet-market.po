@@ -1568,6 +1568,10 @@ msgctxt "TvShell"
 msgid "Fetching the language pack… {}%"
 msgstr "Téléchargement du pack de langue… {} %"
 
+msgctxt "SettingsWords"
+msgid "Fetching the music… {}%"
+msgstr "Téléchargement de la musique… {} %"
+
 msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "Chargement de ce que les gens ont écrit…"
@@ -1809,6 +1813,10 @@ msgid "GitHub token"
 msgstr "Jeton GitHub"
 
 msgctxt "SettingsWords"
+msgid "GitHub, once, the first time the music is on: that this device fetched it"
+msgstr "GitHub, une fois, la première fois que la musique est activée : que cet appareil l’a téléchargée"
+
+msgctxt "SettingsWords"
 msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
 msgstr "GitHub : comment configurer les applications, quels jeux sont bloqués sous Linux par leur anti-triche et quels sites web conviennent à une TV. L’application que vous regardez n’est pas indiquée."
 
@@ -1839,6 +1847,14 @@ msgstr "Compris"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "Console portable"
+
+msgctxt "SettingsCards"
+msgid "Having the music on"
+msgstr "Activer la musique"
+
+msgctxt "TvShell"
+msgid "Having the music on"
+msgstr "Activer la musique"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -1877,6 +1893,10 @@ msgid "Hide {n} file for other devices"
 msgid_plural "Hide {n} files for other devices"
 msgstr[0] "Masquer {n} fichier pour d’autres appareils"
 msgstr[1] "Masquer {n} fichiers pour d’autres appareils"
+
+msgctxt "SettingsWords"
+msgid "High"
+msgstr "Fort"
 
 msgctxt "ResultOrder"
 msgid "Highest price"
@@ -2472,6 +2492,10 @@ msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Market did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "Cherche dans vos dossiers les AppImages que Crumpet Market n’a pas installées. Celle qui indique d’où viennent ses mises à jour rejoint votre bibliothèque. Elle reste où elle est, et une mise à jour est écrite par-dessus."
 
+msgctxt "SettingsWords"
+msgid "Low"
+msgstr "Faible"
+
 msgctxt "TvShell"
 msgid "Lowest"
 msgstr "Plus bas"
@@ -2552,6 +2576,10 @@ msgctxt "TvShell"
 msgid "Measuring…"
 msgstr "Mesure en cours…"
 
+msgctxt "SettingsWords"
+msgid "Medium"
+msgstr "Moyen"
+
 msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "Mobile"
@@ -2611,6 +2639,18 @@ msgstr "Tout passer aux versions les plus récentes d’Arch"
 msgctxt "TvShell"
 msgid "Move everything to Arch's newest"
 msgstr "Tout passer aux versions les plus récentes d’Arch"
+
+msgctxt "SettingsCards"
+msgid "Music"
+msgstr "Musique"
+
+msgctxt "TvShell"
+msgid "Music"
+msgstr "Musique"
+
+msgctxt "SettingsWords"
+msgid "Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on."
+msgstr "Musique : une musique douce pendant que vous parcourez les pages. Elle s’efface derrière les clochettes d’une installation, qui se terminent par un carillon, et se tait pendant une vidéo ou quand une autre fenêtre est au premier plan. Elle est téléchargée une seule fois (8 Mo), la première fois qu’elle est activée."
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -2897,6 +2937,10 @@ msgid "OK: translate"
 msgstr "OK : traduire"
 
 msgctxt "SettingsCards"
+msgid "Off"
+msgstr "Désactivé"
+
+msgctxt "SettingsWords"
 msgid "Off"
 msgstr "Désactivé"
 
@@ -5189,6 +5233,10 @@ msgstr "La dernière installation de {}"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "Le journal de la dernière installation"
+
+msgctxt "SettingsWords"
+msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
+msgstr "La musique n’a pas pu être téléchargée. Un nouvel essai aura lieu à la prochaine ouverture de Crumpet Market."
 
 msgctxt "ReviewForm"
 msgid "The name to show next to it"
