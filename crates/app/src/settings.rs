@@ -142,7 +142,10 @@ pub(crate) fn make_catalog(
     dirs: &Dirs,
 ) -> Arc<Catalog> {
     let mut catalog = if demo {
-        Catalog::demo(platform.clone())
+        let mut catalog = Catalog::demo(platform.clone());
+        // What a made-up Crumpet OS has in its image is in the menu of the demo's own folders.
+        catalog.look_for_built_in(&dirs.menu);
+        catalog
     } else {
         // A token typed into Settings wins over the environment.
         let token =
