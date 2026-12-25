@@ -679,8 +679,8 @@ pub(crate) fn happened(event: &slint::android::android_activity::PollEvent) {
 
 /// Is another app playing music (or a film) just now?
 pub(crate) fn music_elsewhere() -> bool {
-    let Some(app) = APP.get() else { return false };
-    with_java(app, |env, activity| {
+    let Some(app) = here() else { return false };
+    with_java(&app, |env, activity| {
         let name = env.new_string("audio")?; // (not shown)
         let audio = env
             .call_method(
