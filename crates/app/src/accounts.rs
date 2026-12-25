@@ -19,6 +19,7 @@ static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
 /// The window's name for a store, as it settles its session.
 const STEAM: &str = "steam"; // (not shown)
 const GOG: &str = "gog"; // (not shown)
+pub(crate) const EPIC: &str = "epic"; // (not shown)
 
 /// Clear a session that was signed out of, if one is still there.
 pub(crate) fn settle_session(site: &str, session: &std::path::Path) -> crumpet_fetch::Result<()> {
@@ -575,11 +576,15 @@ impl App {
         self.dirs.config.join("gog-session") // (not shown)
     }
 
+    pub(crate) fn epic_session(&self) -> std::path::PathBuf {
+        self.dirs.config.join("epic-session") // (not shown)
+    }
+
     /// Signed out of a store: the window's own session with it goes too. Noted at once,
     /// so that nobody is shown it again, and cleared in a job of its own: on Windows the
     /// window's web engine holds its files for a moment after it is gone, and on a Mac
     /// they are not in the folder at all.
-    fn sign_window_out(self: &Arc<Self>, site: &'static str, session: std::path::PathBuf) {
+    pub(crate) fn sign_window_out(self: &Arc<Self>, site: &'static str, session: std::path::PathBuf) {
         SIGNIN_WINDOW.sign_out(&session);
         self.settle_window(site, session);
     }
@@ -603,7 +608,8 @@ impl App {
 
     /// At start: what an earlier signing out could not finish before the app was closed.
     pub(crate) fn settle_signed_out(self: &Arc<Self>, ui: &AppWindow) {
-        for (site, session) in [(STEAM, self.steam_session()), (GOG, self.gog_session())] {
+        let sessions = [(STEAM, self.steam_session()), (GOG, self.gog_session()), (EPIC, self.epic_session())];
+        for (site, session) in sessions {
             self.settle_window(site, session);
         }
         self.settle_owed_revoke(ui);

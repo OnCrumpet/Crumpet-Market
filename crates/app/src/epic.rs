@@ -69,7 +69,7 @@ impl App {
                         if let Some(why) = why {
                             let _ = app.ui.upgrade_in_event_loop(move |ui| me.toast(&ui, &why, false));
                         }
-                        match (app.signin)("epic", &app.dirs.config.join("epic-session"))? {
+                        match (app.signin)(crate::accounts::EPIC, &app.epic_session())? {
                             Some(line) => line,
                             None => return Ok(None),
                         }
@@ -124,7 +124,7 @@ impl App {
         self.forget_hand_back(HAND_BACK);
         self.keeper.forget(EPIC);
         self.take_epic_account(ui, None);
-        let _ = std::fs::remove_dir_all(self.dirs.config.join("epic-session"));
+        self.sign_window_out(crate::accounts::EPIC, self.epic_session());
         // What Legendary noted of the account goes too, once it is not in use.
         self.job(|app| legendary::signed_out(&app.dirs), |_, _, ()| {});
         self.toast(ui, "Signed out of Epic on this device", false);
