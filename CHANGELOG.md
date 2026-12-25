@@ -7,6 +7,172 @@ may change how something works.
 
 ## Unreleased
 
+## 0.11.0 (2026-12-25)
+
+What stands out: your apps and settings are better protected, an app updated while it is
+open is offered a restart, the app you typed comes first, and Crumpet Market on a TV can be
+read by a screen reader and used throughout with a remote.
+
+### Your apps and what is installed
+
+- An app that was open while it was updated went on as its old version with no word of
+  it. Crumpet Market now asks whether to restart it, once everything has been updated. An
+  app that does not close is left open, so that nothing unsaved is lost. For Flatpaks,
+  AppImages and the system's packages, on Linux.
+- A Flatpak file from a project's page never takes the place of another app you have
+  without asking, and cannot add a place to install from or change the shared parts other
+  Flatpak apps run on. Apps from Flathub only ever come from Flathub.
+- An app from GitHub, GitLab or Codeberg whose project now belongs to somebody else is not
+  updated before you have said yes. What comes over an unencrypted address with nothing to
+  check it against is never updated by itself.
+- A question before an install belongs to the app it was asked about. When a link opens
+  another app's page meanwhile, the question goes away with the first one's.
+- An app that another one needs first shows the licences its install accepts, and asks,
+  before it is installed.
+- When Crumpet Market updates itself, the file from before stays until the new one has
+  started. An AppImage of your own is only replaced once the whole new one is on the disk.
+- An app's page can be left while it installs, and an install that ended no longer keeps
+  Crumpet Market from closing or holds up updates. When one update from the AUR fails, the
+  ones behind it still go in.
+- An app from a project that releases several programs is updated to its own next version.
+- Remove says what it does: that it uninstalls an app from this device, where it does. A
+  Flatpak stays in the Library until Flatpak has uninstalled it.
+- Apps from Flathub show how far their download has got in every language, and how much
+  comes down in all, with the parts they share with other apps where those are missing.
+- An app installed with the `crumpet-fetch` command stays in the Library when the disk was
+  full for a moment.
+- "Save my list" does not write over a list from another device that waits in the downloads
+  folder.
+
+### Finding apps
+
+- A search puts the app you typed first, and finds more of them: about 190 more well-known
+  Android apps by name, and Arch and Windows packages that go by exactly that name.
+- Different programs that share a name are no longer offered as one, and one app that was
+  listed two or three times is one result.
+- A project on GitHub, GitLab or Codeberg is shown as one of an app's sources only where
+  the app's own listing names it, or Crumpet Market's lists do. Any other is a result of
+  its own, so some real projects that no listing names now stand beside their app.
+- Apps that have closed, were replaced or are far behind say so, and so do Windows programs
+  that can't do their job on Linux.
+- Descriptions with a letter such as "é" or "：" right before a picture are shown again,
+  with their pictures and reviews. Release notes written as one endless line no longer
+  freeze the window.
+- The page of one of Crumpet's own apps says that Crumpet makes it and that nobody else
+  has reviewed it.
+- Pictures are shown whole, in their own shape, on a desk, a phone and a TV. They were cut
+  to fit, and a black bar lay over the lower part of a game's card.
+- An app that is not from a store of games says when it was last opened and how long it
+  was used, not when it was "played".
+- An Android app repository you add shows its address, and its apps are described in the
+  language Crumpet Market is shown in.
+- Torrent files from Prowlarr and Jackett can be fetched again where they ask for their key.
+
+### Privacy, Family mode and sign-ins
+
+- A new switch in Settings, Privacy decides whether Wikidata, OSV.dev, ProtonDB and other
+  places are asked about the apps you look at. Apps from lists you added yourself are never
+  asked about.
+- "What leaves this device" in Settings, the README and the privacy policy name every place
+  Crumpet Market asks by itself, and what each is told. Six kinds were missing.
+- With the update check at start-up switched off, the home page does not ask for news of
+  your apps either.
+- With a PIN set, setting up Steam, Flatpak or snapd, and turning on Flathub or multilib,
+  ask for it. The wait after three wrong PINs goes on when Crumpet Market is closed.
+- Family mode also holds for apps that are only shown because apps for other devices are,
+  and with an age chosen, choosing another country asks for the PIN.
+- When the Family mode settings cannot be read, or a PIN could not be saved, you are told.
+- Signing out of Steam or GOG clears the sign-in window's session on every system. A Steam
+  key Crumpet Market made is only ever taken away from the account it was made for.
+
+### Linux
+
+- Crumpet Market shows its first page sooner on a system with a long package list and no
+  Flathub, takes about a quarter less memory, and does next to nothing while left open.
+- On Crumpet OS, Settings › Updates can change the system itself: add Arch Linux's own
+  packages, remove them, move everything to Arch's newest, and go back to the tested
+  system. An update that does not go together with a package you added says which one.
+- On Crumpet OS, Crumpet Browser is shown as installed, with Open. It is part of the
+  system, and was offered for installing all the same.
+- On a system that updates as one whole image (Fedora Kinoite and Silverblue), the update
+  shows which step it is on, how much has come down and how fast, with its log from the
+  first line.
+- On Arch, Repair works when only the update itself could see that the kernel's files are
+  missing, waits while Discover or another updater is at work, and leaves kernels and
+  drivers you hold back at their version. A restart is offered to finish it.
+- The sidebar, a phone's heading and a TV's top bar say when an earlier update did not
+  finish.
+- Torrents work on a system where IPv6 is switched off.
+- A long link or file name opened while Crumpet Market is running, or still starting,
+  arrives whole in that window.
+
+### Windows programs and Windows
+
+- On Linux, about 780 more of winget's Windows programs can be installed through Proton,
+  TIDAL and Robo 3T among them. One that only comes in Windows' own app package format
+  (MSIX), as Microsoft Teams does, says that this is why it cannot be installed.
+- An update of a Windows program on Linux keeps its settings and everything saved in it.
+  Each program has a folder of its own, which goes only when you remove the app.
+- While a Windows program is being set up on Linux, its page, the Activity list and the
+  corner say what is being done instead of standing at "Downloading · 100%".
+- Run recipes say which program they start and with what, and one you chose that is no
+  longer on the list can be changed for another, or none.
+- After a GOG game ends, you are told when its saves here and in GOG's cloud have both
+  changed. A game you removed and install again gets its saves back.
+- On Windows, an installed Crumpet Market updates itself without opening its installer. A
+  copy that Scoop or the system's package manager installed leaves updating to it.
+
+### Android
+
+- Crumpet Market is built for Android 16, and an install is confirmed once: it no longer
+  asks again while Android is still working on it.
+- A download goes on when Crumpet Market is swiped away, and the app is in your library
+  when you come back. Changing the text size no longer starts the page again.
+- Android's own backup leaves Crumpet Market's files out, so sign-ins and keys stay on the
+  device they were made on. "Save my list" in Settings takes your apps to a new phone.
+- On a tablet, Crumpet Market's name and search field no longer lie under the status bar.
+- On Android 10 and 11, names in Hindi, Arabic, Chinese, Japanese, Korean and other
+  alphabets no longer show as empty boxes.
+- Google Play Protect refuses to install or update Crumpet Market on devices with Google's
+  services for now.
+
+### On a TV
+
+- A screen reader says what the remote's highlight is on as it moves, what is typed, a
+  question that comes up and a message at the foot of the screen. Before, it said nothing.
+- Holding OK down or pressing it twice counts as one press: it no longer removes an app,
+  signs out, pauses an install or starts an update nobody chose. "Press OK again to remove"
+  stays until the remote moves away.
+- Everything can be read to its end with the remote: a long review, the log of an install,
+  waiting system updates, Wikipedia's text, a long list of torrents, the last settings.
+- "Sign in to GitHub" shows its code wherever it is pressed, and "Connect your Steam
+  account" and "Free up room" open Settings on the row they are about.
+- The question for the system's password is no longer hidden behind an update's log.
+- Crumpet Market is drawn at the size of text set on Crumpet OS's home screen, up to 1.3
+  times the usual, and nothing runs off the screen in languages with longer words.
+- The on-screen keyboard has a language's own letters: ä, ö, ü and ß in German, and those
+  of French, Italian, Portuguese and Spanish. The downloads folder is typed with it too.
+- With a real keyboard, capitals and signs made with Shift can be typed.
+- A search that finds nothing says so, and the highlight no longer goes out of sight.
+- Today's picks stop turning by themselves once you turn them with the remote.
+- An app's page says "Made for TVs" or "Works on TVs".
+
+### Keyboard, screen readers and languages
+
+- For a screen reader, buttons begin with the words drawn on them, a card says its price,
+  rating and sale, and what is chosen, short messages, results and errors are read out.
+- The keyboard is not lost any more once a button takes itself away or a window closes, and
+  the browser list, "Which of these is it?", an update's log and the PIN can be used with
+  the keyboard, a controller and Android's Back.
+- Page Up, Page Down, Home, End and Space move a page along.
+- Words on today's picks can be read whatever colour the app's icon is.
+- On a narrow phone, Settings and an app's buttons fit the screen in languages with long
+  words.
+- About 150 translated texts that said something else than the English are put right,
+  across all eleven languages, and texts that had stayed in English are translated.
+- Numbers of games, days, hours, stars and tries are said in the form each language has for
+  them. In Arabic, the two versions of an update are no longer turned round.
+
 ## 0.10.4 (2026-12-22)
 
 - A misspelt name ("streamio") brings up what was meant (Stremio) even when one of the

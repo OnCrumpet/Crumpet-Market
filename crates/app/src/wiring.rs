@@ -183,6 +183,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     store.set_platform_title(l(platform.title()));
     store.set_device_name(l(platform.friendly()));
     store.set_handheld(platform.handheld);
+    #[cfg(target_os = "linux")]
+    if options.platform.is_none() && platform.linux.as_ref().is_some_and(|linux| linux.ubuntu_touch) {
+        store.set_no_frame(true);
+        crate::maliit::serve(&ui);
+        crumpet_fetch::icons::draw_svg_with(crate::pictures::draw_svg);
+    }
     store.set_handheld_desktop(handheld_desktop);
     let mut facts = platform.facts();
     let sources: Vec<_> = catalog.active_sources().iter().map(|s| s.label()).collect();
@@ -1273,6 +1279,10 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
             if let Some(ui) = weak.upgrade() {
                 wayland_activation(&ui, |activation| activation.listen());
             }
+        }
+        #[cfg(target_os = "linux")]
+        if matches!(event, Raw::KeyboardInput { .. } | Raw::MouseInput { .. } | Raw::Touch(_)) {
+            crate::maliit::touched();
         }
         // Leave to bring another window to the front has arrived: start what waited for it.
         if let Raw::ActivationTokenDone { token, .. } = event {

@@ -1,1 +1,0 @@
-- On a TV, small headings in Arabic and Hindi are written with their letters joined, and the marks before the choices line up.
