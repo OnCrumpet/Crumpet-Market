@@ -57,6 +57,14 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         // Repositories in F-Droid's format (IzzyOnDroid, makers' own): each is a source
         // of its own, so not in F-Droid's colour.
         SourceKind::Repo => 23,
+        // (No device has both: those are Android's, and Epic's games are a computer's.)
+        SourceKind::Epic => 23,
+        // (Nor F-Droid and Amazon's games, in the same way.)
+        SourceKind::Amazon => 14,
+        // (Nor Google Play and a computer's launchers.)
+        SourceKind::Launchers => 19,
+        // (The Microsoft Store's: it is the same shop's.)
+        SourceKind::XboxCloud => 17,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
     }
@@ -144,8 +152,13 @@ pub(crate) fn spread_shares(rating: crumpet_fetch::model::Rating) -> ModelRc<f32
 pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
     // Something another store installs is not a file: it goes by what pressing it
     // does ("Install with Steam"), with a line on what that means.
-    let handover = o.info.format == crumpet_fetch::asset::Format::StoreApp;
+    use crumpet_fetch::asset::Format;
+    let handover = o.info.format == Format::StoreApp;
     let (label, file) = match (handover, o.plan.verb.starts_with("Install")) {
+        // A game its maker's launcher installs and starts: what pressing it does.
+        (false, _) if o.info.format == Format::LauncherGame => {
+            (l(&o.plan.verb), l("It installs the game there, keeps it up to date and starts it."))
+        }
         // (not shown)
         // "Portable archive · x86_64": each part by itself, the kind of file in words
         // and the processor as it is named.
@@ -157,7 +170,7 @@ pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
         (true, false) => (l(&o.asset.name), l("Opens its page there, where it can be bought or looked at.")),
     };
     OptionRow {
-        handover,
+        handover: handover || o.info.format == Format::LauncherGame,
         file,
         label,
         size: human_size(o.asset.size).into(),
@@ -220,6 +233,10 @@ pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary)
         Matched::Tag(kind) => (l("Tag"), l(*kind)),
         Matched::Description(word) => (l("Description"), word.clone().into()),
         Matched::Family(service) => (l("App family"), service.clone().into()),
+        // (Found by the launcher's name: "battle.net".)
+        Matched::Source if app.id.source == SourceKind::Launchers => {
+            (l("Source"), app.origin.clone().unwrap_or_default().into())
+        }
         Matched::Source => (l("Source"), l(format!("{}’s own search", app.id.source.label()))),
     }
 }

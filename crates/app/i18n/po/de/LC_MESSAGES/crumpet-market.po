@@ -372,6 +372,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "Immer den niedrigsten Preis wählen"
 
+msgctxt "SettingsCards"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
+msgctxt "TvShell"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "Eine Erweiterung für {}. Ohne sie ist sie nutzlos."
@@ -1033,6 +1041,14 @@ msgid "Confirm removing {}"
 msgstr "Entfernen von {} bestätigen"
 
 msgctxt "SettingsCards"
+msgid "Confirm signing out of Amazon"
+msgstr "Abmelden von Amazon bestätigen"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Epic"
+msgstr "Abmelden von Epic bestätigen"
+
+msgctxt "SettingsCards"
 msgid "Confirm signing out of GOG"
 msgstr "Abmelden von GOG bestätigen"
 
@@ -1460,6 +1476,14 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Frühere Protokolle"
 
+msgctxt "SettingsCards"
+msgid "Epic Games"
+msgstr "Epic Games"
+
+msgctxt "TvShell"
+msgid "Epic Games"
+msgstr "Epic Games"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "Ereignis"
@@ -1768,7 +1792,7 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
 msgstr "Spiele und Apps, die für ältere Kinder eingestuft sind, werden auch ausgelassen, nach der Einstufung in deinem Land (PEGI, ESRB, USK) oder der eigenen der App. Viele Apps haben keine Einstufung; diese werden angezeigt."
 
-msgctxt "LibraryBody"
+msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
 msgstr "Spiele, die dir dort gehören und die du nicht installiert hast. Öffne eines, um es zu installieren."
 
@@ -4497,6 +4521,14 @@ msgid "Show all installed apps"
 msgstr "Alle installierten Apps anzeigen"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Amazon games"
+msgstr "Alle deine Amazon-Spiele anzeigen"
+
+msgctxt "LibraryBody"
+msgid "Show all of your Epic games"
+msgstr "Alle deine Epic-Spiele anzeigen"
+
+msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "Alle deine GOG-Spiele anzeigen"
 
@@ -4524,6 +4556,10 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "Alle {} anzeigen"
 
+msgctxt "OwnedGames"
+msgid "Show all {}"
+msgstr "Alle {} anzeigen"
+
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Alle {} anzeigen"
@@ -4544,6 +4580,10 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "Weniger anzeigen"
 
+msgctxt "OwnedGames"
+msgid "Show fewer"
+msgstr "Weniger anzeigen"
+
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "Weniger anzeigen"
@@ -4551,6 +4591,14 @@ msgstr "Weniger anzeigen"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Weniger installierte Apps anzeigen"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Amazon games"
+msgstr "Weniger deiner Amazon-Spiele anzeigen"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Epic games"
+msgstr "Weniger deiner Epic-Spiele anzeigen"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
@@ -4707,6 +4755,14 @@ msgid "Sign in in a browser"
 msgstr "Im Browser anmelden"
 
 msgctxt "SettingsCards"
+msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
+msgstr "Melde dich im geöffneten Fenster auf der Amazon-Seite an. Schließe es, um abzubrechen."
+
+msgctxt "SettingsCards"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Melde dich im geöffneten Fenster auf der Epic-Seite an. Schließe es, um abzubrechen."
+
+msgctxt "SettingsCards"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Melde dich im geöffneten Fenster auf der GOG-Seite an. Schließe es, um abzubrechen."
 
@@ -4721,6 +4777,22 @@ msgstr "Melde dich auf der Steam-Seite in Crumpet Browser an und gib dann deine 
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Melde dich im geöffneten Fenster auf der Steam-Seite an. Schließe es, um abzubrechen."
+
+msgctxt "SettingsCards"
+msgid "Sign in to Amazon"
+msgstr "Bei Amazon anmelden"
+
+msgctxt "TvShell"
+msgid "Sign in to Amazon"
+msgstr "Bei Amazon anmelden"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Epic"
+msgstr "Bei Epic anmelden"
+
+msgctxt "TvShell"
+msgid "Sign in to Epic"
+msgstr "Bei Epic anmelden"
 
 msgctxt "SettingsCards"
 msgid "Sign in to GOG"
@@ -4775,12 +4847,20 @@ msgid "Sign in to Steam with a QR code, to see what you own"
 msgstr "Mit QR-Code bei Steam anmelden, um zu sehen, was du besitzt"
 
 msgctxt "SettingsWords"
+msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
+msgstr "Melde dich an, um die Spiele zu sehen, die du von Amazon hast, zum Beispiel mit Prime, und sie zu installieren und zu starten. Amazons eigene Anmeldeseite öffnet sich, und dein Passwort geht nur an Amazon. Amazon bietet anderen Apps dafür keinen offiziellen Weg: Crumpet Market verwendet Nile, ein offenes Programm dafür, das bei deiner ersten Anmeldung geladen wird. Es kann aufhören zu funktionieren, wenn Amazon etwas ändert. Dieses Gerät erscheint dann als \"Amazon Games\" unter den Geräten in deinem Amazon-Konto. Der Schlüssel, den Amazon gibt, gilt für dein Konto, nicht nur für die Spiele: Er wird am selben Ort wie deine anderen Anmeldungen aufbewahrt und nur für die Spiele benutzt; beim Abmelden endet er."
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "Melde dich an, um zu sehen, welche GOG-Spiele du schon besitzt. GOGs eigene Anmeldeseite öffnet sich in einem kleinen Fenster. Crumpet Market bewahrt den Schlüssel, den GOG ihm gibt, am selben Ort wie deine anderen Anmeldungen auf, um deine Spiele abrufen zu können; beim Abmelden wird er entfernt."
 
 msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "Melde dich an, um zu sehen, welche Steam-Spiele du schon besitzt und wie lange du sie gespielt hast. Crumpet Market behält diese Liste auf diesem Gerät. Wähle, wie:"
+
+msgctxt "SettingsWords"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "Melde dich an, um deine Epic-Spiele hier zu sehen, zu installieren und zu starten. Epics eigene Anmeldeseite öffnet sich, und dein Passwort geht nur an Epic. Im kleinen Fenster kannst du dich nicht über Google, Apple oder eine Konsole anmelden. Epic bietet anderen Apps dafür keinen offiziellen Weg: Crumpet Market verwendet Legendary, ein offenes Programm dafür, das bei deiner ersten Anmeldung geladen wird. Es kann aufhören zu funktionieren, wenn Epic etwas ändert. Deine Anmeldung wird am selben Ort wie deine anderen aufbewahrt; beim Abmelden wird sie entfernt."
 
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
@@ -4797,6 +4877,14 @@ msgstr "Abmelden"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "Abmelden"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Amazon"
+msgstr "Von Amazon abmelden"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Epic"
+msgstr "Von Epic abmelden"
 
 msgctxt "SettingsCards"
 msgid "Sign out of GOG"
@@ -4841,6 +4929,22 @@ msgstr "Bei Steam angemeldet  ·  melde dich erneut an, um deine Stunden zu aktu
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Bei Steam angemeldet  ·  {}"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Angemeldet. Crumpet Market kennt {} in deiner Amazon-Bibliothek und markiert sie als „In Besitz“."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Angemeldet. Crumpet Market kennt {} in deiner Amazon-Bibliothek und markiert sie als „In Besitz“."
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "Angemeldet. Crumpet Market kennt {} in deiner Epic-Bibliothek und markiert sie als „In Besitz“."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "Angemeldet. Crumpet Market kennt {} in deiner Epic-Bibliothek und markiert sie als „In Besitz“."
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
@@ -5045,6 +5149,14 @@ msgstr "Nicht mehr warten"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Nicht mehr warten"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Amazon"
+msgstr "Nicht mehr auf Amazon warten"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Epic"
+msgstr "Nicht mehr auf Epic warten"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for GOG"
@@ -6341,6 +6453,14 @@ msgstr "Der Schlüsselbund deines Systems ist gesperrt oder hat nicht geantworte
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "Der Schlüsselbund deines Systems ist gesperrt oder hat nicht geantwortet. Dort aufbewahrte Anmeldungen werden erst wieder verwendet, wenn Crumpet Market mit entsperrtem Schlüsselbund neu gestartet wird, und eine inzwischen vorgenommene Anmeldung wird in einer privaten Datei aufbewahrt, die nur du lesen kannst."
+
+msgctxt "LibraryBody"
+msgid "Yours on Amazon"
+msgstr "Deine auf Amazon"
+
+msgctxt "LibraryBody"
+msgid "Yours on Epic"
+msgstr "Deine auf Epic"
 
 msgctxt "LibraryBody"
 msgid "Yours on GOG"

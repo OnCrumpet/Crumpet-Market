@@ -291,6 +291,12 @@ fn a_tiles_words_stay_inside_the_tile() {
     for width in [720.0, 780.0, 860.0, 1000.0] {
         let s = start("windows-x64", Shell::Desktop);
         s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
+        // (The lists that come each time the end of the page is seen, Epic's here, come now,
+        // not when the one row below is seen.)
+        for _ in 0..12 {
+            let last = s.store().get_sections().iter().last().unwrap().title;
+            s.store().invoke_row_seen(last);
+        }
         // The fullest a tile can be: stars, a sale price and a word of caution, as a
         // game on Steam can have, from a source with a long name and two others.
         let mut full = s.store().get_sections().row_data(0).unwrap().apps.row_data(0).unwrap();

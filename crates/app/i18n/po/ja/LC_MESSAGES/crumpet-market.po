@@ -370,6 +370,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "常に最も安い価格を選ぶ"
 
+msgctxt "SettingsCards"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
+msgctxt "TvShell"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{} 用のアドオンです。本体がなければ役に立ちません。"
@@ -1031,6 +1039,14 @@ msgid "Confirm removing {}"
 msgstr "{} の削除を確認"
 
 msgctxt "SettingsCards"
+msgid "Confirm signing out of Amazon"
+msgstr "Amazon からのサインアウトを確認"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Epic"
+msgstr "Epic からのサインアウトを確認"
+
+msgctxt "SettingsCards"
 msgid "Confirm signing out of GOG"
 msgstr "GOG からのサインアウトを確認"
 
@@ -1458,6 +1474,14 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前のログ"
 
+msgctxt "SettingsCards"
+msgid "Epic Games"
+msgstr "Epic Games"
+
+msgctxt "TvShell"
+msgid "Epic Games"
+msgstr "Epic Games"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "イベント"
@@ -1766,7 +1790,7 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
 msgstr "年上の子ども向けに区分されたゲームやアプリも、あなたの国の区分（PEGI、ESRB、USK）またはアプリ自身の区分に従って除外します。区分のないアプリも多く、それらは表示されます。"
 
-msgctxt "LibraryBody"
+msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
 msgstr "そこで所有していて、まだインストールしていないゲームです。開くとインストールできます。"
 
@@ -4493,6 +4517,14 @@ msgid "Show all installed apps"
 msgstr "インストール済みのアプリをすべて表示"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Amazon games"
+msgstr "Amazon のゲームをすべて表示"
+
+msgctxt "LibraryBody"
+msgid "Show all of your Epic games"
+msgstr "Epic のゲームをすべて表示"
+
+msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "GOG のゲームをすべて表示"
 
@@ -4520,6 +4552,10 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
 
+msgctxt "OwnedGames"
+msgid "Show all {}"
+msgstr "{} をすべて表示"
+
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
@@ -4540,6 +4576,10 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "表示を減らす"
 
+msgctxt "OwnedGames"
+msgid "Show fewer"
+msgstr "表示を減らす"
+
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "表示を減らす"
@@ -4547,6 +4587,14 @@ msgstr "表示を減らす"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "インストール済みのアプリの表示を減らす"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Amazon games"
+msgstr "Amazon のゲームの表示を減らす"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Epic games"
+msgstr "Epic のゲームの表示を減らす"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
@@ -4702,6 +4750,14 @@ msgid "Sign in in a browser"
 msgstr "ブラウザーでサインイン"
 
 msgctxt "SettingsCards"
+msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで Amazon のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "SettingsCards"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで Epic のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "SettingsCards"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで GOG のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
@@ -4716,6 +4772,22 @@ msgstr "Crumpet Browser で Steam のページにサインインし、ライブ�
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Steam のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Amazon"
+msgstr "Amazon にサインイン"
+
+msgctxt "TvShell"
+msgid "Sign in to Amazon"
+msgstr "Amazon にサインイン"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Epic"
+msgstr "Epic にサインイン"
+
+msgctxt "TvShell"
+msgid "Sign in to Epic"
+msgstr "Epic にサインイン"
 
 msgctxt "SettingsCards"
 msgid "Sign in to GOG"
@@ -4770,12 +4842,20 @@ msgid "Sign in to Steam with a QR code, to see what you own"
 msgstr "QR コードで Steam にサインインして、持っているゲームを確認"
 
 msgctxt "SettingsWords"
+msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
+msgstr "サインインすると、Prime などで Amazon から入手したゲームを表示、インストール、起動できます。Amazon のサインインページが開き、パスワードは Amazon にだけ送られます。Amazon はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Nile を使い、最初のサインイン時に取得します。Amazon が何かを変更すると、動かなくなることがあります。このデバイスは、Amazon アカウントのデバイス一覧に \"Amazon Games\" として表示されます。Amazon が渡すキーは、ゲームだけでなくアカウント全体のものです。ほかのサインイン情報と同じ場所に保存し、ゲームのためだけに使います。サインアウトすると無効になります。"
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "サインインすると、すでに持っている GOG のゲームがわかります。GOG のサインインページが小さなウィンドウで開きます。Crumpet Market は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "サインインすると、所有している Steam ゲームとそれぞれのプレイ時間がわかります。Crumpet Market はその一覧をこのデバイスに保存します。方法を選んでください："
+
+msgctxt "SettingsWords"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。小さなウィンドウでは、Google、Apple、ゲーム機のアカウントからはサインインできません。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
@@ -4792,6 +4872,14 @@ msgstr "サインアウト"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "サインアウト"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Amazon"
+msgstr "Amazon からサインアウト"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Epic"
+msgstr "Epic からサインアウト"
 
 msgctxt "SettingsCards"
 msgid "Sign out of GOG"
@@ -4836,6 +4924,22 @@ msgstr "Steam にサインイン済み  ·  プレイ時間を更新するには
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Steam にサインイン済み  ·  {}"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "サインインしました。Crumpet Market は Amazon ライブラリの {} を認識し、「所有済み」と表示します。"
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "サインインしました。Crumpet Market は Amazon ライブラリの {} を認識し、「所有済み」と表示します。"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "サインインしました。Crumpet Market は Epic ライブラリの {} を認識し、「所有済み」と表示します。"
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "サインインしました。Crumpet Market は Epic ライブラリの {} を認識し、「所有済み」と表示します。"
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
@@ -5040,6 +5144,14 @@ msgstr "待つのをやめる"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Amazon"
+msgstr "Amazon を待つのをやめる"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Epic"
+msgstr "Epic を待つのをやめる"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for GOG"
@@ -6336,6 +6448,14 @@ msgstr "システムのキーリングがロックされているか、応答し
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "システムのキーリングがロックされているか、応答しませんでした。キーリングのロックを解除して Crumpet Market を起動し直すまで、そこに保存されたサインイン情報は使われません。その間に行ったサインインは、あなただけが読める非公開ファイルに保存されます。"
+
+msgctxt "LibraryBody"
+msgid "Yours on Amazon"
+msgstr "Amazon にあるあなたのゲーム"
+
+msgctxt "LibraryBody"
+msgid "Yours on Epic"
+msgstr "Epic にあるあなたのゲーム"
 
 msgctxt "LibraryBody"
 msgid "Yours on GOG"
