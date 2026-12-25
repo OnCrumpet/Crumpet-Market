@@ -108,8 +108,19 @@ impl App {
             .collect();
         let image = self.platform.read().unwrap().linux.as_ref().is_some_and(|linux| linux.image);
         let (at, _) = crumpet_fetch::safety::best_here_on(&candidates, lowest_price, image)?;
+        if !candidates[at].installed && self.has_age_limit() {
+            return None;
+        }
         let best = members.get(at)?;
         (!best.to_string().eq_ignore_ascii_case(&own)).then(|| best.clone())
+    }
+
+    /// Has Family mode an age limit? What is remembered of an app's other sources does not
+    /// say how old each store takes it to be for: under a limit nobody is led from a page
+    /// they may see to one that may be refused. (What is installed is still led with.)
+    pub(crate) fn has_age_limit(&self) -> bool {
+        let state = self.state.lock().unwrap();
+        state.settings.family_mode && state.settings.family_age.is_some()
     }
 
     /// Where what was found to be one app is kept between runs.
@@ -203,6 +214,9 @@ impl App {
                 })
                 .flatten()
         };
+        if installed.is_none() && self.has_age_limit() {
+            return id.to_string();
+        }
         installed
             .or_else(owned)
             .or_else(usable)

@@ -717,6 +717,7 @@ elif words[0] == "install":
     open(os.path.join(folder, "salt.exe"), "w").write("MZ")
     json.dump({"Salt": {"install_path": folder, "executable": "salt.exe", "launch_parameters": "", "version": "1.2"}},
               open(os.path.join(home, "installed.json"), "w"))
+    print("[cli] INFO: Finished installation process in 1.00 seconds.", file=sys.stderr)
 "#;
     let home = crumpet_fetch_install::legendary::home(dirs);
     std::fs::create_dir_all(&home).unwrap();
@@ -759,6 +760,20 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
         assert_eq!(yours, ["No Longer Sold", "Saltmarsh Couriers"], "{shell:?}");
         let shelves = s.store().get_tv_library_rows();
         assert!(shelves.iter().any(|shelf| shelf.title == "Yours on Epic"), "no shelf on the TV");
+
+        // While Family mode has an age limit, none is listed: nothing here says for whom
+        // each is, and its page asks Epic.
+        let member = |id: &str| crumpet_fetch::merge::Member { id: id.to_string(), label: "Saltmarsh".to_string() };
+        let (steam, own) = ("steam:990017", "epic:d1f00000000000000000000000000001");
+        crumpet_fetch::merge::restore(vec![vec![member(steam), member(own)]]);
+        assert_eq!(s.app.lead_of(steam), own, "a page opens on the copy the person owns");
+        s.store().invoke_set_family_mode(true);
+        assert_eq!(s.store().get_owned_epic().row_count(), 2);
+        s.store().invoke_set_family_age(12);
+        assert_eq!(s.store().get_owned_epic().row_count(), 0);
+        assert_eq!(s.app.lead_of(steam), steam, "nor led to: it may be for older people there");
+        s.store().invoke_set_family_mode(false);
+        assert_eq!(s.store().get_owned_epic().row_count(), 2);
 
         // One that Epic sells is installed from its page, and started with who is playing.
         let id = "epic:d1f00000000000000000000000000001";

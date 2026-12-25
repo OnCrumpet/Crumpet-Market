@@ -1201,13 +1201,17 @@ impl App {
         self.not_here_yet(state, SourceKind::Gog, games)
     }
 
-    /// Of the games an account at `store` owns, those that are not on this device.
+    /// Of the games an account at `store` owns, those that are not on this device. None
+    /// while Family mode has an age limit: the account's list does not say for whom each is.
     pub(crate) fn not_here_yet(
         &self,
         state: &crate::state::State,
         store: SourceKind,
         owned: Vec<crumpet_fetch::model::AppSummary>,
     ) -> Vec<AppCard> {
+        if state.settings.family_mode && state.settings.family_age.is_some() {
+            return Vec::new();
+        }
         // A game that is on the device from another store is in the library
         // already: owned here as well, it is that one card, not a second one below
         // it. (The two are remembered as one thing, so its page offers this copy.)
