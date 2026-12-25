@@ -297,3 +297,40 @@ fn louder_is_louder_for_all_of_it_and_never_too_much() {
     heard.go(1.0);
     assert!(heard.all.iter().all(|sample| sample.abs() <= 1.0));
 }
+
+/// Its octave rings out with the last one's bells, and does not drop when the next begins.
+#[test]
+fn the_next_install_leaves_the_last_ones_octave_alone() {
+    let mut heard = Heard::playing();
+    heard.mixer.install_started();
+    heard.mixer.install_at(1.0);
+    heard.go(9.0);
+    let before = heard.now(OCTAVE);
+    heard.mixer.install_ended(End::Finished);
+    heard.mixer.install_started();
+    heard.mixer.install_at(0.1);
+    let from = heard.mixer.now;
+    heard.go(9.0);
+    assert!(near(heard.level(from + STEP as u64, OCTAVE), before), "{}", heard.level(from + STEP as u64, OCTAVE));
+    assert!(near(heard.now(BEATS), 9.5) && heard.now(OCTAVE) < -50.0, "and the next has its own");
+}
+
+/// A television switched off takes the sound device with it: time goes on without one.
+#[test]
+fn what_nobody_could_hear_is_not_played_later() {
+    let mut heard = Heard::playing();
+    heard.mixer.install_started();
+    heard.go(5.0);
+    heard.mixer.install_ended(End::Finished);
+    heard.mixer.unheard(10.0);
+    let from = heard.mixer.now;
+    heard.all.resize(from as usize * 2, 0.0);
+    heard.go(5.0);
+    assert_eq!(heard.first(from, FINISHED), None, "its chime is long over");
+    assert!(heard.level(from, PADS) < -20.0 && near(heard.now(PADS), -4.5), "it comes in anew");
+    // Switched off meanwhile, it is at rest at once: there is no fade to play.
+    heard.mixer.want(false);
+    assert!(!heard.mixer.resting());
+    heard.mixer.unheard(0.01);
+    assert!(heard.mixer.resting());
+}

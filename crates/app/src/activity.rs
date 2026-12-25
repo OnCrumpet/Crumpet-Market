@@ -23,7 +23,12 @@ pub(crate) struct Ended {
 /// Activity list, the corner of every page and the music all hear of it from there.
 pub(crate) enum InstallEvent<'a> {
     Started,
-    Ended { said: &'a str, failed: bool },
+    /// (`Stopped`: it went on in another store or a torrent client, and nothing is
+    /// installed yet.)
+    Ended {
+        said: &'a str,
+        how: End,
+    },
 }
 
 /// How many endings are kept: the last few of this sitting.
@@ -101,8 +106,9 @@ impl App {
                 self.music_install_started(id);
                 let _ = self.corner_failed.lock().unwrap().take_if(|(failed, _, _)| failed.eq_ignore_ascii_case(id));
             }
-            InstallEvent::Ended { said, failed } => {
-                self.music_install_ended(id, if failed { End::Failed } else { End::Finished });
+            InstallEvent::Ended { said, how } => {
+                let failed = how == End::Failed;
+                self.music_install_ended(id, how);
                 self.note_ended(id, name, said, failed);
                 if failed && !on_page {
                     *self.corner_failed.lock().unwrap() = Some((id.to_string(), name.to_string(), said.to_string()));

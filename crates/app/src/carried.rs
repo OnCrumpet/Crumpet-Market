@@ -12,6 +12,7 @@
 //! nothing here is used.
 
 use crate::activity::InstallEvent;
+use crate::music::End;
 use crate::text::l;
 use crate::{App, AppWindow, Store, Waiting};
 use crumpet_fetch::library::{now_unix, Library, Opened};
@@ -213,7 +214,7 @@ impl App {
                 self.look_at_library(ui);
                 self.updates.lock().unwrap().insert(id.clone(), crumpet_fetch::catalog::UpdateStatus::UpToDate);
                 let said = format!("{name} is in your library");
-                self.install_event(ui, &id, &name, InstallEvent::Ended { said: &said, failed: false });
+                self.install_event(ui, &id, &name, InstallEvent::Ended { said: &said, how: End::Finished });
                 self.toast(ui, &said, false);
                 self.refresh(ui);
             }
@@ -233,7 +234,7 @@ impl App {
             }
             Err(e) => {
                 let told = e.told(&name);
-                let event = InstallEvent::Ended { said: &told.summary, failed: true };
+                let event = InstallEvent::Ended { said: &told.summary, how: End::Failed };
                 self.install_event(ui, &id, &name, event);
                 self.failed_away.lock().unwrap().insert(id.to_lowercase(), told);
                 self.toast_about(ui, &format!("{name} could not be installed."), &id);

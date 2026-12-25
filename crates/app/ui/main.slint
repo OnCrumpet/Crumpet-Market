@@ -67,10 +67,8 @@ export component AppWindow inherits Window {
     property <bool> fingers: effective == Shell.mobile;
     init => { Theme.touch = root.fingers; }
     changed fingers => { Theme.touch = root.fingers; }
-    // The search as it is typed, and (the TV says it for itself) the one long text the
-    // other layouts open over everything.
-    property <string> typed: Store.query;
-    changed typed => { Store.typed(); }
+    // The one long text that a desk and a phone open over everything. (The TV says its
+    // own.)
     property <bool> long-text: effective != Shell.tv && Store.system-log-open;
     changed long-text => { Store.busy(root.long-text); }
     // (A tablet's status bar and gesture bar lie over the window; on a computer both are 0.)

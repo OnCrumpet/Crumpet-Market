@@ -288,6 +288,8 @@ impl App {
     pub fn window_opened(self: &Arc<Self>, ui: &AppWindow) {
         self.in_tray.store(false, Ordering::SeqCst);
         self.offered.store(false, Ordering::SeqCst);
+        #[cfg(not(target_os = "android"))]
+        self.music_away(false);
         self.offer_to_finish(ui);
         self.when_idle(ui);
     }
@@ -295,6 +297,9 @@ impl App {
     /// The window has been closed and the store stays in the system tray.
     pub fn window_closed_to_tray(&self) {
         self.in_tray.store(true, Ordering::SeqCst);
+        // (Not every system says that a window which is gone is no longer in front.)
+        #[cfg(not(target_os = "android"))]
+        self.music_away(true);
         // The PIN opened adult content for this sitting, and the sitting ends with
         // the window: whoever opens it next is asked again.
         self.adult_unlocked.store(false, Ordering::SeqCst);

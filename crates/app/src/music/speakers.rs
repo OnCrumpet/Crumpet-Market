@@ -1,6 +1,13 @@
 //! Where the music goes: the sound device, on a computer through the same library as a
 //! trailer's sound, on Android through Android's own player.
 
+use std::sync::Arc;
+
+/// How many blocks wait to be heard: a sixth of a second, which a busy computer does not
+/// run out of.
+pub const AHEAD: usize = 4;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Took {
     It,
     /// Enough is waiting to be heard already.
@@ -8,6 +15,15 @@ pub enum Took {
     Full,
     /// The device is not there any more.
     Gone,
+}
+
+/// What the player plays to: the device's speakers, or in a test something that listens.
+pub trait Listens: Sized {
+    /// None where there is no sound device to be had just now.
+    fn open() -> Option<Self>;
+    fn put(&mut self, block: &[f32]) -> Took;
+    /// A sound of moving about.
+    fn press(&self, sound: &Arc<[f32]>, level: f32);
 }
 
 #[cfg(not(target_os = "android"))]
@@ -18,17 +34,13 @@ pub use phone::Speakers;
 
 #[cfg(not(target_os = "android"))]
 mod computer {
-    use super::Took;
+    use super::{Listens, Took, AHEAD};
     use crate::music::track::RATE;
     use rodio::source::Source;
     use std::num::NonZero;
     use std::sync::mpsc::{sync_channel, Receiver, SyncSender, TrySendError};
     use std::sync::Arc;
     use std::time::{Duration, Instant};
-
-    /// How many blocks wait to be heard: a sixth of a second, which a busy computer
-    /// does not run out of.
-    const AHEAD: usize = 4;
 
     /// No room for this long: the device has stopped listening, and said nothing of it.
     const STUCK: Duration = Duration::from_secs(3);
@@ -39,15 +51,15 @@ mod computer {
         took: Instant,
     }
 
-    impl Speakers {
-        pub fn open() -> Option<Speakers> {
+    impl Listens for Speakers {
+        fn open() -> Option<Speakers> {
             let device = crate::sound::device()?;
             let (blocks, coming) = sync_channel(AHEAD);
             device.mixer().add(Stream { coming, block: Vec::new().into_iter() });
             Some(Speakers { device, blocks, took: Instant::now() })
         }
 
-        pub fn put(&mut self, block: &[f32]) -> Took {
+        fn put(&mut self, block: &[f32]) -> Took {
             match self.blocks.try_send(block.to_vec()) {
                 Ok(()) => {
                     self.took = Instant::now();
@@ -59,7 +71,7 @@ mod computer {
         }
 
         /// A sound of moving about: at once, beside the music and not in its queue.
-        pub fn press(&self, sound: &Arc<[f32]>, level: f32) {
+        fn press(&self, sound: &Arc<[f32]>, level: f32) {
             let (Some(two), Some(rate)) = (NonZero::new(2u16), NonZero::new(RATE)) else { return };
             let heard: Vec<f32> = sound.iter().map(|sample| sample * level).collect();
             self.device.mixer().add(rodio::buffer::SamplesBuffer::new(two, rate, heard));
@@ -107,7 +119,7 @@ mod computer {
 
 #[cfg(target_os = "android")]
 mod phone {
-    use super::Took;
+    use super::{Listens, Took, AHEAD};
     use crate::music::player::BLOCK;
     use crate::music::track::RATE;
     use jni::objects::{JObject, JValue};
@@ -131,10 +143,10 @@ mod phone {
         player: Global<JObject<'static>>,
     }
 
-    impl Speakers {
+    impl Listens for Speakers {
         /// None where another app is playing something: that is what the person chose to
         /// hear. [Asked as the music begins, and not again while it plays.]
-        pub fn open() -> Option<Speakers> {
+        fn open() -> Option<Speakers> {
             if crate::android::music_elsewhere() {
                 return None;
             }
@@ -143,7 +155,7 @@ mod phone {
             Some(Speakers { java, player })
         }
 
-        pub fn put(&mut self, block: &[f32]) -> Took {
+        fn put(&mut self, block: &[f32]) -> Took {
             let pcm: Vec<i16> = block.iter().map(|s| (s * i16::MAX as f32) as i16).collect();
             let wrote = self.java.attach_current_thread(|env| {
                 let array = env.new_short_array(pcm.len())?;
@@ -159,7 +171,7 @@ mod phone {
 
         /// [Moving about has Crumpet Kit's own sounds on Android, played by themselves:
         /// what is written here is heard a moment later than a press can wait.]
-        pub fn press(&self, _sound: &Arc<[f32]>, _level: f32) {}
+        fn press(&self, _sound: &Arc<[f32]>, _level: f32) {}
     }
 
     impl Drop for Speakers {
@@ -195,8 +207,8 @@ mod phone {
                 &form,
             )?
             .i()?;
-        // Room for four blocks, or what Android asks for where that is more. (In bytes.)
-        let room = least.max(BLOCK as i32 * 2 * 2 * 4);
+        // Room for that many blocks, or what Android asks for where that is more. (In bytes.)
+        let room = least.max((BLOCK * 2 * 2 * AHEAD) as i32);
         let player = env.new_object(
             jni_str!("android/media/AudioTrack"),
             jni_sig!("(Landroid/media/AudioAttributes;Landroid/media/AudioFormat;III)V"),

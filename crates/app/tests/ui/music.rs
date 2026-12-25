@@ -201,17 +201,35 @@ fn a_tv_says_when_somebody_types_or_reads() {
     assert_eq!(s.busy(), Some(true));
 }
 
-/// On a desk and a phone, each letter of a search says so, and a long text as on a TV.
+/// On a desk and a phone, each letter of a search says so, and a long text as on a TV. A
+/// search that is put away with its page is nobody typing.
 #[test]
 fn a_letter_typed_in_the_search_is_told_of() {
-    for (preset, shell) in [("linux-x64-arch", Shell::Desktop), ("android-arm64", Shell::Mobile)] {
+    for (preset, shell, page) in [("linux-x64-arch", Shell::Desktop, 0), ("android-arm64", Shell::Mobile, 1)] {
         let s = start(preset, shell).with_music();
         let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+        let typed = || std::mem::take(&mut *s.told.lock().unwrap()).contains(&Say::Typed);
+        s.store().set_page(page);
         settle();
-        s.told.lock().unwrap().clear();
+        typed();
         s.store().set_query("cal".into());
+        s.store().set_query("".into());
         settle();
-        assert_eq!(*s.told.lock().unwrap(), [Say::Typed], "{shell:?}");
+        assert!(!typed(), "{shell:?}: nobody pressed a letter");
+        // (On a phone the button of that page is called Search as well.)
+        for _ in 0..30 {
+            s.press(Key::Tab);
+            if s.focused().as_deref() == Some("Search") {
+                typed();
+                s.press("c");
+                if s.store().get_query() == "c" {
+                    break;
+                }
+            }
+        }
+        settle();
+        assert_eq!(s.store().get_query(), "c", "{shell:?}: the keyboard never came to the field");
+        assert!(typed(), "{shell:?}");
         s.store().set_system_log_open(true);
         settle();
         assert_eq!(s.busy(), Some(true), "{shell:?}");
@@ -219,4 +237,30 @@ fn a_letter_typed_in_the_search_is_told_of() {
         settle();
         assert_eq!(s.busy(), Some(false), "{shell:?}");
     }
+}
+
+/// Handed to a torrent client nothing is installed yet: its bells go, with no chime.
+#[test]
+fn a_torrent_handed_on_has_no_chime() {
+    let s = start("linux-x64-arch", Shell::Desktop).with_music();
+    let hash = "c12fe1c06bba254a9dc9f519b335aa7c1367a88a";
+    s.store().invoke_set_torrent_client(1);
+    s.store().invoke_search(format!("magnet:?xt=urn:btih:{hash}&dn=Example+Image").into());
+    s.told();
+    s.store().invoke_install(0);
+    // (The first time, a word on what torrents are.)
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_install_message(), "Your torrent client is taking it from here.");
+    assert_eq!(s.told(), [Say::Started, Say::Ended(End::Stopped)]);
+}
+
+/// Closed into the tray it is silent, also where the system says nothing of the window.
+#[test]
+fn closed_into_the_tray_it_is_silent() {
+    let s = start("linux-x64-arch", Shell::Desktop).with_music();
+    s.told();
+    s.app.window_closed_to_tray();
+    assert_eq!(s.told(), [Say::Away(true)]);
+    s.app.window_opened(&s.ui);
+    assert_eq!(s.told(), [Say::Away(false)]);
 }

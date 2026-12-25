@@ -123,6 +123,8 @@ pub struct Mixer {
     bells: Line,
     beats: Line,
     between: Line,
+    /// The install under way waits for the last one's chime: when it begins, and how far it is.
+    begins: Option<(u64, f32)>,
     /// How far the install is, and how much of that the octave follows yet.
     progress: f32,
     followed: f32,
@@ -164,6 +166,7 @@ impl Mixer {
             bells: Line::at(0.0),
             beats: Line::at(1.0),
             between: Line::at(1.0),
+            begins: None,
             progress: 0.0,
             followed: 0.0,
             coming: Vec::new(),
@@ -236,7 +239,8 @@ impl Mixer {
             let down = self.track.rules.duck_db.get(*name).copied().unwrap_or(0.0);
             part.duck.go(start, samples(FADE_IN), down);
         }
-        (self.progress, self.followed) = (0.0, 0.0);
+        // (The last one's bells may still be ringing, with their octave.)
+        self.begins = Some((start, 0.0));
         if self.is_wanted() {
             self.coming.push((self.beat_from(start), Cue::Started));
         }
@@ -245,7 +249,11 @@ impl Mixer {
 
     /// How far it is, from 0 to 1.
     pub fn install_at(&mut self, progress: f32) {
-        self.progress = progress.clamp(0.0, 1.0);
+        let progress = progress.clamp(0.0, 1.0);
+        match &mut self.begins {
+            Some((_, far)) => *far = progress,
+            None => self.progress = progress,
+        }
     }
 
     pub fn install_ended(&mut self, end: End) {
@@ -267,6 +275,7 @@ impl Mixer {
                     line.forget_after(start);
                 }
                 self.parts.iter_mut().for_each(|part| part.duck.forget_after(start));
+                self.begins = None;
                 self.beat_from(start)
             }
             // Stopped, or over before its first note: the bells just go.
@@ -344,6 +353,19 @@ impl Mixer {
         0.5 - 0.5 * (along * std::f32::consts::PI).cos()
     }
 
+    /// Time went by with nothing to play to (a television switched off takes its sound
+    /// device with it). What would have been heard is over, and it comes in anew.
+    pub fn unheard(&mut self, seconds: f32) {
+        self.now += samples(seconds) / STEP as u64 * STEP as u64;
+        self.present.jump(self.now, 0.0);
+        self.call_players();
+        self.fall_asleep();
+        self.present_or_not(0.0);
+        self.coming.retain(|(at, _)| *at > self.now);
+        self.parts.iter_mut().for_each(|part| part.awake = false);
+        self.tidy();
+    }
+
     /// The next stretch, left and right in turn. Its length is a whole number of [`STEP`]s.
     pub fn fill(&mut self, out: &mut [f32]) -> Result<(), String> {
         out.fill(0.0);
@@ -351,6 +373,9 @@ impl Mixer {
         let (now, ends) = (self.now, self.now + frames as u64);
         self.call_players();
         self.fall_asleep();
+        if let Some((_, far)) = self.begins.take_if(|(start, _)| *start < ends) {
+            (self.progress, self.followed) = (far, 0.0);
+        }
 
         let most = frames as f32 / (FOLLOWS * RATE as f32);
         let before = self.octave(self.followed);

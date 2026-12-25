@@ -4667,6 +4667,7 @@ export component TvShell inherits Rectangle {
                 font-size: 15 * u;
                 single-line: true;
                 vertical-alignment: center;
+                edited => { Store.typed(); }
                 accepted => {
                     root.cats-open = false;
                     Store.search(self.text);

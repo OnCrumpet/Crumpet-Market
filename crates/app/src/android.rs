@@ -656,8 +656,14 @@ pub fn java() -> Option<jni::JavaVM> {
 /// The music's player, once there is one, to be told what only Android says.
 static MUSIC: std::sync::Mutex<Option<std::sync::mpsc::Sender<crate::music::Say>>> = std::sync::Mutex::new(None);
 
+/// The app is not on screen. Kept, for a player that begins while it is not: its
+/// soundtrack may arrive after the person has gone.
+static AWAY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 pub(crate) fn tell_music(player: std::sync::mpsc::Sender<crate::music::Say>) {
-    *MUSIC.lock().unwrap() = Some(player);
+    let mut music = MUSIC.lock().unwrap();
+    let _ = player.send(crate::music::Say::Away(AWAY.load(std::sync::atomic::Ordering::SeqCst)));
+    *music = Some(player);
 }
 
 /// What Android says of the app's window: whether it is the one on screen, and that
@@ -672,7 +678,11 @@ pub(crate) fn happened(event: &slint::android::android_activity::PollEvent) {
         MainEvent::InputAvailable => Say::Touched,
         _ => return,
     };
-    if let Some(player) = &*MUSIC.lock().unwrap() {
+    let music = MUSIC.lock().unwrap();
+    if let Say::Away(away) = say {
+        AWAY.store(away, std::sync::atomic::Ordering::SeqCst);
+    }
+    if let Some(player) = &*music {
         let _ = player.send(say);
     }
 }

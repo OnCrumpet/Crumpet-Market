@@ -2,7 +2,7 @@
 //! device only while there is something to hear, and otherwise sleeps until it is told more.
 
 use super::mixer::{End, Mixer};
-use super::speakers::{Speakers, Took};
+use super::speakers::{Listens, Speakers, Took};
 use crumpet_kit::sound::Sound;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -38,6 +38,10 @@ pub enum Say {
 /// Samples mixed at a time, each side: about a twenty-fifth of a second.
 pub(super) const BLOCK: usize = 2048;
 
+/// This much silence follows the end of a fade before the sound device is let go of: more
+/// than waits to be heard, or the fade would be cut off before its end.
+const LAST: usize = super::speakers::AHEAD + 3;
+
 /// After a sound device could not be had, or went away (a television switched off takes its
 /// own with it), it is asked for again this much later.
 const TRIED_AGAIN: Duration = Duration::from_secs(10);
@@ -72,15 +76,17 @@ pub struct Player {
 }
 
 impl Player {
-    pub fn start() -> Player {
+    /// (`broke` is told, on the player's own thread, when the soundtrack cannot be read.)
+    pub fn start(broke: impl FnOnce() + Send + 'static) -> Player {
         let (say, told) = std::sync::mpsc::channel();
         let playing = Arc::new(AtomicBool::new(false));
         let plays = playing.clone();
         let _ = std::thread::Builder::new().name("music".into()).spawn(move || {
-            if let Err(why) = run(&told, &plays) {
+            if let Err(why) = run::<Speakers>(&told, &plays) {
                 eprintln!("crumpet-market: the music stopped: {why}");
+                plays.store(false, Ordering::SeqCst);
+                broke();
             }
-            plays.store(false, Ordering::SeqCst);
         });
         Player { say, playing }
     }
@@ -100,7 +106,7 @@ impl Player {
     }
 }
 
-fn run(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
+fn run<Device: Listens>(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
     // Nothing to play until the soundtrack is here; what is told meanwhile is kept.
     let mut now = Told { level: 0, away: false, video: false, busy: false };
     let mut installing = None;
@@ -124,17 +130,30 @@ fn run(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
         mixer.install_at(progress);
     }
 
-    let mut speakers: Option<Speakers> = None;
+    let mut speakers: Option<Device> = None;
     let mut failed: Option<Instant> = None;
     let mut block = vec![0.0; BLOCK * 2];
     // The block is mixed, and there was no room for it yet.
     let mut waiting = false;
     let mut turn = 0;
+    // Blocks of silence still to play after a fade: the end of the fade waits before them.
+    let mut last = 0;
+    // Since when there has been no sound device to play to.
+    let mut lost: Option<Instant> = None;
     loop {
-        // How long there is to listen for news before there is something else to do.
-        let news = if mixer.resting() {
+        if let Some(since) = &mut lost {
+            mixer.unheard(std::mem::replace(since, Instant::now()).elapsed().as_secs_f32());
+        }
+        let resting = mixer.resting();
+        if resting {
             playing.store(false, Ordering::SeqCst);
+        } else {
+            last = LAST;
+        }
+        // How long there is to listen for news before there is something else to do.
+        let news = if resting && (last == 0 || speakers.is_none()) {
             (speakers, waiting) = (None, false);
+            (failed, lost) = (None, None);
             told.recv().map_err(|_| RecvTimeoutError::Disconnected)
         } else {
             told.recv_timeout(match failed {
@@ -175,19 +194,24 @@ fn run(told: &Receiver<Say>, playing: &AtomicBool) -> Result<(), String> {
             Err(RecvTimeoutError::Timeout) => {}
         }
         if speakers.is_none() {
-            speakers = Speakers::open();
+            speakers = Device::open();
             failed = speakers.is_none().then(Instant::now);
-            playing.store(speakers.is_some(), Ordering::SeqCst);
+            lost = failed;
         }
         let Some(open) = &mut speakers else { continue };
         if !waiting {
             mixer.fill(&mut block)?;
         }
         match open.put(&block) {
-            Took::It => waiting = false,
+            Took::It => {
+                waiting = false;
+                last = if resting { last - 1 } else { LAST };
+                playing.store(!resting, Ordering::SeqCst);
+            }
             Took::Full => waiting = true,
             Took::Gone => {
                 (speakers, waiting, failed) = (None, false, Some(Instant::now()));
+                lost = failed;
                 playing.store(false, Ordering::SeqCst);
             }
         }
@@ -230,5 +254,93 @@ impl Presses {
             Sound::Select | Sound::Toggle => &self.select,
             Sound::Back => &self.back,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::mixer::tests::tones;
+    use super::super::speakers::AHEAD;
+    use super::*;
+    use std::collections::VecDeque;
+    use std::sync::Mutex;
+
+    /// Holds as many blocks as a real one, and plays one whenever it is full.
+    #[derive(Default)]
+    struct Slow(VecDeque<f32>);
+
+    /// How loud each block was that waited in it still when it was let go of.
+    static LEFT: Mutex<Option<Vec<f32>>> = Mutex::new(None);
+    /// The loudest block it was given.
+    static LOUDEST: Mutex<f32> = Mutex::new(0.0);
+
+    impl Listens for Slow {
+        fn open() -> Option<Slow> {
+            Some(Slow::default())
+        }
+
+        fn put(&mut self, block: &[f32]) -> Took {
+            if self.0.len() == AHEAD {
+                self.0.pop_front();
+                return Took::Full;
+            }
+            let loud = block.iter().fold(0.0, |most: f32, sample| most.max(sample.abs()));
+            self.0.push_back(loud);
+            let mut loudest = LOUDEST.lock().unwrap();
+            *loudest = loudest.max(loud);
+            Took::It
+        }
+
+        fn press(&self, _: &Arc<[f32]>, _: f32) {}
+    }
+
+    impl Drop for Slow {
+        fn drop(&mut self) {
+            *LEFT.lock().unwrap() = Some(self.0.iter().copied().collect());
+        }
+    }
+
+    fn waits_for<T>(mut seen: impl FnMut() -> Option<T>) -> T {
+        let since = Instant::now();
+        loop {
+            if let Some(seen) = seen() {
+                return seen;
+            }
+            assert!(since.elapsed() < Duration::from_secs(60), "it never came");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    /// The sound device is let go of only once the end of the fade has been heard.
+    #[test]
+    fn a_fade_is_played_to_its_end() {
+        let folder = tones();
+        let (say, told) = std::sync::mpsc::channel();
+        let playing = Arc::new(AtomicBool::new(false));
+        let plays = playing.clone();
+        let thread = std::thread::spawn(move || run::<Slow>(&told, &plays));
+        say.send(Say::Here(folder.clone())).unwrap();
+        say.send(Say::Level(1)).unwrap();
+        waits_for(|| (*LOUDEST.lock().unwrap() > 0.1).then_some(()));
+        assert!(playing.load(Ordering::SeqCst));
+        say.send(Say::Away(true)).unwrap();
+        let left = waits_for(|| LEFT.lock().unwrap().take());
+        assert!(!playing.load(Ordering::SeqCst));
+        assert!(left.iter().all(|level| *level == 0.0), "cut off: {left:?}");
+        drop(say);
+        thread.join().unwrap().unwrap();
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    /// A soundtrack that cannot be read is told of, and not taken for silence.
+    #[test]
+    fn a_damaged_soundtrack_is_told_of() {
+        let folder = tones();
+        std::fs::remove_file(folder.join("drone.ogg")).unwrap();
+        let (tell, broke) = std::sync::mpsc::channel();
+        let player = Player::start(move || tell.send(()).unwrap());
+        player.say(Say::Here(folder.clone()));
+        broke.recv_timeout(Duration::from_secs(60)).expect("told of");
+        std::fs::remove_dir_all(folder).unwrap();
     }
 }

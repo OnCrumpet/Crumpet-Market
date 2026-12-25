@@ -25,7 +25,7 @@ use crumpet_fetch::error::{Error, Result};
 use slint::ComponentHandle;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 /// The soundtrack this version plays: its address, its size, and the SHA-256 of what must
@@ -55,13 +55,13 @@ pub type Tune = Arc<dyn Fn(Say) + Send + Sync>;
 /// What of the music belongs to the open store.
 #[derive(Default)]
 pub(crate) struct Music {
-    player: OnceLock<player::Player>,
+    player: Mutex<Option<player::Player>>,
     /// Told in place of the player, in a test.
     tune: Option<Tune>,
     /// The window is open: before that nothing is fetched or played.
     ready: AtomicBool,
     fetching: AtomicBool,
-    /// It could not be fetched: said in Settings, and tried again when it is next switched
+    /// It could not be fetched, or not be played: said in Settings, and tried again when it is next switched
     /// on or the store is next opened.
     failed: AtomicBool,
     /// How far the fetching is, in hundredths.
@@ -72,6 +72,9 @@ pub(crate) struct Music {
     typed: AtomicU64,
     /// A long text, or the keyboard on the screen, is open.
     busy: AtomicBool,
+    /// Another window is in front, or none of the store's is open. (On Android the
+    /// player hears it from there.)
+    away: AtomicBool,
     /// The install whose bells are playing, by its id.
     install: Mutex<Option<String>>,
 }
@@ -83,12 +86,55 @@ impl Music {
     }
 
     fn say(&self, what: Say) {
-        match (&self.tune, self.player.get()) {
+        match (&self.tune, &*self.player.lock().unwrap()) {
             (Some(tune), _) => tune(what),
             (None, Some(player)) => player.say(what),
             _ => {}
         }
     }
+
+    /// What a player that begins only now has missed: its soundtrack may have been coming
+    /// for minutes.
+    fn missed(&self, video: bool) -> Vec<Say> {
+        let mut missed = vec![Say::Video(video), Say::Busy(self.busy.load(Ordering::SeqCst))];
+        if cfg!(not(target_os = "android")) {
+            missed.push(Say::Away(self.away.load(Ordering::SeqCst)));
+        }
+        // An install that is under way already.
+        if self.install.lock().unwrap().is_some() {
+            missed.push(Say::Started);
+        }
+        missed
+    }
+
+    /// An install ended, or (`Stopped`) was let go of with nothing to say. One that has
+    /// been said to have ended already is not ended twice, and one that was never announced
+    /// has its chime only where it does not cut off another's bells.
+    fn ended(&self, id: &str, end: End) {
+        let mut playing = self.install.lock().unwrap();
+        let ours = playing.take_if(|playing| playing.eq_ignore_ascii_case(id)).is_some();
+        let heard = ours || (playing.is_none() && end != End::Stopped);
+        drop(playing);
+        if heard {
+            self.say(Say::Ended(end));
+        }
+    }
+
+    /// The player could not go on. What is kept in `ours` is damaged, then, and goes, to be
+    /// fetched again when the music is next switched on or the store is next opened.
+    fn broke(&self, playing: &Path, ours: &Path) {
+        *self.player.lock().unwrap() = None;
+        if playing == ours {
+            let _ = std::fs::remove_dir_all(ours);
+        }
+        self.failed.store(true, Ordering::SeqCst);
+    }
+}
+
+/// The soundtrack to play in place of the store's own, to hear music that is still being
+/// made: see docs/DEVELOPMENT.md.
+fn named() -> Option<PathBuf> {
+    std::env::var_os("CRUMPET_MUSIC").map(PathBuf::from) // (not shown)
 }
 
 /// Where soundtracks are kept: with what can be fetched again.
@@ -144,11 +190,9 @@ impl App {
         }
     }
 
-    /// The soundtrack's folder, where it is on this device. (`CRUMPET_MUSIC` names another
-    /// one, to hear music that is still being made: see docs/DEVELOPMENT.md.)
+    /// The soundtrack's folder, where it is on this device.
     fn soundtrack(&self) -> Option<PathBuf> {
-        let named = std::env::var_os("CRUMPET_MUSIC").map(PathBuf::from); // (not shown)
-        named.or_else(|| Some(folder(&self.dirs.cache))).filter(|folder| folder.join("track.json").is_file())
+        named().or_else(|| Some(folder(&self.dirs.cache))).filter(|folder| folder.join("track.json").is_file())
     }
 
     /// How loud the music is, from 0, off, to 3.
@@ -162,18 +206,12 @@ impl App {
         let music = &self.music;
         if music.ready.load(Ordering::SeqCst) {
             match self.soundtrack() {
-                Some(folder) if level > 0 && music.player.get().is_none() && music.tune.is_none() => {
-                    let player = music.player.get_or_init(player::Player::start);
-                    #[cfg(target_os = "android")]
-                    crate::android::tell_music(player.sender());
-                    player.say(Say::Here(folder));
-                    player.say(Say::Video(ui.global::<Store>().get_video_open()));
-                    player.say(Say::Busy(music.busy.load(Ordering::SeqCst)));
-                    // An install that is under way already.
-                    if music.install.lock().unwrap().is_some() {
-                        player.say(Say::Started);
-                    }
+                Some(folder) if level > 0 && music.tune.is_none() && !music.failed.load(Ordering::SeqCst) => {
+                    self.start_player(ui, folder)
                 }
+                // One that was named and is not there: fetching the store's own would not
+                // bring it.
+                None if level > 0 && named().is_some() => music.failed.store(true, Ordering::SeqCst),
                 // (The demo fetches nothing from the network.)
                 None if level > 0 && !music.failed.load(Ordering::SeqCst) && !ui.global::<Store>().get_demo() => {
                     self.fetch_music(ui)
@@ -183,6 +221,31 @@ impl App {
             music.say(Say::Level(level));
         }
         self.show_music(ui);
+    }
+
+    /// Have the player begin, where there is none yet.
+    fn start_player(self: &Arc<Self>, ui: &AppWindow, folder: PathBuf) {
+        let mut playing = self.music.player.lock().unwrap();
+        if playing.is_some() {
+            return;
+        }
+        // (Not holding on to the store: the store holds on to the player.)
+        let (app, weak, plays) = (Arc::downgrade(self), ui.as_weak(), folder.clone());
+        let player = player::Player::start(move || {
+            let _ = weak.upgrade_in_event_loop(move |ui| {
+                if let Some(app) = app.upgrade() {
+                    app.music.broke(&plays, &self::folder(&app.dirs.cache));
+                    app.show_music(&ui);
+                }
+            });
+        });
+        #[cfg(target_os = "android")]
+        crate::android::tell_music(player.sender());
+        player.say(Say::Here(folder));
+        for missed in self.music.missed(ui.global::<Store>().get_video_open()) {
+            player.say(missed);
+        }
+        *playing = Some(player);
     }
 
     fn fetch_music(self: &Arc<Self>, ui: &AppWindow) {
@@ -266,6 +329,7 @@ impl App {
 
     #[cfg(not(target_os = "android"))]
     pub(crate) fn music_away(&self, away: bool) {
+        self.music.away.store(away, Ordering::SeqCst);
         self.music.say(Say::Away(away));
     }
 
@@ -274,13 +338,9 @@ impl App {
         self.music.say(Say::Started);
     }
 
-    /// An install ended, or (`Stopped`) was let go of with nothing to say. One that has
-    /// been said to have ended already is not ended twice.
+    /// An install ended (see [`Music::ended`]).
     pub(crate) fn music_install_ended(&self, id: &str, end: End) {
-        let ours = self.music.install.lock().unwrap().take_if(|playing| playing.eq_ignore_ascii_case(id)).is_some();
-        if ours || end != End::Stopped {
-            self.music.say(Say::Ended(end));
-        }
+        self.music.ended(id, end);
     }
 
     pub(crate) fn music_install_at(&self, progress: f32) {
@@ -293,8 +353,8 @@ impl App {
     /// is none playing, and Crumpet Kit's own is to be heard.
     #[cfg(not(target_os = "android"))]
     pub(crate) fn music_press(&self, sound: crate::sound::Sound) -> bool {
-        let playing = self.music.player.get().filter(|player| player.is_playing());
-        playing.inspect(|player| player.say(Say::Press(sound))).is_some()
+        let player = self.music.player.lock().unwrap();
+        player.as_ref().filter(|player| player.is_playing()).inspect(|player| player.say(Say::Press(sound))).is_some()
     }
 }
 
