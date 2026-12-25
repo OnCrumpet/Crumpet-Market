@@ -600,9 +600,15 @@ fn stricter(own: Family, shared: Family) -> Family {
 /// [`older_markets_say`]) is written where every Crumpet app finds it, and is then no
 /// longer news. Where it cannot be written the state goes by it all the same.
 pub fn hear_older_markets(files: &Files) {
-    let Some(family) = older_markets_say(files) else { return };
     let Some(own) = in_settings(files) else { return };
     let file = Family::file(&files.library);
+    let Some(family) = older_markets_say(files) else {
+        // Both say the same: from here on, whichever differs is the one that was changed.
+        if Family::read(&file).as_ref() == Some(&own) {
+            let _ = keep_word(files, &own);
+        }
+        return;
+    };
     let mut was = Family::read(&file).unwrap_or_default();
     if family.clone().save_beside(&file, &mut was).is_ok() {
         let _ = keep_word(files, &own);
@@ -736,6 +742,12 @@ mod tests {
         older_market(&files, |family| family.family_mode = true);
         let now = started(&files);
         assert!(now.family_mode && now.is_the_pin("3333"));
+        // Both the same choice, which one of them then takes back.
+        older_market(&files, |family| family.family_mode = false);
+        other(|family| family.family_mode = false);
+        assert!(!started(&files).family_mode);
+        other(|family| family.family_mode = true);
+        assert!(started(&files).family_mode);
         // Heard once: what another app then changes back is not undone at the next start.
         other(|family| family.family_mode = false);
         assert!(!started(&files).family_mode);
