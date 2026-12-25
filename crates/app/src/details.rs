@@ -867,8 +867,9 @@ impl App {
         let source_page = crumpet_fetch::model::source_page(&details.summary.id, &distro).or_else(|| {
             // A store whose pages go by a name: the page its own entry gives.
             let page = details.summary.homepage.clone();
-            (matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Epic) && install::store_link_ok(&page))
-                .then_some(page)
+            (matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Epic | SourceKind::XboxCloud)
+                && install::store_link_ok(&page))
+            .then_some(page)
         });
         store.set_source_page(source_page.unwrap_or_default().into());
         store.set_unavailable(l(details.unavailable_reason.clone().unwrap_or_default()));

@@ -368,6 +368,7 @@ impl App {
         // where it has one.
         // (Not a game in the cloud, which a controller drives.)
         let website = store.get_app().id.starts_with("web:"); // (not shown)
+        let in_the_cloud = store.get_app().id.starts_with("xcloud:"); // (not shown)
         match fit {
             1 if website => said.push((
                 0,
@@ -382,6 +383,14 @@ impl App {
                 tr("Works on TVs"),
                 tr("Crumpet Browser drives it with a remote"),
                 tr("Crumpet Browser lets you use this site with a remote control, though the site was made for a computer: expect some small text."),
+            )),
+            // A remote opens it and plays few of them.
+            2 if in_the_cloud => said.push((
+                2,
+                2,
+                tr("Played with a controller"),
+                tr("Most of these games need a controller"),
+                tr("Crumpet Market opens the game with a remote control, but most games in the cloud are played with a game controller. Connect one to this device first."),
             )),
             1 => said.push((
                 0,

@@ -226,3 +226,18 @@ fn a_game_in_the_cloud_is_added_to_the_apps_and_opens_at_its_page() {
     app.remove_from_library(&ui, &found.id);
     assert!(!entry.exists(), "taken out of the library, it leaves the menu");
 }
+
+/// A remote opens a game in the cloud, and most of them are then played with a controller.
+#[test]
+fn a_game_in_the_cloud_says_that_it_needs_a_controller() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-debian", shell);
+        s.app.open(&s.ui, "xcloud:9DEMOCLOUD01");
+        let said: Vec<String> = s.store().get_glance_all().iter().map(|fact| format!("{fact:?}")).collect();
+        assert!(!said.iter().any(|fact| fact.contains("Usable with a remote control")), "{shell:?}: {said:?}");
+        if shell == Shell::Tv {
+            assert!(said.iter().any(|fact| fact.contains("Most of these games need a controller")), "{said:?}");
+        }
+        assert_eq!(s.store().get_source_page(), "https://www.xbox.com/play/games/glass-tramway/9DEMOCLOUD01");
+    }
+}

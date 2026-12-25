@@ -1044,6 +1044,8 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     }
     #[cfg(not(target_os = "android"))]
     translate_remote_keys(&ui, &app);
+    #[cfg(not(target_os = "android"))]
+    let the_one = later_starts.is_some();
     if let Some(heard) = later_starts {
         let (app, weak) = (app.clone(), ui.as_weak());
         let hear = move |message: String| {
@@ -1246,6 +1248,13 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // On Android the program can go on without its window, and so does an install.
     #[cfg(target_os = "android")]
     app.window_gone();
+    // (Nobody could tell Amazon later. Opened again meanwhile, it is a new start.)
+    #[cfg(not(target_os = "android"))]
+    crumpet_fetch_install::nile::closing(|| {
+        if the_one {
+            let _ = std::fs::remove_file(instance::note(&app.dirs.cache));
+        }
+    });
     ran?;
     Ok(())
 }

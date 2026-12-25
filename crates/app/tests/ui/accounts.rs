@@ -907,6 +907,7 @@ elif words[0] == "library":
                {"id": "e2", "product": {"id": "amzn1.adg.product.moss-2", "title": "Mossgate", "sku": "S2"}}],
               open(at("library.json"), "w"))
 elif words[0] == "auth":
+    with open("whose", "a") as whose: whose.write(open(at("user.json")).read() + "\n")
     print("INFO [AUTH_MANAGER]: Successfully deregistered a device", file=sys.stderr)
 elif words[0] == "launch":
     here = json.load(open(at("installed.json")))[0]
@@ -955,7 +956,8 @@ fn an_amazon_library_is_signed_in_to_installed_from_and_signed_out_of() {
         let kept = std::fs::read_to_string(&s.state_file).unwrap();
         assert!(!kept.contains("made-up"));
         let vault = s.dirs.config.join("secrets.json");
-        assert!(std::fs::read_to_string(&vault).unwrap().contains("made-up"));
+        let another = std::fs::read_to_string(&vault).unwrap().replace("made-up", "made-up-too");
+        assert!(another.contains("made-up-too"));
         let yours: Vec<String> = s.store().get_owned_amazon().iter().map(|card| card.name.to_string()).collect();
         assert_eq!(yours, ["Mossgate", "Tidewater Lanterns"], "{shell:?}");
         let shelves = s.store().get_tv_library_rows();
@@ -978,6 +980,38 @@ fn an_amazon_library_is_signed_in_to_installed_from_and_signed_out_of() {
         assert!(asked.ends_with("auth --logout\n"), "Amazon was not told: {asked}");
         assert_eq!(s.store().get_owned_amazon().row_count(), 0);
         assert!(s.saved().shared.installed(id).is_some(), "the game stays");
+        // And so does its page, which nothing of Amazon's gives it now.
+        s.app.open(&s.ui, id);
+        assert_eq!(
+            (s.store().get_app().name.as_str(), s.store().get_details_error().as_str()),
+            ("Tidewater Lanterns", "")
+        );
+        assert!(s.store().get_can_open(), "{shell:?}: it cannot be started from its page");
+        s.store().set_details_open(false);
+
+        // A key from another sign-in is written over at the next one: Amazon hears of both.
+        let told = || {
+            let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
+            asked.matches("auth --logout").count()
+        };
+        let before = told();
+        std::fs::write(&vault, another).unwrap();
+        s.app.amazon_signin(&s.ui);
+        assert!(s.store().get_amazon_signed_in());
+        assert!(!std::fs::read_to_string(&vault).unwrap().contains("made-up-too"));
+        assert_eq!(told(), before + 1, "{shell:?}");
+        let whose = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("whose")).unwrap();
+        let of_older = whose.lines().map(|line| line.contains("made-up-too")).collect::<Vec<_>>();
+        assert!(of_older.last() == Some(&true) && !of_older[0], "{shell:?}: {of_older:?}");
+
+        // One that cannot be written down did not happen: the key is there for a second try.
+        let library = s.dirs.config.join("demo-library.json");
+        std::fs::remove_file(&library).unwrap();
+        std::fs::create_dir_all(library.join("in the way")).unwrap();
+        s.app.amazon_signout(&s.ui);
+        assert!(s.store().get_amazon_signed_in() && !s.store().get_toast().starts_with("Signed out"));
+        assert!(std::fs::read_to_string(&vault).unwrap().contains("made-up"));
+        assert_eq!(told(), before + 1, "{shell:?}");
     }
 }
 

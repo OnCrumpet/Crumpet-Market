@@ -115,9 +115,9 @@ from other people's. The
   games you install. Nile, the program that does this, comes from GitHub, and signs in as
   Amazon's own app does, so this device is on your account's list of devices until you
   sign out;
-- the umu database (Open Wine Components), when a Windows game from your GOG or Epic
-  library is installed or updated on Linux: asked, with GOG's number or Epic's name for
-  the game, whether it knows that game;
+- the umu database (Open Wine Components), when a Windows game from your GOG, Epic or Amazon
+  library is installed or updated on Linux: asked, with GOG's or Amazon's number or
+  Epic's name for the game, whether it knows that game;
 - nobody, for three things that stay with you: a TV's page for typing on a phone is
   answered only on your own network, and never for a password; a list of your apps
   kept in a synced folder is a file there, readable by whoever can read that folder;

@@ -92,11 +92,12 @@ impl App {
                         if !kept {
                             // Called off, or nowhere to keep it: Amazon is told that this
                             // device is none of the account's after all.
-                            app.job(move |app| nile::signed_out(&app.dirs, Some(&key)), |_, _, _| {});
+                            app.tell_amazon_no_more(Some(key));
                         }
                         kept
                     }
-                    Err(e) if going => {
+                    // (Said also where it was called off: only the person can mend it.)
+                    Err(e) if going || e.to_string() == nile::still_on_the_list().to_string() => {
                         app.toast(ui, &format!("Could not sign in to Amazon: {e}"), true);
                         false
                     }
@@ -114,6 +115,12 @@ impl App {
     /// The key goes to the keyring and what is owned to the library: both, or neither.
     fn keep_amazon_account(self: &Arc<Self>, ui: &AppWindow, key: &str, account: AmazonAccount) -> bool {
         let count = account.owned.len();
+        // One from an earlier sign-in, or from another Crumpet app's meanwhile, is written over
+        // here: Amazon is told, or that device would stay on the account's list for good.
+        // (Quietly: it may have ended long ago.)
+        if let Some(older) = self.amazon_kept().ok().filter(|older| older != key) {
+            self.job(move |app| nile::signed_out(&app.dirs, Some(&older)), |_, _, _| {});
+        }
         if let Err(e) = self.keeper.put(AMAZON, key) {
             // (As with Epic's: that it is to be forgotten is written with the next save.)
             self.keeper.forget(AMAZON);
@@ -176,12 +183,31 @@ impl App {
         self.amazon_generation.fetch_add(1, Ordering::SeqCst);
         self.forget_hand_back(HAND_BACK);
         let kept = self.amazon_kept().ok();
+        let account = self.amazon.read().unwrap().clone();
         self.keeper.forget(AMAZON);
-        self.take_amazon_account(ui, None);
+        // (Where it could not be saved, that is what is said.)
+        if !self.take_amazon_account(ui, None) {
+            // Still signed in, then, and the key is what a second try tells Amazon with.
+            // Where it cannot be kept again, Amazon is told now or never.
+            match kept {
+                Some(key) if self.keeper.put(AMAZON, &key).is_err() => self.tell_amazon_no_more(Some(key)),
+                _ => {
+                    self.keeper.not_forgotten(AMAZON);
+                    self.take_amazon_account(ui, account);
+                }
+            }
+            return;
+        }
         self.sign_window_out(crate::accounts::AMAZON, self.amazon_session());
         self.toast(ui, "Signed out of Amazon on this device", false);
+        self.tell_amazon_no_more(kept);
+    }
+
+    /// Take this device off the account's own list of them, which is where the key ends.
+    /// (Without a key, as when the keyring did not answer, Amazon cannot be told: that is said.)
+    fn tell_amazon_no_more(self: &Arc<Self>, key: Option<String>) {
         self.job(
-            move |app| nile::signed_out(&app.dirs, kept.as_deref()),
+            move |app| nile::signed_out(&app.dirs, key.as_deref()),
             |app, ui, taken_off| {
                 if !taken_off {
                     app.toast(ui, "Signed out of Amazon on this device, but Amazon could not be told. To end the sign-in there too, remove \"Amazon Games\" from the devices in your Amazon account.", false);
@@ -204,7 +230,7 @@ impl App {
     /// Tell the catalog which games the person owns: they are all it has of Amazon's.
     pub(crate) fn share_amazon_library(&self) {
         let owned = self.amazon.read().unwrap().as_ref().map(|account| account.owned.clone()).unwrap_or_default();
-        self.catalog().set_amazon_owned(owned);
+        self.catalog().set_amazon_owned(owned, &self.state().shared.library);
     }
 
     /// Ask Amazon again what the person owns, a few times a day, so that a game claimed on
