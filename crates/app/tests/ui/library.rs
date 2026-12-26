@@ -1092,6 +1092,79 @@ fn a_windows_installer_app_that_stays_installed_is_not_said_to_be_removed() {
     );
 }
 
+/// What the system's tools look after leaves the library once they have taken it off, and
+/// not before: where one refuses, the app is still on the device, and the library goes on
+/// saying so.
+#[test]
+#[cfg(target_os = "linux")]
+fn an_app_that_could_not_be_uninstalled_stays_in_the_library() {
+    use std::os::unix::fs::PermissionsExt;
+    for id in ["snap:harbor-notes", "apt:harbor"] {
+        let seed = format!(
+            r#"{{"settings":{{"welcomed":true}},"library":[
+              {{"id":"{id}","name":"Harbor Notes","version":"1.0","installed_at":1700000000}}]}}"#
+        );
+        let s = start_with("linux-x64-debian+snapd", Shell::Desktop, Some(&seed));
+        let answers = |code: u32| {
+            std::fs::write(&s.dirs.elevate, format!("#!/bin/sh\nexit {code}\n")).unwrap();
+            std::fs::set_permissions(&s.dirs.elevate, std::fs::Permissions::from_mode(0o755)).unwrap();
+            s.app.remove_from_library(&s.ui, id);
+            s.app.state().installed(id).is_some()
+        };
+        assert!(answers(1), "{id} was refused");
+        assert_eq!(s.store().get_toast(), "Harbor Notes could not be uninstalled.");
+        // (No real apt has a "harbor" to say what else its removal would take away, so
+        // for that one the way to the end is not walked here.)
+        if id.starts_with("apt:") {
+            continue;
+        }
+        assert!(!answers(0), "{id} was taken off");
+        assert_eq!(s.store().get_toast(), "Harbor Notes uninstalled");
+    }
+}
+
+/// An entry is not kept for ever by a tool that is not there: a snap on a computer
+/// without snapd (a library brought over from another one), a winget app where winget has
+/// nothing by its name, or is missing, as here. That one is not said to be gone.
+#[test]
+#[cfg(target_os = "linux")]
+fn an_app_whose_tool_is_not_there_can_leave_the_library() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"snap:harbor-notes","name":"Harbor Notes","version":"1.0","label":"snap","installed_at":1700000000}]}"#;
+    let s = start_with("linux-x64-fedora", Shell::Desktop, Some(seed));
+    s.app.remove_from_library(&s.ui, "snap:harbor-notes");
+    assert!(s.app.state().installed("snap:harbor-notes").is_none());
+    assert_eq!(s.store().get_toast(), "Harbor Notes removed from your library");
+
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"winget:Harbor.Notes","name":"Harbor Notes","version":"1.0","label":"winget package","installed_at":1700000000}]}"#;
+    let s = start_with("windows-x64", Shell::Desktop, Some(seed));
+    s.app.remove_from_library(&s.ui, "winget:Harbor.Notes");
+    assert!(s.app.state().installed("winget:Harbor.Notes").is_none());
+    assert_eq!(
+        s.store().get_toast(),
+        "Harbor Notes removed from your library. If it is still installed, uninstall it in Windows' Settings, under Apps."
+    );
+}
+
+/// A Windows app from winget that Crumpet Market set up on Linux is its own to delete:
+/// there is no winget to ask.
+#[test]
+#[cfg(target_os = "linux")]
+fn a_winget_app_set_up_on_linux_is_deleted_by_crumpet_market() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"winget:Harbor.Notes","name":"Harbor Notes","version":"1.0","store_managed":true,
+       "path":"{root}/Applications/Harbor Notes","installed_at":1700000000}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    let file = s.dirs.applications.join("Harbor Notes");
+    std::fs::write(&file, "x").unwrap();
+    s.app.remove_from_library(&s.ui, "winget:Harbor.Notes");
+    assert!(s.app.state().installed("winget:Harbor.Notes").is_none());
+    assert_eq!(s.store().get_toast(), "Harbor Notes uninstalled");
+    assert!(!file.exists());
+}
+
 /// What Remove will do is said before it is pressed, as it is.
 #[test]
 fn remove_says_what_it_does_to_each_kind_of_app() {

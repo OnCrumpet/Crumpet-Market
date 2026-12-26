@@ -92,6 +92,8 @@ pub struct Options {
     pub scanned: Option<Scanned>,
     /// Where the sounds of moving about go, instead of the speakers. For tests.
     pub heard: Option<Heard>,
+    /// Who is told what the music is told, instead of its player. For tests.
+    pub tune: Option<crate::music::Tune>,
     /// How an address is opened in the person's browser. For tests.
     pub browser: Option<Browser>,
     /// How the person is asked for a folder. For tests.

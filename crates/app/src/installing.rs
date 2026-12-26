@@ -1,9 +1,10 @@
 //! Downloading and installing: the button, the queue, what an app needs first, and
 //! reporting how it went.
 
-use crate::activity::InstallEvent;
+use crate::activity::{is_there, InstallEvent};
 use crate::cards::HIDDEN_BASE;
 use crate::gate::Guarded;
+use crate::music::End;
 use crate::options::Picked;
 use crate::state::{now_unix, InstalledApp};
 use crate::text::{l, plural};
@@ -12,6 +13,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
 use crumpet_fetch::Error;
+use crumpet_fetch_install::install::finish::{self, keeper_of, Keeper, Step};
 use crumpet_fetch_install::install::{self, Action, Dirs};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
@@ -358,6 +360,10 @@ impl App {
             let answered = current.details.as_ref().map(|details| details.summary.id.to_string());
             (current.id.clone(), answered.unwrap_or_else(|| current.id.clone()))
         };
+        // (Put back while it is being taken off, the two would get in each other's way.)
+        if self.is_leaving(&here) {
+            return self.toast(ui, &format!("Uninstalling {}…", store.get_app().name), false);
+        }
         // Already waiting its turn: asking again takes it out of the queue.
         let gone = {
             let mut queue = self.download_queue.lock().unwrap();
@@ -631,9 +637,12 @@ impl App {
         if self.installing.lock().unwrap().is_some() {
             return;
         }
-        let next = self.download_queue.lock().unwrap().pop_front();
-        if let Some(next) = next {
-            self.start_install(ui, next, true);
+        loop {
+            let Some(next) = self.download_queue.lock().unwrap().pop_front() else { return };
+            // (What was asked to be uninstalled since then is not put back.)
+            if !self.is_leaving(&next.details.summary.id.to_string()) {
+                return self.start_install(ui, next, true);
+            }
         }
     }
 
@@ -661,6 +670,10 @@ impl App {
 
     pub(crate) fn start_install(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, queued: bool) {
         let store = ui.global::<Store>();
+        // Asked to be uninstalled while it was looked up.
+        if self.is_leaving(&waiting.details.summary.id.to_string()) {
+            return;
+        }
         // An update of a copy the person had beside the system's, and has removed since:
         // resumed or come to its turn, it would put that copy back.
         if self.updated_elsewhere(ui, &waiting.details.summary.id.to_string()) {
@@ -853,6 +866,7 @@ impl App {
                                 // One UI update per percent is plenty.
                                 if percent != last_percent {
                                     last_percent = percent;
+                                    app.music_install_at(percent as f32 / 100.0);
                                     app.carried_so_far(&whole.name, percent as u32);
                                     let set = move |ui: AppWindow| {
                                         ui.global::<Store>().set_install_progress(percent as f32 / 100.0);
@@ -998,6 +1012,15 @@ impl App {
                             if from_gog {
                                 app.lend_gog_key()?;
                             }
+                            // One from their Epic or Amazon library likewise.
+                            let from_epic = work_option.plan.action == install::Action::EpicGame;
+                            if from_epic {
+                                app.lend_epic()?;
+                            }
+                            let from_amazon = work_option.plan.action == install::Action::AmazonGame;
+                            if from_amazon {
+                                app.lend_amazon()?;
+                            }
                             // On the machine the store asks of its system updates: on a TV, a
                             // package file's password is asked for on screen; in the demo and
                             // the tests, the machine is made up.
@@ -1019,6 +1042,12 @@ impl App {
                             });
                             if from_gog {
                                 crumpet_fetch_accounts::gog_account::take_back();
+                            }
+                            if from_epic {
+                                crumpet_fetch_accounts::epic_account::take_back();
+                            }
+                            if from_amazon {
+                                crumpet_fetch_accounts::amazon_account::take_back();
                             }
                             done?
                         };
@@ -1056,7 +1085,7 @@ impl App {
                 // Handed to another store, and it took it: nothing was installed here,
                 // and a log of that would give the page a Manage tab holding only the
                 // hand-over, as if the game were here. (One that failed is kept.)
-                if result.is_ok() && work_option.plan.action == Action::OpenStore {
+                if result.is_ok() && matches!(work_option.plan.action, Action::OpenStore | Action::OpenLauncher) {
                     let _ = std::fs::remove_file(app.install_log_path(&log_id));
                 } else {
                     app.keep_install_log(&log_id, &log_title, &lines);
@@ -1148,7 +1177,8 @@ impl App {
                     }
                     Ok(outcome) if page_only => app.toast(ui, &outcome.message, false),
                     Ok(outcome) => {
-                        let event = InstallEvent::Ended { said: &outcome.message, failed: false };
+                        let how = is_there(&option.plan.action, details.summary.id.source, outcome);
+                        let event = InstallEvent::Ended { said: &outcome.message, how };
                         app.install_event(ui, &whose.0, &whose.1, event);
                         // The browser chosen for web apps, now here: they open in it.
                         #[cfg(not(target_os = "android"))]
@@ -1159,9 +1189,11 @@ impl App {
                     // room for more, and its page has the rest.)
                     Err(e) => {
                         let said = e.told(&whose.1).summary;
-                        app.install_event(ui, &whose.0, &whose.1, InstallEvent::Ended { said: &said, failed: true });
+                        app.install_event(ui, &whose.0, &whose.1, InstallEvent::Ended { said: &said, how: End::Failed });
                     }
                 }
+                // Stopped, or handed on: its bells go, with nothing to mark.
+                app.music_install_ended(&whose.0, End::Stopped);
                 // Said in the Activity list at once, whichever way the rest of this
                 // goes: a hand-over to another store ends here with nothing more to
                 // redraw, and its row would otherwise stand there as still starting.
@@ -1179,8 +1211,7 @@ impl App {
                         } else if on_page {
                             store.set_install_state(0);
                         }
-                        use crumpet_fetch_install::install::finish::{self, Keeper, Step};
-                        match finish::keeper_of(&option.plan.action, details.summary.id.source) {
+                        match keeper_of(&option.plan.action, details.summary.id.source) {
                             // A command to run, or another store taking over: nothing was
                             // installed by this store, so nothing goes in its library.
                             Keeper::Nobody => {
@@ -1787,7 +1818,7 @@ impl App {
                 match &then {
                     // What Steam does now, where the install would have said it.
                     Some((id, name, said)) => {
-                        app.install_event(&ui, id, name, InstallEvent::Ended { said, failed: false });
+                        app.install_event(&ui, id, name, InstallEvent::Ended { said, how: End::Stopped });
                         let store = ui.global::<Store>();
                         if store.get_app().id.as_str().eq_ignore_ascii_case(id) {
                             store.set_install_state(2);

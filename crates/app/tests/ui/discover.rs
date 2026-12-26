@@ -360,7 +360,11 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
     s.store().invoke_row_seen(last(&s).as_str().into());
     s.store().invoke_row_seen(last(&s).as_str().into());
     assert!(s.app.later_lists_asked());
-    assert_eq!(titles(&s), rows, "nothing of the kind on this device: the page is as it was");
+    // A computer's are Epic's other lists (the week's gifts alone are asked for at once) and
+    // what is new in Xbox's cloud.
+    let later = ["Discounted on Epic", "New in Xbox Cloud Gaming", "New on Epic"].map(str::to_string);
+    let grown = [rows, later.to_vec()].concat();
+    assert_eq!(titles(&s), grown, "after everything that was there, and once");
 
     // On an Android phone the list is then shown after the last row, newest first.
     // (Not on a TV: what F-Droid added is a notes app, which a TV does not recommend.)

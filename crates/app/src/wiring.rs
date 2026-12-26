@@ -401,6 +401,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         steam: std::sync::RwLock::new(None),
         steam_generation: AtomicU64::new(0),
         gog: std::sync::RwLock::new(None),
+        epic: std::sync::RwLock::new(None),
+        epic_asked: Mutex::new(None),
+        epic_generation: Default::default(),
+        amazon: std::sync::RwLock::new(None),
+        amazon_asked: Mutex::new(None),
+        amazon_generation: Default::default(),
         fav_prices: Mutex::new(HashMap::new()),
         prices_asked: Mutex::new(None),
         asking_prices: std::sync::atomic::AtomicBool::new(false),
@@ -461,6 +467,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         search_said: Mutex::new((None, None, false)),
         heard: options.heard.clone(),
         player: std::sync::OnceLock::new(),
+        music: crate::music::Music::told_to(options.tune.clone()),
         silent: options.inline || options.screenshot.is_some(),
         browser: options.browser.clone().unwrap_or_else(|| Arc::new(install::open_url)),
         picker: options.picker.clone().unwrap_or_else(|| Arc::new(system_picker)),
@@ -495,12 +502,21 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.scan_installed(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
     *app.gog.write().unwrap() = app.state().shared.gog;
+    *app.epic.write().unwrap() = app.state().shared.epic;
+    *app.amazon.write().unwrap() = app.state().shared.amazon;
     app.share_gog_library();
+    app.share_epic_library();
+    app.share_amazon_library();
     app.name_gog_games();
     // What was played while GOG could not be told, or as the store was last closed.
     app.tell_gog_playtime();
     app.read_steam_playtime();
     app.settle_signed_out(&ui);
+    // (Made-up apps have a library of their own, which says nothing of who is signed in.)
+    if !options.demo {
+        app.settle_epic_sign_in(&ui);
+        app.settle_amazon_sign_in(&ui);
+    }
     app.apply_menu_entry(&ui);
     app.show_system(&ui, 0, "");
     // (Not under test: a test has no window that is drawn.)
@@ -873,6 +889,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_steam_signin_qr, |app, ui| { app.steam_signin_qr(ui) });
     on!(on_steam_cancel, |app, ui| { app.steam_cancel(ui) });
     on!(on_steam_signout, |app, ui| { app.steam_signout(ui) });
+    on!(on_epic_signin, |app, ui| { app.epic_signin(ui) });
+    on!(on_epic_cancel, |app, ui| { app.epic_cancel(ui) });
+    on!(on_epic_signout, |app, ui| { app.epic_signout(ui) });
+    on!(on_amazon_signin, |app, ui| { app.amazon_signin(ui) });
+    on!(on_amazon_cancel, |app, ui| { app.amazon_cancel(ui) });
+    on!(on_amazon_signout, |app, ui| { app.amazon_signout(ui) });
     on!(on_gog_signin, |app, ui| { app.gog_signin(ui) });
     on!(on_gog_signin_phone, |app, ui| { app.gog_signin_phone(ui) });
     on!(on_cloud_saves_look, |app, ui| {
@@ -1004,6 +1026,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // Switching them on is heard at once; switching them off, of course, is not.
         app.play(sound::Sound::Toggle);
     });
+    on!(on_set_music, |app, ui, level| { app.set_music(ui, level) });
+    on!(on_typed, |app, _ui| { app.music_typed() });
+    on!(on_busy, |app, _ui, busy| { app.music_busy(busy) });
     on!(on_add_own_source, |app, ui, url| { app.request_setting(ui, Change::AddOwnSource(url.into())) });
     on!(on_remove_own_source, |app, ui, url| { app.remove_own_source(ui, &url) });
     on!(on_add_repository, |app, ui, link| { app.request_setting(ui, Change::AddRepository(link.into())) });
@@ -1288,6 +1313,18 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
                 app.launch_granted(&ui, Some(token.clone().into_raw()));
             }
             return EventResult::Propagate;
+        }
+        // The music is quiet behind another window, and thins out where nobody is.
+        if let Some(app) = app.upgrade() {
+            match event {
+                Raw::Focused(front) => app.music_away(!front),
+                Raw::KeyboardInput { .. }
+                | Raw::MouseInput { .. }
+                | Raw::MouseWheel { .. }
+                | Raw::CursorMoved { .. }
+                | Raw::Touch(_) => app.music_touched(),
+                _ => {}
+            }
         }
         // (A key held down says so, or a remote's OK held would press again and again.)
         let held = matches!(event, Raw::KeyboardInput { event, .. } if event.repeat);

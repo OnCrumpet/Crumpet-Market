@@ -374,6 +374,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "Всегда выбирать самую низкую цену"
 
+msgctxt "SettingsCards"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
+msgctxt "TvShell"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "Дополнение для {}. Без него оно бесполезно."
@@ -1035,6 +1043,14 @@ msgid "Confirm removing {}"
 msgstr "Подтвердить удаление {}"
 
 msgctxt "SettingsCards"
+msgid "Confirm signing out of Amazon"
+msgstr "Подтвердить выход из Amazon"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Epic"
+msgstr "Подтвердить выход из Epic"
+
+msgctxt "SettingsCards"
 msgid "Confirm signing out of GOG"
 msgstr "Подтвердить выход из GOG"
 
@@ -1466,6 +1482,14 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Прежние журналы"
 
+msgctxt "SettingsCards"
+msgid "Epic Games"
+msgstr "Epic Games"
+
+msgctxt "TvShell"
+msgid "Epic Games"
+msgstr "Epic Games"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "Событие"
@@ -1573,6 +1597,10 @@ msgstr "Загрузка языкового пакета… {}%"
 msgctxt "TvShell"
 msgid "Fetching the language pack… {}%"
 msgstr "Загрузка языкового пакета… {}%"
+
+msgctxt "SettingsWords"
+msgid "Fetching the music… {}%"
+msgstr "Загрузка музыки… {}%"
 
 msgctxt "TvShell"
 msgid "Fetching what people wrote…"
@@ -1770,7 +1798,7 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
 msgstr "Игры и приложения, рассчитанные на детей постарше, тоже скрываются — по рейтингу в вашей стране (PEGI, ESRB, USK) или по собственному рейтингу приложения. У многих приложений рейтинга нет, и они показываются."
 
-msgctxt "LibraryBody"
+msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
 msgstr "Игры, которые у вас там есть и ещё не установлены. Откройте игру, чтобы установить её."
 
@@ -1815,6 +1843,10 @@ msgid "GitHub token"
 msgstr "Токен GitHub"
 
 msgctxt "SettingsWords"
+msgid "GitHub, once, the first time the music is on: that this device fetched it"
+msgstr "GitHub, один раз, при первом включении музыки: что это устройство её загрузило"
+
+msgctxt "SettingsWords"
 msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
 msgstr "GitHub: как настраивать приложения, каким играм античит не даёт работать в Linux и какие сайты удобны на ТВ. Какое приложение вы смотрите, не сообщается."
 
@@ -1845,6 +1877,14 @@ msgstr "Понятно"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "Консоль"
+
+msgctxt "SettingsCards"
+msgid "Having the music on"
+msgstr "Включённая музыка"
+
+msgctxt "TvShell"
+msgid "Having the music on"
+msgstr "Включённая музыка"
 
 msgctxt "SourceRow"
 msgid "Hide"
@@ -1884,6 +1924,10 @@ msgid_plural "Hide {n} files for other devices"
 msgstr[0] "Скрыть {n} файл для других устройств"
 msgstr[1] "Скрыть {n} файла для других устройств"
 msgstr[2] "Скрыть {n} файлов для других устройств"
+
+msgctxt "SettingsWords"
+msgid "High"
+msgstr "Громко"
 
 msgctxt "ResultOrder"
 msgid "Highest price"
@@ -2476,6 +2520,10 @@ msgctxt "SettingsWords"
 msgid "Looks in your folders for AppImages that Crumpet Market did not install. One that says where its updates come from joins your library. It stays where it is, and an update is written over it."
 msgstr "Ищет в ваших папках файлы AppImage, которые Crumpet Market не устанавливал. Тот, что сообщает, откуда берутся его обновления, добавляется в библиотеку. Он остаётся на месте, а обновление записывается поверх него."
 
+msgctxt "SettingsWords"
+msgid "Low"
+msgstr "Тихо"
+
 msgctxt "TvShell"
 msgid "Lowest"
 msgstr "Минимум"
@@ -2560,6 +2608,10 @@ msgctxt "TvShell"
 msgid "Measuring…"
 msgstr "Измерение…"
 
+msgctxt "SettingsWords"
+msgid "Medium"
+msgstr "Средне"
+
 msgctxt "SourceChip"
 msgid "Mobile"
 msgstr "Телефон"
@@ -2619,6 +2671,18 @@ msgstr "Перевести всё на новейшие версии Arch"
 msgctxt "TvShell"
 msgid "Move everything to Arch's newest"
 msgstr "Перевести всё на новейшие версии Arch"
+
+msgctxt "SettingsCards"
+msgid "Music"
+msgstr "Музыка"
+
+msgctxt "TvShell"
+msgid "Music"
+msgstr "Музыка"
+
+msgctxt "SettingsWords"
+msgid "Music: soft music while you look about. It steps back for the bells of an install, which end with a chime, and is silent during a video or when another window is in front. It is fetched once, 8 MB, the first time it is on."
+msgstr "Музыка: негромкая музыка, пока вы просматриваете страницы. Во время установки она уступает место колокольчикам, которые завершаются перезвоном, и умолкает, когда идёт видео или впереди другое окно. Загружается один раз (8 МБ), при первом включении."
 
 msgctxt "DetailsBody"
 msgid "NOT CHECKED ON TVS"
@@ -2913,6 +2977,10 @@ msgid "OK: translate"
 msgstr "OK: перевести"
 
 msgctxt "SettingsCards"
+msgid "Off"
+msgstr "Выкл."
+
+msgctxt "SettingsWords"
 msgid "Off"
 msgstr "Выкл."
 
@@ -4473,6 +4541,14 @@ msgid "Show all installed apps"
 msgstr "Показать все установленные приложения"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Amazon games"
+msgstr "Показать все ваши игры Amazon"
+
+msgctxt "LibraryBody"
+msgid "Show all of your Epic games"
+msgstr "Показать все ваши игры Epic"
+
+msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "Показать все ваши игры GOG"
 
@@ -4500,6 +4576,10 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "Показать все: {}"
 
+msgctxt "OwnedGames"
+msgid "Show all {}"
+msgstr "Показать все: {}"
+
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Показать все: {}"
@@ -4520,6 +4600,10 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "Показать меньше"
 
+msgctxt "OwnedGames"
+msgid "Show fewer"
+msgstr "Показать меньше"
+
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "Показать меньше"
@@ -4527,6 +4611,14 @@ msgstr "Показать меньше"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Показать меньше установленных приложений"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Amazon games"
+msgstr "Показать меньше ваших игр Amazon"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Epic games"
+msgstr "Показать меньше ваших игр Epic"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
@@ -4691,6 +4783,14 @@ msgid "Sign in in a browser"
 msgstr "Войти через браузер"
 
 msgctxt "SettingsCards"
+msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице Amazon в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SettingsCards"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SettingsCards"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
 
@@ -4705,6 +4805,22 @@ msgstr "Войдите на странице Steam в Crumpet Browser и раз�
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице Steam в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SettingsCards"
+msgid "Sign in to Amazon"
+msgstr "Войти в Amazon"
+
+msgctxt "TvShell"
+msgid "Sign in to Amazon"
+msgstr "Войти в Amazon"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Epic"
+msgstr "Войти в Epic"
+
+msgctxt "TvShell"
+msgid "Sign in to Epic"
+msgstr "Войти в Epic"
 
 msgctxt "SettingsCards"
 msgid "Sign in to GOG"
@@ -4759,12 +4875,20 @@ msgid "Sign in to Steam with a QR code, to see what you own"
 msgstr "Войти в Steam по QR-коду, чтобы видеть свои игры"
 
 msgctxt "SettingsWords"
+msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
+msgstr "Войдите, чтобы видеть игры, полученные от Amazon, например с Prime, устанавливать и запускать их. Откроется страница входа самой Amazon, и ваш пароль получит только Amazon. Официального способа делать это из других приложений у Amazon нет: Crumpet Market использует Nile — открытую программу, созданную для этого; она загружается при первом входе. Она может перестать работать, когда Amazon что-то изменит. Это устройство появится под именем \"Amazon Games\" среди устройств вашей учётной записи Amazon. Ключ, который даёт Amazon, действует для всей учётной записи, а не только для игр: он хранится там же, где остальные данные входа, и используется только для игр; при выходе он перестаёт действовать."
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "Войдите, чтобы увидеть, какие игры GOG у вас уже есть. Страница входа GOG откроется в небольшом окне. Crumpet Market хранит ключ, который выдаёт GOG, там же, где и другие ваши данные входа, чтобы получать ваши игры; при выходе он удаляется."
 
 msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "Войдите, чтобы увидеть, какие игры Steam у вас уже есть и сколько вы в них играли. Crumpet Market хранит этот список на этом устройстве. Выберите способ:"
+
+msgctxt "SettingsWords"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "Войдите, чтобы видеть здесь свои игры Epic, устанавливать и запускать их. Откроется страница входа самой Epic, и ваш пароль получит только Epic. В небольшом окне нельзя войти через Google, Apple или консоль. Официального способа делать это из других приложений у Epic нет: Crumpet Market использует Legendary — открытую программу, созданную для этого; она загружается при первом входе. Она может перестать работать, когда Epic что-то изменит. Данные входа хранятся там же, где и остальные; при выходе они удаляются."
 
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
@@ -4781,6 +4905,14 @@ msgstr "Выйти"
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "Выйти"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Amazon"
+msgstr "Выйти из Amazon"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Epic"
+msgstr "Выйти из Epic"
 
 msgctxt "SettingsCards"
 msgid "Sign out of GOG"
@@ -4825,6 +4957,22 @@ msgstr "Вход в Steam выполнен  ·  войдите снова, чт�
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Вы вошли в Steam  ·  {}"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Вход выполнен. В вашей библиотеке Amazon — {}; Crumpet Market помечает их «Уже есть»."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Вход выполнен. В вашей библиотеке Amazon — {}; Crumpet Market помечает их «Уже есть»."
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "Вход выполнен. В вашей библиотеке Epic — {}; Crumpet Market помечает их «Уже есть»."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "Вход выполнен. В вашей библиотеке Epic — {}; Crumpet Market помечает их «Уже есть»."
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
@@ -5031,6 +5179,14 @@ msgid "Stop waiting"
 msgstr "Не ждать"
 
 msgctxt "SettingsCards"
+msgid "Stop waiting for Amazon"
+msgstr "Не ждать Amazon"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Epic"
+msgstr "Не ждать Epic"
+
+msgctxt "SettingsCards"
 msgid "Stop waiting for GOG"
 msgstr "Не ждать GOG"
 
@@ -5213,6 +5369,10 @@ msgstr "Последняя установка {}"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "Журнал последней установки"
+
+msgctxt "SettingsWords"
+msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
+msgstr "Не удалось загрузить музыку. Новая попытка будет при следующем открытии Crumpet Market."
 
 msgctxt "ReviewForm"
 msgid "The name to show next to it"
@@ -6333,6 +6493,14 @@ msgstr "Связка ключей вашей системы заблокиров
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "Связка ключей вашей системы заблокирована или не ответила. Хранящиеся в ней данные входа не используются, пока Crumpet Market не будет запущен снова с разблокированной связкой, а вход, выполненный за это время, хранится в личном файле, который можете прочитать только вы."
+
+msgctxt "LibraryBody"
+msgid "Yours on Amazon"
+msgstr "Ваши на Amazon"
+
+msgctxt "LibraryBody"
+msgid "Yours on Epic"
+msgstr "Ваши на Epic"
 
 msgctxt "LibraryBody"
 msgid "Yours on GOG"
