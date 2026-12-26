@@ -133,13 +133,13 @@ fn android_games_have_a_switch_where_they_can_run() {
     }
     tv.press(Key::Return);
     assert_eq!(tv.store().get_page(), 3);
-    // To What is shown, into it, and down past the kind of app, the apps everyone knows
-    // and those for other devices.
+    // To What is shown, into it, and down past the kind of app, the apps everyone knows,
+    // the marks of Crumpet's own testers and the apps for other devices.
     tv.press(Key::LeftArrow);
     tv.press(Key::DownArrow);
     tv.press(Key::DownArrow);
     tv.press(Key::RightArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         tv.press(Key::DownArrow);
     }
     let on = tv.focused().expect("the highlight is on something");
