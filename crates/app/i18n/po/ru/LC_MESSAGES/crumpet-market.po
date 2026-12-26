@@ -3208,7 +3208,15 @@ msgctxt "FactLine"
 msgid "Open {}"
 msgstr "Открыть {}"
 
+msgctxt "NotOffered"
+msgid "Open {}"
+msgstr "Открыть {}"
+
 msgctxt "SimilarPanel"
+msgid "Open {}"
+msgstr "Открыть {}"
+
+msgctxt "TvShell"
 msgid "Open {}"
 msgstr "Открыть {}"
 

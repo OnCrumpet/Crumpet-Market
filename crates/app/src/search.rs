@@ -232,6 +232,7 @@ impl App {
         let store = ui.global::<Store>();
         if query.chars().count() < 2 {
             store.set_page(1);
+            *self.search_absent.lock().unwrap() = None;
             store.set_search_note(l("Type at least two characters."));
             // (A TV's rows are not the same there as on its home page.)
             self.refresh(ui);
@@ -414,11 +415,15 @@ impl App {
 
     /// "3 apps for “harbor”.", and how many more matched that do not work here, in the
     /// language in use: each sentence by itself, as each is known by itself.
-    fn search_note(&self, query: &str, shown: usize) -> SharedString {
+    pub(crate) fn search_note(&self, query: &str, shown: usize) -> SharedString {
         let (meant, about, meant_first) = self.search_said.lock().unwrap().clone();
         let mut note = Vec::new();
+        // Under the word that the app itself is not to be had: what these are instead.
+        let absent = self.absent_said().filter(|_| meant.is_none() && about.is_none());
+        let instead = absent.and_then(|absent| self.beside_said(&absent));
         match (&meant, shown) {
             (_, 0) => {}
+            (None, _) if instead.is_some() => note.extend(instead.map(str::to_string)),
             // The words typed found things, but none named so: what was meant leads.
             (Some(meant), _) if meant_first => {
                 note.push(format!("{} for “{query}”, those for “{meant}” first.", plural(shown, "app")))
@@ -466,15 +471,17 @@ impl App {
         }
         self.search_hidden.store(outcome.hidden, Ordering::SeqCst);
         *self.search_said.lock().unwrap() = (outcome.meant.clone(), outcome.about.clone(), outcome.meant_first);
-        store.set_search_note(self.search_note(query, tiles(&apps)));
-        store.set_search_error(l(outcome.errors.join("\n")));
+        *self.search_absent.lock().unwrap() = outcome.absent.clone();
+        let shown = tiles(&apps);
         *self.results.lock().unwrap() = (query.to_string(), apps);
+        store.set_search_note(self.search_note(query, shown));
+        store.set_search_error(l(outcome.errors.join("\n")));
         self.refresh(ui);
     }
 }
 
 /// How many tiles these results make: one an app found in several sources is shown
 /// once, as the page groups them (see `refresh`), and counted once.
-fn tiles(apps: &[crumpet_fetch::model::AppSummary]) -> usize {
+pub(crate) fn tiles(apps: &[crumpet_fetch::model::AppSummary]) -> usize {
     crumpet_fetch::merge::group(apps.to_vec()).len()
 }
