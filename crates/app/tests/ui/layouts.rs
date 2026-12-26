@@ -344,6 +344,127 @@ fn a_tiles_words_stay_inside_the_tile() {
     assert!(checked >= 12, "only {checked} words looked at");
 }
 
+/// A game's wide art is as wide as its tile on a TV, whole, and under it are its name,
+/// what players think of it and what it costs.
+#[test]
+fn a_games_art_fills_its_tile_on_a_tv_with_its_figures_under_it() {
+    let s = start("linux-tv", Shell::Tv);
+    // (At 1.3 a row has less room: the tile is smaller, its art still as wide as it.)
+    for (text_size, unit) in [(1.0, 2.0), (1.3, 2.6)] {
+        s.store().set_text_size(text_size);
+        art_and_figures(&s, unit);
+    }
+}
+
+fn art_and_figures(s: &Session, unit: f32) {
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    // Steam's capsule, GOG's card, and Steam's older, lower picture.
+    // Where the figures don't all fit beside the price, the first of them, not a cut word.
+    let long = format!("87% · {}", "very many reviews ".repeat(4));
+    for (width, height, said, figures) in
+        [(616, 353, "87% · 9k", "87% · 9k"), (639, 361, long.as_str(), "87%"), (460, 215, "87% · 9k", "87% · 9k")]
+    {
+        let icon = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(width, height));
+        let game = crumpet_market::AppCard {
+            // (No app's id: nothing is looked up for it.)
+            id: "made-up".into(),
+            name: "Widegame".into(),
+            icon,
+            rating: "4.4".into(),
+            rating_mark: "87%".into(),
+            rating_said: said.into(),
+            price: "€17.99".into(),
+            was: "€59.99".into(),
+            discount: "−70%".into(),
+            ..Default::default()
+        };
+        let played = crumpet_market::AppCard {
+            name: "Playedgame".into(),
+            recent: true,
+            summary: "13 hours  ·  2 days ago".into(),
+            ..game.clone()
+        };
+        let section = crumpet_market::Section {
+            title: "Test".into(),
+            apps: slint::ModelRc::new(slint::VecModel::from(vec![game, played])),
+            ..Default::default()
+        };
+        // (With rows after it: the end of the page coming into view has more lists fetched,
+        // and the app's own rows put in place of these.)
+        let after =
+            (0..5).map(|i| crumpet_market::Section { title: format!("After {i}").into(), ..Default::default() });
+        let rows: Vec<_> = std::iter::once(section).chain(after).collect();
+        s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+        let root = s.ui.root_element();
+        let tiles = root.query_descendants().match_inherits("TvTile").find_all();
+        assert_eq!(tiles.len(), 2);
+        for (tile, words) in tiles.iter().zip([
+            ["Widegame", figures, "€17.99"].as_slice(),
+            ["Playedgame", "87%  ·  13 hours  ·  2 days ago"].as_slice(),
+        ]) {
+            let (at, size) = (tile.absolute_position(), tile.size());
+            let art = tile.query_descendants().match_inherits("Image").find_first().expect("its art");
+            assert!((art.size().width - size.width).abs() < 3.0, "{} of {}", art.size().width, size.width);
+            // Clear of the edge a TV may cut off, at the bottom.
+            assert!(at.y + size.height <= 1080.0 - 27.0 * unit + 0.5, "{} ends the tile", at.y + size.height);
+            let art_ends = art.absolute_position().y + art.size().height;
+            for words in words {
+                let found = tile.query_descendants().match_accessible_label(*words).find_all();
+                let word = found.last().unwrap_or_else(|| panic!("{words} is on the tile"));
+                let (w_at, w_size) = (word.absolute_position(), word.size());
+                assert!(w_at.y >= art_ends - 0.5, "{words} is under the art");
+                assert!(w_at.y + w_size.height <= at.y + size.height + 0.5, "{words} is on the tile");
+                assert!(w_at.x + w_size.width <= at.x + size.width + 0.5, "{words} is on the tile");
+            }
+        }
+    }
+}
+
+/// Under Today's picks, where a TV's home page opens, the first row's tiles are whole.
+#[test]
+fn the_row_under_todays_picks_is_whole_on_a_tv() {
+    let s = start("linux-tv", Shell::Tv);
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+    assert_eq!(s.store().get_tv_rows().row_data(0).unwrap().look, 3, "the picks are there");
+    let tiles = s.ui.root_element().query_descendants().match_inherits("TvTile").find_all();
+    let first = tiles.first().expect("a tile");
+    let ends = first.absolute_position().y + first.size().height;
+    assert!(ends <= 1080.0 - 27.0 * 2.0 + 0.5, "the first row ends at {ends}");
+}
+
+/// On a computer "Continue playing" says how long a game was played, also of one whose
+/// rating is known.
+#[test]
+fn a_game_to_go_on_with_says_how_long_it_was_played_on_a_computer() {
+    let s = start("windows-x64", Shell::Desktop);
+    let game = crumpet_market::AppCard {
+        id: "made-up".into(),
+        name: "Playedgame".into(),
+        icon: slint::Image::from_rgba8(slint::SharedPixelBuffer::new(616, 353)),
+        recent: true,
+        rating: "4.4".into(),
+        rating_mark: "87%".into(),
+        rating_said: "87% · 139k reviews".into(),
+        summary: "13 hours  ·  2 days ago".into(),
+        ..Default::default()
+    };
+    let section = crumpet_market::Section {
+        title: "Test".into(),
+        apps: slint::ModelRc::new(slint::VecModel::from(vec![game])),
+        ..Default::default()
+    };
+    // (The lists that the end of the page brings come first, not in place of this one.)
+    for _ in 0..12 {
+        let last = s.store().get_sections().iter().last().unwrap().title;
+        s.store().invoke_row_seen(last);
+    }
+    s.store().set_sections(slint::ModelRc::new(slint::VecModel::from(vec![section])));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+    assert!(!s.labelled("87%  ·  13 hours  ·  2 days ago").is_empty());
+}
+
 /// A tile is pressed as a whole, to open the app's page: it has no buttons of its
 /// own, on the desktop or the phone. What is installed is chosen on the page.
 #[test]

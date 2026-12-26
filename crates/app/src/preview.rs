@@ -226,6 +226,9 @@ impl App {
             if let Some((value, label)) = days_since(last, now) {
                 figures.push(figure(value, l(label)));
             }
+            if !card.rating.is_empty() {
+                figures.push(figure(card.rating_mark.clone(), card.rating_count.clone()));
+            }
         } else {
             let github = source == Some(SourceKind::GitHub);
             if !card.rating.is_empty() {

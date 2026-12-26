@@ -610,13 +610,7 @@ impl App {
             popularity: l(popularity),
             initials: initials(&self.spoken_name(app).unwrap_or_else(|| app.name.clone())).into(),
             installed,
-            rating_count: l(rating
-                .map(|r| match app.id.source {
-                    // Steam's figure is of reviews, each a yes or a no.
-                    SourceKind::Steam => crate::text::counted(r.count as u64, "{n} review", "{n} reviews"),
-                    _ => ratings_text(r.count),
-                })
-                .unwrap_or_default()),
+            rating_count: l(rating.map(|r| rating_count(app.id.source, &r)).unwrap_or_default()),
             rating_spread: rating.map(spread_shares).unwrap_or_default(),
             // A forge counts the files of the releases it listed; Flathub counts every install.
             // What the figure counts: every install there has been, or the files of
@@ -653,6 +647,21 @@ impl App {
 
     pub(crate) fn cards(&self, apps: &[AppSummary]) -> ModelRc<AppCard> {
         ModelRc::new(VecModel::from(apps.iter().map(|a| self.card(a)).collect::<Vec<_>>()))
+    }
+
+    /// What players think of a game known from the library alone, where its store has
+    /// said so this run (see `merge::rating_noted`), put on its card.
+    pub(crate) fn with_noted_rating(&self, card: AppCard) -> AppCard {
+        let noted = AppId::parse(&card.id)
+            .and_then(|id| crumpet_fetch::merge::rating_noted(&id).map(|rating| (id.source, rating)));
+        let Some((source, rating)) = noted.filter(|_| card.rating.is_empty()) else { return card };
+        AppCard {
+            rating: crumpet_fetch::ratings::stars_text(rating).into(),
+            rating_count: l(rating_count(source, &rating)),
+            rating_mark: rating_mark(source, Some(&rating)),
+            rating_said: rating_said(source, Some(&rating)),
+            ..card
+        }
     }
 
     pub(crate) fn library_card(&self, app: &InstalledApp) -> AppCard {
@@ -850,6 +859,14 @@ pub(crate) fn fit_code(app: &AppSummary, platform: &crumpet_fetch::platform::Pla
     }
 }
 
+/// How many said so: Steam's are reviews, each a yes or a no.
+fn rating_count(source: SourceKind, rating: &crumpet_fetch::model::Rating) -> String {
+    match source {
+        SourceKind::Steam => crate::text::counted(rating.count as u64, "{n} review", "{n} reviews"),
+        _ => ratings_text(rating.count),
+    }
+}
+
 /// A rating as one figure, in its source's terms: stars, or for Steam the share of
 /// players who recommend it (Steam has no stars: its "4.4" was made from 88%).
 pub(crate) fn rating_mark(source: SourceKind, rating: Option<&crumpet_fetch::model::Rating>) -> SharedString {
@@ -864,11 +881,7 @@ pub(crate) fn rating_mark(source: SourceKind, rating: Option<&crumpet_fetch::mod
 pub(crate) fn rating_said(source: SourceKind, rating: Option<&crumpet_fetch::model::Rating>) -> SharedString {
     let Some(rating) = rating else { return SharedString::new() };
     let mark = rating_mark(source, Some(rating));
-    let count = match source {
-        SourceKind::Steam => crate::text::counted(rating.count as u64, "{n} review", "{n} reviews"),
-        _ => crate::text::ratings_text(rating.count),
-    };
-    format!("{mark} · {}", l(count)).into()
+    format!("{mark} · {}", l(rating_count(source, rating))).into()
 }
 
 #[cfg(test)]

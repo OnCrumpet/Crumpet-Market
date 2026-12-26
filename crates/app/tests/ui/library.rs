@@ -202,6 +202,27 @@ fn the_games_played_last_are_first_on_home() {
     assert!(s.store().get_sections().iter().all(|row| row.title != "Continue playing"));
 }
 
+/// "Continue playing" says what players think of a game, once its store has said so.
+#[test]
+fn a_game_to_go_on_with_says_what_players_think_of_it() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"gog:77001","name":"Rated","version":"1.0","played":5400,"last_played":1700500000},
+        {"id":"gog:77002","name":"Unrated","version":"1.0","played":600,"last_played":1700000000}]}"#;
+    let s = start_with("linux-x64-debian", Shell::Tv, Some(seed));
+    let games = || {
+        let rows = s.store().get_tv_rows();
+        rows.iter().find(|row| row.title == "Continue playing").expect("the row").apps
+    };
+    assert_eq!(games().row_data(0).unwrap().rating_mark, "", "nobody has said yet");
+    let id = crumpet_fetch::model::AppId::parse("gog:77001").unwrap();
+    let rating = crumpet_fetch::model::Rating { stars: 4.8, count: 16_189, spread: [0; 5] };
+    crumpet_fetch::merge::note_rating(&id, &rating);
+    s.app.refresh(&s.ui);
+    let rated = games().row_data(0).unwrap();
+    assert_eq!((rated.rating_mark.as_str(), rated.rating_said.as_str()), ("★ 4.8", "★ 4.8 · 16k ratings"));
+    assert_eq!(games().row_data(1).unwrap().rating_mark, "");
+}
+
 #[test]
 fn what_the_person_saved_and_has_not_installed_is_near_the_top_of_home() {
     // Saved: one not installed, one installed, one only a Windows computer has, and
