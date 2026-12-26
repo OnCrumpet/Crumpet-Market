@@ -1206,7 +1206,22 @@ fn an_android_game_on_linux_is_removed_by_teacake() {
     assert_eq!(s.store().get_toast(), "Harbor Mines uninstalled");
     assert!(!s.dirs.applications.join(folder).exists());
     let asked = std::fs::read_to_string(s.dirs.applications.join("Android/asked")).unwrap();
-    assert!(asked.contains("uninstall org.example.mines"), "{asked}");
+    assert_eq!(asked.matches("uninstall org.example.mines").count(), 1, "asked once: {asked}");
+
+    // While an update of it is on its way it is not taken off: the update would put it back
+    // without what was saved in it.
+    let s = start(r#"echo '{"ok":true,"data":{}}'"#, has);
+    s.app.hold_download(&s.ui, Some(("fdroid:org.example.mines".into(), "Harbor Mines".into())));
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_some());
+    assert_eq!(
+        s.store().get_toast(),
+        "Something is still being installed. Uninstall Harbor Mines when it has finished."
+    );
+    assert!(!s.dirs.applications.join("Android/asked").exists(), "Teacake was not asked");
+    s.app.hold_download(&s.ui, None);
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_none());
 
     let s = start("exit 6", has);
     s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");

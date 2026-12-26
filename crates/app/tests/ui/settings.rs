@@ -142,18 +142,23 @@ fn android_games_have_a_switch_where_they_can_run() {
     for _ in 0..3 {
         tv.press(Key::DownArrow);
     }
+    let on = tv.focused().expect("the highlight is on something");
+    assert!(on.starts_with(title), "{on}");
     assert!(tv.store().get_android_apps());
     tv.press(Key::Return);
     assert!(!tv.store().get_android_apps(), "OK switches it");
     // The row after it still answers to the remote.
     let before = tv.saved().settings.include_prereleases;
     tv.press(Key::DownArrow);
+    let on = tv.focused().expect("the highlight is on something");
+    assert!(!on.starts_with(title), "{on}");
     tv.press(Key::Return);
     assert_ne!(tv.saved().settings.include_prereleases, before);
 }
 
-/// Switched off, Android games are no longer offered; one that is here still has its page,
-/// is asked about for updates and opens.
+/// Switched off, Android games are no longer offered; one that is here still has its page.
+/// (On Windows a folder's name cannot stand in the seed as it is.)
+#[cfg(unix)]
 #[test]
 fn an_android_game_that_is_here_is_looked_after_with_the_switch_off() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
@@ -161,16 +166,21 @@ fn an_android_game_that_is_here_is_looked_after_with_the_switch_off() {
        "path":"{root}/Applications/Android/org.example.lantern/run","installed_at":1700000000}]}"#;
     let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid");
     let refused = "F-Droid is not available on Arch Linux";
+    let on_home = |s: &Session| s.store().get_sections().iter().any(|row| row.title.starts_with("New on F-Droid"));
 
     let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(seed));
     assert!(offered(&s));
+    let last = s.store().get_sections().iter().last().unwrap().title;
+    s.store().invoke_row_seen(last);
+    assert!(on_home(&s));
     s.store().invoke_set_android_apps(false);
     assert!(!offered(&s), "not a source to choose any more");
+    assert!(!on_home(&s), "nor on the home page");
     s.app.open(&s.ui, "fdroid:org.example.lantern");
     assert_eq!(s.store().get_details_error(), "");
-    assert_eq!(s.store().get_app().name, "Lantern");
+    assert_eq!(s.store().get_app().id, "fdroid:org.example.lantern");
     s.store().invoke_set_android_apps(true);
-    assert!(offered(&s));
+    assert!(offered(&s) && on_home(&s));
 
     // With none here, there is nothing left of it.
     let s = start("linux-x64-arch+android", Shell::Desktop);

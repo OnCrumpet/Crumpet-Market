@@ -46,6 +46,8 @@ pub enum Change {
     ConnectIndexers(String, String),
     /// One of the places apps come from, switched on or off.
     Source(String, bool),
+    /// F-Droid's Android games offered on this Linux.
+    AndroidGames(bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
     ArchiveSearch(bool, bool),
     /// Flatpak or snapd installed, and with it the apps of Flathub or the Snap Store.
@@ -512,12 +514,38 @@ impl App {
     /// offered now, or no longer): a new catalog, and the search made again.
     pub(crate) fn offers_changed(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
+        // (Sources have rows of their own on the home page, and theirs come and go too.)
+        self.collections.lock().unwrap().clear();
+        self.load_collections(ui);
         self.refresh_settings(ui);
         self.refresh(ui);
         let query = ui.global::<Store>().get_query().to_string();
         if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
             self.search(ui, &query);
         }
+    }
+
+    /// Offer Android games on this Linux, or stop.
+    pub(crate) fn set_android_games(self: &Arc<Self>, ui: &AppWindow, on: bool) {
+        if !self.android_possible {
+            return;
+        }
+        self.update_state(ui, |state| state.settings.show_android_apps = on);
+        self.android_offered.store(on, Ordering::SeqCst);
+        {
+            // The games that are here, or on their way, still open, update and have pages.
+            let coming = |id: &str| id.to_lowercase().starts_with("fdroid:");
+            let installing = self.installing.lock().unwrap().as_ref().is_some_and(|(id, _)| coming(id));
+            let waiting = self.download_queue.lock().unwrap().iter().any(|w| coming(&w.details.summary.id.to_string()));
+            let looked_after = on || installing || waiting || self.state().has_android_games();
+            let mut platform = self.platform.write().unwrap();
+            match (self.real_device, platform.linux.as_mut()) {
+                (true, _) => platform.offer_android(looked_after),
+                (false, Some(linux)) => linux.android = looked_after,
+                (false, None) => {}
+            }
+        }
+        self.offers_changed(ui);
     }
 
     /// The sources of this device that can be chosen from: not F-Droid's games on a Linux
@@ -1120,6 +1148,7 @@ impl App {
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
             Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
+            Change::AndroidGames(on) => !on,
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
             }
@@ -1215,6 +1244,7 @@ impl App {
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
+            Change::AndroidGames(on) => return self.set_android_games(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
             Change::Country(code) => return self.country_chosen(ui, &code),

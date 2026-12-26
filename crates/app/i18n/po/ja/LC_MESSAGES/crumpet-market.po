@@ -1762,6 +1762,10 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "対象年齢：年上の子ども向けに区分されたものも除外します"
 
+msgctxt "SettingsWords"
+msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
+msgstr "最初の Android ゲームのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
+
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
 msgstr "このデバイス向け（{}）"

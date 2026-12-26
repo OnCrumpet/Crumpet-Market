@@ -472,6 +472,14 @@ impl State {
         self.library.iter().any(|app| app.store_managed && app.id.starts_with("fdroid:"))
     }
 
+    /// As Crumpet Market starts on a Linux that could run Android games, or could not: are
+    /// they offered, and is F-Droid asked at all? It also is for the games that are here,
+    /// with the switch off (see `App::android_offered`).
+    pub(crate) fn android_at_start(&self, could: bool) -> (bool, bool) {
+        let offered = could && self.settings.show_android_apps;
+        (offered, offered || (could && self.has_android_games()))
+    }
+
     /// Load both files, for reading only: whatever went wrong, a state is returned.
     /// Whoever will save it again uses [`State::open`], which says what went wrong.
     pub fn load(files: &Files) -> State {
@@ -751,6 +759,24 @@ mod tests {
 
     /// The store listed itself as `owner/bilby` and recorded its own update as
     /// `owner/Bilby`: two entries, the old one for ever "waiting for an update".
+    #[test]
+    fn android_games_are_off_as_it_comes_and_the_ones_here_are_looked_after() {
+        let mut state = State::default();
+        assert_eq!(state.android_at_start(true), (false, false), "off until it is switched on");
+        state.settings.show_android_apps = true;
+        assert_eq!(state.android_at_start(true), (true, true));
+        assert_eq!(state.android_at_start(false), (false, false), "not where they cannot run");
+        state.settings.show_android_apps = false;
+        // (One noted from a file or another device's list is not one that was set up here.)
+        let mut game = InstalledApp { id: "fdroid:org.example.mines".into(), ..InstalledApp::default() };
+        state.library.push(game.clone());
+        assert_eq!(state.android_at_start(true), (false, false));
+        game.store_managed = true;
+        state.library = vec![game];
+        assert_eq!(state.android_at_start(true), (false, true));
+        assert_eq!(state.android_at_start(false), (false, false));
+    }
+
     #[test]
     fn an_app_is_in_the_library_once_however_its_id_is_spelt() {
         let mut state = State::default();

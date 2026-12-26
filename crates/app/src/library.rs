@@ -771,6 +771,15 @@ impl App {
     /// can be removed another time.
     fn uninstall_by_teacake(self: &Arc<Self>, ui: &AppWindow, entry: InstalledApp) {
         use crumpet_fetch_install::teacake;
+        // An update on its way would put it back, without what was saved in it.
+        if self.installing_is(&entry.id) {
+            let wait = format!("Something is still being installed. Uninstall {} when it has finished.", entry.name);
+            return self.toast(ui, &wait, true);
+        }
+        self.download_queue
+            .lock()
+            .unwrap()
+            .retain(|waiting| !waiting.details.summary.id.to_string().eq_ignore_ascii_case(&entry.id));
         self.toast(ui, &format!("Uninstalling {}…", entry.name), false);
         // (Asked twice: the first is still at it.)
         if !self.leaving.lock().unwrap().insert(entry.id.to_lowercase()) {
@@ -2414,10 +2423,7 @@ impl App {
             return self.uninstall_flatpak(ui, id, &key, &name, from_file);
         }
         // An Android game on Linux is Teacake's to take off, and stays until it has.
-        let teacakes = self.state().installed(id).cloned().filter(|entry| {
-            let placed = entry.path.as_deref().filter(|_| entry.store_managed).map(std::path::Path::new);
-            placed.is_some_and(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, path).is_some())
-        });
+        let teacakes = self.state().installed(id).cloned().filter(|entry| self.is_teacakes(entry));
         if let Some(entry) = teacakes {
             return self.uninstall_by_teacake(ui, entry);
         }
@@ -2440,6 +2446,12 @@ impl App {
             }
         }
         self.forget_entry(ui, id, false)
+    }
+
+    /// Is this an Android game that was set up on this Linux through Teacake?
+    fn is_teacakes(&self, entry: &InstalledApp) -> bool {
+        let placed = entry.path.as_deref().filter(|_| entry.store_managed).map(Path::new);
+        placed.is_some_and(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, path).is_some())
     }
 
     /// The library's side of it: the entry, what is known of its updates, its files
@@ -2482,7 +2494,8 @@ impl App {
             );
         }
         // Only files the store itself placed, and only inside its own Applications folder.
-        if install::remove_app(&self.dirs, &self.state(), &entry) {
+        // (An Android game was asked of Teacake before it came to this: not a second time.)
+        if !self.is_teacakes(&entry) && install::remove_app(&self.dirs, &self.state(), &entry) {
             message = format!("{} uninstalled", entry.name);
         }
         // A Windows program its own installer put on: Windows Installer takes an .msi's

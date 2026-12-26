@@ -756,6 +756,9 @@ impl App {
         let unusable = self.unusable.lock().unwrap().clone();
         let os = self.platform.read().unwrap().os;
         let borrowed = |kind: Option<SourceKind>| kind.and_then(|kind| for_another_system(kind, os));
+        // (Listed beside the others where Android games are not offered, as what does not
+        // run here can be: then nothing is run through Teacake.)
+        let runs_android = self.platform.read().unwrap().runs_android();
         // Which source is really best for this device, whichever the page is on (it
         // opens on the one the person chose), as Fetch decides it (see
         // `safety::best_here`): the one the app is installed from, then the one they
@@ -844,7 +847,8 @@ impl App {
                     || self.elsewhere.read().unwrap().ids.contains(&id.to_ascii_lowercase());
                 let owned = parsed.as_ref().is_some_and(|id| self.owns(id));
                 let pick = best.as_ref().filter(|(best, _)| *best == id).map(|(_, why)| *why);
-                let nothing_here = unusable.contains(&id.to_lowercase());
+                let nothing_here = unusable.contains(&id.to_lowercase())
+                    || (kind == Some(SourceKind::FDroid) && borrowed(kind).is_some() && !runs_android);
                 let (price, was) = kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
                 let version = if source.on && !shown.is_empty() {
                     shown.clone()

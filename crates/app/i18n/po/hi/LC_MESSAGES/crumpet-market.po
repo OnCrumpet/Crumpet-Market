@@ -1764,6 +1764,10 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "किस उम्र के लिए: बड़े बच्चों के लिए रेटेड चीज़ें भी नहीं दिखाई जातीं"
 
+msgctxt "SettingsWords"
+msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
+msgstr "पहले Android गेम के लिए, GitHub और Flathub को: कि इस डिवाइस ने उसे चलाने वाली चीज़ें डाउनलोड कीं"
+
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
 msgstr "इस डिवाइस के लिए ({})"
