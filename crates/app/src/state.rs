@@ -613,7 +613,7 @@ fn stricter(own: Family, shared: Family) -> Family {
 }
 
 /// At the start, before the files are opened: what an older Crumpet Market changed (see
-/// [`older_markets_say`]) is written where every Crumpet app finds it, and is then no
+/// `older_markets_say`) is written where every Crumpet app finds it, and is then no
 /// longer news. Where it cannot be written the state goes by it all the same.
 pub fn hear_older_markets(files: &Files) {
     let Some(own) = in_settings(files) else { return };
