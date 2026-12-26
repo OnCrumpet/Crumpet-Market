@@ -74,6 +74,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // Looked at first: a damaged one is set aside here, with what stands in for it
     // written in its place, and the person is told (below).
     let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
+    // What a Crumpet Market from before that file changed since is written into it.
+    crate::state::hear_older_markets(&state_path);
     let (mut state, opened) = State::open(&state_path);
     let family_unread =
         matches!(family_opened.1, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_));

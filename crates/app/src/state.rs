@@ -448,7 +448,7 @@ impl State {
         }
         // What every Crumpet app goes by, where one has written it down.
         let mut settings = own.settings;
-        if let Some(family) = Family::read(&Family::file(&files.library)) {
+        if let Some(family) = older_markets_say(files).or_else(|| Family::read(&Family::file(&files.library))) {
             settings.set_family(family);
         }
         let state = State {
@@ -486,7 +486,10 @@ impl State {
             reviewer_name: &self.reviewer_name,
             recent_searches: &self.recent_searches,
         };
-        write_private(&files.settings, serde_json::to_string_pretty(&own)?.as_bytes())
+        write_private(&files.settings, serde_json::to_string_pretty(&own)?.as_bytes())?;
+        // After the settings, never before: interrupted here, the settings look changed by
+        // an older version, and what they say is what the shared file says too.
+        keep_word(files, &self.settings.family())
     }
 
     /// As [`State::save`], keeping what another Crumpet client (`crumpet-fetch`)
@@ -543,6 +546,94 @@ impl State {
         self.recent_searches.retain(|q| !q.eq_ignore_ascii_case(query));
         self.recent_searches.insert(0, query.to_string());
         self.recent_searches.truncate(MAX_RECENT_SEARCHES);
+    }
+}
+
+/// Where this version keeps what it last wrote of Family mode and the PIN among its own
+/// settings: beside them, a demonstration's under a name of its own as they are.
+fn word_file(files: &Files) -> std::path::PathBuf {
+    let stem = files.settings.file_stem().and_then(|stem| stem.to_str()).unwrap_or("settings");
+    files.settings.with_file_name(format!("{stem}-family.json"))
+}
+
+fn keep_word(files: &Files, family: &Family) -> Result<()> {
+    let file = word_file(files);
+    if Family::read(&file).as_ref() == Some(family) {
+        return Ok(());
+    }
+    write_private(&file, serde_json::to_string_pretty(family)?.as_bytes())
+}
+
+/// Family mode and the PIN as the store's own settings file has them, where it says
+/// anything of them. A file that is damaged or from before them is no word that nothing
+/// was chosen.
+fn in_settings(files: &Files) -> Option<Family> {
+    let whole: serde_json::Value = serde_json::from_slice(&std::fs::read(&files.settings).ok()?).ok()?;
+    let settings = whole.get("settings")?;
+    settings.get("family_mode")?;
+    Family::deserialize(settings).ok()
+}
+
+/// What counts where a Crumpet Market from before the shared file was used since this one:
+/// 0.10 knows only its own settings, so a PIN set or Family mode switched there is not in
+/// the file every Crumpet app goes by, and going by that alone would silently bring back
+/// the choice from before. `None` where there was nothing of the kind.
+///
+/// What this version last wrote among those settings (see [`word_file`]) tells whether
+/// they were changed since, and which of them: those count, and for the others the shared
+/// file does.
+fn older_markets_say(files: &Files) -> Option<Family> {
+    let file = Family::file(&files.library);
+    let (mut own, shared) = (in_settings(files)?, Family::read(&file)?);
+    if own == shared {
+        return None;
+    }
+    match Family::read(&word_file(files)) {
+        Some(word) if word == own => None,
+        Some(mut word) => {
+            own.take_in(&file, &mut word);
+            Some(own)
+        }
+        // 0.11.0 left no such word, so it cannot be told which of the two is the newer.
+        // Then nothing is loosened by guessing: what either keeps from a child is kept.
+        None => Some(stricter(own, shared)),
+    }
+}
+
+/// Everything either of the two guards. Of two PINs it is that of the store's own
+/// settings: only an older Crumpet Market can have made them differ from the shared file.
+fn stricter(own: Family, shared: Family) -> Family {
+    let pin = if own.has_pin() { &own } else { &shared };
+    let (pin_hash, pin_salt) = (pin.pin_hash.clone(), pin.pin_salt.clone());
+    let ages = [&own, &shared].into_iter().filter(|one| one.family_mode).filter_map(|one| one.family_age);
+    Family {
+        family_mode: own.family_mode || shared.family_mode,
+        family_age: ages.min().or(own.family_age),
+        adult_on_home: own.adult_on_home && shared.adult_on_home,
+        adult_uncovered: own.adult_uncovered && shared.adult_uncovered,
+        adult_confirmed: own.adult_confirmed && shared.adult_confirmed,
+        pin_hash,
+        pin_salt,
+        pin_for_installs: own.pin_for_installs || shared.pin_for_installs,
+    }
+}
+
+/// At the start, before the files are opened: what an older Crumpet Market changed (see
+/// `older_markets_say`) is written where every Crumpet app finds it, and is then no
+/// longer news. Where it cannot be written the state goes by it all the same.
+pub fn hear_older_markets(files: &Files) {
+    let Some(own) = in_settings(files) else { return };
+    let file = Family::file(&files.library);
+    let Some(family) = older_markets_say(files) else {
+        // Both say the same: from here on, whichever differs is the one that was changed.
+        if Family::read(&file).as_ref() == Some(&own) {
+            let _ = keep_word(files, &own);
+        }
+        return;
+    };
+    let mut was = Family::read(&file).unwrap_or_default();
+    if family.clone().save_beside(&file, &mut was).is_ok() {
+        let _ = keep_word(files, &own);
     }
 }
 
@@ -607,6 +698,115 @@ mod tests {
         let (_, saved) = state.save_beside(&files, &mut was, &mut family);
         saved.unwrap();
         assert_eq!(State::load(&files).library.len(), 2);
+    }
+
+    /// The settings file as Crumpet Market 0.10 leaves it after `change`: it knows of no
+    /// other file, and drops nothing it knows.
+    fn older_market(files: &Files, change: impl FnOnce(&mut Family)) {
+        let mut whole: serde_json::Value = serde_json::from_slice(&std::fs::read(&files.settings).unwrap()).unwrap();
+        let mut family = Family::deserialize(&whole["settings"]).unwrap();
+        change(&mut family);
+        let serde_json::Value::Object(family) = serde_json::to_value(family).unwrap() else { unreachable!() };
+        whole["settings"].as_object_mut().unwrap().extend(family);
+        std::fs::write(&files.settings, whole.to_string()).unwrap();
+    }
+
+    /// Settings saved by this version, with Family mode off and the PIN 1111.
+    fn with_a_pin(tag: &str) -> Files {
+        let files = temp(tag);
+        let mut state = State::default();
+        let mut family = Family::default();
+        family.set_pin("1111");
+        state.settings.set_family(family);
+        state.save(&files).unwrap();
+        files
+    }
+
+    fn started(files: &Files) -> Family {
+        hear_older_markets(files);
+        let family = State::load(files).settings.family();
+        assert_eq!(Family::read(&Family::file(&files.library)).unwrap(), family, "and the other apps find the same");
+        family
+    }
+
+    #[test]
+    fn what_an_older_market_changed_is_not_undone() {
+        let files = with_a_pin("older");
+        older_market(&files, |family| {
+            family.family_mode = true;
+            family.family_age = Some(7);
+            family.set_pin("2222");
+        });
+        // (Also where nothing could be written at the start.)
+        assert!(State::load(&files).settings.family().is_the_pin("2222"));
+        let now = started(&files);
+        assert!(now.family_mode && now.family_age == Some(7) && now.is_the_pin("2222"));
+        // Switched off there, it is off: the older version asked for the PIN.
+        older_market(&files, |family| family.family_mode = false);
+        let now = started(&files);
+        assert!(!now.family_mode && now.is_the_pin("2222"));
+    }
+
+    #[test]
+    fn what_another_app_changed_stands_beside_what_an_older_market_did() {
+        let files = with_a_pin("older-and-other");
+        let shared = Family::file(&files.library);
+        let other = |change: fn(&mut Family)| {
+            let mut was = Family::read(&shared).unwrap();
+            let mut now = was.clone();
+            change(&mut now);
+            now.save_beside(&shared, &mut was).unwrap();
+        };
+        // Another app alone: the settings say what they said, which is no news.
+        other(|family| family.set_pin("3333"));
+        assert!(started(&files).is_the_pin("3333"));
+        // Both, one choice each.
+        older_market(&files, |family| family.family_mode = true);
+        let now = started(&files);
+        assert!(now.family_mode && now.is_the_pin("3333"));
+        // Both the same choice, which one of them then takes back.
+        older_market(&files, |family| family.family_mode = false);
+        other(|family| family.family_mode = false);
+        assert!(!started(&files).family_mode);
+        other(|family| family.family_mode = true);
+        assert!(started(&files).family_mode);
+        // Heard once: what another app then changes back is not undone at the next start.
+        other(|family| family.family_mode = false);
+        assert!(!started(&files).family_mode);
+    }
+
+    #[test]
+    fn where_it_cannot_be_told_which_is_newer_nothing_is_loosened() {
+        for older_is_strict in [true, false] {
+            let files = with_a_pin(&format!("no-word-{older_is_strict}"));
+            let mut state = State::load(&files);
+            state.settings.family_mode = !older_is_strict;
+            state.settings.family_age = Some(12);
+            state.save(&files).unwrap();
+            // As 0.11.0 leaves it.
+            std::fs::remove_file(word_file(&files)).unwrap();
+            older_market(&files, |family| {
+                family.family_mode = older_is_strict;
+                family.adult_uncovered = true;
+                family.set_pin("2222");
+            });
+            let now = started(&files);
+            assert!(now.family_mode && !now.adult_uncovered && now.is_the_pin("2222"));
+            assert_eq!(now.family_age, Some(12));
+        }
+    }
+
+    /// Settings that are damaged or gone, or say nothing of Family mode, loosen nothing.
+    #[test]
+    fn settings_without_a_word_on_family_mode_change_nothing() {
+        for text in [None, Some("{ not what"), Some(r#"{"settings":{"theme":"light"}}"#)] {
+            let files = with_a_pin("no-settings");
+            match text {
+                Some(text) => std::fs::write(&files.settings, text).unwrap(),
+                None => std::fs::remove_file(&files.settings).unwrap(),
+            }
+            assert!(started(&files).is_the_pin("1111"), "{text:?}");
+        }
     }
 
     fn app(id: &str, version: &str) -> InstalledApp {
