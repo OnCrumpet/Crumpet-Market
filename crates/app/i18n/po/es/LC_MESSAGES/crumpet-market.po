@@ -1372,6 +1372,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS se prueba en su conjunto. Aun así, puedes hacerlo tuyo: añade programas de los propios paquetes de Arch Linux o pásalo todo a lo más reciente de Arch. Las actualizaciones probadas seguirán llegando y conservarán lo que añadiste. La mayoría de las apps es mejor instalarlas desde su página en Crumpet Market, que deja el sistema como está."
 
+msgctxt "SettingsWords"
+msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
+msgstr "Los probadores de Crumpet, personas e IA, prueban apps en dispositivos reales y máquinas virtuales y cuentan cómo fue, también cuando no funcionó. Nadie puede pagar por una prueba. Activado, una app que funcionó en un dispositivo como el tuyo aparece un poco más arriba en las búsquedas, y una versión que no funcionó allí, más abajo. Desactivado, las pruebas no se muestran, no cuentan y no se descargan."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "APP DE ESCRITORIO"
@@ -1941,8 +1945,8 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub, una vez, la primera vez que la música está activada: que este dispositivo la descargó"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub: cómo configurar las apps, qué juegos no funcionan en Linux por su sistema antitrampas, qué sitios web van bien en una TV y, si añadiste un plugin de la Comunidad, qué plugins han sido denunciados. No se dice qué app estás viendo."
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub: cómo configurar las apps, cuáles probaron los probadores de Crumpet, qué juegos no funcionan en Linux por su sistema antitrampas, qué sitios web van bien en una TV y, si añadiste un plugin de la Comunidad, qué plugins han sido denunciados. No se dice qué app estás viendo."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -4799,6 +4803,14 @@ msgstr "Mostrar Crumpet Market en el menú de apps"
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "Mostrar Crumpet Market en el menú de apps"
+
+msgctxt "SettingsCards"
+msgid "Show Crumpet's own tests"
+msgstr "Mostrar las pruebas de Crumpet"
+
+msgctxt "TvShell"
+msgid "Show Crumpet's own tests"
+msgstr "Mostrar las pruebas de Crumpet"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"

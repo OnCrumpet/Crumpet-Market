@@ -272,6 +272,17 @@ phone with what people use on phones. In a search they get a fixed lift, enough 
 put the real Firefox above its look-alikes and not enough to beat an exact name. One
 switch in Settings turns the list off, leaving only what the sources say.
 
+**What Crumpet's own testers tried** (`tested.rs`, `data/tested.json`). A test is one
+small file, kept in public in the recipes' repository and never edited: the app at one
+source, its version, the device and system, the day, how it went, and whether a person
+or an AI did it. A failed one is kept like any other. It counts for the copy it was done
+with, on a device like the one it was done on: there a pass is a mark on the tile for
+half a year, and a failure one against that very version. In a search a pass is worth
+0.03, about twice the installs on Flathub, and a failure takes 0.10 away: enough to
+settle a close race. It is no list of approved apps: an app without a test is neither
+hidden nor marked, and a test has no word for payment. One switch in Settings turns it
+off, and nothing is fetched then.
+
 ### The home page
 
 The home page costs no requests. It is composed from the bundled lists, worked out

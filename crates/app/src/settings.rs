@@ -168,6 +168,7 @@ pub(crate) fn make_catalog(
     catalog.use_torrent_plugins(crate::torrents::plugins_folder(dirs), dirs.cache.join("qbt"));
     // (The made-up demo catalog has it off already: the list names real apps.)
     catalog.essentials = catalog.essentials && !settings.hide_essentials;
+    catalog.own_tests = !settings.hide_own_tests;
     catalog.prefer = crumpet_fetch::compat::Prefer::named(&settings.prefer_kind);
     catalog.set_parental(crumpet_fetch::parental::Policy {
         family_mode: settings.family_mode,
@@ -245,6 +246,7 @@ impl App {
         store.set_gog_playtime_possible(cfg!(target_os = "linux"));
         store.set_gog_galaxy_possible(crumpet_fetch_install::galaxy::release().is_some());
         store.set_show_essentials(!settings.hide_essentials);
+        store.set_own_tests(!settings.hide_own_tests);
         store.set_show_everything(settings.show_everything);
         // Offered only on the real device, where what it needs was looked for.
         let possible = self.real_device && self.platform.read().unwrap().could_run_windows();
