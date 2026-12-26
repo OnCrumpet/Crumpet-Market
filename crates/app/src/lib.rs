@@ -780,6 +780,9 @@ pub struct App {
     /// The order the person asked to see results in (`refine::Order`, by number)
     /// and whether only what costs nothing is shown. Kept while the store is open.
     result_refine: Mutex<(i32, bool)>,
+    /// The page's app and the source its tags were taken from, where that is another of
+    /// the app's sources (see `load_tags`).
+    tags_from: Mutex<Option<(String, AppId)>>,
     /// The one source the person is browsing, which searches are then narrowed to.
     pinned: Mutex<Option<SourceKind>>,
     /// For each app the last search found at several sources: every source's entry

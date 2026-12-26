@@ -2564,7 +2564,7 @@ export component DetailsBody inherits Rectangle {
                         whole-only: true;
                         min-width: 0px;
                         font-size: Theme.text-small;
-                        pick(tag) => { Store.search(tag); }
+                        pick(tag) => { Store.open-tag(tag, Store.app.id); }
                     }
                 }
             }
