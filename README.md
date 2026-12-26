@@ -377,7 +377,7 @@ from other people's, since few people use it.
 | Look for one of Arch Linux's packages to add to Crumpet OS (in Settings) | Arch Linux's site (archlinux.org) | The words you typed. Nobody is asked until you do |
 | Search for Debian, Ubuntu, Fedora, Arch or Kali by name | That project's own list of torrents | That someone read the list. What you searched for is not sent there |
 | Use Crumpet Market on a TV | GitHub, for the site profiles of Crumpet Browser, at most once a day | That someone fetched them |
-| Use Family mode with an age | Steam | The country its age ratings are asked for (the same as for prices), and, for a game your country does not rate, that Germany's rating was asked for |
+| Use Family mode with an age | Steam and Flathub | Steam: the country its age ratings are asked for (the same as for prices), and, for a game your country does not rate, that Germany's rating was asked for. Flathub: which of its apps would be shown, since only an app's own page there tells its age |
 | Type on a phone for a TV | Nobody outside your home: the TV answers a page to phones on your own network, at an address with a long random part, while its keyboard is open | Anyone on your home network who could watch its traffic could read what is typed, which is why passwords and keys are never offered this way |
 | Keep your list in a synced folder | Nobody: Crumpet Market only writes a file into the folder you chose | Whoever can read that folder (a sync service, the other people it is shared with) can read which apps you have and your favourites |
 | See a web app's tile | That website, and wherever it keeps its icon | That someone fetched its front page and icon, once; the icon is then kept on your device |
