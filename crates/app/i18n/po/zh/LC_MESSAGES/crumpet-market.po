@@ -1787,8 +1787,8 @@ msgid "Game controller: its D-pad or stick moves about, its lower button is OK a
 msgstr "游戏手柄：方向键或摇杆用于移动，下方按键是确定，右侧按键是返回。如果每次按键都被算作两次，请关闭此项；当其他程序（例如 Steam）已经把手柄转换成按键时会出现这种情况。"
 
 msgctxt "SettingsWords"
-msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
-msgstr "为较大儿童评级的游戏和应用也会被排除，依据你所在国家的评级（PEGI、ESRB、USK）或应用自身的评级。许多应用没有评级，这些应用会显示。"
+msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
+msgstr "为较大儿童评级的游戏和应用也会被排除，依据你所在国家的评级（PEGI、ESRB、USK）或应用自身的评级。许多应用没有评级，这些应用会显示。但 GitHub、GitLab 和 Codeberg 除外，因为任何人都可以在那里发布：来自这些地方的，只提供由人挑选的应用。"
 
 msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
@@ -2487,6 +2487,10 @@ msgstr "正在查看该商店…"
 msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "正在查看该商店…"
+
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "查找 Arch Linux 的软件包时会询问 archlinux.org，它会得知你输入的文字"
 
 msgctxt "DetailsBody"
 msgid "Looking it up…"

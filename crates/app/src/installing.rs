@@ -723,6 +723,11 @@ impl App {
             store.set_install_state(1);
             store.set_install_message(SharedString::new());
             store.set_queued(false);
+            // (What stopped the last try goes from the list of what is known of it: "The
+            // install stopped" stood there in red all through the next one.)
+            if on_page {
+                self.show_glance(&store);
+            }
         }
         store.set_install_progress(0.0);
         store.set_install_live(SharedString::new());
@@ -832,7 +837,13 @@ impl App {
                         let say = move |ui: AppWindow| {
                             let store = ui.global::<Store>();
                             store.set_install_step(line.into());
-                            store.set_install_progress(share);
+                            // (Not back from where the download had brought it, for the last step.)
+                            let last = stage == install::stage::Stage::Installing;
+                            store.set_install_progress(if last {
+                                share.max(store.get_install_progress().min(0.98))
+                            } else {
+                                share
+                            });
                             // The same in the Activity list and the corner.
                             crate::activity::tick(&ui);
                         };

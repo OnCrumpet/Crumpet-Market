@@ -1789,8 +1789,8 @@ msgid "Game controller: its D-pad or stick moves about, its lower button is OK a
 msgstr "Controller di gioco: la croce direzionale o la levetta spostano, il tasto in basso è OK e quello a destra Indietro. Disattivalo se ogni pressione conta due volte, cosa che succede quando qualcos'altro (Steam, per esempio) trasforma già il controller in pressioni di tasti."
 
 msgctxt "SettingsWords"
-msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
-msgstr "Anche giochi e app classificati per bambini più grandi vengono esclusi, secondo la classificazione del tuo paese (PEGI, ESRB, USK) o quella dell’app stessa. Molte app non hanno una classificazione, e quelle vengono mostrate."
+msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
+msgstr "Anche giochi e app classificati per bambini più grandi vengono esclusi, secondo la classificazione del tuo paese (PEGI, ESRB, USK) o quella dell’app stessa. Molte app non hanno una classificazione, e quelle vengono mostrate. Fanno eccezione GitHub, GitLab e Codeberg, dove chiunque può pubblicare: da lì viene proposto solo ciò che è stato scelto da persone."
 
 msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
@@ -2491,6 +2491,10 @@ msgstr "Controllo di quel negozio…"
 msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "Controllo di quel negozio…"
+
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "La ricerca di un pacchetto di Arch Linux interroga archlinux.org, che riceve le parole che scrivi"
 
 msgctxt "DetailsBody"
 msgid "Looking it up…"

@@ -253,8 +253,7 @@ impl App {
         }
         // A TV's tiles for sorting and narrowing what a search found.
         if let Some(order) = id.strip_prefix(crate::cards::SORT_CARD) {
-            self.result_refine.lock().unwrap().0 = order.parse().unwrap_or(0);
-            return self.refresh(ui);
+            return self.order_results(ui, order.parse().unwrap_or(0));
         }
         if id == crate::cards::FREE_CARD {
             let mut refine = self.result_refine.lock().unwrap();
@@ -517,12 +516,6 @@ impl App {
                 let catalog = app.catalog();
                 app.ask_whether_bought(&app_id);
                 let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
-                // Also what is for another system, and shown because everything is.
-                let (app_shown, family) = (&details.summary, app.state().settings.family().policy());
-                let kept_out = family.family_mode && (app_shown.adult || app_shown.restricted);
-                if kept_out || family.too_old(app_shown) {
-                    return Err("This is not available while Family mode is on.".to_string());
-                }
                 // Who publishes it and what its build does, now: kept at an install,
                 // and set against what was kept at the last one.
                 let seen = catalog.seen_now(&details.summary);
@@ -1164,16 +1157,26 @@ impl App {
             return;
         }
         let generation = self.details_generation.load(Ordering::SeqCst);
+        // Until Flatpak has answered, its own size is only the least there can be to fetch:
+        // the button said 127 MB, and about 779 MB to whoever looked again.
+        let options = store.get_options();
+        let Some(mut row) = options.row_data(0) else { return };
+        let own = row.size.clone();
+        row.size = l(format!("{own} or more"));
+        options.set_row_data(0, row);
         self.job(
             move |app| crumpet_fetch_install::install::flatpak_brings(&app.dirs, &key),
             move |app, ui, brought| {
-                let Some((_, bytes)) = brought else { return };
                 if app.details_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
                 let options = ui.global::<Store>().get_options();
                 let Some(mut row) = options.row_data(0) else { return };
-                let own = row.size.to_string();
+                let Some((_, bytes)) = brought else {
+                    // Nothing else is needed, or Flatpak could not say.
+                    row.size = own;
+                    return options.set_row_data(0, row);
+                };
                 row.size = l(format!("about {}", crumpet_fetch::model::human_size(bytes)));
                 let mut steps: Vec<SharedString> = row.steps.iter().collect();
                 let line = format!(

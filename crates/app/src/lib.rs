@@ -312,6 +312,13 @@ pub struct App {
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     toast_generation: Arc<AtomicU64>,
+    /// What a search found with the likeliest first, and the words it was for, while it is
+    /// shown in another order (see `App::show_search`).
+    best_order: Mutex<Option<(String, Vec<crumpet_fetch::model::AppSummary>)>>,
+    /// How often a search's results have changed places (see `App::results_moved`).
+    results_moves: Arc<AtomicU64>,
+    /// Which message, by the count of them, says that an app is opening (see `App::toast_opening`).
+    opening: AtomicU64,
     /// Stops the install under way, and the download of a file for another device:
     /// each its own, so that Cancel on one never stops the other.
     cancel_install: Mutex<Arc<AtomicBool>>,
@@ -969,23 +976,46 @@ impl App {
     }
 
     fn toast(&self, ui: &AppWindow, message: &str, is_error: bool) {
+        // Errors stay longer.
+        self.toast_for(ui, message, is_error, if is_error { 7 } else { 4 });
+    }
+
+    /// "Opening VLC…", until its window is there: a large app takes ten seconds to show
+    /// itself, and with the message gone after four nothing said that it was coming.
+    fn toast_opening(&self, ui: &AppWindow, name: &str) {
+        if self.toast_for(ui, &format!("Opening {name}…"), false, 25) {
+            self.opening.store(self.toast_generation.load(Ordering::SeqCst), Ordering::SeqCst);
+        }
+    }
+
+    /// Another window has come to the front, which is where an app that was opening shows
+    /// itself: the message saying so has done its work.
+    pub fn another_window_is_in_front(&self, ui: &AppWindow) {
+        let opening = self.opening.swap(0, Ordering::SeqCst);
+        if opening != 0 && opening == self.toast_generation.load(Ordering::SeqCst) {
+            ui.global::<Store>().set_toast(SharedString::new());
+        }
+    }
+
+    /// Show a message for so many seconds. Whether it is shown: not over a failure that is
+    /// still to be read.
+    fn toast_for(&self, ui: &AppWindow, message: &str, is_error: bool, seconds: u64) -> bool {
         let store = ui.global::<Store>();
         // Something that failed, with the way to its page, is not written over by
         // word that something else went well: it stays its seven seconds, or until
         // it is pressed. (What went well is in the Library's Activity list.)
         if !is_error && !store.get_toast_opens().is_empty() && !store.get_toast().is_empty() {
-            return;
+            return false;
         }
         store.set_toast(l(message));
         store.set_toast_is_error(is_error);
         // (Only `toast_about` gives a message a page to show: set after this.)
         store.set_toast_opens(SharedString::new());
         let generation = self.toast_generation.fetch_add(1, Ordering::SeqCst) + 1;
-        if self.inline || self.toasts_stay {
-            return;
+        if !self.inline && !self.toasts_stay {
+            clear_toast_in(seconds, self.ui.clone(), generation, self.toast_generation.clone());
         }
-        // Errors stay longer.
-        clear_toast_in(if is_error { 7 } else { 4 }, self.ui.clone(), generation, self.toast_generation.clone());
+        true
     }
 }
 

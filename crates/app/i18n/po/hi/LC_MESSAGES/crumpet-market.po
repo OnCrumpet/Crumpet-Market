@@ -1789,8 +1789,8 @@ msgid "Game controller: its D-pad or stick moves about, its lower button is OK a
 msgstr "गेम कंट्रोलर: इसका डी-पैड या स्टिक घुमाता है, नीचे का बटन OK है और दायाँ बटन वापस। अगर हर दबाव दो बार गिना जाए तो इसे बंद करें; ऐसा तब होता है जब कोई और चीज़ (जैसे Steam) पहले से कंट्रोलर को कुंजी दबाव में बदल रही हो।"
 
 msgctxt "SettingsWords"
-msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
-msgstr "बड़े बच्चों के लिए रेटेड गेम और ऐप भी नहीं दिखाए जाते, आपके देश की रेटिंग (PEGI, ESRB, USK) या ऐप की अपनी रेटिंग के अनुसार। बहुत से ऐप की कोई रेटिंग नहीं होती, और वे दिखाए जाते हैं।"
+msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
+msgstr "बड़े बच्चों के लिए रेटेड गेम और ऐप भी नहीं दिखाए जाते, आपके देश की रेटिंग (PEGI, ESRB, USK) या ऐप की अपनी रेटिंग के अनुसार। बहुत से ऐप की कोई रेटिंग नहीं होती, और वे दिखाए जाते हैं। GitHub, GitLab और Codeberg इसका अपवाद हैं, जहाँ कोई भी प्रकाशित कर सकता है: वहाँ से केवल लोगों के चुने हुए ऐप दिखाए जाते हैं।"
 
 msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
@@ -2491,6 +2491,10 @@ msgstr "वह स्टोर देखा जा रहा है…"
 msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "वह स्टोर देखा जा रहा है…"
+
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "Arch Linux का कोई पैकेज खोजने पर archlinux.org से पूछा जाता है, जिसे आपके लिखे शब्द बताए जाते हैं"
 
 msgctxt "DetailsBody"
 msgid "Looking it up…"

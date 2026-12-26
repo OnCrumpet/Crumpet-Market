@@ -1459,6 +1459,20 @@ export component TvShell inherits Rectangle {
         running: root.just-moved;
         triggered => { root.just-moved = false; }
     }
+    // In a search's results, the app the remote is on: another one has taken its place, with
+    // no arrow pressed, when more sources answered. (What fills an empty page is not that.)
+    property <string> pointed-at: Store.page == 1 && !Store.details-open && rows.length > root.cur-row && rows[root.cur-row].apps.length > root.cur-col ? rows[root.cur-row].apps[root.cur-col].id : "";
+    property <string> pointed-was;
+    property <int> pointed-row;
+    property <int> pointed-col;
+    changed pointed-at => {
+        if (root.zone == 0 && root.pointed-was != "" && root.pointed-at != "" && root.pointed-row == root.cur-row && root.pointed-col == root.cur-col) {
+            root.just-moved = true;
+        }
+        root.pointed-was = root.pointed-at;
+        root.pointed-row = root.cur-row;
+        root.pointed-col = root.cur-col;
+    }
     // On the device page: 0 is the row of buttons, 1 to 3 the settings below them.
     property <int> sys-row: 0;
     // Where the highlight lands in the row just moved to. Each row starts from its
@@ -3534,7 +3548,7 @@ export component TvShell inherits Rectangle {
             // well, or removed an app without its second question. (Not on the
             // on-screen keyboard's delete: held, it goes on taking letters off. Backspace
             // does too while something is being typed.)
-            if (event.repeat && (event.text == Key.Escape || event.text == Key.Back || (event.text == Key.Backspace && !root.osk && !Store.password-ask))) {
+            if (event.repeat && (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Menu || (event.text == Key.Backspace && !root.osk && !Store.password-ask))) {
                 return accept;
             }
             if (root.just-moved && (event.text == Key.Return || event.text == " ") && !search.has-focus && !root.osk && !Store.password-ask && Store.gate == 0) {
@@ -3663,6 +3677,9 @@ export component TvShell inherits Rectangle {
                     if (Store.osk-press()) {
                         root.osk-done();
                     }
+                } else if (event.text == Key.Menu) {
+                    // Start on a controller: what was typed is all of it.
+                    root.osk-done();
                 } else if (event.text == Key.Backspace) {
                     Store.osk-erase();
                 } else if (root.typed(event)) {
@@ -3679,6 +3696,10 @@ export component TvShell inherits Rectangle {
                 // Where the next letter goes: after this one (the text is typed in order).
                 search.set-selection-offsets(search.text.character-count, search.text.character-count);
                 return accept;
+            }
+            // The remote goes through the results while the rest of the sources are asked.
+            if (root.zone == 0 && Store.page == 1 && !Store.details-open && (event.text == Key.UpArrow || event.text == Key.DownArrow || event.text == Key.LeftArrow || event.text == Key.RightArrow)) {
+                Store.results-held = true;
             }
             if (root.zone == 1) {
                 if (Store.details-open && (event.text == Key.DownArrow || event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace)) {
@@ -7141,6 +7162,10 @@ export component TvShell inherits Rectangle {
                                     near: parent.near && drawn;
                                     focused: parent.on;
                                     clicked => {
+                                        // (By a pointer: it may lie on one that has just come there.)
+                                        if (Store.page == 1 && Store.results-just-moved) {
+                                            return;
+                                        }
                                         root.cur-row = r;
                                         root.cur-col = c;
                                         root.zone = 0;
@@ -9615,10 +9640,25 @@ export component TvShell inherits Rectangle {
                 alignment: start;
                 Text { accessible-live-region: polite; text: @tr("Everything about {}", Store.app.name); color: Theme.text; font-size: 16 * u; font-weight: 700; overflow: elide; }
                 Rectangle {
-                    height: min(Store.glance-all.length, 7) * 50 * u;
+                    // As many as there is room for, above the line that says how to read them.
+                    property <int> fit: max(1, min(Store.glance-all.length, floor((root.height - 90 * u) / (50 * u))));
+                    height: self.fit * 50 * u;
                     clip: true;
-                    Rectangle {
-                        y: -max(0, root.all-pick - 5) * 50 * u;
+                    // Where there are more than that: how far down the list this is.
+                    if self.fit < Store.glance-all.length : Rectangle {
+                        x: parent.width - 4 * u;
+                        y: all-list.first * parent.height / Store.glance-all.length;
+                        width: 4 * u;
+                        height: parent.fit * parent.height / Store.glance-all.length;
+                        border-radius: 2 * u;
+                        background: Theme.text-dim;
+                        animate y { duration: Theme.quick; }
+                    }
+                    all-list := Rectangle {
+                        // (The one after the remote's stays in sight: there is more to come.)
+                        property <int> first: max(0, min(Store.glance-all.length - parent.fit, root.all-pick - max(0, parent.fit - 2)));
+                        width: parent.width - (parent.fit < Store.glance-all.length ? 12 * u : 0);
+                        y: -self.first * 50 * u;
                         height: Store.glance-all.length * 50 * u;
                         animate y { duration: Theme.quick; }
                         for check[i] in Store.glance-all : Rectangle {

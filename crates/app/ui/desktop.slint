@@ -602,6 +602,7 @@ export component DesktopShell inherits Rectangle {
                     Appear {
                         shown: !Store.details-open && Store.page == 1;
                         Flickable {
+                            flicked => { Store.results-held = true; }
                             property <int> turn-tick: Store.turn-tick;
                             changed turn-tick => {
                                 if (Store.page == 1 && !Store.details-open) {
@@ -697,7 +698,8 @@ export component DesktopShell inherits Rectangle {
                                     spacing: 10px;
                                     for app in Store.results : ResultRow {
                                         app: app;
-                                        clicked => { Store.open(app.id); }
+                                        pointed => { Store.results-held = true; }
+                                        clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
                                     }
                                 }
                                 if Store.results.length == 0 || Store.results[0].matched == "" : CardGrid { apps: Store.results; }
