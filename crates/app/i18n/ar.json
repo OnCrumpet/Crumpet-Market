@@ -1055,7 +1055,7 @@
  "Game streaming client for Android phones, tablets and TVs.": "عميل بث ألعاب لهواتف Android وأجهزته اللوحية وتلفزيوناته.",
  "Game streaming client for Sunshine and GameStream hosts.": "عميل بث ألعاب لأجهزة Sunshine وGameStream المضيفة.",
  "Games": "الألعاب",
- "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown.": "تُستبعد أيضًا الألعاب والتطبيقات المصنفة لأطفال أكبر سنًا، حسب التصنيف في بلدك (PEGI أو ESRB أو USK) أو تصنيف التطبيق نفسه. كثير من التطبيقات بلا تصنيف، وتلك تُعرض.",
+ "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered.": "تُستبعد أيضًا الألعاب والتطبيقات المصنفة لأطفال أكبر سنًا، حسب التصنيف في بلدك (PEGI أو ESRB أو USK) أو تصنيف التطبيق نفسه. كثير من التطبيقات بلا تصنيف، وتلك تُعرض. ويُستثنى من ذلك GitHub وGitLab وCodeberg، حيث يمكن لأي شخص النشر: لا يُعرض منها إلا ما اختاره أشخاص.",
  "Games from Valve's store, played through Steam": "ألعاب من متجر Valve، تُلعب عبر Steam",
  "Games made and played by millions of people.": "ألعاب يصنعها ويلعبها ملايين الناس.",
  "Games played in the browser, with an Xbox Game Pass membership": "ألعاب تُلعب في المتصفح باشتراك Xbox Game Pass",

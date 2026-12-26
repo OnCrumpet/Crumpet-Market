@@ -1039,7 +1039,7 @@
  "Game streaming client for Android phones, tablets and TVs.": "Client di streaming di giochi per telefoni, tablet e TV Android.",
  "Game streaming client for Sunshine and GameStream hosts.": "Client di streaming di giochi per host Sunshine e GameStream.",
  "Games": "Giochi",
- "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown.": "Anche giochi e app classificati per bambini più grandi vengono esclusi, secondo la classificazione del tuo paese (PEGI, ESRB, USK) o quella dell’app stessa. Molte app non hanno una classificazione, e quelle vengono mostrate.",
+ "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered.": "Anche giochi e app classificati per bambini più grandi vengono esclusi, secondo la classificazione del tuo paese (PEGI, ESRB, USK) o quella dell’app stessa. Molte app non hanno una classificazione, e quelle vengono mostrate. Fanno eccezione GitHub, GitLab e Codeberg, dove chiunque può pubblicare: da lì viene proposto solo ciò che è stato scelto da persone.",
  "Games from Valve's store, played through Steam": "Giochi dallo store di Valve, giocati tramite Steam",
  "Games made and played by millions of people.": "Giochi creati e giocati da milioni di persone.",
  "Games played in the browser, with an Xbox Game Pass membership": "Giochi da giocare nel browser, con un abbonamento a Xbox Game Pass",
