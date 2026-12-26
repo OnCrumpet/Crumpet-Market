@@ -471,6 +471,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         plugins_asked: std::sync::atomic::AtomicUsize::new(0),
         search_hidden: std::sync::atomic::AtomicUsize::new(0),
         search_said: Mutex::new((None, None, false)),
+        search_absent: Mutex::default(),
         heard: options.heard.clone(),
         player: std::sync::OnceLock::new(),
         music: crate::music::Music::told_to(options.tune.clone()),

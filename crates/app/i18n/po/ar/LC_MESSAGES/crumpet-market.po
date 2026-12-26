@@ -3220,7 +3220,15 @@ msgctxt "FactLine"
 msgid "Open {}"
 msgstr "افتح {}"
 
+msgctxt "NotOffered"
+msgid "Open {}"
+msgstr "افتح {}"
+
 msgctxt "SimilarPanel"
+msgid "Open {}"
+msgstr "افتح {}"
+
+msgctxt "TvShell"
 msgid "Open {}"
 msgstr "افتح {}"
 
