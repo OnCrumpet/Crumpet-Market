@@ -1801,8 +1801,8 @@ msgid "Game controller: its D-pad or stick moves about, its lower button is OK a
 msgstr "يد التحكم: الأسهم أو العصا للتنقل، والزر السفلي للموافقة والأيمن للرجوع. أوقف هذا إذا احتُسبت كل ضغطة مرتين، ويحدث ذلك عندما يحوّل شيء آخر (مثل Steam) يد التحكم إلى ضغطات مفاتيح."
 
 msgctxt "SettingsWords"
-msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
-msgstr "تُستبعد أيضًا الألعاب والتطبيقات المصنفة لأطفال أكبر سنًا، حسب التصنيف في بلدك (PEGI أو ESRB أو USK) أو تصنيف التطبيق نفسه. كثير من التطبيقات بلا تصنيف، وتلك تُعرض."
+msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
+msgstr "تُستبعد أيضًا الألعاب والتطبيقات المصنفة لأطفال أكبر سنًا، حسب التصنيف في بلدك (PEGI أو ESRB أو USK) أو تصنيف التطبيق نفسه. كثير من التطبيقات بلا تصنيف، وتلك تُعرض. ويُستثنى من ذلك GitHub وGitLab وCodeberg، حيث يمكن لأي شخص النشر: لا يُعرض منها إلا ما اختاره أشخاص."
 
 msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."

@@ -1045,7 +1045,7 @@
  "Game streaming client for Android phones, tablets and TVs.": "Android 휴대폰, 태블릿, TV용 게임 스트리밍 클라이언트.",
  "Game streaming client for Sunshine and GameStream hosts.": "Sunshine 및 GameStream 호스트용 게임 스트리밍 클라이언트.",
  "Games": "게임",
- "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown.": "더 나이 많은 아이용으로 등급이 매겨진 게임과 앱도 사용자 국가의 등급(PEGI, ESRB, USK) 또는 앱 자체 등급에 따라 제외됩니다. 등급이 없는 앱이 많으며, 그런 앱은 표시됩니다.",
+ "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered.": "더 나이 많은 아이용으로 등급이 매겨진 게임과 앱도 사용자 국가의 등급(PEGI, ESRB, USK) 또는 앱 자체 등급에 따라 제외됩니다. 등급이 없는 앱이 많으며, 그런 앱은 표시됩니다. 단, 누구나 게시할 수 있는 GitHub, GitLab, Codeberg에서는 사람이 고른 것만 표시됩니다.",
  "Games from Valve's store, played through Steam": "Valve 스토어의 게임, Steam으로 플레이합니다",
  "Games made and played by millions of people.": "수백만 명이 만들고 즐기는 게임.",
  "Games played in the browser, with an Xbox Game Pass membership": "Xbox Game Pass 멤버십으로 브라우저에서 즐기는 게임",
