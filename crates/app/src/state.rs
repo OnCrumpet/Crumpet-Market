@@ -124,6 +124,12 @@ pub struct Settings {
     pub own_sources: Vec<OwnSource>,
     /// Flatpak stores the person added, beside Flathub.
     pub flatpak_stores: Vec<FlatpakStore>,
+    /// Which of the stores came with a plugin from Community.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub plugins: Vec<AddedPlugin>,
+    /// The themes added from Community, each with its colours as they were then.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub themes: Vec<AddedTheme>,
     /// Android app repositories in F-Droid's format: the built-in ones the person
     /// switched on or off, by id, and the ones they added by a link.
     pub repositories: Repositories,
@@ -323,12 +329,27 @@ pub struct OwnSource {
     /// plain list.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub key: String,
+    /// Switched off: kept, and left out of searches and the home page.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub off: bool,
+    /// The kind of plugin it was added as (`plugins::Kind::word`). Empty: by its address.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub plugin: String,
 }
 
 impl OwnSource {
     /// As Crumpet Fetch takes it.
     pub fn for_fetch(&self) -> crumpet_fetch::source::own::Added {
-        crumpet_fetch::source::own::Added { name: self.name.clone(), url: self.url.clone(), key: self.key.clone() }
+        use crumpet_fetch::plugins::Kind;
+        // (A kind this version does not know is held to as much as one it does.)
+        let plugin = (!self.plugin.is_empty()).then(|| Kind::of(&self.plugin).unwrap_or(Kind::Source));
+        crumpet_fetch::source::own::Added {
+            name: self.name.clone(),
+            url: self.url.clone(),
+            key: self.key.clone(),
+            off: self.off,
+            plugin,
+        }
     }
 }
 
@@ -343,6 +364,36 @@ pub struct FlatpakStore {
     pub fingerprint: String,
     /// Flatpak had it before it was added here, and keeps it when it is taken out here.
     pub was_here: bool,
+    /// Switched off, as `OwnSource::off` is.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub off: bool,
+}
+
+/// A plugin the person added from Community: its repository on GitHub (`owner/name`),
+/// and where the store it added is, which is kept with the other added stores.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AddedPlugin {
+    pub id: String,
+    pub address: String,
+    /// The person was told that it has been reported.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub warned: bool,
+}
+
+/// A theme the person added. Its colours are kept whole: nothing is fetched to use it,
+/// and its maker cannot change them afterwards.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AddedTheme {
+    /// Its repository on GitHub, `owner/name`.
+    pub id: String,
+    pub name: String,
+    pub about: String,
+    /// `Theme::written`, checked again each time it is used.
+    pub colours: serde_json::Value,
+    /// The one in use; at most one is.
+    pub on: bool,
 }
 
 impl FlatpakStore {
@@ -354,6 +405,7 @@ impl FlatpakStore {
             address: self.address.clone(),
             fingerprint: self.fingerprint.clone(),
             was_here: self.was_here,
+            off: self.off,
         }
     }
 }

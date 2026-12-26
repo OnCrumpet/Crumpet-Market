@@ -552,8 +552,7 @@ fn a_search_plugin_the_person_added_finds_torrents() {
         return;
     }
     let s = start("linux-x64-arch", Shell::Desktop);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.open_plugin("torrent");
     assert_eq!(s.store().get_torrent_plugins().row_count(), 0);
     // A plugin that needs no network: it answers every search with two torrents,
     // one by its magnet link and one by the address of its file.
@@ -659,8 +658,7 @@ class made_up(object):
 #[test]
 fn qbittorrent_takes_torrents_searches_and_says_how_far_it_is() {
     let s = start("linux-x64-arch", Shell::Desktop);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.open_plugin("torrent");
     assert_eq!(s.store().get_torrent_client(), 0, "Crumpet Market's own client, until another is chosen");
     assert!(s.store().get_torrent_client_built_in());
     // Sharing after a download is off until asked for.
@@ -717,8 +715,7 @@ fn qbittorrent_takes_torrents_searches_and_says_how_far_it_is() {
 #[test]
 fn prowlarr_or_jackett_is_asked_when_searching() {
     let s = start("linux-x64-arch", Shell::Desktop);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.open_plugin("torrent");
     let names = |s: &Session| -> Vec<String> {
         s.store().invoke_search("harbor".into());
         let results: Vec<AppCard> = s.store().get_results().iter().collect();
@@ -752,8 +749,7 @@ fn prowlarr_or_jackett_is_asked_when_searching() {
 
     // Forgotten, the key goes with it and searches ask it no more.
     s.app.leave_search(&s.ui);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.open_plugin("torrent");
     s.click("Forget this Prowlarr or Jackett");
     assert!(!s.saved().shared.sign_ins.indexers_key.is_empty(), "one press only asks");
     s.click("Confirm forgetting this Prowlarr or Jackett");
@@ -935,15 +931,14 @@ fn an_upload_to_the_internet_archive_says_who_hosts_it_and_where_to_report_it() 
         assert!(!s.has(UPLOADS_LINE), "{preset}: a maker's own");
         assert!(!s.has("Report to the Internet Archive  ↗"), "{preset}: a maker's own");
 
-        // Settings, by the Archive's switch: the same line, and Crumpet Market's own
+        // The Torrents page, by the Archive's switch: the same line, and Crumpet Market's own
         // page on copyright and takedowns. (A TV's is in its settings' test. [On the
         // phone layout this test found nothing of the Torrents card by its labels,
         // and why was not worked out; it was looked at in a picture instead.])
         if matches!(shell, Shell::Desktop) {
-            // (A session of its own, on Settings from the start, as a person opening it.)
             let s = start(preset, shell);
-            s.store().set_page(3);
-            assert!(s.has("Search the Internet Archive"), "{preset}: in Settings");
+            s.open_plugin("torrent");
+            assert!(s.has("Search the Internet Archive"), "{preset}: on the Torrents page");
             assert!(s.has(UPLOADS_LINE), "{preset}: by the Archive's switch");
             s.click("Copyright and takedowns  ↗");
             let opened = s.opened.lock().unwrap().last().cloned().unwrap_or_default();

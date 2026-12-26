@@ -30,7 +30,7 @@ between runs: remove it to start clean.
 - `--as <platform>`: be another device; Crumpet Fetch's `crumpet-fetch --list-platforms` lists them.
 - `--page discover|search|library|settings|system|tips`, `--open <app id>`, `--search <words>`.
 - `--lang <code>`, `--theme light|dark`.
-- `--script "<steps>"`: `up down left right ok back tab wait click:X,Y wheel:X,Y sideways:X,Y text:WORD install:N section:N`,
+- `--script "<steps>"`: `up down left right ok back tab wait click:X,Y wheel:X,Y sideways:X,Y text:WORD install:N section:N plugins:N`,
   one step every quarter second. A page that loads from the network needs waiting
   for: put about forty `wait` before the first press.
 - `--settle <ms>`: how long to wait after the script before the picture (default 600).

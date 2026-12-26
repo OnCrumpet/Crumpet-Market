@@ -85,11 +85,13 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
                 permissions: empty(),
             })
         }
-        SourceKind::Recipe => {
+        // (An added list's app has any only where a recipe finds its files.)
+        SourceKind::Recipe | SourceKind::Own => {
             let hosts: Vec<&str> =
                 summary.links.iter().filter(|(kind, _)| *kind == "host").map(|(_, host)| host.as_str()).collect(); // (not shown)
             (!hosts.is_empty()).then(|| SafetyFact {
-                mark: 0,
+                // Of an added list, nobody says that these are the maker's.
+                mark: if summary.id.source == SourceKind::Own { 1 } else { 0 },
                 about: 2,
                 text: tr("Crumpet Market fetches it only from the addresses its recipe names: {}.")
                     .replacen("{}", &hosts.join(", "), 1)
