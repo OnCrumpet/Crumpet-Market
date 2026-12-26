@@ -515,6 +515,7 @@ impl App {
         self.job(
             move |app| {
                 let catalog = app.catalog();
+                app.ask_whether_bought(&app_id);
                 let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
                 // Also what is for another system, and shown because everything is.
                 let (app_shown, family) = (&details.summary, app.state().settings.family().policy());
@@ -875,7 +876,9 @@ impl App {
         let source_page = crumpet_fetch::model::source_page(&details.summary.id, &distro).or_else(|| {
             // A store whose pages go by a name: the page its own entry gives.
             let page = details.summary.homepage.clone();
-            (details.summary.id.source == SourceKind::Gog && install::store_link_ok(&page)).then_some(page)
+            (matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Epic | SourceKind::XboxCloud)
+                && install::store_link_ok(&page))
+            .then_some(page)
         });
         store.set_source_page(source_page.unwrap_or_default().into());
         store.set_unavailable(l(details.unavailable_reason.clone().unwrap_or_default()));
@@ -894,10 +897,11 @@ impl App {
                 | SourceKind::Zypper
                 | SourceKind::Apk
                 | SourceKind::Web
+                | SourceKind::XboxCloud
                 | SourceKind::Snap
                 | SourceKind::Winget
         ));
-        store.set_is_website(details.summary.id.source == SourceKind::Web);
+        store.set_is_website(matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud));
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
         // By its name too, now that it is known: opened by its id alone (from a link,
         // or a list whose card shows another source of it), the page had no name to
@@ -1259,7 +1263,9 @@ impl App {
         store.set_options(ModelRc::new(VecModel::from(rows)));
         // Every choice hands over to another store (a Steam game: "Install with Steam",
         // its page there): none of them is a file or a version to choose between.
-        let handoffs = |o: &crumpet_fetch::model::InstallOption| o.plan.action == install::Action::OpenStore;
+        let handoffs = |o: &crumpet_fetch::model::InstallOption| {
+            matches!(o.plan.action, install::Action::OpenStore | install::Action::OpenLauncher)
+        };
         store.set_handoff_only(!options.is_empty() && options.iter().all(handoffs));
         // A torrent is never "Free", a maker's own included: its button says its size.
         if options.first().is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Torrent) {
@@ -1315,7 +1321,7 @@ impl App {
         store.set_runs_brief(l(brief));
         let said = runs.map(|(_, _, rest)| rest).unwrap_or(said);
         let mut warnings: Vec<String> = Some(said).filter(|said| !said.is_empty()).into_iter().collect();
-        if details.summary.id.source == SourceKind::Web
+        if matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud)
             && self.opens_sites_in_browser()
             && install::find_tv_browser(&self.dirs).is_none()
         {
@@ -1366,7 +1372,15 @@ impl App {
         store.set_warning(warnings.join("\n").into());
         // A shop says when a game came out, which is not when it last changed:
         // the day is shown, and nothing is said of how long ago it was "updated".
-        let a_shop = matches!(details.summary.id.source, SourceKind::Gog | SourceKind::Steam);
+        let a_shop = matches!(
+            details.summary.id.source,
+            SourceKind::Gog
+                | SourceKind::Steam
+                | SourceKind::Epic
+                | SourceKind::Amazon
+                | SourceKind::Launchers
+                | SourceKind::XboxCloud
+        );
         store.set_release_age(if a_shop { SharedString::new() } else { l(age) });
         // Elsewhere the date is the newest version's, not when the app came out: said
         // so. A torrent's own date is in its row in the list, not the app's.
@@ -1403,7 +1417,7 @@ impl App {
                 let mut news: Vec<(String, crumpet_fetch::model::News)> = Vec::new();
                 for (member, label) in &members {
                     let label = match label.is_empty() {
-                        true => crate::cards::source_name(&member.to_string(), &app.state().settings.repositories),
+                        true => crate::cards::source_name(&member.to_string(), &app.state().settings),
                         false => label.clone(),
                     };
                     let mut said = catalog.news(member);

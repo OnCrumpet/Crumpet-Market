@@ -64,6 +64,14 @@ msgctxt "TvShell"
 msgid "A short title"
 msgstr "短いタイトル"
 
+msgctxt "SettingsCards"
+msgid "A store's address"
+msgstr "ストアのアドレス"
+
+msgctxt "TvShell"
+msgid "A store's address"
+msgstr "ストアのアドレス"
+
 msgctxt "TvShell"
 msgid "A synced folder's full path (empty to stop)"
 msgstr "同期フォルダーのフルパス（空にすると停止）"
@@ -185,6 +193,14 @@ msgid "Add"
 msgstr "追加"
 
 msgctxt "TvShell"
+msgid "Add a store"
+msgstr "ストアを追加"
+
+msgctxt "SettingsWords"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "ほかの人が運営するストアをアドレスで追加します。Flatpak ストア、Crumpet 独自の形式のストア、アプリの一覧、Android では F-Droid リポジトリを追加できます。追加する前に、だれが運営しているかが表示されます。追加すると、そのアプリもほかのアプリと同じように検索してインストールできます。"
+
+msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Steam と GOG のウィッシュリストのゲームをお気に入りに追加"
 
@@ -197,20 +213,8 @@ msgid "Add this plugin"
 msgstr "このプラグインを追加"
 
 msgctxt "SettingsCards"
-msgid "Add this repository"
-msgstr "このリポジトリを追加"
-
-msgctxt "TvShell"
-msgid "Add this repository"
-msgstr "このリポジトリを追加"
-
-msgctxt "SettingsCards"
-msgid "Add this source"
-msgstr "この提供元を追加"
-
-msgctxt "TvShell"
-msgid "Add this source"
-msgstr "この提供元を追加"
+msgid "Add this store"
+msgstr "このストアを追加"
 
 msgctxt "DetailsBody"
 msgid "Add to favourites"
@@ -269,14 +273,6 @@ msgstr "Prowlarr または Jackett のアドレス"
 msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett のアドレス"
-
-msgctxt "SettingsCards"
-msgid "Address of a list of apps"
-msgstr "アプリ一覧のアドレス"
-
-msgctxt "TvShell"
-msgid "Address of a list of apps"
-msgstr "アプリ一覧のアドレス"
 
 msgctxt "SettingsCards"
 msgid "Address of qBittorrent's web interface"
@@ -370,6 +366,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "常に最も安い価格を選ぶ"
 
+msgctxt "SettingsCards"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
+msgctxt "TvShell"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "{} 用のアドオンです。本体がなければ役に立ちません。"
@@ -403,8 +407,8 @@ msgid "Android app repositories"
 msgstr "Android アプリのリポジトリ"
 
 msgctxt "SettingsWords"
-msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
-msgstr "Android アプリは F-Droid 形式のリポジトリからも入手できます。どれも他の誰かが運営しています。自分のアプリを配るプロジェクトのこともあれば、多くのアプリを集める個人のこともあります。オンにすると、そのアプリが検索され、そのリポジトリ自身の名前で表示されます。どのリポジトリも、アプリを誰がビルドしたかを示します。ほかのリポジトリを追加するには、そのリポジトリのページにあるリンクを貼り付けてください。"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Other stores."
+msgstr "Android アプリは F-Droid 形式のリポジトリからも入手できます。それぞれ別の人が運営していて、自分たちのアプリを配るプロジェクトもあれば、多くのアプリを集めている人もいます。オンにすると、そのアプリが検索され、リポジトリ自身の名前で表示されます。だれがアプリをビルドしたかも示されます。別のリポジトリを追加するには、そのページのリンクを「ほかのストア」に貼り付けてください。"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -441,10 +445,6 @@ msgstr "外観"
 msgctxt "SettingsCards"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "スマートフォンの Steam アプリでリクエストを承認してください。Crumpet Market は数分間待ちます。"
-
-msgctxt "SettingsWords"
-msgid "Apps can also come from a list on your own server or storage: a small file saying what the apps are and where their files live. Add its address and its apps are searched, shown on the home page and installed like any others. Nobody but its owner vouches for what is on such a list, so add only ones you trust."
-msgstr "アプリは、自分のサーバーやストレージにある一覧からも入手できます。一覧とは、どんなアプリがあり、ファイルがどこにあるかを記した小さなファイルです。そのアドレスを追加すると、一覧のアプリも検索やホームに表示され、ほかのアプリと同じようにインストールできます。こうした一覧の内容を保証するのは持ち主だけです。信頼できるものだけを追加してください。"
 
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
@@ -1022,13 +1022,21 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the repository {}"
 msgstr "リポジトリ {} の削除を確認"
 
-msgctxt "SettingsCards"
-msgid "Confirm removing the source {}"
-msgstr "提供元 {} の削除を確認"
+msgctxt "StoreButtons"
+msgid "Confirm removing the store {}"
+msgstr "ストア {} の削除を確認"
 
 msgctxt "LibraryItem"
 msgid "Confirm removing {}"
 msgstr "{} の削除を確認"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Amazon"
+msgstr "Amazon からのサインアウトを確認"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Epic"
+msgstr "Epic からのサインアウトを確認"
 
 msgctxt "SettingsCards"
 msgid "Confirm signing out of GOG"
@@ -1041,6 +1049,10 @@ msgstr "GitHub からのサインアウトを確認"
 msgctxt "SettingsCards"
 msgid "Confirm signing out of Steam"
 msgstr "Steam からのサインアウトを確認"
+
+msgctxt "StoreButtons"
+msgid "Confirm signing out of {}"
+msgstr "{} からのサインアウトを確認"
 
 msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
@@ -1217,6 +1229,10 @@ msgstr "Crumpet Market は、表示しているストアやプロジェクトが
 msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market はこのシステムの一部で、システムと一緒にアップデートされます。"
+
+msgctxt "TipsWords"
+msgid "Crumpet Market is set up well for you."
+msgstr "Crumpet Market は最適に設定されています。"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
@@ -1461,6 +1477,14 @@ msgstr "以前のログ"
 msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前のログ"
+
+msgctxt "SettingsCards"
+msgid "Epic Games"
+msgstr "Epic Games"
+
+msgctxt "TvShell"
+msgid "Epic Games"
+msgstr "Epic Games"
 
 msgctxt "TvShell"
 msgid "Event"
@@ -1770,7 +1794,7 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
 msgstr "年上の子ども向けに区分されたゲームやアプリも、あなたの国の区分（PEGI、ESRB、USK）またはアプリ自身の区分に従って除外します。区分のないアプリも多く、それらは表示されます。"
 
-msgctxt "LibraryBody"
+msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
 msgstr "そこで所有していて、まだインストールしていないゲームです。開くとインストールできます。"
 
@@ -2417,14 +2441,6 @@ msgid "Light"
 msgstr "ライト"
 
 msgctxt "SettingsCards"
-msgid "Link to a repository"
-msgstr "リポジトリへのリンク"
-
-msgctxt "TvShell"
-msgid "Link to a repository"
-msgstr "リポジトリへのリンク"
-
-msgctxt "SettingsCards"
 msgid "List every repository"
 msgstr "すべてのリポジトリを表示"
 
@@ -2467,6 +2483,14 @@ msgstr "Crumpet Market を開いている間に更新を確認"
 msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Crumpet Market を開いている間に更新を確認"
+
+msgctxt "SettingsCards"
+msgid "Looking at that store…"
+msgstr "ストアを確認しています…"
+
+msgctxt "TvShell"
+msgid "Looking at that store…"
+msgstr "ストアを確認しています…"
 
 msgctxt "DetailsBody"
 msgid "Looking it up…"
@@ -2523,6 +2547,10 @@ msgstr "テレビ対応"
 msgctxt "SourceChip"
 msgid "Made for TVs"
 msgstr "テレビ対応"
+
+msgctxt "TipsWords"
+msgid "Make Crumpet better"
+msgstr "Crumpet をもっと便利に"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -2800,6 +2828,10 @@ msgctxt "SettingsCards"
 msgid "Not now"
 msgstr "今はしない"
 
+msgctxt "TipCard"
+msgid "Not now"
+msgstr "今はしない"
+
 msgctxt "TvShell"
 msgid "Not now"
 msgstr "今はしない"
@@ -2807,6 +2839,10 @@ msgstr "今はしない"
 msgctxt "VotePanel"
 msgid "Not now"
 msgstr "今はしない"
+
+msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "今はしない: {}"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3248,6 +3284,14 @@ msgctxt "TvShell"
 msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
 msgstr "この名前のものはほかのサイトに複数あります。ページの内容はあなたの選択に従います。"
 
+msgctxt "SettingsCards"
+msgid "Other stores"
+msgstr "ほかのストア"
+
+msgctxt "TvShell"
+msgid "Other stores"
+msgstr "ほかのストア"
+
 msgctxt "TvShell"
 msgid "Other ways"
 msgstr "ほかの方法"
@@ -3508,11 +3552,19 @@ msgctxt "SettingsCards"
 msgid "Press again to remove"
 msgstr "もう一度押すと削除します"
 
+msgctxt "StoreButtons"
+msgid "Press again to remove"
+msgstr "もう一度押すと削除します"
+
 msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "もう一度押すとまとめて削除します"
 
 msgctxt "SettingsCards"
+msgid "Press again to sign out"
+msgstr "もう一度押すとサインアウトします"
+
+msgctxt "StoreButtons"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
 
@@ -3599,6 +3651,10 @@ msgstr "Steam アプリで読み取る QR コード"
 msgctxt "TvShell"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
+
+msgctxt "SettingsCards"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
 
 msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
@@ -3800,6 +3856,10 @@ msgctxt "SettingsCards"
 msgid "Remove"
 msgstr "削除"
 
+msgctxt "StoreButtons"
+msgid "Remove"
+msgstr "削除"
+
 msgctxt "TvShell"
 msgid "Remove"
 msgstr "削除"
@@ -3848,13 +3908,13 @@ msgctxt "TvShell"
 msgid "Remove the repository {}"
 msgstr "リポジトリ {} を削除"
 
-msgctxt "SettingsCards"
-msgid "Remove the source {}"
-msgstr "提供元 {} を削除"
+msgctxt "StoreButtons"
+msgid "Remove the store {}"
+msgstr "ストア {} を削除"
 
 msgctxt "TvShell"
-msgid "Remove the source {}"
-msgstr "提供元 {} を削除"
+msgid "Remove the store {}"
+msgstr "ストア {} を削除"
 
 msgctxt "SettingsCards"
 msgid "Remove those installers"
@@ -4091,6 +4151,14 @@ msgstr "スマートフォンのカメラでこのコードを読み取ってく
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "スマートフォンの Steam アプリでこれを読み取り、サインインを承認してください。"
+
+msgctxt "SettingsCards"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
+
+msgctxt "TvShell"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
 
 msgctxt "SettingsCards"
 msgid "Scanned. Approve it in the Steam app."
@@ -4505,6 +4573,14 @@ msgid "Show all installed apps"
 msgstr "インストール済みのアプリをすべて表示"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Amazon games"
+msgstr "Amazon のゲームをすべて表示"
+
+msgctxt "LibraryBody"
+msgid "Show all of your Epic games"
+msgstr "Epic のゲームをすべて表示"
+
+msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "GOG のゲームをすべて表示"
 
@@ -4532,6 +4608,10 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
 
+msgctxt "OwnedGames"
+msgid "Show all {}"
+msgstr "{} をすべて表示"
+
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
@@ -4552,6 +4632,10 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "表示を減らす"
 
+msgctxt "OwnedGames"
+msgid "Show fewer"
+msgstr "表示を減らす"
+
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "表示を減らす"
@@ -4559,6 +4643,14 @@ msgstr "表示を減らす"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "インストール済みのアプリの表示を減らす"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Amazon games"
+msgstr "Amazon のゲームの表示を減らす"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Epic games"
+msgstr "Epic のゲームの表示を減らす"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
@@ -4656,6 +4748,11 @@ msgctxt "TvShell"
 msgid "Show the update log"
 msgstr "更新のログを表示"
 
+msgctxt "TipsWords"
+msgid "Show the {n} you put away"
+msgid_plural "Show the {n} you put away"
+msgstr[0] "見送った {n} 件を表示"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "トレント {} を表示"
@@ -4705,6 +4802,10 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "サインイン"
 
+msgctxt "StoreButtons"
+msgid "Sign in"
+msgstr "サインイン"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "サインイン"
@@ -4712,6 +4813,14 @@ msgstr "サインイン"
 msgctxt "SettingsCards"
 msgid "Sign in in a browser"
 msgstr "ブラウザーでサインイン"
+
+msgctxt "SettingsCards"
+msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで Amazon のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "SettingsCards"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで Epic のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
 msgctxt "SettingsCards"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
@@ -4728,6 +4837,22 @@ msgstr "Crumpet Browser で Steam のページにサインインし、ライブ�
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Steam のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Amazon"
+msgstr "Amazon にサインイン"
+
+msgctxt "TvShell"
+msgid "Sign in to Amazon"
+msgstr "Amazon にサインイン"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Epic"
+msgstr "Epic にサインイン"
+
+msgctxt "TvShell"
+msgid "Sign in to Epic"
+msgstr "Epic にサインイン"
 
 msgctxt "SettingsCards"
 msgid "Sign in to GOG"
@@ -4782,12 +4907,28 @@ msgid "Sign in to Steam with a QR code, to see what you own"
 msgstr "QR コードで Steam にサインインして、持っているゲームを確認"
 
 msgctxt "SettingsWords"
+msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
+msgstr "サインインすると、Prime などで Amazon から入手したゲームを表示、インストール、起動できます。Amazon のサインインページが開き、パスワードは Amazon にだけ送られます。Amazon はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Nile を使い、最初のサインイン時に取得します。Amazon が何かを変更すると、動かなくなることがあります。このデバイスは、Amazon アカウントのデバイス一覧に \"Amazon Games\" として表示されます。Amazon が渡すキーは、ゲームだけでなくアカウント全体のものです。ほかのサインイン情報と同じ場所に保存し、ゲームのためだけに使います。サインアウトすると無効になります。"
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "サインインすると、すでに持っている GOG のゲームがわかります。GOG のサインインページが小さなウィンドウで開きます。Crumpet Market は GOG から受け取ったキーを、ほかのサインイン情報と同じ場所に保存し、あなたのゲームを取得できるようにします。サインアウトすると削除されます。"
 
 msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "サインインすると、所有している Steam ゲームとそれぞれのプレイ時間がわかります。Crumpet Market はその一覧をこのデバイスに保存します。方法を選んでください："
+
+msgctxt "SettingsWords"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。小さなウィンドウでは、Google、Apple、ゲーム機のアカウントからはサインインできません。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
+
+msgctxt "StoreButtons"
+msgid "Sign in to {}"
+msgstr "{} にサインイン"
+
+msgctxt "TvShell"
+msgid "Sign in to {}"
+msgstr "{} にサインイン"
 
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
@@ -4801,9 +4942,21 @@ msgctxt "SettingsCards"
 msgid "Sign out"
 msgstr "サインアウト"
 
+msgctxt "StoreButtons"
+msgid "Sign out"
+msgstr "サインアウト"
+
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "サインアウト"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Amazon"
+msgstr "Amazon からサインアウト"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Epic"
+msgstr "Epic からサインアウト"
 
 msgctxt "SettingsCards"
 msgid "Sign out of GOG"
@@ -4825,6 +4978,10 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam からサインアウト"
 
+msgctxt "StoreButtons"
+msgid "Sign out of {}"
+msgstr "{} からサインアウト"
+
 msgctxt "GitHubLeave"
 msgid "Sign-in code {}"
 msgstr "サインインコード {}"
@@ -4837,6 +4994,14 @@ msgctxt "TvShell"
 msgid "Sign-in code {}"
 msgstr "サインインコード {}"
 
+msgctxt "SettingsCards"
+msgid "Signed in"
+msgstr "サインイン済み"
+
+msgctxt "SettingsCards"
+msgid "Signed in as {}"
+msgstr "{} としてサインイン済み"
+
 msgctxt "TvShell"
 msgid "Signed in to GitHub"
 msgstr "GitHub にサインインしました"
@@ -4848,6 +5013,30 @@ msgstr "Steam にサインイン済み  ·  プレイ時間を更新するには
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Steam にサインイン済み  ·  {}"
+
+msgctxt "TvShell"
+msgid "Signed in to {0} as {1}"
+msgstr "{0} に {1} としてサインイン済み"
+
+msgctxt "TvShell"
+msgid "Signed in to {}"
+msgstr "{} にサインインしました"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "サインインしました。Crumpet Market は Amazon ライブラリの {} を認識し、「所有済み」と表示します。"
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "サインインしました。Crumpet Market は Amazon ライブラリの {} を認識し、「所有済み」と表示します。"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "サインインしました。Crumpet Market は Epic ライブラリの {} を認識し、「所有済み」と表示します。"
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "サインインしました。Crumpet Market は Epic ライブラリの {} を認識し、「所有済み」と表示します。"
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
@@ -5052,6 +5241,14 @@ msgstr "待つのをやめる"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Amazon"
+msgstr "Amazon を待つのをやめる"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Epic"
+msgstr "Epic を待つのをやめる"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for GOG"
@@ -5352,6 +5549,10 @@ msgstr "このデバイス：{}"
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
 msgstr "このシステム自体の更新サーバー。Arch と CachyOS ではニュースページも"
+
+msgctxt "TvShell"
+msgid "Tips"
+msgstr "提案"
 
 msgctxt "TvShell"
 msgid "Title"
@@ -5894,6 +6095,10 @@ msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "コードの入力を待っています。このページは自動で更新されます。"
 
 msgctxt "TvShell"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "コードの入力を待っています。このページは自動で更新されます。"
+
+msgctxt "TvShell"
 msgid "Waiting for your phone…"
 msgstr "スマートフォンを待っています…"
 
@@ -6073,6 +6278,10 @@ msgctxt "SettingsWords"
 msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "アプリのページを開いたとき：Wikidata、ウィキペディア、OSV、OpenSSF Scorecard、endoflife.date、Repology、ProtonDB、GitHub、GitLab にある F-Droid の記録。それぞれにどのアプリか（一部にはバージョンや言語も）が伝わりますが、あなたが誰かは伝わりません。"
 
+msgctxt "TipsWords"
+msgid "When something would make it work better here, it is suggested on this page."
+msgstr "ここでもっと使いやすくできることがあれば、このページで提案します。"
+
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "2 つの掲載が同じアプリなら、Crumpet Market は 1 つとして表示すべきです。もう一方の掲載を見つければ、Crumpet Market が代わりに作者へ伝えます。"
@@ -6160,6 +6369,10 @@ msgstr "ウィッシュリスト"
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "ご自身の IsThereAnyDeal のキーを「設定 › アカウント」で入れると、各正規ストアの価格とこれまでの最安値もここに表示されます。"
+
+msgctxt "TipsWords"
+msgid "Worked out on this device from what Crumpet Market already knows. Nothing is sent."
+msgstr "Crumpet Market がすでに知っている情報から、このデバイス上で判断しています。何も送信されません。"
 
 msgctxt "Busy"
 msgid "Working"
@@ -6293,14 +6506,6 @@ msgctxt "SettingsCards"
 msgid "Your own keys for games"
 msgstr "ゲーム用の自分のキー"
 
-msgctxt "SettingsCards"
-msgid "Your own sources"
-msgstr "自分の提供元"
-
-msgctxt "TvShell"
-msgid "Your own sources"
-msgstr "自分の提供元"
-
 msgctxt "TvShell"
 msgid "Your password is needed"
 msgstr "パスワードが必要です"
@@ -6348,6 +6553,14 @@ msgstr "システムのキーリングがロックされているか、応答し
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "システムのキーリングがロックされているか、応答しませんでした。キーリングのロックを解除して Crumpet Market を起動し直すまで、そこに保存されたサインイン情報は使われません。その間に行ったサインインは、あなただけが読める非公開ファイルに保存されます。"
+
+msgctxt "LibraryBody"
+msgid "Yours on Amazon"
+msgstr "Amazon にあるあなたのゲーム"
+
+msgctxt "LibraryBody"
+msgid "Yours on Epic"
+msgstr "Epic にあるあなたのゲーム"
 
 msgctxt "LibraryBody"
 msgid "Yours on GOG"
@@ -6516,6 +6729,11 @@ msgctxt "TvShell"
 msgid "{n} more source"
 msgid_plural "{n} more sources"
 msgstr[0] "ほか {n} 件の入手先"
+
+msgctxt "TipsWords"
+msgid "{n} new suggestion"
+msgid_plural "{n} new suggestions"
+msgstr[0] "新しい提案 {n} 件"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

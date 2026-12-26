@@ -64,6 +64,14 @@ msgctxt "TvShell"
 msgid "A short title"
 msgstr "Un titolo breve"
 
+msgctxt "SettingsCards"
+msgid "A store's address"
+msgstr "Indirizzo di un negozio"
+
+msgctxt "TvShell"
+msgid "A store's address"
+msgstr "Indirizzo di un negozio"
+
 msgctxt "TvShell"
 msgid "A synced folder's full path (empty to stop)"
 msgstr "Il percorso completo di una cartella sincronizzata (vuoto per smettere)"
@@ -185,6 +193,14 @@ msgid "Add"
 msgstr "Aggiungi"
 
 msgctxt "TvShell"
+msgid "Add a store"
+msgstr "Aggiungi un negozio"
+
+msgctxt "SettingsWords"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "Aggiungi tramite il suo indirizzo un negozio gestito da qualcun altro. Può essere un negozio Flatpak, un negozio nel formato di Crumpet, un elenco di app o, su Android, un repository F-Droid. Vedi chi lo gestisce prima di aggiungerlo. Le sue app vengono poi cercate e installate come le altre."
+
+msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Aggiungi ai Preferiti i giochi delle tue liste dei desideri di Steam e GOG"
 
@@ -197,20 +213,8 @@ msgid "Add this plugin"
 msgstr "Aggiungi questo plugin"
 
 msgctxt "SettingsCards"
-msgid "Add this repository"
-msgstr "Aggiungi questo repository"
-
-msgctxt "TvShell"
-msgid "Add this repository"
-msgstr "Aggiungi questo repository"
-
-msgctxt "SettingsCards"
-msgid "Add this source"
-msgstr "Aggiungi questa sorgente"
-
-msgctxt "TvShell"
-msgid "Add this source"
-msgstr "Aggiungi questa sorgente"
+msgid "Add this store"
+msgstr "Aggiungi questo negozio"
 
 msgctxt "DetailsBody"
 msgid "Add to favourites"
@@ -271,14 +275,6 @@ msgstr "Indirizzo di Prowlarr o Jackett"
 msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Indirizzo di Prowlarr o Jackett"
-
-msgctxt "SettingsCards"
-msgid "Address of a list of apps"
-msgstr "Indirizzo di un elenco di app"
-
-msgctxt "TvShell"
-msgid "Address of a list of apps"
-msgstr "Indirizzo di un elenco di app"
 
 msgctxt "SettingsCards"
 msgid "Address of qBittorrent's web interface"
@@ -372,6 +368,14 @@ msgctxt "SettingsCards"
 msgid "Always pick the lowest price"
 msgstr "Scegli sempre il prezzo più basso"
 
+msgctxt "SettingsCards"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
+msgctxt "TvShell"
+msgid "Amazon Games"
+msgstr "Amazon Games"
+
 msgctxt "TvShell"
 msgid "An add-on for {}. It is of no use without it."
 msgstr "Un componente aggiuntivo per {}. Senza di essa non serve a nulla."
@@ -405,8 +409,8 @@ msgid "Android app repositories"
 msgstr "Repository di app Android"
 
 msgctxt "SettingsWords"
-msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
-msgstr "Le app Android possono arrivare anche da repository nel formato di F-Droid, ciascuno gestito da qualcun altro: un progetto per le proprie app o una persona che ne raccoglie molte. Attivane uno e le sue app vengono cercate e mostrate con il suo nome. Ognuno dice chi ha compilato le sue app. Per aggiungerne un altro, incolla il link dalla sua pagina."
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Other stores."
+msgstr "Le app Android possono venire anche da repository nel formato di F-Droid, ciascuno gestito da qualcun altro: un progetto per le proprie app, o una persona che ne raccoglie molte. Attivane uno e le sue app vengono cercate e mostrate con il suo nome. Ciascuno dice chi ha compilato le sue app. Per aggiungerne un altro, incolla il link della sua pagina in Altri negozi."
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -443,10 +447,6 @@ msgstr "Aspetto"
 msgctxt "SettingsCards"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "Approva la richiesta nell'app di Steam sul telefono. Crumpet Market attende qualche minuto."
-
-msgctxt "SettingsWords"
-msgid "Apps can also come from a list on your own server or storage: a small file saying what the apps are and where their files live. Add its address and its apps are searched, shown on the home page and installed like any others. Nobody but its owner vouches for what is on such a list, so add only ones you trust."
-msgstr "Le app possono arrivare anche da un elenco sul tuo server o spazio di archiviazione: un piccolo file che dice quali sono le app e dove si trovano i loro file. Aggiungi il suo indirizzo e le sue app vengono cercate, mostrate nella pagina iniziale e installate come tutte le altre. Solo il proprietario garantisce per ciò che c'è in un elenco del genere, quindi aggiungi solo quelli di cui ti fidi."
 
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
@@ -1024,13 +1024,21 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the repository {}"
 msgstr "Conferma la rimozione del repository {}"
 
-msgctxt "SettingsCards"
-msgid "Confirm removing the source {}"
-msgstr "Conferma la rimozione della fonte {}"
+msgctxt "StoreButtons"
+msgid "Confirm removing the store {}"
+msgstr "Conferma la rimozione del negozio {}"
 
 msgctxt "LibraryItem"
 msgid "Confirm removing {}"
 msgstr "Conferma la rimozione di {}"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Amazon"
+msgstr "Conferma la disconnessione da Amazon"
+
+msgctxt "SettingsCards"
+msgid "Confirm signing out of Epic"
+msgstr "Conferma la disconnessione da Epic"
 
 msgctxt "SettingsCards"
 msgid "Confirm signing out of GOG"
@@ -1043,6 +1051,10 @@ msgstr "Conferma la disconnessione da GitHub"
 msgctxt "SettingsCards"
 msgid "Confirm signing out of Steam"
 msgstr "Conferma la disconnessione da Steam"
+
+msgctxt "StoreButtons"
+msgid "Confirm signing out of {}"
+msgstr "Conferma la disconnessione da {}"
 
 msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
@@ -1219,6 +1231,10 @@ msgstr "Crumpet Market non è realizzato, approvato né affiliato ad alcuno degl
 msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market fa parte di questo sistema e si aggiorna con esso."
+
+msgctxt "TipsWords"
+msgid "Crumpet Market is set up well for you."
+msgstr "Crumpet Market è configurato bene per te."
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
@@ -1463,6 +1479,14 @@ msgstr "Registri precedenti"
 msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Registri precedenti"
+
+msgctxt "SettingsCards"
+msgid "Epic Games"
+msgstr "Epic Games"
+
+msgctxt "TvShell"
+msgid "Epic Games"
+msgstr "Epic Games"
 
 msgctxt "TvShell"
 msgid "Event"
@@ -1772,7 +1796,7 @@ msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown."
 msgstr "Anche giochi e app classificati per bambini più grandi vengono esclusi, secondo la classificazione del tuo paese (PEGI, ESRB, USK) o quella dell’app stessa. Molte app non hanno una classificazione, e quelle vengono mostrate."
 
-msgctxt "LibraryBody"
+msgctxt "OwnedGames"
 msgid "Games you own there and have not installed. Open one to install it."
 msgstr "Giochi che possiedi lì e non hai installato. Aprine uno per installarlo."
 
@@ -2421,14 +2445,6 @@ msgid "Light"
 msgstr "Chiaro"
 
 msgctxt "SettingsCards"
-msgid "Link to a repository"
-msgstr "Link a un repository"
-
-msgctxt "TvShell"
-msgid "Link to a repository"
-msgstr "Link a un repository"
-
-msgctxt "SettingsCards"
 msgid "List every repository"
 msgstr "Mostra tutti i repository"
 
@@ -2471,6 +2487,14 @@ msgstr "Cerca aggiornamenti mentre Crumpet Market resta aperto"
 msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Cerca aggiornamenti mentre Crumpet Market resta aperto"
+
+msgctxt "SettingsCards"
+msgid "Looking at that store…"
+msgstr "Controllo di quel negozio…"
+
+msgctxt "TvShell"
+msgid "Looking at that store…"
+msgstr "Controllo di quel negozio…"
 
 msgctxt "DetailsBody"
 msgid "Looking it up…"
@@ -2527,6 +2551,10 @@ msgstr "Pronta per la TV"
 msgctxt "SourceChip"
 msgid "Made for TVs"
 msgstr "Pronta per la TV"
+
+msgctxt "TipsWords"
+msgid "Make Crumpet better"
+msgstr "Migliora Crumpet"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -2804,6 +2832,10 @@ msgctxt "SettingsCards"
 msgid "Not now"
 msgstr "Non ora"
 
+msgctxt "TipCard"
+msgid "Not now"
+msgstr "Non ora"
+
 msgctxt "TvShell"
 msgid "Not now"
 msgstr "Non ora"
@@ -2811,6 +2843,10 @@ msgstr "Non ora"
 msgctxt "VotePanel"
 msgid "Not now"
 msgstr "Non ora"
+
+msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "Non ora: {}"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3252,6 +3288,14 @@ msgctxt "TvShell"
 msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
 msgstr "Altri siti conoscono più di una cosa con questo nome. Ciò che la pagina ne dice segue la tua scelta."
 
+msgctxt "SettingsCards"
+msgid "Other stores"
+msgstr "Altri negozi"
+
+msgctxt "TvShell"
+msgid "Other stores"
+msgstr "Altri negozi"
+
 msgctxt "TvShell"
 msgid "Other ways"
 msgstr "Altri modi"
@@ -3512,11 +3556,19 @@ msgctxt "SettingsCards"
 msgid "Press again to remove"
 msgstr "Premi di nuovo per rimuovere"
 
+msgctxt "StoreButtons"
+msgid "Press again to remove"
+msgstr "Premi di nuovo per rimuovere"
+
 msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "Premi di nuovo per rimuoverli"
 
 msgctxt "SettingsCards"
+msgid "Press again to sign out"
+msgstr "Premi di nuovo per disconnetterti"
+
+msgctxt "StoreButtons"
 msgid "Press again to sign out"
 msgstr "Premi di nuovo per disconnetterti"
 
@@ -3603,6 +3655,10 @@ msgstr "Codice QR da inquadrare con l'app Steam"
 msgctxt "TvShell"
 msgid "QR code to scan with the Steam app"
 msgstr "Codice QR da inquadrare con l'app Steam"
+
+msgctxt "SettingsCards"
+msgid "QR code to scan with your phone's camera"
+msgstr "Codice QR da scansionare con la fotocamera del telefono"
 
 msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
@@ -3804,6 +3860,10 @@ msgctxt "SettingsCards"
 msgid "Remove"
 msgstr "Rimuovi"
 
+msgctxt "StoreButtons"
+msgid "Remove"
+msgstr "Rimuovi"
+
 msgctxt "TvShell"
 msgid "Remove"
 msgstr "Rimuovi"
@@ -3852,13 +3912,13 @@ msgctxt "TvShell"
 msgid "Remove the repository {}"
 msgstr "Rimuovi il repository {}"
 
-msgctxt "SettingsCards"
-msgid "Remove the source {}"
-msgstr "Rimuovi la sorgente {}"
+msgctxt "StoreButtons"
+msgid "Remove the store {}"
+msgstr "Rimuovi il negozio {}"
 
 msgctxt "TvShell"
-msgid "Remove the source {}"
-msgstr "Rimuovi la sorgente {}"
+msgid "Remove the store {}"
+msgstr "Rimuovi il negozio {}"
 
 msgctxt "SettingsCards"
 msgid "Remove those installers"
@@ -4095,6 +4155,14 @@ msgstr "Scansiona questo codice con la fotocamera del telefono. La pagina che si
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "Inquadralo con l'app Steam sul telefono e approva l'accesso da lì."
+
+msgctxt "SettingsCards"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "Inquadra questo con il telefono, oppure apri {} e inserisci questo codice:"
+
+msgctxt "TvShell"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "Inquadra questo con il telefono, oppure apri {} e inserisci questo codice:"
 
 msgctxt "SettingsCards"
 msgid "Scanned. Approve it in the Steam app."
@@ -4509,6 +4577,14 @@ msgid "Show all installed apps"
 msgstr "Mostra tutte le app installate"
 
 msgctxt "LibraryBody"
+msgid "Show all of your Amazon games"
+msgstr "Mostra tutti i tuoi giochi Amazon"
+
+msgctxt "LibraryBody"
+msgid "Show all of your Epic games"
+msgstr "Mostra tutti i tuoi giochi Epic"
+
+msgctxt "LibraryBody"
 msgid "Show all of your GOG games"
 msgstr "Mostra tutti i tuoi giochi GOG"
 
@@ -4536,6 +4612,10 @@ msgctxt "MobileShell"
 msgid "Show all {}"
 msgstr "Mostra tutte ({})"
 
+msgctxt "OwnedGames"
+msgid "Show all {}"
+msgstr "Mostra tutte ({})"
+
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Mostra tutte ({})"
@@ -4556,6 +4636,10 @@ msgctxt "LibraryBody"
 msgid "Show fewer"
 msgstr "Mostra meno"
 
+msgctxt "OwnedGames"
+msgid "Show fewer"
+msgstr "Mostra meno"
+
 msgctxt "SystemBody"
 msgid "Show fewer"
 msgstr "Mostra meno"
@@ -4563,6 +4647,14 @@ msgstr "Mostra meno"
 msgctxt "LibraryBody"
 msgid "Show fewer installed apps"
 msgstr "Mostra meno app installate"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Amazon games"
+msgstr "Mostra meno dei tuoi giochi Amazon"
+
+msgctxt "LibraryBody"
+msgid "Show fewer of your Epic games"
+msgstr "Mostra meno dei tuoi giochi Epic"
 
 msgctxt "LibraryBody"
 msgid "Show fewer of your GOG games"
@@ -4660,6 +4752,12 @@ msgctxt "TvShell"
 msgid "Show the update log"
 msgstr "Mostra il registro dell’aggiornamento"
 
+msgctxt "TipsWords"
+msgid "Show the {n} you put away"
+msgid_plural "Show the {n} you put away"
+msgstr[0] "Mostra {n} suggerimento messo da parte"
+msgstr[1] "Mostra {n} suggerimenti messi da parte"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "Mostra il torrent {}"
@@ -4710,6 +4808,10 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "Accedi"
 
+msgctxt "StoreButtons"
+msgid "Sign in"
+msgstr "Accedi"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "Accedi"
@@ -4717,6 +4819,14 @@ msgstr "Accedi"
 msgctxt "SettingsCards"
 msgid "Sign in in a browser"
 msgstr "Accedi in un browser"
+
+msgctxt "SettingsCards"
+msgid "Sign in on Amazon's page in the window that opened. Close it to stop."
+msgstr "Accedi dalla pagina di Amazon nella finestra che si è aperta. Chiudila per interrompere."
+
+msgctxt "SettingsCards"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Accedi dalla pagina di Epic nella finestra che si è aperta. Chiudila per interrompere."
 
 msgctxt "SettingsCards"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
@@ -4733,6 +4843,22 @@ msgstr "Accedi dalla pagina di Steam in Crumpet Browser, poi condividi la tua li
 msgctxt "SettingsCards"
 msgid "Sign in on Steam's page in the window that opened. Close it to stop."
 msgstr "Accedi dalla pagina di Steam nella finestra che si è aperta. Chiudila per interrompere."
+
+msgctxt "SettingsCards"
+msgid "Sign in to Amazon"
+msgstr "Accedi a Amazon"
+
+msgctxt "TvShell"
+msgid "Sign in to Amazon"
+msgstr "Accedi a Amazon"
+
+msgctxt "SettingsCards"
+msgid "Sign in to Epic"
+msgstr "Accedi a Epic"
+
+msgctxt "TvShell"
+msgid "Sign in to Epic"
+msgstr "Accedi a Epic"
 
 msgctxt "SettingsCards"
 msgid "Sign in to GOG"
@@ -4787,12 +4913,28 @@ msgid "Sign in to Steam with a QR code, to see what you own"
 msgstr "Accedi a Steam con un codice QR per vedere cosa possiedi"
 
 msgctxt "SettingsWords"
+msgid "Sign in to see the games you got from Amazon, with Prime for instance, install them and start them. Amazon's own sign-in page opens, and your password goes to Amazon alone. Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open program made for it, which is fetched when you first sign in. It can stop working when Amazon changes something. This device then shows as \"Amazon Games\" among the devices in your Amazon account. The key Amazon gives is one for your account, not for the games alone: it is kept in the same place as your other sign-ins and used for the games only; signing out ends it."
+msgstr "Accedi per vedere i giochi che hai avuto da Amazon, per esempio con Prime, installarli e avviarli. Si apre la pagina di accesso di Amazon, e la tua password va solo a Amazon. Amazon non ha un modo ufficiale per farlo da altre app: Crumpet Market usa Nile, un programma aperto creato per questo, che viene scaricato al tuo primo accesso. Può smettere di funzionare quando Amazon cambia qualcosa. Questo dispositivo compare poi come \"Amazon Games\" tra i dispositivi del tuo account Amazon. La chiave che Amazon dà vale per il tuo account, non solo per i giochi: viene conservata nello stesso posto degli altri accessi e usata solo per i giochi; uscendo smette di valere."
+
+msgctxt "SettingsWords"
 msgid "Sign in to see which GOG games you already own. GOG's own sign-in page opens in a small window. Crumpet Market keeps the key GOG gives it, in the same place as your other sign-ins, so that it can fetch your games; signing out removes it."
 msgstr "Accedi per vedere quali giochi GOG possiedi già. La pagina di accesso di GOG si apre in una piccola finestra. Crumpet Market conserva la chiave che GOG gli dà, nello stesso posto degli altri tuoi accessi, per poter recuperare i tuoi giochi; uscendo viene rimossa."
 
 msgctxt "SettingsWords"
 msgid "Sign in to see which Steam games you already own and how long you have played them. Crumpet Market keeps that list on this device. Choose how:"
 msgstr "Accedi per vedere quali giochi Steam possiedi già e quanto ci hai giocato. Crumpet Market tiene quell'elenco su questo dispositivo. Scegli come:"
+
+msgctxt "SettingsWords"
+msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
+msgstr "Accedi per vedere qui i tuoi giochi Epic, installarli e avviarli. Si apre la pagina di accesso di Epic, e la tua password va solo a Epic. Nella piccola finestra non puoi accedere con Google, Apple o una console. Epic non ha un modo ufficiale per farlo da altre app: Crumpet Market usa Legendary, un programma aperto creato per questo, che viene scaricato al tuo primo accesso. Può smettere di funzionare quando Epic cambia qualcosa. Il tuo accesso viene conservato nello stesso posto degli altri; uscendo viene rimosso."
+
+msgctxt "StoreButtons"
+msgid "Sign in to {}"
+msgstr "Accedi a {}"
+
+msgctxt "TvShell"
+msgid "Sign in to {}"
+msgstr "Accedi a {}"
 
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
@@ -4806,9 +4948,21 @@ msgctxt "SettingsCards"
 msgid "Sign out"
 msgstr "Esci"
 
+msgctxt "StoreButtons"
+msgid "Sign out"
+msgstr "Esci"
+
 msgctxt "TvShell"
 msgid "Sign out"
 msgstr "Esci"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Amazon"
+msgstr "Esci da Amazon"
+
+msgctxt "SettingsCards"
+msgid "Sign out of Epic"
+msgstr "Esci da Epic"
 
 msgctxt "SettingsCards"
 msgid "Sign out of GOG"
@@ -4830,6 +4984,10 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Esci da Steam"
 
+msgctxt "StoreButtons"
+msgid "Sign out of {}"
+msgstr "Esci da {}"
+
 msgctxt "GitHubLeave"
 msgid "Sign-in code {}"
 msgstr "Codice di accesso {}"
@@ -4842,6 +5000,14 @@ msgctxt "TvShell"
 msgid "Sign-in code {}"
 msgstr "Codice di accesso {}"
 
+msgctxt "SettingsCards"
+msgid "Signed in"
+msgstr "Accesso effettuato"
+
+msgctxt "SettingsCards"
+msgid "Signed in as {}"
+msgstr "Accesso effettuato come {}"
+
 msgctxt "TvShell"
 msgid "Signed in to GitHub"
 msgstr "Accesso a GitHub effettuato"
@@ -4853,6 +5019,30 @@ msgstr "Accesso a Steam eseguito  ·  accedi di nuovo per aggiornare le ore"
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Accesso a Steam effettuato  ·  {}"
+
+msgctxt "TvShell"
+msgid "Signed in to {0} as {1}"
+msgstr "Accesso a {0} effettuato come {1}"
+
+msgctxt "TvShell"
+msgid "Signed in to {}"
+msgstr "Accesso a {} effettuato"
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Accesso effettuato. Crumpet Market conosce {} nella tua libreria Amazon e li contrassegna come Posseduto."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
+msgstr "Accesso effettuato. Crumpet Market conosce {} nella tua libreria Amazon e li contrassegna come Posseduto."
+
+msgctxt "SettingsCards"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "Accesso effettuato. Crumpet Market conosce {} nella tua libreria Epic e li contrassegna come Posseduto."
+
+msgctxt "TvShell"
+msgid "Signed in. Crumpet Market knows {} in your Epic library and marks them Owned."
+msgstr "Accesso effettuato. Crumpet Market conosce {} nella tua libreria Epic e li contrassegna come Posseduto."
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your GOG library and marks them Owned."
@@ -5057,6 +5247,14 @@ msgstr "Smetti di attendere"
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Smetti di attendere"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Amazon"
+msgstr "Smetti di attendere Amazon"
+
+msgctxt "SettingsCards"
+msgid "Stop waiting for Epic"
+msgstr "Smetti di attendere Epic"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting for GOG"
@@ -5357,6 +5555,10 @@ msgstr "Questo dispositivo: {}"
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
 msgstr "I server di aggiornamento di questo sistema e, su Arch e CachyOS, anche le loro pagine di notizie"
+
+msgctxt "TvShell"
+msgid "Tips"
+msgstr "Consigli"
 
 msgctxt "TvShell"
 msgid "Title"
@@ -5899,6 +6101,10 @@ msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "In attesa che tu lo inserisca. Questa pagina si aggiorna da sola."
 
 msgctxt "TvShell"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "In attesa che tu lo inserisca. Questa pagina si aggiorna da sola."
+
+msgctxt "TvShell"
 msgid "Waiting for your phone…"
 msgstr "In attesa del telefono…"
 
@@ -6078,6 +6284,10 @@ msgctxt "SettingsWords"
 msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "Quando si apre la sua pagina: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub e i dati di F-Droid su GitLab. A ognuno viene detto di quale app si tratta (ad alcuni anche la versione o la tua lingua), e non chi sei."
 
+msgctxt "TipsWords"
+msgid "When something would make it work better here, it is suggested on this page."
+msgstr "Quando qualcosa potrebbe farlo funzionare meglio qui, viene suggerito in questa pagina."
+
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "Quando due schede sono la stessa app, Crumpet Market dovrebbe mostrarle come una sola. Trova l'altra scheda e Crumpet Market avvisa chi lo realizza per te."
@@ -6165,6 +6375,10 @@ msgstr "Liste dei desideri"
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "Con la tua chiave IsThereAnyDeal, in Impostazioni › Account, qui compaiono anche il prezzo di ogni negozio autorizzato e il più basso che abbia avuto."
+
+msgctxt "TipsWords"
+msgid "Worked out on this device from what Crumpet Market already knows. Nothing is sent."
+msgstr "Ricavato su questo dispositivo da ciò che Crumpet Market sa già. Non viene inviato nulla."
 
 msgctxt "Busy"
 msgid "Working"
@@ -6298,14 +6512,6 @@ msgctxt "SettingsCards"
 msgid "Your own keys for games"
 msgstr "Le tue chiavi per i giochi"
 
-msgctxt "SettingsCards"
-msgid "Your own sources"
-msgstr "Le tue sorgenti"
-
-msgctxt "TvShell"
-msgid "Your own sources"
-msgstr "Le tue sorgenti"
-
 msgctxt "TvShell"
 msgid "Your password is needed"
 msgstr "Serve la tua password"
@@ -6353,6 +6559,14 @@ msgstr "Il portachiavi del sistema è bloccato o non ha risposto. Gli accessi co
 msgctxt "TvShell"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "Il portachiavi del sistema è bloccato o non ha risposto. Gli accessi conservati lì non vengono usati finché Crumpet Market non viene riavviato con il portachiavi sbloccato, e un accesso fatto nel frattempo è conservato in un file privato che solo tu puoi leggere."
+
+msgctxt "LibraryBody"
+msgid "Yours on Amazon"
+msgstr "Tuoi su Amazon"
+
+msgctxt "LibraryBody"
+msgid "Yours on Epic"
+msgstr "Tuoi su Epic"
 
 msgctxt "LibraryBody"
 msgid "Yours on GOG"
@@ -6525,6 +6739,12 @@ msgid "{n} more source"
 msgid_plural "{n} more sources"
 msgstr[0] "{n} altra fonte"
 msgstr[1] "altre {n} fonti"
+
+msgctxt "TipsWords"
+msgid "{n} new suggestion"
+msgid_plural "{n} new suggestions"
+msgstr[0] "{n} nuovo suggerimento"
+msgstr[1] "{n} nuovi suggerimenti"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

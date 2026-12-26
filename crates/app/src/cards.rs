@@ -51,12 +51,21 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::MicrosoftStore => 17,
         SourceKind::Gog => 18,
         SourceKind::GooglePlay => 19,
-        SourceKind::Own => 20,
+        // (Stores the person added, whatever their format, share a colour.)
+        SourceKind::Own | SourceKind::FlatpakStore => 20,
         SourceKind::Recipe => 21,
         SourceKind::Torrent => 22,
         // Repositories in F-Droid's format (IzzyOnDroid, makers' own): each is a source
         // of its own, so not in F-Droid's colour.
         SourceKind::Repo => 23,
+        // (No device has both: those are Android's, and Epic's games are a computer's.)
+        SourceKind::Epic => 23,
+        // (Nor F-Droid and Amazon's games, in the same way.)
+        SourceKind::Amazon => 14,
+        // (Nor Google Play and a computer's launchers.)
+        SourceKind::Launchers => 19,
+        // (The Microsoft Store's: it is the same shop's.)
+        SourceKind::XboxCloud => 17,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
     }
@@ -64,16 +73,31 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
 
 /// What the source an app id names is called on its card: an Android app
 /// repository by its own name ("IzzyOnDroid", or the name one the person added gave
-/// itself), never by the kind's; the rest by their kind's name. The repositories are
-/// the person's, passed in, since a caller may already hold the state.
-pub(crate) fn source_name(id: &str, repositories: &crate::state::Repositories) -> String {
+/// itself), never by the kind's, and so any store the person added; the rest by their
+/// kind's name. The settings are passed in, since a caller may already hold the state.
+pub(crate) fn source_name(id: &str, settings: &crate::state::Settings) -> String {
     let Some(id) = AppId::parse(id) else { return String::new() };
     if id.source == SourceKind::Repo {
         let repository = id.key.split_once('/').map_or("", |(repository, _)| repository);
-        let listed = crumpet_fetch::fdroid::listed(&repositories.for_fetch());
+        let listed = crumpet_fetch::fdroid::listed(&settings.repositories.for_fetch());
         if let Some(listed) = listed.into_iter().find(|listed| listed.id == repository) {
             return listed.name;
         }
+    }
+    let store = id.key.split_once('/').map_or("", |(store, _)| store);
+    let added = match id.source {
+        SourceKind::Own => settings
+            .own_sources
+            .iter()
+            .find(|own| crumpet_fetch::source::own::slug(&own.name) == store)
+            .map(|own| &own.name),
+        SourceKind::FlatpakStore => {
+            settings.flatpak_stores.iter().find(|kept| kept.remote == store).map(|kept| &kept.name)
+        }
+        _ => None,
+    };
+    if let Some(name) = added {
+        return name.clone();
     }
     id.source.label().to_string()
 }
@@ -144,8 +168,13 @@ pub(crate) fn spread_shares(rating: crumpet_fetch::model::Rating) -> ModelRc<f32
 pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
     // Something another store installs is not a file: it goes by what pressing it
     // does ("Install with Steam"), with a line on what that means.
-    let handover = o.info.format == crumpet_fetch::asset::Format::StoreApp;
+    use crumpet_fetch::asset::Format;
+    let handover = o.info.format == Format::StoreApp;
     let (label, file) = match (handover, o.plan.verb.starts_with("Install")) {
+        // A game its maker's launcher installs and starts: what pressing it does.
+        (false, _) if o.info.format == Format::LauncherGame => {
+            (l(&o.plan.verb), l("It installs the game there, keeps it up to date and starts it."))
+        }
         // (not shown)
         // "Portable archive · x86_64": each part by itself, the kind of file in words
         // and the processor as it is named.
@@ -157,7 +186,7 @@ pub(crate) fn option_row(o: &InstallOption) -> OptionRow {
         (true, false) => (l(&o.asset.name), l("Opens its page there, where it can be bought or looked at.")),
     };
     OptionRow {
-        handover,
+        handover: handover || o.info.format == Format::LauncherGame,
         file,
         label,
         size: human_size(o.asset.size).into(),
@@ -220,6 +249,10 @@ pub(crate) fn matched_text(why: &crumpet_fetch::rank::Matched, app: &AppSummary)
         Matched::Tag(kind) => (l("Tag"), l(*kind)),
         Matched::Description(word) => (l("Description"), word.clone().into()),
         Matched::Family(service) => (l("App family"), service.clone().into()),
+        // (Found by the launcher's name: "battle.net".)
+        Matched::Source if app.id.source == SourceKind::Launchers => {
+            (l("Source"), app.origin.clone().unwrap_or_default().into())
+        }
         Matched::Source => (l("Source"), l(format!("{}’s own search", app.id.source.label()))),
     }
 }
@@ -628,7 +661,7 @@ impl App {
             Some(UpdateStatus::Available { version, .. }) => (crate::outside::change(&app.version, &version), true),
             _ => (app.version.clone(), false),
         };
-        let source = source_name(&app.id, &self.state.lock().unwrap().settings.repositories);
+        let source = source_name(&app.id, &self.state.lock().unwrap().settings);
         AppCard {
             proton: SharedString::new(),
             tested: SharedString::new(),
@@ -716,7 +749,7 @@ impl App {
             author: favourite.author.as_str().into(),
             summary: i18n::exact(&favourite.summary).into(),
             whole: SharedString::new(),
-            source: l(source_name(&favourite.id, &state.settings.repositories)),
+            source: l(source_name(&favourite.id, &state.settings)),
             download_only: false,
             badge: SharedString::new(),
             version: installed.map(|a| a.version.clone()).unwrap_or_default().into(),

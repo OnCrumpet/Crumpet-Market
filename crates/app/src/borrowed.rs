@@ -26,7 +26,9 @@ impl App {
         clear(&store);
         // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
         // app from a list of the person's own, whose name may be nobody else's to know.)
-        if matches!(id.source, SourceKind::Torrent | SourceKind::Own) || self.state().settings.no_look_ups {
+        if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
+            || self.state().settings.no_look_ups
+        {
             return;
         }
         let shown: Option<AppSummary> = {
@@ -36,9 +38,10 @@ impl App {
         let mut known =
             Known::of(&shown.clone().unwrap_or_else(|| AppSummary::new(id.clone(), store.get_app().name.to_string())));
         for (member, _) in self.sources_of(&id.to_string()) {
-            if let Some(other) = AppId::parse(&member)
-                .filter(|other| *other != id && !matches!(other.source, SourceKind::Torrent | SourceKind::Own))
-            {
+            if let Some(other) = AppId::parse(&member).filter(|other| {
+                *other != id
+                    && !matches!(other.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
+            }) {
                 known.also(&AppSummary::new(other, known.name.clone()));
             }
         }
@@ -158,6 +161,10 @@ impl App {
                     id.source,
                     SourceKind::Steam
                         | SourceKind::Gog
+                        | SourceKind::Epic
+                        | SourceKind::Amazon
+                        | SourceKind::Launchers
+                        | SourceKind::XboxCloud
                         | SourceKind::MicrosoftStore
                         | SourceKind::MacAppStore
                         | SourceKind::GooglePlay

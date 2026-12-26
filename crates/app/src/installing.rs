@@ -102,6 +102,7 @@ impl App {
                 if from_gog {
                     app.lend_gog_key()?;
                 }
+                let _loan = app.lend_store_key(&asset.url)?;
                 let done = install::execute(
                     &install::save_only(),
                     &asset,
@@ -360,6 +361,10 @@ impl App {
             let answered = current.details.as_ref().map(|details| details.summary.id.to_string());
             (current.id.clone(), answered.unwrap_or_else(|| current.id.clone()))
         };
+        // (Put back while it is being taken off, the two would get in each other's way.)
+        if self.is_leaving(&here) {
+            return self.toast(ui, &format!("Uninstalling {}…", store.get_app().name), false);
+        }
         // Already waiting its turn: asking again takes it out of the queue.
         let gone = {
             let mut queue = self.download_queue.lock().unwrap();
@@ -633,9 +638,12 @@ impl App {
         if self.installing.lock().unwrap().is_some() {
             return;
         }
-        let next = self.download_queue.lock().unwrap().pop_front();
-        if let Some(next) = next {
-            self.start_install(ui, next, true);
+        loop {
+            let Some(next) = self.download_queue.lock().unwrap().pop_front() else { return };
+            // (What was asked to be uninstalled since then is not put back.)
+            if !self.is_leaving(&next.details.summary.id.to_string()) {
+                return self.start_install(ui, next, true);
+            }
         }
     }
 
@@ -663,6 +671,10 @@ impl App {
 
     pub(crate) fn start_install(self: &Arc<Self>, ui: &AppWindow, waiting: Waiting, queued: bool) {
         let store = ui.global::<Store>();
+        // Asked to be uninstalled while it was looked up.
+        if self.is_leaving(&waiting.details.summary.id.to_string()) {
+            return;
+        }
         // An update of a copy the person had beside the system's, and has removed since:
         // resumed or come to its turn, it would put that copy back.
         if self.updated_elsewhere(ui, &waiting.details.summary.id.to_string()) {
@@ -1001,6 +1013,17 @@ impl App {
                             if from_gog {
                                 app.lend_gog_key()?;
                             }
+                            // So is one bought at a store the person added.
+                            let _loan = app.lend_store_key(&work_option.asset.url)?;
+                            // One from their Epic or Amazon library likewise.
+                            let from_epic = work_option.plan.action == install::Action::EpicGame;
+                            if from_epic {
+                                app.lend_epic()?;
+                            }
+                            let from_amazon = work_option.plan.action == install::Action::AmazonGame;
+                            if from_amazon {
+                                app.lend_amazon()?;
+                            }
                             // On the machine the store asks of its system updates: on a TV, a
                             // package file's password is asked for on screen; in the demo and
                             // the tests, the machine is made up.
@@ -1022,6 +1045,12 @@ impl App {
                             });
                             if from_gog {
                                 crumpet_fetch_accounts::gog_account::take_back();
+                            }
+                            if from_epic {
+                                crumpet_fetch_accounts::epic_account::take_back();
+                            }
+                            if from_amazon {
+                                crumpet_fetch_accounts::amazon_account::take_back();
                             }
                             done?
                         };
@@ -1059,7 +1088,7 @@ impl App {
                 // Handed to another store, and it took it: nothing was installed here,
                 // and a log of that would give the page a Manage tab holding only the
                 // hand-over, as if the game were here. (One that failed is kept.)
-                if result.is_ok() && work_option.plan.action == Action::OpenStore {
+                if result.is_ok() && matches!(work_option.plan.action, Action::OpenStore | Action::OpenLauncher) {
                     let _ = std::fs::remove_file(app.install_log_path(&log_id));
                 } else {
                     app.keep_install_log(&log_id, &log_title, &lines);

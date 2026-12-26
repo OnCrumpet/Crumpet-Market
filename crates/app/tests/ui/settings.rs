@@ -134,9 +134,16 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     // Right into the section pointed at.
     let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     // (Up past today's picks, to search, to the tabs.)
-    for key in
-        [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow, Key::Return]
-    {
+    for key in [
+        Key::UpArrow,
+        Key::UpArrow,
+        Key::UpArrow,
+        Key::RightArrow,
+        Key::RightArrow,
+        Key::RightArrow,
+        Key::RightArrow,
+        Key::Return,
+    ] {
         tv.press(key);
     }
     assert_eq!(tv.store().get_page(), 3);
@@ -346,6 +353,7 @@ fn recommending_the_apps_everyone_knows_can_be_switched_off() {
     tv.press(Key::RightArrow);
     tv.press(Key::RightArrow);
     tv.press(Key::RightArrow);
+    tv.press(Key::RightArrow);
     tv.press(Key::Return);
     tv.tv_down_to("Recommend the apps everyone knows, on Home and in searches");
     tv.press(Key::Return);
@@ -457,22 +465,32 @@ fn kept_file(store: &Store) -> i32 {
 fn a_list_on_the_persons_own_server_can_be_added_and_its_apps_installed() {
     let s = start("linux-x64-debian", Shell::Desktop);
     let address = crumpet_fetch::demo::OWN_SOURCE;
-    assert_eq!(s.store().get_own_sources().row_count(), 0);
+    assert_eq!(s.store().get_added_stores().row_count(), 0);
 
-    // An address that is not such a list is refused, with the reason, and nothing is kept.
-    s.store().invoke_add_own_source("https://workshop.example/not-a-list".into());
-    assert!(s.store().get_toast().starts_with("Not added."), "{}", s.store().get_toast());
-    s.store().invoke_add_own_source("ftp://workshop.example/apps.json".into());
-    assert!(s.store().get_toast().contains("not a web address"), "{}", s.store().get_toast());
+    // An address with no store behind it is refused, with the reason, and nothing is kept.
+    s.store().invoke_add_store("https://workshop.example/not-a-list".into());
+    assert!(s.store().get_store_refused().contains("No store was found at workshop.example"));
+    s.store().invoke_add_store("ftp://workshop.example/apps.json".into());
+    assert!(s.store().get_store_refused().contains("isn't an address"), "{}", s.store().get_store_refused());
     assert!(s.saved().settings.own_sources.is_empty());
 
-    // The real one is fetched, named by what it calls itself, and remembered.
-    s.store().invoke_add_own_source(address.into());
-    assert!(s.store().get_toast().contains("Added “Workshop apps”: 1 app"), "{}", s.store().get_toast());
+    // The real one is fetched, and nothing is added before the person says so.
+    s.store().invoke_add_store(address.into());
+    assert_eq!((s.store().get_gate(), s.store().get_gate_title().as_str()), (1, "Add Workshop apps?"));
+    let said = s.store().get_gate_text();
+    assert!(said.contains("It has 1 app.") && said.contains("It isn't signed."), "{said}");
+    assert!(said.contains(address), "its name is its own to choose, where it is is not: {said}");
+    s.store().invoke_gate_answer(false);
+    assert!(s.saved().settings.own_sources.is_empty() && s.store().get_store_refused().is_empty());
+    s.store().invoke_add_store(address.into());
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_toast(), "Added Workshop apps");
     let kept = s.saved().settings.own_sources;
     assert_eq!((kept[0].name.as_str(), kept[0].url.as_str()), ("Workshop apps", address));
-    assert_eq!(s.store().get_own_sources().row_data(0).unwrap().label, "Workshop apps");
-    s.store().invoke_add_own_source(address.into());
+    let row = s.store().get_added_stores().row_data(0).unwrap();
+    assert_eq!((row.name.as_str(), row.about.contains("workshop.example")), ("Workshop apps", true));
+    s.store().invoke_add_store(address.into());
+    assert_eq!(s.store().get_store_refused(), "You already have Workshop apps.");
     assert_eq!(s.saved().settings.own_sources.len(), 1, "not twice");
 
     // Its apps are searched like any others, and it is a source like any other.
@@ -490,7 +508,7 @@ fn a_list_on_the_persons_own_server_can_be_added_and_its_apps_installed() {
 
     // Removing the source takes its apps out of searches; what was installed stays.
     s.store().set_details_open(false);
-    s.store().invoke_remove_own_source(address.into());
+    s.store().invoke_remove_store(address.into());
     assert!(s.saved().settings.own_sources.is_empty());
     s.app.search(&s.ui, "gauge");
     assert!(!s.store().get_results().iter().any(|c| c.id.starts_with("own:")));
@@ -559,9 +577,209 @@ fn android_app_repositories_are_switched_on_and_off_and_one_added_can_be_removed
     assert_eq!(s.store().get_toast(), "Example Apps removed");
 
     // The demo keeps no repositories: adding one says so, and nothing is kept.
-    s.store().invoke_add_repository("https://apps.example.org/fdroid/repo?fingerprint=00".into());
+    s.store().invoke_add_store("https://apps.example.org/fdroid/repo".into());
     assert_eq!(s.store().get_toast(), "Add repositories in Crumpet Market on your own device.");
     assert!(s.saved().settings.repositories.added.is_empty());
+}
+
+/// A store that signs what it lists: added by the name of its site, signed in to, and an
+/// app bought there installed and reviewed.
+#[test]
+fn a_signed_store_can_be_added_signed_in_to_and_bought_from() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().set_page(3);
+    s.store().set_settings_section(1);
+    s.store().invoke_add_store("meadow.example".into());
+    assert_eq!(s.store().get_gate_title(), "Add Meadow?");
+    let short = s.store().get_gate_text();
+    assert!(short.contains("The key it signs with:") && short.contains("doesn't check this store"), "{short}");
+    // What is known of it comes before anything it says of itself, which is in quotes.
+    let place = |words: &str| short.find(words).unwrap_or_else(|| panic!("{words}: {short}"));
+    assert!(place("The key it signs with:") < place("doesn't check") && place("doesn't check") < place("run by"));
+    assert!(place("run by “") < place("The store says: “") && short.ends_with('”'), "{short}");
+    // The rest is under "More info", which stays with the question.
+    assert!(s.has("More info"));
+    s.store().invoke_gate_read(0);
+    let long = s.store().get_gate_text();
+    assert!(long.len() > short.len() && s.store().get_gate() == 1);
+    assert!(long.contains("The key it signs with:") && !long.contains("The store says:"), "{long}");
+    assert!(!s.has("More info"));
+    s.store().invoke_gate_answer(true);
+    assert!(!s.saved().settings.own_sources[0].key.is_empty(), "its key is kept with it");
+    assert!(s.has("Sign in to Meadow"));
+
+    // Sold there, and not bought as far as anybody knows: no Install, but a way to it.
+    let almanac = "own:meadow/almanac";
+    s.app.open(&s.ui, almanac);
+    assert_eq!(s.store().get_options().row_data(0).unwrap().verb, "See it at its store");
+    assert!(s.store().get_review_places().iter().all(|place| place.id != "added-store"));
+
+    // Signing in says who by, and what was bought is installed like anything else. (The
+    // page is still open: it shows the app itself as soon as the store has said so.)
+    let address = s.saved().settings.own_sources[0].url.clone();
+    s.store().invoke_store_signin(address.as_str().into());
+    let row = s.store().get_added_stores().row_data(0).unwrap();
+    assert_eq!((row.account, row.who.as_str()), (2, "Ana"));
+    assert_eq!(s.store().get_options().row_data(0).unwrap().verb, "Install");
+    s.store().invoke_install(0);
+    assert!(s.saved().shared.library.iter().any(|app| app.id == almanac), "{}", s.store().get_install_message());
+
+    // A review goes to the store, under the account there.
+    let place = s.store().get_review_places().iter().find(|place| place.id == "added-store").expect("it takes them");
+    assert_eq!(place.name, "Meadow");
+    s.app.send_review(
+        &s.ui,
+        crumpet_fetch::reviewing::Draft {
+            stars: 5,
+            title: "Knows when to sow".into(),
+            text: "Clear, quiet and right about the frost.".into(),
+            name: "Ana".into(),
+        },
+    );
+    assert!(s.store().get_review_result().contains("Posted to Meadow"), "{}", s.store().get_review_problem());
+    s.store().set_details_open(false);
+
+    // Signed out, and the store taken away: what was installed stays.
+    assert!(s.has("Sign out of Meadow"));
+    let earlier = s.app.accounts_at_stores();
+    s.store().invoke_store_signout(address.as_str().into());
+    let account = || s.store().get_added_stores().row_data(0).unwrap().account;
+    assert_eq!(account(), 1);
+    // The store's answers from before that, arriving now, don't sign the person in again.
+    let [before] = &earlier[..] else { panic!("one store has accounts") };
+    s.app.keep_store_account(before.clone(), 0);
+    assert!(!s.app.is_signed_in_at("meadow"));
+    s.app.store_accounts_answered(&s.ui, earlier, 0);
+    assert_eq!(account(), 1);
+    // Taken away while signed in: the sign-in goes with it, and is not there again.
+    s.store().invoke_store_signin(address.as_str().into());
+    assert_eq!(s.store().get_added_stores().row_data(0).unwrap().account, 2);
+    s.store().invoke_remove_store(address.as_str().into());
+    assert_eq!(s.store().get_added_stores().row_count(), 0);
+    s.store().invoke_add_store("meadow.example".into());
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_added_stores().row_data(0).unwrap().account, 1);
+    s.store().invoke_remove_store(address.as_str().into());
+    assert!(s.saved().shared.library.iter().any(|app| app.id == almanac));
+}
+
+/// The person gave up waiting, and the store said yes at that very moment: they are not
+/// signed in after all.
+#[test]
+fn a_sign_in_that_comes_through_after_it_was_stopped_is_not_kept() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().invoke_add_store("meadow.example".into());
+    s.store().invoke_gate_answer(true);
+    let kept = s.saved().settings.own_sources[0].clone();
+    s.store().invoke_store_signin(kept.url.as_str().into());
+    let account = || s.store().get_added_stores().row_data(0).unwrap().account;
+    assert_eq!(account(), 2, "the sign-in is kept");
+    let mut catalog = crumpet_fetch::Catalog::demo(Platform::preset("linux-x64-debian").unwrap());
+    catalog.use_own_sources(vec![kept.for_fetch()]);
+    let meadow = catalog.added_stores().remove(0);
+    // One that was turned down changes nothing.
+    s.app.store_answered(&s.ui, Ok(false), &meadow, 0);
+    assert_eq!(account(), 2);
+    s.app.store_answered(&s.ui, Ok(true), &meadow, 0);
+    assert_eq!(account(), 1);
+}
+
+/// Asked about twice, before either was answered: it is added once.
+#[test]
+fn a_store_that_waited_its_turn_is_not_added_twice() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().invoke_add_store("meadow.example".into());
+    s.store().invoke_add_store("meadow.example".into());
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_gate_title(), "Add Meadow?", "the second had waited");
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.store().get_gate(), 0);
+    assert_eq!(s.store().get_toast(), "You already have Meadow.");
+    assert_eq!(s.saved().settings.own_sources.len(), 1);
+}
+
+/// A Flatpak store, by its address and by its file: Flatpak is told of it, and told to
+/// forget it. (What Flatpak does with a real one was tried by hand, see Crumpet Fetch.)
+#[cfg(target_os = "linux")]
+#[test]
+fn a_flatpak_store_can_be_added_and_removed() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    let log = fake_flatpak(&s);
+    let file = s.dirs.downloads.join("harbor.flatpakrepo");
+    std::fs::create_dir_all(&s.dirs.downloads).unwrap();
+    let demo = crumpet_fetch::Catalog::demo(Platform::preset("linux-x64-arch").unwrap());
+    let text = demo.http().get(crumpet_fetch::demo::FLATPAK_STORE).unwrap();
+    std::fs::write(&file, text).unwrap();
+    // As the desktop hands the file over: asked about, then put away.
+    s.app.search(&s.ui, file.to_string_lossy().as_ref());
+    assert_eq!(s.store().get_gate(), 1, "{}", s.store().get_toast());
+    s.store().invoke_gate_cancel();
+    // The same for its address, pasted where one searches.
+    s.app.search(&s.ui, crumpet_fetch::demo::FLATPAK_STORE);
+    assert_eq!(s.store().get_gate(), 1, "{}", s.store().get_store_refused());
+    s.store().invoke_gate_cancel();
+    assert!(!log.exists(), "Flatpak is told nothing before a yes");
+
+    s.store().invoke_add_store(crumpet_fetch::demo::FLATPAK_STORE.into());
+    s.store().invoke_gate_answer(true);
+    let kept = s.saved().settings.flatpak_stores;
+    assert_eq!(kept.len(), 1, "{}", s.store().get_store_refused());
+    let told = std::fs::read_to_string(&log).unwrap();
+    assert!(told.contains(&format!("remote-add --user --prio=0 --from {}", kept[0].remote)), "{told}");
+    let row = s.store().get_added_stores().row_data(0).unwrap();
+    assert_eq!((row.name.as_str(), row.account), (kept[0].name.as_str(), 0));
+
+    // An app from there is that store's, not Flathub's of the same name: only its own
+    // page opens it and takes it off, and that copy alone.
+    let remote = kept[0].remote.as_str();
+    let app = s.dirs.flatpak_roots[0].join("app/io.quillpad.Quillpad");
+    let menu = app.join("current/active/export/share/applications");
+    std::fs::create_dir_all(&menu).unwrap();
+    std::fs::write(menu.join("io.quillpad.Quillpad.desktop"), "[Desktop Entry]\nName=Quillpad\n").unwrap();
+    std::fs::write(app.join("current/active/deploy"), format!("{remote}\0abc\0")).unwrap();
+    s.app.scan_installed(&s.ui);
+    let own = format!("flatpak:{remote}/io.quillpad.Quillpad");
+    let cards = s.store().get_also_installed();
+    let card = cards.iter().find(|card| card.name == "Quillpad").expect("it is in the library");
+    assert_eq!((card.id.as_str(), card.source.as_str()), (own.as_str(), kept[0].name.as_str()));
+    let rows = s.store().get_everything();
+    let row_of = rows.iter().find(|row| row.card.id == own.as_str()).unwrap();
+    assert_eq!(row_of.removal, "This uninstalls it from this device.");
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    assert!(!s.store().get_can_uninstall() && !s.store().get_can_open());
+    s.app.open(&s.ui, &own);
+    assert!(s.store().get_can_uninstall() && s.store().get_can_open());
+    s.store().invoke_launch();
+    assert_eq!(s.web_opened.lock().unwrap().last().unwrap().1, "run io.quillpad.Quillpad");
+    s.app.remove_from_library(&s.ui, &own);
+    let told = std::fs::read_to_string(&log).unwrap();
+    assert!(told.contains("uninstall --noninteractive --assumeyes --user io.quillpad.Quillpad"), "{told}");
+    assert!(!s.store().get_can_uninstall(), "{}", s.store().get_toast());
+
+    // Found in the store's own catalog, as Flatpak keeps it, and installed from there.
+    let arch = s.dirs.flatpak_roots[0].join("appstream").join(remote).join("x86_64/active");
+    std::fs::create_dir_all(&arch).unwrap();
+    let catalog = r#"<components version="0.8" origin="flatpak"><component type="desktop-application">
+<id>io.quillpad.Quillpad</id><name>Quillpad</name><summary>When the water is high</summary>
+<releases><release version="2.0" date="2026-11-01"/></releases>
+<bundle type="flatpak">app/io.quillpad.Quillpad/x86_64/stable</bundle></component></components>"#;
+    std::fs::write(arch.join("appstream.xml"), catalog).unwrap();
+    s.app.search(&s.ui, "quillpad");
+    let found = s.store().get_results().iter().find(|card| card.id == own.as_str()).expect("it is found");
+    assert_eq!(found.source.as_str(), kept[0].name.as_str());
+    s.app.open(&s.ui, &own);
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
+    assert!(s.saved().shared.library.iter().any(|app| app.id == own));
+    let told = std::fs::read_to_string(&log).unwrap();
+    let asked = told.lines().rfind(|call| call.starts_with("install ")).unwrap();
+    assert!(asked.contains("--user") && asked.contains(remote) && asked.contains("io.quillpad.Quillpad"), "{asked}");
+    s.app.remove_from_library(&s.ui, &own);
+    assert!(s.saved().shared.library.iter().all(|app| app.id != own));
+
+    s.store().invoke_remove_store(row.id);
+    assert!(s.saved().settings.flatpak_stores.is_empty());
+    assert!(std::fs::read_to_string(&log).unwrap().contains("remote-delete --user"));
 }
 
 #[test]
@@ -1046,7 +1264,7 @@ fn arch_with_one_kernel_is_offered_a_second_to_start_from() {
                 for _ in 0..3 {
                     s.press(Key::UpArrow);
                 }
-                for _ in 0..3 {
+                for _ in 0..4 {
                     s.press(Key::RightArrow);
                 }
                 s.press(Key::Return);
@@ -1105,7 +1323,7 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
                 for _ in 0..3 {
                     s.press(Key::UpArrow);
                 }
-                for _ in 0..3 {
+                for _ in 0..4 {
                     s.press(Key::RightArrow);
                 }
                 s.press(Key::Return);
@@ -1202,7 +1420,8 @@ fn other_places_are_not_asked_about_an_app_where_that_is_off_or_the_list_is_the_
     let asked = |s: &Session| std::fs::read_dir(s.dirs.cache.join("meta")).map_or(0, |found| found.count());
     for shell in [Shell::Desktop, Shell::Tv] {
         let s = start("linux-x64-debian", shell);
-        s.store().invoke_add_own_source(crumpet_fetch::demo::OWN_SOURCE.into());
+        s.store().invoke_add_store(crumpet_fetch::demo::OWN_SOURCE.into());
+        s.store().invoke_gate_answer(true);
         s.app.open(&s.ui, "own:workshop-apps/gauge");
         assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
         assert_eq!(asked(&s), 0, "{shell:?}: a list of the person's own");

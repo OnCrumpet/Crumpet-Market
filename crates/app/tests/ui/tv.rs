@@ -362,11 +362,12 @@ fn a_tv_remote_reaches_the_system_page_and_updates_from_it() {
     let s = start("linux-tv", Shell::Tv);
     s.app.check_system(&s.ui, false);
     assert_eq!(s.store().get_system_state(), 3);
-    // Up to search, Up to the tabs, Right along them (past Library, Categories and Settings) to the device's, OK.
+    // Up to search, Up to the tabs, Right along them (past Library, Categories, Tips and Settings) to the device's, OK.
     // Up past today's picks first.
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
+    s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
@@ -397,6 +398,7 @@ fn the_tv_layout_has_a_way_back_that_a_remote_can_reach() {
     press(Key::UpArrow);
     press(Key::UpArrow);
     press(Key::UpArrow);
+    press(Key::RightArrow);
     press(Key::RightArrow);
     press(Key::RightArrow);
     press(Key::RightArrow);
@@ -435,6 +437,7 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
+    s.press(Key::RightArrow);
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 3);
     assert!(s.tv_on("Language"), "the first is the language, as in General elsewhere");
@@ -450,6 +453,7 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     for _ in 0..60 {
         s.press(Key::UpArrow);
     }
+    s.press(Key::LeftArrow);
     s.press(Key::LeftArrow);
     s.press(Key::LeftArrow);
     s.press(Key::Return);
@@ -621,6 +625,66 @@ fn on_a_tv_gog_sign_in_happens_in_the_browser_which_hands_the_code_back() {
     // The answer and the mark that said "asked" are both gone once read.
     let left = s.dirs.cache.join("hand-back");
     assert!(!left.join("gog.json").exists() && !left.join("gog.json.asked").exists());
+}
+
+/// Signing in to Epic, and out again, with nothing but the remote.
+#[cfg(target_os = "linux")]
+#[test]
+fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    if !crate::accounts::legendary_for(&s.dirs) {
+        return;
+    }
+    s.store().set_page(3);
+    s.press(Key::DownArrow);
+    // (The first of that name is the source, to switch off; the account is further down.)
+    s.tv_down_to("Epic Games");
+    s.press(Key::DownArrow);
+    s.tv_down_to("Epic Games");
+    s.press(Key::Return);
+    let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
+    assert!(args.starts_with("--hand-back=epic-sign-in --hand-back-to="), "{args}");
+    assert!(s.store().get_epic_signed_in(), "{}", s.store().get_toast());
+    assert!(!s.dirs.config.join("epic-session").exists(), "the store's own window was not opened");
+    let left = s.dirs.cache.join("hand-back");
+    assert!(!left.join("epic.json").exists() && !left.join("epic.json.asked").exists());
+    assert!(s.tv_on("Signed in. Crumpet Market knows 2 games in your Epic library and marks them Owned."));
+    // Out: asked for twice.
+    s.press(Key::Return);
+    assert!(s.store().get_epic_signed_in());
+    s.press(Key::Return);
+    assert!(!s.store().get_epic_signed_in());
+    assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
+}
+
+/// Signing in to Amazon, and out again, with nothing but the remote.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    if !crate::accounts::nile_for(&s.dirs) {
+        return;
+    }
+    s.store().set_page(3);
+    s.press(Key::DownArrow);
+    // (The first of that name is the source, to switch off; the account is further down.)
+    s.tv_down_to("Amazon Games");
+    s.press(Key::DownArrow);
+    s.tv_down_to("Amazon Games");
+    s.press(Key::Return);
+    let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
+    assert!(args.starts_with("--hand-back=amazon-sign-in --hand-back-to="), "{args}");
+    assert!(s.store().get_amazon_signed_in(), "{}", s.store().get_toast());
+    assert!(!s.dirs.config.join("amazon-session").exists(), "the store's own window was not opened");
+    let left = s.dirs.cache.join("hand-back");
+    assert!(!left.join("amazon.json").exists() && !left.join("amazon.json.asked").exists());
+    assert!(s.tv_on("Signed in. Crumpet Market knows 2 games in your Amazon library and marks them Owned."));
+    // Out: asked for twice.
+    s.press(Key::Return);
+    assert!(s.store().get_amazon_signed_in());
+    s.press(Key::Return);
+    assert!(!s.store().get_amazon_signed_in());
+    assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
 }
 
 /// Signing in to GOG with a phone: the TV shows a code, the phone signs in at GOG and
@@ -812,7 +876,7 @@ fn on_a_tv_only_ok_changes_a_setting_and_leaving_the_tv_layout_is_asked_about() 
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -854,6 +918,7 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
     s.press(Key::RightArrow);
+    s.press(Key::RightArrow);
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 3);
     // Every setting comes into view on the way down the list.
@@ -867,6 +932,8 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         "Ratings and reviews",
         "Sign in to Steam with a QR code, to see what you own",
         "Or sign in to Steam in a browser (Crumpet Browser)",
+        "Sign in to Epic",
+        "Sign in to Amazon",
         "Family mode: nothing for adults is shown anywhere",
         "Set a PIN to guard these settings, adult content and new sources",
         "Update apps automatically",
@@ -877,7 +944,10 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         s.press(Key::DownArrow);
     }
     for label in wanted {
-        assert!(seen.contains(&label), "{label}");
+        // (Crumpet Fetch has Nile, which fetches Amazon's games, for x86-64 Windows and Linux
+        // only: elsewhere nobody is asked to sign in for games that could not come.)
+        let expected = label != "Sign in to Amazon" || crumpet_fetch_install::nile::release().is_some();
+        assert_eq!(seen.contains(&label), expected, "{label}");
     }
     // Sources can be switched off from the sofa too: up to the first of them, OK.
     let sources: Vec<SourceChoice> = s.store().get_sources().iter().collect();
@@ -1266,16 +1336,64 @@ fn a_tv_has_the_settings_the_other_layouts_have() {
         s.press(Key::Return);
     }
     assert!(s.has("Connect to qBittorrent") && s.has("Address of qBittorrent's web interface"));
+    let a_moment = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
     // Just above, the person's own sources: an address is typed on the keyboard, and
     // Back puts the keyboard away with nothing added.
-    s.tv_up_to("Add this source");
-    assert!(s.store().get_own_sources().row_count() == 0);
+    s.tv_up_to("Add a store");
+    assert!(s.store().get_added_stores().row_count() == 0);
     s.press(Key::Return);
     assert_eq!(s.store().get_osk_target(), 5, "OK brings up the keyboard for it");
     assert!(s.has("What you have typed"));
     s.press(Key::Escape);
     assert_eq!(s.store().get_osk_target(), 0);
-    assert!(s.store().get_own_sources().row_count() == 0);
+    assert!(s.store().get_added_stores().row_count() == 0);
+    // A store that is added puts its rows above, and the remote stays where it was.
+    let signed_in = || s.store().get_store_accounts().row_data(0).map(|row| row.account);
+    s.store().invoke_add_store("meadow.example".into());
+    s.store().invoke_gate_answer(true);
+    assert_eq!(signed_in(), Some(1));
+    a_moment();
+    s.press(Key::Return);
+    assert_eq!(s.store().get_osk_target(), 5, "still on the row that adds one: {:?}", s.focused());
+    s.press(Key::Escape);
+    // Signed in to with the remote; out again, and taken out, with a second OK for each.
+    s.tv_up_to("Sign in to Meadow");
+    s.press(Key::Return);
+    assert_eq!(signed_in(), Some(2));
+    s.press(Key::Return);
+    assert_eq!(signed_in(), Some(2), "asked first");
+    s.press(Key::Return);
+    assert_eq!(signed_in(), Some(1));
+    s.tv_down_to("Remove the store Meadow");
+    s.press(Key::Return);
+    // The store's accounts are gone before the second OK: it is not another row's.
+    let accounts = s.store().get_store_accounts();
+    s.store().set_store_accounts(slint::ModelRc::default());
+    a_moment();
+    s.press(Key::Return);
+    assert_eq!(s.store().get_added_stores().row_count(), 1, "the first OK no longer counts");
+    s.store().set_store_accounts(accounts);
+    a_moment();
+    // Nor where another store has come to be on that row by then.
+    let stores = s.store().get_added_stores();
+    let meadow = stores.row_data(0).unwrap();
+    let another = crumpet_market::StoreRow { id: "another".into(), name: "Another".into(), ..meadow.clone() };
+    let asks = || {
+        let rows =
+            ["Remove the store Meadow", "Remove the store Another"].into_iter().flat_map(|name| s.labelled(name));
+        rows.filter_map(|row| row.accessible_description()).any(|said| said.starts_with("Press OK again"))
+    };
+    s.press(Key::Return);
+    assert!(asks());
+    s.store().set_added_stores(slint::ModelRc::new(slint::VecModel::from(vec![another, meadow])));
+    a_moment();
+    assert!(!asks());
+    s.store().set_added_stores(stores);
+    a_moment();
+    s.press(Key::Return);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_added_stores().row_count(), 0, "{}", s.store().get_toast());
+    a_moment();
     // The last of the torrent rows: the Internet Archive.
     s.tv_down_to("Search the Internet Archive");
     let unstated = s.store().get_archive_unstated();
@@ -1298,7 +1416,7 @@ fn on_a_tv_back_goes_up_one_level_and_left_does_not_leave_a_page() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -1334,7 +1452,7 @@ fn on_a_tv_signing_out_takes_a_second_ok() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -1493,7 +1611,7 @@ fn a_secret_is_never_typed_on_a_phone() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);

@@ -1,8 +1,9 @@
 // The Settings page, shared by the desktop and phone layouts.
 
 import { Theme } from "theme.slint";
-import { VersionChoice, SourceChoice, SourceSafety, Store } from "types.slint";
+import { VersionChoice, SourceChoice, SourceSafety, StoreRow, Store } from "types.slint";
 import { SettingsWords } from "settings-words.slint";
+import { TipsEntry } from "tips.slint";
 import { Callout, ChipRow, ChoiceChip, Button, Busy, ConfirmButton, Press, Toggle, ToggleRow, SafetyRows, SafetyTally, TextField } from "widgets.slint";
 
 // A chip that can be pressed: category filters, recent searches.
@@ -167,6 +168,16 @@ component PrivacyRow inherits Rectangle {
     Rectangle { y: parent.height - 1px; height: 1px; background: Theme.stroke; }
 }
 
+// What can be done with a store the person added.
+component StoreButtons inherits HorizontalLayout {
+    in property <StoreRow> added;
+    spacing: 12px;
+    alignment: start;
+    if root.added.account == 1 && Store.store-signin-id != root.added.id : Button { text: @tr("Sign in"); primary: false; accessible-label: @tr("Sign in to {}", root.added.name); clicked => { Store.store-signin(root.added.id); } }
+    if root.added.account == 2 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of {}", root.added.name); ask-name: @tr("Confirm signing out of {}", root.added.name); confirmed => { Store.store-signout(root.added.id); } }
+    ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove the store {}", root.added.name); ask-name: @tr("Confirm removing the store {}", root.added.name); about: root.added.about; confirmed => { Store.remove-store(root.added.id); } }
+}
+
 // The settings of one section, as cards. Which section is chosen beside them
 // (settings-page.slint).
 export component SettingsCards inherits Rectangle {
@@ -191,6 +202,8 @@ export component SettingsCards inherits Rectangle {
             padding-top: compact ? 8px : 14px;
             spacing: 14px;
             alignment: start;
+            // (On a desktop it has a place of its own in the bar at the side.)
+            if compact && Store.settings-section == 0 : TipsEntry { }
             if Store.settings-section == 0 : SettingsCard {
                 // In English as well, always: findable by someone who cannot read
                 // the language Crumpet Market is in.
@@ -435,47 +448,105 @@ export component SettingsCards inherits Rectangle {
             }
 
             if Store.settings-section == 1 : SettingsCard {
-                title: @tr("Your own sources");
+                title: @tr("Other stores");
                 Text {
-                    text: SettingsWords.own-sources;
+                    text: SettingsWords.other-stores;
                     color: Theme.text-dim;
                     font-size: Theme.text-body;
                     wrap: word-wrap;
                 }
-                for own in Store.own-sources : HorizontalLayout {
-                    spacing: 12px;
-                    VerticalLayout {
-                        horizontal-stretch: 1;
-                        alignment: center;
-                        spacing: 2px;
-                        Text { text: own.label; color: Theme.text; font-size: Theme.text-label; overflow: elide; }
-                        Text { text: own.id; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+                for added in Store.added-stores : VerticalLayout {
+                    spacing: 10px;
+                    HorizontalLayout {
+                        spacing: 12px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 2px;
+                            Text { text: added.name; color: Theme.text; font-size: Theme.text-label; overflow: elide; }
+                            Text { text: added.about; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+                            if added.account == 2 : Text { text: added.who != "" ? @tr("Signed in as {}", added.who) : @tr("Signed in"); color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+                        }
+                        if !root.compact : VerticalLayout { alignment: center; StoreButtons { added: added; } }
                     }
-                    VerticalLayout {
-                        alignment: center;
-                        ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove the source {}", own.label); ask-name: @tr("Confirm removing the source {}", own.label); about: own.id; confirmed => { Store.remove-own-source(own.id); } }
+                    // A phone has no room for them beside the store's name.
+                    if root.compact : StoreButtons { added: added; }
+                    if Store.store-signin-id == added.id && Store.store-signin-state == 1 : Busy { }
+                    // Its code, to type at the store's own page on any device, or to scan.
+                    if Store.store-signin-id == added.id && Store.store-signin-state == 2 : HorizontalLayout {
+                        spacing: 16px;
+                        VerticalLayout {
+                            alignment: start;
+                            Rectangle {
+                                width: 136px;
+                                height: 136px;
+                                border-radius: Theme.corner-large;
+                                background: white;
+                                accessible-role: AccessibleRole.image;
+                                accessible-label: @tr("QR code to scan with your phone's camera");
+                                Image {
+                                    width: 120px;
+                                    height: 120px;
+                                    source: Store.store-signin-picture;
+                                    image-rendering: pixelated;
+                                }
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 8px;
+                            Text { text: @tr("Scan this with your phone, or open {} and enter this code:", Store.store-signin-page); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                            Text {
+                                text: Store.store-signin-code;
+                                color: Theme.text;
+                                font-size: 30px;
+                                font-weight: 800;
+                                letter-spacing: 2px;
+                                wrap: char-wrap;
+                                accessible-role: text;
+                                accessible-label: @tr("Sign-in code {}", Store.store-signin-code);
+                            }
+                            Text { text: @tr("Waiting for you to enter it. This page updates by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                            ChipRow {
+                                height: 36px;
+                                under: Theme.surface;
+                                Button { primary: true; text: @tr("Open that page"); clicked => { Store.open-url(Store.store-signin-page); } }
+                                Button { text: @tr("Cancel"); primary: false; accessible-label: @tr("Cancel signing in"); clicked => { Store.store-signin-stop(); } }
+                            }
+                        }
                     }
                 }
                 HorizontalLayout {
                     spacing: 8px;
-                    own-input := TextField {
+                    store-input := TextField {
                         horizontal-stretch: 1;
-                        placeholder: "https://your-server/apps.json";
-                        label: @tr("Address of a list of apps");
-                        accepted => {
-                            Store.add-own-source(self.text);
-                            self.text = "";
-                        }
+                        placeholder: "https://apps.example.org";
+                        label: @tr("A store's address");
+                        // Kept while it is refused, to be put right; gone once it is added.
+                        property <int> added: Store.stores-added;
+                        changed added => { self.text = ""; }
+                        accepted => { Store.add-store(self.text); }
                     }
                     Button {
                         primary: true;
                         text: @tr("Add");
-                        accessible-label: @tr("Add this source");
-                        clicked => {
-                            Store.add-own-source(own-input.text);
-                            own-input.text = "";
-                        }
+                        accessible-label: @tr("Add this store");
+                        clicked => { Store.add-store(store-input.text); }
                     }
+                }
+                if Store.store-looking : HorizontalLayout {
+                    spacing: 10px;
+                    Busy { }
+                    Text { horizontal-stretch: 1; text: @tr("Looking at that store…"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+                }
+                if Store.store-refused != "" : Text {
+                    text: Store.store-refused;
+                    color: Theme.warn;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                    accessible-role: text;
+                    accessible-live-region: AccessibleLiveness.polite;
                 }
             }
 
@@ -508,26 +579,6 @@ export component SettingsCards inherits Rectangle {
                         text: @tr("More repositories ({})", Store.repositories-folded);
                         accessible-label: self.text + ". " + @tr("List every repository");
                         clicked => { Store.unfold-repositories(); }
-                    }
-                }
-                HorizontalLayout {
-                    spacing: 8px;
-                    repo-input := TextField {
-                        horizontal-stretch: 1;
-                        placeholder: "https://example.org/fdroid/repo?fingerprint=…";
-                        label: @tr("Link to a repository");
-                        accepted => {
-                            Store.add-repository(self.text);
-                            self.text = "";
-                        }
-                    }
-                    Button {
-                        text: @tr("Add");
-                        accessible-label: @tr("Add this repository");
-                        clicked => {
-                            Store.add-repository(repo-input.text);
-                            repo-input.text = "";
-                        }
                     }
                 }
             }
@@ -1097,6 +1148,40 @@ export component SettingsCards inherits Rectangle {
                     about: SettingsWords.gog-playtime;
                     checked: Store.gog-playtime;
                     toggled(on) => { Store.set-gog-playtime(on); }
+                }
+            }
+
+            if Store.settings-section == 4 && (Store.epic-available) : SettingsCard {
+                title: @tr("Epic Games");
+                Text {
+                    text: Store.epic-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Epic library and marks them Owned.", Store.epic-summary) : Store.epic-state == 1 ? @tr("Sign in on Epic's page in the window that opened. Close it to stop.") : SettingsWords.epic;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    if !Store.epic-signed-in && Store.epic-state == 0 : Button { primary: true; text: @tr("Sign in to Epic"); clicked => { Store.epic-signin(); } }
+                    if Store.epic-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Epic"); clicked => { Store.epic-cancel(); } }
+                    if Store.epic-signed-in && Store.epic-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Epic"); ask-name: @tr("Confirm signing out of Epic"); confirmed => { Store.epic-signout(); } }
+                }
+            }
+
+            if Store.settings-section == 4 && (Store.amazon-available) : SettingsCard {
+                title: @tr("Amazon Games");
+                Text {
+                    text: Store.amazon-signed-in ? @tr("Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned.", Store.amazon-summary) : Store.amazon-state == 1 ? @tr("Sign in on Amazon's page in the window that opened. Close it to stop.") : SettingsWords.amazon;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: start;
+                    spacing: 8px;
+                    if !Store.amazon-signed-in && Store.amazon-state == 0 : Button { primary: true; text: @tr("Sign in to Amazon"); clicked => { Store.amazon-signin(); } }
+                    if Store.amazon-state != 0 : Button { text: @tr("Stop waiting"); primary: false; accessible-label: @tr("Stop waiting for Amazon"); clicked => { Store.amazon-cancel(); } }
+                    if Store.amazon-signed-in && Store.amazon-state == 0 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of Amazon"); ask-name: @tr("Confirm signing out of Amazon"); confirmed => { Store.amazon-signout(); } }
                 }
             }
 

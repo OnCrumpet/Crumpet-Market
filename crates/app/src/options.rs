@@ -24,7 +24,7 @@ OPTIONS:
     --demo                     Built-in fictional catalog, no network
     --open <id or link>        Start on an app's page (github:owner/repo, aur:package, URL)
     --search <words>           Start with a search
-    --page <name>              Start on discover, search, library, settings or system
+    --page <name>              Start on discover, search, library, settings, system or tips
     --theme <system|light|dark>  Override the saved appearance for this run
     --lang <code>              Override the language for this run (en, es, fr, de, ...)
     --size <WxH>               Initial window size
@@ -199,7 +199,7 @@ pub type Runner = Arc<dyn Fn(&std::path::Path, &[String]) -> crumpet_fetch::Resu
 pub type CatalogFactory = Arc<dyn Fn(&Platform, &Settings, &str, &Dirs) -> Arc<Catalog> + Send + Sync>;
 
 /// The store's own pages, as `--page` calls them and in the order `Store.page` counts them.
-const PAGES: [&str; 5] = ["discover", "search", "library", "settings", "system"];
+const PAGES: [&str; 6] = ["discover", "search", "library", "settings", "system", "tips"];
 
 /// The number of the page with this name.
 pub(crate) fn page_named(name: &str) -> Option<i32> {
@@ -291,14 +291,14 @@ impl Options {
 }
 
 /// Is this something handed to Crumpet Market to open, and not an option: a magnet link, a
-/// torrent file or a Flathub app's `.flatpakref` by its place or its `file://`
+/// torrent file, a Flathub app's `.flatpakref` or a store's `.flatpakrepo` by its place or its `file://`
 /// address, or one of Flathub's install links (`appstream://`, `flatpak+https://`)?
 fn opens(argument: &str) -> bool {
     let small = argument.to_lowercase();
     small.starts_with("magnet:?") // (not shown)
         || small.starts_with("appstream:") // (not shown)
         || small.starts_with("flatpak+https://") // (not shown)
-        || (!small.starts_with('-') && (small.ends_with(".torrent") || small.ends_with(".flatpakref")))
+        || (!small.starts_with('-') && [".torrent", ".flatpakref", ".flatpakrepo"].iter().any(|end| small.ends_with(end)))
     // (not shown)
 }
 

@@ -74,6 +74,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // Looked at first: a damaged one is set aside here, with what stands in for it
     // written in its place, and the person is told (below).
     let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
+    // What a Crumpet Market from before that file changed since is written into it.
+    crate::state::hear_older_markets(&state_path);
     let (mut state, opened) = State::open(&state_path);
     let family_unread =
         matches!(family_opened.1, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_));
@@ -134,14 +136,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
+    let controller = options
+        .controller
+        .unwrap_or_else(|| options.platform.is_none() && crumpet_fetch::platform::controller_attached());
     let ask_tv = options.shell.is_none()
         && !platform.handheld
         && platform.form_factor == FormFactor::Desktop
         && state.settings.interface.is_empty()
         && !state.settings.asked_about_tv
-        && options
-            .controller
-            .unwrap_or_else(|| options.platform.is_none() && crumpet_fetch::platform::controller_attached());
+        && controller;
     let demo = options.demo;
     let catalog_factory: CatalogFactory = options.catalog_factory.clone().unwrap_or_else(|| {
         Arc::new(move |platform: &Platform, settings: &Settings, token: &str, dirs: &Dirs| {
@@ -228,6 +231,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         ui: ui.as_weak(),
         catalog: RwLock::new(catalog),
         platform: RwLock::new(platform),
+        controller: AtomicBool::new(controller),
+        controller_given: options.controller,
+        tip_pressed: Mutex::new(None),
         detected,
         theme_override: options.theme.clone(),
         inline: options.inline,
@@ -397,6 +403,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         steam: std::sync::RwLock::new(None),
         steam_generation: AtomicU64::new(0),
         gog: std::sync::RwLock::new(None),
+        epic: std::sync::RwLock::new(None),
+        epic_asked: Mutex::new(None),
+        epic_generation: Default::default(),
+        amazon: std::sync::RwLock::new(None),
+        amazon_asked: Mutex::new(None),
+        amazon_generation: Default::default(),
         fav_prices: Mutex::new(HashMap::new()),
         prices_asked: Mutex::new(None),
         asking_prices: std::sync::atomic::AtomicBool::new(false),
@@ -441,9 +453,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         guard: Mutex::new(None),
         change_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
+        store_offer: Mutex::new(None),
+        gate_more: Mutex::default(),
+        store_accounts: Mutex::default(),
+        store_signin_turn: Default::default(),
+        store_accounts_turn: Default::default(),
         replace_accepted: Mutex::new(None),
         left_for_a_yes: Mutex::default(),
-        repository_offer: Mutex::new(None),
         repositories_unfolded: Mutex::default(),
         proton: Mutex::default(),
         recipe_pieces: Mutex::new(None),
@@ -492,12 +508,22 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.scan_installed(&ui);
     *app.steam.write().unwrap() = app.state().shared.steam;
     *app.gog.write().unwrap() = app.state().shared.gog;
+    *app.epic.write().unwrap() = app.state().shared.epic;
+    *app.amazon.write().unwrap() = app.state().shared.amazon;
     app.share_gog_library();
+    app.ask_store_accounts();
+    app.share_epic_library();
+    app.share_amazon_library();
     app.name_gog_games();
     // What was played while GOG could not be told, or as the store was last closed.
     app.tell_gog_playtime();
     app.read_steam_playtime();
     app.settle_signed_out(&ui);
+    // (Made-up apps have a library of their own, which says nothing of who is signed in.)
+    if !options.demo {
+        app.settle_epic_sign_in(&ui);
+        app.settle_amazon_sign_in(&ui);
+    }
     app.apply_menu_entry(&ui);
     app.show_system(&ui, 0, "");
     // (Not under test: a test has no window that is drawn.)
@@ -870,6 +896,12 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_steam_signin_qr, |app, ui| { app.steam_signin_qr(ui) });
     on!(on_steam_cancel, |app, ui| { app.steam_cancel(ui) });
     on!(on_steam_signout, |app, ui| { app.steam_signout(ui) });
+    on!(on_epic_signin, |app, ui| { app.epic_signin(ui) });
+    on!(on_epic_cancel, |app, ui| { app.epic_cancel(ui) });
+    on!(on_epic_signout, |app, ui| { app.epic_signout(ui) });
+    on!(on_amazon_signin, |app, ui| { app.amazon_signin(ui) });
+    on!(on_amazon_cancel, |app, ui| { app.amazon_cancel(ui) });
+    on!(on_amazon_signout, |app, ui| { app.amazon_signout(ui) });
     on!(on_gog_signin, |app, ui| { app.gog_signin(ui) });
     on!(on_gog_signin_phone, |app, ui| { app.gog_signin_phone(ui) });
     on!(on_cloud_saves_look, |app, ui| {
@@ -1001,12 +1033,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // Switching them on is heard at once; switching them off, of course, is not.
         app.play(sound::Sound::Toggle);
     });
+    on!(on_add_store, |app, ui, address| { app.request_setting(ui, Change::AddStore(address.into())) });
+    on!(on_remove_store, |app, ui, id| { app.remove_store(ui, &id) });
+    on!(on_store_signin, |app, ui, id| { app.store_signin(ui, &id) });
+    on!(on_store_signin_stop, |app, ui| { app.stop_store_signin(ui) });
+    on!(on_store_signout, |app, ui, id| { app.store_signout(ui, &id) });
     on!(on_set_music, |app, ui, level| { app.set_music(ui, level) });
     on!(on_typed, |app, _ui| { app.music_typed() });
     on!(on_busy, |app, _ui, busy| { app.music_busy(busy) });
-    on!(on_add_own_source, |app, ui, url| { app.request_setting(ui, Change::AddOwnSource(url.into())) });
-    on!(on_remove_own_source, |app, ui, url| { app.remove_own_source(ui, &url) });
-    on!(on_add_repository, |app, ui, link| { app.request_setting(ui, Change::AddRepository(link.into())) });
     on!(on_switch_repository, |app, ui, id, on| { app.request_setting(ui, Change::Repository(id.into(), on)) });
     on!(on_remove_repository, |app, ui, id| { app.remove_repository(ui, &id) });
     on!(on_restart_for_app, |app, ui| { app.ask_restart(ui, &ui.global::<Store>().get_app().name) });
@@ -1195,6 +1229,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.gate_answer(ui, yes);
         app.gate_done(ui);
     });
+    on!(on_gate_read, |app, ui, at| { app.gate_read(ui, at) });
     on!(on_gate_pin, |app, ui, entry| { app.gate_pin(ui, &entry) });
     on!(on_gate_cancel, |app, ui| {
         app.gate_cancel(ui);
@@ -1239,6 +1274,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             }
         }
     });
+    on!(on_open_tips, |app, ui| { app.open_tips(ui) });
+    on!(on_take_tip, |app, ui, id| { app.take_tip(ui, &id) });
+    on!(on_put_tip_away, |app, ui, id| { app.put_tip_away(ui, &id) });
+    on!(on_bring_tips_back, |app, ui| { app.bring_tips_back(ui) });
     on!(on_dismiss_welcome, |app, ui| {
         app.update_state(ui, |state| state.settings.welcomed = true);
         app.refresh_settings(ui);
@@ -1254,8 +1293,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         ui.global::<Store>().set_toast(SharedString::new());
     });
 
-    if let Some(page) = options.page {
-        store.set_page(page);
+    match options.page {
+        Some(crate::tips::PAGE) => app.open_tips(&ui),
+        Some(page) => store.set_page(page),
+        None => {}
     }
     Ok((ui, app))
 }
@@ -1282,6 +1323,11 @@ pub(crate) fn translate_remote_keys(ui: &AppWindow, app: &Arc<App>) {
         if matches!(event, Raw::KeyboardInput { .. } | Raw::MouseInput { .. } | Raw::Focused(true)) {
             if let Some(ui) = weak.upgrade() {
                 wayland_activation(&ui, |activation| activation.listen());
+            }
+        }
+        if matches!(event, Raw::Focused(true)) {
+            if let (Some(app), Some(ui)) = (app.upgrade(), weak.upgrade()) {
+                app.back_from_buying(&ui);
             }
         }
         #[cfg(target_os = "linux")]

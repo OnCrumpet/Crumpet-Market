@@ -46,6 +46,7 @@ mod search;
 mod settings;
 mod spoken;
 mod tested;
+mod tips;
 mod tv;
 mod tv_remote;
 mod updates;
@@ -91,6 +92,9 @@ fn temp_root() -> PathBuf {
     root
 }
 
+/// What a sign-in to Amazon ends with, in the store's own window or in Crumpet Browser.
+const AMAZON_ANSWER: &str = r#"{"code":"ANabcdefgh","serial":"0A1B0A1B","verifier":"0a1b0a1b"}"#;
+
 fn dirs_in(root: &std::path::Path) -> Dirs {
     Dirs {
         downloads: root.join("downloads"),
@@ -100,7 +104,7 @@ fn dirs_in(root: &std::path::Path) -> Dirs {
         elevate: root.join("elevate-program"),
         terminal: None,
         flatpak_roots: vec![root.join("flatpak")],
-        programs: Vec::new(),
+        programs: vec![root.join("programs")],
         cache: root.join("cache"),
         config: root.join("config"),
         desktop: Some(root.join("Desktop")),
@@ -188,6 +192,11 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            // A Linux computer with snapd.
+            let (preset, snap) = match preset.strip_suffix("+snapd") {
+                Some(preset) => (preset, true),
+                None => (preset, false),
+            };
             let mut platform = match preset.strip_suffix("+windows") {
                 // A Linux computer on which Windows programs are offered (see `winrun`).
                 Some(preset) => {
@@ -197,6 +206,9 @@ fn start_on(
                 }
                 None => Platform::preset(preset).unwrap(),
             };
+            if snap {
+                platform.linux.as_mut().unwrap().snap = true;
+            }
             if multilib_off {
                 platform.linux.as_mut().unwrap().multilib_off = true;
             }
@@ -228,12 +240,14 @@ fn start_on(
             web_record.lock().unwrap().push((program.to_path_buf(), args.join(" ")));
             // A Crumpet Browser asked to hand something back: it says at once that it knows
             // what was asked for, and the person agrees. A Steam library, or a
-            // sign-in to GOG (GOG's one-time code).
+            // sign-in to GOG, Epic or Amazon (the store's one-time code).
             if let Some(to) = args.iter().find_map(|a| a.strip_prefix("--hand-back-to=")) {
                 std::fs::write(format!("{to}.asked"), b"").unwrap();
-                let answer = match args.iter().any(|a| a == "--hand-back=gog-sign-in") {
-                    true => r#"{"code":"one-time-code-1"}"#,
-                    false => r#"{"steamid":"76561198000000001","owned":[570,440]}"#,
+                let answer = match args.iter().find_map(|a| a.strip_prefix("--hand-back=")) {
+                    Some("gog-sign-in") => r#"{"code":"one-time-code-1"}"#,
+                    Some("epic-sign-in") => r#"{"code":"0123456789abcdef0123456789abcdef"}"#,
+                    Some("amazon-sign-in") => AMAZON_ANSWER,
+                    _ => r#"{"steamid":"76561198000000001","owned":[570,440]}"#,
                 };
                 std::fs::write(to, answer).unwrap();
             }
@@ -299,9 +313,15 @@ fn start_on(
                 ));
             }
             std::fs::write(session.join("cookies"), b"stand-in")?;
+            // Signed in on the page, and the window closed before it answered.
+            if session.join("closed-early").exists() {
+                return Ok(None);
+            }
             Ok(Some(match site {
                 // GOG hands back a one-time code, which the store then asks GOG about.
                 "gog" => r#"{"code":"one-time-code-1"}"#.to_string(),
+                "epic" => r#"{"code":"0123456789abcdef0123456789abcdef"}"#.to_string(),
+                "amazon" => AMAZON_ANSWER.to_string(),
                 _ => r#"{"steamid":"76561198000000001","owned":[620,440,10]}"#.to_string(),
             }))
         })),

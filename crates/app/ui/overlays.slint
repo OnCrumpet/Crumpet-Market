@@ -307,6 +307,14 @@ export component GateOverlay inherits WindowKeys {
             root.focus();
         }
     }
+    // "More info" is gone once read, and the keyboard with it: back to the answers.
+    property <int> to-answers: 0;
+    function read(at: int) {
+        Store.gate-read(at);
+        if (Store.gate-links.length == 0) {
+            root.to-answers += 1;
+        }
+    }
     function digit(d: string) {
         root.entry += d;
         root.count += 1;
@@ -364,19 +372,19 @@ export component GateOverlay inherits WindowKeys {
             Text { text: Store.gate-text; color: Theme.text-dim; font-size: Theme.text-label; wrap: word-wrap; }
             // What to read before answering: each opens where it is published. Tab
             // reaches them after the two answers, coming round from the last.
-            for link in Store.gate-links : Rectangle {
+            for link[i] in Store.gate-links : Rectangle {
                 height: max(28px, link-words.preferred-height + 6px);
                 accessible-role: button;
-                accessible-label: @tr("Read {}", link.label);
-                accessible-action-default => { Store.open-url(link.url); }
+                accessible-label: link.url == "" ? link.label : @tr("Read {}", link.label);
+                accessible-action-default => { root.read(i); }
                 Press {
                     mouse-cursor: pointer;
-                    clicked => { Store.open-url(link.url); }
+                    clicked => { root.read(i); }
                 }
                 link-words := Text {
                     x: 4px;
                     width: parent.width - 8px;
-                    text: link.label + "  ↗";
+                    text: link.url == "" ? link.label : link.label + "  ↗";
                     color: Theme.accent;
                     font-size: Theme.text-body;
                     font-weight: 600;
@@ -394,6 +402,8 @@ export component GateOverlay inherits WindowKeys {
                 changed question => { no.focus(); }
                 property <int> to-end: root.to-end;
                 changed to-end => { yes.focus(); }
+                property <int> to-answers: root.to-answers;
+                changed to-answers => { no.focus(); }
                 focus-on-click: false;
                 focus-on-tab-navigation: false;
                 key-pressed(event) => {

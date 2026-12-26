@@ -10,6 +10,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -101,7 +102,7 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
-    } else if id.starts_with("web:") {
+    } else if in_a_browser(id, "").is_some() {
         "This removes it from your apps."
     } else if kept.is_some_and(|app| !app.package.is_empty() || !app.flatpak.is_empty())
         || by_windows
@@ -109,6 +110,7 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'
             source,
             Some(
                 SourceKind::Flathub
+                    | SourceKind::FlatpakStore
                     | SourceKind::Steam
                     | SourceKind::Snap
                     | SourceKind::OpenStore
@@ -852,8 +854,8 @@ impl App {
             .map(|(id, name)| AppCard {
                 id: id.as_str().into(),
                 name: name.as_str().into(),
-                source: l(AppId::parse(id).map(|id| id.source.label()).unwrap_or("")),
-                author: l(AppId::parse(id).map(|id| id.source.label()).unwrap_or("")),
+                source: l(crate::cards::source_name(id, &state.settings)),
+                author: l(crate::cards::source_name(id, &state.settings)),
                 installed: true,
                 tint: tint_for(id),
                 initials: initials(name).into(),
@@ -956,6 +958,17 @@ impl App {
             tv_library.push(section("Yours on GOG", yours.clone()));
         }
         store.set_owned(ModelRc::new(VecModel::from(yours)));
+        // And on Epic and Amazon, in the same way.
+        let yours = self.epic_owned_cards(&state);
+        if !yours.is_empty() {
+            tv_library.push(section("Yours on Epic", yours.clone()));
+        }
+        store.set_owned_epic(ModelRc::new(VecModel::from(yours)));
+        let yours = self.amazon_owned_cards(&state);
+        if !yours.is_empty() {
+            tv_library.push(section("Yours on Amazon", yours.clone()));
+        }
+        store.set_owned_amazon(ModelRc::new(VecModel::from(yours)));
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);
         }
@@ -1203,6 +1216,7 @@ impl App {
         }
         crate::pictures::tint_banners(ui);
         self.show_activity(ui);
+        self.show_tips(ui);
     }
 
     /// A TV's row of the sources that can be browsed by themselves: one tile each,
@@ -1272,6 +1286,7 @@ impl App {
     pub(crate) fn refresh_quota(&self, ui: &AppWindow) {
         let text = self.catalog().quota().map(|q| q.describe(now_unix())).unwrap_or_default();
         ui.global::<Store>().set_quota_text(l(text));
+        self.show_tips(ui);
     }
 
     /// Put the open app's sources beside its button, when it has more than one.
@@ -1574,7 +1589,10 @@ impl App {
                 kinds.push(key.to_string());
             }
         }
-        let games = state.library.iter().any(|app| app.id.starts_with("steam:") || app.id.starts_with("gog:"));
+        let games = state
+            .library
+            .iter()
+            .any(|app| ["steam:", "gog:", "epic:", "amazon:"].iter().any(|shop| app.id.starts_with(shop)));
         if games && !kinds.iter().any(|kind| kind == "games") {
             kinds.insert(0, "games".to_string());
         }

@@ -2337,10 +2337,20 @@ export component DetailsBody inherits Rectangle {
     // One more beside the main button has a line of its own on a phone where their words
     // are too long for one: "Take it out" was pushed off the screen in Russian.
     // (What a button is wider than its words by is Button's own padding.)
+    // The main button's own words, where a phone has no room for them on one line: its note
+    // goes under it, and words that are too long by themselves take two lines.
+    // (With its padding and the room between, as in MainBar.)
+    main-words := Text { visible: false; text: root.main-text; font-size: Theme.text-field; font-weight: 700; accessible-role: none; }
+    main-aside := Text { visible: false; text: root.main-note; font-size: Theme.text-small; accessible-role: none; }
+    property <bool> main-long: root.tight && !root.going && !root.paused && main-words.preferred-width + main-aside.preferred-width + 48px > root.width - 2 * root.side - 28px;
     s1-words := Text { visible: false; text: root.second-text(root.s1); font-size: Theme.text-label; font-weight: 600; accessible-role: none; }
     // (What stops a download always does: beside "Downloading Proton · 181 MB" it was
     // off the screen, and it does not move as the steps' words get longer and shorter.)
-    property <bool> s1-below: root.tight && root.s1 != 0 && (root.s2 != 0 || root.going || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
+    property <bool> s1-below: root.tight && root.s1 != 0 && (root.main-long || root.s2 != 0 || root.going || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
+    // (Nor does the line on which browser a website opens in always fit beside a long
+    // button: "Included with Xbox Game Pass" pushed its "Change" under the checks. Beside
+    // a rating it never does.)
+    property <bool> browser-below: root.tight || Store.app.fig1 != "" || main-bar.min-width + (root.s1 != 0 ? 8px + s1-words.preferred-width + 2.8 * Theme.text-label : 0px) + 17px + 220px > root.width - 2 * root.side - 28px - (Store.glance.length > 0 ? 290px : 0px);
     property <int> s2: root.going && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     pure function second-text(kind: int) -> string {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.action == @tr("Open its store page") ? @tr("Store page") : root.action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : @tr("See the log");
@@ -2656,9 +2666,9 @@ export component DetailsBody inherits Rectangle {
                                     // whole way across: its two ends stay one thing.)
                                     max-width: 620px;
                                     text: root.main-text;
-                                    note: root.main-note;
+                                    note: root.main-long ? "" : root.main-note;
                                     label: root.main-label;
-                                    two-lines: root.tight && root.going && Store.install-step != "";
+                                    two-lines: (root.main-long && main-words.preferred-width + 48px > root.width - 2 * root.side - 28px) || (root.tight && root.going && Store.install-step != "");
                                     progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
                                     primary: !root.main-off && !root.going && !root.paused && !root.waiting && !Store.details-loading;
                                     enabled: !root.main-off && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
@@ -2677,10 +2687,10 @@ export component DetailsBody inherits Rectangle {
                                     clicked => { root.second-press(root.s2); }
                                 }
                                 // (Only where something follows it: the figures, or the word beside.)
-                                if !root.tight && (root.band-says == "" || !root.says-below) : Rectangle { width: 1px; background: Theme.stroke; }
+                                if !root.tight && (root.band-says == "" || !root.says-below) && !(Store.is-website && root.browser-below && Store.app.fig1 == "") : Rectangle { width: 1px; background: Theme.stroke; }
                                 if !root.tight && root.band-says == "" && Store.app.fig1 != "" : BandStat { value: Store.app.fig1; caption: Store.app.fig1-note; }
                                 if !root.tight && root.band-says == "" && Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
-                                if !root.tight && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine {
+                                if !root.browser-below && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine {
                                     width: 220px;
                                 }
                                 if !root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && Store.app.fig1 == "" && Store.app.source != "" : Text {
@@ -2700,6 +2710,12 @@ export component DetailsBody inherits Rectangle {
                                     vertical-alignment: center;
                                 }
                                 if !root.tight : Rectangle { horizontal-stretch: 1; }
+                            }
+                            if root.main-long && root.main-note != "" : Text {
+                                text: root.main-note;
+                                color: Theme.text-dim;
+                                font-size: Theme.text-small;
+                                wrap: word-wrap;
                             }
                             // Two more buttons beside it would leave a phone's main
                             // button no room for its words: they share a line below.
@@ -2729,7 +2745,7 @@ export component DetailsBody inherits Rectangle {
                                 BandStat { value: Store.app.fig1; caption: Store.app.fig1-note; }
                                 if Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
                             }
-                            if root.tight && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine { }
+                            if root.browser-below && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine { }
                             if root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && Store.app.fig1 == "" && Store.app.source != "" : Text {
                                 text: @tr("{} keeps no ratings or download counts.", Store.app.source);
                                 color: Theme.text-dim;

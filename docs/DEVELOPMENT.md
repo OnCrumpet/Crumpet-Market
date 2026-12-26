@@ -121,7 +121,7 @@ cargo run -p crumpet-market -- --demo --as android-tv --ui tv --size 1920x1080 \
   `until:loaded` (the app's page has its choices) and `until:installed` (the install is over),
   one step every quarter second.
 - `--report` writes what ended up on screen as `key=value` lines.
-- `--page discover|search|library|settings|system` and `--open <app id>` start
+- `--page discover|search|library|settings|system|tips` and `--open <app id>` start
   somewhere other than the home page.
 - Without a display, run it under `xvfb-run` with `SLINT_BACKEND=winit-software`.
   `scripts/try.sh out.png --demo ...` does that with a throw-away home, so nothing of
@@ -219,6 +219,7 @@ scripts/music-pack.py         packs a soundtrack from its recordings (needs ffmp
 scripts/cjk-font.py           remakes the cut-down Chinese, Japanese and Korean font Crumpet Market carries
 scripts/notices.py            lists the licences of everything the program is built from
 scripts/android-dex.sh        rebuilds the small Java part of the Android app
+scripts/skia-source.sh        gets the source of Skia, to build it for 32-bit Android
 
 Crumpet Fetch   github.com/OnCrumpet/Crumpet-Fetch: everything the store knows and
                 decides, with no interface. Three crates the store builds in:
@@ -265,7 +266,9 @@ More to read:
 | [ANDROID.md](ANDROID.md) | Building and running the Android package |
 | [PACKAGES.md](PACKAGES.md) | Offering Crumpet Market through winget, Scoop and the AUR |
 | [BROWSER.md](BROWSER.md) | What Crumpet Market asks of Crumpet Browser on a TV |
+| [STORES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/STORES.md) | Stores people can add, and the format of a signed one (in Fetch) |
 | [OWN-SOURCES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/OWN-SOURCES.md) | The format of a list of apps on your own server (in Fetch) |
+| [CRUMPET-JSON.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/CRUMPET-JSON.md) | What an app's makers can say about it in a file of their own (in Fetch) |
 | [RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RECIPES.md) | Recipes: how an app is fetched from its maker's website, and how they are shared (in Fetch) |
 | [RUN-RECIPES.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/RUN-RECIPES.md) | Run recipes: what a Windows program needs in order to run on Linux (in Fetch) |
 | [VERSIONING.md](https://github.com/OnCrumpet/Crumpet-Fetch/blob/main/docs/VERSIONING.md) | How the lists published online stay readable by every supported release (in Fetch) |

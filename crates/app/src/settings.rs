@@ -30,10 +30,10 @@ pub enum Change {
     RemovePin,
     /// A torrent search plugin, from a file or an address: a program that runs.
     AddPlugin(String),
-    /// A list of apps on somebody's server.
-    AddOwnSource(String),
-    /// An Android app repository, by a link to it.
-    AddRepository(String),
+    /// Somebody's store, by its address.
+    AddStore(String),
+    /// The same from a file on this device that describes it.
+    OpenStore(String),
     /// One of the Android app repositories switched on or off, by its id.
     Repository(String, bool),
     /// qBittorrent at an address, with a name and password.
@@ -157,13 +157,9 @@ pub(crate) fn make_catalog(
     catalog.include_prereleases = settings.include_prereleases;
     catalog.show_everything = settings.show_everything;
     catalog.disabled = settings.disabled_sources.iter().filter_map(|name| source_named(name)).collect();
-    catalog.use_own_sources(
-        settings
-            .own_sources
-            .iter()
-            .map(|own| crumpet_fetch::source::own::Added { name: own.name.clone(), url: own.url.clone() })
-            .collect(),
-    );
+    catalog.use_own_sources(settings.own_sources.iter().map(crate::state::OwnSource::for_fetch).collect());
+    let flatpaks = settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect();
+    catalog.use_flatpak_stores(flatpaks, dirs.flatpak.clone(), dirs.flatpak_roots.clone());
     catalog.use_repositories(&settings.repositories.for_fetch());
     catalog.use_torrent_plugins(crate::torrents::plugins_folder(dirs), dirs.cache.join("qbt"));
     // (The made-up demo catalog has it off already: the list names real apps.)
@@ -296,18 +292,7 @@ impl App {
         store.set_close_to_tray(!settings.quit_on_close);
         store.set_prefer_kind(crumpet_fetch::compat::Prefer::named(&settings.prefer_kind).number());
         store.set_prefer_applies(self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux);
-        store.set_own_sources(ModelRc::new(VecModel::from(
-            settings
-                .own_sources
-                .iter()
-                .map(|own| SourceChoice {
-                    id: own.url.as_str().into(),
-                    label: l(own.name.as_str()),
-                    on: true,
-                    count: 0,
-                })
-                .collect::<Vec<_>>(),
-        )));
+        self.show_stores(&store);
         // Flatpak, and snapd on Ubuntu, where they can be set up from this system's
         // own packages: Flathub and the Snap Store are searched once they are.
         {
@@ -369,6 +354,22 @@ impl App {
         let os = self.platform.read().unwrap().os;
         store.set_steam_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         let gog = self.gog.read().unwrap().clone();
+        let epic = self.epic.read().unwrap().clone();
+        let amazon = self.amazon.read().unwrap().clone();
+        // Where its games run, which is not on every computer that Legendary is made for.
+        let runs = self.platform.read().unwrap().arch == crumpet_fetch::platform::Arch::X86_64 || os != Os::Linux;
+        store.set_epic_available(
+            crumpet_fetch_install::legendary::release().is_some() && store.get_steam_available() && runs,
+        );
+        store.set_epic_signed_in(epic.is_some());
+        store.set_epic_summary(
+            epic.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
+        );
+        store.set_amazon_available(crumpet_fetch_install::nile::release().is_some() && store.get_steam_available());
+        store.set_amazon_signed_in(amazon.is_some());
+        store.set_amazon_summary(
+            amazon.map(|a| i18n::trn("{n} game", "{n} games", a.owned.len())).unwrap_or_default().into(),
+        );
         store.set_gog_available(matches!(os, Os::Windows | Os::MacOs | Os::Linux));
         store.set_gog_signed_in(gog.is_some());
         store
@@ -511,6 +512,9 @@ impl App {
         // `load_later_collections`): the new one may be asked again.
         self.later_paging.lock().unwrap().values_mut().for_each(|at| at.asked_again());
         self.share_gog_library();
+        self.share_stores_owned();
+        self.share_epic_library();
+        self.share_amazon_library();
     }
 
     /// Use the desktop or the TV layout, now and from the next start on. `mode` is 0 to
@@ -720,116 +724,6 @@ impl App {
         }
     }
 
-    /// Add a list of apps on the person's own server or storage, by its address. It
-    /// is fetched first: something that is not such a list is refused with the reason.
-    pub fn add_own_source(self: &Arc<Self>, ui: &AppWindow, url: &str) {
-        let url = url.trim().to_string();
-        if url.is_empty() {
-            return;
-        }
-        if self.state().settings.own_sources.iter().any(|own| own.url == url) {
-            self.toast(ui, "That source is already among yours.", true);
-            return;
-        }
-        self.toast(ui, "Looking at that address…", false);
-        let address = url.clone();
-        self.job(
-            move |app| crumpet_fetch::source::own::look(app.catalog().http().as_ref(), &address),
-            move |app, ui, found| match found {
-                Ok((name, apps)) => {
-                    // Two sources may not go by the same short name: their apps' ids would clash.
-                    let settings = app.state().settings;
-                    let there: Vec<&str> = settings.own_sources.iter().map(|own| own.name.as_str()).collect();
-                    let called = crumpet_fetch::source::own::free_name(&name, &there);
-                    let own = crate::state::OwnSource { name: called.clone(), url: url.clone() };
-                    app.update_state(ui, |state| state.settings.own_sources.push(own));
-                    app.rebuild_catalog();
-                    app.collections.lock().unwrap().clear();
-                    app.load_collections(ui);
-                    app.refresh_settings(ui);
-                    app.refresh(ui);
-                    let apps = if apps == 1 { "1 app".to_string() } else { format!("{apps} apps") };
-                    app.toast(ui, &format!("Added “{called}”: {apps}"), false);
-                }
-                Err(crumpet_fetch::Error::PlainHttp { url, host }) => {
-                    let then = crate::gate::AfterPlainHttp::OwnSource(url.clone());
-                    app.when_answered(ui, move |app, ui| app.ask_plain_http(ui, &url, &host, None, then))
-                }
-                Err(e) => app.toast(ui, &format!("Not added. {e}"), true),
-            },
-        );
-    }
-
-    /// Fetch and check the repository a link names, and ask whether to add it: its
-    /// name, how many apps it has, the warning and, under it, its key. One that is
-    /// built in is switched on instead.
-    pub fn look_at_repository(self: &Arc<Self>, ui: &AppWindow, link: &str) {
-        let link = link.trim().to_string();
-        if link.is_empty() {
-            return;
-        }
-        self.toast(ui, "Looking at that repository…", false);
-        self.job(
-            move |app| app.catalog().look_at_repository(&link),
-            move |app, ui, looked| match looked {
-                Ok(offer) => {
-                    if let Some(id) = offer.built_in {
-                        app.catalog().forget_repository(&offer);
-                        app.switch_repository(ui, id, true);
-                        return;
-                    }
-                    // The key is shown whole before the person decides: on a link that
-                    // named none, comparing it with the repository's own page is the
-                    // only check there is. Each part is a whole text of its own.
-                    let apps = match offer.apps {
-                        1 => crate::i18n::tr("It has 1 app."),
-                        n => crate::i18n::tr(&format!("It has {n} apps.")),
-                    };
-                    let text = format!(
-                        "{}\n\n{apps} {}\n\n{}",
-                        offer.address,
-                        crate::i18n::tr(&offer.warning),
-                        crate::i18n::tr(&offer.detail)
-                    );
-                    let title = format!("Add {}?", offer.name);
-                    app.when_answered(ui, move |app, ui| {
-                        *app.repository_offer.lock().unwrap() = Some(offer);
-                        app.ask(ui, 1, &title, "", crate::gate::Guarded::AddRepository);
-                        let store = ui.global::<Store>();
-                        store.set_gate_text(text.into());
-                        store.set_gate_no(l("Cancel"));
-                        store.set_gate_yes(l("Add"));
-                    });
-                }
-                Err(e) => {
-                    let told = e.told("");
-                    app.toast(ui, &told.summary, true);
-                }
-            },
-        );
-    }
-
-    /// The person answered whether to add the repository they were shown.
-    pub(crate) fn answer_repository(self: &Arc<Self>, ui: &AppWindow, yes: bool) {
-        let Some(offer) = self.repository_offer.lock().unwrap().take() else { return };
-        if !yes {
-            self.catalog().forget_repository(&offer);
-            return;
-        }
-        let added = offer.accept();
-        self.update_state(ui, |state| {
-            state.settings.repositories.added.retain(|kept| kept.address != added.address);
-            state.settings.repositories.added.push(crate::state::AddedRepository {
-                name: added.name.clone(),
-                address: added.address.clone(),
-                fingerprint: added.fingerprint.clone(),
-                on: true,
-            });
-        });
-        self.repositories_changed(ui);
-        self.toast(ui, &format!("Added {}", offer.name), false);
-    }
-
     /// One of the repositories switched on or off.
     pub fn switch_repository(self: &Arc<Self>, ui: &AppWindow, id: &str, on: bool) {
         let listed = crumpet_fetch::fdroid::listed(&self.state().settings.repositories.for_fetch());
@@ -852,7 +746,7 @@ impl App {
                 }
             }
         });
-        self.repositories_changed(ui);
+        self.stores_changed(ui);
     }
 
     /// Take a repository the person added away. What was installed from it stays.
@@ -863,29 +757,8 @@ impl App {
         self.update_state(ui, |state| {
             state.settings.repositories.added.retain(|added| added.address.trim_end_matches('/') != address)
         });
-        self.repositories_changed(ui);
+        self.stores_changed(ui);
         self.toast(ui, &format!("{} removed", this.name), false);
-    }
-
-    /// The repositories changed: the catalog uses them as they are now.
-    fn repositories_changed(self: &Arc<Self>, ui: &AppWindow) {
-        self.rebuild_catalog();
-        self.collections.lock().unwrap().clear();
-        self.load_collections(ui);
-        self.refresh_settings(ui);
-        self.refresh(ui);
-    }
-
-    /// Take one of the person's own sources away. What was installed from it stays.
-    pub fn remove_own_source(self: &Arc<Self>, ui: &AppWindow, url: &str) {
-        let url = url.to_string();
-        self.update_state(ui, |state| state.settings.own_sources.retain(|own| own.url != url));
-        self.rebuild_catalog();
-        self.collections.lock().unwrap().clear();
-        self.load_collections(ui);
-        self.refresh_settings(ui);
-        self.refresh(ui);
-        self.toast(ui, "Source removed", false);
     }
 
     /// Measure what the store's own things take on the device, off the
@@ -1218,8 +1091,8 @@ impl App {
             | Change::SetPin
             | Change::RemovePin
             | Change::AddPlugin(_)
-            | Change::AddOwnSource(_)
-            | Change::AddRepository(_)
+            | Change::AddStore(_)
+            | Change::OpenStore(_)
             | Change::ConnectQbittorrent(..)
             | Change::ConnectIndexers(..) => false,
         };
@@ -1293,8 +1166,8 @@ impl App {
     pub(crate) fn apply_setting(self: &Arc<Self>, ui: &AppWindow, change: Change) {
         match change {
             Change::AddPlugin(from) => return self.add_torrent_plugin(ui, &from),
-            Change::AddOwnSource(address) => return self.add_own_source(ui, &address),
-            Change::AddRepository(link) => return self.look_at_repository(ui, &link),
+            Change::AddStore(address) => return self.look_at_store(ui, &address),
+            Change::OpenStore(file) => return self.open_store_file(ui, &file),
             Change::Repository(id, on) => return self.switch_repository(ui, &id, on),
             Change::ConnectQbittorrent(address, name, password) => {
                 return self.connect_qbittorrent(ui, &address, &name, &password)

@@ -134,7 +134,9 @@ fn the_tests_can_be_switched_off() {
     }
     // On a TV it is a row in Settings.
     let tv = start_with(TV.0, Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow] {
+    for key in
+        [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow]
+    {
         tv.press(key);
     }
     tv.press(Key::Return);

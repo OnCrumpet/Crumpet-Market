@@ -1,8 +1,9 @@
 # Crumpet Market on Android
 
-One package serves phones, tablets and TVs with a 64-bit ARM processor. It is the
-same Rust program as on a desktop, running inside a single Android activity, with the
-phone layout on a phone and the TV layout on a TV.
+The same package serves phones, tablets and TVs. There is one for 64-bit ARM processors
+and one for [32-bit ARM](#32-bit-devices), alike but for that. It is the same Rust program
+as on a desktop, running inside a single Android activity, with the phone layout on a
+phone and the TV layout on a TV.
 
 Crumpet Market is a new app on Android (`io.github.oncrumpet.market`), installed beside
 Bilby, as it was called until 0.5.2, where that is there. Nothing comes across from
@@ -96,14 +97,33 @@ that the two still match.
 
 ## 32-bit devices
 
-There is no package for 32-bit ARM (`armeabi-v7a`), which many TV sticks and boxes
-still run, most Fire TV sticks among them. Slint's Android backend
-(`i-slint-backend-android-activity` 1.19) always draws with Skia, and Skia comes
-ready-built for 64-bit ARM and x86_64 only. A 32-bit package would need Skia built
-from its source for that one target (slow, and its own build to keep working), a
-change to Slint's backend so it can draw without Skia, or a Slint release that does
-either. Until then a 32-bit device cannot install Crumpet Market: Android says it is
-not made for the device.
+Many TV sticks and boxes run a 32-bit Android (`armeabi-v7a`), most Fire TV sticks among
+them, and say of the 64-bit package that it is not made for the device. The package for
+them is `crumpet-market-…-android-armv7.apk`, in releases after 0.11.0. (The newest Fire TV sticks run Vega OS,
+which is not Android and takes neither.)
+
+It is the same program, but takes longer to build: Slint's Android backend always draws
+with Skia, which comes ready-built for 64-bit ARM and x86_64 only, so here Skia is built
+from its source. The whole package then takes about 45 minutes of one processor core. It
+needs `git`, Python 3, and `ninja` and `gn` (on Debian and Ubuntu the packages
+`ninja-build` and `generate-ninja`):
+
+```sh
+rustup target add armv7-linux-androideabi
+scripts/skia-source.sh ~/.cache/skia-source         # Skia's source, about 1 GB
+export FORCE_SKIA_BUILD=1 SKIA_SOURCE_DIR="$HOME/.cache/skia-source"
+export SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja
+export ANDROID_NDK="$ANDROID_NDK_ROOT"
+# The headers are read with the NDK's own compiler library: libclang 18 is too old for them.
+export LIBCLANG_PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/lib"
+cd crates/app
+cargo apk build --lib --target armv7-linux-androideabi
+```
+
+To try it without such a device: Google's Android 11 emulator image for PCs
+(`system-images;android-30;google_apis;x86_64`) translates 32-bit ARM. Install the
+package with `adb install --abi armeabi-v7a`. Its slimmer `google_atd` image lists
+`armeabi-v7a` too, but cannot run it.
 
 ## How it differs from the desktop program
 

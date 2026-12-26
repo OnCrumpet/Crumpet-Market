@@ -1,0 +1,133 @@
+// "Make Crumpet better": a few things that would make Crumpet Market work better for the
+// person, worked out on the device (src/tips.rs). The page, for a desktop and a phone,
+// and the way to it on a phone. A TV has its own in tv.slint, in the same words.
+
+import { Theme } from "theme.slint";
+import { Store, Tip } from "types.slint";
+import { Button, Press } from "widgets.slint";
+
+// Words both pages say.
+export global TipsWords {
+    out property <string> title: @tr("Make Crumpet better");
+    out property <string> intro: @tr("Worked out on this device from what Crumpet Market already knows. Nothing is sent.");
+    out property <string> none: @tr("Crumpet Market is set up well for you.");
+    out property <string> none-more: @tr("When something would make it work better here, it is suggested on this page.");
+    out property <string> back: @tr("Show the {n} you put away" | "Show the {n} you put away" % Store.tips-away);
+    out property <string> new-said: @tr("{n} new suggestion" | "{n} new suggestions" % Store.tips-new);
+}
+
+component TipCard inherits Rectangle {
+    in property <Tip> tip;
+    in property <bool> compact;
+    border-radius: Theme.corner-large;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    accessible-role: groupbox;
+    accessible-label: root.tip.title;
+    VerticalLayout {
+        padding: 16px;
+        spacing: 8px;
+        Text { text: root.tip.title; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+        Text { text: root.tip.about; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+        FlexboxLayout {
+            padding-top: 4px;
+            spacing: 8px;
+            Button {
+                primary: true;
+                text: root.tip.action;
+                accessible-label: root.tip.action + ": " + root.tip.title;
+                clicked => { Store.take-tip(root.tip.id); }
+            }
+            Button {
+                text: @tr("Not now");
+                accessible-label: @tr("Not now: {}", root.tip.title);
+                clicked => { Store.put-tip-away(root.tip.id); }
+            }
+        }
+    }
+}
+
+export component TipsBody inherits Rectangle {
+    in property <length> widest: 100000px;
+    in property <bool> compact;
+    Flickable {
+        content-width: self.width;
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (Store.page == 5 && !Store.details-open) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
+        VerticalLayout {
+            padding: compact ? 16px : 32px;
+            padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
+            padding-top: compact ? 0px : 14px;
+            spacing: 14px;
+            alignment: start;
+            // (A phone has the page's name above it, beside the way back.)
+            if !compact : Text { text: TipsWords.title; color: Theme.text; font-size: 26px; font-weight: 700; wrap: word-wrap; }
+            Text { text: TipsWords.intro; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+            for tip in Store.tips : TipCard { tip: tip; compact: root.compact; }
+            if Store.tips.length == 0 : Rectangle {
+                border-radius: Theme.corner-large;
+                background: Theme.surface;
+                border-width: 1px;
+                border-color: Theme.stroke;
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 6px;
+                    // ("Set up well" is not said of what was only put away.)
+                    if Store.tips-away == 0 : Text { text: TipsWords.none; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+                    Text { text: TipsWords.none-more; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+                }
+            }
+            if Store.tips-away > 0 : HorizontalLayout {
+                alignment: start;
+                Button { text: TipsWords.back; clicked => { Store.bring-tips-back(); } }
+            }
+        }
+    }
+}
+
+// The way there on a phone, whose bar at the bottom has no room for a fifth: the first
+// thing in Settings.
+export component TipsEntry inherits Rectangle {
+    height: max(56px, row.preferred-height);
+    border-radius: Theme.corner-large;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    accessible-role: button;
+    accessible-label: TipsWords.title;
+    accessible-description: Store.tips-new > 0 ? TipsWords.new-said : "";
+    accessible-action-default => { Store.open-tips(); }
+    Press {
+        ring-radius: Theme.corner-large;
+        clicked => { Store.open-tips(); }
+    }
+    row := HorizontalLayout {
+        padding: 12px;
+        padding-left: 16px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Image { source: @image-url("icons/tips.svg"); colorize: Theme.accent; width: 20px; height: 20px; accessible-role: none; }
+        }
+        Text { horizontal-stretch: 1; min-width: 0px; text: TipsWords.title; color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: word-wrap; vertical-alignment: center; }
+        if Store.tips-new > 0 : VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: max(20px, count.preferred-width + 12px);
+                height: 20px;
+                border-radius: Theme.corner;
+                background: Theme.accent;
+                count := Text { text: Store.tips-new; accessible-role: none; color: Theme.on-accent; font-size: Theme.text-tiny; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Image { source: @image-url("icons/forward.svg"); colorize: Theme.text-dim; width: 16px; height: 16px; accessible-role: none; }
+        }
+    }
+}

@@ -7,6 +7,7 @@ import { ActivityStrip, OnePick, AppRow, RowPanel, GameKinds, KindFilter, Result
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
+import { TipsBody, TipsWords } from "tips.slint";
 import { PageKeys, Toast } from "overlays.slint";
 
 component Tab inherits Rectangle {
@@ -106,6 +107,11 @@ export component MobileShell inherits Rectangle {
                 Store.page = Store.system-from;
                 return accept;
             }
+            // From the suggestions, back to Settings, which leads to them.
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 5) {
+                Store.page = 3;
+                return accept;
+            }
             // And a search, back to the front page.
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 1) {
                 Store.leave-search();
@@ -158,15 +164,27 @@ export component MobileShell inherits Rectangle {
                 padding-bottom: 8px;
                 spacing: 12px;
                 HorizontalLayout {
+                    if Store.page == 5 : Rectangle {
+                        width: 40px;
+                        accessible-role: button;
+                        accessible-label: @tr("Back");
+                        accessible-action-default => { Store.page = 3; }
+                        Press {
+                            clicked => { Store.page = 3; }
+                        }
+                        Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; }
+                    }
                     Text {
-                        text: Store.page == 0 ? @tr("Discover") : Store.page == 1 ? @tr("Search") : Store.page == 2 ? @tr("Library") : @tr("Settings");
+                        text: Store.page == 5 ? TipsWords.title : Store.page == 0 ? @tr("Discover") : Store.page == 1 ? @tr("Search") : Store.page == 2 ? @tr("Library") : @tr("Settings");
                         color: Theme.text;
                         font-size: 26px;
                         font-weight: 700;
                         vertical-alignment: center;
                         horizontal-stretch: 1;
+                        wrap: word-wrap;
                     }
-                    VerticalLayout {
+                    // (Not beside a name as long as the suggestions' is.)
+                    if Store.page != 5 : VerticalLayout {
                         alignment: center;
                         Text { text: Store.device-name; color: Store.device-trouble != "" ? Theme.warn : Theme.ok; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: right; }
                         if Store.device-trouble != "" : Text {
@@ -517,6 +535,10 @@ export component MobileShell inherits Rectangle {
                     shown: !Store.details-open && (Store.page == 3 || Store.page == 4);
                     SettingsBody { compact: true; }
                 }
+                Appear {
+                    shown: !Store.details-open && Store.page == 5;
+                    TipsBody { compact: true; }
+                }
             }
 
             // ---- bottom navigation ----
@@ -551,7 +573,7 @@ export component MobileShell inherits Rectangle {
                     Tab {
                         label: @tr("Settings");
                         icon: @image-url("icons/settings.svg");
-                        active: Store.page == 3 || (Store.page == 4 && Store.system-from == 3);
+                        active: Store.page == 3 || Store.page == 5 || (Store.page == 4 && Store.system-from == 3);
                         // Settings opens on General, whichever section was open before.
                         // (A tab leaves the pages, and the way back through them, as on a desk.)
                         clicked => {

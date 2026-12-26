@@ -1,5 +1,6 @@
 //! Searching and browsing a category.
 
+use crate::settings::Change;
 use crate::text::{counted, l, plural};
 use crate::{i18n, App, AppWindow, Shell, Store};
 use crumpet_fetch::catalog::SearchOutcome;
@@ -150,6 +151,9 @@ impl App {
             // Home is Home: a search that was open is put away.
             return self.leave_search(ui);
         }
+        if page == crate::tips::PAGE {
+            return self.open_tips(ui);
+        }
         self.close_details(ui);
         // As pressed in the bar: Settings opens on General, and the way back from the
         // device's page is to Settings, which lists it.
@@ -209,6 +213,14 @@ impl App {
                 Some(app) => self.open(ui, &format!("flathub:{app}")),
                 None => self.toast(ui, "That file is not one of Flathub's apps.", true),
             };
+        }
+        // A Flatpak store's own file, here or at its address: what it would add, and
+        // whether to.
+        let lower = query.to_lowercase();
+        if lower.ends_with(".flatpakrepo") {
+            let here = !query.contains("://") || lower.starts_with("file://");
+            let asked = if here { Change::OpenStore(query) } else { Change::AddStore(query) };
+            return self.request_setting(ui, asked);
         }
         if let Some(id) = AppId::from_user_input(&query) {
             // A link opens even when its source is switched off: the person asked for it.
