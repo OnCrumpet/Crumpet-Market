@@ -1325,7 +1325,8 @@ impl App {
         found.truncate(MOST);
         // (Cards were made for every played game before this; a library's played games
         // are few enough for that.)
-        let cards: Vec<AppCard> = found.into_iter().map(|(_, card)| AppCard { recent: true, ..card }).collect();
+        let cards: Vec<AppCard> =
+            found.into_iter().map(|(_, card)| AppCard { recent: true, ..self.with_noted_rating(card) }).collect();
         (!cards.is_empty()).then(|| Section {
             title: crate::l("Continue playing"),
             apps: ModelRc::new(VecModel::from(cards)),
