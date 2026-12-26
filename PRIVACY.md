@@ -105,9 +105,9 @@ from other people's. The
   it is kept on your device;
 - GOG, for the names of the games you own there (its public listing, without your
   sign-in) and, when you open the page of one, your achievements in it;
-- GOG, for the pictures and ratings of the GOG games you installed with Crumpet Market (its
-  public listing, without your sign-in), when it starts: GOG learns which games these
-  are, as it does when they are checked for updates;
+- GOG, for the ratings of the GOG games you played last (up to ten) and the pictures of
+  those Crumpet Market shows from your library, your favourites or your account (its public
+  listing, without your sign-in), when they are shown: GOG learns which games these are;
 - Steam, with your own Steam Web API key, if you chose to keep one (Settings,
   Steam): about once a day, what your account owns and how long you have played
   each game, and, when you open the page of one, your achievements in it. The key is kept where your sign-ins are kept: your system's keyring,

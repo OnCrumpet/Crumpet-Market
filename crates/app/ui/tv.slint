@@ -434,20 +434,21 @@ component TvPicksBanner inherits Rectangle {
                 border-color: #ffffff60;
                 view := Text { text: @tr("View"); color: root.focused ? #111318 : white; font-size: 13 * u; font-weight: 700; vertical-alignment: center; }
             }
-        }
-        // Which of them this is: under the button, however many lines the words took.
-        if picks.length > 1 : HorizontalLayout {
-            padding-top: 6 * u;
-            height: 12 * u;
-            spacing: 6 * u;
-            alignment: start;
-            for pick[i] in root.picks : Rectangle {
-                y: 6 * u;
-                width: i == root.at ? 18 * u : 6 * u;
-                height: 6 * u;
-                border-radius: 3 * u;
-                background: i == root.at ? white : white.with-alpha(0.4);
-                animate width { duration: Theme.quick; }
+            // Which of them this is: beside the button. (Under it, below a summary of two
+            // lines, they ran into the title of the first row.)
+            if picks.length > 1 : HorizontalLayout {
+                padding-left: 14 * u;
+                spacing: 6 * u;
+                for pick[i] in root.picks : VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: i == root.at ? 18 * u : 6 * u;
+                        height: 6 * u;
+                        border-radius: 3 * u;
+                        background: i == root.at ? white : white.with-alpha(0.4);
+                        animate width { duration: Theme.quick; }
+                    }
+                }
             }
         }
     }
@@ -1273,7 +1274,7 @@ export component TvShell inherits Rectangle {
     // the picture was taken away and a smaller strip of the picks was put in.)
     property <bool> picks-on-top: rows.length > 1 && rows[0].look == 3;
     // The room the first row of cards is given under the picture.
-    // (As much as leaves that row's tiles whole on the screen.)
+    // (As much as leaves that row's tiles whole on the screen, at the ordinary text size.)
     property <length> picks-h: 82 * u;
     // How much less room the picks take than a row of cards.
     property <length> picks-lead: root.picks-on-top ? row-h - root.picks-h : 0;
@@ -1325,7 +1326,8 @@ export component TvShell inherits Rectangle {
     // above the rows, where there is one).
     property <bool> note-above: root.on-library || Store.search-note != "" || Store.search-error != "";
     property <length> rows-top: clamp(root.height - root.bottom - 193 * u, root.note-above ? 234 * u : 212 * u, 240 * u);
-    // A tile in a row: a game's art is as wide as it, also where the row is lower.
+    // A tile in a row: narrower where the row is lower, so that a game's art still
+    // fills it. (No narrower than an app's words need.)
     property <length> card-w: clamp((root.tile-base - 39.4 * u) * 1.755, 170 * u, root.tile-w);
     property <length> tile-h: root.tile-base + clamp((tile-line.preferred-height - 15 * u) * 4, 0, 10 * u);
     property <length> tile-gap: 20 * u;
@@ -4727,7 +4729,7 @@ export component TvShell inherits Rectangle {
             x: 0;
             y: self.on ? 0 : -44 * u;
             width: parent.width;
-            height: 318 * u;
+            height: 340 * u;
             opacity: self.on ? 1 : 0;
             visible: self.opacity > 0;
             animate y, opacity { duration: Theme.smooth; easing: ease-out; }
@@ -6927,7 +6929,8 @@ export component TvShell inherits Rectangle {
                 overflow: elide;
             }
             Rectangle {
-                y: root.rows-top;
+                // (Not raised under Today's picks: their words need the room.)
+                y: root.picks-big ? 240 * u : root.rows-top;
                 height: parent.height - self.y - root.bottom;
                 clip: true;
                 Rectangle {
