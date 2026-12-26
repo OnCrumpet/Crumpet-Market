@@ -2508,6 +2508,10 @@ msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "جارٍ فحص ذلك المتجر…"
 
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "البحث عن إحدى حزم Arch Linux يسأل archlinux.org، الذي يُبلَّغ بالكلمات التي تكتبها"
+
 msgctxt "DetailsBody"
 msgid "Looking it up…"
 msgstr "جارٍ البحث…"

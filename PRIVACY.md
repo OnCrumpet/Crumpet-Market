@@ -86,6 +86,8 @@ from other people's. The
 - YouTube, for the still picture of a video in a Steam news post you see;
 - when you update your system: whatever its own updater contacts, its makers' news,
   Fedora's list of releases, or the place a system's image is kept;
+- when you look for one of Arch Linux's packages to add to Crumpet OS (in Settings):
+  archlinux.org, which learns the words you typed;
 - a Linux distribution's own list of torrents, when a search names it;
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer

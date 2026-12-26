@@ -2488,6 +2488,10 @@ msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "正在查看该商店…"
 
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "查找 Arch Linux 的软件包时会询问 archlinux.org，它会得知你输入的文字"
+
 msgctxt "DetailsBody"
 msgid "Looking it up…"
 msgstr "正在查找…"

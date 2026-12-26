@@ -2492,6 +2492,10 @@ msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "वह स्टोर देखा जा रहा है…"
 
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "Arch Linux का कोई पैकेज खोजने पर archlinux.org से पूछा जाता है, जिसे आपके लिखे शब्द बताए जाते हैं"
+
 msgctxt "DetailsBody"
 msgid "Looking it up…"
 msgstr "खोजा जा रहा है…"

@@ -47,7 +47,9 @@ export global SettingsWords {
     out property <string> leaves-torrents: @tr("The sites and programs you added, and the Internet Archive until you switch it off. A torrent that is downloading also reaches its trackers and the people who share it.");
     out property <string> leaves-umu: @tr("The database of umu, which runs Windows games: the game's number at its store");
     out property <string> leaves-music: @tr("GitHub, once, the first time the music is on: that this device fetched it");
-    out property <string> leaves-system: @tr("This system's own update servers, and on Arch and CachyOS their news pages");
+    out property <string> leaves-system: @tr("This system's own update servers, and on Arch and CachyOS their news pages")
+        // (Only Crumpet OS is changed from here. A line of its own in that place.)
+        + (Store.system-changeable ? "\n" + @tr("Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type") : "");
     out property <string> keys-file: @tr("No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login.");
     out property <string> keys-trouble: @tr("Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read.");
     out property <string> keys-keyring: @tr("Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files.");

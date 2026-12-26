@@ -42,6 +42,12 @@ fn install_an_appimage_end_to_end() {
     s.click("Open Tidewave");
     assert_eq!(s.opened.lock().unwrap().last(), Some(&file), "the AppImage itself is started");
     assert_eq!(s.store().get_toast(), "Opening Tidewave…");
+    // That stays until its window is there. Any other message has nothing to do with it.
+    s.app.another_window_is_in_front(&s.ui);
+    assert_eq!(s.store().get_toast(), "");
+    s.store().set_toast("Saved".into());
+    s.app.another_window_is_in_front(&s.ui);
+    assert_eq!(s.store().get_toast(), "Saved");
 
     // Back on Discover the tile now says so.
     s.click("Back");

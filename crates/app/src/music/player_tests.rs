@@ -83,7 +83,22 @@ impl Playing {
         waits_for(what, || {
             let room = self.room.lock().unwrap();
             let from = room.heard.len().checked_sub(4800)?;
-            tones.iter().all(|(tone, wanted)| wanted.contains(&loudness_of(&room.heard[from..], *tone))).then_some(())
+            sounds(&room.heard[from..], tones).then_some(())
+        });
+    }
+
+    /// Until they were so at some time in all that was heard after `from`: for what passes,
+    /// which a busy machine may play to its end between two looks.
+    fn passed(&self, what: &str, mut from: usize, tones: &[(f32, std::ops::Range<f32>)]) {
+        waits_for(what, || {
+            let room = self.room.lock().unwrap();
+            while let Some(heard) = room.heard.get(from..from + 4800) {
+                if sounds(heard, tones) {
+                    return Some(());
+                }
+                from += 960;
+            }
+            None
         });
     }
 }
@@ -110,6 +125,11 @@ fn waits_for<T>(what: &str, mut seen: impl FnMut() -> Option<T>) -> T {
     }
 }
 
+/// Whether each of these tones is as loud in it as is wanted.
+fn sounds(heard: &[f32], tones: &[(f32, std::ops::Range<f32>)]) -> bool {
+    tones.iter().all(|(tone, wanted)| wanted.contains(&loudness_of(heard, *tone)))
+}
+
 /// Whether the chime of a finished install is somewhere in it.
 fn chimed(heard: &[f32]) -> bool {
     heard.as_chunks::<960>().0.iter().any(|heard| loudness_of(heard, FINISHED) > -20.0)
@@ -120,7 +140,9 @@ fn near(level: f32) -> std::ops::Range<f32> {
     level - 0.5..level + 0.5
 }
 
-const SILENT: std::ops::Range<f32> = -200.0..-50.0;
+/// (What plays on sounds a little into so short a stretch, at -43 dB in the worst place: how
+/// much depends on where the stretch begins.)
+const SILENT: std::ops::Range<f32> = -200.0..-40.0;
 
 /// What the store says of itself and of an install reaches the music.
 #[test]
@@ -131,8 +153,9 @@ fn what_it_is_told_is_heard() {
     music.until("somebody reads", &[(PADS, SILENT), (MELODY, SILENT)]);
     music.say(Say::Busy(false));
     music.until("and is done", &[(PADS, near(-4.5)), (MELODY, near(-4.5))]);
+    let from = music.room.lock().unwrap().heard.len();
     music.say(Say::Typed);
-    music.until("somebody types", &[(PADS, SILENT), (MELODY, SILENT)]);
+    music.passed("somebody types", from, &[(PADS, SILENT), (MELODY, SILENT)]);
     music.until("and stops by itself", &[(PADS, near(-4.5)), (MELODY, near(-4.5))]);
     music.say(Say::Level(2));
     music.until("medium", &[(PADS, near(0.5))]);
