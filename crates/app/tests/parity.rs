@@ -43,11 +43,12 @@ fn used(files: &[&str]) -> BTreeSet<String> {
 }
 
 /// What the desktop and the phone layouts are both built from.
-const SHARED: [&str; 7] = [
+const SHARED: [&str; 8] = [
     "details.slint",
     "lists.slint",
     "settings.slint",
     "settings-page.slint",
+    "plugins.slint",
     "library.slint",
     "tips.slint",
     "widgets.slint",
@@ -103,7 +104,9 @@ fn the_tv_layout_falls_no_further_behind() {
 #[test]
 fn text_and_corners_keep_to_the_theme() {
     let mut found = Vec::new();
-    for file in ["details", "library", "settings", "desktop", "mobile", "lists", "overlays", "tips", "widgets"] {
+    for file in
+        ["details", "library", "settings", "plugins", "desktop", "mobile", "lists", "overlays", "tips", "widgets"]
+    {
         for (at, line) in ui(&format!("{file}.slint")).lines().enumerate() {
             let size = |key: &str| -> Option<u32> {
                 let rest = line.split(key).nth(1)?;
@@ -117,10 +120,13 @@ fn text_and_corners_keep_to_the_theme() {
                 let colour = line.split("color: Theme.").nth(1).unwrap_or("");
                 colour.split(';').next().unwrap_or("").contains(".with-alpha(")
             };
-            if small_text || corner || faded_words {
+            // Somebody's own theme may draw its lines as strong as its words, which would
+            // vanish on them: what is pressed or pointed at is `Theme.pressed`.
+            let words_on_lines = line.trim_start().starts_with("background:") && line.contains("? Theme.stroke");
+            if small_text || corner || faded_words || words_on_lines {
                 found.push(format!("{file}.slint:{}: {}", at + 1, line.trim()));
             }
         }
     }
-    assert!(found.is_empty(), "use Theme's sizes here:\n{}", found.join("\n"));
+    assert!(found.is_empty(), "use Theme's sizes and grounds here:\n{}", found.join("\n"));
 }

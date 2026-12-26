@@ -36,6 +36,7 @@ mod layouts;
 mod library;
 mod music;
 mod outside;
+mod plugins;
 mod questions;
 mod remote;
 // (Which programs are running is only looked at on Linux.)
@@ -402,6 +403,13 @@ impl Session {
         !self.labelled(label).is_empty()
     }
 
+    /// Go to the page of one of the person's plugins, by its id, as pressing its card does.
+    fn open_plugin(&self, id: &str) {
+        self.store().set_page(6);
+        self.store().invoke_open_plugin(id.into());
+        assert_eq!(self.store().get_plugins_view(), 2, "{id} has a page");
+    }
+
     /// Press the element with this accessible label: a real pointer press at its centre
     /// when it is in view. When the page has scrolled it out of view (how much fits
     /// differs between systems), a person would scroll to it first; the test activates
@@ -599,13 +607,19 @@ fn assert_fits(s: &Session, what: &str) {
             if sideways.contains(&label.as_str()) || label.starts_with("Browse ") {
                 continue;
             }
-            // And, on a phone, the languages and the row of Settings' sections.
+            // And, on a phone, the parts of Plugins and the orders of Community.
+            let parts =
+                ["Your plugins", "Community", "Add by address", "Recently updated", "Stars on GitHub", "By name"];
+            if s.store().get_page() == 6 && parts.contains(&label.as_str()) {
+                continue;
+            }
+            // And the languages and the row of Settings' sections.
             if s.store().get_languages().iter().any(|choice| choice.label == label) {
                 continue;
             }
             let sections = [
                 "General",
-                "Sources",
+                "Plugins  ›",
                 "What is shown",
                 "Privacy",
                 "Accounts",

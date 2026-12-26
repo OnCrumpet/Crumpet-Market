@@ -497,7 +497,8 @@ fn a_list_on_the_persons_own_server_can_be_added_and_its_apps_installed() {
     s.app.search(&s.ui, "gauge");
     let card = s.store().get_results().iter().find(|c| c.id == "own:workshop-apps/gauge").expect("found by searching");
     assert_eq!((card.name.as_str(), card.source.as_str()), ("Gauge", "Workshop apps"));
-    assert!(s.store().get_sources().iter().any(|source| source.id == "own"), "and can be switched off with the rest");
+    // It has a switch of its own, not one for every store that was added.
+    assert!(!s.store().get_sources().iter().any(|source| source.id == "own"));
 
     // The file for this device is picked from its name, and installs.
     s.app.open(&s.ui, "own:workshop-apps/gauge");
@@ -587,8 +588,8 @@ fn android_app_repositories_are_switched_on_and_off_and_one_added_can_be_removed
 #[test]
 fn a_signed_store_can_be_added_signed_in_to_and_bought_from() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.store().set_page(6);
+    s.store().invoke_show_plugins(4);
     s.store().invoke_add_store("meadow.example".into());
     assert_eq!(s.store().get_gate_title(), "Add Meadow?");
     let short = s.store().get_gate_text();
@@ -606,6 +607,8 @@ fn a_signed_store_can_be_added_signed_in_to_and_bought_from() {
     assert!(!s.has("More info"));
     s.store().invoke_gate_answer(true);
     assert!(!s.saved().settings.own_sources[0].key.is_empty(), "its key is kept with it");
+    let meadow = s.store().get_added_stores().row_data(0).unwrap().id;
+    s.open_plugin(&format!("store:{meadow}"));
     assert!(s.has("Sign in to Meadow"));
 
     // Sold there, and not bought as far as anybody knows: no Install, but a way to it.
@@ -912,8 +915,6 @@ fn the_kind_of_app_offered_first_can_be_chosen_in_settings() {
 #[test]
 fn settings_say_what_each_source_does_to_keep_the_person_safe() {
     let s = start("linux-x64-arch", Shell::Desktop);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
     let sources: Vec<crumpet_market::SourceChoice> = s.store().get_sources().iter().collect();
     let safety: Vec<crumpet_market::SourceSafety> = s.store().get_sources_safety().iter().collect();
     // One set of answers for each source, in the same order as the switches.
@@ -922,9 +923,9 @@ fn settings_say_what_each_source_does_to_keep_the_person_safe() {
         safety.iter().map(|source| source.id.to_string()).collect::<Vec<_>>()
     );
     assert!(safety.iter().all(|source| source.facts.row_count() == 5));
-    // Folded away until asked for.
+    // On each one's own page.
     assert!(!s.has("A risk: The AUR has no review process. Other users can report bad packages."));
-    s.click("How safe is AUR?");
+    s.open_plugin("aur");
     assert!(s.has("A risk: The AUR has no review process. Other users can report bad packages."));
 }
 

@@ -32,7 +32,11 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "Une manette de jeu est connectée. Crumpet Market propose une interface à gros caractères pour le canapé, pilotée avec les flèches d’une télécommande ou d’un clavier. Vous pourrez changer cela plus tard dans les Réglages."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
+msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
+msgstr "Un plugin est un dépôt public sur GitHub contenant un petit fichier. Aucune inscription n’est nécessaire."
+
+msgctxt "PluginsBody"
 msgid "A plugin's file or address"
 msgstr "Fichier ou adresse d'un plugin"
 
@@ -64,7 +68,7 @@ msgctxt "TvShell"
 msgid "A short title"
 msgstr "Un titre court"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "A store's address"
 msgstr "L’adresse d’une boutique"
 
@@ -88,11 +92,11 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "Un torrent est partagé par d'autres personnes et vérifié par aucune boutique. N'importe qui peut lui donner n'importe quel nom : choisissez selon son nom, sa taille et le nombre de personnes qui le partagent."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key"
 msgstr "Clé d'API"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key (saved)"
 msgstr "Clé d'API (enregistrée)"
 
@@ -100,7 +104,7 @@ msgctxt "TvShell"
 msgid "API key (saved)"
 msgstr "Clé d'API (enregistrée)"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key of Prowlarr or Jackett"
 msgstr "Clé d'API de Prowlarr ou Jackett"
 
@@ -109,6 +113,10 @@ msgid "API key of Prowlarr or Jackett"
 msgstr "Clé d'API de Prowlarr ou Jackett"
 
 msgctxt "DetailsBody"
+msgid "About"
+msgstr "À propos"
+
+msgctxt "PluginsBody"
 msgid "About"
 msgstr "À propos"
 
@@ -152,6 +160,10 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "Accès"
 
+msgctxt "PluginsBody"
+msgid "Account"
+msgstr "Compte"
+
 msgctxt "SettingsSections"
 msgid "Accounts"
 msgstr "Comptes"
@@ -188,9 +200,13 @@ msgctxt "DesktopShell"
 msgid "Activity: {}"
 msgstr "Activité : {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add"
 msgstr "Ajouter"
+
+msgctxt "TvShell"
+msgid "Add a search plugin"
+msgstr "Ajouter un plugin de recherche"
 
 msgctxt "TvShell"
 msgid "Add a store"
@@ -200,19 +216,19 @@ msgctxt "SettingsWords"
 msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
 msgstr "Ajoutez par son adresse une boutique tenue par quelqu’un d’autre. Ce peut être une boutique Flatpak, une boutique au format de Crumpet, une liste d’applications ou, sur Android, un dépôt F-Droid. Vous voyez qui la tient avant de l’ajouter. Ses applications sont ensuite recherchées et installées comme les autres."
 
+msgctxt "PluginsBody"
+msgid "Add by address"
+msgstr "Ajouter par adresse"
+
 msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Ajouter aux favoris les jeux de vos listes de souhaits Steam et GOG"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "Ajouter ce plugin"
 
-msgctxt "TvShell"
-msgid "Add this plugin"
-msgstr "Ajouter ce plugin"
-
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add this store"
 msgstr "Ajouter cette boutique"
 
@@ -235,6 +251,10 @@ msgid "Add {n} package"
 msgid_plural "Add {n} packages"
 msgstr[0] "Ajouter {n} paquet"
 msgstr[1] "Ajouter {n} paquets"
+
+msgctxt "PluginsBody"
+msgid "Add {}"
+msgstr "Ajouter {}"
 
 msgctxt "DetailsBody"
 msgid "Add-on for"
@@ -264,11 +284,15 @@ msgctxt "SettingsCards"
 msgid "Added"
 msgstr "Ajouté"
 
+msgctxt "SharedCard"
+msgid "Added"
+msgstr "Ajouté"
+
 msgctxt "TvShell"
 msgid "Added"
 msgstr "Ajouté"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Adresse de Prowlarr ou Jackett"
 
@@ -276,7 +300,7 @@ msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Adresse de Prowlarr ou Jackett"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Address of qBittorrent's web interface"
 msgstr "Adresse de l'interface web de qBittorrent"
 
@@ -400,7 +424,7 @@ msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "Et {} de plus dans le dossier."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Android app repositories"
 msgstr "Dépôts d’applications Android"
 
@@ -409,8 +433,8 @@ msgid "Android app repositories"
 msgstr "Dépôts d’applications Android"
 
 msgctxt "SettingsWords"
-msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Other stores."
-msgstr "Les applications Android peuvent aussi venir de dépôts au format de F-Droid, chacun tenu par quelqu’un d’autre : un projet pour ses propres applications, ou une personne qui en réunit beaucoup. Activez-en un, et ses applications sont recherchées et affichées sous son propre nom. Chacun dit qui a compilé ses applications. Pour en ajouter un autre, collez le lien de sa propre page sous Autres boutiques."
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
+msgstr "Les applications Android peuvent aussi venir de dépôts au format de F-Droid, chacun tenu par quelqu’un d’autre : un projet pour ses propres applications, ou une personne qui en réunit beaucoup. Activez-en un, et ses applications sont recherchées et affichées sous son propre nom. Chacun dit qui a compilé ses applications. Pour en ajouter un autre, collez le lien de sa propre page sous Ajouter par adresse."
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -423,6 +447,10 @@ msgstr "Tout âge"
 msgctxt "TvShell"
 msgid "Any age"
 msgstr "Tout âge"
+
+msgctxt "SettingsWords"
+msgid "Anyone can publish here, and Crumpet Market doesn't check these plugins. None of them can run a program of its own, but the apps they offer you can."
+msgstr "N’importe qui peut publier ici, et Crumpet Market ne vérifie pas ces plugins. Aucun ne peut exécuter de programme à lui, mais les applications qu’ils vous proposent le peuvent."
 
 msgctxt "SideBySide"
 msgid "App"
@@ -449,8 +477,12 @@ msgid "Approve the request in the Steam app on your phone. Crumpet Market waits 
 msgstr "Approuvez la demande dans l'application Steam de votre téléphone. Crumpet Market attend quelques minutes."
 
 msgctxt "SettingsCards"
-msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
-msgstr "Les applications viennent des sources que vous choisissez dans « Sources » et ne sont pas examinées par Crumpet Market. Installez des logiciels de confiance. Réalisé avec Slint."
+msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
+msgstr "Les applications viennent des sources que vous choisissez dans « Plugins » et ne sont pas examinées par Crumpet Market. Installez des logiciels de confiance. Réalisé avec Slint."
+
+msgctxt "PluginsBody"
+msgid "Apps for this device"
+msgstr "Applications pour cet appareil"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -512,6 +544,14 @@ msgctxt "TvShell"
 msgid "Ask where to save each download"
 msgstr "Demander où enregistrer chaque téléchargement"
 
+msgctxt "PluginsBody"
+msgid "Asking GitHub what people have shared…"
+msgstr "Demande à GitHub ce qui a été partagé…"
+
+msgctxt "TvShell"
+msgid "Asking GitHub what people have shared…"
+msgstr "Demande à GitHub ce qui a été partagé…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Demande au système toute sa vitesse pendant qu’une application Windows fonctionne."
@@ -563,6 +603,14 @@ msgstr "Retour en haut"
 msgctxt "MobileShell"
 msgid "Back to top"
 msgstr "Retour en haut"
+
+msgctxt "BackLink"
+msgid "Back to {}"
+msgstr "Retour à {}"
+
+msgctxt "PluginsBody"
+msgid "Before you add it"
+msgstr "Avant de l’ajouter"
 
 msgctxt "TorrentsPanel"
 msgid "Best fit"
@@ -652,6 +700,14 @@ msgctxt "TvShell"
 msgid "Buy anyway"
 msgstr "Acheter quand même"
 
+msgctxt "PluginsBody"
+msgid "By name"
+msgstr "Par nom"
+
+msgctxt "TvShell"
+msgid "By name"
+msgstr "Par nom"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "Annuler"
@@ -676,6 +732,10 @@ msgctxt "OptionCard"
 msgid "Cancel"
 msgstr "Annuler"
 
+msgctxt "PluginsBody"
+msgid "Cancel"
+msgstr "Annuler"
+
 msgctxt "SettingsCards"
 msgid "Cancel"
 msgstr "Annuler"
@@ -693,6 +753,10 @@ msgid "Cancel downloading {}"
 msgstr "Annuler le téléchargement de {}"
 
 msgctxt "GitHubLeave"
+msgid "Cancel signing in"
+msgstr "Annuler la connexion"
+
+msgctxt "PluginsBody"
 msgid "Cancel signing in"
 msgstr "Annuler la connexion"
 
@@ -976,6 +1040,18 @@ msgctxt "CommandBox"
 msgid "Command"
 msgstr "Commande"
 
+msgctxt "MobileShell"
+msgid "Community"
+msgstr "Communauté"
+
+msgctxt "PluginsBody"
+msgid "Community"
+msgstr "Communauté"
+
+msgctxt "TvShell"
+msgid "Community"
+msgstr "Communauté"
+
 msgctxt "SourceTabs"
 msgid "Compare"
 msgstr "Comparer"
@@ -1008,7 +1084,7 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "Confirmer"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "Confirmer l’oubli de ce Prowlarr ou Jackett"
 
@@ -1016,19 +1092,19 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
 msgstr "Confirmer la suppression des installateurs"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm removing the plugin {}"
 msgstr "Confirmer la suppression du module {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm removing the repository {}"
 msgstr "Confirmer la suppression du dépôt {}"
 
-msgctxt "StoreButtons"
-msgid "Confirm removing the store {}"
-msgstr "Confirmer la suppression de la boutique {}"
-
 msgctxt "LibraryItem"
+msgid "Confirm removing {}"
+msgstr "Confirmer la suppression de {}"
+
+msgctxt "PluginsBody"
 msgid "Confirm removing {}"
 msgstr "Confirmer la suppression de {}"
 
@@ -1052,7 +1128,7 @@ msgctxt "SettingsCards"
 msgid "Confirm signing out of Steam"
 msgstr "Confirmer la déconnexion de Steam"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Confirm signing out of {}"
 msgstr "Confirmer la déconnexion de {}"
 
@@ -1060,7 +1136,7 @@ msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
 msgstr "Confirmer la désinstallation de {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect"
 msgstr "Connecter"
 
@@ -1068,7 +1144,7 @@ msgctxt "DetailsBody"
 msgid "Connect Steam"
 msgstr "Connecter Steam"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Connecter à Prowlarr ou Jackett"
 
@@ -1076,7 +1152,7 @@ msgctxt "TvShell"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Connecter à Prowlarr ou Jackett"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect to qBittorrent"
 msgstr "Connecter à qBittorrent"
 
@@ -1135,6 +1211,10 @@ msgstr "Copier le journal"
 msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "Copier {}"
+
+msgctxt "PluginsBody"
+msgid "Copyright and takedowns"
+msgstr "Droits d’auteur et retraits"
 
 msgctxt "SettingsCards"
 msgid "Copyright and takedowns"
@@ -1307,6 +1387,10 @@ msgstr "Sombre"
 msgctxt "TvShell"
 msgid "Dark"
 msgstr "Sombre"
+
+msgctxt "ThemePictures"
+msgid "Dark pages"
+msgstr "Pages sombres"
 
 msgctxt "DetailsBody"
 msgid "Delete what it brought"
@@ -1580,6 +1664,10 @@ msgctxt "SettingsCards"
 msgid "Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them."
 msgstr "Des fonctions utilisant un serveur propre à Crumpet Market pourront venir plus tard. Chacune sera facultative et aura ici son propre interrupteur, et la boutique continue de fonctionner sans elles."
 
+msgctxt "PluginsBody"
+msgid "Fetched from"
+msgstr "Récupéré depuis"
+
 msgctxt "TvShell"
 msgid "Fetching more…"
 msgstr "Chargement de la suite…"
@@ -1611,6 +1699,10 @@ msgstr "Fichiers et versions"
 msgctxt "DetailsBody"
 msgid "Files that won't work on this device"
 msgstr "Fichiers qui ne fonctionnent pas sur cet appareil"
+
+msgctxt "PluginsBody"
+msgid "Files you brought"
+msgstr "Fichiers que vous apportez"
 
 msgctxt "SettingsCards"
 msgid "Find a keyring app"
@@ -1680,11 +1772,15 @@ msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "Pour qui ne veut aucun masquage : les contenus pour adultes sont affichés tels quels, parmi tout le reste, et s’ouvrent sans question."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Forget"
 msgstr "Oublier"
 
 msgctxt "SettingsCards"
+msgid "Forget"
+msgstr "Oublier"
+
+msgctxt "PluginsBody"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "Oublier ce Prowlarr ou Jackett"
 
@@ -1832,6 +1928,10 @@ msgctxt "SettingsCards"
 msgid "GitHub access"
 msgstr "Accès à GitHub"
 
+msgctxt "SettingsWords"
+msgid "GitHub has more than these. The ones changed lately are listed."
+msgstr "GitHub en a davantage. Ceux modifiés récemment sont affichés."
+
 msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "Jeton GitHub"
@@ -1841,8 +1941,8 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub, une fois, la première fois que la musique est activée : que cet appareil l’a téléchargée"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
-msgstr "GitHub : comment configurer les applications, quels jeux sont bloqués sous Linux par leur anti-triche et quels sites web conviennent à une TV. L’application que vous regardez n’est pas indiquée."
+msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub : comment configurer les applications, quels jeux sont bloqués sous Linux par leur anti-triche, quels sites web conviennent à une TV et, si vous avez ajouté un plugin de la Communauté, quels plugins ont été signalés. L’application que vous regardez n’est pas indiquée."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -1880,10 +1980,6 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "Activer la musique"
 
-msgctxt "SourceRow"
-msgid "Hide"
-msgstr "Masquer"
-
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "Masquer les détails de sécurité"
@@ -1907,6 +2003,10 @@ msgstr "Masquer le journal d'installation"
 msgctxt "SafetyPanel"
 msgid "Hide the other sources"
 msgstr "Masquer les autres sources"
+
+msgctxt "PluginsBody"
+msgid "Hide the reasons"
+msgstr "Masquer les raisons"
 
 msgctxt "VerdictLine"
 msgid "Hide the security details"
@@ -1938,6 +2038,10 @@ msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "Comment elle est construite"
 
+msgctxt "ThemePictures"
+msgid "How it looks"
+msgstr "Son apparence"
+
 msgctxt "FactsPanel"
 msgid "How it was found: {}"
 msgstr "Comment il a été trouvé : {}"
@@ -1958,13 +2062,9 @@ msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "Volume de la vidéo"
 
-msgctxt "SourceRow"
+msgctxt "PluginsBody"
 msgid "How safe is it?"
 msgstr "Est-ce sûr ?"
-
-msgctxt "SourceRow"
-msgid "How safe is {}?"
-msgstr "{} est-il sûr ?"
 
 msgctxt "TorrentsPanel"
 msgid "How to have it removed"
@@ -1973,6 +2073,10 @@ msgstr "Comment le faire retirer"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "Comment le faire retirer"
+
+msgctxt "PluginsBody"
+msgid "How to make one"
+msgstr "Comment en créer un"
 
 msgctxt "SettingsCards"
 msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
@@ -2018,11 +2122,15 @@ msgctxt "OptionCard"
 msgid "Install"
 msgstr "Installer"
 
+msgctxt "ThemePicture"
+msgid "Install"
+msgstr "Installer"
+
 msgctxt "TvShell"
 msgid "Install"
 msgstr "Installer"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
 msgstr "Installez App Installer depuis le Microsoft Store, puis rouvrez Crumpet Market."
 
@@ -2038,7 +2146,7 @@ msgctxt "SettingsCards"
 msgid "Install MangoHud to use this."
 msgstr "Installez MangoHud pour l’utiliser."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Install Python to use search plugins."
 msgstr "Installez Python pour les plugins de recherche."
 
@@ -2217,6 +2325,10 @@ msgstr "Oui, ça marche"
 msgctxt "VotePanel"
 msgid "It worked"
 msgstr "Oui, ça marche"
+
+msgctxt "PluginsBody"
+msgid "Its key"
+msgstr "Sa clé"
 
 msgctxt "SettingsCards"
 msgid "Its privacy page"
@@ -2404,6 +2516,10 @@ msgid_plural "Library  ·  {n} updates"
 msgstr[0] "Bibliothèque  ·  {n} mise à jour"
 msgstr[1] "Bibliothèque  ·  {n} mises à jour"
 
+msgctxt "PluginsBody"
+msgid "Licence"
+msgstr "Licence"
+
 msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "Licence"
@@ -2440,7 +2556,11 @@ msgctxt "TvShell"
 msgid "Light"
 msgstr "Clair"
 
-msgctxt "SettingsCards"
+msgctxt "ThemePictures"
+msgid "Light pages"
+msgstr "Pages claires"
+
+msgctxt "PluginsBody"
 msgid "List every repository"
 msgstr "Afficher tous les dépôts"
 
@@ -2472,7 +2592,15 @@ msgctxt "MatchPicker"
 msgid "Look"
 msgstr "Voir"
 
+msgctxt "TvShell"
+msgid "Look"
+msgstr "Voir"
+
 msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "Voir {}"
+
+msgctxt "SharedCard"
 msgid "Look at {}"
 msgstr "Voir {}"
 
@@ -2484,13 +2612,21 @@ msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Chercher des mises à jour tant que Crumpet Market reste ouvert"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Looking at that store…"
 msgstr "Examen de cette boutique…"
 
 msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "Examen de cette boutique…"
+
+msgctxt "PluginsBody"
+msgid "Looking at what it adds…"
+msgstr "Examen de ce qu’il ajoute…"
+
+msgctxt "TvShell"
+msgid "Looking at what it adds…"
+msgstr "Examen de ce qu’il ajoute…"
 
 msgctxt "SettingsWords"
 msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
@@ -2544,6 +2680,10 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "Créé par"
 
+msgctxt "PluginsBody"
+msgid "Made by other people and shared on GitHub."
+msgstr "Créés par d’autres personnes et partagés sur GitHub."
+
 msgctxt "CardSaid"
 msgid "Made for TVs"
 msgstr "Prête pour la TV"
@@ -2555,6 +2695,10 @@ msgstr "Prête pour la TV"
 msgctxt "TipsWords"
 msgid "Make Crumpet better"
 msgstr "Améliorer Crumpet"
+
+msgctxt "PluginsBody"
+msgid "Make your own"
+msgstr "Créez le vôtre"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -2569,8 +2713,8 @@ msgid "Manage"
 msgstr "Gérer"
 
 msgctxt "SourcesPanel"
-msgid "Manage sources in Settings"
-msgstr "Gérer les sources dans les réglages"
+msgid "Manage sources in Plugins"
+msgstr "Gérer les sources dans Plugins"
 
 msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
@@ -2640,7 +2784,7 @@ msgctxt "TvShell"
 msgid "More like this"
 msgstr "Dans le même genre"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "Plus de dépôts ({})"
 
@@ -2700,7 +2844,7 @@ msgctxt "TvShell"
 msgid "Name to show next to your review"
 msgstr "Nom à afficher à côté de votre avis"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Name to sign in to qBittorrent with"
 msgstr "Nom pour se connecter à qBittorrent"
 
@@ -2776,9 +2920,17 @@ msgctxt "TvShell"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "Aucun trousseau n'a été trouvé sur ce système : Crumpet Market conserve donc vos connexions dans un fichier privé que vous seul pouvez lire. Un trousseau les conserve chiffrées et s'ouvre avec votre session."
 
+msgctxt "PluginsBody"
+msgid "No one has shared a plugin that works on this device."
+msgstr "Personne n’a partagé de plugin qui fonctionne sur cet appareil."
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "Non"
+
+msgctxt "PluginsBody"
+msgid "None of its apps are for this device."
+msgstr "Aucune de ses applications n’est pour cet appareil."
 
 msgctxt "TorrentsPanel"
 msgid "None of them is made for this device: all are listed."
@@ -2795,6 +2947,10 @@ msgstr "Aucun de ceux-ci"
 msgctxt "TvShell"
 msgid "None of these"
 msgstr "Aucun de ceux-ci"
+
+msgctxt "PluginsBody"
+msgid "None stated"
+msgstr "Non indiquée"
 
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again."
@@ -2819,6 +2975,10 @@ msgstr "Pas encore obtenu"
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "Pas pour cet appareil"
+
+msgctxt "PluginsBody"
+msgid "Not known until it is added"
+msgstr "Inconnu avant l’ajout"
 
 msgctxt "GitHubLeave"
 msgid "Not now"
@@ -2864,6 +3024,10 @@ msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "Non partagé"
 
+msgctxt "PluginsBody"
+msgid "Not signed in"
+msgstr "Non connecté"
+
 msgctxt "FactsPanel"
 msgid "Not this one?"
 msgstr "Ce n’est pas celui-ci ?"
@@ -2895,6 +3059,14 @@ msgstr "Rien pour cette console portable pour l’instant. Appuyez sur Haut pour
 msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "Rien n’a encore été noté."
+
+msgctxt "PluginsBody"
+msgid "Nothing here yet"
+msgstr "Rien ici pour l’instant"
+
+msgctxt "TvShell"
+msgid "Nothing here yet"
+msgstr "Rien ici pour l’instant"
 
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Market's takes any room yet."
@@ -3028,6 +3200,10 @@ msgctxt "TvShell"
 msgid "On"
 msgstr "Activé"
 
+msgctxt "PluginsBody"
+msgid "On GitHub since"
+msgstr "Sur GitHub depuis"
+
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "Dans l’onglet Prix d’un jeu, le prix de chaque boutique autorisée et le plus bas qu’il ait été."
@@ -3148,7 +3324,15 @@ msgctxt "SystemLogPanel"
 msgid "Open log file"
 msgstr "Ouvrir le fichier journal"
 
+msgctxt "PluginsBody"
+msgid "Open on GitHub"
+msgstr "Ouvrir sur GitHub"
+
 msgctxt "GitHubLeave"
+msgid "Open that page"
+msgstr "Ouvrir cette page"
+
+msgctxt "PluginsBody"
 msgid "Open that page"
 msgstr "Ouvrir cette page"
 
@@ -3159,6 +3343,10 @@ msgstr "Ouvrir cette page"
 msgctxt "TvShell"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "Ouvrez l’application Steam sur votre téléphone, scannez ce code et approuvez la connexion."
+
+msgctxt "PluginsBody"
+msgid "Open the account"
+msgstr "Ouvrir le compte"
 
 msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
@@ -3276,6 +3464,10 @@ msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
 msgstr "Ou saisissez le chemin complet d’un dossier et appuyez sur Entrée"
 
+msgctxt "PluginsBody"
+msgid "Order"
+msgstr "Ordre"
+
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "Autres appareils"
@@ -3295,10 +3487,6 @@ msgstr "D’autres sites connaissent plus d’une chose sous ce nom. Ce que la p
 msgctxt "TvShell"
 msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
 msgstr "D’autres sites connaissent plus d’une chose sous ce nom. Ce que la page en dit suit votre choix."
-
-msgctxt "SettingsCards"
-msgid "Other stores"
-msgstr "Autres boutiques"
 
 msgctxt "TvShell"
 msgid "Other stores"
@@ -3344,11 +3532,11 @@ msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password"
 msgstr "Mot de passe"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password (saved)"
 msgstr "Mot de passe (enregistré)"
 
@@ -3356,7 +3544,7 @@ msgctxt "TvShell"
 msgid "Password (saved)"
 msgstr "Mot de passe (enregistré)"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password to sign in to qBittorrent with"
 msgstr "Mot de passe pour se connecter à qBittorrent"
 
@@ -3369,8 +3557,8 @@ msgid "Paste a key"
 msgstr "Collez une clé"
 
 msgctxt "SettingsWords"
-msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
-msgstr "Collez un lien magnet, ou l'adresse d'un fichier torrent, là où vous cherchez, et le torrent a sa propre page. Crumpet Market n'inclut aucun site de torrents : une recherche trouve les torrents que les auteurs publient pour leurs propres logiciels, ceux de l'Internet Archive (ci-dessous, jusqu'à ce que vous le désactiviez) et ce que vous ajoutez ici. En mode famille, elle ne trouve que ceux des auteurs."
+msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (until you switch it off here), and what you add here. In Family mode it finds none of these but the makers' own."
+msgstr "Collez un lien magnet, ou l'adresse d'un fichier torrent, là où vous cherchez, et le torrent a sa propre page. Crumpet Market n'inclut aucun site de torrents : une recherche trouve les torrents que les auteurs publient pour leurs propres logiciels, ceux de l'Internet Archive (jusqu'à ce que vous le désactiviez ici) et ce que vous ajoutez ici. En mode famille, elle ne trouve que ceux des auteurs."
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"
@@ -3504,6 +3692,30 @@ msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "Lire une bande-annonce pour la première fois"
 
+msgctxt "DesktopShell"
+msgid "Plugins"
+msgstr "Plugins"
+
+msgctxt "MobileShell"
+msgid "Plugins"
+msgstr "Plugins"
+
+msgctxt "PluginsBody"
+msgid "Plugins"
+msgstr "Plugins"
+
+msgctxt "SettingsBody"
+msgid "Plugins"
+msgstr "Plugins"
+
+msgctxt "TvShell"
+msgid "Plugins"
+msgstr "Plugins"
+
+msgctxt "TvShell"
+msgid "Plugins other people share"
+msgstr "Plugins partagés par d’autres personnes"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "Pointez l'appareil photo de votre téléphone vers le code. Ce que vous y tapez apparaît sur cette TV. Votre téléphone doit être sur le même réseau que cette TV."
@@ -3552,7 +3764,7 @@ msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "Appuyez sur OK pour écrire"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Press again to forget it"
 msgstr "Appuyez à nouveau pour l’oublier"
 
@@ -3560,11 +3772,7 @@ msgctxt "LibraryItem"
 msgid "Press again to remove"
 msgstr "Appuyez à nouveau pour supprimer"
 
-msgctxt "SettingsCards"
-msgid "Press again to remove"
-msgstr "Appuyez à nouveau pour supprimer"
-
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Press again to remove"
 msgstr "Appuyez à nouveau pour supprimer"
 
@@ -3572,11 +3780,11 @@ msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "Appuyez à nouveau pour les supprimer"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Press again to sign out"
 msgstr "Appuyez à nouveau pour vous déconnecter"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Press again to sign out"
 msgstr "Appuyez à nouveau pour vous déconnecter"
 
@@ -3648,7 +3856,7 @@ msgctxt "TvShell"
 msgid "ProtonDB too, for how well it runs"
 msgstr "ProtonDB aussi, pour savoir s’il fonctionne bien"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Prowlarr or Jackett"
 msgstr "Prowlarr ou Jackett"
 
@@ -3664,7 +3872,7 @@ msgctxt "TvShell"
 msgid "QR code to scan with the Steam app"
 msgstr "Code QR à scanner avec l’application Steam"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "QR code to scan with your phone's camera"
 msgstr "Code QR à scanner avec l'appareil photo de votre téléphone"
 
@@ -3792,9 +4000,21 @@ msgctxt "TvShell"
 msgid "Reading"
 msgstr "Lecture"
 
+msgctxt "PluginsBody"
+msgid "Ready to set up on this device"
+msgstr "Prêt à configurer sur cet appareil"
+
 msgctxt "DesktopShell"
 msgid "Recent"
 msgstr "Récent"
+
+msgctxt "PluginsBody"
+msgid "Recently updated"
+msgstr "Mis à jour récemment"
+
+msgctxt "TvShell"
+msgid "Recently updated"
+msgstr "Mis à jour récemment"
 
 msgctxt "SettingsCards"
 msgid "Recommend the apps everyone knows"
@@ -3864,11 +4084,11 @@ msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "Supprimer"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove"
 msgstr "Supprimer"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Remove"
 msgstr "Supprimer"
 
@@ -3904,7 +4124,7 @@ msgctxt "TvShell"
 msgid "Remove the language packs"
 msgstr "Supprimer les packs de langue"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove the plugin {}"
 msgstr "Supprimer le plugin {}"
 
@@ -3912,17 +4132,13 @@ msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "Supprimer le plugin {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove the repository {}"
 msgstr "Supprimer le dépôt {}"
 
 msgctxt "TvShell"
 msgid "Remove the repository {}"
 msgstr "Supprimer le dépôt {}"
-
-msgctxt "StoreButtons"
-msgid "Remove the store {}"
-msgstr "Supprimer la boutique {}"
 
 msgctxt "TvShell"
 msgid "Remove the store {}"
@@ -3940,6 +4156,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "Supprimer {}"
 
+msgctxt "PluginsBody"
+msgid "Remove {}"
+msgstr "Supprimer {}"
+
+msgctxt "TvShell"
+msgid "Remove {}"
+msgstr "Supprimer {}"
+
 msgctxt "SettingsCards"
 msgid "Remove {} from the system"
 msgstr "Supprimer {} du système"
@@ -3947,6 +4171,10 @@ msgstr "Supprimer {} du système"
 msgctxt "TvShell"
 msgid "Remove {} from the system"
 msgstr "Supprimer {} du système"
+
+msgctxt "PluginsBody"
+msgid "Report it to GitHub"
+msgstr "Le signaler à GitHub"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
@@ -4164,7 +4392,7 @@ msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "Scannez ce code avec l’application Steam de votre téléphone et approuvez-y la connexion."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "Scannez ceci avec votre téléphone, ou ouvrez {} et saisissez ce code :"
 
@@ -4252,7 +4480,11 @@ msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "Rechercher {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
+msgid "Search plugins"
+msgstr "Plugins de recherche"
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "Chercher dans l'Internet Archive"
 
@@ -4368,6 +4600,10 @@ msgctxt "DetailsBody"
 msgid "See what this download brought that can be installed"
 msgstr "Voir ce que ce téléchargement a apporté et qui peut être installé"
 
+msgctxt "PluginsBody"
+msgid "See why"
+msgstr "Voir pourquoi"
+
 msgctxt "DetailsBody"
 msgid "See {}"
 msgstr "Voir {}"
@@ -4440,7 +4676,7 @@ msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "Définissez un code PIN pour protéger ces réglages, le contenu pour adultes et les nouvelles sources"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up Flatpak"
 msgstr "Configurer Flatpak"
 
@@ -4448,7 +4684,7 @@ msgctxt "TvShell"
 msgid "Set up Flatpak"
 msgstr "Configurer Flatpak"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up Flatpak to get apps from Flathub."
 msgstr "Configurez Flatpak pour obtenir des applications depuis Flathub."
 
@@ -4456,7 +4692,7 @@ msgctxt "TvShell"
 msgid "Set up Flatpak to get apps from Flathub."
 msgstr "Configurez Flatpak pour obtenir des applications depuis Flathub."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up snapd"
 msgstr "Configurer snapd"
 
@@ -4464,7 +4700,7 @@ msgctxt "TvShell"
 msgid "Set up snapd"
 msgstr "Configurer snapd"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up snapd to get apps from the Snap Store."
 msgstr "Configurez snapd pour obtenir des applications depuis le Snap Store."
 
@@ -4472,7 +4708,7 @@ msgctxt "TvShell"
 msgid "Set up snapd to get apps from the Snap Store."
 msgstr "Configurez snapd pour obtenir des applications depuis le Snap Store."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up winget"
 msgstr "Installer winget"
 
@@ -4480,7 +4716,7 @@ msgctxt "TvShell"
 msgid "Set up winget"
 msgstr "Installer winget"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up winget to get apps from it."
 msgstr "Installez winget pour obtenir des applications avec lui."
 
@@ -4524,7 +4760,7 @@ msgctxt "TvShell"
 msgid "Share"
 msgstr "Partager"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Share the torrents you download"
 msgstr "Partager les torrents que vous téléchargez"
 
@@ -4549,6 +4785,10 @@ msgid "Shared"
 msgstr "Partagé"
 
 msgctxt "Toast"
+msgid "Show"
+msgstr "Voir"
+
+msgctxt "TvShell"
 msgid "Show"
 msgstr "Voir"
 
@@ -4619,10 +4859,6 @@ msgstr "Tout afficher ({})"
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "Tout afficher ({})"
-
-msgctxt "SourceRow"
-msgid "Show apps from {}"
-msgstr "Afficher les applications de {}"
 
 msgctxt "TvShell"
 msgid "Show code"
@@ -4774,7 +5010,7 @@ msgctxt "Toast"
 msgid "Show what happened"
 msgstr "Voir ce qui s’est passé"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Show what has no rights stated"
 msgstr "Afficher ce qui n'a aucun droit indiqué"
 
@@ -4808,7 +5044,7 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "Se connecter"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Se connecter"
 
@@ -4928,7 +5164,7 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "Connectez-vous pour voir ici vos jeux Epic, les installer et les lancer. La page de connexion d'Epic s'ouvre, et votre mot de passe ne va qu'à Epic. Dans la petite fenêtre, vous ne pouvez pas vous connecter avec Google, Apple ou une console. Epic n'offre aucun moyen officiel aux autres applications de le faire : Crumpet Market utilise Legendary, un programme ouvert conçu pour cela, récupéré à votre première connexion. Il peut cesser de fonctionner quand Epic change quelque chose. Votre connexion est conservée au même endroit que les autres ; la déconnexion la supprime."
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "Se connecter à {}"
 
@@ -4944,11 +5180,11 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "Se connecter avec un code QR"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "Se déconnecter"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Sign out"
 msgstr "Se déconnecter"
 
@@ -4984,11 +5220,15 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Se déconnecter de Steam"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign out of {}"
 msgstr "Se déconnecter de {}"
 
 msgctxt "GitHubLeave"
+msgid "Sign-in code {}"
+msgstr "Code de connexion {}"
+
+msgctxt "PluginsBody"
 msgid "Sign-in code {}"
 msgstr "Code de connexion {}"
 
@@ -5000,11 +5240,11 @@ msgctxt "TvShell"
 msgid "Sign-in code {}"
 msgstr "Code de connexion {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Signed in"
 msgstr "Connecté"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Signed in as {}"
 msgstr "Connecté en tant que {}"
 
@@ -5100,6 +5340,10 @@ msgctxt "LibraryItem"
 msgid "Skip this version"
 msgstr "Ignorer cette version"
 
+msgctxt "ThemePicture"
+msgid "Small print"
+msgstr "Petits caractères"
+
 msgctxt "TorrentsPanel"
 msgid "Smallest"
 msgstr "Les plus petits"
@@ -5164,10 +5408,6 @@ msgctxt "SourceFilter"
 msgid "Sources"
 msgstr "Sources"
 
-msgctxt "TvShell"
-msgid "Sources"
-msgstr "Sources"
-
 msgctxt "SettingsCards"
 msgid "Standard"
 msgstr "Standard"
@@ -5183,6 +5423,14 @@ msgstr "Standard suit le Proton de Valve et constitue le choix stable. GE-Proton
 msgctxt "TvShell"
 msgid "Stars"
 msgstr "Étoiles"
+
+msgctxt "PluginsBody"
+msgid "Stars on GitHub"
+msgstr "Étoiles sur GitHub"
+
+msgctxt "TvShell"
+msgid "Stars on GitHub"
+msgstr "Étoiles sur GitHub"
 
 msgctxt "DetailsBody"
 msgid "Starting Steam…"
@@ -5312,6 +5560,10 @@ msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "Passer à {}"
 
+msgctxt "SettingsWords"
+msgid "Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link."
+msgstr "Activée, elle peut savoir ce que vous cherchez ou ouvrez et, là où elle vend des choses, votre pays. Comme tout site web, elle voit l’adresse réseau de cet appareil. Désactivée, elle est exclue des recherches et de la page d’accueil ; une de ses applications peut toujours être ouverte par son lien."
+
 msgctxt "SettingsCards"
 msgid "Switching it off needs the PIN."
 msgstr "Le PIN est nécessaire pour le désactiver."
@@ -5392,6 +5644,10 @@ msgctxt "TvShell"
 msgid "Tell GOG how long you play"
 msgstr "Indiquer à GOG combien de temps vous jouez"
 
+msgctxt "ThemePicture"
+msgid "Text"
+msgstr "Texte"
+
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "Ce n’était pas le bon mot de passe. Réessayez."
@@ -5439,6 +5695,14 @@ msgstr "La dernière installation de {}"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "Le journal de la dernière installation"
+
+msgctxt "PluginsBody"
+msgid "The list couldn't be fetched"
+msgstr "La liste n’a pas pu être récupérée"
+
+msgctxt "SettingsWords"
+msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
+msgstr "La liste des plugins signalés n’a pas pu être lue : l’un d’eux peut se trouver parmi ceux-ci."
 
 msgctxt "SettingsWords"
 msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
@@ -5500,7 +5764,7 @@ msgctxt "TvShell"
 msgid "The stores switched on, for what is popular and for news and reviews of some apps"
 msgstr "Les boutiques activées, pour ce qui est populaire et pour les actualités et les avis de quelques applications"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "The torrent app on this device"
 msgstr "L'application de torrents de cet appareil"
 
@@ -5519,6 +5783,10 @@ msgstr "Leurs images sont décodées par OpenH264, que Crumpet Market récupère
 msgctxt "TvShell"
 msgid "Theme of the computer and phone layouts"
 msgstr "Thème des dispositions ordinateur et téléphone"
+
+msgctxt "TvShell"
+msgid "Themes"
+msgstr "Thèmes"
 
 msgctxt "SettingsCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -5608,17 +5876,13 @@ msgctxt "TvShell"
 msgid "Torrent"
 msgstr "Torrent"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Torrent client"
 msgstr "Client torrent"
 
 msgctxt "TvShell"
 msgid "Torrent client"
 msgstr "Client torrent"
-
-msgctxt "SettingsCards"
-msgid "Torrents"
-msgstr "Torrents"
 
 msgctxt "TvShell"
 msgid "Torrents"
@@ -5676,15 +5940,19 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "Réessayer"
 
+msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "Réessayer"
+
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "Réessayer"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on"
 msgstr "Activer"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on Flathub"
 msgstr "Activer Flathub"
 
@@ -5692,7 +5960,7 @@ msgctxt "TvShell"
 msgid "Turn on Flathub"
 msgstr "Activer Flathub"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on Flathub for more apps."
 msgstr "Active Flathub pour plus d’applis."
 
@@ -5700,7 +5968,7 @@ msgctxt "TvShell"
 msgid "Turn on Flathub for more apps."
 msgstr "Active Flathub pour plus d’applis."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on multilib"
 msgstr "Activer multilib"
 
@@ -5708,7 +5976,7 @@ msgctxt "TvShell"
 msgid "Turn on multilib"
 msgstr "Activer multilib"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on multilib for Steam and other 32-bit apps."
 msgstr "Activez multilib pour Steam et d'autres applications 32 bits."
 
@@ -5984,7 +6252,11 @@ msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "Utiliser cette source"
 
-msgctxt "SettingsCards"
+msgctxt "PluginCard"
+msgid "Use {}"
+msgstr "Utiliser {}"
+
+msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "Utiliser {}"
 
@@ -5996,7 +6268,7 @@ msgctxt "TvShell"
 msgid "Used by"
 msgstr "Utilisation"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "User name"
 msgstr "Nom d’utilisateur"
 
@@ -6096,6 +6368,10 @@ msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "En attente de votre saisie. Cette page s’actualise toute seule."
 
+msgctxt "PluginsBody"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "En attente de votre saisie. Cette page s’actualise toute seule."
+
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "En attente de votre saisie. Cette page s’actualise toute seule."
@@ -6156,6 +6432,10 @@ msgctxt "Welcome"
 msgid "Welcome to Crumpet Market"
 msgstr "Bienvenue dans Crumpet Market"
 
+msgctxt "PluginsBody"
+msgid "What Crumpet Market is made of: where your apps come from, and how they are set up."
+msgstr "Ce dont Crumpet Market est fait : d’où viennent vos applications et comment elles sont configurées."
+
 msgctxt "SettingsWords"
 msgid "What Crumpet Market itself has put on this device. Apps installed by your system or by Flatpak are theirs to count; each such app's page says its size where its source gives one."
 msgstr "Ce que Crumpet Market lui-même a placé sur cet appareil. Les applications installées par votre système ou par Flatpak sont comptées par eux ; la page de chacune indique sa taille lorsque sa source la donne."
@@ -6196,6 +6476,10 @@ msgctxt "TvShell"
 msgid "What it brought"
 msgstr "Ce qu'il contient"
 
+msgctxt "PluginsBody"
+msgid "What it can do"
+msgstr "Ce qu’il peut faire"
+
 msgctxt "PricesPanel"
 msgid "What it costs at each store that sells it."
 msgstr "Ce qu’il coûte dans chaque boutique qui le vend."
@@ -6207,6 +6491,10 @@ msgstr "Ce qu’elle a fait, pas à pas"
 msgctxt "TvShell"
 msgid "What it is"
 msgstr "Ce que c’est"
+
+msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "Ce qui lui est envoyé"
 
 msgctxt "TagChips"
 msgid "What kind of thing it is"
@@ -6295,10 +6583,6 @@ msgstr "Quand deux fiches sont une même application, Crumpet Market devrait les
 msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "Quand deux fiches sont une même application, Crumpet Market devrait les afficher comme une seule. Trouvez l'autre fiche et Crumpet Market prévient son équipe pour vous."
-
-msgctxt "SettingsCards"
-msgid "Where apps come from"
-msgstr "D’où viennent les applications"
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -6448,6 +6732,10 @@ msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "Vous êtes connecté. GitHub autorise 5 000 requêtes par heure."
 
+msgctxt "PluginsBody"
+msgid "You can switch it off or remove it. What you installed from it stays."
+msgstr "Vous pouvez le désactiver ou le supprimer. Ce que vous en avez installé reste."
+
 msgctxt "TvShell"
 msgid "You do not need an account. Your library and settings stay on this device."
 msgstr "Vous n’avez pas besoin de compte. Votre bibliothèque et vos réglages restent sur cet appareil."
@@ -6455,6 +6743,10 @@ msgstr "Vous n’avez pas besoin de compte. Votre bibliothèque et vos réglages
 msgctxt "Welcome"
 msgid "You do not need an account. Your library and settings stay on this device."
 msgstr "Vous n’avez pas besoin de compte. Votre bibliothèque et vos réglages restent sur cet appareil."
+
+msgctxt "PluginsBody"
+msgid "You have added this one. It is with your plugins."
+msgstr "Vous avez déjà ajouté celui-ci. Il est avec vos plugins."
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6515,6 +6807,10 @@ msgstr "Vos propres clés pour les jeux"
 msgctxt "TvShell"
 msgid "Your password is needed"
 msgstr "Votre mot de passe est nécessaire"
+
+msgctxt "PluginsBody"
+msgid "Your plugins"
+msgstr "Vos plugins"
 
 msgctxt "ReviewForm"
 msgid "Your review"
@@ -6696,6 +6992,10 @@ msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
+msgctxt "PluginsBody"
+msgid "{0} of {1}"
+msgstr "{0} sur {1}"
+
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
@@ -6745,6 +7045,18 @@ msgid "{n} new suggestion"
 msgid_plural "{n} new suggestions"
 msgstr[0] "{n} nouvelle suggestion"
 msgstr[1] "{n} nouvelles suggestions"
+
+msgctxt "PluginsBody"
+msgid "{n} plugin is hidden"
+msgid_plural "{n} plugins are hidden"
+msgstr[0] "{n} plugin est masqué"
+msgstr[1] "{n} plugins sont masqués"
+
+msgctxt "TvShell"
+msgid "{n} plugin is hidden"
+msgid_plural "{n} plugins are hidden"
+msgstr[0] "{n} plugin est masqué"
+msgstr[1] "{n} plugins sont masqués"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

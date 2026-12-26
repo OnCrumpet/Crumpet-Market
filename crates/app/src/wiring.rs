@@ -457,6 +457,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         change_accepted: Mutex::new(None),
         source_accepted: Mutex::new(None),
         store_offer: Mutex::new(None),
+        shared_plugins: Default::default(),
         gate_more: Mutex::default(),
         store_accounts: Mutex::default(),
         store_signin_turn: Default::default(),
@@ -518,6 +519,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.ask_store_accounts();
     app.share_epic_library();
     app.share_amazon_library();
+    app.check_reported();
     app.name_gog_games();
     // What was played while GOG could not be told, or as the store was last closed.
     app.tell_gog_playtime();
@@ -538,6 +540,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // The TV interface is designed dark; elsewhere the saved preference applies.
     let theme = options.theme.clone().unwrap_or_else(|| app.state().settings.theme);
     ui.global::<Theme>().set_mode(if shell == Shell::Tv { 2 } else { theme_mode(&theme) });
+    app.wear_theme(&ui);
     ui.global::<Theme>().set_mono(crate::drawing::monospace().into());
     // What Steam says as it is started is kept among the logs, for when it does not
     // come up (on the device itself: a made-up one starts nothing).
@@ -1038,6 +1041,16 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.play(sound::Sound::Toggle);
     });
     on!(on_add_store, |app, ui, address| { app.request_setting(ui, Change::AddStore(address.into())) });
+    on!(on_open_plugin, |app, ui, id| { app.open_plugin(ui, &id) });
+    on!(on_switch_plugin, |app, ui, id, on| { app.switch_plugin(ui, &id, on) });
+    on!(on_remove_plugin, |app, ui, id| { app.remove_plugin(ui, &id) });
+    on!(on_show_plugins, |app, ui, view| { app.show_plugins_view(ui, view) });
+    on!(on_plugins_back, |app, ui| { app.plugins_back(ui) });
+    on!(on_ask_community, |app, ui| { app.ask_community(ui, true) });
+    on!(on_order_community, |app, ui, order| { app.order_community(ui, order) });
+    on!(on_look_at_plugin, |app, ui, id| { app.look_at_plugin(ui, &id) });
+    on!(on_add_shared_plugin, |app, ui, id| { app.request_setting(ui, Change::SharedPlugin(id.into())) });
+    on!(on_plugin_guide, |app, ui, report| { app.plugin_guide(ui, report) });
     on!(on_remove_store, |app, ui, id| { app.remove_store(ui, &id) });
     on!(on_store_signin, |app, ui, id| { app.store_signin(ui, &id) });
     on!(on_store_signin_stop, |app, ui| { app.stop_store_signin(ui) });

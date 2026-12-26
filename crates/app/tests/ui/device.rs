@@ -286,8 +286,8 @@ fn the_device_page_has_one_home_listed_above_the_settings() {
     phone.store().set_page(3);
     phone.click(&device);
     assert_eq!(phone.store().get_page(), 4);
-    phone.click("Sources");
-    assert_eq!((phone.store().get_page(), phone.store().get_settings_section()), (3, 1));
+    phone.click("What is shown");
+    assert_eq!((phone.store().get_page(), phone.store().get_settings_section()), (3, 2));
 }
 
 /// The system's own updates and firmware each have their button: one leaves the other

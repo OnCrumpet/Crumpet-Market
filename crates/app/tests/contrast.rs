@@ -15,6 +15,7 @@ const LISTS: &str = include_str!("../ui/lists.slint");
 const OVERLAYS: &str = include_str!("../ui/overlays.slint");
 const DETAILS: &str = include_str!("../ui/details.slint");
 const WIDGETS: &str = include_str!("../ui/widgets.slint");
+const PLUGINS: &str = include_str!("../ui/plugins.slint");
 
 const WHITE: Rgb = [255.0; 3];
 const BLACK: Rgb = [0.0; 3];
@@ -185,7 +186,8 @@ fn the_word_for_what_an_app_was_made_for_reads_on_every_sources_colour() {
     for shade in Shade::both() {
         let strengths =
             between(LISTS, "// (No stronger than its word can be read on.", "with-alpha(root.on-picture ? ", ")");
-        let (on_picture, on_card) = strengths.split_once(" : ").unwrap();
+        // (Between them is the one under somebody's own theme, where it is fainter.)
+        let (on_picture, on_card) = (strengths.split(" : ").next().unwrap(), strengths.rsplit(" : ").next().unwrap());
         let (on_picture, on_card): (f64, f64) = (on_picture.parse().unwrap(), on_card.parse().unwrap());
         let theme = shade.theme();
         for hue in shade.hues() {
@@ -205,6 +207,21 @@ fn initials_in_place_of_a_picture_read_on_every_made_up_colour() {
     let stop = number(WIDGETS, "tint.darker(", "tint.darker(", ")");
     for tint in tints() {
         assert_reads("an app's initials", darker(tint, stop), WHITE, 4.5);
+    }
+}
+
+#[test]
+fn a_sources_initials_read_on_its_own_colour() {
+    let stop = number(WIDGETS, "tint.darker(", "tint.darker(", ")");
+    let dark = number(PLUGINS, "Theme.dark ? Theme.source-hues[plugin.hue]", ".darker(", ")");
+    // (Said in one place, for a card and for the page it opens.)
+    assert_eq!(PLUGINS.matches("Theme.source-hues[").count(), 2);
+    assert_eq!(PLUGINS.matches("tint: Letters.ground(").count(), 2);
+    for shade in Shade::both() {
+        for hue in shade.hues() {
+            let tint = if shade.name == "dark" { darker(hue, dark) } else { hue };
+            assert_reads(&format!("{}: a source's initials", shade.name), darker(tint, stop), WHITE, 4.5);
+        }
     }
 }
 
@@ -235,6 +252,30 @@ fn a_running_downloads_note_reads_where_the_bar_has_filled() {
             let ground = over(plain(theme.get_accent()), bar, filled);
             assert_reads(shade.name, ground, plain(theme.get_text()), 4.5);
         }
+    }
+}
+
+/// Crumpet Fetch measures other people's themes against the colours no theme changes, and
+/// has its own copy of them so that whoever makes one can check it at a terminal.
+#[test]
+fn themes_are_measured_against_the_colours_there_are() {
+    for (shade, around) in Shade::both().iter().zip(crumpet_fetch::themes::AROUND) {
+        let theme = shade.theme();
+        let is = |what: &str, ours: slint::Color, copy: [u8; 3]| {
+            assert_eq!(
+                [ours.red(), ours.green(), ours.blue()],
+                copy,
+                "{}: {what}, in crumpet_fetch::themes",
+                shade.name
+            );
+        };
+        is("good", theme.get_ok(), around.good);
+        is("careful", theme.get_warn(), around.careful);
+        is("wrong", theme.get_bad(), around.wrong);
+        is("the ring of focus", theme.get_focus(), around.focus);
+        let hues: Vec<slint::Color> = theme.get_source_hues().iter().skip(1).collect();
+        assert_eq!(hues.len(), around.sources.len());
+        hues.into_iter().zip(around.sources).for_each(|(hue, copy)| is("a source", hue, copy));
     }
 }
 

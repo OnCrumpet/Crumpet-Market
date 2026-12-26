@@ -8,6 +8,7 @@ import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
 import { TipsBody, TipsWords } from "tips.slint";
+import { PluginsBody } from "plugins.slint";
 import { PageKeys, Toast } from "overlays.slint";
 
 component Tab inherits Rectangle {
@@ -112,6 +113,11 @@ export component MobileShell inherits Rectangle {
                 Store.page = 3;
                 return accept;
             }
+            // And Plugins: a step within it, then back to Settings.
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 6) {
+                Store.plugins-back();
+                return accept;
+            }
             // And a search, back to the front page.
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 1) {
                 Store.leave-search();
@@ -174,8 +180,18 @@ export component MobileShell inherits Rectangle {
                         }
                         Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; }
                     }
+                    if Store.page == 6 : Rectangle {
+                        width: 44px;
+                        accessible-role: button;
+                        accessible-label: @tr("Back");
+                        accessible-action-default => { Store.plugins-back(); }
+                        Press {
+                            clicked => { Store.plugins-back(); }
+                        }
+                        Image { x: 0; source: @image-url("icons/back.svg"); colorize: Theme.text; width: 22px; height: 22px; accessible-role: none; }
+                    }
                     Text {
-                        text: Store.page == 5 ? TipsWords.title : Store.page == 0 ? @tr("Discover") : Store.page == 1 ? @tr("Search") : Store.page == 2 ? @tr("Library") : @tr("Settings");
+                        text: Store.page == 5 ? TipsWords.title : Store.page == 6 ? (Store.plugins-view == 3 ? @tr("Community") : @tr("Plugins")) : Store.page == 0 ? @tr("Discover") : Store.page == 1 ? @tr("Search") : Store.page == 2 ? @tr("Library") : @tr("Settings");
                         color: Theme.text;
                         font-size: 26px;
                         font-weight: 700;
@@ -537,6 +553,10 @@ export component MobileShell inherits Rectangle {
                     shown: !Store.details-open && Store.page == 2;
                     LibraryBody { compact: true; }
                 }
+                Appear {
+                    shown: !Store.details-open && Store.page == 6;
+                    PluginsBody { compact: true; }
+                }
                 // Settings and the device page, which is listed among them.
                 Appear {
                     shown: !Store.details-open && (Store.page == 3 || Store.page == 4);
@@ -580,7 +600,7 @@ export component MobileShell inherits Rectangle {
                     Tab {
                         label: @tr("Settings");
                         icon: @image-url("icons/settings.svg");
-                        active: Store.page == 3 || Store.page == 5 || (Store.page == 4 && Store.system-from == 3);
+                        active: Store.page == 3 || Store.page == 5 || Store.page == 6 || (Store.page == 4 && Store.system-from == 3);
                         // Settings opens on General, whichever section was open before.
                         // (A tab leaves the pages, and the way back through them, as on a desk.)
                         clicked => {

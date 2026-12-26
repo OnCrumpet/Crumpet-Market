@@ -107,3 +107,30 @@ store-kept-by = a TV says who updates Crumpet Market under its row in Settings (
 #   system"), and the reason is on the page's Safety card ("The install stopped"),
 #   which is one press Right from the main button and OK to open.
 #   [The count of presses was read off the layout, not tried with a remote.]
+
+# ---- Plugins: a page on a desk and a phone, a section of Settings on a TV ----
+plugin-groups = the section Plugins of Settings: a switch for each source (Store.sources) and each added store
+plugin = (as plugin-groups)
+open-plugin = (as plugin-groups): what a source does to keep the person safe is under its row while the remote is on it, and its account is under Accounts
+plugin-facts = sources-safety, under the row
+plugin-tally = (as plugin-facts)
+plugin-store = store-accounts and added-stores, a row for each thing that can be done
+plugin-page = GitHub's own page is for a desk or a phone; whose plugin it is is said on its row
+plugin-warning = StoreRow.warning, under the store's switch
+plugins-view = the rows are one list
+show-plugins = (as plugins-view)
+plugins-back = (as plugins-view)
+plugin-guide = a plugin is made at a computer, and GitHub's form for reporting one is long to fill in with a remote
+add-shared-plugin = the question that opens with OK on a shared plugin (`App::ask_about_look`)
+shared-said = a message
+shared-can = that question's words
+shared-risks = (as shared-can)
+shared-here = (as shared-can)
+shared-all = (as shared-can)
+shared-from = GitHub, as all of them; the rest is on a desk or a phone
+shared-since = (as shared-from): one that is new there is said to be, in the question
+shared-licence = (as shared-from)
+shared-key = whether it is signed is in the question
+shared-page = (as plugin-page)
+shared-theme = the whole screen wears the theme as soon as it is added, and goes back with one press
+plugin-theme = (as shared-theme)

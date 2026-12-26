@@ -101,6 +101,17 @@ pub(crate) fn screenshot_after_script(
                     } else if let Some(section) = other.strip_prefix("section:") {
                         // A section of Settings by its number, as its chips are in order.
                         ui.global::<Store>().set_settings_section(section.parse().unwrap_or(0));
+                    } else if let Some(view) = other.strip_prefix("plugins:") {
+                        // Plugins, on one of its pages by number, or on the page of a
+                        // source or of what somebody shares ("plugins:steam",
+                        // "plugins:owner/name").
+                        let store = ui.global::<Store>();
+                        store.set_page(6);
+                        match view.parse() {
+                            Ok(view) => store.invoke_show_plugins(view),
+                            Err(_) if view.contains('/') => store.invoke_look_at_plugin(view.into()),
+                            Err(_) => store.invoke_open_plugin(view.into()),
+                        }
                     } else if let Some(title) = other.strip_prefix("category:") {
                         // A category by its name, with `_` for the spaces in it.
                         let title: slint::SharedString = title.replace('_', " ").into();

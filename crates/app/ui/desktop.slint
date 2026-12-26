@@ -9,6 +9,7 @@ import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
 import { TipsBody, TipsWords } from "tips.slint";
+import { PluginsBody } from "plugins.slint";
 import { PageKeys, Toast, TvQuestion } from "overlays.slint";
 
 component NavItem inherits Rectangle {
@@ -128,6 +129,8 @@ export component DesktopShell inherits Rectangle {
             Store.details-back();
         } else if (Store.page == 4) {
             Store.page = Store.system-from;
+        } else if (Store.page == 6) {
+            Store.plugins-back();
         } else if (Store.page == 1) {
             Store.leave-search();
         }
@@ -142,6 +145,10 @@ export component DesktopShell inherits Rectangle {
         // Settings opens on General, whichever section was open before.
         if (page == 3) {
             Store.settings-section = 0;
+        }
+        // And Plugins on the person's own.
+        if (page == 6) {
+            Store.show-plugins(0);
         }
         Store.page = page;
     }
@@ -188,7 +195,7 @@ export component DesktopShell inherits Rectangle {
                 return accept;
             }
             if (event.text == Key.Escape) {
-                if (Store.details-open || Store.page == 4) {
+                if (Store.details-open || Store.page == 4 || (Store.page == 6 && Store.plugins-view > 1)) {
                     root.back();
                     return accept;
                 }
@@ -202,7 +209,7 @@ export component DesktopShell inherits Rectangle {
                     return accept;
                 }
             }
-            if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1)) {
+            if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1 || (Store.page == 6 && Store.plugins-view > 1))) {
                 root.back();
                 return accept;
             }
@@ -270,6 +277,12 @@ export component DesktopShell inherits Rectangle {
                         badge-said: Store.updates-waiting > 0 ? @tr("{n} update available" | "{n} updates available" % Store.updates-waiting) : @tr("System updates are waiting");
                         active: (Store.page == 2 || (Store.page == 4 && Store.system-from == 2)) && !Store.details-open;
                         clicked => { root.go(2); }
+                    }
+                    NavItem {
+                        label: @tr("Plugins");
+                        icon: @image-url("icons/plugins.svg");
+                        active: Store.page == 6 && !Store.details-open;
+                        clicked => { root.go(6); }
                     }
                     NavItem {
                         label: @tr("Settings");
@@ -714,6 +727,10 @@ export component DesktopShell inherits Rectangle {
                     Appear {
                         shown: !Store.details-open && Store.page == 2;
                         LibraryBody { compact: false; widest: 860px; }
+                    }
+                    Appear {
+                        shown: !Store.details-open && Store.page == 6;
+                        PluginsBody { compact: false; widest: 1040px; }
                     }
                     // Settings and the device page, which is listed among them.
                     Appear {
