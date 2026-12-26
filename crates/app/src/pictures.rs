@@ -1119,7 +1119,12 @@ impl App {
                 let own = crumpet_fetch::icons::app_key(&id);
                 match urls.get(&id.to_string()) {
                     Some(url) => {
-                        if requested.insert(own.clone()) {
+                        // (One shown so far as it was kept, with no address to go by, is
+                        // looked at again now that there is one: a GOG game in the
+                        // library kept its old upright cover for as long as the app ran,
+                        // though the list beside it had just said where the wide one is.)
+                        let kept_only = self.pictures_kept_only.lock().unwrap().remove(&own);
+                        if requested.insert(own.clone()) || kept_only {
                             wanted.push((own, id.clone(), Some(url.clone())));
                         }
                     }
@@ -1161,6 +1166,7 @@ impl App {
                         {
                             Some(PROJECT_LOGO.to_string())
                         } else if has {
+                            self.pictures_kept_only.lock().unwrap().insert(own.clone());
                             Some(String::new())
                         } else {
                             None

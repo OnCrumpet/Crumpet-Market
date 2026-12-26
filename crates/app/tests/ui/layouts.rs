@@ -341,6 +341,64 @@ fn a_tiles_words_stay_inside_the_tile() {
     assert!(checked >= 12, "only {checked} words looked at");
 }
 
+/// A game's wide art is as wide as its tile on a TV, whole, and under it are its name,
+/// what players think of it and what it costs.
+#[test]
+fn a_games_art_fills_its_tile_on_a_tv_with_its_figures_under_it() {
+    let s = start("linux-tv", Shell::Tv);
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    // Steam's capsule, GOG's card, and Steam's older, lower picture.
+    for (width, height) in [(616, 353), (639, 361), (460, 215)] {
+        let icon = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(width, height));
+        let game = crumpet_market::AppCard {
+            // (No app's id: nothing is looked up for it.)
+            id: "made-up".into(),
+            name: "Widegame".into(),
+            icon,
+            rating: "4.4".into(),
+            rating_mark: "87%".into(),
+            rating_said: "87% · 139k reviews".into(),
+            price: "€17.99".into(),
+            was: "€59.99".into(),
+            discount: "−70%".into(),
+            ..Default::default()
+        };
+        let played = crumpet_market::AppCard {
+            name: "Playedgame".into(),
+            recent: true,
+            summary: "13 hours  ·  2 days ago".into(),
+            ..game.clone()
+        };
+        let section = crumpet_market::Section {
+            title: "Test".into(),
+            apps: slint::ModelRc::new(slint::VecModel::from(vec![game, played])),
+            ..Default::default()
+        };
+        s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(vec![section])));
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+        let root = s.ui.root_element();
+        let tiles = root.query_descendants().match_inherits("TvTile").find_all();
+        assert_eq!(tiles.len(), 2);
+        for (tile, words) in tiles.iter().zip([
+            ["Widegame", "87% · 139k reviews", "€17.99"].as_slice(),
+            ["Playedgame", "87%  ·  13 hours  ·  2 days ago"].as_slice(),
+        ]) {
+            let (at, size) = (tile.absolute_position(), tile.size());
+            let art = tile.query_descendants().match_inherits("Image").find_first().expect("its art");
+            assert!((art.size().width - size.width).abs() < 1.0, "{} of {}", art.size().width, size.width);
+            let art_ends = art.absolute_position().y + art.size().height;
+            for words in words {
+                let found = tile.query_descendants().match_accessible_label(*words).find_all();
+                let word = found.last().unwrap_or_else(|| panic!("{words} is on the tile"));
+                let (w_at, w_size) = (word.absolute_position(), word.size());
+                assert!(w_at.y >= art_ends - 0.5, "{words} is under the art");
+                assert!(w_at.y + w_size.height <= at.y + size.height + 0.5, "{words} is on the tile");
+                assert!(w_at.x + w_size.width <= at.x + size.width + 0.5, "{words} is on the tile");
+            }
+        }
+    }
+}
+
 /// A tile is pressed as a whole, to open the app's page: it has no buttons of its
 /// own, on the desktop or the phone. What is installed is chosen on the page.
 #[test]
