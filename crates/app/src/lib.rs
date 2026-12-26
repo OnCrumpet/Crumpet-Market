@@ -359,8 +359,9 @@ pub struct App {
     /// Installs that failed while their page was not open, by id in small letters:
     /// said on the page when it is opened next.
     failed_away: Mutex<HashMap<String, crumpet_fetch::told::Told>>,
-    /// Flatpaks that Flatpak has been asked to remove and is still removing (their
-    /// app ids): not offered to open or to uninstall meanwhile, though still on disk.
+    /// What is being taken off the device just now, in small letters: Flatpaks by their
+    /// app ids, anything else by its page's id. Not offered to open or to uninstall
+    /// meanwhile, nor updated, though still there.
     leaving: Mutex<HashSet<String>>,
     /// The app pages left by opening another from them, the last on top: Back goes
     /// to it, not out of the pages altogether.
