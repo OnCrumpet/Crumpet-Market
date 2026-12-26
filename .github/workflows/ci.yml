@@ -122,9 +122,16 @@ jobs:
       - run: cargo check --workspace --all-targets --locked
 
   # The Android app has code no other system compiles (its entry point above all), so
-  # it is built here too, the same way a release builds it but unsigned.
+  # it is built here too, the same way a release builds it but unsigned: for 64-bit ARM,
+  # and for the 32-bit ARM of many TV sticks, whose Skia has to be built as well.
   android:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { abi: arm64-v8a, target: aarch64-linux-android }
+          - { abi: armeabi-v7a, target: armv7-linux-androideabi }
     env:
       # The drawing library underneath comes ready-built against this NDK and no older one.
       NDK: 30.0.16248370
@@ -133,9 +140,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, stable
         with:
           toolchain: stable
-          targets: aarch64-linux-android
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
+          # Each processor keeps its own. (Skia is built again each time, some minutes:
+          # its source is fetched anew, and so always newer than what was kept.)
+          key: ${{ matrix.target }}
           # cargo-apk is installed into ~/.cargo/bin, which this keeps between runs.
           cache-all-crates: true
       - name: Android NDK
@@ -146,11 +156,29 @@ jobs:
       # can read is otherwise taken on trust. With the Java and build-tools the
       # script names, the same source gives the same bytes.
       - name: The installer's dex matches its source
+        if: matrix.abi == 'arm64-v8a'
         run: |
           export JAVA_HOME="$JAVA_HOME_17_X64" PATH="$JAVA_HOME_17_X64/bin:$PATH"
           sh scripts/android-dex.sh --check
+      # Skia, which Crumpet Market draws with, comes ready-built for 64-bit ARM only: for 32-bit ARM
+      # it is built from its source. Its headers are read with the NDK's own compiler
+      # library, which fits them whatever GitHub's machines have. (`ANDROID_NDK` is theirs
+      # to begin with, and names an older one.)
+      - name: Skia from its source
+        if: matrix.abi == 'armeabi-v7a'
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build generate-ninja
+          scripts/skia-source.sh "$RUNNER_TEMP/skia"
+          {
+            echo "FORCE_SKIA_BUILD=1"
+            echo "SKIA_SOURCE_DIR=$RUNNER_TEMP/skia"
+            echo "SKIA_GN_COMMAND=/usr/bin/gn"
+            echo "SKIA_NINJA_COMMAND=/usr/bin/ninja"
+            echo "ANDROID_NDK=$ANDROID_HOME/ndk/$NDK"
+            echo "LIBCLANG_PATH=$ANDROID_HOME/ndk/$NDK/toolchains/llvm/prebuilt/linux-x86_64/lib"
+          } >> "$GITHUB_ENV"
       - run: command -v cargo-apk || cargo install cargo-apk --version 0.10.0 --locked
-      - run: cargo apk build --lib
+      - run: cargo apk build --lib --target ${{ matrix.target }}
         working-directory: crates/app
       # As a release does: the banner and the service go into the manifest.
       - run: python3 scripts/android-finish.py target/debug/apk

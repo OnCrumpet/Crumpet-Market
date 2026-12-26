@@ -128,15 +128,15 @@ slint = { version = "1.19", default-features = false, features = ["unstable-font
 # .slint files are used here, works between equal versions only.
 slint-build = { version = "=1.19.0", features = ["experimental-module-builds"] }
 
-# The Android package (built with `cargo apk build --lib`, see docs/ANDROID.md). One
-# APK serves phones, tablets and TVs: the launcher entry for a phone, and the one a
+# The Android package (built with `cargo apk build --lib`, see docs/ANDROID.md). The
+# same APK serves phones, tablets and TVs: the launcher entry for a phone, and the one a
 # TV's home screen looks for.
 [package.metadata.android]
 package = "io.github.oncrumpet.market"
 apk_name = "crumpet-market"
-# 64-bit ARM only: the drawing library underneath (Skia) comes ready-built for it and
-# not for 32-bit ARM, which some older phones and TV sticks still use. An emulator on
-# a PC is built for by naming its target: `--target x86_64-linux-android`.
+# What is built when no target is named. A release also builds one for 32-bit ARM, which
+# many TV sticks run, with `--target armv7-linux-androideabi` (Skia has to be built for
+# it, see docs/ANDROID.md); an emulator on a PC takes `--target x86_64-linux-android`.
 build_targets = ["aarch64-linux-android"]
 resources = "../../packaging/android/res"
 

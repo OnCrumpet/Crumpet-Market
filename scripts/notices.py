@@ -90,6 +90,8 @@ SKIA = [
     ("zlib.txt", "zlib, built into Skia"),
     ("expat.txt", "Expat, built into Skia"),
     ("wuffs.txt", "Wuffs, built into Skia"),
+    ("freetype.txt", "FreeType, built into Skia on Android"),
+    ("android-cpufeatures.txt", "cpufeatures, from Android's NDK, built into Skia on Android"),
     ("vulkan-memory-allocator.txt", "Vulkan Memory Allocator, built into Skia on Linux and Android"),
     ("d3d12-memory-allocator.txt", "D3D12 Memory Allocator, built into Skia on Windows"),
     ("spirv-cross.txt", "SPIRV-Cross, built into Skia on Windows"),
@@ -106,8 +108,8 @@ def inside_skia():
     parts = [
         "---",
         "",
-        "Crumpet Market draws with Skia, which comes ready-made with other libraries built into",
-        "it. These are their licences.",
+        "Crumpet Market draws with Skia, which has other libraries built into it. These are",
+        "their licences.",
         "",
     ]
     for name, what in SKIA:

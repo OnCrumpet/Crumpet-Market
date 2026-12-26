@@ -219,6 +219,7 @@ scripts/music-pack.py         packs a soundtrack from its recordings (needs ffmp
 scripts/cjk-font.py           remakes the cut-down Chinese, Japanese and Korean font Crumpet Market carries
 scripts/notices.py            lists the licences of everything the program is built from
 scripts/android-dex.sh        rebuilds the small Java part of the Android app
+scripts/skia-source.sh        gets the source of Skia, to build it for 32-bit Android
 
 Crumpet Fetch   github.com/OnCrumpet/Crumpet-Fetch: everything the store knows and
                 decides, with no interface. Three crates the store builds in:

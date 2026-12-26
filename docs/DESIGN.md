@@ -931,7 +931,7 @@ current list of what has been tried on which system.
 | Linux | Released as an AppImage; in use on a Linux TV with a remote | A package in the AUR |
 | Windows | Released as a single program; the full test suite passes there on every push | Signing by a registered developer |
 | macOS | Released as a disk image for Apple silicon; the full test suite passes there on every push | Signing and notarisation |
-| Android phone, tablet and TV | Released as one package for 64-bit ARM; run in an emulator ([details](ANDROID.md)) | Trying it on real phones and TVs |
+| Android phone, tablet and TV | Released as a package for 64-bit ARM and one for 32-bit ARM; run in emulators ([details](ANDROID.md)) | Trying it on real phones and TVs |
 | iOS | Crumpet Fetch's crates compile for iOS on every push there; the window has not been built for it | See below |
 
 ### iOS
