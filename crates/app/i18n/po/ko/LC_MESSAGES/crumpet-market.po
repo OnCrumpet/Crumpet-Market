@@ -1370,6 +1370,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS는 전체를 하나로 테스트합니다. 그래도 원하는 대로 바꿀 수 있습니다. Arch Linux 자체 패키지에서 프로그램을 추가하거나 모두 Arch 최신 버전으로 전환할 수 있습니다. 테스트된 업데이트는 계속 제공되며 추가한 항목도 유지됩니다. 대부분의 앱은 Crumpet Market의 앱 페이지에서 설치하는 편이 좋습니다. 그러면 시스템은 그대로 유지됩니다."
 
+msgctxt "SettingsWords"
+msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
+msgstr "Crumpet의 테스터(사람과 AI)가 실제 기기와 가상 머신에서 앱을 사용해 보고, 작동하지 않았을 때도 결과를 알려 줍니다. 누구도 돈을 내고 테스트를 받을 수 없습니다. 켜면 내 기기와 비슷한 기기에서 작동한 앱은 검색에서 조금 더 위에, 거기서 작동하지 않은 버전은 더 아래에 놓입니다. 끄면 테스트를 표시하지도, 반영하지도, 가져오지도 않습니다."
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "데스크톱 앱"
@@ -1939,8 +1943,8 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub, 한 번, 음악을 처음 켤 때: 이 기기가 음악을 받았다는 사실"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub: 앱 설정 방법, 안티치트 때문에 Linux에서 실행되지 않는 게임, TV에 알맞은 웹사이트, 그리고 커뮤니티 플러그인을 추가했다면 신고된 플러그인. 어떤 앱을 보고 있는지는 알리지 않습니다."
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub: 앱 설정 방법, 그중 Crumpet의 테스터가 사용해 본 앱, 안티치트 때문에 Linux에서 실행되지 않는 게임, TV에 알맞은 웹사이트, 그리고 커뮤니티 플러그인을 추가했다면 신고된 플러그인. 어떤 앱을 보고 있는지는 알리지 않습니다."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -4795,6 +4799,14 @@ msgstr "앱 메뉴에 Crumpet Market 표시"
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "앱 메뉴에 Crumpet Market 표시"
+
+msgctxt "SettingsCards"
+msgid "Show Crumpet's own tests"
+msgstr "Crumpet의 자체 테스트 표시"
+
+msgctxt "TvShell"
+msgid "Show Crumpet's own tests"
+msgstr "Crumpet의 자체 테스트 표시"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"

@@ -1370,6 +1370,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS 是作为一个整体测试的。你仍然可以把它变成自己的样子：从 Arch Linux 自己的软件包中添加程序，或把所有内容换成 Arch 的最新版本。经过测试的更新会继续提供，并保留你添加的内容。大多数应用更适合从它们在 Crumpet Market 中的页面安装，这样不会改动系统。"
 
+msgctxt "SettingsWords"
+msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
+msgstr "Crumpet 的测试者（真人和 AI）在真实设备和虚拟机上试用应用，并说明结果，无法运行时也会说明。任何人都不能付费换取测试。开启后，在与你类似的设备上可以运行的应用会在搜索中排得稍靠前，在那里无法运行的版本则会靠后。关闭后，不显示、不计入也不下载这些测试。"
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "桌面应用"
@@ -1939,8 +1943,8 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub，仅一次，在首次开启音乐时：此设备获取了音乐"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub：如何设置应用、哪些游戏因反作弊而无法在 Linux 上运行、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会告知你正在查看哪个应用。"
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub：如何设置应用、Crumpet 的测试者试用过其中哪些、哪些游戏因反作弊而无法在 Linux 上运行、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会告知你正在查看哪个应用。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -4795,6 +4799,14 @@ msgstr "在应用菜单中显示 Crumpet Market"
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "在应用菜单中显示 Crumpet Market"
+
+msgctxt "SettingsCards"
+msgid "Show Crumpet's own tests"
+msgstr "显示 Crumpet 自己的测试"
+
+msgctxt "TvShell"
+msgid "Show Crumpet's own tests"
+msgstr "显示 Crumpet 自己的测试"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"

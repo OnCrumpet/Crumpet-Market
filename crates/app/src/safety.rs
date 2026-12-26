@@ -646,6 +646,10 @@ impl App {
         if store.get_is_website() && self.opens_sites_in_browser() {
             said.push((1, 8, tr("Opens in Crumpet Browser"), tr("It is a website"), String::new()));
         }
+        // What Crumpet's own testers found of it. (Not on a page with nothing to install.)
+        if store.get_runs_state() != 3 {
+            said.extend(self.tested_glance(&shown_id, store.get_app().version.as_str()));
+        }
         // Most important first, and shown in that order: what is in the way; then
         // everything to know first; then what is good or plain, by its place. A
         // warning is never dropped in favour of something good.

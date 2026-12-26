@@ -110,6 +110,7 @@ pub mod sigbus;
 pub mod stderr;
 mod steam_key;
 mod system_changes;
+mod tested;
 mod torrents;
 mod updates;
 #[cfg(not(target_os = "android"))]
@@ -1213,6 +1214,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     app.load_ratings(&ui);
     app.load_browser_profiles(&ui);
     app.load_anticheat(&ui);
+    app.load_own_tests();
     app.warm_up_sources(&ui);
     // Quietly look for updates at start-up (unless turned off): it is the reason to open
     // the store again.
@@ -1242,11 +1244,18 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     {
         let (app, weak) = (app.clone(), ui.as_weak());
         let last = std::cell::Cell::new(std::time::Instant::now());
+        let tests_asked = std::cell::Cell::new(std::time::Instant::now());
         again.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(15 * 60), move || {
             let Some(ui) = weak.upgrade() else { return };
             app.refresh_steam_quietly(&ui);
             app.check_prices();
             app.check_gog_wishlist();
+            // (Once a day, also while it cannot be had; and an hour, or the copy kept
+            // would be just too new to fetch another.)
+            if tests_asked.get().elapsed() >= std::time::Duration::from_secs(25 * 60 * 60) {
+                tests_asked.set(std::time::Instant::now());
+                app.load_own_tests();
+            }
             app.refresh_epic_quietly();
             app.refresh_amazon_quietly();
             app.check_reported();

@@ -1370,6 +1370,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS は全体をまとめてテストしています。それでも自分好みに変えられます。Arch Linux 自身のパッケージからプログラムを追加したり、すべてを Arch の最新版に切り替えたりできます。テスト済みのアップデートはその後も届き、追加したものは残ります。ほとんどのアプリは、Crumpet Market のそれぞれのページからインストールするほうがおすすめです。システムはそのまま変わりません。"
 
+msgctxt "SettingsWords"
+msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
+msgstr "Crumpet のテスター（人と AI）が、実際のデバイスや仮想マシンでアプリを試し、動かなかった場合も含めて結果を伝えます。お金を払ってテストを受けることはできません。オンにすると、お使いのものに近いデバイスで動いたアプリは検索で少し上に、そこで動かなかったバージョンは下に表示されます。オフにすると、テストは表示も取得もされず、順番にも使われません。"
+
 msgctxt "DetailsBody"
 msgid "DESKTOP APP"
 msgstr "デスクトップ向け"
@@ -1939,8 +1943,8 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub に一度だけ、音楽を初めてオンにしたとき：このデバイスが音楽を取得したこと"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub：アプリの設定方法、アンチチートのため Linux で動かないゲーム、テレビに向いたウェブサイト、コミュニティのプラグインを追加した場合は報告されたプラグイン。どのアプリを見ているかは伝わりません。"
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub：アプリの設定方法、Crumpet のテスターが試したアプリ、アンチチートのため Linux で動かないゲーム、テレビに向いたウェブサイト、コミュニティのプラグインを追加した場合は報告されたプラグイン。どのアプリを見ているかは伝わりません。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -4795,6 +4799,14 @@ msgstr "Crumpet Market をアプリメニューに表示"
 msgctxt "TvShell"
 msgid "Show Crumpet Market in the app menu"
 msgstr "Crumpet Market をアプリメニューに表示"
+
+msgctxt "SettingsCards"
+msgid "Show Crumpet's own tests"
+msgstr "Crumpet 自身のテストを表示する"
+
+msgctxt "TvShell"
+msgid "Show Crumpet's own tests"
+msgstr "Crumpet 自身のテストを表示する"
 
 msgctxt "SettingsCards"
 msgid "Show adult content uncovered"

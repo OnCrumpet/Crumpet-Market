@@ -231,8 +231,10 @@ export component CornerPill inherits Rectangle {
     in property <length> font-size: Theme.text-small;
     // On a narrow card (a TV's), shorter words, so that the source beside it keeps its name.
     in property <bool> narrow;
+    // Where something else that matters more has its place.
+    in property <bool> silent;
     // 1 an update, 2 installed, 3 a caution, 4 on sale, 0 nothing to say.
-    out property <int> says: app.has-update ? 1 : app.installed && !app.recent ? 2 : app.alert != "" ? 3 : app.was != "" && app.discount != "" ? 4 : 0;
+    out property <int> says: root.silent ? 0 : app.has-update ? 1 : app.installed && !app.recent ? 2 : app.alert != "" ? 3 : app.was != "" && app.discount != "" ? 4 : 0;
     property <color> tone: says == 3 ? Theme.warn : says == 4 ? Theme.ok : Theme.accent;
     // How much room there is for it beside the source's chip. Where its words do
     // not fit, it says the same with a sign (a tick for installed, an arrow for a
@@ -1477,10 +1479,11 @@ export global CardSaid {
     }
     // `about`: with its summary, where there is no other place to hear it.
     public pure function of(app: AppCard, about: bool) -> string {
-        CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
+        CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
             app.matched != "" ? app.matched + ": " + app.matched-what : "",
             app.has-update ? @tr("Update available") : app.installed && !app.recent ? @tr("Installed") : ""),
             app.alert),
+            app.tested),
             CardSaid.price(app)),
             app.rating != "" ? app.rating-said : app.headline),
             app.source),
@@ -1549,6 +1552,37 @@ export component ProtonBadge inherits Rectangle {
     accessible-role: AccessibleRole.text;
     accessible-label: root.text;
     words := Text { text: root.text; color: Theme.text; font-size: root.font-size; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+}
+
+// What Crumpet's own testers found of the app: with a sign and in words, so that its
+// colour is never all of it.
+component TestedBadge inherits Rectangle {
+    in property <AppCard> app;
+    // With its short words. (Never cut either way: "Did not …" says nothing, and German
+    // has its "not" at the end. What stands beside it gives way.)
+    in property <bool> narrow;
+    in property <length> font-size: Theme.text-tiny;
+    property <color> ink: app.tested-bad ? Theme.warn : Theme.ok;
+    height: words.preferred-height + 4px;
+    preferred-width: words.preferred-width + 10px;
+    max-width: words.preferred-width + 10px;
+    min-width: words.preferred-width + 10px;
+    border-radius: Theme.corner-small;
+    border-width: 1px;
+    border-color: root.ink.with-alpha(0.5);
+    accessible-role: AccessibleRole.text;
+    accessible-label: app.tested;
+    words := Text {
+        x: 5px;
+        width: parent.width - 10px;
+        text: (app.tested-bad ? "! " : "✓ ") + (root.narrow && app.tested-short != "" ? app.tested-short : app.tested);
+        color: root.ink;
+        font-size: root.font-size;
+        font-weight: 600;
+        overflow: elide;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
 }
 
 // The line of a card that says where the app is from, with what is worth knowing
@@ -1651,6 +1685,7 @@ export component CardFace inherits VerticalLayout {
     HorizontalLayout {
         spacing: 8px;
         Popularity { app: root.app; font-size: root.small; horizontal-stretch: 1; min-width: 0px; }
+        if (root.narrow ? app.tested-short : app.tested) != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; font-size: root.small * 0.9; } }
         if app.proton != "" : VerticalLayout { alignment: center; ProtonBadge { text: app.proton; font-size: root.small * 0.9; } }
         // (Where another of its sources costs less: "$17.99 on GOG".)
         if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: root.small; font-weight: 600; vertical-alignment: center; }
@@ -1777,7 +1812,10 @@ export component AppRow inherits Rectangle {
             HorizontalLayout {
                 spacing: 6px;
                 Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
-                CornerPill { app: root.app; font-size: Theme.text-tiny; }
+                // (Not beside the pill: together they left a phone no room for the name.
+                // That it did not work is worth more than a sale or a new version.)
+                if app.tested != "" && (app.tested-bad || pill.says == 0) : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
+                pill := CornerPill { app: root.app; font-size: Theme.text-tiny; silent: root.app.tested-bad; }
             }
             // In a search, why this app was found, on a line of its own.
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
@@ -1806,6 +1844,8 @@ export component AppRow inherits Rectangle {
 // comes from in columns, so a list of them can be read down.
 export component ResultRow inherits Rectangle {
     in property <AppCard> app;
+    // A tester's mark in its short words, where the window leaves the name little room.
+    in property <bool> short-mark;
     property <bool> wide: CardLook.wide(app);
     callback clicked;
     // The pointer moved over it, or the keyboard came to it.
@@ -1866,7 +1906,14 @@ export component ResultRow inherits Rectangle {
             spacing: 4px;
             horizontal-stretch: 1;
             min-width: 140px;
-            Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; }
+            // (The mark stands beside the name: among the columns it pushed them aside.)
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; }
+                // (In a narrow window its short words, or a long name was left with "…".)
+                if app.tested != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: root.short-mark; } }
+            }
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
         }

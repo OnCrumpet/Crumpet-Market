@@ -120,6 +120,12 @@ export struct AppCard {
     // A Windows game Steam runs here through Proton (on Linux only): how players
     // report it runs at ProtonDB, as a small badge ("ProtonDB Gold"); "" else.
     proton: string,
+    // What Crumpet's own testers found on a device like this one: "Tested on Fedora
+    // Linux", "Did not work in our test"; "" where there is nothing to say. The same in
+    // a word or two, "" where that would claim too much; and whether it is bad news.
+    tested: string,
+    tested-short: string,
+    tested-bad: bool,
 }
 
 // What a pick at the top of the home page is shown with. A game's store has a wide
@@ -1660,6 +1666,7 @@ export global Store {
     in property <bool> gog-playtime;
     in property <bool> gog-playtime-possible;
     in property <bool> show-essentials;
+    in property <bool> own-tests;
     // Also show what does not run on this device (marked, and not installable).
     in property <bool> show-everything;
     // Windows programs can be set up to run on this device, and whether they are offered.
@@ -2104,6 +2111,7 @@ export global Store {
     callback set-gog-galaxy(bool);
     callback set-gog-playtime(bool);
     callback set-essentials(bool);
+    callback set-own-tests(bool);
     callback set-show-everything(bool);
     callback set-auto-update(bool);
     callback set-close-to-tray(bool);
