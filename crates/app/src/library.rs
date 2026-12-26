@@ -804,10 +804,14 @@ impl App {
                     app.refresh(ui);
                     return app.toast(ui, &format!("{} could not be uninstalled.", entry.name), true);
                 }
-                // (Nor is an update of it that waited its turn begun now.)
+                // (Nor is an update of it that waited its turn, or was paused, begun now.)
                 let waits = |w: &crate::Waiting| w.details.summary.id.to_string().eq_ignore_ascii_case(&entry.id);
                 app.download_queue.lock().unwrap().retain(|waiting| !waits(waiting));
-                app.paused.lock().unwrap().retain(|waiting| !waits(waiting));
+                let store = ui.global::<Store>();
+                if store.get_app().id.as_str().eq_ignore_ascii_case(&entry.id) {
+                    store.set_queued(false);
+                }
+                app.discard_paused(ui, &entry.id);
                 app.forget_entry(ui, &entry.id, gone);
                 if let Some(stays) = stays.filter(|_| gone) {
                     app.toast(ui, stays, false);
