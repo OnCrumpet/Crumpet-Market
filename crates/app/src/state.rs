@@ -90,6 +90,12 @@ pub struct Settings {
     pub interface: String,
     /// The "is this a TV?" question was answered or dismissed; it is asked once.
     pub asked_about_tv: bool,
+    /// The suggestions of "Make Crumpet better" the person said "Not now" to, and those
+    /// they have seen, by their ids (see `tips`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tips_away: Vec<crate::tips::PutAway>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tips_seen: Vec<String>,
     /// Do not add the store itself to the app menu.
     pub hide_from_menu: bool,
     /// Change things at once instead of animating them.

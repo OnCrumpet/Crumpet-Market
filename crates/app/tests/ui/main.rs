@@ -45,6 +45,7 @@ mod reviews;
 mod search;
 mod settings;
 mod spoken;
+mod tips;
 mod tv;
 mod tv_remote;
 mod updates;

@@ -1215,6 +1215,7 @@ impl App {
         }
         crate::pictures::tint_banners(ui);
         self.show_activity(ui);
+        self.show_tips(ui);
     }
 
     /// A TV's row of the sources that can be browsed by themselves: one tile each,
@@ -1284,6 +1285,7 @@ impl App {
     pub(crate) fn refresh_quota(&self, ui: &AppWindow) {
         let text = self.catalog().quota().map(|q| q.describe(now_unix())).unwrap_or_default();
         ui.global::<Store>().set_quota_text(l(text));
+        self.show_tips(ui);
     }
 
     /// Put the open app's sources beside its button, when it has more than one.

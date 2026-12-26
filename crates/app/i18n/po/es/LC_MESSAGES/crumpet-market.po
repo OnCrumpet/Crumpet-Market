@@ -1236,6 +1236,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market forma parte de este sistema y se actualiza con él."
 
+msgctxt "TipsWords"
+msgid "Crumpet Market is set up well for you."
+msgstr "Crumpet Market está bien configurado para ti."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market guarda una clave de la API web de Steam para tu cuenta, para mantener al día tus horas y tu biblioteca y mostrar tus logros."
@@ -2548,6 +2552,10 @@ msgctxt "SourceChip"
 msgid "Made for TVs"
 msgstr "Lista para TV"
 
+msgctxt "TipsWords"
+msgid "Make Crumpet better"
+msgstr "Mejorar Crumpet"
+
 msgctxt "DetailsBody"
 msgid "Manage"
 msgstr "Gestionar"
@@ -2824,6 +2832,10 @@ msgctxt "SettingsCards"
 msgid "Not now"
 msgstr "Ahora no"
 
+msgctxt "TipCard"
+msgid "Not now"
+msgstr "Ahora no"
+
 msgctxt "TvShell"
 msgid "Not now"
 msgstr "Ahora no"
@@ -2831,6 +2843,10 @@ msgstr "Ahora no"
 msgctxt "VotePanel"
 msgid "Not now"
 msgstr "Ahora no"
+
+msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "Ahora no: {}"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -4696,6 +4712,12 @@ msgctxt "TvShell"
 msgid "Show the update log"
 msgstr "Ver el registro de la actualización"
 
+msgctxt "TipsWords"
+msgid "Show the {n} you put away"
+msgid_plural "Show the {n} you put away"
+msgstr[0] "Mostrar la {n} que apartaste"
+msgstr[1] "Mostrar las {n} que apartaste"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "Mostrar el torrent {}"
@@ -5459,6 +5481,10 @@ msgid "This system's own update servers, and on Arch and CachyOS their news page
 msgstr "Los servidores de actualización de este sistema y, en Arch y CachyOS, también sus páginas de noticias"
 
 msgctxt "TvShell"
+msgid "Tips"
+msgstr "Consejos"
+
+msgctxt "TvShell"
 msgid "Title"
 msgstr "Título"
 
@@ -6178,6 +6204,10 @@ msgctxt "SettingsWords"
 msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "Al abrir su página: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub y los registros de F-Droid en GitLab. A cada uno se le dice qué app es (a algunos, también su versión o tu idioma), y no quién eres."
 
+msgctxt "TipsWords"
+msgid "When something would make it work better here, it is suggested on this page."
+msgstr "Cuando algo pueda hacer que funcione mejor aquí, se sugerirá en esta página."
+
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "Cuando dos fichas son una misma aplicación, Crumpet Market debería mostrarlas como una. Busca la otra ficha y Crumpet Market avisa por ti a quienes lo hacen."
@@ -6265,6 +6295,10 @@ msgstr "Listas de deseos"
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "Con tu propia clave de IsThereAnyDeal, en Ajustes › Cuentas, aquí también se muestran el precio de cada tienda autorizada y el más bajo que ha tenido."
+
+msgctxt "TipsWords"
+msgid "Worked out on this device from what Crumpet Market already knows. Nothing is sent."
+msgstr "Calculado en este dispositivo a partir de lo que Crumpet Market ya sabe. No se envía nada."
 
 msgctxt "Busy"
 msgid "Working"
@@ -6633,6 +6667,12 @@ msgid "{n} more source"
 msgid_plural "{n} more sources"
 msgstr[0] "{n} fuente más"
 msgstr[1] "{n} fuentes más"
+
+msgctxt "TipsWords"
+msgid "{n} new suggestion"
+msgid_plural "{n} new suggestions"
+msgstr[0] "{n} sugerencia nueva"
+msgstr[1] "{n} sugerencias nuevas"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

@@ -134,9 +134,16 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     // Right into the section pointed at.
     let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     // (Up past today's picks, to search, to the tabs.)
-    for key in
-        [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow, Key::Return]
-    {
+    for key in [
+        Key::UpArrow,
+        Key::UpArrow,
+        Key::UpArrow,
+        Key::RightArrow,
+        Key::RightArrow,
+        Key::RightArrow,
+        Key::RightArrow,
+        Key::Return,
+    ] {
         tv.press(key);
     }
     assert_eq!(tv.store().get_page(), 3);
@@ -343,6 +350,7 @@ fn recommending_the_apps_everyone_knows_can_be_switched_off() {
     tv.press(Key::UpArrow);
     tv.press(Key::UpArrow);
     tv.press(Key::UpArrow);
+    tv.press(Key::RightArrow);
     tv.press(Key::RightArrow);
     tv.press(Key::RightArrow);
     tv.press(Key::RightArrow);
@@ -1046,7 +1054,7 @@ fn arch_with_one_kernel_is_offered_a_second_to_start_from() {
                 for _ in 0..3 {
                     s.press(Key::UpArrow);
                 }
-                for _ in 0..3 {
+                for _ in 0..4 {
                     s.press(Key::RightArrow);
                 }
                 s.press(Key::Return);
@@ -1105,7 +1113,7 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
                 for _ in 0..3 {
                     s.press(Key::UpArrow);
                 }
-                for _ in 0..3 {
+                for _ in 0..4 {
                     s.press(Key::RightArrow);
                 }
                 s.press(Key::Return);

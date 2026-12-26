@@ -3,6 +3,7 @@
 import { Theme } from "theme.slint";
 import { VersionChoice, SourceChoice, SourceSafety, Store } from "types.slint";
 import { SettingsWords } from "settings-words.slint";
+import { TipsEntry } from "tips.slint";
 import { Callout, ChipRow, ChoiceChip, Button, Busy, ConfirmButton, Press, Toggle, ToggleRow, SafetyRows, SafetyTally, TextField } from "widgets.slint";
 
 // A chip that can be pressed: category filters, recent searches.
@@ -191,6 +192,8 @@ export component SettingsCards inherits Rectangle {
             padding-top: compact ? 8px : 14px;
             spacing: 14px;
             alignment: start;
+            // (On a desktop it has a place of its own in the bar at the side.)
+            if compact && Store.settings-section == 0 : TipsEntry { }
             if Store.settings-section == 0 : SettingsCard {
                 // In English as well, always: findable by someone who cannot read
                 // the language Crumpet Market is in.

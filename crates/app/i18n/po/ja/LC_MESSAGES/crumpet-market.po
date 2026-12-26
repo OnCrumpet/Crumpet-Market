@@ -1234,6 +1234,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market はこのシステムの一部で、システムと一緒にアップデートされます。"
 
+msgctxt "TipsWords"
+msgid "Crumpet Market is set up well for you."
+msgstr "Crumpet Market は最適に設定されています。"
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market はあなたのアカウントの Steam Web API キーを保管し、プレイ時間とライブラリを最新に保ち、実績を表示します。"
@@ -2544,6 +2548,10 @@ msgctxt "SourceChip"
 msgid "Made for TVs"
 msgstr "テレビ対応"
 
+msgctxt "TipsWords"
+msgid "Make Crumpet better"
+msgstr "Crumpet をもっと便利に"
+
 msgctxt "DetailsBody"
 msgid "Manage"
 msgstr "管理"
@@ -2820,6 +2828,10 @@ msgctxt "SettingsCards"
 msgid "Not now"
 msgstr "今はしない"
 
+msgctxt "TipCard"
+msgid "Not now"
+msgstr "今はしない"
+
 msgctxt "TvShell"
 msgid "Not now"
 msgstr "今はしない"
@@ -2827,6 +2839,10 @@ msgstr "今はしない"
 msgctxt "VotePanel"
 msgid "Not now"
 msgstr "今はしない"
+
+msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "今はしない: {}"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -4692,6 +4708,11 @@ msgctxt "TvShell"
 msgid "Show the update log"
 msgstr "更新のログを表示"
 
+msgctxt "TipsWords"
+msgid "Show the {n} you put away"
+msgid_plural "Show the {n} you put away"
+msgstr[0] "見送った {n} 件を表示"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "トレント {} を表示"
@@ -5454,6 +5475,10 @@ msgid "This system's own update servers, and on Arch and CachyOS their news page
 msgstr "このシステム自体の更新サーバー。Arch と CachyOS ではニュースページも"
 
 msgctxt "TvShell"
+msgid "Tips"
+msgstr "提案"
+
+msgctxt "TvShell"
 msgid "Title"
 msgstr "タイトル"
 
@@ -6173,6 +6198,10 @@ msgctxt "SettingsWords"
 msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "アプリのページを開いたとき：Wikidata、ウィキペディア、OSV、OpenSSF Scorecard、endoflife.date、Repology、ProtonDB、GitHub、GitLab にある F-Droid の記録。それぞれにどのアプリか（一部にはバージョンや言語も）が伝わりますが、あなたが誰かは伝わりません。"
 
+msgctxt "TipsWords"
+msgid "When something would make it work better here, it is suggested on this page."
+msgstr "ここでもっと使いやすくできることがあれば、このページで提案します。"
+
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "2 つの掲載が同じアプリなら、Crumpet Market は 1 つとして表示すべきです。もう一方の掲載を見つければ、Crumpet Market が代わりに作者へ伝えます。"
@@ -6260,6 +6289,10 @@ msgstr "ウィッシュリスト"
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "ご自身の IsThereAnyDeal のキーを「設定 › アカウント」で入れると、各正規ストアの価格とこれまでの最安値もここに表示されます。"
+
+msgctxt "TipsWords"
+msgid "Worked out on this device from what Crumpet Market already knows. Nothing is sent."
+msgstr "Crumpet Market がすでに知っている情報から、このデバイス上で判断しています。何も送信されません。"
 
 msgctxt "Busy"
 msgid "Working"
@@ -6624,6 +6657,11 @@ msgctxt "TvShell"
 msgid "{n} more source"
 msgid_plural "{n} more sources"
 msgstr[0] "ほか {n} 件の入手先"
+
+msgctxt "TipsWords"
+msgid "{n} new suggestion"
+msgid_plural "{n} new suggestions"
+msgstr[0] "新しい提案 {n} 件"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"
