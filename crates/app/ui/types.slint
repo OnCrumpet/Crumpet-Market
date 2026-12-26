@@ -667,6 +667,16 @@ export struct SystemPackage {
     added: bool,
 }
 
+// One suggestion of "Make Crumpet better".
+export struct Tip {
+    id: string,
+    title: string,
+    // What the person gets by it.
+    about: string,
+    // The button that does it.
+    action: string,
+}
+
 export struct SourceChoice {
     // Its short name: "flathub", "steam".
     id: string,
@@ -752,7 +762,8 @@ export global Store {
     // The TV's Library page: updates first, then what is installed, then favourites.
     in property <[Section]> tv-library-rows;
     // 0 discover, 1 search, 2 library, 3 settings, 4 this device (reached from the
-    // library and from settings; it has no navigation entry of its own)
+    // library and from settings; it has no navigation entry of its own), 5 "Make Crumpet
+    // better" (opened with `open-tips`)
     in-out property <int> page;
     // The page the device page was opened from, which its back arrow returns to.
     in-out property <int> system-from: 2;
@@ -1632,6 +1643,11 @@ export global Store {
     // The store is running from a file it can add to the app menu, and whether it has.
     in property <bool> can-register;
     in property <bool> in-menu;
+    // "Make Crumpet better": what would help here, how many of them are new since the
+    // page was last open, and how many the person put away that would be there.
+    in property <[Tip]> tips;
+    in property <int> tips-new;
+    in property <int> tips-away;
     // A controller is attached but nothing says this is a TV: ask, once.
     in property <bool> ask-tv;
 
@@ -1975,6 +1991,12 @@ export global Store {
     callback set-reduce-motion(bool);
     callback set-in-menu(bool);
     callback answer-tv(bool);
+    // Go to the page of suggestions; do what one of them is about; "Not now"; and have
+    // those put away back.
+    callback open-tips();
+    callback take-tip(string);
+    callback put-tip-away(string);
+    callback bring-tips-back();
     callback system-check();
     // Updates are in place and wait for a restart: ask, then restart the device.
     callback system-restart-now();

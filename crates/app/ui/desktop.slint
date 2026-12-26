@@ -8,6 +8,7 @@ import { CardLook, ActivityStrip, OnePick, AppTile, ResultRow, GameKinds, KindFi
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
+import { TipsBody, TipsWords } from "tips.slint";
 import { PageKeys, Toast, TvQuestion } from "overlays.slint";
 
 component NavItem inherits Rectangle {
@@ -18,7 +19,8 @@ component NavItem inherits Rectangle {
     // What the number on it means, for a screen reader.
     in property <string> badge-said;
     callback clicked;
-    height: 40px;
+    // (Two lines where its name and its number do not fit beside each other on one.)
+    height: max(40px, words.preferred-height + 12px);
     border-radius: Theme.corner;
     background: active ? Theme.accent.with-alpha(0.16) : ta.has-hover ? Theme.surface-2 : transparent;
     animate background { duration: Theme.quick; }
@@ -51,8 +53,10 @@ component NavItem inherits Rectangle {
             alignment: center;
             Image { source: icon; colorize: active ? Theme.accent : Theme.text-dim; width: 18px; height: 18px; accessible-role: none; }
         }
-        Text {
+        words := Text {
             horizontal-stretch: 1;
+            min-width: 0px;
+            wrap: word-wrap;
             text: label;
             color: active ? Theme.text : Theme.text-dim;
             font-size: Theme.text-label;
@@ -272,6 +276,15 @@ export component DesktopShell inherits Rectangle {
                         icon: @image-url("icons/settings.svg");
                         active: (Store.page == 3 || (Store.page == 4 && Store.system-from == 3)) && !Store.details-open;
                         clicked => { root.go(3); }
+                    }
+                    NavItem {
+                        label: TipsWords.title;
+                        icon: @image-url("icons/tips.svg");
+                        // New since the page was last open.
+                        badge: Store.tips-new;
+                        badge-said: TipsWords.new-said;
+                        active: Store.page == 5 && !Store.details-open;
+                        clicked => { Store.open-tips(); }
                     }
                     Rectangle { vertical-stretch: 1; }
                     // What the store is doing, in view from every page: the first
@@ -705,6 +718,10 @@ export component DesktopShell inherits Rectangle {
                     Appear {
                         shown: !Store.details-open && (Store.page == 3 || Store.page == 4);
                         SettingsBody { compact: false; widest: 760px; }
+                    }
+                    Appear {
+                        shown: !Store.details-open && Store.page == 5;
+                        TipsBody { compact: false; widest: 760px; }
                     }
                 }
             }

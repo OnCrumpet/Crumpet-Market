@@ -1236,6 +1236,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market fait partie de ce système et est mis à jour avec lui."
 
+msgctxt "TipsWords"
+msgid "Crumpet Market is set up well for you."
+msgstr "Crumpet Market est bien configuré pour vous."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market garde une clé d'API Web Steam pour votre compte, pour tenir à jour vos heures et votre bibliothèque et afficher vos succès."
@@ -2552,6 +2556,10 @@ msgctxt "SourceChip"
 msgid "Made for TVs"
 msgstr "Prête pour la TV"
 
+msgctxt "TipsWords"
+msgid "Make Crumpet better"
+msgstr "Améliorer Crumpet"
+
 msgctxt "DetailsBody"
 msgid "Manage"
 msgstr "Gérer"
@@ -2828,6 +2836,10 @@ msgctxt "SettingsCards"
 msgid "Not now"
 msgstr "Pas maintenant"
 
+msgctxt "TipCard"
+msgid "Not now"
+msgstr "Pas maintenant"
+
 msgctxt "TvShell"
 msgid "Not now"
 msgstr "Pas maintenant"
@@ -2835,6 +2847,10 @@ msgstr "Pas maintenant"
 msgctxt "VotePanel"
 msgid "Not now"
 msgstr "Pas maintenant"
+
+msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "Pas maintenant : {}"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -4700,6 +4716,12 @@ msgctxt "TvShell"
 msgid "Show the update log"
 msgstr "Afficher le journal de la mise à jour"
 
+msgctxt "TipsWords"
+msgid "Show the {n} you put away"
+msgid_plural "Show the {n} you put away"
+msgstr[0] "Afficher la {n} mise de côté"
+msgstr[1] "Afficher les {n} mises de côté"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "Afficher le torrent {}"
@@ -5463,6 +5485,10 @@ msgid "This system's own update servers, and on Arch and CachyOS their news page
 msgstr "Les serveurs de mise à jour de ce système et, sous Arch et CachyOS, leurs pages d’actualités"
 
 msgctxt "TvShell"
+msgid "Tips"
+msgstr "Conseils"
+
+msgctxt "TvShell"
 msgid "Title"
 msgstr "Titre"
 
@@ -6182,6 +6208,10 @@ msgctxt "SettingsWords"
 msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "À l’ouverture de sa page : Wikidata, Wikipédia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub et les fiches de F-Droid sur GitLab. Chacun apprend de quelle application il s’agit (certains aussi sa version ou votre langue), mais pas qui vous êtes."
 
+msgctxt "TipsWords"
+msgid "When something would make it work better here, it is suggested on this page."
+msgstr "Quand quelque chose pourrait améliorer son fonctionnement ici, c’est suggéré sur cette page."
+
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "Quand deux fiches sont une même application, Crumpet Market devrait les afficher comme une seule. Trouvez l'autre fiche et Crumpet Market prévient son équipe pour vous."
@@ -6269,6 +6299,10 @@ msgstr "Listes de souhaits"
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "Avec votre propre clé IsThereAnyDeal, dans Réglages › Comptes, le prix de chaque boutique autorisée et le plus bas qu’il ait été s’affichent aussi ici."
+
+msgctxt "TipsWords"
+msgid "Worked out on this device from what Crumpet Market already knows. Nothing is sent."
+msgstr "Établi sur cet appareil à partir de ce que Crumpet Market sait déjà. Rien n’est envoyé."
 
 msgctxt "Busy"
 msgid "Working"
@@ -6637,6 +6671,12 @@ msgid "{n} more source"
 msgid_plural "{n} more sources"
 msgstr[0] "{n} source de plus"
 msgstr[1] "{n} sources de plus"
+
+msgctxt "TipsWords"
+msgid "{n} new suggestion"
+msgid_plural "{n} new suggestions"
+msgstr[0] "{n} nouvelle suggestion"
+msgstr[1] "{n} nouvelles suggestions"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

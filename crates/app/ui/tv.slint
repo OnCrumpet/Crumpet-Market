@@ -8,6 +8,7 @@ import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } f
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SummaryLines } from "widgets.slint";
 import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
+import { TipsWords } from "tips.slint";
 import { VideoControls } from "overlays.slint";
 
 // Which highlight a screen reader is told of. The keyboard's focus stays on the whole
@@ -1153,7 +1154,7 @@ export component TvShell inherits Rectangle {
     accessible-delegate-focus: Store.gate != 0 || Store.show-welcome || Store.system-log-open ? TvTold.top
         : root.osk || Store.password-ask ? TvTold.keys
         : Store.details-open && (root.over-page || Store.video-open) ? TvTold.over
-        : root.zone == 1 ? (root.tab == 0 ? 0 : root.tab == 1 ? 1 : root.tab == 5 ? 2 : root.tab == 3 ? (root.has-cats ? 3 : 2) : root.tab == 4 ? (root.has-cats ? 4 : 3) : root.tab == 9 ? TvTold.corner : TvTold.page)
+        : root.zone == 1 ? (root.tab == 0 ? 0 : root.tab == 1 ? 1 : root.tab == 5 ? 2 : root.tab == 6 ? (root.has-cats ? 3 : 2) : root.tab == 3 ? (root.has-cats ? 4 : 3) : root.tab == 4 ? (root.has-cats ? 5 : 4) : root.tab == 9 ? TvTold.corner : TvTold.page)
         : Store.details-open && root.sec == 7 && !root.on-fav ? root.tab-place(root.dtab)
         : root.on-settings && root.set-nav && root.set-at >= 0 ? root.set-place(root.set-at)
         : TvTold.page;
@@ -1290,7 +1291,8 @@ export component TvShell inherits Rectangle {
     property <length> files-at: 0;
     // Where the remote's focus is: 0 the grid of apps, 1 the top bar, 2 the library's
     // own buttons. `tab` is the focused entry of the top bar: Home, Library, Search,
-    // Settings, This TV, and 5 for Categories, which sits after Library.
+    // Settings, This TV, 5 for Categories, which sits after Library, and 6 for "Make
+    // Crumpet better", after that.
     property <int> zone: 0;
     property <int> tab: 0;
     property <int> lib-act: 0;
@@ -1427,21 +1429,23 @@ export component TvShell inherits Rectangle {
         // From Home, Up lands on Search: it is what people go up there for.
         // From an app's page there is no search bar to land on: the entry of the page
         // the app was opened from, or Home.
-        root.tab = root.on-cats || (root.cats-open && Store.details-open) ? 5 : Store.page == 2 ? 1 : Store.page == 3 ? 3 : Store.page == 4 ? 4 : Store.details-open ? 0 : 2;
+        root.tab = root.on-cats || (root.cats-open && Store.details-open) ? 5 : Store.page == 2 ? 1 : Store.page == 3 ? 3 : Store.page == 4 ? 4 : Store.page == 5 ? 6 : Store.details-open ? 0 : 2;
         root.zone = 1;
     }
     // The words of the top bar, and the two that can be said shorter.
     property <string> bar-words: @tr("Home") + (root.has-cats ? @tr("Categories") : "") + @tr("Settings");
+    property <string> bar-tips: TipsWords.title + (Store.tips-new > 0 ? "  ·  " + Store.tips-new : "");
+    property <string> bar-tips-short: @tr("Tips") + (Store.tips-new > 0 ? "  ·  " + Store.tips-new : "");
     property <string> bar-library: Store.updates-waiting > 0 ? @tr("Library  ·  {n} update" | "Library  ·  {n} updates" % Store.updates-waiting) : @tr("Library");
     property <string> bar-library-short: @tr("Library") + (Store.updates-waiting > 0 ? "  ·  " + Store.updates-waiting : "");
     property <string> bar-device: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-headline : Store.device-trouble != "" ? "  ·  " + Store.device-trouble : "");
     property <string> bar-device-short: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-updates.length : Store.device-trouble != "" ? "  ·  !" : "");
     // The entry of the top bar to the left or right of the focused one.
     pure function tab-left() -> int {
-        root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
+        root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? 6 : root.tab == 6 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
     }
     pure function tab-right() -> int {
-        root.tab == 0 ? 1 : root.tab == 1 ? (root.has-cats ? 5 : 3) : root.tab == 5 ? 3 : root.tab == 3 ? 4 : root.corner-here ? 9 : 4
+        root.tab == 0 ? 1 : root.tab == 1 ? (root.has-cats ? 5 : 6) : root.tab == 5 ? 6 : root.tab == 6 ? 3 : root.tab == 3 ? 4 : root.corner-here ? 9 : 4
     }
     // What is being installed, or failed to install away from its page, in the
     // corner: the last entry of the top bar, one Right past This TV, whose OK opens
@@ -1507,7 +1511,7 @@ export component TvShell inherits Rectangle {
         root.all-open = false;
         root.log-up = false;
         root.cred-open = false;
-        root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : 4);
+        root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : Store.sent-to == 5 ? 6 : 4);
     }
     // Go where the focused entry of the top bar leads.
     function activate-tab() {
@@ -1554,12 +1558,59 @@ export component TvShell inherits Rectangle {
             Store.page = 3;
             root.sys-row = 1;
             root.zone = 0;
+        } else if (root.tab == 6) {
+            root.tips-act = 0;
+            root.zone = 0;
+            Store.open-tips();
+            root.tips-go(0);
+            root.just-moved = true;
         } else {
             Store.page = 4;
             root.sys-row = 0;
             root.sys-act = 0;
             root.zone = 0;
         }
+    }
+    // "Make Crumpet better": which suggestion the remote is on, and which of its two
+    // buttons. After the last comes the way to have back those put away, where there are
+    // any; with no suggestion, the line that says so is the first stop.
+    property <bool> on-tips: Store.page == 5 && !Store.details-open;
+    property <int> tips-at: 0;
+    property <int> tips-act: 0;
+    property <int> tips-back: max(1, Store.tips.length);
+    property <int> tips-last: root.tips-back - (Store.tips-away > 0 ? 0 : 1);
+    changed tips-last => { root.tips-at = min(root.tips-at, root.tips-last); }
+    // The suggestion the remote was moved to, and the one it is on. When the list changes
+    // by itself the highlight goes along with its suggestion; where that is gone, what
+    // took its place was not chosen, and OK waits a moment.
+    property <string> tips-chosen;
+    // Or it was moved to the way to have back those put away.
+    property <bool> tips-on-back;
+    property <string> tips-under: root.tips-at < Store.tips.length ? Store.tips[root.tips-at].id : "";
+    changed tips-under => {
+        if (root.on-tips && root.tips-under != root.tips-chosen) {
+            if (root.tips-on-back && Store.tips-away > 0) {
+                root.tips-at = root.tips-back;
+            } else if (root.tips-chosen != "" && Store.tips.length > 0 && Store.tips[0].id == root.tips-chosen) {
+                root.tips-at = 0;
+            } else if (root.tips-chosen != "" && Store.tips.length > 1 && Store.tips[1].id == root.tips-chosen) {
+                root.tips-at = 1;
+            } else if (root.tips-chosen != "" && Store.tips.length > 2 && Store.tips[2].id == root.tips-chosen) {
+                root.tips-at = 2;
+            } else if (root.tips-chosen != "" && Store.tips.length > 3 && Store.tips[3].id == root.tips-chosen) {
+                root.tips-at = 3;
+            } else {
+                root.tips-chosen = root.tips-under;
+                root.tips-on-back = root.tips-at == root.tips-back;
+                root.just-moved = true;
+            }
+        }
+    }
+    function tips-go(at: int) {
+        root.tips-at = at;
+        root.tips-act = 0;
+        root.tips-chosen = root.tips-under;
+        root.tips-on-back = root.tips-at == root.tips-back;
     }
     property <bool> on-system: Store.page == 4 && !Store.details-open;
     // On This TV, `sys-row` 1 is the list of what is waiting, where it is longer than
@@ -3782,6 +3833,37 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
+            if (root.on-tips) {
+                if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
+                    root.tab = 0;
+                    root.activate-tab();
+                } else if (event.text == Key.UpArrow) {
+                    if (root.tips-at == 0) {
+                        root.enter-bar();
+                    } else {
+                        root.tips-go(root.tips-at - 1);
+                    }
+                } else if (event.text == Key.DownArrow) {
+                    if (root.tips-at < root.tips-last) {
+                        root.tips-go(root.tips-at + 1);
+                    }
+                } else if (event.text == Key.RightArrow) {
+                    root.tips-act = 1;
+                } else if (event.text == Key.LeftArrow) {
+                    root.tips-act = 0;
+                } else if (event.text == Key.Return || event.text == " ") {
+                    if (root.tips-at == root.tips-back) {
+                        Store.bring-tips-back();
+                        root.tips-go(0);
+                        root.just-moved = true;
+                    } else if (root.tips-at < Store.tips.length && root.tips-act == 0) {
+                        Store.take-tip(Store.tips[root.tips-at].id);
+                    } else if (root.tips-at < Store.tips.length) {
+                        Store.put-tip-away(Store.tips[root.tips-at].id);
+                    }
+                }
+                return accept;
+            }
             if (root.on-system) {
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     root.tab = 0;
@@ -4578,12 +4660,12 @@ export component TvShell inherits Rectangle {
         // the number of the system's updates; with only that of the apps' as well. The
         // first that fits is drawn. (In Russian, French, Spanish, Italian and Portuguese
         // the last entry ran off the screen.)
-        bar-all := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-device; font-size: 12 * u; font-weight: 700; }
-        bar-some := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
-        bar-few := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library-short + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
+        bar-all := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-tips + root.bar-device; font-size: 12 * u; font-weight: 700; }
+        bar-some := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-tips-short + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
+        bar-few := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library-short + root.bar-tips-short + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
         bar-demo := Text { visible: false; accessible-role: none; text: Store.demo ? @tr("Demo catalogue") : ""; font-size: 10 * u; font-weight: 700; }
         // (What stands beside the words: the logo, the name, the room in and between.)
-        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 290 : 258) * u;
+        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 322 : 290) * u;
         property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : 3;
         HorizontalLayout {
             x: margin;
@@ -4634,6 +4716,17 @@ export component TvShell inherits Rectangle {
                 clicked => { root.point-tab(5); }
                 place: 2;
             }
+            // What would make the store work better here; its number, what is new there.
+            TvTab {
+                u: root.u;
+                text: TipsWords.title + (Store.tips-new > 0 ? ", " + TipsWords.new-said : "");
+                shown: scope.bar-tight >= 1 ? root.bar-tips-short : root.bar-tips;
+                tight: scope.bar-tight >= 3;
+                current: root.on-tips;
+                focused: root.zone == 1 && root.tab == 6 && !search.has-focus;
+                clicked => { root.point-tab(6); }
+                place: root.has-cats ? 3 : 2;
+            }
             Rectangle { horizontal-stretch: 1; }
             TvTab {
                 u: root.u;
@@ -4642,7 +4735,7 @@ export component TvShell inherits Rectangle {
                 current: root.on-settings;
                 focused: root.zone == 1 && root.tab == 3 && !search.has-focus;
                 clicked => { root.point-tab(3); }
-                place: root.has-cats ? 3 : 2;
+                place: root.has-cats ? 4 : 3;
             }
             // The device, its updates, and the way back to the desktop layout.
             TvTab {
@@ -4653,7 +4746,7 @@ export component TvShell inherits Rectangle {
                 current: root.on-system;
                 focused: root.zone == 1 && root.tab == 4 && !search.has-focus;
                 clicked => { root.point-tab(4); }
-                place: root.has-cats ? 4 : 3;
+                place: root.has-cats ? 5 : 4;
                 attention: Store.system-state == 3;
             }
         }
@@ -4731,6 +4824,93 @@ export component TvShell inherits Rectangle {
                     if (!root.osk) {
                         root.tab = 2;
                         root.activate-tab();
+                    }
+                }
+            }
+        }
+
+        // ---- what would make the store work better here ----
+        if root.on-tips : FadeIn {
+            Text { x: margin; y: 66 * u; width: parent.width - 2 * margin; text: TipsWords.title; color: Theme.text; font-size: 28 * u; font-weight: 800; overflow: elide; }
+            tips-intro := Text { x: margin; y: 104 * u; width: parent.width - 2 * margin; text: TipsWords.intro; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
+            Rectangle {
+                // (Room at the sides for the outline of what the remote is on.)
+                x: margin - 6 * u;
+                y: tips-intro.y + tips-intro.preferred-height + 8 * u;
+                width: parent.width - 2 * margin + 12 * u;
+                height: parent.height - self.y - root.bottom;
+                clip: true;
+                tips-list := VerticalLayout {
+                    // Longer than the screen, the list moves up as the remote goes down it.
+                    property <length> over: max(0px, self.preferred-height - parent.height);
+                    x: 0;
+                    y: root.tips-last > 0 ? -self.over * root.tips-at / root.tips-last : 0;
+                    width: parent.width;
+                    height: self.preferred-height;
+                    padding: 6 * u;
+                    spacing: 8 * u;
+                    alignment: start;
+                    animate y { duration: Theme.quick; easing: ease-out; }
+                    for tip[i] in Store.tips : tip-card := Rectangle {
+                        property <bool> here: root.zone == 0 && root.tips-at == i;
+                        border-radius: 10 * u;
+                        background: Theme.surface;
+                        border-width: 1 * u;
+                        border-color: self.here ? Theme.text-dim : Theme.stroke;
+                        HorizontalLayout {
+                            padding: 11 * u;
+                            padding-left: 14 * u;
+                            padding-right: 14 * u;
+                            spacing: 18 * u;
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                min-width: 0px;
+                                spacing: 3 * u;
+                                alignment: center;
+                                Text { text: tip.title; color: Theme.text; font-size: 15 * u; font-weight: 700; wrap: word-wrap; }
+                                Text { text: tip.about; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                HorizontalLayout {
+                                    spacing: 12 * u;
+                                    TvButton {
+                                        u: root.u;
+                                        text: tip.action;
+                                        note: tip.title + ". " + tip.about;
+                                        // Only where the highlight is: a filled button is
+                                        // dimmed elsewhere, to where its words are hard to read.
+                                        primary: self.focused;
+                                        focused: tip-card.here && root.tips-act == 0;
+                                        clicked => { Store.take-tip(tip.id); }
+                                    }
+                                    TvButton {
+                                        u: root.u;
+                                        text: @tr("Not now");
+                                        note: tip.title;
+                                        focused: tip-card.here && root.tips-act == 1;
+                                        clicked => { Store.put-tip-away(tip.id); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if Store.tips.length == 0 : VerticalLayout {
+                        padding: 8 * u;
+                        spacing: 6 * u;
+                        // ("Set up well" is not said of what was only put away.)
+                        TvHeading { u: root.u; text: Store.tips-away > 0 ? TipsWords.none-more : TipsWords.none; focused: root.zone == 0 && root.tips-at == 0; }
+                        if Store.tips-away == 0 : Text { text: TipsWords.none-more; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
+                    }
+                    if Store.tips-away > 0 : HorizontalLayout {
+                        alignment: start;
+                        padding-top: 4 * u;
+                        TvButton {
+                            u: root.u;
+                            text: TipsWords.back;
+                            focused: root.zone == 0 && root.tips-at == root.tips-back;
+                            clicked => { Store.bring-tips-back(); }
+                        }
                     }
                 }
             }
@@ -6220,7 +6400,7 @@ export component TvShell inherits Rectangle {
             }
         }
 
-        if !Store.details-open && !root.on-system && !root.on-settings && !root.on-cats : FadeIn {
+        if !Store.details-open && !root.on-system && !root.on-settings && !root.on-tips && !root.on-cats : FadeIn {
             // The highlighted app, large, beside what is said of it: the top of the page
             // shows the one thing pointed at, not a blank beside a line of text.
             // (Under the day's picks it is the first card of the first row: what the

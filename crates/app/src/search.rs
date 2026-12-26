@@ -152,6 +152,9 @@ impl App {
             // Home is Home: a search that was open is put away.
             return self.leave_search(ui);
         }
+        if page == crate::tips::PAGE {
+            return self.open_tips(ui);
+        }
         self.close_details(ui);
         // As pressed in the bar: Settings opens on General, and the way back from the
         // device's page is to Settings, which lists it.

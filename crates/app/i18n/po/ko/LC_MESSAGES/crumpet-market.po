@@ -1234,6 +1234,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market은 이 시스템의 일부이며 시스템과 함께 업데이트됩니다."
 
+msgctxt "TipsWords"
+msgid "Crumpet Market is set up well for you."
+msgstr "Crumpet Market이 잘 설정되어 있습니다."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market는 계정의 Steam 웹 API 키를 보관해 플레이 시간과 라이브러리를 최신으로 유지하고 도전 과제를 보여 줍니다."
@@ -2548,6 +2552,10 @@ msgctxt "SourceChip"
 msgid "Made for TVs"
 msgstr "TV 지원"
 
+msgctxt "TipsWords"
+msgid "Make Crumpet better"
+msgstr "Crumpet 더 좋게 쓰기"
+
 msgctxt "DetailsBody"
 msgid "Manage"
 msgstr "관리"
@@ -2824,6 +2832,10 @@ msgctxt "SettingsCards"
 msgid "Not now"
 msgstr "나중에"
 
+msgctxt "TipCard"
+msgid "Not now"
+msgstr "나중에"
+
 msgctxt "TvShell"
 msgid "Not now"
 msgstr "나중에"
@@ -2831,6 +2843,10 @@ msgstr "나중에"
 msgctxt "VotePanel"
 msgid "Not now"
 msgstr "나중에"
+
+msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "나중에: {}"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -4696,6 +4712,11 @@ msgctxt "TvShell"
 msgid "Show the update log"
 msgstr "업데이트 로그 보기"
 
+msgctxt "TipsWords"
+msgid "Show the {n} you put away"
+msgid_plural "Show the {n} you put away"
+msgstr[0] "숨긴 {n}개 표시"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "토렌트 {} 보기"
@@ -5458,6 +5479,10 @@ msgid "This system's own update servers, and on Arch and CachyOS their news page
 msgstr "이 시스템의 자체 업데이트 서버, Arch와 CachyOS에서는 뉴스 페이지도 포함"
 
 msgctxt "TvShell"
+msgid "Tips"
+msgstr "도움말"
+
+msgctxt "TvShell"
 msgid "Title"
 msgstr "제목"
 
@@ -6177,6 +6202,10 @@ msgctxt "SettingsWords"
 msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "앱 페이지를 열 때: Wikidata, 위키백과, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub, 그리고 GitLab에 있는 F-Droid 기록. 각각 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 되지만 누구인지는 알지 못합니다."
 
+msgctxt "TipsWords"
+msgid "When something would make it work better here, it is suggested on this page."
+msgstr "여기에서 더 잘 작동하게 할 방법이 있으면 이 페이지에서 제안합니다."
+
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "두 항목이 같은 앱이라면 Crumpet Market는 하나로 보여 줘야 합니다. 다른 항목을 찾으면 Crumpet Market가 대신 제작자에게 알립니다."
@@ -6264,6 +6293,10 @@ msgstr "찜 목록"
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "설정 › 계정에 자신의 IsThereAnyDeal 키를 넣으면 공식 판매처별 가격과 역대 최저가도 여기에 표시됩니다."
+
+msgctxt "TipsWords"
+msgid "Worked out on this device from what Crumpet Market already knows. Nothing is sent."
+msgstr "Crumpet Market이 이미 아는 정보로 이 기기에서 판단합니다. 아무것도 전송하지 않습니다."
 
 msgctxt "Busy"
 msgid "Working"
@@ -6628,6 +6661,11 @@ msgctxt "TvShell"
 msgid "{n} more source"
 msgid_plural "{n} more sources"
 msgstr[0] "출처 {n}개 더"
+
+msgctxt "TipsWords"
+msgid "{n} new suggestion"
+msgid_plural "{n} new suggestions"
+msgstr[0] "새 제안 {n}개"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

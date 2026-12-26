@@ -713,7 +713,7 @@ fn the_switch_for_gog_achievements_is_in_settings_once_signed_in_on_every_layout
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -756,7 +756,7 @@ fn the_switch_for_telling_gog_playtime_is_in_settings_once_signed_in_on_every_la
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    for _ in 0..3 {
+    for _ in 0..4 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);

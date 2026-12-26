@@ -134,14 +134,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     }
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
+    let controller = options
+        .controller
+        .unwrap_or_else(|| options.platform.is_none() && crumpet_fetch::platform::controller_attached());
     let ask_tv = options.shell.is_none()
         && !platform.handheld
         && platform.form_factor == FormFactor::Desktop
         && state.settings.interface.is_empty()
         && !state.settings.asked_about_tv
-        && options
-            .controller
-            .unwrap_or_else(|| options.platform.is_none() && crumpet_fetch::platform::controller_attached());
+        && controller;
     let demo = options.demo;
     let catalog_factory: CatalogFactory = options.catalog_factory.clone().unwrap_or_else(|| {
         Arc::new(move |platform: &Platform, settings: &Settings, token: &str, dirs: &Dirs| {
@@ -228,6 +229,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         ui: ui.as_weak(),
         catalog: RwLock::new(catalog),
         platform: RwLock::new(platform),
+        controller: AtomicBool::new(controller),
+        controller_given: options.controller,
+        tip_pressed: Mutex::new(None),
         detected,
         theme_override: options.theme.clone(),
         inline: options.inline,
@@ -1250,6 +1254,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             }
         }
     });
+    on!(on_open_tips, |app, ui| { app.open_tips(ui) });
+    on!(on_take_tip, |app, ui, id| { app.take_tip(ui, &id) });
+    on!(on_put_tip_away, |app, ui, id| { app.put_tip_away(ui, &id) });
+    on!(on_bring_tips_back, |app, ui| { app.bring_tips_back(ui) });
     on!(on_dismiss_welcome, |app, ui| {
         app.update_state(ui, |state| state.settings.welcomed = true);
         app.refresh_settings(ui);
@@ -1265,8 +1273,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         ui.global::<Store>().set_toast(SharedString::new());
     });
 
-    if let Some(page) = options.page {
-        store.set_page(page);
+    match options.page {
+        Some(crate::tips::PAGE) => app.open_tips(&ui),
+        Some(page) => store.set_page(page),
+        None => {}
     }
     Ok((ui, app))
 }

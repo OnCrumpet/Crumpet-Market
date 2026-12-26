@@ -336,6 +336,7 @@ fn signing_in_to_github_shows_a_code_and_keeps_the_token_it_is_given() {
     tv.press(Key::RightArrow);
     tv.press(Key::RightArrow);
     tv.press(Key::RightArrow);
+    tv.press(Key::RightArrow);
     tv.press(Key::Return);
     tv.tv_down_to("Sign in to GitHub for more searches an hour");
     tv.press(Key::Return);

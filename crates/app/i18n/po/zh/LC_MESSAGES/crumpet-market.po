@@ -1234,6 +1234,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market 是此系统的一部分，会随系统一起更新。"
 
+msgctxt "TipsWords"
+msgid "Crumpet Market is set up well for you."
+msgstr "Crumpet Market 已为你设置妥当。"
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market 为你的账户保存了一个 Steam Web API 密钥，用来保持你的游戏时长和游戏库为最新，并显示你的成就。"
@@ -2548,6 +2552,10 @@ msgctxt "SourceChip"
 msgid "Made for TVs"
 msgstr "适合电视"
 
+msgctxt "TipsWords"
+msgid "Make Crumpet better"
+msgstr "让 Crumpet 更好用"
+
 msgctxt "DetailsBody"
 msgid "Manage"
 msgstr "管理"
@@ -2824,6 +2832,10 @@ msgctxt "SettingsCards"
 msgid "Not now"
 msgstr "以后再说"
 
+msgctxt "TipCard"
+msgid "Not now"
+msgstr "以后再说"
+
 msgctxt "TvShell"
 msgid "Not now"
 msgstr "以后再说"
@@ -2831,6 +2843,10 @@ msgstr "以后再说"
 msgctxt "VotePanel"
 msgid "Not now"
 msgstr "以后再说"
+
+msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "以后再说：{}"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -4696,6 +4712,11 @@ msgctxt "TvShell"
 msgid "Show the update log"
 msgstr "显示更新过程日志"
 
+msgctxt "TipsWords"
+msgid "Show the {n} you put away"
+msgid_plural "Show the {n} you put away"
+msgstr[0] "显示已隐藏的 {n} 条"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "显示种子 {}"
@@ -5458,6 +5479,10 @@ msgid "This system's own update servers, and on Arch and CachyOS their news page
 msgstr "此系统自己的更新服务器；在 Arch 和 CachyOS 上还有它们的新闻页面"
 
 msgctxt "TvShell"
+msgid "Tips"
+msgstr "建议"
+
+msgctxt "TvShell"
 msgid "Title"
 msgstr "标题"
 
@@ -6177,6 +6202,10 @@ msgctxt "SettingsWords"
 msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "打开其页面时：Wikidata、维基百科、OSV、OpenSSF Scorecard、endoflife.date、Repology、ProtonDB、GitHub 以及 F-Droid 在 GitLab 上的记录。它们各自会得知是哪个应用（有些还会得知其版本或你的语言），但不会得知你是谁。"
 
+msgctxt "TipsWords"
+msgid "When something would make it work better here, it is suggested on this page."
+msgstr "如果有什么能让它在这里更好用，就会在此页面上提出建议。"
+
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "如果两个条目是同一个应用，Crumpet Market 应该把它们显示为一个。找到另一个条目，Crumpet Market 会替你告诉它的制作者。"
@@ -6264,6 +6293,10 @@ msgstr "愿望单"
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "有了你自己的 IsThereAnyDeal 密钥（设置 › 账户），这里还会显示每家授权商店的价格和历史最低价。"
+
+msgctxt "TipsWords"
+msgid "Worked out on this device from what Crumpet Market already knows. Nothing is sent."
+msgstr "根据 Crumpet Market 已知的信息在此设备上得出。不会发送任何内容。"
 
 msgctxt "Busy"
 msgid "Working"
@@ -6628,6 +6661,11 @@ msgctxt "TvShell"
 msgid "{n} more source"
 msgid_plural "{n} more sources"
 msgstr[0] "另外 {n} 个来源"
+
+msgctxt "TipsWords"
+msgid "{n} new suggestion"
+msgid_plural "{n} new suggestions"
+msgstr[0] "{n} 条新建议"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

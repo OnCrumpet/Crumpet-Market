@@ -1236,6 +1236,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market is part of this system and is updated with it."
 msgstr "Crumpet Market ist Teil dieses Systems und wird mit ihm aktualisiert."
 
+msgctxt "TipsWords"
+msgid "Crumpet Market is set up well for you."
+msgstr "Crumpet Market ist für dich gut eingerichtet."
+
 msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market behält einen Steam-Web-API-Schlüssel für dein Konto, um deine Spielzeit und Bibliothek aktuell zu halten und deine Errungenschaften zu zeigen."
@@ -2552,6 +2556,10 @@ msgctxt "SourceChip"
 msgid "Made for TVs"
 msgstr "TV-tauglich"
 
+msgctxt "TipsWords"
+msgid "Make Crumpet better"
+msgstr "Crumpet verbessern"
+
 msgctxt "DetailsBody"
 msgid "Manage"
 msgstr "Verwalten"
@@ -2828,6 +2836,10 @@ msgctxt "SettingsCards"
 msgid "Not now"
 msgstr "Nicht jetzt"
 
+msgctxt "TipCard"
+msgid "Not now"
+msgstr "Nicht jetzt"
+
 msgctxt "TvShell"
 msgid "Not now"
 msgstr "Nicht jetzt"
@@ -2835,6 +2847,10 @@ msgstr "Nicht jetzt"
 msgctxt "VotePanel"
 msgid "Not now"
 msgstr "Nicht jetzt"
+
+msgctxt "TipCard"
+msgid "Not now: {}"
+msgstr "Nicht jetzt: {}"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -4700,6 +4716,12 @@ msgctxt "TvShell"
 msgid "Show the update log"
 msgstr "Das Update-Protokoll anzeigen"
 
+msgctxt "TipsWords"
+msgid "Show the {n} you put away"
+msgid_plural "Show the {n} you put away"
+msgstr[0] "{n} ausgeblendeten Vorschlag zeigen"
+msgstr[1] "{n} ausgeblendete Vorschläge zeigen"
+
 msgctxt "TorrentsPanel"
 msgid "Show torrent {}"
 msgstr "Torrent {} zeigen"
@@ -5463,6 +5485,10 @@ msgid "This system's own update servers, and on Arch and CachyOS their news page
 msgstr "Die eigenen Update-Server dieses Systems, bei Arch und CachyOS auch deren Seiten mit Neuigkeiten"
 
 msgctxt "TvShell"
+msgid "Tips"
+msgstr "Tipps"
+
+msgctxt "TvShell"
 msgid "Title"
 msgstr "Titel"
 
@@ -6182,6 +6208,10 @@ msgctxt "SettingsWords"
 msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
 msgstr "Wenn ihre Seite geöffnet wird: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub und die Daten von F-Droid bei GitLab. Jede Stelle erfährt, um welche App es geht (manche auch ihre Version oder deine Sprache), aber nicht, wer du bist."
 
+msgctxt "TipsWords"
+msgid "When something would make it work better here, it is suggested on this page."
+msgstr "Wenn hier etwas besser laufen könnte, wird es auf dieser Seite vorgeschlagen."
+
 msgctxt "SamePanel"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "Wenn zwei Einträge dieselbe App sind, sollte Crumpet Market sie als einen zeigen. Such den anderen Eintrag, und Crumpet Market sagt es seinen Machern für dich."
@@ -6269,6 +6299,10 @@ msgstr "Wunschlisten"
 msgctxt "PricesPanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "Mit deinem eigenen IsThereAnyDeal-Schlüssel (Einstellungen › Konten) stehen hier auch der Preis jedes autorisierten Shops und der niedrigste, den es je hatte."
+
+msgctxt "TipsWords"
+msgid "Worked out on this device from what Crumpet Market already knows. Nothing is sent."
+msgstr "Auf diesem Gerät ermittelt, aus dem, was Crumpet Market schon weiß. Es wird nichts gesendet."
 
 msgctxt "Busy"
 msgid "Working"
@@ -6637,6 +6671,12 @@ msgid "{n} more source"
 msgid_plural "{n} more sources"
 msgstr[0] "{n} weitere Quelle"
 msgstr[1] "{n} weitere Quellen"
+
+msgctxt "TipsWords"
+msgid "{n} new suggestion"
+msgid_plural "{n} new suggestions"
+msgstr[0] "{n} neuer Vorschlag"
+msgstr[1] "{n} neue Vorschläge"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

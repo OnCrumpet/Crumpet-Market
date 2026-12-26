@@ -1007,7 +1007,7 @@ fn to_updates_settings(s: &Session) {
 /// The TV's settings, from the first tab, as the remote gets there.
 fn open_tv_settings(s: &Session) {
     (0..3).for_each(|_| s.press(Key::UpArrow));
-    (0..3).for_each(|_| s.press(Key::RightArrow));
+    (0..4).for_each(|_| s.press(Key::RightArrow));
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 3);
 }
