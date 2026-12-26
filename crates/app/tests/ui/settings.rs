@@ -105,8 +105,14 @@ fn the_country_for_prices_can_be_chosen_and_is_remembered() {
 fn android_games_have_a_switch_where_they_can_run() {
     let title = "Offer Android games";
     let shown = |s: &Session| ElementHandle::find_by_accessible_label(&s.ui, title).any(|_| true);
+    // (Only what is in view can be found: a window with room for the whole page.)
+    let tall = |s: &Session| {
+        let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
+        s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
+    };
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start("linux-x64-arch", shell);
+        tall(&s);
         s.store().set_page(3);
         s.store().set_settings_section(2);
         assert!(!shown(&s), "{shell:?}: nothing to switch on where they cannot run");
@@ -114,6 +120,7 @@ fn android_games_have_a_switch_where_they_can_run() {
         assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
 
         let s = start("linux-x64-arch+android", shell);
+        tall(&s);
         s.store().set_page(3);
         s.store().set_settings_section(2);
         assert!(shown(&s), "{shell:?}");
@@ -133,17 +140,7 @@ fn android_games_have_a_switch_where_they_can_run() {
     }
     tv.press(Key::Return);
     assert_eq!(tv.store().get_page(), 3);
-    // To What is shown, into it, and down past the kind of app, the apps everyone knows,
-    // the marks of Crumpet's own testers and the apps for other devices.
-    tv.press(Key::LeftArrow);
-    tv.press(Key::DownArrow);
-    tv.press(Key::DownArrow);
-    tv.press(Key::RightArrow);
-    for _ in 0..4 {
-        tv.press(Key::DownArrow);
-    }
-    let on = tv.focused().expect("the highlight is on something");
-    assert!(on.starts_with(title), "{on}");
+    tv.tv_down_to("Offer Android games, set up to run here through Teacake");
     assert!(tv.store().get_android_apps());
     tv.press(Key::Return);
     assert!(!tv.store().get_android_apps(), "OK switches it");
