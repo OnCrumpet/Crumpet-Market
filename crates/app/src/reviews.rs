@@ -287,6 +287,10 @@ impl App {
             _ => false,
         };
         let mut places = catalog.review_places(&ids, &|other| signed_in(other.source) && !self.owns(other));
+        // A store the person added, under their account there.
+        places.extend(
+            ids.iter().filter_map(|id| crumpet_fetch::reviewing::added_place(&self.signed_in_at_store_of(id)?, id)),
+        );
         // Where the store's own page can post it in the sign-in window, it does: the
         // person writes, presses the button, and is done. (Not on a TV, where that
         // window cannot be worked with a remote.)
@@ -403,7 +407,8 @@ impl App {
             store.get_review_places().iter().filter(|row| row.chosen).map(|row| row.id.to_string()).collect();
         let places: Vec<reviewing::Place> =
             self.review_places.lock().unwrap().iter().filter(|place| chosen.contains(&place.id)).cloned().collect();
-        let from_here = places.iter().find(|place| place.from_here).cloned();
+        // (A review for an added store goes from here too, but under the account there.)
+        let from_here = places.iter().find(|place| place.from_here && !place.account).cloned();
         let by_account: Vec<reviewing::Place> = places.iter().filter(|place| place.account).cloned().collect();
         let problem = if places.is_empty() {
             Some("Choose where to leave your review.")
@@ -470,6 +475,7 @@ impl App {
         }
         let version = store.get_installed_version().to_string();
         let page = store.get_app().id.to_string();
+        let shown = page.clone();
         store.set_review_state(1);
         self.job(
             move |app| {
@@ -480,7 +486,11 @@ impl App {
                 let mut wrong: Vec<String> = Vec::new();
                 for place in &by_account {
                     let name = i18n::tr(&place.name);
-                    match app.post_through_account(place, &draft) {
+                    let posted = match place.id == reviewing::ADDED_STORE {
+                        true => app.post_to_added_store(&page, &draft, &version),
+                        false => app.post_through_account(place, &draft),
+                    };
+                    match posted {
                         Ok(Some(reviewing::Posted::Yes)) => {
                             lines.push(i18n::tr(&format!("Posted to {name}, under your account there.")));
                         }
@@ -530,7 +540,7 @@ impl App {
                 app.refresh_settings(ui);
                 let store = ui.global::<Store>();
                 // Another app's page by now: its form is not this review's.
-                if store.get_app().id != page.as_str() {
+                if store.get_app().id != shown.as_str() {
                     return;
                 }
                 let done: Vec<String> = lines.into_iter().chain(said).collect();
@@ -540,6 +550,32 @@ impl App {
                 store.set_review_state(if wrong.is_empty() { 2 } else { 0 });
             },
         );
+    }
+
+    /// Send the review to the store the person added that this app is from, or that has
+    /// it too, with their sign-in there.
+    fn post_to_added_store(
+        &self,
+        page: &str,
+        draft: &crumpet_fetch::reviewing::Draft,
+        version: &str,
+    ) -> crumpet_fetch::Result<Option<crumpet_fetch::reviewing::Posted>> {
+        let members = self.sources_of(page).into_iter().map(|(other, _)| other);
+        let ids = std::iter::once(page.to_string()).chain(members).filter_map(|id| AppId::parse(&id));
+        let found = ids.into_iter().find_map(|id| Some((self.signed_in_at_store_of(&id)?, id)));
+        let (store, id) = found.ok_or_else(|| Error::Unsupported("Sign in to the store first.".into()))?;
+        let key = id.key.split_once('/').map_or("", |(_, key)| key);
+        let (http, language) = (self.catalog().http(), i18n::language());
+        crumpet_fetch_accounts::store_account::write_review(
+            http.as_ref(),
+            &self.keeper,
+            &store,
+            key,
+            draft,
+            version,
+            language,
+        )?;
+        Ok(Some(crumpet_fetch::reviewing::Posted::Yes))
     }
 
     /// Have a store's own page post the review, in the sign-in window (see

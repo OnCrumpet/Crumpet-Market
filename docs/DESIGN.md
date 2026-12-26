@@ -201,7 +201,8 @@ and appears only on the systems it applies to:
 |---|:-:|:-:|:-:|:-:|---|
 | GitHub Releases | ✓ | ✓ | ✓ | ✓ | Crumpet Market fetches the file, checks it and installs it |
 | GitLab, Codeberg | ✓ | ✓ | ✓ | ✓ | The same |
-| Your own sources | ✓ | ✓ | ✓ | ✓ | The same, from a list on your own server |
+| Stores the person adds: lists of apps and signed stores | ✓ | ✓ | ✓ | ✓ | The same, from the files they list |
+| Flatpak stores the person adds | | | with Flatpak | | Crumpet Market runs Flatpak |
 | Flathub | | | with Flatpak | | Crumpet Market runs Flatpak |
 | The distribution's repositories | | | pacman, apt, dnf, zypper | | Crumpet Market runs the package manager behind the system's password prompt |
 | AUR | | | Arch family | | Crumpet Market opens a terminal on the build |
@@ -931,7 +932,7 @@ current list of what has been tried on which system.
 | Linux | Released as an AppImage; in use on a Linux TV with a remote | A package in the AUR |
 | Windows | Released as a single program; the full test suite passes there on every push | Signing by a registered developer |
 | macOS | Released as a disk image for Apple silicon; the full test suite passes there on every push | Signing and notarisation |
-| Android phone, tablet and TV | Released as one package for 64-bit ARM; run in an emulator ([details](ANDROID.md)) | Trying it on real phones and TVs |
+| Android phone, tablet and TV | Released as a package for 64-bit ARM and one for 32-bit ARM; run in emulators ([details](ANDROID.md)) | Trying it on real phones and TVs |
 | iOS | Crumpet Fetch's crates compile for iOS on every push there; the window has not been built for it | See below |
 
 ### iOS

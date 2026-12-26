@@ -64,6 +64,14 @@ msgctxt "TvShell"
 msgid "A short title"
 msgstr "简短的标题"
 
+msgctxt "SettingsCards"
+msgid "A store's address"
+msgstr "商店的地址"
+
+msgctxt "TvShell"
+msgid "A store's address"
+msgstr "商店的地址"
+
 msgctxt "TvShell"
 msgid "A synced folder's full path (empty to stop)"
 msgstr "同步文件夹的完整路径（留空则停止）"
@@ -185,6 +193,14 @@ msgid "Add"
 msgstr "添加"
 
 msgctxt "TvShell"
+msgid "Add a store"
+msgstr "添加商店"
+
+msgctxt "SettingsWords"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "通过地址添加由他人运营的商店。它可以是 Flatpak 商店、采用 Crumpet 自有格式的商店、应用列表，或者 Android 上的 F-Droid 软件库。添加之前你会看到由谁运营。之后，其中的应用会像其他应用一样被搜索和安装。"
+
+msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "将 Steam 和 GOG 愿望单中的游戏加入收藏"
 
@@ -197,20 +213,8 @@ msgid "Add this plugin"
 msgstr "添加此插件"
 
 msgctxt "SettingsCards"
-msgid "Add this repository"
-msgstr "添加此软件库"
-
-msgctxt "TvShell"
-msgid "Add this repository"
-msgstr "添加此软件库"
-
-msgctxt "SettingsCards"
-msgid "Add this source"
-msgstr "添加此来源"
-
-msgctxt "TvShell"
-msgid "Add this source"
-msgstr "添加此来源"
+msgid "Add this store"
+msgstr "添加此商店"
 
 msgctxt "DetailsBody"
 msgid "Add to favourites"
@@ -269,14 +273,6 @@ msgstr "Prowlarr 或 Jackett 的地址"
 msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr 或 Jackett 的地址"
-
-msgctxt "SettingsCards"
-msgid "Address of a list of apps"
-msgstr "应用列表的地址"
-
-msgctxt "TvShell"
-msgid "Address of a list of apps"
-msgstr "应用列表的地址"
 
 msgctxt "SettingsCards"
 msgid "Address of qBittorrent's web interface"
@@ -411,8 +407,8 @@ msgid "Android app repositories"
 msgstr "Android 应用软件库"
 
 msgctxt "SettingsWords"
-msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
-msgstr "Android 应用也可以来自 F-Droid 格式的软件库，每个都由别人运营：可能是某个项目发布自己的应用，也可能是某人收集了许多应用。打开一个软件库，它的应用就会被搜索，并以它自己的名称显示。每个软件库都会说明应用由谁构建。要添加其他软件库，请粘贴它自己页面上的链接。"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Other stores."
+msgstr "Android 应用也可以来自 F-Droid 格式的软件库，每个软件库都由他人运营：可能是某个项目发布自己的应用，也可能是某人收集了许多应用。启用后，其中的应用会被搜索，并以该软件库自己的名称显示。每个软件库都会说明应用由谁构建。要添加另一个，请从它自己的页面复制链接，粘贴到“其他商店”中。"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -449,10 +445,6 @@ msgstr "外观"
 msgctxt "SettingsCards"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "请在手机上的 Steam 应用中批准该请求。Crumpet Market 会等待几分钟。"
-
-msgctxt "SettingsWords"
-msgid "Apps can also come from a list on your own server or storage: a small file saying what the apps are and where their files live. Add its address and its apps are searched, shown on the home page and installed like any others. Nobody but its owner vouches for what is on such a list, so add only ones you trust."
-msgstr "应用也可以来自你自己服务器或存储上的列表：一个说明有哪些应用、文件放在哪里的小文件。添加它的地址后，其中的应用就能被搜索、显示在首页，并像其他应用一样安装。这类列表上的内容只有其所有者为之担保，所以请只添加你信任的列表。"
 
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
@@ -1030,9 +1022,9 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the repository {}"
 msgstr "确认移除软件库 {}"
 
-msgctxt "SettingsCards"
-msgid "Confirm removing the source {}"
-msgstr "确认移除来源 {}"
+msgctxt "StoreButtons"
+msgid "Confirm removing the store {}"
+msgstr "确认移除商店 {}"
 
 msgctxt "LibraryItem"
 msgid "Confirm removing {}"
@@ -1057,6 +1049,10 @@ msgstr "确认退出 GitHub"
 msgctxt "SettingsCards"
 msgid "Confirm signing out of Steam"
 msgstr "确认退出 Steam 账户"
+
+msgctxt "StoreButtons"
+msgid "Confirm signing out of {}"
+msgstr "确认退出 {}"
 
 msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
@@ -2441,14 +2437,6 @@ msgid "Light"
 msgstr "浅色"
 
 msgctxt "SettingsCards"
-msgid "Link to a repository"
-msgstr "软件库的链接"
-
-msgctxt "TvShell"
-msgid "Link to a repository"
-msgstr "软件库的链接"
-
-msgctxt "SettingsCards"
 msgid "List every repository"
 msgstr "列出所有软件库"
 
@@ -2491,6 +2479,14 @@ msgstr "Crumpet Market 保持打开时检查更新"
 msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Crumpet Market 保持打开时检查更新"
+
+msgctxt "SettingsCards"
+msgid "Looking at that store…"
+msgstr "正在查看该商店…"
+
+msgctxt "TvShell"
+msgid "Looking at that store…"
+msgstr "正在查看该商店…"
 
 msgctxt "SettingsWords"
 msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
@@ -3288,6 +3284,14 @@ msgctxt "TvShell"
 msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
 msgstr "其他网站上有不止一个同名的东西。页面上关于它的内容以你的选择为准。"
 
+msgctxt "SettingsCards"
+msgid "Other stores"
+msgstr "其他商店"
+
+msgctxt "TvShell"
+msgid "Other stores"
+msgstr "其他商店"
+
 msgctxt "TvShell"
 msgid "Other ways"
 msgstr "其他方式"
@@ -3548,11 +3552,19 @@ msgctxt "SettingsCards"
 msgid "Press again to remove"
 msgstr "再按一次以移除"
 
+msgctxt "StoreButtons"
+msgid "Press again to remove"
+msgstr "再按一次以移除"
+
 msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "再按一次以删除它们"
 
 msgctxt "SettingsCards"
+msgid "Press again to sign out"
+msgstr "再按一次以退出登录"
+
+msgctxt "StoreButtons"
 msgid "Press again to sign out"
 msgstr "再按一次以退出登录"
 
@@ -3639,6 +3651,10 @@ msgstr "供 Steam 应用扫描的二维码"
 msgctxt "TvShell"
 msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
+
+msgctxt "SettingsCards"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
 
 msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
@@ -3840,6 +3856,10 @@ msgctxt "SettingsCards"
 msgid "Remove"
 msgstr "移除"
 
+msgctxt "StoreButtons"
+msgid "Remove"
+msgstr "移除"
+
 msgctxt "TvShell"
 msgid "Remove"
 msgstr "移除"
@@ -3888,13 +3908,13 @@ msgctxt "TvShell"
 msgid "Remove the repository {}"
 msgstr "移除软件库 {}"
 
-msgctxt "SettingsCards"
-msgid "Remove the source {}"
-msgstr "移除来源 {}"
+msgctxt "StoreButtons"
+msgid "Remove the store {}"
+msgstr "移除商店 {}"
 
 msgctxt "TvShell"
-msgid "Remove the source {}"
-msgstr "移除来源 {}"
+msgid "Remove the store {}"
+msgstr "移除商店 {}"
 
 msgctxt "SettingsCards"
 msgid "Remove those installers"
@@ -4131,6 +4151,14 @@ msgstr "用手机相机扫描此二维码。打开的页面会带你前往 GOG �
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "用手机上的 Steam 应用扫描此码，并在应用中批准登录。"
+
+msgctxt "SettingsCards"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "用手机扫描此码，或打开 {} 并输入此代码："
+
+msgctxt "TvShell"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "用手机扫描此码，或打开 {} 并输入此代码："
 
 msgctxt "SettingsCards"
 msgid "Scanned. Approve it in the Steam app."
@@ -4766,6 +4794,10 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "登录"
 
+msgctxt "StoreButtons"
+msgid "Sign in"
+msgstr "登录"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "登录"
@@ -4882,6 +4914,14 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。在小窗口中无法通过 Google、Apple 或游戏主机账户登录。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
+msgctxt "StoreButtons"
+msgid "Sign in to {}"
+msgstr "登录 {}"
+
+msgctxt "TvShell"
+msgid "Sign in to {}"
+msgstr "登录 {}"
+
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
 msgstr "使用 GitHub 登录"
@@ -4891,6 +4931,10 @@ msgid "Sign in with a QR code"
 msgstr "用二维码登录"
 
 msgctxt "SettingsCards"
+msgid "Sign out"
+msgstr "退出登录"
+
+msgctxt "StoreButtons"
 msgid "Sign out"
 msgstr "退出登录"
 
@@ -4926,6 +4970,10 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "退出 Steam 账户"
 
+msgctxt "StoreButtons"
+msgid "Sign out of {}"
+msgstr "退出 {}"
+
 msgctxt "GitHubLeave"
 msgid "Sign-in code {}"
 msgstr "登录代码 {}"
@@ -4938,6 +4986,14 @@ msgctxt "TvShell"
 msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
+msgctxt "SettingsCards"
+msgid "Signed in"
+msgstr "已登录"
+
+msgctxt "SettingsCards"
+msgid "Signed in as {}"
+msgstr "已登录为 {}"
+
 msgctxt "TvShell"
 msgid "Signed in to GitHub"
 msgstr "已登录 GitHub"
@@ -4949,6 +5005,14 @@ msgstr "已登录 Steam  ·  重新登录以更新游戏时长"
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "已登录 Steam  ·  {}"
+
+msgctxt "TvShell"
+msgid "Signed in to {0} as {1}"
+msgstr "已以 {1} 登录 {0}"
+
+msgctxt "TvShell"
+msgid "Signed in to {}"
+msgstr "已登录 {}"
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
@@ -6023,6 +6087,10 @@ msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "正在等待你输入。此页面会自动更新。"
 
 msgctxt "TvShell"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "正在等待你输入。此页面会自动更新。"
+
+msgctxt "TvShell"
 msgid "Waiting for your phone…"
 msgstr "正在等待你的手机…"
 
@@ -6429,14 +6497,6 @@ msgstr "您的应用列表"
 msgctxt "SettingsCards"
 msgid "Your own keys for games"
 msgstr "你自己的游戏密钥"
-
-msgctxt "SettingsCards"
-msgid "Your own sources"
-msgstr "你自己的来源"
-
-msgctxt "TvShell"
-msgid "Your own sources"
-msgstr "你自己的来源"
 
 msgctxt "TvShell"
 msgid "Your password is needed"

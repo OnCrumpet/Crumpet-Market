@@ -1336,16 +1336,64 @@ fn a_tv_has_the_settings_the_other_layouts_have() {
         s.press(Key::Return);
     }
     assert!(s.has("Connect to qBittorrent") && s.has("Address of qBittorrent's web interface"));
+    let a_moment = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
     // Just above, the person's own sources: an address is typed on the keyboard, and
     // Back puts the keyboard away with nothing added.
-    s.tv_up_to("Add this source");
-    assert!(s.store().get_own_sources().row_count() == 0);
+    s.tv_up_to("Add a store");
+    assert!(s.store().get_added_stores().row_count() == 0);
     s.press(Key::Return);
     assert_eq!(s.store().get_osk_target(), 5, "OK brings up the keyboard for it");
     assert!(s.has("What you have typed"));
     s.press(Key::Escape);
     assert_eq!(s.store().get_osk_target(), 0);
-    assert!(s.store().get_own_sources().row_count() == 0);
+    assert!(s.store().get_added_stores().row_count() == 0);
+    // A store that is added puts its rows above, and the remote stays where it was.
+    let signed_in = || s.store().get_store_accounts().row_data(0).map(|row| row.account);
+    s.store().invoke_add_store("meadow.example".into());
+    s.store().invoke_gate_answer(true);
+    assert_eq!(signed_in(), Some(1));
+    a_moment();
+    s.press(Key::Return);
+    assert_eq!(s.store().get_osk_target(), 5, "still on the row that adds one: {:?}", s.focused());
+    s.press(Key::Escape);
+    // Signed in to with the remote; out again, and taken out, with a second OK for each.
+    s.tv_up_to("Sign in to Meadow");
+    s.press(Key::Return);
+    assert_eq!(signed_in(), Some(2));
+    s.press(Key::Return);
+    assert_eq!(signed_in(), Some(2), "asked first");
+    s.press(Key::Return);
+    assert_eq!(signed_in(), Some(1));
+    s.tv_down_to("Remove the store Meadow");
+    s.press(Key::Return);
+    // The store's accounts are gone before the second OK: it is not another row's.
+    let accounts = s.store().get_store_accounts();
+    s.store().set_store_accounts(slint::ModelRc::default());
+    a_moment();
+    s.press(Key::Return);
+    assert_eq!(s.store().get_added_stores().row_count(), 1, "the first OK no longer counts");
+    s.store().set_store_accounts(accounts);
+    a_moment();
+    // Nor where another store has come to be on that row by then.
+    let stores = s.store().get_added_stores();
+    let meadow = stores.row_data(0).unwrap();
+    let another = crumpet_market::StoreRow { id: "another".into(), name: "Another".into(), ..meadow.clone() };
+    let asks = || {
+        let rows =
+            ["Remove the store Meadow", "Remove the store Another"].into_iter().flat_map(|name| s.labelled(name));
+        rows.filter_map(|row| row.accessible_description()).any(|said| said.starts_with("Press OK again"))
+    };
+    s.press(Key::Return);
+    assert!(asks());
+    s.store().set_added_stores(slint::ModelRc::new(slint::VecModel::from(vec![another, meadow])));
+    a_moment();
+    assert!(!asks());
+    s.store().set_added_stores(stores);
+    a_moment();
+    s.press(Key::Return);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_added_stores().row_count(), 0, "{}", s.store().get_toast());
+    a_moment();
     // The last of the torrent rows: the Internet Archive.
     s.tv_down_to("Search the Internet Archive");
     let unstated = s.store().get_archive_unstated();
