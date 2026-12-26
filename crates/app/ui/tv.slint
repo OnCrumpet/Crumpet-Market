@@ -1286,8 +1286,20 @@ export component TvShell inherits Rectangle {
     // On a banner about many apps (what is on sale), no one app is named large above it.
     // (Over what is on sale, the game the remote is on is shown above, as any other.)
     // (Nor over the first row under a search that found nothing: that is said there.)
-    property <bool> on-banner: root.nothing-found || (rows.length > root.cur-row && rows[root.cur-row].look == 2);
-    property <bool> nothing-found: Store.page == 1 && !Store.details-open && Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && root.cur-row == 0;
+    property <bool> on-banner: root.nothing-found || root.not-offered || (rows.length > root.cur-row && rows[root.cur-row].look == 2);
+    property <bool> nothing-found: Store.page == 1 && !Store.details-open && Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && root.cur-row == 0 && !root.not-offered;
+    // The app that was typed is not to be had here: said over the first row, in the
+    // place of the app the remote is on, until the remote goes further down.
+    property <bool> not-offered: Store.page == 1 && !Store.details-open && !Store.searching && Store.absent-title != "" && root.cur-row == 0;
+    // And its makers' website, a button in that box (`zone` 3), between the search bar
+    // and the first row. With no row at all it is what the remote is on.
+    property <bool> site-here: root.not-offered && Store.absent-link != "";
+    property <bool> on-site: root.site-here && (root.zone == 3 || (root.zone == 0 && rows.length == 0));
+    changed site-here => {
+        if (!root.site-here && root.zone == 3) {
+            root.zone = 0;
+        }
+    }
     // Where a row starts, counted from the top of the rows.
     pure function row-y(r: int) -> length {
         r * row-h - (r > 0 ? root.picks-lead : 0)
@@ -1332,9 +1344,9 @@ export component TvShell inherits Rectangle {
     // list moves up so that it stays on the screen.
     property <length> files-at: 0;
     // Where the remote's focus is: 0 the grid of apps, 1 the top bar, 2 the library's
-    // own buttons. `tab` is the focused entry of the top bar: Home, Library, Search,
-    // Settings, This TV, 5 for Categories, which sits after Library, and 6 for "Make
-    // Crumpet better", after that.
+    // own buttons, 3 the makers' website in the box over a search's results. `tab` is the
+    // focused entry of the top bar: Home, Library, Search, Settings, This TV, 5 for
+    // Categories, which sits after Library, and 6 for "Make Crumpet better", after that.
     property <int> zone: 0;
     property <int> tab: 0;
     property <int> lib-act: 0;
@@ -3688,8 +3700,10 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (event.text == Key.DownArrow) {
                     if (root.tab == 2) {
-                        // From search, down to the apps.
-                        if (rows.length > 0) {
+                        // From search, down to the apps, by way of the box over them.
+                        if (root.site-here) {
+                            root.zone = 3;
+                        } else if (rows.length > 0) {
                             root.zone = 0;
                         }
                     } else if (root.on-cats) {
@@ -4583,6 +4597,24 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
+            if (root.on-site) {
+                // The makers' website, over what a search found.
+                if (event.text == Key.Return || event.text == " ") {
+                    Store.open-url(Store.absent-link);
+                } else if (event.text == Key.DownArrow) {
+                    if (rows.length > 0) {
+                        root.zone = 0;
+                    }
+                } else if (event.text == Key.UpArrow) {
+                    root.enter-bar();
+                } else if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
+                    root.zone = 0;
+                    root.back-from-results();
+                } else if (event.text != Key.LeftArrow && event.text != Key.RightArrow) {
+                    return reject;
+                }
+                return accept;
+            }
             if (root.zone == 2) {
                 if (event.text != Key.Return && event.text != " ") {
                     root.lib-asked = false;
@@ -4653,6 +4685,8 @@ export component TvShell inherits Rectangle {
                     root.zone = 2;
                     root.lib-line = 1;
                     root.lib-act = 0;
+                } else if (root.site-here) {
+                    root.zone = 3;
                 } else {
                     root.enter-bar();
                 }
@@ -6832,6 +6866,53 @@ export component TvShell inherits Rectangle {
                 alignment: center;
                 Text { text: @tr("No apps for this device"); color: Theme.text; font-size: 26 * u; font-weight: 800; wrap: word-wrap; }
                 Text { text: @tr("Try a different name, or check the spelling. Projects without a file for {} are left out.", Store.platform-title); color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
+            }
+            // The app that was typed is not to be had here, and why, as on a desk.
+            if root.not-offered : Rectangle {
+                x: margin;
+                y: 112 * u;
+                width: parent.width - 2 * margin;
+                height: 98 * u;
+                border-radius: 12 * u;
+                border-width: 1.5 * u;
+                border-color: Theme.accent;
+                background: Theme.surface;
+                HorizontalLayout {
+                    padding-left: 20 * u;
+                    padding-right: 20 * u;
+                    spacing: 20 * u;
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 4 * u;
+                        Text {
+                            text: Store.absent-title;
+                            accessible-label: Store.absent-title + (Store.absent-text != "" ? ". " + Store.absent-text : "");
+                            accessible-live-region: polite;
+                            color: Theme.text;
+                            font-size: 20 * u;
+                            font-weight: 800;
+                            overflow: elide;
+                        }
+                        if Store.absent-text != "" : Text {
+                            text: Store.absent-text;
+                            accessible-role: none;
+                            color: Theme.text-dim;
+                            font-size: 13 * u;
+                            wrap: word-wrap;
+                        }
+                    }
+                    if Store.absent-link != "" : VerticalLayout {
+                        alignment: center;
+                        TvButton {
+                            u: root.u;
+                            text: @tr("Open {}", Store.absent-site) + "  ↗";
+                            dark: true;
+                            focused: root.on-site && !search.has-focus;
+                            clicked => { Store.open-url(Store.absent-link); }
+                        }
+                    }
+                }
             }
             // A search that failed says why (GitHub's allowance used up, no connection)
             // in place of the note about what was found.
