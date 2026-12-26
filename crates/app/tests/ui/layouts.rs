@@ -355,10 +355,12 @@ fn a_games_art_fills_its_tile_on_a_tv_with_its_figures_under_it() {
 
 fn art_and_figures(s: &Session, unit: f32) {
     s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
-    // (The app puts its own rows in place first.)
-    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
     // Steam's capsule, GOG's card, and Steam's older, lower picture.
-    for (width, height) in [(616, 353), (639, 361), (460, 215)] {
+    // Where the figures don't all fit beside the price, the first of them, not a cut word.
+    let long = format!("87% · {}", "very many reviews ".repeat(4));
+    for (width, height, said, figures) in
+        [(616, 353, "87% · 9k", "87% · 9k"), (639, 361, long.as_str(), "87%"), (460, 215, "87% · 9k", "87% · 9k")]
+    {
         let icon = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(width, height));
         let game = crumpet_market::AppCard {
             // (No app's id: nothing is looked up for it.)
@@ -367,7 +369,7 @@ fn art_and_figures(s: &Session, unit: f32) {
             icon,
             rating: "4.4".into(),
             rating_mark: "87%".into(),
-            rating_said: "87% · 139k reviews".into(),
+            rating_said: said.into(),
             price: "€17.99".into(),
             was: "€59.99".into(),
             discount: "−70%".into(),
@@ -384,13 +386,18 @@ fn art_and_figures(s: &Session, unit: f32) {
             apps: slint::ModelRc::new(slint::VecModel::from(vec![game, played])),
             ..Default::default()
         };
-        s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(vec![section])));
-        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+        // (With rows after it: the end of the page coming into view has more lists fetched,
+        // and the app's own rows put in place of these.)
+        let after =
+            (0..5).map(|i| crumpet_market::Section { title: format!("After {i}").into(), ..Default::default() });
+        let rows: Vec<_> = std::iter::once(section).chain(after).collect();
+        s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
         let root = s.ui.root_element();
         let tiles = root.query_descendants().match_inherits("TvTile").find_all();
         assert_eq!(tiles.len(), 2);
         for (tile, words) in tiles.iter().zip([
-            ["Widegame", "87% · 139k reviews", "€17.99"].as_slice(),
+            ["Widegame", figures, "€17.99"].as_slice(),
             ["Playedgame", "87%  ·  13 hours  ·  2 days ago"].as_slice(),
         ]) {
             let (at, size) = (tile.absolute_position(), tile.size());
@@ -445,10 +452,13 @@ fn a_game_to_go_on_with_says_how_long_it_was_played_on_a_computer() {
         apps: slint::ModelRc::new(slint::VecModel::from(vec![game])),
         ..Default::default()
     };
-    // (After the app has put its own in place.)
-    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+    // (The lists that the end of the page brings come first, not in place of this one.)
+    for _ in 0..12 {
+        let last = s.store().get_sections().iter().last().unwrap().title;
+        s.store().invoke_row_seen(last);
+    }
     s.store().set_sections(slint::ModelRc::new(slint::VecModel::from(vec![section])));
-    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
     assert!(!s.labelled("87%  ·  13 hours  ·  2 days ago").is_empty());
 }
 
