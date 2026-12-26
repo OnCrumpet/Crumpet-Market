@@ -96,7 +96,8 @@ impl App {
                         || self.elsewhere.read().unwrap().ids.contains(&lower)
                         || (lower == own.to_lowercase() && app.installed_version.is_some()),
                     owned: self.owns(id),
-                    unusable: unusable.contains(&lower),
+                    unusable: unusable.contains(&lower)
+                        || crate::safety::only_to_look_at(id.source, &self.platform.read().unwrap()),
                     through_proton: crate::safety::for_another_system(id.source, os).is_some(),
                     picked: false,
                     price: kept.get(&lower).map(|(price, _)| price.clone()).unwrap_or_default(),

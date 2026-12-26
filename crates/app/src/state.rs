@@ -757,8 +757,6 @@ mod tests {
         Files::beside(&dir.join("nested").join("state.json"))
     }
 
-    /// The store listed itself as `owner/bilby` and recorded its own update as
-    /// `owner/Bilby`: two entries, the old one for ever "waiting for an update".
     #[test]
     fn android_games_are_off_as_it_comes_and_the_ones_here_are_looked_after() {
         let mut state = State::default();
@@ -777,6 +775,8 @@ mod tests {
         assert_eq!(state.android_at_start(false), (false, false));
     }
 
+    /// The store listed itself as `owner/bilby` and recorded its own update as
+    /// `owner/Bilby`: two entries, the old one for ever "waiting for an update".
     #[test]
     fn an_app_is_in_the_library_once_however_its_id_is_spelt() {
         let mut state = State::default();

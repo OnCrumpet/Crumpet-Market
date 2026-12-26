@@ -27,6 +27,11 @@ fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> 
     state.settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect()
 }
 
+/// An app that is being put on the device is not taken off at the same time.
+fn wait_to_remove(name: &str) -> String {
+    format!("{name} is being installed or updated. Remove it when that has finished.")
+}
+
 impl App {
     /// Is the copy of a Flatpak app that Flatpak starts the one `id` means, and not one
     /// of the same name from another store? Also where Flatpak doesn't say whose it is.
@@ -772,14 +777,9 @@ impl App {
     fn uninstall_by_teacake(self: &Arc<Self>, ui: &AppWindow, entry: InstalledApp) {
         use crumpet_fetch_install::teacake;
         // An update on its way would put it back, without what was saved in it.
-        if self.installing_is(&entry.id) {
-            let wait = format!("Something is still being installed. Uninstall {} when it has finished.", entry.name);
-            return self.toast(ui, &wait, true);
+        if self.is_on_its_way(ui, &entry.id) {
+            return self.toast(ui, &wait_to_remove(&entry.name), true);
         }
-        self.download_queue
-            .lock()
-            .unwrap()
-            .retain(|waiting| !waiting.details.summary.id.to_string().eq_ignore_ascii_case(&entry.id));
         self.toast(ui, &format!("Uninstalling {}…", entry.name), false);
         // (Asked twice: the first is still at it.)
         if !self.leaving.lock().unwrap().insert(entry.id.to_lowercase()) {
@@ -804,6 +804,10 @@ impl App {
                     app.refresh(ui);
                     return app.toast(ui, &format!("{} could not be uninstalled.", entry.name), true);
                 }
+                // (Nor is an update of it that waited its turn begun now.)
+                let waits = |w: &crate::Waiting| w.details.summary.id.to_string().eq_ignore_ascii_case(&entry.id);
+                app.download_queue.lock().unwrap().retain(|waiting| !waits(waiting));
+                app.paused.lock().unwrap().retain(|waiting| !waits(waiting));
                 app.forget_entry(ui, &entry.id, gone);
                 if let Some(stays) = stays.filter(|_| gone) {
                     app.toast(ui, stays, false);
@@ -873,11 +877,8 @@ impl App {
         let Some(removal) = removal else { return };
         let on_its_way = entry.clone().unwrap_or_else(|| app_id.to_string()).to_lowercase();
         // An install of it that is under way would put it back.
-        if self.installing_is(&on_its_way)
-            || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(&on_its_way)
-        {
-            let why = format!("{name} is being installed or updated. Remove it when that has finished.");
-            return self.toast(ui, &why, true);
+        if self.is_on_its_way(ui, &on_its_way) {
+            return self.toast(ui, &wait_to_remove(name), true);
         }
         // (Asked twice: the first is still at it.)
         if !self.leaving.lock().unwrap().insert(on_its_way.clone()) {
@@ -2446,6 +2447,11 @@ impl App {
             }
         }
         self.forget_entry(ui, id, false)
+    }
+
+    /// Is an install or an update of this app under way, or being looked up?
+    fn is_on_its_way(&self, ui: &AppWindow, id: &str) -> bool {
+        self.installing_is(id) || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(id)
     }
 
     /// Is this an Android game that was set up on this Linux through Teacake?

@@ -1214,12 +1214,14 @@ fn an_android_game_on_linux_is_removed_by_teacake() {
     s.app.hold_download(&s.ui, Some(("fdroid:org.example.mines".into(), "Harbor Mines".into())));
     s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
     assert!(s.app.state().installed("fdroid:org.example.mines").is_some());
-    assert_eq!(
-        s.store().get_toast(),
-        "Something is still being installed. Uninstall Harbor Mines when it has finished."
-    );
+    assert_eq!(s.store().get_toast(), "Harbor Mines is being installed or updated. Remove it when that has finished.");
     assert!(!s.dirs.applications.join("Android/asked").exists(), "Teacake was not asked");
     s.app.hold_download(&s.ui, None);
+    // Nor while the update is being looked up.
+    s.store().set_updating_id("fdroid:org.example.mines".into());
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(!s.dirs.applications.join("Android/asked").exists(), "Teacake was not asked");
+    s.store().set_updating_id("".into());
     s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
     assert!(s.app.state().installed("fdroid:org.example.mines").is_none());
 

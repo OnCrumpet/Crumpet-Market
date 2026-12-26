@@ -537,7 +537,8 @@ impl App {
             let coming = |id: &str| id.to_lowercase().starts_with("fdroid:");
             let installing = self.installing.lock().unwrap().as_ref().is_some_and(|(id, _)| coming(id));
             let waiting = self.download_queue.lock().unwrap().iter().any(|w| coming(&w.details.summary.id.to_string()));
-            let looked_after = on || installing || waiting || self.state().has_android_games();
+            let paused = self.paused.lock().unwrap().iter().any(|w| coming(&w.details.summary.id.to_string()));
+            let looked_after = on || installing || waiting || paused || self.state().has_android_games();
             let mut platform = self.platform.write().unwrap();
             match (self.real_device, platform.linux.as_mut()) {
                 (true, _) => platform.offer_android(looked_after),

@@ -25,6 +25,12 @@ pub(crate) fn for_another_system(kind: SourceKind, os: crumpet_fetch::platform::
     }
 }
 
+/// Is this a source of Android apps on a Linux where they are not offered? It can be listed
+/// there, among what does not run here, and nothing from it is the best of anything.
+pub(crate) fn only_to_look_at(kind: SourceKind, platform: &crumpet_fetch::Platform) -> bool {
+    kind == SourceKind::FDroid && platform.os == crumpet_fetch::platform::Os::Linux && !platform.runs_android()
+}
+
 fn mark(mark: Mark) -> i32 {
     match mark {
         Mark::Good => 0,
@@ -756,9 +762,10 @@ impl App {
         let unusable = self.unusable.lock().unwrap().clone();
         let os = self.platform.read().unwrap().os;
         let borrowed = |kind: Option<SourceKind>| kind.and_then(|kind| for_another_system(kind, os));
-        // (Listed beside the others where Android games are not offered, as what does not
-        // run here can be: then nothing is run through Teacake.)
-        let runs_android = self.platform.read().unwrap().runs_android();
+        let platform = self.platform.read().unwrap().clone();
+        let unusable = |id: &str, kind: Option<SourceKind>| {
+            unusable.contains(&id.to_lowercase()) || kind.is_some_and(|kind| only_to_look_at(kind, &platform))
+        };
         // Which source is really best for this device, whichever the page is on (it
         // opens on the one the person chose), as Fetch decides it (see
         // `safety::best_here`): the one the app is installed from, then the one they
@@ -777,7 +784,7 @@ impl App {
                     kind,
                     installed: self.state.lock().unwrap().installed(&id).is_some(),
                     owned: parsed.as_ref().is_some_and(|id| self.owns(id)),
-                    unusable: unusable.contains(&id.to_lowercase()),
+                    unusable: unusable(&id, kind),
                     through_proton: borrowed(kind).is_some(),
                     picked: picks.contains_key(&id),
                     price: kept.get(&id.to_lowercase()).map(|(price, _)| price.clone()).unwrap_or_default(),
@@ -847,8 +854,7 @@ impl App {
                     || self.elsewhere.read().unwrap().ids.contains(&id.to_ascii_lowercase());
                 let owned = parsed.as_ref().is_some_and(|id| self.owns(id));
                 let pick = best.as_ref().filter(|(best, _)| *best == id).map(|(_, why)| *why);
-                let nothing_here = unusable.contains(&id.to_lowercase())
-                    || (kind == Some(SourceKind::FDroid) && borrowed(kind).is_some() && !runs_android);
+                let nothing_here = unusable(&id, kind);
                 let (price, was) = kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
                 let version = if source.on && !shown.is_empty() {
                     shown.clone()
@@ -1468,6 +1474,17 @@ fn hue_of(site: &str) -> i32 {
 mod tests {
     use super::*;
     use crumpet_fetch::platform::Os;
+
+    #[test]
+    fn android_apps_are_only_to_look_at_where_they_are_not_offered() {
+        let arch = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
+        assert!(only_to_look_at(SourceKind::FDroid, &arch) && !only_to_look_at(SourceKind::Flathub, &arch));
+        let mut offered = arch.clone();
+        offered.linux.as_mut().unwrap().android = true;
+        assert!(!only_to_look_at(SourceKind::FDroid, &offered));
+        let phone = crumpet_fetch::Platform::preset("android-arm64").unwrap();
+        assert!(!only_to_look_at(SourceKind::FDroid, &phone));
+    }
 
     #[test]
     fn only_a_linux_runs_what_is_made_for_another_system() {
