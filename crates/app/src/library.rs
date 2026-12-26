@@ -497,11 +497,7 @@ impl App {
             }
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])
-        } else if id.starts_with("steam:") {
-            // A link, handed to the system, which passes it to Steam.
-            (self.opener)(&path)
-        } else if path.extension().is_some_and(|end| end.eq_ignore_ascii_case("lnk")) {
-            // A shortcut in the Start menu: Windows knows what it stands for.
+        } else if for_the_system(&id, &path) {
             (self.opener)(&path)
         } else if path.extension().is_some_and(|end| end == "desktop")
             || self.outside_entry(&id).is_some_and(|entry| entry == path)
@@ -2624,6 +2620,13 @@ pub(crate) fn same_tile(was: &crate::SourceTile, is: &crate::SourceTile) -> bool
         && was.icons.iter().zip(is.icons.iter()).all(|(was, is)| was == is)
 }
 
+/// Does the system start this one, from a file or link that stands for the program?
+fn for_the_system(id: &str, path: &Path) -> bool {
+    // A link, which the system passes to Steam; and a shortcut in the Start menu, of which
+    // Windows knows what it stands for.
+    id.starts_with("steam:") || path.extension().is_some_and(|end| end.eq_ignore_ascii_case("lnk"))
+}
+
 /// The first few lines of a post, at most about three lines' worth on a card,
 /// run together and cut at a word. (A post's whole text, a
 /// patch's list of fixes, made Home's cards as tall as the page.)
@@ -2645,4 +2648,17 @@ pub(crate) fn opening_lines(text: &str) -> String {
     let cut: String = out.chars().take(MOST).collect();
     let cut = cut.rsplit_once(' ').map_or(cut.as_str(), |(head, _)| head).trim_end_matches([',', ';', ':', '.']);
     format!("{cut}…")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_shortcut_in_the_start_menu_is_started_by_the_system() {
+        let by_it = |id: &str, path: &str| for_the_system(id, Path::new(path));
+        assert!(by_it("winget:Harbor.Harbor", "Programs/Harbor.lnk") && by_it("winget:Harbor.Harbor", "HARBOR.LNK"));
+        assert!(by_it("steam:620", "steam://run/620"));
+        assert!(!by_it("winget:Harbor.Harbor", "Harbor.exe") && !by_it("github:harbor/harbor", "Harbor.AppImage"));
+    }
 }

@@ -324,6 +324,24 @@ fn family_mode_for_an_age_leaves_out_what_is_rated_older() {
     assert_eq!(s.saved().settings.family_age, Some(7));
 }
 
+/// GitHub says of nothing for whom it is: with an age chosen, its apps are not offered. One
+/// that is installed already keeps its page and its updates.
+#[test]
+fn family_mode_for_an_age_offers_no_unrated_app_of_a_code_host() {
+    let kestrel = "github:kestrel-sh/kestrel";
+    let page = |s: &Session| {
+        s.store().invoke_set_family_mode(true);
+        s.store().invoke_set_family_age(12);
+        s.app.open(&s.ui, kestrel);
+        s.store().get_details_error().to_string()
+    };
+    let new = start("linux-x64-debian", Shell::Desktop);
+    assert!(page(&new).contains("Family mode"));
+    let here = start_with("linux-x64-debian", Shell::Desktop, Some(OLD_KESTREL));
+    assert_eq!(page(&here), "", "installed");
+    assert!(here.store().get_details_open());
+}
+
 /// On a TV, the row under Family mode steps through the ages, with the remote.
 #[test]
 fn a_tv_steps_through_family_modes_ages() {

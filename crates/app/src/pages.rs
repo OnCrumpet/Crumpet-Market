@@ -96,14 +96,18 @@ pub(crate) fn removal(id: &str, kept: Option<&crate::state::InstalledApp>) -> &'
     removal_on(cfg!(target_os = "android"), id, kept)
 }
 
-/// The same, told whether this is Android, where every app is Android's to take off.
+/// The same, told whether this is Android, where Android takes apps off.
 fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>) -> &'static str {
     let source = AppId::parse(id).map(|id| id.source);
     // (Windows' own packages; elsewhere an `.msi` runs in a Windows of its own, which
     // the store placed.)
     let by_windows = kept.is_some_and(|app| app.file.to_lowercase().ends_with(".msi")); // (not shown)
     let purged = kept.is_some_and(|app| app.package.starts_with("apt:")); // (not shown)
-    if android && in_a_browser(id, "").is_none() {
+                                                                          // (As `App::android_package` finds it: what neither says which app it is on the device
+                                                                          // nor comes from a store that names it so can only be forgotten.)
+    let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
+        || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
+    if android && androids {
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
@@ -1926,7 +1930,11 @@ mod tests {
     fn removing_is_told_as_what_it_does() {
         let said = |android, id| removal_on(android, id, None);
         assert_eq!(said(true, "fdroid:org.example.Harbor"), "This uninstalls it from this device.");
-        assert_eq!(said(true, "github:harbor/harbor"), "This uninstalls it from this device.");
+        let entry = r#"{"id": "github:harbor/harbor", "name": "Harbor", "version": "1.0", "label": "", "file": "",
+            "package": "android:org.example.harbor", "installed_at": 0}"#;
+        let app: crate::state::InstalledApp = serde_json::from_str(entry).unwrap();
+        assert_eq!(removal_on(true, "github:harbor/harbor", Some(&app)), "This uninstalls it from this device.");
+        assert!(said(true, "github:harbor/harbor").starts_with("This only forgets the app here."));
         assert_eq!(said(true, "web:example.org"), "This removes it from your apps.");
         assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));
     }
