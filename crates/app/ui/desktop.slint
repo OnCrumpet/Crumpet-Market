@@ -696,6 +696,7 @@ export component DesktopShell inherits Rectangle {
                                     spacing: 10px;
                                     for app in Store.results : ResultRow {
                                         app: app;
+                                        short-mark: root.width < 1080px;
                                         clicked => { Store.open(app.id); }
                                     }
                                 }

@@ -156,3 +156,34 @@ fn a_test_on_another_kind_of_linux_does_not_pass_for_one_here() {
     let told = known.iter().find(|row| row.title == "Crumpet's own tests").expect("in the list");
     assert_eq!((told.mark, told.note.as_str()), (1, "It did not work on Fedora Linux 43"));
 }
+
+/// The marks drawn on screen with these words, by their width.
+fn marks(s: &Session, words: &str) -> Vec<f32> {
+    let found = s.ui.root_element().query_descendants().find_all();
+    found.iter().filter(|e| e.accessible_label().as_deref() == Some(words)).map(|e| e.size().width).collect()
+}
+
+#[test]
+fn a_failed_test_is_shown_before_a_new_version_on_a_phone() {
+    let s = start(DESK.0, Shell::Mobile);
+    know(&s);
+    for (id, words, shown) in [(FAILED, "Did not work in our test", 1), (WORKED, "Tested on Debian", 0)] {
+        let card = crumpet_market::AppCard { has_update: true, installed: true, ..tile(&s, id) };
+        s.store().set_results(slint::ModelRc::new(slint::VecModel::from(vec![card])));
+        assert_eq!(marks(&s, words).len(), shown, "{id}");
+        assert_eq!(marks(&s, "Update available").len(), 1 - shown, "{id}: only one of the two");
+    }
+}
+
+#[test]
+fn a_mark_is_short_in_a_narrow_window() {
+    let s = start(DESK.0, Shell::Desktop);
+    know(&s);
+    let width = |wide: f32| {
+        s.ui.window().set_size(slint::LogicalSize::new(wide, 900.0));
+        tile(&s, FAILED);
+        *marks(&s, "Did not work in our test").first().expect("on the row")
+    };
+    let (narrow, wide) = (width(740.0), width(1400.0));
+    assert!(narrow > 0.0 && narrow < wide * 0.75, "{narrow} of {wide}");
+}

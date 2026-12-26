@@ -177,8 +177,10 @@ export component CornerPill inherits Rectangle {
     in property <length> font-size: Theme.text-small;
     // On a narrow card (a TV's), shorter words, so that the source beside it keeps its name.
     in property <bool> narrow;
+    // Where something else that matters more has its place.
+    in property <bool> silent;
     // 1 an update, 2 installed, 3 a caution, 4 on sale, 0 nothing to say.
-    out property <int> says: app.has-update ? 1 : app.installed && !app.recent ? 2 : app.alert != "" ? 3 : app.was != "" && app.discount != "" ? 4 : 0;
+    out property <int> says: root.silent ? 0 : app.has-update ? 1 : app.installed && !app.recent ? 2 : app.alert != "" ? 3 : app.was != "" && app.discount != "" ? 4 : 0;
     property <color> tone: says == 3 ? Theme.warn : says == 4 ? Theme.ok : Theme.accent;
     // How much room there is for it beside the source's chip. Where its words do
     // not fit, it says the same with a sign (a tick for installed, an arrow for a
@@ -1747,9 +1749,10 @@ export component AppRow inherits Rectangle {
             HorizontalLayout {
                 spacing: 6px;
                 Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
-                // (Not beside the pill: together they left a phone no room for the name.)
-                if app.tested != "" && pill.says == 0 : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
-                pill := CornerPill { app: root.app; font-size: Theme.text-tiny; }
+                // (Not beside the pill: together they left a phone no room for the name.
+                // That it did not work is worth more than a sale or a new version.)
+                if app.tested != "" && (app.tested-bad || pill.says == 0) : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
+                pill := CornerPill { app: root.app; font-size: Theme.text-tiny; silent: root.app.tested-bad; }
             }
             // In a search, why this app was found, on a line of its own.
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
@@ -1778,6 +1781,8 @@ export component AppRow inherits Rectangle {
 // comes from in columns, so a list of them can be read down.
 export component ResultRow inherits Rectangle {
     in property <AppCard> app;
+    // A tester's mark in its short words, where the window leaves the name little room.
+    in property <bool> short-mark;
     property <bool> wide: CardLook.wide(app);
     callback clicked;
     height: 92px;
@@ -1834,7 +1839,8 @@ export component ResultRow inherits Rectangle {
                 spacing: 8px;
                 alignment: start;
                 Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; }
-                if app.tested != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; } }
+                // (In a narrow window its short words, or a long name was left with "…".)
+                if app.tested != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: root.short-mark; } }
             }
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
