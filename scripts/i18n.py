@@ -116,7 +116,7 @@ NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folde
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
 # output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, and what a
 # test in the middle of its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur"} | {"signed in", "someone else"}
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}"} | {"signed in", "someone else"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 

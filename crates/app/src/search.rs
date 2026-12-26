@@ -90,7 +90,7 @@ impl App {
         *self.kind_filter.lock().unwrap() = None;
         *self.result_filter.lock().unwrap() = kind;
         *self.browsing.lock().unwrap() = None;
-        self.search_generation.fetch_add(1, Ordering::SeqCst);
+        let generation = self.search_generation.fetch_add(1, Ordering::SeqCst) + 1;
         self.close_details(ui);
         *self.results.lock().unwrap() = (String::new(), Vec::new());
         store.set_query(SharedString::new());
@@ -110,7 +110,8 @@ impl App {
             move |app, ui, apps| {
                 // Only if this is still the source that is wanted, and nothing was searched meanwhile.
                 let store = ui.global::<Store>();
-                if *app.pinned.lock().unwrap() != Some(kind) || !store.get_query().is_empty() {
+                let since = app.search_generation.load(Ordering::SeqCst) != generation;
+                if since || *app.pinned.lock().unwrap() != Some(kind) || !store.get_query().is_empty() {
                     return;
                 }
                 store.set_searching(false);
@@ -187,6 +188,82 @@ impl App {
         self.refresh(ui);
     }
 
+    /// A tag was pressed on the page (or the banner) of the app `of`: the games the stores
+    /// file under it, the best first (see `crumpet_fetch::tagged`). They fill the search
+    /// page as a category does. Where it is no kind of game, or no store that is on
+    /// knows it, the word is searched for, as if it had been typed.
+    pub fn open_tag(self: &Arc<Self>, ui: &AppWindow, tag: &str, of: &str) {
+        let tag = tag.trim().to_string();
+        // A torrent's or a package's page can show the tags of another source of the app:
+        // either may know that it is a game.
+        let from = self.tags_from.lock().unwrap().clone();
+        let from = from.filter(|(page, _)| page.eq_ignore_ascii_case(of)).map(|(_, from)| from);
+        let of: Vec<AppId> = AppId::parse(of).into_iter().chain(from).collect();
+        if tag.is_empty() || of.is_empty() {
+            return self.search(ui, &tag);
+        }
+        let store = ui.global::<Store>();
+        *self.kind_filter.lock().unwrap() = None;
+        *self.result_filter.lock().unwrap() = None;
+        *self.browsing.lock().unwrap() = None;
+        let pinned = self.pinned.lock().unwrap().take();
+        // Whatever was being searched for has nowhere to show its answer any more.
+        let generation = self.search_generation.fetch_add(1, Ordering::SeqCst) + 1;
+        self.close_details(ui);
+        *self.results.lock().unwrap() = (String::new(), Vec::new());
+        store.set_query(SharedString::new());
+        store.set_results(ModelRc::default());
+        store.set_tv_rows(ModelRc::default());
+        store.set_results_held(false);
+        store.set_search_note(SharedString::new());
+        store.set_search_error(SharedString::new());
+        store.set_page(1);
+        store.set_searching(true);
+        self.job(
+            move |app| (app.catalog().tagged(&tag, &of, 60), tag),
+            move |app, ui, (found, tag)| {
+                // Only if this is still what is wanted: no search, source or category since.
+                if app.search_generation.load(Ordering::SeqCst) == generation && app.browsing.lock().unwrap().is_none()
+                {
+                    app.show_tagged(ui, &tag, found, pinned);
+                }
+            },
+        );
+    }
+
+    /// What was found for a tag, or a search for the word where that is nothing: in the
+    /// one source that was being browsed (`pinned`), if any.
+    pub fn show_tagged(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        tag: &str,
+        found: Option<Vec<crumpet_fetch::model::AppSummary>>,
+        pinned: Option<crumpet_fetch::model::SourceKind>,
+    ) {
+        let store = ui.global::<Store>();
+        store.set_searching(false);
+        // A TV shows results in the same rows as its home page: whoever has gone back
+        // there keeps that.
+        if store.get_shell() == Shell::Tv && store.get_page() == 0 {
+            store.set_searched(false);
+            return self.refresh(ui);
+        }
+        let Some(apps) = found else {
+            *self.pinned.lock().unwrap() = pinned;
+            // A search goes to its own page, and closes what is open. Somebody who has gone
+            // on to something else meanwhile is left there, and finds the results later.
+            if store.get_page() != 1 || store.get_details_open() {
+                *self.result_filter.lock().unwrap() = pinned;
+                return self.look_for(ui, tag.to_string());
+            }
+            return self.search(ui, tag);
+        };
+        store.set_searched(true);
+        store.set_search_note(l(format!("Games tagged “{tag}”, the best first.")));
+        *self.results.lock().unwrap() = (String::new(), apps);
+        self.refresh(ui);
+    }
+
     pub fn search(self: &Arc<Self>, ui: &AppWindow, query: &str) {
         let query = query.trim().to_string();
         if query.is_empty() {
@@ -242,6 +319,13 @@ impl App {
         }
         self.close_details(ui);
         store.set_page(1);
+        self.look_for(ui, query);
+    }
+
+    /// The search itself, which leaves the person where they are: its results wait on
+    /// the search page.
+    fn look_for(self: &Arc<Self>, ui: &AppWindow, query: String) {
+        let store = ui.global::<Store>();
         store.set_searching(true);
         // What was on screen before (the home page's rows) goes now: the search page
         // waits, with its own animation, until the results come.

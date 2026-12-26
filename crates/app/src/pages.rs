@@ -1151,6 +1151,8 @@ impl App {
                     // (One source being browsed has no words that were searched for.)
                     title: match (query.is_empty(), pinned) {
                         (true, Some(kind)) => l(format!("What {} puts forward", kind.label())),
+                        // (Nor has a tag's page: the line above it says whose games they are.)
+                        (true, None) => l("Best match"),
                         _ if marked == -1 => l(format!("Results for “{query}”")),
                         _ => l(format!("Top results for “{query}”")),
                     },

@@ -688,7 +688,7 @@ export component Picks inherits Rectangle {
             }
             Text { text: app.summary; color: #ffffffd0; font-size: Theme.text-label; wrap: word-wrap; max-height: self.font-size * 2.8; overflow: elide; }
             // What kind of thing it is, at a glance.
-            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.search(tag); } }
+            if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; on-picture: true; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.open-tag(tag, root.app.id); } }
             PickFacts { app: root.app; }
         }
     }
@@ -708,7 +708,7 @@ export component Picks inherits Rectangle {
             if app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; }
         }
         Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-label; overflow: elide; }
-        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; whole-only: true; min-width: 0px; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.search(tag); } }
+        if look.tags.length > 0 : TagChips { tags: look.tags; most: 3; whole-only: true; min-width: 0px; changed keyboard-at => { root.on-tag = self.keyboard-at >= 0; } pick(tag) => { Store.open-tag(tag, root.app.id); } }
         HorizontalLayout {
             spacing: 8px;
             Popularity { app: root.app; font-size: Theme.text-small; horizontal-stretch: 1; min-width: 0px; }
