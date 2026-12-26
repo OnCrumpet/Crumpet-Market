@@ -32,7 +32,11 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "게임 컨트롤러가 연결되어 있습니다. Crumpet Market에는 소파에서 보기 좋게 글자가 큰 레이아웃이 있으며, 리모컨이나 키보드의 방향키로 조작합니다. 나중에 설정에서 바꿀 수 있습니다."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
+msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
+msgstr "플러그인은 작은 파일 하나가 들어 있는 GitHub의 공개 저장소입니다. 어디에도 가입할 필요가 없습니다."
+
+msgctxt "PluginsBody"
 msgid "A plugin's file or address"
 msgstr "플러그인 파일 또는 주소"
 
@@ -64,7 +68,7 @@ msgctxt "TvShell"
 msgid "A short title"
 msgstr "짧은 제목"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "A store's address"
 msgstr "스토어 주소"
 
@@ -88,11 +92,11 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "토렌트는 다른 사람들이 공유하는 것으로, 어떤 스토어도 확인하지 않았습니다. 누구나 아무 이름이나 붙일 수 있으니 이름, 크기, 공유하는 사람 수를 보고 고르세요."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key"
 msgstr "API 키"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key (saved)"
 msgstr "API 키(저장됨)"
 
@@ -100,7 +104,7 @@ msgctxt "TvShell"
 msgid "API key (saved)"
 msgstr "API 키(저장됨)"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key of Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett의 API 키"
 
@@ -109,6 +113,10 @@ msgid "API key of Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett의 API 키"
 
 msgctxt "DetailsBody"
+msgid "About"
+msgstr "정보"
+
+msgctxt "PluginsBody"
 msgid "About"
 msgstr "정보"
 
@@ -152,6 +160,10 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "접근"
 
+msgctxt "PluginsBody"
+msgid "Account"
+msgstr "계정"
+
 msgctxt "SettingsSections"
 msgid "Accounts"
 msgstr "계정"
@@ -188,9 +200,13 @@ msgctxt "DesktopShell"
 msgid "Activity: {}"
 msgstr "활동: {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add"
 msgstr "추가"
+
+msgctxt "TvShell"
+msgid "Add a search plugin"
+msgstr "검색 플러그인 추가"
 
 msgctxt "TvShell"
 msgid "Add a store"
@@ -200,19 +216,19 @@ msgctxt "SettingsWords"
 msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
 msgstr "다른 사람이 운영하는 스토어를 주소로 추가하세요. Flatpak 스토어, Crumpet 자체 형식의 스토어, 앱 목록, Android에서는 F-Droid 저장소를 추가할 수 있습니다. 추가하기 전에 누가 운영하는지 볼 수 있습니다. 그다음에는 그 앱들도 다른 앱처럼 검색하고 설치할 수 있습니다."
 
+msgctxt "PluginsBody"
+msgid "Add by address"
+msgstr "주소로 추가"
+
 msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Steam 및 GOG 찜 목록의 게임을 즐겨찾기에 추가"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "이 플러그인 추가"
 
-msgctxt "TvShell"
-msgid "Add this plugin"
-msgstr "이 플러그인 추가"
-
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add this store"
 msgstr "이 스토어 추가"
 
@@ -233,6 +249,10 @@ msgctxt "TvShell"
 msgid "Add {n} package"
 msgid_plural "Add {n} packages"
 msgstr[0] "패키지 {n}개 추가"
+
+msgctxt "PluginsBody"
+msgid "Add {}"
+msgstr "{} 추가"
 
 msgctxt "DetailsBody"
 msgid "Add-on for"
@@ -262,11 +282,15 @@ msgctxt "SettingsCards"
 msgid "Added"
 msgstr "추가됨"
 
+msgctxt "SharedCard"
+msgid "Added"
+msgstr "추가됨"
+
 msgctxt "TvShell"
 msgid "Added"
 msgstr "추가됨"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett의 주소"
 
@@ -274,7 +298,7 @@ msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett의 주소"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent 웹 화면의 주소"
 
@@ -398,7 +422,7 @@ msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "폴더에 {}개 더 있습니다."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Android app repositories"
 msgstr "Android 앱 저장소"
 
@@ -407,8 +431,8 @@ msgid "Android app repositories"
 msgstr "Android 앱 저장소"
 
 msgctxt "SettingsWords"
-msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Other stores."
-msgstr "Android 앱은 F-Droid 형식의 저장소에서도 받을 수 있으며, 저장소마다 운영하는 사람이 다릅니다. 자기 앱을 배포하는 프로젝트도 있고, 많은 앱을 모으는 사람도 있습니다. 하나를 켜면 그 앱들이 검색되고 저장소 자체 이름으로 표시됩니다. 저장소마다 누가 앱을 빌드했는지 알려 줍니다. 다른 저장소를 추가하려면 그 저장소 페이지의 링크를 ‘다른 스토어’에 붙여 넣으세요."
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
+msgstr "Android 앱은 F-Droid 형식의 저장소에서도 받을 수 있으며, 저장소마다 운영하는 사람이 다릅니다. 자기 앱을 배포하는 프로젝트도 있고, 많은 앱을 모으는 사람도 있습니다. 하나를 켜면 그 앱들이 검색되고 저장소 자체 이름으로 표시됩니다. 저장소마다 누가 앱을 빌드했는지 알려 줍니다. 다른 저장소를 추가하려면 그 저장소 페이지의 링크를 ‘주소로 추가’에 붙여 넣으세요."
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -421,6 +445,10 @@ msgstr "모든 연령"
 msgctxt "TvShell"
 msgid "Any age"
 msgstr "모든 연령"
+
+msgctxt "SettingsWords"
+msgid "Anyone can publish here, and Crumpet Market doesn't check these plugins. None of them can run a program of its own, but the apps they offer you can."
+msgstr "여기에는 누구나 올릴 수 있으며 Crumpet Market은 이 플러그인들을 확인하지 않습니다. 어느 것도 자체 프로그램을 실행할 수 없지만, 플러그인이 제공하는 앱은 프로그램을 실행할 수 있습니다."
 
 msgctxt "SideBySide"
 msgid "App"
@@ -447,8 +475,12 @@ msgid "Approve the request in the Steam app on your phone. Crumpet Market waits 
 msgstr "휴대폰의 Steam 앱에서 요청을 승인하세요. Crumpet Market가 몇 분간 기다립니다."
 
 msgctxt "SettingsCards"
-msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
-msgstr "앱은 ‘출처’에서 선택한 출처에서 오며 Crumpet Market이 심사하지 않습니다. 신뢰하는 소프트웨어를 설치하세요. Slint로 만들었습니다."
+msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
+msgstr "앱은 ‘플러그인’에서 선택한 출처에서 오며 Crumpet Market이 심사하지 않습니다. 신뢰하는 소프트웨어를 설치하세요. Slint로 만들었습니다."
+
+msgctxt "PluginsBody"
+msgid "Apps for this device"
+msgstr "이 기기용 앱"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -510,6 +542,14 @@ msgctxt "TvShell"
 msgid "Ask where to save each download"
 msgstr "다운로드할 때마다 저장 위치 묻기"
 
+msgctxt "PluginsBody"
+msgid "Asking GitHub what people have shared…"
+msgstr "사람들이 공유한 것을 GitHub에 묻는 중…"
+
+msgctxt "TvShell"
+msgid "Asking GitHub what people have shared…"
+msgstr "사람들이 공유한 것을 GitHub에 묻는 중…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Windows 앱이 실행되는 동안 시스템에 최대 속도를 요청합니다."
@@ -561,6 +601,14 @@ msgstr "맨 위로"
 msgctxt "MobileShell"
 msgid "Back to top"
 msgstr "맨 위로"
+
+msgctxt "BackLink"
+msgid "Back to {}"
+msgstr "{}(으)로 돌아가기"
+
+msgctxt "PluginsBody"
+msgid "Before you add it"
+msgstr "추가하기 전에"
 
 msgctxt "TorrentsPanel"
 msgid "Best fit"
@@ -650,6 +698,14 @@ msgctxt "TvShell"
 msgid "Buy anyway"
 msgstr "그래도 구매"
 
+msgctxt "PluginsBody"
+msgid "By name"
+msgstr "이름순"
+
+msgctxt "TvShell"
+msgid "By name"
+msgstr "이름순"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "취소"
@@ -674,6 +730,10 @@ msgctxt "OptionCard"
 msgid "Cancel"
 msgstr "취소"
 
+msgctxt "PluginsBody"
+msgid "Cancel"
+msgstr "취소"
+
 msgctxt "SettingsCards"
 msgid "Cancel"
 msgstr "취소"
@@ -691,6 +751,10 @@ msgid "Cancel downloading {}"
 msgstr "{} 다운로드 취소"
 
 msgctxt "GitHubLeave"
+msgid "Cancel signing in"
+msgstr "로그인 취소"
+
+msgctxt "PluginsBody"
 msgid "Cancel signing in"
 msgstr "로그인 취소"
 
@@ -974,6 +1038,18 @@ msgctxt "CommandBox"
 msgid "Command"
 msgstr "명령어"
 
+msgctxt "MobileShell"
+msgid "Community"
+msgstr "커뮤니티"
+
+msgctxt "PluginsBody"
+msgid "Community"
+msgstr "커뮤니티"
+
+msgctxt "TvShell"
+msgid "Community"
+msgstr "커뮤니티"
+
 msgctxt "SourceTabs"
 msgid "Compare"
 msgstr "비교"
@@ -1006,7 +1082,7 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "확인"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "이 Prowlarr 또는 Jackett 잊기 확인"
 
@@ -1014,19 +1090,19 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
 msgstr "설치 파일 삭제 확인"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm removing the plugin {}"
 msgstr "플러그인 {} 제거 확인"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm removing the repository {}"
 msgstr "저장소 {} 제거 확인"
 
-msgctxt "StoreButtons"
-msgid "Confirm removing the store {}"
-msgstr "스토어 {} 제거 확인"
-
 msgctxt "LibraryItem"
+msgid "Confirm removing {}"
+msgstr "{} 제거 확인"
+
+msgctxt "PluginsBody"
 msgid "Confirm removing {}"
 msgstr "{} 제거 확인"
 
@@ -1050,7 +1126,7 @@ msgctxt "SettingsCards"
 msgid "Confirm signing out of Steam"
 msgstr "Steam 로그아웃 확인"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Confirm signing out of {}"
 msgstr "{} 로그아웃 확인"
 
@@ -1058,7 +1134,7 @@ msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
 msgstr "{} 설치 제거 확인"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect"
 msgstr "연결"
 
@@ -1066,7 +1142,7 @@ msgctxt "DetailsBody"
 msgid "Connect Steam"
 msgstr "Steam 연결"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett에 연결"
 
@@ -1074,7 +1150,7 @@ msgctxt "TvShell"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett에 연결"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect to qBittorrent"
 msgstr "qBittorrent에 연결"
 
@@ -1133,6 +1209,10 @@ msgstr "로그 복사"
 msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "{} 복사"
+
+msgctxt "PluginsBody"
+msgid "Copyright and takedowns"
+msgstr "저작권 및 삭제 요청"
 
 msgctxt "SettingsCards"
 msgid "Copyright and takedowns"
@@ -1305,6 +1385,10 @@ msgstr "어둡게"
 msgctxt "TvShell"
 msgid "Dark"
 msgstr "어둡게"
+
+msgctxt "ThemePictures"
+msgid "Dark pages"
+msgstr "어두운 페이지"
 
 msgctxt "DetailsBody"
 msgid "Delete what it brought"
@@ -1578,6 +1662,10 @@ msgctxt "SettingsCards"
 msgid "Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them."
 msgstr "Crumpet Market 자체 서버를 쓰는 기능이 나중에 생길 수 있습니다. 모두 선택 사항이며 여기에 각자의 스위치가 있고, 그것들이 없어도 스토어는 계속 작동합니다."
 
+msgctxt "PluginsBody"
+msgid "Fetched from"
+msgstr "가져오는 곳"
+
 msgctxt "TvShell"
 msgid "Fetching more…"
 msgstr "더 가져오는 중…"
@@ -1609,6 +1697,10 @@ msgstr "파일 및 버전"
 msgctxt "DetailsBody"
 msgid "Files that won't work on this device"
 msgstr "이 기기에서 작동하지 않는 파일"
+
+msgctxt "PluginsBody"
+msgid "Files you brought"
+msgstr "직접 가져온 파일"
 
 msgctxt "SettingsCards"
 msgid "Find a keyring app"
@@ -1678,11 +1770,15 @@ msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "아무것도 가리고 싶지 않은 분을 위한 설정입니다. 성인용 항목이 다른 항목과 함께 그대로 표시되고, 묻지 않고 열립니다."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Forget"
 msgstr "지우기"
 
 msgctxt "SettingsCards"
+msgid "Forget"
+msgstr "지우기"
+
+msgctxt "PluginsBody"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "이 Prowlarr 또는 Jackett 지우기"
 
@@ -1830,6 +1926,10 @@ msgctxt "SettingsCards"
 msgid "GitHub access"
 msgstr "GitHub 액세스"
 
+msgctxt "SettingsWords"
+msgid "GitHub has more than these. The ones changed lately are listed."
+msgstr "GitHub에는 더 있습니다. 최근에 변경된 것만 표시합니다."
+
 msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub 토큰"
@@ -1839,8 +1939,8 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub, 한 번, 음악을 처음 켤 때: 이 기기가 음악을 받았다는 사실"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
-msgstr "GitHub: 앱 설정 방법, 안티치트 때문에 Linux에서 실행되지 않는 게임, TV에 알맞은 웹사이트. 어떤 앱을 보고 있는지는 알리지 않습니다."
+msgid "GitHub: how to set apps up, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub: 앱 설정 방법, 안티치트 때문에 Linux에서 실행되지 않는 게임, TV에 알맞은 웹사이트, 그리고 커뮤니티 플러그인을 추가했다면 신고된 플러그인. 어떤 앱을 보고 있는지는 알리지 않습니다."
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -1878,10 +1978,6 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "음악을 켤 때"
 
-msgctxt "SourceRow"
-msgid "Hide"
-msgstr "숨기기"
-
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "보안 세부 정보 숨기기"
@@ -1905,6 +2001,10 @@ msgstr "설치 로그 숨기기"
 msgctxt "SafetyPanel"
 msgid "Hide the other sources"
 msgstr "다른 출처 숨기기"
+
+msgctxt "PluginsBody"
+msgid "Hide the reasons"
+msgstr "이유 숨기기"
 
 msgctxt "VerdictLine"
 msgid "Hide the security details"
@@ -1935,6 +2035,10 @@ msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "빌드 방식"
 
+msgctxt "ThemePictures"
+msgid "How it looks"
+msgstr "모양"
+
 msgctxt "FactsPanel"
 msgid "How it was found: {}"
 msgstr "찾은 방법: {}"
@@ -1955,13 +2059,9 @@ msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "동영상 음량"
 
-msgctxt "SourceRow"
+msgctxt "PluginsBody"
 msgid "How safe is it?"
 msgstr "얼마나 안전한가요?"
-
-msgctxt "SourceRow"
-msgid "How safe is {}?"
-msgstr "{}은(는) 얼마나 안전한가요?"
 
 msgctxt "TorrentsPanel"
 msgid "How to have it removed"
@@ -1970,6 +2070,10 @@ msgstr "삭제를 요청하는 방법"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "삭제를 요청하는 방법"
+
+msgctxt "PluginsBody"
+msgid "How to make one"
+msgstr "만드는 방법"
 
 msgctxt "SettingsCards"
 msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
@@ -2015,11 +2119,15 @@ msgctxt "OptionCard"
 msgid "Install"
 msgstr "설치"
 
+msgctxt "ThemePicture"
+msgid "Install"
+msgstr "설치"
+
 msgctxt "TvShell"
 msgid "Install"
 msgstr "설치"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
 msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
 
@@ -2035,7 +2143,7 @@ msgctxt "SettingsCards"
 msgid "Install MangoHud to use this."
 msgstr "사용하려면 MangoHud를 설치하세요."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Install Python to use search plugins."
 msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
 
@@ -2214,6 +2322,10 @@ msgstr "작동함"
 msgctxt "VotePanel"
 msgid "It worked"
 msgstr "작동함"
+
+msgctxt "PluginsBody"
+msgid "Its key"
+msgstr "키"
 
 msgctxt "SettingsCards"
 msgid "Its privacy page"
@@ -2400,6 +2512,10 @@ msgid "Library  ·  {n} update"
 msgid_plural "Library  ·  {n} updates"
 msgstr[0] "라이브러리  ·  업데이트 {n}개"
 
+msgctxt "PluginsBody"
+msgid "Licence"
+msgstr "라이선스"
+
 msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "라이선스"
@@ -2436,7 +2552,11 @@ msgctxt "TvShell"
 msgid "Light"
 msgstr "밝게"
 
-msgctxt "SettingsCards"
+msgctxt "ThemePictures"
+msgid "Light pages"
+msgstr "밝은 페이지"
+
+msgctxt "PluginsBody"
 msgid "List every repository"
 msgstr "모든 저장소 보기"
 
@@ -2468,7 +2588,15 @@ msgctxt "MatchPicker"
 msgid "Look"
 msgstr "보기"
 
+msgctxt "TvShell"
+msgid "Look"
+msgstr "보기"
+
 msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "{} 보기"
+
+msgctxt "SharedCard"
 msgid "Look at {}"
 msgstr "{} 보기"
 
@@ -2480,13 +2608,21 @@ msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Crumpet Market가 열려 있는 동안 업데이트 확인"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Looking at that store…"
 msgstr "스토어를 살펴보는 중…"
 
 msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "스토어를 살펴보는 중…"
+
+msgctxt "PluginsBody"
+msgid "Looking at what it adds…"
+msgstr "무엇을 추가하는지 살펴보는 중…"
+
+msgctxt "TvShell"
+msgid "Looking at what it adds…"
+msgstr "무엇을 추가하는지 살펴보는 중…"
 
 msgctxt "SettingsWords"
 msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
@@ -2540,6 +2676,10 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "제작"
 
+msgctxt "PluginsBody"
+msgid "Made by other people and shared on GitHub."
+msgstr "다른 사람들이 만들어 GitHub에 공유했습니다."
+
 msgctxt "CardSaid"
 msgid "Made for TVs"
 msgstr "TV 지원"
@@ -2551,6 +2691,10 @@ msgstr "TV 지원"
 msgctxt "TipsWords"
 msgid "Make Crumpet better"
 msgstr "Crumpet 더 좋게 쓰기"
+
+msgctxt "PluginsBody"
+msgid "Make your own"
+msgstr "직접 만들기"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -2565,8 +2709,8 @@ msgid "Manage"
 msgstr "관리"
 
 msgctxt "SourcesPanel"
-msgid "Manage sources in Settings"
-msgstr "설정에서 소스 관리"
+msgid "Manage sources in Plugins"
+msgstr "‘플러그인’에서 소스 관리"
 
 msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
@@ -2636,7 +2780,7 @@ msgctxt "TvShell"
 msgid "More like this"
 msgstr "비슷한 것 더 보기"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "저장소 더 보기({})"
 
@@ -2696,7 +2840,7 @@ msgctxt "TvShell"
 msgid "Name to show next to your review"
 msgstr "리뷰 옆에 표시할 이름"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Name to sign in to qBittorrent with"
 msgstr "qBittorrent에 로그인할 이름"
 
@@ -2772,9 +2916,17 @@ msgctxt "TvShell"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "이 시스템에서 키링을 찾지 못해 Crumpet Market는 로그인 정보를 본인만 읽을 수 있는 비공개 파일에 보관합니다. 키링은 이를 암호화해 보관하고 시스템에 로그인하면 열립니다."
 
+msgctxt "PluginsBody"
+msgid "No one has shared a plugin that works on this device."
+msgstr "이 기기에서 작동하는 플러그인을 공유한 사람이 아직 없습니다."
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "아니요, 아닙니다"
+
+msgctxt "PluginsBody"
+msgid "None of its apps are for this device."
+msgstr "이 기기용 앱이 없습니다."
 
 msgctxt "TorrentsPanel"
 msgid "None of them is made for this device: all are listed."
@@ -2791,6 +2943,10 @@ msgstr "모두 아님"
 msgctxt "TvShell"
 msgid "None of these"
 msgstr "모두 아님"
+
+msgctxt "PluginsBody"
+msgid "None stated"
+msgstr "명시되지 않음"
 
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again."
@@ -2815,6 +2971,10 @@ msgstr "아직 달성하지 않음"
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "이 기기용 아님"
+
+msgctxt "PluginsBody"
+msgid "Not known until it is added"
+msgstr "추가하기 전에는 알 수 없음"
 
 msgctxt "GitHubLeave"
 msgid "Not now"
@@ -2860,6 +3020,10 @@ msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "공유하지 않음"
 
+msgctxt "PluginsBody"
+msgid "Not signed in"
+msgstr "로그인 안 됨"
+
 msgctxt "FactsPanel"
 msgid "Not this one?"
 msgstr "이게 아닌가요?"
@@ -2891,6 +3055,14 @@ msgstr "아직 이 휴대용 게임기용 항목이 없습니다. 위쪽 버튼�
 msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "아직 기록된 것이 없습니다."
+
+msgctxt "PluginsBody"
+msgid "Nothing here yet"
+msgstr "아직 아무것도 없습니다"
+
+msgctxt "TvShell"
+msgid "Nothing here yet"
+msgstr "아직 아무것도 없습니다"
 
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Market's takes any room yet."
@@ -3024,6 +3196,10 @@ msgctxt "TvShell"
 msgid "On"
 msgstr "켬"
 
+msgctxt "PluginsBody"
+msgid "On GitHub since"
+msgstr "GitHub에 올라온 때"
+
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "게임의 가격 탭에 공식 판매처별 가격과 역대 최저가를 보여 줍니다."
@@ -3144,7 +3320,15 @@ msgctxt "SystemLogPanel"
 msgid "Open log file"
 msgstr "로그 파일 열기"
 
+msgctxt "PluginsBody"
+msgid "Open on GitHub"
+msgstr "GitHub에서 열기"
+
 msgctxt "GitHubLeave"
+msgid "Open that page"
+msgstr "해당 페이지 열기"
+
+msgctxt "PluginsBody"
 msgid "Open that page"
 msgstr "해당 페이지 열기"
 
@@ -3155,6 +3339,10 @@ msgstr "해당 페이지 열기"
 msgctxt "TvShell"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "휴대폰에서 Steam 앱을 열고 이 코드를 스캔한 다음 앱에서 로그인을 승인하세요."
+
+msgctxt "PluginsBody"
+msgid "Open the account"
+msgstr "계정 열기"
 
 msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
@@ -3272,6 +3460,10 @@ msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
 msgstr "또는 폴더의 전체 경로를 입력하고 Enter를 누르세요"
 
+msgctxt "PluginsBody"
+msgid "Order"
+msgstr "정렬"
+
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "다른 기기"
@@ -3291,10 +3483,6 @@ msgstr "다른 곳에서는 이 이름으로 둘 이상을 알고 있습니다. 
 msgctxt "TvShell"
 msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
 msgstr "다른 곳에서는 이 이름으로 둘 이상을 알고 있습니다. 페이지에 나오는 내용은 선택에 따릅니다."
-
-msgctxt "SettingsCards"
-msgid "Other stores"
-msgstr "다른 스토어"
 
 msgctxt "TvShell"
 msgid "Other stores"
@@ -3340,11 +3528,11 @@ msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password"
 msgstr "비밀번호"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password (saved)"
 msgstr "비밀번호(저장됨)"
 
@@ -3352,7 +3540,7 @@ msgctxt "TvShell"
 msgid "Password (saved)"
 msgstr "비밀번호(저장됨)"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password to sign in to qBittorrent with"
 msgstr "qBittorrent에 로그인할 비밀번호"
 
@@ -3365,8 +3553,8 @@ msgid "Paste a key"
 msgstr "키 붙여넣기"
 
 msgctxt "SettingsWords"
-msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
-msgstr "검색창에 마그넷 링크나 토렌트 파일 주소를 붙여 넣으면 그 토렌트의 페이지가 생깁니다. Crumpet Market에는 자체 토렌트 사이트가 없습니다. 검색으로 찾는 것은 제작자가 자기 소프트웨어용으로 공개한 토렌트, Internet Archive의 토렌트(아래, 끄기 전까지), 여기서 추가한 것뿐입니다. 가족 모드에서는 제작자의 것만 찾습니다."
+msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (until you switch it off here), and what you add here. In Family mode it finds none of these but the makers' own."
+msgstr "검색창에 마그넷 링크나 토렌트 파일 주소를 붙여 넣으면 그 토렌트의 페이지가 생깁니다. Crumpet Market에는 자체 토렌트 사이트가 없습니다. 검색으로 찾는 것은 제작자가 자기 소프트웨어용으로 공개한 토렌트, Internet Archive의 토렌트(여기서 끄기 전까지), 여기서 추가한 것뿐입니다. 가족 모드에서는 제작자의 것만 찾습니다."
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"
@@ -3500,6 +3688,30 @@ msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "예고편을 처음 재생할 때"
 
+msgctxt "DesktopShell"
+msgid "Plugins"
+msgstr "플러그인"
+
+msgctxt "MobileShell"
+msgid "Plugins"
+msgstr "플러그인"
+
+msgctxt "PluginsBody"
+msgid "Plugins"
+msgstr "플러그인"
+
+msgctxt "SettingsBody"
+msgid "Plugins"
+msgstr "플러그인"
+
+msgctxt "TvShell"
+msgid "Plugins"
+msgstr "플러그인"
+
+msgctxt "TvShell"
+msgid "Plugins other people share"
+msgstr "다른 사람들이 공유한 플러그인"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "휴대폰 카메라로 코드를 비추세요. 거기서 입력한 내용이 이 TV에 나타납니다. 휴대폰이 이 TV와 같은 네트워크에 있어야 합니다."
@@ -3548,7 +3760,7 @@ msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "OK를 눌러 입력"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Press again to forget it"
 msgstr "한 번 더 누르면 잊습니다"
 
@@ -3556,11 +3768,7 @@ msgctxt "LibraryItem"
 msgid "Press again to remove"
 msgstr "한 번 더 누르면 제거합니다"
 
-msgctxt "SettingsCards"
-msgid "Press again to remove"
-msgstr "한 번 더 누르면 제거합니다"
-
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Press again to remove"
 msgstr "한 번 더 누르면 제거합니다"
 
@@ -3568,11 +3776,11 @@ msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "한 번 더 누르면 모두 삭제합니다"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Press again to sign out"
 msgstr "한 번 더 누르면 로그아웃합니다"
 
@@ -3644,7 +3852,7 @@ msgctxt "TvShell"
 msgid "ProtonDB too, for how well it runs"
 msgstr "얼마나 잘 실행되는지 알기 위해 ProtonDB에도"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Prowlarr or Jackett"
 msgstr "Prowlarr 또는 Jackett"
 
@@ -3660,7 +3868,7 @@ msgctxt "TvShell"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam 앱으로 스캔할 QR 코드"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "QR code to scan with your phone's camera"
 msgstr "휴대폰 카메라로 스캔할 QR 코드"
 
@@ -3788,9 +3996,21 @@ msgctxt "TvShell"
 msgid "Reading"
 msgstr "읽는 중"
 
+msgctxt "PluginsBody"
+msgid "Ready to set up on this device"
+msgstr "이 기기에서 설정할 수 있는 항목"
+
 msgctxt "DesktopShell"
 msgid "Recent"
 msgstr "최근"
+
+msgctxt "PluginsBody"
+msgid "Recently updated"
+msgstr "최근 업데이트순"
+
+msgctxt "TvShell"
+msgid "Recently updated"
+msgstr "최근 업데이트순"
 
 msgctxt "SettingsCards"
 msgid "Recommend the apps everyone knows"
@@ -3860,11 +4080,11 @@ msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "제거"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove"
 msgstr "제거"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Remove"
 msgstr "제거"
 
@@ -3900,7 +4120,7 @@ msgctxt "TvShell"
 msgid "Remove the language packs"
 msgstr "언어 팩 제거"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove the plugin {}"
 msgstr "플러그인 {} 제거"
 
@@ -3908,17 +4128,13 @@ msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "플러그인 {} 제거"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove the repository {}"
 msgstr "저장소 {} 제거"
 
 msgctxt "TvShell"
 msgid "Remove the repository {}"
 msgstr "저장소 {} 제거"
-
-msgctxt "StoreButtons"
-msgid "Remove the store {}"
-msgstr "스토어 {} 제거"
 
 msgctxt "TvShell"
 msgid "Remove the store {}"
@@ -3936,6 +4152,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} 제거"
 
+msgctxt "PluginsBody"
+msgid "Remove {}"
+msgstr "{} 제거"
+
+msgctxt "TvShell"
+msgid "Remove {}"
+msgstr "{} 제거"
+
 msgctxt "SettingsCards"
 msgid "Remove {} from the system"
 msgstr "시스템에서 {} 제거"
@@ -3943,6 +4167,10 @@ msgstr "시스템에서 {} 제거"
 msgctxt "TvShell"
 msgid "Remove {} from the system"
 msgstr "시스템에서 {} 제거"
+
+msgctxt "PluginsBody"
+msgid "Report it to GitHub"
+msgstr "GitHub에 신고"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
@@ -4160,7 +4388,7 @@ msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "휴대폰의 Steam 앱으로 이 코드를 스캔하고 앱에서 로그인을 승인하세요."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "휴대전화로 스캔하거나 {}을(를) 열고 이 코드를 입력하세요:"
 
@@ -4248,7 +4476,11 @@ msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "'{}' 검색"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
+msgid "Search plugins"
+msgstr "검색 플러그인"
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
 
@@ -4364,6 +4596,10 @@ msgctxt "DetailsBody"
 msgid "See what this download brought that can be installed"
 msgstr "이 다운로드로 받은 것 중 설치할 수 있는 것 보기"
 
+msgctxt "PluginsBody"
+msgid "See why"
+msgstr "이유 보기"
+
 msgctxt "DetailsBody"
 msgid "See {}"
 msgstr "{} 보기"
@@ -4436,7 +4672,7 @@ msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "PIN을 설정해 이 설정, 성인 콘텐츠, 새 소스를 보호하기"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up Flatpak"
 msgstr "Flatpak 설정"
 
@@ -4444,7 +4680,7 @@ msgctxt "TvShell"
 msgid "Set up Flatpak"
 msgstr "Flatpak 설정"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up Flatpak to get apps from Flathub."
 msgstr "Flathub 앱을 받으려면 Flatpak을 설정하세요."
 
@@ -4452,7 +4688,7 @@ msgctxt "TvShell"
 msgid "Set up Flatpak to get apps from Flathub."
 msgstr "Flathub 앱을 받으려면 Flatpak을 설정하세요."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up snapd"
 msgstr "snapd 설정"
 
@@ -4460,7 +4696,7 @@ msgctxt "TvShell"
 msgid "Set up snapd"
 msgstr "snapd 설정"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up snapd to get apps from the Snap Store."
 msgstr "Snap Store 앱을 받으려면 snapd를 설정하세요."
 
@@ -4468,7 +4704,7 @@ msgctxt "TvShell"
 msgid "Set up snapd to get apps from the Snap Store."
 msgstr "Snap Store 앱을 받으려면 snapd를 설정하세요."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up winget"
 msgstr "winget 설정"
 
@@ -4476,7 +4712,7 @@ msgctxt "TvShell"
 msgid "Set up winget"
 msgstr "winget 설정"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up winget to get apps from it."
 msgstr "winget을 설정하면 거기서 앱을 받을 수 있습니다."
 
@@ -4520,7 +4756,7 @@ msgctxt "TvShell"
 msgid "Share"
 msgstr "공유"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Share the torrents you download"
 msgstr "내려받은 토렌트 공유"
 
@@ -4545,6 +4781,10 @@ msgid "Shared"
 msgstr "공유 중"
 
 msgctxt "Toast"
+msgid "Show"
+msgstr "보기"
+
+msgctxt "TvShell"
 msgid "Show"
 msgstr "보기"
 
@@ -4615,10 +4855,6 @@ msgstr "{}개 모두 보기"
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{}개 모두 보기"
-
-msgctxt "SourceRow"
-msgid "Show apps from {}"
-msgstr "{}의 앱 표시"
 
 msgctxt "TvShell"
 msgid "Show code"
@@ -4769,7 +5005,7 @@ msgctxt "Toast"
 msgid "Show what happened"
 msgstr "무슨 일인지 보기"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Show what has no rights stated"
 msgstr "권리 표시가 없는 것 보기"
 
@@ -4802,7 +5038,7 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "로그인"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "로그인"
 
@@ -4922,7 +5158,7 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "로그인하면 여기서 Epic 게임을 보고, 설치하고, 시작할 수 있습니다. Epic 자체 로그인 페이지가 열리며, 비밀번호는 Epic에만 전달됩니다. 작은 창에서는 Google, Apple 또는 콘솔 계정으로 로그인할 수 없습니다. Epic은 다른 앱을 위한 공식 방법을 제공하지 않습니다. Crumpet Market는 이를 위해 만들어진 공개 프로그램 Legendary를 사용하며, 처음 로그인할 때 가져옵니다. Epic이 무언가를 바꾸면 작동하지 않을 수 있습니다. 로그인 정보는 다른 로그인 정보와 같은 곳에 보관되며, 로그아웃하면 삭제됩니다."
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "{}에 로그인"
 
@@ -4938,11 +5174,11 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "QR 코드로 로그인"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "로그아웃"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Sign out"
 msgstr "로그아웃"
 
@@ -4978,11 +5214,15 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign out of {}"
 msgstr "{}에서 로그아웃"
 
 msgctxt "GitHubLeave"
+msgid "Sign-in code {}"
+msgstr "로그인 코드 {}"
+
+msgctxt "PluginsBody"
 msgid "Sign-in code {}"
 msgstr "로그인 코드 {}"
 
@@ -4994,11 +5234,11 @@ msgctxt "TvShell"
 msgid "Sign-in code {}"
 msgstr "로그인 코드 {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Signed in"
 msgstr "로그인됨"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Signed in as {}"
 msgstr "{}(으)로 로그인됨"
 
@@ -5094,6 +5334,10 @@ msgctxt "LibraryItem"
 msgid "Skip this version"
 msgstr "이 버전 건너뛰기"
 
+msgctxt "ThemePicture"
+msgid "Small print"
+msgstr "작은 글씨"
+
 msgctxt "TorrentsPanel"
 msgid "Smallest"
 msgstr "작은 순"
@@ -5158,10 +5402,6 @@ msgctxt "SourceFilter"
 msgid "Sources"
 msgstr "소스"
 
-msgctxt "TvShell"
-msgid "Sources"
-msgstr "소스"
-
 msgctxt "SettingsCards"
 msgid "Standard"
 msgstr "표준"
@@ -5177,6 +5417,14 @@ msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-
 msgctxt "TvShell"
 msgid "Stars"
 msgstr "별점"
+
+msgctxt "PluginsBody"
+msgid "Stars on GitHub"
+msgstr "GitHub 별 수"
+
+msgctxt "TvShell"
+msgid "Stars on GitHub"
+msgstr "GitHub 별 수"
 
 msgctxt "DetailsBody"
 msgid "Starting Steam…"
@@ -5306,6 +5554,10 @@ msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "{}(으)로 전환"
 
+msgctxt "SettingsWords"
+msgid "Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link."
+msgstr "켜져 있으면 검색하거나 여는 내용을, 판매하는 곳이라면 국가도 알 수 있습니다. 다른 웹사이트처럼 이 기기의 네트워크 주소도 봅니다. 끄면 검색과 홈 페이지에 나오지 않으며, 그곳의 앱은 링크로 계속 열 수 있습니다."
+
 msgctxt "SettingsCards"
 msgid "Switching it off needs the PIN."
 msgstr "끄려면 PIN이 필요합니다."
@@ -5386,6 +5638,10 @@ msgctxt "TvShell"
 msgid "Tell GOG how long you play"
 msgstr "플레이 시간을 GOG에 알리기"
 
+msgctxt "ThemePicture"
+msgid "Text"
+msgstr "텍스트"
+
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "비밀번호가 맞지 않습니다. 다시 시도하세요."
@@ -5433,6 +5689,14 @@ msgstr "{}의 마지막 설치"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "마지막 설치 기록"
+
+msgctxt "PluginsBody"
+msgid "The list couldn't be fetched"
+msgstr "목록을 가져오지 못했습니다"
+
+msgctxt "SettingsWords"
+msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
+msgstr "신고된 플러그인 목록을 읽지 못해 신고된 것이 이 중에 있을 수 있습니다."
 
 msgctxt "SettingsWords"
 msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
@@ -5494,7 +5758,7 @@ msgctxt "TvShell"
 msgid "The stores switched on, for what is popular and for news and reviews of some apps"
 msgstr "켜 둔 스토어: 인기 항목과 일부 앱의 소식 및 리뷰를 위해"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "The torrent app on this device"
 msgstr "이 기기의 토렌트 앱"
 
@@ -5513,6 +5777,10 @@ msgstr "영상은 OpenH264가 디코딩합니다. Cisco 라이선스에 따라 C
 msgctxt "TvShell"
 msgid "Theme of the computer and phone layouts"
 msgstr "컴퓨터 및 휴대폰 레이아웃의 테마"
+
+msgctxt "TvShell"
+msgid "Themes"
+msgstr "테마"
 
 msgctxt "SettingsCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -5602,17 +5870,13 @@ msgctxt "TvShell"
 msgid "Torrent"
 msgstr "토렌트"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Torrent client"
 msgstr "토렌트 클라이언트"
 
 msgctxt "TvShell"
 msgid "Torrent client"
 msgstr "토렌트 클라이언트"
-
-msgctxt "SettingsCards"
-msgid "Torrents"
-msgstr "토렌트"
 
 msgctxt "TvShell"
 msgid "Torrents"
@@ -5670,15 +5934,19 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "다시 시도"
 
+msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "다시 시도"
+
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "다시 시도"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on"
 msgstr "켜기"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on Flathub"
 msgstr "Flathub 켜기"
 
@@ -5686,7 +5954,7 @@ msgctxt "TvShell"
 msgid "Turn on Flathub"
 msgstr "Flathub 켜기"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on Flathub for more apps."
 msgstr "더 많은 앱을 보려면 Flathub를 켜세요."
 
@@ -5694,7 +5962,7 @@ msgctxt "TvShell"
 msgid "Turn on Flathub for more apps."
 msgstr "더 많은 앱을 보려면 Flathub를 켜세요."
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on multilib"
 msgstr "multilib 켜기"
 
@@ -5702,7 +5970,7 @@ msgctxt "TvShell"
 msgid "Turn on multilib"
 msgstr "multilib 켜기"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on multilib for Steam and other 32-bit apps."
 msgstr "Steam과 다른 32비트 앱을 위해 multilib를 켜세요."
 
@@ -5978,7 +6246,11 @@ msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "이 출처 사용"
 
-msgctxt "SettingsCards"
+msgctxt "PluginCard"
+msgid "Use {}"
+msgstr "{} 사용"
+
+msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "{} 사용"
 
@@ -5990,7 +6262,7 @@ msgctxt "TvShell"
 msgid "Used by"
 msgstr "사용 현황"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "User name"
 msgstr "사용자 이름"
 
@@ -6090,6 +6362,10 @@ msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
 
+msgctxt "PluginsBody"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
+
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "코드 입력을 기다리는 중입니다. 이 페이지는 자동으로 업데이트됩니다."
@@ -6150,6 +6426,10 @@ msgctxt "Welcome"
 msgid "Welcome to Crumpet Market"
 msgstr "Crumpet Market에 오신 것을 환영합니다"
 
+msgctxt "PluginsBody"
+msgid "What Crumpet Market is made of: where your apps come from, and how they are set up."
+msgstr "Crumpet Market을 이루는 것: 앱을 가져오는 곳과 그 설정입니다."
+
 msgctxt "SettingsWords"
 msgid "What Crumpet Market itself has put on this device. Apps installed by your system or by Flatpak are theirs to count; each such app's page says its size where its source gives one."
 msgstr "Crumpet Market가 직접 이 기기에 둔 것들입니다. 시스템이나 Flatpak이 설치한 앱은 그쪽에서 집계하며, 출처가 크기를 알려 주면 각 앱의 페이지에 표시됩니다."
@@ -6190,6 +6470,10 @@ msgctxt "TvShell"
 msgid "What it brought"
 msgstr "내려받은 내용"
 
+msgctxt "PluginsBody"
+msgid "What it can do"
+msgstr "할 수 있는 일"
+
 msgctxt "PricesPanel"
 msgid "What it costs at each store that sells it."
 msgstr "판매하는 각 스토어에서의 가격."
@@ -6201,6 +6485,10 @@ msgstr "무엇을 했는지, 차례대로"
 msgctxt "TvShell"
 msgid "What it is"
 msgstr "무엇인지"
+
+msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "전송되는 내용"
 
 msgctxt "TagChips"
 msgid "What kind of thing it is"
@@ -6289,10 +6577,6 @@ msgstr "두 항목이 같은 앱이라면 Crumpet Market는 하나로 보여 줘
 msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "두 항목이 같은 앱이라면 Crumpet Market는 하나로 보여 줘야 합니다. 다른 항목을 찾으면 Crumpet Market가 대신 제작자에게 알립니다."
-
-msgctxt "SettingsCards"
-msgid "Where apps come from"
-msgstr "앱을 가져오는 곳"
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -6442,6 +6726,10 @@ msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "로그인되어 있습니다. GitHub가 시간당 5,000회의 요청을 허용합니다."
 
+msgctxt "PluginsBody"
+msgid "You can switch it off or remove it. What you installed from it stays."
+msgstr "끄거나 제거할 수 있습니다. 여기서 설치한 것은 그대로 남습니다."
+
 msgctxt "TvShell"
 msgid "You do not need an account. Your library and settings stay on this device."
 msgstr "계정이 필요 없습니다. 라이브러리와 설정은 이 기기에 보관됩니다."
@@ -6449,6 +6737,10 @@ msgstr "계정이 필요 없습니다. 라이브러리와 설정은 이 기기�
 msgctxt "Welcome"
 msgid "You do not need an account. Your library and settings stay on this device."
 msgstr "계정이 필요 없습니다. 라이브러리와 설정은 이 기기에 보관됩니다."
+
+msgctxt "PluginsBody"
+msgid "You have added this one. It is with your plugins."
+msgstr "이미 추가한 플러그인입니다. 내 플러그인에 있습니다."
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6509,6 +6801,10 @@ msgstr "게임용 내 키"
 msgctxt "TvShell"
 msgid "Your password is needed"
 msgstr "비밀번호가 필요합니다"
+
+msgctxt "PluginsBody"
+msgid "Your plugins"
+msgstr "내 플러그인"
 
 msgctxt "ReviewForm"
 msgid "Your review"
@@ -6690,6 +6986,10 @@ msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0}/{1}"
 
+msgctxt "PluginsBody"
+msgid "{0} of {1}"
+msgstr "{0}/{1}"
+
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0}/{1}"
@@ -6734,6 +7034,16 @@ msgctxt "TipsWords"
 msgid "{n} new suggestion"
 msgid_plural "{n} new suggestions"
 msgstr[0] "새 제안 {n}개"
+
+msgctxt "PluginsBody"
+msgid "{n} plugin is hidden"
+msgid_plural "{n} plugins are hidden"
+msgstr[0] "플러그인 {n}개를 숨겼습니다"
+
+msgctxt "TvShell"
+msgid "{n} plugin is hidden"
+msgid_plural "{n} plugins are hidden"
+msgstr[0] "플러그인 {n}개를 숨겼습니다"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

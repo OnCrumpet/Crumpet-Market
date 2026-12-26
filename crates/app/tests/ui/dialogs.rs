@@ -179,6 +179,6 @@ fn managing_the_sources_opens_the_list_of_them() {
     s.store().set_settings_section(6);
     // (Tall enough for the panel to be in view, wherever Home puts it.)
     s.ui.window().set_size(slint::LogicalSize::new(1280.0, 12000.0));
-    s.click("Manage sources in Settings");
-    assert_eq!((s.store().get_page(), s.store().get_settings_section()), (3, 1));
+    s.click("Manage sources in Plugins");
+    assert_eq!((s.store().get_page(), s.store().get_plugins_view()), (6, 0));
 }

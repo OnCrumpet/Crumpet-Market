@@ -97,6 +97,7 @@ mod library;
 #[cfg(target_os = "linux")]
 mod maliit;
 mod outside;
+mod plugins;
 mod reviews;
 mod safety;
 mod same;
@@ -656,6 +657,8 @@ pub struct App {
     /// the install that is about to happen.
     /// The store being asked about, until the person answers.
     store_offer: Mutex<Option<crumpet_fetch::stores::Offer>>,
+    /// What people share on GitHub (see `plugins`).
+    shared_plugins: plugins::Shared,
     /// What the question says once "More info" under it is pressed.
     gate_more: Mutex<String>,
     /// The added stores that have accounts, and the person's there (see `added`).
@@ -1246,6 +1249,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.check_gog_wishlist();
             app.refresh_epic_quietly();
             app.refresh_amazon_quietly();
+            app.check_reported();
             let hours = app.state().check_every_hours();
             if hours > 0 && last.get().elapsed() >= std::time::Duration::from_secs(u64::from(hours) * 60 * 60) {
                 last.set(std::time::Instant::now());

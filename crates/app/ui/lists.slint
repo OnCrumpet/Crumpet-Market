@@ -205,7 +205,7 @@ export component SourceChip inherits Rectangle {
             background: root.on-picture ? #0b0d12 : transparent;
             // (No stronger than its word can be read on.)
             Rectangle {
-                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.5 : 0.24);
+                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.5 : Theme.themed ? 0.12 : 0.24);
             }
             accessible-label: app.fit == 1 ? @tr("Made for TVs") : app.fit == 2 ? @tr("Works on TVs") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : @tr("Phone app");
             HorizontalLayout {
@@ -795,7 +795,7 @@ export component Picks inherits Rectangle {
 component SaleTile inherits Rectangle {
     in property <AppCard> app;
     border-radius: 14px;
-    background: ta.pressed ? Theme.stroke : ta.has-hover ? Theme.surface.mix(Theme.surface-2, 0.6) : Theme.surface;
+    background: ta.pressed ? Theme.pressed : ta.has-hover ? Theme.surface.mix(Theme.surface-2, 0.6) : Theme.surface;
     border-width: fs.has-focus ? 2px : 1px;
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : Theme.stroke;
     accessible-role: button;
@@ -1206,10 +1206,10 @@ export component SourcesPanel inherits Rectangle {
                 text: @tr("Manage");
                 selected: false;
                 accessible-item-selectable: false;
-                accessible-label: @tr("Manage sources in Settings");
+                accessible-label: @tr("Manage sources in Plugins");
                 clicked => {
-                    Store.settings-section = 1;
-                    Store.page = 3;
+                    Store.show-plugins(0);
+                    Store.page = 6;
                 }
             }
         }
@@ -1664,7 +1664,7 @@ export component AppTile inherits Rectangle {
     in property <AppCard> app;
     callback clicked;
     border-radius: 14px;
-    background: ta.pressed ? Theme.stroke : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
+    background: ta.pressed ? Theme.pressed : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
     border-width: fs.has-focus ? 2px : 1px;
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : CardLook.edge(app);
     accessible-role: button;
@@ -1812,7 +1812,7 @@ export component ResultRow inherits Rectangle {
     callback pointed;
     height: 92px;
     border-radius: 14px;
-    background: ta.pressed ? Theme.stroke : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
+    background: ta.pressed ? Theme.pressed : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
     border-width: fs.has-focus ? 2px : 1px;
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : CardLook.edge(app);
     accessible-role: button;

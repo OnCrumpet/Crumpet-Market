@@ -6,7 +6,7 @@ use crate::options::Picked;
 use crate::state::Settings;
 use crate::text::{l, plural};
 use crate::{i18n, sound, App, AppWindow, Shell, SourceChoice, Store, Theme, WindowsApp, ICON_PNG};
-use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::model::{AppId, SourceGroup, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
 use crumpet_fetch::{Catalog, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
@@ -32,6 +32,10 @@ pub enum Change {
     AddPlugin(String),
     /// Somebody's store, by its address.
     AddStore(String),
+    /// One of the added stores switched on or off, by its row's id.
+    Store(String, bool),
+    /// The plugin from Community that is being looked at, by its id.
+    SharedPlugin(String),
     /// The same from a file on this device that describes it.
     OpenStore(String),
     /// One of the Android app repositories switched on or off, by its id.
@@ -320,7 +324,10 @@ impl App {
             .map(|listed| crate::RepositoryRow {
                 id: listed.id.as_str().into(),
                 name: listed.name.as_str().into(),
-                about: l(listed.about.as_str()),
+                about: match self.warning_at(&listed.address) {
+                    none if none.is_empty() => l(listed.about.as_str()),
+                    reported => reported,
+                },
                 // Its name is its own to choose: where it is tells it from another.
                 address: if listed.built_in { SharedString::new() } else { listed.address.as_str().into() },
                 on: listed.on,
@@ -459,11 +466,13 @@ impl App {
             countries.iter().find(|choice| choice.on).map(|choice| choice.label.clone()).unwrap_or_default(),
         );
         store.set_countries(ModelRc::new(VecModel::from(countries)));
+        // (The stores the person added have a switch each: see `App::show_plugins`.)
+        let mut kinds = self.catalog().available_sources();
+        kinds.retain(|kind| kind.group() != SourceGroup::Added);
         store.set_sources(ModelRc::new(VecModel::from(
-            self.catalog()
-                .available_sources()
-                .into_iter()
-                .map(|kind| SourceChoice {
+            kinds
+                .iter()
+                .map(|&kind| SourceChoice {
                     id: kind.prefix().into(),
                     label: l(kind.label()),
                     on: !settings.disabled_sources.iter().any(|name| name == kind.prefix()),
@@ -472,15 +481,15 @@ impl App {
                 .collect::<Vec<_>>(),
         )));
         store.set_sources_safety(ModelRc::new(VecModel::from(
-            self.catalog()
-                .available_sources()
-                .into_iter()
-                .map(|kind| crate::safety::of_source(kind, kind.prefix(), &self.platform.read().unwrap().os_name))
+            kinds
+                .iter()
+                .map(|&kind| crate::safety::of_source(kind, kind.prefix(), &self.platform.read().unwrap().os_name))
                 .collect::<Vec<_>>(),
         )));
         self.show_torrent_plugins(ui);
         self.show_torrent_client(ui);
         self.show_indexers(ui);
+        self.show_plugins(&store);
         // The person's own choice, or the system's: either one asking is enough.
         // (Or the window is drawn without a graphics card: see `crate::drawing`.)
         let slow = self.slow_drawing.load(Ordering::SeqCst);
@@ -752,6 +761,7 @@ impl App {
         let listed = crumpet_fetch::fdroid::listed(&self.state().settings.repositories.for_fetch());
         let Some(this) = listed.into_iter().find(|listed| listed.id == id && !listed.built_in) else { return };
         let address = this.address.trim_end_matches('/').to_string();
+        self.forget_plugin(ui, &address);
         self.update_state(ui, |state| {
             state.settings.repositories.added.retain(|added| added.address.trim_end_matches('/') != address)
         });
@@ -1079,7 +1089,7 @@ impl App {
             // A younger age hides more; no age, or an older one, lets more in.
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
-            Change::Source(_, on) | Change::Repository(_, on) => !on,
+            Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
             }
@@ -1090,6 +1100,7 @@ impl App {
             | Change::RemovePin
             | Change::AddPlugin(_)
             | Change::AddStore(_)
+            | Change::SharedPlugin(_)
             | Change::OpenStore(_)
             | Change::ConnectQbittorrent(..)
             | Change::ConnectIndexers(..) => false,
@@ -1165,6 +1176,8 @@ impl App {
         match change {
             Change::AddPlugin(from) => return self.add_torrent_plugin(ui, &from),
             Change::AddStore(address) => return self.look_at_store(ui, &address),
+            Change::Store(id, on) => return self.switch_store(ui, &id, on),
+            Change::SharedPlugin(id) => return self.add_shared_plugin(ui, &id),
             Change::OpenStore(file) => return self.open_store_file(ui, &file),
             Change::Repository(id, on) => return self.switch_repository(ui, &id, on),
             Change::ConnectQbittorrent(address, name, password) => {
@@ -1244,5 +1257,6 @@ impl App {
         self.load_collections(ui);
         self.refresh_settings(ui);
         self.refresh(ui);
+        self.community_may_be_shown(ui);
     }
 }

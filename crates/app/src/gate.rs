@@ -34,6 +34,9 @@ pub(crate) enum Guarded {
     /// Not a guard: the Flatpak file of option `.0` would take the place of the app of
     /// this id, which came from elsewhere, and the question is whether it may.
     Replaces(i32, String),
+    /// Not a guard: a plugin somebody shares was looked at, on a TV, and the question is
+    /// whether to add it.
+    SharedPlugin(String),
     /// Not a guard: FUSE was added and the question is whether to restart now.
     Restart,
     /// Not a guard: translating the review at this place needs a language pack that
@@ -201,6 +204,12 @@ impl App {
         }
     }
 
+    /// Is a question about a plugin somebody shares on screen, or the PIN for adding it?
+    pub(crate) fn asking_of_a_shared_plugin(&self) -> bool {
+        let pending = self.pending.lock().unwrap();
+        matches!(*pending, Some(Guarded::SharedPlugin(_) | Guarded::Setting(Change::SharedPlugin(_))))
+    }
+
     /// Is a question about installing what the open page offers on screen?
     pub(crate) fn asking_of_the_page(&self) -> bool {
         self.pending.lock().unwrap().as_ref().is_some_and(Guarded::is_of_the_page)
@@ -359,6 +368,9 @@ impl App {
     /// The person stepped back from the question: nothing happens.
     pub fn gate_cancel(self: &Arc<Self>, ui: &AppWindow) {
         self.stepped_back(ui);
+        if self.asking_of_a_shared_plugin() {
+            self.look_cancelled(&ui.global::<Store>());
+        }
         *self.pending.lock().unwrap() = None;
         self.forget_offer();
         self.forget_answers();
@@ -588,6 +600,16 @@ impl App {
             }
             return;
         }
+        let shared = match &*self.pending.lock().unwrap() {
+            Some(Guarded::SharedPlugin(id)) => Some(id.clone()),
+            _ => None,
+        };
+        if let Some(id) = shared {
+            *self.pending.lock().unwrap() = None;
+            self.close_gate(ui);
+            self.answer_look(ui, &id, yes);
+            return;
+        }
         if matches!(*self.pending.lock().unwrap(), Some(Guarded::AddStore)) {
             *self.pending.lock().unwrap() = None;
             self.close_gate(ui);
@@ -797,6 +819,7 @@ impl App {
             | Guarded::AddsSource(..)
             | Guarded::Replaces(..)
             | Guarded::AddStore
+            | Guarded::SharedPlugin(..)
             | Guarded::FirstFrom(..)
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)

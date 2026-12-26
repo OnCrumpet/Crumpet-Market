@@ -253,7 +253,7 @@ export component Toast inherits Rectangle {
             x: 20px;
             width: parent.width - 40px - (Store.toast-opens != "" ? show.preferred-width + 28px : 0px);
             text: Store.toast;
-            color: Store.toast-is-error ? (Theme.dark ? #b3261e : #ffb4ab) : Theme.bg;
+            color: Store.toast-is-error && !Theme.themed ? (Theme.dark ? #b3261e : #ffb4ab) : Theme.bg;
             font-size: Theme.text-body;
             font-weight: 600;
             horizontal-alignment: center;

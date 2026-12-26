@@ -117,7 +117,9 @@ cargo run -p crumpet-market -- --demo --as android-tv --ui tv --size 1920x1080 \
 ```
 
 - `--script` replays keys (`up down left right ok back tab`), `click:X,Y`, `wheel:X,Y`, `sideways:X,Y`, `text:WORD`,
-  `install:N`, `section:N` (a section of Settings, by its place among the chips), `wait`,
+  `install:N`, `section:N` (a section of Settings, by its place among the chips),
+  `plugins:N` (Plugins: 0 the person's own, 1 Community, 4 by address; or the page of
+  one, `plugins:steam`), `wait`,
   `until:loaded` (the app's page has its choices) and `until:installed` (the install is over),
   one step every quarter second.
 - `--report` writes what ended up on screen as `key=value` lines.
