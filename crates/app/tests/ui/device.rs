@@ -286,8 +286,8 @@ fn the_device_page_has_one_home_listed_above_the_settings() {
     phone.store().set_page(3);
     phone.click(&device);
     assert_eq!(phone.store().get_page(), 4);
-    phone.click("Sources");
-    assert_eq!((phone.store().get_page(), phone.store().get_settings_section()), (3, 1));
+    phone.click("What is shown");
+    assert_eq!((phone.store().get_page(), phone.store().get_settings_section()), (3, 2));
 }
 
 /// The system's own updates and firmware each have their button: one leaves the other
@@ -1335,5 +1335,32 @@ fn an_update_of_a_removed_second_copy_is_let_go_of() {
         }
         s.app.hold_download(&s.ui, None);
         gone(&s, if by_hand { "taken out" } else { "its turn came" });
+    }
+}
+
+/// Looking for a package of Arch's sends the words to archlinux.org: said where that can be
+/// done, on every layout, and nowhere else.
+#[test]
+fn what_leaves_the_device_names_where_archs_packages_are_looked_for() {
+    let updates = "Updating this system: This system's own update servers, and on Arch and CachyOS their news pages";
+    let looking = "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type";
+    for (preset, shell) in CRUMPET_OS {
+        let said = |s: &Session, line: &str| {
+            if shell == Shell::Tv {
+                open_tv_settings(s);
+                return s.tv_down_to(line);
+            }
+            // (Tall enough for the whole of it: what is out of sight is not found.)
+            let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
+            s.ui.window().set_size(slint::LogicalSize::new(width, 4000.0));
+            s.store().set_page(3);
+            s.store().set_settings_section(3);
+            assert!(s.has(line), "{shell:?}: {line}");
+        };
+        let seed = Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#);
+        let s = start_on(preset, shell, seed, Some(changed_os(preset, r#""packages":[]"#)));
+        s.app.check_system(&s.ui, false);
+        said(&s, &format!("{updates}\n{looking}"));
+        said(&start_with("linux-x64-fedora", shell, seed), updates);
     }
 }

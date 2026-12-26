@@ -1,7 +1,7 @@
 // Everything the Rust side and the three interfaces share. The interfaces never talk to
 // each other or to the network: they render `Store` and call its callbacks.
 
-import { Problem, SafetyFact } from "@CrumpetKit";
+import { Problem, SafetyFact, ThemeColours } from "@CrumpetKit";
 
 export enum Shell { desktop, mobile, tv }
 
@@ -662,6 +662,63 @@ export struct RepositoryRow {
     added: bool,
 }
 
+// One of the person's plugins, as a card: a source Crumpet Market has of its own, or one
+// they added.
+export struct PluginRow {
+    // A source's short name ("steam"), "store:" and an added store's id, or "repo:" and
+    // an added repository's.
+    id: string,
+    name: string,
+    about: string,
+    // What there is to know of it now ("Signed in", "From the community"), and how to
+    // take that: 0 plain, 1 good, 2 a warning.
+    status: string,
+    mark: int,
+    on: bool,
+    letters: string,
+    tint: color,
+    // Its place in `Theme.source-hues`; 0 where it has only its tint.
+    hue: int,
+    // 0 one Crumpet Market has of its own, 1 an added store, 2 an added repository, 3 a theme.
+    kind: int,
+}
+
+// A theme's colours, for a small picture of it.
+export struct ThemeSample {
+    has-light: bool,
+    light: ThemeColours,
+    has-dark: bool,
+    dark: ThemeColours,
+}
+
+export struct PluginGroup {
+    title: string,
+    rows: [PluginRow],
+}
+
+// A plugin somebody shares on GitHub.
+export struct CommunityRow {
+    // Its repository, "owner/name".
+    id: string,
+    name: string,
+    about: string,
+    // What it adds ("Source"), and whose it is ("by example-iris").
+    kind: string,
+    by: string,
+    when: string,
+    stars: int,
+    letters: string,
+    tint: color,
+    added: bool,
+}
+
+// One that is not offered, and why.
+export struct HiddenPlugin {
+    name: string,
+    why: string,
+    page: string,
+}
+
 // A store the person added, as Settings lists it.
 export struct StoreRow {
     // Its address, or for a Flatpak store Flatpak's name for it.
@@ -673,6 +730,10 @@ export struct StoreRow {
     account: int,
     // What it calls the person, once signed in.
     who: string,
+    // Switched off: kept, and left out of searches and the home page.
+    off: bool,
+    // Why the plugin it came with was reported, where it was.
+    warning: string,
 }
 
 // A package of Arch's own that could be added to the system (Crumpet OS).
@@ -782,7 +843,7 @@ export global Store {
     in property <[Section]> tv-library-rows;
     // 0 discover, 1 search, 2 library, 3 settings, 4 this device (reached from the
     // library and from settings; it has no navigation entry of its own), 5 "Make Crumpet
-    // better" (opened with `open-tips`)
+    // better" (opened with `open-tips`), 6 Plugins (its page is `plugins-view`)
     in-out property <int> page;
     // The page the device page was opened from, which its back arrow returns to.
     in-out property <int> system-from: 2;
@@ -793,6 +854,11 @@ export global Store {
     in property <bool> searching;
     in property <bool> searched;
     in property <[AppCard]> results;
+    // The person is going through the results while some sources have yet to answer: what
+    // is there keeps its place. Set by the page they are on, and let go by the next search.
+    in-out property <bool> results-held;
+    // The results changed places a moment ago: pressing one does nothing yet.
+    in property <bool> results-just-moved;
     in property <string> search-note;
     // The app that was typed is not to be had on this device ("" where nothing is to be
     // said of it): the title of the box that says so, why, and its makers' website by
@@ -1637,6 +1703,61 @@ export global Store {
     // The stores the person added, and those of them that have accounts.
     in property <[StoreRow]> added-stores;
     in property <[StoreRow]> store-accounts;
+    // Plugins, page 5: which of its pages is showing. 0 the person's own, 1 what other
+    // people share, 2 one of the person's (`plugin`), 3 one that is shared
+    // (`shared-plugin`), 4 adding one by its address. (Changed by `show-plugins`.)
+    in property <int> plugins-view;
+    in property <[PluginGroup]> plugin-groups;
+    in property <PluginRow> plugin;
+    in property <[SafetyFact]> plugin-facts;
+    in property <[int]> plugin-tally;
+    // Where the open one is an added store: its row. Its page on GitHub, where it came
+    // from Community; and why it was reported, where it was.
+    in property <StoreRow> plugin-store;
+    in property <string> plugin-page;
+    in property <string> plugin-warning;
+    in property <ThemeSample> plugin-theme;
+    // The person's themes, which a TV lists by themselves.
+    in property <[PluginRow]> my-themes;
+    callback open-plugin(string);
+    callback switch-plugin(string, bool);
+    callback remove-plugin(string);
+    callback show-plugins(int);
+    callback plugins-back();
+    // What people share: 0 not asked for, 1 looking, 2 here, 3 it could not be had
+    // (`community-said`), 4 not in Family mode (the same). In which order: 0 lately updated first, 1 stars, 2 by name.
+    in property <int> community-state;
+    in property <string> community-said;
+    in property <int> community-order;
+    in property <[CommunityRow]> community;
+    in property <[HiddenPlugin]> community-hidden;
+    // The same in words, a line for each, for beside a TV's row.
+    in property <string> community-reasons;
+    // GitHub has more than are listed; and the list of reported ones could not be read.
+    in property <bool> community-more;
+    in property <bool> community-unchecked;
+    callback ask-community();
+    callback order-community(int);
+    callback look-at-plugin(string);
+    // The shared one that is open: 0 none, 1 being looked at, 2 looked at, 3 it could
+    // not be (`shared-said`), 4 the person has it.
+    in property <CommunityRow> shared-plugin;
+    in property <int> shared-state;
+    in property <string> shared-said;
+    in property <[SafetyFact]> shared-can;
+    in property <[SafetyFact]> shared-risks;
+    // How many of its apps are for this device, and how many it has. -1: not known.
+    in property <int> shared-here: -1;
+    in property <ThemeSample> shared-theme;
+    in property <int> shared-all: -1;
+    in property <string> shared-from;
+    in property <string> shared-since;
+    in property <string> shared-licence;
+    in property <string> shared-key;
+    in property <string> shared-page;
+    callback add-shared-plugin(string);
+    // The guide to making one, or (true) GitHub's form for reporting one.
+    callback plugin-guide(bool);
     // An address is being looked at, or a store being added; and why the last was not.
     in property <bool> store-looking;
     // Counts the stores added, for the box to be emptied after each.
@@ -2017,6 +2138,7 @@ export global Store {
     // The order results are shown in (0 best match, 1 most popular, 2 lowest price,
     // 3 highest price), whether only what costs nothing is shown, and how many
     // there are before any narrowing.
+    // (-1: they stand as they came, since somebody was among them when the rest did.)
     in property <int> result-order;
     in property <bool> free-only;
     in property <int> results-found;

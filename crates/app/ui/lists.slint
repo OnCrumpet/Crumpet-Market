@@ -205,7 +205,7 @@ export component SourceChip inherits Rectangle {
             background: root.on-picture ? #0b0d12 : transparent;
             // (No stronger than its word can be read on.)
             Rectangle {
-                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.5 : 0.24);
+                background: Theme.source-hues[app.source-hue].with-alpha(root.on-picture ? 0.5 : Theme.themed ? 0.12 : 0.24);
             }
             accessible-label: app.fit == 1 ? @tr("Made for TVs") : app.fit == 2 ? @tr("Works on TVs") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : @tr("Phone app");
             HorizontalLayout {
@@ -797,7 +797,7 @@ export component Picks inherits Rectangle {
 component SaleTile inherits Rectangle {
     in property <AppCard> app;
     border-radius: 14px;
-    background: ta.pressed ? Theme.stroke : ta.has-hover ? Theme.surface.mix(Theme.surface-2, 0.6) : Theme.surface;
+    background: ta.pressed ? Theme.pressed : ta.has-hover ? Theme.surface.mix(Theme.surface-2, 0.6) : Theme.surface;
     border-width: fs.has-focus ? 2px : 1px;
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : Theme.stroke;
     accessible-role: button;
@@ -1208,10 +1208,10 @@ export component SourcesPanel inherits Rectangle {
                 text: @tr("Manage");
                 selected: false;
                 accessible-item-selectable: false;
-                accessible-label: @tr("Manage sources in Settings");
+                accessible-label: @tr("Manage sources in Plugins");
                 clicked => {
-                    Store.settings-section = 1;
-                    Store.page = 3;
+                    Store.show-plugins(0);
+                    Store.page = 6;
                 }
             }
         }
@@ -1650,11 +1650,15 @@ export component CardFace inherits VerticalLayout {
         preferred-height: 0px;
         // One line's height, to show whole lines only.
         line := Text { text: "X"; font-size: root.body; visible: false; }
-        Rectangle {
+        // (None where not even one fits: a chosen card whose long name takes two lines, as
+        // it does where nothing may move, had it drawn across the source's name. A line
+        // short of a hair of its height still fits.)
+        property <int> lines: floor(self.height / line.preferred-height + 0.15);
+        if self.lines > 0 : Rectangle {
             x: 0;
             y: 0;
             width: parent.width;
-            height: max(1, floor(parent.height / line.preferred-height)) * line.preferred-height;
+            height: parent.lines * line.preferred-height;
             clip: true;
             Text {
                 x: 0;
@@ -1690,7 +1694,7 @@ export component AppTile inherits Rectangle {
     in property <AppCard> app;
     callback clicked;
     border-radius: 14px;
-    background: ta.pressed ? Theme.stroke : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
+    background: ta.pressed ? Theme.pressed : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
     border-width: fs.has-focus ? 2px : 1px;
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : CardLook.edge(app);
     accessible-role: button;
@@ -1839,9 +1843,11 @@ export component ResultRow inherits Rectangle {
     in property <bool> short-mark;
     property <bool> wide: CardLook.wide(app);
     callback clicked;
+    // The pointer moved over it, or the keyboard came to it.
+    callback pointed;
     height: 92px;
     border-radius: 14px;
-    background: ta.pressed ? Theme.stroke : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
+    background: ta.pressed ? Theme.pressed : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
     border-width: fs.has-focus ? 2px : 1px;
     border-color: fs.has-focus ? Theme.focus : ta.has-hover ? Theme.accent.with-alpha(0.5) : CardLook.edge(app);
     accessible-role: button;
@@ -1864,7 +1870,14 @@ export component ResultRow inherits Rectangle {
                 Sounds.play(1);
                 root.clicked();
             }
+            pointer-event(event) => {
+                // (A pointer that only lies there while the results come in is not at them.)
+                if (event.kind == PointerEventKind.move) {
+                    root.pointed();
+                }
+            }
         }
+        changed has-focus => { if (self.has-focus) { root.pointed(); } }
     }
     HorizontalLayout {
         padding-left: 16px;

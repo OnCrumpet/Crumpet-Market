@@ -71,7 +71,10 @@ PUT_TOGETHER = [
     # How bad a known vulnerability is, as its advisory says (see borrowed.rs).
     "critical", "high", "moderate", "low",
     # What kind of match found a search's result, in a word on its card.
-    "Name", "Developer", "Tag", "Description", "Family", "Source",
+    # The groups of sources (Crumpet Fetch's `SourceGroup`), and whose a plugin on GitHub is.
+    "Sources: apps", "Sources: games",
+    "by {}",
+    "Name", "Developer", "Tag", "Description", "Family", "Source", "Recipes", "Theme",
     # Texts the gathering below passes over: a one-letter word, a line that ends in a
     # command's way, one word in the core, an address in the middle.
     "C library", "Interface", "of recent versions", "Show it in your downloads folder; unpack and run it from there",
@@ -111,9 +114,9 @@ FILLS = {"age": ["today", "yesterday"]}
 NOT_SHOWN_OF_FETCH = ("retro.rs", os.path.join("retro", "retroarch.rs"), os.path.join("retro", "systems.rs"))
 NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folders"}
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
-# output starts and what Flatpak says, which Crumpet Fetch looks for, and what a test in the middle of
-# its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime"} | {"signed in", "someone else"}
+# output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, and what a
+# test in the middle of its `window.rs` writes in a file.
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur"} | {"signed in", "someone else"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -130,10 +133,10 @@ def rust_paths():
     for crate in FETCH:
         paths += sorted(inside(crate))
     paths += sorted(os.path.join(app, name) for name in os.listdir(app) if name.endswith(".rs") and name not in NOT_SHOWN)
-    # recipe.rs speaks to whoever writes a recipe, at a terminal; categories/map.rs
+    # recipe.rs and themes.rs speak to whoever writes a recipe or a theme, at a terminal; categories/map.rs
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
     # their machines: compared and never shown.
-    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
     in_tests = os.sep + "tests" + os.sep
     return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
 

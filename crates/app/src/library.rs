@@ -516,14 +516,15 @@ impl App {
                 return;
             }
             let said = match (lacks_fuse, &requirement) {
-                _ if layering.is_some() => format!("Adding what {name} needs to this system…"),
-                (true, Some(_)) => format!("Installing what {name} needs, then opening it…"),
-                (true, None) => {
-                    format!("Getting {name} ready to run on this system, then opening it…")
-                }
-                _ => format!("Opening {name}…"),
+                _ if layering.is_some() => Some(format!("Adding what {name} needs to this system…")),
+                (true, Some(_)) => Some(format!("Installing what {name} needs, then opening it…")),
+                (true, None) => Some(format!("Getting {name} ready to run on this system, then opening it…")),
+                _ => None,
             };
-            self.toast(ui, &said, false);
+            match said {
+                Some(said) => self.toast(ui, &said, false),
+                None => self.toast_opening(ui, &name),
+            }
             let launcher = self.launcher.clone();
             let app_id = id.clone();
             let (me, timed_id) = (self.clone(), id.clone());
@@ -632,7 +633,7 @@ impl App {
         };
         match started {
             Ok(()) => {
-                self.toast(ui, &format!("Opening {name}…"), false);
+                self.toast_opening(ui, &name);
                 // Handed to something else to start (Flatpak, Steam, a browser): how
                 // long it runs is not known here, but when it was last started is.
                 self.note_played(ui, &id, 0);

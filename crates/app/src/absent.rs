@@ -27,7 +27,8 @@ impl App {
     pub(crate) fn beside_said(&self, absent: &Absent) -> Option<&'static str> {
         let as_found = *self.result_refine.lock().unwrap() == (0, false)
             && self.kind_filter.lock().unwrap().is_none()
-            && self.result_filter.lock().unwrap().is_none();
+            && self.result_filter.lock().unwrap().is_none()
+            && !self.out_of_order();
         beside(absent.beside, as_found)
     }
 

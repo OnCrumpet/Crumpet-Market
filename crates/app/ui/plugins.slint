@@ -1,0 +1,819 @@
+// Plugins: what Crumpet Market is made of. The places apps come from, those other people
+// share on GitHub, and a page for each. Shared by the desktop and phone layouts.
+
+import { Theme } from "theme.slint";
+import { PluginRow, CommunityRow, Store, ThemeSample } from "types.slint";
+import { ThemeColours } from "@CrumpetKit";
+import { SettingsWords } from "settings-words.slint";
+import { SettingsCard } from "settings.slint";
+import { AppIcon, Appear, Busy, Button, Callout, ChipRow, ChoiceChip, ConfirmButton, EmptyState, Press, SafetyRows, SafetyTally, TextField, Toggle, ToggleRow } from "widgets.slint";
+
+// What a plugin's letters stand on, on its card and on its page.
+global Letters {
+    // (The dark theme's colours of sources are made to stand out on black: too light
+    // behind white letters as they are. tests/contrast.rs.)
+    pure public function ground(plugin: PluginRow) -> color {
+        return plugin.hue <= 0 ? plugin.tint : Theme.dark ? Theme.source-hues[plugin.hue].darker(40%) : Theme.source-hues[plugin.hue];
+    }
+}
+
+// One of the person's plugins: pressed, it opens its page; its switch is beside it.
+component PluginCard inherits Rectangle {
+    in property <PluginRow> plugin;
+    border-radius: Theme.corner-large;
+    background: press.has-hover ? Theme.surface-2 : Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    Rectangle {
+        accessible-role: button;
+        accessible-label: plugin.name + ". " + plugin.about + (plugin.status == "" ? "" : ". " + plugin.status);
+        accessible-action-default => { Store.open-plugin(plugin.id); }
+        press := Press {
+            ring-radius: Theme.corner-large;
+            clicked => { Store.open-plugin(plugin.id); }
+        }
+    }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            AppIcon { size: 40px; initials: plugin.letters; tint: Letters.ground(plugin); }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            alignment: center;
+            spacing: 2px;
+            Text { text: plugin.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+            Text { text: plugin.about; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; overflow: elide; max-height: Theme.text-small * 2.7; }
+            if plugin.status != "" : Text { text: plugin.status; color: plugin.mark == 2 ? Theme.warn : plugin.mark == 1 ? Theme.ok : Theme.text-dim; font-size: Theme.text-small; font-weight: 600; overflow: elide; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Toggle {
+                label: @tr("Use {}", plugin.name);
+                checked: plugin.on;
+                toggled(on) => { Store.switch-plugin(plugin.id, on); }
+            }
+        }
+    }
+}
+
+// One somebody shares.
+component SharedCard inherits Rectangle {
+    in property <CommunityRow> plugin;
+    border-radius: Theme.corner-large;
+    background: press.has-hover ? Theme.surface-2 : Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    accessible-role: button;
+    accessible-label: @tr("Look at {}", plugin.name) + ". " + plugin.kind + ", " + plugin.by + ". " + plugin.about + ". " + plugin.when + (plugin.added ? ". " + @tr("Added") : "");
+    accessible-action-default => { Store.look-at-plugin(plugin.id); }
+    press := Press {
+        ring-radius: Theme.corner-large;
+        clicked => { Store.look-at-plugin(plugin.id); }
+    }
+    HorizontalLayout {
+        padding: 14px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: start;
+            AppIcon { size: 40px; initials: plugin.letters; tint: plugin.tint; }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            spacing: 3px;
+            alignment: start;
+            HorizontalLayout {
+                spacing: 8px;
+                Text { horizontal-stretch: 1; min-width: 0px; text: plugin.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+                if plugin.added : Text { text: @tr("Added"); color: Theme.ok; font-size: Theme.text-small; font-weight: 600; }
+            }
+            Text { text: plugin.kind + "  ·  " + plugin.by; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+            Text { text: plugin.about; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; overflow: elide; height: Theme.text-body * 2.7; vertical-alignment: top; }
+            Text { text: plugin.when + "  ·  ★ " + plugin.stars; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+        }
+    }
+}
+
+// How a theme looks: a page, a card on it, words, small print and the main button.
+component ThemePicture inherits Rectangle {
+    in property <ThemeColours> colours;
+    in property <string> name;
+    width: 220px;
+    height: 108px;
+    border-radius: Theme.corner;
+    border-width: 1px;
+    border-color: Theme.edge;
+    background: colours.page;
+    accessible-role: image;
+    accessible-label: root.name;
+    Text { x: 12px; y: 8px; width: parent.width - 24px; text: root.name; color: colours.text; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+    Rectangle {
+        x: 12px;
+        y: 30px;
+        width: parent.width - 24px;
+        height: 66px;
+        border-radius: Theme.corner-small;
+        border-width: 1px;
+        border-color: colours.line;
+        background: colours.card;
+        Text { x: 10px; y: 8px; width: parent.width - 20px; text: @tr("Text"); color: colours.text; font-size: Theme.text-body; font-weight: 600; overflow: elide; }
+        Text { x: 10px; y: 27px; width: parent.width * 0.5 - 14px; text: @tr("Small print"); color: colours.quiet-text; font-size: Theme.text-tiny; overflow: elide; }
+        Rectangle {
+            x: 10px;
+            y: 46px;
+            width: parent.width * 0.4;
+            height: 10px;
+            border-radius: 5px;
+            border-width: 1px;
+            border-color: colours.outline;
+            background: colours.raised;
+        }
+        Rectangle {
+            x: parent.width * 0.5;
+            y: 28px;
+            width: parent.width * 0.5 - 10px;
+            height: 28px;
+            border-radius: 14px;
+            background: colours.accent;
+            Text { width: parent.width - 12px; text: @tr("Install"); color: colours.on-accent; font-size: Theme.text-small; font-weight: 600; horizontal-alignment: center; overflow: elide; }
+        }
+    }
+}
+
+component ThemePictures inherits SettingsCard {
+    in property <ThemeSample> sample;
+    in property <bool> compact;
+    title: @tr("How it looks");
+    if !compact : HorizontalLayout {
+        alignment: start;
+        spacing: 12px;
+        if sample.has-light : ThemePicture { colours: sample.light; name: @tr("Light pages"); }
+        if sample.has-dark : ThemePicture { colours: sample.dark; name: @tr("Dark pages"); }
+    }
+    // (One under the other, on a phone too narrow for two.)
+    if compact : VerticalLayout {
+        alignment: start;
+        spacing: 12px;
+        if sample.has-light : ThemePicture { colours: sample.light; name: @tr("Light pages"); }
+        if sample.has-dark : ThemePicture { colours: sample.dark; name: @tr("Dark pages"); }
+    }
+}
+
+// One line of what is known of a shared plugin.
+component AboutRow inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+    in property <bool> compact;
+    spacing: 12px;
+    accessible-role: text;
+    accessible-label: root.name + ": " + root.value;
+    Text { width: root.compact ? 120px : 180px; text: root.name; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
+    Text { horizontal-stretch: 1; min-width: 0px; text: root.value; color: Theme.text; font-size: Theme.text-body; wrap: char-wrap; }
+}
+
+component Words inherits Text {
+    color: Theme.text-dim;
+    font-size: Theme.text-body;
+    wrap: word-wrap;
+}
+
+component BackLink inherits HorizontalLayout {
+    in property <string> text;
+    alignment: start;
+    Button { text: "‹  " + root.text; accessible-label: @tr("Back to {}", root.text); clicked => { Store.plugins-back(); } }
+}
+
+export component PluginsBody inherits Rectangle {
+    // How wide what is on the page may be: the page itself fills the window.
+    in property <length> widest: 100000px;
+    in property <bool> compact;
+    property <length> pad: compact ? 16px : 32px;
+    property <length> room: min(root.width, root.widest) - 2 * pad;
+    property <int> columns: room >= 860px ? 3 : room >= 560px ? 2 : 1;
+    property <length> gap: 10px;
+    property <length> card-w: (room - (columns - 1) * gap) / columns;
+    property <bool> one: Store.plugins-view == 2;
+    // Why some are not listed: asked for by the person.
+    property <bool> hidden-open: false;
+    Flickable {
+        content-width: self.width;
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (Store.page == 6 && !Store.details-open) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
+        // Each of its pages starts at its top.
+        property <int> view: Store.plugins-view;
+        changed view => { self.content-y = 0; }
+        VerticalLayout {
+            padding: root.pad;
+            padding-right: root.pad + max(0px, root.width - root.widest);
+            padding-top: compact ? 8px : 14px;
+            spacing: 14px;
+            alignment: start;
+
+            // ---- the two lists: their heading, which of them, and adding by address ----
+            if Store.plugins-view <= 1 : VerticalLayout {
+                spacing: 12px;
+                if !compact : Text { text: @tr("Plugins"); color: Theme.text; font-size: 26px; font-weight: 800; }
+                Words {
+                    text: Store.plugins-view == 0 ? @tr("What Crumpet Market is made of: where your apps come from, and how they are set up.") : @tr("Made by other people and shared on GitHub.");
+                }
+                ChipRow {
+                    height: 36px;
+                    ChoiceChip { text: @tr("Your plugins"); selected: Store.plugins-view == 0; clicked => { Store.show-plugins(0); } }
+                    ChoiceChip { text: @tr("Community"); selected: Store.plugins-view == 1; clicked => { Store.show-plugins(1); } }
+                    ChoiceChip { text: @tr("Add by address"); choice: false; clicked => { Store.show-plugins(4); } }
+                }
+            }
+
+            // ---- the person's own ----
+            if Store.plugins-view == 0 : VerticalLayout {
+                spacing: 18px;
+                for group in Store.plugin-groups : VerticalLayout {
+                    spacing: 8px;
+                    Text { text: group.title; color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
+                    Rectangle {
+                        property <int> lines: Math.ceil(group.rows.length / root.columns);
+                        height: self.lines * 88px + max(0, self.lines - 1) * root.gap;
+                        for row[i] in group.rows : PluginCard {
+                            x: Math.mod(i, root.columns) * (root.card-w + root.gap);
+                            y: floor(i / root.columns) * (88px + root.gap);
+                            width: root.card-w;
+                            height: 88px;
+                            plugin: row;
+                        }
+                    }
+                }
+            }
+
+            // ---- what other people share ----
+            if Store.plugins-view == 1 : VerticalLayout {
+                spacing: 12px;
+                if Store.community-state != 4 : Callout { text: SettingsWords.community; }
+                if Store.community-state == 1 : HorizontalLayout {
+                    spacing: 10px;
+                    Busy { }
+                    Words { horizontal-stretch: 1; text: @tr("Asking GitHub what people have shared…"); vertical-alignment: center; }
+                }
+                if Store.community-state == 3 : EmptyState {
+                    error: true;
+                    title: @tr("The list couldn't be fetched");
+                    body: Store.community-said;
+                    action: @tr("Try again");
+                    acted => { Store.ask-community(); }
+                }
+                // (In Family mode.)
+                if Store.community-state == 4 : Words { text: Store.community-said; }
+                if Store.community-state == 2 && Store.community-unchecked : Callout { text: SettingsWords.community-unchecked; }
+                if Store.community-state == 2 && Store.community.length == 0 : EmptyState {
+                    title: @tr("Nothing here yet");
+                    body: @tr("No one has shared a plugin that works on this device.");
+                    action: @tr("How to make one");
+                    acted => { Store.plugin-guide(false); }
+                }
+                if Store.community-state == 2 && Store.community.length > 0 : ChipRow {
+                    height: 32px;
+                    accessible-role: groupbox;
+                    accessible-label: @tr("Order");
+                    ChoiceChip { text: @tr("Recently updated"); selected: Store.community-order == 0; clicked => { Store.order-community(0); } }
+                    ChoiceChip { text: @tr("Stars on GitHub"); selected: Store.community-order == 1; clicked => { Store.order-community(1); } }
+                    ChoiceChip { text: @tr("By name"); selected: Store.community-order == 2; clicked => { Store.order-community(2); } }
+                }
+                if Store.community-state == 2 && Store.community.length > 0 : Rectangle {
+                    property <int> across: min(2, root.columns);
+                    property <length> wide: (root.room - (self.across - 1) * root.gap) / self.across;
+                    property <int> lines: Math.ceil(Store.community.length / self.across);
+                    height: self.lines * 128px + max(0, self.lines - 1) * root.gap;
+                    for row[i] in Store.community : SharedCard {
+                        x: Math.mod(i, parent.across) * (parent.wide + root.gap);
+                        y: floor(i / parent.across) * (128px + root.gap);
+                        width: parent.wide;
+                        height: 128px;
+                        plugin: row;
+                    }
+                }
+                if Store.community-state == 2 && Store.community-more : Words { text: SettingsWords.community-more; }
+                if Store.community-state == 2 && Store.community-hidden.length > 0 : SettingsCard {
+                    title: @tr("{n} plugin is hidden" | "{n} plugins are hidden" % Store.community-hidden.length);
+                    HorizontalLayout {
+                        alignment: start;
+                        Button {
+                            text: root.hidden-open ? @tr("Hide the reasons") : @tr("See why");
+                            accessible-expandable: true;
+                            accessible-expanded: root.hidden-open;
+                            clicked => { root.hidden-open = !root.hidden-open; }
+                        }
+                    }
+                    if root.hidden-open : VerticalLayout {
+                        spacing: 10px;
+                        for hidden in Store.community-hidden : VerticalLayout {
+                            spacing: 2px;
+                            accessible-role: text;
+                            accessible-label: hidden.name + ". " + hidden.why;
+                            Text { text: hidden.name; color: Theme.text; font-size: Theme.text-label; font-weight: 600; overflow: elide; }
+                            Words { text: hidden.why; }
+                        }
+                    }
+                }
+                if Store.community-state == 2 && Store.community.length > 0 : SettingsCard {
+                    title: @tr("Make your own");
+                    Words { text: @tr("A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."); }
+                    HorizontalLayout {
+                        alignment: start;
+                        Button { text: @tr("How to make one") + "  ↗"; clicked => { Store.plugin-guide(false); } }
+                    }
+                }
+            }
+
+            // ---- one of the person's own ----
+            if root.one && !compact : BackLink { text: @tr("Plugins"); }
+            if root.one : HorizontalLayout {
+                spacing: 14px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { size: 52px; initials: Store.plugin.letters; tint: Letters.ground(Store.plugin); }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    alignment: center;
+                    spacing: 2px;
+                    Text { text: Store.plugin.name; color: Theme.text; font-size: compact ? 20px : 24px; font-weight: 800; wrap: word-wrap; }
+                    Words { text: Store.plugin.about; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Toggle {
+                        label: @tr("Use {}", Store.plugin.name);
+                        checked: Store.plugin.on;
+                        toggled(on) => { Store.switch-plugin(Store.plugin.id, on); }
+                    }
+                }
+            }
+            if root.one && Store.plugin-warning != "" : Callout { tone: Theme.bad; text: Store.plugin-warning + (Store.plugin.kind == 3 ? "" : " " + @tr("You can switch it off or remove it. What you installed from it stays.")); }
+            if root.one && Store.plugin.kind == 3 : ThemePictures { compact: root.compact; sample: Store.plugin-theme; }
+            // The accounts stay in Settings, with the others.
+            if root.one && ((Store.plugin.id == "steam" && Store.steam-available) || (Store.plugin.id == "gog" && Store.gog-available) || (Store.plugin.id == "epic" && Store.epic-available) || (Store.plugin.id == "amazon" && Store.amazon-available) || Store.plugin.id == "github") : SettingsCard {
+                title: @tr("Account");
+                Words { text: Store.plugin.status; }
+                HorizontalLayout {
+                    alignment: start;
+                    Button {
+                        text: Store.plugin.mark == 1 ? @tr("Open the account") : @tr("Sign in");
+                        accessible-label: self.text + ". " + Store.plugin.name;
+                        clicked => {
+                            Store.settings-section = 4;
+                            Store.page = 3;
+                        }
+                    }
+                }
+            }
+            if root.one && Store.plugin.kind == 1 && Store.plugin-store.account > 0 : SettingsCard {
+                title: @tr("Account");
+                Words { text: Store.plugin-store.account == 1 ? @tr("Not signed in") : Store.plugin-store.who != "" ? @tr("Signed in as {}", Store.plugin-store.who) : @tr("Signed in"); }
+                HorizontalLayout {
+                    alignment: start;
+                    if Store.plugin-store.account == 1 && Store.store-signin-id != Store.plugin-store.id : Button { text: @tr("Sign in"); accessible-label: @tr("Sign in to {}", Store.plugin-store.name); clicked => { Store.store-signin(Store.plugin-store.id); } }
+                    if Store.plugin-store.account == 2 : ConfirmButton { label: @tr("Sign out"); ask: @tr("Press again to sign out"); name: @tr("Sign out of {}", Store.plugin-store.name); ask-name: @tr("Confirm signing out of {}", Store.plugin-store.name); about: Store.plugin-store.id; confirmed => { Store.store-signout(Store.plugin-store.id); } }
+                }
+                if Store.store-signin-id == Store.plugin-store.id && Store.store-signin-state == 1 : Busy { }
+                // Its code, to type at the store's own page on any device, or to scan.
+                if Store.store-signin-id == Store.plugin-store.id && Store.store-signin-state == 2 : HorizontalLayout {
+                    spacing: 16px;
+                    VerticalLayout {
+                        alignment: start;
+                        Rectangle {
+                            width: 136px;
+                            height: 136px;
+                            border-radius: Theme.corner-large;
+                            background: white;
+                            accessible-role: AccessibleRole.image;
+                            accessible-label: @tr("QR code to scan with your phone's camera");
+                            Image {
+                                width: 120px;
+                                height: 120px;
+                                source: Store.store-signin-picture;
+                                image-rendering: pixelated;
+                            }
+                        }
+                    }
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 8px;
+                        Text { text: @tr("Scan this with your phone, or open {} and enter this code:", Store.store-signin-page); color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; }
+                        Text {
+                            text: Store.store-signin-code;
+                            color: Theme.text;
+                            font-size: 30px;
+                            font-weight: 800;
+                            letter-spacing: 2px;
+                            wrap: char-wrap;
+                            accessible-role: text;
+                            accessible-label: @tr("Sign-in code {}", Store.store-signin-code);
+                        }
+                        Text { text: @tr("Waiting for you to enter it. This page updates by itself."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+                        ChipRow {
+                            height: 36px;
+                            under: Theme.surface;
+                            Button { primary: true; text: @tr("Open that page"); clicked => { Store.open-url(Store.store-signin-page); } }
+                            Button { text: @tr("Cancel"); primary: false; accessible-label: @tr("Cancel signing in"); clicked => { Store.store-signin-stop(); } }
+                        }
+                    }
+                }
+            }
+            if root.one && Store.plugin.id == "repo" : SettingsCard {
+                title: @tr("Android app repositories");
+                Text {
+                    text: SettingsWords.repositories;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                for repo in Store.repositories-shown : HorizontalLayout {
+                    spacing: 12px;
+                    ToggleRow {
+                        horizontal-stretch: 1;
+                        title: repo.name;
+                        about: repo.address == "" ? repo.about : repo.address + "\n" + repo.about;
+                        checked: repo.on;
+                        label: @tr("Use {}", repo.name);
+                        toggled(on) => { Store.switch-repository(repo.id, on); }
+                    }
+                    if repo.added : VerticalLayout {
+                        alignment: center;
+                        ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove the repository {}", repo.name); ask-name: @tr("Confirm removing the repository {}", repo.name); about: repo.id; confirmed => { Store.remove-repository(repo.id); } }
+                    }
+                }
+                if Store.repositories-folded > 0 : HorizontalLayout {
+                    alignment: start;
+                    Button {
+                        text: @tr("More repositories ({})", Store.repositories-folded);
+                        accessible-label: self.text + ". " + @tr("List every repository");
+                        clicked => { Store.unfold-repositories(); }
+                    }
+                }
+            }
+            if root.one && Store.plugin.id == "torrent" : SettingsCard {
+                title: @tr("Files you brought");
+                Text {
+                    text: SettingsWords.torrents;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+            }
+            if root.one && Store.plugin.id == "torrent" : SettingsCard {
+                title: @tr("Torrent client");
+                // A row that slides where it is wider than the page.
+                ChipRow {
+                    height: 32px;
+                    under: Theme.surface;
+                    if Store.torrent-client-built-in : ChoiceChip {
+                        text: "Crumpet Market";
+                        selected: Store.torrent-client == 0;
+                        clicked => { Store.set-torrent-client(0); }
+                    }
+                    ChoiceChip {
+                        text: @tr("The torrent app on this device");
+                        selected: Store.torrent-client == 1;
+                        clicked => { Store.set-torrent-client(1); }
+                    }
+                    ChoiceChip {
+                        text: "qBittorrent";
+                        selected: Store.torrent-client == 2;
+                        clicked => { Store.set-torrent-client(2); }
+                    }
+                }
+                if Store.torrent-client == 0 : VerticalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: SettingsWords.torrent-own;
+                        color: Theme.text-dim;
+                        font-size: Theme.text-body;
+                        wrap: word-wrap;
+                    }
+                    ToggleRow {
+                        about: SettingsWords.keep-sharing;
+                        label: @tr("Share the torrents you download");
+                        checked: Store.torrent-share;
+                        toggled(on) => { Store.set-torrent-share(on); }
+                    }
+                }
+                if Store.torrent-client == 1 : Text {
+                    text: SettingsWords.torrent-system;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                if Store.torrent-client == 2 : VerticalLayout {
+                    spacing: 8px;
+                    Text {
+                        text: SettingsWords.qbittorrent;
+                        color: Theme.text-dim;
+                        font-size: Theme.text-body;
+                        wrap: word-wrap;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        qbt-address := TextField {
+                            horizontal-stretch: 2;
+                            text: Store.qbittorrent-address;
+                            placeholder: "http://localhost:8080";
+                            label: @tr("Address of qBittorrent's web interface");
+                        }
+                        qbt-name := TextField {
+                            horizontal-stretch: 1;
+                            text: Store.qbittorrent-name;
+                            placeholder: @tr("User name");
+                            label: @tr("Name to sign in to qBittorrent with");
+                        }
+                        qbt-password := TextField {
+                            horizontal-stretch: 1;
+                            placeholder: Store.qbittorrent-has-password ? @tr("Password (saved)") : @tr("Password");
+                            label: @tr("Password to sign in to qBittorrent with");
+                            secret: true;
+                            accepted => { Store.connect-qbittorrent(qbt-address.text, qbt-name.text, self.text); self.text = ""; }
+                        }
+                        Button {
+                            primary: true;
+                            text: @tr("Connect");
+                            accessible-label: @tr("Connect to qBittorrent");
+                            clicked => {
+                                Store.connect-qbittorrent(qbt-address.text, qbt-name.text, qbt-password.text);
+                                qbt-password.text = "";
+                            }
+                        }
+                    }
+                    if Store.qbittorrent-status != "" : Text {
+                        text: Store.qbittorrent-status;
+                        accessible-live-region: AccessibleLiveness.polite;
+                        color: Theme.text-dim;
+                        font-size: Theme.text-body;
+                        wrap: word-wrap;
+                    }
+                }
+            }
+            if root.one && Store.plugin.id == "torrent" : SettingsCard {
+                title: @tr("Search plugins");
+                Text {
+                    text: SettingsWords.plugins;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                if !Store.torrent-search-ready : Text {
+                    text: @tr("Install Python to use search plugins.");
+                    color: Theme.warn;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                for plugin in Store.torrent-plugins : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: plugin; color: Theme.text; font-size: Theme.text-label; vertical-alignment: center; overflow: elide; }
+                    VerticalLayout {
+                        alignment: center;
+                        ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove the plugin {}", plugin); ask-name: @tr("Confirm removing the plugin {}", plugin); about: plugin; confirmed => { Store.remove-torrent-plugin(plugin); } }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    plugin-input := TextField {
+                        horizontal-stretch: 1;
+                        placeholder: "https://…/plugin.py";
+                        label: @tr("A plugin's file or address");
+                        accepted => {
+                            Store.add-torrent-plugin(self.text);
+                            self.text = "";
+                        }
+                    }
+                    Button {
+                        primary: true;
+                        text: @tr("Add");
+                        accessible-label: @tr("Add this plugin");
+                        clicked => {
+                            Store.add-torrent-plugin(plugin-input.text);
+                            plugin-input.text = "";
+                        }
+                    }
+                }
+            }
+            if root.one && Store.plugin.id == "torrent" : SettingsCard {
+                title: "Internet Archive";
+                ToggleRow {
+                    about: SettingsWords.archive;
+                    label: @tr("Search the Internet Archive");
+                    checked: Store.archive-search;
+                    toggled(on) => { Store.set-archive-search(on, Store.archive-unstated); }
+                }
+                if Store.archive-search : ToggleRow {
+                    about: SettingsWords.no-rights;
+                    label: @tr("Show what has no rights stated");
+                    checked: Store.archive-unstated;
+                    toggled(on) => { Store.set-archive-search(true, on); }
+                }
+                // Where a rights holder has something taken down: at the Archive, as
+                // Crumpet Market's page on copyright says.
+                HorizontalLayout {
+                    alignment: start;
+                    Button { text: @tr("Copyright and takedowns") + "  ↗"; primary: false; clicked => { Store.open-copyright(); } }
+                }
+            }
+            if root.one && Store.plugin.id == "torrent" : SettingsCard {
+                title: @tr("Prowlarr or Jackett");
+                Text {
+                    text: SettingsWords.indexers;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    indexers-address := TextField {
+                        horizontal-stretch: 2;
+                        text: Store.indexers-address;
+                        placeholder: "http://localhost:9696";
+                        label: @tr("Address of Prowlarr or Jackett");
+                    }
+                    indexers-key := TextField {
+                        horizontal-stretch: 2;
+                        placeholder: Store.indexers-has-key ? @tr("API key (saved)") : @tr("API key");
+                        label: @tr("API key of Prowlarr or Jackett");
+                        secret: true;
+                        accepted => { Store.connect-indexers(indexers-address.text, self.text); self.text = ""; }
+                    }
+                    Button {
+                        primary: true;
+                        text: @tr("Connect");
+                        accessible-label: @tr("Connect to Prowlarr or Jackett");
+                        clicked => {
+                            Store.connect-indexers(indexers-address.text, indexers-key.text);
+                            indexers-key.text = "";
+                        }
+                    }
+                    // Its key would have to be typed again.
+                    if Store.indexers-address != "" : ConfirmButton {
+                        label: @tr("Forget");
+                        ask: @tr("Press again to forget it");
+                        name: @tr("Forget this Prowlarr or Jackett");
+                        ask-name: @tr("Confirm forgetting this Prowlarr or Jackett");
+                        about: Store.indexers-address;
+                        confirmed => {
+                            Store.connect-indexers("", "");
+                            indexers-address.text = "";
+                            indexers-key.text = "";
+                        }
+                    }
+                }
+                if Store.indexers-status != "" : Text {
+                    text: Store.indexers-status;
+                    accessible-live-region: AccessibleLiveness.polite;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+            }
+            if root.one : SettingsCard {
+                title: @tr("How safe is it?");
+                HorizontalLayout {
+                    alignment: start;
+                    SafetyTally { counts: Store.plugin-tally; alignment: start; }
+                }
+                SafetyRows { facts: Store.plugin-facts; font-size: Theme.text-body; }
+            }
+            if root.one && Store.plugin.kind != 3 : SettingsCard {
+                title: @tr("What it is sent");
+                Words { text: SettingsWords.source-sent; }
+            }
+            if root.one && Store.plugin.kind > 0 : HorizontalLayout {
+                alignment: start;
+                spacing: 10px;
+                if Store.plugin-page != "" : Button { text: @tr("Open on GitHub") + "  ↗"; clicked => { Store.open-url(Store.plugin-page); } }
+                ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove {}", Store.plugin.name); ask-name: @tr("Confirm removing {}", Store.plugin.name); about: Store.plugin.id; confirmed => { Store.remove-plugin(Store.plugin.id); } }
+            }
+
+            // ---- one somebody shares, before it is added ----
+            if Store.plugins-view == 3 && !compact : BackLink { text: @tr("Community"); }
+            if Store.plugins-view == 3 : HorizontalLayout {
+                spacing: 14px;
+                VerticalLayout {
+                    alignment: center;
+                    AppIcon { size: 52px; initials: Store.shared-plugin.letters; tint: Store.shared-plugin.tint; }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    alignment: center;
+                    spacing: 2px;
+                    Text { text: Store.shared-plugin.name; color: Theme.text; font-size: compact ? 20px : 24px; font-weight: 800; wrap: word-wrap; }
+                    Words { text: Store.shared-plugin.kind + "  ·  " + Store.shared-plugin.by; }
+                }
+            }
+            if Store.plugins-view == 3 && Store.shared-plugin.about != "" : Text { text: Store.shared-plugin.about; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+            if Store.plugins-view == 3 && Store.shared-state == 1 : HorizontalLayout {
+                spacing: 10px;
+                Busy { }
+                Words { horizontal-stretch: 1; text: @tr("Looking at what it adds…"); vertical-alignment: center; }
+            }
+            if Store.plugins-view == 3 && Store.shared-state == 3 : Callout { text: Store.shared-said; }
+            if Store.plugins-view == 3 && Store.shared-state == 4 : Callout { tone: Theme.ok; text: @tr("You have added this one. It is with your plugins."); }
+            if Store.plugins-view == 3 && (Store.shared-theme.has-light || Store.shared-theme.has-dark) : ThemePictures { compact: root.compact; sample: Store.shared-theme; }
+            if Store.plugins-view == 3 && Store.shared-state == 2 : SettingsCard {
+                title: @tr("What it can do");
+                SafetyRows { facts: Store.shared-can; font-size: Theme.text-body; }
+            }
+            if Store.plugins-view == 3 && Store.shared-state == 2 : SettingsCard {
+                title: @tr("Before you add it");
+                if Store.shared-here == 0 : Callout { text: @tr("None of its apps are for this device."); }
+                SafetyRows { facts: Store.shared-risks; font-size: Theme.text-body; }
+            }
+            if Store.plugins-view == 3 : SettingsCard {
+                title: @tr("About");
+                if Store.shared-all >= 0 : AboutRow { compact: root.compact; name: @tr("Apps for this device"); value: Store.shared-here < 0 ? @tr("Not known until it is added") : @tr("{0} of {1}", Store.shared-here, Store.shared-all); }
+                if Store.shared-from != "" : AboutRow { compact: root.compact; name: @tr("Fetched from"); value: Store.shared-from; }
+                AboutRow { compact: root.compact; name: @tr("On GitHub since"); value: Store.shared-since; }
+                AboutRow { compact: root.compact; name: @tr("Licence"); value: Store.shared-licence != "" ? Store.shared-licence : @tr("None stated"); }
+                if Store.shared-key != "" : AboutRow { compact: root.compact; name: @tr("Its key"); value: Store.shared-key; }
+            }
+            if Store.plugins-view == 3 : ChipRow {
+                height: 44px;
+                if Store.shared-state == 2 : Button { primary: true; text: @tr("Add"); accessible-label: @tr("Add {}", Store.shared-plugin.name); clicked => { Store.add-shared-plugin(Store.shared-plugin.id); } }
+                Button { text: @tr("Open on GitHub") + "  ↗"; clicked => { Store.open-url(Store.shared-page); } }
+                Button { text: @tr("Report it to GitHub") + "  ↗"; clicked => { Store.plugin-guide(true); } }
+            }
+
+            // ---- adding one by its address, and what this device could have ----
+            if Store.plugins-view == 4 && !compact : BackLink { text: @tr("Plugins"); }
+            if Store.plugins-view == 4 : SettingsCard {
+                title: @tr("Add by address");
+                Words { text: SettingsWords.other-stores; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    store-input := TextField {
+                        horizontal-stretch: 1;
+                        placeholder: "https://apps.example.org";
+                        label: @tr("A store's address");
+                        // Kept while it is refused, to be put right; gone once it is added.
+                        property <int> added: Store.stores-added;
+                        changed added => { self.text = ""; }
+                        accepted => { Store.add-store(self.text); }
+                    }
+                    Button {
+                        primary: true;
+                        text: @tr("Add");
+                        accessible-label: @tr("Add this store");
+                        clicked => { Store.add-store(store-input.text); }
+                    }
+                }
+                if Store.store-looking : HorizontalLayout {
+                    spacing: 10px;
+                    Busy { }
+                    Text { horizontal-stretch: 1; text: @tr("Looking at that store…"); color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; }
+                }
+                if Store.store-refused != "" : Text {
+                    text: Store.store-refused;
+                    color: Theme.warn;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                    accessible-role: text;
+                    accessible-live-region: AccessibleLiveness.polite;
+                }
+            }
+            if Store.plugins-view == 4 && (Store.can-set-up-flatpak || Store.can-turn-on-flathub || Store.can-turn-on-multilib || Store.can-set-up-winget || Store.can-set-up-snapd) : SettingsCard {
+                title: @tr("Ready to set up on this device");
+                if Store.can-set-up-flatpak : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Set up Flatpak to get apps from Flathub."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Set up Flatpak"); clicked => { Store.set-up("flatpak"); } } }
+                }
+                if Store.can-turn-on-flathub : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Turn on Flathub for more apps."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Turn on"); accessible-label: @tr("Turn on Flathub"); clicked => { Store.set-up("flathub"); } } }
+                }
+                if Store.can-turn-on-multilib : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Turn on multilib for Steam and other 32-bit apps."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Turn on"); accessible-label: @tr("Turn on multilib"); clicked => { Store.set-up("multilib"); } } }
+                }
+                if Store.can-set-up-winget : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Set up winget to get apps from it.") + " " + @tr("Install App Installer from the Microsoft Store, then open Crumpet Market again."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Set up winget"); clicked => { Store.set-up("winget"); } } }
+                }
+                if Store.can-set-up-snapd : HorizontalLayout {
+                    spacing: 12px;
+                    Text { horizontal-stretch: 1; text: @tr("Set up snapd to get apps from the Snap Store."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
+                    VerticalLayout { alignment: center; Button { text: @tr("Set up snapd"); clicked => { Store.set-up("snapd"); } } }
+                }
+            }
+        }
+    }
+}

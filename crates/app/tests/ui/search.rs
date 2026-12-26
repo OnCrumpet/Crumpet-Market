@@ -552,8 +552,7 @@ fn a_search_plugin_the_person_added_finds_torrents() {
         return;
     }
     let s = start("linux-x64-arch", Shell::Desktop);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.open_plugin("torrent");
     assert_eq!(s.store().get_torrent_plugins().row_count(), 0);
     // A plugin that needs no network: it answers every search with two torrents,
     // one by its magnet link and one by the address of its file.
@@ -659,8 +658,7 @@ class made_up(object):
 #[test]
 fn qbittorrent_takes_torrents_searches_and_says_how_far_it_is() {
     let s = start("linux-x64-arch", Shell::Desktop);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.open_plugin("torrent");
     assert_eq!(s.store().get_torrent_client(), 0, "Crumpet Market's own client, until another is chosen");
     assert!(s.store().get_torrent_client_built_in());
     // Sharing after a download is off until asked for.
@@ -717,8 +715,7 @@ fn qbittorrent_takes_torrents_searches_and_says_how_far_it_is() {
 #[test]
 fn prowlarr_or_jackett_is_asked_when_searching() {
     let s = start("linux-x64-arch", Shell::Desktop);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.open_plugin("torrent");
     let names = |s: &Session| -> Vec<String> {
         s.store().invoke_search("harbor".into());
         let results: Vec<AppCard> = s.store().get_results().iter().collect();
@@ -752,8 +749,7 @@ fn prowlarr_or_jackett_is_asked_when_searching() {
 
     // Forgotten, the key goes with it and searches ask it no more.
     s.app.leave_search(&s.ui);
-    s.store().set_page(3);
-    s.store().set_settings_section(1);
+    s.open_plugin("torrent");
     s.click("Forget this Prowlarr or Jackett");
     assert!(!s.saved().shared.sign_ins.indexers_key.is_empty(), "one press only asks");
     s.click("Confirm forgetting this Prowlarr or Jackett");
@@ -935,15 +931,14 @@ fn an_upload_to_the_internet_archive_says_who_hosts_it_and_where_to_report_it() 
         assert!(!s.has(UPLOADS_LINE), "{preset}: a maker's own");
         assert!(!s.has("Report to the Internet Archive  ↗"), "{preset}: a maker's own");
 
-        // Settings, by the Archive's switch: the same line, and Crumpet Market's own
+        // The Torrents page, by the Archive's switch: the same line, and Crumpet Market's own
         // page on copyright and takedowns. (A TV's is in its settings' test. [On the
         // phone layout this test found nothing of the Torrents card by its labels,
         // and why was not worked out; it was looked at in a picture instead.])
         if matches!(shell, Shell::Desktop) {
-            // (A session of its own, on Settings from the start, as a person opening it.)
             let s = start(preset, shell);
-            s.store().set_page(3);
-            assert!(s.has("Search the Internet Archive"), "{preset}: in Settings");
+            s.open_plugin("torrent");
+            assert!(s.has("Search the Internet Archive"), "{preset}: on the Torrents page");
             assert!(s.has(UPLOADS_LINE), "{preset}: by the Archive's switch");
             s.click("Copyright and takedowns  ↗");
             let opened = s.opened.lock().unwrap().last().cloned().unwrap_or_default();
@@ -1534,6 +1529,144 @@ fn a_torrent_file_from_an_address_is_not_kept_once_it_is_read() {
     assert_eq!(left, 0);
 }
 
+/// A result that has just moved is not opened by a press that was meant for another.
+#[test]
+fn a_press_on_results_that_have_just_moved_opens_nothing() {
+    for (preset, shell) in
+        [("linux-x64-arch", Shell::Desktop), ("linux-x64-arch", Shell::Mobile), ("linux-tv", Shell::Tv)]
+    {
+        let s = start(preset, shell);
+        s.app.search(&s.ui, "your");
+        let name = s.store().get_results().row_data(0).unwrap().name;
+        s.store().set_results_just_moved(true);
+        s.click(&name);
+        assert!(!s.store().get_details_open(), "{shell:?}");
+        s.store().set_results_just_moved(false);
+        s.click(&name);
+        assert!(s.store().get_details_open(), "{shell:?}");
+    }
+}
+
+/// Found by Crumpet OS's audience: results changed places while somebody pressed them. What
+/// is on screen stays there once they are among it; nothing untrue is said of the order
+/// then, and "Best match" puts the likeliest first.
+#[test]
+fn a_later_answer_moves_no_result_from_under_somebody_who_is_among_them() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |name: &str| AppSummary::new(AppId::parse(&format!("flathub:org.example.{name}")).unwrap(), name);
+    let first = SearchOutcome { apps: vec![app("Harbor"), app("Lantern")], ..Default::default() };
+    let whole = SearchOutcome {
+        apps: vec![app("Pdfling"), app("Lantern"), app("Harbor")],
+        about: Some("PDF editors".into()),
+        ..Default::default()
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-tv", shell);
+        let store = s.store();
+        store.set_page(1);
+        let names = || store.get_results().iter().map(|card| card.name.to_string()).collect::<Vec<_>>();
+        let best = ["Pdfling", "Lantern", "Harbor"];
+        // Nobody is among them: the likeliest come first, and a press waits a moment.
+        s.app.show_search(&s.ui, "pdf", &first, true);
+        assert!(!store.get_results_just_moved(), "{shell:?}: nothing was there to move");
+        s.app.show_search(&s.ui, "pdf", &whole, false);
+        assert_eq!(names(), best, "{shell:?}");
+        assert_eq!(store.get_result_order(), 0);
+        assert!(store.get_search_note().contains("The first are"), "{}", store.get_search_note());
+        assert!(store.get_results_just_moved(), "{shell:?}");
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        assert!(!store.get_results_just_moved(), "{shell:?}: and is let go");
+        // Somebody is.
+        s.app.show_search(&s.ui, "edit", &first, true);
+        store.set_results_held(true);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        s.app.show_search(&s.ui, "edit", &whole, false);
+        assert_eq!(names(), ["Harbor", "Lantern", "Pdfling"], "{shell:?}");
+        assert!(!store.get_results_just_moved(), "{shell:?}: nothing moved");
+        assert_eq!(store.get_result_order(), -1, "{shell:?}: not the best match first");
+        assert!(!store.get_search_note().contains("first"), "{}", store.get_search_note());
+        store.invoke_order_results(0);
+        assert_eq!((names(), store.get_result_order()), (best.map(String::from).to_vec(), 0), "{shell:?}");
+        assert!(store.get_search_note().contains("The first are"), "{}", store.get_search_note());
+        // In another order that was chosen, the same: what is there stays.
+        let used = |name: &str, people: u64| {
+            let mut app = app(name);
+            app.popularity = Some(people);
+            app
+        };
+        let (harbor, lantern) = (used("Harbor", 10), used("Lantern", 500));
+        store.invoke_order_results(1);
+        assert!(!store.get_search_note().contains("first"), "{}", store.get_search_note());
+        let few = SearchOutcome { apps: vec![harbor.clone(), lantern.clone()], ..Default::default() };
+        s.app.show_search(&s.ui, "sea", &few, true);
+        assert_eq!(names(), ["Lantern", "Harbor"], "{shell:?}: by how many use them");
+        store.set_results_held(true);
+        let more = SearchOutcome { apps: vec![harbor, used("Tidewatch", 90_000), lantern], ..Default::default() };
+        s.app.show_search(&s.ui, "sea", &more, false);
+        assert_eq!((names().join(" "), store.get_result_order()), ("Lantern Harbor Tidewatch".into(), -1), "{shell:?}");
+        store.invoke_order_results(1);
+        assert_eq!((names().join(" "), store.get_result_order()), ("Tidewatch Lantern Harbor".into(), 1), "{shell:?}");
+        store.invoke_order_results(0);
+        assert_eq!(names(), ["Harbor", "Tidewatch", "Lantern"], "{shell:?}: the likeliest order was kept whole");
+    }
+}
+
+/// On a TV the rows of kinds under the likeliest keep their places too: a new kind comes last.
+#[test]
+fn on_a_tv_a_new_kind_of_result_comes_under_the_rows_that_are_there() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |id: String| AppSummary::new(AppId::parse(&id).unwrap(), id.clone());
+    let sites: Vec<AppSummary> = (0..8).map(|n| app(format!("web:site{n}.example"))).collect();
+    let mut more = sites.clone();
+    more.push(app("flathub:org.example.Harbor".into()));
+    let rows = |held: bool| {
+        let s = start("linux-tv", Shell::Tv);
+        s.store().set_page(1);
+        s.app.show_search(&s.ui, "harbor", &SearchOutcome { apps: sites.clone(), ..Default::default() }, true);
+        s.store().set_results_held(held);
+        s.app.show_search(&s.ui, "harbor", &SearchOutcome { apps: more.clone(), ..Default::default() }, false);
+        s.store().get_tv_rows().iter().skip(2).map(|row| row.title.to_string()).collect::<Vec<_>>()
+    };
+    assert_eq!(rows(false), ["Apps", "Web apps"]);
+    assert_eq!(rows(true), ["Web apps", "Apps"]);
+}
+
+/// Results that kept their places while the page of one was open stay there when a torrent
+/// search answers late, also with nothing, and once the page is closed again.
+#[test]
+fn a_late_torrent_answer_moves_no_result_after_a_page_was_opened() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |name: &str, people: u64| {
+        let mut app = AppSummary::new(AppId::parse(&format!("flathub:org.example.{name}")).unwrap(), name);
+        app.popularity = Some(people);
+        app
+    };
+    let (harbor, lantern) = (app("Harbor", 500), app("Lantern", 10));
+    let first = SearchOutcome { apps: vec![harbor.clone(), lantern.clone()], ..Default::default() };
+    let whole = SearchOutcome { apps: vec![app("Tidewatch", 90_000), lantern, harbor], ..Default::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        // The best match first, and the most popular.
+        for order in [0, 1] {
+            let s = start("linux-tv", shell);
+            let store = s.store();
+            store.set_page(1);
+            store.invoke_order_results(order);
+            let names = || store.get_results().iter().map(|card| card.name.to_string()).collect::<Vec<_>>().join(" ");
+            s.app.show_search(&s.ui, "sea", &first, true);
+            store.set_details_open(true);
+            s.app.show_search(&s.ui, "sea", &whole, false);
+            assert_eq!(names(), "Harbor Lantern Tidewatch", "{shell:?} {order}");
+            s.app.add_late_results(&s.ui, "sea", Vec::new());
+            assert_eq!(names(), "Harbor Lantern Tidewatch", "{shell:?} {order}: nothing came");
+            store.set_details_open(false);
+            s.app.add_late_results(&s.ui, "sea", vec![app("Saltmarsh", 95_000)]);
+            assert_eq!(names(), "Harbor Lantern Tidewatch Saltmarsh", "{shell:?} {order}");
+            s.app.show_search(&s.ui, "sea", &whole, false);
+            assert!(names().starts_with("Harbor Lantern Tidewatch"), "{shell:?} {order}: {}", names());
+        }
+    }
+}
+
 /// The app that was typed is not to be had here: a box over the results says so, and
 /// leads to its makers' website where that is the place for it.
 #[test]
@@ -1577,4 +1710,35 @@ fn an_app_not_to_be_had_here_is_said_so_in_a_box_over_the_results() {
     assert!(phone.has("Open blackmagicdesign.com  ↗"));
     phone.store().invoke_search("skype".into());
     assert!(phone.has("Skype has closed. Microsoft ended it in 2025 and moved people to Microsoft Teams."));
+}
+
+/// The box for an app that is not offered comes in over results that keep their places:
+/// a press waits a moment, and nothing is said of the first of them.
+#[test]
+fn the_box_over_results_that_keep_their_places_says_nothing_of_the_first() {
+    use crumpet_fetch::absent::{Absent, Beside, Why};
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |name: &str| AppSummary::new(AppId::parse(&format!("flathub:org.example.{name}")).unwrap(), name);
+    let first = SearchOutcome { apps: vec![app("Harbor"), app("Lantern")], ..Default::default() };
+    let absent = Absent { name: "Tidewater".into(), why: Why::Unknown, site: None, beside: Beside::SameJobFirst };
+    let whole = SearchOutcome {
+        apps: vec![app("Pdfling"), app("Lantern"), app("Harbor")],
+        absent: Some(absent),
+        ..Default::default()
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-tv", shell);
+        let store = s.store();
+        store.set_page(1);
+        s.app.show_search(&s.ui, "tidewater", &first, true);
+        store.set_results_held(true);
+        s.app.show_search(&s.ui, "tidewater", &whole, false);
+        assert!(store.get_absent_title().contains("Tidewater"), "{shell:?}: {}", store.get_absent_title());
+        assert_eq!(store.get_results().row_data(0).unwrap().name, "Harbor", "{shell:?}: it stays");
+        // (On a TV the box has a place of its own, and moves nothing.)
+        assert_eq!(store.get_results_just_moved(), shell != Shell::Tv, "{shell:?}");
+        assert!(!store.get_search_note().contains("first"), "{shell:?}: {}", store.get_search_note());
+        store.invoke_order_results(0);
+        assert!(store.get_search_note().contains("The first of these"), "{shell:?}: {}", store.get_search_note());
+    }
 }

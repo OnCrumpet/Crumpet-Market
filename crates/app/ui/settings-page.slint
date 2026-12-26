@@ -9,9 +9,10 @@ import { SettingsCards } from "settings.slint";
 // The sections of Settings, by name, in the order they are listed.
 global SettingsSections {
     out property <[string]> names: [@tr("General"), @tr("Sources"), @tr("What is shown"), @tr("Privacy"), @tr("Accounts"), @tr("Windows apps"), @tr("Family"), @tr("Updates"), @tr("Storage")];
-    // The Windows section only where Windows apps can run.
+    // The sources are a page of their own, Plugins (a TV keeps them here); and
+    // the Windows section only where Windows apps can run.
     public pure function offered(i: int) -> bool {
-        i != 5 || Store.windows-possible
+        i != 1 && (i != 5 || Store.windows-possible)
     }
     public function open(i: int) {
         Store.settings-section = i;
@@ -175,6 +176,16 @@ export component SettingsBody inherits Rectangle {
                         Image { source: @image-url("icons/device.svg"); colorize: device-chip.here ? Theme.on-accent : Theme.accent; width: 16px; height: 16px; accessible-role: none; }
                     }
                     Text { text: @tr("This device"); color: device-chip.here ? Theme.on-accent : Theme.text; font-size: Theme.text-body; font-weight: 600; vertical-alignment: center; }
+                }
+            }
+            // Plugins has no tab of its own on a phone: it is reached from here.
+            ChoiceChip {
+                text: @tr("Plugins") + "  ›";
+                accessible-label: @tr("Plugins");
+                choice: false;
+                clicked => {
+                    Store.show-plugins(0);
+                    Store.page = 6;
                 }
             }
             for name[i] in SettingsSections.names : ChoiceChip {

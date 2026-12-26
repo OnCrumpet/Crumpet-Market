@@ -14,7 +14,7 @@ fn escape_leaves_the_app_page_on_desktop() {
 #[test]
 fn desktop_works_without_a_mouse() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    // Tab walks the sidebar: Discover, Search, Library, Settings.
+    // Tab walks the sidebar: Discover, Search, Library, Plugins, Settings.
     s.press(Key::Tab);
     s.press(Key::Tab);
     s.press(Key::Tab);
@@ -22,7 +22,10 @@ fn desktop_works_without_a_mouse() {
     assert_eq!(s.store().get_page(), 2, "third Tab stop is Library");
     s.press(Key::Tab);
     s.press(" ");
-    assert_eq!(s.store().get_page(), 3, "Space activates like Enter");
+    assert_eq!(s.store().get_page(), 6, "Space activates like Enter");
+    s.press(Key::Tab);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_page(), 3, "and Settings is the last");
 
     // Keep tabbing from the sidebar into the page until an app opens with Enter.
     let s = start("linux-x64-debian", Shell::Desktop);
@@ -105,7 +108,7 @@ fn tab_reaches_everything_that_can_be_pressed() {
             panic!("{preset}: Tab never reaches {label:?}");
         };
         walk("discover");
-        for page in 1..=4 {
+        for page in 1..=6 {
             s.store().set_page(page);
             walk(&format!("page {page}"));
         }
@@ -205,7 +208,7 @@ fn everything_fits_on_the_narrowest_phone() {
     s.app.check_updates(&s.ui, true);
     assert_eq!(s.store().get_updates_count(), 2, "so that Update all is on the page being measured");
     assert_fits(&s, "discover");
-    for (page, name) in [(1, "search"), (2, "library"), (3, "settings")] {
+    for (page, name) in [(1, "search"), (2, "library"), (3, "settings"), (5, "tips"), (6, "plugins")] {
         s.store().set_page(page);
         assert_fits(&s, name);
     }

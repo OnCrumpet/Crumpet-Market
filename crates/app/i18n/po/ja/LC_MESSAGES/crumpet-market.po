@@ -32,7 +32,11 @@ msgctxt "TvQuestion"
 msgid "A game controller is connected. Crumpet Market has a layout with large text for the sofa, driven with the arrow keys of a remote or keyboard. You can change this later in Settings."
 msgstr "ゲームコントローラーが接続されています。Crumpet Market には、ソファから使いやすい大きな文字のレイアウトがあり、リモコンやキーボードの矢印キーで操作できます。あとで「設定」から変更できます。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
+msgid "A plugin is a public repository on GitHub with one small file in it. There is nothing to sign up for."
+msgstr "プラグインは、小さなファイルを 1 つ置いた GitHub の公開リポジトリです。どこにも登録する必要はありません。"
+
+msgctxt "PluginsBody"
 msgid "A plugin's file or address"
 msgstr "プラグインのファイルまたはアドレス"
 
@@ -64,7 +68,7 @@ msgctxt "TvShell"
 msgid "A short title"
 msgstr "短いタイトル"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "A store's address"
 msgstr "ストアのアドレス"
 
@@ -88,11 +92,11 @@ msgctxt "TvShell"
 msgid "A torrent is shared by other people and checked by no store. Anyone can name one anything: choose by its name, its size and how many share it."
 msgstr "トレントはほかの人が共有するもので、どのストアも確認していません。誰でも好きな名前を付けられます。名前、サイズ、共有している人数で選んでください。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key"
 msgstr "API キー"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key (saved)"
 msgstr "API キー（保存済み）"
 
@@ -100,7 +104,7 @@ msgctxt "TvShell"
 msgid "API key (saved)"
 msgstr "API キー（保存済み）"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "API key of Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett の API キー"
 
@@ -109,6 +113,10 @@ msgid "API key of Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett の API キー"
 
 msgctxt "DetailsBody"
+msgid "About"
+msgstr "このアプリについて"
+
+msgctxt "PluginsBody"
 msgid "About"
 msgstr "このアプリについて"
 
@@ -152,6 +160,10 @@ msgctxt "SafetyRows"
 msgid "Access"
 msgstr "アクセス"
 
+msgctxt "PluginsBody"
+msgid "Account"
+msgstr "アカウント"
+
 msgctxt "SettingsSections"
 msgid "Accounts"
 msgstr "アカウント"
@@ -188,9 +200,13 @@ msgctxt "DesktopShell"
 msgid "Activity: {}"
 msgstr "アクティビティ：{}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add"
 msgstr "追加"
+
+msgctxt "TvShell"
+msgid "Add a search plugin"
+msgstr "検索プラグインを追加"
 
 msgctxt "TvShell"
 msgid "Add a store"
@@ -200,19 +216,19 @@ msgctxt "SettingsWords"
 msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
 msgstr "ほかの人が運営するストアをアドレスで追加します。Flatpak ストア、Crumpet 独自の形式のストア、アプリの一覧、Android では F-Droid リポジトリを追加できます。追加する前に、だれが運営しているかが表示されます。追加すると、そのアプリもほかのアプリと同じように検索してインストールできます。"
 
+msgctxt "PluginsBody"
+msgid "Add by address"
+msgstr "アドレスで追加"
+
 msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Steam と GOG のウィッシュリストのゲームをお気に入りに追加"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "このプラグインを追加"
 
-msgctxt "TvShell"
-msgid "Add this plugin"
-msgstr "このプラグインを追加"
-
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Add this store"
 msgstr "このストアを追加"
 
@@ -233,6 +249,10 @@ msgctxt "TvShell"
 msgid "Add {n} package"
 msgid_plural "Add {n} packages"
 msgstr[0] "{n} 個のパッケージを追加"
+
+msgctxt "PluginsBody"
+msgid "Add {}"
+msgstr "{} を追加"
 
 msgctxt "DetailsBody"
 msgid "Add-on for"
@@ -262,11 +282,15 @@ msgctxt "SettingsCards"
 msgid "Added"
 msgstr "追加済み"
 
+msgctxt "SharedCard"
+msgid "Added"
+msgstr "追加済み"
+
 msgctxt "TvShell"
 msgid "Added"
 msgstr "追加済み"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett のアドレス"
 
@@ -274,7 +298,7 @@ msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett のアドレス"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent のウェブ画面のアドレス"
 
@@ -398,7 +422,7 @@ msgctxt "TvShell"
 msgid "And {} more in the folder."
 msgstr "フォルダーにあと {} 個あります。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Android app repositories"
 msgstr "Android アプリのリポジトリ"
 
@@ -407,8 +431,8 @@ msgid "Android app repositories"
 msgstr "Android アプリのリポジトリ"
 
 msgctxt "SettingsWords"
-msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Other stores."
-msgstr "Android アプリは F-Droid 形式のリポジトリからも入手できます。それぞれ別の人が運営していて、自分たちのアプリを配るプロジェクトもあれば、多くのアプリを集めている人もいます。オンにすると、そのアプリが検索され、リポジトリ自身の名前で表示されます。だれがアプリをビルドしたかも示されます。別のリポジトリを追加するには、そのページのリンクを「ほかのストア」に貼り付けてください。"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
+msgstr "Android アプリは F-Droid 形式のリポジトリからも入手できます。それぞれ別の人が運営していて、自分たちのアプリを配るプロジェクトもあれば、多くのアプリを集めている人もいます。オンにすると、そのアプリが検索され、リポジトリ自身の名前で表示されます。だれがアプリをビルドしたかも示されます。別のリポジトリを追加するには、そのページのリンクを「アドレスで追加」に貼り付けてください。"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -421,6 +445,10 @@ msgstr "年齢を問わない"
 msgctxt "TvShell"
 msgid "Any age"
 msgstr "年齢を問わない"
+
+msgctxt "SettingsWords"
+msgid "Anyone can publish here, and Crumpet Market doesn't check these plugins. None of them can run a program of its own, but the apps they offer you can."
+msgstr "ここには誰でも公開でき、Crumpet Market はこれらのプラグインを確認していません。どれも独自のプログラムを実行することはできませんが、プラグインが提供するアプリはプログラムを実行できます。"
 
 msgctxt "SideBySide"
 msgid "App"
@@ -447,8 +475,12 @@ msgid "Approve the request in the Steam app on your phone. Crumpet Market waits 
 msgstr "スマートフォンの Steam アプリでリクエストを承認してください。Crumpet Market は数分間待ちます。"
 
 msgctxt "SettingsCards"
-msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
-msgstr "アプリは「提供元」で選んだ提供元から届くもので、Crumpet Market は審査していません。信頼できるソフトウェアをインストールしてください。Slint で作られています。"
+msgid "Apps come from the sources you choose under Plugins and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
+msgstr "アプリは「プラグイン」で選んだ提供元から届くもので、Crumpet Market は審査していません。信頼できるソフトウェアをインストールしてください。Slint で作られています。"
+
+msgctxt "PluginsBody"
+msgid "Apps for this device"
+msgstr "このデバイス向けのアプリ"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -510,6 +542,14 @@ msgctxt "TvShell"
 msgid "Ask where to save each download"
 msgstr "ダウンロードのたびに保存先を確認"
 
+msgctxt "PluginsBody"
+msgid "Asking GitHub what people have shared…"
+msgstr "共有されているものを GitHub に問い合わせています…"
+
+msgctxt "TvShell"
+msgid "Asking GitHub what people have shared…"
+msgstr "共有されているものを GitHub に問い合わせています…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Windows アプリの実行中、システムに最大の速度を求めます。"
@@ -561,6 +601,14 @@ msgstr "上に戻る"
 msgctxt "MobileShell"
 msgid "Back to top"
 msgstr "上に戻る"
+
+msgctxt "BackLink"
+msgid "Back to {}"
+msgstr "{} に戻る"
+
+msgctxt "PluginsBody"
+msgid "Before you add it"
+msgstr "追加する前に"
 
 msgctxt "TorrentsPanel"
 msgid "Best fit"
@@ -650,6 +698,14 @@ msgctxt "TvShell"
 msgid "Buy anyway"
 msgstr "それでも購入"
 
+msgctxt "PluginsBody"
+msgid "By name"
+msgstr "名前順"
+
+msgctxt "TvShell"
+msgid "By name"
+msgstr "名前順"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "キャンセル"
@@ -674,6 +730,10 @@ msgctxt "OptionCard"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgctxt "PluginsBody"
+msgid "Cancel"
+msgstr "キャンセル"
+
 msgctxt "SettingsCards"
 msgid "Cancel"
 msgstr "キャンセル"
@@ -691,6 +751,10 @@ msgid "Cancel downloading {}"
 msgstr "{} のダウンロードをキャンセル"
 
 msgctxt "GitHubLeave"
+msgid "Cancel signing in"
+msgstr "サインインをキャンセル"
+
+msgctxt "PluginsBody"
 msgid "Cancel signing in"
 msgstr "サインインをキャンセル"
 
@@ -974,6 +1038,18 @@ msgctxt "CommandBox"
 msgid "Command"
 msgstr "コマンド"
 
+msgctxt "MobileShell"
+msgid "Community"
+msgstr "コミュニティ"
+
+msgctxt "PluginsBody"
+msgid "Community"
+msgstr "コミュニティ"
+
+msgctxt "TvShell"
+msgid "Community"
+msgstr "コミュニティ"
+
 msgctxt "SourceTabs"
 msgid "Compare"
 msgstr "比較"
@@ -1006,7 +1082,7 @@ msgctxt "TvShell"
 msgid "Confirm"
 msgstr "確認"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm forgetting this Prowlarr or Jackett"
 msgstr "この Prowlarr または Jackett を忘れることを確認"
 
@@ -1014,19 +1090,19 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the installers"
 msgstr "インストーラーの削除を確認"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm removing the plugin {}"
 msgstr "プラグイン {} の削除を確認"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Confirm removing the repository {}"
 msgstr "リポジトリ {} の削除を確認"
 
-msgctxt "StoreButtons"
-msgid "Confirm removing the store {}"
-msgstr "ストア {} の削除を確認"
-
 msgctxt "LibraryItem"
+msgid "Confirm removing {}"
+msgstr "{} の削除を確認"
+
+msgctxt "PluginsBody"
 msgid "Confirm removing {}"
 msgstr "{} の削除を確認"
 
@@ -1050,7 +1126,7 @@ msgctxt "SettingsCards"
 msgid "Confirm signing out of Steam"
 msgstr "Steam からのサインアウトを確認"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Confirm signing out of {}"
 msgstr "{} からのサインアウトを確認"
 
@@ -1058,7 +1134,7 @@ msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
 msgstr "{} のアンインストールを確認"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect"
 msgstr "接続"
 
@@ -1066,7 +1142,7 @@ msgctxt "DetailsBody"
 msgid "Connect Steam"
 msgstr "Steam を接続"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett に接続"
 
@@ -1074,7 +1150,7 @@ msgctxt "TvShell"
 msgid "Connect to Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett に接続"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Connect to qBittorrent"
 msgstr "qBittorrent に接続"
 
@@ -1133,6 +1209,10 @@ msgstr "ログをコピー"
 msgctxt "DetailRow"
 msgid "Copy {}"
 msgstr "{}をコピー"
+
+msgctxt "PluginsBody"
+msgid "Copyright and takedowns"
+msgstr "著作権と削除"
 
 msgctxt "SettingsCards"
 msgid "Copyright and takedowns"
@@ -1309,6 +1389,10 @@ msgstr "ダーク"
 msgctxt "TvShell"
 msgid "Dark"
 msgstr "ダーク"
+
+msgctxt "ThemePictures"
+msgid "Dark pages"
+msgstr "暗いページ"
 
 msgctxt "DetailsBody"
 msgid "Delete what it brought"
@@ -1582,6 +1666,10 @@ msgctxt "SettingsCards"
 msgid "Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them."
 msgstr "Crumpet Market 独自のサーバーを使う機能が今後加わるかもしれません。どれも任意で、ここにそれぞれのスイッチがあり、それらがなくてもストアは動き続けます。"
 
+msgctxt "PluginsBody"
+msgid "Fetched from"
+msgstr "取得元"
+
 msgctxt "TvShell"
 msgid "Fetching more…"
 msgstr "さらに取得中…"
@@ -1613,6 +1701,10 @@ msgstr "ファイルとバージョン"
 msgctxt "DetailsBody"
 msgid "Files that won't work on this device"
 msgstr "このデバイスで使えないファイル"
+
+msgctxt "PluginsBody"
+msgid "Files you brought"
+msgstr "自分で用意したファイル"
 
 msgctxt "SettingsCards"
 msgid "Find a keyring app"
@@ -1682,11 +1774,15 @@ msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "隠さずに表示したい方向けです。成人向けのものもほかのものと並んでそのまま表示され、確認なしで開きます。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Forget"
 msgstr "削除"
 
 msgctxt "SettingsCards"
+msgid "Forget"
+msgstr "削除"
+
+msgctxt "PluginsBody"
 msgid "Forget this Prowlarr or Jackett"
 msgstr "この Prowlarr または Jackett を削除"
 
@@ -1834,6 +1930,10 @@ msgctxt "SettingsCards"
 msgid "GitHub access"
 msgstr "GitHub へのアクセス"
 
+msgctxt "SettingsWords"
+msgid "GitHub has more than these. The ones changed lately are listed."
+msgstr "GitHub にはほかにもあります。最近変更されたものを表示しています。"
+
 msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub トークン"
@@ -1843,8 +1943,8 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub に一度だけ、音楽を初めてオンにしたとき：このデバイスが音楽を取得したこと"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, and which websites suit a TV. Which app you are looking at is not told."
-msgstr "GitHub：アプリの設定方法、Crumpet のテスターが試したアプリ、アンチチートのため Linux で動かないゲーム、テレビに向いたウェブサイト。どのアプリを見ているかは伝わりません。"
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub：アプリの設定方法、Crumpet のテスターが試したアプリ、アンチチートのため Linux で動かないゲーム、テレビに向いたウェブサイト、コミュニティのプラグインを追加した場合は報告されたプラグイン。どのアプリを見ているかは伝わりません。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -1882,10 +1982,6 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "音楽をオンにするとき"
 
-msgctxt "SourceRow"
-msgid "Hide"
-msgstr "隠す"
-
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "セキュリティの詳細を隠す"
@@ -1909,6 +2005,10 @@ msgstr "インストールログを隠す"
 msgctxt "SafetyPanel"
 msgid "Hide the other sources"
 msgstr "ほかの提供元を隠す"
+
+msgctxt "PluginsBody"
+msgid "Hide the reasons"
+msgstr "理由を隠す"
 
 msgctxt "VerdictLine"
 msgid "Hide the security details"
@@ -1939,6 +2039,10 @@ msgctxt "SafetyRows"
 msgid "How it is built"
 msgstr "ビルド方法"
 
+msgctxt "ThemePictures"
+msgid "How it looks"
+msgstr "見た目"
+
 msgctxt "FactsPanel"
 msgid "How it was found: {}"
 msgstr "見つけ方：{}"
@@ -1959,13 +2063,9 @@ msgctxt "VideoControls"
 msgid "How loud the video is"
 msgstr "動画の音量"
 
-msgctxt "SourceRow"
+msgctxt "PluginsBody"
 msgid "How safe is it?"
 msgstr "どのくらい安全ですか？"
-
-msgctxt "SourceRow"
-msgid "How safe is {}?"
-msgstr "{} はどのくらい安全ですか？"
 
 msgctxt "TorrentsPanel"
 msgid "How to have it removed"
@@ -1974,6 +2074,10 @@ msgstr "削除を求める方法"
 msgctxt "TvShell"
 msgid "How to have it removed"
 msgstr "削除を求める方法"
+
+msgctxt "PluginsBody"
+msgid "How to make one"
+msgstr "作り方"
 
 msgctxt "SettingsCards"
 msgid "If an update stops the usual kernel from starting, the computer can start from {} instead."
@@ -2019,11 +2123,15 @@ msgctxt "OptionCard"
 msgid "Install"
 msgstr "インストール"
 
+msgctxt "ThemePicture"
+msgid "Install"
+msgstr "インストール"
+
 msgctxt "TvShell"
 msgid "Install"
 msgstr "インストール"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
 msgstr "Microsoft Store からアプリ インストーラーを入れて、Crumpet Market を開き直してください。"
 
@@ -2039,7 +2147,7 @@ msgctxt "SettingsCards"
 msgid "Install MangoHud to use this."
 msgstr "これを使うには MangoHud をインストールしてください。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Install Python to use search plugins."
 msgstr "検索プラグインを使うには Python をインストールしてください。"
 
@@ -2218,6 +2326,10 @@ msgstr "動いた"
 msgctxt "VotePanel"
 msgid "It worked"
 msgstr "動いた"
+
+msgctxt "PluginsBody"
+msgid "Its key"
+msgstr "鍵"
 
 msgctxt "SettingsCards"
 msgid "Its privacy page"
@@ -2404,6 +2516,10 @@ msgid "Library  ·  {n} update"
 msgid_plural "Library  ·  {n} updates"
 msgstr[0] "ライブラリ  ·  アップデート {n} 件"
 
+msgctxt "PluginsBody"
+msgid "Licence"
+msgstr "ライセンス"
+
 msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "ライセンス"
@@ -2440,7 +2556,11 @@ msgctxt "TvShell"
 msgid "Light"
 msgstr "ライト"
 
-msgctxt "SettingsCards"
+msgctxt "ThemePictures"
+msgid "Light pages"
+msgstr "明るいページ"
+
+msgctxt "PluginsBody"
 msgid "List every repository"
 msgstr "すべてのリポジトリを表示"
 
@@ -2472,7 +2592,15 @@ msgctxt "MatchPicker"
 msgid "Look"
 msgstr "見る"
 
+msgctxt "TvShell"
+msgid "Look"
+msgstr "見る"
+
 msgctxt "MatchPicker"
+msgid "Look at {}"
+msgstr "{} を見る"
+
+msgctxt "SharedCard"
 msgid "Look at {}"
 msgstr "{} を見る"
 
@@ -2484,13 +2612,25 @@ msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Crumpet Market を開いている間に更新を確認"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Looking at that store…"
 msgstr "ストアを確認しています…"
 
 msgctxt "TvShell"
 msgid "Looking at that store…"
 msgstr "ストアを確認しています…"
+
+msgctxt "PluginsBody"
+msgid "Looking at what it adds…"
+msgstr "何が追加されるか確認しています…"
+
+msgctxt "TvShell"
+msgid "Looking at what it adds…"
+msgstr "何が追加されるか確認しています…"
+
+msgctxt "SettingsWords"
+msgid "Looking for one of Arch Linux's packages asks archlinux.org, which is told the words you type"
+msgstr "Arch Linux のパッケージを探すときは archlinux.org に問い合わせ、入力した言葉が伝わります"
 
 msgctxt "DetailsBody"
 msgid "Looking it up…"
@@ -2540,6 +2680,10 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "作成者"
 
+msgctxt "PluginsBody"
+msgid "Made by other people and shared on GitHub."
+msgstr "ほかの人が作り、GitHub で共有しているものです。"
+
 msgctxt "CardSaid"
 msgid "Made for TVs"
 msgstr "テレビ対応"
@@ -2551,6 +2695,10 @@ msgstr "テレビ対応"
 msgctxt "TipsWords"
 msgid "Make Crumpet better"
 msgstr "Crumpet をもっと便利に"
+
+msgctxt "PluginsBody"
+msgid "Make your own"
+msgstr "自分で作る"
 
 msgctxt "DetailsBody"
 msgid "Manage"
@@ -2565,8 +2713,8 @@ msgid "Manage"
 msgstr "管理"
 
 msgctxt "SourcesPanel"
-msgid "Manage sources in Settings"
-msgstr "設定でソースを管理"
+msgid "Manage sources in Plugins"
+msgstr "「プラグイン」で提供元を管理"
 
 msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
@@ -2636,7 +2784,7 @@ msgctxt "TvShell"
 msgid "More like this"
 msgstr "似ているもの"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "ほかのリポジトリ（{}）"
 
@@ -2696,7 +2844,7 @@ msgctxt "TvShell"
 msgid "Name to show next to your review"
 msgstr "レビューの横に表示する名前"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Name to sign in to qBittorrent with"
 msgstr "qBittorrent にサインインする名前"
 
@@ -2772,9 +2920,17 @@ msgctxt "TvShell"
 msgid "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only you can read. A keyring keeps them encrypted and opens with your login."
 msgstr "このシステムにはキーリングが見つからなかったため、Crumpet Market はサインイン情報をあなただけが読める非公開ファイルに保存します。キーリングなら暗号化して保存され、ログイン時に開きます。"
 
+msgctxt "PluginsBody"
+msgid "No one has shared a plugin that works on this device."
+msgstr "このデバイスで使えるプラグインは、まだ共有されていません。"
+
 msgctxt "GateOverlay"
 msgid "No, I am not"
 msgstr "いいえ、違います"
+
+msgctxt "PluginsBody"
+msgid "None of its apps are for this device."
+msgstr "このデバイス向けのアプリはありません。"
 
 msgctxt "TorrentsPanel"
 msgid "None of them is made for this device: all are listed."
@@ -2791,6 +2947,10 @@ msgstr "どれでもない"
 msgctxt "TvShell"
 msgid "None of these"
 msgstr "どれでもない"
+
+msgctxt "PluginsBody"
+msgid "None stated"
+msgstr "記載なし"
 
 msgctxt "SettingsWords"
 msgid "None yet. When an install accepts a licence for you (winget, or a Windows program set up through Proton), Crumpet Market shows it first and asks, then lists it here to read again."
@@ -2815,6 +2975,10 @@ msgstr "未解除"
 msgctxt "TvShell"
 msgid "Not for this device"
 msgstr "このデバイス非対応"
+
+msgctxt "PluginsBody"
+msgid "Not known until it is added"
+msgstr "追加するまでわかりません"
 
 msgctxt "GitHubLeave"
 msgid "Not now"
@@ -2860,6 +3024,10 @@ msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "共有していません"
 
+msgctxt "PluginsBody"
+msgid "Not signed in"
+msgstr "未ログイン"
+
 msgctxt "FactsPanel"
 msgid "Not this one?"
 msgstr "これではない？"
@@ -2891,6 +3059,14 @@ msgstr "この携帯ゲーム機向けのものはまだありません。上を
 msgctxt "TvShell"
 msgid "Nothing has been written down yet."
 msgstr "まだ何も記録されていません。"
+
+msgctxt "PluginsBody"
+msgid "Nothing here yet"
+msgstr "まだ何もありません"
+
+msgctxt "TvShell"
+msgid "Nothing here yet"
+msgstr "まだ何もありません"
 
 msgctxt "SettingsCards"
 msgid "Nothing of Crumpet Market's takes any room yet."
@@ -3024,6 +3200,10 @@ msgctxt "TvShell"
 msgid "On"
 msgstr "オン"
 
+msgctxt "PluginsBody"
+msgid "On GitHub since"
+msgstr "GitHub に公開された時期"
+
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "ゲームの「価格」タブに、各正規ストアの価格とこれまでの最安値を表示します。"
@@ -3144,7 +3324,15 @@ msgctxt "SystemLogPanel"
 msgid "Open log file"
 msgstr "ログファイルを開く"
 
+msgctxt "PluginsBody"
+msgid "Open on GitHub"
+msgstr "GitHub で開く"
+
 msgctxt "GitHubLeave"
+msgid "Open that page"
+msgstr "そのページを開く"
+
+msgctxt "PluginsBody"
 msgid "Open that page"
 msgstr "そのページを開く"
 
@@ -3155,6 +3343,10 @@ msgstr "そのページを開く"
 msgctxt "TvShell"
 msgid "Open the Steam app on your phone, scan this code and approve the sign-in there."
 msgstr "スマートフォンで Steam アプリを開き、このコードを読み取ってサインインを承認してください。"
+
+msgctxt "PluginsBody"
+msgid "Open the account"
+msgstr "アカウントを開く"
 
 msgctxt "SystemBody"
 msgid "Open the file with everything the updater said"
@@ -3272,6 +3464,10 @@ msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
 msgstr "またはフォルダーのフルパスを入力して Enter キーを押してください"
 
+msgctxt "PluginsBody"
+msgid "Order"
+msgstr "並べ替え"
+
 msgctxt "SettingsCards"
 msgid "Other devices"
 msgstr "ほかのデバイス"
@@ -3291,10 +3487,6 @@ msgstr "この名前のものはほかのサイトに複数あります。ペー
 msgctxt "TvShell"
 msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
 msgstr "この名前のものはほかのサイトに複数あります。ページの内容はあなたの選択に従います。"
-
-msgctxt "SettingsCards"
-msgid "Other stores"
-msgstr "ほかのストア"
 
 msgctxt "TvShell"
 msgid "Other stores"
@@ -3340,11 +3532,11 @@ msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password"
 msgstr "パスワード"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password (saved)"
 msgstr "パスワード（保存済み）"
 
@@ -3352,7 +3544,7 @@ msgctxt "TvShell"
 msgid "Password (saved)"
 msgstr "パスワード（保存済み）"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Password to sign in to qBittorrent with"
 msgstr "qBittorrent にサインインするパスワード"
 
@@ -3365,8 +3557,8 @@ msgid "Paste a key"
 msgstr "キーを貼り付け"
 
 msgctxt "SettingsWords"
-msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (below, until you switch it off), and what you add here. In Family mode it finds none of these but the makers' own."
-msgstr "検索欄にマグネットリンクやトレントファイルのアドレスを貼り付けると、そのトレントに専用のページができます。Crumpet Market にはトレントサイトがあらかじめ登録されていません。検索で見つかるのは、開発元が自分のソフトウェア用に公開しているトレント、Internet Archive のもの（下記、オフにするまで）、ここで追加したものだけです。ファミリーモードでは開発元自身のものだけになります。"
+msgid "Paste a magnet link, or the address of a torrent file, where you search, and the torrent gets a page of its own. Crumpet Market lists no torrent sites of its own: a search finds the torrents makers publish for their own software, the Internet Archive's (until you switch it off here), and what you add here. In Family mode it finds none of these but the makers' own."
+msgstr "検索欄にマグネットリンクやトレントファイルのアドレスを貼り付けると、そのトレントに専用のページができます。Crumpet Market にはトレントサイトがあらかじめ登録されていません。検索で見つかるのは、開発元が自分のソフトウェア用に公開しているトレント、Internet Archive のもの（ここでオフにするまで）、ここで追加したものだけです。ファミリーモードでは開発元自身のものだけになります。"
 
 msgctxt "SettingsCards"
 msgid "Paste a new key to replace it"
@@ -3500,6 +3692,30 @@ msgctxt "TvShell"
 msgid "Playing a trailer the first time"
 msgstr "初めて予告編を再生するとき"
 
+msgctxt "DesktopShell"
+msgid "Plugins"
+msgstr "プラグイン"
+
+msgctxt "MobileShell"
+msgid "Plugins"
+msgstr "プラグイン"
+
+msgctxt "PluginsBody"
+msgid "Plugins"
+msgstr "プラグイン"
+
+msgctxt "SettingsBody"
+msgid "Plugins"
+msgstr "プラグイン"
+
+msgctxt "TvShell"
+msgid "Plugins"
+msgstr "プラグイン"
+
+msgctxt "TvShell"
+msgid "Plugins other people share"
+msgstr "ほかの人が共有しているプラグイン"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "スマートフォンのカメラをコードに向けてください。そこで入力した内容がこのテレビに表示されます。スマートフォンはこのテレビと同じネットワークにある必要があります。"
@@ -3548,7 +3764,7 @@ msgctxt "TvShell"
 msgid "Press OK to type"
 msgstr "OK を押して入力"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Press again to forget it"
 msgstr "もう一度押すと忘れます"
 
@@ -3556,11 +3772,7 @@ msgctxt "LibraryItem"
 msgid "Press again to remove"
 msgstr "もう一度押すと削除します"
 
-msgctxt "SettingsCards"
-msgid "Press again to remove"
-msgstr "もう一度押すと削除します"
-
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Press again to remove"
 msgstr "もう一度押すと削除します"
 
@@ -3568,11 +3780,11 @@ msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "もう一度押すとまとめて削除します"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Press again to sign out"
 msgstr "もう一度押すとサインアウトします"
 
@@ -3644,7 +3856,7 @@ msgctxt "TvShell"
 msgid "ProtonDB too, for how well it runs"
 msgstr "どの程度動くかを知るため、ProtonDB にも"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Prowlarr or Jackett"
 msgstr "Prowlarr または Jackett"
 
@@ -3660,7 +3872,7 @@ msgctxt "TvShell"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "QR code to scan with your phone's camera"
 msgstr "スマートフォンのカメラで読み取る QR コード"
 
@@ -3788,9 +4000,21 @@ msgctxt "TvShell"
 msgid "Reading"
 msgstr "本文"
 
+msgctxt "PluginsBody"
+msgid "Ready to set up on this device"
+msgstr "このデバイスで設定できるもの"
+
 msgctxt "DesktopShell"
 msgid "Recent"
 msgstr "最近"
+
+msgctxt "PluginsBody"
+msgid "Recently updated"
+msgstr "最近更新された順"
+
+msgctxt "TvShell"
+msgid "Recently updated"
+msgstr "最近更新された順"
 
 msgctxt "SettingsCards"
 msgid "Recommend the apps everyone knows"
@@ -3860,11 +4084,11 @@ msgctxt "LibraryItem"
 msgid "Remove"
 msgstr "削除"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove"
 msgstr "削除"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Remove"
 msgstr "削除"
 
@@ -3900,7 +4124,7 @@ msgctxt "TvShell"
 msgid "Remove the language packs"
 msgstr "言語パックを削除"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove the plugin {}"
 msgstr "プラグイン {} を削除"
 
@@ -3908,17 +4132,13 @@ msgctxt "TvShell"
 msgid "Remove the plugin {}"
 msgstr "プラグイン {} を削除"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Remove the repository {}"
 msgstr "リポジトリ {} を削除"
 
 msgctxt "TvShell"
 msgid "Remove the repository {}"
 msgstr "リポジトリ {} を削除"
-
-msgctxt "StoreButtons"
-msgid "Remove the store {}"
-msgstr "ストア {} を削除"
 
 msgctxt "TvShell"
 msgid "Remove the store {}"
@@ -3936,6 +4156,14 @@ msgctxt "LibraryItem"
 msgid "Remove {}"
 msgstr "{} を削除"
 
+msgctxt "PluginsBody"
+msgid "Remove {}"
+msgstr "{} を削除"
+
+msgctxt "TvShell"
+msgid "Remove {}"
+msgstr "{} を削除"
+
 msgctxt "SettingsCards"
 msgid "Remove {} from the system"
 msgstr "{} をシステムから削除"
@@ -3943,6 +4171,10 @@ msgstr "{} をシステムから削除"
 msgctxt "TvShell"
 msgid "Remove {} from the system"
 msgstr "{} をシステムから削除"
+
+msgctxt "PluginsBody"
+msgid "Report it to GitHub"
+msgstr "GitHub に報告"
 
 msgctxt "TvShell"
 msgid "Report to the Internet Archive"
@@ -4160,7 +4392,7 @@ msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "スマートフォンの Steam アプリでこれを読み取り、サインインを承認してください。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Scan this with your phone, or open {} and enter this code:"
 msgstr "スマートフォンで読み取るか、{} を開いて次のコードを入力してください："
 
@@ -4248,7 +4480,11 @@ msgctxt "TvShell"
 msgid "Search for {}"
 msgstr "「{}」を検索"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
+msgid "Search plugins"
+msgstr "検索プラグイン"
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
 
@@ -4364,6 +4600,10 @@ msgctxt "DetailsBody"
 msgid "See what this download brought that can be installed"
 msgstr "このダウンロードで届いたもののうち、インストールできるものを見る"
 
+msgctxt "PluginsBody"
+msgid "See why"
+msgstr "理由を見る"
+
 msgctxt "DetailsBody"
 msgid "See {}"
 msgstr "{} を見る"
@@ -4436,7 +4676,7 @@ msgctxt "TvShell"
 msgid "Set a PIN to guard these settings, adult content and new sources"
 msgstr "PIN を設定して、これらの設定、成人向けコンテンツ、新しい入手元を守る"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up Flatpak"
 msgstr "Flatpak を設定"
 
@@ -4444,7 +4684,7 @@ msgctxt "TvShell"
 msgid "Set up Flatpak"
 msgstr "Flatpak を設定"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up Flatpak to get apps from Flathub."
 msgstr "Flathub のアプリを入手するには Flatpak を設定してください。"
 
@@ -4452,7 +4692,7 @@ msgctxt "TvShell"
 msgid "Set up Flatpak to get apps from Flathub."
 msgstr "Flathub のアプリを入手するには Flatpak を設定してください。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up snapd"
 msgstr "snapd を設定"
 
@@ -4460,7 +4700,7 @@ msgctxt "TvShell"
 msgid "Set up snapd"
 msgstr "snapd を設定"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up snapd to get apps from the Snap Store."
 msgstr "Snap Store のアプリを入手するには snapd を設定してください。"
 
@@ -4468,7 +4708,7 @@ msgctxt "TvShell"
 msgid "Set up snapd to get apps from the Snap Store."
 msgstr "Snap Store のアプリを入手するには snapd を設定してください。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up winget"
 msgstr "winget を設定"
 
@@ -4476,7 +4716,7 @@ msgctxt "TvShell"
 msgid "Set up winget"
 msgstr "winget を設定"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Set up winget to get apps from it."
 msgstr "winget を設定すると、そこからアプリを入手できます。"
 
@@ -4520,7 +4760,7 @@ msgctxt "TvShell"
 msgid "Share"
 msgstr "共有する"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Share the torrents you download"
 msgstr "ダウンロードしたトレントを共有"
 
@@ -4545,6 +4785,10 @@ msgid "Shared"
 msgstr "共有中"
 
 msgctxt "Toast"
+msgid "Show"
+msgstr "表示"
+
+msgctxt "TvShell"
 msgid "Show"
 msgstr "表示"
 
@@ -4623,10 +4867,6 @@ msgstr "{} をすべて表示"
 msgctxt "SystemBody"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
-
-msgctxt "SourceRow"
-msgid "Show apps from {}"
-msgstr "{} のアプリを表示"
 
 msgctxt "TvShell"
 msgid "Show code"
@@ -4777,7 +5017,7 @@ msgctxt "Toast"
 msgid "Show what happened"
 msgstr "何が起きたかを表示"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Show what has no rights stated"
 msgstr "権利の記載がないものを表示"
 
@@ -4810,7 +5050,7 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "サインイン"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "サインイン"
 
@@ -4930,7 +5170,7 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。小さなウィンドウでは、Google、Apple、ゲーム機のアカウントからはサインインできません。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "{} にサインイン"
 
@@ -4946,11 +5186,11 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "QR コードでサインイン"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "サインアウト"
 
-msgctxt "StoreButtons"
+msgctxt "SettingsCards"
 msgid "Sign out"
 msgstr "サインアウト"
 
@@ -4986,11 +5226,15 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam からサインアウト"
 
-msgctxt "StoreButtons"
+msgctxt "PluginsBody"
 msgid "Sign out of {}"
 msgstr "{} からサインアウト"
 
 msgctxt "GitHubLeave"
+msgid "Sign-in code {}"
+msgstr "サインインコード {}"
+
+msgctxt "PluginsBody"
 msgid "Sign-in code {}"
 msgstr "サインインコード {}"
 
@@ -5002,11 +5246,11 @@ msgctxt "TvShell"
 msgid "Sign-in code {}"
 msgstr "サインインコード {}"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Signed in"
 msgstr "サインイン済み"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Signed in as {}"
 msgstr "{} としてサインイン済み"
 
@@ -5102,6 +5346,10 @@ msgctxt "LibraryItem"
 msgid "Skip this version"
 msgstr "このバージョンをスキップ"
 
+msgctxt "ThemePicture"
+msgid "Small print"
+msgstr "小さな文字"
+
 msgctxt "TorrentsPanel"
 msgid "Smallest"
 msgstr "小さい順"
@@ -5166,10 +5414,6 @@ msgctxt "SourceFilter"
 msgid "Sources"
 msgstr "提供元"
 
-msgctxt "TvShell"
-msgid "Sources"
-msgstr "提供元"
-
 msgctxt "SettingsCards"
 msgid "Standard"
 msgstr "標準"
@@ -5185,6 +5429,14 @@ msgstr "「標準」は Valve 自身の Proton に従う安定した選択です
 msgctxt "TvShell"
 msgid "Stars"
 msgstr "星"
+
+msgctxt "PluginsBody"
+msgid "Stars on GitHub"
+msgstr "GitHub のスター数"
+
+msgctxt "TvShell"
+msgid "Stars on GitHub"
+msgstr "GitHub のスター数"
 
 msgctxt "DetailsBody"
 msgid "Starting Steam…"
@@ -5314,6 +5566,10 @@ msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "{} に切り替え"
 
+msgctxt "SettingsWords"
+msgid "Switched on, it may be told what you search for or open and, where it sells things, your country. Like any website it sees this device's network address. Switched off, it is left out of searches and the home page; an app from it can still be opened by its link."
+msgstr "オンの間は、検索した内容や開いたもの、販売のある提供元では国が伝わることがあります。ほかのウェブサイトと同じく、このデバイスのネットワークアドレスも伝わります。オフにすると検索とホームページには出ませんが、そのアプリはリンクから開けます。"
+
 msgctxt "SettingsCards"
 msgid "Switching it off needs the PIN."
 msgstr "オフにするには PIN が必要です。"
@@ -5394,6 +5650,10 @@ msgctxt "TvShell"
 msgid "Tell GOG how long you play"
 msgstr "プレイ時間を GOG に伝える"
 
+msgctxt "ThemePicture"
+msgid "Text"
+msgstr "テキスト"
+
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "パスワードが違いました。もう一度お試しください。"
@@ -5441,6 +5701,14 @@ msgstr "{} の前回のインストール"
 msgctxt "TvShell"
 msgid "The last install's log"
 msgstr "前回のインストールのログ"
+
+msgctxt "PluginsBody"
+msgid "The list couldn't be fetched"
+msgstr "一覧を取得できませんでした"
+
+msgctxt "SettingsWords"
+msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
+msgstr "報告されたプラグインの一覧を読み取れなかったため、報告されたものがこの中にあるかもしれません。"
 
 msgctxt "SettingsWords"
 msgid "The music could not be fetched. It is tried again when Crumpet Market is next opened."
@@ -5502,7 +5770,7 @@ msgctxt "TvShell"
 msgid "The stores switched on, for what is popular and for news and reviews of some apps"
 msgstr "オンにしているストア：人気のアプリと、一部のアプリのニュースやレビューのため"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "The torrent app on this device"
 msgstr "このデバイスのトレントアプリ"
 
@@ -5521,6 +5789,10 @@ msgstr "映像は OpenH264 でデコードされます。Cisco のライセン�
 msgctxt "TvShell"
 msgid "Theme of the computer and phone layouts"
 msgstr "パソコンとスマートフォンのレイアウトのテーマ"
+
+msgctxt "TvShell"
+msgid "Themes"
+msgstr "テーマ"
 
 msgctxt "SettingsCards"
 msgid "These apply to every Windows app, unless an app below says otherwise."
@@ -5610,17 +5882,13 @@ msgctxt "TvShell"
 msgid "Torrent"
 msgstr "トレント"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Torrent client"
 msgstr "トレントクライアント"
 
 msgctxt "TvShell"
 msgid "Torrent client"
 msgstr "トレントクライアント"
-
-msgctxt "SettingsCards"
-msgid "Torrents"
-msgstr "トレント"
 
 msgctxt "TvShell"
 msgid "Torrents"
@@ -5678,15 +5946,19 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "もう一度試す"
 
+msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "もう一度試す"
+
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "もう一度試す"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on"
 msgstr "オンにする"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on Flathub"
 msgstr "Flathub をオンにする"
 
@@ -5694,7 +5966,7 @@ msgctxt "TvShell"
 msgid "Turn on Flathub"
 msgstr "Flathub をオンにする"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on Flathub for more apps."
 msgstr "Flathub をオンにすると、さらに多くのアプリが使えます。"
 
@@ -5702,7 +5974,7 @@ msgctxt "TvShell"
 msgid "Turn on Flathub for more apps."
 msgstr "Flathub をオンにすると、さらに多くのアプリが使えます。"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on multilib"
 msgstr "multilib をオンにする"
 
@@ -5710,7 +5982,7 @@ msgctxt "TvShell"
 msgid "Turn on multilib"
 msgstr "multilib をオンにする"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "Turn on multilib for Steam and other 32-bit apps."
 msgstr "Steam などの 32 ビットアプリのために multilib をオンにしてください。"
 
@@ -5986,7 +6258,11 @@ msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "この提供元を使う"
 
-msgctxt "SettingsCards"
+msgctxt "PluginCard"
+msgid "Use {}"
+msgstr "{} を使う"
+
+msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "{} を使う"
 
@@ -5998,7 +6274,7 @@ msgctxt "TvShell"
 msgid "Used by"
 msgstr "利用状況"
 
-msgctxt "SettingsCards"
+msgctxt "PluginsBody"
 msgid "User name"
 msgstr "ユーザー名"
 
@@ -6098,6 +6374,10 @@ msgctxt "GitHubLeave"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "コードの入力を待っています。このページは自動で更新されます。"
 
+msgctxt "PluginsBody"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "コードの入力を待っています。このページは自動で更新されます。"
+
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "コードの入力を待っています。このページは自動で更新されます。"
@@ -6158,6 +6438,10 @@ msgctxt "Welcome"
 msgid "Welcome to Crumpet Market"
 msgstr "Crumpet Market へようこそ"
 
+msgctxt "PluginsBody"
+msgid "What Crumpet Market is made of: where your apps come from, and how they are set up."
+msgstr "Crumpet Market を形づくるもの：アプリの提供元と、その設定です。"
+
 msgctxt "SettingsWords"
 msgid "What Crumpet Market itself has put on this device. Apps installed by your system or by Flatpak are theirs to count; each such app's page says its size where its source gives one."
 msgstr "Crumpet Market 自身がこのデバイスに置いたものです。システムや Flatpak がインストールしたアプリはそれぞれが管理しており、入手元がサイズを示す場合は各アプリのページに表示されます。"
@@ -6198,6 +6482,10 @@ msgctxt "TvShell"
 msgid "What it brought"
 msgstr "ダウンロードされたもの"
 
+msgctxt "PluginsBody"
+msgid "What it can do"
+msgstr "できること"
+
 msgctxt "PricesPanel"
 msgid "What it costs at each store that sells it."
 msgstr "販売している各ストアでの価格。"
@@ -6209,6 +6497,10 @@ msgstr "何をしたか、順を追って"
 msgctxt "TvShell"
 msgid "What it is"
 msgstr "これは何か"
+
+msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "送信される内容"
 
 msgctxt "TagChips"
 msgid "What kind of thing it is"
@@ -6297,10 +6589,6 @@ msgstr "2 つの掲載が同じアプリなら、Crumpet Market は 1 つとし�
 msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "2 つの掲載が同じアプリなら、Crumpet Market は 1 つとして表示すべきです。もう一方の掲載を見つければ、Crumpet Market が代わりに作者へ伝えます。"
-
-msgctxt "SettingsCards"
-msgid "Where apps come from"
-msgstr "アプリの提供元"
 
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
@@ -6450,6 +6738,10 @@ msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "サインインしています。GitHub は 1 時間に 5,000 回のリクエストを許可します。"
 
+msgctxt "PluginsBody"
+msgid "You can switch it off or remove it. What you installed from it stays."
+msgstr "オフにするか、削除できます。そこからインストールしたものは残ります。"
+
 msgctxt "TvShell"
 msgid "You do not need an account. Your library and settings stay on this device."
 msgstr "アカウントは必要ありません。ライブラリと設定はこのデバイスに保存されます。"
@@ -6457,6 +6749,10 @@ msgstr "アカウントは必要ありません。ライブラリと設定はこ
 msgctxt "Welcome"
 msgid "You do not need an account. Your library and settings stay on this device."
 msgstr "アカウントは必要ありません。ライブラリと設定はこのデバイスに保存されます。"
+
+msgctxt "PluginsBody"
+msgid "You have added this one. It is with your plugins."
+msgstr "このプラグインは追加済みです。自分のプラグインの中にあります。"
 
 msgctxt "DesktopShell"
 msgid "You have reached the end"
@@ -6517,6 +6813,10 @@ msgstr "ゲーム用の自分のキー"
 msgctxt "TvShell"
 msgid "Your password is needed"
 msgstr "パスワードが必要です"
+
+msgctxt "PluginsBody"
+msgid "Your plugins"
+msgstr "自分のプラグイン"
 
 msgctxt "ReviewForm"
 msgid "Your review"
@@ -6698,6 +6998,10 @@ msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
 
+msgctxt "PluginsBody"
+msgid "{0} of {1}"
+msgstr "{0} / {1}"
+
 msgctxt "TvShell"
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
@@ -6742,6 +7046,16 @@ msgctxt "TipsWords"
 msgid "{n} new suggestion"
 msgid_plural "{n} new suggestions"
 msgstr[0] "新しい提案 {n} 件"
+
+msgctxt "PluginsBody"
+msgid "{n} plugin is hidden"
+msgid_plural "{n} plugins are hidden"
+msgstr[0] "{n} 個のプラグインを非表示にしています"
+
+msgctxt "TvShell"
+msgid "{n} plugin is hidden"
+msgid_plural "{n} plugins are hidden"
+msgstr[0] "{n} 個のプラグインを非表示にしています"
 
 msgctxt "SafetyTally"
 msgid "{n} protection"

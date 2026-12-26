@@ -20,7 +20,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// What tells a Flatpak store's row from the others, whose id is their address.
-const FLATPAK: &str = "flatpak:"; // (not shown)
+pub(crate) const FLATPAK: &str = "flatpak:"; // (not shown)
 
 /// An added store that has accounts, and the person's there.
 #[derive(Clone)]
@@ -34,7 +34,7 @@ pub struct Account {
 }
 
 impl App {
-    fn stores_had(&self) -> Have {
+    pub(crate) fn stores_had(&self) -> Have {
         let settings = self.state().settings;
         Have {
             lists: settings.own_sources.iter().map(OwnSource::for_fetch).collect(),
@@ -118,8 +118,10 @@ impl App {
             "" => String::new(),
             about => i18n::tr(&format!("The store says: “{about}”")),
         };
+        let unchecked = if offer.unchecked { i18n::tr(crumpet_fetch::plugins::UNCHECKED) } else { String::new() };
         let said = |last: String| {
-            let lines = [offer.address.clone(), key.clone(), i18n::tr(&offer.warning), run_by.clone(), last];
+            let warning = i18n::tr(&offer.warning);
+            let lines = [offer.address.clone(), key.clone(), warning, unchecked.clone(), run_by.clone(), last];
             lines.into_iter().filter(|line| !line.is_empty()).collect::<Vec<_>>().join("\n\n")
         };
         // ("More info" takes the place of the store's own words, so that both answers
@@ -159,7 +161,10 @@ impl App {
             Accepted::Repository(_) => false,
         };
         let Some(offer) = self.store_offer.lock().unwrap().take() else { return };
+        // The plugin it came with is remembered once its store is there.
+        let from = crate::plugins::address_of(&offer.accepted).to_string();
         if taken(&offer) {
+            self.plugin_settled(ui, &from, false);
             return self.toast(ui, &format!("You already have {}.", offer.name), true);
         }
         let name = offer.name;
@@ -167,8 +172,15 @@ impl App {
             Accepted::List(added) => {
                 self.update_state(ui, |state| {
                     state.settings.own_sources.retain(|own| own.url != added.url);
-                    state.settings.own_sources.push(OwnSource { name: added.name, url: added.url, key: added.key });
+                    state.settings.own_sources.push(OwnSource {
+                        name: added.name,
+                        url: added.url,
+                        key: added.key,
+                        off: false,
+                        plugin: added.plugin.map(|kind| kind.word().to_string()).unwrap_or_default(),
+                    });
                 });
+                self.plugin_settled(ui, &from, true);
                 self.store_added(ui, &name);
             }
             Accepted::Repository(offer) => {
@@ -183,6 +195,7 @@ impl App {
                         on: true,
                     });
                 });
+                self.plugin_settled(ui, &from, true);
                 self.store_added(ui, &name);
             }
             Accepted::Flatpak(described) => {
@@ -215,13 +228,18 @@ impl App {
                                         address: added.address,
                                         fingerprint: added.fingerprint,
                                         was_here: added.was_here,
+                                        off: false,
                                     });
                                 });
+                                app.plugin_settled(ui, &from, true);
                                 app.store_added(ui, &name);
                                 // Its apps may be on this device already, from before.
                                 app.scan_installed(ui);
                             }
-                            Err(e) => app.refuse_store(ui, &e),
+                            Err(e) => {
+                                app.plugin_settled(ui, &from, false);
+                                app.refuse_store(ui, &e);
+                            }
                         }
                     },
                 );
@@ -251,6 +269,7 @@ impl App {
         if let Some(remote) = id.strip_prefix(FLATPAK).map(str::to_string) {
             let kept = self.state().settings.flatpak_stores;
             let Some(gone) = kept.into_iter().find(|kept| kept.remote == remote) else { return };
+            self.forget_plugin(ui, &gone.address);
             self.update_state(ui, |state| state.settings.flatpak_stores.retain(|kept| kept.remote != remote));
             let name = gone.name.clone();
             self.job(
@@ -275,6 +294,7 @@ impl App {
         let slug = source::own::slug(&gone.name);
         self.stop_store_signin(ui);
         self.store_accounts.lock().unwrap().retain(|account| account.store.slug != slug);
+        self.forget_plugin(ui, id);
         self.update_state(ui, |state| state.settings.own_sources.retain(|own| own.url != id));
         // What was kept of it goes with it, the sign-in too, unless another Crumpet app
         // on this device has the store as well: both use the same.
@@ -294,16 +314,14 @@ impl App {
     /// The list of added stores, as Settings shows it.
     pub(crate) fn show_stores(&self, store: &Store) {
         let settings = self.state().settings;
-        let place = |address: &str| {
-            let rest = address.split_once("://").map_or(address, |(_, rest)| rest);
-            rest.split('/').next().unwrap_or_default().to_string()
-        };
         let row = |id: String, name: &str, kind: &str, address: &str| StoreRow {
             id: id.into(),
             name: name.into(),
             about: format!("{} · {}", i18n::tr(kind), place(address)).into(),
             account: 0,
             who: SharedString::new(),
+            off: false,
+            warning: self.warning_at(address),
         };
         use crumpet_fetch::stores::{FLATPAK as FLATPAK_STORE, LIST, SIGNED};
         let mut rows: Vec<StoreRow> = settings
@@ -319,6 +337,9 @@ impl App {
                 row.who = account.who.into();
             }
             rows.push(row);
+        }
+        for row in &mut rows {
+            row.off = !self.store_at(&row.id).1;
         }
         let accounts: Vec<StoreRow> = rows.iter().filter(|row| row.account > 0).cloned().collect();
         store.set_added_stores(ModelRc::new(VecModel::from(rows)));
@@ -368,6 +389,7 @@ impl App {
         *self.store_accounts.lock().unwrap() = accounts;
         self.share_stores_owned();
         self.show_stores(&ui.global::<Store>());
+        self.show_plugins(&ui.global::<Store>());
         self.show_if_bought(ui, page);
     }
 
@@ -601,14 +623,21 @@ impl App {
         }
         self.share_stores_owned();
         self.show_stores(&ui.global::<Store>());
+        self.show_plugins(&ui.global::<Store>());
         // (An answer still on its way is from before this.)
         self.ask_store_accounts();
         self.toast(ui, &format!("Signed out of {}", account.store.name), false);
     }
 }
 
+/// The site an address is at.
+pub(crate) fn place(address: &str) -> String {
+    let rest = address.split_once("://").map_or(address, |(_, rest)| rest);
+    rest.split('/').next().unwrap_or_default().to_string()
+}
+
 /// A key's fingerprint as it is easiest to compare: capitals, in fours.
-fn in_groups(key: &str) -> String {
+pub(crate) fn in_groups(key: &str) -> String {
     let key: Vec<char> = key.chars().filter(|c| c.is_ascii_hexdigit()).map(|c| c.to_ascii_uppercase()).collect();
     key.chunks(4).map(|four| four.iter().collect::<String>()).collect::<Vec<_>>().join(" ")
 }

@@ -1893,7 +1893,7 @@ component MainBar inherits Rectangle {
         // (Always there, empty where there is no note, so that its width is known.)
         aside := Text {
             text: root.note;
-            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(0.78) : root.progress >= 0 ? Theme.text : Theme.text-dim;
+            color: !root.enabled ? Theme.text-dim : root.primary ? Theme.on-accent.with-alpha(Theme.themed ? 1 : 0.78) : root.progress >= 0 ? Theme.text : Theme.text-dim;
             font-size: Theme.text-small;
             vertical-alignment: center;
         }
@@ -2593,7 +2593,7 @@ export component DetailsBody inherits Rectangle {
                             width: rel-words.preferred-width + 24px;
                             height: 34px;
                             border-radius: Theme.corner;
-                            background: rel-press.has-hover ? Theme.stroke : Theme.surface-2;
+                            background: rel-press.has-hover ? Theme.pressed : Theme.surface-2;
                             accessible-role: button;
                             accessible-label: @tr("Open {}", Store.add-on-to.name);
                             accessible-action-default => { Store.open(Store.add-on-to.id); }
@@ -2784,7 +2784,7 @@ export component DetailsBody inherits Rectangle {
                     border-radius: Theme.corner-large;
                     // (In the dark, a shade lighter than the band it stands on, and
                     // edged: the two were the same grey.)
-                    background: Theme.dark ? Theme.surface-2.brighter(0.5) : Theme.surface;
+                    background: Theme.themed ? Theme.surface-2 : Theme.dark ? Theme.surface-2.brighter(0.5) : Theme.surface;
                     border-width: 1px;
                     border-color: Theme.dark ? Theme.stroke.brighter(0.6) : Theme.stroke;
                     accessible-role: button;
@@ -2818,7 +2818,7 @@ export component DetailsBody inherits Rectangle {
             }
             if root.tight && Store.glance.length > 0 : Rectangle {
                 border-radius: Theme.corner-large;
-                background: Theme.dark ? Theme.surface-2.brighter(0.22) : Theme.surface;
+                background: Theme.themed ? Theme.surface-2 : Theme.dark ? Theme.surface-2.brighter(0.22) : Theme.surface;
                 border-width: Theme.dark ? 0px : 1px;
                 border-color: Theme.stroke;
                 height: phone-checks.preferred-height;

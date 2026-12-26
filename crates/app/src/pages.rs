@@ -539,7 +539,10 @@ impl App {
         let (query, results) = self.results.lock().unwrap().clone();
         // In the order the person asked for, and only what is free where they asked.
         let (order, free_only) = *self.result_refine.lock().unwrap();
-        store.set_result_order(order);
+        // (Held as they stood for somebody who is among them, they are in none of the orders,
+        // and none is marked as chosen: pressing one puts them right.)
+        let (order, marked) = if self.out_of_order() { (0, -1) } else { (order, order) };
+        store.set_result_order(marked);
         store.set_free_only(free_only);
         store.set_results_found(results.len() as i32);
         self.show_absent(ui);
@@ -1011,9 +1014,11 @@ impl App {
         // kind, so a game is not buried under packages or the other way round.
         let mut tv = Vec::new();
         let browsed = browsing.filter(|_| store.get_page() == 1 && found.is_empty());
-        if store.get_searching() {
+        if store.get_searching() && found.is_empty() {
             // A search is under way: the page waits for it, empty, however often the
             // rest of the store is redrawn meanwhile (a picture arriving does that).
+            // (What the first sources found stays while the rest are asked: it went at
+            // every such redraw, and the remote was back at the first result.)
         } else if let Some((title, apps)) = browsed {
             // A category in full. A game's kinds first, each a way to narrow it; then
             // a row for each source's list, under what its order is, the first also
@@ -1146,6 +1151,7 @@ impl App {
                     // (One source being browsed has no words that were searched for.)
                     title: match (query.is_empty(), pinned) {
                         (true, Some(kind)) => l(format!("What {} puts forward", kind.label())),
+                        _ if marked == -1 => l(format!("Results for “{query}”")),
                         _ => l(format!("Top results for “{query}”")),
                     },
                     apps: ModelRc::new(VecModel::from(top)),
@@ -1166,7 +1172,7 @@ impl App {
                 .iter()
                 .enumerate()
                 .map(|(n, name)| {
-                    tile(format!("{}{n}", crate::cards::SORT_CARD), name, order == n as i32, l("Sort by").to_string())
+                    tile(format!("{}{n}", crate::cards::SORT_CARD), name, marked == n as i32, l("Sort by").to_string())
                 })
                 .collect();
             narrow.push(tile(crate::cards::FREE_CARD.to_string(), "Free only", free_only, String::new()));
@@ -1206,6 +1212,7 @@ impl App {
                 ..Default::default()
             });
             tv.extend(self.tv_browse_row(ui, pinned, &found).filter(|_| pinned.is_some()));
+            let kinds_from = tv.len();
             for kind in
                 ["Apps", "Games", "Web apps", "From your own sources", "From developers", "System packages", "Adult"]
             {
@@ -1221,6 +1228,12 @@ impl App {
                         ..Default::default()
                     });
                 }
+            }
+            // The remote is among them while the rest of the sources answer: a kind that is
+            // new comes last, and moves no row that is there.
+            if self.results_keep_their_places(ui) {
+                let shown: Vec<SharedString> = store.get_tv_rows().iter().map(|row| row.title).collect();
+                crate::search::in_their_places(&shown, &mut tv[kinds_from..], |row| &row.title);
             }
         }
         if let Some(made) = crate::models::put_sections(store.get_tv_rows(), tv) {
