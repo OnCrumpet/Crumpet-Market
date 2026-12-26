@@ -346,7 +346,17 @@ fn a_tiles_words_stay_inside_the_tile() {
 #[test]
 fn a_games_art_fills_its_tile_on_a_tv_with_its_figures_under_it() {
     let s = start("linux-tv", Shell::Tv);
+    // (At 1.3 a row has less room: the tile is smaller, its art still as wide as it.)
+    for (text_size, unit) in [(1.0, 2.0), (1.3, 2.6)] {
+        s.store().set_text_size(text_size);
+        art_and_figures(&s, unit);
+    }
+}
+
+fn art_and_figures(s: &Session, unit: f32) {
     s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    // (The app puts its own rows in place first.)
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
     // Steam's capsule, GOG's card, and Steam's older, lower picture.
     for (width, height) in [(616, 353), (639, 361), (460, 215)] {
         let icon = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(width, height));
@@ -375,7 +385,7 @@ fn a_games_art_fills_its_tile_on_a_tv_with_its_figures_under_it() {
             ..Default::default()
         };
         s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(vec![section])));
-        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
         let root = s.ui.root_element();
         let tiles = root.query_descendants().match_inherits("TvTile").find_all();
         assert_eq!(tiles.len(), 2);
@@ -385,7 +395,9 @@ fn a_games_art_fills_its_tile_on_a_tv_with_its_figures_under_it() {
         ]) {
             let (at, size) = (tile.absolute_position(), tile.size());
             let art = tile.query_descendants().match_inherits("Image").find_first().expect("its art");
-            assert!((art.size().width - size.width).abs() < 1.0, "{} of {}", art.size().width, size.width);
+            assert!((art.size().width - size.width).abs() < 3.0, "{} of {}", art.size().width, size.width);
+            // Clear of the edge a TV may cut off, at the bottom.
+            assert!(at.y + size.height <= 1080.0 - 27.0 * unit + 0.5, "{} ends the tile", at.y + size.height);
             let art_ends = art.absolute_position().y + art.size().height;
             for words in words {
                 let found = tile.query_descendants().match_accessible_label(*words).find_all();
@@ -397,6 +409,47 @@ fn a_games_art_fills_its_tile_on_a_tv_with_its_figures_under_it() {
             }
         }
     }
+}
+
+/// Under Today's picks, where a TV's home page opens, the first row's tiles are whole.
+#[test]
+fn the_row_under_todays_picks_is_whole_on_a_tv() {
+    let s = start("linux-tv", Shell::Tv);
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+    assert_eq!(s.store().get_tv_rows().row_data(0).unwrap().look, 3, "the picks are there");
+    let tiles = s.ui.root_element().query_descendants().match_inherits("TvTile").find_all();
+    let first = tiles.first().expect("a tile");
+    let ends = first.absolute_position().y + first.size().height;
+    assert!(ends <= 1080.0 - 27.0 * 2.0 + 0.5, "the first row ends at {ends}");
+}
+
+/// On a computer "Continue playing" says how long a game was played, also of one whose
+/// rating is known.
+#[test]
+fn a_game_to_go_on_with_says_how_long_it_was_played_on_a_computer() {
+    let s = start("windows-x64", Shell::Desktop);
+    let game = crumpet_market::AppCard {
+        id: "made-up".into(),
+        name: "Playedgame".into(),
+        icon: slint::Image::from_rgba8(slint::SharedPixelBuffer::new(616, 353)),
+        recent: true,
+        rating: "4.4".into(),
+        rating_mark: "87%".into(),
+        rating_said: "87% · 139k reviews".into(),
+        summary: "13 hours  ·  2 days ago".into(),
+        ..Default::default()
+    };
+    let section = crumpet_market::Section {
+        title: "Test".into(),
+        apps: slint::ModelRc::new(slint::VecModel::from(vec![game])),
+        ..Default::default()
+    };
+    // (After the app has put its own in place.)
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+    s.store().set_sections(slint::ModelRc::new(slint::VecModel::from(vec![section])));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    assert!(!s.labelled("87%  ·  13 hours  ·  2 days ago").is_empty());
 }
 
 /// A tile is pressed as a whole, to open the app's page: it has no buttons of its

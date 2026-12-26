@@ -1119,12 +1119,7 @@ impl App {
                 let own = crumpet_fetch::icons::app_key(&id);
                 match urls.get(&id.to_string()) {
                     Some(url) => {
-                        // (One shown so far as it was kept, with no address to go by, is
-                        // looked at again now that there is one: a GOG game in the
-                        // library kept its old upright cover for as long as the app ran,
-                        // though the list beside it had just said where the wide one is.)
-                        let kept_only = self.pictures_kept_only.lock().unwrap().remove(&own);
-                        if requested.insert(own.clone()) || kept_only {
+                        if requested.insert(own.clone()) {
                             wanted.push((own, id.clone(), Some(url.clone())));
                         }
                     }
@@ -1149,7 +1144,7 @@ impl App {
                     }
                     None if requested.contains(&own) => {}
                     None => {
-                        if matches!(id.source, SourceKind::Steam | SourceKind::OpenStore) {
+                        if matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::OpenStore) {
                             unpictured.push(id.clone());
                         }
                         let kept = crumpet_fetch::icons::cached(&icons, &own);
@@ -1166,7 +1161,6 @@ impl App {
                         {
                             Some(PROJECT_LOGO.to_string())
                         } else if has {
-                            self.pictures_kept_only.lock().unwrap().insert(own.clone());
                             Some(String::new())
                         } else {
                             None
@@ -1347,30 +1341,39 @@ impl App {
     /// and the library say what a list's tile says.
     pub(crate) fn ask_how_played(&self) {
         let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
-        let keys: Vec<String> = {
+        let (steam, gog) = {
             let state = self.state.lock().unwrap();
             let elsewhere = self.elsewhere.read().unwrap();
             let mut asked = self.controls_asked.lock().unwrap();
-            state
-                .library
-                .iter()
-                .map(|app| app.id.clone())
-                .chain(elsewhere.apps.iter().map(|(id, _)| id.clone()))
-                .filter_map(|id| id.strip_prefix("steam:").map(str::to_string))
-                .filter(|key| asked.insert(key.clone()))
-                .collect()
+            let mut not_asked = |prefix: &str, ids: Vec<&String>| -> Vec<String> {
+                ids.into_iter()
+                    .filter_map(|id| Some((id, id.strip_prefix(prefix)?.to_string())))
+                    .filter(|(id, _)| asked.insert(id.to_string()))
+                    .map(|(_, key)| key)
+                    .collect()
+            };
+            let of_steam =
+                state.library.iter().map(|app| &app.id).chain(elsewhere.apps.iter().map(|(id, _)| id)).collect();
+            // GOG is asked one game at a time, and only of those that were played: the
+            // last ones first, as many as Continue playing shows.
+            let mut played: Vec<_> = state.library.iter().filter(|app| app.last_played > 0).collect();
+            played.sort_by_key(|app| std::cmp::Reverse(app.last_played));
+            let of_gog = played.into_iter().map(|app| &app.id).filter(|id| id.starts_with("gog:")).take(10).collect();
+            (not_asked("steam:", of_steam), not_asked("gog:", of_gog))
         };
-        if keys.is_empty() {
-            return;
+        for (source, keys) in [(SourceKind::Steam, steam), (SourceKind::Gog, gog)] {
+            if keys.is_empty() {
+                continue;
+            }
+            me.job(
+                move |app| app.catalog().note_controls(source, &keys),
+                |app, ui, noted: usize| {
+                    if noted > 0 {
+                        app.refresh(ui);
+                    }
+                },
+            );
         }
-        me.job(
-            move |app| app.catalog().note_controls(SourceKind::Steam, &keys),
-            |app, ui, noted: usize| {
-                if noted > 0 {
-                    app.refresh(ui);
-                }
-            },
-        );
     }
 
     /// Have the pictures looked at again when the next that failed is due, whether or
@@ -1397,16 +1400,16 @@ impl App {
     }
 
     fn ask_for_art(self: &Arc<Self>, apps: Vec<AppId>) {
-        let (steam, others): (Vec<AppId>, Vec<AppId>) =
-            apps.into_iter().partition(|app| app.source == SourceKind::Steam);
-        self.ask_for_art_of(SourceKind::Steam, steam);
-        self.ask_for_art_of(SourceKind::OpenStore, others);
+        for source in [SourceKind::Steam, SourceKind::Gog, SourceKind::OpenStore] {
+            self.ask_for_art_of(source, apps.iter().filter(|app| app.source == source).cloned().collect());
+        }
     }
 
     fn ask_for_art_of(self: &Arc<Self>, source: SourceKind, apps: Vec<AppId>) {
         let keys: Vec<String> = {
             let mut asked = self.art_asked.lock().unwrap();
-            apps.into_iter().map(|app| app.key).filter(|key| asked.insert(key.clone())).collect()
+            // (By the whole id: a number at Steam can be another game's at GOG.)
+            apps.into_iter().filter(|app| asked.insert(app.to_string())).map(|app| app.key).collect()
         };
         if keys.is_empty() {
             return;
