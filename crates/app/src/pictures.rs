@@ -2,6 +2,7 @@
 //! the tiles that are waiting for them.
 
 use crate::{App, AppCard, AppWindow, Shell, Store, ICON_PNG};
+use crumpet_fetch::library::InstalledApp;
 use crumpet_fetch::model::{AppId, SourceKind};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
@@ -1144,7 +1145,7 @@ impl App {
                     }
                     None if requested.contains(&own) => {}
                     None => {
-                        if matches!(id.source, SourceKind::Steam | SourceKind::OpenStore) {
+                        if matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::OpenStore) {
                             unpictured.push(id.clone());
                         }
                         let kept = crumpet_fetch::icons::cached(&icons, &own);
@@ -1331,40 +1332,43 @@ impl App {
         }
     }
 
-    /// Ask Steam where the pictures of these games are, all in one go, once for each
-    /// game while the store is open. What it says is kept as the address a list
-    /// from Steam would have given, and the game's picture is then fetched like any
-    /// other (and takes the place of a smaller one kept from before).
-    /// How the person's own Steam games are played (a controller, Valve's Deck
-    /// test), which only Steam's lists said: asked once a run, in one batch, for
-    /// those known from their library or account alone, so that Continue playing
-    /// and the library say what a list's tile says.
+    /// How the person's own games are played (a controller, Valve's Deck test) and what
+    /// players think of them, which only the stores' lists said: asked once a run, for
+    /// those known from their library or account alone, so that Continue playing and
+    /// the library say what a list's tile says. Steam takes them in one batch.
     pub(crate) fn ask_how_played(&self) {
         let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
-        let keys: Vec<String> = {
+        let (steam, gog) = {
             let state = self.state.lock().unwrap();
             let elsewhere = self.elsewhere.read().unwrap();
             let mut asked = self.controls_asked.lock().unwrap();
-            state
-                .library
-                .iter()
-                .map(|app| app.id.clone())
-                .chain(elsewhere.apps.iter().map(|(id, _)| id.clone()))
-                .filter_map(|id| id.strip_prefix("steam:").map(str::to_string))
-                .filter(|key| asked.insert(key.clone()))
-                .collect()
+            let mut not_asked = |prefix: &str, ids: Vec<&String>| -> Vec<String> {
+                ids.into_iter()
+                    .filter_map(|id| Some((id, id.strip_prefix(prefix)?.to_string())))
+                    .filter(|(id, _)| asked.insert(id.to_string()))
+                    .map(|(_, key)| key)
+                    .collect()
+            };
+            let of_steam =
+                state.library.iter().map(|app| &app.id).chain(elsewhere.apps.iter().map(|(id, _)| id)).collect();
+            // GOG is asked one game at a time, and only of those that were played: the
+            // last ones first, as many as Continue playing shows.
+            let of_gog = last_played(&state.library, "gog:", 10);
+            (not_asked("steam:", of_steam), not_asked("gog:", of_gog))
         };
-        if keys.is_empty() {
-            return;
+        for (source, keys) in [(SourceKind::Steam, steam), (SourceKind::Gog, gog)] {
+            if keys.is_empty() {
+                continue;
+            }
+            me.job(
+                move |app| app.catalog().note_controls(source, &keys),
+                |app, ui, noted: usize| {
+                    if noted > 0 {
+                        app.refresh(ui);
+                    }
+                },
+            );
         }
-        me.job(
-            move |app| app.catalog().note_controls(SourceKind::Steam, &keys),
-            |app, ui, noted: usize| {
-                if noted > 0 {
-                    app.refresh(ui);
-                }
-            },
-        );
     }
 
     /// Have the pictures looked at again when the next that failed is due, whether or
@@ -1390,17 +1394,21 @@ impl App {
         });
     }
 
+    /// Ask the stores where the pictures of these apps are, once for each app while
+    /// Crumpet Market is open. What they say is kept as the address a list from the
+    /// store would have given, and the picture is then fetched like any other (and
+    /// takes the place of a smaller one kept from before).
     fn ask_for_art(self: &Arc<Self>, apps: Vec<AppId>) {
-        let (steam, others): (Vec<AppId>, Vec<AppId>) =
-            apps.into_iter().partition(|app| app.source == SourceKind::Steam);
-        self.ask_for_art_of(SourceKind::Steam, steam);
-        self.ask_for_art_of(SourceKind::OpenStore, others);
+        for source in [SourceKind::Steam, SourceKind::Gog, SourceKind::OpenStore] {
+            self.ask_for_art_of(source, apps.iter().filter(|app| app.source == source).cloned().collect());
+        }
     }
 
     fn ask_for_art_of(self: &Arc<Self>, source: SourceKind, apps: Vec<AppId>) {
         let keys: Vec<String> = {
             let mut asked = self.art_asked.lock().unwrap();
-            apps.into_iter().map(|app| app.key).filter(|key| asked.insert(key.clone())).collect()
+            // (By the whole id: a number at Steam can be another game's at GOG.)
+            apps.into_iter().filter(|app| asked.insert(app.to_string())).map(|app| app.key).collect()
         };
         if keys.is_empty() {
             return;
@@ -1560,6 +1568,15 @@ pub(crate) fn tint_banners(ui: &AppWindow) {
     }
 }
 
+/// The apps of one source that were played last, the latest first. Crumpet Market asks
+/// GOG about one game at a time, so only about as many as Continue playing shows, and
+/// never about one that was only installed.
+fn last_played<'a>(library: &'a [InstalledApp], source: &str, most: usize) -> Vec<&'a String> {
+    let mut played: Vec<_> = library.iter().filter(|app| app.last_played > 0 && app.id.starts_with(source)).collect();
+    played.sort_by_key(|app| std::cmp::Reverse(app.last_played));
+    played.into_iter().take(most).map(|app| &app.id).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::icon_colour;
@@ -1585,6 +1602,17 @@ mod tests {
         // What cannot be seen does not count.
         let found = icon_colour(&icon(&[((240, 30, 30, 0), 900), ((30, 160, 60, 255), 100)])).unwrap();
         assert!(found.green() > found.red(), "{found:?}");
+    }
+
+    #[test]
+    fn gog_is_asked_only_of_the_games_played_last() {
+        let game = |id: &str, last_played: u64| -> super::InstalledApp {
+            let said = serde_json::json!({ "id": id, "name": id, "version": "1", "last_played": last_played });
+            serde_json::from_value(said).unwrap()
+        };
+        let library = [game("gog:1", 5), game("steam:2", 9), game("gog:3", 0), game("gog:4", 8), game("gog:5", 2)];
+        assert_eq!(super::last_played(&library, "gog:", 2), ["gog:4", "gog:1"]);
+        assert_eq!(super::last_played(&library, "gog:", 10), ["gog:4", "gog:1", "gog:5"]);
     }
 
     #[test]

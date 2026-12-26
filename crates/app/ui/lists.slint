@@ -1472,6 +1472,11 @@ export global CardSaid {
     pure function made-for(app: AppCard) -> string {
         app.fit == 1 ? @tr("Made for TVs") : app.fit == 2 ? @tr("Works on TVs") : app.fit == 3 ? @tr("Desktop app") : app.fit == 6 ? @tr("Works on phones") : app.fit == 7 ? @tr("Works on handhelds") : app.fit == 4 || app.fit == 9 ? @tr("Phone app") : ""
     }
+    // On a tile in "Continue playing": what players think of it, then how long it was
+    // played and when.
+    public pure function played(app: AppCard) -> string {
+        app.rating-mark != "" && app.summary != "" ? app.rating-mark + "  ·  " + app.summary : app.rating-mark + app.summary
+    }
     // `about`: with its summary, where there is no other place to hear it.
     public pure function of(app: AppCard, about: bool) -> string {
         CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
@@ -1754,7 +1759,7 @@ export component AppTile inherits Rectangle {
             HorizontalLayout {
                 spacing: 8px;
                 if root.app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; ring: root.background; }
-                Text { horizontal-stretch: 1; min-width: 0px; text: app.rating != "" ? app.rating-said : app.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: app.recent ? CardSaid.played(app) : app.rating != "" ? app.rating-said : app.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
                 if app.price != "" : Text { text: app.price; color: app.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
             }
         }
