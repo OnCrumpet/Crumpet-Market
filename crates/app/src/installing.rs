@@ -102,6 +102,7 @@ impl App {
                 if from_gog {
                     app.lend_gog_key()?;
                 }
+                let _loan = app.lend_store_key(&asset.url)?;
                 let done = install::execute(
                     &install::save_only(),
                     &asset,
@@ -1012,6 +1013,8 @@ impl App {
                             if from_gog {
                                 app.lend_gog_key()?;
                             }
+                            // So is one bought at a store the person added.
+                            let _loan = app.lend_store_key(&work_option.asset.url)?;
                             // One from their Epic or Amazon library likewise.
                             let from_epic = work_option.plan.action == install::Action::EpicGame;
                             if from_epic {

@@ -201,7 +201,8 @@ and appears only on the systems it applies to:
 |---|:-:|:-:|:-:|:-:|---|
 | GitHub Releases | ✓ | ✓ | ✓ | ✓ | Crumpet Market fetches the file, checks it and installs it |
 | GitLab, Codeberg | ✓ | ✓ | ✓ | ✓ | The same |
-| Your own sources | ✓ | ✓ | ✓ | ✓ | The same, from a list on your own server |
+| Stores the person adds: lists of apps and signed stores | ✓ | ✓ | ✓ | ✓ | The same, from the files they list |
+| Flatpak stores the person adds | | | with Flatpak | | Crumpet Market runs Flatpak |
 | Flathub | | | with Flatpak | | Crumpet Market runs Flatpak |
 | The distribution's repositories | | | pacman, apt, dnf, zypper | | Crumpet Market runs the package manager behind the system's password prompt |
 | AUR | | | Arch family | | Crumpet Market opens a terminal on the build |

@@ -656,6 +656,19 @@ export struct RepositoryRow {
     added: bool,
 }
 
+// A store the person added, as Settings lists it.
+export struct StoreRow {
+    // Its address, or for a Flatpak store Flatpak's name for it.
+    id: string,
+    name: string,
+    // What kind of store it is, and the site it is at.
+    about: string,
+    // 0 it has no accounts (or has not been asked), 1 it has, 2 the person is signed in.
+    account: int,
+    // What it calls the person, once signed in.
+    who: string,
+}
+
 // A package of Arch's own that could be added to the system (Crumpet OS).
 export struct SystemPackage {
     name: string,
@@ -1607,8 +1620,22 @@ export global Store {
     // 2 AppImage, 3 the system's own packages. And whether that means anything here.
     in property <int> prefer-kind;
     in property <bool> prefer-applies;
-    // Lists of apps on the person's own servers: `id` is the list's address.
-    in property <[SourceChoice]> own-sources;
+    // The stores the person added, and those of them that have accounts.
+    in property <[StoreRow]> added-stores;
+    in property <[StoreRow]> store-accounts;
+    // An address is being looked at, or a store being added; and why the last was not.
+    in property <bool> store-looking;
+    // Counts the stores added, for the box to be emptied after each.
+    in property <int> stores-added;
+    in property <string> store-refused;
+    // Signing in to one of them: 0 not, 1 asking it for a code, 2 waiting for the code
+    // to be entered at `store-signin-page` (or scanned). Which store, by id and name.
+    in property <int> store-signin-state;
+    in property <string> store-signin-id;
+    in property <string> store-signin-name;
+    in property <string> store-signin-code;
+    in property <string> store-signin-page;
+    in property <image> store-signin-picture;
     // Android app repositories, and whether this device installs Android apps.
     in property <[RepositoryRow]> repositories;
     in property <bool> repositories-here;
@@ -1902,11 +1929,12 @@ export global Store {
     callback choose-downloads();
     callback set-downloads(string);
     callback set-ask-where(bool);
-    // Add a list of apps by its address, or take one away.
-    callback add-own-source(string);
-    callback remove-own-source(string);
-    // A link to an Android app repository: fetched, checked and asked about.
-    callback add-repository(string);
+    // A store's address, of whichever kind: fetched, checked and asked about.
+    callback add-store(string);
+    callback remove-store(string);
+    callback store-signin(string);
+    callback store-signin-stop();
+    callback store-signout(string);
     callback switch-repository(string, bool);
     callback remove-repository(string);
     // List every repository, not only those in use.
@@ -1964,6 +1992,8 @@ export global Store {
     callback remove-pin();
     // The answer to "are you 18 or over?", four digits entered, or stepping back.
     callback gate-answer(bool);
+    // One of `gate-links`, by its place: a page opened, or more said here.
+    callback gate-read(int);
     callback gate-pin(string);
     callback gate-cancel();
     callback filter-results(string);

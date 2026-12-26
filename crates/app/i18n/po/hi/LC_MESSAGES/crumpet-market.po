@@ -64,6 +64,14 @@ msgctxt "TvShell"
 msgid "A short title"
 msgstr "छोटा सा शीर्षक"
 
+msgctxt "SettingsCards"
+msgid "A store's address"
+msgstr "किसी स्टोर का पता"
+
+msgctxt "TvShell"
+msgid "A store's address"
+msgstr "किसी स्टोर का पता"
+
 msgctxt "TvShell"
 msgid "A synced folder's full path (empty to stop)"
 msgstr "किसी सिंक फ़ोल्डर का पूरा पथ (रोकने के लिए खाली)"
@@ -185,6 +193,14 @@ msgid "Add"
 msgstr "जोड़ें"
 
 msgctxt "TvShell"
+msgid "Add a store"
+msgstr "स्टोर जोड़ें"
+
+msgctxt "SettingsWords"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "किसी और का चलाया स्टोर उसके पते से जोड़ें। यह Flatpak स्टोर, Crumpet के अपने फ़ॉर्मेट का स्टोर, ऐप की सूची, या Android पर F-Droid रिपॉज़िटरी हो सकता है। जोड़ने से पहले आप देखते हैं कि उसे कौन चलाता है। फिर उसके ऐप बाकी ऐप की तरह खोजे और इंस्टॉल किए जाते हैं।"
+
+msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "अपनी Steam और GOG विशलिस्ट के गेम पसंदीदा में जोड़ें"
 
@@ -197,20 +213,8 @@ msgid "Add this plugin"
 msgstr "यह प्लगइन जोड़ें"
 
 msgctxt "SettingsCards"
-msgid "Add this repository"
-msgstr "यह रिपॉज़िटरी जोड़ें"
-
-msgctxt "TvShell"
-msgid "Add this repository"
-msgstr "यह रिपॉज़िटरी जोड़ें"
-
-msgctxt "SettingsCards"
-msgid "Add this source"
-msgstr "यह स्रोत जोड़ें"
-
-msgctxt "TvShell"
-msgid "Add this source"
-msgstr "यह स्रोत जोड़ें"
+msgid "Add this store"
+msgstr "यह स्टोर जोड़ें"
 
 msgctxt "DetailsBody"
 msgid "Add to favourites"
@@ -271,14 +275,6 @@ msgstr "Prowlarr या Jackett का पता"
 msgctxt "TvShell"
 msgid "Address of Prowlarr or Jackett"
 msgstr "Prowlarr या Jackett का पता"
-
-msgctxt "SettingsCards"
-msgid "Address of a list of apps"
-msgstr "ऐप की सूची का पता"
-
-msgctxt "TvShell"
-msgid "Address of a list of apps"
-msgstr "ऐप की सूची का पता"
 
 msgctxt "SettingsCards"
 msgid "Address of qBittorrent's web interface"
@@ -413,8 +409,8 @@ msgid "Android app repositories"
 msgstr "Android ऐप रिपॉज़िटरी"
 
 msgctxt "SettingsWords"
-msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page."
-msgstr "Android ऐप F-Droid के प्रारूप वाली रिपॉज़िटरी से भी आ सकते हैं, जिनमें से हर एक कोई और चलाता है: कोई प्रोजेक्ट अपने ही ऐप के लिए, या कोई व्यक्ति जो कई ऐप इकट्ठा करता है। किसी एक को चालू करें और उसके ऐप खोजे जाते हैं और उसी के नाम से दिखाए जाते हैं। हर एक बताती है कि उसके ऐप किसने बनाए। कोई और जोड़ने के लिए, उसके अपने पेज से लिंक चिपकाएँ।"
+msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Other stores."
+msgstr "Android ऐप F-Droid के फ़ॉर्मेट वाली रिपॉज़िटरी से भी आ सकते हैं, जिनमें से हर एक को कोई और चलाता है: अपने ऐप के लिए कोई प्रोजेक्ट, या बहुत-से ऐप इकट्ठा करने वाला कोई व्यक्ति। किसी एक को चालू करें, तो उसके ऐप खोजे जाते हैं और उसी के नाम से दिखते हैं। हर एक बताती है कि उसके ऐप किसने बनाए। दूसरी जोड़ने के लिए, उसके अपने पेज का लिंक \"दूसरे स्टोर\" में पेस्ट करें।"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -451,10 +447,6 @@ msgstr "दिखावट"
 msgctxt "SettingsCards"
 msgid "Approve the request in the Steam app on your phone. Crumpet Market waits a few minutes."
 msgstr "अपने फ़ोन के Steam ऐप में अनुरोध स्वीकृत करें। Crumpet Market कुछ मिनट प्रतीक्षा करेगा।"
-
-msgctxt "SettingsWords"
-msgid "Apps can also come from a list on your own server or storage: a small file saying what the apps are and where their files live. Add its address and its apps are searched, shown on the home page and installed like any others. Nobody but its owner vouches for what is on such a list, so add only ones you trust."
-msgstr "ऐप आपके अपने सर्वर या स्टोरेज पर रखी सूची से भी आ सकते हैं: एक छोटी फ़ाइल जो बताती है कि ऐप कौन-से हैं और उनकी फ़ाइलें कहाँ हैं। उसका पता जोड़ें, तो उसके ऐप बाकी ऐप की तरह खोजे जाते हैं, होम पेज पर दिखते हैं और इंस्टॉल होते हैं। ऐसी सूची में जो है उसकी ज़िम्मेदारी सिर्फ़ उसके मालिक की है, इसलिए वही सूचियाँ जोड़ें जिन पर आपको भरोसा हो।"
 
 msgctxt "SettingsCards"
 msgid "Apps come from the sources you choose under Sources and are not reviewed by Crumpet Market. Install software you trust. Made with Slint."
@@ -1032,9 +1024,9 @@ msgctxt "SettingsCards"
 msgid "Confirm removing the repository {}"
 msgstr "रिपॉज़िटरी {} हटाने की पुष्टि करें"
 
-msgctxt "SettingsCards"
-msgid "Confirm removing the source {}"
-msgstr "स्रोत {} हटाने की पुष्टि करें"
+msgctxt "StoreButtons"
+msgid "Confirm removing the store {}"
+msgstr "स्टोर {} हटाने की पुष्टि करें"
 
 msgctxt "LibraryItem"
 msgid "Confirm removing {}"
@@ -1059,6 +1051,10 @@ msgstr "GitHub से साइन आउट करने की पुष्ट
 msgctxt "SettingsCards"
 msgid "Confirm signing out of Steam"
 msgstr "Steam से साइन आउट करने की पुष्टि करें"
+
+msgctxt "StoreButtons"
+msgid "Confirm signing out of {}"
+msgstr "{} से साइन आउट करने की पुष्टि करें"
 
 msgctxt "DetailsBody"
 msgid "Confirm uninstalling {}"
@@ -2445,14 +2441,6 @@ msgid "Light"
 msgstr "हल्का"
 
 msgctxt "SettingsCards"
-msgid "Link to a repository"
-msgstr "किसी रिपॉज़िटरी का लिंक"
-
-msgctxt "TvShell"
-msgid "Link to a repository"
-msgstr "किसी रिपॉज़िटरी का लिंक"
-
-msgctxt "SettingsCards"
 msgid "List every repository"
 msgstr "सभी रिपॉज़िटरी दिखाएँ"
 
@@ -2495,6 +2483,14 @@ msgstr "Crumpet Market खुला रहने तक अपडेट खो�
 msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Crumpet Market खुला रहने तक अपडेट खोजें"
+
+msgctxt "SettingsCards"
+msgid "Looking at that store…"
+msgstr "वह स्टोर देखा जा रहा है…"
+
+msgctxt "TvShell"
+msgid "Looking at that store…"
+msgstr "वह स्टोर देखा जा रहा है…"
 
 msgctxt "DetailsBody"
 msgid "Looking it up…"
@@ -3288,6 +3284,14 @@ msgctxt "TvShell"
 msgid "Other places know more than one thing by this name. What the page says of it goes by your choice."
 msgstr "दूसरी जगहें इस नाम से एक से ज़्यादा चीज़ें जानती हैं। पेज इसके बारे में जो कहता है वह आपकी पसंद से तय होता है।"
 
+msgctxt "SettingsCards"
+msgid "Other stores"
+msgstr "दूसरे स्टोर"
+
+msgctxt "TvShell"
+msgid "Other stores"
+msgstr "दूसरे स्टोर"
+
 msgctxt "TvShell"
 msgid "Other ways"
 msgstr "अन्य तरीक़े"
@@ -3548,11 +3552,19 @@ msgctxt "SettingsCards"
 msgid "Press again to remove"
 msgstr "हटाने के लिए फिर से दबाएँ"
 
+msgctxt "StoreButtons"
+msgid "Press again to remove"
+msgstr "हटाने के लिए फिर से दबाएँ"
+
 msgctxt "SettingsCards"
 msgid "Press again to remove them"
 msgstr "इन्हें हटाने के लिए फिर से दबाएँ"
 
 msgctxt "SettingsCards"
+msgid "Press again to sign out"
+msgstr "साइन आउट करने के लिए फिर से दबाएँ"
+
+msgctxt "StoreButtons"
 msgid "Press again to sign out"
 msgstr "साइन आउट करने के लिए फिर से दबाएँ"
 
@@ -3639,6 +3651,10 @@ msgstr "Steam ऐप से स्कैन करने के लिए QR क
 msgctxt "TvShell"
 msgid "QR code to scan with the Steam app"
 msgstr "Steam ऐप से स्कैन करने के लिए QR कोड"
+
+msgctxt "SettingsCards"
+msgid "QR code to scan with your phone's camera"
+msgstr "फ़ोन के कैमरे से स्कैन करने के लिए QR कोड"
 
 msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
@@ -3840,6 +3856,10 @@ msgctxt "SettingsCards"
 msgid "Remove"
 msgstr "हटाएँ"
 
+msgctxt "StoreButtons"
+msgid "Remove"
+msgstr "हटाएँ"
+
 msgctxt "TvShell"
 msgid "Remove"
 msgstr "हटाएँ"
@@ -3888,13 +3908,13 @@ msgctxt "TvShell"
 msgid "Remove the repository {}"
 msgstr "रिपॉज़िटरी {} हटाएँ"
 
-msgctxt "SettingsCards"
-msgid "Remove the source {}"
-msgstr "स्रोत {} हटाएँ"
+msgctxt "StoreButtons"
+msgid "Remove the store {}"
+msgstr "स्टोर {} हटाएँ"
 
 msgctxt "TvShell"
-msgid "Remove the source {}"
-msgstr "स्रोत {} हटाएँ"
+msgid "Remove the store {}"
+msgstr "स्टोर {} हटाएँ"
 
 msgctxt "SettingsCards"
 msgid "Remove those installers"
@@ -4131,6 +4151,14 @@ msgstr "इस कोड को अपने फ़ोन के कैमरे
 msgctxt "SettingsCards"
 msgid "Scan this with the Steam app on your phone and approve the sign-in there."
 msgstr "इसे अपने फ़ोन के Steam ऐप से स्कैन करें और वहाँ साइन इन मंज़ूर करें।"
+
+msgctxt "SettingsCards"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "इसे अपने फ़ोन से स्कैन करें, या {} खोलें और यह कोड डालें:"
+
+msgctxt "TvShell"
+msgid "Scan this with your phone, or open {} and enter this code:"
+msgstr "इसे अपने फ़ोन से स्कैन करें, या {} खोलें और यह कोड डालें:"
 
 msgctxt "SettingsCards"
 msgid "Scanned. Approve it in the Steam app."
@@ -4768,6 +4796,10 @@ msgctxt "DetailsBody"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
+msgctxt "StoreButtons"
+msgid "Sign in"
+msgstr "साइन इन करें"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "साइन इन करें"
@@ -4884,6 +4916,14 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. In the small window you cannot sign in through Google, Apple or a console. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "अपने Epic गेम यहाँ देखने, इंस्टॉल करने और शुरू करने के लिए साइन इन करें। Epic का अपना साइन-इन पेज खुलता है, और आपका पासवर्ड केवल Epic को जाता है। छोटी विंडो में आप Google, Apple या किसी कंसोल से साइन इन नहीं कर सकते। दूसरे ऐप के लिए Epic का कोई आधिकारिक तरीका नहीं है: Crumpet Market इसके लिए बना एक खुला प्रोग्राम Legendary इस्तेमाल करता है, जो आपके पहली बार साइन इन करने पर लाया जाता है। Epic के कुछ बदलने पर यह काम करना बंद कर सकता है। आपका साइन-इन आपके अन्य साइन-इन वाली ही जगह पर रखा जाता है; साइन आउट करने पर वह हटा दिया जाता है।"
 
+msgctxt "StoreButtons"
+msgid "Sign in to {}"
+msgstr "{} में साइन इन करें"
+
+msgctxt "TvShell"
+msgid "Sign in to {}"
+msgstr "{} में साइन इन करें"
+
 msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
 msgstr "GitHub से साइन इन करें"
@@ -4893,6 +4933,10 @@ msgid "Sign in with a QR code"
 msgstr "QR कोड से साइन इन करें"
 
 msgctxt "SettingsCards"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
+msgctxt "StoreButtons"
 msgid "Sign out"
 msgstr "साइन आउट करें"
 
@@ -4928,6 +4972,10 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam से साइन आउट करें"
 
+msgctxt "StoreButtons"
+msgid "Sign out of {}"
+msgstr "{} से साइन आउट करें"
+
 msgctxt "GitHubLeave"
 msgid "Sign-in code {}"
 msgstr "साइन-इन कोड {}"
@@ -4940,6 +4988,14 @@ msgctxt "TvShell"
 msgid "Sign-in code {}"
 msgstr "साइन-इन कोड {}"
 
+msgctxt "SettingsCards"
+msgid "Signed in"
+msgstr "साइन इन है"
+
+msgctxt "SettingsCards"
+msgid "Signed in as {}"
+msgstr "{} के रूप में साइन इन है"
+
 msgctxt "TvShell"
 msgid "Signed in to GitHub"
 msgstr "GitHub में साइन इन है"
@@ -4951,6 +5007,14 @@ msgstr "Steam में साइन इन है  ·  घंटे अपड�
 msgctxt "TvShell"
 msgid "Signed in to Steam  ·  {}"
 msgstr "Steam में साइन इन है  ·  {}"
+
+msgctxt "TvShell"
+msgid "Signed in to {0} as {1}"
+msgstr "{0} में {1} के रूप में साइन इन है"
+
+msgctxt "TvShell"
+msgid "Signed in to {}"
+msgstr "{} में साइन इन है"
 
 msgctxt "SettingsCards"
 msgid "Signed in. Crumpet Market knows {} in your Amazon library and marks them Owned."
@@ -6025,6 +6089,10 @@ msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
 
 msgctxt "TvShell"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "आपके कोड डालने का इंतज़ार है। यह पेज अपने-आप अपडेट होता है।"
+
+msgctxt "TvShell"
 msgid "Waiting for your phone…"
 msgstr "आपके फ़ोन का इंतज़ार है…"
 
@@ -6431,14 +6499,6 @@ msgstr "आपकी ऐप्स की सूची"
 msgctxt "SettingsCards"
 msgid "Your own keys for games"
 msgstr "गेम के लिए आपकी अपनी कुंजियाँ"
-
-msgctxt "SettingsCards"
-msgid "Your own sources"
-msgstr "आपके अपने स्रोत"
-
-msgctxt "TvShell"
-msgid "Your own sources"
-msgstr "आपके अपने स्रोत"
 
 msgctxt "TvShell"
 msgid "Your password is needed"

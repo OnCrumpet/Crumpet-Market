@@ -60,7 +60,7 @@ impl App {
             return self.aur.lock().unwrap().pending.iter().find(|p| p.name == app.key).cloned();
         }
         let manager = match app.source {
-            SourceKind::Flathub => Manager::Flatpak,
+            SourceKind::Flathub | SourceKind::FlatpakStore => Manager::Flatpak,
             SourceKind::Pacman => Manager::Pacman,
             SourceKind::Apt => Manager::Apt,
             SourceKind::Dnf => Manager::Dnf,
@@ -68,13 +68,9 @@ impl App {
             SourceKind::Apk => Manager::Apk,
             _ => return None,
         };
+        let name = crate::library::flatpak_of(id).unwrap_or(&app.key);
         let check = self.system_check.lock().unwrap();
-        check
-            .as_ref()?
-            .pending
-            .iter()
-            .find(|p| p.manager == manager && p.release.is_none() && p.name == app.key)
-            .cloned()
+        check.as_ref()?.pending.iter().find(|p| p.manager == manager && p.release.is_none() && p.name == name).cloned()
     }
 
     /// Say on the open app's page whether an update is waiting for it outside the store.
