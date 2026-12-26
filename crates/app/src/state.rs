@@ -766,7 +766,7 @@ mod tests {
         assert_eq!(state.android_at_start(false), (false, false), "not where they cannot run");
         state.settings.show_android_apps = false;
         // (One noted from a file or another device's list is not one that was set up here.)
-        let mut game = InstalledApp { id: "fdroid:org.example.mines".into(), ..InstalledApp::default() };
+        let mut game = app("fdroid:org.example.mines", "1.0");
         state.library.push(game.clone());
         assert_eq!(state.android_at_start(true), (false, false));
         game.store_managed = true;
