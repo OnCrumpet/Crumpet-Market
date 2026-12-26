@@ -1165,6 +1165,69 @@ fn a_winget_app_set_up_on_linux_is_deleted_by_crumpet_market() {
     assert!(!file.exists());
 }
 
+/// An Android game on Linux is Teacake's to take off: it is asked to, and the game stays in
+/// the library, still there to be removed, where it could not.
+#[test]
+#[cfg(target_os = "linux")]
+fn an_android_game_on_linux_is_removed_by_teacake() {
+    use std::os::unix::fs::PermissionsExt;
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"fdroid:org.example.mines","name":"Harbor Mines","version":"1.0","store_managed":true,
+       "path":"{root}/Applications/Android/org.example.mines/run","installed_at":1700000000}]}"#;
+    // `answer`: what the stand-in for Teacake does when asked to uninstall; `list`: what it has.
+    let start = |answer: &str, list: &str| {
+        let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+        let android = s.dirs.applications.join("Android");
+        std::fs::create_dir_all(android.join("org.example.mines")).unwrap();
+        std::fs::write(android.join("org.example.mines/run"), "x").unwrap();
+        std::fs::create_dir_all(android.join(".runner")).unwrap();
+        let runner = android.join(".runner/teacake");
+        let asked = android.join("asked");
+        std::fs::write(
+            &runner,
+            format!(
+                "#!/bin/sh\necho \"$*\" >> '{}'\ncase \"$2\" in\nuninstall) {answer} ;;\n*) echo '{list}' ;;\nesac\n",
+                asked.display()
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(&runner, std::fs::Permissions::from_mode(0o755)).unwrap();
+        // Its engine, as Flatpak keeps it.
+        let engine = s.dirs.flatpak_roots[0].join("app/io.github.Jimbambuli.ApkStarter/x86_64/teacake/active");
+        std::fs::create_dir_all(engine).unwrap();
+        s
+    };
+    let has = r#"{"ok":true,"data":[{"package":"org.example.mines","engine":"apk-starter"}]}"#;
+    let folder = "Android/org.example.mines";
+
+    let s = start(r#"echo '{"ok":true,"data":{}}'"#, has);
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_none());
+    assert_eq!(s.store().get_toast(), "Harbor Mines uninstalled");
+    assert!(!s.dirs.applications.join(folder).exists());
+    let asked = std::fs::read_to_string(s.dirs.applications.join("Android/asked")).unwrap();
+    assert!(asked.contains("uninstall org.example.mines"), "{asked}");
+
+    let s = start("exit 6", has);
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_some(), "it is still here");
+    assert_eq!(s.store().get_toast(), "Harbor Mines could not be uninstalled.");
+    assert!(s.dirs.applications.join(folder).join("run").is_file());
+    // And it can be asked for another time.
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    let asked = std::fs::read_to_string(s.dirs.applications.join("Android/asked")).unwrap();
+    assert_eq!(asked.matches("uninstall org.example.mines").count(), 2, "{asked}");
+
+    // Taken out of APK Starter without Crumpet Market: what it may have left is said.
+    let s = start("exit 6", r#"{"ok":true,"data":[]}"#);
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_none());
+    assert_eq!(
+        s.store().get_toast(),
+        "This app had been removed from APK Starter before. What you saved in it may still be there."
+    );
+}
+
 /// What Remove will do is said before it is pressed, as it is.
 #[test]
 fn remove_says_what_it_does_to_each_kind_of_app() {
@@ -1174,11 +1237,16 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
       {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
       {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
       {"id":"openstore:weather.example","name":"Weather","version":"1"},
+      {"id":"fdroid:org.example.mines","name":"Mines","version":"1","store_managed":true},
       {"id":"github:a/known","name":"Known","version":"1","file":"a.tar.gz"}]}"#;
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
     let rows = s.store().get_everything();
     let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
     assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
+    assert_eq!(
+        said("fdroid:org.example.mines"),
+        "This uninstalls it from this device, with everything you saved in it."
+    );
     assert_eq!(
         said("recipe:larkspur"),
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."

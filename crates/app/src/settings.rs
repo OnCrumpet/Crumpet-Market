@@ -141,6 +141,7 @@ pub(crate) fn source_named(name: &str) -> Option<SourceKind> {
 pub(crate) fn make_catalog(
     platform: &Platform,
     demo: bool,
+    android: bool,
     settings: &Settings,
     token: &str,
     dirs: &Dirs,
@@ -161,6 +162,11 @@ pub(crate) fn make_catalog(
     catalog.include_prereleases = settings.include_prereleases;
     catalog.show_everything = settings.show_everything;
     catalog.disabled = settings.disabled_sources.iter().filter_map(|name| source_named(name)).collect();
+    // Android games switched off while some are on this Linux: theirs as a source that is
+    // switched off is, not looked in and still asked about what is installed from it.
+    if !android && platform.runs_android() {
+        catalog.disabled.push(SourceKind::FDroid);
+    }
     catalog.use_own_sources(settings.own_sources.iter().map(crate::state::OwnSource::for_fetch).collect());
     let flatpaks = settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect();
     catalog.use_flatpak_stores(flatpaks, dirs.flatpak.clone(), dirs.flatpak_roots.clone());
@@ -257,6 +263,8 @@ impl App {
         let kernel = crumpet_fetch_install::os::fallback_kernel(self.host.as_ref(), &self.platform.read().unwrap());
         store.set_fallback_kernel(kernel.unwrap_or_default().into());
         store.set_windows_apps(possible && !settings.hide_windows_apps);
+        store.set_android_possible(self.android_possible);
+        store.set_android_apps(self.android_offered.load(Ordering::SeqCst));
         // How they run: in general, and what each installed one does differently.
         use crumpet_fetch_install::winrun::{self, Choices, Proton};
         let general = Choices::read(&winrun::general_choices(&self.dirs));
@@ -467,7 +475,7 @@ impl App {
         );
         store.set_countries(ModelRc::new(VecModel::from(countries)));
         // (The stores the person added have a switch each: see `App::show_plugins`.)
-        let mut kinds = self.catalog().available_sources();
+        let mut kinds = self.sources_here();
         kinds.retain(|kind| kind.group() != SourceGroup::Added);
         store.set_sources(ModelRc::new(VecModel::from(
             kinds
@@ -498,6 +506,28 @@ impl App {
         store.set_can_register(self.self_program.is_some());
         store.set_in_menu(self.self_program.is_some() && install::self_entry_path(&self.dirs).is_file());
         self.refresh_quota(ui);
+    }
+
+    /// What can be installed here has changed (Windows programs or Android games are
+    /// offered now, or no longer): a new catalog, and the search made again.
+    pub(crate) fn offers_changed(self: &Arc<Self>, ui: &AppWindow) {
+        self.rebuild_catalog();
+        self.refresh_settings(ui);
+        self.refresh(ui);
+        let query = ui.global::<Store>().get_query().to_string();
+        if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
+            self.search(ui, &query);
+        }
+    }
+
+    /// The sources of this device that can be chosen from: not F-Droid's games on a Linux
+    /// where they are switched off, though those already here are still looked after.
+    pub(crate) fn sources_here(&self) -> Vec<SourceKind> {
+        let mut kinds = self.catalog().available_sources();
+        if self.platform.read().unwrap().runs_android() && !self.android_offered.load(Ordering::SeqCst) {
+            kinds.retain(|kind| *kind != SourceKind::FDroid);
+        }
+        kinds
     }
 
     pub(crate) fn rebuild_catalog(&self) {

@@ -99,6 +99,87 @@ fn the_country_for_prices_can_be_chosen_and_is_remembered() {
     assert!(s.store().get_countries().row_data(0).unwrap().on);
 }
 
+/// Android games on Linux: a switch under What is shown, on every layout, and only on a
+/// device that could run them.
+#[test]
+fn android_games_have_a_switch_where_they_can_run() {
+    let title = "Offer Android games";
+    let shown = |s: &Session| ElementHandle::find_by_accessible_label(&s.ui, title).any(|_| true);
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.store().set_page(3);
+        s.store().set_settings_section(2);
+        assert!(!shown(&s), "{shell:?}: nothing to switch on where they cannot run");
+        s.store().invoke_set_android_apps(true);
+        assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
+
+        let s = start("linux-x64-arch+android", shell);
+        s.store().set_page(3);
+        s.store().set_settings_section(2);
+        assert!(shown(&s), "{shell:?}");
+        s.store().invoke_set_android_apps(false);
+        assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
+        assert!(shown(&s), "{shell:?}: and can be switched on again");
+        s.click(title);
+        assert!(s.saved().settings.show_android_apps && s.store().get_android_apps());
+    }
+
+    let tv = start("linux-tv+android", Shell::Tv);
+    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow] {
+        tv.press(key);
+    }
+    for _ in 0..4 {
+        tv.press(Key::RightArrow);
+    }
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_page(), 3);
+    // To What is shown, into it, and down past the kind of app, the apps everyone knows
+    // and those for other devices.
+    tv.press(Key::LeftArrow);
+    tv.press(Key::DownArrow);
+    tv.press(Key::DownArrow);
+    tv.press(Key::RightArrow);
+    for _ in 0..3 {
+        tv.press(Key::DownArrow);
+    }
+    assert!(tv.store().get_android_apps());
+    tv.press(Key::Return);
+    assert!(!tv.store().get_android_apps(), "OK switches it");
+    // The row after it still answers to the remote.
+    let before = tv.saved().settings.include_prereleases;
+    tv.press(Key::DownArrow);
+    tv.press(Key::Return);
+    assert_ne!(tv.saved().settings.include_prereleases, before);
+}
+
+/// Switched off, Android games are no longer offered; one that is here still has its page,
+/// is asked about for updates and opens.
+#[test]
+fn an_android_game_that_is_here_is_looked_after_with_the_switch_off() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"fdroid:org.example.lantern","name":"Lantern","version":"1.2","store_managed":true,
+       "path":"{root}/Applications/Android/org.example.lantern/run","installed_at":1700000000}]}"#;
+    let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid");
+    let refused = "F-Droid is not available on Arch Linux";
+
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(seed));
+    assert!(offered(&s));
+    s.store().invoke_set_android_apps(false);
+    assert!(!offered(&s), "not a source to choose any more");
+    s.app.open(&s.ui, "fdroid:org.example.lantern");
+    assert_eq!(s.store().get_details_error(), "");
+    assert_eq!(s.store().get_app().name, "Lantern");
+    s.store().invoke_set_android_apps(true);
+    assert!(offered(&s));
+
+    // With none here, there is nothing left of it.
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.store().invoke_set_android_apps(false);
+    assert!(!offered(&s));
+    s.app.open(&s.ui, "fdroid:org.example.lantern");
+    assert_eq!(s.store().get_details_error(), refused);
+}
+
 #[test]
 fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     // On a desktop: one section at a time. General first; a setting elsewhere is in its section.

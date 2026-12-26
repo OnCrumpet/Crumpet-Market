@@ -86,6 +86,9 @@ pub struct Settings {
     pub country: String,
     /// Do not offer Windows programs on Linux, set up to run through Proton.
     pub hide_windows_apps: bool,
+    /// Offer Android games on Linux, set up to run through Teacake. Off until the person
+    /// asks for them: they are made for touch, and need about 2 GB of room.
+    pub show_android_apps: bool,
     /// Which interface to use: `desktop`, `tv`, or anything else for "decide for me".
     pub interface: String,
     /// The "is this a TV?" question was answered or dismissed; it is asked once.
@@ -462,6 +465,13 @@ struct Before {
 }
 
 impl State {
+    /// Did Crumpet Market set up an Android app that is still here? (Asked on a Linux. The
+    /// computers of one account may share this list, so it can be another one's game: then
+    /// nothing is different but that F-Droid is asked about it.)
+    pub fn has_android_games(&self) -> bool {
+        self.library.iter().any(|app| app.store_managed && app.id.starts_with("fdroid:"))
+    }
+
     /// Load both files, for reading only: whatever went wrong, a state is returned.
     /// Whoever will save it again uses [`State::open`], which says what went wrong.
     pub fn load(files: &Files) -> State {

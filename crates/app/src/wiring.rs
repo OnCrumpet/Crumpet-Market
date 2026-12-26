@@ -133,7 +133,17 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // where the settings ask for it and what it needs is there.
     if options.platform.is_none() && !options.demo {
         platform.offer_windows(!state.settings.hide_windows_apps);
+        // (Also for the games that are here already: see `App::android_offered`.)
+        platform.offer_android(state.settings.show_android_apps || state.has_android_games());
     }
+    let android_possible = match options.platform.is_none() && !options.demo {
+        true => platform.could_run_android(),
+        false => platform.runs_android(),
+    };
+    let android_offered = Arc::new(AtomicBool::new(match options.platform.is_none() && !options.demo {
+        true => state.settings.show_android_apps && platform.runs_android(),
+        false => platform.runs_android(),
+    }));
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
     let controller = options
@@ -147,8 +157,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         && controller;
     let demo = options.demo;
     let catalog_factory: CatalogFactory = options.catalog_factory.clone().unwrap_or_else(|| {
+        let android = android_offered.clone();
         Arc::new(move |platform: &Platform, settings: &Settings, token: &str, dirs: &Dirs| {
-            make_catalog(platform, demo, settings, token, dirs)
+            make_catalog(platform, demo, android.load(Ordering::SeqCst), settings, token, dirs)
         })
     });
     // The language: what was asked for this once, else what was chosen in Settings,
@@ -290,6 +301,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         leaving: Mutex::new(std::collections::HashSet::new()),
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
+        android_possible,
+        android_offered,
         winget_missing: options.winget_missing,
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
@@ -1146,14 +1159,26 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
         app.update_state(ui, |state| state.settings.hide_windows_apps = !on);
         app.platform.write().unwrap().offer_windows(on);
-        // What can be installed here has changed: a new catalog, and the search made again.
-        app.rebuild_catalog();
-        app.refresh_settings(ui);
-        app.refresh(ui);
-        let query = ui.global::<Store>().get_query().to_string();
-        if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
-            app.search(ui, &query);
+        app.offers_changed(ui);
+    });
+    on!(on_set_android_apps, |app, ui, on| {
+        if !app.android_possible {
+            return;
         }
+        app.update_state(ui, |state| state.settings.show_android_apps = on);
+        app.android_offered.store(on, Ordering::SeqCst);
+        {
+            // The games that are here, or on their way, still open, update and have pages.
+            let installing = app.installing.lock().unwrap().as_ref().is_some_and(|(id, _)| id.starts_with("fdroid:"));
+            let on = on || installing || app.state().has_android_games();
+            let mut platform = app.platform.write().unwrap();
+            match (app.real_device, platform.linux.as_mut()) {
+                (true, _) => platform.offer_android(on),
+                (false, Some(linux)) => linux.android = on,
+                (false, None) => {}
+            }
+        }
+        app.offers_changed(ui);
     });
     on!(on_set_windows_proton, |app, ui, which| {
         app.change_windows(ui, None, |choices| {

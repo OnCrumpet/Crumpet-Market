@@ -259,6 +259,9 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   also stays signed in, until you sign out.
 - On Linux, Windows programs from winget's catalog can be installed too. They run
   through Proton, the compatibility layer Steam uses, which Crumpet Market sets up.
+- On a 64-bit Linux that has [Teacake](https://github.com/OnCrumpet/Teacake), F-Droid's
+  Android games can be installed too, once you switch them on (Settings, What is shown).
+  They are marked as made for Android, and a version made for Linux goes before them.
 - Websites can be added like apps. On a computer they open in a window of their own,
   in your default browser when it can do that and otherwise in another browser that
   can; on a Linux TV they open in
@@ -337,7 +340,7 @@ Each source only appears on devices it applies to. A Windows user never sees the
 | **The AUR** | Arch-based systems | Community build scripts, built and updated by Crumpet Market without a terminal |
 | **Snap Store** | Linux with snapd | Its whole catalog |
 | **OpenStore** | Ubuntu Touch | Its apps made for your phone's version of Ubuntu Touch, except those for adults |
-| **F-Droid** | Android | Its catalog of free Android apps |
+| **F-Droid** | Android; Linux through Teacake, once you switch it on | Its catalog of free Android apps. On Linux only its games, and only on a 64-bit computer that has [Teacake](https://github.com/OnCrumpet/Teacake) |
 | **F-Droid-format repositories** | Android | IzzyOnDroid's apps, and those of makers' own repositories you switch on or add by their link |
 | **Steam** | Windows, macOS, Linux | Games and apps, free and paid, with their prices. Crumpet Market hands over to the Steam app, which sells, installs and runs them |
 | **Mac App Store** | macOS | Its catalog, free and paid, with prices and ratings. Crumpet Market hands over to the App Store app |
@@ -459,6 +462,7 @@ is written and tested but not yet tried on a real machine. Plainly:
 | **Android** (phone, tablet, TV) | A package is published, but Google Play Protect currently refuses to install or update it on devices with Google's services ([what is known](docs/ANDROID.md#what-works)). It has been run in emulators of Android 13 to 17 phones, a tablet, a foldable, Android TV and Google TV, not on a real phone or TV. The package for 32-bit devices has been run in an emulator of Android 11 only, slowly: it opens, its pages answer, and the TV layout takes OK and Back. Apps from F-Droid and GitHub are installed, opened and uninstalled through Android's own installer, which asks you each time ([details](docs/ANDROID.md)) |
 | **Ubuntu Touch** | Tried on Ubuntu Touch 24.04's PC image, in phone mode, not on a real phone: an app from OpenStore was found, installed, opened and removed. The phone's own keyboard took Crumpet Market's requests, but what it types was tried with a stand-in. There is no package for Ubuntu Touch yet: the program was copied over and started by hand. An AppImage and a website were added and opened there too. Snaps and Windows programs are not offered |
 | **Windows programs on Linux** | One program from winget has been installed and opened through Proton on Arch. Installers that are `.msi` files or archives are not handled yet |
+| **Android games on Linux** | Off until you switch it on. A sudoku game from F-Droid was found, installed, opened and removed in Crumpet Market's window for real on one Arch desktop, with [Teacake](https://github.com/OnCrumpet/Teacake) 0.1.0 installed by hand. Crumpet Market does not fetch Teacake itself yet: until a version is chosen, the switch is there only where Teacake already is. Other systems, 64-bit ARM, a TV, a controller, sound, and updating a game have not been tried, and most of F-Droid's games have not been started here |
 | **Signing in to GOG** | Done for real by the maintainer: the sign-in, the list of what the account owns, and GOG's key kept in the keyring |
 | **Installing GOG games you own** | Done for real on Arch with the maintainer's account: two games for Linux and one for Windows (through Proton) were fetched, checked, set up and started. All three are small and old. Updating one from the Library was tried the same way and worked. A larger one (570 MB, for Windows) was fetched, checked and set up, and Proton took it for the game the umu database says it is. A Windows game in three files (5 GB) and add-on content (a Linux one laid over its game, two Windows ones in their game's Proton setup) were fetched, checked and set up the same way; whether the games then show that content has not been looked at. On Windows and macOS, Crumpet Market fetches and checks the installer and opens it for you to follow; that has not been tried |
 | **Epic Games** | Searching, prices, the lists and the free games were read from Epic's real shop. Signing in, listing what you own, installing and starting have been tried only with a stand-in for Legendary: nobody has signed in to a real Epic account here yet, on any system. The real Legendary was fetched and started, and Epic's refusal of a made-up sign-in was understood. Epic's sign-in page can first ask you to show that you are human; whether a TV's remote can answer that has not been tried. Family mode's age limit goes by Epic's own ratings, which nearly all of its newest games have, and hides the few without one |

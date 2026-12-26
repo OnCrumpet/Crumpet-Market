@@ -81,7 +81,7 @@ impl App {
         if members.len() < 2 {
             return None;
         }
-        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        let os = self.platform.read().unwrap().os;
         let unusable = self.unusable.lock().unwrap().clone();
         let kept = self.source_facts.lock().unwrap().clone();
         let lowest_price = self.state.lock().unwrap().settings.best_lowest_price;
@@ -97,7 +97,7 @@ impl App {
                         || (lower == own.to_lowercase() && app.installed_version.is_some()),
                     owned: self.owns(id),
                     unusable: unusable.contains(&lower),
-                    through_proton: linux && id.source == SourceKind::Winget,
+                    through_proton: crate::safety::for_another_system(id.source, os).is_some(),
                     picked: false,
                     price: kept.get(&lower).map(|(price, _)| price.clone()).unwrap_or_default(),
                     official: false,
@@ -190,15 +190,17 @@ impl App {
                 .then(|| members.iter().find(|(member, _)| !unusable.contains(&member.to_lowercase())))
                 .flatten()
         };
-        // A Windows version run through Proton leads only where it is the only way:
-        // on a Linux, what is made for it comes first.
-        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
-        let windows_only = |member: &str| member.to_lowercase().starts_with("winget:") && linux;
+        // A Windows version run through Proton, or an Android one through Teacake, leads
+        // only where it is the only way: on a Linux, what is made for it comes first.
+        let os = self.platform.read().unwrap().os;
+        let borrowed = |member: &str| {
+            AppId::parse(member).is_some_and(|id| crate::safety::for_another_system(id.source, os).is_some())
+        };
         let made_here = || {
-            windows_only(id)
+            borrowed(id)
                 .then(|| {
                     members.iter().find(|(member, _)| {
-                        !windows_only(member)
+                        !borrowed(member)
                             && !unusable.contains(&member.to_lowercase())
                             && AppId::parse(member).is_some_and(|m| {
                                 !matches!(

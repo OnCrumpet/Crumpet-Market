@@ -1666,6 +1666,10 @@ export global Store {
     in property <bool> windows-possible;
     in property <bool> windows-apps;
     callback set-windows-apps(bool);
+    // The same for Android games on a Linux, through Teacake.
+    in property <bool> android-possible;
+    in property <bool> android-apps;
+    callback set-android-apps(bool);
     // Which part of the settings is showing: 0 general, 1 stores, 2 accounts,
     // 3 Windows apps, 4 family, 5 updates, 6 storage and about.
     in-out property <int> settings-section;

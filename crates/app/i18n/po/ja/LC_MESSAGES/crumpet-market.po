@@ -434,6 +434,10 @@ msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Android アプリは F-Droid 形式のリポジトリからも入手できます。それぞれ別の人が運営していて、自分たちのアプリを配るプロジェクトもあれば、多くのアプリを集めている人もいます。オンにすると、そのアプリが検索され、リポジトリ自身の名前で表示されます。だれがアプリをビルドしたかも示されます。別のリポジトリを追加するには、そのページのリンクを「アドレスで追加」に貼り付けてください。"
 
+msgctxt "SettingsCards"
+msgid "Android games"
+msgstr "Android ゲーム"
+
 msgctxt "TvShell"
 msgid "Announcement"
 msgstr "お知らせ"
@@ -1333,6 +1337,10 @@ msgstr "Crumpet Market があなたに代わって GitHub に投稿します。�
 msgctxt "SettingsWords"
 msgid "Crumpet Market sets Windows programs up to run here through Proton, each in a folder of its own. Most programs work, not all. The first one needs about 700 MB of downloads."
 msgstr "Crumpet Market は Windows プログラムを Proton でここで動くように、それぞれ専用のフォルダーに設定します。ほとんどは動きますが、すべてではありません。最初の 1 つには約 700 MB のダウンロードが必要です。"
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market は F-Droid の自由なゲームを、あなたのファイルから分けたまま、Teacake でここで動くように設定します。タッチ画面向けに作られているため、マウス、コントローラー、リモコンでは遊びにくいものもあります。最初の 1 つには最大で約 650 MB のダウンロードと 2 GB の空きが必要です。"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -3163,6 +3171,14 @@ msgstr "オフにすると、検索ではここにインストールできるも
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "オフにすると、成人向けのものは検索でのみ見つかります。オンにすると、ホームにも表示されることがありますが、ほかの場所と同じように隠して表示されます。"
+
+msgctxt "SettingsCards"
+msgid "Offer Android games"
+msgstr "Android ゲームを表示する"
+
+msgctxt "TvShell"
+msgid "Offer Android games, set up to run here through Teacake"
+msgstr "Android ゲームを表示し、Teacake でここで動くように設定する"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"

@@ -436,6 +436,10 @@ msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Android-Apps können auch aus Repositorys im Format von F-Droid kommen, die jeweils jemand anderes betreibt: ein Projekt für seine eigenen Apps oder jemand, der viele sammelt. Schalte eines ein, und seine Apps werden gesucht und unter seinem eigenen Namen angezeigt. Jedes sagt, wer seine Apps gebaut hat. Um ein weiteres hinzuzufügen, füge den Link von seiner eigenen Seite unter „Per Adresse hinzufügen“ ein."
 
+msgctxt "SettingsCards"
+msgid "Android games"
+msgstr "Android-Spiele"
+
 msgctxt "TvShell"
 msgid "Announcement"
 msgstr "Ankündigung"
@@ -1335,6 +1339,10 @@ msgstr "Crumpet Market veröffentlicht das für dich auf GitHub, als Issue unter
 msgctxt "SettingsWords"
 msgid "Crumpet Market sets Windows programs up to run here through Proton, each in a folder of its own. Most programs work, not all. The first one needs about 700 MB of downloads."
 msgstr "Crumpet Market richtet Windows-Programme ein, damit sie hier über Proton laufen, jedes in einem eigenen Ordner. Die meisten funktionieren, nicht alle. Das erste braucht etwa 700 MB an Downloads."
+
+msgctxt "SettingsWords"
+msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market richtet freie Spiele von F-Droid ein, damit sie hier über Teacake laufen, getrennt von deinen Dateien. Sie sind für Touchscreens gemacht, daher sind manche mit Maus, Controller oder Fernbedienung schwer zu spielen. Das erste braucht bis zu etwa 650 MB an Downloads und 2 GB Platz."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -3167,6 +3175,14 @@ msgstr "Aus: Die Suche findet nur, was hier installiert werden kann. Ein: Sie fi
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "Aus: Inhalte für Erwachsene findet man nur über die Suche. Ein: Sie können auch auf der Startseite erscheinen, verdeckt wie überall sonst."
+
+msgctxt "SettingsCards"
+msgid "Offer Android games"
+msgstr "Android-Spiele anbieten"
+
+msgctxt "TvShell"
+msgid "Offer Android games, set up to run here through Teacake"
+msgstr "Android-Spiele anbieten, eingerichtet für die Ausführung über Teacake"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"

@@ -766,6 +766,43 @@ impl App {
         );
     }
 
+    /// Have Teacake take an Android game off this Linux, with what was saved in it. It
+    /// leaves the library once it is gone: where Teacake could not, it is still here, and
+    /// can be removed another time.
+    fn uninstall_by_teacake(self: &Arc<Self>, ui: &AppWindow, entry: InstalledApp) {
+        use crumpet_fetch_install::teacake;
+        self.toast(ui, &format!("Uninstalling {}…", entry.name), false);
+        // (Asked twice: the first is still at it.)
+        if !self.leaving.lock().unwrap().insert(entry.id.to_lowercase()) {
+            return;
+        }
+        self.refresh(ui);
+        let removed = entry.clone();
+        self.job(
+            move |app| {
+                let path = PathBuf::from(removed.path.clone().unwrap_or_default());
+                // (Asked before: once it is removed, nothing says what was there.)
+                let stays = teacake::stays_behind(&app.dirs, &path);
+                let state = app.state();
+                let gone = install::remove_app(&app.dirs, &state, &removed);
+                // Another entry that is started by the same file keeps it, and this one goes.
+                let anothers = state.library.iter().any(|other| other.id != removed.id && other.path == removed.path);
+                (gone, stays, gone || anothers || !path.is_file())
+            },
+            move |app, ui, (gone, stays, forget)| {
+                app.leaving.lock().unwrap().remove(&entry.id.to_lowercase());
+                if !forget {
+                    app.refresh(ui);
+                    return app.toast(ui, &format!("{} could not be uninstalled.", entry.name), true);
+                }
+                app.forget_entry(ui, &entry.id, gone);
+                if let Some(stays) = stays.filter(|_| gone) {
+                    app.toast(ui, stays, false);
+                }
+            },
+        );
+    }
+
     /// Take an app off the device that the store did not put there. Flatpak and Steam
     /// are asked to; what the system's own tools look after is removed with them, by
     /// itself or not at all.
@@ -2058,7 +2095,13 @@ impl App {
                             crate::room::flatpak_app_size(roots, &key)
                         }
                         _ if !flatpak.is_empty() => crate::room::flatpak_app_size(roots, &flatpak),
-                        _ => path.as_deref().map(|path| crate::room::size_on_disk(std::path::Path::new(path))),
+                        // (An Android game is in the folder of what it runs in: what is
+                        // here of one is a line that starts it, not its size.)
+                        _ => path
+                            .as_deref()
+                            .map(Path::new)
+                            .filter(|path| crumpet_fetch_install::teacake::folder_of(&app.dirs, path).is_none())
+                            .map(crate::room::size_on_disk),
                     };
                     if let Some(bytes) = bytes.filter(|bytes| *bytes > 0) {
                         sizes.push((id, name, bytes));
@@ -2369,6 +2412,14 @@ impl App {
         });
         if let Some((key, name, from_file)) = flatpak {
             return self.uninstall_flatpak(ui, id, &key, &name, from_file);
+        }
+        // An Android game on Linux is Teacake's to take off, and stays until it has.
+        let teacakes = self.state().installed(id).cloned().filter(|entry| {
+            let placed = entry.path.as_deref().filter(|_| entry.store_managed).map(std::path::Path::new);
+            placed.is_some_and(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, path).is_some())
+        });
+        if let Some(entry) = teacakes {
+            return self.uninstall_by_teacake(ui, entry);
         }
         // What the system's own tools look after stays until they have taken it off: gone
         // from the library first, a winget that refused left the app on the device with

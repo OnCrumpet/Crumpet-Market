@@ -210,7 +210,7 @@ and appears only on the systems it applies to:
 | OpenStore | | | Ubuntu Touch | | Crumpet Market fetches the package, checks its SHA-512 and hands it to the phone's own installing service |
 | winget | ✓ | | | | Crumpet Market runs `winget install` |
 | Homebrew casks | | ✓ | | | Crumpet Market fetches the publisher's own download and checks it against the cask's SHA-256; Homebrew itself is not needed |
-| F-Droid | | | | ✓ | Crumpet Market fetches the APK |
+| F-Droid | | | with Teacake, once switched on: games only | ✓ | Crumpet Market fetches the APK; on Linux Teacake installs it |
 | Steam | ✓ | ✓ | ✓ | | Crumpet Market hands over to the Steam app |
 | Mac App Store | | ✓ | | | Crumpet Market hands over to the App Store app |
 | Microsoft Store | ✓ | | | | Crumpet Market hands over to the Store app |
