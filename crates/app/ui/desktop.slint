@@ -4,7 +4,7 @@
 import { Theme } from "theme.slint";
 import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
-import { CardLook, ActivityStrip, OnePick, AppTile, ResultRow, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
@@ -623,6 +623,7 @@ export component DesktopShell inherits Rectangle {
                                     accessible-live-region: AccessibleLiveness.polite;
                                 }
                                 if Store.searching : Busy { }
+                                if Store.absent-title != "" && !Store.searching : NotOffered { }
                                 if Store.search-note != "" && !Store.searching : Text {
                                     text: Store.search-note;
                                     accessible-live-region: AccessibleLiveness.polite;
@@ -701,7 +702,7 @@ export component DesktopShell inherits Rectangle {
                                     }
                                 }
                                 if Store.results.length == 0 || Store.results[0].matched == "" : CardGrid { apps: Store.results; }
-                                if Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" : EmptyState {
+                                if Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && Store.absent-title == "" : EmptyState {
                                     title: @tr("No apps for this device");
                                     body: @tr("Try a different name, or check the spelling. Projects without a file for {} are left out.", Store.platform-title);
                                 }

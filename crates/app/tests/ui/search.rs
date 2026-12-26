@@ -1533,3 +1533,48 @@ fn a_torrent_file_from_an_address_is_not_kept_once_it_is_read() {
     });
     assert_eq!(left, 0);
 }
+
+/// The app that was typed is not to be had here: a box over the results says so, and
+/// leads to its makers' website where that is the place for it.
+#[test]
+fn an_app_not_to_be_had_here_is_said_so_in_a_box_over_the_results() {
+    let s = start("windows-x64", Shell::Desktop);
+    s.store().invoke_search("davinci resolve".into());
+    assert_eq!(s.store().get_absent_title(), "DaVinci Resolve isn't offered here");
+    let text = "None of Crumpet Market's sources has it for this computer. Its makers have it on their own website.";
+    assert_eq!(s.store().get_absent_text(), text);
+    // Read out in one go, and not beside the page's word for nothing found.
+    assert!(s.has(&format!("DaVinci Resolve isn't offered here. {text}")));
+    assert!(!s.has("No apps for this device"));
+    s.click("Open blackmagicdesign.com  ↗");
+    let opened = s.opened.lock().unwrap().clone();
+    assert_eq!(opened, [PathBuf::from("https://www.blackmagicdesign.com/products/davinciresolve")]);
+    // What the results are takes the place of their count, whatever order they are in.
+    s.store().invoke_search("arc".into());
+    assert_eq!(s.store().get_absent_title(), "Arc isn't offered here");
+    assert!(!s.store().get_results().iter().next().unwrap().name.is_empty());
+    assert_eq!(s.store().get_search_note(), "These are the closest matches.");
+    s.store().invoke_order_results(1);
+    assert_eq!(s.store().get_search_note(), "These are the closest matches.");
+    // Gone with the search: another, a kind of app, and home.
+    s.store().invoke_search("music".into());
+    assert_eq!((s.store().get_absent_title(), s.store().get_absent_link()), Default::default());
+    s.store().invoke_search("waze".into());
+    assert_eq!(s.store().get_absent_title(), "Waze isn't offered here");
+    assert_eq!(s.store().get_absent_text(), "Crumpet Market has it for Android phones.");
+    assert_eq!(s.store().get_absent_link(), "", "the store has it: there is nowhere else to go");
+    let kind = s.store().get_tv_categories().row_data(0).unwrap();
+    s.store().invoke_open(kind.id);
+    assert_eq!((s.store().get_page(), s.store().get_absent_title().as_str()), (1, ""));
+    s.store().invoke_search("waze".into());
+    s.store().invoke_leave_search();
+    assert_eq!(s.store().get_absent_title(), "");
+
+    // The same on a phone, in its own words.
+    let phone = start("android-arm64", Shell::Mobile);
+    phone.store().invoke_search("davinci resolve".into());
+    assert!(phone.has("DaVinci Resolve isn't offered for this phone. Its makers have it for: Windows, Mac, Linux."));
+    assert!(phone.has("Open blackmagicdesign.com  ↗"));
+    phone.store().invoke_search("skype".into());
+    assert!(phone.has("Skype has closed. Microsoft ended it in 2025 and moved people to Microsoft Teams."));
+}

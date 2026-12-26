@@ -393,3 +393,37 @@ fn ok_opens_a_page_only_from_a_button_that_is_seen() {
     s.press(Key::Return);
     assert_eq!(opened.get(), 1);
 }
+
+/// The box that says that an app is not to be had here lies between the search bar and
+/// the first row, and so does its button for the remote.
+#[test]
+fn the_makers_website_is_one_press_up_from_the_results() {
+    let s = start_with("linux-tv", Shell::Tv, Some(STILL));
+    let opened = |s: &Session| s.opened.lock().unwrap().len();
+    s.store().invoke_search("davinci resolve".into());
+    wait(50);
+    assert!(s.has("DaVinci Resolve isn't offered for this TV. Its makers have it for: Windows, Mac, Linux."));
+    assert!(!s.has("No apps for this device"));
+    // The remote starts on the first app, not on what leaves the store.
+    s.press(Key::Return);
+    assert!(s.store().get_details_open());
+    assert_eq!(opened(&s), 0);
+    s.press(Key::Escape);
+    assert!(!s.store().get_details_open());
+    s.press(Key::UpArrow);
+    s.press(Key::Return);
+    assert_eq!(s.opened.lock().unwrap().last().unwrap().to_string_lossy(), s.store().get_absent_link().as_str());
+    // Up from it is the search bar, and Down from there comes by it again.
+    s.press(Key::UpArrow);
+    s.press(Key::DownArrow);
+    s.press(Key::Return);
+    assert_eq!(opened(&s), 2);
+    s.press(Key::DownArrow);
+    s.press(Key::Return);
+    assert!(s.store().get_details_open(), "and Down from it the apps");
+    s.press(Key::Escape);
+    // Back leaves the search from there too, and takes the box along.
+    s.press(Key::UpArrow);
+    s.press(Key::Escape);
+    assert_eq!((s.store().get_page(), s.store().get_absent_title().as_str()), (0, ""));
+}
