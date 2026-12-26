@@ -339,6 +339,7 @@ impl App {
         show_links(&store);
         store.set_screenshots(ModelRc::default());
         store.set_app_tags(ModelRc::default());
+        *self.tags_from.lock().unwrap() = None;
         store.set_videos(ModelRc::default());
         self.videos.lock().unwrap().clear();
         store.set_is_steam(id.starts_with("steam:"));
@@ -1574,16 +1575,18 @@ impl App {
             move |app| {
                 let catalog = app.catalog();
                 others
-                    .iter()
+                    .into_iter()
                     .filter(|source| source.source != SourceKind::Torrent)
-                    .map(|source| catalog.tags_of(source))
-                    .find(|tags| !tags.is_empty())
+                    .map(|source| (catalog.tags_of(&source), Some(source)))
+                    .find(|(tags, _)| !tags.is_empty())
                     .unwrap_or_default()
             },
-            move |app, ui, tags| {
+            move |app, ui, (tags, from)| {
                 if app.details_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
+                // (A tag pressed is that source's word: see `open_tag`.)
+                *app.tags_from.lock().unwrap() = from.map(|from| (id.to_string(), from));
                 let tags: Vec<SharedString> = tags.into_iter().map(SharedString::from).collect();
                 ui.global::<Store>().set_app_tags(ModelRc::new(VecModel::from(tags)));
             },

@@ -1816,6 +1816,9 @@ export global Store {
     in property <string> toast-opens;
 
     callback search(string);
+    // A tag of an app was pressed: the tag, and the app's id. What is filed under it is
+    // listed; where nobody files anything so, it is searched for.
+    callback open-tag(string, string);
     // Out of a search and back to Home: the box emptied, the results put away.
     callback leave-search();
     // The languages Crumpet Market comes in, "System" first; `on` marks the one chosen.

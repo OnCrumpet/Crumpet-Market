@@ -1529,6 +1529,105 @@ fn a_torrent_file_from_an_address_is_not_kept_once_it_is_read() {
     assert_eq!(left, 0);
 }
 
+/// A tag of a game lists the games filed under it, in every layout; a word that is no
+/// kind of game to any store is searched for, as if it had been typed.
+#[test]
+fn a_tag_lists_the_games_filed_under_it() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-debian", shell);
+        let game = "steam:4100010";
+        s.app.open(&s.ui, game);
+        let tags = |tag: &str| slint::ModelRc::new(slint::VecModel::from(vec![slint::SharedString::from(tag)]));
+        s.store().set_app_tags(tags("Roguelite"));
+        s.click("Search for Roguelite");
+        let store = s.store();
+        assert!(!store.get_details_open() && store.get_searched() && !store.get_searching(), "{shell:?}");
+        assert_eq!((store.get_page(), store.get_query().as_str()), (1, ""), "{shell:?}");
+        assert_eq!(store.get_search_note(), "Games tagged “Roguelite”, the best first.", "{shell:?}");
+        // (None of the made-up games has the word in its name or its line.)
+        let names: Vec<String> = store.get_results().iter().map(|app| app.name.to_string()).collect();
+        assert!(names.len() >= 4 && names.contains(&"Hollow Peaks".to_string()), "{shell:?}: {names:?}");
+        assert!(s.saved().recent_searches.is_empty(), "{shell:?}: nothing was typed");
+
+        // Not a kind of game anybody knows: searched for.
+        s.app.open_tag(&s.ui, "climbing", game);
+        assert_eq!(s.saved().recent_searches, ["climbing"], "{shell:?}");
+        let names: Vec<String> = s.store().get_results().iter().map(|app| app.name.to_string()).collect();
+        assert_eq!(names, ["Hollow Peaks"], "{shell:?}");
+        // Nor is a word on the page of an app that is no game.
+        s.app.open_tag(&s.ui, "Roguelite", "github:kestrel-sh/kestrel");
+        assert_eq!(s.saved().recent_searches[0], "Roguelite", "{shell:?}");
+    }
+}
+
+/// Nothing found for a tag: the word is searched for in the one source being browsed, and
+/// only while the person is still waiting for it.
+#[test]
+fn a_tag_nobody_knows_takes_nobody_from_what_they_went_on_to() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-debian", shell);
+        s.app.browse_source(&s.ui, "flathub");
+        s.app.open_tag(&s.ui, "Roguelite", "github:kestrel-sh/kestrel");
+        assert_eq!(s.store().get_pinned_source(), "Flathub", "{shell:?}: still the one browsed");
+        // The answer comes late, to somebody in Settings or on another app's page: they stay
+        // there, and the search page has what the word finds.
+        let names = || s.store().get_results().iter().map(|app| app.name.to_string()).collect::<Vec<_>>();
+        s.store().set_page(3);
+        s.store().set_searching(true);
+        s.app.show_tagged(&s.ui, "climbing", None, None);
+        assert_eq!((s.store().get_page(), s.store().get_searching()), (3, false), "{shell:?}");
+        assert_eq!(names(), ["Hollow Peaks"], "{shell:?}");
+        s.store().set_page(1);
+        s.app.open(&s.ui, "steam:4100010");
+        s.app.show_tagged(&s.ui, "orchard", None, None);
+        assert!(s.store().get_details_open(), "{shell:?}");
+        assert!(names().contains(&"Small Orchard".to_string()), "{shell:?}: {:?}", names());
+    }
+}
+
+/// Back on a TV's home page before a tag's games come: its rows stay, whatever was found.
+#[test]
+fn a_tag_answered_late_leaves_a_tvs_home_page_as_it_is() {
+    let s = start("linux-tv", Shell::Tv);
+    let rows = || s.store().get_tv_rows().iter().map(|row| row.title.to_string()).collect::<Vec<_>>();
+    let home = rows();
+    assert!(home.len() > 1, "{home:?}");
+    let game = crumpet_fetch::model::AppSummary::new(AppId::parse("steam:4100010").unwrap(), "Hollow Peaks");
+    for found in [None, Some(vec![game])] {
+        // (As a pressed tag leaves things while it waits.)
+        s.store().set_tv_rows(slint::ModelRc::default());
+        s.store().set_searching(true);
+        s.app.show_tagged(&s.ui, "climbing", found, None);
+        assert_eq!((s.store().get_page(), s.store().get_results().row_count()), (0, 0));
+        assert!(!s.store().get_searching() && !s.store().get_searched());
+        assert_eq!(rows(), home);
+    }
+}
+
+/// A torrent's page shows the tags of the same game at a store: pressed, they list games
+/// as they do there, though a torrent by itself is not known to be a game.
+#[test]
+fn a_tag_borrowed_from_a_store_lists_games_too() {
+    use crumpet_fetch::model::AppSummary;
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let page = "torrent:00000000000000000000000000000000000000cd";
+    crumpet_fetch::torrent::remember(crumpet_fetch::torrent::Torrent {
+        hash: "00000000000000000000000000000000000000cd".to_string(),
+        name: "Small Orchard".to_string(),
+        ..Default::default()
+    });
+    let named = |id: &str| AppSummary::new(AppId::parse(id).unwrap(), "Small Orchard");
+    let (torrent, steam) = (named(page), named("steam:4100040"));
+    crumpet_fetch::merge::remember([&steam, &torrent]);
+    s.app.open(&s.ui, page);
+    s.store().invoke_switch_source(page.into());
+    assert_eq!(s.store().get_app().id, page);
+    let tags: Vec<String> = s.store().get_app_tags().iter().map(|tag| tag.to_string()).collect();
+    assert_eq!(tags, ["Roguelite"]);
+    s.click("Search for Roguelite");
+    assert_eq!(s.store().get_search_note(), "Games tagged “Roguelite”, the best first.");
+}
+
 /// A result that has just moved is not opened by a press that was meant for another.
 #[test]
 fn a_press_on_results_that_have_just_moved_opens_nothing() {
