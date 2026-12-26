@@ -286,6 +286,11 @@ impl App {
     /// The window has been opened again from the system tray (or the store started a
     /// second time): what is waiting for the person is offered afresh.
     pub fn window_opened(self: &Arc<Self>, ui: &AppWindow) {
+        // (Only where it had gone: one that was open may still be behind another.)
+        #[cfg(not(target_os = "android"))]
+        if self.in_tray.load(Ordering::SeqCst) {
+            self.music_away(false);
+        }
         self.in_tray.store(false, Ordering::SeqCst);
         self.offered.store(false, Ordering::SeqCst);
         self.offer_to_finish(ui);
@@ -295,6 +300,9 @@ impl App {
     /// The window has been closed and the store stays in the system tray.
     pub fn window_closed_to_tray(&self) {
         self.in_tray.store(true, Ordering::SeqCst);
+        // (Not every system says that a window which is gone is no longer in front.)
+        #[cfg(not(target_os = "android"))]
+        self.music_away(true);
         // The PIN opened adult content for this sitting, and the sitting ends with
         // the window: whoever opens it next is asked again.
         self.adult_unlocked.store(false, Ordering::SeqCst);
@@ -361,6 +369,10 @@ impl App {
     /// Update a library app in place: look up its newest release for this device and
     /// install the best option, without leaving the Library page.
     pub fn update_app(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        // (An update would put back what is just being taken off.)
+        if self.is_leaving(id) {
+            return;
+        }
         if self.updated_elsewhere(ui, id) {
             return;
         }

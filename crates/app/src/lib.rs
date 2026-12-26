@@ -70,6 +70,7 @@ mod drawing;
 mod extras;
 mod focus;
 mod models;
+pub mod music;
 mod one;
 mod pages;
 mod pictures;
@@ -82,7 +83,9 @@ mod text;
 // What the person can do.
 mod accounts;
 mod agreements;
+mod amazon;
 mod cloud_saves;
+mod epic;
 mod gate;
 mod gog_play;
 mod installing;
@@ -349,8 +352,9 @@ pub struct App {
     /// Installs that failed while their page was not open, by id in small letters:
     /// said on the page when it is opened next.
     failed_away: Mutex<HashMap<String, crumpet_fetch::told::Told>>,
-    /// Flatpaks that Flatpak has been asked to remove and is still removing (their
-    /// app ids): not offered to open or to uninstall meanwhile, though still on disk.
+    /// What is being taken off the device just now, in small letters: Flatpaks by their
+    /// app ids, anything else by its page's id. Not offered to open or to uninstall
+    /// meanwhile, nor updated, though still there.
     leaving: Mutex<HashSet<String>>,
     /// The app pages left by opening another from them, the last on top: Back goes
     /// to it, not out of the pages altogether.
@@ -463,6 +467,15 @@ pub struct App {
     steam_generation: AtomicU64,
     /// The GOG account signed in to, and what it owns.
     gog: std::sync::RwLock<Option<crumpet_fetch_accounts::gog_account::Account>>,
+    /// The Epic account signed in to, and what it owns; when that was last asked; and
+    /// which sign-in this is, so that what an earlier one was asked is not taken for it.
+    epic: std::sync::RwLock<Option<crumpet_fetch::account::EpicAccount>>,
+    epic_asked: Mutex<Option<std::time::Instant>>,
+    epic_generation: std::sync::atomic::AtomicU64,
+    /// The Amazon account signed in to for its games, the same three.
+    amazon: std::sync::RwLock<Option<crumpet_fetch::account::AmazonAccount>>,
+    amazon_asked: Mutex<Option<std::time::Instant>>,
+    amazon_generation: std::sync::atomic::AtomicU64,
     /// Playing GOG games, and the keys to the person's GOG account.
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// What each favourite sold on Steam or GOG cost at the last look, by its id.
@@ -537,6 +550,8 @@ pub struct App {
     /// one picture and leaves makes none.
     heard: Option<Heard>,
     player: std::sync::OnceLock<sound::Player>,
+    /// The music, and what it has been told (see `music.rs`).
+    music: music::Music,
     /// Never play through the speakers: a test, or a run that only takes a picture.
     silent: bool,
     /// How an address is opened in the person's browser. Tests record it instead.
@@ -1039,6 +1054,8 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     }
     #[cfg(not(target_os = "android"))]
     translate_remote_keys(&ui, &app);
+    #[cfg(not(target_os = "android"))]
+    let the_one = later_starts.is_some();
     if let Some(heard) = later_starts {
         let (app, weak) = (app.clone(), ui.as_weak());
         let hear = move |message: String| {
@@ -1064,6 +1081,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         };
         std::thread::spawn(move || heard.into_iter().for_each(hear));
     }
+    app.start_music(&ui);
     // Downloads that were going when Crumpet Market was last closed go on by themselves
     // (see `own_torrent_client`): once they have had a moment to start, the
     // Library lists them. (Also when a picture of the window is being taken.)
@@ -1160,6 +1178,8 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             // what is new on the person's GOG wishlist.
             app.check_prices();
             app.check_gog_wishlist();
+            app.refresh_epic_quietly();
+            app.refresh_amazon_quietly();
         });
     }
     // Left open (as on a TV) or in the tray: look again as often as the person chose
@@ -1173,6 +1193,8 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.refresh_steam_quietly(&ui);
             app.check_prices();
             app.check_gog_wishlist();
+            app.refresh_epic_quietly();
+            app.refresh_amazon_quietly();
             let hours = app.state().check_every_hours();
             if hours > 0 && last.get().elapsed() >= std::time::Duration::from_secs(u64::from(hours) * 60 * 60) {
                 last.set(std::time::Instant::now());
@@ -1237,6 +1259,13 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // On Android the program can go on without its window, and so does an install.
     #[cfg(target_os = "android")]
     app.window_gone();
+    // (Nobody could tell Amazon later. Opened again meanwhile, it is a new start.)
+    #[cfg(not(target_os = "android"))]
+    crumpet_fetch_install::nile::closing(|| {
+        if the_one {
+            let _ = std::fs::remove_file(instance::note(&app.dirs.cache));
+        }
+    });
     ran?;
     Ok(())
 }
@@ -1252,7 +1281,9 @@ fn android_main(android_app: slint::android::AndroidApp) {
     crumpet_fetch::platform::android_says_tv(android::is_tv(&android_app));
     // And what it has: its features, and whether Google Play is there to hand apps to.
     crumpet_fetch::platform::android_says_device(android::features(), android::enabled("com.android.vending")); // (not shown)
-    slint::android::init(android_app).expect("Slint Android backend failed to start");
+                                                                                                                // (Whether it is the app on screen is Android's to say, and the music's to know.)
+    slint::android::init_with_event_listener(android_app, android::happened)
+        .expect("Slint Android backend failed to start");
     let dirs = Dirs {
         downloads: downloads.join("downloads"),
         applications: internal.join("apps"),

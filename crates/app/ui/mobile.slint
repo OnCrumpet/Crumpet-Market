@@ -183,6 +183,7 @@ export component MobileShell inherits Rectangle {
                     text <=> Store.query;
                     placeholder: @tr("Search, or paste a project link");
                     accepted(text) => { Store.search(text); }
+                    edited => { Store.typed(); }
                 }
             }
 

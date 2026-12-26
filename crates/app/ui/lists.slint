@@ -257,6 +257,10 @@ export component Price inherits HorizontalLayout {
         font-size: root.font-size;
         font-weight: 700;
         vertical-alignment: center;
+        // (Words, not a sum, where a membership has it: cut short rather than laid over
+        // what is beside it.)
+        overflow: elide;
+        min-width: 0px;
     }
 }
 
@@ -1818,9 +1822,10 @@ export component ResultRow inherits Rectangle {
         }
         VerticalLayout {
             alignment: center;
-            width: 100px;
+            // (Wider for the words of a membership: "Included with Xbox Game Pass".)
+            width: price.preferred-width.clamp(100px, 230px);
             spacing: 2px;
-            Price { app: root.app; font-size: Theme.text-body; }
+            price := Price { app: root.app; font-size: Theme.text-body; }
             // Where another of its sources costs less: "$17.99 on GOG".
             if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; horizontal-alignment: right; overflow: elide; }
         }

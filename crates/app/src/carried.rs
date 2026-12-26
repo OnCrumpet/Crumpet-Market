@@ -11,7 +11,8 @@
 //! On a computer the program ends with its window (or stays in the tray with it), and
 //! nothing here is used.
 
-use crate::activity::InstallEvent;
+use crate::activity::{is_there, InstallEvent};
+use crate::music::End;
 use crate::text::l;
 use crate::{App, AppWindow, Store, Waiting};
 use crumpet_fetch::library::{now_unix, Library, Opened};
@@ -35,7 +36,7 @@ pub struct Carried {
 #[derive(Default)]
 struct Held {
     underway: Option<(Waiting, Arc<AtomicBool>)>,
-    ended: Option<(Waiting, Result<()>)>,
+    ended: Option<(Waiting, Result<End>)>,
     queued: VecDeque<Waiting>,
     paused: Vec<Waiting>,
 }
@@ -113,7 +114,10 @@ impl App {
     /// An install that ended with nobody there: the app is written into the library, and
     /// how it went is kept for the next window.
     fn finish_unseen(&self, waiting: Waiting, result: Result<Outcome>) {
-        let result = result.and_then(|outcome| self.record_unseen(&waiting, &outcome));
+        let result = result.and_then(|outcome| {
+            self.record_unseen(&waiting, &outcome)?;
+            Ok(is_there(&waiting.option.plan.action, waiting.details.summary.id.source, &outcome))
+        });
         #[cfg(target_os = "android")]
         crate::android::work_done();
         let mut held = self.carried.held.lock().unwrap();
@@ -209,11 +213,11 @@ impl App {
             store.set_install_state(0);
         }
         match result {
-            Ok(()) => {
+            Ok(how) => {
                 self.look_at_library(ui);
                 self.updates.lock().unwrap().insert(id.clone(), crumpet_fetch::catalog::UpdateStatus::UpToDate);
                 let said = format!("{name} is in your library");
-                self.install_event(ui, &id, &name, InstallEvent::Ended { said: &said, failed: false });
+                self.install_event(ui, &id, &name, InstallEvent::Ended { said: &said, how });
                 self.toast(ui, &said, false);
                 self.refresh(ui);
             }
@@ -233,7 +237,7 @@ impl App {
             }
             Err(e) => {
                 let told = e.told(&name);
-                let event = InstallEvent::Ended { said: &told.summary, failed: true };
+                let event = InstallEvent::Ended { said: &told.summary, how: End::Failed };
                 self.install_event(ui, &id, &name, event);
                 self.failed_away.lock().unwrap().insert(id.to_lowercase(), told);
                 self.toast_about(ui, &format!("{name} could not be installed."), &id);
