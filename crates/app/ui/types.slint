@@ -793,6 +793,13 @@ export global Store {
     // The results changed places a moment ago: pressing one does nothing yet.
     in property <bool> results-just-moved;
     in property <string> search-note;
+    // The app that was typed is not to be had on this device ("" where nothing is to be
+    // said of it): the title of the box that says so, why, and its makers' website by
+    // name and address, where there is one to go to.
+    in property <string> absent-title;
+    in property <string> absent-text;
+    in property <string> absent-site;
+    in property <string> absent-link;
     in property <string> search-error;
     // The sources the current results came from, and the one being shown ("" for all).
     in property <[SourceChoice]> result-sources;

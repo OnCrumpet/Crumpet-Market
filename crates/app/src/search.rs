@@ -234,6 +234,7 @@ impl App {
         let store = ui.global::<Store>();
         if query.chars().count() < 2 {
             store.set_page(1);
+            *self.search_absent.lock().unwrap() = None;
             store.set_search_note(l("Type at least two characters."));
             // (A TV's rows are not the same there as on its home page.)
             self.refresh(ui);
@@ -429,14 +430,18 @@ impl App {
 
     /// "3 apps for “harbor”.", and how many more matched that do not work here, in the
     /// language in use: each sentence by itself, as each is known by itself.
-    fn search_note(&self, query: &str, shown: usize) -> SharedString {
+    pub(crate) fn search_note(&self, query: &str, shown: usize) -> SharedString {
         let (meant, about, meant_first) = self.search_said.lock().unwrap().clone();
         // (Nothing is said of what comes first where that was held back, or another order was
         // chosen: see `show_search`.)
         let held = self.out_of_order() || self.result_refine.lock().unwrap().0 != 0;
         let mut note = Vec::new();
+        // Under the word that the app itself is not to be had: what these are instead.
+        let absent = self.absent_said().filter(|_| meant.is_none() && about.is_none());
+        let instead = absent.and_then(|absent| self.beside_said(&absent));
         match (&meant, shown) {
             (_, 0) => {}
+            (None, _) if instead.is_some() => note.extend(instead.map(str::to_string)),
             // The words typed found things, but none named so: what was meant leads.
             (Some(_), _) if meant_first && held => note.push(format!("{} for “{query}”.", plural(shown, "app"))),
             (Some(meant), _) if meant_first => {
@@ -557,6 +562,7 @@ impl App {
         }
         self.search_hidden.store(outcome.hidden, Ordering::SeqCst);
         *self.search_said.lock().unwrap() = (outcome.meant.clone(), outcome.about.clone(), outcome.meant_first);
+        *self.search_absent.lock().unwrap() = outcome.absent.clone();
         store.set_search_error(l(outcome.errors.join("\n")));
         let shown = tiles(&apps);
         // Somebody is among the results, or on the page of one: what they see keeps its
@@ -594,7 +600,7 @@ impl App {
 
 /// How many tiles these results make: one an app found in several sources is shown
 /// once, as the page groups them (see `refresh`), and counted once.
-fn tiles(apps: &[crumpet_fetch::model::AppSummary]) -> usize {
+pub(crate) fn tiles(apps: &[crumpet_fetch::model::AppSummary]) -> usize {
     crumpet_fetch::merge::group(apps.to_vec()).len()
 }
 
@@ -610,7 +616,8 @@ pub(crate) fn in_their_places<T, K: Eq + Hash>(shown: &[K], found: &mut [T], whi
 fn shown_now(store: &Store) -> [Vec<SharedString>; 2] {
     let rows = match store.get_shell() {
         Shell::Tv => store.get_tv_rows().iter().skip(1).map(|row| row.title).collect(),
-        _ => Vec::new(),
+        // (What stands over them there, and pushes them down when it comes: see `absent`.)
+        _ => vec![store.get_absent_title()],
     };
     [store.get_results().iter().map(|card| card.id).collect(), rows]
 }

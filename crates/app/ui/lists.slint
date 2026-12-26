@@ -5,6 +5,60 @@ import { Theme } from "theme.slint";
 import { ActivityRow, AppCard, HomeNews, HomeReview, PickLook, Section, SourceTile, Store, TorrentChoice } from "types.slint";
 import { Whole, AppIcon, Chip, ChipRow, ChoiceChip, Button, Press, ProgressBar, Marquee } from "widgets.slint";
 
+// Above a search's results: the app that was typed is not to be had on this device, why,
+// and its makers' website where that is the place for it. Said once, in one go, to a
+// screen reader.
+export component NotOffered inherits Rectangle {
+    height: body.preferred-height;
+    border-radius: Theme.corner-large;
+    border-width: 1px;
+    border-color: Theme.accent;
+    background: Theme.surface;
+    body := HorizontalLayout {
+        padding: 16px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: start;
+            Rectangle {
+                width: 24px;
+                height: 24px;
+                border-radius: self.height / 2;
+                background: Theme.accent.with-alpha(0.16);
+                Text { text: "i"; color: Theme.text; font-size: Theme.text-label; font-weight: 800; accessible-role: none; } // (not shown)
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: start;
+            spacing: 6px;
+            Text {
+                text: Store.absent-title;
+                accessible-label: Store.absent-title + (Store.absent-text != "" ? ". " + Store.absent-text : "");
+                accessible-live-region: AccessibleLiveness.polite;
+                color: Theme.text;
+                font-size: Theme.text-field;
+                font-weight: 700;
+                wrap: word-wrap;
+            }
+            if Store.absent-text != "" : Text {
+                text: Store.absent-text;
+                accessible-role: none;
+                color: Theme.text-dim;
+                font-size: Theme.text-body;
+                wrap: word-wrap;
+            }
+            if Store.absent-link != "" : HorizontalLayout {
+                alignment: start;
+                padding-top: 4px;
+                Button {
+                    text: @tr("Open {}", Store.absent-site) + "  ↗";
+                    clicked => { Store.open-url(Store.absent-link); }
+                }
+            }
+        }
+    }
+}
+
 // What kind of thing an app is, in a few words ("Roguelite", "Hack and Slash"), as
 // quiet chips: plain words on a light ground, unlike where it comes from (its
 // source's coloured chip). Pressed, a word is searched for. On a picture or a

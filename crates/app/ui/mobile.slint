@@ -3,7 +3,7 @@
 import { Theme } from "theme.slint";
 import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
-import { ActivityStrip, OnePick, AppRow, RowPanel, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
+import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, GameKinds, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
 import { SettingsBody } from "settings-page.slint";
@@ -436,6 +436,12 @@ export component MobileShell inherits Rectangle {
                                 padding: 16px;
                                 Busy { }
                             }
+                            if Store.absent-title != "" && !Store.searching : HorizontalLayout {
+                                padding: 16px;
+                                padding-top: 8px;
+                                padding-bottom: 14px;
+                                NotOffered { }
+                            }
                             if Store.searching || Store.search-note != "" || !Store.searched : HorizontalLayout {
                                 padding: 16px;
                                 padding-top: 8px;
@@ -519,7 +525,7 @@ export component MobileShell inherits Rectangle {
                                     }
                                 }
                             }
-                            if Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" : EmptyState {
+                            if Store.searched && !Store.searching && Store.results.length == 0 && Store.search-error == "" && Store.absent-title == "" : EmptyState {
                                 title: @tr("No apps for this device");
                                 body: @tr("Try a different name. Apps that do not work on this device are left out.");
                             }

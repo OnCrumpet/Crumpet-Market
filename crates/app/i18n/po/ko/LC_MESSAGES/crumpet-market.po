@@ -3204,7 +3204,15 @@ msgctxt "FactLine"
 msgid "Open {}"
 msgstr "{} 열기"
 
+msgctxt "NotOffered"
+msgid "Open {}"
+msgstr "{} 열기"
+
 msgctxt "SimilarPanel"
+msgid "Open {}"
+msgstr "{} 열기"
+
+msgctxt "TvShell"
 msgid "Open {}"
 msgstr "{} 열기"
 

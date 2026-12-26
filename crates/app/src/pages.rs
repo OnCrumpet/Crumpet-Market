@@ -534,6 +534,7 @@ impl App {
         store.set_result_order(marked);
         store.set_free_only(free_only);
         store.set_results_found(results.len() as i32);
+        self.show_absent(ui);
         let results =
             crumpet_fetch::refine::arrange(results, crumpet_fetch::refine::Order::from_number(order), free_only);
         // The sources that can be browsed by themselves, and the one that is.

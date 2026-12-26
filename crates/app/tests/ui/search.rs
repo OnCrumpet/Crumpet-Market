@@ -1671,3 +1671,79 @@ fn a_late_torrent_answer_moves_no_result_after_a_page_was_opened() {
         }
     }
 }
+
+/// The app that was typed is not to be had here: a box over the results says so, and
+/// leads to its makers' website where that is the place for it.
+#[test]
+fn an_app_not_to_be_had_here_is_said_so_in_a_box_over_the_results() {
+    let s = start("windows-x64", Shell::Desktop);
+    s.store().invoke_search("davinci resolve".into());
+    assert_eq!(s.store().get_absent_title(), "DaVinci Resolve isn't offered here");
+    let text = "None of Crumpet Market's sources has it for this computer. Its makers have it on their own website.";
+    assert_eq!(s.store().get_absent_text(), text);
+    // Read out in one go, and not beside the page's word for nothing found.
+    assert!(s.has(&format!("DaVinci Resolve isn't offered here. {text}")));
+    assert!(!s.has("No apps for this device"));
+    s.click("Open blackmagicdesign.com  ↗");
+    let opened = s.opened.lock().unwrap().clone();
+    assert_eq!(opened, [PathBuf::from("https://www.blackmagicdesign.com/products/davinciresolve")]);
+    // What the results are takes the place of their count, whatever order they are in.
+    s.store().invoke_search("arc".into());
+    assert_eq!(s.store().get_absent_title(), "Arc isn't offered here");
+    assert!(!s.store().get_results().iter().next().unwrap().name.is_empty());
+    assert_eq!(s.store().get_search_note(), "These are the closest matches.");
+    s.store().invoke_order_results(1);
+    assert_eq!(s.store().get_search_note(), "These are the closest matches.");
+    // Gone with the search: another, a kind of app, and home.
+    s.store().invoke_search("music".into());
+    assert_eq!((s.store().get_absent_title(), s.store().get_absent_link()), Default::default());
+    s.store().invoke_search("waze".into());
+    assert_eq!(s.store().get_absent_title(), "Waze isn't offered here");
+    assert_eq!(s.store().get_absent_text(), "Crumpet Market has it for Android phones.");
+    assert_eq!(s.store().get_absent_link(), "", "the store has it: there is nowhere else to go");
+    let kind = s.store().get_tv_categories().row_data(0).unwrap();
+    s.store().invoke_open(kind.id);
+    assert_eq!((s.store().get_page(), s.store().get_absent_title().as_str()), (1, ""));
+    s.store().invoke_search("waze".into());
+    s.store().invoke_leave_search();
+    assert_eq!(s.store().get_absent_title(), "");
+
+    // The same on a phone, in its own words.
+    let phone = start("android-arm64", Shell::Mobile);
+    phone.store().invoke_search("davinci resolve".into());
+    assert!(phone.has("DaVinci Resolve isn't offered for this phone. Its makers have it for: Windows, Mac, Linux."));
+    assert!(phone.has("Open blackmagicdesign.com  ↗"));
+    phone.store().invoke_search("skype".into());
+    assert!(phone.has("Skype has closed. Microsoft ended it in 2025 and moved people to Microsoft Teams."));
+}
+
+/// The box for an app that is not offered comes in over results that keep their places:
+/// a press waits a moment, and nothing is said of the first of them.
+#[test]
+fn the_box_over_results_that_keep_their_places_says_nothing_of_the_first() {
+    use crumpet_fetch::absent::{Absent, Beside, Why};
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |name: &str| AppSummary::new(AppId::parse(&format!("flathub:org.example.{name}")).unwrap(), name);
+    let first = SearchOutcome { apps: vec![app("Harbor"), app("Lantern")], ..Default::default() };
+    let absent = Absent { name: "Tidewater".into(), why: Why::Unknown, site: None, beside: Beside::SameJobFirst };
+    let whole = SearchOutcome {
+        apps: vec![app("Pdfling"), app("Lantern"), app("Harbor")],
+        absent: Some(absent),
+        ..Default::default()
+    };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-tv", shell);
+        let store = s.store();
+        store.set_page(1);
+        s.app.show_search(&s.ui, "tidewater", &first, true);
+        store.set_results_held(true);
+        s.app.show_search(&s.ui, "tidewater", &whole, false);
+        assert!(store.get_absent_title().contains("Tidewater"), "{shell:?}: {}", store.get_absent_title());
+        assert_eq!(store.get_results().row_data(0).unwrap().name, "Harbor", "{shell:?}: it stays");
+        // (On a TV the box has a place of its own, and moves nothing.)
+        assert_eq!(store.get_results_just_moved(), shell != Shell::Tv, "{shell:?}");
+        assert!(!store.get_search_note().contains("first"), "{shell:?}: {}", store.get_search_note());
+        store.invoke_order_results(0);
+        assert!(store.get_search_note().contains("The first of these"), "{shell:?}: {}", store.get_search_note());
+    }
+}

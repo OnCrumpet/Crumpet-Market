@@ -60,6 +60,7 @@ mod tray;
 mod wiring;
 
 // What the pages show.
+mod absent;
 mod achievements;
 mod borrowed;
 mod cards;
@@ -612,6 +613,9 @@ pub struct App {
     /// of app it described, where either applies (see `Catalog::search`); and whether
     /// what was meant was put ahead of what the words found.
     search_said: Mutex<(Option<String>, Option<String>, bool)>,
+    /// What the last search says of the app that was typed, where it is not to be had
+    /// here (see `absent`).
+    search_absent: Mutex<Option<crumpet_fetch::absent::Absent>>,
     /// A newer Crumpet Market is in place and the person has yet to be asked about
     /// restarting into it (its version), or has said yes while something was still
     /// being installed: both wait until nothing is.
