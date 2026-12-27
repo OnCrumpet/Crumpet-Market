@@ -35,8 +35,11 @@ impl Kept for App {
     fn session(&self) -> crumpet_fetch::Result<Option<String>> {
         self.keeper.session()
     }
-    fn keep(&self, session: &str) -> crumpet_fetch::Result<()> {
-        self.keeper.keep(session)
+    fn sign_outs(&self) -> u32 {
+        Kept::sign_outs(&self.keeper)
+    }
+    fn keep(&self, session: &str, sign_outs: u32) -> crumpet_fetch::Result<()> {
+        self.keeper.keep(session, sign_outs)
     }
 }
 
