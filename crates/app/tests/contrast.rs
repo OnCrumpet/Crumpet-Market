@@ -320,3 +320,20 @@ fn a_ring_round_the_first_pages_button_is_seen_on_any_picture() {
         assert!(contrast(ring, over(over_it, WHITE, strength)) >= 3.0);
     }
 }
+
+/// In high contrast the first ring is lost against the accent, so whatever is filled with
+/// it has a second one, drawn over its progress and not under it.
+#[test]
+fn what_is_filled_with_the_accent_shows_where_the_remote_is_in_high_contrast() {
+    let part = |file: &'static str, name: &str| {
+        let from = file.split(&format!("component {name} inherits")).nth(1);
+        from.unwrap_or_else(|| panic!("no {name}")).split("\ncomponent ").next().unwrap()
+    };
+    let (progress, ring) = ("if root.progress >= 0 : Rectangle", ": SecondRing {");
+    for (name, inside) in [("TvButton", part(TV, "TvButton")), ("MainBar", part(DETAILS, "MainBar"))] {
+        let inside = inside.split("\nexport component ").next().unwrap();
+        let at = |what: &str| inside.find(what).unwrap_or_else(|| panic!("{name} has no “{what}”"));
+        assert!(at(ring) > at(progress), "{name}: the progress covers the ring");
+    }
+    assert!(TV.contains("if key-box.on && k.go : SecondRing {"), "the keyboard's Go");
+}

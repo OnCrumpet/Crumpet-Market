@@ -1841,7 +1841,6 @@ component MainBar inherits Rectangle {
     background: !root.enabled ? Theme.surface : root.primary ? (ta.pressed ? Theme.accent.darker(15%) : ta.has-hover ? Theme.accent.brighter(8%) : Theme.accent) : (ta.has-hover ? Theme.surface : Theme.bg);
     border-width: fs.has-focus ? 2px : root.primary && root.enabled ? 0px : 1px;
     border-color: fs.has-focus ? Theme.focus : Theme.stroke;
-    if fs.has-focus && root.primary : SecondRing { corner: Theme.corner; }
     accessible-role: button;
     accessible-label: root.label != "" ? root.label : root.text;
     accessible-enabled: root.enabled;
@@ -1858,6 +1857,7 @@ component MainBar inherits Rectangle {
         background: Theme.accent.with-alpha(0.32);
         animate width { duration: Theme.smooth; easing: ease-out; }
     }
+    if fs.has-focus && root.primary : SecondRing { corner: Theme.corner; }
     fs := FocusScope {
         enabled: root.enabled;
         focus-on-click: false;

@@ -891,9 +891,6 @@ component TvButton inherits Rectangle {
         TouchArea {
             clicked => { if (root.enabled) { root.clicked(); } }
         }
-        // With high contrast nothing is dimmed, and the main button is nearly as light as
-        // the ring: a second one inside it tells where the remote is.
-        if focused && primary : SecondRing { corner: 8 * u; ring: 2 * u; }
         label := Text {
             x: root.bar ? 16 * u : 0;
             width: parent.width - self.x - (root.bar ? 12 * u : 0);
@@ -934,6 +931,10 @@ component TvButton inherits Rectangle {
                 accessible-role: none;
             }
         }
+        // With high contrast nothing is dimmed, and the main button is nearly as light as
+        // the ring: a second one inside it tells where the remote is. (Over the progress,
+        // whose light fill made it grey.)
+        if focused && primary : SecondRing { corner: 8 * u; ring: 2 * u; }
         // (What it brings is dropped before the button's own words are cut short:
         // in a language whose words run long, the label is what must be read.)
         note-probe := Text { visible: false; text: root.note; font-size: 12 * u; font-weight: 600; }
@@ -10816,7 +10817,7 @@ export component TvShell inherits Rectangle {
             accessible-label: @tr("On-screen keyboard");
             accessible-live-region: polite;
         }
-        for k[i] in Store.osk-keys : Rectangle {
+        for k[i] in Store.osk-keys : key-box := Rectangle {
             property <bool> on: i == Store.osk-at && !parent.phone-up;
             visible: !parent.phone-up;
             x: parent.pad + k.col * parent.half - (self.on ? 1.2 * u : 0);
@@ -10829,6 +10830,8 @@ export component TvShell inherits Rectangle {
             border-color: k.phone && !self.on ? Theme.edge : Theme.tv-key-edge;
             accessible-role: button;
             accessible-label: k.label == " " ? @tr("space") : k.label;
+            // (Go is filled with the accent before the remote comes to it.)
+            if key-box.on && k.go : SecondRing { corner: 7 * u; ring: 2.4 * u; }
             probe := Text { visible: false; text: k.label; font-size: (k.phone ? 11.5 : 14) * u; font-weight: 600; accessible-role: none; }
             accessible-item-index: self.on ? TvTold.keys : -1;
             accessible-action-default => {
