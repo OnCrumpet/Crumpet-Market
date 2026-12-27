@@ -123,7 +123,7 @@ One file per system:
 | **Windows** (x64) | `crumpet-market-…-x86_64-windows.exe` | Open it and follow the installer; it needs no administrator's password. Windows will warn about an unknown publisher: choose *More info*, then *Run anyway*. (Without installing: unpack `crumpet-market-…-x86_64-pc-windows-msvc.zip` and open `crumpet-market.exe`, keeping the files beside it.) |
 | **macOS** (Apple silicon) | `crumpet-market-…-aarch64-macos.dmg` | Open it and drag Crumpet Market to Applications. The first time, right-click the app and choose *Open* |
 | **Android** phone, tablet or TV (64-bit ARM) | `crumpet-market-…-android-arm64.apk` | Open it and allow your browser or file manager to install apps when Android asks |
-| **Android** TV stick or box, or an older phone (32-bit ARM) | `crumpet-market-…-android-armv7.apk` | The same. In releases after 0.11.0. Many TV sticks and boxes run a 32-bit Android, most Fire TV sticks among them, where Android says that the other package is not made for the device ([more](docs/ANDROID.md#32-bit-devices)) |
+| **Android** TV stick or box, or an older phone (32-bit ARM) | `crumpet-market-…-android-armv7.apk` | The same. Many TV sticks and boxes run a 32-bit Android, most Fire TV sticks among them, where Android says that the other package is not made for the device ([more](docs/ANDROID.md#32-bit-devices)) |
 
 On Linux, Crumpet Market adds itself to your app menu the first time it runs.
 
@@ -460,11 +460,11 @@ is written and tested but not yet tried on a real machine. Plainly:
 | **Steam, Mac App Store, Microsoft Store** | Searching Steam and the Microsoft Store works for real. Handing over to the Steam, App Store or Microsoft Store app has not been tried on a machine that has them. The Microsoft Store is read through the service its own app uses, which Microsoft does not document for others and may change |
 | **Signing in to Steam** | Done for real by the maintainer on Arch, in the browser way: the sign-in, the hours brought from it and the account's existing Web API key read from it. Making a new key there, and signing in by QR code, have not been tried yet. On a TV, the browser way also waits on a Crumpet Browser release |
 | **Windows, macOS** | Downloads are published and the tests pass on both. Nobody has checked the window by eye yet, so expect rough edges |
-| **winget** (Windows) | Written without a Windows machine to try it on. English-language Windows only |
+| **winget** (Windows) | Searching and reading an app's page were run for real on a Windows 11 virtual machine, with Crumpet Fetch's command: in English and French, and searches also in German, Japanese, Korean, Russian and traditional Chinese. Spanish, Italian, Brazilian Portuguese and simplified Chinese go by winget's published translations only. Uninstalling was run there too, and finding what opens an installed program. None of these were tried from Crumpet Market's own window |
 | **Homebrew** (macOS) | Searching and choosing the right download work against the real catalog. Installing from it has not been tried on a Mac |
 | **Android** (phone, tablet, TV) | A package is published, but Google Play Protect currently refuses to install or update it on devices with Google's services ([what is known](docs/ANDROID.md#what-works)). It has been run in emulators of Android 13 to 17 phones, a tablet, a foldable, Android TV and Google TV, not on a real phone or TV. The package for 32-bit devices has been run in an emulator of Android 11 only, slowly: it opens, its pages answer, and the TV layout takes OK and Back. Apps from F-Droid and GitHub are installed, opened and uninstalled through Android's own installer, which asks you each time ([details](docs/ANDROID.md)) |
 | **Ubuntu Touch** | Tried on Ubuntu Touch 24.04's PC image, in phone mode, not on a real phone: an app from OpenStore was found, installed, opened and removed. The phone's own keyboard took Crumpet Market's requests, but what it types was tried with a stand-in. There is no package for Ubuntu Touch yet: the program was copied over and started by hand. An AppImage and a website were added and opened there too. Snaps and Windows programs are not offered |
-| **Windows programs on Linux** | One program from winget has been installed and opened through Proton on Arch. Installers that are `.msi` files or archives are not handled yet |
+| **Windows programs on Linux** | One program from winget has been installed and opened through Proton on Arch, and another (Robo 3T) on Ubuntu. Programs that winget has only as a `.zip` or in Windows' own app format (MSIX) are not offered, and an `.msi` has not been tried |
 | **Android games on Linux** | Off until you switch it on. A sudoku game from F-Droid was found, installed, opened, updated and removed in Crumpet Market's window for real on one Arch desktop, where Crumpet Market fetched [Teacake](https://github.com/OnCrumpet/Teacake) 0.1.1 itself. After the update the game kept its data, but closed with an error the first time it was opened and started normally the second time; why is not known. On 64-bit ARM Teacake is not fetched: the switch is there only where it already is. Other systems, 64-bit ARM, a TV, a controller and sound have not been tried, and most of F-Droid's games have not been started here |
 | **Signing in to GOG** | Done for real by the maintainer: the sign-in, the list of what the account owns, and GOG's key kept in the keyring |
 | **Installing GOG games you own** | Done for real on Arch with the maintainer's account: two games for Linux and one for Windows (through Proton) were fetched, checked, set up and started. All three are small and old. Updating one from the Library was tried the same way and worked. A larger one (570 MB, for Windows) was fetched, checked and set up, and Proton took it for the game the umu database says it is. A Windows game in three files (5 GB) and add-on content (a Linux one laid over its game, two Windows ones in their game's Proton setup) were fetched, checked and set up the same way; whether the games then show that content has not been looked at. On Windows and macOS, Crumpet Market fetches and checks the installer and opens it for you to follow; that has not been tried |
@@ -585,8 +585,12 @@ Crumpet Market is free software under the [GNU General Public License, version 3
 (GPL-3.0-only). You may use, study, share and change it; if you share a changed
 version, it must be under the same licence. It comes with no warranty.
 
-That licence covers Crumpet Market itself. The apps it lists are not part of Crumpet Market and have
-whatever licences their publishers chose, including paid and closed-source ones.
+That licence covers Crumpet Market itself. The music it plays on a TV is not part of it:
+Crumpet Market downloads it from
+[Crumpet-Music](https://github.com/OnCrumpet/Crumpet-Music), where all rights are
+reserved, with permission for Crumpet's apps to play it. The apps it lists are not part
+of Crumpet Market and have whatever licences their publishers chose, including paid and
+closed-source ones.
 
 Why this licence: the interface toolkit, Slint, is used under GPLv3
 ([details](docs/DESIGN.md#10-ui-toolkit)).

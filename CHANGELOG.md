@@ -7,6 +7,183 @@ may change how something works.
 
 ## Unreleased
 
+## 0.12.0 (2026-12-27)
+
+What stands out: Epic Games, Amazon Games and Xbox Cloud Gaming join your other stores,
+the places apps come from have a section of their own, Plugins, where people can share
+theirs too, a search says when an app isn't offered on your device, and pressing a tag on a
+game finds the best games of its kind.
+
+### Games
+
+- **Epic Games is a source.** Its shop can be searched and browsed like the others, with
+  prices in your country, what is discounted and new, and the games Epic is giving away
+  right now. Favourites from it are watched for sales.
+- **Sign in to Epic to have your games there in your Library** (Settings, Accounts), to
+  install them and to start them, on a computer or a TV. Epic has no official way for
+  other apps to do this: Crumpet Market uses Legendary, an open program, and it can stop
+  working when Epic changes something. On Linux the games run through Proton.
+- **In Family mode the games you own on GOG and Epic and have not installed are not
+  listed**: their lists do not say which are for adults, or for what age. A game's own page
+  still opens, if Family mode lets it.
+- With several hundred games in a store's library, Crumpet Market opens sooner and stays
+  responsive while their pictures are loaded, and the page you open gets its picture first.
+- **Sign in to Amazon to have your Amazon Games in your Library** (Settings, Accounts), such
+  as those that came with Prime, to install them and to start them, on a computer or a TV.
+  Amazon has no official way for other apps to do this: Crumpet Market uses Nile, an open
+  program, and it can stop working when Amazon changes something. On Linux the games run
+  through Proton. Signing out also takes this device off your Amazon account's list. They are
+  not listed while Family mode has an age limit.
+- **Games of Battle.net, Ubisoft Connect, the EA app and Rockstar Games** are in search,
+  beside the same games at Steam and Epic. "Open in Battle.net" opens the maker's own
+  launcher on the game, where you sign in and install it; where the launcher is not on this
+  device yet, Crumpet Market shows you its page first. On Linux both run through Proton.
+- **Xbox Cloud Gaming is a source.** The games your Xbox Game Pass membership streams to a
+  browser are in search, and can be added to your apps and opened from there. Which ones
+  there are depends on your country. A copy to have on your device is shown first.
+- **What is on PC Game Pass**, and what is new to it, are lists of their own on Windows.
+- On a 64-bit Linux, Crumpet Market can offer F-Droid's Android games beside the others,
+  through [Teacake](https://github.com/OnCrumpet/Teacake), which it sets up (on 64-bit ARM
+  it must be there already). It is off until you switch it on in Settings › What is shown.
+  Each says that it is made for Android, a version made for Linux goes first, and a TV is
+  offered only those made for a controller or a TV.
+- Pressing a tag on a game's page ("Roguelite", "Open World") lists the best games of that
+  kind, from Steam, GOG and Flathub, in every language. It used to look for the word, and
+  found games with "Roguelite" in their name.
+
+### Finding apps
+
+- A search for an app that isn't offered on your device now says so, above the results:
+  whether it is there for other devices, has closed, or is only on its makers' own
+  website, with a button that goes there. It also says when no app of the name you typed
+  was found, so that the closest names aren't taken for it.
+- A search no longer finds a website by the ending of its address ("recip" gave one that
+  ends in ".recipes"), and websites recognised as offering films, comics, broadcasts or
+  programs with no sign of a right to are no longer suggested.
+- A game that has to be bought no longer comes before a free app because the half word you
+  typed begins a later word of its name, and a well-known website comes before a little-used
+  project of the same name ("bbc").
+- Apps that Crumpet's own testers tried say so: "Tested on Fedora Linux" on the tile,
+  and on the page which version, on what, when, how it went and whether a person or an
+  AI did it. One that did not work in a test says that too. It counts a little in a
+  search, nobody can pay for it, and Settings can switch it off ("Show Crumpet's own
+  tests").
+- Search results keep their place once you are among them: what other sources find
+  while you look is added after it, and OK does nothing for a moment on a result
+  that has just taken another's place. A picture arriving no longer sends a TV's
+  remote back to the first result.
+- Apps that share one project on GitHub, such as Ente's Auth and Photos or Bitwarden and its
+  command-line tool, each have a page of their own, with their own name, versions and updates.
+  One you have already moves to its own page with its next update, or when you open its page.
+
+### Plugins and other stores
+
+- Sources have moved out of Settings into a section of their own, Plugins: a card and a
+  switch for each place apps come from, and a page for each that says how safe it is and
+  what it is sent. Everything about torrents is on the Torrents page. On a TV, Plugins is
+  a section of Settings.
+- Each store you added can be switched off by itself and kept.
+- Community lists plugins other people share on GitHub: sources of apps, recipes,
+  which say how to find apps on their makers' own websites, and themes. Before one is
+  added, Crumpet Market shows who made it, what it can do and what to know first, and
+  says that it doesn't check it. For recipes it names the websites. Those that can't be
+  used here are named with the reason, and so are those reported for harm. If one you
+  added is reported later, Crumpet Market tells you. In Family mode Community shows
+  nothing.
+- A theme changes Crumpet Market's colours, for light pages, dark ones or both. One that
+  would make text hard to read is hidden, and colours that carry a meaning, such as a
+  warning's, stay as they are. You can keep several and use one.
+- Settings has one box to add a store somebody else runs, by its address: a Flatpak
+  store, a store in Crumpet's own signed format, a list of apps, or on Android an
+  F-Droid repository. Crumpet Market says who runs it, shows its key and asks before
+  adding it. A `.flatpakrepo` file opens the same question.
+- A store you added can have accounts of its own: sign in with a short code or your
+  phone, install what you bought there, and send it your review.
+- Apps installed from a Flatpak store other than Flathub are opened, updated and
+  uninstalled from the Library.
+- An app's makers can say how it should be shown, in a `crumpet.json` in their
+  project: its name, description, icon and pictures.
+
+### Your apps and what is installed
+
+- On a TV, Start on a controller searches for what you typed, as the Menu key does.
+- An install from Flathub no longer stands at 99% while it is being put in place, and
+  one that the system ended because memory ran out says so.
+- "The install stopped" goes from an app's page as soon as you try again.
+- While Flatpak is still asked what an app brings with it, the button says "127 MB or
+  more" and not the app's own size alone, which was then several times as much.
+- "Opening…" stays until another window comes to the front, for up to 25 seconds, and
+  not only for four: a large app takes longer than that to show itself.
+
+### Family mode and privacy
+
+- With a PIN set, switching on "Offer Windows apps" asks for it, as switching on any other
+  place apps come from does. Switching it off needs no PIN.
+- With an age chosen in Family mode, apps from GitHub, GitLab and Codeberg, where nothing is
+  rated, are left out, except those people picked for Crumpet's own list.
+- Family mode and the PIN stay as you last set them when you go back to an older
+  Crumpet Market for a while and then to the newer one again.
+- **A sign-in to a store is no longer lost where the system's keyring is locked**, as on a
+  computer or a TV that logs in by itself: it waits in a file only you can read, and moves
+  into the keyring once that is open when Crumpet Market starts.
+- What leaves this device now names archlinux.org, which is told the words you type
+  when you look for one of Arch Linux's packages on Crumpet OS.
+
+### Windows programs and Windows
+
+- Remove in the Library uninstalls winget apps also on a Windows where nobody has agreed
+  to the Microsoft Store's terms. The app was taken off the list and stayed installed.
+- An app stays in the Library until winget, or the system's own package manager, has
+  taken it off, and Crumpet Market says so where that did not work. Until then it is not
+  offered to open, and no update puts it back.
+- An app that winget installed can be opened from Crumpet Market. Its page offered only to
+  install it again.
+- **A Windows program that opens itself once it is installed**, as Battle.net and the EA
+  app do, no longer keeps its installing going on Linux until you close it.
+
+### On a TV
+
+- On a TV a game's picture is as wide as its tile, and under it are what players think of
+  the game and what it costs. "Continue playing" says what players think of a game too,
+  beside how long you played it.
+- GOG games show their wide picture, where some kept the small upright cover that an
+  earlier version had fetched.
+- On a TV the first page's View button has a ring round it when the remote is on it, and
+  notes and small print are lighter (a theme of your own keeps its colours).
+- High contrast: on Linux, Crumpet Market turns black, white and firm lines when the
+  desktop's setting for more contrast is on, and back when it is off. A home screen can say
+  it as well, with `CRUMPET_CONTRAST=1`.
+- Soft music on a TV while you look about, made for Crumpet Market. It steps back for the bells
+  of an install, which end with a chime that says how it went, and only its ambience stays
+  while you type or read a long text. It is silent during a video or behind another window.
+  Settings has three levels and Off, and a computer and a phone can switch it on too. It is
+  fetched from GitHub once, 8 MB, the first time it is on.
+- On a TV, the list of everything known of an app shows as many as there is room for,
+  and a bar beside it says when there are more: "All 8 things" opened seven.
+- With animations off, the description on a chosen card with a long name is no longer
+  drawn across where the app is from.
+
+### Android and Ubuntu Touch
+
+- Crumpet Market can be installed on Android devices with a 32-bit system, as many TV
+  sticks and boxes have: they get a package of their own, `…-android-armv7.apk`.
+- The licences of FreeType and of Android's cpufeatures, which are part of Crumpet Market
+  on Android, are among the notices in About.
+- On Android, Remove says that it uninstalls the app. It said that it only forgets it.
+- On Ubuntu Touch, OpenStore's apps can be searched, installed, opened and removed in
+  Crumpet Market, without a password.
+- On Ubuntu Touch, tapping a text field brings up the phone's keyboard, Crumpet Market
+  no longer draws a second title bar under the phone's own, and it knows the device for
+  what it is.
+
+### Help in getting started
+
+- A new page, "Make Crumpet better", suggests a few things that would make Crumpet
+  Market work better for you: signing in to GitHub, Steam or GOG, updating apps
+  automatically, or the TV layout when a controller is connected. It is worked out on your
+  device and sends nothing. "Not now" puts a suggestion away for 30 days, and the second
+  time for good.
+
 ## 0.11.0 (2026-12-25)
 
 What stands out: your apps and settings are better protected, an app updated while it is
