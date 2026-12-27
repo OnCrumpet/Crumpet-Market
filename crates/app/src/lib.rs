@@ -251,6 +251,8 @@ pub struct App {
     /// Running on the device it describes, not showing a preview of another: then the
     /// system's own language is the one to follow.
     real_device: bool,
+    /// A stand-in for a Linux on which Windows programs are offered (never the real device).
+    windows_stand_in: bool,
     /// Tests: play a Windows whose winget is missing or too old.
     winget_missing: bool,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a

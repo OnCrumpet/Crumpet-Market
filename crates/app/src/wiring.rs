@@ -134,6 +134,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if options.platform.is_none() && !options.demo {
         platform.offer_windows(!state.settings.hide_windows_apps);
     }
+    let windows_stand_in = options.platform.is_some() && platform.linux.as_ref().is_some_and(|linux| linux.windows);
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
     let controller = options
@@ -290,6 +291,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         leaving: Mutex::new(std::collections::HashSet::new()),
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
+        windows_stand_in,
         winget_missing: options.winget_missing,
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
@@ -1142,21 +1144,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_home_refresh, |app, ui| { app.home_refresh(ui) });
     on!(on_set_auto_update, |app, ui, on| { app.request_setting(ui, Change::AutoUpdate(on)) });
-    on!(on_set_windows_apps, |app, ui, on| {
-        if !app.real_device {
-            return;
-        }
-        app.update_state(ui, |state| state.settings.hide_windows_apps = !on);
-        app.platform.write().unwrap().offer_windows(on);
-        // What can be installed here has changed: a new catalog, and the search made again.
-        app.rebuild_catalog();
-        app.refresh_settings(ui);
-        app.refresh(ui);
-        let query = ui.global::<Store>().get_query().to_string();
-        if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
-            app.search(ui, &query);
-        }
-    });
+    on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
         app.change_windows(ui, None, |choices| {
             choices.proton = if which == 1 {
