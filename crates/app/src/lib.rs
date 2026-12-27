@@ -253,6 +253,8 @@ pub struct App {
     /// Running on the device it describes, not showing a preview of another: then the
     /// system's own language is the one to follow.
     real_device: bool,
+    /// A stand-in for a Linux on which Windows programs are offered (never the real device).
+    windows_stand_in: bool,
     /// Android games could be set up here through Teacake, so Settings offers them. Asked
     /// once, as Crumpet Market starts. (A preview says so by its name: `+android`.)
     android_possible: bool,
@@ -420,6 +422,8 @@ pub struct App {
     unattended: std::sync::atomic::AtomicBool,
     /// Owners whose picture has been asked for in this session (found or not).
     pictures_requested: Mutex<HashSet<String>>,
+    /// How many pictures are being fetched or decoded now.
+    pictures_under_way: Arc<std::sync::atomic::AtomicUsize>,
     /// Steam games whose picture Steam has been asked the address of, by number.
     art_asked: Mutex<HashSet<String>>,
     /// How often fetching a picture failed for want of a network, and when it last did,

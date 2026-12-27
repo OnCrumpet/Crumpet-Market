@@ -807,6 +807,29 @@ elif words[0] == "install":
 
 #[cfg(target_os = "linux")]
 #[test]
+fn the_games_an_epic_account_owns_have_their_pictures_and_the_list_stays_in_place() {
+    let s = start("linux-x64-debian+windows", Shell::Desktop);
+    if !legendary_for(&s.dirs) {
+        return;
+    }
+    // One fetched on an earlier visit.
+    let own = AppId::parse("epic:d1f00000000000000000000000000001").unwrap();
+    let icons = s.dirs.cache.join("icons");
+    std::fs::create_dir_all(&icons).unwrap();
+    let picture = image::RgbaImage::from_pixel(64, 36, image::Rgba([40, 90, 200, 255]));
+    picture.save(icons.join(format!("{}.png", crumpet_fetch::icons::app_key(&own)))).unwrap();
+    s.app.epic_signin(&s.ui);
+    s.app.load_pictures(&s.ui);
+    let list = s.store().get_owned_epic();
+    let card = list.iter().find(|card| card.id == own.to_string().as_str()).unwrap();
+    assert!(card.icon.size().width > 0);
+    // Whatever is worked out again leaves the list there is, and what the person does in it.
+    s.app.refresh(&s.ui);
+    assert!(s.store().get_owned_epic() == list);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
 fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
     use std::os::unix::fs::PermissionsExt;
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
