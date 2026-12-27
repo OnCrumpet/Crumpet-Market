@@ -5,8 +5,8 @@
 //! runs (`crumpet_fetch_install::legendary`). The session stays in the keyring; here is
 //! only the account's name and what it owns.
 //!
-//! [Tried with a stand-in for Legendary, and the sign-in page opened for real. Nobody has
-//! signed in to a real account here yet.]
+//! [Tried with a real account on Arch: signing in, the list, one small game, signing out.
+//! Not with one on Windows, macOS or a TV.]
 
 use crate::accounts::{close_signin_window, ViaBrowser, SIGNIN_WINDOW};
 use crate::i18n::trn;

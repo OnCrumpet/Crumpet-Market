@@ -119,7 +119,8 @@ component TvTile inherits Rectangle {
                 animate dim { duration: Theme.quick; }
                 // The tile's picture is decoded at this size from the start. (Asked
                 // for by size all the same: one shrunk since, to save memory after
-                // hundreds of others, is decoded again when the tile is near.)
+                // hundreds of others, or one of hundreds owned in a store, is decoded
+                // again when the tile is near.)
                 picture: root.near ? Store.picture-at(app.id, app.icon, 3, Store.pictures-tick) : app.icon;
             }
             CornerPill {
