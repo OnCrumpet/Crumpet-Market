@@ -138,6 +138,16 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if let Some(linux) = platform.linux.as_mut().filter(|_| windows_stand_in) {
         linux.windows = !state.settings.hide_windows_apps;
     }
+    let (android_possible, android_offered) = match options.platform.is_none() && !options.demo {
+        true => {
+            let could = platform.could_run_android();
+            let (offered, looked_after) = state.android_at_start(could);
+            platform.offer_android(looked_after);
+            (could, offered)
+        }
+        false => (platform.runs_android(), platform.runs_android()),
+    };
+    let android_offered = Arc::new(AtomicBool::new(android_offered));
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
     let controller = options
@@ -151,8 +161,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         && controller;
     let demo = options.demo;
     let catalog_factory: CatalogFactory = options.catalog_factory.clone().unwrap_or_else(|| {
+        let android = android_offered.clone();
         Arc::new(move |platform: &Platform, settings: &Settings, token: &str, dirs: &Dirs| {
-            make_catalog(platform, demo, settings, token, dirs)
+            make_catalog(platform, demo, android.load(Ordering::SeqCst), settings, token, dirs)
         })
     });
     // The language: what was asked for this once, else what was chosen in Settings,
@@ -295,6 +306,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
         windows_stand_in,
+        android_possible,
+        android_offered,
         winget_missing: options.winget_missing,
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
@@ -1148,6 +1161,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_home_refresh, |app, ui| { app.home_refresh(ui) });
     on!(on_set_auto_update, |app, ui, on| { app.request_setting(ui, Change::AutoUpdate(on)) });
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
+    on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidGames(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
         app.change_windows(ui, None, |choices| {
             choices.proton = if which == 1 {

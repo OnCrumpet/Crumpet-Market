@@ -253,6 +253,12 @@ pub struct App {
     real_device: bool,
     /// A stand-in for a Linux on which Windows programs are offered (never the real device).
     windows_stand_in: bool,
+    /// Android games could be set up here through Teacake, so Settings offers them. Asked
+    /// once, as Crumpet Market starts. (A preview says so by its name: `+android`.)
+    android_possible: bool,
+    /// They are offered: found, listed, and set up. Those already here are looked after
+    /// either way, so this says less than [`Platform::runs_android`].
+    android_offered: Arc<AtomicBool>,
     /// Tests: play a Windows whose winget is missing or too old.
     winget_missing: bool,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a

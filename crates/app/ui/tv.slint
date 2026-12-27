@@ -1799,7 +1799,10 @@ export component TvShell inherits Rectangle {
     property <int> r-recs: root.r-kind + 1;
     property <int> r-owntests: root.r-recs + 1;
     property <int> all-row: root.r-owntests + 1;
-    property <int> r-pre: root.all-row + 1;
+    // Android games, where they can run.
+    property <int> c-droid: Store.android-possible ? 1 : 0;
+    property <int> r-droid: root.all-row + 1;
+    property <int> r-pre: root.r-droid + root.c-droid;
     // Best here: the lowest price, or the safest (as on a desk, before the country).
     property <int> r-cheap: root.r-pre + 1;
     property <int> country-row: root.r-cheap + 1;
@@ -3984,6 +3987,8 @@ export component TvShell inherits Rectangle {
                         Store.next-language();
                     } else if (root.sys-row == root.all-row) {
                         Store.set-show-everything(!Store.show-everything);
+                    } else if (root.sys-row == root.r-droid && root.c-droid > 0) {
+                        Store.set-android-apps(!Store.android-apps);
                     } else if (root.sys-row == root.win-row) {
                         Store.set-windows-apps(!Store.windows-apps);
                     } else if (root.sys-row == root.proton-row) {
@@ -5855,6 +5860,14 @@ export component TvShell inherits Rectangle {
                         on: Store.show-everything;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.all-row;
                         clicked => { Store.set-show-everything(!Store.show-everything); }
+                    }
+                    if root.c-droid > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Offer Android games, set up to run here through Teacake");
+                        explain: SettingsWords.android;
+                        on: Store.android-apps;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-droid;
+                        clicked => { Store.set-android-apps(!Store.android-apps); }
                     }
                     TvSetting {
                         u: root.u;

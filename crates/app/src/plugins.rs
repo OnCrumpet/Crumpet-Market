@@ -288,7 +288,7 @@ impl App {
     /// Everything on "Yours", in its groups.
     pub(crate) fn show_plugins(&self, store: &Store) {
         let settings = self.state().settings;
-        let mut kinds = self.catalog().available_sources();
+        let mut kinds = self.sources_here();
         // Which repositories there are is chosen on this source's page, also while none is in use.
         if store.get_repositories_here() && !kinds.contains(&SourceKind::Repo) {
             kinds.push(SourceKind::Repo);
