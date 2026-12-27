@@ -585,8 +585,12 @@ Crumpet Market is free software under the [GNU General Public License, version 3
 (GPL-3.0-only). You may use, study, share and change it; if you share a changed
 version, it must be under the same licence. It comes with no warranty.
 
-That licence covers Crumpet Market itself. The apps it lists are not part of Crumpet Market and have
-whatever licences their publishers chose, including paid and closed-source ones.
+That licence covers Crumpet Market itself. The music it plays on a TV is not part of it:
+Crumpet Market downloads it from
+[Crumpet-Music](https://github.com/OnCrumpet/Crumpet-Music), where all rights are
+reserved, with permission for Crumpet's apps to play it. The apps it lists are not part
+of Crumpet Market and have whatever licences their publishers chose, including paid and
+closed-source ones.
 
 Why this licence: the interface toolkit, Slint, is used under GPLv3
 ([details](docs/DESIGN.md#10-ui-toolkit)).
