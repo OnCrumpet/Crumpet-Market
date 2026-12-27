@@ -1232,6 +1232,9 @@ impl App {
                     // source): drawn at once, with no fetching to wait for.
                     borrowed_now |= before.as_ref() != Some(&key);
                     if requested.insert(key.clone()) {
+                        if opened.contains(&id.to_string()) {
+                            opened.insert(member.to_string());
+                        }
                         wanted.push((key, member, Some(url)));
                     }
                 }
