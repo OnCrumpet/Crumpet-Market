@@ -1,1 +1,0 @@
-- On Android, Remove says that it uninstalls the app. It said that it only forgets it.
