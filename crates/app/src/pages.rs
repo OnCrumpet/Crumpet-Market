@@ -975,18 +975,24 @@ impl App {
         if !yours.is_empty() {
             tv_library.push(section("Yours on GOG", yours.clone()));
         }
-        store.set_owned(ModelRc::new(VecModel::from(yours)));
+        if let Some(made) = crate::models::put(store.get_owned(), yours) {
+            store.set_owned(made);
+        }
         // And on Epic and Amazon, in the same way.
         let yours = self.epic_owned_cards(&state);
         if !yours.is_empty() {
             tv_library.push(section("Yours on Epic", yours.clone()));
         }
-        store.set_owned_epic(ModelRc::new(VecModel::from(yours)));
+        if let Some(made) = crate::models::put(store.get_owned_epic(), yours) {
+            store.set_owned_epic(made);
+        }
         let yours = self.amazon_owned_cards(&state);
         if !yours.is_empty() {
             tv_library.push(section("Yours on Amazon", yours.clone()));
         }
-        store.set_owned_amazon(ModelRc::new(VecModel::from(yours)));
+        if let Some(made) = crate::models::put(store.get_owned_amazon(), yours) {
+            store.set_owned_amazon(made);
+        }
         if let Some(made) = crate::models::put_sections(store.get_tv_library_rows(), tv_library) {
             store.set_tv_library_rows(made);
         }

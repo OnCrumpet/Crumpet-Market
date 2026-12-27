@@ -418,6 +418,8 @@ pub struct App {
     unattended: std::sync::atomic::AtomicBool,
     /// Owners whose picture has been asked for in this session (found or not).
     pictures_requested: Mutex<HashSet<String>>,
+    /// How many pictures are being fetched or decoded now.
+    pictures_under_way: Arc<std::sync::atomic::AtomicUsize>,
     /// Steam games whose picture Steam has been asked the address of, by number.
     art_asked: Mutex<HashSet<String>>,
     /// How often fetching a picture failed for want of a network, and when it last did,

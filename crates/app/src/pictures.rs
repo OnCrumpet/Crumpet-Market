@@ -8,6 +8,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 thread_local! {
@@ -1076,7 +1077,20 @@ impl App {
         for section in store.get_tv_library_rows().iter() {
             shown.extend(section.apps.iter().map(|c| c.id.to_string()));
         }
-        shown.extend(store.get_owned().iter().map(|c| c.id.to_string()));
+        // All that an account owns can be a thousand games: whatever else is wanted (Home,
+        // the page just opened, a search) does not wait behind them. And nearly all are far
+        // out of view, so they are decoded at an icon's size; a tile that comes near asks for
+        // its own (see `at_size`).
+        let mut owned: HashSet<String> = HashSet::new();
+        for cards in [store.get_owned(), store.get_owned_epic(), store.get_owned_amazon()] {
+            shown.extend(cards.iter().map(|c| c.id.to_string()));
+            owned.extend(cards.iter().map(|c| c.id.to_string()));
+        }
+        for section in store.get_sections().iter().chain(store.get_tv_rows().iter()) {
+            for card in section.apps.iter() {
+                owned.remove(card.id.as_str());
+            }
+        }
         // (These were never looked through: a favourite, a pick or an add-on showed
         // a picture only where another list happened to have fetched it.)
         for cards in [
@@ -1102,6 +1116,9 @@ impl App {
         on_a_page.insert(store.get_app().id.to_string());
         on_a_page.extend(store.get_similar().iter().map(|c| c.id.to_string()));
         shown.extend(store.get_results().iter().map(|c| c.id.to_string()));
+        for card in store.get_results().iter().chain(store.get_similar().iter()).chain([store.get_app()]) {
+            owned.remove(card.id.as_str());
+        }
 
         // For each app: its own logo (an address the source gave, or one found earlier
         // and kept on disk), and its owner's picture to fall back on.
@@ -1183,7 +1200,14 @@ impl App {
             // may have one (Flathub's, at an address from its id), and its page and
             // cards show that (see `picture_at`). Asked again as more of its sources
             // become known, which they do after its page has opened.
+            // (One that has its own here already needs no look at the disk.)
+            let here = |id: &AppId| {
+                PICTURES.with(|pictures| pictures.borrow().contains_key(&crumpet_fetch::icons::app_key(id)))
+            };
             for id in shown.iter().chain(on_a_page.iter()).filter_map(|id| AppId::parse(id)) {
+                if here(&id) {
+                    continue;
+                }
                 if crumpet_fetch::icons::own_logo_url(&id).is_some()
                     || matches!(id.source, SourceKind::GitHub | SourceKind::Web)
                 {
@@ -1220,11 +1244,14 @@ impl App {
         }
         // No more than this many are fetched at once: a long list (everything an
         // account owns in a store) would otherwise start a hundred fetches together.
-        // The rest are not forgotten: this runs again as each group arrives.
-        const AT_ONCE: usize = 48;
-        if wanted.len() > AT_ONCE {
+        // The rest are not forgotten: this runs again as each group arrives. Those still on
+        // their way count too: with 48 more for each group that arrived, a library of 800
+        // games was decoded all at once, and the window stood still for it.
+        wanted.sort_by_key(|(_, id, _)| owned.contains(&id.to_string()));
+        let later = wanted.split_off(room_beside(self.pictures_under_way.load(Ordering::SeqCst)).min(wanted.len()));
+        if !later.is_empty() {
             let mut requested = self.pictures_requested.lock().unwrap();
-            for (key, _, _) in wanted.split_off(AT_ONCE) {
+            for (key, _, _) in later {
                 requested.remove(&key);
             }
         }
@@ -1232,8 +1259,15 @@ impl App {
         // and pictures appear as they arrive instead of all at the end.
         for group in wanted.chunks(4).map(<[_]>::to_vec) {
             let dir = self.dirs.cache.join("icons");
+            let far: HashSet<String> = group
+                .iter()
+                .filter(|(_, id, _)| owned.contains(&id.to_string()))
+                .map(|(key, ..)| key.clone())
+                .collect();
+            let under_way = UnderWay::new(&self.pictures_under_way, group.len());
             self.job(
                 move |app| {
+                    let _under_way = under_way;
                     let http = app.catalog().http();
                     group
                         .into_iter()
@@ -1286,7 +1320,11 @@ impl App {
                                 Ok(path) => {
                                     app.picture_failures.lock().unwrap().remove(&key);
                                     let path = path?;
-                                    let pixels = decode_pixels(&path, first_edge(&path, sizes).0)?;
+                                    let edge = match far.contains(&key) {
+                                        true => sizes.small,
+                                        false => first_edge(&path, sizes).0,
+                                    };
+                                    let pixels = decode_pixels(&path, edge)?;
                                     Some((key, path, pixels))
                                 }
                                 // The network let it down, which says nothing about the
@@ -1519,6 +1557,8 @@ impl App {
         repaint(store.get_results());
         repaint(store.get_similar());
         repaint(store.get_owned());
+        repaint(store.get_owned_epic());
+        repaint(store.get_owned_amazon());
         repaint(store.get_favourites());
         repaint(store.get_add_ons());
         repaint(store.get_also_installed());
@@ -1539,6 +1579,28 @@ impl App {
         repaint_large(store.get_picks());
         self.show_pick_looks(ui);
         tint_banners(ui);
+    }
+}
+
+/// How many more pictures may be asked for while so many are on their way.
+fn room_beside(under_way: usize) -> usize {
+    const AT_ONCE: usize = 48;
+    AT_ONCE.saturating_sub(under_way)
+}
+
+/// Pictures being fetched or decoded, counted until this is dropped: also when that breaks off.
+struct UnderWay(Arc<AtomicUsize>, usize);
+
+impl UnderWay {
+    fn new(counted: &Arc<AtomicUsize>, pictures: usize) -> UnderWay {
+        counted.fetch_add(pictures, Ordering::SeqCst);
+        UnderWay(counted.clone(), pictures)
+    }
+}
+
+impl Drop for UnderWay {
+    fn drop(&mut self) {
+        self.0.fetch_sub(self.1, Ordering::SeqCst);
     }
 }
 
@@ -1602,6 +1664,27 @@ mod tests {
         // What cannot be seen does not count.
         let found = icon_colour(&icon(&[((240, 30, 30, 0), 900), ((30, 160, 60, 255), 100)])).unwrap();
         assert!(found.green() > found.red(), "{found:?}");
+    }
+
+    #[test]
+    fn pictures_still_on_their_way_count_among_those_asked_for_at_once() {
+        use super::{room_beside, UnderWay};
+        let counted = std::sync::Arc::default();
+        let room = || room_beside(std::sync::atomic::AtomicUsize::load(&counted, super::Ordering::SeqCst));
+        assert_eq!(room(), 48);
+        let mut groups: Vec<UnderWay> = (0..12).map(|_| UnderWay::new(&counted, 4)).collect();
+        assert_eq!(room(), 0);
+        // One group arrives: as many are asked for, not all 48 anew.
+        groups.pop();
+        assert_eq!(room(), 4);
+        // Also where a picture broke the work off half way.
+        let last = groups.pop();
+        let broke = std::thread::spawn(move || {
+            let _last = last;
+            panic!("a picture nobody can read");
+        });
+        assert!(broke.join().is_err());
+        assert_eq!(room(), 8);
     }
 
     #[test]
