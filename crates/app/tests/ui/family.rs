@@ -592,7 +592,7 @@ fn the_pin_guards_offering_windows_apps() {
         assert!(s.store().get_gate() == 0 && offered(&s), "{shell:?}: the PIN does");
     }
 
-    // What can be found goes by it, at once.
+    // What a search finds goes by it.
     let s = start("linux-x64-arch+windows", Shell::Desktop);
     let found = |s: &Session| {
         s.app.search(&s.ui, "winspect");
@@ -610,4 +610,9 @@ fn the_pin_guards_offering_windows_apps() {
     s.store().invoke_set_windows_apps(true);
     s.store().invoke_gate_pin("2580".into());
     assert!(found(&s));
+
+    // Switched off, it is off at the next start too.
+    let seed = r#"{"settings":{"welcomed":true,"hide_windows_apps":true}}"#;
+    let s = start_with("linux-x64-arch+windows", Shell::Desktop, Some(seed));
+    assert!(!s.store().get_windows_apps() && !found(&s));
 }

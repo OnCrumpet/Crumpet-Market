@@ -135,6 +135,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         platform.offer_windows(!state.settings.hide_windows_apps);
     }
     let windows_stand_in = options.platform.is_some() && platform.linux.as_ref().is_some_and(|linux| linux.windows);
+    if let Some(linux) = platform.linux.as_mut().filter(|_| windows_stand_in) {
+        linux.windows = !state.settings.hide_windows_apps;
+    }
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
     let controller = options
