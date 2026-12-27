@@ -268,6 +268,7 @@ fn the_layout_chosen_in_settings_is_remembered_and_switches_at_once() {
     let store = ui.global::<Store>();
     assert_eq!(ui.get_effective(), Shell::Tv);
     assert_eq!((store.get_interface_mode(), store.get_device_name().as_str()), (2, "This TV"));
+    assert!(ui.global::<Theme>().get_far(), "a TV is read from across a room");
     let websites = |store: &Store| store.get_tv_rows().iter().any(|row| row.title == "Web apps");
     assert!(websites(&store), "web apps are offered on a TV");
 
@@ -277,6 +278,7 @@ fn the_layout_chosen_in_settings_is_remembered_and_switches_at_once() {
     app.gate_answer(&ui, true);
     assert_eq!(ui.get_effective(), Shell::Desktop);
     assert_eq!(store.get_device_name(), "This Linux computer");
+    assert!(!ui.global::<Theme>().get_far());
     assert_eq!(
         State::load(&crumpet_market::state::Files::of(state_file.parent().unwrap().parent().unwrap(), "market", true))
             .settings
@@ -293,6 +295,7 @@ fn the_layout_chosen_in_settings_is_remembered_and_switches_at_once() {
     assert_eq!(tv.get_effective(), Shell::Desktop);
     tv_app.set_interface(&tv, 0);
     assert_eq!(tv.get_effective(), Shell::Tv);
+    assert!(tv.global::<Theme>().get_far());
 
     // "Phone" is the phone's layout at any width, and what is offered stays what
     // suits a computer: the same rows, the same device. It is kept for next time.

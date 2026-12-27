@@ -4,7 +4,7 @@
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
-import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
+import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
 import { CheckSaid, OriginMark, StarsSaid, TagChips, TorrentChip } from "lists.slint";
 
@@ -1857,6 +1857,7 @@ component MainBar inherits Rectangle {
         background: Theme.accent.with-alpha(0.32);
         animate width { duration: Theme.smooth; easing: ease-out; }
     }
+    if fs.has-focus && root.primary : SecondRing { corner: Theme.corner; }
     fs := FocusScope {
         enabled: root.enabled;
         focus-on-click: false;

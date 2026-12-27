@@ -95,6 +95,14 @@ pub(crate) fn theme_mode(name: &str) -> i32 {
     }
 }
 
+/// Light or dark, as chosen. The TV layout is designed dark, and its quiet text is lighter:
+/// it is read from across a room.
+pub(crate) fn light_or_dark(ui: &AppWindow, tv: bool, theme: &str) {
+    let look = ui.global::<Theme>();
+    look.set_mode(if tv { 2 } else { theme_mode(theme) });
+    look.set_far(tv);
+}
+
 /// 0 decide for me, 1 desktop, 2 TV, 3 phone: the saved layout choice as the
 /// interface shows it.
 pub(crate) fn interface_mode(saved: &str) -> i32 {
@@ -639,9 +647,8 @@ impl App {
             let whole = (form == FormFactor::Tv || store.get_handheld()) && !store.get_handheld_desktop();
             ui.window().set_fullscreen(whole);
         }
-        // The TV layout is designed dark; elsewhere the chosen theme applies.
         let theme = self.theme_override.clone().unwrap_or_else(|| self.state().settings.theme);
-        ui.global::<Theme>().set_mode(if form == FormFactor::Tv { 2 } else { theme_mode(&theme) });
+        light_or_dark(ui, form == FormFactor::Tv, &theme);
         store.set_page(0);
         store.set_details_open(false);
         if changed {

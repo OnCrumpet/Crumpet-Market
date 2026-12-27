@@ -42,6 +42,8 @@ pub(crate) fn shown_version() -> String {
 // Starting up.
 #[cfg(not(target_os = "android"))]
 mod browsers;
+#[cfg(target_os = "linux")]
+mod contrast;
 // (Only trailers use it, and Android plays none: see `video`.)
 #[cfg(not(target_os = "android"))]
 mod hls;

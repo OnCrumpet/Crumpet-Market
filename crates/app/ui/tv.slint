@@ -5,7 +5,7 @@
 import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store } from "types.slint";
-import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SummaryLines } from "widgets.slint";
+import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
 import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { TipsWords } from "tips.slint";
@@ -71,8 +71,9 @@ component TvTile inherits Rectangle {
     }
     Rectangle {
         // The one the remote is on stands out; one with an update a little less.
-        // (On a tile that is a picture, only the picture is dimmed.)
-        opacity: focused || root.wide ? 1 : app.has-update ? 0.92 : 0.82;
+        // (On a tile that is a picture, only the picture is dimmed; with high contrast
+        // nothing is, as dimmed words are grey ones.)
+        opacity: focused || root.wide || Theme.high-contrast ? 1 : app.has-update ? 0.92 : 0.82;
         animate opacity { duration: Theme.quick; }
         // The same card as the desktop's, in the TV's sizes: no word smaller than 12.
         if !root.wide : CardFace {
@@ -205,7 +206,7 @@ component TvSourceTile inherits Rectangle {
         clicked => { root.clicked(); }
     }
     Rectangle {
-        opacity: focused || tile.on ? 1 : 0.86;
+        opacity: focused || tile.on || Theme.high-contrast ? 1 : 0.86;
         animate opacity { duration: Theme.quick; }
         // The source's colour, as on every card that comes from it.
         Rectangle {
@@ -368,11 +369,11 @@ component TvPicksBanner inherits Rectangle {
         height: 222 * u;
         spacing: 5 * u;
         alignment: start;
-        Text { text: @tr("Today’s picks"); color: #ffffffc8; font-size: 12 * u; font-weight: 700; overflow: elide; }
+        Text { text: @tr("Today’s picks"); color: Theme.high-contrast ? white : #ffffffc8; font-size: 12 * u; font-weight: 700; overflow: elide; }
         Text { text: app.name; color: white; font-size: 33 * u; font-weight: 800; overflow: elide; }
         // (Two lines at most, by its height: with only a greatest height a long one took
         // four, and pushed the button out of sight.)
-        Text { text: app.summary; color: #ffffffd0; font-size: 15 * u; wrap: word-wrap; height: min(41 * u, self.preferred-height); overflow: elide; }
+        Text { text: app.summary; color: Theme.high-contrast ? white : #ffffffd0; font-size: 15 * u; wrap: word-wrap; height: min(41 * u, self.preferred-height); overflow: elide; }
         // What kind of thing it is, at a glance.
         if look.tags.length > 0 : TagChips { tags: look.tags; most: 4; whole-only: true; min-width: 0px; font-size: 12 * u; u: root.u; on-picture: true; }
         HorizontalLayout {
@@ -432,7 +433,18 @@ component TvPicksBanner inherits Rectangle {
                 border-radius: self.height / 2;
                 background: root.focused ? white : #ffffff00;
                 border-width: root.focused ? 0 : 1 * u;
-                border-color: #ffffff60;
+                border-color: Theme.high-contrast ? white : #ffffff60;
+                // A ring round it, off its edge: filled white alone, it was not told from
+                // the other pale things of a picture from across a room.
+                if root.focused : Rectangle {
+                    x: -5 * u;
+                    y: -5 * u;
+                    width: parent.width + 10 * u;
+                    height: parent.height + 10 * u;
+                    border-radius: self.height / 2;
+                    border-width: 2.5 * u;
+                    border-color: Theme.focus;
+                }
                 view := Text { text: @tr("View"); color: root.focused ? #111318 : white; font-size: 13 * u; font-weight: 700; vertical-alignment: center; }
             }
             // Which of them this is: beside the button. (Under it, below a summary of two
@@ -446,7 +458,7 @@ component TvPicksBanner inherits Rectangle {
                         width: i == root.at ? 18 * u : 6 * u;
                         height: 6 * u;
                         border-radius: 3 * u;
-                        background: i == root.at ? white : white.with-alpha(0.4);
+                        background: i == root.at ? white : white.with-alpha(Theme.high-contrast ? 0.6 : 0.4);
                         animate width { duration: Theme.quick; }
                     }
                 }
@@ -631,7 +643,7 @@ component TvKind inherits Rectangle {
         background: focused ? Theme.surface-2 : Theme.surface;
         border-width: focused ? 2 * u : 0.5 * u;
         border-color: focused ? Theme.focus : Theme.stroke;
-        opacity: focused ? 1 : 0.82;
+        opacity: focused || Theme.high-contrast ? 1 : 0.82;
         clip: true;
         animate x, y, width, height, border-width, opacity, background { duration: Theme.quick; easing: ease-out; }
         TouchArea {
@@ -872,9 +884,9 @@ component TvButton inherits Rectangle {
         // (Squared, as the tabs and the rows are: not a pill.)
         border-radius: 8 * u;
         background: primary ? Theme.accent : root.bar ? (Theme.themed ? Theme.surface-2 : Theme.surface-2.brighter(0.5)) : root.dark ? Theme.bg : Theme.surface-2;
-        border-width: focused ? 2 * u : 0;
-        border-color: Theme.focus;
-        opacity: !root.enabled ? (focused ? 0.7 : 0.38) : focused || root.dark || root.bar ? 1 : 0.75;
+        border-width: focused ? 2 * u : Theme.high-contrast && !primary ? 1 * u : 0;
+        border-color: focused ? Theme.focus : Theme.edge;
+        opacity: !root.enabled ? (focused ? 0.7 : Theme.high-contrast ? 0.6 : 0.38) : focused || root.dark || root.bar || Theme.high-contrast ? 1 : 0.75;
         animate x, y, width, height, border-width, opacity { duration: Theme.quick; easing: ease-out; }
         clip: root.progress >= 0;
         TouchArea {
@@ -920,6 +932,10 @@ component TvButton inherits Rectangle {
                 accessible-role: none;
             }
         }
+        // With high contrast nothing is dimmed, and the main button is nearly as light as
+        // the ring: a second one inside it tells where the remote is. (Over the progress,
+        // whose light fill made it grey.)
+        if focused && primary : SecondRing { corner: 8 * u; ring: 2 * u; }
         // (What it brings is dropped before the button's own words are cut short:
         // in a language whose words run long, the label is what must be read.)
         note-probe := Text { visible: false; text: root.note; font-size: 12 * u; font-weight: 600; }
@@ -8369,8 +8385,8 @@ export component TvShell inherits Rectangle {
                         height: 34 * u;
                         border-radius: 7 * u;
                         background: st.on ? Theme.surface-2 : Theme.surface;
-                        border-width: self.focused ? 2.5 * u : 0;
-                        border-color: Theme.focus;
+                        border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
+                        border-color: self.focused ? Theme.focus : Theme.edge;
                         clip: true;
                         accessible-role: button;
                         accessible-label: st.name + (st.figure != "" ? ". " + st.figure + " " + st.note : ". " + st.note);
@@ -8421,8 +8437,8 @@ export component TvShell inherits Rectangle {
                         changed y => { root.rvc-y = self.y; }
                         border-radius: 7 * u;
                         background: Theme.surface;
-                        border-width: self.focused ? 2.5 * u : 0;
-                        border-color: Theme.focus;
+                        border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
+                        border-color: self.focused ? Theme.focus : Theme.edge;
                         accessible-role: button;
                         accessible-label: @tr("Connect your Steam account");
                         accessible-description: @tr("Reviews are written by people who own the game, on Steam.");
@@ -8546,8 +8562,8 @@ export component TvShell inherits Rectangle {
                             height: 68 * u;
                             border-radius: 8 * u;
                             background: self.focused ? Theme.surface-2 : Theme.surface;
-                            border-width: self.focused ? 2.5 * u : 0;
-                            border-color: Theme.focus;
+                            border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
+                            border-color: self.focused ? Theme.focus : Theme.edge;
                             clip: true;
                             accessible-role: button;
                             // (On Steam the title is the verdict; elsewhere there are stars.)
@@ -8627,9 +8643,9 @@ export component TvShell inherits Rectangle {
                         height: 45 * u;
                         border-radius: 7 * u;
                         background: self.focused ? Theme.surface-2 : Theme.surface;
-                        border-width: self.focused ? 2.5 * u : 0;
-                        border-color: Theme.focus;
-                        opacity: one.earned || self.focused ? 1 : 0.78;
+                        border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
+                        border-color: self.focused ? Theme.focus : Theme.edge;
+                        opacity: one.earned || self.focused || Theme.high-contrast ? 1 : 0.78;
                         clip: true;
                         accessible-role: text;
                         accessible-label: one.name + (one.about != "" ? ". " + one.about : "") + ". " + (one.earned ? one.when : @tr("Not earned yet")) + (one.rarity != "" ? ". " + one.rarity : "");
@@ -8684,8 +8700,8 @@ export component TvShell inherits Rectangle {
                             height: 44 * u;
                             border-radius: 7 * u;
                             background: self.focused ? Theme.surface-2 : Theme.surface;
-                            border-width: self.focused ? 2.5 * u : 0;
-                            border-color: Theme.focus;
+                            border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
+                            border-color: self.focused ? Theme.focus : Theme.edge;
                             accessible-role: button;
                             accessible-label: CheckSaid.of(check.mark) + check.title + (check.note != "" ? ". " + check.note : "");
                             accessible-item-index: self.focused ? TvTold.page : -1;
@@ -8852,8 +8868,8 @@ export component TvShell inherits Rectangle {
                     height: root.card-tall;
                     border-radius: 8 * u;
                     background: self.focused ? Theme.surface-2 : Theme.surface;
-                    border-width: self.focused ? 2.5 * u : 0;
-                    border-color: Theme.focus;
+                    border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
+                    border-color: self.focused ? Theme.focus : Theme.edge;
                     accessible-role: button;
                     accessible-label: card.name + (card.price != "" ? ". " + card.price : "");
                     accessible-description: (card.installed ? @tr("Installed") + ". " : "") + card.summary;
@@ -8907,8 +8923,8 @@ export component TvShell inherits Rectangle {
                     height: root.card-tall;
                     border-radius: 8 * u;
                     background: self.focused ? Theme.surface-2 : Theme.surface;
-                    border-width: self.focused ? 2.5 * u : 0;
-                    border-color: Theme.focus;
+                    border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
+                    border-color: self.focused ? Theme.focus : Theme.edge;
                     accessible-role: button;
                     accessible-label: root.post-kind(post.kind) + ": " + post.title + (post.attached != "" ? ". " + post.attached : "");
                     accessible-description: post.meta;
@@ -10802,7 +10818,7 @@ export component TvShell inherits Rectangle {
             accessible-label: @tr("On-screen keyboard");
             accessible-live-region: polite;
         }
-        for k[i] in Store.osk-keys : Rectangle {
+        for k[i] in Store.osk-keys : key-box := Rectangle {
             property <bool> on: i == Store.osk-at && !parent.phone-up;
             visible: !parent.phone-up;
             x: parent.pad + k.col * parent.half - (self.on ? 1.2 * u : 0);
@@ -10815,6 +10831,8 @@ export component TvShell inherits Rectangle {
             border-color: k.phone && !self.on ? Theme.edge : Theme.tv-key-edge;
             accessible-role: button;
             accessible-label: k.label == " " ? @tr("space") : k.label;
+            // (Go is filled with the accent before the remote comes to it.)
+            if key-box.on && k.go : SecondRing { corner: 7 * u; ring: 2.4 * u; }
             probe := Text { visible: false; text: k.label; font-size: (k.phone ? 11.5 : 14) * u; font-weight: 600; accessible-role: none; }
             accessible-item-index: self.on ? TvTold.keys : -1;
             accessible-action-default => {
