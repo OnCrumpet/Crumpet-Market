@@ -134,6 +134,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if options.platform.is_none() && !options.demo {
         platform.offer_windows(!state.settings.hide_windows_apps);
     }
+    let windows_stand_in = options.platform.is_some() && platform.linux.as_ref().is_some_and(|linux| linux.windows);
+    if let Some(linux) = platform.linux.as_mut().filter(|_| windows_stand_in) {
+        linux.windows = !state.settings.hide_windows_apps;
+    }
     let (android_possible, android_offered) = match options.platform.is_none() && !options.demo {
         true => {
             let could = platform.could_run_android();
@@ -301,6 +305,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         leaving: Mutex::new(std::collections::HashSet::new()),
         page_back: Mutex::new(Vec::new()),
         real_device: options.platform.is_none(),
+        windows_stand_in,
         android_possible,
         android_offered,
         winget_missing: options.winget_missing,
@@ -1156,14 +1161,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_home_refresh, |app, ui| { app.home_refresh(ui) });
     on!(on_set_auto_update, |app, ui, on| { app.request_setting(ui, Change::AutoUpdate(on)) });
-    on!(on_set_windows_apps, |app, ui, on| {
-        if !app.real_device {
-            return;
-        }
-        app.update_state(ui, |state| state.settings.hide_windows_apps = !on);
-        app.platform.write().unwrap().offer_windows(on);
-        app.offers_changed(ui);
-    });
+    on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
     on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidGames(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
         app.change_windows(ui, None, |choices| {
