@@ -9,7 +9,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, LazyLock, Mutex};
 
 thread_local! {
     /// How each of the day's picks is shown, by app id, once its pictures are fetched.
@@ -1267,12 +1267,16 @@ impl App {
         // More of them than are kept at a tile's size ([`trim_wide`]) are decoded at an
         // icon's from the start, not made smaller again on the interface's thread; a tile
         // that comes near asks for its own (see `at_size`).
-        let far = Arc::new(if owned.len() > WIDE_KEPT { owned } else { HashSet::new() });
+        let many = owned.len() > WIDE_KEPT;
+        let owned = Arc::new(owned);
         // A few at a time, each group on its own: a slow site holds up only its group,
-        // and pictures appear as they arrive instead of all at the end.
-        for group in wanted.chunks(4).map(<[_]>::to_vec) {
+        // and pictures appear as they arrive instead of all at the end. (What an account
+        // owns in groups of its own: it waits for its turn to be decoded.)
+        let is_owned = |(_, id, _): &(String, AppId, Option<String>)| owned.contains(&id.to_string());
+        let groups = wanted.chunk_by(|a, b| is_owned(a) == is_owned(b)).flat_map(|alike| alike.chunks(4));
+        for group in groups.map(<[_]>::to_vec) {
             let dir = self.dirs.cache.join("icons");
-            let far = far.clone();
+            let owned = owned.clone();
             let group: Vec<_> =
                 group.into_iter().map(|picture| (picture, UnderWay::new(&self.pictures_under_way))).collect();
             self.job(
@@ -1281,7 +1285,7 @@ impl App {
                     group
                         .into_iter()
                         .filter_map(|((key, id, own), _under_way)| {
-                            let far = far.contains(&id.to_string());
+                            let out_of_view = owned.contains(&id.to_string());
                             let fetched = match own {
                                 // No address: only what an earlier visit to its page left on disk.
                                 Some(url) if url.is_empty() && id.source != SourceKind::Web => {
@@ -1330,7 +1334,9 @@ impl App {
                                 Ok(path) => {
                                     app.picture_failures.lock().unwrap().remove(&key);
                                     let path = path?;
+                                    let far = many && out_of_view;
                                     let edge = if far { sizes.small } else { first_edge(&path, sizes).0 };
+                                    let _turn = out_of_view.then(|| OWNED_DECODING.turn());
                                     let pixels = decode_pixels(&path, edge)?;
                                     Some((key, path, pixels))
                                 }
@@ -1604,13 +1610,17 @@ enum Turn {
 /// together. (Not counting those under way, 48 more were started for each group that
 /// arrived, and a library of 800 games was decoded all at once, with the window standing
 /// still for it.) Some places are kept for what has just been opened, so that it doesn't
-/// wait for a slow server that holds up the rest.
+/// wait for a slow server that holds up the rest. And what an account owns takes no more than
+/// half of the places, so that it hasn't filled them all when a page's list arrives.
 fn put_off<T>(wanted: &mut Vec<T>, under_way: usize, turn: impl Fn(&T) -> Turn) -> Vec<T> {
     const AT_ONCE: usize = 48;
     const KEPT_FREE: usize = 16;
+    const LAST: usize = AT_ONCE / 2;
     wanted.sort_by_key(&turn);
     let first = wanted.iter().take_while(|one| turn(one) == Turn::First).count();
     let room = first.min((AT_ONCE + KEPT_FREE).saturating_sub(under_way)).max(AT_ONCE.saturating_sub(under_way));
+    let before_last = wanted.iter().take_while(|one| turn(one) != Turn::Last).count();
+    let room = room.min(LAST.saturating_sub(under_way).max(before_last));
     wanted.split_off(room.min(wanted.len()))
 }
 
@@ -1627,6 +1637,42 @@ impl UnderWay {
 impl Drop for UnderWay {
     fn drop(&mut self) {
         self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// What an account owns is decoded on half the processor's cores. Kept on disk from an
+/// earlier visit, dozens of pictures were ready to decode at the same moment, and the
+/// window, which needs a core as well, opened seconds later for it. What is shown elsewhere
+/// too, or was just opened, does not wait for a turn here.
+static OWNED_DECODING: LazyLock<Turns> =
+    LazyLock::new(|| Turns::new(std::thread::available_parallelism().map_or(1, |cores| cores.get() / 2)));
+
+/// So many at a time, and the others wait.
+struct Turns {
+    free: Mutex<usize>,
+    given_back: Condvar,
+}
+
+/// One of the [`Turns`], given back when this is dropped.
+struct ATurn<'a>(&'a Turns);
+
+impl Turns {
+    /// (At least one, or nobody would ever have a turn.)
+    fn new(at_once: usize) -> Turns {
+        Turns { free: Mutex::new(at_once.max(1)), given_back: Condvar::new() }
+    }
+
+    fn turn(&self) -> ATurn<'_> {
+        let mut free = self.given_back.wait_while(self.free.lock().unwrap(), |free| *free == 0).unwrap();
+        *free -= 1;
+        ATurn(self)
+    }
+}
+
+impl Drop for ATurn<'_> {
+    fn drop(&mut self) {
+        *self.0.free.lock().unwrap() += 1;
+        self.0.given_back.notify_one();
     }
 }
 
@@ -1701,16 +1747,23 @@ mod tests {
             _ => Turn::Then,
         };
         let some = |what: char, many: usize| (0..many).map(move |n| (what, n));
-        // Of a library of 800, 48 at first; as many as arrive after that, not 48 anew.
+        // Of a library of 800, 24 at first; as many as arrive after that, not 24 anew.
         let mut now: Vec<_> = some('g', 800).collect();
-        assert_eq!((put_off(&mut now, 0, turn).len(), now.len()), (752, 48));
-        let mut now: Vec<_> = some('g', 752).collect();
-        assert_eq!((put_off(&mut now, 44, turn).len(), now.len()), (748, 4));
+        assert_eq!((put_off(&mut now, 0, turn).len(), now.len()), (776, 24));
+        let mut now: Vec<_> = some('g', 776).collect();
+        assert_eq!((put_off(&mut now, 20, turn).len(), now.len()), (772, 4));
         assert_eq!(now, some('g', 4).collect::<Vec<_>>(), "in the order of the list");
         // Home goes before the library, and the page just opened before both.
         let mut now: Vec<_> = some('g', 40).chain(some('h', 40)).chain(some('o', 3)).collect();
         put_off(&mut now, 0, turn);
-        assert_eq!(now, some('o', 3).chain(some('h', 40)).chain(some('g', 5)).collect::<Vec<_>>());
+        assert_eq!(now, some('o', 3).chain(some('h', 40)).collect::<Vec<_>>());
+        let mut now: Vec<_> = some('g', 40).chain(some('h', 10)).collect();
+        put_off(&mut now, 0, turn);
+        assert_eq!(now, some('h', 10).chain(some('g', 14)).collect::<Vec<_>>());
+        // Home finds places left, also with the library's pictures on their way.
+        let mut now: Vec<_> = some('g', 40).chain(some('h', 40)).collect();
+        put_off(&mut now, 24, turn);
+        assert_eq!(now, some('h', 24).collect::<Vec<_>>());
         // That page also where the rest is held up, by itself.
         let mut now: Vec<_> = some('h', 40).chain(some('o', 3)).collect();
         put_off(&mut now, 48, turn);
@@ -1720,6 +1773,36 @@ mod tests {
         assert_eq!(now.len(), 16);
         put_off(&mut now, 64, turn);
         assert!(now.is_empty());
+    }
+
+    #[test]
+    fn no_more_have_a_turn_at_once_than_there_are_and_a_turn_that_broke_off_is_given_back() {
+        use super::{Arc, AtomicUsize, Ordering};
+        for (asked, at_once) in [(2, 2), (0, 1)] {
+            let turns: &'static super::Turns = Box::leak(Box::new(super::Turns::new(asked)));
+            let broke = std::thread::spawn(|| {
+                let _turn = turns.turn();
+                panic!("a picture nobody can read");
+            });
+            assert!(broke.join().is_err());
+            let (now, most) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+            let (done, all) = std::sync::mpsc::channel();
+            for _ in 0..12 {
+                let (now, most, done) = (now.clone(), most.clone(), done.clone());
+                std::thread::spawn(move || {
+                    let turn = turns.turn();
+                    most.fetch_max(now.fetch_add(1, Ordering::SeqCst) + 1, Ordering::SeqCst);
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                    now.fetch_sub(1, Ordering::SeqCst);
+                    drop(turn);
+                    let _ = done.send(());
+                });
+            }
+            for _ in 0..12 {
+                all.recv_timeout(std::time::Duration::from_secs(20)).expect("everyone has a turn in the end");
+            }
+            assert_eq!(most.load(Ordering::SeqCst), at_once);
+        }
     }
 
     #[test]
