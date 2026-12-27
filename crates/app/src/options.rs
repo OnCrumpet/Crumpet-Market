@@ -145,6 +145,17 @@ pub(crate) fn text_size(said: Option<&str>) -> f32 {
     }
 }
 
+/// High contrast as the program that started Crumpet Market says it in `CRUMPET_CONTRAST`:
+/// `1` is on and `0` is off, whatever the system's own setting is. Anything else is no
+/// answer, and the system is asked (see `contrast`).
+pub(crate) fn high_contrast(said: Option<&str>) -> Option<bool> {
+    match said?.trim() {
+        "1" => Some(true),
+        "0" => Some(false),
+        _ => None,
+    }
+}
+
 pub type Opener = Arc<dyn Fn(&std::path::Path) -> crumpet_fetch::Result<()> + Send + Sync>;
 
 pub type SignIn = Arc<dyn Fn(&str, &std::path::Path) -> crumpet_fetch::Result<Option<String>> + Send + Sync>;
@@ -328,6 +339,12 @@ mod tests {
         assert_eq!(handed("file:///home/me/My%20Linux%20%C3%A9.torrent"), "/home/me/My Linux é.torrent");
         assert_eq!(handed("file:///home/me/a+b.torrent"), "/home/me/a+b.torrent");
         assert_eq!(handed("/home/me/plain.torrent"), "/home/me/plain.torrent");
+    }
+
+    #[test]
+    fn high_contrast_is_said_with_a_one_or_a_nought_and_nothing_else() {
+        assert_eq!([Some("1"), Some(" 1 "), Some("0")].map(high_contrast), [Some(true), Some(true), Some(false)]);
+        assert_eq!([None, Some(""), Some("yes"), Some("2")].map(high_contrast), [None; 4]);
     }
 
     #[test]

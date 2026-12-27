@@ -15,6 +15,7 @@ const LISTS: &str = include_str!("../ui/lists.slint");
 const OVERLAYS: &str = include_str!("../ui/overlays.slint");
 const DETAILS: &str = include_str!("../ui/details.slint");
 const WIDGETS: &str = include_str!("../ui/widgets.slint");
+const TV: &str = include_str!("../ui/tv.slint");
 const PLUGINS: &str = include_str!("../ui/plugins.slint");
 
 const WHITE: Rgb = [255.0; 3];
@@ -297,5 +298,25 @@ fn an_empty_place_of_the_pin_can_be_seen() {
     for shade in Shade::both() {
         let theme = shade.theme();
         assert_reads(shade.name, plain(theme.get_surface()), plain(theme.get_edge()), 3.0);
+    }
+}
+
+/// Found by Crumpet OS's audience in two rounds: the button of a TV's first page only
+/// turned white, and was not told from the other pale things of the picture behind it.
+#[test]
+fn a_ring_round_the_first_pages_button_is_seen_on_any_picture() {
+    let button = between(TV, "// With the remote on it: what OK does.", "Rectangle {", "@tr(\"View\")");
+    let wide = number(button, "if root.focused : Rectangle", "border-width: ", " * u");
+    let off = number(button, "if root.focused : Rectangle", "x: -", " * u");
+    // (As thick as a tile's own, and with a gap between it and the button it is round.)
+    assert!(wide >= 2.0 && off >= wide + 2.0, "{wide} wide, {off} off its edge");
+    assert!(button.contains("border-color: Theme.focus;"));
+    let [_, dark] = Shade::both();
+    let ring = plain(dark.theme().get_focus());
+    // The picture is darkened there, by a fade or, where that is costly, evenly.
+    let fade = hex(between(TV, "// The words are on the picture's darkened left", "90deg, #", " "));
+    let even = hex(between(TV, "// The words are on the picture's darkened left", "background: #", ";"));
+    for (over_it, strength) in [fade, even] {
+        assert!(contrast(ring, over(over_it, WHITE, strength)) >= 3.0);
     }
 }

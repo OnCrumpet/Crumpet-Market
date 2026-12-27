@@ -7,7 +7,8 @@ use crate::activation::wayland_activation;
 use crate::options::{restart_device, system_picker, CatalogFactory, Options};
 use crate::pictures::{own_icon, OWN_PICTURE};
 use crate::settings::{
-    apply_language, form_for, make_catalog, shell_chosen, source_named, system_language, theme_mode, Change,
+    apply_language, form_for, light_or_dark, make_catalog, shell_chosen, source_named, system_language, theme_mode,
+    Change,
 };
 use crate::state::{Settings, State};
 use crate::text::l;
@@ -538,10 +539,17 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.watch_drawing(&ui);
     }
 
-    // The TV interface is designed dark; elsewhere the saved preference applies.
     let theme = options.theme.clone().unwrap_or_else(|| app.state().settings.theme);
-    ui.global::<Theme>().set_mode(if shell == Shell::Tv { 2 } else { theme_mode(&theme) });
+    light_or_dark(&ui, shell == Shell::Tv, &theme);
     app.wear_theme(&ui);
+    let told = std::env::var("CRUMPET_CONTRAST").ok(); // (not shown)
+    match crate::options::high_contrast(told.as_deref()) {
+        Some(on) => ui.global::<Theme>().set_high_contrast(on),
+        // (A made-up device, the demo and a test follow no setting of this one.)
+        #[cfg(target_os = "linux")]
+        None if app.real_device && !options.demo && !options.inline => crate::contrast::follow(&ui),
+        None => {}
+    }
     ui.global::<Theme>().set_mono(crate::drawing::monospace().into());
     // What Steam says as it is started is kept among the logs, for when it does not
     // come up (on the device itself: a made-up one starts nothing).
