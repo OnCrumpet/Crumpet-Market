@@ -198,6 +198,11 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            // A Linux computer on which Android games are offered (see `teacake`).
+            let (preset, android) = match preset.strip_suffix("+android") {
+                Some(preset) => (preset, true),
+                None => (preset, false),
+            };
             let mut platform = match preset.strip_suffix("+windows") {
                 // A Linux computer on which Windows programs are offered (see `winrun`).
                 Some(preset) => {
@@ -207,6 +212,9 @@ fn start_on(
                 }
                 None => Platform::preset(preset).unwrap(),
             };
+            if android {
+                platform.linux.as_mut().unwrap().android = true;
+            }
             if snap {
                 platform.linux.as_mut().unwrap().snap = true;
             }

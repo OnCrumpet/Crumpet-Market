@@ -1186,6 +1186,115 @@ fn a_winget_app_set_up_on_linux_is_deleted_by_crumpet_market() {
     assert!(!file.exists());
 }
 
+/// A game that was set up through Teacake, and a stand-in for Teacake: `answer` is what it
+/// does when asked to uninstall, `list` what it says it has.
+#[cfg(target_os = "linux")]
+fn with_a_teacake(s: &Session, package: &str, answer: &str, list: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let android = s.dirs.applications.join("Android");
+    std::fs::create_dir_all(android.join(package)).unwrap();
+    std::fs::write(android.join(package).join("run"), "x").unwrap();
+    std::fs::create_dir_all(android.join(".runner")).unwrap();
+    let runner = android.join(".runner/teacake");
+    let asked = android.join("asked");
+    std::fs::write(
+        &runner,
+        format!(
+            "#!/bin/sh\necho \"$*\" >> '{}'\ncase \"$2\" in\nuninstall) {answer} ;;\n*) echo '{list}' ;;\nesac\n",
+            asked.display()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&runner, std::fs::Permissions::from_mode(0o755)).unwrap();
+    // Its engine, as Flatpak keeps it.
+    let engine = s.dirs.flatpak_roots[0].join("app/io.github.Jimbambuli.ApkStarter/x86_64/teacake/active");
+    std::fs::create_dir_all(engine).unwrap();
+}
+
+/// An Android game on Linux is Teacake's to take off: it is asked to, and the game stays in
+/// the library, still there to be removed, where it could not.
+#[test]
+#[cfg(target_os = "linux")]
+fn an_android_game_on_linux_is_removed_by_teacake() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"fdroid:org.example.mines","name":"Harbor Mines","version":"1.0","store_managed":true,
+       "path":"{root}/Applications/Android/org.example.mines/run","installed_at":1700000000}]}"#;
+    let start = |answer: &str, list: &str| {
+        let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+        with_a_teacake(&s, "org.example.mines", answer, list);
+        s
+    };
+    let has = r#"{"ok":true,"data":[{"package":"org.example.mines","engine":"apk-starter"}]}"#;
+    let folder = "Android/org.example.mines";
+
+    let s = start(r#"echo '{"ok":true,"data":{}}'"#, has);
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_none());
+    assert_eq!(s.store().get_toast(), "Harbor Mines uninstalled");
+    assert!(!s.dirs.applications.join(folder).exists());
+    let asked = std::fs::read_to_string(s.dirs.applications.join("Android/asked")).unwrap();
+    assert_eq!(asked.matches("uninstall org.example.mines").count(), 1, "asked once: {asked}");
+
+    // While an update of it is on its way it is not taken off: the update would put it back
+    // without what was saved in it.
+    let s = start(r#"echo '{"ok":true,"data":{}}'"#, has);
+    s.app.hold_download(&s.ui, Some(("fdroid:org.example.mines".into(), "Harbor Mines".into())));
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_some());
+    assert_eq!(s.store().get_toast(), "Harbor Mines is being installed or updated. Remove it when that has finished.");
+    assert!(!s.dirs.applications.join("Android/asked").exists(), "Teacake was not asked");
+    s.app.hold_download(&s.ui, None);
+    // Nor while the update is being looked up.
+    s.store().set_updating_id("fdroid:org.example.mines".into());
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(!s.dirs.applications.join("Android/asked").exists(), "Teacake was not asked");
+    s.store().set_updating_id("".into());
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_none());
+
+    let s = start("exit 6", has);
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_some(), "it is still here");
+    assert_eq!(s.store().get_toast(), "Harbor Mines could not be uninstalled.");
+    assert!(s.dirs.applications.join(folder).join("run").is_file());
+    // And it can be asked for another time.
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    let asked = std::fs::read_to_string(s.dirs.applications.join("Android/asked")).unwrap();
+    assert_eq!(asked.matches("uninstall org.example.mines").count(), 2, "{asked}");
+
+    // Taken out of APK Starter without Crumpet Market: what it may have left is said.
+    let s = start("exit 6", r#"{"ok":true,"data":[]}"#);
+    s.app.remove_from_library(&s.ui, "fdroid:org.example.mines");
+    assert!(s.app.state().installed("fdroid:org.example.mines").is_none());
+    assert_eq!(
+        s.store().get_toast(),
+        "This app had been removed from APK Starter before. What you saved in it may still be there."
+    );
+}
+
+/// Removed with an update of it paused: nothing of that is left to carry on. (The made-up
+/// F-Droid gives no checksums, without which nothing is fetched, so this game is said to be
+/// from GitHub: which it is goes by the file that starts it.)
+#[test]
+#[cfg(target_os = "linux")]
+fn an_android_game_removed_with_its_update_paused_leaves_nothing_to_resume() {
+    let id = "github:tidewave/tidewave";
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v0.0.1","store_managed":true,
+       "path":"{root}/Applications/Android/org.example.lantern/run","installed_at":1700000000}]}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    let has = r#"{"ok":true,"data":[{"package":"org.example.lantern","engine":"apk-starter"}]}"#;
+    with_a_teacake(&s, "org.example.lantern", r#"echo '{"ok":true,"data":{}}'"#, has);
+    s.app.open(&s.ui, id);
+    s.app.pause_the_next_download();
+    s.store().invoke_install(0);
+    assert_eq!(s.store().get_install_state(), 4, "{}", s.store().get_install_message());
+    s.app.remove_from_library(&s.ui, id);
+    assert!(s.app.state().installed(id).is_none());
+    assert_eq!(s.store().get_install_state(), 0, "its page offers Install, not Resume");
+    assert!(!s.has("Resume"));
+}
+
 /// What Remove will do is said before it is pressed, as it is.
 #[test]
 fn remove_says_what_it_does_to_each_kind_of_app() {
@@ -1195,11 +1304,16 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
       {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
       {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
       {"id":"openstore:weather.example","name":"Weather","version":"1"},
+      {"id":"fdroid:org.example.mines","name":"Mines","version":"1","store_managed":true},
       {"id":"github:a/known","name":"Known","version":"1","file":"a.tar.gz"}]}"#;
     let s = start_with("linux-x64-debian", Shell::Desktop, Some(seed));
     let rows = s.store().get_everything();
     let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
     assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
+    assert_eq!(
+        said("fdroid:org.example.mines"),
+        "This uninstalls it from this device, with everything you saved in it."
+    );
     assert_eq!(
         said("recipe:larkspur"),
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."

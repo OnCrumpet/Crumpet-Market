@@ -46,6 +46,8 @@ pub enum Change {
     ConnectIndexers(String, String),
     /// One of the places apps come from, switched on or off.
     Source(String, bool),
+    /// F-Droid's Android games offered on this Linux.
+    AndroidGames(bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
     ArchiveSearch(bool, bool),
     /// Flatpak or snapd installed, and with it the apps of Flathub or the Snap Store.
@@ -141,6 +143,7 @@ pub(crate) fn source_named(name: &str) -> Option<SourceKind> {
 pub(crate) fn make_catalog(
     platform: &Platform,
     demo: bool,
+    android: bool,
     settings: &Settings,
     token: &str,
     dirs: &Dirs,
@@ -161,6 +164,11 @@ pub(crate) fn make_catalog(
     catalog.include_prereleases = settings.include_prereleases;
     catalog.show_everything = settings.show_everything;
     catalog.disabled = settings.disabled_sources.iter().filter_map(|name| source_named(name)).collect();
+    // Android games switched off while some are on this Linux: theirs as a source that is
+    // switched off is, not looked in and still asked about what is installed from it.
+    if !android && platform.runs_android() {
+        catalog.disabled.push(SourceKind::FDroid);
+    }
     catalog.use_own_sources(settings.own_sources.iter().map(crate::state::OwnSource::for_fetch).collect());
     let flatpaks = settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect();
     catalog.use_flatpak_stores(flatpaks, dirs.flatpak.clone(), dirs.flatpak_roots.clone());
@@ -259,6 +267,8 @@ impl App {
         let kernel = crumpet_fetch_install::os::fallback_kernel(self.host.as_ref(), &self.platform.read().unwrap());
         store.set_fallback_kernel(kernel.unwrap_or_default().into());
         store.set_windows_apps(possible && !settings.hide_windows_apps);
+        store.set_android_possible(self.android_possible);
+        store.set_android_apps(self.android_offered.load(Ordering::SeqCst));
         // How they run: in general, and what each installed one does differently.
         use crumpet_fetch_install::winrun::{self, Choices, Proton};
         let general = Choices::read(&winrun::general_choices(&self.dirs));
@@ -469,7 +479,7 @@ impl App {
         );
         store.set_countries(ModelRc::new(VecModel::from(countries)));
         // (The stores the person added have a switch each: see `App::show_plugins`.)
-        let mut kinds = self.catalog().available_sources();
+        let mut kinds = self.sources_here();
         kinds.retain(|kind| kind.group() != SourceGroup::Added);
         store.set_sources(ModelRc::new(VecModel::from(
             kinds
@@ -500,6 +510,55 @@ impl App {
         store.set_can_register(self.self_program.is_some());
         store.set_in_menu(self.self_program.is_some() && install::self_entry_path(&self.dirs).is_file());
         self.refresh_quota(ui);
+    }
+
+    /// What can be installed here has changed (Windows programs or Android games are
+    /// offered now, or no longer): a new catalog, and the search made again.
+    pub(crate) fn offers_changed(self: &Arc<Self>, ui: &AppWindow) {
+        self.rebuild_catalog();
+        // (Sources have rows of their own on the home page, and theirs come and go too.)
+        self.collections.lock().unwrap().clear();
+        self.load_collections(ui);
+        self.refresh_settings(ui);
+        self.refresh(ui);
+        let query = ui.global::<Store>().get_query().to_string();
+        if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
+            self.search(ui, &query);
+        }
+    }
+
+    /// Offer Android games on this Linux, or stop.
+    pub(crate) fn set_android_games(self: &Arc<Self>, ui: &AppWindow, on: bool) {
+        if !self.android_possible {
+            return;
+        }
+        self.update_state(ui, |state| state.settings.show_android_apps = on);
+        self.android_offered.store(on, Ordering::SeqCst);
+        {
+            // The games that are here, or on their way, still open, update and have pages.
+            let coming = |id: &str| id.to_lowercase().starts_with("fdroid:");
+            let installing = self.installing.lock().unwrap().as_ref().is_some_and(|(id, _)| coming(id));
+            let waiting = self.download_queue.lock().unwrap().iter().any(|w| coming(&w.details.summary.id.to_string()));
+            let paused = self.paused.lock().unwrap().iter().any(|w| coming(&w.details.summary.id.to_string()));
+            let looked_after = on || installing || waiting || paused || self.state().has_android_games();
+            let mut platform = self.platform.write().unwrap();
+            match (self.real_device, platform.linux.as_mut()) {
+                (true, _) => platform.offer_android(looked_after),
+                (false, Some(linux)) => linux.android = looked_after,
+                (false, None) => {}
+            }
+        }
+        self.offers_changed(ui);
+    }
+
+    /// The sources of this device that can be chosen from: not F-Droid's games on a Linux
+    /// where they are switched off, though those already here are still looked after.
+    pub(crate) fn sources_here(&self) -> Vec<SourceKind> {
+        let mut kinds = self.catalog().available_sources();
+        if self.platform.read().unwrap().runs_android() && !self.android_offered.load(Ordering::SeqCst) {
+            kinds.retain(|kind| *kind != SourceKind::FDroid);
+        }
+        kinds
     }
 
     pub(crate) fn rebuild_catalog(&self) {
@@ -1092,6 +1151,7 @@ impl App {
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
             Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
+            Change::AndroidGames(on) => !on,
             Change::ArchiveSearch(on, unstated) => {
                 (!on || !settings.archive_off) && (!unstated || settings.archive_unstated)
             }
@@ -1187,6 +1247,7 @@ impl App {
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
+            Change::AndroidGames(on) => return self.set_android_games(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
             Change::Country(code) => return self.country_chosen(ui, &code),

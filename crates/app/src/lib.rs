@@ -251,6 +251,12 @@ pub struct App {
     /// Running on the device it describes, not showing a preview of another: then the
     /// system's own language is the one to follow.
     real_device: bool,
+    /// Android games could be set up here through Teacake, so Settings offers them. Asked
+    /// once, as Crumpet Market starts. (A preview says so by its name: `+android`.)
+    android_possible: bool,
+    /// They are offered: found, listed, and set up. Those already here are looked after
+    /// either way, so this says less than [`Platform::runs_android`].
+    android_offered: Arc<AtomicBool>,
     /// Tests: play a Windows whose winget is missing or too old.
     winget_missing: bool,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a

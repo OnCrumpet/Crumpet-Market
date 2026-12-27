@@ -27,6 +27,11 @@ fn flatpak_stores(state: &State) -> Vec<crumpet_fetch::source::flatpaks::Added> 
     state.settings.flatpak_stores.iter().map(crate::state::FlatpakStore::for_fetch).collect()
 }
 
+/// An app that is being put on the device is not taken off at the same time.
+fn wait_to_remove(name: &str) -> String {
+    format!("{name} is being installed or updated. Remove it when that has finished.")
+}
+
 impl App {
     /// Is the copy of a Flatpak app that Flatpak starts the one `id` means, and not one
     /// of the same name from another store? Also where Flatpak doesn't say whose it is.
@@ -766,6 +771,55 @@ impl App {
         );
     }
 
+    /// Have Teacake take an Android game off this Linux, with what was saved in it. It
+    /// leaves the library once it is gone: where Teacake could not, it is still here, and
+    /// can be removed another time.
+    fn uninstall_by_teacake(self: &Arc<Self>, ui: &AppWindow, entry: InstalledApp) {
+        use crumpet_fetch_install::teacake;
+        // An update on its way would put it back, without what was saved in it.
+        if self.is_on_its_way(ui, &entry.id) {
+            return self.toast(ui, &wait_to_remove(&entry.name), true);
+        }
+        self.toast(ui, &format!("Uninstalling {}…", entry.name), false);
+        // (Asked twice: the first is still at it.)
+        if !self.leaving.lock().unwrap().insert(entry.id.to_lowercase()) {
+            return;
+        }
+        self.refresh(ui);
+        let removed = entry.clone();
+        self.job(
+            move |app| {
+                let path = PathBuf::from(removed.path.clone().unwrap_or_default());
+                // (Asked before: once it is removed, nothing says what was there.)
+                let stays = teacake::stays_behind(&app.dirs, &path);
+                let state = app.state();
+                let gone = install::remove_app(&app.dirs, &state, &removed);
+                // Another entry that is started by the same file keeps it, and this one goes.
+                let anothers = state.library.iter().any(|other| other.id != removed.id && other.path == removed.path);
+                (gone, stays, gone || anothers || !path.is_file())
+            },
+            move |app, ui, (gone, stays, forget)| {
+                app.leaving.lock().unwrap().remove(&entry.id.to_lowercase());
+                if !forget {
+                    app.refresh(ui);
+                    return app.toast(ui, &format!("{} could not be uninstalled.", entry.name), true);
+                }
+                // (Nor is an update of it that waited its turn, or was paused, begun now.)
+                let waits = |w: &crate::Waiting| w.details.summary.id.to_string().eq_ignore_ascii_case(&entry.id);
+                app.download_queue.lock().unwrap().retain(|waiting| !waits(waiting));
+                let store = ui.global::<Store>();
+                if store.get_app().id.as_str().eq_ignore_ascii_case(&entry.id) {
+                    store.set_queued(false);
+                }
+                app.discard_paused(ui, &entry.id);
+                app.forget_entry(ui, &entry.id, gone);
+                if let Some(stays) = stays.filter(|_| gone) {
+                    app.toast(ui, stays, false);
+                }
+            },
+        );
+    }
+
     /// Take an app off the device that the store did not put there. Flatpak and Steam
     /// are asked to; what the system's own tools look after is removed with them, by
     /// itself or not at all.
@@ -827,11 +881,8 @@ impl App {
         let Some(removal) = removal else { return };
         let on_its_way = entry.clone().unwrap_or_else(|| app_id.to_string()).to_lowercase();
         // An install of it that is under way would put it back.
-        if self.installing_is(&on_its_way)
-            || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(&on_its_way)
-        {
-            let why = format!("{name} is being installed or updated. Remove it when that has finished.");
-            return self.toast(ui, &why, true);
+        if self.is_on_its_way(ui, &on_its_way) {
+            return self.toast(ui, &wait_to_remove(name), true);
         }
         // (Asked twice: the first is still at it.)
         if !self.leaving.lock().unwrap().insert(on_its_way.clone()) {
@@ -2059,7 +2110,13 @@ impl App {
                             crate::room::flatpak_app_size(roots, &key)
                         }
                         _ if !flatpak.is_empty() => crate::room::flatpak_app_size(roots, &flatpak),
-                        _ => path.as_deref().map(|path| crate::room::size_on_disk(std::path::Path::new(path))),
+                        // (An Android game is in the folder of what it runs in: what is
+                        // here of one is a line that starts it, not its size.)
+                        _ => path
+                            .as_deref()
+                            .map(Path::new)
+                            .filter(|path| crumpet_fetch_install::teacake::folder_of(&app.dirs, path).is_none())
+                            .map(crate::room::size_on_disk),
                     };
                     if let Some(bytes) = bytes.filter(|bytes| *bytes > 0) {
                         sizes.push((id, name, bytes));
@@ -2371,6 +2428,11 @@ impl App {
         if let Some((key, name, from_file)) = flatpak {
             return self.uninstall_flatpak(ui, id, &key, &name, from_file);
         }
+        // An Android game on Linux is Teacake's to take off, and stays until it has.
+        let teacakes = self.state().installed(id).cloned().filter(|entry| self.is_teacakes(entry));
+        if let Some(entry) = teacakes {
+            return self.uninstall_by_teacake(ui, entry);
+        }
         // What the system's own tools look after stays until they have taken it off: gone
         // from the library first, a winget that refused left the app on the device with
         // nothing here to say so.
@@ -2390,6 +2452,17 @@ impl App {
             }
         }
         self.forget_entry(ui, id, false)
+    }
+
+    /// Is an install or an update of this app under way, or being looked up?
+    fn is_on_its_way(&self, ui: &AppWindow, id: &str) -> bool {
+        self.installing_is(id) || ui.global::<Store>().get_updating_id().as_str().eq_ignore_ascii_case(id)
+    }
+
+    /// Is this an Android game that was set up on this Linux through Teacake?
+    fn is_teacakes(&self, entry: &InstalledApp) -> bool {
+        let placed = entry.path.as_deref().filter(|_| entry.store_managed).map(Path::new);
+        placed.is_some_and(|path| crumpet_fetch_install::teacake::folder_of(&self.dirs, path).is_some())
     }
 
     /// The library's side of it: the entry, what is known of its updates, its files
@@ -2432,7 +2505,8 @@ impl App {
             );
         }
         // Only files the store itself placed, and only inside its own Applications folder.
-        if install::remove_app(&self.dirs, &self.state(), &entry) {
+        // (An Android game was asked of Teacake before it came to this: not a second time.)
+        if !self.is_teacakes(&entry) && install::remove_app(&self.dirs, &self.state(), &entry) {
             message = format!("{} uninstalled", entry.name);
         }
         // A Windows program its own installer put on: Windows Installer takes an .msi's
