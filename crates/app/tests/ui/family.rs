@@ -540,6 +540,83 @@ fn a_pin_that_was_not_saved_is_not_said_to_be_set() {
     assert!(s.store().get_toast().starts_with("Couldn't save your settings"), "{}", s.store().get_toast());
 }
 
+/// Windows programs on a Linux are one more place apps come from: the PIN lets them in, on
+/// every layout, pressed as the person presses it.
+#[test]
+fn the_pin_guards_offering_windows_apps() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = match shell {
+            Shell::Tv => start("linux-tv+windows", shell),
+            _ => start("linux-x64-arch+windows", shell),
+        };
+        let offered = |s: &Session| {
+            let on = s.store().get_windows_apps();
+            assert_eq!(on, !s.saved().settings.hide_windows_apps, "{shell:?}: what is shown is what is kept");
+            on
+        };
+        s.store().invoke_set_pin();
+        s.store().invoke_gate_pin("2580".into());
+        s.store().invoke_gate_pin("2580".into());
+        if shell == Shell::Tv {
+            for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow] {
+                s.press(key);
+            }
+            for _ in 0..4 {
+                s.press(Key::RightArrow);
+            }
+            s.press(Key::Return);
+            assert_eq!(s.store().get_page(), 3);
+            s.tv_down_to("Offer Windows apps, set up to run here through Proton");
+        } else {
+            let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
+            s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
+            s.store().set_page(3);
+            s.store().set_settings_section(5);
+        }
+        let press = || match shell {
+            Shell::Tv => s.press(Key::Return),
+            _ => s.click("Offer Windows apps"),
+        };
+        assert!(offered(&s), "{shell:?}: on, as it is at first");
+        press();
+        assert!(s.store().get_gate() == 0 && !offered(&s), "{shell:?}: off is stricter");
+        press();
+        assert_eq!(s.store().get_gate(), 2, "{shell:?}: on asks for the PIN");
+        assert!(!offered(&s), "{shell:?}: and waits for it");
+        s.store().invoke_gate_pin("0000".into());
+        assert!(s.store().get_gate() == 2 && !offered(&s), "{shell:?}: a wrong one lets nothing in");
+        s.store().invoke_gate_cancel();
+        assert!(!offered(&s), "{shell:?}: nor does stepping back");
+        press();
+        s.store().invoke_gate_pin("2580".into());
+        assert!(s.store().get_gate() == 0 && offered(&s), "{shell:?}: the PIN does");
+    }
+
+    // What a search finds goes by it.
+    let s = start("linux-x64-arch+windows", Shell::Desktop);
+    let found = |s: &Session| {
+        s.app.search(&s.ui, "winspect");
+        s.store().get_results().iter().any(|card| card.id == "github:winspect/winspect")
+    };
+    assert!(found(&s));
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_set_windows_apps(false);
+    assert!(!found(&s));
+    s.store().invoke_set_windows_apps(true);
+    s.store().invoke_gate_cancel();
+    assert!(!found(&s), "not without the PIN");
+    s.store().invoke_set_windows_apps(true);
+    s.store().invoke_gate_pin("2580".into());
+    assert!(found(&s));
+
+    // Switched off, it is off at the next start too.
+    let seed = r#"{"settings":{"welcomed":true,"hide_windows_apps":true}}"#;
+    let s = start_with("linux-x64-arch+windows", Shell::Desktop, Some(seed));
+    assert!(!s.store().get_windows_apps() && !found(&s));
+}
+
 /// Android games on a Linux are one more place apps come from: the PIN lets them in.
 #[test]
 fn the_pin_guards_offering_android_games() {

@@ -54,6 +54,8 @@ pub enum Change {
     SetUp(crumpet_fetch::told::Helper),
     /// The country whose prices, and whose age ratings, the stores are asked for.
     Country(String),
+    /// Windows programs offered on this Linux, set up to run through Proton.
+    WindowsApps(bool),
 }
 
 /// How long after a change of country the next asks for no PIN.
@@ -256,8 +258,7 @@ impl App {
         store.set_show_essentials(!settings.hide_essentials);
         store.set_own_tests(!settings.hide_own_tests);
         store.set_show_everything(settings.show_everything);
-        // Offered only on the real device, where what it needs was looked for.
-        let possible = self.real_device && self.platform.read().unwrap().could_run_windows();
+        let possible = self.windows_possible();
         store.set_windows_possible(possible);
         store.set_store_kept_by(crate::updates::KeptBy::number(self.kept_by));
         // Finding apps already here looks for AppImages, which only Linux has.
@@ -1150,6 +1151,7 @@ impl App {
             // A younger age hides more; no age, or an older one, lets more in.
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
+            Change::WindowsApps(on) => !on,
             Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
             Change::AndroidGames(on) => !on,
             Change::ArchiveSearch(on, unstated) => {
@@ -1234,6 +1236,32 @@ impl App {
         self.refresh_settings(ui);
     }
 
+    /// Can Windows programs be set up to run here? On the real device, what it needs is
+    /// looked for; a stand-in for another says so by offering them at the start.
+    pub(crate) fn windows_possible(&self) -> bool {
+        match self.real_device {
+            true => self.platform.read().unwrap().could_run_windows(),
+            false => self.windows_stand_in,
+        }
+    }
+
+    /// Offer Windows programs on this Linux, or stop.
+    fn set_windows_apps(self: &Arc<Self>, ui: &AppWindow, on: bool) {
+        if !self.windows_possible() {
+            return;
+        }
+        self.update_state(ui, |state| state.settings.hide_windows_apps = !on);
+        {
+            let mut platform = self.platform.write().unwrap();
+            match (self.real_device, platform.linux.as_mut()) {
+                (true, _) => platform.offer_windows(on),
+                (false, Some(linux)) => linux.windows = on,
+                (false, None) => {}
+            }
+        }
+        self.offers_changed(ui);
+    }
+
     pub(crate) fn apply_setting(self: &Arc<Self>, ui: &AppWindow, change: Change) {
         match change {
             Change::AddPlugin(from) => return self.add_torrent_plugin(ui, &from),
@@ -1251,6 +1279,7 @@ impl App {
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
             Change::Country(code) => return self.country_chosen(ui, &code),
+            Change::WindowsApps(on) => return self.set_windows_apps(ui, on),
             Change::SetPin => {
                 *self.pending.lock().unwrap() = None;
                 let store = ui.global::<Store>();
