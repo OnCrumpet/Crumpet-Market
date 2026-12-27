@@ -153,6 +153,11 @@ game finds the best games of its kind.
 - High contrast: on Linux, Crumpet Market turns black, white and firm lines when the
   desktop's setting for more contrast is on, and back when it is off. A home screen can say
   it as well, with `CRUMPET_CONTRAST=1`.
+- Soft music on a TV while you look about, made for Crumpet Market. It steps back for the bells
+  of an install, which end with a chime that says how it went, and only its ambience stays
+  while you type or read a long text. It is silent during a video or behind another window.
+  Settings has three levels and Off, and a computer and a phone can switch it on too. It is
+  fetched from GitHub once, 8 MB, the first time it is on.
 - On a TV, the list of everything known of an app shows as many as there is room for,
   and a bar beside it says when there are more: "All 8 things" opened seven.
 - With animations off, the description on a chosen card with a long name is no longer
