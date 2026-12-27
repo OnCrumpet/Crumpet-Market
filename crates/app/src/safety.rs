@@ -13,6 +13,24 @@ use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// What is said of a source whose apps are made for another system than this one, and set
+/// up to run here: winget's Windows programs and F-Droid's Android games, on a Linux.
+/// What is made for this system goes before them. `None` for every other source.
+pub(crate) fn for_another_system(kind: SourceKind, os: crumpet_fetch::platform::Os) -> Option<&'static str> {
+    match kind {
+        _ if os != crumpet_fetch::platform::Os::Linux => None,
+        SourceKind::Winget => Some("Windows version, through Proton"),
+        SourceKind::FDroid => Some("Android version, through Teacake"),
+        _ => None,
+    }
+}
+
+/// Is this a source of Android apps on a Linux where they are not offered? It can be listed
+/// there, among what does not run here, and nothing from it is the best of anything.
+pub(crate) fn only_to_look_at(kind: SourceKind, platform: &crumpet_fetch::Platform) -> bool {
+    kind == SourceKind::FDroid && platform.os == crumpet_fetch::platform::Os::Linux && !platform.runs_android()
+}
+
 fn mark(mark: Mark) -> i32 {
     match mark {
         Mark::Good => 0,
@@ -733,7 +751,7 @@ impl App {
                 "Crumpet Market's pick for a system like this"
             } else if why == Why::Easier.sentence() {
                 "Installs it for you, with nothing to set up"
-            } else if why == Why::Native.sentence() {
+            } else if why == Why::Native.sentence() || why == Why::NotAndroid.sentence() {
                 "Made for this system"
             } else if why == Why::Current.sentence() {
                 "Up to date, where another source is not"
@@ -741,29 +759,16 @@ impl App {
                 "The closest match, and the most used"
             }
         };
-        // A Windows version, run here through Proton (winget's, on a Linux), and
-        // what is made for this system: where both are, the one made for it is
-        // the best here, unless a search already said which is first and why.
+        // A Windows version, run here through Proton (winget's, on a Linux), or an
+        // Android one through Teacake, and what is made for this system: where both are,
+        // the one made for it is the best here, unless a search already said which is
+        // first and why.
         let unusable = self.unusable.lock().unwrap().clone();
-        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
-        let through_proton = |kind: Option<SourceKind>| kind == Some(SourceKind::Winget) && linux;
-        let native = |id: &str| {
-            let kind = AppId::parse(id).map(|id| id.source);
-            !through_proton(kind)
-                && !matches!(
-                    kind,
-                    None | Some(
-                        SourceKind::Steam
-                            | SourceKind::Gog
-                            | SourceKind::Epic
-                            | SourceKind::Amazon
-                            | SourceKind::Launchers
-                            | SourceKind::XboxCloud
-                            | SourceKind::Web
-                            | SourceKind::Torrent
-                    )
-                )
-                && !unusable.contains(&id.to_lowercase())
+        let os = self.platform.read().unwrap().os;
+        let borrowed = |kind: Option<SourceKind>| kind.and_then(|kind| for_another_system(kind, os));
+        let platform = self.platform.read().unwrap().clone();
+        let unusable = |id: &str, kind: Option<SourceKind>| {
+            unusable.contains(&id.to_lowercase()) || kind.is_some_and(|kind| only_to_look_at(kind, &platform))
         };
         // Which source is really best for this device, whichever the page is on (it
         // opens on the one the person chose), as Fetch decides it (see
@@ -783,8 +788,8 @@ impl App {
                     kind,
                     installed: self.state.lock().unwrap().installed(&id).is_some(),
                     owned: parsed.as_ref().is_some_and(|id| self.owns(id)),
-                    unusable: unusable.contains(&id.to_lowercase()),
-                    through_proton: !native(&id) && through_proton(kind),
+                    unusable: unusable(&id, kind),
+                    through_proton: borrowed(kind).is_some(),
                     picked: picks.contains_key(&id),
                     price: kept.get(&id.to_lowercase()).map(|(price, _)| price.clone()).unwrap_or_default(),
                     official: id
@@ -853,7 +858,7 @@ impl App {
                     || self.elsewhere.read().unwrap().ids.contains(&id.to_ascii_lowercase());
                 let owned = parsed.as_ref().is_some_and(|id| self.owns(id));
                 let pick = best.as_ref().filter(|(best, _)| *best == id).map(|(_, why)| *why);
-                let nothing_here = unusable.contains(&id.to_lowercase());
+                let nothing_here = unusable(&id, kind);
                 let (price, was) = kept.get(&id.to_lowercase()).cloned().unwrap_or_default();
                 let version = if source.on && !shown.is_empty() {
                     shown.clone()
@@ -891,7 +896,7 @@ impl App {
                 let (why, mark) = match pick {
                     Some(why) => (crate::i18n::tr(why), 1),
                     None if nothing_here => (crate::i18n::tr("Nothing from here installs on this device"), 2),
-                    None if through_proton(kind) => (crate::i18n::tr("Windows version, through Proton"), 0),
+                    None if borrowed(kind).is_some() => (borrowed(kind).map(crate::i18n::tr).unwrap_or_default(), 0),
                     None if !differs.is_empty() => {
                         let said: Vec<String> = differs.iter().map(|what| crate::i18n::tr(what)).collect();
                         let said = said.join(", ");
@@ -910,7 +915,7 @@ impl App {
                     2
                 } else if nothing_here {
                     5
-                } else if through_proton(kind) {
+                } else if borrowed(kind).is_some() {
                     4
                 } else {
                     3
@@ -1467,4 +1472,35 @@ fn hue_of(site: &str) -> i32 {
         hash = (hash ^ u32::from(byte)).wrapping_mul(16777619);
     }
     (hash % 8) as i32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crumpet_fetch::platform::Os;
+
+    #[test]
+    fn android_apps_are_only_to_look_at_where_they_are_not_offered() {
+        let arch = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
+        assert!(only_to_look_at(SourceKind::FDroid, &arch) && !only_to_look_at(SourceKind::Flathub, &arch));
+        let mut offered = arch.clone();
+        offered.linux.as_mut().unwrap().android = true;
+        assert!(!only_to_look_at(SourceKind::FDroid, &offered));
+        let phone = crumpet_fetch::Platform::preset("android-arm64").unwrap();
+        assert!(!only_to_look_at(SourceKind::FDroid, &phone));
+    }
+
+    #[test]
+    fn only_a_linux_runs_what_is_made_for_another_system() {
+        assert!(for_another_system(SourceKind::Winget, Os::Linux).is_some_and(|said| said.starts_with("Windows")));
+        assert!(for_another_system(SourceKind::FDroid, Os::Linux).is_some_and(|said| said.starts_with("Android")));
+        for (kind, os) in [
+            (SourceKind::Winget, Os::Windows),
+            (SourceKind::FDroid, Os::Android),
+            (SourceKind::Flathub, Os::Linux),
+            (SourceKind::Steam, Os::Linux),
+        ] {
+            assert_eq!(for_another_system(kind, os), None, "{kind:?} on {os:?}");
+        }
+    }
 }

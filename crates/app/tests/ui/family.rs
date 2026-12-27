@@ -539,3 +539,21 @@ fn a_pin_that_was_not_saved_is_not_said_to_be_set() {
     s.store().invoke_gate_pin("2580".into());
     assert!(s.store().get_toast().starts_with("Couldn't save your settings"), "{}", s.store().get_toast());
 }
+
+/// Android games on a Linux are one more place apps come from: the PIN lets them in.
+#[test]
+fn the_pin_guards_offering_android_games() {
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_set_android_apps(false);
+    assert!(s.store().get_gate() == 0 && !s.store().get_android_apps(), "off is stricter");
+    s.store().invoke_set_android_apps(true);
+    assert_eq!(s.store().get_gate(), 2);
+    s.store().invoke_gate_cancel();
+    assert!(!s.store().get_android_apps() && !s.saved().settings.show_android_apps, "still off without the PIN");
+    s.store().invoke_set_android_apps(true);
+    s.store().invoke_gate_pin("2580".into());
+    assert!(s.store().get_android_apps() && s.saved().settings.show_android_apps);
+}

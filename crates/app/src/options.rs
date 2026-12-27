@@ -242,10 +242,15 @@ impl Options {
                     let name = value("--as")?;
                     // "linux-x64-arch+windows": a Linux computer on which Windows
                     // programs are offered, as the tests have it.
+                    // "…+android": the same for Android games.
                     // "…+noflatpak": one without Flatpak, to see it offered.
                     let (preset, no_flatpak) = match name.strip_suffix("+noflatpak") {
                         Some(preset) => (preset, true),
                         None => (name.as_str(), false),
+                    };
+                    let (preset, android) = match preset.strip_suffix("+android") {
+                        Some(preset) => (preset, true),
+                        None => (preset, false),
                     };
                     let (preset, windows) = match preset.strip_suffix("+windows") {
                         Some(preset) => (preset.to_string(), true),
@@ -255,6 +260,9 @@ impl Options {
                         .ok_or_else(|| format!("unknown platform \"{name}\". Known: {}", PRESETS.join(", ")))?; // (not shown)
                     if let Some(linux) = platform.linux.as_mut().filter(|_| windows) {
                         linux.windows = true;
+                    }
+                    if let Some(linux) = platform.linux.as_mut().filter(|_| android) {
+                        linux.android = true;
                     }
                     if let Some(linux) = platform.linux.as_mut().filter(|_| no_flatpak) {
                         linux.flatpak = false;

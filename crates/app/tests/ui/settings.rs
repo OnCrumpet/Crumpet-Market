@@ -99,6 +99,94 @@ fn the_country_for_prices_can_be_chosen_and_is_remembered() {
     assert!(s.store().get_countries().row_data(0).unwrap().on);
 }
 
+/// Android games on Linux: a switch under What is shown, on every layout, and only on a
+/// device that could run them.
+#[test]
+fn android_games_have_a_switch_where_they_can_run() {
+    let title = "Offer Android games";
+    let shown = |s: &Session| ElementHandle::find_by_accessible_label(&s.ui, title).any(|_| true);
+    // (Only what is in view can be found: a window with room for the whole page.)
+    let tall = |s: &Session| {
+        let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
+        s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
+    };
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        tall(&s);
+        s.store().set_page(3);
+        s.store().set_settings_section(2);
+        assert!(!shown(&s), "{shell:?}: nothing to switch on where they cannot run");
+        s.store().invoke_set_android_apps(true);
+        assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
+
+        let s = start("linux-x64-arch+android", shell);
+        tall(&s);
+        s.store().set_page(3);
+        s.store().set_settings_section(2);
+        assert!(shown(&s), "{shell:?}");
+        s.store().invoke_set_android_apps(false);
+        assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
+        assert!(shown(&s), "{shell:?}: and can be switched on again");
+        s.click(title);
+        assert!(s.saved().settings.show_android_apps && s.store().get_android_apps());
+    }
+
+    let tv = start("linux-tv+android", Shell::Tv);
+    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow] {
+        tv.press(key);
+    }
+    for _ in 0..4 {
+        tv.press(Key::RightArrow);
+    }
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_page(), 3);
+    tv.tv_down_to("Offer Android games, set up to run here through Teacake");
+    assert!(tv.store().get_android_apps());
+    tv.press(Key::Return);
+    assert!(!tv.store().get_android_apps(), "OK switches it");
+    // The row after it still answers to the remote.
+    let before = tv.saved().settings.include_prereleases;
+    tv.press(Key::DownArrow);
+    let on = tv.focused().expect("the highlight is on something");
+    assert!(!on.starts_with(title), "{on}");
+    tv.press(Key::Return);
+    assert_ne!(tv.saved().settings.include_prereleases, before);
+}
+
+/// Switched off, Android games are no longer offered; one that is here still has its page.
+/// (On Windows a folder's name cannot stand in the seed as it is.)
+#[cfg(unix)]
+#[test]
+fn an_android_game_that_is_here_is_looked_after_with_the_switch_off() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"fdroid:org.example.lantern","name":"Lantern","version":"1.2","store_managed":true,
+       "path":"{root}/Applications/Android/org.example.lantern/run","installed_at":1700000000}]}"#;
+    let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid");
+    let refused = "F-Droid is not available on Arch Linux";
+    let on_home = |s: &Session| s.store().get_sections().iter().any(|row| row.title.starts_with("New on F-Droid"));
+
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(seed));
+    assert!(offered(&s));
+    let last = s.store().get_sections().iter().last().unwrap().title;
+    s.store().invoke_row_seen(last);
+    assert!(on_home(&s));
+    s.store().invoke_set_android_apps(false);
+    assert!(!offered(&s), "not a source to choose any more");
+    assert!(!on_home(&s), "nor on the home page");
+    s.app.open(&s.ui, "fdroid:org.example.lantern");
+    assert_eq!(s.store().get_details_error(), "");
+    assert_eq!(s.store().get_app().id, "fdroid:org.example.lantern");
+    s.store().invoke_set_android_apps(true);
+    assert!(offered(&s) && on_home(&s));
+
+    // With none here, there is nothing left of it.
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.store().invoke_set_android_apps(false);
+    assert!(!offered(&s));
+    s.app.open(&s.ui, "fdroid:org.example.lantern");
+    assert_eq!(s.store().get_details_error(), refused);
+}
+
 #[test]
 fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     // On a desktop: one section at a time. General first; a setting elsewhere is in its section.

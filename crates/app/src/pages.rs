@@ -111,6 +111,9 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
+    } else if source == Some(SourceKind::FDroid) && kept.is_some_and(|app| app.store_managed) {
+        // (On a Linux, through Teacake, whose app takes its folder with it.)
+        "This uninstalls it from this device, with everything you saved in it."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
     } else if in_a_browser(id, "").is_some() {
@@ -583,13 +586,13 @@ impl App {
         )));
         // One app from several sources is one result; its page offers the sources.
         let windows = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Windows;
-        let mut groups = crumpet_fetch::merge::group_on(results.clone(), windows);
+        let mut groups = crumpet_fetch::merge::group_for(results.clone(), &self.platform.read().unwrap());
         // (Grouping also keeps what it found for every other page: `merge::remember`;
         // and for the next run.)
         self.keep_known_sources();
         // Each as its page has it (see `safety::best_here`): where the person asked
         // for the lowest price, the cheapest of its sources that works here leads.
-        let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
+        let os = self.platform.read().unwrap().os;
         let system = self.platform.read().unwrap().os_name.clone();
         let candidate = |app: &AppSummary| crumpet_fetch::safety::Candidate {
             kind: Some(app.id.source),
@@ -597,7 +600,7 @@ impl App {
                 || app.installed_version.is_some(),
             owned: self.owns(&app.id),
             unusable: app.install_label.as_deref() == Some(crumpet_fetch::catalog::NOT_HERE),
-            through_proton: linux && app.id.source == SourceKind::Winget,
+            through_proton: crate::safety::for_another_system(app.id.source, os).is_some(),
             picked: false,
             price: app.price.clone().unwrap_or_default(),
             official: app.id.source == SourceKind::Torrent && app.verified,
@@ -770,7 +773,7 @@ impl App {
             // A service was named ("youtube"): where the search found none of the ways
             // to use it, the first that works here is put at the head of the list. Its
             // page leads to the others.
-            let available = self.catalog().available_sources();
+            let available = self.sources_here();
             let families = crumpet_fetch::related::families();
             if let Some(family) = crumpet_fetch::related::family_named(families, &query) {
                 let platform = self.platform.read().unwrap().clone();
@@ -1363,7 +1366,7 @@ impl App {
 
         // The app as one version of a service (VacuumTube, of YouTube): the versions
         // this device can use, to choose between.
-        let available = self.catalog().available_sources();
+        let available = self.sources_here();
         let families = crumpet_fetch::related::families();
         // The page may be showing the app from a source the list does not name (its AUR
         // package, say): then it is known by one of its other sources.
