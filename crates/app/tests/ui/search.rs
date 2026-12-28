@@ -367,9 +367,10 @@ fn a_service_with_several_apps_leads_its_results_and_its_page_offers_the_others(
         "whose it is, is always said"
     );
     assert_eq!(vacuum.note, "YouTube's TV interface, as an app");
-    // On the TV they are under a tab of their own, though a website has no files.
-    s.activate("Other ways");
-    assert!(s.has("Other ways to use YouTube"));
+    // On the TV they are behind a button beside the main one.
+    s.activate("More ways");
+    assert!(s.has("Ways to use YouTube"));
+    s.press(Key::Escape);
 
     // An app someone else made names the service's own, once, and not the other players.
     s.app.open(&s.ui, "flathub:rocks.shy.VacuumTube");

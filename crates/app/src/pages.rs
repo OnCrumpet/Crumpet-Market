@@ -5,11 +5,12 @@ use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD, SYSTEM_CA
 use crate::pictures::picture_for;
 use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
-use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice};
+use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, Shell, SourceChoice, Store, TvWay, VersionChoice};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::related::{Family, Member};
 use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
@@ -1433,6 +1434,13 @@ impl App {
         self.show_source_tabs(&store);
         store.set_app_family_name(family.map(|f| f.name.as_str()).unwrap_or_default().into());
         store.set_app_family(ModelRc::new(VecModel::from(versions)));
+        // A TV lists them behind a button beside the main one, each with its picture and
+        // the few facts of it: all of them, whichever one the page is of.
+        let ways = match (family, showing, store.get_shell() == Shell::Tv) {
+            (Some(family), Some(showing), true) => self.ways_of(&store, family, &here, &id, showing),
+            _ => Vec::new(),
+        };
+        store.set_tv_ways(ModelRc::new(VecModel::from(ways)));
 
         // A Steam game without Steam: offer Steam itself, from wherever this device gets it.
         let mut helper = (String::new(), String::new());
@@ -1554,25 +1562,39 @@ impl App {
         store.set_need_more(need_more.into());
         store.set_need_restart(need_restart);
         *self.needed.lock().unwrap() = needed;
-        // The same choices as rows for the TV, in two groups that each say what they
-        // are: other apps for the service, then other places to get this one.
-        let mut rows: Vec<TvChoice> = Vec::new();
-        let service = store.get_app_family_name();
-        for (n, other) in store.get_app_family().iter().enumerate() {
-            let whose = if other.official { "official" } else { "unofficial" };
-            rows.push(TvChoice {
-                id: other.id,
-                name: other.name,
-                note: if other.note.is_empty() { whose.into() } else { format!("{}  ·  {whose}", other.note).into() },
-                heading: if n == 0 { format!("Other ways to use {service}").into() } else { SharedString::new() },
-            });
-        }
-        // (Its other sources are in the switch at the top of its page, and the apps
-        // that do the same job under Overview: neither is a choice of file.)
-        store.set_tv_choices(ModelRc::new(VecModel::from(rows)));
         store.set_helper_id(helper.0.into());
         store.set_helper_label(l(helper.1));
         store.set_helper_name(helper_name.into());
+    }
+
+    /// Every way to use a service on this device: the app the page is of (`showing`, by
+    /// its name among them), then the others in the service's order, each once however many
+    /// sources have it. Nothing where there is no other.
+    fn ways_of(&self, store: &Store, family: &Family, here: &[&Member], id: &str, showing: &str) -> Vec<TvWay> {
+        let way = |member: &Member, id: &str, here: bool| {
+            let id = AppId::parse(id)?;
+            let mut app = AppSummary::new(id, &member.label);
+            app.summary = i18n::tr(&member.note);
+            // (Its picture large, as the one the remote is on is drawn.)
+            let card = self.card(&app);
+            let card = if card.adult { card } else { at_the_top(card) };
+            Some(TvWay { card, official: member.official, here })
+        };
+        let Some(own) = family.members.iter().find(|member| member.label == showing) else { return Vec::new() };
+        let mut names = vec![showing];
+        let mut ways: Vec<TvWay> = way(own, id, true).into_iter().collect();
+        for member in here {
+            let same = names.contains(&member.label.as_str())
+                || store.get_app_sources().iter().any(|source| source.id.eq_ignore_ascii_case(&member.id));
+            if !same {
+                names.push(&member.label);
+                ways.extend(way(member, &member.id, false));
+            }
+        }
+        if ways.len() < 2 {
+            ways.clear();
+        }
+        ways
     }
 
     /// One more step, said last, for each of the page's files of a kind ("AppImage"):

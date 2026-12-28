@@ -2828,6 +2828,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "और रिपॉज़िटरी ({})"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "अन्य तरीक़े"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "सबसे लोकप्रिय"
@@ -3236,6 +3240,10 @@ msgctxt "FamilyRow"
 msgid "Official"
 msgstr "आधिकारिक"
 
+msgctxt "TvShell"
+msgid "Official"
+msgstr "आधिकारिक"
+
 msgctxt "SettingsCards"
 msgid "On"
 msgstr "चालू"
@@ -3531,10 +3539,6 @@ msgstr "दूसरी जगहें इस नाम से एक से �
 msgctxt "TvShell"
 msgid "Other stores"
 msgstr "दूसरे स्टोर"
-
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "अन्य तरीक़े"
 
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
@@ -6109,6 +6113,10 @@ msgid "Unofficial"
 msgstr "अनौपचारिक"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "अनौपचारिक"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "ऊपर और नीचे से सूची में चलें। OK हाइलाइट की गई सेटिंग बदलता है। बायाँ अनुभागों की सूची है।"
 
@@ -6496,6 +6504,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "YouTube पर {} का वीडियो देखें"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "{} इस्तेमाल करने के तरीके"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "वेब ऐप्स इसमें खुलते हैं"
@@ -6803,6 +6815,10 @@ msgstr "हाँ, मेरी उम्र 18 या उससे ज़्य
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "इसे आपने सिस्टम में जोड़ा है।"
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "आप यहाँ हैं"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

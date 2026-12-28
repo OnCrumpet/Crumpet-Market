@@ -582,25 +582,123 @@ fn on_a_tv_the_file_the_remote_is_on_says_what_is_different_about_its_security()
     assert!(!s.has(checked) || options[0].verified);
 }
 
+/// On a TV, the other ways to use a service are behind a button beside the main one: every
+/// one of them, the page's own app first and marked, whichever of them the page is of.
 #[test]
-fn a_tv_remote_can_switch_version_from_the_versions_list() {
+fn a_tv_lists_every_way_to_use_a_service_beside_the_main_button() {
     let s = start("linux-tv", Shell::Tv);
+    let ways = |s: &Session| -> Vec<(String, bool, bool)> {
+        s.store().get_tv_ways().iter().map(|way| (way.card.name.to_string(), way.official, way.here)).collect()
+    };
+    let way = |name: &str, official: bool, here: bool| (name.to_string(), official, here);
     s.app.open(&s.ui, "web:youtube.com");
-    let choices: Vec<crumpet_market::TvChoice> = s.store().get_tv_choices().iter().collect();
-    // Each row is an app's own name with a few words on what it is; the group says
-    // what the rows are, once.
-    assert!(choices.len() >= 2, "{}", choices.len());
-    assert_eq!(choices[0].heading, "Other ways to use YouTube");
-    assert!(choices[1..].iter().all(|c| c.heading.is_empty()));
-    assert!(choices.iter().all(|c| !c.name.contains("instead") && c.note.ends_with("unofficial")));
-    let first = choices[0].clone();
-    // Under Other ways, the other ways to use it come first.
-    s.activate("Other ways");
-    s.press(Key::DownArrow);
-    assert!(s.has(first.name.as_str()) && s.has("Other ways to use YouTube"));
+    assert_eq!(
+        ways(&s),
+        [way("YouTube website", true, true), way("VacuumTube", false, false), way("FreeTube", false, false)]
+    );
+    assert!(!s.has("Other ways") && !s.has("Files and versions"), "and there is no tab for them");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
     s.press(Key::Return);
-    assert_eq!(s.store().get_app().id, first.id, "OK on a version opens it");
-    assert!(s.store().get_tv_choices().iter().any(|c| c.id == "web:youtube.com"), "and the way back is offered");
+    assert!(s.has("Ways to use YouTube"));
+    // The remote starts on the first that is not the page's own; what is known of the one it
+    // is on is beside the list.
+    assert!(s.tv_on("VacuumTube"), "on {:?}", s.focused());
+    assert_eq!(s.store().get_preview_for(), "flathub:rocks.shy.VacuumTube");
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("FreeTube"), "the last, on {:?}", s.focused());
+    assert_eq!(s.store().get_preview_for(), "flathub:io.freetubeapp.FreeTube");
+    // Back is out of the list, not off the page, and the remote is on its button.
+    s.press(Key::Escape);
+    assert!(s.store().get_details_open() && !s.has("Ways to use YouTube"));
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    // OK on the page's own row is back to it too.
+    s.press(Key::Return);
+    s.press(Key::UpArrow);
+    s.press(Key::UpArrow);
+    assert!(s.tv_on("YouTube website"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert!(!s.has("Ways to use YouTube"));
+    assert_eq!(s.store().get_app().id, "web:youtube.com");
+    // And OK on another opens it: from its page the others are reached the same way, not
+    // only the service's own.
+    s.press(Key::Return);
+    s.press(Key::Return);
+    assert!(s.has("Ways to use YouTube"), "a second OK at once is not for the list");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, "flathub:rocks.shy.VacuumTube");
+    assert!(!s.has("Ways to use YouTube"), "its page, with nothing over it");
+    assert_eq!(
+        ways(&s),
+        [way("VacuumTube", false, true), way("YouTube website", true, false), way("FreeTube", false, false)]
+    );
+    // An app that is no way to use a service has no such button.
+    s.app.open(&s.ui, "github:lumen-labs/lumen");
+    assert!(!s.has("More ways"));
+}
+
+/// More ways stands before Manage whatever else is there: beside Open, and after Update and
+/// Open. While something is coming down the buttons are that download's, and it is back,
+/// with the remote never put on it by itself for an OK that was on its way.
+#[test]
+fn more_ways_keeps_its_place_among_a_tvs_buttons() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"web:youtube.com","name":"YouTube",
+      "version":"1.0.0","file":"","path":"{root}/YouTube","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    let settle = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    s.app.open(&s.ui, "web:youtube.com");
+    s.store().set_can_open(true);
+    s.store().set_installed_version("1.0.0".into());
+    s.store().set_app(AppCard { version: "1.0.0".into(), ..s.store().get_app() });
+    settle(1000);
+    s.press(Key::LeftArrow);
+    for name in ["Open", "More ways", "Manage"] {
+        assert!(s.tv_on(name), "{name}, on {:?}", s.focused());
+        s.press(Key::RightArrow);
+    }
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    // An update is found: Update comes first, and the remote goes along with its button.
+    s.store().set_app(AppCard { version: "2.0.0".into(), ..s.store().get_app() });
+    settle(50);
+    assert!(s.has("Update") && s.has("Open"));
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert!(s.has("Ways to use YouTube"));
+    // It starts to come down with the list open: the list goes with its button.
+    s.store().set_install_state(1);
+    settle(1000);
+    assert!(s.has("Pause") && !s.has("More ways") && !s.has("Ways to use YouTube"));
+    s.store().set_install_state(0);
+    settle(50);
+    assert!(s.has("More ways") && !s.has("Ways to use YouTube") && !s.tv_on("More ways"));
+    settle(1000);
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    for name in ["Update", "Open", "More ways", "Manage"] {
+        assert!(s.tv_on(name), "{name}, on {:?}", s.focused());
+        s.press(Key::RightArrow);
+    }
+    // Drawn larger, More ways and what follows it are on a line under the others: Down goes
+    // there, and Up comes back.
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("Open"), "on {:?}", s.focused());
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    s.store().set_text_size(1.3);
+    settle(1000);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    s.press(Key::UpArrow);
+    assert!(s.tv_on("Update"), "on {:?}", s.focused());
 }
 
 #[test]
