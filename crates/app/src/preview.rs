@@ -124,7 +124,10 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
         true => add(author, "website"),
         false => add(author, "made by"),
     }
-    add(page.map(|(_, day)| came_out(day)).unwrap_or_default(), "released");
+    let day = page.map(|(_, day)| day.get(..10).unwrap_or(day)).unwrap_or_default();
+    let ahead = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64).as_str() < day;
+    // (Steam names the day of a game that is still to come: it is not released.)
+    add(came_out(day), if ahead { "comes out" } else { "released" });
     // (Only a game's: of an app, "Works on TVs" beside its source says what there is to say.)
     let plays = app.filter(|app| game(Some(app.id.source))).map(|app| app.controls).unwrap_or_default();
     match (plays.gamepad, plays.partly) {
@@ -550,6 +553,19 @@ mod tests {
         let left = fuller(&full, &page);
         assert_eq!((left.rating_mark.as_str(), left.rating_count.as_str()), ("80%", ""));
         assert_eq!((left.price.as_str(), left.was.as_str(), left.discount.as_str()), ("Owned", "", ""));
+    }
+
+    /// Steam has the day a game is planned for: nobody can have it yet.
+    #[test]
+    fn a_game_still_to_come_is_not_released() {
+        let day = |ahead: i64| {
+            let day = crumpet_fetch::model::date_from_unix(crate::state::now_unix() as i64 + ahead * 86_400);
+            let page = (AppSummary::new(AppId::new(SourceKind::Steam, "440"), "Hat Game"), day);
+            said(&fillers(&AppCard::default(), Some(&page))).last().map(|(_, label)| label.to_string())
+        };
+        assert_eq!(day(90).as_deref(), Some("comes out"));
+        assert_eq!(day(0).as_deref(), Some("released"));
+        assert_eq!(day(-400).as_deref(), Some("released"));
     }
 
     #[test]
