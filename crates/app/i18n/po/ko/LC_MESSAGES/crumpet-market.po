@@ -674,15 +674,15 @@ msgctxt "DesktopShell"
 msgid "Browse by kind"
 msgstr "종류별로 둘러보기"
 
+msgctxt "MobileShell"
+msgid "Browse by kind"
+msgstr "종류별로 둘러보기"
+
 msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "출처 하나만 둘러보기"
 
-msgctxt "DesktopShell"
-msgid "Browse {}"
-msgstr "{} 둘러보기"
-
-msgctxt "MobileShell"
+msgctxt "CategoryTile"
 msgid "Browse {}"
 msgstr "{} 둘러보기"
 
@@ -794,7 +794,19 @@ msgctxt "DetailsBody"
 msgid "Cancel {}"
 msgstr "{} 취소"
 
+msgctxt "CategoryGrid"
+msgid "Categories"
+msgstr "카테고리"
+
+msgctxt "DesktopShell"
+msgid "Categories"
+msgstr "카테고리"
+
 msgctxt "KindFilter"
+msgid "Categories"
+msgstr "카테고리"
+
+msgctxt "MobileShell"
 msgid "Categories"
 msgstr "카테고리"
 
@@ -1037,6 +1049,10 @@ msgstr "로그 닫기"
 msgctxt "TvShell"
 msgid "Code to scan with a phone on the same network"
 msgstr "같은 네트워크의 휴대폰으로 스캔할 코드"
+
+msgctxt "TvShell"
+msgid "Comes from"
+msgstr "출처"
 
 msgctxt "SourceTabs"
 msgid "Comes from {}"
@@ -1769,6 +1785,10 @@ msgstr "연령(가족 모드에서)"
 msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "연령: 더 나이 많은 아이용으로 등급이 매겨진 것도 제외됩니다"
+
+msgctxt "TvShell"
+msgid "For example"
+msgstr "예를 들면"
 
 msgctxt "SettingsWords"
 msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"

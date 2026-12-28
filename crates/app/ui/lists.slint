@@ -2178,18 +2178,6 @@ export component SourceBrowser inherits ChipRow {
     }
 }
 
-// On the Games page: its kinds, each a page of its own.
-export component GameKinds inherits ChipRow {
-    accessible-role: groupbox;
-    accessible-label: @tr("Kinds of game");
-    height: 36px;
-    for kind in Store.game-kinds : ChoiceChip {
-        text: kind.label;
-        selected: kind.on;
-        clicked => { Store.open("category:" + kind.id); }
-    }
-}
-
 // Under a search: every kind of app it found, or only one kind.
 export component KindFilter inherits ChipRow {
     accessible-role: groupbox;

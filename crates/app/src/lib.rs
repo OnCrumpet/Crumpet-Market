@@ -67,6 +67,7 @@ mod achievements;
 mod borrowed;
 mod cards;
 pub mod carried;
+mod categories;
 mod details;
 mod device;
 mod drawing;

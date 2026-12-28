@@ -157,6 +157,9 @@ impl App {
         if page == crate::tips::PAGE {
             return self.open_tips(ui);
         }
+        if page == crate::categories::PAGE {
+            return self.show_categories(ui);
+        }
         self.close_details(ui);
         // As pressed in the bar: Settings opens on General, and the way back from the
         // device's page is to Settings, which lists it.

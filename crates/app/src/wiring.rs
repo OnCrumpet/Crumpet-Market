@@ -726,6 +726,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         tips.and_then(|tips| tips.iter().position(|tip| tip.id == id)).map_or(-1, |at| at as i32)
     });
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
+    let drawing = app.clone();
+    ui.global::<Store>().on_category_art(move |id, large, _| drawing.category_art(&id, large));
+    let telling = app.clone();
+    ui.global::<Store>().on_category_facts(move |id| telling.category_facts(&id));
     // Larger pictures are decoded off this thread, where there is another to do it on.
     if !app.inline {
         let (decoding, weak) = (app.clone(), ui.as_weak());
@@ -1155,6 +1159,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.choose_on_close(ui, on);
     });
     on!(on_browse_category, |app, ui, name| { app.browse_category(ui, &name, false) });
+    on!(on_show_categories, |app, ui| { app.show_categories(ui) });
     on!(on_row_seen, |app, ui, title| {
         if app.seen_rows.lock().unwrap().insert(title.to_string()) {
             app.load_pictures(ui);
@@ -1339,6 +1344,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
 
     match options.page {
         Some(crate::tips::PAGE) => app.open_tips(&ui),
+        // (Once the window is up: a TV's page goes there itself, when it hears of it.)
+        Some(crate::categories::PAGE) => {
+            let (app, weak) = (app.clone(), ui.as_weak());
+            slint::Timer::single_shot(std::time::Duration::ZERO, move || {
+                if let Some(ui) = weak.upgrade() {
+                    app.go_to_page(&ui, crate::categories::PAGE);
+                }
+            });
+        }
         Some(page) => store.set_page(page),
         None => {}
     }

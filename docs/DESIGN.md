@@ -643,12 +643,13 @@ All three are Slint components in one program, chosen when it starts
 split-screen tablet and a narrow desktop window all get the phone layout. The
 screenshots in `docs/screenshots/` are made by the real program, driven by a script.
 
-- **Desktop**: a sidebar (Discover, Search, Library, Settings), an always-visible
+- **Desktop**: a sidebar (Discover, Search, Categories, Library, Settings), an always-visible
   search box, a spotlight and category chips, and a grid of cards that reflows with
   the window. Fully usable from the keyboard: Ctrl+K or `/` to search, Escape or
   Alt+Left to go back, Tab through every control with a visible focus ring. Browse
   pages keep their place while an app's page is open.
-- **Phone**: one column, four tabs along the bottom, full-screen app pages. Android's
+- **Phone**: one column, four tabs along the bottom (the categories are on Search, under
+  its bar), full-screen app pages. Android's
   Back button leaves an app's page. Safe-area insets are respected.
 - **TV**: no pointer (but a gaming handheld's desktop shows this layout too, so all that
   OK does a press does as well). Exactly one focused element, with a thick white outline; what is
@@ -687,6 +688,24 @@ or has an update. They say nothing about packaging. The device is named in every
 words ("This Linux computer"). Every tile has an Install or Update button that opens
 the app's page and starts the right file, so the install can be watched and stopped;
 a website's says Add.
+
+### The categories and their pictures (`app/src/categories.rs`, `ui/categories.slint`)
+
+Which categories there are, and what each source files under them, is Fetch's
+(`categories.rs` there). How they look is Market's: each has a colour, dark enough for
+white letters (a test measures it), and a picture that says what it is before its name
+is read. The same tile stands on all three layouts, a category's page opens with its
+picture and one line on what is in it, and rows on the home page carry it beside their
+title. Who asked for strong contrast gets the name on the page's own ground instead.
+
+On a TV the tiles are on the left; on the right stands what the one pointed at is: its
+picture, what is in it, a few of its apps by name, and which sources list it.
+
+The pictures (`crates/app/art/`) are the project's own work, drawn by the scripts in
+`scripts/art/` with [Blender](https://www.blender.org/): `scenes.py` has the shapes of
+each, so that a new category's picture is made in the same light and from the same side
+as the others. They are WebP, about 20 KB each, and are read off the drawing thread as
+they come on the screen.
 
 ### Motion
 
@@ -818,8 +837,8 @@ The TV interface follows Android TV's published guidance, and tvOS's where they 
 | Text readable from 3 m | [Design for TV](https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv) | Body text 12 to 14dp |
 | Four cards fill a row | [Cards](https://developer.android.com/design/ui/tv/guides/components/cards) | Four tiles a row, 20dp apart |
 
-**Getting around.** Tabs along the top (Home, Library, Settings and the device's own
-page), a wide search bar under them, then rows of apps with the focused one described
+**Getting around.** Tabs along the top (Home, Library, Categories, Settings and the
+device's own page), a wide search bar under them, then rows of apps with the focused one described
 in large type. Up from the apps reaches search, then the tabs; Left and Right move
 along; OK or Down goes in. Back closes the list of files, then the app's page, then
 goes up to the bar, then Home. The search bar stays in place on a page of results, so

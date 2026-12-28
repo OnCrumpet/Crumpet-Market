@@ -71,3 +71,6 @@ opt-level = 3
 # slower, and a sentence takes longer than anyone waits.
 [profile.dev.package.fxtranslate]
 opt-level = 3
+# And what reads the categories' pictures: a page of them took seconds to come in.
+[profile.dev.package.image-webp]
+opt-level = 3

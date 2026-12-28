@@ -63,14 +63,16 @@ fn category_chips_filter_discover() {
 fn the_games_page_is_narrowed_by_its_kinds() {
     let s = start("linux-x64-arch", Shell::Desktop);
     let kinds = |s: &Session| -> Vec<(String, bool)> {
-        s.store().get_game_kinds().iter().map(|kind| (kind.id.to_string(), kind.on)).collect()
+        let shown = s.store().get_browsed().id;
+        let kinds = s.store().get_game_kinds();
+        kinds.iter().map(|kind| (kind.id.trim_start_matches("category:").to_string(), kind.id == shown)).collect()
     };
     assert!(kinds(&s).is_empty(), "only on the Games page");
     s.store().invoke_open("category:Games".into());
     let all = kinds(&s);
     assert_eq!(all.first(), Some(&("Games".to_string(), true)), "all of them first, and chosen");
     assert!(all.iter().any(|(kind, on)| kind == "Strategy" && !on), "{all:?}");
-    assert!(!s.labelled("All games").is_empty(), "shown as chips");
+    assert!(!s.labelled("All games").is_empty(), "shown as tiles");
     s.store().invoke_open("category:Strategy".into());
     let chosen: Vec<String> = kinds(&s).into_iter().filter(|(_, on)| *on).map(|(kind, _)| kind).collect();
     assert_eq!(chosen, ["Strategy"]);
@@ -130,11 +132,11 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     }
     assert_eq!(tiles(&s), 1, "the page of categories is up");
     assert_eq!(s.store().get_page(), 0);
-    // Four to a row: Down and Right to the one wanted, and OK opens it in full.
-    for _ in 0..at / 4 {
+    // Three to a row: Down and Right to the one wanted, and OK opens it in full.
+    for _ in 0..at / 3 {
         s.press(Key::DownArrow);
     }
-    for _ in 0..at % 4 {
+    for _ in 0..at % 3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
@@ -163,6 +165,58 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     assert!(section.apps.row_count() > 0);
     s.store().invoke_browse_category("".into());
     assert!(s.store().get_sections().row_count() > 1);
+}
+
+/// On a computer the categories have an entry in the sidebar and a page of their own, each
+/// a tile; one of them is headed by its picture, and the way back is to all of them.
+#[test]
+fn the_categories_have_a_page_on_a_computer() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Categories");
+    assert_eq!(s.store().get_page(), 7);
+    assert!(s.has("Browse Video") && s.has("Browse Games"));
+    s.store().invoke_open("category:Utilities".into());
+    let browsed = s.store().get_browsed();
+    assert_eq!((s.store().get_page(), browsed.name.as_str()), (1, "Utilities"));
+    assert!(!browsed.summary.is_empty() && s.has(&browsed.summary), "what is in it is said at the top");
+    s.press(Key::Escape);
+    assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (7, ""));
+    // A list that is no category has no such heading, and goes back to Home.
+    s.store().invoke_open("category:On sale".into());
+    assert_eq!(s.store().get_browsed().id, "");
+    // And from the search page's own entry, a category is put away.
+    s.store().invoke_open("category:Utilities".into());
+    s.click("Search");
+    assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (1, ""));
+
+    // A phone has them on its search page, and Back from one leads there.
+    let phone = start("android-arm64", Shell::Mobile);
+    phone.store().set_page(1);
+    phone.store().invoke_open("category:Games".into());
+    assert_eq!(phone.store().get_browsed().name, "Games");
+    phone.press(Key::Escape);
+    assert_eq!((phone.store().get_page(), phone.store().get_browsed().id.as_str()), (1, ""));
+    assert!(!phone.store().get_searched());
+}
+
+/// Every category is drawn: a picture, and a line on what is in it, in both sizes.
+#[test]
+fn every_category_has_its_picture_and_its_line() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    let kinds: Vec<_> = s.store().get_tv_categories().iter().collect();
+    assert!(kinds.len() > 20, "{}", kinds.len());
+    for kind in &kinds {
+        assert!(!kind.summary.is_empty(), "{}", kind.name);
+        for (large, across) in [(false, 240), (true, 480)] {
+            let art = s.store().invoke_category_art(kind.id.clone(), large, 0);
+            assert_eq!(art.size().width, across, "{}", kind.name);
+        }
+    }
+    assert_eq!(s.store().invoke_category_art("category:On sale".into(), false, 0).size().width, 0);
+    // What a TV says beside them comes from what is known already.
+    let facts: Vec<String> =
+        s.store().invoke_category_facts("category:Video".into()).iter().map(|f| f.to_string()).collect();
+    assert_eq!(facts.len(), 2);
 }
 
 #[test]
