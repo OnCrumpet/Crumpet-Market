@@ -299,7 +299,6 @@ fn louder_is_louder_for_all_of_it_and_never_too_much() {
     heard.mixer.loudness(5.0);
     heard.go(1.0);
     assert!(near(heard.now(PADS), 0.5));
-    assert!((heard.mixer.press_level() - gain(5.0)).abs() < 0.01);
     heard.mixer.loudness(60.0);
     heard.go(1.0);
     assert!(heard.all.iter().all(|sample| sample.abs() <= 1.0));

@@ -92,7 +92,8 @@ def main() -> None:
         "beat": timing["samples_per_beat"],
         "layers": {},
         "sounds": {},
-        # Where the track itself fades to almost nothing and comes back.
+        # Where the track itself fades to almost nothing and comes back. (Crumpet Market up to
+        # 0.12.0 had the sounds of moving about fade with it; nothing in it reads this now.)
         "breaths": [
             {
                 "down": b["fade_start_sample"],
