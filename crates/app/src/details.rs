@@ -877,7 +877,12 @@ impl App {
                 && install::store_link_ok(&page))
             .then_some(page)
         });
-        store.set_source_page(source_page.unwrap_or_default().into());
+        let source_page = source_page.unwrap_or_default();
+        store.set_homepage_is_source_page(same_page(&source_page, &details.summary.homepage));
+        store.set_source_page_linked(
+            details.summary.links.iter().any(|(kind, url)| *kind == "source" && same_page(&source_page, url)),
+        );
+        store.set_source_page(source_page.into());
         store.set_unavailable(l(details.unavailable_reason.clone().unwrap_or_default()));
         *self.page_reason.lock().unwrap() = details.unavailable_reason.clone();
         store.set_versions(ModelRc::new(VecModel::from(
@@ -1392,6 +1397,7 @@ impl App {
         // Elsewhere the date is the newest version's, not when the app came out: said
         // so. A torrent's own date is in its row in the list, not the app's.
         let torrent = details.summary.id.source == SourceKind::Torrent;
+        store.set_release_date_ahead(a_shop && crate::text::is_ahead(&date));
         store.set_release_date(if torrent { SharedString::new() } else { date.into() });
         store.set_release_date_latest(!a_shop);
     }
@@ -2015,12 +2021,23 @@ fn technical(
     recipe: Option<String>,
 ) -> Vec<Detail> {
     let mut rows = Vec::new();
+    let card = store.get_app();
+    let unrated = card.rating.is_empty();
+    let handed_over = store.get_options().row_data(0).is_some_and(|option| option.handover);
     let mut row = |name: &str, value: String, copy: bool| {
         if !value.is_empty() {
-            rows.push(Detail { name: l(name), value: value.into(), copy, url: SharedString::new() });
+            // (What the facts beside it on a TV say in the same words.)
+            let said = match name {
+                "Version" | "Downloads" => true,
+                // (Where its rating is not said in its place.)
+                "Popularity" => unrated,
+                // (Not of what a store installs itself.)
+                "Kind of file" => !handed_over,
+                _ => false,
+            };
+            rows.push(Detail { name: l(name), value: value.into(), copy, url: SharedString::new(), said });
         }
     };
-    let card = store.get_app();
     let version = release.map(|r| r.version.clone()).filter(|_| !card.version.is_empty()).unwrap_or_default();
     row("Version", version, false);
     row("Exact licence", plain_licence(summary.license.as_deref().unwrap_or_default()), false);
@@ -2050,10 +2067,21 @@ fn technical(
     if summary.id.source == SourceKind::Recipe {
         if let Some(page) = recipe {
             let shown = format!("github.com/OnCrumpet/Crumpet-Fetch-Recipes/…/{}.json", summary.id.key); // (not shown)
-            rows.push(Detail { name: l("Recipe"), value: shown.into(), copy: false, url: page.into() });
+            rows.push(Detail { name: l("Recipe"), value: shown.into(), copy: false, url: page.into(), said: false });
         }
     }
     rows
+}
+
+/// Do these two addresses lead to one page? (A last slash, "www." and ".git" aside.)
+fn same_page(a: &str, b: &str) -> bool {
+    let bare = |url: &str| {
+        let url = url.trim().to_ascii_lowercase();
+        let url = url.strip_prefix("https://").or(url.strip_prefix("http://")).unwrap_or(&url);
+        let url = url.strip_prefix("www.").unwrap_or(url).trim_end_matches('/');
+        url.strip_suffix(".git").unwrap_or(url).to_string()
+    };
+    !a.trim().is_empty() && bare(a) == bare(b)
 }
 
 /// A program by this name among the folders the system looks for programs in.

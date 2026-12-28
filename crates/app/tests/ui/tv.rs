@@ -466,20 +466,22 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     s.press(Key::Return);
     assert!(s.store().get_details_open() && s.store().get_in_library());
     assert!(s.has("Install again"), "an installed app is not offered as if it were new");
-    // Remove is a button of its own beside the main one, one press to the right.
+    // Remove is the last thing in the menu of Manage, the button beside the main one.
     s.press(Key::RightArrow);
-    assert!(s.tv_on("Remove"), "on {:?}", s.focused());
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
     s.press(Key::Return);
-    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"), "said of the button the remote is on");
-    assert!(s.has("Confirm"), "and on it");
+    s.tv_down_to("Remove");
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("Remove"), "the last");
+    s.press(Key::Return);
+    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"), "said of the row the remote is on");
     assert_eq!(s.saved().shared.library.len(), 1, "the first OK only asks");
     // However long it takes to read, it still asks; moved away from, it does not.
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(120));
     assert!(s.has("Press OK again to remove Tidewave from this TV"), "there is no hurry");
-    s.press(Key::LeftArrow);
+    s.press(Key::UpArrow);
     assert!(!s.has("Press OK again to remove Tidewave from this TV"), "moving away takes it back");
-    assert!(s.tv_on("Install again"));
-    s.press(Key::RightArrow);
+    s.press(Key::DownArrow);
     assert!(s.tv_on("Remove"));
     s.press(Key::Return);
     assert_eq!(s.saved().shared.library.len(), 1, "and it asks from the start");
@@ -1212,10 +1214,11 @@ fn on_tv_typing_with_the_search_bar_highlighted_goes_straight_into_it() {
 fn on_a_tv_an_apps_page_at_its_source_opens_in_the_browser() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.app.open(&s.ui, "github:lumen-labs/lumen");
-    // Under Safety, with what its source does to keep the person safe, is the way
-    // to its page there; OK opens it.
-    s.activate("Safety");
-    s.tv_down_until("See it on GitHub  ↗");
+    // Under About, with its other pages, is the way to its page there; OK opens it.
+    s.activate("About");
+    // (Its website is that same page: one page, one row.)
+    assert!(!s.has("Its website"));
+    s.tv_down_to("See it on GitHub");
     // Without Crumpet Browser on the TV it goes to whatever browser there is.
     s.press(Key::Return);
     assert_eq!(*s.opened.lock().unwrap(), [PathBuf::from("https://github.com/lumen-labs/lumen")]);
@@ -1311,9 +1314,9 @@ fn a_tv_can_reach_the_projects_own_page() {
 fn a_tv_reaches_the_rest_of_an_apps_page_from_more() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.store().invoke_open("github:kestrel-sh/kestrel".into());
-    // Under Safety, with the rest of what there is to know before trusting it.
-    s.activate("Safety");
-    s.tv_down_until("Is this the same app as another listing?");
+    // The last row under About.
+    s.activate("About");
+    s.tv_down_to("Is this the same app as another listing?");
     // Saying it is the same app as another listing: its name is typed on the
     // keyboard (here, put where the keyboard puts it), found, picked and sent.
     s.activate("Is this the same app as another listing?");
@@ -1334,18 +1337,26 @@ fn a_tv_reaches_the_rest_of_an_apps_page_from_more() {
     assert_eq!(s.saved().settings.reported_same.len(), 1);
     s.press(Key::Return);
     assert!(!s.store().get_same_open(), "OK on Close goes back to the list");
-    // What installing it will do is there to read, as the desk's "What will happen?".
-    s.press(Key::DownArrow);
+    // The technical details open to be read, with what installing it will do, as the
+    // desk's "What will happen?", and what the facts beside the list say.
+    while !s.tv_on("Technical details") {
+        s.press(Key::UpArrow);
+    }
+    assert!(!s.has("What will happen?"), "not a button of its own as well");
     s.press(Key::Return);
-    assert!(s.has("What will happen?") && s.has("OK or Back to close."));
+    assert!(s.has("What will happen when you install"));
     assert!(s.has("2.  Check it against the SHA-256 published with the release"));
-    s.press(Key::Return);
-    // The technical details open to be read, and Back leaves each thing in turn.
-    s.press(Key::DownArrow);
-    s.press(Key::Return);
-    assert!(s.has("Up and Down to read. OK or Back to close."));
+    assert_eq!(s.labelled("From: GitHub").len(), 2, "beside the list, and again in full");
+    // Its end is reached with Down, and what the facts said is not said again there.
+    for _ in 0..20 {
+        s.press(Key::DownArrow);
+    }
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    assert!(s.has("Known to Crumpet Market as: github:kestrel-sh/kestrel"));
+    assert!(s.has("Popularity: 23k stars on GitHub") && !s.has("Popularity: 23k stars"));
+    // Back leaves each thing in turn, and the remote is where it was.
     s.press(Key::Escape);
-    assert!(s.has("Technical details") && s.store().get_details_open());
+    assert!(s.tv_on("Technical details") && s.store().get_details_open());
     s.press(Key::Escape);
     assert!(s.store().get_details_open(), "Back goes up to the tabs, not off the page");
 }
@@ -1368,8 +1379,8 @@ fn a_tv_chooses_a_run_recipe_and_says_whether_it_worked() {
     s.store().invoke_open("github:winspect/winspect".into());
     assert_eq!(s.store().get_vote_state(), 1);
     s.activate("Manage");
-    s.press(Key::DownArrow);
-    // First in the list: which recipe it is set up with, then whether it worked.
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    // First in the menu: which recipe it is set up with, then whether it worked.
     assert!(s.has("Set up with: Winspect") && s.has("It worked") && s.has("It did not") && s.has("Keep this version"));
     s.press(Key::Return);
     assert!(s.store().get_recipes_open());
@@ -1379,10 +1390,15 @@ fn a_tv_chooses_a_run_recipe_and_says_whether_it_worked() {
     assert!(!s.store().get_recipes_open());
     assert_eq!(s.store().get_recipe_name(), "Winspect on GE-Proton");
     assert!(std::fs::read_to_string(folder.join("recipe")).unwrap().contains("GE-Proton"));
-    // "It worked": leave is asked of GitHub, and given, the answer is sent.
+    // "It worked": leave is asked of GitHub, with what it is for, and given, the answer is
+    // sent. (The recipes had the page to themselves: the remote is on Manage again.)
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    s.press(Key::Return);
     s.press(Key::DownArrow);
+    assert!(s.tv_on("It worked"), "on {:?}", s.focused());
     s.press(Key::Return);
     assert_eq!(s.store().get_vote_state(), 2);
+    assert!(s.has("To post it for you, Crumpet Market needs your permission at GitHub, once. GitHub calls it access to public repositories: it is what writing an issue takes. Crumpet Market uses it only to send what you ask it to send."));
     assert!(s.has("Allow at GitHub"));
     s.press(Key::Return);
     assert_eq!(s.store().get_vote_state(), 4, "{}", s.store().get_toast());
@@ -1923,12 +1939,11 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     // A made-up catalog says so on a TV too.
     assert!(s.has("Demo catalogue"));
 
-    // Apps that do the same job, side by side, under Safety. (Without motion: the
+    // Apps that do the same job, side by side, after more like it. (Without motion: the
     // page is where it is going at once, as the test's clock stands still.)
     let s = start_with("linux-x64-arch", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
-    s.activate("Safety");
-    s.tv_down_until("Compare side by side");
+    s.tv_down_to("Compare side by side");
     s.activate("Compare side by side");
     for said in ["Rating", "Licence", "Security", "Used by", "Reviewed by Flathub, Sandboxed", "8.3k installs a month"]
     {
@@ -1977,14 +1992,19 @@ fn a_tv_lists_all_that_is_known_of_an_app_and_shows_what_an_install_is_doing() {
     // Every one has a few words under it that fit beside the button.
     assert!(all.iter().all(|check| check.note.chars().count() <= 40), "short lines");
     assert!(s.has(&format!("All {} things about it", all.row_count())));
-    // Right from the last button is the column; OK lists them all; Back closes.
+    // Right from the last button is the column; OK goes to all of them, under Safety;
+    // Back goes up to the tabs, and from there to the button.
     for _ in 0..3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
-    assert!(s.has("Everything about Tidewave"));
+    assert!(s.has("What is known about it") && s.tv_on(&said_of(&all.row_data(0).unwrap())));
     s.press(Key::Escape);
-    assert!(!s.has("Everything about Tidewave") && store.get_details_open());
+    assert!(store.get_details_open());
+    s.press(Key::UpArrow);
+    for _ in 0..3 {
+        s.press(Key::RightArrow);
+    }
     // A project's figures are its stars and its downloads, not a rating made up.
     let app = store.get_app();
     assert!(app.fig1_note.contains("GitHub") && !app.fig1.contains('★'), "{} {}", app.fig1, app.fig1_note);
@@ -2018,15 +2038,21 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
     // Overview says what it is in its makers' words, under that name.
     s.press(Key::DownArrow);
     assert!(s.has("What it is"));
-    // Safety: what is known of it as a list, warnings first, beside what an
-    // install will do; OK on one tells it in full, and Back closes that.
+    // Safety: the security review to read, and what is known of it as a list, warnings
+    // first, beside the review; OK on one tells it in full, and Back closes that.
     while !s.has("What is known about it") {
         s.press(Key::RightArrow);
     }
-    assert!(s.has("What will happen when you install"));
+    assert!(!s.has("What will happen when you install"), "that is with the technical details");
     let all = store.get_glance_all();
     let first = all.row_data(0).unwrap();
     assert!(first.mark == 2 || first.mark == 3, "a warning first: {}", first.title);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("Read the security review"));
+    s.press(Key::Return);
+    assert!(s.has("Security review") && s.has("OK or Back to close."));
+    s.press(Key::Return);
+    assert!(!s.has("Security review") && s.tv_on("Read the security review"));
     s.press(Key::DownArrow);
     s.press(Key::Return);
     assert!(s.has("OK or Back to close.") && s.has(&format!("About {}", store.get_app().name)));
@@ -2236,18 +2262,20 @@ fn a_tv_says_what_removing_a_package_takes_while_it_asks() {
     let short = "This also removes its system settings.";
     assert!(!s.has(short), "said with the question, not before");
     s.press(Key::RightArrow);
-    assert!(s.tv_on("Remove"), "on {:?}", s.focused());
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    s.tv_down_to("Remove");
     s.press(Key::Return);
     assert!(s.has("Press OK again to remove Lumen from this TV"));
-    assert!(s.has(short));
-    assert!(s.has("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."));
+    let long = "Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.";
+    assert!(s.has(&format!("{short} {long}")), "in the menu, under the question");
 }
 
-/// On a TV, a Flatpak installed from its page is removed with the button beside the main
-/// one: OK asks, OK again has Flatpak uninstall it.
+/// On a TV, a Flatpak installed from its page is removed from the menu of Manage, beside
+/// the main button: OK asks, OK again has Flatpak uninstall it.
 #[test]
 #[cfg(unix)]
-fn a_tv_removes_a_flatpak_with_the_button_beside_open() {
+fn a_tv_removes_a_flatpak_from_the_menu_of_manage() {
     let s = start("linux-tv", Shell::Tv);
     let log = fake_flatpak(&s);
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
@@ -2255,7 +2283,9 @@ fn a_tv_removes_a_flatpak_with_the_button_beside_open() {
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
     s.press(Key::RightArrow);
-    assert!(s.tv_on("Remove"), "offered, on {:?}", s.focused());
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    s.tv_down_to("Remove");
     s.press(Key::Return);
     assert!(s.has("Press OK again to remove Quillpad from this TV"), "asked first");
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
@@ -2267,11 +2297,12 @@ fn a_tv_removes_a_flatpak_with_the_button_beside_open() {
     );
 }
 
-/// On a TV, an app with an update waiting has Update, Open and Remove side by side, in that
-/// order, and none of them under Manage as well. Remove asks only while the remote stays on
-/// it: going on to what is known of the app and coming back, it has to be asked again.
+/// On a TV, an app with an update waiting has Update, Open and Manage side by side, in that
+/// order, and no tab for Manage as well. Its menu has the remote to itself: Back, Left or a
+/// press beside it is out of it again, on its button, and a question asked in it is asked no
+/// more.
 #[test]
-fn a_tv_has_update_open_and_remove_side_by_side() {
+fn a_tv_has_update_open_and_manage_side_by_side() {
     let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
       "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
     let s = start_with("linux-tv", Shell::Tv, Some(seed));
@@ -2279,31 +2310,86 @@ fn a_tv_has_update_open_and_remove_side_by_side() {
     std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
     s.app.open(&s.ui, "github:tidewave/tidewave");
     assert!(s.store().get_can_open(), "it can be opened");
+    let manage = |s: &Session| s.labelled("Manage").len();
     s.press(Key::RightArrow);
     s.press(Key::LeftArrow);
     assert!(s.tv_on("Update"), "on {:?}", s.focused());
     s.press(Key::RightArrow);
     assert!(s.tv_on("Open"), "on {:?}", s.focused());
     s.press(Key::RightArrow);
-    assert!(s.tv_on("Remove"), "on {:?}", s.focused());
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    let one = manage(&s);
+    assert!(!s.has("Remove") && !s.has("Keep this version"), "in its menu, not on the page");
+    for out in [Some(Key::Escape), Some(Key::LeftArrow), None] {
+        s.press(Key::Return);
+        assert!(s.tv_on("Keep this version"), "its first row, on {:?}", s.focused());
+        s.press(Key::Return);
+        assert!(!s.store().get_held(), "the second press of a double one is not for it");
+        s.press(Key::UpArrow);
+        assert!(s.tv_on("Keep this version"), "Up does not leave it");
+        s.tv_down_to("Remove");
+        s.press(Key::Return);
+        assert!(s.tv_on("Press OK again to remove Tidewave from this TV"));
+        match out {
+            Some(key) => s.press(key),
+            None => {
+                let (position, button) = (slint::LogicalPosition::new(20.0, 20.0), PointerEventButton::Left);
+                s.ui.window().dispatch_event(WindowEvent::PointerPressed { position, button });
+                s.ui.window().dispatch_event(WindowEvent::PointerReleased { position, button });
+            }
+        }
+        assert!(s.tv_on("Manage") && !s.has("Remove"), "on {:?}", s.focused());
+        assert!(!s.has("Press OK again to remove Tidewave from this TV"));
+        assert!(s.store().get_details_open(), "and not off the page");
+    }
     s.press(Key::Return);
-    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"));
-    s.press(Key::RightArrow);
-    assert!(!s.has("Press OK again to remove Tidewave from this TV"), "moved on from");
-    s.press(Key::LeftArrow);
-    assert!(s.tv_on("Remove"), "on {:?}", s.focused());
+    s.tv_down_to("Remove");
     s.press(Key::Return);
     assert_eq!(s.saved().shared.library.len(), 1, "asked from the start");
-    s.press(Key::LeftArrow);
-    let beside = s.labelled("Remove").len();
+    s.press(Key::Escape);
+    // While something of its is coming down the buttons are that download's, and there is
+    // a tab for it meanwhile.
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    assert!(s.has("Pause") && s.has("Cancel"));
+    assert_eq!(manage(&s), one, "one of them");
     s.activate("Manage");
-    assert!(s.has("Keep this version"), "the rest is under Manage");
-    assert_eq!(s.labelled("Remove").len(), beside, "and Remove only beside Open");
+    assert!(s.has("Keep this version") && s.has("Remove") && s.has("Overview"), "under the tab");
 }
 
-/// On a TV, while something of an app's is coming down the buttons are the download's, and
-/// Remove is under Manage. And where an update ends with the remote on Open, Remove does not
-/// come to stand under it: the remote is on the main button, which says Open now.
+/// What only changes something leaves the menu of Manage open, the remote on its row,
+/// also where that takes the update away and with it a button from beside Manage.
+#[test]
+fn a_tv_keeps_a_version_in_the_menu_of_manage_and_sees_it_kept() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.press(Key::RightArrow);
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    assert!(s.tv_on("Keep this version"), "on {:?}", s.focused());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    s.press(Key::Return);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.store().get_held());
+    assert!(s.tv_on("Get updates again"), "on {:?}", s.focused());
+    // As an update that ends does it: Open is the main button, and Manage beside it.
+    s.store().set_installed_version(s.store().get_app().version);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    assert!(s.tv_on("Get updates again"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(!s.store().get_held() && s.tv_on("Keep this version"), "on {:?}", s.focused());
+    s.press(Key::Escape);
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+}
+
+/// On a TV, what changes by itself never puts Remove under the remote, nor takes an OK
+/// meant for something else: rows that come and go in the menu of Manage, an update that
+/// ends with the remote on Open, a download that ends with it on the Remove under its tab.
 #[test]
 fn a_tv_never_puts_remove_under_the_remote_by_itself() {
     let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
@@ -2318,26 +2404,98 @@ fn a_tv_never_puts_remove_under_the_remote_by_itself() {
     s.store().set_installed_version(s.store().get_app().version);
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
     assert!(s.tv_on("Open"), "the main button, on {:?}", s.focused());
-    assert!(s.has("Remove") && !s.has("Update"));
-    s.press(Key::Return);
-    assert!(!s.has("Confirm"), "and the OK on its way asks nothing");
-    // Something coming down: the download's own buttons, and Remove under Manage.
-    s.store().set_install_state(1);
+    assert!(s.has("Manage") && !s.has("Update"));
+    s.press(Key::RightArrow);
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
-    assert!(s.has("Pause") && !s.has("Remove"));
+    // In the menu, on the log of the last install, above Remove: it goes.
+    s.store().set_install_log("Done".into());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.press(Key::Return);
+    s.tv_down_to("The last install's log");
+    s.store().set_install_log(Default::default());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.press(Key::Return);
+    assert!(!s.has("Press OK again to remove Tidewave from this TV"), "an OK meant for the log asks nothing");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    // Remove asks, and a row comes above it: the remote is on Remove still, and it asks still.
+    s.tv_down_to("Remove");
+    s.press(Key::Return);
+    s.store().set_install_log("Done".into());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"), "on {:?}", s.focused());
+    // Something starts coming down: the menu goes with its button, and a press is for neither.
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1);
+    assert!(!s.has("Press OK again to remove Tidewave from this TV"));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    // Remove is under the tab meanwhile. The download ends with the remote on it: the tab
+    // goes, the remote is on the tabs, and an OK on its way removes nothing.
     s.activate("Manage");
     s.tv_down_to("Remove");
-    // It ends with the remote on that Remove, which goes: the remote is on the row before it,
-    // an OK on its way does nothing, and the next one is for the row that is lit.
-    s.store().set_install_state(0);
-    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
-    assert!(s.tv_on("Updates by itself"), "on {:?}", s.focused());
-    let before = s.store().get_app_auto_update();
     s.press(Key::Return);
-    assert_eq!(s.store().get_app_auto_update(), before, "an OK meant for Remove");
+    s.store().set_install_state(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    assert!(s.tv_on("Overview"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1);
+    assert!(s.store().get_details_open() && !s.has("Remove"));
+    // The next download does not take the page back to that tab.
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    assert!(s.has("Manage") && !s.has("Remove"), "Overview still");
+}
+
+/// An update found, or a download begun, while the remote is on Manage: the remote goes with
+/// Manage where it goes, and an OK already on its way is not for Open or for Pause.
+#[test]
+fn a_tv_keeps_the_remote_on_manage_when_an_update_turns_up() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.4.0","file":"Tidewave-3.4.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Manage") && !s.has("Update"), "on {:?}", s.focused());
+    s.store().set_installed_version("v3.3.0".into());
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.has("Update"));
+    assert!(s.tv_on("Manage"), "on {:?}", s.focused());
+    let paused = std::rc::Rc::new(std::cell::Cell::new(0));
+    let seen = paused.clone();
+    s.store().on_pause_install(move || seen.set(seen.get() + 1));
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.has("Pause") && !s.tv_on("Manage"));
+    s.press(Key::Return);
+    assert_eq!(paused.get(), 0, "an OK meant for Manage");
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
     s.press(Key::Return);
-    assert_ne!(s.store().get_app_auto_update(), before, "and then OK works again");
+    assert_eq!(paused.get(), 1, "and then OK works again, on {:?}", s.focused());
+}
+
+/// By finger, pointer or a screen reader's press, Remove asks at the first press as well, and
+/// a second one at once does not answer.
+#[test]
+fn a_tv_asks_before_removing_when_its_menu_is_touched() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    s.activate("Manage");
+    s.activate("Remove");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"), "on {:?}", s.focused());
+    s.activate("Press OK again to remove Tidewave from this TV");
+    assert_eq!(s.saved().shared.library.len(), 1, "too soon to be an answer");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    s.activate("Press OK again to remove Tidewave from this TV");
+    assert!(s.saved().shared.library.is_empty());
 }
 
 /// The words for what kind of thing an app is, over the rows: those that fit are shown
@@ -2594,46 +2752,59 @@ fn a_later_start_goes_to_its_page_on_a_desk_too() {
     assert_eq!(store.get_page(), 0);
 }
 
+/// How one of the things known of an app is told, in the list of them.
+fn said_of(check: &crumpet_market::Check) -> String {
+    let mark = match check.mark {
+        0 => "Good: ",
+        2 | 4 => "Caution: ",
+        3 => "Problem: ",
+        _ => "",
+    };
+    let note = if check.note.is_empty() { String::new() } else { format!(". {}", check.note) };
+    format!("{mark}{}{note}", check.title)
+}
+
 /// Found by Crumpet OS's audience: "All 8 things" opened a list of seven, with no word of the
-/// eighth.
+/// eighth. The remote's own is always whole, from the first to the last, and back.
 #[test]
-fn the_list_of_everything_known_of_an_app_shows_as_many_as_there_is_room_for() {
+fn the_list_of_everything_known_of_an_app_is_gone_through_to_its_end() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
     s.app.open(&s.ui, "github:tidewave/tidewave");
-    let known = |n: usize| {
-        let row = |at: usize| crumpet_market::Check {
+    let rows: Vec<crumpet_market::Check> = (1..=20)
+        .map(|at| crumpet_market::Check {
             title: format!("Thing {at}").into(),
             note: "Said".into(),
             mark: 1,
             ..Default::default()
-        };
-        s.store().set_glance_all(slint::ModelRc::new(slint::VecModel::from((1..=n).map(row).collect::<Vec<_>>())));
-    };
-    // Of a row: whether the whole of it is in sight, above the line on how to read them.
-    let in_sight = |at: usize| {
-        // (What is cut off whole is not found at all.)
-        let Some(row) = s.labelled(&format!("Thing {at}. Said")).pop() else { return false };
-        let line = s.labelled("Up and Down to read. OK tells that one in full. Back closes.").pop().unwrap();
-        let top = s.labelled("Everything about Tidewave").pop().unwrap();
-        let over = top.absolute_position().y + top.size().height;
-        let end = row.absolute_position().y + row.size().height;
-        assert!(line.absolute_position().y + line.size().height <= 1080.0, "the line itself is on the screen");
-        row.absolute_position().y >= over && end <= line.absolute_position().y
-    };
-    known(8);
+        })
+        .collect();
+    s.store().set_glance_all(slint::ModelRc::new(slint::VecModel::from(rows)));
     for _ in 0..3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
-    assert!((1..=8).all(&in_sight), "all eight");
-    // More than fit: the remote's own is always whole, and the next one is seen to follow.
-    known(20);
-    assert!(!in_sight(20));
+    let whole = |at: usize| {
+        // (The head of the page is lower once the remote is down the list, and the tabs higher.)
+        let tabs = s.labelled("Safety").pop().unwrap();
+        let tabs = tabs.absolute_position().y + tabs.size().height;
+        let name = format!("Thing {at}. Said");
+        assert!(s.tv_on(&name), "{at}");
+        let row = s.labelled(&name).pop().unwrap();
+        let top = row.absolute_position().y;
+        assert!(top >= tabs, "{at} is cut off under the tabs: {top}, {tabs}");
+        assert!(top + row.size().height <= 1080.0 - 54.0, "{at} is cut off at the end of the page: {top}");
+    };
+    whole(1);
     for at in 2..=20 {
         s.press(Key::DownArrow);
         i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
-        assert!(in_sight(at) && in_sight((at + 1).min(20)), "{at}");
+        whole(at);
+    }
+    for at in (1..=19).rev() {
+        s.press(Key::UpArrow);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        whole(at);
     }
 }
 
