@@ -540,6 +540,21 @@ pub(crate) fn describe(ui: &AppWindow) -> String {
             store.get_sections().iter().map(|s| s.title.to_string()).collect::<Vec<_>>().join(" | ")
         ),
         format!("tv_rows={}", store.get_tv_rows().iter().map(|s| s.title.to_string()).collect::<Vec<_>>().join(" | ")),
+        // The top of a TV's Home: what the remote is on, what it costs and what its boxes say.
+        format!("preview={} · {}", store.get_preview_for(), store.get_preview_line()),
+        format!(
+            "preview_prices={}",
+            store.get_preview_prices().iter().map(|chip| chip.text.to_string()).collect::<Vec<_>>().join(" | ")
+        ),
+        format!(
+            "preview_figures={}",
+            store
+                .get_preview_figures()
+                .iter()
+                .map(|figure| format!("{} ({})", figure.value, figure.label))
+                .collect::<Vec<_>>()
+                .join(" | ")
+        ),
         format!("results={}", store.get_results().row_count()),
         format!("searching={}", store.get_searching()),
         format!("library={}", store.get_library().row_count()),

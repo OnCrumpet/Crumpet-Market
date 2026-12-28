@@ -2583,3 +2583,31 @@ fn a_chosen_card_with_a_long_name_draws_nothing_over_anything() {
         assert!(end <= from[0].absolute_position().y, "{end}");
     }
 }
+
+/// The boxes at the top of Home are of the app itself: whatever the remote is on, what it
+/// costs stands under its name and never in a box, and no two boxes say the same.
+#[test]
+fn the_boxes_at_the_top_of_home_never_say_what_it_costs() {
+    let s = tv();
+    let store = s.store();
+    let mut sold = 0;
+    for row in store.get_tv_rows().iter() {
+        for (place, card) in row.apps.iter().enumerate() {
+            store.invoke_preview(card.clone(), row.title.clone(), place as i32);
+            let figures: Vec<_> = store.get_preview_figures().iter().collect();
+            assert!(figures.len() <= 4);
+            for figure in &figures {
+                assert!(!figure.value.is_empty() && !figure.label.is_empty(), "{}: {figure:?}", card.id);
+                assert!(card.price.is_empty() || figure.value != card.price, "{}: {figure:?}", card.id);
+                assert_eq!(figures.iter().filter(|other| other.value == figure.value).count(), 1, "{figure:?}");
+            }
+            let priced = !card.price.is_empty() && !card.installed && !card.id.starts_with("tip:");
+            if priced {
+                sold += 1;
+                let said = store.get_preview_prices().iter().any(|chip| chip.text.starts_with(card.price.as_str()));
+                assert!(said, "{} costs {}", card.id, card.price);
+            }
+        }
+    }
+    assert!(sold > 0, "nothing here is sold: this tries nothing");
+}
