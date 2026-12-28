@@ -1585,6 +1585,12 @@ impl App {
                 }
             }
         }
+        let mut ask = store.get_ask();
+        let icon = picture_for(&ask.id);
+        if !ask.id.is_empty() && icon != ask.icon {
+            ask.icon = icon;
+            store.set_ask(ask);
+        }
         let app = store.get_app();
         if let Some(icon) = large(&app) {
             store.set_app(AppCard { icon, ..app });

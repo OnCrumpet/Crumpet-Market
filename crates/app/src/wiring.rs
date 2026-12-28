@@ -250,6 +250,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         controller: AtomicBool::new(controller),
         controller_given: options.controller,
         tip_pressed: Mutex::new(None),
+        people: Default::default(),
         detected,
         theme_override: options.theme.clone(),
         inline: options.inline,
@@ -1242,6 +1243,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             app.search(ui, &query);
         }
     });
+    on!(on_set_show_people, |app, ui, on| {
+        app.update_state(ui, |state| state.settings.hide_people = !on);
+        app.people_switched(ui, on);
+        app.refresh_settings(ui);
+        let query = ui.global::<Store>().get_query().to_string();
+        if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
+            app.search(ui, &query);
+        }
+    });
     on!(on_set_own_tests, |app, ui, on| {
         app.update_state(ui, |state| state.settings.hide_own_tests = !on);
         // A search counts them, and every tile shows them.
@@ -1322,6 +1332,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_take_tip, |app, ui, id| { app.take_tip(ui, &id) });
     on!(on_put_tip_away, |app, ui, id| { app.put_tip_away(ui, &id) });
     on!(on_bring_tips_back, |app, ui| { app.bring_tips_back(ui) });
+    on!(on_show_tips_tab, |app, ui, tab| { app.show_tips_tab(ui, tab) });
+    on!(on_left_asks, |app, ui| { app.send_people(ui) });
+    on!(on_answer_ask, |app, ui, answer| { app.answer_ask(ui, answer) });
+    on!(on_skip_ask, |app, ui| { app.skip_ask(ui) });
+    on!(on_back_ask, |app, ui| { app.back_ask(ui) });
+    on!(on_ask_about, |app, ui, id| { app.ask_about(ui, &id) });
+    on!(on_sign_in_to_answer, |app, ui| { app.request_setting(ui, Change::PostAnswers) });
+    on!(on_sign_out_of_answers, |app, ui| { app.people_signout(ui) });
     on!(on_dismiss_welcome, |app, ui| {
         app.update_state(ui, |state| state.settings.welcomed = true);
         app.refresh_settings(ui);

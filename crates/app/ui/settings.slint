@@ -355,6 +355,12 @@ export component SettingsCards inherits Rectangle {
                     checked: Store.own-tests;
                     toggled(on) => { Store.set-own-tests(on); }
                 }
+                if Store.ask-ready : ToggleRow {
+                    title: @tr("Show what people say about apps");
+                    about: SettingsWords.people;
+                    checked: Store.show-people;
+                    toggled(on) => { Store.set-show-people(on); }
+                }
             }
 
             if Store.settings-section == 2 : SettingsCard {
@@ -521,6 +527,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: Store.look-ups ? SettingsWords.leaves-known : @tr("Nothing: it is switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                     PrivacyRow { compact: root.compact; name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
+                    if Store.ask-ready : PrivacyRow { compact: root.compact; name: @tr("Answering questions about your apps"); value: SettingsWords.leaves-answers; }
                     PrivacyRow { compact: root.compact; name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
                     PrivacyRow { compact: root.compact; name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
                     PrivacyRow { compact: root.compact; name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
@@ -757,13 +764,13 @@ export component SettingsCards inherits Rectangle {
                     font-size: Theme.text-body;
                     wrap: word-wrap;
                 }
-                if !Store.has-token && Store.signin-state == 0 : HorizontalLayout {
+                if !Store.has-token && (Store.signin-state == 0 || Store.signin-answers) : HorizontalLayout {
                     alignment: start;
                     Button { primary: true; text: @tr("Sign in with GitHub"); clicked => { Store.github-signin(); } }
                 }
-                if Store.signin-state == 1 : Busy { }
+                if Store.signin-state == 1 && !Store.signin-answers : Busy { }
                 // The code to type at GitHub, large enough to read across a room.
-                if Store.signin-state == 2 : Rectangle {
+                if Store.signin-state == 2 && !Store.signin-answers : Rectangle {
                     border-radius: Theme.corner-large;
                     background: Theme.bg;
                     border-width: 1px;

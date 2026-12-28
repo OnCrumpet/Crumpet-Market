@@ -1,5 +1,5 @@
 import { Theme, Sounds, SystemKeyboard } from "@CrumpetKit";
-import { Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvChoice, OskKey } from "types.slint";
+import { Shell, Store, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, AskCard, AskRow, Tip, TvChoice, OskKey } from "types.slint";
 import { DesktopShell } from "desktop.slint";
 import { MobileShell } from "mobile.slint";
 import { TvShell } from "tv.slint";
@@ -10,7 +10,7 @@ import { BrowserPicker, GateOverlay, MatchPicker, PictureOverlay, SystemLogPanel
 import "fonts/NotoSansCJK-Regular-subset.otf";
 import "fonts/NotoSansCJK-Bold-subset.otf";
 
-export { Store, Shell, Theme, Sounds, SystemKeyboard, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, Tip, TvChoice, OskKey }
+export { Store, Shell, Theme, Sounds, SystemKeyboard, AppCard, Section, OptionRow, HiddenRow, Fact, LibraryRow, ReviewRow, SourceChoice, AskCard, AskRow, Tip, TvChoice, OskKey }
 export { SettingsWords } from "settings-words.slint";
 
 // The store in the system tray: it stays there when its window is closed, keeping
@@ -72,6 +72,13 @@ export component AppWindow inherits Window {
     // own.)
     property <bool> long-text: effective != Shell.tv && Store.system-log-open;
     changed long-text => { Store.busy(root.long-text); }
+    // Away from the question about an app: what was said of it is not changed any more.
+    property <bool> asking: Store.page == 5 && Store.tips-tab == 1 && !Store.details-open;
+    changed asking => {
+        if (!root.asking) {
+            Store.left-asks();
+        }
+    }
     // (A tablet's status bar and gesture bar lie over the window; on a computer both are 0.
     // So may a keyboard, and every page ends where that begins.)
     if effective == Shell.desktop : DesktopShell {

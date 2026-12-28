@@ -36,6 +36,7 @@ mod layouts;
 mod library;
 mod music;
 mod outside;
+mod people;
 mod plugins;
 mod questions;
 mod remote;

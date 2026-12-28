@@ -92,6 +92,8 @@ from other people's. The
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
 - GitHub, for the list of which apps Crumpet's testers tried, once a day, unless "Show
   Crumpet's own tests" is switched off;
+- GitHub, for the counts of what people say works with a remote or a game controller,
+  once a day, unless "Show what people say about apps" is switched off;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
@@ -152,6 +154,18 @@ that service, with the name you chose and a random number made on your device. T
 your reviews removed, give the service that number (Settings › Privacy shows it), as
 [its privacy page](https://odrs.gnome.org/privacy) describes. A review posted on Steam
 or GOG is under your account there, and is removed there.
+
+## Answers about your apps
+
+Under Make Crumpet better, For everyone, you can say which of your apps work with a remote
+or a game controller. What you answer stays on this device until you sign in to GitHub
+there. From then on each answer is posted on GitHub, **in public, under your GitHub name**:
+which app it is and its version, what you said, and the kind of device ("linux-tv"). So
+anyone can see that you have that app. Apps from lists, stores and files of your own are
+never asked about. The sign-in can write answers in that one place and nowhere else in your
+account. It is kept where your other sign-ins are kept, apart from the one that raises
+GitHub's limit, and Sign out removes it. To take an answer back, delete your comment at
+GitHub, or answer "Haven't tried"; the counts follow within a day or so.
 
 ## Questions
 

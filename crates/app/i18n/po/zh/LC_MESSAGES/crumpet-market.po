@@ -451,6 +451,18 @@ msgid "Announcement"
 msgstr "公告"
 
 msgctxt "SettingsCards"
+msgid "Answering questions about your apps"
+msgstr "回答关于你的应用的问题"
+
+msgctxt "TvShell"
+msgid "Answering questions about your apps"
+msgstr "回答关于你的应用的问题"
+
+msgctxt "TipsWords"
+msgid "Answers are public: they are posted on GitHub under your GitHub name, with the app, its version and the kind of device."
+msgstr "回答是公开的：会以你的 GitHub 名称发布在 GitHub 上，并附上应用、版本和设备类型。"
+
+msgctxt "SettingsCards"
 msgid "Any age"
 msgstr "任何年龄"
 
@@ -593,6 +605,10 @@ msgstr "返回键收起键盘  ·  实体键盘也可以输入"
 msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "返回键收起键盘"
+
+msgctxt "TipsWords"
+msgid "Back to the app before"
+msgstr "返回上一个应用"
 
 msgctxt "SettingsCards"
 msgid "Back to the tested system"
@@ -746,6 +762,10 @@ msgctxt "PluginsBody"
 msgid "Cancel"
 msgstr "取消"
 
+msgctxt "SendPanel"
+msgid "Cancel"
+msgstr "取消"
+
 msgctxt "SettingsCards"
 msgid "Cancel"
 msgstr "取消"
@@ -767,6 +787,10 @@ msgid "Cancel signing in"
 msgstr "取消登录"
 
 msgctxt "PluginsBody"
+msgid "Cancel signing in"
+msgstr "取消登录"
+
+msgctxt "SendPanel"
 msgid "Cancel signing in"
 msgstr "取消登录"
 
@@ -1770,6 +1794,10 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "适用年龄：为较大儿童评级的内容也会被排除"
 
+msgctxt "TipsWords"
+msgid "For everyone"
+msgstr "为大家"
+
 msgctxt "SettingsWords"
 msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
 msgstr "首个 Android 游戏：GitHub 和 Flathub 会得知此设备获取了运行它所需的内容"
@@ -1789,6 +1817,10 @@ msgstr "适合想让所有内容都与 Arch Linux 一样新的人，即使这些
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "适合完全不想遮盖的人：成人内容会原样显示在其他内容之中，打开时也不再询问。"
+
+msgctxt "TipsWords"
+msgid "For you"
+msgstr "为你"
 
 msgctxt "PluginsBody"
 msgid "Forget"
@@ -1963,8 +1995,12 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub，仅一次，在首次开启音乐时：此设备获取了音乐"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub：如何设置应用、Crumpet 的测试者试用过其中哪些、哪些游戏因反作弊而无法在 Linux 上运行、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会告知你正在查看哪个应用。"
+msgid "GitHub, only once you sign in to send them: your answers under Make Crumpet better, For everyone. They are public, under your GitHub name."
+msgstr "GitHub（仅在你登录以发送时）：你在“让 Crumpet 更好用”的“为大家”中的回答。它们以你的 GitHub 名称公开。"
+
+msgctxt "SettingsWords"
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, what people say works with a remote, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub：如何设置应用、Crumpet 的测试者试用过其中哪些、大家说哪些能用遥控器操作、哪些游戏因反作弊而无法在 Linux 上运行、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会告知你正在查看哪个应用。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -1993,6 +2029,10 @@ msgstr "知道了"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "掌机"
+
+msgctxt "TipsWords"
+msgid "Haven't tried"
+msgstr "没试过"
 
 msgctxt "SettingsCards"
 msgid "Having the music on"
@@ -2720,6 +2760,10 @@ msgctxt "TipsWords"
 msgid "Make Crumpet better"
 msgstr "让 Crumpet 更好用"
 
+msgctxt "TipsWords"
+msgid "Make a GitHub account"
+msgstr "创建 GitHub 账户"
+
 msgctxt "PluginsBody"
 msgid "Make your own"
 msgstr "制作你自己的插件"
@@ -2920,6 +2964,14 @@ msgctxt "GateOverlay"
 msgid "No"
 msgstr "否"
 
+msgctxt "TipsWords"
+msgid "No"
+msgstr "否"
+
+msgctxt "TipsWords"
+msgid "No GitHub account? One is free, for anyone 13 or older."
+msgstr "没有 GitHub 账户？年满 13 岁即可免费创建。"
+
 msgctxt "DesktopShell"
 msgid "No apps for this device"
 msgstr "没有适合此设备的应用"
@@ -3096,6 +3148,10 @@ msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "不会发送任何部分给任何人"
 
+msgctxt "TipsWords"
+msgid "Nothing to ask yet. Once there are apps on this device, the questions about them are here."
+msgstr "暂时没有问题。等这台设备上有了应用，相关问题就会出现在这里。"
+
 msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "无：已关闭"
@@ -3252,6 +3308,10 @@ msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
 
+msgctxt "SendPanel"
+msgid "On this or any other device, open github.com/login/device and enter this code:"
+msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
+
 msgctxt "SettingsCards"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
@@ -3361,6 +3421,10 @@ msgid "Open that page"
 msgstr "打开该页面"
 
 msgctxt "PluginsBody"
+msgid "Open that page"
+msgstr "打开该页面"
+
+msgctxt "SendPanel"
 msgid "Open that page"
 msgstr "打开该页面"
 
@@ -3551,6 +3615,10 @@ msgstr "手机应用"
 msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
+
+msgctxt "TipsWords"
+msgid "Partly"
+msgstr "部分可以"
 
 msgctxt "PluginsBody"
 msgid "Password"
@@ -3897,6 +3965,14 @@ msgid "QR code to scan with the Steam app"
 msgstr "供 Steam 应用扫描的二维码"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "SendPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "用手机相机扫描的二维码"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "用手机相机扫描的二维码"
 
@@ -4395,6 +4471,10 @@ msgstr "已保存"
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
 msgstr "GOG 云存档"
+
+msgctxt "TipsWords"
+msgid "Say which of your apps work with a remote or a game controller. Everyone's answers are counted together and shown on each app's page."
+msgstr "说说你的哪些应用能用遥控器或游戏手柄操作。所有人的回答会合并统计，并显示在各应用的页面上。"
 
 msgctxt "SettingsWords"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Market a key to your account, which Crumpet Market uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -5049,6 +5129,14 @@ msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "显示未注明权利的内容"
 
+msgctxt "SettingsCards"
+msgid "Show what people say about apps"
+msgstr "显示大家对应用的评价"
+
+msgctxt "TvShell"
+msgid "Show what people say about apps"
+msgstr "显示大家对应用的评价"
+
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
 msgid_plural "Show {n} files for other devices"
@@ -5198,6 +5286,11 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
+msgctxt "TipsWords"
+msgid "Sign in to send {n} answer"
+msgid_plural "Sign in to send {n} answers"
+msgstr[0] "登录以发送 {n} 个回答"
+
 msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "登录 {}"
@@ -5214,11 +5307,19 @@ msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
 msgstr "使用 GitHub 登录"
 
+msgctxt "TipsWords"
+msgid "Sign in with GitHub"
+msgstr "使用 GitHub 登录"
+
 msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "用二维码登录"
 
 msgctxt "PluginsBody"
+msgid "Sign out"
+msgstr "退出登录"
+
+msgctxt "SendPanel"
 msgid "Sign out"
 msgstr "退出登录"
 
@@ -5267,6 +5368,10 @@ msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
 msgctxt "PluginsBody"
+msgid "Sign-in code {}"
+msgstr "登录代码 {}"
+
+msgctxt "SendPanel"
 msgid "Sign-in code {}"
 msgstr "登录代码 {}"
 
@@ -5369,6 +5474,10 @@ msgstr "安装后的大小"
 msgctxt "LibraryItem"
 msgid "Skip"
 msgstr "跳过"
+
+msgctxt "TipsWords"
+msgid "Skip this app"
+msgstr "跳过此应用"
 
 msgctxt "LibraryItem"
 msgid "Skip this update of {}"
@@ -5694,6 +5803,10 @@ msgctxt "ThemePicture"
 msgid "Text"
 msgstr "文字"
 
+msgctxt "TipsWords"
+msgid "That was every app here. Thank you."
+msgstr "这里的应用都问完了。谢谢。"
+
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "密码不正确。请重试。"
@@ -5761,6 +5874,10 @@ msgstr "显示在它旁边的名字"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "显示在它旁边的名字"
+
+msgctxt "SettingsWords"
+msgid "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown, not counted and not fetched."
+msgstr "使用应用的人会在“让 Crumpet 更好用”的“为大家”中说明它能否用遥控器或游戏手柄操作。开启后，多数人的看法会显示在应用页面上，并帮助选择电视上推荐的内容。关闭后，不显示、不计入，也不获取。"
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -5869,6 +5986,10 @@ msgstr "本设备：{}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "本设备：{}"
+
+msgctxt "TipsWords"
+msgid "This sign-in can only post answers. It can change nothing else in your account."
+msgstr "此登录只能发布回答，不能更改你账户中的其他任何内容。"
 
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
@@ -6418,6 +6539,10 @@ msgctxt "PluginsBody"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "正在等待你输入。此页面会自动更新。"
 
+msgctxt "SendPanel"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "正在等待你输入。此页面会自动更新。"
+
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "正在等待你输入。此页面会自动更新。"
@@ -6765,6 +6890,10 @@ msgstr "写下你的看法"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "是，我已满 18 岁"
+
+msgctxt "TipsWords"
+msgid "Yes, all of it"
+msgstr "可以，全部都行"
 
 msgctxt "TvShell"
 msgid "You added this to the system."

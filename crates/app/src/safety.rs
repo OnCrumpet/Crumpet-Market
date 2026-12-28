@@ -247,6 +247,7 @@ impl App {
     /// crowded out by what is good.
     pub fn show_glance(&self, store: &Store) {
         let tr = crate::i18n::tr;
+        self.show_app_ask(store);
         // A sentence of the page's own: "What: the rest" is split at the colon; a
         // short one is its own title; a long one is told in full in the list.
         let split = |text: &str| -> (String, String) {
@@ -436,13 +437,23 @@ impl App {
                 tr("Made for a remote"),
                 tr("Made for a remote control and a big screen. Everything works from the sofa."),
             )),
-            2 => said.push((
-                4,
-                2,
-                tr("Works on TVs"),
-                tr("A gamepad or remote works"),
-                tr("Usable with a remote control or a gamepad, but not made for it: expect some small text or awkward menus."),
-            )),
+            2 => said.push(match self.only_people_say(&store.get_app()) {
+                // Its makers say nothing of it, and the people who use it do.
+                Some(so) => (
+                    4,
+                    2,
+                    tr("Works on TVs"),
+                    so,
+                    tr("It was not made for a TV, but people who use it on one say it can be used from the sofa. What they said is on this page too."),
+                ),
+                None => (
+                    4,
+                    2,
+                    tr("Works on TVs"),
+                    tr("A gamepad or remote works"),
+                    tr("Usable with a remote control or a gamepad, but not made for it: expect some small text or awkward menus."),
+                ),
+            }),
             // (On a phone a screen too small for it is reason enough: see `Fit::Desk`.)
             3 if self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Mobile => {
                 said.push((
@@ -499,6 +510,8 @@ impl App {
                 tr("Valve tested it on the Steam Deck and lists it as unsupported there. It may still run on another handheld."),
             )),
             // Nothing says: said as it is, never "made for a desk" (Andrew, 2026-12-21).
+            // (Unless people do, whatever they say: that is told in a line of its own.)
+            5 if !self.people_glance(store.get_app().id.as_str(), "").is_empty() => {}
             5 => said.push((
                 1,
                 2,
@@ -675,6 +688,7 @@ impl App {
         // What Crumpet's own testers found of it. (Not on a page with nothing to install.)
         if store.get_runs_state() != 3 {
             said.extend(self.tested_glance(&shown_id, store.get_app().version.as_str()));
+            said.extend(self.people_glance(&shown_id, store.get_app().version.as_str()));
         }
         // Most important first, and shown in that order: what is in the way; then
         // everything to know first; then what is good or plain, by its place. A

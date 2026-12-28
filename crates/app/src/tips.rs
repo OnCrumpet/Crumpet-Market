@@ -317,6 +317,8 @@ impl App {
         let new = tips.iter().filter(|tip| !seen.iter().any(|id| *id == tip.id.as_str())).count();
         store.set_tips_new(if looking { 0 } else { new as i32 });
         store.set_tips_away((hidden + away_too) as i32);
+        // The other half of the page, whose apps may have changed as well.
+        self.show_people(ui);
         if let Some(made) = crate::models::put(store.get_tips(), tips) {
             store.set_tips(made);
         }
@@ -509,6 +511,7 @@ impl App {
     pub fn open_tips(&self, ui: &AppWindow) {
         self.close_details(ui);
         self.look_for_controller();
+        ui.global::<Store>().set_tips_tab(0);
         // Put in order first, and then open: from there on each keeps its place.
         self.show_tips(ui);
         ui.global::<Store>().set_page(PAGE);
@@ -535,7 +538,7 @@ impl App {
 
     /// Is this the second half of a double press? Where one is gone the next stands in
     /// its place, and was not what was pressed.
-    fn pressed_twice(&self, id: &str) -> bool {
+    pub(crate) fn pressed_twice(&self, id: &str) -> bool {
         let mut last = self.tip_pressed.lock().unwrap();
         let twice = last.as_ref().is_some_and(|(was, at)| was != id && at.elapsed().as_millis() < 500);
         if !twice {

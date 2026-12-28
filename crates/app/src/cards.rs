@@ -520,7 +520,9 @@ impl App {
             Some(other)
                 if alert.is_empty()
                     && !platform.handheld
-                    && platform.form_factor == crumpet_fetch::platform::FormFactor::Tv =>
+                    && platform.form_factor == crumpet_fetch::platform::FormFactor::Tv
+                    // (Nor where the people who use it on a TV say that it can be.)
+                    && !app.suits_here(&platform) =>
             {
                 other
             }

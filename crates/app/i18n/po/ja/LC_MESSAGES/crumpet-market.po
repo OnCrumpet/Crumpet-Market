@@ -451,6 +451,18 @@ msgid "Announcement"
 msgstr "お知らせ"
 
 msgctxt "SettingsCards"
+msgid "Answering questions about your apps"
+msgstr "お使いのアプリについての質問に答えること"
+
+msgctxt "TvShell"
+msgid "Answering questions about your apps"
+msgstr "お使いのアプリについての質問に答えること"
+
+msgctxt "TipsWords"
+msgid "Answers are public: they are posted on GitHub under your GitHub name, with the app, its version and the kind of device."
+msgstr "回答は公開されます。あなたの GitHub 名で、アプリ、バージョン、デバイスの種類とともに GitHub に投稿されます。"
+
+msgctxt "SettingsCards"
 msgid "Any age"
 msgstr "年齢を問わない"
 
@@ -593,6 +605,10 @@ msgstr "戻るで閉じます  ·  本物のキーボードでも入力できま
 msgctxt "TvShell"
 msgid "Back puts the keyboard away"
 msgstr "戻るでキーボードを閉じます"
+
+msgctxt "TipsWords"
+msgid "Back to the app before"
+msgstr "前のアプリに戻る"
 
 msgctxt "SettingsCards"
 msgid "Back to the tested system"
@@ -746,6 +762,10 @@ msgctxt "PluginsBody"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgctxt "SendPanel"
+msgid "Cancel"
+msgstr "キャンセル"
+
 msgctxt "SettingsCards"
 msgid "Cancel"
 msgstr "キャンセル"
@@ -767,6 +787,10 @@ msgid "Cancel signing in"
 msgstr "サインインをキャンセル"
 
 msgctxt "PluginsBody"
+msgid "Cancel signing in"
+msgstr "サインインをキャンセル"
+
+msgctxt "SendPanel"
 msgid "Cancel signing in"
 msgstr "サインインをキャンセル"
 
@@ -1770,6 +1794,10 @@ msgctxt "TvShell"
 msgid "For ages: what is rated for older children is left out too"
 msgstr "対象年齢：年上の子ども向けに区分されたものも除外します"
 
+msgctxt "TipsWords"
+msgid "For everyone"
+msgstr "みんなのために"
+
 msgctxt "SettingsWords"
 msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
 msgstr "最初の Android ゲームのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
@@ -1789,6 +1817,10 @@ msgstr "ここでテストされる前でも、すべてを Arch Linux と同じ
 msgctxt "SettingsWords"
 msgid "For those who want no cover at all: adult things are shown as they are, among everything else, and open without a question."
 msgstr "隠さずに表示したい方向けです。成人向けのものもほかのものと並んでそのまま表示され、確認なしで開きます。"
+
+msgctxt "TipsWords"
+msgid "For you"
+msgstr "あなたのために"
 
 msgctxt "PluginsBody"
 msgid "Forget"
@@ -1963,8 +1995,12 @@ msgid "GitHub, once, the first time the music is on: that this device fetched it
 msgstr "GitHub に一度だけ、音楽を初めてオンにしたとき：このデバイスが音楽を取得したこと"
 
 msgctxt "SettingsWords"
-msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub：アプリの設定方法、Crumpet のテスターが試したアプリ、アンチチートのため Linux で動かないゲーム、テレビに向いたウェブサイト、コミュニティのプラグインを追加した場合は報告されたプラグイン。どのアプリを見ているかは伝わりません。"
+msgid "GitHub, only once you sign in to send them: your answers under Make Crumpet better, For everyone. They are public, under your GitHub name."
+msgstr "GitHub（送信のためにサインインした場合のみ）：「Crumpet をもっと便利に」の「みんなのために」での回答。あなたの GitHub 名で公開されます。"
+
+msgctxt "SettingsWords"
+msgid "GitHub: how to set apps up, which of them Crumpet's testers tried, what people say works with a remote, which games' anti-cheat stops them on Linux, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
+msgstr "GitHub：アプリの設定方法、Crumpet のテスターが試したアプリ、リモコンで使えるというみんなの声、アンチチートのため Linux で動かないゲーム、テレビに向いたウェブサイト、コミュニティのプラグインを追加した場合は報告されたプラグイン。どのアプリを見ているかは伝わりません。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
@@ -1993,6 +2029,10 @@ msgstr "OK"
 msgctxt "SourceChip"
 msgid "Handheld"
 msgstr "携帯機"
+
+msgctxt "TipsWords"
+msgid "Haven't tried"
+msgstr "試していない"
 
 msgctxt "SettingsCards"
 msgid "Having the music on"
@@ -2720,6 +2760,10 @@ msgctxt "TipsWords"
 msgid "Make Crumpet better"
 msgstr "Crumpet をもっと便利に"
 
+msgctxt "TipsWords"
+msgid "Make a GitHub account"
+msgstr "GitHub アカウントを作成"
+
 msgctxt "PluginsBody"
 msgid "Make your own"
 msgstr "自分で作る"
@@ -2920,6 +2964,14 @@ msgctxt "GateOverlay"
 msgid "No"
 msgstr "いいえ"
 
+msgctxt "TipsWords"
+msgid "No"
+msgstr "いいえ"
+
+msgctxt "TipsWords"
+msgid "No GitHub account? One is free, for anyone 13 or older."
+msgstr "GitHub アカウントがない場合は、13 歳以上なら無料で作れます。"
+
 msgctxt "DesktopShell"
 msgid "No apps for this device"
 msgstr "このデバイス向けのアプリはありません"
@@ -3096,6 +3148,10 @@ msgctxt "TvShell"
 msgid "Nothing of it is sent to anyone"
 msgstr "その一部も誰にも送りません"
 
+msgctxt "TipsWords"
+msgid "Nothing to ask yet. Once there are apps on this device, the questions about them are here."
+msgstr "まだ質問はありません。このデバイスにアプリが入ると、その質問がここに表示されます。"
+
 msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "なし：オフになっています"
@@ -3252,6 +3308,10 @@ msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "このデバイスまたは別のデバイスで github.com/login/device を開き、次のコードを入力してください："
 
+msgctxt "SendPanel"
+msgid "On this or any other device, open github.com/login/device and enter this code:"
+msgstr "このデバイスまたは別のデバイスで github.com/login/device を開き、次のコードを入力してください："
+
 msgctxt "SettingsCards"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "このデバイスまたは別のデバイスで github.com/login/device を開き、次のコードを入力してください："
@@ -3361,6 +3421,10 @@ msgid "Open that page"
 msgstr "そのページを開く"
 
 msgctxt "PluginsBody"
+msgid "Open that page"
+msgstr "そのページを開く"
+
+msgctxt "SendPanel"
 msgid "Open that page"
 msgstr "そのページを開く"
 
@@ -3551,6 +3615,10 @@ msgstr "スマホ向け"
 msgctxt "SettingsCards"
 msgid "PIN"
 msgstr "PIN"
+
+msgctxt "TipsWords"
+msgid "Partly"
+msgstr "一部だけ"
 
 msgctxt "PluginsBody"
 msgid "Password"
@@ -3897,6 +3965,14 @@ msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
+
+msgctxt "SendPanel"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "スマートフォンのカメラで読み取る QR コード"
 
@@ -4395,6 +4471,10 @@ msgstr "保存しました"
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
 msgstr "GOG クラウドのセーブデータ"
+
+msgctxt "TipsWords"
+msgid "Say which of your apps work with a remote or a game controller. Everyone's answers are counted together and shown on each app's page."
+msgstr "お使いのアプリのうち、リモコンやゲームコントローラーで使えるものを教えてください。全員の回答をまとめて集計し、各アプリのページに表示します。"
 
 msgctxt "SettingsWords"
 msgid "Scan a code with the Steam app on your phone. Nothing to type. Steam gives Crumpet Market a key to your account, which Crumpet Market uses once to read what you own and how long you have played, then throws away. To update your hours, sign in again."
@@ -5049,6 +5129,14 @@ msgctxt "TvShell"
 msgid "Show what has no rights stated"
 msgstr "権利の記載がないものを表示"
 
+msgctxt "SettingsCards"
+msgid "Show what people say about apps"
+msgstr "アプリについてのみんなの声を表示"
+
+msgctxt "TvShell"
+msgid "Show what people say about apps"
+msgstr "アプリについてのみんなの声を表示"
+
 msgctxt "DetailsBody"
 msgid "Show {n} file for other devices"
 msgid_plural "Show {n} files for other devices"
@@ -5198,6 +5286,11 @@ msgctxt "SettingsWords"
 msgid "Sign in to see your Epic games here, install them and start them. Epic's own sign-in page opens, and your password goes to Epic alone. Epic has no official way for other apps to do this: Crumpet Market uses Legendary, an open program made for it, which is fetched when you first sign in. It can stop working when Epic changes something. Your sign-in is kept in the same place as your others; signing out removes it."
 msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
+msgctxt "TipsWords"
+msgid "Sign in to send {n} answer"
+msgid_plural "Sign in to send {n} answers"
+msgstr[0] "サインインして {n} 件の回答を送信"
+
 msgctxt "PluginsBody"
 msgid "Sign in to {}"
 msgstr "{} にサインイン"
@@ -5214,11 +5307,19 @@ msgctxt "SettingsCards"
 msgid "Sign in with GitHub"
 msgstr "GitHub でサインイン"
 
+msgctxt "TipsWords"
+msgid "Sign in with GitHub"
+msgstr "GitHub でサインイン"
+
 msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "QR コードでサインイン"
 
 msgctxt "PluginsBody"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "SendPanel"
 msgid "Sign out"
 msgstr "サインアウト"
 
@@ -5267,6 +5368,10 @@ msgid "Sign-in code {}"
 msgstr "サインインコード {}"
 
 msgctxt "PluginsBody"
+msgid "Sign-in code {}"
+msgstr "サインインコード {}"
+
+msgctxt "SendPanel"
 msgid "Sign-in code {}"
 msgstr "サインインコード {}"
 
@@ -5369,6 +5474,10 @@ msgstr "インストール後のサイズ"
 msgctxt "LibraryItem"
 msgid "Skip"
 msgstr "スキップ"
+
+msgctxt "TipsWords"
+msgid "Skip this app"
+msgstr "このアプリをスキップ"
 
 msgctxt "LibraryItem"
 msgid "Skip this update of {}"
@@ -5694,6 +5803,10 @@ msgctxt "ThemePicture"
 msgid "Text"
 msgstr "テキスト"
 
+msgctxt "TipsWords"
+msgid "That was every app here. Thank you."
+msgstr "ここにあるアプリはこれで全部です。ありがとうございます。"
+
 msgctxt "TvShell"
 msgid "That was not the password. Try again."
 msgstr "パスワードが違いました。もう一度お試しください。"
@@ -5761,6 +5874,10 @@ msgstr "横に表示する名前"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "横に表示する名前"
+
+msgctxt "SettingsWords"
+msgid "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown, not counted and not fetched."
+msgstr "アプリを使っている人が、「Crumpet をもっと便利に」の「みんなのために」で、リモコンやゲームコントローラーで使えるかを答えています。オンにすると、多数の意見がアプリのページに表示され、テレビでのおすすめ選びにも使われます。オフにすると、表示も集計も取得もしません。"
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -5869,6 +5986,10 @@ msgstr "このデバイス：{}"
 msgctxt "SettingsBody"
 msgid "This device: {}"
 msgstr "このデバイス：{}"
+
+msgctxt "TipsWords"
+msgid "This sign-in can only post answers. It can change nothing else in your account."
+msgstr "このサインインでできるのは回答の投稿だけです。アカウントのほかの内容は変更できません。"
 
 msgctxt "SettingsWords"
 msgid "This system's own update servers, and on Arch and CachyOS their news pages"
@@ -6418,6 +6539,10 @@ msgctxt "PluginsBody"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "コードの入力を待っています。このページは自動で更新されます。"
 
+msgctxt "SendPanel"
+msgid "Waiting for you to enter it. This page updates by itself."
+msgstr "コードの入力を待っています。このページは自動で更新されます。"
+
 msgctxt "SettingsCards"
 msgid "Waiting for you to enter it. This page updates by itself."
 msgstr "コードの入力を待っています。このページは自動で更新されます。"
@@ -6765,6 +6890,10 @@ msgstr "感想を書く"
 msgctxt "GateOverlay"
 msgid "Yes, I am 18 or over"
 msgstr "はい、18 歳以上です"
+
+msgctxt "TipsWords"
+msgid "Yes, all of it"
+msgstr "はい、すべて使える"
 
 msgctxt "TvShell"
 msgid "You added this to the system."

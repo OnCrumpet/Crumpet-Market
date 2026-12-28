@@ -4,13 +4,16 @@
 use crate::i18n::{tr, trn};
 use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
+use crumpet_fetch::http::Http;
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
+use crumpet_fetch_accounts::github_login::{DeviceCode, Poll};
 use crumpet_fetch_accounts::my_games;
 use crumpet_fetch_accounts::phone::{FromPhone, Sent, What};
 use crumpet_fetch_accounts::window::{SignInWindow, Titles};
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};
+use std::ops::ControlFlow;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -145,7 +148,8 @@ impl App {
         if store.get_page() != 3 || store.get_details_open() {
             self.show_settings(ui, 4, 4);
         }
-        if store.get_signin_state() == 0 {
+        // (The code of the other sign-in, which only sends answers, is not one for this.)
+        if store.get_signin_state() == 0 || store.get_signin_answers() {
             self.github_signin(ui);
         }
     }
@@ -158,14 +162,54 @@ impl App {
     /// `writes`: only ever at the moment they ask Crumpet Market to file something for them
     /// (see `same`), which is then sent as soon as the leave is given.
     pub(crate) fn github_signin_for(self: &Arc<Self>, ui: &AppWindow, writes: bool) {
-        use crumpet_fetch_accounts::github_login::{self, Poll};
+        use crumpet_fetch_accounts::github_login;
         let scope = if writes { github_login::WRITES } else { "" };
+        ui.global::<Store>().set_signin_answers(false);
+        self.github_code(
+            ui,
+            move |http| github_login::start_for(http, scope),
+            |http, code| {
+                Ok(match github_login::poll(http, code)? {
+                    Poll::Done(token) => ControlFlow::Break(token),
+                    other => ControlFlow::Continue(other),
+                })
+            },
+            move |app, ui, token| {
+                let store = ui.global::<Store>();
+                app.update_state(ui, |state| {
+                    state.sign_ins.github_token = token;
+                    state.settings.github_writes = writes;
+                });
+                app.rebuild_catalog();
+                app.refresh_settings(ui);
+                app.toast(ui, "Signed in to GitHub", false);
+                // What the person was sending when they were asked.
+                if writes && store.get_same_state() == crate::same::ASKING {
+                    app.same_send(ui);
+                }
+                if writes && store.get_vote_state() == crate::recipes::ASKING_LEAVE {
+                    app.vote(ui, store.get_vote_works());
+                }
+            },
+        );
+    }
+
+    /// Any sign-in at GitHub with a code: `start` asks for one, which is shown, `poll` asks
+    /// whether the person has entered it, and `done` has what came back. One at a time: a
+    /// second puts an end to the first.
+    pub(crate) fn github_code<T: Send + 'static>(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        start: impl FnOnce(&dyn Http) -> crumpet_fetch::Result<DeviceCode> + Send + 'static,
+        poll: impl Fn(&dyn Http, &DeviceCode) -> crumpet_fetch::Result<ControlFlow<T, Poll>> + Send + 'static,
+        done: impl FnOnce(&Arc<App>, &AppWindow, T) + Send + 'static,
+    ) {
         let generation = self.signin_generation.fetch_add(1, Ordering::SeqCst) + 1;
         let store = ui.global::<Store>();
         store.set_signin_code(SharedString::new());
         store.set_signin_state(1);
         self.job(
-            move |app| github_login::start_for(app.catalog().http().as_ref(), scope),
+            move |app| start(app.catalog().http().as_ref()),
             move |app, ui, started| {
                 let store = ui.global::<Store>();
                 if app.signin_generation.load(Ordering::SeqCst) != generation {
@@ -184,43 +228,8 @@ impl App {
                 app.sign_in_shown();
                 store.set_signin_state(2);
                 app.job(
-                    move |app| {
-                        let http = app.catalog().http();
-                        let started = std::time::Instant::now();
-                        let mut interval = code.interval;
-                        loop {
-                            // Wait in short steps, so cancelling is noticed promptly.
-                            let wait_until = std::time::Instant::now() + std::time::Duration::from_secs(interval);
-                            while std::time::Instant::now() < wait_until {
-                                if app.signin_generation.load(Ordering::SeqCst) != generation {
-                                    return Ok(None);
-                                }
-                                std::thread::sleep(std::time::Duration::from_millis(200));
-                            }
-                            if app.signin_generation.load(Ordering::SeqCst) != generation {
-                                return Ok(None);
-                            }
-                            match github_login::poll(http.as_ref(), &code)? {
-                                Poll::Done(token) => return Ok(Some(token)),
-                                Poll::Pending => {}
-                                Poll::SlowDown(seconds) => interval = seconds,
-                                Poll::Denied => {
-                                    return Err(Error::Unsupported("Signing in was declined at GitHub.".into()))
-                                }
-                                Poll::Expired => {
-                                    return Err(Error::Unsupported(
-                                        "The code ran out before it was entered. Try again.".into(),
-                                    ))
-                                }
-                            }
-                            if started.elapsed().as_secs() > code.expires_in.max(60) {
-                                return Err(Error::Unsupported(
-                                    "The code ran out before it was entered. Try again.".into(),
-                                ));
-                            }
-                        }
-                    },
-                    move |app, ui, outcome: crumpet_fetch::Result<Option<String>>| {
+                    move |app| app.wait_for_code(&code, generation, poll),
+                    move |app, ui, outcome: crumpet_fetch::Result<Option<T>>| {
                         if app.signin_generation.load(Ordering::SeqCst) != generation {
                             return;
                         }
@@ -228,22 +237,7 @@ impl App {
                         store.set_signin_state(0);
                         store.set_signin_code(SharedString::new());
                         match outcome {
-                            Ok(Some(token)) => {
-                                app.update_state(ui, |state| {
-                                    state.sign_ins.github_token = token;
-                                    state.settings.github_writes = writes;
-                                });
-                                app.rebuild_catalog();
-                                app.refresh_settings(ui);
-                                app.toast(ui, "Signed in to GitHub", false);
-                                // What the person was sending when they were asked.
-                                if writes && store.get_same_state() == crate::same::ASKING {
-                                    app.same_send(ui);
-                                }
-                                if writes && store.get_vote_state() == crate::recipes::ASKING_LEAVE {
-                                    app.vote(ui, store.get_vote_works());
-                                }
-                            }
+                            Ok(Some(given)) => done(app, ui, given),
                             Ok(None) => {}
                             Err(e) => app.toast(ui, &e.to_string(), true),
                         }
@@ -251,6 +245,45 @@ impl App {
                 );
             },
         );
+    }
+
+    /// Ask GitHub, as often as it allows, whether the code was entered. `None` once the person
+    /// gave up on it.
+    fn wait_for_code<T>(
+        &self,
+        code: &DeviceCode,
+        generation: u64,
+        poll: impl Fn(&dyn Http, &DeviceCode) -> crumpet_fetch::Result<ControlFlow<T, Poll>>,
+    ) -> crumpet_fetch::Result<Option<T>> {
+        let ran_out = || Error::Unsupported("The code ran out before it was entered. Try again.".into());
+        let http = self.catalog().http();
+        let started = std::time::Instant::now();
+        let mut interval = code.interval;
+        loop {
+            // Wait in short steps, so cancelling is noticed promptly.
+            let wait_until = std::time::Instant::now() + std::time::Duration::from_secs(interval);
+            while std::time::Instant::now() < wait_until {
+                if self.signin_generation.load(Ordering::SeqCst) != generation {
+                    return Ok(None);
+                }
+                std::thread::sleep(std::time::Duration::from_millis(200));
+            }
+            if self.signin_generation.load(Ordering::SeqCst) != generation {
+                return Ok(None);
+            }
+            match poll(http.as_ref(), code)? {
+                ControlFlow::Break(given) => return Ok(Some(given)),
+                ControlFlow::Continue(Poll::SlowDown(seconds)) => interval = seconds,
+                ControlFlow::Continue(Poll::Denied) => {
+                    return Err(Error::Unsupported("Signing in was declined at GitHub.".into()))
+                }
+                ControlFlow::Continue(Poll::Expired) => return Err(ran_out()),
+                ControlFlow::Continue(Poll::Pending | Poll::Done(_)) => {}
+            }
+            if started.elapsed().as_secs() > code.expires_in.max(60) {
+                return Err(ran_out());
+            }
+        }
     }
 
     /// Does the signed-in Steam account own this app?

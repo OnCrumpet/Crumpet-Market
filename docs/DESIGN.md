@@ -283,6 +283,18 @@ settle a close race. It is no list of approved apps: an app without a test is ne
 hidden nor marked, and a test has no word for payment. One switch in Settings turns it
 off, and nothing is fetched then.
 
+**What people say** (`works_with.rs`, `people.rs`). Whether an app can be used from a sofa
+is something no store knows and everyone who has it does. So the store asks, one short
+question at a time: with just the remote, with a game controller. An answer is a comment
+in public, under the person's GitHub name, in a repository made for nothing else; once an
+hour a job there counts each account's latest word on each app and publishes the counts.
+There is no server of Crumpet's in between, and anyone can count again. It takes three who
+agree, and three times as many as those who do not, before anything is said; an answer
+about an older version says so. What it leads to is "Works on TVs", never "Made for TVs",
+which is for what their makers say of them. Asking comes before signing in: the answers
+wait on the device until the person wants them sent. While somebody is answering, what the
+others said is held back until they have said their own.
+
 ### The home page
 
 The home page costs no requests of its own. (On a TV the source of the app the remote

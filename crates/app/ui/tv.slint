@@ -8,7 +8,7 @@ import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store, Pr
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
 import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
-import { TipsWords, TipPicture } from "tips.slint";
+import { Answers, TipsWords, TipPicture } from "tips.slint";
 import { VideoControls } from "overlays.slint";
 
 // Which highlight a screen reader is told of. The keyboard's focus stays on the whole
@@ -1859,7 +1859,57 @@ export component TvShell inherits Rectangle {
             }
         }
     }
+    // The page's other half, "For everyone": which row the remote is on. 0 to 3 are the
+    // answers, 4 has "Skip this app" and the way back beside it, 5 the sign-in that sends
+    // them and, beside it, making an account. `ask-side` is 1 on the second of two.
+    property <bool> on-asks: root.on-tips && Store.ask-ready && Store.tips-tab == 1;
+    // The remote is on the two words that name the halves.
+    property <bool> tips-top: false;
+    property <int> ask-at: 0;
+    property <int> ask-side: 0;
+    property <int> ask-row: root.ask-at < 4 && Store.ask.id == "" ? (Store.ask-back-there ? 4 : 5) : root.ask-at == 4 && Store.ask.id == "" && !Store.ask-back-there ? 5 : root.ask-at;
+    property <int> ask-col: root.ask-row == 4 ? (Store.ask.id == "" ? 1 : Store.ask-back-there ? root.ask-side : 0) : root.ask-row == 5 && !Store.ask-signed-in ? root.ask-side : 0;
+    property <string> ask-now: Store.ask.id + " " + Store.ask.control;
+    // Another question stands where the last one was: the remote goes to its first answer,
+    // and OK waits a moment.
+    changed ask-now => {
+        if (root.on-asks) {
+            root.ask-at = 0;
+            root.ask-side = 0;
+            root.just-moved = true;
+        }
+    }
+    changed on-asks => {
+        if (root.on-asks && !root.tips-top) {
+            root.ask-at = 0;
+            root.ask-side = 0;
+            root.zone = 0;
+        }
+    }
+    changed on-tips => {
+        if (!root.on-tips) {
+            root.tips-top = false;
+        }
+    }
+    // On the button that makes a GitHub account: its page is there to scan then.
+    property <bool> ask-signup: root.zone == 0 && root.on-asks && !root.tips-top && !Store.ask-signed-in && root.ask-row == 5 && root.ask-col == 1;
+    function ask-ok() {
+        if (root.ask-row < 4) {
+            Store.answer-ask(root.ask-row + 1);
+        } else if (root.ask-row == 4 && root.ask-col == 0) {
+            Store.skip-ask();
+        } else if (root.ask-row == 4) {
+            Store.back-ask();
+        } else if (Store.ask-signed-in) {
+            Store.sign-out-of-answers();
+        } else if (root.ask-col == 0) {
+            Store.sign-in-to-answer();
+        } else {
+            Store.open-url("https://github.com/signup");
+        }
+    }
     function tips-go(at: int) {
+        root.tips-top = false;
         root.tips-at = at;
         root.tips-act = 0;
         root.tips-chosen = root.tips-under;
@@ -1997,7 +2047,10 @@ export component TvShell inherits Rectangle {
     property <int> r-kind: root.r-arch-copy + 1;
     property <int> r-recs: root.r-kind + 1;
     property <int> r-owntests: root.r-recs + 1;
-    property <int> all-row: root.r-owntests + 1;
+    // (Where questions can be answered: before that there is nothing people say.)
+    property <int> c-people: Store.ask-ready ? 1 : 0;
+    property <int> r-people: root.r-owntests + 1;
+    property <int> all-row: root.r-people + root.c-people;
     // Android games, where they can run.
     property <int> c-droid: Store.android-possible ? 1 : 0;
     property <int> r-droid: root.all-row + 1;
@@ -2509,7 +2562,7 @@ export component TvShell inherits Rectangle {
     property <int> read-at: 0;
     property <length> panel-down: 0px;
     changed sys-row => { root.panel-in = false; root.panel-down = 0px; root.read-at = 0; }
-    property <int> panel-lines: root.sys-row == root.r-told ? 13 + root.c-h264
+    property <int> panel-lines: root.sys-row == root.r-told ? 13 + root.c-people + root.c-h264
         : root.sys-row == root.r-measure && Store.storage-measured ? Store.storage-rooms.length + Store.storage-apps.length : 0;
     property <bool> has-panel: TvSeen.explain != "" || TvSeen.note != "" || root.panel-lines > 0;
     pure function read(at: int) -> bool {
@@ -2948,7 +3001,10 @@ export component TvShell inherits Rectangle {
     // Pause the download under way, or let a paused one go.
     // (Pausing and letting go of a download are buttons beside the main one.)
     property <int> c-pause: 0;
-    property <int> o-pause: root.o-vote + root.c-vote;
+    // Saying how it works from the sofa, where it is asked about.
+    property <int> c-ask: Store.app-ask != "" ? 1 : 0;
+    property <int> o-ask: root.o-vote + root.c-vote;
+    property <int> o-pause: root.o-ask + root.c-ask;
     property <int> o-hold: root.o-pause + root.c-pause;
     property <int> o-cloud: root.o-hold + root.c-hold;
     property <int> o-skip: root.o-cloud + root.c-cloud;
@@ -3025,6 +3081,8 @@ export component TvShell inherits Rectangle {
         } else if (root.m < root.o-vote) {
             root.rec-pick = 0;
             Store.recipes-open = true;
+        } else if (root.m == root.o-ask && root.c-ask > 0) {
+            Store.ask-about(Store.app.id);
         } else if (root.m < root.o-hold) {
             if (Store.vote-state == 1) {
                 Store.vote(root.m == root.o-vote);
@@ -4170,6 +4228,8 @@ export component TvShell inherits Rectangle {
                         Store.set-essentials(!Store.show-essentials);
                     } else if (root.sys-row == root.r-owntests) {
                         Store.set-own-tests(!Store.own-tests);
+                    } else if (root.sys-row == root.r-people && root.c-people > 0) {
+                        Store.set-show-people(!Store.show-people);
                     } else if (root.sys-row == root.r-sound) {
                         Store.set-sounds(!Store.sounds);
                     } else if (root.sys-row == root.r-music) {
@@ -4226,8 +4286,40 @@ export component TvShell inherits Rectangle {
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     root.tab = 0;
                     root.activate-tab();
+                } else if (root.tips-top) {
+                    if (event.text == Key.UpArrow) {
+                        root.enter-bar();
+                    } else if (event.text == Key.LeftArrow) {
+                        Store.show-tips-tab(0);
+                    } else if (event.text == Key.RightArrow) {
+                        Store.show-tips-tab(1);
+                    } else if (event.text == Key.DownArrow || event.text == Key.Return || event.text == " ") {
+                        root.tips-top = false;
+                        root.ask-at = 0;
+                    }
+                } else if (root.on-asks) {
+                    if (event.text == Key.UpArrow) {
+                        // (The first there is of them: with no question, there are no answers.)
+                        if (root.ask-row == 0 || (Store.ask.id == "" && (root.ask-row == 4 || !Store.ask-back-there))) {
+                            root.tips-top = true;
+                        } else {
+                            root.ask-at = root.ask-row - 1;
+                            root.ask-side = 0;
+                        }
+                    } else if (event.text == Key.DownArrow) {
+                        root.ask-at = min(5, root.ask-row + 1);
+                        root.ask-side = 0;
+                    } else if (event.text == Key.LeftArrow) {
+                        root.ask-side = 0;
+                    } else if (event.text == Key.RightArrow) {
+                        root.ask-side = 1;
+                    } else if (event.text == Key.Return || event.text == " ") {
+                        root.ask-ok();
+                    }
                 } else if (event.text == Key.UpArrow) {
-                    if (root.tips-at == 0) {
+                    if (root.tips-at == 0 && Store.ask-ready) {
+                        root.tips-top = true;
+                    } else if (root.tips-at == 0) {
                         root.enter-bar();
                     } else {
                         root.tips-go(root.tips-at - 1);
@@ -5241,8 +5333,103 @@ export component TvShell inherits Rectangle {
         // ---- what would make the store work better here ----
         if root.on-tips : FadeIn {
             Text { x: margin; y: 66 * u; width: parent.width - 2 * margin; text: TipsWords.title; color: Theme.text; font-size: 28 * u; font-weight: 800; overflow: elide; }
-            tips-intro := Text { x: margin; y: 104 * u; width: parent.width - 2 * margin; text: TipsWords.intro; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
-            Rectangle {
+            if Store.ask-ready : HorizontalLayout {
+                x: margin - 10 * u;
+                y: 106 * u;
+                width: self.preferred-width;
+                accessible-role: tab-list;
+                TvPageTab { u: root.u; there: true; text: TipsWords.for-you; current: !root.on-asks; focused: root.zone == 0 && root.tips-top && !root.on-asks; place: TvTold.page; clicked => { Store.show-tips-tab(0); } }
+                TvPageTab { u: root.u; there: true; text: TipsWords.for-everyone; current: root.on-asks; focused: root.zone == 0 && root.tips-top && root.on-asks; place: TvTold.page; clicked => { Store.show-tips-tab(1); } }
+            }
+            // What can be pressed is on the left, and what there is to read on the right.
+            if root.on-asks : HorizontalLayout {
+                x: margin;
+                y: 144 * u;
+                width: parent.width - 2 * margin;
+                height: parent.height - self.y - root.bottom;
+                spacing: 28 * u;
+                VerticalLayout {
+                    width: (root.width - 2 * margin) * 0.54;
+                    alignment: start;
+                    spacing: 6 * u;
+                    if Store.ask.id != "" : HorizontalLayout {
+                        spacing: 12 * u;
+                        AppIcon { icon: Store.ask.icon; initials: Store.ask.initials; tint: Store.ask.tint; size: 44 * u; }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            min-width: 0px;
+                            alignment: center;
+                            spacing: 2 * u;
+                            Text { text: Store.ask.question; color: Theme.text; font-size: 18 * u; font-weight: 800; wrap: word-wrap; accessible-live-region: polite; }
+                            Text { text: Store.ask.line; color: Theme.text-dim; font-size: 12 * u; overflow: elide; }
+                        }
+                    }
+                    if Store.ask.id == "" : Text { text: Store.ask-rows.length == 0 ? TipsWords.nothing-here : TipsWords.all-asked; color: Theme.text; font-size: 18 * u; font-weight: 800; wrap: word-wrap; accessible-live-region: polite; }
+                    if Store.ask.id != "" : VerticalLayout {
+                        padding-top: 4 * u;
+                        spacing: 5 * u;
+                        for word[i] in Answers.words : TvMoreRow {
+                            u: root.u;
+                            name: word;
+                            choice: true;
+                            chosen: Store.ask.chosen == i + 1;
+                            focused: root.zone == 0 && !root.tips-top && root.ask-row == i;
+                            clicked => { root.ask-at = i; Store.answer-ask(i + 1); }
+                        }
+                    }
+                    HorizontalLayout {
+                        padding-top: 4 * u;
+                        alignment: start;
+                        spacing: 12 * u;
+                        if Store.ask.id != "" : TvButton { u: root.u; text: TipsWords.skip; focused: root.zone == 0 && !root.tips-top && root.ask-row == 4 && root.ask-col == 0; clicked => { Store.skip-ask(); } }
+                        if Store.ask-back-there : TvButton { u: root.u; text: TipsWords.before; focused: root.zone == 0 && !root.tips-top && root.ask-row == 4 && root.ask-col == 1; clicked => { Store.back-ask(); } }
+                    }
+                    HorizontalLayout {
+                        padding-top: 2 * u;
+                        alignment: start;
+                        spacing: 12 * u;
+                        if !Store.ask-signed-in : TvButton { u: root.u; text: TipsWords.send; primary: self.focused; focused: root.zone == 0 && !root.tips-top && root.ask-row == 5 && root.ask-col == 0; clicked => { Store.sign-in-to-answer(); } }
+                        if !Store.ask-signed-in : TvButton { u: root.u; text: TipsWords.signup; note: TipsWords.no-account; focused: root.ask-signup; clicked => { Store.open-url("https://github.com/signup"); } }
+                        if Store.ask-signed-in : TvButton { u: root.u; text: @tr("Sign out"); note: Store.ask-signed; focused: root.zone == 0 && !root.tips-top && root.ask-row == 5; clicked => { Store.sign-out-of-answers(); } }
+                    }
+                }
+                if root.ask-signup : VerticalLayout {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    alignment: start;
+                    spacing: 9 * u;
+                    Text { text: TipsWords.no-account; color: Theme.text; font-size: 14 * u; font-weight: 700; wrap: word-wrap; }
+                    Text { text: "github.com/signup"; color: Theme.accent; font-size: 14 * u; font-weight: 700; }
+                    HorizontalLayout {
+                        alignment: start;
+                        Rectangle {
+                            width: 190 * u;
+                            height: 190 * u;
+                            border-radius: 12 * u;
+                            background: Theme.tv-qr-paper;
+                            accessible-role: AccessibleRole.image;
+                            accessible-label: @tr("QR code to scan with your phone's camera");
+                            Image { width: 166 * u; height: 166 * u; source: Store.ask-signup-picture; image-rendering: pixelated; }
+                        }
+                    }
+                }
+                if !root.ask-signup : VerticalLayout {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    alignment: start;
+                    spacing: 9 * u;
+                    if Store.ask-progress != "" : Text { text: Store.ask-progress; color: Theme.text; font-size: 14 * u; font-weight: 700; wrap: word-wrap; }
+                    if Store.ask.note != "" : Text { text: Store.ask.note; color: Theme.accent; font-size: 13 * u; font-weight: 700; wrap: word-wrap; }
+                    if Store.ask.id != "" : Text { text: Store.ask.people; color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
+                    if Store.ask-signed != "" : Text { text: Store.ask-signed; color: Theme.text; font-size: 13 * u; font-weight: 700; wrap: word-wrap; }
+                    if Store.ask-state != "" : Text { text: Store.ask-state; color: Theme.text; font-size: 13 * u; wrap: word-wrap; accessible-live-region: polite; }
+                    Text { text: TipsWords.ask-intro; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                    Text { text: TipsWords.ask-public; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                    if !Store.ask-signed-in : Text { text: TipsWords.ask-only; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                }
+            }
+            tips-intro := Text { visible: !root.on-asks; x: margin; y: (Store.ask-ready ? 144 : 104) * u; width: parent.width - 2 * margin; text: TipsWords.intro; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
+            if !root.on-asks : Rectangle {
                 // (Room at the sides for the outline of what the remote is on.)
                 x: margin - 6 * u;
                 y: tips-intro.y + tips-intro.preferred-height + 8 * u;
@@ -5261,7 +5448,7 @@ export component TvShell inherits Rectangle {
                     alignment: start;
                     animate y { duration: Theme.quick; easing: ease-out; }
                     for tip[i] in Store.tips : tip-card := Rectangle {
-                        property <bool> here: root.zone == 0 && root.tips-at == i;
+                        property <bool> here: root.zone == 0 && !root.tips-top && root.tips-at == i;
                         border-radius: 10 * u;
                         background: Theme.surface;
                         border-width: 1 * u;
@@ -5312,7 +5499,7 @@ export component TvShell inherits Rectangle {
                         padding: 8 * u;
                         spacing: 6 * u;
                         // ("Set up well" is not said of what was only put away.)
-                        TvHeading { u: root.u; text: Store.tips-away > 0 ? TipsWords.none-more : TipsWords.none; focused: root.zone == 0 && root.tips-at == 0; }
+                        TvHeading { u: root.u; text: Store.tips-away > 0 ? TipsWords.none-more : TipsWords.none; focused: root.zone == 0 && !root.tips-top && root.tips-at == 0; }
                         if Store.tips-away == 0 : Text { text: TipsWords.none-more; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
                     }
                     if Store.tips-away > 0 : HorizontalLayout {
@@ -5321,7 +5508,7 @@ export component TvShell inherits Rectangle {
                         TvButton {
                             u: root.u;
                             text: TipsWords.back;
-                            focused: root.zone == 0 && root.tips-at == root.tips-back;
+                            focused: root.zone == 0 && !root.tips-top && root.tips-at == root.tips-back;
                             clicked => { Store.bring-tips-back(); }
                         }
                     }
@@ -5698,8 +5885,9 @@ export component TvShell inherits Rectangle {
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(9); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(10); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
-                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                        if root.sys-row == root.r-told && root.c-people > 0 : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Answering questions about your apps"); value: SettingsWords.leaves-answers; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12 + root.c-people); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
+                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(13 + root.c-people); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-rooms : [] : TvFact { u: root.u; stacked: true; focused: root.read(i); name: fact.name; value: fact.value; }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-apps : [] : TvFact { u: root.u; stacked: true; focused: root.read(Store.storage-rooms.length + i); name: fact.name; value: fact.value; }
                     }
@@ -6123,6 +6311,14 @@ export component TvShell inherits Rectangle {
                         on: Store.own-tests;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-owntests;
                         clicked => { Store.set-own-tests(!Store.own-tests); }
+                    }
+                    if root.c-people > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Show what people say about apps");
+                        explain: SettingsWords.people;
+                        on: Store.show-people;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-people;
+                        clicked => { Store.set-show-people(!Store.show-people); }
                     }
                     TvSetting {
                         u: root.u;
@@ -9168,6 +9364,15 @@ export component TvShell inherits Rectangle {
                         focused: root.sec == 8 && root.m == root.o-vote + 1;
                         name: Store.vote-state == 1 ? @tr("It did not") : @tr("Not now");
                         clicked => { root.m = root.o-vote + 1; root.sec-go(8); root.more-ok(); }
+                    }
+                    if root.c-ask > 0 : TvMoreRow {
+                        u: root.u;
+                        y: root.more-y(root.o-ask);
+                        width: parent.width;
+                        focused: root.sec == 8 && root.m == root.o-ask;
+                        name: Store.app-ask;
+                        note: TipsWords.for-everyone + "   ›";
+                        clicked => { root.m = root.o-ask; root.sec-go(8); root.more-ok(); }
                     }
                     if root.c-pause > 0 : TvMoreRow {
                         u: root.u;

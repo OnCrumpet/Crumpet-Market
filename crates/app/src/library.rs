@@ -1522,7 +1522,8 @@ impl App {
     /// once its source has been asked (see `load_yours`), each says what that says.
     pub(crate) fn yours_row(&self) -> Option<Section> {
         let listed = self.yours_listed.lock().unwrap().clone();
-        let on_tv = self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Tv;
+        let platform = self.platform.read().unwrap().clone();
+        let on_tv = platform.form_factor == crumpet_fetch::platform::FormFactor::Tv;
         let cards: Vec<AppCard> = self
             .yours()
             .into_iter()
@@ -1547,7 +1548,7 @@ impl App {
             })
             // A TV recommends only what belongs on a TV, even of the person's own: by
             // what its source says of it, so a favourite waits for that.
-            .filter(|app| !on_tv || app.suits_tv())
+            .filter(|app| !on_tv || app.suits_here(&platform))
             // A game known so far only by its number waits for its name; one its
             // store says does not run here is not offered.
             .filter(|app| {
@@ -2196,11 +2197,12 @@ impl App {
     pub(crate) fn top_row(&self) -> Option<Section> {
         const SHOWN: usize = 6;
         let top = self.top_this_week.lock().unwrap().clone();
-        let on_tv = self.platform.read().unwrap().form_factor == crumpet_fetch::platform::FormFactor::Tv;
+        let platform = self.platform.read().unwrap().clone();
+        let on_tv = platform.form_factor == crumpet_fetch::platform::FormFactor::Tv;
         let mut orders: Vec<String> = Vec::new();
         let cards: Vec<AppCard> = top
             .into_iter()
-            .filter(|(app, _)| !crumpet_fetch::model::is_itself(&app.id) && (!on_tv || app.suits_tv()))
+            .filter(|(app, _)| !crumpet_fetch::model::is_itself(&app.id) && (!on_tv || app.suits_here(&platform)))
             .map(|(app, order)| {
                 if !orders.contains(&order) {
                     orders.push(order);
