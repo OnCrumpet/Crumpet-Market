@@ -99,6 +99,8 @@ impl App {
         store.set_search_note(SharedString::new());
         store.set_page(1);
         let Some(kind) = kind else {
+            // (All of them again: what is searched for next is no longer Plugins' one source.)
+            store.set_from_plugins(false);
             store.set_searched(false);
             store.set_searching(false);
             return self.refresh(ui);
@@ -256,6 +258,8 @@ impl App {
             return self.refresh(ui);
         }
         let Some(apps) = found else {
+            // (Plugins, where they may be by now, has let go of the source.)
+            let pinned = pinned.filter(|_| store.get_page() != crate::plugins::PAGE);
             *self.pinned.lock().unwrap() = pinned;
             // A search goes to its own page, and closes what is open. Somebody who has gone
             // on to something else meanwhile is left there, and finds the results later.

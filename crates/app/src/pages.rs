@@ -43,7 +43,7 @@ fn names_in_a_line(apps: &[AppCard]) -> SharedString {
 }
 
 /// Where on the TV's Home the row that browses one source stands: after this many of its
-/// rows of apps.
+/// rows, without the picks.
 const TV_BROWSE_AFTER: usize = 3;
 
 /// How often the pages have been made again, and how long that took in all, in

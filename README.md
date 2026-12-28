@@ -318,8 +318,8 @@ Each release lists a `SHA256SUMS` file to check a download against, and
 **Use it from the sofa**
 
 - The TV layout is driven with a remote: arrows, OK and Back. Home opens on a wide
-  search bar with the apps below it; Library, Plugins, Settings and the device's own page are
-  tabs along the top. An app's page is a column to move down through: its
+  search bar with the apps below it; Library, Categories, Plugins, Make Crumpet better,
+  Settings and the device's own page are tabs along the top. An app's page is a column to move down through: its
   buttons, a row of pictures (OK shows one large), the description (OK opens it, with
   any links to follow), a row of reviews, and its details. Today that means a
   computer connected to a TV, or an Android TV.

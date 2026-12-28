@@ -1387,7 +1387,7 @@ fn a_tv_sorts_and_narrows_a_search_and_browses_one_source_with_tiles() {
     assert_eq!(s.store().get_pinned_source(), "");
 }
 
-/// More rows come in under it as the remote goes down the page, not above it.
+/// The first rows there, more of them come in under it as the remote goes down the page.
 #[test]
 fn the_row_of_sources_on_a_tvs_home_can_be_reached_and_stays_where_it_is() {
     let s = start_with("android-arm64", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
@@ -1405,6 +1405,62 @@ fn the_row_of_sources_on_a_tvs_home_can_be_reached_and_stays_where_it_is() {
     }
     s.press(Key::Return);
     assert_ne!(s.store().get_pinned_source(), "", "OK on its first tile browses that source");
+
+    // What was searched for lately is right under it, within reach as well.
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true},"recent_searches":["editor"]}"#;
+    let s = start_with("android-arm64", Shell::Tv, Some(seed));
+    assert_eq!(titles(&s)[at..at + 2], ["Browse one source", "Recent searches"]);
+}
+
+/// Back from a search made with the remote goes to Plugins while one source chosen there is
+/// being looked through, and Home otherwise.
+#[test]
+fn on_a_tv_back_from_a_search_goes_to_plugins_only_within_a_source_chosen_there() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    // Up to the search bar, OK, two letters, and Start on a controller to finish.
+    let search = || {
+        for _ in 0..12 {
+            if s.focused().is_some_and(|on| on == "Search") {
+                break;
+            }
+            s.press(Key::UpArrow);
+            settle();
+        }
+        s.press(Key::Return);
+        s.press("t");
+        s.press("i");
+        s.press(Key::Menu);
+        settle();
+        assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, "ti"), "{:?}", s.focused());
+    };
+    s.tv_tab("Plugins");
+    settle();
+    s.press(Key::Return);
+    settle();
+    assert!(s.store().get_from_plugins());
+    search();
+    s.press(Key::Escape);
+    settle();
+    assert_eq!(s.store().get_page(), 6, "within the source");
+    // All sources again, from the row under what it has: a search is one of the whole store.
+    s.press(Key::Return);
+    settle();
+    s.store().invoke_open("browse:".into());
+    settle();
+    search();
+    s.press(Key::Escape);
+    settle();
+    assert_eq!(s.store().get_page(), 0, "in all of them");
+    // Another page gone to in between: the same.
+    s.store().set_page(6);
+    settle();
+    s.press(Key::Return);
+    settle();
+    assert!(s.store().get_from_plugins());
+    s.store().set_page(2);
+    settle();
+    assert!(!s.store().get_from_plugins(), "another page is gone to");
 }
 
 /// Plugins has its own place in the top bar. It opens on what each source has; Back from
@@ -1494,6 +1550,20 @@ fn a_tvs_plugins_without_tiles_start_on_the_switches() {
     assert!(s.tv_on("Sources") && !s.has("Browse one source"), "{:?}", s.focused());
     s.press(Key::UpArrow);
     s.press(Key::DownArrow);
+    settle();
+    assert!(s.tv_on(&sources[0].label), "{:?}", s.focused());
+    // The tiles go while the remote is on their section in the list: it is on the next.
+    s.store().invoke_set_source(sources[1].id.clone(), true);
+    settle();
+    s.press(Key::UpArrow);
+    settle();
+    s.press(Key::LeftArrow);
+    settle();
+    assert!(s.tv_on("Browse one source"), "{:?}", s.focused());
+    s.store().invoke_set_source(sources[1].id.clone(), false);
+    settle();
+    assert!(s.tv_on("Sources"), "{:?}", s.focused());
+    s.press(Key::Return);
     settle();
     assert!(s.tv_on(&sources[0].label), "{:?}", s.focused());
     // Away and back again.
