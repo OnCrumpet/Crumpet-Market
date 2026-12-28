@@ -50,10 +50,10 @@ fn only_what_would_help_here_is_suggested() {
     s.store().invoke_save_token("ghp_made_up".into());
     assert!(ids(&s).is_empty());
     // What is played first, then what changes most; each store there is to sign in to.
-    assert_eq!(
-        ids(&start_with("linux-x64-arch", Shell::Desktop, Some(NEW))),
-        ["github", "community", "steam", "gog", "epic", "amazon", "family"]
-    );
+    // (Amazon where Nile has a program for the computer this runs on: not on a Mac, nor on ARM.)
+    let mut all = vec!["github", "community", "steam", "gog", "epic", "amazon", "family"];
+    all.retain(|id| *id != "amazon" || crumpet_fetch_install::nile::release().is_some());
+    assert_eq!(ids(&start_with("linux-x64-arch", Shell::Desktop, Some(NEW))), all);
 }
 
 #[test]
