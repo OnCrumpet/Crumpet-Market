@@ -425,8 +425,8 @@ fn art_and_figures(s: &Session, unit: f32) {
 /// computer: a dot of the store's colour says it only to whoever knows the colours.
 #[test]
 fn a_games_tile_names_its_store_over_its_art() {
-    for (shell, kind) in [(Shell::Tv, "TvTile"), (Shell::Desktop, "AppTile")] {
-        let s = start("linux-tv", shell);
+    for (shell, kind, device) in [(Shell::Tv, "TvTile", "linux-tv"), (Shell::Desktop, "AppTile", "windows-x64")] {
+        let s = start(device, shell);
         let game = |name: &str| crumpet_market::AppCard {
             id: "made-up".into(),
             name: name.into(),
@@ -472,8 +472,8 @@ fn a_games_tile_names_its_store_over_its_art() {
 /// and where nobody rated it or counted who uses it, something else known is said.
 #[test]
 fn a_tile_leaves_no_line_empty() {
-    for (shell, kind) in [(Shell::Tv, "TvTile"), (Shell::Desktop, "AppTile")] {
-        let s = start("linux-tv", shell);
+    for (shell, kind, device) in [(Shell::Tv, "TvTile", "linux-tv"), (Shell::Desktop, "AppTile", "windows-x64")] {
+        let s = start(device, shell);
         let bare = crumpet_market::AppCard {
             id: "made-up".into(),
             name: "Bare".into(),
@@ -589,7 +589,17 @@ fn show(s: &Session, shell: Shell, cards: Vec<crumpet_market::AppCard>) {
             let last = s.store().get_sections().iter().last().unwrap().title;
             s.store().invoke_row_seen(last);
         }
-        s.store().set_sections(slint::ModelRc::new(slint::VecModel::from(vec![section])));
+        // (And again, should the app have put its own rows back meanwhile.)
+        let ours = slint::ModelRc::new(slint::VecModel::from(vec![section]));
+        for _ in 0..5 {
+            s.store().set_sections(ours.clone());
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+            if s.store().get_sections() == ours {
+                break;
+            }
+        }
+        let shown: Vec<_> = s.store().get_sections().iter().map(|row| row.title).collect();
+        assert_eq!(shown, ["Test"], "{shell:?}: the app's own rows are in its place");
     }
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
 }
