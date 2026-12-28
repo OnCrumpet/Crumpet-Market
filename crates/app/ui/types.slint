@@ -299,6 +299,8 @@ export struct ActivityRow {
 // (`about` is what the source is, in a line; `icons`, a few of the things from it
 // that are already on the page; `on`, that it is the one being browsed.)
 export struct SourceTile {
+    // What `browse-source` takes: "" for all of them.
+    id: string,
     name: string,
     hue: int,
     status: string,
@@ -685,6 +687,8 @@ export struct PluginRow {
     hue: int,
     // 0 one Crumpet Market has of its own, 1 an added store, 2 an added repository, 3 a theme.
     kind: int,
+    // A source that can be looked through by itself (`Store.browse-source`).
+    browse: bool,
 }
 
 // A theme's colours, for a small picture of it.
@@ -854,7 +858,7 @@ export global Store {
     in-out property <int> page;
     // The page the device page was opened from, which its back arrow returns to.
     in-out property <int> system-from: 2;
-    // On a TV: the section of Settings the person was sent to, until it is shown; its
+    // On a TV: the section of Settings or Plugins the person was sent to, until it is shown; its
     // list is one, and goes to that section's row (9: to Steam's sign-in; 10: to what other
     // people share; 11: to the synced folder). -1 when they went there themselves.
     in-out property <int> tv-settings-at: -1;
@@ -989,7 +993,7 @@ export global Store {
     in property <string> similar-kind;
     in property <bool> similar-guessed;
     in property <[Weighed]> weighed;
-    // The same for every source in Settings, in the order of `sources`.
+    // The same for every source in Plugins, in the order of `sources`.
     in property <[SourceSafety]> sources-safety;
     // The search plugins for torrents the person added, by name; and whether this
     // device can run them (it has Python).
@@ -2186,6 +2190,8 @@ export global Store {
     // is (searches are then narrowed to it). "" stops.
     in property <[SourceChoice]> browse-sources;
     in property <string> pinned-source;
+    // It was chosen on the page of Plugins: Back goes there again.
+    in-out property <bool> from-plugins;
     callback browse-source(string);
     callback set-reduce-motion(bool);
     callback set-in-menu(bool);

@@ -329,15 +329,7 @@ fn signing_in_to_github_shows_a_code_and_keeps_the_token_it_is_given() {
 
     // On a TV it is under Accounts on the Settings tab, reached with the remote.
     let tv = start("linux-tv", Shell::Tv);
-    // Up past today's picks first.
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::Return);
+    tv.tv_tab("Settings");
     tv.tv_down_to("Sign in to GitHub for more searches an hour");
     tv.press(Key::Return);
     assert!(tv.store().get_has_token(), "OK on the GitHub row signs in");

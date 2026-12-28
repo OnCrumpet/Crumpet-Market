@@ -225,13 +225,13 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   each is marked "Someone's upload, not checked", and what its uploader marked it
   with is said as the uploader's word ("Marked by the uploader as CC BY-SA 4.0"),
   never as a licence, since uploaders can get that wrong or misuse the service. What
-  an uploader stated no rights for is left out unless you switch it on in Settings,
-  and is then marked "Uploader stated no rights". Settings switches the Archive off
+  an uploader stated no rights for is left out unless you switch it on in Plugins,
+  and is then marked "Uploader stated no rights". Plugins switches the Archive off
   too.
-- If you run Prowlarr or Jackett, give Settings its address and API key and a search
+- If you run Prowlarr or Jackett, give Plugins its address and API key and a search
   also asks it, with every site you set up there.
 - Another client can take them instead: the torrent app on the device, or your own
-  qBittorrent. Give Settings the address, name and password of its web interface, and
+  qBittorrent. Give Plugins the address, name and password of its web interface, and
   torrents go straight to it, their pages show how far they have got, and a search
   also asks the plugins installed in it. [Crumpet Market's own client is not on Android yet.]
 - Downloads are checked against the checksum the source publishes, when there is one.
@@ -318,7 +318,7 @@ Each release lists a `SHA256SUMS` file to check a download against, and
 **Use it from the sofa**
 
 - The TV layout is driven with a remote: arrows, OK and Back. Home opens on a wide
-  search bar with the apps below it; Library, Settings and the device's own page are
+  search bar with the apps below it; Library, Plugins, Settings and the device's own page are
   tabs along the top. An app's page is a column to move down through: its
   buttons, a row of pictures (OK shows one large), the description (OK opens it, with
   any links to follow), a row of reviews, and its details. Today that means a
@@ -372,7 +372,7 @@ from other people's, since few people use it.
 | When you | Crumpet Market contacts | It learns |
 |---|---|---|
 | Search or open an app, or let a TV's remote rest on one | Every source switched on for your device (a search), or that app's source (opening it, or resting on it for a moment, which fills the space at the top of a TV's Home; a source you switched off is not asked, nor GitHub while nobody is signed in to it) | What you searched for, opened or rested on, and your network address, as with any website |
-| Search | The Internet Archive, unless switched off (Plugins › Torrents; on a TV, Settings › Plugins); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
+| Search | The Internet Archive, unless switched off (Plugins › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
 | See prices | The stores that sell (Steam, GOG, Epic, Microsoft, Apple, Google Play) | The country prices are asked for: the one chosen in Settings, or this device's |
 | Keep a Steam, GOG or Epic game among your favourites | Steam, GOG or Epic, a minute after Crumpet Market opens and then about every six hours while it is open | Which of its games are asked about (the store's own numbers for them, up to fifty in one request) and the country prices are asked for, so that Crumpet Market can tell you when one goes on sale. No sign-in is sent with it, and a game you already have is not asked about |
 | Open an app's page | Wikidata and Wikipedia (what it is, and where else it is found), OSV.dev and OpenSSF Scorecard (its security), Repology and endoflife.date (how current it is), GitLab (F-Droid's notes on it), as far as each has something to say of it; SteamGridDB and IsThereAnyDeal only with a key of your own | Which app: its store's id, the address of its code or website, its name and version, and your language. What they answered is kept on your device, from a day to a month. An app from a list you added yourself is never asked about. Can be switched off in Settings › Privacy |

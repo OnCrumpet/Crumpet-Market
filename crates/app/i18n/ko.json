@@ -1945,6 +1945,7 @@
  "Number {0}: {1}": "{0}위: {1}",
  "OK": "확인",
  "OK changes it": "OK로 바꾸기",
+ "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections.": "소스에서 확인을 누르면 그 안의 앱을 보여 줍니다. 그 아래에서 소스를 켜거나 끌 수 있습니다. 왼쪽은 섹션 목록입니다.",
  "OK or Back to close.": "OK 또는 뒤로 가기로 닫습니다.",
  "OK pauses · Left and Right move · Up and Down for sound · Back closes": "OK 일시정지 · 좌우 이동 · 상하 음량 · 뒤로 닫기",
  "OK shows all": "OK로 모두 보기",

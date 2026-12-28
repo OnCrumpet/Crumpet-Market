@@ -254,14 +254,13 @@ component TvTipTile inherits Rectangle {
 }
 
 component TvSourceTile inherits Rectangle {
-    in property <AppCard> app;
     in property <SourceTile> tile;
     in property <bool> focused;
     in property <length> u;
     callback clicked;
     property <color> hue: Theme.source-hues[tile.hue];
     accessible-role: button;
-    accessible-label: root.app.name;
+    accessible-label: root.tile.name;
     accessible-description: tile.about + (tile.status != "" ? ". " + tile.status : "");
     accessible-item-index: root.focused ? TvTold.page : -1;
     accessible-action-default => { root.clicked(); }
@@ -303,7 +302,7 @@ component TvSourceTile inherits Rectangle {
                 x: tile.hue > 0 ? 26 * u : 10 * u;
                 width: parent.width - self.x - 8 * u;
                 height: parent.height;
-                text: app.name;
+                text: tile.name;
                 color: Theme.text;
                 font-size: 15 * u;
                 font-weight: 700;
@@ -757,6 +756,8 @@ component TvTab inherits Rectangle {
     in property <string> shown: root.text;
     // Drawn closer to its neighbours, where even that is too much.
     in property <bool> tight;
+    // And how large, where that is too much as well.
+    in property <float> scale: 1;
     // Its place in the bar.
     in property <int> place;
     callback clicked;
@@ -780,7 +781,7 @@ component TvTab inherits Rectangle {
         height: parent.height;
         text: root.shown;
         color: root.attention ? Theme.warn : root.current || root.focused ? Theme.text : Theme.text-dim;
-        font-size: 12 * u;
+        font-size: 12 * u * root.scale;
         font-weight: root.current ? 700 : 600;
         horizontal-alignment: center;
         vertical-alignment: center;
@@ -896,6 +897,24 @@ component TvSetting inherits Rectangle {
         border-radius: 1 * u;
         background: Theme.bad;
     }
+}
+
+// The list of Settings, and that of Plugins: rows one under the other, moved so that the
+// one the remote is on is in the middle of what is shown.
+component TvList inherits VerticalLayout {
+    in property <length> u;
+    // How much of it there is room for.
+    in property <length> shown;
+    x: 4 * u;
+    // It stops at the list's two ends. It goes by where the row really is (`TvSeen`):
+    // counting rows left the headings out, and the last section ended up below the
+    // screen. (The list's end is the height it is drawn at: its least height leaves out
+    // the lines its longer texts wrap onto, and the last rows stayed below the screen.)
+    y: -max(0px, min(TvSeen.y + TvSeen.height / 2 - root.shown / 2, self.height - root.shown));
+    height: self.preferred-height;
+    spacing: 7 * u;
+    alignment: start;
+    animate y { duration: Theme.smooth; easing: ease-out; }
 }
 
 // The heading of a part of the app page that has nothing to press (the information,
@@ -1385,7 +1404,7 @@ export component TvShell inherits Rectangle {
         : root.signing != 0 ? TvTold.sign-in
         : root.panel-read ? TvTold.over
         : Store.details-open && (root.over-page || Store.video-open) ? TvTold.over
-        : root.zone == 1 ? (root.tab == 0 ? 0 : root.tab == 1 ? 1 : root.tab == 5 ? 2 : root.tab == 6 ? (root.has-cats ? 3 : 2) : root.tab == 3 ? (root.has-cats ? 4 : 3) : root.tab == 4 ? (root.has-cats ? 5 : 4) : root.tab == 9 ? TvTold.corner : TvTold.page)
+        : root.zone == 1 ? (root.tab == 0 ? 0 : root.tab == 1 ? 1 : root.tab == 5 ? 2 : root.tab == 7 ? (root.has-cats ? 3 : 2) : root.tab == 6 ? (root.has-cats ? 4 : 3) : root.tab == 3 ? (root.has-cats ? 5 : 4) : root.tab == 4 ? (root.has-cats ? 6 : 5) : root.tab == 9 ? TvTold.corner : TvTold.page)
         : Store.details-open && root.sec == 7 && !root.on-fav ? root.tab-place(root.dtab)
         : root.on-settings && root.set-nav && root.set-at >= 0 ? root.set-place(root.set-at)
         : TvTold.page;
@@ -1551,7 +1570,8 @@ export component TvShell inherits Rectangle {
     // Where the remote's focus is: 0 the grid of apps, 1 the top bar, 2 the library's
     // own buttons, 3 the makers' website in the box over a search's results. `tab` is the
     // focused entry of the top bar: Home, Library, Search, Settings, This TV, 5 for
-    // Categories, which sits after Library, and 6 for "Make Crumpet better", after that.
+    // Categories, which sits after Library, 7 for Plugins, after that, and 6 for "Make
+    // Crumpet better", the last on that side.
     property <int> zone: 0;
     property <int> tab: 0;
     property <int> lib-act: 0;
@@ -1688,11 +1708,14 @@ export component TvShell inherits Rectangle {
         // From Home, Up lands on Search: it is what people go up there for.
         // From an app's page there is no search bar to land on: the entry of the page
         // the app was opened from, or Home.
-        root.tab = root.on-cats || (root.cats-open && Store.details-open) ? 5 : Store.page == 2 ? 1 : Store.page == 3 ? 3 : Store.page == 4 ? 4 : Store.page == 5 ? 6 : Store.details-open ? 0 : 2;
+        root.tab = root.on-cats || (root.cats-open && Store.details-open) ? 5 : Store.page == 2 ? 1 : Store.page == 3 ? 3 : Store.page == 4 ? 4 : Store.page == 5 ? 6 : Store.page == 6 || (Store.from-plugins && Store.details-open) ? 7 : Store.details-open ? 0 : 2;
         root.zone = 1;
     }
-    // The words of the top bar, and the two that can be said shorter.
-    property <string> bar-words: @tr("Home") + (root.has-cats ? @tr("Categories") : "") + @tr("Settings");
+    // The words of the top bar, and the two that can be said shorter. (Between them what
+    // keeps Arabic letters from joining, which has no width: joined they are narrower than
+    // the words drawn apart.)
+    property <string> bar-apart: "\u{200c}"; // (not shown)
+    property <string> bar-words: @tr("Home") + root.bar-apart + (root.has-cats ? @tr("Categories") + root.bar-apart : "") + @tr("Plugins") + root.bar-apart + @tr("Settings") + root.bar-apart;
     property <string> bar-tips: TipsWords.title + (Store.tips-new > 0 ? "  ·  " + Store.tips-new : "");
     property <string> bar-tips-short: @tr("Tips") + (Store.tips-new > 0 ? "  ·  " + Store.tips-new : "");
     property <string> bar-library: Store.updates-waiting > 0 ? @tr("Library  ·  {n} update" | "Library  ·  {n} updates" % Store.updates-waiting) : @tr("Library");
@@ -1701,10 +1724,10 @@ export component TvShell inherits Rectangle {
     property <string> bar-device-short: Store.device-name + (Store.system-state == 3 ? "  ·  " + Store.system-updates.length : Store.device-trouble != "" ? "  ·  !" : "");
     // The entry of the top bar to the left or right of the focused one.
     pure function tab-left() -> int {
-        root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? 6 : root.tab == 6 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
+        root.tab == 9 ? 4 : root.tab == 4 ? 3 : root.tab == 3 ? 6 : root.tab == 6 ? 7 : root.tab == 7 ? (root.has-cats ? 5 : 1) : root.tab == 5 ? 1 : 0
     }
     pure function tab-right() -> int {
-        root.tab == 0 ? 1 : root.tab == 1 ? (root.has-cats ? 5 : 6) : root.tab == 5 ? 6 : root.tab == 6 ? 3 : root.tab == 3 ? 4 : root.corner-here ? 9 : 4
+        root.tab == 0 ? 1 : root.tab == 1 ? (root.has-cats ? 5 : 7) : root.tab == 5 ? 7 : root.tab == 7 ? 6 : root.tab == 6 ? 3 : root.tab == 3 ? 4 : root.corner-here ? 9 : 4
     }
     // What is being installed, or failed to install away from its page, in the
     // corner: the last entry of the top bar, one Right past This TV, whose OK opens
@@ -1716,9 +1739,17 @@ export component TvShell inherits Rectangle {
             root.tab = 4;
         }
     }
-    // Back from what a search found, or from a category in full: to the page of
-    // categories if it came from there, else Home.
+    // Back from what a search found, from a category in full or from what one source has:
+    // to the page of categories or to Plugins if it came from there, else Home.
     function back-from-results() {
+        if (Store.from-plugins) {
+            Store.leave-search();
+            // (On the source it came from.)
+            Store.page = 6;
+            root.sys-row = 0;
+            root.zone = 0;
+            return;
+        }
         if (root.cats-open) {
             Store.leave-search();
             root.cur-row = 0;
@@ -1770,7 +1801,7 @@ export component TvShell inherits Rectangle {
         root.all-open = false;
         root.log-up = false;
         root.cred-open = false;
-        root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : Store.sent-to == 5 ? 6 : 4);
+        root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : Store.sent-to == 5 ? 6 : Store.sent-to == 6 ? 7 : 4);
     }
     // Go where the focused entry of the top bar leads.
     function activate-tab() {
@@ -1815,7 +1846,16 @@ export component TvShell inherits Rectangle {
             root.osk = true;
         } else if (root.tab == 3) {
             Store.page = 3;
+            root.set-nav = false;
             root.sys-row = 1;
+            root.zone = 0;
+        } else if (root.tab == 7) {
+            // (Whatever source was being browsed is let go of: its tile is among the rest.)
+            Store.leave-search();
+            Store.page = 6;
+            root.set-nav = false;
+            root.browse-at = 0;
+            root.sys-row = root.plug-first;
             root.zone = 0;
         } else if (root.tab == 6) {
             root.tips-act = 0;
@@ -1880,7 +1920,69 @@ export component TvShell inherits Rectangle {
     // the same sections, in the same order, as on a desktop or a phone. Each row's
     // number follows from the one before; a row that is only sometimes there has a
     // `c-` count of 0 or 1.
-    property <bool> on-settings: Store.page == 3 && !Store.details-open;
+    // Plugins is a page of its own with the same list, sections and panel: it holds the
+    // rows from `src-first` up to `r-kind`, and Settings all the others.
+    property <bool> on-plugins: Store.page == 6 && !Store.details-open;
+    property <bool> on-settings: (Store.page == 3 || Store.page == 6) && !Store.details-open;
+    // Above Plugins' rows, as its row 0: the sources to look through one at a time, as
+    // tiles. `browse-at` is the one the remote is on.
+    property <bool> tiles-here: Store.browse-tiles.length > 0;
+    property <int> plug-first: root.tiles-here ? 0 : root.src-first;
+    property <bool> on-tiles: root.on-plugins && root.sys-row == 0 && root.sent-row == 0 && root.tiles-here;
+    property <int> browse-at: 0;
+    property <int> tiles-last: Store.browse-tiles.length - 1;
+    property <length> tiles-wide: root.width - 2 * margin - root.set-list-x;
+    property <int> tiles-across: max(1, floor((self.tiles-wide + tile-gap) / (170 * u + tile-gap)));
+    changed tiles-last => {
+        root.browse-at = max(0, min(root.browse-at, root.tiles-last));
+        // (Every source but one was switched off, or none was: the row of tiles went, and
+        // its section with it.)
+        root.keep-to-page();
+        if (root.on-plugins && root.set-at == 0 && !root.tiles-here) {
+            root.set-at = 1;
+        }
+    }
+    // The first and last row of the page that is open.
+    property <int> row-first: root.on-plugins ? root.plug-first : root.r-lang;
+    property <int> row-last: root.on-plugins ? root.r-kind - 1 : root.set-last;
+    function row-up() {
+        if (root.on-plugins && root.sys-row == root.src-first && root.tiles-here) {
+            root.sys-row = 0;
+        } else if (root.sys-row <= root.row-first) {
+            root.enter-bar();
+        } else {
+            root.sys-row = !root.on-plugins && root.sys-row == root.r-kind ? root.src-first - 1 : root.sys-row - 1;
+        }
+    }
+    function row-down() {
+        root.sys-row = !root.on-plugins && root.sys-row == root.src-first - 1 ? root.r-kind : min(root.row-last, root.sys-row + 1);
+    }
+    // Come to one of the two pages with the remote on a row of the other.
+    function keep-to-page() {
+        if (root.on-plugins && root.sent-row == 0 && (root.sys-row > root.row-last || (root.sys-row < root.src-first && (root.sys-row != 0 || !root.tiles-here)))) {
+            root.sys-row = root.plug-first;
+        } else if (root.on-settings && !root.on-plugins && root.sys-row >= root.src-first && root.sys-row < root.r-kind) {
+            root.sys-row = root.r-lang;
+        }
+    }
+    changed on-plugins => {
+        root.set-nav = false;
+        root.kept-for = 0;
+        root.kept-words = "";
+        root.go-where-sent();
+        root.keep-to-page();
+    }
+    // What one source has, on the page a search's results have. Back comes back here.
+    function browse-tile(at: int) {
+        root.browse-at = at;
+        root.cur-row = 0;
+        root.cur-col = 0;
+        root.zone = 0;
+        root.cats-open = false;
+        scope.focus();
+        Store.browse-source(Store.browse-tiles[at].id);
+        Store.from-plugins = true;
+    }
     // General.
     property <int> r-lang: 1;
     property <int> r-desk: root.r-lang + 1;
@@ -1890,7 +1992,7 @@ export component TvShell inherits Rectangle {
     property <int> c-menu: Store.can-register ? 1 : 0;
     property <int> r-music: root.r-sound + 1;
     property <int> r-menu: root.r-music + 1;
-    // Plugins (a page of its own on a desk and a phone): a switch for each source, the
+    // Plugins (a page of its own: see `on-plugins`): a switch for each source, the
     // stores the person added, what other people share, then torrents.
     property <int> src-first: root.r-menu + root.c-menu;
     // The remote is on a place apps come from, of whose safety something is known.
@@ -2128,15 +2230,25 @@ export component TvShell inherits Rectangle {
     property <int> set-at: 0;
     property <[string]> set-names: [@tr("General"), @tr("Plugins"), @tr("What is shown"), @tr("Privacy"), @tr("Accounts"), @tr("Windows apps"), @tr("Family"), @tr("Updates"), @tr("Storage")];
     property <[int]> set-starts: [root.r-lang, root.src-first, root.r-kind, root.r-ratings, root.r-github, Store.windows-possible ? root.win-row : root.r-fam, root.r-fam, root.r-check, root.r-dl];
-    // The Windows section only where Windows apps can run.
+    // And those of Plugins.
+    property <[string]> plug-names: [@tr("Browse one source"), @tr("Sources"), @tr("Other stores"), @tr("Community"), @tr("Android app repositories"), @tr("Torrents")];
+    property <[int]> plug-starts: [0, root.src-first, root.r-own, root.r-look, root.r-repo, root.r-client];
+    // Settings' second section is Plugins, which has its own page; the Windows section is
+    // there only where Windows apps can run.
     pure function set-offered(i: int) -> bool {
-        i != 5 || Store.windows-possible
+        root.on-plugins ? (i != 0 || root.tiles-here) && (i != 4 || Store.repositories-here) : i != 1 && (i != 5 || Store.windows-possible)
     }
     pure function set-place(i: int) -> int {
-        i > 5 && !root.set-offered(5) ? i - 1 : i
+        root.on-plugins ? i - (i > 0 && !root.tiles-here ? 1 : 0) - (i > 4 && !Store.repositories-here ? 1 : 0) : i - (i > 1 ? 1 : 0) - (i > 5 && !Store.windows-possible ? 1 : 0)
+    }
+    // Into the section pointed at.
+    function set-enter(i: int) {
+        root.set-nav = false;
+        root.zone = 0;
+        root.sys-row = root.on-plugins ? root.plug-starts[i] : root.set-starts[i];
     }
     // The section the highlighted setting is in.
-    property <int> set-in: root.sys-row >= root.r-dl ? 8 : root.sys-row >= root.r-check ? 7 : root.sys-row >= root.r-fam ? 6 : Store.windows-possible && root.sys-row >= root.win-row ? 5 : root.sys-row >= root.r-github ? 4 : root.sys-row >= root.r-ratings ? 3 : root.sys-row >= root.r-kind ? 2 : root.sys-row >= root.src-first ? 1 : 0;
+    property <int> set-in: root.on-plugins ? (root.sys-row >= root.r-client ? 5 : Store.repositories-here && root.sys-row >= root.r-repo ? 4 : root.sys-row >= root.r-look ? 3 : root.sys-row >= root.r-own ? 2 : root.sys-row >= root.src-first ? 1 : 0) : root.sys-row >= root.r-dl ? 8 : root.sys-row >= root.r-check ? 7 : root.sys-row >= root.r-fam ? 6 : Store.windows-possible && root.sys-row >= root.win-row ? 5 : root.sys-row >= root.r-github ? 4 : root.sys-row >= root.r-ratings ? 3 : root.sys-row >= root.r-kind ? 2 : 0;
     changed on-settings => {
         root.set-nav = false;
         root.kept-for = 0;
@@ -2511,7 +2623,7 @@ export component TvShell inherits Rectangle {
     changed sys-row => { root.panel-in = false; root.panel-down = 0px; root.read-at = 0; }
     property <int> panel-lines: root.sys-row == root.r-told ? 13 + root.c-h264
         : root.sys-row == root.r-measure && Store.storage-measured ? Store.storage-rooms.length + Store.storage-apps.length : 0;
-    property <bool> has-panel: TvSeen.explain != "" || TvSeen.note != "" || root.panel-lines > 0;
+    property <bool> has-panel: !root.on-tiles && (TvSeen.explain != "" || TvSeen.note != "" || root.panel-lines > 0);
     pure function read(at: int) -> bool {
         return root.panel-in && root.zone == 0 && !root.set-nav && root.read-at == at;
     }
@@ -2545,7 +2657,8 @@ export component TvShell inherits Rectangle {
     }
     changed set-last => {
         root.rows-moved();
-        root.sys-row = min(root.sys-row, root.set-last);
+        root.sys-row = min(root.sys-row, root.row-last);
+        root.keep-to-page();
     }
     property <bool> sys-can-update: Store.system-state == 3;
     // Buttons on that page: Update (when there is one), Check again (where updates are
@@ -3752,6 +3865,7 @@ export component TvShell inherits Rectangle {
         root.own-rows-seen();
         root.themes-before = root.themes-here;
         root.shared-before = root.shared-here;
+        root.keep-to-page();
         scope.focus();
         root.settle();
     }
@@ -4031,8 +4145,8 @@ export component TvShell inherits Rectangle {
                         root.tab = 2;
                     } else if (Store.page == 2) {
                         root.enter-library();
-                    } else if (Store.page == 3) {
-                        root.sys-row = 1;
+                    } else if (root.on-settings) {
+                        root.sys-row = root.row-first;
                         root.zone = 0;
                     } else {
                         root.sys-row = 0;
@@ -4108,7 +4222,7 @@ export component TvShell inherits Rectangle {
                     // "This TV" is above the first section; a section not offered here
                     // is stepped over.
                     if (event.text == Key.UpArrow) {
-                        if (root.set-at == -1) {
+                        if (root.set-at == (root.on-plugins ? (root.tiles-here ? 0 : 1) : -1)) {
                             root.set-nav = false;
                             root.enter-bar();
                         } else {
@@ -4118,19 +4232,35 @@ export component TvShell inherits Rectangle {
                             }
                         }
                     } else if (event.text == Key.DownArrow) {
-                        root.set-at = min(root.set-names.length - 1, root.set-at + 1);
+                        root.set-at = min((root.on-plugins ? root.plug-names.length : root.set-names.length) - 1, root.set-at + 1);
                         if (!root.set-offered(root.set-at)) {
                             root.set-at += 1;
                         }
                     } else if (event.text == Key.RightArrow || event.text == Key.Return || event.text == " ") {
-                        root.set-nav = false;
                         if (root.set-at == -1) {
+                            root.set-nav = false;
                             root.tab = 4;
                             root.activate-tab();
                         } else {
-                            root.sys-row = root.set-starts[root.set-at];
+                            root.set-enter(root.set-at);
                         }
                     }
+                } else if (root.on-tiles && event.text == Key.RightArrow) {
+                    if (Math.mod(root.browse-at, root.tiles-across) < root.tiles-across - 1 && root.browse-at < root.tiles-last) {
+                        root.browse-at += 1;
+                    }
+                } else if (root.on-tiles && event.text == Key.LeftArrow && Math.mod(root.browse-at, root.tiles-across) > 0) {
+                    root.browse-at -= 1;
+                } else if (root.on-tiles && event.text == Key.UpArrow && root.browse-at >= root.tiles-across) {
+                    root.browse-at -= root.tiles-across;
+                } else if (root.on-tiles && event.text == Key.DownArrow && floor(root.browse-at / root.tiles-across) < floor(root.tiles-last / root.tiles-across)) {
+                    // (Onto a last line that is short: its last tile is the nearest.)
+                    root.browse-at = min(root.tiles-last, root.browse-at + root.tiles-across);
+                } else if (root.on-tiles && event.text == Key.DownArrow) {
+                    // Under the tiles come the switches.
+                    root.sys-row = root.src-first;
+                } else if (root.on-tiles && (event.text == Key.Return || event.text == " ")) {
+                    root.browse-tile(root.browse-at);
                 } else if (event.text == Key.RightArrow && root.sys-row != root.country-row) {
                     root.read-panel();
                 } else if (event.text == Key.LeftArrow && root.sys-row != root.country-row) {
@@ -4139,14 +4269,10 @@ export component TvShell inherits Rectangle {
                     root.set-nav = true;
                 } else if (event.text == Key.UpArrow) {
                     root.armed = -1;
-                    if (root.sys-row <= 1) {
-                        root.enter-bar();
-                    } else {
-                        root.sys-row -= 1;
-                    }
+                    root.row-up();
                 } else if (event.text == Key.DownArrow) {
                     root.armed = -1;
-                    root.sys-row = min(root.set-last, root.sys-row + 1);
+                    root.row-down();
                 } else if (root.sys-row == root.country-row && (event.text == Key.LeftArrow || event.text == Key.RightArrow || event.text == Key.Return || event.text == " ")) {
                     // A long list: Right or OK is the next country, Left the one before.
                     Store.step-country(event.text != Key.LeftArrow);
@@ -5069,22 +5195,27 @@ export component TvShell inherits Rectangle {
         // the number of the system's updates; with only that of the apps' as well. The
         // first that fits is drawn. (In Russian, French, Spanish, Italian and Portuguese
         // the last entry ran off the screen.)
-        bar-all := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-tips + root.bar-device; font-size: 12 * u; font-weight: 700; }
-        bar-some := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-tips-short + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
-        bar-few := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library-short + root.bar-tips-short + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
+        bar-all := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-apart + root.bar-tips + root.bar-apart + root.bar-device; font-size: 12 * u; font-weight: 700; }
+        bar-some := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library + root.bar-apart + root.bar-tips-short + root.bar-apart + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
+        bar-few := Text { visible: false; accessible-role: none; text: root.bar-words + root.bar-library-short + root.bar-apart + root.bar-tips-short + root.bar-apart + root.bar-device-short; font-size: 12 * u; font-weight: 700; }
         bar-demo := Text { visible: false; accessible-role: none; text: Store.demo ? @tr("Demo catalogue") : ""; font-size: 10 * u; font-weight: 700; }
-        // (What stands beside the words: the logo, the name, the room in and between.)
-        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 322 : 290) * u;
-        property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : 3;
+        // (What stands beside the words: the logo, the name, the room in and between,
+        // and a little over: each word is drawn on whole pixels, and measured in one line here.)
+        property <length> bar-room: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 24 * u : 0px) - (root.has-cats ? 360 : 328) * u;
+        property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : bar-few.preferred-width <= self.bar-room + (root.has-cats ? 70 : 60) * u ? 3 : 4;
+        // Where it is still too much (a handheld's screen in German, large text): the logo
+        // without the name, everything closer, and then the words as small as they have to be.
+        property <length> bar-least: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 18 * u : 0px) - (root.has-cats ? 142 : 126) * u;
+        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.6, min(1, self.bar-least / bar-few.preferred-width));
         HorizontalLayout {
             x: margin;
             y: top;
             width: parent.width - 2 * margin;
             height: 28 * u;
-            spacing: (root.tight ? 4 : 10) * u;
+            spacing: (root.tight || scope.bar-tight >= 4 ? 4 : 10) * u;
             Image { width: 20 * u; height: 20 * u; y: 4 * u; source: @image-url("icons/logo.svg"); accessible-role: none; }
             // ("Market" alone beside the logo, as on a desk; its whole name for a screen reader.)
-            Text { text: "Market"; accessible-label: "Crumpet Market"; color: Theme.text; font-size: 14 * u; font-weight: 700; vertical-alignment: center; } // (not shown)
+            if scope.bar-tight < 4 : Text { text: "Market"; accessible-label: "Crumpet Market"; color: Theme.text; font-size: 14 * u; font-weight: 700; vertical-alignment: center; } // (not shown)
             // A made-up catalog must never pass for the real one, on a TV either.
             if Store.demo : Rectangle {
                 y: 4 * u;
@@ -5096,11 +5227,12 @@ export component TvShell inherits Rectangle {
                 accessible-label: @tr("Demo catalogue");
                 demo-label := Text { width: parent.width; height: parent.height; text: @tr("Demo catalogue"); color: Theme.warn; font-size: 10 * u; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
             }
-            if !root.tight : Rectangle { width: 14 * u; }
+            if !root.tight && scope.bar-tight < 4 : Rectangle { width: 14 * u; }
             TvTab {
                 u: root.u;
                 text: @tr("Home");
                 tight: scope.bar-tight >= 3;
+                scale: scope.bar-scale;
                 current: Store.page == 0 && !Store.details-open && !root.cats-open;
                 focused: root.zone == 1 && root.tab == 0 && !search.has-focus;
                 clicked => { root.point-tab(0); }
@@ -5110,6 +5242,7 @@ export component TvShell inherits Rectangle {
                 text: root.bar-library;
                 shown: scope.bar-tight >= 2 ? root.bar-library-short : self.text;
                 tight: scope.bar-tight >= 3;
+                scale: scope.bar-scale;
                 current: root.on-library;
                 focused: root.zone == 1 && root.tab == 1 && !search.has-focus;
                 clicked => { root.point-tab(1); }
@@ -5120,10 +5253,22 @@ export component TvShell inherits Rectangle {
                 u: root.u;
                 text: @tr("Categories");
                 tight: scope.bar-tight >= 3;
+                scale: scope.bar-scale;
                 current: root.cats-open && (Store.page == 0 || Store.page == 1) && !Store.details-open;
                 focused: root.zone == 1 && root.tab == 5 && !search.has-focus;
                 clicked => { root.point-tab(5); }
                 place: 2;
+            }
+            // Where apps come from, one source at a time, and what other people share.
+            TvTab {
+                u: root.u;
+                text: @tr("Plugins");
+                tight: scope.bar-tight >= 3;
+                scale: scope.bar-scale;
+                current: root.on-plugins || (Store.from-plugins && Store.page == 1 && !Store.details-open);
+                focused: root.zone == 1 && root.tab == 7 && !search.has-focus;
+                clicked => { root.point-tab(7); }
+                place: root.has-cats ? 3 : 2;
             }
             // What would make the store work better here; its number, what is new there.
             TvTab {
@@ -5131,20 +5276,22 @@ export component TvShell inherits Rectangle {
                 text: TipsWords.title + (Store.tips-new > 0 ? ", " + TipsWords.new-said : "");
                 shown: scope.bar-tight >= 1 ? root.bar-tips-short : root.bar-tips;
                 tight: scope.bar-tight >= 3;
+                scale: scope.bar-scale;
                 current: root.on-tips;
                 focused: root.zone == 1 && root.tab == 6 && !search.has-focus;
                 clicked => { root.point-tab(6); }
-                place: root.has-cats ? 3 : 2;
+                place: root.has-cats ? 4 : 3;
             }
             Rectangle { horizontal-stretch: 1; }
             TvTab {
                 u: root.u;
                 text: @tr("Settings");
                 tight: scope.bar-tight >= 3;
-                current: root.on-settings;
+                scale: scope.bar-scale;
+                current: root.on-settings && !root.on-plugins;
                 focused: root.zone == 1 && root.tab == 3 && !search.has-focus;
                 clicked => { root.point-tab(3); }
-                place: root.has-cats ? 4 : 3;
+                place: root.has-cats ? 5 : 4;
             }
             // The device, its updates, and the way back to the desktop layout.
             TvTab {
@@ -5152,10 +5299,11 @@ export component TvShell inherits Rectangle {
                 text: root.bar-device;
                 shown: scope.bar-tight >= 1 ? root.bar-device-short : self.text;
                 tight: scope.bar-tight >= 3;
+                scale: scope.bar-scale;
                 current: root.on-system;
                 focused: root.zone == 1 && root.tab == 4 && !search.has-focus;
                 clicked => { root.point-tab(4); }
-                place: root.has-cats ? 5 : 4;
+                place: root.has-cats ? 6 : 5;
                 attention: Store.system-state == 3;
             }
         }
@@ -5539,13 +5687,13 @@ export component TvShell inherits Rectangle {
 
         // ---- settings: one list, top to bottom, the focused row always in view ----
         if root.on-settings : FadeIn {
-            Text { x: margin; y: (root.tight ? 76 : 70) * u; width: root.set-list-x - 8 * u; text: @tr("Settings"); color: Theme.text; font-size: (root.tight ? 25 : 36) * u; font-weight: 800; overflow: elide; }
+            Text { x: margin; y: (root.tight ? 76 : 70) * u; width: root.set-list-x - 8 * u; text: root.on-plugins ? @tr("Plugins") : @tr("Settings"); color: Theme.text; font-size: (root.tight ? 25 : 36) * u; font-weight: 800; overflow: elide; }
             set-intro := Text {
                 x: margin;
                 y: 124 * u;
                 visible: !root.tight;
                 width: 250 * u;
-                text: @tr("Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections.");
+                text: root.on-tiles ? @tr("OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections.") : @tr("Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections.");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 wrap: word-wrap;
@@ -5560,7 +5708,7 @@ export component TvShell inherits Rectangle {
                 alignment: start;
                 // This TV: a page of its own, listed above the sections and drawn apart
                 // from them, as on a desktop or a phone.
-                Rectangle {
+                if !root.on-plugins : Rectangle {
                     property <bool> pointed: root.set-nav && root.zone == 0 && root.set-at == -1;
                     height: 34 * u;
                     border-radius: 10 * u;
@@ -5590,8 +5738,8 @@ export component TvShell inherits Rectangle {
                         Text { text: Store.device-name; color: Theme.text; font-size: 14 * u; font-weight: 600; vertical-alignment: center; }
                     }
                 }
-                Rectangle { height: 6 * u; }
-                for name[i] in root.set-names : Rectangle {
+                if !root.on-plugins : Rectangle { height: 6 * u; }
+                for name[i] in root.on-plugins ? root.plug-names : root.set-names : Rectangle {
                     property <bool> pointed: root.set-nav && root.zone == 0 && i == root.set-at;
                     property <bool> here: i == root.set-in;
                     visible: root.set-offered(i);
@@ -5606,16 +5754,12 @@ export component TvShell inherits Rectangle {
                     accessible-item-selected: self.here;
                     accessible-item-index: self.pointed ? root.set-place(i) : -1;
                     accessible-action-default => {
-                        root.sys-row = root.set-starts[i];
-                        root.set-nav = false;
-                        root.zone = 0;
+                        root.set-enter(i);
                         scope.focus();
                     }
                     TouchArea {
                         clicked => {
-                            root.sys-row = root.set-starts[i];
-                            root.set-nav = false;
-                            root.zone = 0;
+                            root.set-enter(i);
                             scope.focus();
                         }
                     }
@@ -5721,94 +5865,23 @@ export component TvShell inherits Rectangle {
                     }
                 }
             }
-            Rectangle {
+            // (Its last part is kept for the panel, which is under it when tight.)
+            property <length> list-wide: parent.width - 2 * margin - root.set-list-x - (root.tight ? 0 : 284 * u);
+            property <length> list-tall: parent.height - 70 * u - root.bottom - (root.tight ? (root.source-told || root.panel-lines > 0 ? 230 : 92) * u : 0);
+            // Plugins: the same list, of where apps come from. It gives way to the tiles while
+            // the remote is on those.
+            if root.on-plugins : Rectangle {
+                visible: !root.on-tiles;
                 x: margin + root.set-list-x;
                 y: 70 * u;
-                width: parent.width - self.x - margin - (root.tight ? 0 : 284 * u);
-                // (Its last part is kept for the panel, which is under it when tight.)
-                height: parent.height - self.y - root.bottom - (root.tight ? (root.source-told || root.panel-lines > 0 ? 230 : 92) * u : 0);
+                width: parent.list-wide;
+                height: parent.list-tall;
                 clip: true;
-                VerticalLayout {
-                    x: 4 * u;
-                    // Moved so that the highlighted row is in the middle of what is shown,
-                    // stopping at the list's two ends. It goes by where the row really
-                    // is: counting rows left the headings out, and the last section
-                    // ended up below the screen. (The list's end is the height it is
-                    // drawn at: its least height leaves out the lines its longer
-                    // texts wrap onto, and the last rows stayed below the screen.)
-                    y: -max(0px, min(TvSeen.y + TvSeen.height / 2 - parent.height / 2, self.height - parent.height));
+                TvList {
+                    u: root.u;
+                    shown: parent.height;
                     width: parent.width - 8 * u;
-                    height: self.preferred-height;
-                    spacing: 7 * u;
-                    alignment: start;
-                    animate y { duration: Theme.smooth; easing: ease-out; }
-                    Text { text: @tr("General"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
-                    // In English as well, always: findable in a language one cannot read.
-                    Text { text: @tr("Language") == "Language" ? "Language" : @tr("Language") + "  ·  Language"; color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
-                    TvSetting {
-                        u: root.u;
-                        label: @tr("Press OK for the next language");
-                        name: @tr("Language");
-                        value: Store.language-name;
-                        value-font: "Noto Sans CJK SC";
-                        on: false;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-lang;
-                        clicked => { Store.next-language(); }
-                    }
-                    TvSetting {
-                        u: root.u;
-                        label: @tr("Use the desktop layout, for a mouse and keyboard");
-                        explain: SettingsWords.layout;
-                        value: @tr("Switch");
-                        on: false;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-desk;
-                        clicked => { Store.set-interface(1); }
-                    }
-                    TvSetting {
-                        u: root.u;
-                        // A TV is always dark: this is how the computer and phone layouts look.
-                        label: @tr("Theme of the computer and phone layouts");
-                        value: Store.theme-mode == 1 ? @tr("Light") : Store.theme-mode == 2 ? @tr("Dark") : @tr("Match system");
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-theme;
-                        clicked => { root.sys-row = root.r-theme; root.extra-ok(); }
-                    }
-                    TvSetting {
-                        u: root.u;
-                        label: @tr("Reduce motion");
-                        explain: SettingsWords.motion;
-                        note: Store.system-reduce-motion ? @tr("Your system asks for less motion, so it stays on.") : "";
-                        on: Theme.reduce-motion;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-motion;
-                        clicked => { root.sys-row = root.r-motion; root.extra-ok(); }
-                    }
-                    TvSetting {
-                        u: root.u;
-                        label: @tr("Sounds: a quiet tick as you move about");
-                        explain: SettingsWords.sounds;
-                        on: Store.sounds;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sound;
-                        clicked => { Store.set-sounds(!Store.sounds); }
-                    }
-                    TvSetting {
-                        u: root.u;
-                        // Off, or how loud: OK is the next.
-                        label: @tr("Music");
-                        explain: SettingsWords.music;
-                        value: SettingsWords.music-levels[Store.music];
-                        note: SettingsWords.music-now;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-music;
-                        clicked => { Store.set-music(Store.music >= 3 ? 0 : Store.music + 1); }
-                    }
-                    if root.c-menu > 0 : TvSetting {
-                        u: root.u;
-                        label: @tr("Show Crumpet Market in the app menu");
-                        explain: SettingsWords.app-menu;
-                        on: Store.in-menu;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-menu;
-                        clicked => { root.sys-row = root.r-menu; root.extra-ok(); }
-                    }
-                    Rectangle { height: 4 * u; }
-                    Text { text: @tr("Plugins"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                    Text { text: @tr("Sources"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
                     for source[i] in Store.sources : TvSetting {
                         u: root.u;
                         label: source.label;
@@ -6091,6 +6164,110 @@ export component TvShell inherits Rectangle {
                         value: @tr("Open");
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-arch-copy;
                         clicked => { root.sys-row = root.r-arch-copy; root.extra-ok(); }
+                    }
+                }
+            }
+            if root.on-tiles : tiles-frame := Rectangle {
+                // (Room around for the outline of the tile the remote is on.)
+                x: margin + root.set-list-x - 8 * u;
+                y: 70 * u;
+                width: root.tiles-wide + 16 * u;
+                height: parent.height - self.y - root.bottom;
+                clip: true;
+                property <length> tall: 118 * u;
+                property <length> wide: (root.tiles-wide - (root.tiles-across - 1) * tile-gap) / root.tiles-across;
+                property <length> all: (floor(root.tiles-last / root.tiles-across) + 1) * (self.tall + 14 * u) + 2 * u;
+                Rectangle {
+                    // The line the remote is on in the middle, stopping at the two ends.
+                    y: -max(0px, min((floor(root.browse-at / root.tiles-across) + 0.5) * (parent.tall + 14 * u) - parent.height / 2, parent.all - parent.height));
+                    height: parent.all;
+                    animate y { duration: Theme.smooth; easing: ease-out; }
+                    for tile[i] in Store.browse-tiles : TvSourceTile {
+                        x: 8 * u + Math.mod(i, root.tiles-across) * (tiles-frame.wide + tile-gap);
+                        y: 8 * u + floor(i / root.tiles-across) * (tiles-frame.tall + 14 * u);
+                        width: tiles-frame.wide;
+                        height: tiles-frame.tall;
+                        u: root.u;
+                        tile: tile;
+                        focused: root.zone == 0 && !root.set-nav && i == root.browse-at;
+                        clicked => { root.browse-tile(i); }
+                    }
+                }
+            }
+            if !root.on-plugins : Rectangle {
+                x: margin + root.set-list-x;
+                y: 70 * u;
+                width: parent.list-wide;
+                height: parent.list-tall;
+                clip: true;
+                TvList {
+                    u: root.u;
+                    shown: parent.height;
+                    width: parent.width - 8 * u;
+                    Text { text: @tr("General"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                    // In English as well, always: findable in a language one cannot read.
+                    Text { text: @tr("Language") == "Language" ? "Language" : @tr("Language") + "  ·  Language"; color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Press OK for the next language");
+                        name: @tr("Language");
+                        value: Store.language-name;
+                        value-font: "Noto Sans CJK SC";
+                        on: false;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-lang;
+                        clicked => { Store.next-language(); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Use the desktop layout, for a mouse and keyboard");
+                        explain: SettingsWords.layout;
+                        value: @tr("Switch");
+                        on: false;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-desk;
+                        clicked => { Store.set-interface(1); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        // A TV is always dark: this is how the computer and phone layouts look.
+                        label: @tr("Theme of the computer and phone layouts");
+                        value: Store.theme-mode == 1 ? @tr("Light") : Store.theme-mode == 2 ? @tr("Dark") : @tr("Match system");
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-theme;
+                        clicked => { root.sys-row = root.r-theme; root.extra-ok(); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Reduce motion");
+                        explain: SettingsWords.motion;
+                        note: Store.system-reduce-motion ? @tr("Your system asks for less motion, so it stays on.") : "";
+                        on: Theme.reduce-motion;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-motion;
+                        clicked => { root.sys-row = root.r-motion; root.extra-ok(); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        label: @tr("Sounds: a quiet tick as you move about");
+                        explain: SettingsWords.sounds;
+                        on: Store.sounds;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-sound;
+                        clicked => { Store.set-sounds(!Store.sounds); }
+                    }
+                    TvSetting {
+                        u: root.u;
+                        // Off, or how loud: OK is the next.
+                        label: @tr("Music");
+                        explain: SettingsWords.music;
+                        value: SettingsWords.music-levels[Store.music];
+                        note: SettingsWords.music-now;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-music;
+                        clicked => { Store.set-music(Store.music >= 3 ? 0 : Store.music + 1); }
+                    }
+                    if root.c-menu > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Show Crumpet Market in the app menu");
+                        explain: SettingsWords.app-menu;
+                        on: Store.in-menu;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-menu;
+                        clicked => { root.sys-row = root.r-menu; root.extra-ok(); }
                     }
                     Rectangle { height: 4 * u; }
                     Text { text: @tr("What is shown"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
@@ -7414,7 +7591,6 @@ export component TvShell inherits Rectangle {
                                 }
                                 if section.look == 11 : TvSourceTile {
                                     u: root.u;
-                                    app: app;
                                     tile: Store.browse-tiles[c];
                                     focused: parent.on;
                                     clicked => {
