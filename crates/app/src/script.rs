@@ -336,6 +336,13 @@ pub(crate) fn screenshot_after_script(
                                 let shown = store.get_app().id.to_string();
                                 app.show_borrowed(&store, &shown, &crate::borrowed::made_up_safety(), None);
                             }
+                            // A TV's sign-in screen with a code to type, which a machine
+                            // that is on no home network has none of. (Made up.)
+                            "sign-in" => {
+                                store.set_phone_code("81G0-4A14-D2PF-2DBX".into()); // (not shown)
+                                store.set_phone_picture(crate::pictures::code_image("https://example.com/")); // (not shown)
+                                store.set_epic_state(3);
+                            }
                             "loading" => store.set_details_loading(true),
                             "error" => store.set_details_error(GONE.into()),
                             _ => eprintln!("unknown state \"{state}\""), // (not shown)

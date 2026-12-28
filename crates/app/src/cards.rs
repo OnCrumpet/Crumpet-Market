@@ -304,6 +304,9 @@ pub(crate) const HOME_TOP_CARD: &str = "home:top"; // (not shown)
 pub(crate) const HOME_REFRESH_CARD: &str = "home:refresh"; // (not shown)
 /// The button of the banner that says GitHub's allowance is used up, on a TV.
 pub(crate) const LIMIT_SIGNIN_CARD: &str = "limit:signin"; // (not shown)
+/// Home's banners of what would make Crumpet Market better: the suggestion's id follows, or
+/// nothing for the page of all of them.
+pub(crate) const TIP_CARD: &str = "tip:"; // (not shown)
 /// A TV's tile that searches again for something searched for lately.
 pub(crate) const RECENT_CARD: &str = "recent:"; // (not shown)
 

@@ -1,12 +1,14 @@
 //! The preview at the top of a TV's home page: the app the remote is on, with a row
 //! of chips (where it is from, how it suits a TV, whether it is here) and a few
 //! figures chosen by why it is on screen. Worked out at each move of the remote from
-//! what the card and the store already hold: no request is made for it.
+//! what the card and the store already hold, and then, once the remote rests on it, from its
+//! source's own page (see `App::ask_for_preview`).
 
 use crate::text::counted;
 use crate::{l, App, AppCard, AppWindow, PreviewChip, PreviewFigure, Store};
-use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
+use std::sync::atomic::Ordering;
 
 /// What a chip is drawn in: its words' colour and a ground of it.
 mod tone {
@@ -73,37 +75,98 @@ fn ranked(row: &str) -> bool {
         .any(|title| row.starts_with(&*crate::i18n::tr(title)))
 }
 
+/// What a preview asked about an app: what kind of thing it is (see `tags::shown`), and
+/// its source's page of it with the day it came out, where that may be asked.
+#[derive(Clone, Default)]
+struct Asked {
+    tags: Vec<String>,
+    page: Option<(AppSummary, String)>,
+}
+
 thread_local! {
-    /// What kind of thing each app a TV's preview has shown is (see `tags::shown`),
-    /// by its id: asked once each.
-    static PREVIEW_TAGS: std::cell::RefCell<std::collections::HashMap<String, Vec<String>>> =
+    /// By the app's id: asked once each.
+    static ASKED: std::cell::RefCell<std::collections::HashMap<String, Asked>> =
         std::cell::RefCell::new(std::collections::HashMap::new());
+    /// What the remote is on, for when the answer comes: the card, its row and its place.
+    static UNDER: std::cell::RefCell<(AppCard, String, i32)> = std::cell::RefCell::default();
+}
+
+/// What there is to say of an app whose own figures leave a box empty, the most telling
+/// first: who makes it, when it came out, its size, its version, its licence, and in how
+/// many places it is to be had. Only what is known.
+fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFigure> {
+    let mut more = Vec::new();
+    let mut add = |value: SharedString, label: &str| {
+        if !value.is_empty() {
+            more.push(figure(value, l(label)));
+        }
+    };
+    let app = page.map(|(app, _)| app);
+    // (Its source's own name in the maker's place says nothing: its chip says that.)
+    let author = match (card.author.is_empty(), app) {
+        (true, Some(app)) if app.author != app.id.source.label() => app.author.as_str().into(),
+        // (Nor does a website's address, which is its chip.)
+        _ if card.author == card.source => Default::default(),
+        _ => card.author.clone(),
+    };
+    add(author, "made by");
+    add(page.map(|(_, day)| day.as_str().into()).unwrap_or_default(), "released");
+    let size = app.and_then(|app| app.installed_size.or(app.space)).map(crumpet_fetch::model::human_size);
+    add(size.map_or(card.size.clone(), SharedString::from), "installed size");
+    let version = app.and_then(|app| app.version.clone()).unwrap_or_default();
+    add(if version.is_empty() { card.version.clone() } else { version.into() }, "newest version");
+    add(app.and_then(|app| app.license.clone()).unwrap_or_default().into(), "licence");
+    if card.more_sources > 0 {
+        add(format!("{}", card.more_sources + 1).into(), "places to get it");
+    }
+    more
 }
 
 impl App {
-    /// What kind of thing the app the preview shows is, in a few words, under its
-    /// name: known at once where it was asked before, else asked, and shown when it
-    /// comes if the remote is still on it.
-    fn preview_tags(&self, store: &Store, id: &str) {
-        let shown = |store: &Store, tags: &[String]| {
-            let tags: Vec<SharedString> = tags.iter().take(4).map(SharedString::from).collect();
-            store.set_preview_tags(ModelRc::new(VecModel::from(tags)));
-        };
-        if let Some(known) = PREVIEW_TAGS.with(|all| all.borrow().get(id).cloned()) {
-            shown(store, &known);
+    /// What is said of the app the preview shows beyond its card: known at once where it
+    /// was asked before, else asked once the remote rests on it, and shown when it comes
+    /// if the remote is still there.
+    fn ask_for_preview(&self, store: &Store, id: &str, card: &AppCard, row: &str, place: i32) {
+        let turn = self.preview_turn.fetch_add(1, Ordering::SeqCst) + 1;
+        store.set_preview_asking(false);
+        let known = ASKED.with(|all| all.borrow().contains_key(id));
+        let Some(parsed) = AppId::parse(id).filter(|parsed| parsed.source != SourceKind::Torrent && !known) else {
             return;
-        }
-        shown(store, &[]);
-        let Some(parsed) = AppId::parse(id).filter(|parsed| parsed.source != SourceKind::Torrent) else { return };
+        };
         let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        UNDER.with(|under| *under.borrow_mut() = (card.clone(), row.to_string(), place));
         let id = id.to_string();
+        store.set_preview_asking(true);
         me.job(
-            move |app| app.catalog().tags_of(&parsed),
-            move |_, ui, tags| {
-                PREVIEW_TAGS.with(|all| all.borrow_mut().insert(id.clone(), tags.clone()));
-                let store = ui.global::<Store>();
-                if store.get_preview_for() == id.as_str() {
-                    shown(&store, &tags);
+            move |app| {
+                // (Moving along a row passes many: those are not asked about.)
+                if !app.inline {
+                    std::thread::sleep(std::time::Duration::from_millis(350));
+                }
+                (app.preview_turn.load(Ordering::SeqCst) == turn).then(|| {
+                    let catalog = app.catalog();
+                    // (GitHub allows sixty questions an hour to a network where nobody is
+                    // signed in: those are kept for what the person asks for.)
+                    let spared = parsed.source == SourceKind::GitHub && !catalog.http().github_signed_in();
+                    let shop = matches!(parsed.source, SourceKind::Steam | SourceKind::Gog);
+                    let page = match (spared, shop) {
+                        (true, _) => None,
+                        // (A game's day is in its release, which its page is asked for anyway.)
+                        (_, true) => catalog.details(&parsed).ok().map(|details| {
+                            let day = details.release.as_ref().map(|release| release.published.clone());
+                            (details.summary, day.unwrap_or_default())
+                        }),
+                        _ => catalog.source_summary(&parsed).ok().map(|summary| (summary, String::new())),
+                    };
+                    Asked { tags: catalog.tags_of(&parsed), page }
+                })
+            },
+            move |app, ui, asked| {
+                let Some(asked) = asked else { return };
+                ASKED.with(|all| all.borrow_mut().insert(id.clone(), asked));
+                if ui.global::<Store>().get_preview_for() == id.as_str() {
+                    let (card, row, place) = UNDER.with(|under| under.borrow().clone());
+                    app.preview(ui, &card, &row, place);
                 }
             },
         );
@@ -115,7 +178,10 @@ impl App {
         store.set_preview_for(card.id.clone());
         store.set_preview_row(row.into());
         let id = card.id.to_string();
-        self.preview_tags(&store, &id);
+        let asked = ASKED.with(|all| all.borrow().get(&id).cloned()).unwrap_or_default();
+        let tags: Vec<SharedString> = asked.tags.iter().take(4).map(SharedString::from).collect();
+        store.set_preview_tags(ModelRc::new(VecModel::from(tags)));
+        self.ask_for_preview(&store, &id, card, row, place);
         let parsed = AppId::parse(&id);
         let source = parsed.as_ref().map(|id| id.source);
         let game = matches!(
@@ -142,6 +208,32 @@ impl App {
                 false => card.source.clone(),
             };
             chips.push(PreviewChip { text, tone: tone::PLAIN, hue });
+        }
+        // What it costs, on a line with what kind of thing it is: not a figure among those
+        // of how good or how popular it is.
+        let mut prices = Vec::new();
+        if !card.price.is_empty() && !card.installed {
+            let mut said = card.price.to_string();
+            if !card.discount.is_empty() {
+                said = format!("{said}  ·  {}", card.discount);
+            }
+            if !card.was.is_empty() {
+                said = format!("{said}  ·  {}", crate::i18n::tr("was {}").replacen("{}", &card.was, 1));
+            }
+            let tone = if card.was.is_empty() { tone::PLAIN } else { tone::GOOD };
+            prices.push(PreviewChip { text: said.into(), tone, hue: -1 });
+        }
+        // Where another of its sources costs less ("$17.99 on GOG"), as its card says.
+        if !card.cheaper.is_empty() {
+            prices.push(PreviewChip { text: card.cheaper.clone(), tone: tone::GOOD, hue: -1 });
+        }
+        store.set_preview_prices(ModelRc::new(VecModel::from(prices)));
+        // A suggestion for Crumpet Market itself: what it brings, and nothing more.
+        if card.id.starts_with(crate::cards::TIP_CARD) {
+            store.set_preview_chips(ModelRc::default());
+            store.set_preview_figures(ModelRc::default());
+            store.set_preview_line(card.summary.clone());
+            return;
         }
         // A tile that opens a whole list ("See all 10"): what it opens, and nothing more.
         if card.id.starts_with(crate::cards::CATEGORY_CARD) {
@@ -186,11 +278,6 @@ impl App {
         } else if card.installed {
             chips.push(PreviewChip { text: l("Installed"), tone: tone::GOOD, hue: -1 });
         }
-        // Where another of its sources costs less ("$17.99 on GOG"), as its card says.
-        if !card.cheaper.is_empty() {
-            chips.push(PreviewChip { text: card.cheaper.clone(), tone: tone::GOOD, hue: -1 });
-        }
-
         // The line about it: what it is (a game's card says how long it was played,
         // which the figures say here).
         let line: SharedString = match (&mine, card.whole.is_empty()) {
@@ -250,13 +337,6 @@ impl App {
             if github && !card.version.is_empty() {
                 figures.push(figure(card.version.clone(), l("newest version")));
             }
-            if !card.price.is_empty() && card.price != l("Free") {
-                let said = match (card.discount.is_empty(), card.was.is_empty()) {
-                    (false, false) => format!("{}  ·  {}", card.discount, card.was).into(),
-                    _ => l("price"),
-                };
-                figures.push(figure(card.price.clone(), said));
-            }
             if ranked(row) && place >= 0 {
                 figures.push(figure(format!("#{}", place + 1), row.to_string()));
             }
@@ -271,8 +351,16 @@ impl App {
                 figures.push(figure(card.installed_size.clone(), l("installed size")));
             }
         }
+        // Every box says something: what is left empty by those is filled with what else
+        // is known.
+        figures.extend(fillers(card, asked.page.as_ref()));
+        // (Of a website there is little to know: at least what it will open in.)
+        if source == Some(SourceKind::Web) && self.opens_sites_in_browser() {
+            figures.push(figure("Crumpet Browser", l("opens in")));
+        }
         // (Two figures can say the same: a rating's count beside a page's own.)
-        figures.dedup_by(|a, b| a.value == b.value);
+        let mut said = std::collections::HashSet::new();
+        figures.retain(|figure| said.insert(figure.value.clone()));
         figures.truncate(4);
         store.set_preview_chips(ModelRc::new(VecModel::from(chips)));
         store.set_preview_figures(ModelRc::new(VecModel::from(figures)));

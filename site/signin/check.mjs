@@ -48,5 +48,30 @@ const sealed = await s.seal(s.fromLetters(vector.key), vector.words, s.fromLette
 if (sealed !== vector.sealed) wrong += console.log('sealing has changed') || 1;
 if (s.codeIn('https://embed.gog.com/on_login_success?origin=client&code=Abc_123-xyz') !== 'Abc_123-xyz' || s.codeIn('hello there')) wrong += console.log('the code is not found as it should be') || 1;
 
+// The same three stores and no other, each opened at its own address.
+for (const [what, starts] of [['gog', 'https://auth.gog.com/auth?'], ['epic', 'https://www.epicgames.com/id/login?'], ['amazon', 'https://www.amazon.com/ap/signin?']]) {
+  const want = s.asked(`#to=10.0.0.5:80/${secret}&k=${key}&s=${what}`);
+  if (want?.what !== what || !(await s.opens(want)).startsWith(starts)) wrong += console.log('not opened as it should be:', what) || 1;
+}
+
+// A code that is typed: typed.json holds one taken apart, and Crumpet Fetch's own test
+// makes the same of it.
+const typed = JSON.parse(readFileSync(new URL('./typed.json', import.meta.url), 'utf8'));
+const hex = (bytes) => Buffer.from(bytes).toString('hex');
+for (const as of [typed.code, typed.code.toLowerCase(), typed.code.replaceAll('-', ''), ` ${typed.code.replaceAll('-', ' ')} `, typed.code.replaceAll('1', 'l').replaceAll('0', 'O')]) {
+  const want = await s.askedFor(as);
+  if (want?.to !== typed.to || hex(want.key) !== typed.key || want.what !== 'amazon') wrong += console.log('a typed code is not read as it should be:', as) || 1;
+}
+const made = await s.forAmazon(new Uint8Array(Buffer.from(typed.key, 'hex')));
+if (made.serial !== typed.serial || made.verifier !== typed.verifier) wrong += console.log("Amazon's two are not what they should be") || 1;
+for (const not of ['', 'hello', typed.code.slice(0, -1), typed.code + '0', typed.code.replace('G', 'H'), typed.code.replace('G', 'U'), '1111-1111-1111-1111']) {
+  if (await s.askedFor(not)) wrong += console.log('WRONGLY TAKEN as a typed code:', not) || 1;
+}
+
+const epic = '{"redirectUrl":"https://localhost/launcher/authorized?code=0123456789abcdef0123456789abcdef","authorizationCode":"0123456789abcdef0123456789abcdef","exchangeCode":null}';
+if (s.codeIn(epic, 'epic') !== '0123456789abcdef0123456789abcdef' || s.codeIn('hello', 'epic') || s.codeIn('{"authorizationCode":null}', 'epic')) wrong += console.log("Epic's code is not found as it should be") || 1;
+const amazon = 'https://www.amazon.com/?openid.assoc_handle=amzn&openid.oa2.authorization_code=ANabc.DEF-123&openid.mode=id_res';
+if (s.codeIn(amazon, 'amazon') !== 'ANabc.DEF-123' || s.codeIn('https://www.amazon.com/', 'amazon') || s.codeIn('www.amazon.com', 'amazon')) wrong += console.log("Amazon's code is not found as it should be") || 1;
+
 console.log(wrong ? `${wrong} wrong` : 'seal.js does what it should');
 process.exit(wrong ? 1 : 0);

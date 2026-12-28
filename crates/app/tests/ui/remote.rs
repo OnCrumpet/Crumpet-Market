@@ -75,13 +75,13 @@ fn a_tv_sent_to_settings_for_one_thing_has_the_remote_on_it() {
     s.store().invoke_connect_steam();
     assert_eq!(s.store().get_page(), 3);
     settle();
-    assert!(s.tv_on("Sign in to Steam with a QR code, to see what you own"));
+    assert!(s.tv_on("Sign in to Steam, to see what you own"));
     // Again, from somewhere else and after another setting was looked at.
     s.press(Key::DownArrow);
     s.store().set_page(0);
     s.store().invoke_connect_steam();
     settle();
-    assert!(s.tv_on("Sign in to Steam with a QR code, to see what you own"));
+    assert!(s.tv_on("Sign in to Steam, to see what you own"));
 }
 
 #[test]

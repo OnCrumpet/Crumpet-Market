@@ -3,7 +3,7 @@
 // and the way to it on a phone. A TV has its own in tv.slint, in the same words.
 
 import { Theme } from "theme.slint";
-import { Store, Tip } from "types.slint";
+import { AppCard, Section, Store, Tip } from "types.slint";
 import { Button, Press } from "widgets.slint";
 
 // Words both pages say.
@@ -14,6 +14,95 @@ export global TipsWords {
     out property <string> none-more: @tr("When something would make it work better here, it is suggested on this page.");
     out property <string> back: @tr("Show the {n} you put away" | "Show the {n} you put away" % Store.tips-away);
     out property <string> new-said: @tr("{n} new suggestion" | "{n} new suggestions" % Store.tips-new);
+}
+
+// What a suggestion is about, at a glance: 0 an account, 1 plugins, 2 this device, 3 more
+// to install, else the page of all of them.
+export component TipPicture inherits Rectangle {
+    in property <int> kind;
+    in property <length> size: 36px;
+    width: self.size;
+    height: self.size;
+    border-radius: self.size / 2;
+    background: Theme.accent.with-alpha(0.18);
+    Image {
+        source: root.kind == 0 ? @image-url("icons/account.svg") : root.kind == 1 ? @image-url("icons/plugins.svg") : root.kind == 2 ? @image-url("icons/device.svg") : root.kind == 3 ? @image-url("icons/discover.svg") : @image-url("icons/tips.svg");
+        colorize: Theme.accent;
+        width: root.size * 0.55;
+        height: root.size * 0.55;
+        accessible-role: none;
+    }
+}
+
+// Home's: a few small banners side by side, as many as there is room for (one under the
+// other on a phone, two at most), each with its button and a cross for "Not now".
+export component TipsBanners inherits Rectangle {
+    in property <Section> section;
+    in property <bool> compact;
+    property <int> count: root.section.apps.length;
+    property <int> across: root.compact ? 1 : clamp(floor(root.width / 400px), 1, max(1, root.count));
+    property <int> shown: root.compact ? min(2, root.count) : root.across;
+    property <length> gap: 12px;
+    property <length> each: (root.width - (root.across - 1) * root.gap) / root.across;
+    property <length> tall: root.compact ? 76px : 84px;
+    height: head.height + 10px + (root.compact ? root.shown * root.tall + (root.shown - 1) * root.gap : root.tall);
+    head := HorizontalLayout {
+        y: 0;
+        width: parent.width;
+        height: self.preferred-height;
+        spacing: 12px;
+        Text { horizontal-stretch: 1; min-width: 0px; text: root.section.title; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; vertical-alignment: center; overflow: elide; }
+        Button { primary: false; text: @tr("See all"); accessible-label: @tr("See all") + ": " + root.section.title; clicked => { Store.open-tips(); } }
+    }
+    for card[i] in root.section.apps : Rectangle {
+        property <string> id: Store.tips.length > i ? Store.tips[i].id : "";
+        visible: i < root.shown;
+        x: root.compact ? 0 : i * (root.each + root.gap);
+        y: head.height + 10px + (root.compact ? i * (root.tall + root.gap) : 0px);
+        width: root.each;
+        height: root.tall;
+        border-radius: Theme.corner-large;
+        background: Theme.surface.mix(Theme.accent, 0.9);
+        border-width: 1px;
+        border-color: Theme.accent.with-alpha(0.35);
+        accessible-role: groupbox;
+        accessible-label: card.name;
+        HorizontalLayout {
+            padding: 12px;
+            padding-right: 8px;
+            spacing: 12px;
+            VerticalLayout { alignment: center; TipPicture { kind: card.fit; } }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                alignment: center;
+                spacing: 2px;
+                Text { text: card.name; color: Theme.text; font-size: Theme.text-body; font-weight: 700; wrap: word-wrap; max-height: 38px; overflow: elide; }
+                Text { text: card.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button {
+                    primary: true;
+                    text: card.badge;
+                    accessible-label: card.badge + ": " + card.name;
+                    clicked => { Store.open(card.id); }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 28px;
+                    height: 28px;
+                    accessible-role: button;
+                    accessible-label: @tr("Not now: {}", card.name);
+                    accessible-action-default => { Store.put-tip-away(id); }
+                    Press { ring-radius: 14px; clicked => { Store.put-tip-away(id); } }
+                    Image { source: @image-url("icons/close.svg"); colorize: Theme.text-dim; width: 14px; height: 14px; accessible-role: none; }
+                }
+            }
+        }
+    }
 }
 
 component TipCard inherits Rectangle {
@@ -28,7 +117,11 @@ component TipCard inherits Rectangle {
     VerticalLayout {
         padding: 16px;
         spacing: 8px;
-        Text { text: root.tip.title; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 12px;
+            TipPicture { kind: root.tip.kind; }
+            Text { horizontal-stretch: 1; min-width: 0px; text: root.tip.title; color: Theme.text; font-size: Theme.text-field; font-weight: 700; wrap: word-wrap; vertical-alignment: center; }
+        }
         Text { text: root.tip.about; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; }
         FlexboxLayout {
             padding-top: 4px;

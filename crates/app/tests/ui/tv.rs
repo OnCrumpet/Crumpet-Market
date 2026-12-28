@@ -641,6 +641,11 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
     s.tv_down_to("Epic Games");
     s.press(Key::DownArrow);
     s.tv_down_to("Epic Games");
+    // OK brings up the screen with the codes (here at once: nobody scans them), and OK
+    // there is "Sign in on this TV".
+    s.store().set_epic_state(3);
+    settle();
+    assert!(s.has("Sign in on this TV"));
     s.press(Key::Return);
     let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
     assert!(args.starts_with("--hand-back=epic-sign-in --hand-back-to="), "{args}");
@@ -671,6 +676,11 @@ fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
     s.tv_down_to("Amazon Games");
     s.press(Key::DownArrow);
     s.tv_down_to("Amazon Games");
+    // OK brings up the screen with the codes (here at once: nobody scans them), and OK
+    // there is "Sign in on this TV".
+    s.store().set_amazon_state(3);
+    settle();
+    assert!(s.has("Sign in on this TV"));
     s.press(Key::Return);
     let (_, args) = s.web_opened.lock().unwrap().last().cloned().expect("Crumpet Browser was started");
     assert!(args.starts_with("--hand-back=amazon-sign-in --hand-back-to="), "{args}");
@@ -687,11 +697,16 @@ fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
     assert!(!s.dirs.config.join("secrets.json").exists(), "nothing of the sign-in is left");
 }
 
-/// Signing in to GOG with a phone: the TV shows a code, the phone signs in at GOG and
-/// hands the result back sealed, and the TV opens it. The phone here is a stand-in
-/// that does what the page does, over a real connection to the TV's own address.
-#[test]
-fn on_a_tv_gog_sign_in_can_come_sealed_from_a_phone() {
+thread_local! {
+    /// The window of the test below, for its stand-in of a phone to read the typed code off.
+    static ON_SCREEN: std::cell::RefCell<Option<slint::Weak<crumpet_market::AppWindow>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Sign in to a store of a TV from another device: the TV shows its codes, the phone signs
+/// in at the store and hands the result back sealed, and the TV opens it. The phone here
+/// is a stand-in that does what the page does, over a real connection to the TV's own
+/// address, from the code it scanned or (`typed`) from the letters on the screen.
+fn from_a_phone(typed: bool, words: &'static str, press: impl Fn(&Store)) -> (crumpet_market::AppWindow, String) {
     init_backend();
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let dirs = dirs_in(&temp_root());
@@ -705,9 +720,30 @@ fn on_a_tv_gog_sign_in_can_come_sealed_from_a_phone() {
         dirs: Some(dirs.clone()),
         scanned: Some(Arc::new(move |address: &str| {
             seen.lock().unwrap().push(address.to_string());
-            // The phone: GOG's sign-in ended with this code; sealed with the key in
-            // the address, and the browser sent on to the TV with it.
-            let onward = crumpet_fetch_accounts::sealed::as_the_page_would(address, "one-time-code-1").unwrap();
+            // The store's sign-in ended with these words; sealed with the key in the
+            // address, or made of the letters, and the browser sent on to the TV with it.
+            let onward = match typed {
+                false => crumpet_fetch_accounts::sealed::as_the_page_would(address, words),
+                true => {
+                    let ui = ON_SCREEN.with(|ui| ui.borrow().as_ref().and_then(slint::Weak::upgrade)).unwrap();
+                    let code = ui.global::<Store>().get_phone_code();
+                    // (A machine on no home network has no address a code has room for: there
+                    // the code to scan is all there is.)
+                    let to = address.split_once("to=").unwrap().1;
+                    let home = ["10.", "192.168.", "172."].iter().any(|start| to.starts_with(start));
+                    match code.is_empty() {
+                        true => {
+                            assert!(!home, "no code to type at {to}");
+                            crumpet_fetch_accounts::sealed::as_the_page_would(address, words)
+                        }
+                        false => {
+                            assert_eq!(code.len(), 19, "four times four letters: {code}");
+                            crumpet_fetch_accounts::phone::as_the_page_would(&code, words)
+                        }
+                    }
+                }
+            };
+            let onward = onward.unwrap();
             std::thread::spawn(move || {
                 use std::io::{Read, Write};
                 std::thread::sleep(std::time::Duration::from_millis(200));
@@ -724,16 +760,93 @@ fn on_a_tv_gog_sign_in_can_come_sealed_from_a_phone() {
         ..Default::default()
     };
     let (ui, _app) = build(&options).unwrap();
-    let store = ui.global::<Store>();
-    store.invoke_gog_signin_phone();
+    ON_SCREEN.with(|on| *on.borrow_mut() = Some(ui.as_weak()));
+    press(&ui.global::<Store>());
     let address = shown.lock().unwrap().first().cloned().expect("a code was shown");
-    // The page on the web, and after its # what no server is sent: where on the home
-    // network to hand the result, the key, which sign-in, the person's language.
-    let (page, kept) = address.split_once('#').unwrap();
-    assert_eq!(page, "https://oncrumpet.github.io/Crumpet-Market/signin/");
-    assert!(kept.starts_with("to=") && kept.contains("&k=") && kept.ends_with("&s=gog&l=en"), "{kept}");
-    assert!(store.get_gog_signed_in(), "{}", store.get_toast());
-    assert_eq!(store.get_gog_state(), 0, "and the code is gone from the screen");
+    (ui, address)
+}
+
+#[test]
+fn on_a_tv_every_store_can_be_signed_in_to_from_a_phone() {
+    for typed in [false, true] {
+        let (ui, address) = from_a_phone(typed, "one-time-code-1", |store| store.invoke_gog_signin_phone());
+        let store = ui.global::<Store>();
+        // The page on the web, and after its # what no server is sent: where on the home
+        // network to hand the result, the key, which sign-in, the person's language.
+        let (page, kept) = address.split_once('#').unwrap();
+        assert_eq!(page, "https://oncrumpet.github.io/Crumpet-Market/signin/");
+        assert!(kept.starts_with("to=") && kept.contains("&k=") && kept.ends_with("&s=gog&l=en"), "{kept}");
+        assert!(store.get_gog_signed_in(), "{}", store.get_toast());
+        assert_eq!(store.get_gog_state(), 0, "and the code is gone from the screen");
+
+        let (ui, address) =
+            from_a_phone(typed, "0123456789abcdef0123456789abcdef", |store| store.invoke_epic_signin_phone());
+        let store = ui.global::<Store>();
+        assert!(address.ends_with("&s=epic&l=en"), "{address}");
+        // (Where Legendary is to be had, which reads the library; else that is said.)
+        assert_eq!(store.get_epic_state(), 0, "{}", store.get_toast());
+        assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
+
+        let (ui, address) =
+            from_a_phone(typed, "0123456789abcdef0123456789abcdef", |store| store.invoke_amazon_signin_phone());
+        let store = ui.global::<Store>();
+        assert!(address.ends_with("&s=amazon&l=en"), "{address}");
+        assert_eq!(store.get_amazon_state(), 0, "{}", store.get_toast());
+        assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
+    }
+}
+
+/// Whichever account it is, its screen has all three ways: a picture to scan, a link with a
+/// code, and the button to sign in on the TV; and Back leaves it.
+#[test]
+fn a_tvs_sign_in_screen_offers_all_three_ways() {
+    let s = tv();
+    let store = s.store();
+    store.set_page(3);
+    store.set_phone_code("81G0-4A14-D2PF-2DBX".into());
+    type Set = fn(&Store<'_>, i32);
+    let accounts: [(&str, Set); 4] = [
+        ("GOG", |store, state| store.set_gog_state(state)),
+        ("Epic", |store, state| store.set_epic_state(state)),
+        ("Amazon", |store, state| store.set_amazon_state(state)),
+        ("Steam", |store, state| store.set_steam_state(state)),
+    ];
+    for (name, set) in accounts {
+        set(&store, 3);
+        settle();
+        assert!(s.has(&format!("Sign in to {name}")), "{name}");
+        assert!(s.has("Sign-in code 81G0-4A14-D2PF-2DBX"), "{name}");
+        assert!(s.tv_on("Sign in on this TV"), "{name}: {:?}", s.focused());
+        s.press(Key::Escape);
+        settle();
+        assert!(!s.has("Sign in on this TV"), "{name}: Back leaves it");
+        assert_eq!(store.get_page(), 3, "{name}: and nothing else");
+    }
+    // Where no phone can reach the TV, that is said, and it can be done there.
+    store.set_phone_unreachable(true);
+    store.set_phone_code("".into());
+    store.set_epic_state(3);
+    settle();
+    assert!(s.tv_on("Sign in on this TV"));
+    assert!(!s.has("QR code to scan with your phone's camera"));
+}
+
+/// What there is to read in a TV's Settings is beside the list, never a stop in it.
+#[test]
+fn a_tvs_settings_list_holds_nothing_that_is_only_to_be_read() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    s.store().set_page(3);
+    s.press(Key::DownArrow);
+    // The facts of what leaves the device are one row; Right goes into them, and Left back.
+    s.tv_down_to("What leaves this device");
+    s.press(Key::RightArrow);
+    for _ in 0..4 {
+        s.press(Key::DownArrow);
+    }
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("What leaves this device"), "{:?}", s.focused());
+    s.press(Key::DownArrow);
+    assert!(!s.tv_on("What leaves this device"));
 }
 
 /// A Crumpet Browser from before it could sign anyone in to GOG never says it was asked:
@@ -930,8 +1043,7 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         "Torrent client",
         "Also show apps that do not run on this device",
         "Ratings and reviews",
-        "Sign in to Steam with a QR code, to see what you own",
-        "Or sign in to Steam in a browser (Crumpet Browser)",
+        "Sign in to Steam, to see what you own",
         "Sign in to Epic",
         "Sign in to Amazon",
         "Family mode: nothing for adults is shown anywhere",

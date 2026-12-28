@@ -380,6 +380,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         controls_asked: Mutex::default(),
         signin: options.signin.clone().unwrap_or_else(|| Arc::new(signin_window)),
         scanned: options.scanned.clone(),
+        sign_in_since: Mutex::default(),
+        preview_turn: Default::default(),
         signin_ready: options.signin.is_some()
             || (cfg!(not(target_os = "android")) && crumpet_fetch_accounts::window::command().is_some()),
         // The demo is a made-up device with everything in place, unless told otherwise.
@@ -717,6 +719,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         }
     });
     // Whether a version is an update, as the store's own check decides it.
+    let weak = ui.as_weak();
+    ui.global::<Store>().on_tip_place(move |id| {
+        let tips = weak.upgrade().map(|ui| ui.global::<Store>().get_tips());
+        tips.and_then(|tips| tips.iter().position(|tip| tip.id == id)).map_or(-1, |at| at as i32)
+    });
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));
     // Larger pictures are decoded off this thread, where there is another to do it on.
     if !app.inline {
@@ -933,13 +940,17 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_steam_cancel, |app, ui| { app.steam_cancel(ui) });
     on!(on_steam_signout, |app, ui| { app.steam_signout(ui) });
     on!(on_epic_signin, |app, ui| { app.epic_signin(ui) });
+    on!(on_epic_signin_phone, |app, ui| { app.epic_signin_phone(ui) });
     on!(on_epic_cancel, |app, ui| { app.epic_cancel(ui) });
     on!(on_epic_signout, |app, ui| { app.epic_signout(ui) });
     on!(on_amazon_signin, |app, ui| { app.amazon_signin(ui) });
+    on!(on_amazon_signin_phone, |app, ui| { app.amazon_signin_phone(ui) });
     on!(on_amazon_cancel, |app, ui| { app.amazon_cancel(ui) });
     on!(on_amazon_signout, |app, ui| { app.amazon_signout(ui) });
     on!(on_gog_signin, |app, ui| { app.gog_signin(ui) });
     on!(on_gog_signin_phone, |app, ui| { app.gog_signin_phone(ui) });
+    on!(on_sign_in_here, |app, ui| { app.sign_in_here(ui) });
+    on!(on_sign_in_stop, |app, ui| { app.sign_in_stop(ui) });
     on!(on_cloud_saves_look, |app, ui| {
         let id = ui.global::<Store>().get_app().id.to_string();
         app.cloud_saves(ui, &id, None)

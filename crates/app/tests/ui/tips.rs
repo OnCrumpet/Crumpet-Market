@@ -262,3 +262,50 @@ fn a_sign_in_under_way_is_not_started_again() {
     assert_eq!((store.get_steam_state(), store.get_gog_state()), (1, 1));
     assert!(!store.get_steam_signed_in() && !store.get_gog_signed_in());
 }
+
+/// Home has the first few as small banners, in every layout: pressed, each does what the
+/// page's button does, and put away it is gone from there too.
+#[test]
+fn home_has_the_first_few_as_banners() {
+    let row = |rows: slint::ModelRc<crumpet_market::Section>| rows.iter().find(|row| row.look == 14);
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(GAMES));
+    let banners = row(s.store().get_sections()).expect("there are some");
+    assert_eq!((banners.title.as_str(), banners.apps.row_count()), ("Make Crumpet better", 3));
+    let first = banners.apps.row_data(0).unwrap();
+    assert_eq!((first.id.to_string(), first.badge.is_empty()), (format!("tip:{}", ids(&s)[0]), false));
+    s.store().invoke_put_tip_away(ids(&s)[0].as_str().into());
+    let after = row(s.store().get_sections()).unwrap().apps.row_data(0).unwrap();
+    assert_ne!(after.id, first.id);
+    s.store().invoke_open("tip:github".into());
+    assert_eq!((s.store().get_page(), s.store().get_settings_section()), (3, 4), "to where its sign-in is");
+
+    // On a TV the row ends with the way to all of them.
+    let tv = start_with("linux-tv", Shell::Tv, Some(GAMES));
+    let rows = tv.store().get_tv_rows();
+    let at = tv.store().get_tv_tips_row();
+    let banners = rows.row_data(at as usize).expect("it says which row it is");
+    assert_eq!((banners.look, banners.apps.row_count()), (14, 4));
+    tv.store().invoke_open(banners.apps.row_data(3).unwrap().id);
+    assert_eq!(tv.store().get_page(), 5);
+}
+
+/// The most liked of what other people share is recommended by name, once it was read, and
+/// nothing is asked of anyone for it.
+#[test]
+fn plugins_other_people_share_are_recommended_once_read() {
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(PLAIN));
+    s.app.open_tips(&s.ui);
+    assert!(!ids(&s).iter().any(|id| id.starts_with("plugin:")), "nobody was asked");
+    later();
+    s.store().invoke_take_tip("community".into());
+    assert_eq!((s.store().get_page(), s.store().get_plugins_view()), (6, 1));
+    s.app.open_tips(&s.ui);
+    let shared: Vec<String> = ids(&s).into_iter().filter(|id| id.starts_with("plugin:")).collect();
+    assert!(!shared.is_empty() && shared.len() <= 2, "{shared:?}");
+    later();
+    s.store().invoke_put_tip_away(shared[0].as_str().into());
+    assert!(!ids(&s).contains(&shared[0]));
+    let off = PLAIN.replace(r#""welcomed":true"#, r#""welcomed":true,"family_mode":true"#);
+    let family = start_with("linux-x64-arch", Shell::Desktop, Some(&off));
+    assert!(!ids(&family).iter().any(|id| id == "community" || id == "family"));
+}
