@@ -83,6 +83,10 @@ from other people's. The
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;
+- Google, on Android, for the icons of the apps from Google Play that are shown, on the
+  home page too: Google learns which icons were fetched. Each is then kept on your device.
+  With Google Play switched off among the stores, the home page and searches show none of
+  its apps;
 - YouTube, for the still picture of a video in a Steam news post you see;
 - when you update your system: whatever its own updater contacts, its makers' news,
   Fedora's list of releases, or the place a system's image is kept;

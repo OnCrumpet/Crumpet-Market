@@ -1323,3 +1323,43 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     }
     assert!(said("github:a/known").starts_with("This only forgets the app here."));
 }
+
+/// Google Play says where an app's icon is only on that app's own page: in every list, one
+/// whose page had not been opened yet showed its initials.
+#[test]
+fn an_app_on_google_play_has_its_icon_before_its_page_is_opened() {
+    let seed = r#"{"settings":{"welcomed":true},"favourites":[
+        {"id":"play:org.mozilla.firefox","name":"Firefox"},{"id":"play:org.nowhere.nothing","name":"Nothing"}]}"#;
+    let s = start_with("android-arm64", Shell::Mobile, Some(seed));
+    s.store().set_page(2);
+    let has_icon = |id: &str| {
+        let row = s.store().get_favourites().iter().find(|card| card.id == id).expect("in the list");
+        row.icon.size().width > 0
+    };
+    assert!(has_icon("play:org.mozilla.firefox"));
+    assert!(!has_icon("play:org.nowhere.nothing"), "one that nobody has an icon for keeps its initials");
+}
+
+/// The addresses of Google Play's icons are kept in a list, and an app changes its icon:
+/// its page says the new one, which takes the old one's place without a restart.
+#[test]
+fn an_icon_changed_on_google_play_is_shown_once_its_page_was_opened() {
+    use crumpet_fetch::model::{AppId, AppSummary};
+    let seed = r#"{"settings":{"welcomed":true},"favourites":[{"id":"play:com.duolingo","name":"Duolingo"}]}"#;
+    let s = start_with("android-arm64", Shell::Mobile, Some(seed));
+    let icon = || {
+        let card = s.store().get_favourites().row_data(0).unwrap();
+        card.icon.to_rgba8().expect("no icon").as_bytes().to_vec()
+    };
+    let kept = icon();
+    // What Google Play's page says, once it was read. (The made-up catalog has no such page.)
+    let mut app = AppSummary::new(AppId::parse("play:com.duolingo").unwrap(), "Duolingo");
+    app.icon_url = Some("https://play-lh.googleusercontent.com/a-newer-icon=s512".into());
+    s.app.card(&app);
+    s.app.load_pictures(&s.ui);
+    let changed = icon();
+    assert!(changed != kept, "still the old icon");
+    // And it stays: the list's older address does not bring the old one back.
+    s.app.load_pictures(&s.ui);
+    assert!(icon() == changed);
+}

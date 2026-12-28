@@ -489,7 +489,15 @@ impl App {
             stat = i18n::tr(crumpet_fetch::catalog::NOT_HERE);
         }
         if let Some(url) = &app.icon_url {
-            self.icon_urls.lock().unwrap().insert(id.clone(), url.clone());
+            let before = self.icon_urls.lock().unwrap().insert(id.clone(), url.clone());
+            // A list showed it by the address Crumpet Fetch keeps for it, and Google Play
+            // now says another: the app has changed its icon. Asked for there, once.
+            if app.id.source == SourceKind::GooglePlay
+                && before.is_none()
+                && crumpet_fetch::icons::own_logo_url(&app.id).is_some_and(|kept| kept != *url)
+            {
+                self.pictures_requested.lock().unwrap().remove(&crumpet_fetch::icons::app_key(&app.id));
+            }
         }
         // Kept for the switch between an app's sources (see `source_facts`): a
         // price where it has one, else its version.
