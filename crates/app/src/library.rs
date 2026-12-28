@@ -1854,7 +1854,11 @@ impl App {
             .filter(|post| !post.app.adult)
             .collect();
         ui.global::<Store>().set_home_news(ModelRc::new(VecModel::from(posts.clone())));
-        let cards: Vec<AppCard> = posts.into_iter().map(|post| AppCard { summary: post.title, ..post.app }).collect();
+        let cards: Vec<AppCard> = posts
+            .into_iter()
+            // (Of a post named "Version 3.4", the tile says that once.)
+            .map(|post| AppCard { summary: post.title.clone(), ..crate::cards::under(post.app, &post.title) })
+            .collect();
         (!cards.is_empty()).then(|| Section {
             title: crate::l("News from apps you have"),
             note: crate::l("Written by their makers"),

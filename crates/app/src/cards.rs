@@ -133,7 +133,11 @@ pub(crate) fn fillers(app: &AppSummary, figures: bool, used: &str) -> Fillers {
     // What the card's chip says already: a store's list that names no maker gives the
     // store's name in their place, and a website's chip may be its address. (And some makers
     // are named as their app is.)
-    let chip = app.origin.as_deref().unwrap_or_else(|| app.id.source.label());
+    // (A torrent's says only that it is one: where it was found is worth the line.)
+    let chip = match app.id.source {
+        SourceKind::Torrent => "Torrent",
+        source => app.origin.as_deref().unwrap_or(source.label()),
+    };
     let said = |name: &str| [chip, app.id.source.label(), app.name.trim()].contains(&name);
     let maker = Some(app.author.trim()).filter(|maker| !said(maker)).unwrap_or_default();
     // (A website's address, which a list kept by hand gives no maker for.)
@@ -171,8 +175,8 @@ pub(crate) fn fillers(app: &AppSummary, figures: bool, used: &str) -> Fillers {
 const BETWEEN: &str = "  ·  ";
 
 /// A card in a row of this name: it does not say the row's own name again ("Web browsers"
-/// on every tile under "Web browsers").
-fn under(card: AppCard, heading: &str) -> AppCard {
+/// on every tile under "Web browsers"). Nor, in a search, the word it was found by.
+pub(crate) fn under(card: AppCard, heading: &str) -> AppCard {
     let mut said: std::collections::VecDeque<&str> =
         card.more.split(BETWEEN).filter(|said| !said.is_empty() && *said != heading).collect();
     let foot = match card.foot == heading && !heading.is_empty() {
@@ -185,7 +189,7 @@ fn under(card: AppCard, heading: &str) -> AppCard {
 }
 
 /// The same for an app known by little more than its name: one in the library, or a favourite.
-fn fillers_of(id: &str, name: &str, author: &str, version: &str) -> Fillers {
+pub(crate) fn fillers_of(id: &str, name: &str, author: &str, version: &str) -> Fillers {
     let Some(id) = AppId::parse(id) else { return Fillers { byline: author.to_string(), ..Default::default() } };
     let mut app = AppSummary::new(id, name);
     app.author = author.to_string();

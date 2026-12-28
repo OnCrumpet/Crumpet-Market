@@ -279,8 +279,11 @@ export component Popularity inherits Text {
     // The figure alone ("97%"), where a line has its chips beside it: cut short, it
     // read "97% · 28…".
     in property <bool> brief;
+    // On a phone's row, which has no line for the maker: they stand here where there is
+    // neither.
+    in property <bool> with-byline;
     // (Neither: what else is known of it, so that the line is not left empty.)
-    property <string> said: app.rating != "" ? (root.brief ? app.rating-mark : app.rating-said) : app.headline != "" ? app.headline : app.foot;
+    property <string> said: app.rating != "" ? (root.brief ? app.rating-mark : app.rating-said) : app.headline != "" ? app.headline : root.with-byline ? CardSaid.joined(app.byline, app.foot) : app.foot;
     text: root.with-size && app.size != "" ? (root.said != "" ? root.said + " · " + app.size : app.size) : root.said;
     color: Theme.text;
     font-weight: 600;
@@ -1480,18 +1483,22 @@ export global CardSaid {
     public pure function played(app: AppCard) -> string {
         app.rating-mark != "" && app.summary != "" ? app.rating-mark + "  ·  " + app.summary : app.rating-mark + app.summary
     }
-    // The line of figures under a game's art: what people think of it, how many use it,
-    // else what else is known of it. `brief`: the first thing of those alone, where there
-    // is no room for the line.
+    // The line under a game's name, under its art: what people think of it, how many use
+    // it, what it is, and of a game with none of those what else is known. `brief`: the
+    // first thing of those alone, where there is no room for the line.
     public pure function brief(app: AppCard) -> string {
-        app.rating != "" ? app.rating-mark : app.headline != "" ? app.headline : app.foot != "" ? app.foot : CardSaid.figures(app)
+        app.rating != "" ? app.rating-mark : app.headline == "" && app.summary == "" && app.byline == "" && app.foot != "" ? app.foot : CardSaid.figures(app)
     }
     public pure function figures(app: AppCard) -> string {
-        app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot != "" ? (app.more == "" ? app.foot : app.foot + "  ·  " + app.more) : app.byline != "" ? app.byline : app.summary
+        app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.summary != "" ? app.summary : CardSaid.joined(app.byline, app.foot != "" ? app.foot : app.more)
+    }
+    // Two things on one line, or the one of them there is.
+    public pure function joined(first: string, second: string) -> string {
+        first != "" && second != "" ? first + "  ·  " + second : first + second
     }
     // `about`: with its summary, where there is no other place to hear it.
     public pure function of(app: AppCard, about: bool) -> string {
-        CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
+        CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
             app.matched != "" ? app.matched + ": " + app.matched-what : "",
             app.has-update ? @tr("Update available") : app.installed && !app.recent ? @tr("Installed") : ""),
             app.alert),
@@ -1500,7 +1507,9 @@ export global CardSaid {
             app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot),
             app.source),
             CardSaid.made-for(app)),
-            about ? app.summary : "")
+            app.byline),
+            about ? app.summary : ""),
+            app.more)
     }
 }
 
@@ -1864,7 +1873,8 @@ export component AppRow inherits Rectangle {
             }
             // In a search, why this app was found, on a line of its own.
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
-            Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
+            // (Of an app nobody describes, what else is known; no empty line.)
+            if app.summary != "" || app.more != "" : Text { text: app.summary != "" ? app.summary : app.more; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
             HorizontalLayout {
                 spacing: 8px;
                 if app.source-hue > 0 : SourceChip {
@@ -1875,7 +1885,7 @@ export component AppRow inherits Rectangle {
                     max-width: 150px;
                 }
                 if app.proton != "" : ProtonBadge { text: app.proton; }
-                Popularity { app: root.app; brief: app.cheaper != ""; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
+                Popularity { app: root.app; brief: app.cheaper != ""; with-byline: true; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
                 // (Where another of its sources costs less: "$17.99 on GOG".)
                 if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; vertical-alignment: center; }
                 Price { app: root.app; font-size: Theme.text-body; }

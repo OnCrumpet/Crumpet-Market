@@ -742,6 +742,7 @@ impl App {
             let (matched, matched_what) = crumpet_fetch::rank::why(&query, app, family)
                 .map(|why| crate::cards::matched_text(&why, app))
                 .unwrap_or_default();
+            let card = crate::cards::under(card, &matched_what);
             AppCard { matched, matched_what, ..card }
         };
         let cards: Vec<AppCard> = match filter {
@@ -861,6 +862,7 @@ impl App {
                     store.get_system_name()
                 },
                 author: "This device's own software".into(),
+                byline: l("This device's own software"),
                 summary: store.get_system_headline(),
                 has_update: store.get_system_state() == 3,
                 installed: true,
@@ -887,16 +889,23 @@ impl App {
             .apps
             .iter()
             .filter(|(id, _)| state.installed(id).is_none())
-            .map(|(id, name)| AppCard {
-                id: id.as_str().into(),
-                name: name.as_str().into(),
-                source: l(crate::cards::source_name(id, &state.settings)),
-                author: l(crate::cards::source_name(id, &state.settings)),
-                installed: true,
-                tint: tint_for(id),
-                initials: initials(name).into(),
-                icon: picture_for(id),
-                ..Default::default()
+            .map(|(id, name)| {
+                let filled = crate::cards::fillers_of(id, name, "", "");
+                AppCard {
+                    id: id.as_str().into(),
+                    name: name.as_str().into(),
+                    source: l(crate::cards::source_name(id, &state.settings)),
+                    source_hue: crate::cards::hue_of(id),
+                    author: l(crate::cards::source_name(id, &state.settings)),
+                    byline: filled.byline.into(),
+                    foot: filled.foot.into(),
+                    more: filled.more.into(),
+                    installed: true,
+                    tint: tint_for(id),
+                    initials: initials(name).into(),
+                    icon: picture_for(id),
+                    ..Default::default()
+                }
             })
             .collect();
         for card in &mut others {
