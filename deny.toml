@@ -24,14 +24,11 @@ ignore = [
   # comes with the torrent library (librqbit-utp), whose only such buffer holds plain
   # bytes, which have nothing to drop. Remove this once librqbit moves to ringbuf 0.5.2.
   { id = "RUSTSEC-2026-0293", reason = "only a buffer of bytes is used, and bytes have no Drop to panic" },
-  # zbus before 6.9: another program on the same computer can send a message that cuts
-  # Crumpet Market off from D-Bus. It reads and changes nothing. What can be lost until
-  # the next start: following the desktop's high contrast setting, and telling a screen
-  # reader what is on screen. A system update goes on, without its progress shown.
-  # zbus 6 is no choice yet: AccessKit (accesskit_unix, atspi), which comes with Slint,
-  # asks for zbus 5, and there is no mended 5.x. Remove this once they have moved to
-  # zbus 6.9 or newer, and move our own use with them (here and in Crumpet Fetch).
-  { id = "RUSTSEC-2026-0724", reason = "cuts off D-Bus only, from the same computer; AccessKit still needs zbus 5" },
+  # zbus: a message from another program on the same computer could cut this one off from
+  # D-Bus. Cargo.lock has 5.19.1, which has the mend; the advisory names only 6.9.0 as
+  # mended and so still counts it. Do not go below 5.19.1 while this stands, and remove
+  # it once the advisory names 5.19.1.
+  { id = "RUSTSEC-2026-0724", reason = "mended in the zbus 5.19.1 used here, which the advisory does not say yet" },
 ]
 
 [licenses]

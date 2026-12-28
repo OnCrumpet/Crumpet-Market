@@ -1562,7 +1562,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=779e826603b55ef266f80e02bc2c122cf36e1852#779e826603b55ef266f80e02bc2c122cf36e1852"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c27d98389e87bdf76c9a10520d28908a6e254f7#4c27d98389e87bdf76c9a10520d28908a6e254f7"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1582,7 +1582,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=779e826603b55ef266f80e02bc2c122cf36e1852#779e826603b55ef266f80e02bc2c122cf36e1852"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c27d98389e87bdf76c9a10520d28908a6e254f7#4c27d98389e87bdf76c9a10520d28908a6e254f7"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1599,7 +1599,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=779e826603b55ef266f80e02bc2c122cf36e1852#779e826603b55ef266f80e02bc2c122cf36e1852"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c27d98389e87bdf76c9a10520d28908a6e254f7#4c27d98389e87bdf76c9a10520d28908a6e254f7"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1622,7 +1622,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=779e826603b55ef266f80e02bc2c122cf36e1852#779e826603b55ef266f80e02bc2c122cf36e1852"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c27d98389e87bdf76c9a10520d28908a6e254f7#4c27d98389e87bdf76c9a10520d28908a6e254f7"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -4618,7 +4618,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=779e826603b55ef266f80e02bc2c122cf36e1852#779e826603b55ef266f80e02bc2c122cf36e1852"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=4c27d98389e87bdf76c9a10520d28908a6e254f7#4c27d98389e87bdf76c9a10520d28908a6e254f7"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -10083,9 +10083,9 @@ dependencies = [
 
 [[package]]
 name = "zbus"
-version = "5.19.0"
+version = "5.19.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5db4be7c075cb421e4b7ee645541604239bd243ba7c357511f4ff3a74b555907"
+checksum = "2da099b19fd41254aef284ef9072100ec53f8f456bad64bd819155c333253b0b"
 dependencies = [
  "async-broadcast",
  "async-executor",
@@ -10153,9 +10153,9 @@ dependencies = [
 
 [[package]]
 name = "zbus_macros"
-version = "5.19.0"
+version = "5.19.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2990635d09ade6df1868f72f8cac69a876a90981e8bd3c40b1be413f8dc88f40"
+checksum = "6dc816465340e04d4ee24d162b2884cc783a034fa2ab235a7542a6cc6250abdb"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
