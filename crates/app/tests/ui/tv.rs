@@ -466,24 +466,31 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     s.press(Key::Return);
     assert!(s.store().get_details_open() && s.store().get_in_library());
     assert!(s.has("Install again"), "an installed app is not offered as if it were new");
-    // Remove is the last thing under Manage.
-    s.activate("Manage");
-    for _ in 0..8 {
-        s.press(Key::DownArrow);
-    }
+    // Remove is a button of its own beside the main one, one press to the right.
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Remove"), "on {:?}", s.focused());
     s.press(Key::Return);
-    assert!(s.has("Press OK again to remove Tidewave from this TV") || s.has("Confirm"));
+    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"), "said of the button the remote is on");
+    assert!(s.has("Confirm"), "and on it");
     assert_eq!(s.saved().shared.library.len(), 1, "the first OK only asks");
     // However long it takes to read, it still asks; moved away from, it does not.
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(120));
     assert!(s.has("Press OK again to remove Tidewave from this TV"), "there is no hurry");
-    s.press(Key::UpArrow);
+    s.press(Key::LeftArrow);
     assert!(!s.has("Press OK again to remove Tidewave from this TV"), "moving away takes it back");
-    s.press(Key::DownArrow);
+    assert!(s.tv_on("Install again"));
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Remove"));
     s.press(Key::Return);
     assert_eq!(s.saved().shared.library.len(), 1, "and it asks from the start");
     s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1, "a second press at once has not read the question");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
+    s.press(Key::Return);
     assert!(s.saved().shared.library.is_empty());
+    s.press(Key::Return);
+    assert_eq!(s.store().get_install_state(), 0, "an OK too many does not install it again");
+    assert!(s.saved().shared.library.is_empty() && s.store().get_gate() == 0);
     assert!(!s.store().get_in_library() && !s.has("Remove"));
 }
 
@@ -2226,43 +2233,111 @@ fn a_tv_says_what_removing_a_package_takes_while_it_asks() {
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     assert_eq!(s.saved().shared.library[0].package, "apt:lumen", "its first file here is the .deb");
     s.app.open(&s.ui, "github:lumen-labs/lumen");
-    s.activate("Manage");
     let short = "This also removes its system settings.";
     assert!(!s.has(short), "said with the question, not before");
-    for _ in 0..8 {
-        s.press(Key::DownArrow);
-    }
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Remove"), "on {:?}", s.focused());
     s.press(Key::Return);
     assert!(s.has("Press OK again to remove Lumen from this TV"));
     assert!(s.has(short));
     assert!(s.has("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."));
 }
 
-/// On a TV, a Flatpak installed from its page is removed from its Manage tab with
-/// the remote: OK asks, OK again has Flatpak uninstall it.
+/// On a TV, a Flatpak installed from its page is removed with the button beside the main
+/// one: OK asks, OK again has Flatpak uninstall it.
 #[test]
 #[cfg(unix)]
-fn a_tv_removes_a_flatpak_from_its_manage_tab_with_the_remote() {
+fn a_tv_removes_a_flatpak_with_the_button_beside_open() {
     let s = start("linux-tv", Shell::Tv);
     let log = fake_flatpak(&s);
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
     s.store().invoke_install(0);
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
-    s.activate("Manage");
-    // Down to the last of its rows, which is Remove.
-    for _ in 0..8 {
-        s.press(Key::DownArrow);
-    }
-    assert!(s.has("Remove"), "offered");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Remove"), "offered, on {:?}", s.focused());
     s.press(Key::Return);
     assert!(s.has("Press OK again to remove Quillpad from this TV"), "asked first");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
     s.press(Key::Return);
     let ran = std::fs::read_to_string(log).unwrap();
     assert!(
         ran.lines().any(|call| call == "uninstall --noninteractive --assumeyes io.quillpad.Quillpad"),
         "Flatpak is asked to uninstall it: {ran}"
     );
+}
+
+/// On a TV, an app with an update waiting has Update, Open and Remove side by side, in that
+/// order, and none of them under Manage as well. Remove asks only while the remote stays on
+/// it: going on to what is known of the app and coming back, it has to be asked again.
+#[test]
+fn a_tv_has_update_open_and_remove_side_by_side() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    assert!(s.store().get_can_open(), "it can be opened");
+    s.press(Key::RightArrow);
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("Update"), "on {:?}", s.focused());
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Open"), "on {:?}", s.focused());
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Remove"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert!(s.tv_on("Press OK again to remove Tidewave from this TV"));
+    s.press(Key::RightArrow);
+    assert!(!s.has("Press OK again to remove Tidewave from this TV"), "moved on from");
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("Remove"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(s.saved().shared.library.len(), 1, "asked from the start");
+    s.press(Key::LeftArrow);
+    let beside = s.labelled("Remove").len();
+    s.activate("Manage");
+    assert!(s.has("Keep this version"), "the rest is under Manage");
+    assert_eq!(s.labelled("Remove").len(), beside, "and Remove only beside Open");
+}
+
+/// On a TV, while something of an app's is coming down the buttons are the download's, and
+/// Remove is under Manage. And where an update ends with the remote on Open, Remove does not
+/// come to stand under it: the remote is on the main button, which says Open now.
+#[test]
+fn a_tv_never_puts_remove_under_the_remote_by_itself() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    std::fs::create_dir_all(&s.dirs.applications).unwrap();
+    std::fs::write(s.dirs.applications.join("Tidewave.AppImage"), "x").unwrap();
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Open"), "on {:?}", s.focused());
+    // The update is over, brought by something else: this version is the newest.
+    s.store().set_installed_version(s.store().get_app().version);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.tv_on("Open"), "the main button, on {:?}", s.focused());
+    assert!(s.has("Remove") && !s.has("Update"));
+    s.press(Key::Return);
+    assert!(!s.has("Confirm"), "and the OK on its way asks nothing");
+    // Something coming down: the download's own buttons, and Remove under Manage.
+    s.store().set_install_state(1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    assert!(s.has("Pause") && !s.has("Remove"));
+    s.activate("Manage");
+    s.tv_down_to("Remove");
+    // It ends with the remote on that Remove, which goes: the remote is on the row before it,
+    // an OK on its way does nothing, and the next one is for the row that is lit.
+    s.store().set_install_state(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    assert!(s.tv_on("Updates by itself"), "on {:?}", s.focused());
+    let before = s.store().get_app_auto_update();
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app_auto_update(), before, "an OK meant for Remove");
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    s.press(Key::Return);
+    assert_ne!(s.store().get_app_auto_update(), before, "and then OK works again");
 }
 
 /// The words for what kind of thing an app is, over the rows: those that fit are shown

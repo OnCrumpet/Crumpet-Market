@@ -953,6 +953,13 @@ component TvButton inherits Rectangle {
     in property <bool> dark;
     // Its progress is standing still (paused, or waiting its turn).
     in property <bool> still;
+    // The second of only two on a page's band: wide enough to be found at a glance.
+    in property <bool> roomy;
+    // What else it will say for a moment ("Confirm"): there is room for that from the
+    // start, so that nothing moves under the remote when it does.
+    in property <string> also;
+    // It waits for a second OK, for something that cannot be taken back: in red.
+    in property <bool> asking;
     // Which highlight it is one of (`TvTold`).
     in property <int> layer: TvTold.page;
     callback clicked;
@@ -967,7 +974,7 @@ component TvButton inherits Rectangle {
     // (A bar's words may be long, "Installing it. Your system asks for your
     // password…": it is cut short before the note beside it is pushed under the
     // column of checks.)
-    min-width: root.bar ? min(label.preferred-width + 28 * u + (root.note != "" ? 60 * u : 0), 250 * u) : label.preferred-width + 28 * u;
+    min-width: root.bar ? min(label.preferred-width + 28 * u + (root.note != "" ? 60 * u : 0), 250 * u) : max(max(label.preferred-width, spare.preferred-width) + 28 * u, root.roomy ? 130 * u : 0);
     max-width: root.bar ? 10000 * u : self.min-width;
     horizontal-stretch: root.bar ? 1 : 0;
     Rectangle {
@@ -977,7 +984,7 @@ component TvButton inherits Rectangle {
         height: parent.height + (focused ? 4 * u : 0);
         // (Squared, as the tabs and the rows are: not a pill.)
         border-radius: 8 * u;
-        background: primary ? Theme.accent : root.bar ? (Theme.themed ? Theme.surface-2 : Theme.surface-2.brighter(0.5)) : root.dark ? Theme.bg : Theme.surface-2;
+        background: root.asking ? Theme.tv-toast-bad : primary ? Theme.accent : root.bar ? (Theme.themed ? Theme.surface-2 : Theme.surface-2.brighter(0.5)) : root.dark ? Theme.bg : Theme.surface-2;
         border-width: focused ? 2 * u : Theme.high-contrast && !primary ? 1 * u : 0;
         border-color: focused ? Theme.focus : Theme.edge;
         opacity: !root.enabled ? (focused ? 0.7 : Theme.high-contrast ? 0.6 : 0.38) : focused || root.dark || root.bar || Theme.high-contrast ? 1 : 0.75;
@@ -986,12 +993,13 @@ component TvButton inherits Rectangle {
         TouchArea {
             clicked => { if (root.enabled) { root.clicked(); } }
         }
+        spare := Text { visible: false; accessible-role: none; text: root.also; font-size: 13 * u; font-weight: 700; }
         label := Text {
             x: root.bar ? 16 * u : 0;
             width: parent.width - self.x - (root.bar ? 12 * u : 0);
             height: parent.height;
             text: root.text;
-            color: primary ? Theme.tv-on-light : Theme.text;
+            color: root.asking ? white : primary ? Theme.tv-on-light : Theme.text;
             font-size: root.bar ? 14 * u : 13 * u;
             font-weight: 700;
             horizontal-alignment: root.bar ? left : center;
@@ -1384,7 +1392,7 @@ export component TvShell inherits Rectangle {
         : root.osk || Store.password-ask ? TvTold.keys
         : root.signing != 0 ? TvTold.sign-in
         : root.panel-read ? TvTold.over
-        : Store.details-open && (root.over-page || Store.video-open) ? TvTold.over
+        : Store.details-open && (root.over-page || root.manage-open || Store.video-open) ? TvTold.over
         : root.zone == 1 ? (root.tab == 0 ? 0 : root.tab == 1 ? 1 : root.tab == 5 ? 2 : root.tab == 6 ? (root.has-cats ? 3 : 2) : root.tab == 3 ? (root.has-cats ? 4 : 3) : root.tab == 4 ? (root.has-cats ? 5 : 4) : root.tab == 9 ? TvTold.corner : TvTold.page)
         : Store.details-open && root.sec == 7 && !root.on-fav ? root.tab-place(root.dtab)
         : root.on-settings && root.set-nav && root.set-at >= 0 ? root.set-place(root.set-at)
@@ -1768,6 +1776,7 @@ export component TvShell inherits Rectangle {
         root.more = false;
         root.src-open = false;
         root.all-open = false;
+        root.manage-open = false;
         root.log-up = false;
         root.cred-open = false;
         root.point-tab(Store.sent-to == 0 ? 0 : Store.sent-to == 1 ? 2 : Store.sent-to == 2 ? 1 : Store.sent-to == 3 ? 3 : Store.sent-to == 5 ? 6 : 4);
@@ -2601,6 +2610,40 @@ export component TvShell inherits Rectangle {
     // Something the app needs first, which the store can install (FUSE, Steam).
     property <bool> has-helper: Store.helper-id != "";
     property <bool> removable: Store.in-library || Store.can-uninstall;
+    // What stands beside Open for something the person has. False: Remove, which asks to
+    // be pressed again, and the rest of what can be done to it is under the Manage tab.
+    // True: Manage, a menu of all of that with Remove last, and there is no such tab.
+    property <bool> second-manages: false;
+    property <bool> manage-open: false;
+    // Where that button is, for its menu to open under it.
+    property <length> menu-x: 0;
+    property <length> menu-y: 0;
+    changed removable => { if (!root.removable) { root.manage-open = false; } }
+    // Remove, wherever it is pressed: the first OK asks, the second does it.
+    // (Not at once: the second press of a double click has not read the question. And once
+    // done, an OK too many is not for Install, which stands under the remote then.)
+    property <bool> just-asked: false;
+    Timer {
+        interval: 400ms;
+        running: root.just-asked;
+        triggered => { root.just-asked = false; }
+    }
+    function ask-remove() {
+        if (root.remove-armed && root.just-asked) {
+            // Too soon to be an answer.
+        } else if (root.remove-armed) {
+            root.just-moved = true;
+            root.remove-armed = false;
+            root.manage-open = false;
+            Store.remove-from-library(Store.app.id);
+        } else {
+            root.remove-armed = true;
+            root.just-asked = true;
+        }
+    }
+    pure function remove-asks() -> string {
+        return Store.handheld ? @tr("Press OK again to remove {} from this handheld", Store.app.name) : @tr("Press OK again to remove {} from this TV", Store.app.name);
+    }
     // ---- an app's page, from the top: where it is from, the one main button, and
     // tabs for the rest ----
     // Where it is from: a switch between its sources where it has several (two
@@ -2720,6 +2763,13 @@ export component TvShell inherits Rectangle {
         : root.failed ? Store.install-message
         : root.main-off && Store.unavailable != "" ? Store.unavailable
         : Store.installed-elsewhere != "" ? @tr("Installed from {}", Store.installed-elsewhere) : "";
+    // Remove, on its button, waits for its second OK: the question stands under it, in the
+    // band's own margin, so that nothing moves.
+    property <bool> band-asks: root.remove-armed && !root.manage-open && root.sec == 0;
+    // A handheld's screen, or a TV's drawn larger: no more room there than is needed.
+    property <bool> band-short: root.width < 900 * u;
+    // Three buttons there take the whole of it: the figures are left out.
+    property <bool> band-full: root.band-short && root.n-second > 1;
     property <bool> main-helper: root.has-helper && !root.busy && !root.paused && !root.waiting && !root.need-base && !root.open-instead && Store.details-error == "";
     // Nothing to press: it cannot be had on this device.
     property <bool> main-off: !root.main-helper && !root.need-base && root.main-action == "" && Store.details-error == "";
@@ -2730,9 +2780,32 @@ export component TvShell inherits Rectangle {
     // the main step), 2 pause and 3 cancel what is coming down (while stopping is
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
     // what it needs first), 6 its page at its source (there is nothing to install).
-    // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
-    property <int> s2: root.busy && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
+    // 7 carry on with what was paused, 8 take it out of the line, 9 read the log,
+    // 10 take it off the device (or Manage: see `second-manages`), always the last.
+    // (Not while the page is being looked up: the buttons are not drawn then.)
+    property <int> s-own: root.removable && !root.main-going && !Store.details-loading ? 10 : 0;
+    property <int> s1: root.busy ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.main-action != "" ? 5 : root.s-own) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : root.s-own;
+    property <int> s2: root.busy && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : root.s1 != 0 && root.s1 != 10 ? root.s-own : 0;
+    // Another button has come to stand where Remove was asking: it asks no more. And where
+    // Remove has come under the remote by itself (an update ended, and Open went from
+    // beside it to its place), the remote goes to the main button, and an OK already on
+    // its way is for neither.
+    property <bool> on-buttons: Store.details-open && root.sec == 0;
+    function buttons-moved() {
+        if (root.on-buttons && (root.remove-armed || root.manage-open)) {
+            root.just-moved = true;
+        }
+        root.remove-armed = false;
+        root.manage-open = false;
+        if ((root.act == 1 && root.s1 == 10) || (root.act == 2 && root.s2 == 10)) {
+            root.act = 0;
+            if (root.on-buttons) {
+                root.just-moved = true;
+            }
+        }
+    }
+    changed s1 => { root.buttons-moved(); }
+    changed s2 => { root.buttons-moved(); }
     // Its own download over, what is left cannot be paused: Pause goes, and Cancel
     // takes its place. Whoever was on Pause is put on the log, not on Cancel under
     // their thumb; whoever was on Cancel stays on it.
@@ -2755,12 +2828,22 @@ export component TvShell inherits Rectangle {
     // The remote is never left on a button that does nothing.
     // (The progress of a download can be pressed: it opens the log.)
     property <bool> main-idle: root.main-off || root.waiting || ((root.busy || root.paused) && !root.has-log);
-    property <int> eff-act: root.act == 0 && root.main-idle && root.n-second > 0 ? 1 : root.act;
+    // (Nor put on Remove by itself, where that is all there is to press.)
+    property <int> first-act: root.main-idle && root.n-second > 0 && root.s1 != 10 ? 1 : 0;
+    property <int> eff-act: max(root.act, root.first-act);
     pure function second-text(kind: int) -> string {
-        return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : "";
+        return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : kind == 10 ? (root.second-manages ? @tr("Manage") : root.remove-armed ? @tr("Confirm") : @tr("Remove")) : "";
     }
     function second-press(kind: int) {
-        if (kind == 1) {
+        if (kind != 10) {
+            root.remove-armed = false;
+        }
+        if (kind == 10 && root.second-manages) {
+            root.m = 0;
+            root.manage-open = true;
+        } else if (kind == 10) {
+            root.ask-remove();
+        } else if (kind == 1) {
             Store.launch();
         } else if (kind == 2) {
             Store.pause-install();
@@ -2797,7 +2880,7 @@ export component TvShell inherits Rectangle {
         return t == 0 || t == 4
             || (t == 7 && Store.add-ons.length > 0)
             || (t == 8 && Store.news.length > 0)
-            || (t == 5 && root.removable && root.o-add > 0)
+            || (t == 5 && root.removable && root.o-add > 0 && (!root.second-manages || root.main-going))
             // (Achievements are the person's own: where there are any, the game is theirs.)
             || (t == 6 && root.has-ach)
             || (t == 1 && (root.has-files || root.m-count > root.o-hid) && !Store.handoff-only)
@@ -2955,8 +3038,35 @@ export component TvShell inherits Rectangle {
     property <int> o-steam: root.o-skip + root.c-skip;
     property <int> o-tor: root.o-steam + root.c-steam;
     // Related: what is sold to add to it, its news, apps like it.
-    // Last of what can be done to it: taking it off the device, which asks first.
-    property <int> c-remove: root.removable ? 1 : 0;
+    // Last of what can be done to it, where Remove has no button of its own beside Open:
+    // taking it off the device, which asks first. (While something is coming down, the
+    // buttons there are that download's: Remove is under the tab meanwhile.)
+    property <int> c-remove: root.removable && (root.second-manages || root.main-going) ? 1 : 0;
+    // Rows have come or gone by themselves (a download ended, and its Remove with it): the
+    // remote goes along with the row it was on, or to the last one there is where that has
+    // gone, and an OK already on its way is for neither. (Every row further down is numbered
+    // from these.)
+    property <int> had-remove: 0;
+    property <int> had-add: 0;
+    function manage-moved() {
+        root.remove-armed = false;
+        if (root.manage-open || root.sec == 8) {
+            if (root.m >= root.had-add) {
+                root.m += root.o-add - root.had-add;
+            } else if (root.m == root.had-remove) {
+                root.m = min(root.o-remove, root.o-add - 1);
+                root.just-moved = true;
+            } else if (root.m >= root.o-add) {
+                root.m = root.o-add - 1;
+                root.just-moved = true;
+            }
+            root.m = max(root.manage-open ? 0 : root.m-lo, min(root.m, (root.manage-open ? root.o-add : root.m-hi) - 1));
+        }
+        root.had-remove = root.o-remove;
+        root.had-add = root.o-add;
+    }
+    changed o-remove => { root.manage-moved(); }
+    changed o-add => { root.manage-moved(); }
     // What its last install did, line by line: kept for when something went wrong.
     property <int> c-ilog: Store.install-log != "" ? 1 : 0;
     property <int> o-ilog: root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer + root.c-tdelete;
@@ -3019,6 +3129,50 @@ export component TvShell inherits Rectangle {
     property <int> sm: 0;
     property <int> sm-count: Store.same-state == 3 ? 1 : Store.same-state == 1 ? (Store.signin-state == 0 ? 2 : Store.signin-state == 2 ? 1 : 0) : Store.same-state == 2 ? 0 : Store.same-picked.id != "" ? 2 : 1 + Store.same-found.length;
     changed sm-count => { root.sm = max(0, min(root.sm, root.sm-count - 1)); }
+    // What the rows of what can be done to it say, by number (`o-rec` up to `o-add`):
+    // they are drawn under a tab, or in the menu of Manage.
+    pure function own-name(i: int) -> string {
+        if (i == root.o-ilog && root.c-ilog > 0) { return @tr("The last install's log"); }
+        if (i == root.o-remove && root.c-remove > 0) { return root.remove-armed ? root.remove-asks() : Store.in-library ? @tr("Remove") : @tr("Uninstall"); }
+        if (i == 0 && root.c-base > 0) { return Store.add-ons-free ? @tr("An add-on for {}. It is of no use without it.", Store.add-on-to.name) : @tr("An add-on for {}. It needs that game to be of any use.", Store.add-on-to.name); }
+        if (i == root.o-rec && root.c-rec > 0) { return @tr("Set up with: {}", Store.recipe-name); }
+        if (i == root.o-vote && root.c-vote > 0) { return Store.vote-state == 1 ? @tr("It worked") : Store.signin-state == 0 ? @tr("Allow at GitHub") : @tr("Cancel signing in"); }
+        if (i == root.o-vote + 1 && root.c-vote > 1) { return Store.vote-state == 1 ? @tr("It did not") : @tr("Not now"); }
+        if (i == root.o-pause && root.c-pause > 0) { return root.busy ? @tr("Pause the download") : @tr("Cancel the download"); }
+        if (i == root.o-hold && root.c-hold > 0) { return Store.held ? @tr("Get updates again") : @tr("Keep this version"); }
+        if (i == root.o-hold + 1 && root.c-hold > 1) { return Store.package-updates != "" ? Store.package-updates : @tr("Updates by itself"); }
+        if (i == root.o-cloud && root.c-cloud > 0) { return @tr("Saves in GOG's cloud"); }
+        if (i == root.o-cloud + 1 && root.c-cloud > 1) { return @tr("Keep this device's saves"); }
+        if (i == root.o-cloud + 2 && root.c-cloud > 2) { return @tr("Keep the cloud's saves"); }
+        if (i == root.o-skip && root.c-skip > 0) { return @tr("Skip this update of {}", Store.app.name); }
+        if (i == root.o-steam && root.c-steam > 0) { return @tr("Sign in to Steam"); }
+        if (i == root.o-tor && root.c-tfiles > 0) { return @tr("What it brought"); }
+        if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return @tr("Show the downloaded files in their folder"); }
+        if (i == root.o-tor + root.c-tfiles + root.c-tplace && root.c-toffer > 0) { return @tr("Install from what it brought"); }
+        if (i == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) { return @tr("Delete what it brought"); }
+        return "";
+    }
+    pure function own-note(i: int) -> string {
+        if (i == root.o-ilog && root.c-ilog > 0) { return @tr("What it did, step by step") + "   ›"; }
+        if (i == root.o-remove && root.c-remove > 0) { return root.remove-armed && !root.manage-open ? @tr("Confirm") : ""; }
+        if (i == 0 && root.c-base > 0) { return Store.add-ons-free ? @tr("See the app") : @tr("See the game"); }
+        if (i == root.o-vote && root.c-vote > 0) { return Store.vote-state == 1 ? @tr("Did {} work with the recipe \"{}\"?", Store.app.name, Store.recipe-name) : ""; }
+        if (i == root.o-pause && root.c-pause > 0) { return root.busy ? "" : @tr("Paused. Resume carries on from where it stopped."); }
+        if (i == root.o-hold + 1 && root.c-hold > 1) { return Store.package-updates != "" ? "" : Store.app-auto-update == 1 ? @tr("Always") : Store.app-auto-update == 2 ? @tr("Never") : Store.auto-update ? @tr("As in Settings (on)") : @tr("As in Settings (off)"); }
+        if (i == root.o-cloud && root.c-cloud > 0) { return Store.cloud-saves; }
+        if (i == root.o-steam && root.c-steam > 0) { return @tr("Sign in to Steam in Settings to see what you own."); }
+        if (i == root.o-tor + root.c-tfiles && root.c-tplace > 0) { return Store.torrent-place; }
+        if (i == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer && root.c-tdelete > 0) { return Store.torrent-check-said; }
+        return "";
+    }
+    // OK in that menu. What only changes something here leaves it open, to be seen
+    // changed; what opens something of its own puts it away first.
+    function manage-ok() {
+        if (root.m != root.o-remove && (root.m < root.o-vote || root.m >= root.o-skip)) {
+            root.manage-open = false;
+        }
+        root.more-ok();
+    }
     function more-ok() {
         if (root.m < root.o-rec) {
             Store.open(Store.add-on-to.id);
@@ -3069,12 +3223,7 @@ export component TvShell inherits Rectangle {
             root.log-btn = 0;
             root.log-up = true;
         } else if (root.m == root.o-remove && root.c-remove > 0) {
-            if (root.remove-armed) {
-                root.remove-armed = false;
-                Store.remove-from-library(Store.app.id);
-            } else {
-                root.remove-armed = true;
-            }
+            root.ask-remove();
         } else if (root.m == root.o-tor && root.c-tfiles > 0) {
             root.tech-at = 0;
             root.brought-open = true;
@@ -3411,6 +3560,8 @@ export component TvShell inherits Rectangle {
         }
         // Closed: the same app opened again starts at its top, on Overview.
         if (!root.on-app) {
+            root.manage-open = false;
+            root.remove-armed = false;
             root.sec-pick = 0;
             root.tab-pick = 0;
         }
@@ -3659,10 +3810,24 @@ export component TvShell inherits Rectangle {
         : Store.amazon-state == 3 ? 6 : 0;
     // Remove asks twice: the first OK only arms it, until the remote moves on.
     property <bool> remove-armed: false;
-    changed last-act => { root.act = min(root.act, root.last-act); }
+    // (The button the remote was on has gone: an OK meant for it is not for the next.)
+    changed last-act => {
+        if (root.act > root.last-act) {
+            root.act = root.last-act;
+            if (root.on-buttons) {
+                root.just-moved = true;
+            }
+        }
+    }
     // What is coming down has the remote on Pause, not on a bar that does nothing;
     // and when it is done, on the main button again.
-    changed busy => { root.act = root.busy && root.n-second > 0 ? 1 : 0; }
+    // (An OK for Cancel, on its way as it ends, does not open the app.)
+    changed busy => {
+        if (!root.busy && root.act > 0 && root.on-buttons) {
+            root.just-moved = true;
+        }
+        root.act = root.busy && root.n-second > 0 ? 1 : 0;
+    }
     // What was paused has the remote on Resume.
     changed paused => { root.act = root.paused ? 1 : 0; }
     property <bool> switching: false;
@@ -3682,6 +3847,7 @@ export component TvShell inherits Rectangle {
         root.switching = false;
         root.on-fav = false;
         root.src-open = false;
+        root.manage-open = false;
         root.on-col = false;
         root.on-rel = false;
         root.on-more = false;
@@ -3703,6 +3869,7 @@ export component TvShell inherits Rectangle {
         root.link = 0;
     }
     function press-main() {
+        root.remove-armed = false;
         if (Store.details-error != "" && Store.limit-signin) {
             Store.github-signin();
         } else if (Store.details-error != "") {
@@ -4328,6 +4495,20 @@ export component TvShell inherits Rectangle {
                 }
                 return accept;
             }
+            if (Store.details-open && root.manage-open) {
+                // The menu of Manage: Up and Down, OK for one of them; Back, or Left,
+                // is out of it again.
+                if (event.text == Key.DownArrow) {
+                    root.m = min(root.o-add - 1, root.m + 1);
+                } else if (event.text == Key.UpArrow) {
+                    root.m = max(0, root.m - 1);
+                } else if (event.text == Key.Return || event.text == " ") {
+                    root.manage-ok();
+                } else if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace || event.text == Key.LeftArrow) {
+                    root.manage-open = false;
+                }
+                return accept;
+            }
             if (Store.details-open) {
                 if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     // Back closes whatever is open on top first; then, from under a
@@ -4895,7 +5076,7 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.LeftArrow) {
                     // Left moves along the buttons and stops at the first: leaving the
                     // page is Back's work, not a press too many to the left.
-                    root.act = max(root.main-idle && root.n-second > 0 ? 1 : 0, root.eff-act - 1);
+                    root.act = max(root.first-act, root.eff-act - 1);
                 } else if (event.text == Key.RightArrow) {
                     // Past the last button: the column of what is worth knowing.
                     if (root.eff-act >= root.last-act && Store.glance-all.length > 0) {
@@ -7815,6 +7996,15 @@ export component TvShell inherits Rectangle {
                                         height: 38 * u;
                                         dark: true;
                                         text: root.second-text(root.s1);
+                                        roomy: root.s1 == 10 && root.n-second == 1 && !root.band-short;
+                                        property <length> at-x: root.s1 == 10 ? self.absolute-position.x - root.absolute-position.x : root.menu-x;
+                                        property <length> at-y: root.s1 == 10 ? self.absolute-position.y - root.absolute-position.y + self.height + 8 * u : root.menu-y;
+                                        init => { root.menu-x = self.at-x; root.menu-y = self.at-y; }
+                                        changed at-x => { root.menu-x = self.at-x; }
+                                        changed at-y => { root.menu-y = self.at-y; }
+                                        also: root.s1 == 10 && !root.second-manages ? @tr("Confirm") : "";
+                                        asking: root.s1 == 10 && root.band-asks;
+                                        accessible-label: self.asking ? root.remove-asks() : self.text;
                                         focused: root.eff-act == 1 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && !root.on-more && !root.on-tags && root.zone != 1 && !root.reading && !root.src-open;
                                         clicked => {
                                             root.sec-go(0);
@@ -7829,6 +8019,15 @@ export component TvShell inherits Rectangle {
                                         height: 38 * u;
                                         dark: true;
                                         text: root.second-text(root.s2);
+                                        roomy: root.s2 == 10 && root.n-second == 1 && !root.band-short;
+                                        property <length> at-x: root.s2 == 10 ? self.absolute-position.x - root.absolute-position.x : root.menu-x;
+                                        property <length> at-y: root.s2 == 10 ? self.absolute-position.y - root.absolute-position.y + self.height + 8 * u : root.menu-y;
+                                        init => { root.menu-x = self.at-x; root.menu-y = self.at-y; }
+                                        changed at-x => { root.menu-x = self.at-x; }
+                                        changed at-y => { root.menu-y = self.at-y; }
+                                        also: root.s2 == 10 && !root.second-manages ? @tr("Confirm") : "";
+                                        asking: root.s2 == 10 && root.band-asks;
+                                        accessible-label: self.asking ? root.remove-asks() : self.text;
                                         focused: root.eff-act == 2 && root.sec == 0 && root.line == 1 && !root.on-col && !root.on-rel && !root.on-more && !root.on-tags && root.zone != 1 && !root.reading && !root.src-open;
                                         clicked => {
                                             root.sec-go(0);
@@ -7838,21 +8037,38 @@ export component TvShell inherits Rectangle {
                                             root.second-press(root.s2);
                                         }
                                     }
-                                    Rectangle { width: 1 * u; horizontal-stretch: 0; background: Theme.stroke.brighter(0.5); }
+                                    if root.band-says != "" || !root.band-full : Rectangle { width: 1 * u; horizontal-stretch: 0; background: Theme.stroke.brighter(0.5); }
                                     // How well liked it is, in its source's own terms: two
                                     // figures side by side. While something is coming down,
                                     // stopped, waiting or has gone wrong, a word on that.
-                                    if root.band-says == "" && Store.app.fig1 != "" : TvStat { u: root.u; value: Store.app.fig1; caption: Store.app.fig1-note; }
-                                    if root.band-says == "" && Store.app.fig2 != "" : TvStat { u: root.u; value: Store.app.fig2; caption: Store.app.fig2-note; }
-                                    // A source that keeps no such figures says so: never
-                                    // another source's in their place.
-                                    if root.band-says == "" && !Store.details-loading && Store.app.fig1 == "" && Store.app.source != "" : Text {
-                                        width: 190 * u;
-                                        text: @tr("{} keeps no ratings or download counts.", Store.app.source);
-                                        color: Theme.text-dim;
-                                        font-size: 11 * u;
-                                        wrap: word-wrap;
-                                        vertical-alignment: center;
+                                    // Where three buttons leave less room than they need (in a
+                                    // language with long words), those that do not fit whole are
+                                    // left out: they ran under the column.
+                                    if root.band-says == "" && !root.band-full : fig-room := Rectangle {
+                                        horizontal-stretch: 0;
+                                        min-width: 0;
+                                        preferred-width: figures.preferred-width;
+                                        max-width: self.preferred-width;
+                                        clip: true;
+                                        property <bool> whole: self.width > figures.preferred-width - 1px;
+                                        figures := HorizontalLayout {
+                                            x: 0;
+                                            width: self.preferred-width;
+                                            spacing: 8 * u;
+                                            if Store.app.fig1 != "" : TvStat { u: root.u; opacity: fig-room.whole || self.width <= fig-room.width + 1px ? 1 : 0; value: Store.app.fig1; caption: Store.app.fig1-note; }
+                                            if Store.app.fig2 != "" : TvStat { u: root.u; opacity: fig-room.whole ? 1 : 0; value: Store.app.fig2; caption: Store.app.fig2-note; }
+                                            // A source that keeps no such figures says so: never
+                                            // another source's in their place.
+                                            if !Store.details-loading && Store.app.fig1 == "" && Store.app.source != "" : Text {
+                                                width: 190 * u;
+                                                opacity: fig-room.whole ? 1 : 0;
+                                                text: @tr("{} keeps no ratings or download counts.", Store.app.source);
+                                                color: Theme.text-dim;
+                                                font-size: 11 * u;
+                                                wrap: word-wrap;
+                                                vertical-alignment: center;
+                                            }
+                                        }
                                     }
                                     // (In what is left beside the buttons, whose words are
                                     // longer in some languages, and with the band's own
@@ -7878,6 +8094,20 @@ export component TvShell inherits Rectangle {
                                         vertical-alignment: self.preferred-height > self.height ? TextVerticalAlignment.top : TextVerticalAlignment.center;
                                         }
                                     }
+                                }
+                                // (A screen reader is told it with the button.)
+                                if root.band-asks : Text {
+                                    x: 13 * u;
+                                    y: parent.height - 26 * u;
+                                    width: parent.width - ell.col-w - 26 * u;
+                                    height: 24 * u;
+                                    text: root.remove-asks();
+                                    accessible-role: none;
+                                    color: Theme.text;
+                                    font-size: (root.band-short ? 10.5 : 12) * u;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                    overflow: elide;
                                 }
                             }
                         }
@@ -7983,6 +8213,14 @@ export component TvShell inherits Rectangle {
                     font-size: 12 * u;
                     font-weight: 700;
                     wrap: word-wrap;
+                }
+                // While Remove asks to be pressed again: what else it takes, and why. (On a
+                // desk or a phone the reason is behind "More info"; here it is said with the
+                // question, which is one press, not two.)
+                if root.remove-armed && !root.manage-open && Store.uninstall-note != "" : VerticalLayout {
+                    spacing: 4 * u;
+                    Text { text: Store.uninstall-note; color: Theme.text; font-size: 12 * u; font-weight: 600; wrap: word-wrap; }
+                    Text { text: Store.uninstall-note-more; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
                 }
                 // ---- the tabs: the rest of the page, by what a person is after; and
                 // at the end of their line, keeping it as a favourite ----
@@ -9116,110 +9354,15 @@ export component TvShell inherits Rectangle {
                 Rectangle {
                     y: -root.more-y(root.m-lo);
                     height: root.more-y(root.m-count);
-                    if root.c-ilog > 0 : TvMoreRow {
+                    for i in root.o-add : TvMoreRow {
                         u: root.u;
-                        y: root.more-y(root.o-ilog);
+                        y: root.more-y(i);
                         width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-ilog;
-                        name: @tr("The last install's log");
-                        note: @tr("What it did, step by step") + "   ›";
-                        clicked => { root.m = root.o-ilog; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-remove > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-remove);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-remove;
-                        name: root.remove-armed ? (Store.handheld ? @tr("Press OK again to remove {} from this handheld", Store.app.name) : @tr("Press OK again to remove {} from this TV", Store.app.name)) : Store.in-library ? @tr("Remove") : @tr("Uninstall");
-                        note: root.remove-armed ? @tr("Confirm") : "";
-                        waiting: root.remove-armed;
-                        clicked => { root.m = root.o-remove; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-base > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(0);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == 0;
-                        name: Store.add-ons-free ? @tr("An add-on for {}. It is of no use without it.", Store.add-on-to.name) : @tr("An add-on for {}. It needs that game to be of any use.", Store.add-on-to.name);
-                        note: Store.add-ons-free ? @tr("See the app") : @tr("See the game");
-                        clicked => { root.m = 0; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-rec > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-rec);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-rec;
-                        name: @tr("Set up with: {}", Store.recipe-name);
-                        clicked => { root.m = root.o-rec; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-vote > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-vote);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-vote;
-                        name: Store.vote-state == 1 ? @tr("It worked") : Store.signin-state == 0 ? @tr("Allow at GitHub") : @tr("Cancel signing in");
-                        note: Store.vote-state == 1 ? @tr("Did {} work with the recipe \"{}\"?", Store.app.name, Store.recipe-name) : "";
-                        clicked => { root.m = root.o-vote; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-vote > 1 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-vote + 1);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-vote + 1;
-                        name: Store.vote-state == 1 ? @tr("It did not") : @tr("Not now");
-                        clicked => { root.m = root.o-vote + 1; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-pause > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-pause);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-pause;
-                        name: root.busy ? @tr("Pause the download") : @tr("Cancel the download");
-                        note: root.busy ? "" : @tr("Paused. Resume carries on from where it stopped.");
-                        clicked => { root.m = root.o-pause; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-hold > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-hold);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-hold;
-                        name: Store.held ? @tr("Get updates again") : @tr("Keep this version");
-                        clicked => { root.m = root.o-hold; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-hold > 1 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-hold + 1);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-hold + 1;
-                        // (One its maker's source keeps up to date with the system: said, not a choice.)
-                        name: Store.package-updates != "" ? Store.package-updates : @tr("Updates by itself");
-                        note: Store.package-updates != "" ? "" : Store.app-auto-update == 1 ? @tr("Always") : Store.app-auto-update == 2 ? @tr("Never") : Store.auto-update ? @tr("As in Settings (on)") : @tr("As in Settings (off)");
-                        clicked => { root.m = root.o-hold + 1; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-cloud > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-cloud);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-cloud;
-                        name: @tr("Saves in GOG's cloud");
-                        note: Store.cloud-saves;
-                        clicked => { root.m = root.o-cloud; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-cloud > 1 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-cloud + 1);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-cloud + 1;
-                        name: @tr("Keep this device's saves");
-                        clicked => { root.m = root.o-cloud + 1; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-cloud > 2 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-cloud + 2);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-cloud + 2;
-                        name: @tr("Keep the cloud's saves");
-                        clicked => { root.m = root.o-cloud + 2; root.sec-go(8); root.more-ok(); }
+                        focused: root.sec == 8 && root.m == i && !root.manage-open;
+                        name: root.own-name(i);
+                        note: root.own-note(i);
+                        waiting: root.remove-armed && root.c-remove > 0 && i == root.o-remove;
+                        clicked => { root.m = i; root.sec-go(8); root.more-ok(); }
                     }
                     for card[i] in Store.add-ons : TvMoreRow {
                         u: root.u;
@@ -9307,23 +9450,6 @@ export component TvShell inherits Rectangle {
                         name: @tr("Credits");
                         clicked => { root.m = root.o-cred; root.sec-go(8); root.more-ok(); }
                     }
-                    if root.c-skip > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-skip);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-skip;
-                        name: @tr("Skip this update of {}", Store.app.name);
-                        clicked => { root.m = root.o-skip; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-steam > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-steam);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-steam;
-                        name: @tr("Sign in to Steam");
-                        note: @tr("Sign in to Steam in Settings to see what you own.");
-                        clicked => { root.m = root.o-steam; root.sec-go(8); root.more-ok(); }
-                    }
                     for row[i] in Store.hidden : TvMoreRow {
                         u: root.u;
                         y: root.more-y(root.o-hid + i);
@@ -9342,40 +9468,6 @@ export component TvShell inherits Rectangle {
                         note: extra.state != "" ? extra.state : extra.about;
                         clicked => { root.m = root.o-ext + i; root.sec-go(8); root.more-ok(); }
                     }
-                    if root.c-tfiles > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-tor);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-tor;
-                        name: @tr("What it brought");
-                        clicked => { root.m = root.o-tor; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-tplace > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-tor + root.c-tfiles);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-tor + root.c-tfiles;
-                        name: @tr("Show the downloaded files in their folder");
-                        note: Store.torrent-place;
-                        clicked => { root.m = root.o-tor + root.c-tfiles; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-toffer > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-tor + root.c-tfiles + root.c-tplace);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-tor + root.c-tfiles + root.c-tplace;
-                        name: @tr("Install from what it brought");
-                        clicked => { root.m = root.o-tor + root.c-tfiles + root.c-tplace; root.sec-go(8); root.more-ok(); }
-                    }
-                    if root.c-tdelete > 0 : TvMoreRow {
-                        u: root.u;
-                        y: root.more-y(root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer);
-                        width: parent.width;
-                        focused: root.sec == 8 && root.m == root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer;
-                        name: @tr("Delete what it brought");
-                        note: Store.torrent-check-said;
-                        clicked => { root.m = root.o-tor + root.c-tfiles + root.c-tplace + root.c-toffer; root.sec-go(8); root.more-ok(); }
-                    }
                     for link[i] in Store.links : TvMoreRow {
                         u: root.u;
                         y: root.more-y(root.o-links + i);
@@ -9386,14 +9478,6 @@ export component TvShell inherits Rectangle {
                         clicked => { root.m = root.o-links + i; root.sec-go(8); root.more-ok(); }
                     }
                 }
-            }
-            // While Remove asks to be pressed again: what else it takes, and why. (On a
-            // desk or a phone the reason is behind "More info"; here it is said with the
-            // question, which is one press, not two.)
-            if root.remove-armed && Store.uninstall-note != "" && root.dtab != 7 && root.dtab != 8 && root.dtab != 4 : VerticalLayout {
-                spacing: 4 * u;
-                Text { text: Store.uninstall-note; color: Theme.text; font-size: 12 * u; font-weight: 600; wrap: word-wrap; }
-                Text { text: Store.uninstall-note-more; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
             }
             // ---- about: its makers' words and where its pages are, beside the plain facts ----
             if root.dtab == 4 : HorizontalLayout {
@@ -9516,6 +9600,44 @@ export component TvShell inherits Rectangle {
               }
             }
           }
+
+            // ---- the menu of Manage, under its button ----
+            if root.manage-open : Rectangle {
+                background: #000000.with-alpha(0.45);
+                TouchArea { clicked => { root.manage-open = false; } }
+                Rectangle {
+                    // As tall as its rows, or as there is room for: then the row the remote
+                    // is on is kept in view (each is 44 with the space after it).
+                    property <length> all: manage-rows.preferred-height;
+                    property <length> tall: min(self.all, parent.height - 28 * u);
+                    x: max(margin, min(root.menu-x, parent.width - self.width - margin));
+                    y: max(14 * u, min(root.menu-y, parent.height - self.tall - 14 * u));
+                    width: min(440 * u, parent.width - 2 * margin);
+                    height: self.tall;
+                    border-radius: 14 * u;
+                    background: Theme.bg;
+                    border-width: 1 * u;
+                    border-color: Theme.edge;
+                    clip: true;
+                    TouchArea { }
+                    manage-rows := VerticalLayout {
+                        y: root.m >= root.o-add - 1 ? parent.tall - parent.all : -max(0px, min(parent.all - parent.tall, (root.m + 2) * 44 * u - parent.tall));
+                        height: parent.all;
+                        padding: 8 * u;
+                        spacing: 4 * u;
+                        for i in root.o-add : TvMoreRow {
+                            u: root.u;
+                            layer: TvTold.over;
+                            focused: root.m == i;
+                            name: root.own-name(i);
+                            note: root.own-note(i);
+                            waiting: root.remove-armed && i == root.o-remove;
+                            clicked => { root.m = i; root.manage-ok(); }
+                        }
+                        if root.remove-armed && Store.uninstall-note != "" : Text { text: Store.uninstall-note + " " + Store.uninstall-note-more; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
+                    }
+                }
+            }
 
             // ---- on top of the page: a review in full, a picture large, the description opened ----
             if root.over-page : Rectangle {
