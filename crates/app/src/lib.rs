@@ -157,8 +157,9 @@ struct Aur {
 }
 
 /// Home's "Room on this device" as measured: the room left on the disk (where the
-/// system says), and each app's id, name and what it takes, largest first.
-type Room = (Option<u64>, Vec<(String, String, u64)>);
+/// system says) and all the room it has, and each app's id, name, what it takes and
+/// whether that is on this disk (and not on another), largest first.
+type Room = (Option<(u64, u64)>, Vec<(String, String, u64, bool)>);
 
 /// Apps on the device that were installed some other way than through the store.
 #[derive(Default)]

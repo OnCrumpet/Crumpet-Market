@@ -199,6 +199,37 @@ fn a_sale_is_whole_on_every_row_of_a_tvs_home() {
     }
 }
 
+/// The banners among those rows, as full as they come, so that each game has the least room
+/// it gets; and with text drawn larger, where its picture is low.
+#[test]
+fn a_sale_is_whole_in_each_banner_of_a_tvs_home() {
+    for (text_size, (width, height)) in [(1.0, (1920.0, 1080.0)), (1.3, (1920.0, 1080.0)), (1.0, (1280.0, 800.0))] {
+        let s = start("linux-tv", Shell::Tv);
+        s.ui.window().set_size(LogicalSize::new(width, height));
+        s.store().set_text_size(text_size);
+        for (look, count) in [(1, 5), (5, 4), (10, 6)] {
+            for (corner, card) in with_other_corners(LONG) {
+                for card in [card.clone(), AppCard { icon: wide_picture(), ..card }] {
+                    tv_home_with(&s, look, vec![card; count]);
+                    whole(&s, "TvStop", LONG, &format!("{width} at {text_size}: look {look}, {corner}"));
+                }
+            }
+        }
+        for (corner, app) in with_other_corners(LONG) {
+            let review = crumpet_market::HomeReview {
+                app: app.clone(),
+                stars: 5,
+                title: "It runs well".into(),
+                text: "Not one crash in a week.".into(),
+                by: "Marta".into(),
+            };
+            s.store().set_home_review(review);
+            tv_home_with(&s, 7, vec![app]);
+            whole(&s, "TvReviewBanner", LONG, &format!("{width} at {text_size}: a review, {corner}"));
+        }
+    }
+}
+
 #[test]
 fn a_sale_is_whole_on_todays_picks() {
     for (shell, width, place) in

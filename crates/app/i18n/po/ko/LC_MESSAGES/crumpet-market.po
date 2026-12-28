@@ -1846,6 +1846,10 @@ msgctxt "SimilarPanel"
 msgid "From"
 msgstr "제공"
 
+msgctxt "TvBesideBanner"
+msgid "From"
+msgstr "제공"
+
 msgctxt "TvShell"
 msgid "From"
 msgstr "제공"
@@ -2232,6 +2236,10 @@ msgid "Installed"
 msgstr "설치됨"
 
 msgctxt "SimilarPanel"
+msgid "Installed"
+msgstr "설치됨"
+
+msgctxt "TvBesideBanner"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -2885,6 +2893,10 @@ msgid "Never"
 msgstr "안 함"
 
 msgctxt "CornerPill"
+msgid "New version"
+msgstr "새 버전"
+
+msgctxt "TvBesideBanner"
 msgid "New version"
 msgstr "새 버전"
 
@@ -3832,6 +3844,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "가격"
 
+msgctxt "TvBesideBanner"
+msgid "Price"
+msgstr "가격"
+
 msgctxt "TvShell"
 msgid "Price"
 msgstr "가격"
@@ -3933,6 +3949,10 @@ msgid "Rating"
 msgstr "평점"
 
 msgctxt "SimilarPanel"
+msgid "Rating"
+msgstr "평점"
+
+msgctxt "TvBesideBanner"
 msgid "Rating"
 msgstr "평점"
 
@@ -5359,6 +5379,10 @@ msgid "Similar apps"
 msgstr "비슷한 앱"
 
 msgctxt "SideBySide"
+msgid "Size"
+msgstr "크기"
+
+msgctxt "TvBesideBanner"
 msgid "Size"
 msgstr "크기"
 
@@ -7177,6 +7201,10 @@ msgid "{} stars out of 5"
 msgstr "별 5개 중 {}개"
 
 msgctxt "StarsSaid"
+msgid "{} stars out of 5"
+msgstr "별 5개 중 {}개"
+
+msgctxt "TvReviewBanner"
 msgid "{} stars out of 5"
 msgstr "별 5개 중 {}개"
 

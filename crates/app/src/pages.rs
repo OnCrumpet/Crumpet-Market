@@ -292,7 +292,7 @@ impl App {
         // Built once and shared with the TV's rows below: the same tiles, not a second set.
         let mut home = to_sections(&featured);
         // What a games store has on sale is a banner of its own on a desktop and a phone,
-        // saying how many there are and from where; a TV shows the row with the same line.
+        // saying how many there are and from where; so it is on a TV, with the same line.
         for (row, list) in home.iter_mut().zip(&featured) {
             if list.title == "On sale" {
                 let mut from: Vec<String> = Vec::new();
@@ -374,7 +374,7 @@ impl App {
                 home.insert(9.min(home.len()), row);
             }
             // What is taking room, largest first: a way in to removing things.
-            if let Some(row) = self.room_row() {
+            if let Some(row) = self.room_row(ui) {
                 home.insert(10.min(home.len()), row);
             }
         }

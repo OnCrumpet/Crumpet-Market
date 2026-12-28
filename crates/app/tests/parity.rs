@@ -74,7 +74,7 @@ fn the_phone_and_the_desktop_can_do_the_same_things() {
 
 #[test]
 fn the_tv_layout_falls_no_further_behind() {
-    let tv = used(&["tv.slint"]);
+    let tv = used(&["tv.slint", "tv-banners.slint"]);
     let others = with_shared("desktop.slint");
     let list = std::fs::read_to_string(format!("{}/tests/tv-owed.txt", env!("CARGO_MANIFEST_DIR"))).unwrap();
     let mut excused: BTreeMap<String, bool> = BTreeMap::new();

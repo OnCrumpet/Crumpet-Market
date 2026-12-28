@@ -818,6 +818,13 @@ fn home_has_news_from_the_persons_apps() {
             s.app.open(&s.ui, "steam:4100010");
             assert_eq!(s.store().get_opened_at_for(), "");
         }
+        // On a TV the post itself is what the remote is on, not a tile of its game.
+        if shell == Shell::Tv {
+            s.tv_down_to("Hollow Peaks: The winter routes are open");
+            assert_eq!(s.ui.root_element().query_descendants().match_inherits("TvNewsBanner").find_all().len(), 1);
+            s.press(Key::Return);
+            assert_eq!(s.store().get_app().id, "steam:4100010");
+        }
     }
 }
 
@@ -921,6 +928,17 @@ fn home_says_what_is_taking_room() {
         let shown: Vec<(String, String)> =
             row.apps.iter().map(|card| (card.name.to_string(), card.size.to_string())).collect();
         assert_eq!(shown, [("Big".to_string(), "3.0 MB".to_string()), ("Small".to_string(), "1.0 MB".to_string())]);
+        // What share of the whole disk each is, and what is free, as a TV's bar shows it.
+        let shares: Vec<f32> = s.store().get_home_room_shares().iter().collect();
+        assert_eq!(shares.len(), 2, "{shell:?}");
+        assert!(shares[0] > shares[1] && shares[1] > 0.0 && shares[0] < 1.0, "{shell:?}: {shares:?}");
+        let free = s.store().get_home_room_free();
+        assert!((0.0..1.0).contains(&free), "{shell:?}: {free}");
+        if shell == Shell::Tv {
+            s.tv_down_to("Big");
+            s.press(Key::RightArrow);
+            assert!(s.tv_on("Small"), "along the banner, app by app");
+        }
     }
     std::fs::remove_dir_all(&folder).unwrap();
 }
