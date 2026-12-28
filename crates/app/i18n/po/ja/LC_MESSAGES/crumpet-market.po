@@ -5876,8 +5876,8 @@ msgid "The name to show next to it"
 msgstr "横に表示する名前"
 
 msgctxt "SettingsWords"
-msgid "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown, not counted and not fetched."
-msgstr "アプリを使っている人が、「Crumpet をもっと便利に」の「みんなのために」で、リモコンやゲームコントローラーで使えるかを答えています。オンにすると、多数の意見がアプリのページに表示され、テレビでのおすすめ選びにも使われます。オフにすると、表示も集計も取得もしません。"
+msgid "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown and not counted, and is fetched only to send an answer of yours."
+msgstr "アプリを使っている人が、「Crumpet をもっと便利に」の「みんなのために」で、リモコンやゲームコントローラーで使えるかを答えています。オンにすると、多数の意見がアプリのページに表示され、テレビでのおすすめ選びにも使われます。オフにすると、表示も集計もせず、あなたの回答を送るときだけ取得します。"
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."

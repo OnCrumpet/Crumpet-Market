@@ -444,7 +444,7 @@ impl App {
                     2,
                     tr("Works on TVs"),
                     so,
-                    tr("It was not made for a TV, but people who use it on one say it can be used from the sofa. What they said is on this page too."),
+                    tr("It was not made for a TV, but people who use it say it works with a remote or a game controller. What they said is on this page too."),
                 ),
                 None => (
                     4,
@@ -495,13 +495,22 @@ impl App {
                 tr("Tested on a phone"),
                 tr("LinuxPhoneApps.org's testers found it works well on a phone. Its makers may not have made it for one."),
             )),
-            7 => said.push((
-                0,
-                2,
-                tr("Works on handhelds"),
-                tr("The built-in controls are enough"),
-                tr("A gamepad works with it, or Valve tested it on the Steam Deck and found it playable there. Some text may be small."),
-            )),
+            7 => said.push(match self.only_people_say(&store.get_app()) {
+                Some(so) => (
+                    4,
+                    2,
+                    tr("Works on handhelds"),
+                    so,
+                    tr("It was not made for a handheld, but people who use it say it works with a game controller. What they said is on this page too."),
+                ),
+                None => (
+                    0,
+                    2,
+                    tr("Works on handhelds"),
+                    tr("The built-in controls are enough"),
+                    tr("A gamepad works with it, or Valve tested it on the Steam Deck and found it playable there. Some text may be small."),
+                ),
+            }),
             8 => said.push((
                 2,
                 2,

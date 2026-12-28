@@ -5911,8 +5911,8 @@ msgid "The name to show next to it"
 msgstr "الاسم الذي يظهر بجانبها"
 
 msgctxt "SettingsWords"
-msgid "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown, not counted and not fetched."
-msgstr "يقول مستخدمو التطبيق في «تحسين Crumpet»، «للجميع»، إن كان يعمل بجهاز التحكم عن بُعد أو بذراع تحكم. عند التشغيل، يظهر رأي معظمهم في صفحة التطبيق ويساعد في اختيار ما يوصي به التلفاز. وعند الإيقاف، لا يُعرض ولا يُحسب ولا يُجلب."
+msgid "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown and not counted, and is fetched only to send an answer of yours."
+msgstr "يقول مستخدمو التطبيق في «تحسين Crumpet»، «للجميع»، إن كان يعمل بجهاز التحكم عن بُعد أو بذراع تحكم. عند التشغيل، يظهر رأي معظمهم في صفحة التطبيق ويساعد في اختيار ما يوصي به التلفاز. وعند الإيقاف، لا يُعرض ولا يُحسب، ولا يُجلب إلا لإرسال إجابة لك."
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."

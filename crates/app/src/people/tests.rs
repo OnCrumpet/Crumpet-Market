@@ -65,7 +65,33 @@ fn only_what_github_does_not_have_waits() {
     assert!(!one.waiting, "the same word again");
     one.say(Gamepad, None);
     assert!(one.waiting, "what was sent has to be taken back there too");
-    assert!(one.answer().unwrap().said.is_empty());
+    assert!(one.to_send().unwrap().said.is_empty());
+}
+
+#[test]
+fn havent_tried_takes_back_what_was_posted_of_an_earlier_version() {
+    let sent = Answered { issue: 7, waiting: false, ..answered("github:a/one", "1", &[(Remote, Some(Word::Yes))]) };
+    let takes_back = |one: &Answered| one.waiting && one.said.is_empty();
+    let mut now = sent.anew();
+    now.say(Remote, None);
+    assert!(!takes_back(&now), "skipped: they say nothing about it");
+    now.answer(Remote, None);
+    assert!(takes_back(&now));
+    assert!(takes_back(&now.anew()), "updated again before that went out");
+    let mut never_sent = answered("github:a/one", "1", &[(Remote, Some(Word::Yes))]).anew();
+    never_sent.answer(Remote, None);
+    assert!(!never_sent.waiting);
+}
+
+#[test]
+fn what_is_perhaps_the_persons_alone_is_not_public() {
+    let strange = HashSet::from(["flathub:com.employer.payroll".to_string()]);
+    assert!(is_public("flathub:org.sundial.Sundial", &strange) && is_public("steam:990001", &strange));
+    for id in ["flathub:com.employer.Payroll", "apt:payroll", "flatpak:com.employer.Other"] {
+        assert!(!is_public(id, &strange), "{id}");
+    }
+    assert!(is_everybodys(Some("flathub")) && is_everybodys(Some("fedora")));
+    assert!(!is_everybodys(Some("flathub-of-my-employer")) && !is_everybodys(None));
 }
 
 #[test]
@@ -74,10 +100,29 @@ fn the_app_the_person_is_at_is_not_sent_yet() {
         answered("github:a/one", "1", &[(Remote, Some(Word::Yes))]),
         answered("github:a/two", "1", &[(Remote, Some(Word::No))]),
     ];
-    let next = |at: Option<&str>| next_to_send(&said, at).map(|one| one.app);
+    let next = |at: Option<&str>| next_to_send(&said, at, &[]).map(|(one, _)| one.app);
     assert_eq!(next(Some("github:a/one")).as_deref(), Some("github:a/two"));
     assert_eq!(next(None).as_deref(), Some("github:a/one"));
-    assert_eq!(next_to_send(&said[..1], Some("github:a/one")), None);
+    assert_eq!(next_to_send(&said[..1], Some("github:a/one"), &[]), None);
+}
+
+#[test]
+fn one_that_cannot_go_out_holds_up_no_other() {
+    let yes = |id: &str| answered(id, "1", &[(Remote, Some(Word::Yes))]);
+    let said = [yes("nonsense"), yes("apt:of-my-employer"), yes("github:a/one"), yes("github:a/two")];
+    let next = |refused: &[&str]| {
+        let refused: Vec<String> = refused.iter().map(|id| id.to_string()).collect();
+        next_to_send(&said, None, &refused).map(|(one, _)| one.app).unwrap()
+    };
+    assert_eq!(next(&[]), "github:a/one", "past what is not for sending");
+    assert_eq!(next(&["github:a/one"]), "github:a/two", "GitHub did not take the first");
+    assert_eq!(next(&["github:a/two", "github:a/one"]), "github:a/two", "nor either: the one tried longest ago");
+}
+
+#[test]
+fn a_real_device_shows_nothing_of_it_before_crumpet_is_registered() {
+    assert!(!ready(true, false, BOTH) && ready(true, true, BOTH) && ready(false, false, BOTH));
+    assert!(!ready(false, true, &[]), "nothing is asked there");
 }
 
 #[test]
@@ -85,7 +130,10 @@ fn an_answer_a_later_version_wrote_is_passed_over_and_the_rest_kept() {
     let kept = r#"{"app":"github:a/one","device":"linux-tv","version":"1","waiting":true,
         "said":[{"asked":"voice","word":"yes"},{"asked":"tv-remote","word":"mostly"},{"asked":"gamepad","word":"no"}]}"#;
     let one: Answered = serde_json::from_str(kept).unwrap();
-    assert_eq!(one.answer().unwrap().said, [(Gamepad, Word::No)]);
+    assert_eq!(one.to_send().unwrap().said, [(Gamepad, Word::No)]);
+    // With none of it left there is nothing to send: it does not take back what was sent.
+    let one = Answered { said: one.said[..2].to_vec(), issue: 7, ..one };
+    assert_eq!(one.to_send(), None);
 }
 
 #[test]
@@ -104,7 +152,7 @@ fn an_older_failure_is_told_as_that_and_whose_word_it_is() {
     for part in [
         "Older version · 9 of 10",
         "This is 2.8, so it may work now.",
-        "Of the 2 who tried 2.8 so far, 1 say",
+        "So far 2 people have tried version 2.8. It all works for: 1.",
         "Neither its makers nor Crumpet checked it.",
     ] {
         assert!(told.contains(part), "{part}: {told}");

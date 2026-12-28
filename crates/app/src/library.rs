@@ -69,12 +69,18 @@ impl App {
                     crumpet_fetch::source::flatpaks::id_of_installed(&app.dirs.flatpak_roots, &stores, id)
                         .map_or_else(|| format!("flathub:{id}"), |id| id.to_string())
                 };
-                let mut apps: Vec<(String, String)> =
-                    crumpet_fetch::source::flathub::installed_apps(&app.dirs.flatpak_roots)
-                        .into_iter()
-                        .filter(|(id, _)| !bundles.iter().any(|bundle| bundle == id))
-                        .map(|(id, name)| (id_of(&id), name))
-                        .collect();
+                let flatpaks = crumpet_fetch::source::flathub::installed_apps(&app.dirs.flatpak_roots);
+                let known = |id: &str| {
+                    let from = crumpet_fetch::source::flatpaks::origin(&app.dirs.flatpak_roots, id);
+                    crate::people::is_everybodys(from.as_deref())
+                };
+                let strange = flatpaks.iter().filter(|(id, _)| !known(id));
+                let strange = strange.map(|(id, _)| format!("flathub:{id}").to_ascii_lowercase()).collect();
+                let mut apps: Vec<(String, String)> = flatpaks
+                    .into_iter()
+                    .filter(|(id, _)| !bundles.iter().any(|bundle| bundle == id))
+                    .map(|(id, name)| (id_of(&id), name))
+                    .collect();
                 let libraries =
                     app.steam_libraries.clone().unwrap_or_else(|| crumpet_fetch::source::steam::default_libraries(os));
                 apps.extend(
@@ -187,7 +193,7 @@ impl App {
                         .collect()
                 };
                 let ids = apps.iter().map(|(id, _)| id.to_ascii_lowercase()).collect();
-                (Elsewhere { apps, ids, packages, entries }, aur, gone)
+                (Elsewhere { apps, ids, packages, entries, strange }, aur, gone)
             },
             |app, ui, (found, aur, gone)| {
                 *app.elsewhere.write().unwrap() = found;

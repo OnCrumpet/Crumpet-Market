@@ -2,7 +2,8 @@
 //! device until the person signs in, and what an app's page says that people say.
 //!
 //! The list in use is one for the whole program, and the other tests run beside these: so
-//! what is said in it is of an app no other test opens on these devices.
+//! what is said in it is of an app no other test opens on these devices, and for Home's row of
+//! two that no test expects to say nothing of a controller.
 
 use super::*;
 use crumpet_market::Check;
@@ -27,7 +28,13 @@ fn know(s: &Session) {
         row("linux-tv", "gamepad", "2.6.0", 1, 9),
         row("macos-desk", "gamepad", "2.6.0", 9, 1),
     ];
-    let list = serde_json::json!({ "format": 1, "apps": [{ "app": GLACIER, "issue": 3, "said": said }] });
+    let handheld = |app: &str| serde_json::json!({ "app": app, "issue": 4, "said": [row("linux-handheld", "gamepad", "1.0", 9, 0)] });
+    let apps = [
+        serde_json::json!({ "app": GLACIER, "issue": 3, "said": said }),
+        handheld("flathub:org.sundial.Sundial"),
+        handheld("flathub:org.reelstudio.Reel"),
+    ];
+    let list = serde_json::json!({ "format": 1, "apps": apps });
     std::fs::create_dir_all(&s.dirs.cache).unwrap();
     std::fs::write(s.dirs.cache.join("works-with.json"), list.to_string()).unwrap();
     crumpet_fetch::works_with::load(&crumpet_fetch::demo::DemoHttp, &s.dirs.cache);
@@ -60,6 +67,7 @@ fn kept(s: &Session) -> Vec<(String, String, bool, u64)> {
 fn the_apps_here_are_asked_about_one_question_at_a_time() {
     for (preset, shell) in [("linux-x64-arch", Shell::Desktop), ("android-arm64", Shell::Mobile)] {
         let s = start_with(preset, shell, Some(APPS));
+        know(&s);
         s.app.open_tips(&s.ui);
         s.click("For everyone");
         // By name; not the one from their own list, nor one for adults in Family mode.
@@ -67,12 +75,12 @@ fn the_apps_here_are_asked_about_one_question_at_a_time() {
         assert_eq!(names, ["Glacier", "Lumen"], "{shell:?}");
         assert!(s.has("Can you use Glacier with a game controller?"), "{shell:?}");
         assert_eq!(s.store().get_ask_progress(), "0 of 2 apps answered");
-        assert!(s.has("Nobody has answered this yet. Yours would be the first."), "{shell:?}");
         s.click("Yes, all of it");
-        assert!(s.has("Can you use Lumen with a game controller?"), "{shell:?}");
         // The second half of a double press is no answer to the next question.
         s.store().invoke_answer_ask(3);
         assert_eq!(asked(&s), ("Lumen".to_string(), 1));
+        assert!(s.has("Can you use Lumen with a game controller?"), "{shell:?}");
+        assert!(s.has("Nobody has answered this yet. Yours would be the first."), "{shell:?}");
         later();
         s.click("Skip this app");
         assert!(s.has("That was every app here. Thank you."), "{shell:?}");
@@ -122,6 +130,61 @@ fn answers_wait_for_the_sign_in_and_go_out_with_it() {
 }
 
 #[test]
+fn one_answer_github_does_not_take_holds_up_no_other() {
+    // (The made-up GitHub has something against that version.)
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(&APPS.replace("v2.8.1", "0.0.403")));
+    s.app.open_tips(&s.ui);
+    s.click("For everyone");
+    s.click("Yes, all of it");
+    later();
+    s.click("No");
+    s.click("Sign in to send 2 answers");
+    let waits = |s: &Session| kept(s).into_iter().map(|one| (one.0, one.2)).collect::<Vec<_>>();
+    assert_eq!(waits(&s), [("Glacier".to_string(), true), ("Lumen".to_string(), true)]);
+    // Signed in again, GitHub is asked again at once: with the other one first.
+    s.click("Sign out");
+    s.click("Sign in to send 2 answers");
+    assert_eq!(waits(&s), [("Glacier".to_string(), true), ("Lumen".to_string(), false)]);
+    assert_eq!(s.store().get_ask_waiting(), 1);
+}
+
+#[test]
+fn a_handhelds_home_has_a_row_of_what_people_say_works() {
+    let s = start_with("steam-deck", Shell::Tv, Some(APPS));
+    know(&s);
+    let row = || {
+        let rows = s.store().get_sections();
+        let row = rows.iter().find(|row| row.title == "People say these work with a controller");
+        row.map(|row| row.apps.iter().map(|app| app.name.to_string()).collect::<Vec<_>>())
+    };
+    s.store().invoke_set_show_people(true);
+    assert_eq!(row().unwrap(), ["Reel", "Sundial"]);
+    // One of them is for 13 and older. One alone is no row.
+    s.store().invoke_set_family_age(12);
+    assert_eq!(row(), None);
+    s.store().invoke_set_family_age(0);
+    assert!(row().is_some(), "again");
+    s.store().invoke_set_show_people(false);
+    assert_eq!(row(), None);
+}
+
+#[test]
+fn another_layout_looks_for_its_own_row() {
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(APPS));
+    know(&s);
+    let row =
+        || s.store().get_sections().iter().any(|row| row.title == "People say these work with a remote or controller");
+    s.store().invoke_set_show_people(true);
+    assert!(!row(), "a desk has none");
+    s.app.set_interface(&s.ui, 2);
+    assert!(row());
+    // (A TV asks first.)
+    s.app.set_interface(&s.ui, 1);
+    s.store().invoke_gate_answer(true);
+    assert!(!row());
+}
+
+#[test]
 fn with_a_pin_only_who_knows_it_signs_in_to_post() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(APPS));
     s.store().invoke_set_pin();
@@ -162,6 +225,18 @@ fn a_tv_asks_both_and_everything_is_reached_with_the_arrows() {
     assert_eq!(asked(&s), ("Lumen".to_string(), 0));
     assert_eq!(kept(&s)[0].1, "tv-remote yes, gamepad partly");
     later();
+    // Back at one all said of, a word on its first question leads on to the second: that is
+    // the way to change what was said there.
+    s.store().invoke_back_ask();
+    assert_eq!(asked(&s), ("Glacier".to_string(), 0));
+    s.store().invoke_answer_ask(1);
+    assert_eq!((asked(&s), s.store().get_ask().chosen), (("Glacier".to_string(), 1), 2));
+    later();
+    s.store().invoke_answer_ask(2);
+    assert_eq!(asked(&s), ("Lumen".to_string(), 0));
+    // (Twice: nothing was pressed, so the page hears of the new question only now.)
+    later();
+    later();
     for next in ["Partly", "No", "Haven't tried", "Skip this app"] {
         s.press(Key::DownArrow);
         assert!(s.tv_on(next), "{next}: {:?}", s.focused());
@@ -176,7 +251,8 @@ fn a_tv_asks_both_and_everything_is_reached_with_the_arrows() {
     assert!(s.has("github.com/signup") && s.store().get_ask_signup_picture().size().width > 0);
     s.press(Key::LeftArrow);
     s.press(Key::Return);
-    assert!(s.store().get_ask_signed_in() && !kept(&s)[0].2);
+    assert!(s.store().get_ask_signed_in(), "{:?}", s.focused());
+    assert!(!kept(&s)[0].2, "{:?} {}", kept(&s), s.store().get_ask_state());
     assert!(s.tv_on("Sign out"), "{:?}", s.focused());
     // And out again: up past the answers, the two words, and the bar.
     for _ in 0..7 {
@@ -210,7 +286,7 @@ fn a_page_says_what_people_say_and_whose_word_it_is() {
     mac.store().invoke_back_ask();
     assert_eq!(
         mac.store().get_ask().people,
-        "People say: works with a game controller. Older version · 9 of 10 who tried it say so."
+        "People say: works with a game controller · Older version · 9 of 10 who tried it say so"
     );
     mac.store().invoke_set_show_people(false);
     assert!(mac.saved().settings.hide_people && on_page(&mac, GLACIER).is_empty(), "switched off");

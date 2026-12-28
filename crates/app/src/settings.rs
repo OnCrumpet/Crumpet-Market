@@ -664,6 +664,7 @@ impl App {
             let platform = self.platform.read().unwrap().clone();
             store.set_platform_title(l(platform.title()));
             store.set_device_name(l(platform.friendly()));
+            self.people_row_anew();
             self.refresh(ui);
         }
         self.refresh_settings(ui);
@@ -1244,6 +1245,7 @@ impl App {
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
         self.load_collections(ui);
+        self.people_row_anew();
         self.refresh(ui);
         self.refresh_settings(ui);
     }
@@ -1360,6 +1362,7 @@ impl App {
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
         self.load_collections(ui);
+        self.people_row_anew();
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);

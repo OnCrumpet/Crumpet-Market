@@ -225,7 +225,7 @@ component AskPanel inherits Card {
             Button { text: TipsWords.skip; clicked => { Store.skip-ask(); } }
             if Store.ask-back-there : Button { text: TipsWords.before; clicked => { Store.back-ask(); } }
         }
-        Text { text: Store.ask.people; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+        if Store.ask.people != "" : Text { text: Store.ask.people; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
     }
 }
 

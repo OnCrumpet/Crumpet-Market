@@ -960,7 +960,7 @@
   "The list of reported plugins couldn't be read, so one that was reported may be among these.",
   "The music could not be fetched. It is tried again when Crumpet Market is next opened.",
   "The name to show next to it",
-  "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown, not counted and not fetched.",
+  "The people who use an app say under Make Crumpet better, For everyone, whether it works with a remote or a game controller. On, what most of them say is shown on the app's page and helps choose what a TV recommends. Off, it is not shown and not counted, and is fetched only to send an answer of yours.",
   "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how.",
   "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how.",
   "The service GNOME and KDE use",
@@ -1256,6 +1256,10 @@
   [
    "Signed in to Steam. {n} game or tool is in your library.",
    "Signed in to Steam. {n} games and tools are in your library."
+  ],
+  [
+   "So far {n} person has tried version {}. It all works for: {}.",
+   "So far {n} people have tried version {}. It all works for: {}."
   ],
   [
    "The list of updates was fetched {n} day ago, so there may be more.",
@@ -2549,7 +2553,8 @@
   "It takes effect at the next restart. If the system does not start with it, this device goes back by itself.",
   "It uses the name of a source Crumpet Market already has.",
   "It was not approved in time. Try again when you have your phone at hand.",
-  "It was not made for a TV, but people who use it on one say it can be used from the sofa. What they said is on this page too.",
+  "It was not made for a TV, but people who use it say it works with a remote or a game controller. What they said is on this page too.",
+  "It was not made for a handheld, but people who use it say it works with a game controller. What they said is on this page too.",
   "It was reported for apps its maker has no right to share.",
   "It was reported for harmful apps.",
   "It was reported for pretending to be somebody else.",
@@ -2979,7 +2984,6 @@
   "Nothing was found at {}",
   "Nothing was found for “{}”. {} for “{}” instead.",
   "Obsoleting",
-  "Of the {} who tried {} so far, {} say all of it works.",
   "Office",
   "Office suites",
   "Official · {}",
@@ -3092,8 +3096,8 @@
   "Pay and be paid online.",
   "People connected: {}",
   "People report trouble with it on Linux. It may not work here.",
-  "People say these work on a TV",
-  "People say these work on a handheld",
+  "People say these work with a controller",
+  "People say these work with a remote or controller",
   "People say: did not work with a game controller",
   "People say: did not work with just the remote",
   "People say: partly works with a game controller",
@@ -3858,7 +3862,7 @@
   "This app is on a list you added yourself. Nobody but the list's keeper vouches for it, and it runs without a sandbox, so it can do whatever you can. Install only what you trust.",
   "This bundle would also add {} as a lasting place for Flatpak to install from, which Crumpet Market does not let a bundle do. Install it from its maker's Flatpak source instead, if you trust it.",
   "This can only be done by someone at the device.",
-  "This comes from people who use it on the same kind of device, through Crumpet Market. Neither its makers nor Crumpet checked it.",
+  "This comes from people who use it on the same system, through Crumpet Market. Neither its makers nor Crumpet checked it.",
   "This computer was started from {}: the usual kernel does not start yet. Repair puts it back.",
   "This could not be installed.",
   "This could not be removed.",

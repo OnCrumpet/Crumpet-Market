@@ -93,7 +93,8 @@ from other people's. The
 - GitHub, for the list of which apps Crumpet's testers tried, once a day, unless "Show
   Crumpet's own tests" is switched off;
 - GitHub, for the counts of what people say works with a remote or a game controller,
-  once a day, unless "Show what people say about apps" is switched off;
+  once a day, unless "Show what people say about apps" is switched off (then only when an
+  answer of yours is sent);
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
@@ -160,12 +161,15 @@ or GOG is under your account there, and is removed there.
 Under Make Crumpet better, For everyone, you can say which of your apps work with a remote
 or a game controller. What you answer stays on this device until you sign in to GitHub
 there. From then on each answer is posted on GitHub, **in public, under your GitHub name**:
-which app it is and its version, what you said, and the kind of device ("linux-tv"). So
-anyone can see that you have that app. Apps from lists, stores and files of your own are
-never asked about. The sign-in can write answers in that one place and nowhere else in your
+which app it is and its version, what you said, the kind of device ("linux-tv"), and the
+version of Crumpet Fetch that sent it. So anyone can see that you have that app. You are
+never asked about apps from lists, stores and files of your own, nor about your system's
+packages or recipes, whose names can be private. The sign-in can write answers in that one place and nowhere else in your
 account. It is kept where your other sign-ins are kept, apart from the one that raises
-GitHub's limit, and Sign out removes it. To take an answer back, delete your comment at
-GitHub, or answer "Haven't tried"; the counts follow within a day or so.
+GitHub's limit, and Sign out removes it. To take an answer back, answer "Haven't tried": it
+is counted no more within a day or so, and what you posted before stays readable at GitHub
+until you delete it there. (For an app you no longer have, deleting it there does both.) The first answer about an app opens the page the others are
+posted on; that one only the maintainers can delete, and they will if you ask.
 
 ## Questions
 

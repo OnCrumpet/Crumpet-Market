@@ -1901,6 +1901,8 @@ export component TvShell inherits Rectangle {
         } else if (root.ask-row == 4) {
             Store.back-ask();
         } else if (Store.ask-signed-in) {
+            // (Another button stands there then: the same press is not for that one.)
+            root.just-moved = true;
             Store.sign-out-of-answers();
         } else if (root.ask-col == 0) {
             Store.sign-in-to-answer();
@@ -5420,7 +5422,7 @@ export component TvShell inherits Rectangle {
                     spacing: 9 * u;
                     if Store.ask-progress != "" : Text { text: Store.ask-progress; color: Theme.text; font-size: 14 * u; font-weight: 700; wrap: word-wrap; }
                     if Store.ask.note != "" : Text { text: Store.ask.note; color: Theme.accent; font-size: 13 * u; font-weight: 700; wrap: word-wrap; }
-                    if Store.ask.id != "" : Text { text: Store.ask.people; color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
+                    if Store.ask.id != "" && Store.ask.people != "" : Text { text: Store.ask.people; color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
                     if Store.ask-signed != "" : Text { text: Store.ask-signed; color: Theme.text; font-size: 13 * u; font-weight: 700; wrap: word-wrap; }
                     if Store.ask-state != "" : Text { text: Store.ask-state; color: Theme.text; font-size: 13 * u; wrap: word-wrap; accessible-live-region: polite; }
                     Text { text: TipsWords.ask-intro; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }

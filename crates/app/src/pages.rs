@@ -231,6 +231,11 @@ impl App {
         }
         let platform = self.platform.read().unwrap().clone();
         let on_tv = platform.form_factor == FormFactor::Tv;
+        // The category chosen to browse shows everything in it, not a home page's few.
+        let browsing = self.browsing.lock().unwrap().clone();
+        // What people say works on this TV or handheld has its row near the top, so it goes
+        // before the stores' lists: those are what it would lose its apps to.
+        let by_people = browsing.is_none().then(|| self.people_row(&mut seen)).flatten();
         let later = self.later.lock().unwrap().clone();
         for mut section in self.collections.lock().unwrap().iter().cloned().chain(later) {
             section.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id) && seen.first(app));
@@ -259,11 +264,6 @@ impl App {
                 }
             }
         }
-        // The category chosen to browse shows everything in it, not a home page's few.
-        let browsing = self.browsing.lock().unwrap().clone();
-        // What people say works on this TV or handheld, near the top: they are apps nothing
-        // else here says that of.
-        let by_people = self.people_row(&mut seen).filter(|_| browsing.is_none());
         let by_people = by_people.map(|row| {
             let title = row.title.clone();
             featured.insert(featured.len().min(1), row);

@@ -15,7 +15,9 @@ use crumpet_fetch::works_with::{self, Age, Answer, Control, Known, Refused, Said
 use crumpet_fetch_accounts::github_answers::{self, Key, Step};
 use serde::{Deserialize, Serialize};
 use slint::{ComponentHandle, SharedString};
+use std::collections::HashSet;
 use std::ops::ControlFlow;
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -95,14 +97,35 @@ impl Answered {
         self.waiting = (self.waiting || before != word) && (!self.said.is_empty() || self.issue != 0);
     }
 
-    fn answer(&self) -> Option<Answer> {
+    /// Their answer to one question. "Haven't tried" where they now say nothing of the app
+    /// takes back whatever they posted of it before, of an earlier version too. (To skip the
+    /// app does not.)
+    fn answer(&mut self, control: Control, word: Option<Word>) {
+        self.say(control, word);
+        self.waiting |= word.is_none() && self.said.is_empty() && self.issue != 0;
+    }
+
+    /// A clean sheet for another version of the app, on the same issue. What was still to be
+    /// taken back there still is.
+    fn anew(&self) -> Answered {
+        let waiting = self.waiting && self.said.is_empty() && self.issue != 0;
+        Answered { issue: self.issue, waiting, ..Default::default() }
+    }
+
+    /// What is to be sent of it. Nothing while it does not wait, nor for what this version
+    /// cannot read or does not ask about any more: that holds up no other.
+    fn to_send(&self) -> Option<Answer> {
         let said = self.said.iter().filter_map(|one| Some((Control::named(&one.asked)?, Word::named(&one.word)?)));
-        Some(Answer {
-            app: AppId::parse(&self.app)?,
+        let answer = Answer {
+            app: AppId::parse(&self.app).filter(works_with::may_ask)?,
             device: self.device.clone(),
             version: self.version.clone(),
             said: said.collect(),
-        })
+        };
+        // (One that says nothing takes back what was sent. One with only words of a later
+        // version is not that.)
+        let takes_back = self.said.is_empty() && self.issue != 0;
+        (self.waiting && (takes_back || !answer.said.is_empty())).then_some(answer)
     }
 }
 
@@ -129,6 +152,8 @@ pub(crate) struct Asking {
     /// GitHub is not asked again before this.
     until: Option<Instant>,
     failures: u32,
+    /// The apps whose answers GitHub did not take, the last one last.
+    refused: Vec<String>,
     /// The sign-in was renewed, and nothing has gone out with it yet.
     renewed: bool,
     /// GitHub ended the sign-in: the person is asked to sign in again.
@@ -162,9 +187,13 @@ fn next_app(here: &[Here], people: &[Answered], asked: &[Control], after: Option
     round.filter_map(|app| Some((app.id.to_string(), said_of(people, app).unwrap_or(&none).left(asked, 0)?))).next()
 }
 
-/// The one to send next: not one the person is still at.
-fn next_to_send(people: &[Answered], at: Option<&str>) -> Option<Answered> {
-    people.iter().find(|one| one.waiting && Some(one.app.as_str()) != at).cloned()
+/// The one to send next: not one the person is still at, and one that was `refused` only
+/// after every other, the one refused longest ago first.
+fn next_to_send(people: &[Answered], at: Option<&str>, refused: &[String]) -> Option<(Answered, Answer)> {
+    let waiting = people.iter().filter(|one| Some(one.app.as_str()) != at);
+    let waiting = waiting.filter_map(|one| Some((one, one.to_send()?)));
+    let turn = |app: &str| refused.iter().position(|one| one == app).map_or(0, |at| at + 1);
+    waiting.min_by_key(|(one, _)| turn(&one.app)).map(|(one, answer)| (one.clone(), answer))
 }
 
 fn question(control: Control, name: &str) -> String {
@@ -200,7 +229,7 @@ fn line(said: &Said) -> String {
 
 /// The rest of it: whose word it is, and what is different about the version offered.
 fn whole(said: &Said, offered: &str) -> String {
-    let mut told = vec![line(said) + "."];
+    let mut told = Vec::new();
     match said.age {
         Age::Older if said.verdict == Verdict::Fails => told.push(
             tr("That was version {}. This is {}, so it may work now.")
@@ -216,14 +245,34 @@ fn whole(said: &Said, offered: &str) -> String {
     }
     if let Some((works, all)) = said.newer {
         told.push(
-            tr("Of the {all} who tried {version} so far, {works} say all of it works.")
-                .replace("{all}", &all.to_string())
-                .replace("{version}", offered)
-                .replace("{works}", &works.to_string()),
+            trn(
+                "So far {n} person has tried version {}. It all works for: {}.",
+                "So far {n} people have tried version {}. It all works for: {}.",
+                all as usize,
+            )
+            .replacen("{}", offered, 1)
+            .replacen("{}", &works.to_string(), 1),
         );
     }
-    told.push(tr("This comes from people who use it on the same kind of device, through Crumpet Market. Neither its makers nor Crumpet checked it."));
-    told.join(" ")
+    told.push(tr("This comes from people who use it on the same system, through Crumpet Market. Neither its makers nor Crumpet checked it."));
+    format!("{} · {}", line(said), told.join(" "))
+}
+
+/// Is what some other program installed surely a listing everybody can see?
+fn is_public(id: &str, strange: &HashSet<String>) -> bool {
+    (id.starts_with("flathub:") || id.starts_with("steam:")) && !strange.contains(&id.to_ascii_lowercase())
+}
+
+/// Did a Flatpak come from a store everybody knows, by what this device calls the place it
+/// is updated from? An employer's or a friend's says nothing to anyone else, and its apps can
+/// go by any id.
+pub(crate) fn is_everybodys(origin: Option<&str>) -> bool {
+    matches!(origin, Some("flathub" | "flathub-beta" | "fedora"))
+}
+
+/// Made-up devices (the demo, the tests) have it all, so that it can be seen and tested.
+fn ready(real_device: bool, registered: bool, asked: &[Control]) -> bool {
+    (!real_device || registered) && !asked.is_empty()
 }
 
 /// The list is neither shown nor fetched while the person has it switched off, nor before
@@ -236,8 +285,7 @@ impl App {
     /// Can answers be given here at all? Not before Crumpet is registered at GitHub: what
     /// the person said would wait for ever.
     pub(crate) fn people_ready(&self) -> bool {
-        let platform = self.platform.read().unwrap();
-        (!self.real_device || github_answers::is_ready()) && !works_with::asked_on(&platform).is_empty()
+        ready(self.real_device, github_answers::is_ready(), works_with::asked_on(&self.platform.read().unwrap()))
     }
 
     fn asked_here(&self) -> &'static [Control] {
@@ -273,8 +321,11 @@ impl App {
             add(&app.id, &app.name, &app.version);
         }
         // (What is not known to be for everyone is not brought up in Family mode.)
+        // Of what some other program installed, only what is surely in a store everybody
+        // knows: anything else may be the person's, or their employer's, alone.
         if !family {
-            for (id, name) in &self.elsewhere.read().unwrap().apps {
+            let elsewhere = self.elsewhere.read().unwrap();
+            for (id, name) in elsewhere.apps.iter().filter(|(id, _)| is_public(id, &elsewhere.strange)) {
                 add(id, name, "");
             }
         }
@@ -408,8 +459,11 @@ impl App {
         });
         // What the others say is told once the person has said it themselves: it is their own
         // experience that is asked for. Until then, only how many answered.
+        // (Nothing where the list was not read, or is not to be shown: that nobody answered
+        // is not known then.)
         let people = match known.said(&app.id, control, offered, platform).filter(|_| chosen != 0) {
-            Some(said) => format!("{}. {}.", title(&said), self::line(&said)),
+            _ if self.state.lock().unwrap().settings.hide_people || !works_with::is_read() => String::new(),
+            Some(said) => format!("{} · {}", title(&said), self::line(&said)),
             None => match known.answered(&app.id, control, platform) {
                 0 => tr("Nobody has answered this yet. Yours would be the first."),
                 n => trn("{n} person has answered this so far.", "{n} people have answered this so far.", n as usize),
@@ -435,7 +489,7 @@ impl App {
         let store = ui.global::<Store>();
         let (waiting, given) = {
             let people = &self.state.lock().unwrap().settings.people;
-            (people.iter().filter(|one| one.waiting).count(), people.iter().any(|one| one.issue != 0))
+            (people.iter().filter(|one| one.to_send().is_some()).count(), people.iter().any(|one| one.issue != 0))
         };
         let key = self.people_key();
         let (sending, resting, ended) = {
@@ -481,8 +535,14 @@ impl App {
             return;
         }
         let Some(left) = self.people_say(ui, &id, |said| {
-            said.say(control, word);
-            said.left(asked, n + 1)
+            // All of it was said before: they came back to say something else, perhaps of the
+            // question after this one, so that is asked again too.
+            let again = said.left(asked, 0).is_none();
+            said.answer(control, word);
+            match again {
+                true => Some(n + 1).filter(|next| *next < asked.len()),
+                false => said.left(asked, n + 1),
+            }
         }) else {
             return;
         };
@@ -510,8 +570,8 @@ impl App {
             });
             let one = &mut people[at];
             if !stands {
-                // Of an older version, or nothing yet: a clean sheet, on the same issue.
-                *one = Answered { issue: one.issue, ..Default::default() };
+                // Of an older version, or nothing yet.
+                *one = one.anew();
             }
             // (An answer goes by the version it was given about. One of them given now is
             // about this one, and the other still holds, or it would have been asked again.)
@@ -657,8 +717,9 @@ impl App {
         }
         let at = self.people_at(ui);
         let Some(key) = self.people_key() else { return };
-        let Some(next) = next_to_send(&self.state.lock().unwrap().settings.people, at.as_deref()) else { return };
-        let Some(answer) = next.answer() else { return };
+        let refused = self.people.lock().unwrap().refused.clone();
+        let next = next_to_send(&self.state.lock().unwrap().settings.people, at.as_deref(), &refused);
+        let Some((next, answer)) = next else { return };
         {
             let mut asking = self.people.lock().unwrap();
             if asking.sending || asking.until.is_some_and(|until| until > Instant::now()) {
@@ -671,21 +732,29 @@ impl App {
             return self.renew_people(key);
         }
         let sent_with = key.token.clone();
+        let app_sent = next.app.clone();
         self.job(
             move |app| {
                 let catalog = app.catalog();
                 let http = catalog.http();
                 let known = works_with::listed(http.as_ref(), &app.dirs.cache)?;
+                // (Signed out while the list was on its way: nothing goes out any more.)
+                if app.people_key().is_none_or(|now| now.token != key.token) {
+                    return Ok(None);
+                }
                 let opened = Some(next.issue).filter(|issue| *issue != 0);
-                works_with::send(http.as_ref(), &key.token, &known, &answer, opened).map(|issue| (next, issue))
+                works_with::send(http.as_ref(), &key.token, &known, &answer, opened).map(|issue| Some((next, issue)))
             },
-            move |app, ui, sent: crumpet_fetch::Result<(Answered, u64)>| {
+            move |app, ui, sent: crumpet_fetch::Result<Option<(Answered, u64)>>| {
                 app.people.lock().unwrap().sending = false;
                 match sent {
-                    Ok((sent, issue)) => {
+                    // (Somebody else may be signed in by now.)
+                    Ok(None) => app.send_people_after(PACE),
+                    Ok(Some((sent, issue))) => {
                         {
                             let mut asking = app.people.lock().unwrap();
                             (asking.failures, asking.renewed) = (0, false);
+                            asking.refused.retain(|one| *one != sent.app);
                         }
                         app.update_state(ui, |state| {
                             if let Some(one) = state.settings.people.iter_mut().find(|one| one.app == sent.app) {
@@ -698,7 +767,16 @@ impl App {
                     }
                     Err(e) => match works_with::refused(&e) {
                         Refused::SignIn => app.people_key_refused(ui, &sent_with),
-                        Refused::Later => app.people_rest(),
+                        Refused::Later => {
+                            {
+                                // The next try is with another, where one waits: this may be
+                                // about this one alone.
+                                let mut asking = app.people.lock().unwrap();
+                                asking.refused.retain(|one| *one != app_sent);
+                                asking.refused.push(app_sent);
+                            }
+                            app.people_rest();
+                        }
                     },
                 }
                 app.show_sending(ui);
@@ -709,7 +787,9 @@ impl App {
     /// GitHub does not know the sign-in any more: renewed once, and then ended.
     fn people_key_refused(self: &Arc<Self>, ui: &AppWindow, sent_with: &str) {
         // (Another sign-in since is not the one that was refused.)
-        let Some(key) = self.people_key().filter(|key| key.token == sent_with) else { return };
+        let Some(key) = self.people_key().filter(|key| key.token == sent_with) else {
+            return self.send_people_after(PACE);
+        };
         if key.renew.is_empty() || self.people.lock().unwrap().renewed {
             return self.people_ended(ui);
         }
@@ -725,6 +805,7 @@ impl App {
                 app.people.lock().unwrap().sending = false;
                 // (Signed out, or in again, meanwhile.)
                 if app.people_key().is_none_or(|key| key.token != was) {
+                    app.send_people_after(PACE);
                     return app.show_sending(ui);
                 }
                 match renewed {
@@ -783,11 +864,25 @@ impl App {
         self.job(
             |app| works_with::load(app.catalog().http().as_ref(), &app.dirs.cache),
             |app, ui, news| {
+                // Switched off while it was on its way: it is not used after all.
+                if app.state.lock().unwrap().settings.hide_people {
+                    return works_with::stop_using();
+                }
                 if news {
                     app.show_people_news(ui);
                 }
             },
         );
+    }
+
+    /// Home's row again where it has nothing and should have: a TV is often on before its
+    /// network is.
+    pub(crate) fn look_again_for_people_row(self: &Arc<Self>) {
+        let platform = self.platform.read().unwrap().clone();
+        let empty = self.people.lock().unwrap().row.is_empty();
+        if empty && self.people_known().is_some_and(|known| !known.suited(&platform).is_empty()) {
+            self.load_people_row();
+        }
     }
 
     /// The switch in Settings: off, nothing of it is shown, counted or fetched.
@@ -812,43 +907,48 @@ impl App {
 
     /// The apps people say can be used on this TV or handheld, for a row of Home's: each as
     /// its own source tells of it.
-    fn load_people_row(self: &Arc<Self>) {
-        let platform = self.platform.read().unwrap().clone();
-        let known = self.people_known().filter(|_| platform.form_factor == FormFactor::Tv || platform.handheld);
-        let Some(known) = known else {
-            self.people.lock().unwrap().row.clear();
-            return;
-        };
+    pub(crate) fn load_people_row(self: &Arc<Self>) {
+        let Some(known) = self.people_known().filter(|_| self.has_people_row()) else { return };
+        // A later call is about what holds then.
+        let asked = self.people_rows.fetch_add(1, Ordering::SeqCst) + 1;
         self.job(
-            move |app| {
-                let catalog = app.catalog();
-                let used = catalog.active_sources();
-                let from: Vec<AppId> =
-                    known.suited(&platform).into_iter().filter(|id| used.contains(&id.source)).take(ON_HOME).collect();
-                std::thread::scope(|scope| {
-                    let asked: Vec<_> = from.iter().map(|id| scope.spawn(|| catalog.glance(id).ok())).collect();
-                    asked
-                        .into_iter()
-                        .filter_map(|one| one.join().ok().flatten())
-                        .map(|(app, _)| app)
-                        .collect::<Vec<_>>()
-                })
-            },
-            |app, ui, row| {
-                app.people.lock().unwrap().row = row;
-                app.refresh(ui);
+            move |app| app.catalog().said_to_work(&known, ON_HOME),
+            move |app, ui, row| {
+                if app.people_rows.load(Ordering::SeqCst) == asked {
+                    app.people.lock().unwrap().row = row;
+                    app.refresh(ui);
+                }
             },
         );
     }
 
+    /// The same, once the row may not hold any more: for whom it is shown to (Family mode), on
+    /// this layout, or from the sources in use. It is gone until the new one is there.
+    pub(crate) fn people_row_anew(self: &Arc<Self>) {
+        self.people.lock().unwrap().row.clear();
+        self.load_people_row();
+    }
+
+    /// A row of its own is for a TV and a handheld: elsewhere nobody needs to be told that
+    /// an app can be used from a sofa.
+    fn has_people_row(&self) -> bool {
+        let platform = self.platform.read().unwrap();
+        platform.form_factor == FormFactor::Tv || platform.handheld
+    }
+
     /// Home's row of them, or nothing: a single app is no row.
     pub(crate) fn people_row(&self, seen: &mut crate::one::Shown) -> Option<crumpet_fetch::index::Section> {
+        self.people_known().filter(|_| self.has_people_row())?;
         let mut apps = self.people.lock().unwrap().row.clone();
         let settings = self.state.lock().unwrap().settings.clone();
         let covered = settings.family_mode || !settings.adult_on_home;
         apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id) && !(app.adult && covered) && seen.first(app));
         let handheld = self.platform.read().unwrap().handheld;
-        let title = if handheld { "People say these work on a handheld" } else { "People say these work on a TV" };
+        let title = if handheld {
+            "People say these work with a controller"
+        } else {
+            "People say these work with a remote or controller"
+        };
         (apps.len() > 1).then(|| crumpet_fetch::index::Section { title: title.to_string(), apps })
     }
 
@@ -876,7 +976,7 @@ impl App {
     /// How many of the people who use it say that it can be used here, where nobody else
     /// does: "14 of 16 who tried it say so".
     pub(crate) fn only_people_say(&self, card: &AppCard) -> Option<String> {
-        let id = AppId::parse(&card.id).filter(|_| card.controls.is_empty())?;
+        let id = AppId::parse(&card.id).filter(|_| card.controls.is_empty() && !card.deck_playable)?;
         let platform = self.platform.read().unwrap().clone();
         let known = self.people_known()?;
         let said = |control: &Control| known.said(&id, *control, Some(card.version.as_str()), &platform);
