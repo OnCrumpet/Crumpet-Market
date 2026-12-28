@@ -134,6 +134,8 @@ export component SourceChip inherits Rectangle {
     in property <color> ring: Theme.surface;
     // On a picture: a dark ground and light words, whatever the theme.
     in property <bool> on-picture;
+    // Only where it is from: over a TV tile's art, where each word more hides more of it.
+    in property <bool> brief;
     // A source's own colour, lighter on the label's dark ground: in the light theme it
     // is a deep one, for white paper.
     pure function hue(i: int) -> color {
@@ -149,7 +151,7 @@ export component SourceChip inherits Rectangle {
     // is "Mobile" on a tile, as made for one is; the page says whose word it is.
     // Works on handhelds (7) is "Handheld"; what Valve lists as unsupported on the Steam
     // Deck (8) says so on its page and in the preview.
-    out property <string> fit-word: app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 || app.fit == 9 ? @tr("Mobile") : app.fit == 7 ? @tr("Handheld") : "";
+    out property <string> fit-word: root.brief ? "" : app.fit == 1 || app.fit == 2 ? @tr("TV") : app.fit == 3 ? @tr("Desk") : app.fit == 4 || app.fit == 6 || app.fit == 9 ? @tr("Mobile") : app.fit == 7 ? @tr("Handheld") : "";
     clip: root.fit-word != "";
     height: root.font-size * 1.85;
     border-radius: self.height / 2;
@@ -277,7 +279,8 @@ export component Popularity inherits Text {
     // The figure alone ("97%"), where a line has its chips beside it: cut short, it
     // read "97% · 28…".
     in property <bool> brief;
-    property <string> said: app.rating != "" ? (root.brief ? app.rating-mark : app.rating-said) : app.headline;
+    // (Neither: what else is known of it, so that the line is not left empty.)
+    property <string> said: app.rating != "" ? (root.brief ? app.rating-mark : app.rating-said) : app.headline != "" ? app.headline : app.foot;
     text: root.with-size && app.size != "" ? (root.said != "" ? root.said + " · " + app.size : app.size) : root.said;
     color: Theme.text;
     font-weight: 600;
@@ -1477,6 +1480,15 @@ export global CardSaid {
     public pure function played(app: AppCard) -> string {
         app.rating-mark != "" && app.summary != "" ? app.rating-mark + "  ·  " + app.summary : app.rating-mark + app.summary
     }
+    // The line of figures under a game's art: what people think of it, how many use it,
+    // else what else is known of it. `brief`: the first thing of those alone, where there
+    // is no room for the line.
+    public pure function brief(app: AppCard) -> string {
+        app.rating != "" ? app.rating-mark : app.headline != "" ? app.headline : app.foot != "" ? app.foot : CardSaid.figures(app)
+    }
+    public pure function figures(app: AppCard) -> string {
+        app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot != "" ? (app.more == "" ? app.foot : app.foot + "  ·  " + app.more) : app.byline != "" ? app.byline : app.summary
+    }
     // `about`: with its summary, where there is no other place to hear it.
     public pure function of(app: AppCard, about: bool) -> string {
         CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
@@ -1485,7 +1497,7 @@ export global CardSaid {
             app.alert),
             app.tested),
             CardSaid.price(app)),
-            app.rating != "" ? app.rating-said : app.headline),
+            app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot),
             app.source),
             CardSaid.made-for(app)),
             about ? app.summary : "")
@@ -1643,7 +1655,8 @@ export component CardFace inherits VerticalLayout {
             Marquee { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: root.name; font-weight: 600; active: root.active; ground: root.ring; }
             // On a TV's narrower card, why it was found takes the maker's line: both
             // pushed the description onto the figures.
-            if !root.narrow || app.matched == "" : Text { text: app.author; color: Theme.text-dim; font-size: root.small; overflow: elide; }
+            // (With nothing to say there, the name stands level with the picture.)
+            if app.byline != "" && (!root.narrow || app.matched == "") : Text { text: app.byline; color: Theme.text-dim; font-size: root.small; overflow: elide; }
             // In a search, why this app was found, so a surprising result explains itself.
             if app.matched != "" : WhyLine { app: root.app; font-size: root.small; }
         }
@@ -1659,11 +1672,32 @@ export component CardFace inherits VerticalLayout {
         // it does where nothing may move, had it drawn across the source's name. A line
         // short of a hair of its height still fits.)
         property <int> lines: floor(self.height / line.preferred-height + 0.15);
-        if self.lines > 0 : Rectangle {
+        // What the description leaves free is not left empty: what else is known of the app
+        // stands on the last of those lines, level with its neighbours' in the row.
+        about := Text { visible: false; width: parent.width; text: app.summary; font-size: root.body; wrap: word-wrap; accessible-role: none; }
+        others := Text { visible: false; width: parent.width; text: app.more; font-size: root.body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+        property <int> about-lines: app.summary == "" ? 0 : min(self.lines, round(about.preferred-height / line.preferred-height));
+        property <int> more-lines: app.more == "" ? 0 : min(self.lines - self.about-lines, round(others.preferred-height / line.preferred-height));
+        if self.more-lines > 0 : Text {
+            x: 0;
+            y: (parent.lines - parent.more-lines) * line.preferred-height;
+            width: parent.width;
+            height: parent.more-lines * line.preferred-height;
+            text: app.more;
+            // (Heavier than the description over it, not lighter: it is the lesser of
+            // the two, and still its own line.)
+            color: Theme.text-dim;
+            font-size: root.body;
+            font-weight: 600;
+            wrap: word-wrap;
+            overflow: elide;
+            vertical-alignment: bottom;
+        }
+        if self.about-lines > 0 : Rectangle {
             x: 0;
             y: 0;
             width: parent.width;
-            height: parent.lines * line.preferred-height;
+            height: parent.about-lines * line.preferred-height;
             clip: true;
             Text {
                 x: 0;
@@ -1740,13 +1774,25 @@ export component AppTile inherits Rectangle {
                 picture: Store.picture-at(app.id, app.icon, 3, Store.pictures-tick);
                 corner: 8px;
             }
+            // Where it is from, at the top left: by name, not by its colour alone.
+            whence := SourceChip {
+                x: 8px;
+                y: 8px;
+                width: min(self.preferred-width, parent.width - 24px - (pill.says > 0 ? pill.width : 0px));
+                app: root.app;
+                font-size: Theme.text-small;
+                ring: #10131a;
+                on-picture: true;
+                visible: root.app.source-hue > 0;
+            }
             // What is new about it (on sale, installed, an update), at the top right.
-            CornerPill {
+            pill := CornerPill {
                 x: parent.width - self.width - 8px;
                 y: 8px;
                 app: root.app;
                 font-size: Theme.text-small;
                 on-picture: true;
+                room: parent.width - 24px - (root.app.source-hue > 0 ? whence.preferred-width : 0px);
             }
         }
         VerticalLayout {
@@ -1758,8 +1804,7 @@ export component AppTile inherits Rectangle {
             Text { text: app.name; color: Theme.text; font-size: 16px; font-weight: 700; overflow: elide; }
             HorizontalLayout {
                 spacing: 8px;
-                if root.app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; ring: root.background; }
-                Text { horizontal-stretch: 1; min-width: 0px; text: app.recent ? CardSaid.played(app) : app.rating != "" ? app.rating-said : app.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: app.recent ? CardSaid.played(app) : CardSaid.figures(app); color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
                 if app.price != "" : Text { text: app.price; color: app.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
             }
         }

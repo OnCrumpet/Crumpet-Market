@@ -105,6 +105,15 @@ export struct AppCard {
     // beside the source's name.
     source-hue: int,
     more-hues: [int],
+    // What stands under its name: who makes it, or where nobody says, a website's
+    // address or the kind of thing it is.
+    byline: string,
+    // What a tile says where there is no rating and no count of how many use it, so that
+    // the line is not left empty: its version, where a website opens. "" elsewhere.
+    foot: string,
+    // Two or three more things known of it ("Open source  ·  3k installs a month"), for
+    // the lines a short description leaves free. Nothing the tile says elsewhere.
+    more: string,
     // In a row of what the person used lately ("Continue playing"): everything in it
     // is installed, so it is shown at full strength and without saying so.
     recent: bool,

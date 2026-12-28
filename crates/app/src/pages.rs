@@ -221,6 +221,18 @@ impl App {
                 }
             }
         }
+        let later = self.later.lock().unwrap().clone();
+        // The sources' lists say more of many of them than the hand-kept rows do.
+        {
+            let collections = self.collections.lock().unwrap();
+            let listed: HashMap<&AppId, &AppSummary> =
+                collections.iter().chain(&later).flat_map(|section| &section.apps).map(|app| (&app.id, app)).collect();
+            for app in featured.iter_mut().flat_map(|row| &mut row.apps) {
+                if let Some(listed) = listed.get(&app.id) {
+                    crate::cards::filled_from(app, listed);
+                }
+            }
+        }
         // What a row above already shows is not shown again further down: the same
         // few well-known apps would otherwise fill the start of every list.
         // Nor is the same thing from another source: a game high on both Steam's and
@@ -230,7 +242,6 @@ impl App {
             seen.first(app);
         }
         let on_tv = self.platform.read().unwrap().form_factor == FormFactor::Tv;
-        let later = self.later.lock().unwrap().clone();
         for mut section in self.collections.lock().unwrap().iter().cloned().chain(later) {
             section.apps.retain(|app| !crumpet_fetch::model::is_itself(&app.id) && seen.first(app));
             if section.apps.is_empty() {
@@ -277,7 +288,10 @@ impl App {
         }
         let to_sections = |list: &[CoreSection]| -> Vec<Section> {
             list.iter()
-                .map(|s| Section { title: row_title(&s.title), apps: self.cards(&s.apps), ..Default::default() })
+                .map(|s| {
+                    let title = row_title(&s.title);
+                    Section { apps: self.cards_under(&title, &s.apps), title, ..Default::default() }
+                })
                 .collect()
         };
         // Built once and shared with the TV's rows below: the same tiles, not a second set.
@@ -1054,7 +1068,7 @@ impl App {
             let lists = self.browsing_lists.lock().unwrap().clone();
             if lists.is_empty() {
                 // A home page's row by this name: row after row of it.
-                let cards = self.cards(&apps);
+                let cards = self.cards_under(&l(&title), &apps);
                 let all: Vec<AppCard> = cards.iter().collect();
                 for (n, row) in all.chunks(8).enumerate() {
                     tv.push(Section {
@@ -1064,6 +1078,7 @@ impl App {
                     });
                 }
             }
+            let kind = l(&title);
             for (n, list) in lists.iter().enumerate() {
                 let order = l(&list.title);
                 // Crumpet Market's own picks are simply the category's; a source's list says whose
@@ -1073,7 +1088,7 @@ impl App {
                     0 => format!("{} · {order}", l(&title)).into(),
                     _ => order,
                 };
-                tv.push(Section { title, apps: self.cards(&list.apps), ..Default::default() });
+                tv.push(Section { title, apps: self.cards_under(&kind, &list.apps), ..Default::default() });
             }
         } else if found.is_empty() {
             // The day's picks above everything, turning on their own; the remote starts on

@@ -421,6 +421,115 @@ fn art_and_figures(s: &Session, unit: f32) {
     }
 }
 
+/// A game's tile says in words where the game is from, over its art, on a TV and on a
+/// computer: a dot of the store's colour says it only to whoever knows the colours.
+#[test]
+fn a_games_tile_names_its_store_over_its_art() {
+    for (shell, kind) in [(Shell::Tv, "TvTile"), (Shell::Desktop, "AppTile")] {
+        let s = start("linux-tv", shell);
+        s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+        let game = |name: &str| crumpet_market::AppCard {
+            id: "made-up".into(),
+            name: name.into(),
+            icon: slint::Image::from_rgba8(slint::SharedPixelBuffer::new(616, 353)),
+            source: "Epic Games Store".into(),
+            source_hue: 5,
+            rating_mark: "87%".into(),
+            summary: "13 hours  ·  2 days ago".into(),
+            ..Default::default()
+        };
+        let played = crumpet_market::AppCard { recent: true, ..game("Played") };
+        // (With the most that stands across from it.)
+        let on_sale = crumpet_market::AppCard {
+            price: "€17.99".into(),
+            was: "€59.99".into(),
+            discount: "−70%".into(),
+            ..game("On sale")
+        };
+        show(&s, shell, vec![played, on_sale]);
+        let tiles = s.ui.root_element().query_descendants().match_inherits(kind).find_all();
+        assert_eq!(tiles.len(), 2, "{kind}");
+        for tile in &tiles {
+            let find = |words: &str| tile.query_descendants().match_accessible_label(words).find_first();
+            let art = tile.query_descendants().match_inherits("Image").find_first().expect("its art");
+            let name = find("Epic Games Store").unwrap_or_else(|| panic!("{kind}: no store's name"));
+            let (at, size) = (name.absolute_position(), name.size());
+            assert!(size.width > 40.0, "{kind}: its name is {} wide", size.width);
+            assert!(at.y + size.height < art.absolute_position().y + art.size().height, "{kind}: over the art");
+            if let Some(sale) = find("−70%") {
+                assert!(at.x + size.width < sale.absolute_position().x, "{kind}: clear of the sale's label");
+            }
+        }
+        assert!(tiles[1].query_descendants().match_accessible_label("−70%").find_first().is_some(), "{kind}");
+    }
+}
+
+/// A tile leaves no line empty: what has no maker has its name level with its picture,
+/// and where nobody rated it or counted who uses it, something else known is said.
+#[test]
+fn a_tile_leaves_no_line_empty() {
+    for (shell, kind) in [(Shell::Tv, "TvTile"), (Shell::Desktop, "AppTile")] {
+        let s = start("linux-tv", shell);
+        s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+        let bare = crumpet_market::AppCard {
+            id: "made-up".into(),
+            name: "Bare".into(),
+            summary: "Short words".into(),
+            foot: "Opens in a browser".into(),
+            ..Default::default()
+        };
+        let full = crumpet_market::AppCard {
+            name: "Full".into(),
+            byline: "Its maker".into(),
+            headline: "3k installs".into(),
+            foot: "".into(),
+            more: "Open source".into(),
+            ..bare.clone()
+        };
+        let long = crumpet_market::AppCard { summary: "Many words of it ".repeat(20).into(), ..full.clone() };
+        show(&s, shell, vec![bare, full, long]);
+        let tiles = s.ui.root_element().query_descendants().match_inherits(kind).find_all();
+        assert_eq!(tiles.len(), 3, "{kind}");
+        let find = |n: usize, words: &str| tiles[n].query_descendants().match_accessible_label(words).find_first();
+        let middle = |n: usize, words: &str| {
+            let found = find(n, words).unwrap_or_else(|| panic!("{kind} {n}: no {words}"));
+            found.absolute_position().y + found.size().height / 2.0
+        };
+        // The figures' place, on the same line as its neighbour's figures.
+        assert!((middle(0, "Opens in a browser") - middle(1, "3k installs")).abs() < 2.0, "{kind}");
+        // No maker: the name is lower, level with the picture.
+        assert!(middle(0, "Bare") > middle(1, "Full") + 4.0, "{kind}: a blank line under the name");
+        // The free lines: under the description, over the figures.
+        assert!(middle(1, "Short words") < middle(1, "Open source"), "{kind}");
+        assert!(middle(1, "Open source") < middle(1, "3k installs"), "{kind}");
+        // A description that needs them has them.
+        assert!(find(2, "Open source").is_none(), "{kind}: over a long description");
+    }
+}
+
+/// These cards as the one row of a shell's Home.
+fn show(s: &Session, shell: Shell, cards: Vec<crumpet_market::AppCard>) {
+    let section = crumpet_market::Section {
+        title: "Test".into(),
+        apps: slint::ModelRc::new(slint::VecModel::from(cards)),
+        ..Default::default()
+    };
+    if shell == Shell::Tv {
+        // (With rows after it: the end of the page coming into view has more fetched.)
+        let after =
+            (0..5).map(|i| crumpet_market::Section { title: format!("After {i}").into(), ..Default::default() });
+        let rows: Vec<_> = std::iter::once(section).chain(after).collect();
+        s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+    } else {
+        for _ in 0..12 {
+            let last = s.store().get_sections().iter().last().unwrap().title;
+            s.store().invoke_row_seen(last);
+        }
+        s.store().set_sections(slint::ModelRc::new(slint::VecModel::from(vec![section])));
+    }
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+}
+
 /// Under Today's picks, where a TV's home page opens, the first row's tiles are whole.
 #[test]
 fn the_row_under_todays_picks_is_whole_on_a_tv() {
