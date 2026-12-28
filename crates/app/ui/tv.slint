@@ -3173,6 +3173,8 @@ export component TvShell inherits Rectangle {
     function way-ok() {
         root.ways-open = false;
         if (!Store.tv-ways[root.way].here) {
+            // (A second OK at once is not for the main button of the page it opens.)
+            root.just-moved = true;
             Store.open(Store.tv-ways[root.way].card.id);
         }
     }

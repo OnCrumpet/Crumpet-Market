@@ -1029,6 +1029,14 @@ impl App {
         });
     }
 
+    /// Has an app's own picture been asked for? (Public for the tests: a website's comes
+    /// from the site, which learns of the visit.)
+    #[doc(hidden)]
+    pub fn asked_for_picture(&self, id: &str) -> bool {
+        let key = AppId::parse(id).map(|id| crumpet_fetch::icons::app_key(&id));
+        key.is_some_and(|key| self.pictures_requested.lock().unwrap().contains(&key))
+    }
+
     /// Fetch pictures for every app on screen that does not have one yet. Runs after
     /// each job, so whatever a job put on screen gets its pictures; owners already asked
     /// for are skipped, which is also what ends the chain.

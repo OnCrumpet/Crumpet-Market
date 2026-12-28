@@ -10,7 +10,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
-use crumpet_fetch::related::{Family, Member};
+use crumpet_fetch::related::Member;
 use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
@@ -1392,9 +1392,8 @@ impl App {
         // the first this device can use.
         let device = self.platform.read().unwrap().clone();
         let here = family.map(|family| family.here(&available, &device)).unwrap_or_default();
-        let showing = family
-            .and_then(|family| family.members.iter().find(|m| m.id.eq_ignore_ascii_case(&known_as)))
-            .map(|m| m.label.as_str());
+        let own = family.and_then(|family| family.members.iter().find(|m| m.id.eq_ignore_ascii_case(&known_as)));
+        let showing = own.map(|m| m.label.as_str());
         // The other ways to use the service: on the service's own app, everything
         // else; on an app someone else made, the service's own. Never the app being
         // shown, from whichever source: that is a choice of source, made elsewhere.
@@ -1436,9 +1435,9 @@ impl App {
         store.set_app_family(ModelRc::new(VecModel::from(versions)));
         // A TV lists them behind a button beside the main one, each with its picture and
         // the few facts of it: all of them, whichever one the page is of.
-        let ways = match (family, showing, store.get_shell() == Shell::Tv) {
-            (Some(family), Some(showing), true) => self.ways_of(&store, family, &here, &id, showing),
-            _ => Vec::new(),
+        let ways = match own.filter(|_| store.get_shell() == Shell::Tv) {
+            Some(own) => self.ways_of(&store, own, &here, &id),
+            None => Vec::new(),
         };
         store.set_tv_ways(ModelRc::new(VecModel::from(ways)));
 
@@ -1567,10 +1566,11 @@ impl App {
         store.set_helper_name(helper_name.into());
     }
 
-    /// Every way to use a service on this device: the app the page is of (`showing`, by
-    /// its name among them), then the others in the service's order, each once however many
-    /// sources have it. Nothing where there is no other.
-    fn ways_of(&self, store: &Store, family: &Family, here: &[&Member], id: &str, showing: &str) -> Vec<TvWay> {
+    /// Every way to use a service on this device: the app the page is of (`own`, its
+    /// entry), then the others in the service's order, each once however many sources have
+    /// it. Nothing where there is no other. (Never `own` by its name alone: a volunteer's
+    /// package of an app is called as its maker's is.)
+    fn ways_of(&self, store: &Store, own: &Member, here: &[&Member], id: &str) -> Vec<TvWay> {
         let way = |member: &Member, id: &str, here: bool| {
             let id = AppId::parse(id)?;
             let mut app = AppSummary::new(id, &member.label);
@@ -1580,8 +1580,7 @@ impl App {
             let card = if card.adult { card } else { at_the_top(card) };
             Some(TvWay { card, official: member.official, here })
         };
-        let Some(own) = family.members.iter().find(|member| member.label == showing) else { return Vec::new() };
-        let mut names = vec![showing];
+        let mut names = vec![own.label.as_str()];
         let mut ways: Vec<TvWay> = way(own, id, true).into_iter().collect();
         for member in here {
             let same = names.contains(&member.label.as_str())

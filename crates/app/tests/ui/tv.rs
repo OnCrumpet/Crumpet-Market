@@ -626,7 +626,8 @@ fn a_tv_lists_every_way_to_use_a_service_beside_the_main_button() {
     s.press(Key::Return);
     s.press(Key::Return);
     assert!(s.has("Ways to use YouTube"), "a second OK at once is not for the list");
-    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1000));
+    let settle = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    settle(1000);
     s.press(Key::Return);
     assert_eq!(s.store().get_app().id, "flathub:rocks.shy.VacuumTube");
     assert!(!s.has("Ways to use YouTube"), "its page, with nothing over it");
@@ -634,9 +635,50 @@ fn a_tv_lists_every_way_to_use_a_service_beside_the_main_button() {
         ways(&s),
         [way("VacuumTube", false, true), way("YouTube website", true, false), way("FreeTube", false, false)]
     );
+    // A second OK at once, on one in the list, is not for the main button of its page.
+    settle(1000);
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    settle(1000);
+    assert!(s.tv_on("YouTube website"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_app().id, "web:youtube.com");
+    assert_eq!(s.store().get_install_state(), 0, "nothing was installed by it");
+    // A list that gets shorter while it is open keeps the remote on one of its rows.
+    settle(1000);
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    s.press(Key::DownArrow);
+    s.press(Key::DownArrow);
+    assert!(s.tv_on("FreeTube"), "on {:?}", s.focused());
+    let two: Vec<_> = s.store().get_tv_ways().iter().take(2).collect();
+    s.store().set_tv_ways(slint::ModelRc::new(slint::VecModel::from(two)));
+    settle(50);
+    assert!(s.tv_on("VacuumTube"), "on {:?}", s.focused());
+    s.press(Key::Escape);
     // An app that is no way to use a service has no such button.
     s.app.open(&s.ui, "github:lumen-labs/lumen");
     assert!(!s.has("More ways"));
+}
+
+/// The page's own row says who made the package it is of, not who made the one of the same
+/// name from another source. And a website learns nothing of a visit to another app's page:
+/// its picture, which is the site's own, is fetched once the list is opened.
+#[test]
+fn a_tvs_list_of_ways_knows_a_volunteers_package_and_asks_no_website_too_early() {
+    let s = start("linux-tv", Shell::Tv);
+    s.app.open(&s.ui, "flathub:com.epicgames.launcher");
+    let own = s.store().get_tv_ways().row_data(0).expect("ways to use Epic Games");
+    assert!(own.here && !own.official, "{} is a volunteer's package", own.card.id);
+    s.app.open(&s.ui, "flathub:rocks.shy.VacuumTube");
+    assert!(s.has("More ways"));
+    s.app.load_pictures(&s.ui);
+    assert!(!s.app.asked_for_picture("web:youtube.com"));
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    assert!(s.has("Ways to use YouTube"), "on {:?}", s.focused());
+    assert!(s.app.asked_for_picture("web:youtube.com"));
 }
 
 /// More ways stands before Manage whatever else is there: beside Open, and after Update and
