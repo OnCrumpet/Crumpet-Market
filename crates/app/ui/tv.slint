@@ -1945,6 +1945,7 @@ export component TvShell inherits Rectangle {
         root.browse-at = max(0, min(root.browse-at, root.tiles-last));
         // (Every source but one was switched off, or none was: the row of tiles went, and
         // its section with it.)
+        root.rows-moved();
         root.keep-to-page();
         if (root.on-plugins && root.set-at == 0 && !root.tiles-here) {
             root.set-at = 1;

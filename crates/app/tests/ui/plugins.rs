@@ -648,6 +648,14 @@ fn one_source_is_browsed_from_plugins_and_back_returns_there() {
         // (Android's own Back key, on a phone.)
         s.press(if shell == Shell::Mobile { Key::Back } else { Key::Escape });
         assert_eq!(s.store().get_page(), 6, "{shell:?}");
+        // Another page gone to in between, a search goes back to Discover.
+        s.click("Browse GitHub");
+        s.click("Library");
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+        s.store().invoke_search("music".into());
+        s.press(Key::Escape);
+        assert_eq!(s.store().get_page(), 0, "{shell:?}");
+        s.click("Plugins");
         // One chosen on Discover goes back to Discover, also when Plugins was where the
         // last one was chosen.
         s.click("Browse GitHub");
