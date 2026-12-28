@@ -66,6 +66,12 @@ export component AppWindow inherits Window {
     // A finger presses on the phone layout: whatever can be pressed there takes
     // presses over a larger area than it is drawn (see Theme.hit).
     property <bool> fingers: effective == Shell.mobile;
+    // (The phone's layout has the categories on its search page, and no page of them.)
+    changed effective => {
+        if (root.effective == Shell.mobile && Store.page == 7) {
+            Store.page = 1;
+        }
+    }
     init => { Theme.touch = root.fingers; }
     changed fingers => { Theme.touch = root.fingers; }
     // The one long text that a desk and a phone open over everything. (The TV says its

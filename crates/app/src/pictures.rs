@@ -404,7 +404,7 @@ thread_local! {
     static PICTURES_AGAIN: slint::Timer = slint::Timer::default();
 }
 
-/// Decode a cached PNG or JPEG at `edge` pixels across, as it is drawn. The drawing code
+/// Decode a cached picture at `edge` pixels across, as it is drawn. The drawing code
 /// scales a picture by picking pixels, which leaves a 128-pixel icon shown at 44 jagged;
 /// scaled here, with care, it is drawn as it is. Absurd sizes are refused before they
 /// are decoded: they would only cost memory. Pixels only, so that any thread can do

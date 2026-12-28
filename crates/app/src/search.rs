@@ -26,7 +26,8 @@ impl App {
             *self.browsing.lock().unwrap() = None;
             return self.refresh(ui);
         };
-        if self.browsing.lock().unwrap().as_ref().is_some_and(|(now, _)| *now == title) && !as_page {
+        let had_a_page = self.browsing_page.swap(as_page, Ordering::SeqCst);
+        if self.browsing.lock().unwrap().as_ref().is_some_and(|(now, _)| *now == title) && !as_page && !had_a_page {
             return;
         }
         *self.browsing.lock().unwrap() = Some((title.clone(), Vec::new()));
@@ -329,6 +330,10 @@ impl App {
     /// the search page.
     fn look_for(self: &Arc<Self>, ui: &AppWindow, query: String) {
         let store = ui.global::<Store>();
+        // What is found is not the category's whose page this was: its picture goes at once.
+        self.browsing_page.store(false, Ordering::SeqCst);
+        store.set_browsed(crate::AppCard::default());
+        store.set_game_kinds(ModelRc::default());
         store.set_searching(true);
         // What was on screen before (the home page's rows) goes now: the search page
         // waits, with its own animation, until the results come.

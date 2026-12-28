@@ -1008,12 +1008,13 @@ impl App {
             store.set_tv_library_rows(made);
         }
         // On the Games page and each kind's: the kinds of game, each a way to narrow it.
-        let narrowing = browsing.as_ref().map(|(title, _)| game_kinds(title)).unwrap_or_default();
+        let on_its_page = browsing.as_ref().filter(|_| self.browsing_page.load(Ordering::SeqCst));
+        let narrowing = on_its_page.map(|(title, _)| game_kinds(title)).unwrap_or_default();
         store.set_game_kinds(ModelRc::new(VecModel::from(
             narrowing.iter().map(|(label, opens)| kind_card(label, opens)).collect::<Vec<_>>(),
         )));
         // The category or kind of game whose page this is, for what heads it.
-        let shown = browsing.as_ref().filter(|(title, _)| !categories::row_kind(title).is_empty());
+        let shown = on_its_page.filter(|(title, _)| !categories::row_kind(title).is_empty());
         store.set_browsed(shown.map(|(title, _)| categories::card_of(title)).unwrap_or_default());
         // The kinds of app there are, each one a way in to all of that kind. They have a
         // page of their own, behind a button at the top: they are not a row among the rows.

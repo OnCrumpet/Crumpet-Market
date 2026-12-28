@@ -251,10 +251,11 @@ impl App {
     }
 
     /// To the page of all the categories, from wherever it is asked for: from its entry in
-    /// the bar, or back from one of them. (A phone has them on its search page.)
+    /// the bar, or back from one of them. (The phone's layout has them on its search page,
+    /// also where a computer's window is narrow enough to get it.)
     pub fn show_categories(&self, ui: &AppWindow) {
         self.leave_search(ui);
-        let phone = ui.global::<Store>().get_shell() == Shell::Mobile;
+        let phone = ui.get_effective() == Shell::Mobile;
         ui.global::<Store>().set_page(if phone { 1 } else { PAGE });
     }
 }

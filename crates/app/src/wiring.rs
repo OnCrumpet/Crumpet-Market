@@ -327,6 +327,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         },
         update_queue: Mutex::new(std::collections::VecDeque::new()),
         browsing: Mutex::new(None),
+        browsing_page: std::sync::atomic::AtomicBool::new(false),
         browsing_lists: Mutex::new(Vec::new()),
         seen_rows: Mutex::new(Default::default()),
         kind_filter: Mutex::new(None),
@@ -1353,6 +1354,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
                 }
             });
         }
+        // (A TV has the plugins in its Settings.)
+        Some(6) if store.get_shell() == Shell::Tv => store.set_page(3),
         Some(page) => store.set_page(page),
         None => {}
     }

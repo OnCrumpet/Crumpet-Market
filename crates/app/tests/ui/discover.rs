@@ -183,7 +183,9 @@ fn the_categories_have_a_page_on_a_computer() {
     assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (7, ""));
     // A list that is no category has no such heading, and goes back to Home.
     s.store().invoke_open("category:On sale".into());
-    assert_eq!(s.store().get_browsed().id, "");
+    assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (1, ""));
+    s.press(Key::Escape);
+    assert_eq!(s.store().get_page(), 0);
     // And from the search page's own entry, a category is put away.
     s.store().invoke_open("category:Utilities".into());
     s.click("Search");
@@ -213,10 +215,84 @@ fn every_category_has_its_picture_and_its_line() {
         }
     }
     assert_eq!(s.store().invoke_category_art("category:On sale".into(), false, 0).size().width, 0);
-    // What a TV says beside them comes from what is known already.
-    let facts: Vec<String> =
-        s.store().invoke_category_facts("category:Video".into()).iter().map(|f| f.to_string()).collect();
-    assert_eq!(facts.len(), 2);
+}
+
+/// What a TV says beside its categories comes from what is known already: a few apps by
+/// name, and the sources that have a list of the category.
+#[test]
+fn a_tv_says_what_the_category_pointed_at_holds() {
+    let s = start("linux-tv", Shell::Tv);
+    let facts = |id: &str| -> Vec<String> {
+        s.store().invoke_category_facts(id.into()).iter().map(|fact| fact.to_string()).collect()
+    };
+    // (The made-up catalogue names no apps everyone knows: only who lists the category.)
+    assert_eq!(facts("category:Utilities"), ["", "Flathub"]);
+    assert_eq!(facts("category:Nothing of the kind"), ["", ""]);
+    // Up past the picks and the search bar to the tabs, and across.
+    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
+        s.press(key);
+    }
+    let kinds: Vec<_> = s.store().get_tv_categories().iter().take(2).collect();
+    assert!(s.has(&kinds[0].summary) && !s.has(&kinds[1].summary) && s.has("Comes from"));
+    s.press(Key::RightArrow);
+    assert!(s.has(&kinds[1].summary) && !s.has(&kinds[0].summary), "it follows the remote");
+    // On the page of Games its kinds are the first row, and one of them opens.
+    let at = s.store().get_tv_categories().iter().position(|kind| kind.id == "category:Games").unwrap();
+    for _ in 1..at {
+        s.press(Key::RightArrow);
+    }
+    s.press(Key::Return);
+    let first = s.store().get_tv_rows().row_data(0).unwrap();
+    assert_eq!((first.look, first.apps.row_data(0).unwrap().name.as_str()), (15, "All games"));
+    s.press(Key::RightArrow);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_browsed().id, first.apps.row_data(1).unwrap().id);
+}
+
+/// A search is headed by what was searched for, wherever it was begun, and not by the
+/// category that was on the page before it.
+#[test]
+fn a_search_from_a_category_is_no_page_of_it() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.store().invoke_open("category:Games".into());
+    assert!(s.store().get_browsed().id == "category:Games" && s.store().get_game_kinds().row_count() > 0);
+    s.store().set_query("relay".into());
+    s.store().invoke_search("relay".into());
+    assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (1, ""));
+    assert_eq!(s.store().get_game_kinds().row_count(), 0);
+    assert!(s.has("Results for “relay”"));
+    s.press(Key::Escape);
+    assert_eq!(s.store().get_page(), 0, "back from a search is Home");
+
+    // Nor is the search page headed by what Home was narrowed to.
+    let phone = start("android-arm64", Shell::Mobile);
+    phone.store().invoke_browse_category("Utilities".into());
+    phone.click("Search");
+    assert_eq!((phone.store().get_page(), phone.store().get_browsed().id.as_str()), (1, ""));
+    assert!(phone.has("Browse Video"));
+}
+
+/// A computer's window narrow enough for the phone's layout has the categories where a
+/// phone has them: on the way back from one, and when it is made narrow with them open.
+#[test]
+fn a_narrow_window_has_the_categories_where_a_phone_does() {
+    let (ui, _app, _) = start_unforced("linux-x64-arch", r#"{"settings":{"welcomed":true}}"#, false);
+    let store = ui.global::<Store>();
+    let size = |width: f32| {
+        ui.window().set_size(slint::LogicalSize::new(width, 800.0));
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    };
+    size(420.0);
+    store.set_page(1);
+    store.invoke_open("category:Utilities".into());
+    assert_eq!(store.get_browsed().id, "category:Utilities");
+    store.invoke_show_categories();
+    assert_eq!(store.get_page(), 1);
+    size(1200.0);
+    store.invoke_show_categories();
+    assert_eq!(store.get_page(), 7);
+    size(420.0);
+    assert_eq!(store.get_page(), 1);
 }
 
 #[test]

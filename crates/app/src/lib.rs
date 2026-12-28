@@ -409,6 +409,9 @@ pub struct App {
     /// The category being browsed in full: its title as the code has it, and its apps
     /// once they have been fetched.
     browsing: Mutex<Option<(String, Vec<AppSummary>)>>,
+    /// That category has a page to itself, which its picture heads. It has none where it is
+    /// what the home page was narrowed to, nor once something is searched for.
+    browsing_page: std::sync::atomic::AtomicBool,
     /// The same apps as each source listed them, under what its order is: a TV shows
     /// a row for each.
     browsing_lists: Mutex<Vec<crumpet_fetch::index::Section>>,

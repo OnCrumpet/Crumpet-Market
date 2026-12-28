@@ -24,7 +24,7 @@ OPTIONS:
     --demo                     Built-in fictional catalog, no network
     --open <id or link>        Start on an app's page (github:owner/repo, aur:package, URL)
     --search <words>           Start with a search
-    --page <name>              Start on discover, search, library, settings, system, tips or categories
+    --page <name>              Start on discover, search, library, settings, system, tips, plugins or categories
     --theme <system|light|dark>  Override the saved appearance for this run
     --lang <code>              Override the language for this run (en, es, fr, de, ...)
     --size <WxH>               Initial window size
