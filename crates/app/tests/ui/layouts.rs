@@ -421,6 +421,192 @@ fn art_and_figures(s: &Session, unit: f32) {
     }
 }
 
+/// What a desktop shows as a panel of its own is a banner of its own on a TV, never one
+/// more row of tiles, and all it holds is inside it and on the screen, at either end of
+/// the sizes of text.
+#[test]
+fn each_banner_on_a_tv_is_its_own_and_holds_what_is_in_it() {
+    let s = start("linux-tv", Shell::Tv);
+    s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+    let app = |name: &str, wide: bool| crumpet_market::AppCard {
+        id: format!("made-up-{name}").into(),
+        name: name.into(),
+        icon: slint::Image::from_rgba8(slint::SharedPixelBuffer::new(
+            if wide { 616 } else { 128 },
+            if wide { 353 } else { 128 },
+        )),
+        rating: "4.4".into(),
+        rating_mark: "87%".into(),
+        rating_said: "87%  ·  139k reviews".into(),
+        price: "€17.99".into(),
+        was: "€59.99".into(),
+        discount: "−70%".into(),
+        size: "12.9 GB".into(),
+        source: "Steam".into(),
+        source_hue: 15,
+        ..Default::default()
+    };
+    let post = |app: &crumpet_market::AppCard| crumpet_market::HomeNews {
+        app: app.clone(),
+        title: format!("{} has a very long title that goes on over a second line", app.name).into(),
+        text: "What it says. ".repeat(20).into(),
+        ..Default::default()
+    };
+    let mut six: Vec<_> = (0..6).map(|n| app(&format!("App {n}"), n % 2 == 0)).collect();
+    // One with the longest that a corner label says.
+    (six[1].was, six[1].discount, six[1].alert) = ("".into(), "".into(), "Anti-cheat fails on Linux".into());
+    s.store().set_home_news(slint::ModelRc::new(slint::VecModel::from(six[..3].iter().map(post).collect::<Vec<_>>())));
+    s.store().set_home_review(crumpet_market::HomeReview {
+        app: six[0].clone(),
+        stars: 5,
+        title: "Exactly what I wanted".into(),
+        // As long as one may be (`load_home_review`).
+        text: "It does all of it. ".repeat(22).into(),
+        by: "Marta".into(),
+    });
+    s.store().set_home_room_shares(slint::ModelRc::new(slint::VecModel::from(vec![0.4, 0.2, 0.1, 0.001, 0.0])));
+    s.store().set_home_room_free(0.2);
+    // A television, and a handheld on its dock.
+    for (text_size, (width, height)) in
+        [1.0f32, 1.3].into_iter().flat_map(|text| [(text, (1920.0f32, 1080.0f32)), (text, (1280.0, 800.0))])
+    {
+        let unit = height / 540.0 * text_size;
+        s.ui.window().set_size(slint::LogicalSize::new(width, height));
+        s.store().set_text_size(text_size);
+        for (look, many, kind) in [
+            (1, 6, "TvSaleBanner"),
+            (2, 1, "TvUpdateBanner"),
+            (5, 4, "TvBesideBanner"),
+            (6, 3, "TvNewsBanner"),
+            (7, 1, "TvReviewBanner"),
+            (9, 5, "TvRoomBanner"),
+            (10, 6, "TvChartBanner"),
+        ] {
+            let section = crumpet_market::Section {
+                title: "Test".into(),
+                note: "How it was made".into(),
+                look,
+                apps: slint::ModelRc::new(slint::VecModel::from(six[..many].to_vec())),
+                ..Default::default()
+            };
+            // (With rows after it: see `art_and_figures`.)
+            let after =
+                (0..5).map(|i| crumpet_market::Section { title: format!("After {i}").into(), ..Default::default() });
+            let rows: Vec<_> = std::iter::once(section).chain(after).collect();
+            s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+            let root = s.ui.root_element();
+            assert_eq!(root.query_descendants().match_inherits("TvTile").find_all().len(), 0, "{kind}: not tiles");
+            let banner =
+                root.query_descendants().match_inherits(kind).find_first().unwrap_or_else(|| panic!("no {kind}"));
+            let (at, size) = (banner.absolute_position(), banner.size());
+            assert!(
+                at.y + size.height <= height - 27.0 * unit + 0.5,
+                "{kind} at {text_size} ends at {}",
+                at.y + size.height
+            );
+            let words = banner
+                .query_descendants()
+                .match_accessible_role(slint::private_unstable_api::re_exports::AccessibleRole::Text)
+                .find_all();
+            assert!(!words.is_empty(), "{kind}");
+            let shown = |word: &i_slint_backend_testing::ElementHandle| {
+                word.computed_opacity() > 0.0 && word.size().height > 0.0
+            };
+            for word in words.iter().filter(|word| shown(word)) {
+                let (w_at, w_size, said) = (word.absolute_position(), word.size(), word.accessible_label());
+                assert!(
+                    w_at.y >= at.y - 0.5 && w_at.y + w_size.height <= at.y + size.height + 0.5,
+                    "{kind} at {text_size}: {said:?} from {} by {}, in {} by {}",
+                    w_at.y,
+                    w_size.height,
+                    at.y,
+                    size.height
+                );
+                assert!(w_at.x >= at.x - 0.5, "{kind} at {text_size}: {said:?} from {}, in from {}", w_at.x, at.x);
+            }
+            // What an app takes is said with its unit, inside its tile.
+            let within = |tile: &i_slint_backend_testing::ElementHandle, kind: &str| {
+                tile.query_descendants().match_inherits(kind).find_all()
+            };
+            for tile in within(&banner, "TvStop") {
+                let ends = tile.absolute_position().x + tile.size().width;
+                if kind == "TvRoomBanner" {
+                    let sizes = tile
+                        .query_descendants()
+                        .match_accessible_role(slint::private_unstable_api::re_exports::AccessibleRole::Text);
+                    for word in
+                        sizes.find_all().iter().filter(|word| word.accessible_label().as_deref() == Some("12.9 GB"))
+                    {
+                        let word_ends = word.absolute_position().x + word.size().width;
+                        assert!(word_ends <= ends, "{width} at {text_size}: the size ends at {word_ends} of {ends}");
+                    }
+                }
+                // A corner label lies beside the place in the chart, never under it.
+                if kind == "TvChartBanner" {
+                    for label in within(&tile, "CornerPill").iter().filter(|label| label.size().width > 0.0) {
+                        let from = label.absolute_position().x - tile.absolute_position().x;
+                        assert!(from >= 32.0 * unit, "{width} at {text_size}: a label from {from}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// With text drawn as large as it goes not all that a banner holds fits beside each other:
+/// the remote goes along to the last of it, and what it is on is seen whole.
+#[test]
+fn a_tvs_remote_reaches_all_that_a_banner_holds() {
+    let app = |n: usize| crumpet_market::AppCard {
+        id: format!("made-up-{n}").into(),
+        name: format!("App {n}").into(),
+        price: "Free".into(),
+        size: "12.9 GB".into(),
+        ..Default::default()
+    };
+    for (look, many) in [(1, 6), (5, 4), (6, 3), (9, 5), (10, 6)] {
+        let s = start("linux-tv", Shell::Tv);
+        s.ui.window().set_size(slint::LogicalSize::new(1920.0, 1080.0));
+        s.store().set_text_size(1.3);
+        let apps: Vec<_> = (0..many).map(app).collect();
+        let posts: Vec<_> = apps
+            .iter()
+            .map(|app| crumpet_market::HomeNews { app: app.clone(), title: "Post".into(), ..Default::default() })
+            .collect();
+        s.store().set_home_news(slint::ModelRc::new(slint::VecModel::from(posts)));
+        let section = crumpet_market::Section {
+            title: "Test".into(),
+            look,
+            apps: slint::ModelRc::new(slint::VecModel::from(apps)),
+            ..Default::default()
+        };
+        // (With rows after it: see `art_and_figures`.)
+        let after =
+            (0..5).map(|i| crumpet_market::Section { title: format!("After {i}").into(), ..Default::default() });
+        let rows: Vec<_> = std::iter::once(section).chain(after).collect();
+        s.store().set_tv_rows(slint::ModelRc::new(slint::VecModel::from(rows)));
+        let named = |n: usize| if look == 6 { format!("App {n}: Post") } else { format!("App {n}") };
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+        for n in 0..many {
+            assert_eq!(s.focused(), Some(named(n)), "look {look}");
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(600));
+            let banner = s.ui.root_element().query_descendants().match_inherits("TvRowBanner").find_first().unwrap();
+            let on = banner
+                .query_descendants()
+                .match_inherits("TvStop")
+                .find_all()
+                .into_iter()
+                .find(|tile| tile.accessible_label().as_deref() == Some(&named(n)))
+                .unwrap_or_else(|| panic!("look {look}: {n} is not drawn"));
+            let (from, to) = (on.absolute_position().x, on.absolute_position().x + on.size().width);
+            let (left, right) = (banner.absolute_position().x, banner.absolute_position().x + banner.size().width);
+            assert!(from >= left && to <= right + 0.5, "look {look}: {n} is from {from} to {to}, of {left} to {right}");
+            s.press(Key::RightArrow);
+        }
+    }
+}
+
 /// Under Today's picks, where a TV's home page opens, the first row's tiles are whole.
 #[test]
 fn the_row_under_todays_picks_is_whole_on_a_tv() {

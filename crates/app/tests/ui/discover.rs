@@ -447,7 +447,7 @@ fn a_heavy_list_is_fetched_only_at_the_end_of_the_home_page() {
 
 /// What a games store has on sale is a banner of its own on a desktop and a phone: how
 /// many there are and from where, the first few with their prices, and the rest a
-/// press away. A TV keeps the row, with the same line beside its title.
+/// press away. A TV has the banner too, and its games are chosen in it.
 #[test]
 fn what_is_on_sale_is_a_banner_of_its_own() {
     // (A phone and a desktop share the rows and the banner; a phone draws only the rows
