@@ -11,7 +11,7 @@ use crumpet_fetch::categories::{self, GAME_KINDS};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 /// The page that lists them, outside the TV layout (`Store.page`).
 pub(crate) const PAGE: i32 = 7;
@@ -131,7 +131,12 @@ thread_local! {
     static WANTED: RefCell<Vec<(&'static str, bool)>> = const { RefCell::new(Vec::new()) };
     static UNDER_WAY: RefCell<HashSet<(&'static str, bool)>> = RefCell::new(HashSet::new());
     static TOLD: Cell<bool> = const { Cell::new(false) };
+    /// Which have been decoded ahead: each once, however often the list of categories grows.
+    static BEGUN: RefCell<HashSet<&'static str>> = RefCell::new(HashSet::new());
 }
+
+/// The small ones decoded before a page asked for them, until it does ([`App::decode_ahead`]).
+static AHEAD: Mutex<Vec<(&'static str, slint::SharedPixelBuffer<slint::Rgba8Pixel>)>> = Mutex::new(Vec::new());
 
 /// The files are the program's own, so one that cannot be read is a mistake a test finds.
 fn decode(look: &Look, large: bool) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
@@ -161,6 +166,13 @@ fn keep(key: &'static str, large: bool, pixels: slint::SharedPixelBuffer<slint::
 
 fn kept(key: &'static str, large: bool) -> Option<slint::Image> {
     if !large {
+        let ahead = {
+            let mut ahead = AHEAD.lock().unwrap();
+            ahead.iter().position(|(other, _)| *other == key).map(|at| ahead.swap_remove(at))
+        };
+        if let Some((key, pixels)) = ahead {
+            keep(key, false, pixels);
+        }
         return SMALLS.with(|kept| kept.borrow().get(key).cloned());
     }
     WHOLES.with(|kept| {
@@ -208,6 +220,38 @@ impl App {
             return kept(look.key, false).unwrap_or_default();
         }
         slint::Image::default()
+    }
+
+    /// The pictures of the categories there are, before their page is opened: while the store
+    /// starts, the window has every list and icon that arrives to see to first, and a page of
+    /// categories opened then stood for many seconds without them on a slow machine.
+    pub(crate) fn decode_ahead(&self, kinds: &[AppCard]) {
+        if self.inline {
+            return;
+        }
+        let mut looks: Vec<&'static Look> =
+            kinds.iter().filter_map(|kind| kind.id.strip_prefix(CATEGORY_CARD).and_then(look_of)).collect();
+        BEGUN.with(|begun| looks.retain(|look| begun.borrow_mut().insert(look.key)));
+        if looks.is_empty() {
+            return;
+        }
+        let ui = self.ui.clone();
+        std::thread::spawn(move || {
+            for look in looks {
+                // (Left from a window before this one, as Android makes them anew: used.)
+                if AHEAD.lock().unwrap().iter().any(|(key, _)| *key == look.key) {
+                    continue;
+                }
+                if let Some(pixels) = decode(look, false) {
+                    AHEAD.lock().unwrap().push((look.key, pixels));
+                }
+            }
+            // For a page that is open already.
+            let _ = ui.upgrade_in_event_loop(|ui| {
+                let store = ui.global::<Store>();
+                store.set_pictures_tick(store.get_pictures_tick().wrapping_add(1));
+            });
+        });
     }
 
     /// A few to a job, each on a thread of its own: a page of them comes in within a moment,
@@ -263,6 +307,17 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One decoded before a page asked for it is what the page then gets, once and for all.
+    #[test]
+    fn a_picture_decoded_ahead_is_there_at_once() {
+        let look = look_of("Horror").unwrap();
+        assert!(kept(look.key, false).is_none());
+        AHEAD.lock().unwrap().push((look.key, decode(look, false).unwrap()));
+        assert_eq!(kept(look.key, false).unwrap().size().width, SMALL);
+        assert!(AHEAD.lock().unwrap().is_empty());
+        assert!(kept(look.key, false).is_some());
+    }
 
     /// Each has a picture that can be read and is drawn on, and no picture is left over.
     #[test]
