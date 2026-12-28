@@ -789,6 +789,8 @@ pub struct App {
     self_program: Option<PathBuf>,
     /// Bumped when a sign-in to GitHub starts or is cancelled, so an older one stops.
     signin_generation: AtomicU64,
+    /// Which sign-in the browser is being fetched for (see `App::open_on_tv`).
+    browser_turn: AtomicU64,
     /// Where Steam's library is, when a test says; otherwise the usual places.
     steam_libraries: Option<Vec<PathBuf>>,
     /// Search results are narrowed to this source, when one is chosen.

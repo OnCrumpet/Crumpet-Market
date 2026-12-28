@@ -21,10 +21,13 @@ global TvTold {
     out property <int> page: 90;
     // The download's card in the corner, which the bar's highlight goes on to.
     out property <int> corner: 91;
-    // A list or a text opened over an app's page.
+    // A list or a text opened over an app's page, or the panel beside Settings while it
+    // is read.
     out property <int> over: 92;
     // The on-screen keyboard.
     out property <int> keys: 93;
+    // A sign-in's codes, which may come up over a list that is open.
+    out property <int> sign-in: 95;
     // A question, the welcome or the update's log: over everything.
     out property <int> top: 94;
 }
@@ -1114,8 +1117,7 @@ component TvSignIn inherits Rectangle {
     in property <bool> unreachable;
     property <length> side: (root.tight ? 220 : 280) * u;
     background: Theme.bg;
-    accessible-role: AccessibleRole.groupbox;
-    accessible-label: @tr("Sign in to {}", root.store);
+    // (No name of its own for a screen reader: that would hide the button in it.)
     TouchArea { }
     HorizontalLayout {
         alignment: center;
@@ -1155,7 +1157,7 @@ component TvSignIn inherits Rectangle {
             }
             if root.unreachable : Text { text: Store.handheld ? @tr("A phone cannot reach this handheld: no home network was found. Sign in on this handheld instead.") : @tr("A phone cannot reach this TV: no home network was found. Sign in on this TV instead."); color: Theme.warn; font-size: 14 * u; wrap: word-wrap; }
             if !root.unreachable || root.by-steam : Text {
-                text: !root.ready || (root.picture.width == 0 && root.code == "") ? @tr("One moment…")
+                text: !root.ready || Store.sign-in-fetching || (root.picture.width == 0 && root.code == "") ? @tr("One moment…")
                     : root.by-steam && Store.steam-qr-scanned ? @tr("Scanned. Approve it in the Steam app.")
                     : @tr("Waiting for you. This page updates by itself.");
                 color: Theme.accent;
@@ -1165,6 +1167,7 @@ component TvSignIn inherits Rectangle {
                 accessible-live-region: polite;
             }
             if root.by-steam : Text { text: @tr("Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+            if root.by-steam && root.code != "" : Text { text: @tr("Steam changes this code about every 20 seconds. The one you began to type still works for a moment."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
             if root.sealed && !root.unreachable : Text { text: Store.handheld ? @tr("What your phone sends is sealed with a key made from this code, which only this handheld has: enter it nowhere else. Both must be on the same home network.") : @tr("What your phone sends is sealed with a key made from this code, which only this TV has: enter it nowhere else. Both must be on the same home network."); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
             HorizontalLayout {
                 padding-top: 6 * u;
@@ -1173,8 +1176,8 @@ component TvSignIn inherits Rectangle {
                     u: root.u;
                     primary: true;
                     focused: true;
-                    enabled: root.ready;
-                    layer: TvTold.over;
+                    enabled: root.ready && !Store.sign-in-fetching;
+                    layer: TvTold.sign-in;
                     text: Store.handheld ? @tr("Sign in on this handheld") : @tr("Sign in on this TV");
                     clicked => { Store.sign-in-here(); }
                 }
@@ -1248,7 +1251,7 @@ component TvFact inherits Rectangle {
     min-height: root.stacked ? under.preferred-height : max(16 * root.u, name-text.preferred-height, value-text.preferred-height);
     accessible-role: text;
     accessible-label: root.name + ": " + root.value;
-    accessible-item-index: root.focused ? TvTold.page : -1;
+    accessible-item-index: root.focused ? TvTold.over : -1;
     under := VerticalLayout {
         visible: root.stacked;
         width: parent.width;
@@ -1379,6 +1382,8 @@ export component TvShell inherits Rectangle {
     accessible-role: groupbox;
     accessible-delegate-focus: Store.gate != 0 || Store.show-welcome || Store.system-log-open ? TvTold.top
         : root.osk || Store.password-ask ? TvTold.keys
+        : root.signing != 0 ? TvTold.sign-in
+        : root.panel-read ? TvTold.over
         : Store.details-open && (root.over-page || Store.video-open) ? TvTold.over
         : root.zone == 1 ? (root.tab == 0 ? 0 : root.tab == 1 ? 1 : root.tab == 5 ? 2 : root.tab == 6 ? (root.has-cats ? 3 : 2) : root.tab == 3 ? (root.has-cats ? 4 : 3) : root.tab == 4 ? (root.has-cats ? 5 : 4) : root.tab == 9 ? TvTold.corner : TvTold.page)
         : Store.details-open && root.sec == 7 && !root.on-fav ? root.tab-place(root.dtab)
@@ -2378,7 +2383,7 @@ export component TvShell inherits Rectangle {
             Store.set-archive-search(true, !Store.archive-unstated);
         } else if (root.sys-row == root.r-arch-copy) {
             Store.open-copyright();
-        } else if (root.sys-row >= root.r-own && root.sys-row < root.r-ownrm) {
+        } else if (root.sys-row >= root.r-own && root.sys-row < root.r-ownsw) {
             if (Store.store-signin-state != 0) {
                 Store.store-signin-stop();
             } else if (Store.store-accounts[root.sys-row - root.r-own].account != 2) {
@@ -2499,7 +2504,8 @@ export component TvShell inherits Rectangle {
     // Said of every account nobody is signed in to: how it can be done.
     property <string> ways: Store.handheld ? @tr("Scan a code with your phone, open a link on any device, or sign in on this handheld.") : @tr("Scan a code with your phone, open a link on any device, or sign in on this TV.");
     // Where sign-ins are kept, under each account.
-    property <string> keys-note: Store.keys-trouble ? "\n" + SettingsWords.keys-trouble : Store.keys-in-keyring ? "\n" + SettingsWords.keys-keyring : "";
+    property <string> keys-note: Store.keys-trouble ? "\n" + SettingsWords.keys-trouble : Store.keys-in-keyring ? "\n" + SettingsWords.keys-keyring : Store.keys-in-file ? "\n" + SettingsWords.keys-file : "";
+    property <bool> panel-read: root.panel-in && root.on-settings && root.zone == 0 && !root.set-nav && !Store.details-open;
     property <int> read-at: 0;
     property <length> panel-down: 0px;
     changed sys-row => { root.panel-in = false; root.panel-down = 0px; root.read-at = 0; }
@@ -5653,8 +5659,13 @@ export component TvShell inherits Rectangle {
                 border-width: root.panel-in ? 2 * u : 0;
                 border-color: Theme.focus;
                 clip: true;
-                accessible-role: groupbox;
-                accessible-label: TvSeen.explain + (TvSeen.note != "" ? " " + TvSeen.note : "");
+                // While it is read, a screen reader is told all of it at once, or its lines
+                // one by one where it has them. (With a name of its own it would hide them.)
+                if root.panel-read && root.panel-lines == 0 : Rectangle {
+                    accessible-role: text;
+                    accessible-label: TvSeen.explain + (TvSeen.note != "" ? " " + TvSeen.note : "") + (root.source-told ? " " + Store.sources-safety[root.sys-row - root.src-first].said : "");
+                    accessible-item-index: TvTold.over;
+                }
                 why := VerticalLayout {
                     y: -clamp(panel.down, 0px, max(0px, panel.over));
                     width: parent.width;
@@ -5675,7 +5686,7 @@ export component TvShell inherits Rectangle {
                         spacing: 7 * u;
                         init => { panel.lines-at = self.y; }
                         changed y => { panel.lines-at = self.y; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(0); name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(0); name: @tr("Searching, opening or resting on an app"); value: @tr("The stores switched on for this device, or that app's own"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(1); name: @tr("What others know of an app"); value: Store.look-ups ? SettingsWords.leaves-known : @tr("Nothing: it is switched off"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(2); name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(3); name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
@@ -6909,8 +6920,9 @@ export component TvShell inherits Rectangle {
                 height: slot-h;
                 spacing: (head-low ? 5 : 8) * u;
                 alignment: center;
-                // (Too long for its place, it moves along while the remote is on it, as on its tile.)
-                Marquee { text: head-app.name; color: Theme.text; font-size: (head-low ? 26 : 36) * u; font-weight: 800; active: root.zone == 0; ground: Theme.bg; }
+                // (Too long for its place, it moves along while the remote is on it, as on its tile. What it
+                // stands on is no one colour, so its ends are cut and not faded.)
+                Marquee { text: head-app.name; color: Theme.text; font-size: (head-low ? 26 : 36) * u; font-weight: 800; active: root.zone == 0; ground: transparent; }
                 if head-app.id != "" && Store.preview-chips.length > 0 : Rectangle {
                     height: (head-low ? 24 : 26) * u;
                     // (One that would run under the figures is left out whole.)

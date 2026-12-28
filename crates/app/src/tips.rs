@@ -352,6 +352,8 @@ impl App {
 
     /// Home's row of the first few of them, each a small banner, and on a TV the way to all.
     pub(crate) fn tips_row(&self, ui: &AppWindow) -> Option<Section> {
+        // (As they are now, not as they were when the page was last made.)
+        self.show_tips(ui);
         let store = ui.global::<Store>();
         let on_tv = store.get_shell() == Shell::Tv;
         let tips: Vec<Tip> = store.get_tips().iter().collect();
@@ -605,6 +607,8 @@ impl App {
 
     /// "Not now": away for a while, and the second time for good.
     pub fn put_tip_away(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        // (Home's banners say which by their card.)
+        let id = id.strip_prefix(crate::cards::TIP_CARD).unwrap_or(id);
         if (Suggestion::named(id).is_none() && !id.starts_with(PLUGIN)) || self.pressed_twice(id) {
             return;
         }
@@ -616,6 +620,9 @@ impl App {
         self.show_tips(ui);
         // Home's banners of them.
         self.refresh(ui);
+        // (Counted from when the next one is there to be pressed: drawing Home can take a
+        // slow device longer than a double press does.)
+        *self.tip_pressed.lock().unwrap() = Some((id.to_string(), std::time::Instant::now()));
     }
 
     /// Bring back all that were put away, also for good.
@@ -650,12 +657,12 @@ mod tests {
     }
 
     #[test]
-    fn at_most_four_and_a_spent_allowance_comes_first() {
+    fn what_changes_most_comes_first_and_a_spent_allowance_before_all() {
         use Suggestion::*;
         assert_eq!(for_you(&Noticed::default(), &[], &[], 0), (vec![], 0));
-        assert_eq!(for_you(&everything(), &[], &[], 0).0, [Updates, TvLayout, Steam, Gog]);
+        assert_eq!(for_you(&everything(), &[], &[], 0).0, [Updates, TvLayout, Steam, Gog, GitHub, Epic, Family]);
         let low = Noticed { github_low: true, ..everything() };
-        assert_eq!(for_you(&low, &[], &[], 0).0, [GitHub, Updates, TvLayout, Steam]);
+        assert_eq!(for_you(&low, &[], &[], 0).0, [GitHub, Updates, TvLayout, Steam, Gog, Epic, Family]);
         // An allowance spent by somebody who is signed in is no reason to sign in.
         assert_eq!(for_you(&Noticed { github_low: true, ..Noticed::default() }, &[], &[], 0).0, []);
     }
@@ -688,11 +695,24 @@ mod tests {
     fn what_comes_up_while_the_page_is_open_goes_last() {
         use Suggestion::*;
         let on_page = ["steam", "github"].map(String::from);
-        let noticed = Noticed { github_unsigned: true, steam_unsigned: true, updates_by_hand: 1, ..Noticed::default() };
+        let noticed =
+            Noticed { github_unsigned: true, played_unsigned: vec![Steam], updates_by_hand: 1, ..Noticed::default() };
         assert_eq!(for_you(&noticed, &[], &[], 0).0, [Updates, Steam, GitHub]);
         assert_eq!(for_you(&noticed, &[], &on_page, 0).0, [Steam, GitHub, Updates]);
-        // Four are there already: a fifth, however pressing, takes no one's place.
-        let four = ["tv", "steam", "gog", "github"].map(String::from);
-        assert_eq!(for_you(&everything(), &[], &four, 0).0, [TvLayout, Steam, Gog, GitHub]);
+        // The page is full: one more, however pressing, takes no one's place.
+        let full = Noticed {
+            flatpak: true,
+            browser: true,
+            kernel: true,
+            keyring: true,
+            no_plugins: true,
+            multilib: true,
+            ..everything()
+        };
+        let there: Vec<String> =
+            (all(&full).iter().filter(|one| **one != Updates)).map(|one| one.id().to_string()).collect();
+        assert_eq!(there.len(), AT_ONCE);
+        let shown = for_you(&full, &[], &there, 0).0;
+        assert_eq!((shown.len(), shown.contains(&Updates)), (AT_ONCE, false));
     }
 }

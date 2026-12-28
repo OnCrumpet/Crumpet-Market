@@ -8,7 +8,8 @@ the web: plain files, published as they are by `.github/workflows/pages.yml` to
   (GOG, Epic or Amazon) for that TV. It is static, receives nothing, and stores nothing:
   what the TV needs comes after the `#` of the page's address, which a browser sends to
   no server. Opened without it, the page asks for the sixteen letters the TV shows
-  beside the picture, and works the same things out from them in the browser. `seal.js`
+  beside the picture, and works the same things out from them in the browser. (For Steam
+  the letters are the address of Steam's own code, and the page goes there.) `seal.js`
   is all it does and is short enough to read; `sealed.rs` in Crumpet Fetch's accounts
   crate (`crates/accounts/src/sealed.rs` there) says why it is safe and what that rests
   on. `crates/accounts/src/phone.rs` there makes and reads the letters. `check.mjs` is

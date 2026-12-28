@@ -367,6 +367,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         later_wanted: AtomicBool::new(false),
         self_program: options.self_program.clone(),
         signin_generation: AtomicU64::new(0),
+        browser_turn: AtomicU64::new(0),
         steam_libraries: options.steam_libraries.clone(),
         result_filter: Mutex::new(None),
         result_refine: Mutex::new((0, false)),

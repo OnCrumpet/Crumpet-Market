@@ -64,10 +64,16 @@ impl App {
         let ask = move |app: &App| -> crumpet_fetch::Result<Option<(String, AmazonAccount)>> {
             let mut going = || app.amazon_goes_on(generation);
             let asked = match via_browser {
-                _ if phone => match app.from_phone(What::Amazon, &going)? {
+                _ if phone => match app.phones_answer(What::Amazon, &going)? {
                     Some(line) => {
                         // The codes have done their work; what follows takes a moment.
-                        app.on_ui(|ui| ui.global::<Store>().set_amazon_state(1));
+                        app.on_ui(|ui| {
+                            let store = ui.global::<Store>();
+                            // (Unless Back was pressed just now.)
+                            if store.get_amazon_state() == 3 {
+                                store.set_amazon_state(1);
+                            }
+                        });
                         ViaBrowser::Answered(HandedBack::Code(line))
                     }
                     None => return Ok(None),

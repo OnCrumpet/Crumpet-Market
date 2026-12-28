@@ -11,7 +11,7 @@
 //
 // The page takes the one-time code a store's sign-in ends with, seals it with the
 // key (AES-256-GCM, done by the browser itself), and sends the browser on to the TV
-// with the sealed code. Nothing is sent anywhere else, nothing is stored, and
+// with the sealed code. Nothing is sent anywhere else, nothing is kept, and
 // without the key the sealed code is of no use to anyone who sees it go by.
 
 'use strict';
@@ -90,7 +90,7 @@ function tenBytes(value) {
 }
 
 // What a typed code stands for, as `asked` gives it, or null for what is no code. Only a
-// home network's address can be said in one.
+// home network's address can be said in one, or one of Steam's own.
 async function askedFor(text) {
   const letters = text.toUpperCase().replace(/[\s\u2010-\u2015-]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0');
   if (letters.length !== 16) return null;
@@ -104,6 +104,11 @@ async function askedFor(text) {
   const check = (await sha256(tenBytes(value & ~31n)))[0] >> 3;
   if (BigInt(check) !== (value & 31n)) return null;
   const what = SIGN_INS[Number(value >> 77n)];
+  // Steam's holds the number in the address of Steam's own code: nobody is asked in between.
+  if (what === 'steam') {
+    if ((value >> 5n) & 15n) return null;
+    return { to: `https://s.team/q/${(value >> 73n) & 15n}/${(value >> 9n) & 0xffffffffffffffffn}`, what };
+  }
   const size = [16n, 20n, 24n][Number((value >> 75n) & 3n)];
   const first = [0xc0a80000n, 0xac100000n, 0x0a000000n][Number((value >> 75n) & 3n)];
   if (!what || !size) return null;

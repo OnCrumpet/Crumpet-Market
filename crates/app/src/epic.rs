@@ -73,10 +73,16 @@ impl App {
         let ask = move |app: &App| -> crumpet_fetch::Result<Option<(String, EpicAccount)>> {
             let mut going = || app.epic_goes_on(generation);
             let asked = match via_browser {
-                _ if phone => match app.from_phone(What::Epic, &going)? {
+                _ if phone => match app.phones_answer(What::Epic, &going)? {
                     Some(code) => {
                         // The codes have done their work; what follows takes a moment.
-                        app.on_ui(|ui| ui.global::<Store>().set_epic_state(1));
+                        app.on_ui(|ui| {
+                            let store = ui.global::<Store>();
+                            // (Unless Back was pressed just now.)
+                            if store.get_epic_state() == 3 {
+                                store.set_epic_state(1);
+                            }
+                        });
                         ViaBrowser::Answered(HandedBack::Code(code))
                     }
                     None => return Ok(None),

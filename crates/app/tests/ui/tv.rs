@@ -1,10 +1,11 @@
 //! The TV layout, driven by a remote.
 
+use super::remote::{settle, tv};
 use super::*;
 
 #[test]
 fn moving_to_another_row_after_scrolling_along_one_starts_at_its_beginning() {
-    let s = start("linux-tv", Shell::Tv);
+    let s = start_with("linux-tv", Shell::Tv, Some(&no_tips()));
     let rows = s.store().get_tv_rows();
     // A long row with a row of cards above it (not today's picks, which are a banner).
     let long = (2..rows.row_count())
@@ -41,7 +42,7 @@ fn moving_to_another_row_after_scrolling_along_one_starts_at_its_beginning() {
 
 #[test]
 fn tv_is_driven_entirely_by_the_remote() {
-    let s = start("android-tv", Shell::Tv);
+    let s = start_with("android-tv", Shell::Tv, Some(&no_tips()));
     assert_eq!(s.ui.get_effective(), Shell::Tv);
     let rows = s.store().get_tv_rows();
     // Today's picks are above the first row, where the remote starts.
@@ -178,7 +179,7 @@ fn the_tv_has_a_library_page_and_a_home_that_is_the_store() {
 
 #[test]
 fn the_tv_app_page_has_one_main_button_and_the_rest_a_step_away() {
-    let s = start("android-tv", Shell::Tv);
+    let s = start_with("android-tv", Shell::Tv, Some(&no_tips()));
     s.press(Key::DownArrow);
     s.press(Key::RightArrow);
     s.press(Key::Return);
@@ -727,20 +728,8 @@ fn from_a_phone(typed: bool, words: &'static str, press: impl Fn(&Store)) -> (cr
                 true => {
                     let ui = ON_SCREEN.with(|ui| ui.borrow().as_ref().and_then(slint::Weak::upgrade)).unwrap();
                     let code = ui.global::<Store>().get_phone_code();
-                    // (A machine on no home network has no address a code has room for: there
-                    // the code to scan is all there is.)
-                    let to = address.split_once("to=").unwrap().1;
-                    let home = ["10.", "192.168.", "172."].iter().any(|start| to.starts_with(start));
-                    match code.is_empty() {
-                        true => {
-                            assert!(!home, "no code to type at {to}");
-                            crumpet_fetch_accounts::sealed::as_the_page_would(address, words)
-                        }
-                        false => {
-                            assert_eq!(code.len(), 19, "four times four letters: {code}");
-                            crumpet_fetch_accounts::phone::as_the_page_would(&code, words)
-                        }
-                    }
+                    assert_eq!(code.len(), 19, "four times four letters: {code}");
+                    crumpet_fetch_accounts::phone::as_the_page_would(&code, words)
                 }
             };
             let onward = onward.unwrap();
@@ -768,6 +757,11 @@ fn from_a_phone(typed: bool, words: &'static str, press: impl Fn(&Store)) -> (cr
 
 #[test]
 fn on_a_tv_every_store_can_be_signed_in_to_from_a_phone() {
+    use crumpet_fetch_accounts::phone::{FromPhone, What};
+    if FromPhone::start(What::Gog, "en", "", "").is_err() {
+        // (A TV offers no codes there either, and says so: see the test below.)
+        return eprintln!("not tried: this machine is on no home network");
+    }
     for typed in [false, true] {
         let (ui, address) = from_a_phone(typed, "one-time-code-1", |store| store.invoke_gog_signin_phone());
         let store = ui.global::<Store>();
@@ -822,6 +816,13 @@ fn a_tvs_sign_in_screen_offers_all_three_ways() {
         assert!(!s.has("Sign in on this TV"), "{name}: Back leaves it");
         assert_eq!(store.get_page(), 3, "{name}: and nothing else");
     }
+    // Back also ends GitHub's while its code is still on its way.
+    store.set_signin_state(1);
+    settle();
+    assert!(s.has("Sign in to GitHub"));
+    s.press(Key::Escape);
+    settle();
+    assert_eq!((store.get_signin_state(), store.get_page()), (0, 3), "it is stopped, and nothing else");
     // Where no phone can reach the TV, that is said, and it can be done there.
     store.set_phone_unreachable(true);
     store.set_phone_code("".into());
@@ -839,14 +840,25 @@ fn a_tvs_settings_list_holds_nothing_that_is_only_to_be_read() {
     s.press(Key::DownArrow);
     // The facts of what leaves the device are one row; Right goes into them, and Left back.
     s.tv_down_to("What leaves this device");
+    let facts =
+        ["Searching, opening or resting on an app: ", "What others know of an app: ", "Extra pictures and prices: "];
     s.press(Key::RightArrow);
-    for _ in 0..4 {
+    for fact in facts {
+        assert!(s.focused().is_some_and(|on| on.starts_with(fact)), "{fact}: {:?}", s.focused());
         s.press(Key::DownArrow);
     }
     s.press(Key::LeftArrow);
     assert!(s.tv_on("What leaves this device"), "{:?}", s.focused());
-    s.press(Key::DownArrow);
-    assert!(!s.tv_on("What leaves this device"));
+    // All the way down and up again, no fact is a stop.
+    for key in [Key::DownArrow, Key::UpArrow] {
+        let mut stops = Vec::new();
+        for _ in 0..200 {
+            s.press(key);
+            stops.extend(s.focused());
+        }
+        assert!(stops.iter().any(|on| on == "Sign in to Steam, to see what you own"), "{stops:?}");
+        assert!(!stops.iter().any(|on| facts.iter().any(|fact| on.starts_with(fact)) || on == "No PIN is set"));
+    }
 }
 
 /// A Crumpet Browser from before it could sign anyone in to GOG never says it was asked:
@@ -1934,6 +1946,8 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     s.store().set_page(3);
     s.press(Key::DownArrow);
     s.tv_down_to("Ratings and reviews");
+    s.tv_down_to("What leaves this device");
+    s.press(Key::RightArrow);
     s.tv_down_to("Signing in: Only the store signed in to");
 }
 
@@ -2356,15 +2370,17 @@ fn a_remote_can_read_every_line_of_what_leaves_the_device() {
     let s = start("android-arm64", Shell::Tv);
     s.store().set_page(3);
     s.press(Key::DownArrow);
+    s.tv_down_to("What leaves this device");
+    s.press(Key::RightArrow);
     for line in [
-        "Searching or opening an app: The stores switched on for this device, or that app's own",
+        "Searching, opening or resting on an app: The stores switched on for this device, or that app's own",
         "Setting up a Windows game on Linux: The database of umu, which runs Windows games: the game's number at its store",
         "Signing in: Only the store signed in to",
     ] {
         s.tv_down_to(line);
-        s.press(Key::Return);
-        assert!(s.tv_on(line), "OK leaves the remote where it is");
     }
+    s.press(Key::Escape);
+    assert!(s.tv_on("What leaves this device"), "Back goes back to the list");
     s.tv_down_to("Sign in to GitHub for more searches an hour");
 }
 

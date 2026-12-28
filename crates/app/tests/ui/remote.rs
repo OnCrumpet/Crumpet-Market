@@ -4,7 +4,7 @@
 use super::*;
 use std::time::Duration;
 
-fn tv() -> Session {
+pub(crate) fn tv() -> Session {
     start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#))
 }
 
@@ -20,7 +20,7 @@ fn hold(s: &Session, key: Key) {
 }
 
 /// Long enough for the remote to be where it was taken to.
-fn settle() {
+pub(crate) fn settle() {
     for _ in 0..3 {
         i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(900));
     }

@@ -390,8 +390,8 @@ const WORDS = {
         put('wrong', said[21]);
         return;
       }
-      // Steam's own app does the rest, at the address the TV sends the browser on to.
-      if (want.what === 'steam') location.href = 'http://' + want.to;
+      // Steam's own app does the rest: the letters were its address.
+      if (want.what === 'steam') location.href = want.to;
       else await steps(want, true);
     });
   }

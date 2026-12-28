@@ -81,10 +81,17 @@ fn ranked(row: &str) -> bool {
 struct Asked {
     tags: Vec<String>,
     page: Option<(AppSummary, String)>,
+    /// Until when that is all: a place that could not be asked is asked again after a while.
+    until: Option<std::time::Instant>,
 }
 
+/// How long before a place that gave no answer is asked again, by the remote resting there.
+const AGAIN: std::time::Duration = std::time::Duration::from_secs(120);
+/// As many answers are kept, then they are begun anew.
+const KEPT: usize = 500;
+
 thread_local! {
-    /// By the app's id: asked once each.
+    /// By language, country and the app's id: asked once each.
     static ASKED: std::cell::RefCell<std::collections::HashMap<String, Asked>> =
         std::cell::RefCell::new(std::collections::HashMap::new());
     /// What the remote is on, for when the answer comes: the card, its row and its place.
@@ -105,8 +112,8 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     // (Its source's own name in the maker's place says nothing: its chip says that.)
     let author = match (card.author.is_empty(), app) {
         (true, Some(app)) if app.author != app.id.source.label() => app.author.as_str().into(),
-        // (Nor does a website's address, which is its chip.)
-        _ if card.author == card.source => Default::default(),
+        // (Nor a website's address, which is its chip; and the system's own card says there what it is.)
+        _ if card.author == card.source || card.id == crate::cards::SYSTEM_CARD => Default::default(),
         _ => card.author.clone(),
     };
     add(author, "made by");
@@ -129,7 +136,10 @@ impl App {
     fn ask_for_preview(&self, store: &Store, id: &str, card: &AppCard, row: &str, place: i32) {
         let turn = self.preview_turn.fetch_add(1, Ordering::SeqCst) + 1;
         store.set_preview_asking(false);
-        let known = ASKED.with(|all| all.borrow().contains_key(id));
+        let key = self.asked_as(id);
+        let now = std::time::Instant::now();
+        let known =
+            ASKED.with(|all| all.borrow().get(&key).is_some_and(|asked| asked.until.is_none_or(|until| now < until)));
         let Some(parsed) = AppId::parse(id).filter(|parsed| parsed.source != SourceKind::Torrent && !known) else {
             return;
         };
@@ -149,8 +159,11 @@ impl App {
                     // signed in: those are kept for what the person asks for.)
                     let spared = parsed.source == SourceKind::GitHub && !catalog.http().github_signed_in();
                     let shop = matches!(parsed.source, SourceKind::Steam | SourceKind::Gog);
-                    let page = match (spared, shop) {
+                    // (Nor is a store asked that the person switched off.)
+                    let off = catalog.disabled.contains(&parsed.source);
+                    let page = match (spared || off, shop) {
                         (true, _) => None,
+                        (_, true) if parsed.source == SourceKind::Steam => catalog.glance(&parsed).ok(),
                         // (A game's day is in its release, which its page is asked for anyway.)
                         (_, true) => catalog.details(&parsed).ok().map(|details| {
                             let day = details.release.as_ref().map(|release| release.published.clone());
@@ -158,12 +171,19 @@ impl App {
                         }),
                         _ => catalog.source_summary(&parsed).ok().map(|summary| (summary, String::new())),
                     };
-                    Asked { tags: catalog.tags_of(&parsed), page }
+                    let until = page.is_none().then(|| std::time::Instant::now() + AGAIN);
+                    Asked { tags: catalog.tags_of(&parsed), page, until }
                 })
             },
             move |app, ui, asked| {
                 let Some(asked) = asked else { return };
-                ASKED.with(|all| all.borrow_mut().insert(id.clone(), asked));
+                ASKED.with(|all| {
+                    let mut all = all.borrow_mut();
+                    if all.len() >= KEPT {
+                        all.clear();
+                    }
+                    all.insert(key.clone(), asked);
+                });
                 if ui.global::<Store>().get_preview_for() == id.as_str() {
                     let (card, row, place) = UNDER.with(|under| under.borrow().clone());
                     app.preview(ui, &card, &row, place);
@@ -172,13 +192,18 @@ impl App {
         );
     }
 
+    /// What an answer is kept under: it is in the person's language, and of their country.
+    fn asked_as(&self, id: &str) -> String {
+        format!("{} {} {id}", crate::i18n::language(), self.state().settings.country)
+    }
+
     /// The remote has come to `card` in the row titled `row`, at `place` in it.
     pub(crate) fn preview(&self, ui: &AppWindow, card: &AppCard, row: &str, place: i32) {
         let store = ui.global::<Store>();
         store.set_preview_for(card.id.clone());
         store.set_preview_row(row.into());
         let id = card.id.to_string();
-        let asked = ASKED.with(|all| all.borrow().get(&id).cloned()).unwrap_or_default();
+        let asked = ASKED.with(|all| all.borrow().get(&self.asked_as(&id)).cloned()).unwrap_or_default();
         let tags: Vec<SharedString> = asked.tags.iter().take(4).map(SharedString::from).collect();
         store.set_preview_tags(ModelRc::new(VecModel::from(tags)));
         self.ask_for_preview(&store, &id, card, row, place);

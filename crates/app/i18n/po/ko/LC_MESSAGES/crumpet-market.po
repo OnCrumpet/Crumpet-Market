@@ -4533,8 +4533,8 @@ msgid "Searching or opening an app"
 msgstr "앱 검색 또는 열기"
 
 msgctxt "TvShell"
-msgid "Searching or opening an app"
-msgstr "앱 검색 또는 열기"
+msgid "Searching, opening or resting on an app"
+msgstr "앱을 검색하거나 열거나 앱 위에 머무를 때"
 
 msgctxt "DesktopShell"
 msgid "Searching…"
@@ -5489,6 +5489,10 @@ msgstr "Steam"
 msgctxt "SettingsCards"
 msgid "Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone."
 msgstr "Steam은 키를 만들기 전에 Web API 약관에 동의하도록 요청합니다. 그다음 Crumpet Market가 Steam에 요청하고, 휴대폰의 Steam 앱에서 승인합니다."
+
+msgctxt "TvSignIn"
+msgid "Steam changes this code about every 20 seconds. The one you began to type still works for a moment."
+msgstr "Steam은 이 코드를 약 20초마다 바꿉니다. 입력하기 시작한 코드는 잠시 더 쓸 수 있습니다."
 
 msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."

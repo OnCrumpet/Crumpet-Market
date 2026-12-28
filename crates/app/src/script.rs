@@ -341,7 +341,21 @@ pub(crate) fn screenshot_after_script(
                             "sign-in" => {
                                 store.set_phone_code("81G0-4A14-D2PF-2DBX".into()); // (not shown)
                                 store.set_phone_picture(crate::pictures::code_image("https://example.com/")); // (not shown)
+                                store.set_phone_page("oncrumpet.github.io/Crumpet-Market/signin".into()); // (not shown)
                                 store.set_epic_state(3);
+                            }
+                            // Steam's, which the demo's Steam approves at once.
+                            "steam-sign-in" => {
+                                store.set_phone_code("C8H4-88F8-ZF9G-4AG0".into()); // (not shown)
+                                store.set_steam_qr(crate::pictures::code_image("https://example.com/")); // (not shown)
+                                store.set_phone_page("oncrumpet.github.io/Crumpet-Market/signin".into()); // (not shown)
+                                store.set_steam_state(3);
+                            }
+                            // GitHub's own, whose code is asked for on GitHub's page.
+                            "github-sign-in" => {
+                                store.set_signin_code("AB12-CD34".into()); // (not shown)
+                                store.set_signin_picture(crate::pictures::code_image("https://example.com/")); // (not shown)
+                                store.set_signin_state(2);
                             }
                             "loading" => store.set_details_loading(true),
                             "error" => store.set_details_error(GONE.into()),

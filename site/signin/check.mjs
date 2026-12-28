@@ -68,6 +68,9 @@ for (const not of ['', 'hello', typed.code.slice(0, -1), typed.code + '0', typed
   if (await s.askedFor(not)) wrong += console.log('WRONGLY TAKEN as a typed code:', not) || 1;
 }
 
+// Steam's: its own address and no other, whoever made the code.
+if ((await s.askedFor(typed.steam))?.to !== 'https://s.team/q/1/1234567890123456789') wrong += console.log("Steam's code is not read as it should be") || 1;
+
 const epic = '{"redirectUrl":"https://localhost/launcher/authorized?code=0123456789abcdef0123456789abcdef","authorizationCode":"0123456789abcdef0123456789abcdef","exchangeCode":null}';
 if (s.codeIn(epic, 'epic') !== '0123456789abcdef0123456789abcdef' || s.codeIn('hello', 'epic') || s.codeIn('{"authorizationCode":null}', 'epic')) wrong += console.log("Epic's code is not found as it should be") || 1;
 const amazon = 'https://www.amazon.com/?openid.assoc_handle=amzn&openid.oa2.authorization_code=ANabc.DEF-123&openid.mode=id_res';

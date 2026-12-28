@@ -136,9 +136,6 @@ fn the_last_setting_can_be_seen() {
 fn githubs_code_is_shown_wherever_the_sign_in_was_started() {
     let s = start_with("linux-tv", Shell::Tv, Some(STILL));
     let store = s.store();
-    let cancelled = Rc::new(Cell::new(0));
-    let seen = cancelled.clone();
-    store.on_github_cancel(move || seen.set(seen.get() + 1));
     store.set_signin_code("ABCD-1234".into());
     store.set_signin_state(2);
     wait(50);
@@ -151,8 +148,7 @@ fn githubs_code_is_shown_wherever_the_sign_in_was_started() {
     assert_eq!(here.get(), 1);
     assert!(!store.get_details_open());
     s.press(Key::Escape);
-    assert_eq!(cancelled.get(), 1);
-    store.set_signin_state(0);
+    assert_eq!(store.get_signin_state(), 0);
     wait(50);
     assert!(!s.has("Sign-in code ABCD-1234"));
 }

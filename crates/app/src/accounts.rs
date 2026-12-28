@@ -398,9 +398,17 @@ impl App {
         ui.global::<Store>().set_gog_state(3);
         self.job(
             move |app| -> crumpet_fetch::Result<Option<(gog_account::Account, String)>> {
-                let Some(code) = app.from_phone(What::Gog, &|| app.gog_play.keys.sign_in() == generation)? else {
+                let Some(code) = app.phones_answer(What::Gog, &|| app.gog_play.keys.sign_in() == generation)? else {
                     return Ok(None);
                 };
+                // The codes have done their work; what follows takes a moment.
+                app.on_ui(|ui| {
+                    let store = ui.global::<Store>();
+                    // (Unless Back was pressed just now.)
+                    if store.get_gog_state() == 3 {
+                        store.set_gog_state(1);
+                    }
+                });
                 gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
             },
             move |app, ui, result| {
@@ -426,7 +434,7 @@ impl App {
 
     /// Wait for a sign-in done on another device, showing its codes meanwhile. `None` where
     /// it was called off (`going` says no). Called off the interface's thread.
-    pub(crate) fn from_phone(&self, what: What, going: &dyn Fn() -> bool) -> crumpet_fetch::Result<Option<String>> {
+    pub(crate) fn phones_answer(&self, what: What, going: &dyn Fn() -> bool) -> crumpet_fetch::Result<Option<String>> {
         let waiting = self.phone_codes(what, going);
         let started = std::time::Instant::now();
         // Only what this TV's own key sealed is taken for an answer. Anything else that
@@ -502,6 +510,14 @@ impl App {
     /// A sign-in fills the TV's screen from now on.
     pub(crate) fn sign_in_shown(&self) {
         *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
+        self.let_go_of_browser();
+    }
+
+    /// The browser that an earlier sign-in was being fetched for is waited for no more: a
+    /// download that hangs must not hold up the next sign-in.
+    fn let_go_of_browser(&self) {
+        self.browser_turn.fetch_add(1, Ordering::SeqCst);
+        self.on_ui(|ui| ui.global::<Store>().set_sign_in_fetching(false));
     }
 
     /// "Sign in on this TV", from the screen with the codes: the same store's sign-in in
@@ -531,8 +547,10 @@ impl App {
 
     /// Back, on that screen.
     pub fn sign_in_stop(self: &Arc<Self>, ui: &AppWindow) {
+        self.let_go_of_browser();
         let store = ui.global::<Store>();
-        if store.get_signin_state() == 2 {
+        // (Also while GitHub is still being asked for its code.)
+        if store.get_signin_state() != 0 {
             self.github_cancel(ui);
         } else if store.get_store_signin_state() == 2 {
             self.stop_store_signin(ui);
@@ -550,6 +568,10 @@ impl App {
     /// Open a page a remote can be used on: in Crumpet Browser, fetched first where it is
     /// not here, on a TV that runs it; elsewhere in what opens pages there.
     fn open_on_tv(self: &Arc<Self>, ui: &AppWindow, url: String) {
+        let store = ui.global::<Store>();
+        if store.get_sign_in_fetching() {
+            return;
+        }
         let there = install::find_tv_browser(&self.dirs).is_some();
         if there || !self.opens_sites_in_browser() {
             return self.open_address(ui, &url);
@@ -558,10 +580,23 @@ impl App {
         if self.needs_pin_to_install("") {
             return self.toast(ui, "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.", true);
         }
+        // Back ends the sign-in, and with it this download and what would open after it.
+        let turn = self.browser_turn.fetch_add(1, Ordering::SeqCst) + 1;
+        store.set_sign_in_fetching(true);
         self.job(
-            |app| app.ensure_browser(&mut |_, _| true).map(|_| ()),
+            move |app| app.ensure_browser(&mut |_, _| app.browser_turn.load(Ordering::SeqCst) == turn).map(|_| ()),
             move |app, ui, fetched| {
                 app.record_fetched(ui);
+                if app.browser_turn.load(Ordering::SeqCst) != turn {
+                    return;
+                }
+                let store = ui.global::<Store>();
+                store.set_sign_in_fetching(false);
+                // (Done meanwhile from another device.)
+                let waiting = store.get_signin_state() == 2 || store.get_store_signin_state() == 2;
+                if !waiting {
+                    return;
+                }
                 match fetched {
                     Ok(()) => app.open_address(ui, &url),
                     Err(e) => app.toast(ui, &e.to_string(), true),
@@ -978,25 +1013,19 @@ impl App {
         store.set_steam_qr(slint::Image::default());
         store.set_steam_qr_scanned(false);
         // On a TV there is a code to type as well, for a phone whose camera is not to hand:
-        // it leads to where the picture does.
-        let on_tv = store.get_shell() == Shell::Tv;
+        // it holds the very address the picture does.
         self.phone_sheet(ui);
         store.set_steam_state(3);
         self.job(
-            move |app| {
-                let session = steam_qr::start(app.catalog().http().as_ref(), "Crumpet Market")?;
-                let going = || app.steam_generation.load(Ordering::SeqCst) == generation;
-                let typed = on_tv.then(|| app.phone_codes(What::Steam, &going)).flatten();
-                Ok::<_, Error>((session, typed))
-            },
+            move |app| steam_qr::start(app.catalog().http().as_ref(), "Crumpet Market"),
             move |app, ui, started| {
                 if app.steam_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
                 match started {
-                    Ok((session, typed)) => {
-                        ui.global::<Store>().set_steam_qr(code_image(&session.challenge_url));
-                        app.steam_qr_wait(session, typed, generation, std::time::Instant::now());
+                    Ok(session) => {
+                        app.show_steams_code(ui, &session.challenge_url);
+                        app.steam_qr_wait(session, generation, std::time::Instant::now());
                     }
                     Err(e) => {
                         ui.global::<Store>().set_steam_state(0);
@@ -1007,20 +1036,25 @@ impl App {
         );
     }
 
+    /// Draw Steam's code, and on a TV put the letters to type beside it.
+    fn show_steams_code(&self, ui: &AppWindow, address: &str) {
+        let store = ui.global::<Store>();
+        store.set_steam_qr(code_image(address));
+        if store.get_shell() == Shell::Tv {
+            store.set_phone_code(crumpet_fetch_accounts::phone::steams_code(address).unwrap_or_default().into());
+        }
+    }
+
     /// Ask Steam once, after the wait it asks for, whether the code was approved; then
     /// show what changed and ask again.
     pub(crate) fn steam_qr_wait(
         self: &Arc<Self>,
         mut session: crumpet_fetch_accounts::steam_qr::Session,
-        typed: Option<FromPhone>,
         generation: u64,
         since: std::time::Instant,
     ) {
         use crumpet_fetch_accounts::steam_qr::{self, Poll};
         let shown = session.challenge_url.clone();
-        if let Some(typed) = &typed {
-            typed.lead_to(&shown);
-        }
         self.job(
             move |app| {
                 // Wait in short steps, so cancelling is noticed promptly.
@@ -1029,12 +1063,12 @@ impl App {
                     std::thread::sleep(std::time::Duration::from_millis(200));
                 }
                 if app.steam_generation.load(Ordering::SeqCst) != generation {
-                    return (session, typed, Ok(Poll::Expired));
+                    return (session, Ok(Poll::Expired));
                 }
                 let answer = steam_qr::poll(app.catalog().http().as_ref(), &mut session);
-                (session, typed, answer)
+                (session, answer)
             },
-            move |app, ui, (session, typed, answer)| {
+            move |app, ui, (session, answer)| {
                 if app.steam_generation.load(Ordering::SeqCst) != generation {
                     return;
                 }
@@ -1056,9 +1090,9 @@ impl App {
                     Ok(Poll::Waiting { scanned }) => {
                         store.set_steam_qr_scanned(scanned);
                         if session.challenge_url != shown {
-                            store.set_steam_qr(code_image(&session.challenge_url));
+                            app.show_steams_code(ui, &session.challenge_url);
                         }
-                        app.steam_qr_wait(session, typed, generation, since);
+                        app.steam_qr_wait(session, generation, since);
                     }
                     Ok(Poll::Expired) => {
                         stop("The code ran out, or the sign-in was refused in the Steam app. Try again.")

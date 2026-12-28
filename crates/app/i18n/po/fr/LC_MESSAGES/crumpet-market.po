@@ -4537,8 +4537,8 @@ msgid "Searching or opening an app"
 msgstr "Rechercher ou ouvrir une appli"
 
 msgctxt "TvShell"
-msgid "Searching or opening an app"
-msgstr "Rechercher ou ouvrir une appli"
+msgid "Searching, opening or resting on an app"
+msgstr "Rechercher une application, l'ouvrir ou s'y arrêter"
 
 msgctxt "DesktopShell"
 msgid "Searching…"
@@ -5495,6 +5495,10 @@ msgstr "Steam"
 msgctxt "SettingsCards"
 msgid "Steam asks you to accept its Web API terms before it makes a key. Crumpet Market then asks Steam for one, and you approve it in the Steam app on your phone."
 msgstr "Steam vous demande d'accepter ses conditions de l'API Web avant de créer une clé. Crumpet Market la demande ensuite à Steam, et vous l'approuvez dans l'application Steam de votre téléphone."
+
+msgctxt "TvSignIn"
+msgid "Steam changes this code about every 20 seconds. The one you began to type still works for a moment."
+msgstr "Steam change ce code environ toutes les 20 secondes. Celui que vous avez commencé à taper reste valable un instant."
 
 msgctxt "TvSignIn"
 msgid "Steam gives Crumpet Market a key to your account. Crumpet Market uses it once to read what you own, then throws it away."

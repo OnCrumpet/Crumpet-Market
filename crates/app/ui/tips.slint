@@ -55,7 +55,6 @@ export component TipsBanners inherits Rectangle {
         Button { primary: false; text: @tr("See all"); accessible-label: @tr("See all") + ": " + root.section.title; clicked => { Store.open-tips(); } }
     }
     for card[i] in root.section.apps : Rectangle {
-        property <string> id: Store.tips.length > i ? Store.tips[i].id : "";
         visible: i < root.shown;
         x: root.compact ? 0 : i * (root.each + root.gap);
         y: head.height + 10px + (root.compact ? i * (root.tall + root.gap) : 0px);
@@ -96,8 +95,8 @@ export component TipsBanners inherits Rectangle {
                     height: 28px;
                     accessible-role: button;
                     accessible-label: @tr("Not now: {}", card.name);
-                    accessible-action-default => { Store.put-tip-away(id); }
-                    Press { ring-radius: 14px; clicked => { Store.put-tip-away(id); } }
+                    accessible-action-default => { Store.put-tip-away(card.id); }
+                    Press { ring-radius: 14px; clicked => { Store.put-tip-away(card.id); } }
                     Image { source: @image-url("icons/close.svg"); colorize: Theme.text-dim; width: 14px; height: 14px; accessible-role: none; }
                 }
             }

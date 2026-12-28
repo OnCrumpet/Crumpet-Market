@@ -167,7 +167,6 @@ impl App {
             send: l("Send to the TV").to_string(),
             done: l("Sent. You can put your phone away.").to_string(),
             sealed: false,
-            onward: None,
         };
         // No network (or only this device): the remote is the only way, as before.
         let Ok(handoff) = crumpet_fetch_accounts::handoff::start(page) else { return };
