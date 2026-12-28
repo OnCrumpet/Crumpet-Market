@@ -757,8 +757,8 @@ fn from_a_phone(typed: bool, words: &'static str, press: impl Fn(&Store)) -> (cr
 
 #[test]
 fn on_a_tv_every_store_can_be_signed_in_to_from_a_phone() {
-    use crumpet_fetch_accounts::phone::{FromPhone, What};
-    if FromPhone::start(What::Gog, "en", "", "").is_err() {
+    let here = crumpet_fetch_accounts::handoff::own_address();
+    if !here.is_some_and(|ip| matches!(ip, std::net::IpAddr::V4(v4) if v4.is_private())) {
         // (A TV offers no codes there either, and says so: see the test below.)
         return eprintln!("not tried: this machine is on no home network");
     }

@@ -584,7 +584,22 @@ impl App {
         let turn = self.browser_turn.fetch_add(1, Ordering::SeqCst) + 1;
         store.set_sign_in_fetching(true);
         self.job(
-            move |app| app.ensure_browser(&mut |_, _| app.browser_turn.load(Ordering::SeqCst) == turn).map(|_| ()),
+            move |app| {
+                let going = || app.browser_turn.load(Ordering::SeqCst) == turn;
+                let begun = std::time::Instant::now();
+                loop {
+                    let fetched = app.ensure_browser(&mut |_, _| going()).map(|_| ());
+                    // One stopped a moment ago holds the file until its last question to the
+                    // network ends (half a minute at most): waited for, not taken for another
+                    // app's.
+                    let held =
+                        matches!(&fetched, Err(e) if e.to_string().contains(crumpet_fetch::http::ALREADY_COMING));
+                    if !held || !going() || begun.elapsed().as_secs() > 40 {
+                        return fetched;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(500));
+                }
+            },
             move |app, ui, fetched| {
                 app.record_fetched(ui);
                 if app.browser_turn.load(Ordering::SeqCst) != turn {
