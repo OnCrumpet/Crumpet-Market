@@ -1030,7 +1030,9 @@ impl App {
         // TV: a search is the whole page. The likeliest few first, then the rest by
         // kind, so a game is not buried under packages or the other way round.
         let mut tv = Vec::new();
-        let browsed = browsing.filter(|_| store.get_page() == 1 && found.is_empty());
+        // (Not under a search begun there that found nothing: Home's rows stand under that.)
+        let its_page = self.browsing_page.load(Ordering::SeqCst) && store.get_page() == 1;
+        let browsed = browsing.filter(|_| its_page && found.is_empty());
         if store.get_searching() && found.is_empty() {
             // A search is under way: the page waits for it, empty, however often the
             // rest of the store is redrawn meanwhile (a picture arriving does that).

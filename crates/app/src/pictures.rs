@@ -1116,6 +1116,11 @@ impl App {
         on_a_page.insert(store.get_app().id.to_string());
         on_a_page.extend(store.get_similar().iter().map(|c| c.id.to_string()));
         shown.extend(store.get_results().iter().map(|c| c.id.to_string()));
+        // (And a category's page, whose websites are Crumpet Market's own list. A search's
+        // results are not such a page: anyone's address can be among them.)
+        if self.browsing_page.load(Ordering::SeqCst) && self.browsing.lock().unwrap().is_some() {
+            on_a_page.extend(store.get_results().iter().map(|c| c.id.to_string()));
+        }
         // What the person has just opened or searched for.
         let mut opened: HashSet<String> = HashSet::new();
         for card in store.get_results().iter().chain(store.get_similar().iter()).chain([store.get_app()]) {

@@ -121,10 +121,11 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     // With the remote: Up to the search bar, Up to the top bar, along to Categories.
     let first = s.store().get_tv_categories().row_data(0).unwrap();
     // A category's tile is a button with its name; a row's heading is only text.
-    let tiles = |s: &Session| {
+    let tiles_of = |s: &Session, name: &str| {
         let button = Some(slint::private_unstable_api::re_exports::AccessibleRole::Button);
-        s.labelled(&first.name).iter().filter(|e| e.accessible_role() == button).count()
+        s.labelled(name).iter().filter(|e| e.accessible_role() == button).count()
     };
+    let tiles = |s: &Session| tiles_of(s, &first.name);
     assert_eq!(tiles(&s), 0);
     // Up past the picks to the search bar, up to the tabs, across to Categories.
     for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
@@ -144,8 +145,9 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     assert_eq!(rows(&s)[0].0, title);
     // Back returns to the categories, with the same one still pointed at.
     s.press(Key::Escape);
+    // (The first of them may be out of sight above it.)
     assert_eq!(s.store().get_page(), 0);
-    assert_eq!(tiles(&s), 1);
+    assert_eq!(tiles_of(&s, &title), 1);
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 1);
     assert_eq!(rows(&s)[0].0, title);
@@ -269,7 +271,17 @@ fn a_search_from_a_category_is_no_page_of_it() {
     phone.store().invoke_browse_category("Utilities".into());
     phone.click("Search");
     assert_eq!((phone.store().get_page(), phone.store().get_browsed().id.as_str()), (1, ""));
-    assert!(phone.has("Browse Video"));
+    // (The made-up catalogue has few categories on a phone; Games is one.)
+    assert!(phone.has("Browse Games"));
+
+    // On a TV, what stands under "nothing found" is Home's, not the category's.
+    let tv = start("linux-tv", Shell::Tv);
+    let first = |tv: &Session| tv.store().get_tv_rows().row_data(0).map(|row| row.look);
+    tv.store().invoke_open("category:Games".into());
+    assert_eq!(first(&tv), Some(15));
+    tv.store().invoke_search("zzqqxx".into());
+    assert!(tv.store().get_searched() && tv.store().get_results().row_count() == 0);
+    assert!(first(&tv).is_some_and(|look| look != 15));
 }
 
 /// A computer's window narrow enough for the phone's layout has the categories where a

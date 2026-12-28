@@ -836,9 +836,9 @@ The TV interface follows Android TV's published guidance, and tvOS's where they 
 | Text readable from 3 m | [Design for TV](https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv) | Body text 12 to 14dp |
 | Four cards fill a row | [Cards](https://developer.android.com/design/ui/tv/guides/components/cards) | Four tiles a row, 20dp apart |
 
-**Getting around.** Tabs along the top (Home, Library, Categories, Settings and the
-device's own page), a wide search bar under them, then rows of apps with the focused one described
-in large type. Up from the apps reaches search, then the tabs; Left and Right move
+**Getting around.** Tabs along the top (Home, Library, Categories, Plugins, the
+suggestions, Settings and the device's own page), a wide search bar under them, then
+rows of apps with the focused one described in large type. Up from the apps reaches search, then the tabs; Left and Right move
 along; OK or Down goes in. Back closes the list of files, then the app's page, then
 goes up to the bar, then Home. The search bar stays in place on a page of results, so
 the next search is one press away, and typing with it highlighted goes straight in.
