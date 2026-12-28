@@ -690,7 +690,7 @@ pub struct App {
     /// Counts up whenever those accounts are asked for, so that an earlier answer that
     /// comes late is known for out of date.
     store_accounts_turn: AtomicU64,
-    /// Every Android app repository is listed in Settings, not only those in use:
+    /// Every Android app repository is listed in Plugins, not only those in use:
     /// the person asked for the rest, this time Crumpet Market is open. And those
     /// switched since it opened, which stay listed, so that one switched off does not
     /// vanish under the pointer.

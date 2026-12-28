@@ -594,14 +594,14 @@ impl App {
 
     /// What other people share, where this layout has it.
     fn open_community(self: &Arc<Self>, ui: &AppWindow) {
-        match ui.global::<Store>().get_shell() {
-            Shell::Tv => self.show_settings(ui, 1, 10),
-            _ => {
-                self.close_details(ui);
-                ui.global::<Store>().set_page(crate::plugins::PAGE);
-                self.show_plugins_view(ui, crate::plugins::view::COMMUNITY);
-            }
+        self.close_details(ui);
+        let store = ui.global::<Store>();
+        if store.get_shell() == Shell::Tv {
+            // (Where its remote goes there: see `Store.tv-settings-at`.)
+            store.set_tv_settings_at(10);
         }
+        store.set_page(crate::plugins::PAGE);
+        self.show_plugins_view(ui, crate::plugins::view::COMMUNITY);
         self.ask_community(ui, false);
     }
 

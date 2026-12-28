@@ -2029,6 +2029,7 @@
  "Number {0}: {1}": "Место {0}: {1}",
  "OK": "ОК",
  "OK changes it": "OK меняет",
+ "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections.": "OK на источнике показывает, что в нём есть. Ниже источники включаются и выключаются. Влево — список разделов.",
  "OK or Back to close.": "OK или «Назад» — закрыть.",
  "OK pauses · Left and Right move · Up and Down for sound · Back closes": "OK — пауза · Влево и Вправо — перемотка · Вверх и Вниз — звук · Назад — закрыть",
  "OK shows all": "OK показывает все",

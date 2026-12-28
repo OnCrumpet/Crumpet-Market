@@ -2020,6 +2020,7 @@
  "Number {0}: {1}": "नंबर {0}: {1}",
  "OK": "ठीक है",
  "OK changes it": "OK से बदलें",
+ "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections.": "किसी स्रोत पर OK दबाने से उसमें मौजूद चीज़ें दिखती हैं। उसके नीचे स्रोत चालू और बंद होते हैं। बायाँ अनुभागों की सूची है।",
  "OK or Back to close.": "बंद करने के लिए OK या वापस।",
  "OK pauses · Left and Right move · Up and Down for sound · Back closes": "OK से रोकें · बाएँ और दाएँ से आगे-पीछे · ऊपर और नीचे से आवाज़ · वापस से बंद",
  "OK shows all": "OK से सभी दिखाएँ",

@@ -138,7 +138,7 @@ impl App {
         }
     }
 
-    /// Show in Settings which search plugins there are, and whether they can run.
+    /// Show in Plugins which search plugins there are, and whether they can run.
     pub(crate) fn show_torrent_plugins(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let names: Vec<SharedString> = crumpet_fetch::torrent_search::plugins(&plugins_folder(&self.dirs))
@@ -263,7 +263,7 @@ impl App {
         Some((connection, kind))
     }
 
-    /// Show in Settings where the person's Prowlarr or Jackett is.
+    /// Show in Plugins where the person's Prowlarr or Jackett is.
     pub(crate) fn show_indexers(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let settings = self.state().settings;
@@ -328,7 +328,7 @@ impl App {
         self.state().settings.torrent_client.is_empty().then(|| self.torrents.clone()).flatten()
     }
 
-    /// Show in Settings which torrent client is chosen: 0 Crumpet Market's own, 1 the
+    /// Show in Plugins which torrent client is chosen: 0 Crumpet Market's own, 1 the
     /// device's torrent app, 2 the person's qBittorrent.
     pub(crate) fn show_torrent_client(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();

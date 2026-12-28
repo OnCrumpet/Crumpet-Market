@@ -23,7 +23,7 @@ use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-/// Plugins, on a desk and a phone (`Store.page`).
+/// Plugins (`Store.page`).
 pub(crate) const PAGE: i32 = 6;
 
 /// What the pages of Plugins show (`Store.plugins-view`).
@@ -293,6 +293,7 @@ impl App {
         if store.get_repositories_here() && !kinds.contains(&SourceKind::Repo) {
             kinds.push(SourceKind::Repo);
         }
+        let active = self.catalog().active_sources();
         let mut rows: Vec<(SourceGroup, PluginRow)> = Vec::new();
         for kind in kinds {
             if kind.group() == SourceGroup::Added {
@@ -313,6 +314,7 @@ impl App {
                     mark,
                     on: !settings.disabled_sources.iter().any(|name| name == kind.prefix()),
                     kind: 0,
+                    browse: active.len() > 1 && active.contains(&kind),
                 },
             ));
         }
@@ -487,6 +489,11 @@ impl App {
         if store.get_plugins_view() == view::SHARED && to != view::SHARED {
             self.stop_looking(&store);
         }
+        // A source that was being looked through is let go of: they are all here to choose from.
+        if self.pinned.lock().unwrap().is_some() {
+            self.forget_search(&store);
+            self.refresh(ui);
+        }
         store.set_plugins_view(to);
         if to == view::COMMUNITY {
             self.ask_community(ui, false);
@@ -500,8 +507,6 @@ impl App {
         match store.get_plugins_view() {
             view::ONE | view::BY_ADDRESS => self.show_plugins_view(ui, view::YOURS),
             view::SHARED => self.show_plugins_view(ui, view::COMMUNITY),
-            // On a phone Plugins is reached from Settings.
-            _ if store.get_shell() == Shell::Mobile => store.set_page(3),
             _ => {}
         }
     }
@@ -737,10 +742,10 @@ impl App {
     }
 
     /// Is the person still waiting for what was asked for on this turn? On a TV they are
-    /// while they are in Settings, where its row is.
+    /// while they are in Plugins, where its row is.
     fn still_looking(&self, store: &Store, turn: u64) -> bool {
         let this = self.shared_plugins.turn.load(Ordering::SeqCst) == turn;
-        let gone = store.get_shell() == Shell::Tv && (store.get_page() != 3 || store.get_details_open());
+        let gone = store.get_shell() == Shell::Tv && (store.get_page() != PAGE || store.get_details_open());
         if this && gone {
             self.stop_looking(store);
         }

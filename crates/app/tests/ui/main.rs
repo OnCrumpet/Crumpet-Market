@@ -516,6 +516,21 @@ impl Session {
         panic!("{key:?} never reached a TV setting called {name:?}");
     }
 
+    /// From where the remote starts on a TV's Home: up past today's picks and the search
+    /// bar, and along the top bar to the entry with this name (a number may follow it). OK.
+    fn tv_tab(&self, name: &str) {
+        for _ in 0..3 {
+            self.press(Key::UpArrow);
+        }
+        for _ in 0..8 {
+            if self.focused().is_some_and(|on| on.starts_with(name)) {
+                return self.press(Key::Return);
+            }
+            self.press(Key::RightArrow);
+        }
+        panic!("no {name:?} in the top bar: on {:?}", self.focused());
+    }
+
     /// Is the remote on the TV setting with this name?
     fn tv_on(&self, name: &str) -> bool {
         self.focused().as_deref() == Some(name)
@@ -634,17 +649,8 @@ fn assert_fits(s: &Session, what: &str) {
             if s.store().get_languages().iter().any(|choice| choice.label == label) {
                 continue;
             }
-            let sections = [
-                "General",
-                "Plugins  ›",
-                "What is shown",
-                "Privacy",
-                "Accounts",
-                "Windows apps",
-                "Family",
-                "Updates",
-                "Storage",
-            ];
+            let sections =
+                ["General", "What is shown", "Privacy", "Accounts", "Windows apps", "Family", "Updates", "Storage"];
             if s.store().get_page() >= 3 && (sections.contains(&label.as_str()) || label.starts_with("This device: ")) {
                 continue;
             }

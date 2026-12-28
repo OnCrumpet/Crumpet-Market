@@ -6,6 +6,7 @@ import { PluginRow, CommunityRow, Store, ThemeSample } from "types.slint";
 import { ThemeColours } from "@CrumpetKit";
 import { SettingsWords } from "settings-words.slint";
 import { SettingsCard } from "settings.slint";
+import { SourceBrowser } from "lists.slint";
 import { AppIcon, Appear, Busy, Button, Callout, ChipRow, ChoiceChip, ConfirmButton, EmptyState, Press, SafetyRows, SafetyTally, TextField, Toggle, ToggleRow } from "widgets.slint";
 
 // What a plugin's letters stand on, on its card and on its page.
@@ -236,6 +237,8 @@ export component PluginsBody inherits Rectangle {
             // ---- the person's own ----
             if Store.plugins-view == 0 : VerticalLayout {
                 spacing: 18px;
+                // What one source has, by itself.
+                if Store.browse-sources.length > 1 : SourceBrowser { from-plugins: true; }
                 for group in Store.plugin-groups : VerticalLayout {
                     spacing: 8px;
                     Text { text: group.title; color: Theme.text; font-size: Theme.text-field; font-weight: 700; }
@@ -354,6 +357,17 @@ export component PluginsBody inherits Rectangle {
                         label: @tr("Use {}", Store.plugin.name);
                         checked: Store.plugin.on;
                         toggled(on) => { Store.switch-plugin(Store.plugin.id, on); }
+                    }
+                }
+            }
+            // What this source has. (Those the person added are looked through together.)
+            if root.one && Store.plugin.browse : HorizontalLayout {
+                alignment: start;
+                Button {
+                    text: @tr("Browse {}", Store.plugin.name);
+                    clicked => {
+                        Store.browse-source(Store.plugin.id);
+                        Store.from-plugins = true;
                     }
                 }
             }

@@ -684,7 +684,15 @@ msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "एक स्रोत ब्राउज़ करें"
 
+msgctxt "TvShell"
+msgid "Browse one source"
+msgstr "एक स्रोत ब्राउज़ करें"
+
 msgctxt "CategoryTile"
+msgid "Browse {}"
+msgstr "{} देखें"
+
+msgctxt "PluginsBody"
 msgid "Browse {}"
 msgstr "{} देखें"
 
@@ -3157,6 +3165,10 @@ msgid "OK changes it"
 msgstr "OK से बदलें"
 
 msgctxt "TvShell"
+msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
+msgstr "किसी स्रोत पर OK दबाने से उसमें मौजूद चीज़ें दिखती हैं। उसके नीचे स्रोत चालू और बंद होते हैं। बायाँ अनुभागों की सूची है।"
+
+msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "बंद करने के लिए OK या वापस।"
 
@@ -3745,10 +3757,6 @@ msgid "Plugins"
 msgstr "प्लगइन"
 
 msgctxt "PluginsBody"
-msgid "Plugins"
-msgstr "प्लगइन"
-
-msgctxt "SettingsBody"
 msgid "Plugins"
 msgstr "प्लगइन"
 
@@ -5473,6 +5481,10 @@ msgid "Sources"
 msgstr "स्रोत"
 
 msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "स्रोत"
+
+msgctxt "TvShell"
 msgid "Sources"
 msgstr "स्रोत"
 

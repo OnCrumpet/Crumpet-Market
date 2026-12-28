@@ -682,7 +682,15 @@ msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "浏览单个来源"
 
+msgctxt "TvShell"
+msgid "Browse one source"
+msgstr "浏览单个来源"
+
 msgctxt "CategoryTile"
+msgid "Browse {}"
+msgstr "浏览{}"
+
+msgctxt "PluginsBody"
 msgid "Browse {}"
 msgstr "浏览{}"
 
@@ -3153,6 +3161,10 @@ msgid "OK changes it"
 msgstr "确定以更改"
 
 msgctxt "TvShell"
+msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
+msgstr "在来源上按确定键可查看其中的内容。下方可开启或关闭来源。左键是分区列表。"
+
+msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "按 OK 或返回关闭。"
 
@@ -3741,10 +3753,6 @@ msgid "Plugins"
 msgstr "插件"
 
 msgctxt "PluginsBody"
-msgid "Plugins"
-msgstr "插件"
-
-msgctxt "SettingsBody"
 msgid "Plugins"
 msgstr "插件"
 
@@ -5467,6 +5475,10 @@ msgid "Sources"
 msgstr "来源"
 
 msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "来源"
+
+msgctxt "TvShell"
 msgid "Sources"
 msgstr "来源"
 

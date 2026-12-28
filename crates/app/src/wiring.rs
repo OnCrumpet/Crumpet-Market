@@ -1354,8 +1354,6 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
                 }
             });
         }
-        // (A TV has the plugins in its Settings.)
-        Some(6) if store.get_shell() == Shell::Tv => store.set_page(3),
         Some(page) => store.set_page(page),
         None => {}
     }

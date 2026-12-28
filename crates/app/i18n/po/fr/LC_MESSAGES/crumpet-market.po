@@ -684,7 +684,15 @@ msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "Parcourir une source"
 
+msgctxt "TvShell"
+msgid "Browse one source"
+msgstr "Parcourir une source"
+
 msgctxt "CategoryTile"
+msgid "Browse {}"
+msgstr "Parcourir {}"
+
+msgctxt "PluginsBody"
 msgid "Browse {}"
 msgstr "Parcourir {}"
 
@@ -3157,6 +3165,10 @@ msgid "OK changes it"
 msgstr "OK le change"
 
 msgctxt "TvShell"
+msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
+msgstr "OK sur une source montre ce qu’elle propose. En dessous, on active et désactive les sources. Gauche ouvre la liste des sections."
+
+msgctxt "TvShell"
 msgid "OK or Back to close."
 msgstr "OK ou Retour pour fermer."
 
@@ -3745,10 +3757,6 @@ msgid "Plugins"
 msgstr "Plugins"
 
 msgctxt "PluginsBody"
-msgid "Plugins"
-msgstr "Plugins"
-
-msgctxt "SettingsBody"
 msgid "Plugins"
 msgstr "Plugins"
 
@@ -5473,6 +5481,10 @@ msgid "Sources"
 msgstr "Sources"
 
 msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "Sources"
+
+msgctxt "TvShell"
 msgid "Sources"
 msgstr "Sources"
 
