@@ -100,7 +100,7 @@ impl App {
                         || crate::safety::only_to_look_at(id.source, &self.platform.read().unwrap()),
                     through_proton: crate::safety::for_another_system(id.source, os).is_some(),
                     picked: false,
-                    price: kept.get(&lower).map(|(price, _)| price.clone()).unwrap_or_default(),
+                    price: kept.get(&lower).map(|kept| kept.fact.clone()).unwrap_or_default(),
                     official: false,
                     // (Its repository is not known from here.)
                     third_party: false,

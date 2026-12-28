@@ -309,25 +309,29 @@ impl App {
                 true => format!("{} +{}", card.source, card.more_sources).into(),
                 false => card.source.clone(),
             };
-            chips.push(PreviewChip { text, tone: tone::PLAIN, hue });
+            chips.push(PreviewChip { text, tone: tone::PLAIN, hue, ..Default::default() });
         }
         // What it costs, on a line with what kind of thing it is: not a figure among those
         // of how good or how popular it is.
         let mut prices = Vec::new();
         if !card.price.is_empty() && !card.installed {
-            let mut said = card.price.to_string();
-            if !card.discount.is_empty() {
-                said = format!("{said}  ·  {}", card.discount);
-            }
-            if !card.was.is_empty() {
-                said = format!("{said}  ·  {}", crate::i18n::tr("was {}").replacen("{}", &card.was, 1));
-            }
-            let tone = if card.was.is_empty() { tone::PLAIN } else { tone::GOOD };
-            prices.push(PreviewChip { text: said.into(), tone, hue: -1 });
+            prices.push(PreviewChip {
+                text: card.price.clone(),
+                was: card.was.clone(),
+                off: card.discount.clone(),
+                tone: tone::PLAIN,
+                hue: -1,
+            });
         }
         // Where another of its sources costs less ("$17.99 on GOG"), as its card says.
         if !card.cheaper.is_empty() {
-            prices.push(PreviewChip { text: card.cheaper.clone(), tone: tone::GOOD, hue: -1 });
+            prices.push(PreviewChip {
+                text: card.cheaper.clone(),
+                was: card.cheaper_was.clone(),
+                off: card.cheaper_off.clone(),
+                tone: tone::GOOD,
+                hue: -1,
+            });
         }
         store.set_preview_prices(ModelRc::new(VecModel::from(prices)));
         // A suggestion for Crumpet Market itself: what it brings, and nothing more.
@@ -357,7 +361,7 @@ impl App {
             _ => None,
         };
         if let Some((words, tone)) = fit {
-            chips.push(PreviewChip { text: l(words), tone, hue: -1 });
+            chips.push(PreviewChip { text: l(words), tone, hue: -1, ..Default::default() });
         }
         // An update the store found, or one the system's own list has (the card
         // says "1.0 → 2.0").
@@ -376,9 +380,9 @@ impl App {
                 true => crate::i18n::tr("Update available"),
                 false => crate::i18n::tr("Update to {}").replacen("{}", version, 1),
             };
-            chips.push(PreviewChip { text: words.into(), tone: tone::NOTE, hue: -1 });
+            chips.push(PreviewChip { text: words.into(), tone: tone::NOTE, hue: -1, ..Default::default() });
         } else if card.installed {
-            chips.push(PreviewChip { text: l("Installed"), tone: tone::GOOD, hue: -1 });
+            chips.push(PreviewChip { text: l("Installed"), tone: tone::GOOD, hue: -1, ..Default::default() });
         }
         // The line about it: what it is (a game's card says how long it was played,
         // which the figures say here).

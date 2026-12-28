@@ -234,7 +234,7 @@ export component CornerPill inherits Rectangle {
     // Where something else that matters more has its place.
     in property <bool> silent;
     // 1 an update, 2 installed, 3 a caution, 4 on sale, 0 nothing to say.
-    out property <int> says: root.silent ? 0 : app.has-update ? 1 : app.installed && !app.recent ? 2 : app.alert != "" ? 3 : app.was != "" && app.discount != "" ? 4 : 0;
+    out property <int> says: root.silent ? 0 : CardLook.corner(root.app);
     property <color> tone: says == 3 ? Theme.warn : says == 4 ? Theme.ok : Theme.accent;
     // How much room there is for it beside the source's chip. Where its words do
     // not fit, it says the same with a sign (a tick for installed, an arrow for a
@@ -285,89 +285,116 @@ export component Popularity inherits Text {
     vertical-alignment: center;
 }
 
-// What it costs. On sale, the usual price beside it in grey and struck through.
-export component Price inherits HorizontalLayout {
-    in property <AppCard> app;
-    in property <length> font-size: Theme.text-body;
-    spacing: root.font-size * 0.45;
-    alignment: end;
-    if app.was != "" : Rectangle {
-        width: was.preferred-width;
-        was := Text {
-            text: app.was;
-            color: Theme.text-dim;
-            font-size: root.font-size * 0.9;
-            vertical-alignment: center;
-            accessible-label: @tr("Usually {}", app.was);
-        }
-        // (Slint draws no struck-through text; a line laid across it does the same.)
-        Rectangle {
-            y: (parent.height - self.height) / 2;
-            height: 1px;
-            background: Theme.text-dim;
-        }
-    }
-    Text {
-        text: app.price;
-        color: app.was != "" ? Theme.ok : Theme.text;
-        font-size: root.font-size;
-        font-weight: 700;
-        vertical-alignment: center;
-        // (Words, not a sum, where a membership has it: cut short rather than laid over
-        // what is beside it.)
-        overflow: elide;
-        min-width: 0px;
-    }
-}
-
-// A price on a pick: the usual one struck through beside it when on sale.
-component PickPrice inherits HorizontalLayout {
-    in property <AppCard> app;
+// How much is off, on a small ground of its own ("−50%").
+component CutPill inherits VerticalLayout {
+    in property <string> off;
     in property <length> font-size;
-    // On a picture or a colour, rather than the page's own ground.
-    in property <bool> light;
-    spacing: root.font-size * 0.45;
-    if app.was != "" : Rectangle {
-        width: was.preferred-width;
-        was := Text {
-            text: app.was;
-            color: root.light ? #ffffffd0 : Theme.text-dim;
-            font-size: root.font-size * 0.92;
-            vertical-alignment: center;
-            accessible-label: @tr("Usually {}", app.was);
-        }
-        Rectangle {
-            y: (parent.height - self.height) / 2;
-            height: 1px;
-            background: root.light ? #ffffffd0 : Theme.text-dim;
-        }
-    }
-    // (On a colour, a sale's green has the dark ground its discount has: on a green
-    // banner it could not be read.)
+    in property <bool> on-picture;
+    alignment: center;
     Rectangle {
-        property <length> edge: root.light && app.was != "" ? root.font-size * 0.5 : 0px;
-        width: price.preferred-width + 2 * self.edge;
-        min-height: price.preferred-height;
+        height: root.font-size * 1.5;
+        width: words.preferred-width + root.font-size * 0.9;
+        border-radius: self.height / 2;
+        background: root.on-picture ? #ffffff24 : Theme.ok.with-alpha(0.14);
+        words := Text { text: root.off; color: root.on-picture ? #7be3b0 : Theme.ok; font-size: root.font-size; font-weight: 700; vertical-alignment: center; }
+    }
+}
+
+// The usual price, in grey and struck through.
+component UsualPrice inherits Rectangle {
+    in property <string> was;
+    in property <length> font-size;
+    in property <color> ink: Theme.text-dim;
+    width: words.preferred-width;
+    min-height: words.preferred-height;
+    words := Text {
+        text: root.was;
+        color: root.ink;
+        font-size: root.font-size;
+        vertical-alignment: center;
+        accessible-label: @tr("Usually {}", root.was);
+    }
+    // (Slint draws no struck-through text; a line laid across it does the same.)
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: max(1px, root.font-size * 0.08);
+        background: root.ink;
+    }
+}
+
+// What something costs, wherever a price is shown. On sale it always says all three: how
+// much is off, the usual price in grey and struck through, and the price now in green.
+export component PriceTag inherits HorizontalLayout {
+    in property <string> price;
+    // The usual price; "" when it is not on sale.
+    in property <string> was;
+    in property <string> off;
+    in property <length> font-size: Theme.text-body;
+    // On a picture, a colour or a button: a sale has a dark ground of its own there, or
+    // its green could not be read on a green banner.
+    in property <bool> on-picture;
+    // In a narrow column: the price now, and the other two under it.
+    in property <bool> stacked;
+    // Where it stands in the room it has: at the end, unless it follows other words.
+    // (A property of its own: an `alignment` given where it is used is not heeded.)
+    in property <bool> at-start;
+    // The price has the store's name after it ("$17.99 on GOG"), which may be cut short.
+    in property <bool> may-cut;
+    in property <color> ink: root.on-picture ? white : Theme.text;
+    property <bool> sale: root.was != "";
+    property <bool> grounded: root.sale && root.on-picture;
+    property <color> grey: root.on-picture ? #b9c8c0 : Theme.text-dim;
+    alignment: root.at-start ? start : end;
+    VerticalLayout {
+        alignment: center;
         Rectangle {
-            visible: root.light && app.was != "";
-            y: (parent.height - self.height) / 2;
-            height: price.preferred-height + root.font-size * 0.3;
-            border-radius: self.height / 2;
-            background: #0d3b26;
-        }
-        price := Text {
-            x: parent.edge;
-            text: app.price;
-            color: app.was != "" ? (root.light ? #7be3b0 : Theme.ok) : (root.light ? white : Theme.text);
-            font-size: root.font-size;
-            font-weight: 700;
-            vertical-alignment: center;
+            border-radius: root.stacked ? root.font-size * 0.6 : self.height / 2;
+            background: root.grounded ? #0d3b26 : transparent;
+            VerticalLayout {
+                padding-left: root.grounded ? root.font-size * 0.6 : 0px;
+                padding-right: root.grounded ? root.font-size * 0.8 : 0px;
+                padding-top: root.grounded ? root.font-size * 0.2 : 0px;
+                padding-bottom: self.padding-top;
+                HorizontalLayout {
+                    spacing: root.font-size * 0.45;
+                    if root.sale && !root.stacked && root.off != "" : CutPill { off: root.off; font-size: root.font-size * 0.9; on-picture: root.on-picture; }
+                    if root.sale && !root.stacked : UsualPrice { was: root.was; font-size: root.font-size * 0.92; ink: root.grey; }
+                    Text {
+                        text: root.price;
+                        color: !root.sale ? root.ink : root.on-picture ? #7be3b0 : Theme.ok;
+                        font-size: root.font-size;
+                        font-weight: 700;
+                        horizontal-alignment: root.stacked && !root.at-start ? right : left;
+                        vertical-alignment: center;
+                        // (Words, not a sum, where a membership has it: cut short rather than laid over
+                        // what is beside it. A price on sale is what the rest is about: whole.)
+                        overflow: elide;
+                        min-width: root.sale && !root.may-cut ? self.preferred-width : 0px;
+                    }
+                }
+                if root.sale && root.stacked : HorizontalLayout {
+                    spacing: root.font-size * 0.35;
+                    alignment: root.at-start ? start : end;
+                    if root.off != "" : CutPill { off: root.off; font-size: root.font-size * 0.8; on-picture: root.on-picture; }
+                    UsualPrice { was: root.was; font-size: root.font-size * 0.82; ink: root.grey; }
+                }
+            }
         }
     }
 }
 
-// What a pick says of itself on its banner: where it comes from, how much is off,
-// what people think of it and what it costs. Light words, for a dark or coloured ground.
+// What an app costs.
+export component Price inherits PriceTag {
+    in property <AppCard> app;
+    // Whether to say how much is off: not where the corner of the same card says it.
+    in property <bool> cut: true;
+    price: root.app.price;
+    was: root.app.was;
+    off: root.cut ? root.app.discount : "";
+}
+
+// What a pick says of itself on its banner: where it comes from, what people think of
+// it and what it costs. Light words, for a dark or coloured ground.
 component PickFacts inherits VerticalLayout {
     in property <AppCard> app;
     in property <length> font-size: Theme.text-small;
@@ -376,13 +403,6 @@ component PickFacts inherits VerticalLayout {
         spacing: 8px;
         alignment: start;
         SourceChip { app: root.app; font-size: root.font-size; on-picture: true; ring: #10131a; visible: root.app.source-hue > 0; }
-        if root.app.was != "" && root.app.discount != "" : Rectangle {
-            height: root.font-size * 1.85;
-            width: off.preferred-width + root.font-size * 1.6;
-            border-radius: self.height / 2;
-            background: #0d3b26;
-            off := Text { text: root.app.discount; color: #7be3b0; font-size: root.font-size; font-weight: 700; vertical-alignment: center; }
-        }
     }
     HorizontalLayout {
         spacing: 14px;
@@ -401,7 +421,7 @@ component PickFacts inherits VerticalLayout {
             font-size: root.font-size + 1px;
             vertical-alignment: center;
         }
-        if root.app.price != "" : PickPrice { app: root.app; font-size: root.font-size + 1px; light: true; }
+        if root.app.price != "" : Price { app: root.app; font-size: root.font-size + 1px; on-picture: true; }
     }
 }
 
@@ -712,7 +732,7 @@ export component Picks inherits Rectangle {
         HorizontalLayout {
             spacing: 8px;
             Popularity { app: root.app; font-size: Theme.text-small; horizontal-stretch: 1; min-width: 0px; }
-            if app.price != "" : PickPrice { app: root.app; font-size: Theme.text-label; }
+            if app.price != "" : Price { app: root.app; cut: false; font-size: Theme.text-label; }
         }
     }
 
@@ -822,20 +842,26 @@ component SaleTile inherits Rectangle {
             }
         }
     }
+    // The usual price goes under the price now where both do not fit on a line ("CDN$ 79.99"),
+    // or where how much is off goes beside it, as the corner says something else ("Installed").
+    property <bool> cut: CardLook.corner(root.app) != 4;
+    property <bool> tall: root.cut || on-a-line.preferred-width > root.width - 24px;
+    on-a-line := Price { visible: false; app: root.app; cut: root.cut; }
     VerticalLayout {
         padding: 12px;
-        spacing: 8px;
+        spacing: root.tall ? 5px : 8px;
         HorizontalLayout {
             spacing: 8px;
-            AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 40px; may-widen: true; }
+            // (Wide only where that leaves room for how much is off beside it.)
+            icon := AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 40px; may-widen: root.width >= 184px; }
             Rectangle { horizontal-stretch: 1; }
             VerticalLayout {
                 alignment: start;
-                CornerPill { app: root.app; }
+                CornerPill { app: root.app; room: root.width - 32px - icon.width; }
             }
         }
         Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
-        Price { app: root.app; alignment: start; }
+        Price { app: root.app; cut: root.cut; stacked: root.tall; }
     }
 }
 
@@ -844,7 +870,9 @@ component SaleTile inherits Rectangle {
 export component SaleBanner inherits Rectangle {
     in property <Section> section;
     in property <bool> compact;
-    property <int> columns: compact ? 2 : 4;
+    // (In a small window four beside each other are too narrow for a game's picture with
+    // how much is off beside it, and for the price.)
+    property <int> columns: compact || root.width < 820px ? 2 : 4;
     property <int> shown: Math.min(compact ? 4 : 4, section.apps.length);
     property <length> gap: 12px;
     property <length> pad: compact ? 14px : 20px;
@@ -945,7 +973,8 @@ component SideRow inherits Rectangle {
             }
             Rectangle { horizontal-stretch: 1; }
         }
-        Price { app: root.app; width: compact ? 64px : 80px; }
+        if compact : Price { app: root.app; cut: CardLook.corner(root.app) != 4; stacked: true; min-width: 64px; }
+        if !compact : Price { app: root.app; cut: CardLook.corner(root.app) != 4; stacked: true; width: 120px; }
     }
 }
 
@@ -955,6 +984,8 @@ component SideRow inherits Rectangle {
 export component SideBySide inherits Rectangle {
     in property <Section> section;
     in property <bool> compact;
+    // A small window has no room for the columns: the price, the last of them, was off its edge.
+    in property <bool> narrow: root.compact;
     property <length> pad: compact ? 12px : 18px;
     border-radius: 18px;
     background: Theme.surface;
@@ -972,7 +1003,7 @@ export component SideBySide inherits Rectangle {
             Text { text: section.note; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
         }
         // What each column is, above the first row.
-        if !compact : HorizontalLayout {
+        if !root.narrow : HorizontalLayout {
             padding-left: 8px;
             padding-right: 10px;
             spacing: 12px;
@@ -980,9 +1011,9 @@ export component SideBySide inherits Rectangle {
             Text { text: @tr("Rating"); color: Theme.text-dim; font-size: Theme.text-tiny; font-weight: 700; width: 190px; }
             Text { text: @tr("Size"); color: Theme.text-dim; font-size: Theme.text-tiny; font-weight: 700; width: 80px; }
             Text { text: @tr("From"); color: Theme.text-dim; font-size: Theme.text-tiny; font-weight: 700; width: 150px; }
-            Text { text: @tr("Price"); color: Theme.text-dim; font-size: Theme.text-tiny; font-weight: 700; width: 80px; horizontal-alignment: right; }
+            Text { text: @tr("Price"); color: Theme.text-dim; font-size: Theme.text-tiny; font-weight: 700; width: 120px; horizontal-alignment: right; }
         }
-        for app[i] in section.apps : SideRow { app: app; compact: root.compact; mine: i == 0; }
+        for app[i] in section.apps : SideRow { app: app; compact: root.narrow; mine: i == 0; }
     }
 }
 
@@ -1087,7 +1118,7 @@ component ChartEntry inherits Rectangle {
             }
             Popularity { app: root.app; font-size: Theme.text-small; color: Theme.text-dim; }
         }
-        Price { app: root.app; width: 72px; }
+        Price { app: root.app; cut: CardLook.corner(root.app) != 4; stacked: true; min-width: 72px; }
     }
 }
 
@@ -1097,7 +1128,8 @@ export component TopChart inherits Rectangle {
     in property <Section> section;
     in property <bool> compact;
     property <length> pad: compact ? 12px : 18px;
-    property <int> columns: compact ? 1 : 2;
+    // (One list in a small window: in two, a price left its app no room.)
+    property <int> columns: compact || root.width < 620px ? 1 : 2;
     property <int> lines: Math.ceil(section.apps.length / columns);
     property <length> gap: 4px;
     property <length> entry-w: (self.width - 2 * pad - (columns - 1) * 16px) / columns;
@@ -1433,12 +1465,22 @@ export component NewVersionBanner inherits Rectangle {
 // what is not yet here stands out; what has an update waiting comes forward a little.
 // (In the light theme a card is already white, so only its edge and its corner say so.)
 export global CardLook {
+    // How tall a phone's row is. A search's has a line more: why it was found. (And one
+    // more where another of its sources has it on sale for less.)
+    public pure function row-height(app: AppCard) -> length {
+        (app.matched != "" ? 104px : 84px) + (app.cheaper-was != "" ? 20px : 0px)
+    }
     // A game's wide art (a Steam capsule, a GOG banner), and not an app's icon.
     public pure function wide(app: AppCard) -> bool {
         app.icon.height > 0 && app.icon.width > app.icon.height * 1.3
     }
     public pure function quiet(app: AppCard) -> bool {
         app.installed && !app.has-update && !app.recent
+    }
+    // What the corner of a card says (see `CornerPill`): 1 an update, 2 installed,
+    // 3 a caution, 4 how much is off, 0 nothing.
+    public pure function corner(app: AppCard) -> int {
+        app.has-update ? 1 : app.installed && !app.recent ? 2 : app.alert != "" ? 3 : app.was != "" && app.discount != "" ? 4 : 0
     }
     public pure function background(app: AppCard) -> color {
         CardLook.quiet(app) ? Theme.surface.mix(Theme.bg, 0.45) : app.has-update && Theme.dark ? Theme.surface.mix(white, 0.96) : Theme.surface
@@ -1465,8 +1507,12 @@ export global CardSaid {
     pure function and(said: string, next: string) -> string {
         next == "" ? said : said == "" ? next : said + ". " + next
     }
-    pure function price(app: AppCard) -> string {
-        app.was == "" ? app.price : app.price + (app.discount != "" ? " (" + app.discount + ")" : "") + ", " + @tr("Usually {}", app.was)
+    public pure function price(app: AppCard) -> string {
+        CardSaid.sale(app.price, app.was, app.discount)
+    }
+    // A price as `PriceTag` shows it: "$9.99 (−50%), Usually $19.99".
+    public pure function sale(price: string, was: string, off: string) -> string {
+        was == "" ? price : price + (off != "" ? " (" + off + ")" : "") + ", " + @tr("Usually {}", was)
     }
     // (What it was made for is said where the card says it: see SourceChip.)
     pure function made-for(app: AppCard) -> string {
@@ -1655,6 +1701,7 @@ export component CardFace inherits VerticalLayout {
         preferred-height: 0px;
         // One line's height, to show whole lines only.
         line := Text { text: "X"; font-size: root.body; visible: false; }
+        cost := Price { visible: false; app: root.app; cut: CardLook.corner(root.app) != 4; font-size: root.body; }
         // (None where not even one fits: a chosen card whose long name takes two lines, as
         // it does where nothing may move, had it drawn across the source's name. A line
         // short of a hair of its height still fits.)
@@ -1688,9 +1735,12 @@ export component CardFace inherits VerticalLayout {
         if (root.narrow ? app.tested-short : app.tested) != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; font-size: root.small * 0.9; } }
         if app.proton != "" : VerticalLayout { alignment: center; ProtonBadge { text: app.proton; font-size: root.small * 0.9; } }
         // (Where another of its sources costs less: "$17.99 on GOG".)
-        if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: root.small; font-weight: 600; vertical-alignment: center; }
-        Price { app: root.app; font-size: root.body; }
+        if app.cheaper != "" && app.cheaper-was == "" : Text { text: app.cheaper; color: Theme.ok; font-size: root.small; font-weight: 600; vertical-alignment: center; }
+        // (A sale in a long currency, "CDN$ 79.99", in smaller figures where the card is narrow.)
+        Price { app: root.app; cut: CardLook.corner(root.app) != 4; font-size: root.body * clamp((root.width - 2 * root.pad - 9px) / max(1px, cost.preferred-width), 0.75, 1); }
     }
+    // (On sale there: a line of its own, for the usual price and how much is off.)
+    if app.cheaper-was != "" : PriceTag { price: app.cheaper; was: app.cheaper-was; off: app.cheaper-off; may-cut: true; font-size: root.small; }
 }
 
 // A card in the desktop's grid. The whole card opens the app's page: installing is
@@ -1760,9 +1810,64 @@ export component AppTile inherits Rectangle {
                 spacing: 8px;
                 if root.app.source-hue > 0 : SourceChip { app: root.app; font-size: Theme.text-small; ring: root.background; }
                 Text { horizontal-stretch: 1; min-width: 0px; text: app.recent ? CardSaid.played(app) : app.rating != "" ? app.rating-said : app.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; vertical-alignment: center; }
-                if app.price != "" : Text { text: app.price; color: app.was != "" ? Theme.ok : Theme.text; font-size: Theme.text-body; font-weight: 700; vertical-alignment: center; }
+                if app.price != "" : Price { app: root.app; cut: CardLook.corner(root.app) != 4; font-size: Theme.text-body; }
             }
         }
+    }
+}
+
+// What a row says of its app: on a phone, and on a desktop in a small window.
+component RowWords inherits HorizontalLayout {
+    in property <AppCard> app;
+    // What it stands on.
+    in property <color> ground;
+    padding-left: 14px;
+    padding-right: 14px;
+    spacing: 14px;
+    VerticalLayout {
+        alignment: center;
+        AppIcon {
+            initials: app.initials;
+            tint: app.tint;
+            icon: app.icon;
+            may-widen: true;
+            size: CardLook.wide(app) ? 44px : 48px;
+            opacity: CardLook.quiet(app) ? 0.6 : 1;
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        spacing: 4px;
+        horizontal-stretch: 1;
+        min-width: 0px;
+        HorizontalLayout {
+            spacing: 6px;
+            Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
+            // (Not beside the pill: together they left a phone no room for the name.
+            // That it did not work is worth more than a sale or a new version.)
+            if app.tested != "" && (app.tested-bad || pill.says == 0) : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
+            pill := CornerPill { app: root.app; font-size: Theme.text-tiny; silent: root.app.tested-bad; }
+        }
+        // In a search, why this app was found, on a line of its own.
+        if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
+        Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
+        HorizontalLayout {
+            spacing: 8px;
+            if app.source-hue > 0 : SourceChip {
+                app: root.app;
+                font-size: Theme.text-tiny;
+                ring: root.ground;
+                // Room for the figures beside it; a long name is cut short first.
+                max-width: 150px;
+            }
+            if app.proton != "" : ProtonBadge { text: app.proton; }
+            Popularity { app: root.app; brief: app.cheaper != "" && app.cheaper-was == ""; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
+            // (Where another of its sources costs less: "$17.99 on GOG".)
+            if app.cheaper != "" && app.cheaper-was == "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; vertical-alignment: center; }
+            // (Over two lines where how much is off goes beside it: a phone has no room for all.)
+            Price { app: root.app; cut: pill.says != 4; stacked: pill.says != 4 && app.was != ""; font-size: Theme.text-body; }
+        }
+        if app.cheaper-was != "" : PriceTag { price: app.cheaper; was: app.cheaper-was; off: app.cheaper-off; may-cut: true; font-size: Theme.text-tiny; }
     }
 }
 
@@ -1773,9 +1878,7 @@ export component AppRow inherits Rectangle {
     // The first row of a panel has no line above it: the panel's edge is there.
     in property <bool> first;
     callback clicked;
-    // A search's row has a line more: why it was found.
-    height: app.matched != "" ? 104px : 84px;
-    property <bool> wide: CardLook.wide(app);
+    height: CardLook.row-height(app);
     background: ta.pressed ? Theme.surface-2 : CardLook.background(app);
     accessible-role: button;
     accessible-label: app.name;
@@ -1789,54 +1892,7 @@ export component AppRow inherits Rectangle {
         height: 1px;
         background: Theme.stroke;
     }
-    HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 14px;
-        spacing: 14px;
-        VerticalLayout {
-            alignment: center;
-            AppIcon {
-                initials: app.initials;
-                tint: app.tint;
-                icon: app.icon;
-                may-widen: true;
-                size: root.wide ? 44px : 48px;
-                opacity: CardLook.quiet(app) ? 0.6 : 1;
-            }
-        }
-        VerticalLayout {
-            alignment: center;
-            spacing: 4px;
-            horizontal-stretch: 1;
-            min-width: 0px;
-            HorizontalLayout {
-                spacing: 6px;
-                Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
-                // (Not beside the pill: together they left a phone no room for the name.
-                // That it did not work is worth more than a sale or a new version.)
-                if app.tested != "" && (app.tested-bad || pill.says == 0) : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: true; } }
-                pill := CornerPill { app: root.app; font-size: Theme.text-tiny; silent: root.app.tested-bad; }
-            }
-            // In a search, why this app was found, on a line of its own.
-            if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
-            Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
-            HorizontalLayout {
-                spacing: 8px;
-                if app.source-hue > 0 : SourceChip {
-                    app: root.app;
-                    font-size: Theme.text-tiny;
-                    ring: root.background;
-                    // Room for the figures beside it; a long name is cut short first.
-                    max-width: 150px;
-                }
-                if app.proton != "" : ProtonBadge { text: app.proton; }
-                Popularity { app: root.app; brief: app.cheaper != ""; font-size: Theme.text-tiny; color: Theme.text-dim; horizontal-stretch: 1; min-width: 0px; }
-                // (Where another of its sources costs less: "$17.99 on GOG".)
-                if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; vertical-alignment: center; }
-                Price { app: root.app; font-size: Theme.text-body; }
-            }
-        }
-    }
+    RowWords { app: root.app; ground: root.background; }
 }
 
 // A search's result on a desktop, one to a line, as wide as the page: what it is and
@@ -1844,13 +1900,14 @@ export component AppRow inherits Rectangle {
 // comes from in columns, so a list of them can be read down.
 export component ResultRow inherits Rectangle {
     in property <AppCard> app;
-    // A tester's mark in its short words, where the window leaves the name little room.
-    in property <bool> short-mark;
+    // In a small window, where the columns have no room: as a phone's row has it. (The
+    // price of a sale ran out of the window, and the words in the corner out of the row.)
+    in property <bool> narrow;
     property <bool> wide: CardLook.wide(app);
     callback clicked;
     // The pointer moved over it, or the keyboard came to it.
     callback pointed;
-    height: 92px;
+    height: root.narrow ? CardLook.row-height(app) : 92px;
     border-radius: 14px;
     background: ta.pressed ? Theme.pressed : ta.has-hover ? CardLook.background(app).mix(Theme.surface-2, 0.4) : CardLook.background(app);
     border-width: fs.has-focus ? 2px : 1px;
@@ -1884,7 +1941,8 @@ export component ResultRow inherits Rectangle {
         }
         changed has-focus => { if (self.has-focus) { root.pointed(); } }
     }
-    HorizontalLayout {
+    if root.narrow : RowWords { app: root.app; ground: root.background; }
+    if !root.narrow : HorizontalLayout {
         padding-left: 16px;
         padding-right: 16px;
         spacing: 14px;
@@ -1911,8 +1969,7 @@ export component ResultRow inherits Rectangle {
                 spacing: 8px;
                 alignment: start;
                 Text { text: app.name; color: CardLook.quiet(app) ? Theme.text-dim : Theme.text; font-size: 16px; font-weight: 600; overflow: elide; }
-                // (In a narrow window its short words, or a long name was left with "…".)
-                if app.tested != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; narrow: root.short-mark; } }
+                if app.tested != "" : VerticalLayout { alignment: center; TestedBadge { app: root.app; } }
             }
             if app.matched != "" : WhyLine { app: root.app; font-size: Theme.text-small; }
             Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-body; overflow: elide; }
@@ -1942,11 +1999,11 @@ export component ResultRow inherits Rectangle {
         VerticalLayout {
             alignment: center;
             // (Wider for the words of a membership: "Included with Xbox Game Pass".)
-            width: price.preferred-width.clamp(100px, 230px);
+            width: max(price.preferred-width, app.cheaper != "" ? elsewhere.preferred-width : 0px).clamp(100px, 230px);
             spacing: 2px;
-            price := Price { app: root.app; font-size: Theme.text-body; }
+            price := Price { app: root.app; cut: CardLook.corner(root.app) != 4; font-size: Theme.text-body; }
             // Where another of its sources costs less: "$17.99 on GOG".
-            if app.cheaper != "" : Text { text: app.cheaper; color: Theme.ok; font-size: Theme.text-tiny; font-weight: 600; horizontal-alignment: right; overflow: elide; }
+            elsewhere := PriceTag { visible: app.cheaper != ""; height: app.cheaper != "" ? self.preferred-height : 0px; price: app.cheaper; was: app.cheaper-was; off: app.cheaper-off; may-cut: true; ink: Theme.ok; font-size: Theme.text-tiny; }
         }
         VerticalLayout {
             alignment: center;

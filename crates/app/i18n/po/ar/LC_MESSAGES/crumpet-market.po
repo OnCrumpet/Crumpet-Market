@@ -6360,11 +6360,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "السعر المعتاد {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "السعر المعتاد {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "السعر المعتاد {}"
 
@@ -7019,22 +7015,6 @@ msgstr "موثَّق"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "موثَّق"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "كان {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "كان {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "كان {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "كان {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"
