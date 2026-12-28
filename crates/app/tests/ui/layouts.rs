@@ -14,12 +14,15 @@ fn escape_leaves_the_app_page_on_desktop() {
 #[test]
 fn desktop_works_without_a_mouse() {
     let s = start("linux-x64-debian", Shell::Desktop);
-    // Tab walks the sidebar: Discover, Search, Library, Plugins, Settings.
+    // Tab walks the sidebar: Discover, Search, Categories, Library, Plugins, Settings.
     s.press(Key::Tab);
     s.press(Key::Tab);
     s.press(Key::Tab);
     s.press(Key::Return);
-    assert_eq!(s.store().get_page(), 2, "third Tab stop is Library");
+    assert_eq!(s.store().get_page(), 7, "third Tab stop is Categories");
+    s.press(Key::Tab);
+    s.press(Key::Return);
+    assert_eq!(s.store().get_page(), 2, "and the fourth Library");
     s.press(Key::Tab);
     s.press(" ");
     assert_eq!(s.store().get_page(), 6, "Space activates like Enter");
