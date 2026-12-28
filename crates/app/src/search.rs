@@ -33,6 +33,8 @@ impl App {
         *self.browsing.lock().unwrap() = Some((title.clone(), Vec::new()));
         self.browsing_lists.lock().unwrap().clear();
         if as_page {
+            // A search still under way has nowhere to show its answer any more.
+            self.search_generation.fetch_add(1, Ordering::SeqCst);
             self.close_details(ui);
             *self.results.lock().unwrap() = (String::new(), Vec::new());
             store.set_query(SharedString::new());
