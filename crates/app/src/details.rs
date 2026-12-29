@@ -1279,6 +1279,7 @@ impl App {
             })
             .collect();
         store.set_options(ModelRc::new(VecModel::from(rows)));
+        *self.page_option.lock().unwrap() = options.first().map(|option| (shown.clone(), option.clone()));
         // Every choice hands over to another store (a Steam game: "Install with Steam",
         // its page there): none of them is a file or a version to choose between.
         let handoffs = |o: &crumpet_fetch::model::InstallOption| {

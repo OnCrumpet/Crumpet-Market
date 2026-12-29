@@ -362,7 +362,10 @@ fn settings_come_in_sections_and_how_windows_apps_run_is_kept() {
     s.click("Settings");
     assert_eq!(s.store().get_settings_section(), 0);
 
-    // How Windows apps run is kept where their launchers read it, and shown back.
+    // How Windows apps run is kept where their launchers read it, and shown back. (Their
+    // performance figures are MangoHud's, which is here already.)
+    std::fs::create_dir_all(&s.dirs.programs[0]).unwrap();
+    std::fs::write(s.dirs.programs[0].join("mangohud"), "").unwrap();
     assert_eq!((s.store().get_windows_proton(), s.store().get_windows_overlay()), (0, false));
     s.store().invoke_set_windows_proton(1);
     s.store().invoke_set_windows_overlay(true);
@@ -372,6 +375,13 @@ fn settings_come_in_sections_and_how_windows_apps_run_is_kept() {
     s.store().invoke_set_windows_proton(0);
     s.store().invoke_set_windows_overlay(false);
     assert!(!crumpet_fetch_install::winrun::general_choices(&s.dirs).exists(), "nothing chosen leaves no file");
+    // Proton-CachyOS is the third: chosen, it is kept the same way.
+    s.store().invoke_set_windows_proton(2);
+    assert_eq!((s.store().get_windows_proton(), s.store().get_proton_step().as_str()), (2, ""));
+    assert_eq!(s.store().get_toast(), "Proton-CachyOS is ready. Windows apps you chose it for run on it.");
+    assert!(crumpet_fetch_install::protons::is_chosen(&s.dirs));
+    s.store().invoke_set_windows_proton(0);
+    assert!(!crumpet_fetch_install::protons::is_chosen(&s.dirs));
     // An app that is not installed has no choices to change.
     s.store().invoke_set_windows_app("github:nobody/nothing".into(), 2, 1);
     assert_eq!(s.store().get_windows_installed().row_count(), 0);
@@ -1569,8 +1579,8 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
 }
 
 /// On a Windows whose winget is missing or too old (Windows 10's own), Settings ›
-/// Sources offers to set it up, on every layout, by opening App Installer's page in
-/// the Microsoft Store. Where winget is fine, nothing is offered.
+/// Sources offers to set it up, on every layout, and does it. Where winget is fine,
+/// nothing is offered.
 #[test]
 fn a_windows_without_a_usable_winget_is_offered_to_set_it_up() {
     init_backend();
@@ -1594,12 +1604,9 @@ fn a_windows_without_a_usable_winget_is_offered_to_set_it_up() {
         let store = ui.global::<Store>();
         assert!(store.get_can_set_up_winget(), "{shell:?}");
         store.invoke_set_up("winget".into());
-        assert_eq!(
-            opened.lock().unwrap().last().map(|p| p.display().to_string()).as_deref(),
-            Some(crumpet_fetch::source::winget::APP_INSTALLER),
-            "{shell:?}"
-        );
-        assert_eq!(store.get_toast(), "Install App Installer, then open Crumpet Market again.");
+        assert_eq!(store.get_toast(), "winget is set up. Its apps are searched now.", "{shell:?}");
+        assert!(!store.get_can_set_up_winget(), "{shell:?}: and is no longer offered");
+        assert!(opened.lock().unwrap().is_empty(), "{shell:?}: nobody is sent anywhere for it");
     }
     let s = start("windows-x64", Shell::Desktop);
     assert!(!s.store().get_can_set_up_winget(), "a played Windows has a winget");

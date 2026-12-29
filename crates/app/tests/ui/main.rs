@@ -29,6 +29,8 @@ mod device;
 mod dialogs;
 mod discover;
 mod family;
+#[cfg(target_os = "linux")]
+mod first;
 mod flatpak;
 mod fuse;
 mod keyboard;
@@ -200,6 +202,10 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            let (preset, no_flatpak) = match preset.strip_suffix("+no-flatpak") {
+                Some(preset) => (preset, true),
+                None => (preset, false),
+            };
             // A Linux computer with snapd.
             let (preset, snap) = match preset.strip_suffix("+snapd") {
                 Some(preset) => (preset, true),
@@ -221,6 +227,9 @@ fn start_on(
             };
             if android {
                 platform.linux.as_mut().unwrap().android = true;
+            }
+            if no_flatpak {
+                platform.linux.as_mut().unwrap().flatpak = false;
             }
             if snap {
                 platform.linux.as_mut().unwrap().snap = true;

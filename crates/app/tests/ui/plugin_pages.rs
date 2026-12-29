@@ -263,6 +263,21 @@ fn proton_is_a_plugin_with_its_choices_on_its_page() {
         assert_eq!(s.store().get_windows_proton(), 1, "{shell:?}");
         let kept = std::fs::read_to_string(crumpet_fetch_install::winrun::general_choices(&s.dirs)).unwrap();
         assert!(kept.contains("export PROTONPATH=GE-Proton"), "{kept}");
+        s.click_further_down("Proton-CachyOS");
+        assert!(s.store().get_windows_proton() == 2 && crumpet_fetch_install::protons::is_chosen(&s.dirs), "{shell:?}");
+        // How far its download is, is said under the choice for as long as it lasts.
+        assert!(!s.has("Downloading Proton-CachyOS  ·  40%"));
+        s.store().set_proton_step("Downloading Proton-CachyOS  ·  40%".into());
+        assert!(s.has("Downloading Proton-CachyOS  ·  40%"), "{shell:?}");
+        s.store().set_proton_step("".into());
+        // What a switch needs is put in by the switch: nobody is told to install it.
+        for (switch, here) in [
+            ("Use GameMode", s.store().get_gamemode_here()),
+            ("Show performance figures", s.store().get_mangohud_here()),
+        ] {
+            assert!(!here && s.has(switch), "{shell:?}: {switch}");
+        }
+        assert!(s.has("Asks the system for its full speed while a Windows app runs. Turning this on installs it."));
         // Off, with no Windows app here, there is nothing to choose of it.
         s.app.switch_plugin(&s.ui, "run:proton", false);
         assert!(s.saved().settings.hide_windows_apps && !row(&s, "run:proton").on);
@@ -296,6 +311,15 @@ fn a_tv_has_proton_and_its_choices_in_plugins() {
     assert!(tv.tv_on("Proton version for Windows apps"), "{:?}", tv.focused());
     tv.press(Key::Return);
     assert_eq!(tv.store().get_windows_proton(), 1);
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_windows_proton(), 2);
+    // (The words beside the list are the highlighted row's.)
+    tv.store().set_proton_step("Downloading Proton-CachyOS  ·  40%".into());
+    settle();
+    assert!(tv.has("Downloading Proton-CachyOS  ·  40%"));
+    tv.store().set_proton_step("".into());
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_windows_proton(), 0);
     // Switched off from a phone, say, while the remote is further down: it stays there.
     tv.tv_down_to("Plugins other people share");
     let before = tv.focused();

@@ -2227,30 +2227,6 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "インストール"
 
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store からアプリ インストーラーを入れて、Crumpet Market を開き直してください。"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store からアプリ インストーラーを入れて、Crumpet Market を開き直してください。"
-
-msgctxt "ProtonCards"
-msgid "Install GameMode to use this."
-msgstr "これを使うには GameMode をインストールしてください。"
-
-msgctxt "ProtonCards"
-msgid "Install MangoHud to use this."
-msgstr "これを使うには MangoHud をインストールしてください。"
-
-msgctxt "PluginPanel"
-msgid "Install Python to use search plugins."
-msgstr "検索プラグインを使うには Python をインストールしてください。"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "検索プラグインを使うには Python をインストールしてください。"
-
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "再インストール"
@@ -3067,6 +3043,10 @@ msgstr "未解除"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "未解除"
+
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "このデバイス非対応"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4625,6 +4605,14 @@ msgid "Search plugins"
 msgstr "検索プラグイン"
 
 msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "検索プラグインには Python が必要です。最初のプラグインを追加するときに一緒にインストールされます。"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "検索プラグインには Python が必要です。最初のプラグインを追加するときに一緒にインストールされます。"
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
 
@@ -5599,8 +5587,8 @@ msgid "Standard"
 msgstr "標準"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "「標準」は Valve 自身の Proton に従う安定した選択です。GE-Proton はより新しい修正を含むコミュニティ版で、一部のゲームに必要です。どちらも初回使用時に取得されます。"
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
+msgstr "標準は Valve 自身の Proton に沿った、安定した選択です。GE-Proton は新しい修正を含むコミュニティ版で、必要とするゲームがあります。Proton-CachyOS は CachyOS の作者による別の版です。それぞれ初めて使うときに取得されます。"
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -6193,6 +6181,14 @@ msgstr "音を消す"
 msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "音を出す"
+
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "オンにするとインストールされます。"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "オンにするとインストールされます。"
 
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
@@ -7335,6 +7331,14 @@ msgstr "{}（{}）と {}（{}）は同じアプリです。"
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} ダウンロード"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "続けて {} が自動で入ります。"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "続けて {} が自動で入ります。"
 
 msgctxt "SamePanel"
 msgid "{} from {}"

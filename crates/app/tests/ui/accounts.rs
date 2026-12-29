@@ -520,7 +520,7 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     assert!(std::fs::read_to_string(folder.join("recipe")).unwrap().contains("PROTONPATH='GE-Proton'"));
     s.store().invoke_choose_recipe("".into());
     assert!(!folder.join("recipe").exists());
-    // One that starts another program holds in full only once it is installed again.
+    // One that starts another program holds in full only once it is installed again:
     let own = s.dirs.config.join("run-recipes");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(
@@ -530,7 +530,8 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     )
     .unwrap();
     s.store().invoke_choose_recipe("my-winspect".into());
-    assert_eq!(s.store().get_toast(), "Chosen. Install it again to put in what this recipe needs.");
+    // That is done at once, asking first about the licences it would accept.
+    assert_eq!(s.store().get_gate_title(), "Licences you accept", "{}", s.store().get_toast());
 }
 
 #[test]

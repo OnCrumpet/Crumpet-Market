@@ -2227,30 +2227,6 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "설치"
 
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store에서 앱 설치 관리자를 설치한 다음 Crumpet Market을 다시 여세요."
-
-msgctxt "ProtonCards"
-msgid "Install GameMode to use this."
-msgstr "사용하려면 GameMode를 설치하세요."
-
-msgctxt "ProtonCards"
-msgid "Install MangoHud to use this."
-msgstr "사용하려면 MangoHud를 설치하세요."
-
-msgctxt "PluginPanel"
-msgid "Install Python to use search plugins."
-msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "검색 플러그인을 쓰려면 Python을 설치하세요."
-
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "다시 설치"
@@ -3067,6 +3043,10 @@ msgstr "아직 달성하지 않음"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "아직 달성하지 않음"
+
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "이 기기용 아님"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4625,6 +4605,14 @@ msgid "Search plugins"
 msgstr "검색 플러그인"
 
 msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "검색 플러그인에는 Python이 필요합니다. 처음 추가하는 플러그인과 함께 설치됩니다."
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive 검색"
 
@@ -5599,8 +5587,8 @@ msgid "Standard"
 msgstr "표준"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 더 새로운 수정 사항이 담긴 커뮤니티 빌드로, 일부 게임에 필요합니다. 둘 다 처음 사용할 때 가져옵니다."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
+msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 최신 수정이 들어간 커뮤니티 빌드로, 일부 게임에 필요합니다. Proton-CachyOS는 CachyOS 제작자들이 만든 또 다른 빌드입니다. 각각 처음 사용할 때 가져옵니다."
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -6193,6 +6181,14 @@ msgstr "소리 끄기"
 msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "소리 켜기"
+
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "켜면 설치됩니다."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "켜면 설치됩니다."
 
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
@@ -7335,6 +7331,14 @@ msgstr "{} ({})와(과) {} ({})은(는) 같은 앱입니다."
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "다운로드 {}"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "이어서 {}이(가) 자동으로 설치됩니다."
 
 msgctxt "SamePanel"
 msgid "{} from {}"

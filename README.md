@@ -261,7 +261,8 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   also stays signed in, until you sign out.
 - On Linux, Windows programs from winget's catalog can be installed too. They run
   through Proton, the compatibility layer Steam uses, which Crumpet Market sets up.
-  Its switch and its choices, such as GE-Proton, are on its page in Plugins.
+  Its switch and its choices, such as GE-Proton or Proton-CachyOS, are on its page in
+  Plugins.
 - On a 64-bit Linux, Android apps can be installed too, once you switch them on
   (Plugins, Teacake): F-Droid's, those of repositories like it
   (IzzyOnDroid's is on from the start, the others are off), and those that makers publish with a checksum. They run through [Teacake](https://github.com/OnCrumpet/Teacake),

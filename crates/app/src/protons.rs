@@ -1,0 +1,138 @@
+//! Which Proton runs Windows apps: Valve's, GE-Proton or Proton-CachyOS, for all of them or
+//! for one. The first two are fetched by what starts the apps, the first time they are used;
+//! Proton-CachyOS is fetched here, as soon as it is chosen, and renewed with the updates.
+//! (See `crumpet_fetch_install::protons`.)
+
+use crate::{App, AppWindow, Store};
+use crumpet_fetch::Error;
+use crumpet_fetch_install::protons::{self, CACHYOS};
+use crumpet_fetch_install::winrun::{self, Choices, Proton};
+use slint::ComponentHandle;
+use std::path::PathBuf;
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
+
+impl App {
+    /// Run Windows apps on this Proton: all of them, or (given an id) one. One that is not
+    /// here yet is fetched at once, and until it is, they run as they did.
+    pub(crate) fn choose_proton(self: &Arc<Self>, ui: &AppWindow, id: Option<&str>, proton: Proton) {
+        let file = match id {
+            None => Some(winrun::general_choices(&self.dirs)),
+            Some(id) => self.windows_folder(id).map(|folder| winrun::app_choices(&folder)),
+        };
+        let Some(file) = file else { return };
+        let before = Choices::read(&file).proton;
+        self.change_windows(ui, id, |choices| choices.proton = proton);
+        if proton == Proton::Cachyos && before != proton {
+            return self.bring_cachyos(Some((file, before)));
+        }
+        // (Nobody wants it any more: what is on its way is let go of.)
+        if !protons::is_chosen(&self.dirs) {
+            self.cachyos_stop.store(true, Ordering::SeqCst);
+            ui.global::<Store>().set_proton_step("".into());
+        }
+    }
+
+    /// Fetch the newest Proton-CachyOS, saying how far it is below the choice. Where it
+    /// cannot be had, the choice goes back to what it was (`chosen_in`: the file it is kept
+    /// in, and what that said), and why is said.
+    fn bring_cachyos(self: &Arc<Self>, chosen_in: Option<(PathBuf, Proton)>) {
+        self.cachyos_stop.store(false, Ordering::SeqCst);
+        // Already on its way: this choice waits for the same.
+        if let Some(chosen_in) = chosen_in {
+            self.cachyos_chosen.lock().unwrap().push(chosen_in);
+        }
+        if self.cachyos_coming.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let quiet = protons::here(&self.dirs).is_some();
+        if !quiet {
+            self.say_proton_step(format!("Downloading {CACHYOS}"), None);
+        }
+        self.job(
+            move |app| {
+                // (A made-up device has it as soon as it is asked for.)
+                if !app.real_device {
+                    return Ok(());
+                }
+                let mut last = None;
+                let mut progress = |done: u64, total: Option<u64>| {
+                    let percent = total.filter(|total| *total > 0).map(|total| (done * 100 / total).min(100));
+                    if !quiet && percent != last {
+                        last = percent;
+                        match percent {
+                            Some(100) => app.say_proton_step(format!("Unpacking {CACHYOS}…"), None),
+                            _ => app.say_proton_step(format!("Downloading {CACHYOS}"), percent),
+                        }
+                    }
+                    !app.cachyos_stop.load(Ordering::SeqCst)
+                };
+                protons::put_in(app.catalog().http().as_ref(), &app.dirs, &mut progress).map(|_| ())
+            },
+            move |app, ui, done| {
+                app.cachyos_coming.store(false, Ordering::SeqCst);
+                ui.global::<Store>().set_proton_step("".into());
+                let chosen = std::mem::take(&mut *app.cachyos_chosen.lock().unwrap());
+                match done {
+                    Ok(()) if chosen.is_empty() || quiet => {}
+                    Ok(()) => {
+                        app.toast(ui, &format!("{CACHYOS} is ready. Windows apps you chose it for run on it."), false)
+                    }
+                    // Stopped, and chosen again since.
+                    Err(Error::Cancelled) if protons::is_chosen(&app.dirs) => return app.bring_cachyos(None),
+                    Err(Error::Cancelled) => {}
+                    // The one that is here goes on being used; the next check tries again.
+                    Err(_) if quiet => {}
+                    Err(e) => {
+                        for (file, before) in chosen {
+                            let mut choices = Choices::read(&file);
+                            if choices.proton == Proton::Cachyos {
+                                choices.proton = before;
+                                let _ = choices.write(&file);
+                            }
+                        }
+                        let told = e.told(CACHYOS);
+                        let tr = crate::i18n::tr;
+                        let said = [tr(&format!("{CACHYOS} could not be installed.")), tr(&told.summary)];
+                        app.toast(ui, &said.join(" "), true);
+                    }
+                }
+                app.refresh_settings(ui);
+            },
+        );
+    }
+
+    fn say_proton_step(&self, line: String, percent: Option<u64>) {
+        let mut line = crate::i18n::tr(&line);
+        if let Some(percent) = percent {
+            line = format!("{line}  ·  {percent}%");
+        }
+        let say = move |ui: AppWindow| ui.global::<Store>().set_proton_step(line.into());
+        match self.inline {
+            true => {
+                if let Some(ui) = self.ui.upgrade() {
+                    say(ui);
+                }
+            }
+            false => {
+                let _ = self.ui.upgrade_in_event_loop(say);
+            }
+        }
+    }
+
+    /// With the check for updates: Proton-CachyOS is renewed where something runs on it, as
+    /// what starts the apps renews the others; and where nothing does any more, it goes.
+    pub(crate) fn renew_proton(self: &Arc<Self>) {
+        if !self.real_device || self.cachyos_coming.load(Ordering::SeqCst) {
+            return;
+        }
+        match (protons::is_chosen(&self.dirs), protons::here(&self.dirs)) {
+            (true, _) => self.bring_cachyos(None),
+            (false, Some(_)) => {
+                let dirs = self.dirs.clone();
+                std::thread::spawn(move || protons::remove(&dirs));
+            }
+            (false, None) => {}
+        }
+    }
+}

@@ -1397,9 +1397,8 @@ fn an_app_the_store_installed_is_uninstalled_from_its_page() {
     assert!(!s.has("Manage"), "nothing left to manage");
 }
 
-/// What a page needs first is installed from that page, which stays open and is
-/// shown again once it is in. (Here a demo app stands in for Steam, which the demo
-/// catalog does not have.)
+/// What a page needs first is installed from that page, which stays open, and the page's
+/// own app after it. (Here a demo app stands in for one the page needs.)
 #[test]
 fn what_a_page_needs_first_is_installed_without_leaving_it() {
     let s = start("linux-x64-fedora", Shell::Desktop);
@@ -1410,7 +1409,7 @@ fn what_a_page_needs_first_is_installed_without_leaving_it() {
     assert!(s.store().get_details_open());
     assert!(!s.store().get_helper_going(), "done");
     assert!(s.saved().library.iter().any(|app| app.id == "github:relay-app/relay"), "it is installed");
-    assert_eq!(s.store().get_install_state(), 0, "the page's own app is not said to be installing");
+    assert!(s.saved().library.iter().any(|app| app.id == "github:tidewave/tidewave"), "and then the page's own app");
 }
 
 /// Where every choice hands over to another store (a Steam game with Steam here),
@@ -1467,10 +1466,10 @@ fn a_page_opens_on_the_copy_that_is_installed_whoever_installed_it() {
 }
 
 /// A game played through its maker's own launcher (see `crumpet_fetch::launchers`): its
-/// button opens the launcher on it, or leads to the launcher's page where it is not here.
+/// button opens the launcher on it.
 #[test]
 #[cfg(target_os = "linux")]
-fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
+fn a_game_is_opened_in_its_makers_launcher() {
     use std::os::unix::fs::PermissionsExt;
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start("linux-x64-debian+windows", shell);
@@ -1481,11 +1480,11 @@ fn a_game_is_opened_in_its_makers_launcher_which_is_asked_for_first() {
         s.app.open(&s.ui, id);
         assert_eq!(s.store().get_app().name, "Copper Tides");
         assert!(s.store().get_handoff_only(), "{shell:?}: nothing to choose between");
-        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Open in Marlin Launcher");
+        assert_eq!(s.store().get_options().row_data(0).unwrap().label, "Install with Marlin Launcher");
         s.app.install(&s.ui, 0);
         let problem = s.store().get_install_problem();
-        assert_eq!(problem.summary, "Install Marlin Launcher first.", "{shell:?}: {}", s.store().get_toast());
-        assert!(!problem.action_label.is_empty(), "{shell:?}: no way to its page");
+        // (No made-up source has the launcher: that it is put in is tested in `first`.)
+        assert_eq!(problem.summary, "Marlin Launcher could not be installed.", "{shell:?}");
 
         // Set up through Proton: it is started, and the game is not taken for installed.
         let own = s.dirs.applications.join("Windows").join("somewhere-setup");

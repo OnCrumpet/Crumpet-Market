@@ -55,6 +55,8 @@ pub enum Change {
     SetUp(crumpet_fetch::told::Helper),
     /// The country whose prices, and whose age ratings, the stores are asked for.
     Country(String),
+    /// winget put in on this Windows, and with it the apps it has.
+    SetUpWinget,
     /// Windows programs offered on this Linux, set up to run through Proton.
     WindowsApps(bool),
 }
@@ -221,14 +223,90 @@ pub(crate) const APP_LIST: &str = "crumpet-market-apps.json"; // (not shown)
 const BILBYS_APP_LIST: &str = "bilby-apps.json"; // (not shown)
 
 impl App {
-    /// winget comes with App Installer: its page in the Microsoft Store is opened, to
-    /// install or update it there.
-    pub(crate) fn open_app_installer(&self, ui: &AppWindow) {
-        let page = std::path::Path::new(crumpet_fetch::source::winget::APP_INSTALLER);
-        match (self.opener)(page) {
-            Ok(()) => self.toast(ui, "Install App Installer, then open Crumpet Market again.", false),
-            Err(e) => self.toast(ui, &format!("Couldn't open the Microsoft Store: {e}"), true),
+    /// Put winget in where Windows has none, or one too old, and search its apps from then
+    /// on. (A test's Windows has it as soon as it is asked for.)
+    pub(crate) fn set_up_winget(self: &Arc<Self>, ui: &AppWindow) {
+        if self.setting_up_winget.swap(true, Ordering::SeqCst) {
+            return;
         }
+        self.toast_for(ui, "Setting up winget…", false, 60);
+        self.job(
+            |app| match app.real_device {
+                true => crumpet_fetch::source::winget::set_up(),
+                false => Ok(()),
+            },
+            |app, ui, done| {
+                app.setting_up_winget.store(false, Ordering::SeqCst);
+                let waited = std::mem::take(&mut *app.after_winget.lock().unwrap());
+                if let Err(e) = done {
+                    let told = e.told("winget"); // (not shown)
+                    app.winget_not_set_up(ui, &told);
+                    return app.first_not_begun(ui, waited, &told);
+                }
+                app.winget_missing.store(false, Ordering::SeqCst);
+                app.rebuild_catalog();
+                app.collections.lock().unwrap().clear();
+                app.load_collections(ui);
+                app.refresh_settings(ui);
+                app.refresh(ui);
+                app.toast(ui, "winget is set up. Its apps are searched now.", false);
+                for (first, page, then) in waited {
+                    app.begin_first(ui, first, page, then);
+                }
+            },
+        );
+    }
+
+    /// Is winget missing or too old, on a real Windows? (A played one is taken to have it;
+    /// `winget_missing` stands in for that in tests.)
+    pub(crate) fn lacks_winget(&self) -> bool {
+        self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Windows
+            && (self.winget_missing.load(Ordering::SeqCst)
+                || (self.real_device && !crumpet_fetch::source::winget::ready()))
+    }
+
+    /// It could not be put in: why, and the Microsoft Store's page of it, which is the one
+    /// other way there is.
+    fn winget_not_set_up(&self, ui: &AppWindow, told: &crumpet_fetch::told::Told) {
+        let tr = crate::i18n::tr;
+        let mut said = vec![tr(&told.summary), tr(&told.detail)];
+        let page = std::path::Path::new(crumpet_fetch::source::winget::APP_INSTALLER);
+        if (self.opener)(page).is_ok() {
+            said.push(tr("The Microsoft Store has it too: its page is open now."));
+        }
+        said.retain(|line| !line.is_empty());
+        self.toast_for(ui, &said.join(" "), true, 20);
+    }
+
+    /// Turn on something of a game's that is a program of its own (GameMode, MangoHud):
+    /// put in first where it is not here, and then turned on.
+    pub(crate) fn turn_on_with(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        helper: crumpet_fetch::told::Helper,
+        turn_on: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static,
+    ) {
+        if self.has_program_of(helper) {
+            return turn_on(self, ui);
+        }
+        let first = self.first_for(helper);
+        let name = first.name.clone();
+        if first.any.is_empty() {
+            return self.toast(ui, &format!("{name} isn't in this device's sources."), true);
+        }
+        self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(turn_on)));
+        if ui.global::<Store>().get_gate() == 0 && !self.has_program_of(helper) {
+            self.toast(ui, &format!("Setting up {name}…"), false);
+        }
+    }
+
+    /// Is the program of one of these on this device?
+    fn has_program_of(&self, helper: crumpet_fetch::told::Helper) -> bool {
+        let program = match helper {
+            crumpet_fetch::told::Helper::MangoHud => "mangohud",
+            _ => "gamemoderun",
+        };
+        self.dirs.programs.iter().any(|dir| dir.join(program).is_file())
     }
 
     pub(crate) fn refresh_settings(&self, ui: &AppWindow) {
@@ -288,12 +366,21 @@ impl App {
         // How they run: in general, and what each installed one does differently.
         use crumpet_fetch_install::winrun::{self, Choices, Proton};
         let general = Choices::read(&winrun::general_choices(&self.dirs));
-        store.set_windows_proton(i32::from(general.proton == Proton::Ge));
+        store.set_windows_proton(match general.proton {
+            Proton::Unset | Proton::Standard => 0,
+            Proton::Ge => 1,
+            Proton::Cachyos => 2,
+        });
         store.set_windows_overlay(general.overlay == Some(true));
         store.set_windows_gamemode(general.gamemode == Some(true));
-        let on_path = |program: &str| self.dirs.programs.iter().any(|dir| dir.join(program).is_file());
-        store.set_has_mangohud(on_path("mangohud"));
-        store.set_has_gamemode(on_path("gamemoderun"));
+        {
+            use crumpet_fetch::told::Helper;
+            let (mangohud, gamemode) = (self.has_program_of(Helper::MangoHud), self.has_program_of(Helper::GameMode));
+            store.set_mangohud_here(mangohud);
+            store.set_gamemode_here(gamemode);
+            store.set_has_mangohud(mangohud || !self.first_for(Helper::MangoHud).any.is_empty());
+            store.set_has_gamemode(gamemode || !self.first_for(Helper::GameMode).any.is_empty());
+        }
         let installed: Vec<WindowsApp> = self
             .state()
             .library
@@ -308,6 +395,7 @@ impl App {
                         Proton::Unset => 0,
                         Proton::Standard => 1,
                         Proton::Ge => 2,
+                        Proton::Cachyos => 3,
                     },
                     overlay: match own.overlay {
                         None => 0,
@@ -331,11 +419,7 @@ impl App {
             let can = |helper| crumpet_fetch_install::needs::set_up_package(&platform, helper).is_some();
             store.set_can_set_up_flatpak(can(Helper::Flatpak));
             store.set_can_set_up_snapd(can(Helper::Snapd));
-            // winget missing or too old, on a real Windows (a played one is taken to
-            // have it; `winget_missing` stands in for that in tests).
-            let windows = platform.os == crumpet_fetch::platform::Os::Windows;
-            let missing = self.winget_missing || (self.real_device && !crumpet_fetch::source::winget::ready());
-            store.set_can_set_up_winget(windows && missing);
+            store.set_can_set_up_winget(self.lacks_winget());
             // Known of the device (`LinuxInfo::flathub_off`), or found in this store's
             // own Flatpak folders (a test's, a made-up device's).
             let linux = platform.linux.as_ref();
@@ -1222,6 +1306,7 @@ impl App {
             // Another country's board may rate a game for younger children.
             Change::Country(_) => !(settings.family_mode && settings.family_age.is_some()),
             Change::SetUp(_)
+            | Change::SetUpWinget
             | Change::SetPin
             | Change::RemovePin
             | Change::AddPlugin(_)
@@ -1347,6 +1432,7 @@ impl App {
             Change::AndroidApps(on) => return self.set_android_apps(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
+            Change::SetUpWinget => return self.set_up_winget(ui),
             Change::Country(code) => return self.country_chosen(ui, &code),
             Change::WindowsApps(on) => return self.set_windows_apps(ui, on),
             Change::SetPin => {

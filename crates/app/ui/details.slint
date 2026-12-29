@@ -2311,20 +2311,22 @@ export component DetailsBody inherits Rectangle {
     // What the install is doing, or last did, line by line.
     property <bool> log-up: false;
     property <bool> has-log: Store.install-live != "" || Store.install-log != "";
-    // The main button is the next sensible step, whatever that is. Something the
-    // app needs first, which the store can install (Steam, for a Steam game), is
-    // that step: the app's own button then waits beside it.
+    // The main button is the next sensible step, whatever that is. What the app needs
+    // first is put in by its own button (Steam, for a Steam game); the main one shows how
+    // far that is, and is the way to it where the app has no button of its own until then
+    // (Flatpak, for an app of Flathub).
     property <bool> going: root.mine && root.busy;
     property <bool> waiting: Store.queued && !root.going;
     property <bool> failed: root.mine && Store.install-state == 3;
     property <bool> locked: root.going && Store.install-locked;
     // An add-on without its game: seeing the game is the next sensible step.
     property <bool> need-base: Store.add-on-to.id != "" && !Store.add-on-to.installed && Store.installed-version == "" && !root.going && !root.paused && !root.waiting && Store.details-error == "";
-    property <bool> main-helper: Store.helper-id != "" && !root.going && !root.paused && !root.waiting && !root.need-base && !root.open-instead && Store.details-error == "";
+    property <bool> helper-on: root.main-helper && Store.helper-going;
+    property <bool> main-helper: (Store.helper-going || (Store.helper-id != "" && !root.has-own)) && !root.going && !root.paused && !root.waiting && !root.need-base && Store.details-error == "";
     property <bool> has-own: root.has-option || root.outside || root.open-instead;
     // Nothing to press: it cannot be had on this device.
     property <bool> main-off: !root.main-helper && !root.need-base && !root.has-own && Store.details-error == "" && !root.going && !root.paused && !root.waiting;
-    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
+    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.helper-on && Store.helper-queued ? @tr("Queued  ·  waiting its turn") : root.helper-on && Store.install-step != "" ? Store.install-step : root.helper-on ? @tr("Installing {}  ·  {}%", Store.helper-now, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
     // What pressing it installs or costs, at its right end. (Of what it needs
     // first, nothing: its size is not known until its own page is asked.)
     property <string> main-size: root.has-option ? root.best.size : "";
@@ -2335,9 +2337,9 @@ export component DetailsBody inherits Rectangle {
     // Beside it, at most two more, by what they do: 1 open the app (an update is
     // the main step), 2 pause and 3 cancel what is coming down (while stopping is
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
-    // what it needs first), 6 its page at its source (there is nothing to install),
+    // the game it goes into), 6 its page at its source (there is nothing to install),
     // 7 carry on with what was paused, 8 take it out of the line, 9 read the log.
-    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
+    property <int> s1: root.going ? (root.locked ? 0 : Store.install-step == "" ? 2 : 3) : root.paused ? 7 : root.waiting ? 8 : root.main-helper || root.need-base ? (root.helper-on ? (Store.helper-locked ? 0 : 3) : root.need-base && root.has-own ? 5 : 0) : root.failed && Store.install-log != "" ? 9 : (root.is-update || root.outside) && Store.can-open ? 1 : (root.main-off || (Store.handoff-only && !root.main-helper && !root.need-base)) && Store.source-page != "" ? 6 : 0;
     // One more beside the main button has a line of its own on a phone where their words
     // are too long for one: "Take it out" was pushed off the screen in Russian.
     // (What a button is wider than its words by is Button's own padding.)
@@ -2397,6 +2399,8 @@ export component DetailsBody inherits Rectangle {
             // Waiting its turn: "Take it out" is beside it.
         } else if (root.need-base) {
             Store.open(Store.add-on-to.id);
+        } else if (root.helper-on) {
+            // On its way: Cancel is beside it.
         } else if (root.main-helper) {
             Store.install-helper();
         } else {
@@ -2411,6 +2415,7 @@ export component DetailsBody inherits Rectangle {
     // this p…"). On a phone it always has.
     property <bool> says-below: root.tight || root.s1 != 0;
     property <string> band-says: Store.details-error != "" ? Store.details-error
+        : root.helper-on ? @tr("{} follows by itself.", Store.app.name)
         : root.locked ? @tr("It will finish first: stopping now could leave the system half-changed.")
         : root.going ? @tr("It carries on if you leave this page.")
         : root.paused ? @tr("It carries on from where it stopped.")
@@ -2673,9 +2678,9 @@ export component DetailsBody inherits Rectangle {
                                     note: root.main-long ? "" : root.main-note;
                                     label: root.main-label;
                                     two-lines: (root.main-long && main-words.preferred-width + 48px > root.width - 2 * root.side - 28px) || (root.tight && root.going && Store.install-step != "");
-                                    progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
-                                    primary: !root.main-off && !root.going && !root.paused && !root.waiting && !Store.details-loading;
-                                    enabled: !root.main-off && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
+                                    progress: root.going || (root.paused && Store.install-progress > 0) || (root.helper-on && !Store.helper-queued) ? Store.install-progress : -1;
+                                    primary: !root.main-off && !root.helper-on && !root.going && !root.paused && !root.waiting && !Store.details-loading;
+                                    enabled: !root.main-off && !root.helper-on && !Store.details-loading && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                                     clicked => { root.press-main(); }
                                 }
                                 if !root.s1-below && root.s1 != 0 && !Store.details-loading : Button {
@@ -3056,9 +3061,7 @@ export component DetailsBody inherits Rectangle {
                 Text { horizontal-stretch: 1; text: @tr("Sign in to Steam in Settings to see what you own."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
                 VerticalLayout { alignment: center; Button { text: @tr("Sign in"); primary: false; accessible-label: @tr("Sign in to Steam"); clicked => { Store.connect-steam(); } } }
             }
-            // (Not where the main button already says it: "Install Steam" beside
-            // "Steam is not installed on this device." said one thing twice.)
-            if root.tab == 0 && Store.warning != "" && Store.helper-label == "" : Callout { text: Store.warning; }
+            if root.tab == 0 && Store.warning != "" : Callout { text: Store.warning; }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && Store.need-note != "" && !root.main-helper : VerticalLayout {
                 spacing: 8px;
@@ -4079,9 +4082,9 @@ export component DetailsBody inherits Rectangle {
                 text: root.main-text;
                 note: root.compact ? "" : root.main-note;
                 label: root.main-label;
-                progress: root.going || (root.paused && Store.install-progress > 0) || (root.main-helper && Store.helper-going) ? Store.install-progress : -1;
-                primary: !root.main-off && !root.going && !root.paused && !root.waiting;
-                enabled: !root.main-off && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
+                progress: root.going || (root.paused && Store.install-progress > 0) || (root.helper-on && !Store.helper-queued) ? Store.install-progress : -1;
+                primary: !root.main-off && !root.helper-on && !root.going && !root.paused && !root.waiting;
+                enabled: !root.main-off && !root.helper-on && !root.waiting && !((root.going || root.paused) && !root.has-log) && (!root.busy || root.mine);
                 clicked => { root.press-main(); }
             }
         }

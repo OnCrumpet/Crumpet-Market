@@ -313,7 +313,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         same_asked: Mutex::new(String::new()),
         install_started: Mutex::new(None),
         installing: Mutex::new(None),
-        helper_install: Mutex::new(None),
+        afters: Default::default(),
+        stand_ins: Default::default(),
+        can_go_on: Default::default(),
+        first_asked: Default::default(),
         news_kept: Mutex::new(std::collections::VecDeque::new()),
         problem: Mutex::new(None),
         broken_source: Mutex::new(None),
@@ -324,7 +327,14 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         windows_stand_in,
         android_possible,
         android_offered,
-        winget_missing: options.winget_missing,
+        winget_missing: options.winget_missing.into(),
+        after_winget: Mutex::new(Vec::new()),
+        installing_only_first: std::sync::atomic::AtomicBool::new(false),
+        setting_up_winget: Default::default(),
+        install_with_recipe: Default::default(),
+        cachyos_coming: Default::default(),
+        cachyos_stop: Default::default(),
+        cachyos_chosen: Default::default(),
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
         handoff: Mutex::new(None),
@@ -491,6 +501,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         corner_failed: Mutex::new(None),
         steam_coming: Mutex::default(),
         page_reason: Mutex::default(),
+        page_option: Mutex::default(),
         steam_watching: Default::default(),
         leftovers: Mutex::new(Vec::new()),
         guard: Mutex::new(None),
@@ -795,6 +806,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
                 && app.hidden_downloads.load(Ordering::SeqCst) > 0;
             if hidden {
                 app.cancel_hidden.lock().unwrap().store(true, Ordering::SeqCst);
+                return;
+            }
+            if app.cancel_first(ui) {
                 return;
             }
             // The system's package manager at work: stopped half way it can leave
@@ -1136,7 +1150,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             "flathub" => app.turn_on_flathub(ui),
             "multilib" => app.turn_on_multilib(ui),
             "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd)),
-            "winget" => app.open_app_installer(ui),
+            "winget" => app.request_setting(ui, Change::SetUpWinget),
             _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak)),
         }
     });
@@ -1198,34 +1212,60 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
     on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidApps(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
-        app.change_windows(ui, None, |choices| {
-            choices.proton = if which == 1 {
-                crumpet_fetch_install::winrun::Proton::Ge
-            } else {
-                crumpet_fetch_install::winrun::Proton::Unset
-            };
-        });
+        use crumpet_fetch_install::winrun::Proton;
+        let proton = match which {
+            1 => Proton::Ge,
+            2 => Proton::Cachyos,
+            _ => Proton::Unset,
+        };
+        app.choose_proton(ui, None, proton);
     });
     on!(on_set_windows_overlay, |app, ui, on| {
-        app.change_windows(ui, None, |choices| choices.overlay = on.then_some(true));
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, None, |choices| choices.overlay = on.then_some(true));
+        };
+        match on {
+            true => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            false => change(&app, ui),
+        }
     });
     on!(on_set_windows_gamemode, |app, ui, on| {
-        app.change_windows(ui, None, |choices| choices.gamemode = on.then_some(true));
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, None, |choices| choices.gamemode = on.then_some(true));
+        };
+        match on {
+            true => app.turn_on_with(ui, crumpet_fetch::told::Helper::GameMode, change),
+            false => change(&app, ui),
+        }
     });
     on!(on_set_windows_app, |app, ui, id, proton, overlay| {
         use crumpet_fetch_install::winrun::Proton;
-        app.change_windows(ui, Some(&id), |choices| {
-            choices.proton = match proton {
-                1 => Proton::Standard,
-                2 => Proton::Ge,
-                _ => Proton::Unset,
-            };
-            choices.overlay = match overlay {
-                1 => Some(true),
-                2 => Some(false),
-                _ => None,
-            };
+        let proton = match proton {
+            1 => Proton::Standard,
+            2 => Proton::Ge,
+            3 => Proton::Cachyos,
+            _ => Proton::Unset,
+        };
+        let shown_for = id.clone();
+        app.choose_proton(ui, Some(&id), proton);
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, Some(&id), |choices| {
+                choices.overlay = match overlay {
+                    1 => Some(true),
+                    2 => Some(false),
+                    _ => None,
+                };
+            });
+        };
+        // (Its Proton alone was changed: what it shows over the game stays as it was.)
+        let shown = app.windows_folder(&shown_for).is_some_and(|folder| {
+            use crumpet_fetch_install::winrun::{app_choices, Choices};
+            Choices::read(&app_choices(&folder)).overlay == Some(true)
         });
+        match overlay {
+            1 if !shown => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            _ => change(&app, ui),
+        }
     });
     on!(on_open_windows_tool, |app, ui, id| {
         let opened = app

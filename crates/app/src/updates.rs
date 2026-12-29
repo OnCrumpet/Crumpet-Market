@@ -500,6 +500,10 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
+                    got: Vec::new(),
+                    unattended: quiet,
+                    only_first: false,
+                    updates: true,
                     details,
                 };
                 app.start_install(ui, waiting, true);
@@ -508,6 +512,7 @@ impl App {
     }
 
     pub fn check_updates(self: &Arc<Self>, ui: &AppWindow, announce: bool) {
+        self.renew_proton();
         let store = ui.global::<Store>();
         let apps: Vec<(AppId, String)> = self
             .state()

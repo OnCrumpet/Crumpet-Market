@@ -210,8 +210,27 @@ impl App {
     }
 
     /// The person said yes to a plugin they were shown.
-    pub(crate) fn keep_torrent_plugin(&self, ui: &AppWindow, name: &str, text: &str) {
+    pub(crate) fn keep_torrent_plugin(self: &Arc<Self>, ui: &AppWindow, name: &str, text: &str) {
         match crumpet_fetch::torrent_search::add(&plugins_folder(&self.dirs), &format!("{name}.py"), text) {
+            // What runs it is put in with the first one.
+            Ok(name) if crumpet_fetch::torrent_search::python().is_none() => {
+                let first = self.first_for(crumpet_fetch::told::Helper::Python);
+                // (Nothing to put in here: a system that is one read-only image.)
+                if first.any.is_empty() {
+                    let said = [
+                        "Search plugins need Python.".into(),
+                        format!("{} isn't in this device's sources.", first.name),
+                    ];
+                    let said: Vec<String> = said.iter().map(|line: &String| crate::i18n::tr(line)).collect();
+                    return self.toast(ui, &said.join(" "), true);
+                }
+                self.toast(ui, &format!("{name} added. It needs Python, which is being installed."), false);
+                let then = |app: &Arc<App>, ui: &AppWindow| {
+                    app.show_torrent_plugins(ui);
+                    app.toast(ui, "Torrents your search plugins find now show when you search.", false);
+                };
+                self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(then)));
+            }
             Ok(name) => self.toast(ui, &format!("{name} added. Torrents it finds now show when you search."), false),
             Err(e) => self.toast(ui, &format!("Couldn't add that plugin: {e}"), true),
         }

@@ -2230,30 +2230,6 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "Installer"
 
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Installez App Installer depuis le Microsoft Store, puis rouvrez Crumpet Market."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Installez App Installer depuis le Microsoft Store, puis rouvrez Crumpet Market."
-
-msgctxt "ProtonCards"
-msgid "Install GameMode to use this."
-msgstr "Installez GameMode pour l’utiliser."
-
-msgctxt "ProtonCards"
-msgid "Install MangoHud to use this."
-msgstr "Installez MangoHud pour l’utiliser."
-
-msgctxt "PluginPanel"
-msgid "Install Python to use search plugins."
-msgstr "Installez Python pour les plugins de recherche."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "Installez Python pour les plugins de recherche."
-
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "Réinstaller"
@@ -3071,6 +3047,10 @@ msgstr "Pas encore obtenu"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "Pas encore obtenu"
+
+msgctxt "ProtonCards"
+msgid "Not for this device"
+msgstr "Pas pour cet appareil"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4629,6 +4609,14 @@ msgid "Search plugins"
 msgstr "Plugins de recherche"
 
 msgctxt "PluginPanel"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "Les plugins de recherche ont besoin de Python. Il est installé avec le premier que vous ajoutez."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "Les plugins de recherche ont besoin de Python. Il est installé avec le premier que vous ajoutez."
+
+msgctxt "PluginPanel"
 msgid "Search the Internet Archive"
 msgstr "Chercher dans l'Internet Archive"
 
@@ -5605,8 +5593,8 @@ msgid "Standard"
 msgstr "Standard"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "Standard suit le Proton de Valve et constitue le choix stable. GE-Proton est une version communautaire avec des correctifs plus récents, dont certains jeux ont besoin. L’un comme l’autre est téléchargé à la première utilisation."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
+msgstr "Standard suit le Proton de Valve et reste le choix stable. GE-Proton est une version de la communauté avec des correctifs plus récents, dont certains jeux ont besoin. Proton-CachyOS en est une autre, par les créateurs de CachyOS. Chacun est téléchargé à la première utilisation."
 
 msgctxt "TvShell"
 msgid "Stars"
@@ -6199,6 +6187,14 @@ msgstr "Couper le son"
 msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "Remettre le son"
+
+msgctxt "ProtonCards"
+msgid "Turning this on installs it."
+msgstr "L'activer l'installe."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "L'activer l'installe."
 
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
@@ -7359,6 +7355,14 @@ msgstr "{} ({}) et {} ({}) sont la même application."
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "Téléchargement de {}"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "{} suit automatiquement."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "{} suit automatiquement."
 
 msgctxt "SamePanel"
 msgid "{} from {}"
