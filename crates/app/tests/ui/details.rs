@@ -1101,6 +1101,10 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
             genres: vec!["puzzle game".to_string()],
             modes: vec!["Single-player".to_string(), "Co-op".to_string()],
             score: Some(Score { score: 81, by: "OpenCritic".to_string(), reviews: Some(12) }),
+            engines: Vec::new(),
+            composers: Vec::new(),
+            players: None,
+            trailer: String::new(),
             how_long_to_beat: String::new(),
             ids: OtherIds::default(),
             wikipedia: Default::default(),
@@ -1268,6 +1272,52 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
     s.app.load_pictures(&s.ui);
     let card = s.store().get_results().iter().find(|card| card.id == "steam:4100010").expect("found");
     assert_eq!(card.proton, "", "made for Linux");
+}
+
+/// Whether this computer is strong enough for a game is said beside the button, with every
+/// part compared: enough, too little, or that it cannot be told. What Steam marks the game
+/// with is among its facts. On a desk, a phone and a TV, and only on that game's page.
+#[test]
+fn a_games_page_says_whether_this_computer_is_enough_for_it() {
+    use crumpet_fetch::computer::Computer;
+    use crumpet_fetch::platform::Os;
+    const GB: u64 = 1 << 30;
+    let list = |memory: u32| {
+        format!("<ul><li><strong>Memory:</strong> {memory} GB RAM</li><li><strong>Storage:</strong> 10 GB available space</li></ul>")
+    };
+    let needs = crumpet_fetch::needs::read(Os::Linux, &list(8), &list(16)).unwrap();
+    let here = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
+    let on = |memory: Option<u64>, free: Option<u64>| needs.on(&Computer { memory, free, ..Computer::unknown(&here) });
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "steam:4100020");
+        let id = s.store().get_app().id.to_string();
+        let told = |answer| {
+            s.app.show_can_run(&s.store(), &id, answer);
+            let all = s.store().get_glance_all();
+            let row = all.iter().find(|row| row.more.contains("its page at Steam asks for"));
+            row.map(|row| (row.mark, row.title.to_string(), row.note.to_string(), row.more.to_string()))
+        };
+        assert!(told(None).is_none(), "{shell:?}");
+        let (mark, title, _, more) = told(Some(on(Some(32 * GB), Some(100 * GB)))).expect("said");
+        assert_eq!((mark, title.as_str()), (0, "Runs well on this computer"), "{shell:?}");
+        assert!(more.contains("Memory: asks for 16 GB. Here: 32 GB, enough"), "{shell:?}: {more}");
+        let (mark, title, note, more) = told(Some(on(Some(4 * GB), Some(100 * GB)))).expect("said");
+        assert_eq!((mark, title.as_str()), (2, "This computer is not enough for it"), "{shell:?}");
+        assert!(note.contains("Memory"), "{shell:?}: {note}");
+        assert!(more.contains("Memory: asks for 8 GB. Here: 4 GB, not enough"), "{shell:?}: {more}");
+        let (mark, title, ..) = told(Some(on(None, None))).expect("said");
+        assert_eq!((mark, title.as_str()), (1, "Cannot tell whether it runs on this computer"), "{shell:?}");
+        let facts: Vec<String> =
+            s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+        assert!(facts.contains(&"Sharing: Can be shared with your Steam family".to_string()), "{shell:?}: {facts:?}");
+
+        // Nothing of it on the next page.
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        assert!(s.store().get_glance_all().iter().all(|row| !row.more.contains("its page at Steam asks for")));
+        let marks = ["Sharing", "Accessibility", "Controllers"];
+        assert!(s.store().get_borrowed_facts().iter().all(|fact| !marks.contains(&fact.name.as_str())), "{shell:?}");
+    }
 }
 
 /// A paid game's Prices tab: each store that sells it at its price, never a torrent;

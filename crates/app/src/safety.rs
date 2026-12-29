@@ -667,6 +667,8 @@ impl App {
             };
             said.push((2, 3, title, note, more));
         }
+        // Whether this computer is strong enough for the game.
+        said.extend(self.can_run_glance(&shown_id));
         // Where a website opens, said once: on a TV here, in Crumpet Browser; on a
         // computer beside the button, with the way to change it (see `BrowserLine`).
         if store.get_is_website() && self.opens_sites_in_browser() {

@@ -1,5 +1,5 @@
 use super::*;
-use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds, Score, MODES};
+use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds, Players, Score, MODES};
 use crumpet_fetch::meta::wikipedia::About;
 use crumpet_fetch::meta::{Candidate, Matched};
 
@@ -32,6 +32,10 @@ fn hades(matched: Matched) -> Identity {
         genres: vec!["roguelike".to_string(), "action game".to_string()],
         modes: vec!["Single-player".to_string()],
         score: Some(Score { score: 93, by: "OpenCritic".to_string(), reviews: Some(164) }),
+        engines: vec!["The Forge".to_string()],
+        composers: vec!["Darren Korb".to_string()],
+        players: Some(Players { fewest: Some(1), most: 1 }),
+        trailer: "https://www.youtube.com/watch?v=91t0ha9x0AE".to_string(),
         how_long_to_beat: "https://howlongtobeat.com/game/62941".to_string(),
         ids: OtherIds::default(),
         wikipedia: Default::default(),
@@ -72,6 +76,10 @@ fn facts_say_what_the_page_does_not_and_each_says_where_from() {
             ("Ways to play", "Single-player"),
             ("First released", "2020-09-17"),
             ("Critics' score", "93/100  ·  OpenCritic  ·  164 reviews"),
+            ("Players", "1"),
+            ("Game engine", "The Forge"),
+            ("Music by", "Darren Korb"),
+            ("Trailer", "YouTube"),
             ("PEGI", "PEGI 12"),
             ("ESRB", "Teen"),
             ("How long to beat", "HowLongToBeat"),
@@ -79,13 +87,72 @@ fn facts_say_what_the_page_does_not_and_each_says_where_from() {
         ]
         .map(|(a, b)| (a.to_string(), b.to_string()))
     );
-    assert!(facts[..9].iter().all(|f| f.credit.source == "Wikidata" && f.credit.how == "By its Steam app id"));
-    assert_eq!(facts[8].link, "https://howlongtobeat.com/game/62941");
-    assert_eq!((facts[9].credit.source.as_str(), facts[9].credit.link.as_str()), ("Steam", page.as_str()));
+    assert!(facts[..13].iter().all(|f| f.credit.source == "Wikidata" && f.credit.how == "By its Steam app id"));
+    assert_eq!(facts[12].link, "https://howlongtobeat.com/game/62941");
+    assert_eq!((facts[13].credit.source.as_str(), facts[13].credit.link.as_str()), ("Steam", page.as_str()));
     // A store that names another maker: Wikidata's is said; a store's own date stands.
     let facts = facts_of(&found(Matched::SteamId), "Someone Else", "2020-09-17", None);
     assert_eq!(facts[0].name, "Developer");
     assert!(!facts.iter().any(|f| f.name == "First released" || f.name == "Cloud saves"));
+}
+
+/// How many can play: a number, from one to another, or only the most there can be.
+#[test]
+fn how_many_can_play_is_said_as_far_as_it_is_known() {
+    let said = |fewest, most| {
+        let mut found = found(Matched::SteamId);
+        found.identity.as_mut().unwrap().players = Some(Players { fewest, most });
+        let facts = facts_of(&found, "", "", None);
+        facts.iter().find(|fact| fact.name == "Players").unwrap().value.to_string()
+    };
+    assert_eq!([said(Some(2), 4), said(Some(4), 4), said(None, 4)], ["2 – 4", "4", "Up to 4 players"]);
+}
+
+/// What Steam marks a game with stands in one line for each kind, credited to Steam, and
+/// every mark has its words in each language.
+#[test]
+fn a_stores_marks_are_said_by_their_kind() {
+    let marks = crumpet_fetch::marks::of_steam(&[62, 13, 61, 64, 57]);
+    let facts = marks_of(&marks, SourceKind::Steam, "https://store.steampowered.com/app/1145360/");
+    let rows: Vec<String> = facts.iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+    assert_eq!(
+        rows,
+        [
+            "Accessibility: Text size can be changed  ·  Captions for speech and sounds",
+            "Sharing: Can be shared with your Steam family",
+            "Controllers: PlayStation 5 controller (DualSense)",
+            "Picture: Brighter picture on screens with HDR",
+        ]
+    );
+    assert!(facts.iter().all(|f| f.credit.source == "Steam" && f.credit.how == "From its own entry there"));
+    let every = crumpet_fetch::marks::of_steam(&(0..200).collect::<Vec<_>>());
+    assert!(every.len() > 20, "{}", every.len());
+    let words: serde_json::Value = serde_json::from_str(include_str!("../../i18n/de.json")).unwrap();
+    for mark in every {
+        assert!(words.get(mark.label()).is_some() && words.get(mark.group().label()).is_some(), "{mark:?}");
+    }
+}
+
+/// What an installed game's files hold: its engine only where nobody has named it, and what
+/// is of no use to a person left out.
+#[test]
+fn an_installed_games_files_say_what_it_is_made_with() {
+    let files = [
+        "UnityPlayer.dll",
+        "Tidewave_Data/Plugins/nvngx_dlss.dll",
+        "EasyAntiCheat/EasyAntiCheat_EOS.sys",
+        "steam_api64.dll",
+    ];
+    let made = crumpet_fetch::made::detect(files.into_iter());
+    let rows = |engine_known| -> Vec<String> {
+        made_of(&made, engine_known).iter().map(|f| format!("{}: {}", f.name, f.value)).collect()
+    };
+    assert!(rows(false)[0].starts_with("Game engine: Unity"), "{:?}", rows(false));
+    assert!(rows(false)[1].starts_with("Upscaling and frame generation: "), "{:?}", rows(false));
+    assert!(rows(false)[2].starts_with("Anti-cheat: "), "{:?}", rows(false));
+    assert_eq!(rows(false).len(), 3);
+    assert_eq!(rows(true), rows(false)[1..]);
+    assert!(made_of(&made, false).iter().all(|f| f.credit.source == "Its own files" && f.credit.licence == "MIT"));
 }
 
 /// The ways to play a game come from Crumpet Fetch as English words, said in the person's
