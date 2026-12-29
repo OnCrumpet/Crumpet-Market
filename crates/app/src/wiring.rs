@@ -221,6 +221,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let pretend = options.demo || options.platform.is_some();
     crumpet_fetch::icons::forget_moved(&dirs.cache.join("icons"));
     crumpet_fetch::icons::forget_small(&dirs.cache.join("icons"));
+    crumpet_fetch::icons::forget_google_plays(&dirs.cache.join("icons"));
     let host: Arc<dyn crumpet_fetch_install::os::Host> = match &options.host {
         Some(host) => host.clone(),
         None if pretend => Arc::new(crumpet_fetch_install::os::demo_host(&platform)),

@@ -83,6 +83,9 @@ from other people's. The
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;
+- for the icon of a well-known app from Google Play in the rows you have come to, the
+  day's picks, your library, your favourites or beside an open app: Flathub, or that app's
+  own website, which learns that someone fetched it. It is then kept on your device;
 - YouTube, for the still picture of a video in a Steam news post you see;
 - when you update your system: whatever its own updater contacts, its makers' news,
   Fedora's list of releases, or the place a system's image is kept;

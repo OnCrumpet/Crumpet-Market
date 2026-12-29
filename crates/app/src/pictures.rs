@@ -1107,9 +1107,11 @@ impl App {
         // The home page, the library and the open app: few enough that a project's
         // own logo is looked for. A page of search results is not.
         let few: HashSet<String> = shown.iter().cloned().collect();
-        // What is on a page of its own before the person: the open app, its like, the library.
+        // What is on a page of its own before the person: the open app, its like, the
+        // library, and the day's picks at the top of the home page.
         let mut on_a_page: HashSet<String> = HashSet::new();
         on_a_page.extend(store.get_everything().iter().map(|r| r.card.id.to_string()));
+        on_a_page.extend(store.get_picks().iter().map(|c| c.id.to_string()));
         for section in store.get_tv_library_rows().iter() {
             on_a_page.extend(section.apps.iter().map(|c| c.id.to_string()));
         }
@@ -1122,6 +1124,8 @@ impl App {
             owned.remove(card.id.as_str());
             opened.insert(card.id.to_string());
         }
+
+        let before_them = |id: &AppId| seen.contains(&id.to_string()) || on_a_page.contains(&id.to_string());
 
         // For each app: its own logo (an address the source gave, or one found earlier
         // and kept on disk), and its owner's picture to fall back on.
@@ -1150,8 +1154,7 @@ impl App {
                     // Crumpet Market lists, or one on a page the person has before them. Not
                     // for an address typed into a search: the site would learn of it.
                     None if id.source == SourceKind::Web => {
-                        let before_them = seen.contains(&id.to_string()) || on_a_page.contains(&id.to_string());
-                        if before_them && requested.insert(own.clone()) {
+                        if before_them(&id) && requested.insert(own.clone()) {
                             wanted.push((own, id.clone(), Some(SITE_ICON.to_string())));
                         }
                     }
@@ -1223,7 +1226,18 @@ impl App {
                     .sources_of(&id.to_string())
                     .iter()
                     .filter_map(|(member, _)| AppId::parse(member))
-                    .find_map(|member| crumpet_fetch::icons::own_logo_url(&member).map(|url| (member, url)));
+                    .find_map(|member| crumpet_fetch::icons::own_logo_url(&member).map(|url| (member, url)))
+                    // An app on Google Play, whose own pages are not read: the same
+                    // software's picture on Flathub, or its makers' website's (which
+                    // learns of the visit: asked only as for a web app, see above).
+                    .or_else(|| {
+                        let by = crumpet_fetch::icons::pictured_by(&id)?;
+                        if by.source == SourceKind::Web && !before_them(&id) {
+                            return None;
+                        }
+                        let from = crumpet_fetch::icons::own_logo_url(&by).unwrap_or_else(|| SITE_ICON.to_string());
+                        Some((by, from))
+                    });
                 if let Some((member, url)) = sibling {
                     let key = crumpet_fetch::icons::app_key(&member);
                     let before = BORROWED
