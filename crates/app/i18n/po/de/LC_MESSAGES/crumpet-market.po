@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "Ein Risiko"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "Ein Ausführungsrezept ist das, was andere herausgefunden haben, damit dieses Windows-Programm hier läuft. Eines, von dem genug Leute mit einem System wie deinem sagen, dass es funktioniert, wird ohne Nachfrage verwendet; jedes andere kannst du selbst wählen."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "Ein Ausführungsrezept ist das, was andere herausgefunden haben, damit dieses Windows-Programm hier läuft. Eines, von dem genug Leute mit einem System wie deinem sagen, dass es funktioniert, oder das für einen Spiele-Launcher gemacht ist, wird ohne Nachfrage verwendet; jedes andere kannst du selbst wählen."
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "Ein Ausführungsrezept ist das, was andere herausgefunden haben, damit dieses Windows-Programm hier läuft. Eines, von dem genug Leute mit einem System wie deinem sagen, dass es funktioniert, wird ohne Nachfrage verwendet; jedes andere kannst du selbst wählen."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "Ein Ausführungsrezept ist das, was andere herausgefunden haben, damit dieses Windows-Programm hier läuft. Eines, von dem genug Leute mit einem System wie deinem sagen, dass es funktioniert, oder das für einen Spiele-Launcher gemacht ist, wird ohne Nachfrage verwendet; jedes andere kannst du selbst wählen."
 
 msgctxt "ReviewForm"
 msgid "A short title"

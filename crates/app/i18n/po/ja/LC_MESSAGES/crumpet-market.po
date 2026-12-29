@@ -61,12 +61,12 @@ msgid "A risk"
 msgstr "リスク"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものは確認なしで使われ、それ以外は自分で選べます。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものと、ゲームランチャー用に作られたものは確認なしで使われ、それ以外は自分で選べます。"
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものは確認なしで使われ、それ以外は自分で選べます。"
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものと、ゲームランチャー用に作られたものは確認なしで使われ、それ以外は自分で選べます。"
 
 msgctxt "ReviewForm"
 msgid "A short title"
@@ -5588,7 +5588,7 @@ msgstr "標準"
 
 msgctxt "SettingsWords"
 msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
-msgstr "標準は Valve 自身の Proton に沿った、安定した選択です。GE-Proton は新しい修正を含むコミュニティ版で、必要とするゲームがあります。Proton-CachyOS は CachyOS の作者による別の版で、選ぶとすぐに取得され、約 1.5 GB の容量を使います。ほかの 2 つは初めて使うときに取得されます。"
+msgstr "標準は Valve 自身の Proton に合わせた、安定した選択です。GE-Proton は新しい修正を含むコミュニティ版で、必要とするゲームがあります。Proton-CachyOS は CachyOS の作者による別の版で、選ぶとすぐに取得され、約 1.5 GB の容量を使います。ほかの 2 つは初めて使うときに取得されます。"
 
 msgctxt "TvShell"
 msgid "Stars"

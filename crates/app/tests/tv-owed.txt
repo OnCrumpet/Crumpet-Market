@@ -119,6 +119,7 @@ plugin-facts = sources-safety, beside the list
 plugin-tally = (as plugin-facts)
 plugin-store = store-accounts and added-stores, a row for each thing that can be done
 plugin-page = GitHub's own page is for a desk or a phone; whose plugin it is is said on its row
+plugin-site = (as plugin-page): its address is among the facts beside the plugin's row (plugin-more)
 plugin-warning = StoreRow.warning, under the store's switch
 plugins-view = the rows are one list
 show-plugins = (as plugins-view)
