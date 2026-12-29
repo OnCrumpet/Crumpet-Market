@@ -137,7 +137,7 @@ fn android_apps_have_a_switch_where_they_can_run() {
         // Its page says what it brings with it; there is nothing to remove.
         s.app.open_plugin(&s.ui, "run:teacake");
         assert_eq!((s.store().get_plugin().name.as_str(), s.store().get_plugins_view()), ("Teacake", 2));
-        assert!(s.has("Open on GitHub  ↗") && !s.has("Remove Teacake") && !s.has("How safe is it?"));
+        assert!(s.has("Open its website  ↗") && !s.has("Remove Teacake") && !s.has("How safe is it?"));
         s.click(title);
         assert!(!s.store().get_plugin().on && !s.store().get_android_apps());
     }

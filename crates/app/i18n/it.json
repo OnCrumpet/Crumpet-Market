@@ -1130,7 +1130,7 @@
  "GitHub Advisory Database": "GitHub Advisory Database",
  "GitHub Desktop": "GitHub Desktop",
  "GitHub access": "Accesso a GitHub",
- "GitHub and Valve, each time a Windows app starts: whether there is a newer Proton to fetch. Which app it is, is not told.": "GitHub e Valve, a ogni avvio di un'app di Windows: se c'è un Proton più recente da scaricare. Non viene detto di quale app si tratta.",
+ "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told.": "GitHub e Valve. Per la prima app di Windows: che questo dispositivo ha scaricato ciò che la esegue. A ogni avvio di una di queste app: se c'è un Proton più recente. Non viene detto di quale app si tratta.",
  "GitHub gave no checksum for it.": "GitHub non ha fornito alcun checksum.",
  "GitHub has more than these. The ones changed lately are listed.": "GitHub ne ha altri. Sono elencati quelli modificati di recente.",
  "GitHub has no build record for it.": "GitHub non ha alcun registro di compilazione.",

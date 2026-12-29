@@ -131,8 +131,8 @@ from other people's. The
   library is installed or updated on Linux: asked, with GOG's or Amazon's number or
   Epic's name for the game, whether it knows that game;
 - GitHub and Valve, when a Windows app is installed or started on Linux: that this device
-  fetched umu, Proton and the Steam Runtime, which run it, and asked whether there are newer
-  ones, and not which app it is for;
+  fetched umu, Proton and the Steam Runtime, which run it, and each time whether there is a
+  newer Proton or Steam Runtime; not which app it is for;
 - GitHub and Flathub, when the first Android app is installed on Linux, which is off
   until you switch it on: that this device fetched the engine such apps run in,
   and again when there is a newer one;

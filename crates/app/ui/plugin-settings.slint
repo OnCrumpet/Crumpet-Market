@@ -126,12 +126,14 @@ component AndroidCard inherits SettingsCard {
 
 // What there is to say and to choose of Proton, which runs Windows apps here.
 component ProtonCards inherits VerticalLayout {
+    // (Those that are here still run with Proton switched off, which only stops offering more.)
+    property <bool> choices: Store.windows-apps || Store.windows-installed.length > 0;
     spacing: 14px;
     SettingsCard {
         title: @tr("Windows apps");
         Words { text: SettingsWords.windows; }
     }
-    if Store.windows-apps : SettingsCard {
+    if root.choices : SettingsCard {
         title: @tr("How Windows apps run");
         Text { text: @tr("These apply to every Windows app, unless an app below says otherwise."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
         VerticalLayout {
@@ -159,7 +161,7 @@ component ProtonCards inherits VerticalLayout {
         }
     }
 
-    if Store.windows-apps : SettingsCard {
+    if root.choices : SettingsCard {
         title: @tr("Your Windows apps");
         if Store.windows-installed.length == 0 : Text {
             text: SettingsWords.windows-apps;
