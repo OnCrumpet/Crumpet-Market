@@ -232,6 +232,10 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "将 Steam 和 GOG 愿望单中的游戏加入收藏"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "添加"
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "添加此插件"
@@ -329,6 +333,10 @@ msgstr "首页上的成人内容"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "不遮盖成人内容（家庭模式下关闭）"
+
+msgctxt "BooksBody"
+msgid "All"
+msgstr "全部"
 
 msgctxt "SourceFilter"
 msgid "All"
@@ -565,6 +573,10 @@ msgstr "自动"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "自动"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "返回"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -2682,6 +2694,10 @@ msgstr "正在查找…"
 
 msgctxt "TvShell"
 msgid "Looking it up…"
+msgstr "正在查找…"
+
+msgctxt "ServerForm"
+msgid "Looking…"
 msgstr "正在查找…"
 
 msgctxt "SettingsCards"
@@ -5098,6 +5114,10 @@ msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "登录"
 
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "登录"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "登录"
@@ -5238,6 +5258,10 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "用二维码登录"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "退出登录"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "退出登录"
@@ -5277,6 +5301,10 @@ msgstr "退出 Steam 账户"
 msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "退出 Steam 账户"
+
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "退出 {}"
 
 msgctxt "PluginsBody"
 msgid "Sign out of {}"
@@ -6006,11 +6034,19 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "换个名称试试。无法在此设备上使用的应用不会列出。"
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "重试"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "重试"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "重试"
+
+msgctxt "Row"
 msgid "Try again"
 msgstr "重试"
 
@@ -6321,6 +6357,10 @@ msgstr "使用默认文件夹"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "使用此来源"
+
+msgctxt "Places"
+msgid "Use {}"
+msgstr "使用 {}"
 
 msgctxt "PluginCard"
 msgid "Use {}"

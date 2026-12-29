@@ -13,7 +13,7 @@ use crate::settings::{
 use crate::state::{Settings, State};
 use crate::text::l;
 use crate::{
-    askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Shell, Sounds, Store, Theme, UpdateTable,
+    askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Books, Shell, Sounds, Store, Theme, UpdateTable,
 };
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
@@ -488,6 +488,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_accepted: Mutex::new(None),
         store_offer: Mutex::new(None),
         shared_plugins: Default::default(),
+        books: Mutex::new(crate::books::Kept::new(options.demo)),
         gate_more: Mutex::default(),
         store_accounts: Mutex::default(),
         store_signin_turn: Default::default(),
@@ -627,6 +628,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         };
     }
     on!(on_search, |app, ui, query| { app.search(ui, &query) });
+    connect_books(&app, &ui);
     on!(on_open_tag, |app, ui, tag, id| { app.open_tag(ui, &tag, &id) });
     on!(on_leave_search, |app, ui| { app.leave_search(ui) });
     on!(on_set_language, |app, ui, code| { app.set_language(ui, &code) });
@@ -1364,6 +1366,45 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         None => {}
     }
     Ok((ui, app))
+}
+
+/// The tab of books (`ui/books.slint`), which has a global of its own.
+fn connect_books(app: &Arc<App>, ui: &AppWindow) {
+    let books = ui.global::<Books>();
+    macro_rules! on {
+        ($setter:ident, |$app:ident, $ui:ident $(, $arg:ident)*| $body:block) => {
+            books.$setter({
+                let $app = app.clone();
+                move |$($arg),*| {
+                    if let Some($ui) = $app.ui.upgrade() {
+                        let $ui = &$ui;
+                        $body
+                    }
+                }
+            });
+        };
+    }
+    let drawing = app.clone();
+    books.on_cover(move |address, large, _| drawing.book_cover(&address, large));
+    on!(on_search, |app, ui, words| { app.search_books(ui, &words) });
+    on!(on_back, |app, ui| {
+        app.books_back(ui);
+    });
+    on!(on_pick_kind, |app, ui, kind| { app.pick_book_kind(ui, kind) });
+    on!(on_open, |app, ui, row, at| { app.open_book(ui, &row, at) });
+    on!(on_show_row, |app, ui, row| { app.show_book_row(ui, &row) });
+    on!(on_more, |app, ui| { app.more_books(ui) });
+    on!(on_open_own, |app, ui, at| { app.open_own_way(ui, at) });
+    on!(on_open_way, |app, ui, at| { app.open_book_way(ui, at) });
+    let following = app.clone();
+    books.on_follow(move |on| following.follow_series(on));
+    on!(on_open_link, |app, ui, address| { app.open_address(ui, &address) });
+    on!(on_places, |app, ui| { app.show_book_places(ui) });
+    on!(on_look, |app, ui, address| { app.look_for_book_server(ui, &address) });
+    on!(on_sign_in, |app, ui, at, name, password| { app.sign_in_to_book_server(ui, at, &name, &password) });
+    on!(on_sign_out, |app, ui, at| { app.sign_out_of_book_server(ui, at) });
+    on!(on_switch_source, |app, ui, source, on| { app.switch_book_source(ui, &source, on) });
+    on!(on_again, |app, ui, what| { app.books_again(ui, &what) });
 }
 
 /// Translate what a TV remote sends into keys the interface understands.

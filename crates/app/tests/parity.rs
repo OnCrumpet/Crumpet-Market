@@ -43,7 +43,8 @@ fn used(files: &[&str]) -> BTreeSet<String> {
 }
 
 /// What the desktop and the phone layouts are both built from.
-const SHARED: [&str; 10] = [
+const SHARED: [&str; 11] = [
+    "books.slint",
     "categories.slint",
     "details.slint",
     "home-tabs.slint",
@@ -107,6 +108,7 @@ fn the_tv_layout_falls_no_further_behind() {
 fn text_and_corners_keep_to_the_theme() {
     let mut found = Vec::new();
     for file in [
+        "books",
         "categories",
         "details",
         "home-tabs",

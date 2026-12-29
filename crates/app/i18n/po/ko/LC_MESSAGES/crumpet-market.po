@@ -232,6 +232,10 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Steam 및 GOG 찜 목록의 게임을 즐겨찾기에 추가"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "추가"
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "이 플러그인 추가"
@@ -329,6 +333,10 @@ msgstr "홈 화면의 성인 콘텐츠"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "성인 콘텐츠를 가리지 않음(가족 모드에서는 꺼짐)"
+
+msgctxt "BooksBody"
+msgid "All"
+msgstr "전체"
 
 msgctxt "SourceFilter"
 msgid "All"
@@ -565,6 +573,10 @@ msgstr "자동"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "자동"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "뒤로"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -2682,6 +2694,10 @@ msgstr "찾는 중…"
 
 msgctxt "TvShell"
 msgid "Looking it up…"
+msgstr "찾는 중…"
+
+msgctxt "ServerForm"
+msgid "Looking…"
 msgstr "찾는 중…"
 
 msgctxt "SettingsCards"
@@ -5098,6 +5114,10 @@ msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "로그인"
 
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "로그인"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "로그인"
@@ -5238,6 +5258,10 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "QR 코드로 로그인"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "로그아웃"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "로그아웃"
@@ -5277,6 +5301,10 @@ msgstr "Steam에서 로그아웃"
 msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
+
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "{}에서 로그아웃"
 
 msgctxt "PluginsBody"
 msgid "Sign out of {}"
@@ -6006,11 +6034,19 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "다른 이름으로 검색해 보세요. 이 기기에서 작동하지 않는 앱은 제외됩니다."
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "다시 시도"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "다시 시도"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "다시 시도"
+
+msgctxt "Row"
 msgid "Try again"
 msgstr "다시 시도"
 
@@ -6321,6 +6357,10 @@ msgstr "기본 폴더 사용"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "이 출처 사용"
+
+msgctxt "Places"
+msgid "Use {}"
+msgstr "{} 사용"
 
 msgctxt "PluginCard"
 msgid "Use {}"

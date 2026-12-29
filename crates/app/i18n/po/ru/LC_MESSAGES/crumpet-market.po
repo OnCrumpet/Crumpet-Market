@@ -232,6 +232,10 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Добавлять игры из списков желаемого Steam и GOG в избранное"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "Добавить"
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "Добавить этот плагин"
@@ -333,6 +337,10 @@ msgstr "Контент для взрослых на главной страни�
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "Контент для взрослых без скрытия (выкл. в семейном режиме)"
+
+msgctxt "BooksBody"
+msgid "All"
+msgstr "Все"
 
 msgctxt "SourceFilter"
 msgid "All"
@@ -569,6 +577,10 @@ msgstr "Автоматически"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "Автоматически"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "Назад"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -2691,6 +2703,10 @@ msgstr "Ищем…"
 msgctxt "TvShell"
 msgid "Looking it up…"
 msgstr "Ищем…"
+
+msgctxt "ServerForm"
+msgid "Looking…"
+msgstr "Поиск…"
 
 msgctxt "SettingsCards"
 msgid "Looking…"
@@ -5110,6 +5126,10 @@ msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Войти"
 
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "Войти"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "Войти"
@@ -5250,6 +5270,10 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "Войти по QR-коду"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "Выйти"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "Выйти"
@@ -5289,6 +5313,10 @@ msgstr "Выйти из Steam"
 msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Выйти из Steam"
+
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "Выйти из {}"
 
 msgctxt "PluginsBody"
 msgid "Sign out of {}"
@@ -6018,11 +6046,19 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "Попробуйте другое название. Приложения, которые не работают на этом устройстве, не показываются."
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "Повторить"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "Повторить"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "Повторить"
+
+msgctxt "Row"
 msgid "Try again"
 msgstr "Повторить"
 
@@ -6333,6 +6369,10 @@ msgstr "Использовать обычную папку"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "Использовать этот источник"
+
+msgctxt "Places"
+msgid "Use {}"
+msgstr "Использовать {}"
 
 msgctxt "PluginCard"
 msgid "Use {}"

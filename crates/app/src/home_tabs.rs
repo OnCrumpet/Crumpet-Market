@@ -14,6 +14,9 @@ use std::sync::Arc;
 /// The row of games among Crumpet Market's own rows, and the stores' offers on them.
 const GAMES_ROW: &str = "Games";
 const ON_SALE: &str = "On sale";
+/// The tab of books, audiobooks and manga (`HomeTabChoice.id`): a page of its own, with none
+/// of the home page's rows (see `books`).
+pub(crate) const BOOKS: i32 = 5;
 /// (Its number is from Crumpet Fetch's list of Steam's programs, `merge::is_shop_game`.)
 const RETROARCH_AT_STEAM: &str = "1118310"; // (not shown)
 
@@ -174,6 +177,7 @@ impl App {
         if tabs.len() < 2 {
             tabs.clear();
         }
+        tabs.push(HomeTabChoice { id: BOOKS, name: l("Books") });
         // The tab it is on has gone (its source was turned off, say): back to everything,
         // rather than to a page with nothing on it. (Not while the lists are being fetched.)
         if !rows.is_empty() && !tabs.iter().any(|tab| tab.id == store.get_home_tab()) {
@@ -189,7 +193,16 @@ impl App {
     /// to everything.
     pub fn show_home_tab(self: &Arc<Self>, ui: &AppWindow, number: i32) {
         let store = ui.global::<Store>();
-        store.set_home_tab(if store.get_home_tab() == number { 0 } else { number });
+        let before = store.get_home_tab();
+        store.set_home_tab(if before == number { 0 } else { number });
+        // (The search at the top looks among the books there, and among apps elsewhere: what
+        // was typed for the one is nothing for the other.)
+        if before == BOOKS || number == BOOKS {
+            store.set_query(SharedString::new());
+        }
+        if store.get_home_tab() == BOOKS {
+            self.books_shown(ui);
+        }
         store.set_category(SharedString::new());
         *self.browsing.lock().unwrap() = None;
         // (The end of this one is a new end: see `load_later_collections`.)

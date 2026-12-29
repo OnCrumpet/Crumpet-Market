@@ -1073,7 +1073,9 @@ impl App {
         store.set_browsed(shown.map(|(title, _)| categories::card_of(title)).unwrap_or_default());
         // The kinds of app there are, each one a way in to all of that kind. They have a
         // page of their own, behind a button at the top: they are not a row among the rows.
-        let kinds: Vec<AppCard> = self.catalog().categories().iter().map(|title| categories::card_of(title)).collect();
+        let mut kinds: Vec<AppCard> =
+            self.catalog().categories().iter().map(|title| categories::card_of(title)).collect();
+        kinds.insert(0, categories::books_card());
         if store.get_tv_categories().iter().ne(kinds.iter().cloned()) {
             self.decode_ahead(&kinds);
             store.set_tv_categories(ModelRc::new(VecModel::from(kinds)));

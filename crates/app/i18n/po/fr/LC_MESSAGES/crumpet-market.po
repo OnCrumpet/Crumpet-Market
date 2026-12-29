@@ -232,6 +232,10 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Ajouter aux favoris les jeux de vos listes de souhaits Steam et GOG"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "L'ajouter"
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "Ajouter ce plugin"
@@ -331,6 +335,10 @@ msgstr "Contenu pour adultes sur la page d’accueil"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "Contenu pour adultes non masqué (désactivé en Mode famille)"
+
+msgctxt "BooksBody"
+msgid "All"
+msgstr "Tout"
 
 msgctxt "SourceFilter"
 msgid "All"
@@ -567,6 +575,10 @@ msgstr "Automatique"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "Automatique"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "Retour"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -2687,6 +2699,10 @@ msgstr "Recherche en cours…"
 msgctxt "TvShell"
 msgid "Looking it up…"
 msgstr "Recherche en cours…"
+
+msgctxt "ServerForm"
+msgid "Looking…"
+msgstr "Recherche…"
 
 msgctxt "SettingsCards"
 msgid "Looking…"
@@ -5104,6 +5120,10 @@ msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Se connecter"
 
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "Se connecter"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "Se connecter"
@@ -5244,6 +5264,10 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "Se connecter avec un code QR"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "Se déconnecter"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "Se déconnecter"
@@ -5283,6 +5307,10 @@ msgstr "Se déconnecter de Steam"
 msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Se déconnecter de Steam"
+
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "Se déconnecter de {}"
 
 msgctxt "PluginsBody"
 msgid "Sign out of {}"
@@ -6012,11 +6040,19 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "Essayez un autre nom. Les applications qui ne fonctionnent pas sur cet appareil sont exclues."
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "Réessayer"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "Réessayer"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "Réessayer"
+
+msgctxt "Row"
 msgid "Try again"
 msgstr "Réessayer"
 
@@ -6327,6 +6363,10 @@ msgstr "Utiliser le dossier habituel"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "Utiliser cette source"
+
+msgctxt "Places"
+msgid "Use {}"
+msgstr "Utiliser {}"
 
 msgctxt "PluginCard"
 msgid "Use {}"

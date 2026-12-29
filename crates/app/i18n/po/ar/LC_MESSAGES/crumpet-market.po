@@ -232,6 +232,10 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "إضافة ألعاب قوائم رغباتك في Steam وGOG إلى المفضلة"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "أضِفه"
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "أضف هذه الإضافة"
@@ -339,6 +343,10 @@ msgstr "محتوى البالغين في الصفحة الرئيسية"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "محتوى البالغين دون حجب (متوقف في الوضع العائلي)"
+
+msgctxt "BooksBody"
+msgid "All"
+msgstr "الكل"
 
 msgctxt "SourceFilter"
 msgid "All"
@@ -575,6 +583,10 @@ msgstr "تلقائي"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "تلقائي"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "رجوع"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -2702,6 +2714,10 @@ msgstr "جارٍ البحث…"
 
 msgctxt "TvShell"
 msgid "Looking it up…"
+msgstr "جارٍ البحث…"
+
+msgctxt "ServerForm"
+msgid "Looking…"
 msgstr "جارٍ البحث…"
 
 msgctxt "SettingsCards"
@@ -5128,6 +5144,10 @@ msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "تسجيل الدخول"
 
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "تسجيل الدخول"
@@ -5268,6 +5288,10 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "تسجيل الدخول برمز QR"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "تسجيل الخروج"
@@ -5307,6 +5331,10 @@ msgstr "تسجيل الخروج من Steam"
 msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "تسجيل الخروج من Steam"
+
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "تسجيل الخروج من {}"
 
 msgctxt "PluginsBody"
 msgid "Sign out of {}"
@@ -6036,11 +6064,19 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "جرّب اسمًا آخر. تُستبعد التطبيقات التي لا تعمل على هذا الجهاز."
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "حاول مجددًا"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
+msgctxt "Row"
 msgid "Try again"
 msgstr "حاول مجددًا"
 
@@ -6351,6 +6387,10 @@ msgstr "استخدام المجلد المعتاد"
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "استخدم هذا المصدر"
+
+msgctxt "Places"
+msgid "Use {}"
+msgstr "استخدام {}"
 
 msgctxt "PluginCard"
 msgid "Use {}"

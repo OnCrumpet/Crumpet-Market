@@ -64,6 +64,7 @@ mod wiring;
 // What the pages show.
 mod absent;
 mod achievements;
+mod books;
 mod borrowed;
 mod cards;
 pub mod carried;
@@ -683,6 +684,8 @@ pub struct App {
     store_offer: Mutex<Option<crumpet_fetch::stores::Offer>>,
     /// What people share on GitHub (see `plugins`).
     shared_plugins: plugins::Shared,
+    /// Books, audiobooks and manga (see `books`).
+    books: Mutex<books::Kept>,
     /// What the question says once "More info" under it is pressed.
     gate_more: Mutex<String>,
     /// The added stores that have accounts, and the person's there (see `added`).

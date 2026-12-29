@@ -6,6 +6,7 @@ import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
 import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { HomeTabs } from "home-tabs.slint";
+import { Books, BooksBody } from "books.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -128,6 +129,9 @@ export component DesktopShell inherits Rectangle {
     // One of the home page's rows is shown in full.
     property <bool> row-open: Store.page == 0 && Store.category != "" && !Store.details-open;
 
+    // The home page is on the tab of books, which has pages of its own.
+    property <bool> on-books: Store.page == 0 && Store.home-tab == 5 && !Store.details-open;
+
     // One step back: out of an app's page, or from the device page to where it was opened.
     function back() {
         if (Store.details-open) {
@@ -236,11 +240,20 @@ export component DesktopShell inherits Rectangle {
                     root.back();
                     return accept;
                 }
+                if (root.on-books && Books.view != 0) {
+                    keys.focus();
+                    Books.back();
+                    return accept;
+                }
                 // From one of the tabs, to everything.
                 if (Store.page == 0 && Store.home-tab != 0) {
                     Store.show-home-tab(0);
                     return accept;
                 }
+            }
+            if (event.modifiers.alt && event.text == Key.LeftArrow && root.on-books && Books.view != 0) {
+                Books.back();
+                return accept;
             }
             if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1 || root.row-open || (Store.page == 6 && Store.plugins-view > 1))) {
                 root.back();
@@ -450,8 +463,12 @@ export component DesktopShell inherits Rectangle {
                         width: top.two-lines ? top.room : min(400px, top.room - max(56px, tabs.whole + 24px));
                         text <=> Store.query;
                         // Without its keys where they would be cut in the middle.
-                        placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
+                        placeholder: root.on-books ? @tr("Search books, audiobooks and manga") : hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
                         accepted(text) => {
+                            if (root.on-books) {
+                                Books.search(text);
+                                return;
+                            }
                             if (text != "") {
                                 Store.search(text);
                                 return;
@@ -463,7 +480,11 @@ export component DesktopShell inherits Rectangle {
                             }
                             root.go(1);
                         }
-                        edited => { Store.typed(); }
+                        edited => {
+                            if (!root.on-books) {
+                                Store.typed();
+                            }
+                        }
                     }
                 }
                 Rectangle {
@@ -476,7 +497,11 @@ export component DesktopShell inherits Rectangle {
                     // The browse pages stay alive while details are open, so coming
                     // back returns to the same scroll position.
                     Appear {
-                        shown: !Store.details-open && Store.page == 0;
+                        shown: root.on-books;
+                        BooksBody { shown: root.on-books; }
+                    }
+                    Appear {
+                        shown: !Store.details-open && Store.page == 0 && !root.on-books;
                         home-flick := Flickable {
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;

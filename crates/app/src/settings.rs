@@ -46,6 +46,8 @@ pub enum Change {
     ConnectIndexers(String, String),
     /// One of the places apps come from, switched on or off.
     Source(String, bool),
+    /// The same of the places books come from (`books::front::SOURCES`).
+    BookSource(String, bool),
     /// F-Droid's Android games offered on this Linux.
     AndroidGames(bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
@@ -1159,6 +1161,7 @@ impl App {
             Change::FamilyAge(age) => *age > 0 && settings.family_age.is_none_or(|now| *age <= now),
             Change::AdultOnHome(on) | Change::AdultUncovered(on) | Change::AutoUpdate(on) => !on,
             Change::WindowsApps(on) => !on,
+            Change::BookSource(_, on) => !on,
             Change::Source(_, on) | Change::Repository(_, on) | Change::Store(_, on) => !on,
             Change::AndroidGames(on) => !on,
             Change::ArchiveSearch(on, unstated) => {
@@ -1281,6 +1284,7 @@ impl App {
                 return self.connect_qbittorrent(ui, &address, &name, &password)
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
+            Change::BookSource(plugin, on) => return self.set_book_source(ui, &plugin, on),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
             Change::AndroidGames(on) => return self.set_android_games(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),

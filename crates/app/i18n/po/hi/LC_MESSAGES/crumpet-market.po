@@ -232,6 +232,10 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "अपनी Steam और GOG विशलिस्ट के गेम पसंदीदा में जोड़ें"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "जोड़ें"
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "यह प्लगइन जोड़ें"
@@ -331,6 +335,10 @@ msgstr "होम पेज पर वयस्क सामग्री"
 msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "वयस्क सामग्री बिना ढके (फ़ैमिली मोड में बंद)"
+
+msgctxt "BooksBody"
+msgid "All"
+msgstr "सभी"
 
 msgctxt "SourceFilter"
 msgid "All"
@@ -567,6 +575,10 @@ msgstr "अपने-आप"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "अपने-आप"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "वापस"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -2687,6 +2699,10 @@ msgstr "खोजा जा रहा है…"
 msgctxt "TvShell"
 msgid "Looking it up…"
 msgstr "खोजा जा रहा है…"
+
+msgctxt "ServerForm"
+msgid "Looking…"
+msgstr "खोज रहा है…"
 
 msgctxt "SettingsCards"
 msgid "Looking…"
@@ -5104,6 +5120,10 @@ msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "साइन इन करें"
+
 msgctxt "TvShell"
 msgid "Sign in"
 msgstr "साइन इन करें"
@@ -5244,6 +5264,10 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "QR कोड से साइन इन करें"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "साइन आउट करें"
@@ -5283,6 +5307,10 @@ msgstr "Steam से साइन आउट करें"
 msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam से साइन आउट करें"
+
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "{} से साइन आउट करें"
 
 msgctxt "PluginsBody"
 msgid "Sign out of {}"
@@ -6012,11 +6040,19 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "कोई और नाम आज़माएँ। जो ऐप इस डिवाइस पर नहीं चलते, वे शामिल नहीं हैं।"
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
+msgctxt "Row"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 
@@ -6327,6 +6363,10 @@ msgstr "सामान्य फ़ोल्डर इस्तेमाल क
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "यह स्रोत इस्तेमाल करें"
+
+msgctxt "Places"
+msgid "Use {}"
+msgstr "{} का उपयोग करें"
 
 msgctxt "PluginCard"
 msgid "Use {}"
