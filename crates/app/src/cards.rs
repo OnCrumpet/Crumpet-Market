@@ -5,10 +5,36 @@ use crate::state::{Favourite, InstalledApp};
 use crate::text::{counted, initials, l, ratings_text};
 use crate::{i18n, App, AppCard, AppWindow, OptionRow, Store};
 use crumpet_fetch::catalog::UpdateStatus;
-use crumpet_fetch::model::{human_size, AppId, AppSummary, InstallOption, SourceKind};
+use crumpet_fetch::model::{human_size, AppId, AppSummary, Discount, InstallOption, SourceKind};
 use crumpet_fetch_install::install::{self, Action};
 use slint::{Model, ModelRc, SharedString, VecModel};
 use std::sync::Arc;
+
+/// What a source said of an app when it was last on a card: what it costs, or its version
+/// where it costs nothing; and on sale, the usual price and how much is off ("−50%").
+#[derive(Clone, Default)]
+pub(crate) struct SourceFact {
+    pub(crate) fact: String,
+    pub(crate) was: String,
+    pub(crate) off: String,
+}
+
+/// How much is off, as it is said beside every price on sale: "−50%". Worked out from the
+/// two prices where the store gave the old one and no figure; empty where that cannot be.
+pub(crate) fn cut_said(cut: &Discount, price: &str) -> String {
+    let cents = crumpet_fetch::safety::price_cents;
+    let percent = match cut.percent {
+        0 => cents(&cut.was)
+            .zip(cents(price))
+            .filter(|(was, now)| now < was)
+            .map_or(0, |(was, now)| (u128::from(was - now) * 100 + u128::from(was / 2)) / u128::from(was)),
+        said => said.into(),
+    };
+    if percent == 0 {
+        return String::new();
+    }
+    format!("−{percent}%")
+}
 
 /// How a listing shows something for adults: the card as it is, but for its logo,
 /// which is covered, and what it says about itself, which gives way to a warning
@@ -570,7 +596,7 @@ impl App {
         };
         // On sale, unless it is already the person's: how much is off, and the usual price.
         let sale = app.discount.as_ref().filter(|_| !self.owns(&app.id));
-        let discount = sale.filter(|d| d.percent > 0).map(|d| format!("−{}%", d.percent)).unwrap_or_default();
+        let discount = sale.map(|d| cut_said(d, &price)).unwrap_or_default();
         let was = sale.map(|d| d.was.clone()).unwrap_or_default();
         // The store itself and Crumpet Browser are made to be driven from the sofa.
         let made_for_it = crate::updates::is_own(self.store_app.as_ref(), &app.id.to_string())
@@ -598,7 +624,10 @@ impl App {
         // price where it has one, else its version.
         let fact = if price.is_empty() { app.version.clone().unwrap_or_default() } else { i18n::tr(&price) };
         if !fact.is_empty() {
-            self.source_facts.lock().unwrap().insert(id.to_lowercase(), (fact, was.to_string()));
+            self.source_facts
+                .lock()
+                .unwrap()
+                .insert(id.to_lowercase(), SourceFact { fact, was: was.clone(), off: discount.clone() });
         }
         if !price.is_empty() {
             self.priced.lock().unwrap().insert(id.to_lowercase());
@@ -745,6 +774,8 @@ impl App {
             size: app.installed_size.or(app.space).map(crumpet_fetch::model::human_size).unwrap_or_default().into(),
             more_sources: 0,
             cheaper: SharedString::new(),
+            cheaper_was: SharedString::new(),
+            cheaper_off: SharedString::new(),
             source_hue: source_hue(app.id.source),
             more_hues: ModelRc::default(),
             recent: false,
@@ -842,6 +873,8 @@ impl App {
             stat: SharedString::new(),
             more_sources: 0,
             cheaper: SharedString::new(),
+            cheaper_was: SharedString::new(),
+            cheaper_off: SharedString::new(),
             source_hue: hue_of(&app.id),
             more_hues: ModelRc::default(),
             recent: false,
@@ -860,7 +893,7 @@ impl App {
         let priced = self.fav_prices.lock().unwrap().get(&favourite.id).cloned();
         let price = priced.as_ref().map(|priced| priced.price.clone()).unwrap_or_default();
         let sale = priced.as_ref().and_then(|priced| priced.discount.clone()).filter(|cut| cut.percent > 0);
-        let discount = sale.as_ref().map(|cut| format!("−{}%", cut.percent)).unwrap_or_default();
+        let discount = sale.as_ref().map(|cut| cut_said(cut, &price)).unwrap_or_default();
         let was = sale.as_ref().map(|cut| cut.was.clone()).unwrap_or_default();
         let stat = if discount.is_empty() { price.clone() } else { format!("{discount}  {price}") };
         let state = self.state.lock().unwrap();
@@ -915,6 +948,8 @@ impl App {
             stat: l(stat),
             more_sources: 0,
             cheaper: SharedString::new(),
+            cheaper_was: SharedString::new(),
+            cheaper_off: SharedString::new(),
             source_hue: hue_of(&favourite.id),
             more_hues: ModelRc::default(),
             recent: false,
@@ -1060,6 +1095,20 @@ mod tests {
         // Fewer to choose from than asked for: each of them once.
         assert_eq!(picks_of_the_day(&cards[..3], 4, 5).len(), 3);
         assert!(picks_of_the_day(&[], 4, 5).is_empty());
+    }
+
+    #[test]
+    fn how_much_is_off_is_the_stores_figure_or_worked_out() {
+        let cut = |percent: u8, was: &str| Discount { percent, was: was.into() };
+        assert_eq!(cut_said(&cut(70, "$59.99"), "$17.99"), "−70%");
+        assert_eq!(cut_said(&cut(0, "19,99 €"), "9,99 €"), "−50%");
+        assert_eq!(cut_said(&cut(0, "$2.99"), "$1.00"), "−67%");
+        // (A price of no store: longer than what is worked out has room for.)
+        assert_eq!(cut_said(&cut(0, "$99999999999999999"), "$1.00"), "−100%");
+        assert_eq!(cut_said(&cut(0, "$19.99"), "Free"), "−100%");
+        // Not a cut, or not a price: nothing is made up.
+        assert_eq!(cut_said(&cut(0, "$9.99"), "$9.99"), "");
+        assert_eq!(cut_said(&cut(0, "$9.99"), "Included"), "");
     }
 
     #[test]

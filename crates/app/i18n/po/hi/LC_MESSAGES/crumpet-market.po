@@ -6336,11 +6336,7 @@ msgctxt "CardSaid"
 msgid "Usually {}"
 msgstr "सामान्य कीमत {}"
 
-msgctxt "PickPrice"
-msgid "Usually {}"
-msgstr "सामान्य कीमत {}"
-
-msgctxt "Price"
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "सामान्य कीमत {}"
 
@@ -6995,22 +6991,6 @@ msgstr "सत्यापित"
 msgctxt "TvShell"
 msgid "verified"
 msgstr "सत्यापित"
-
-msgctxt "Figures"
-msgid "was {}"
-msgstr "पहले {}"
-
-msgctxt "PricesPanel"
-msgid "was {}"
-msgstr "पहले {}"
-
-msgctxt "SourceTabs"
-msgid "was {}"
-msgstr "पहले {}"
-
-msgctxt "TvShell"
-msgid "was {}"
-msgstr "पहले {}"
 
 msgctxt "WhatsNew"
 msgid "what is new"

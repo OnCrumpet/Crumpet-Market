@@ -172,12 +172,25 @@ fn everything_on_an_apps_own_colour_can_be_read_whatever_that_colour_is() {
             }
         }
         // A sale's price has a ground of its own.
-        let price = "background: #0d3b26;";
-        assert!(LISTS.contains(price) && LISTS.contains("root.light ? #7be3b0 : Theme.ok"));
-        assert_reads("a sale's price", hex("0d3b26").0, hex("7be3b0").0, 4.5);
+        let said = [
+            "background: root.grounded ? #0d3b26",
+            "color: !root.sale ? root.ink : root.on-picture ? #7be3b0 : Theme.ok;",
+            "property <color> grey: root.on-picture ? #b9c8c0 : Theme.text-dim;",
+            "background: root.on-picture ? #ffffff24 : Theme.ok.with-alpha(0.14);",
+            "color: root.on-picture ? #7be3b0 : Theme.ok; font-size",
+        ];
+        for words in said {
+            assert!(LISTS.contains(words), "{words}");
+        }
+        let (ground, price) = (hex("0d3b26").0, hex("7be3b0").0);
+        assert_reads("a sale's price", ground, price, 4.5);
+        assert_reads("the usual price", ground, hex("b9c8c0").0, 4.5);
+        assert_reads("how much is off", over(WHITE, ground, hex("ffffff24").1), price, 4.5);
         // On a phone the dots lie on the plain card.
         let dots = number(LISTS, "background: compact ? Theme.text.with-alpha", "i == root.at ? 1 : ", ")");
         let card = plain(shade.theme().get_surface());
+        let ok = plain(shade.theme().get_ok());
+        assert_reads("how much is off, on a card", over(ok, card, 0.14), ok, 4.5);
         assert_reads("a dot of the row on a phone", card, over(plain(shade.theme().get_text()), card, dots), 3.0);
     }
 }

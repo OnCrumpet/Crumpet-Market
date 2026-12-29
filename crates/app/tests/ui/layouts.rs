@@ -326,7 +326,7 @@ fn a_tiles_words_stay_inside_the_tile() {
             .find(|b| b.accessible_label().unwrap_or_default() == "Fullrow")
             .expect("the tile is shown");
         let (at, size) = (tile.absolute_position(), tile.size());
-        for words in ["€59.99", "Usually €79.99", "Anti-cheat may not work"] {
+        for words in ["€59.99", "Usually €79.99", "−25%", "Anti-cheat may not work"] {
             let found = root.query_descendants().match_accessible_label(words).find_all();
             let word = found.first().unwrap_or_else(|| panic!("{words} is on the tile at {width}"));
             let (w_at, w_size) = (word.absolute_position(), word.size());
@@ -341,7 +341,7 @@ fn a_tiles_words_stay_inside_the_tile() {
             checked += 1;
         }
     }
-    assert!(checked >= 12, "only {checked} words looked at");
+    assert!(checked >= 16, "only {checked} words looked at");
 }
 
 /// A game's wide art is as wide as its tile on a TV, whole, and under it are its name,
@@ -400,7 +400,7 @@ fn art_and_figures(s: &Session, unit: f32) {
         let tiles = root.query_descendants().match_inherits("TvTile").find_all();
         assert_eq!(tiles.len(), 2);
         for (tile, words) in tiles.iter().zip([
-            ["Widegame", figures, "€17.99"].as_slice(),
+            ["Widegame", figures, "Usually €59.99", "€17.99"].as_slice(),
             ["Playedgame", "87%  ·  13 hours  ·  2 days ago"].as_slice(),
         ]) {
             let (at, size) = (tile.absolute_position(), tile.size());
