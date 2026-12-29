@@ -244,6 +244,22 @@ msgctxt "DetailsBody"
 msgid "Add to favourites"
 msgstr "Добавить в избранное"
 
+msgctxt "DetailsBody"
+msgid "Add to the app"
+msgstr "Добавить в приложение"
+
+msgctxt "OptionCard"
+msgid "Add to the app"
+msgstr "Добавить в приложение"
+
+msgctxt "DetailsBody"
+msgid "Add to the game"
+msgstr "Добавить в игру"
+
+msgctxt "OptionCard"
+msgid "Add to the game"
+msgstr "Добавить в игру"
+
 msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "Добавлять игры из списка желаемого в избранное"

@@ -244,6 +244,22 @@ msgctxt "DetailsBody"
 msgid "Add to favourites"
 msgstr "添加到收藏"
 
+msgctxt "DetailsBody"
+msgid "Add to the app"
+msgstr "添加到应用"
+
+msgctxt "OptionCard"
+msgid "Add to the app"
+msgstr "添加到应用"
+
+msgctxt "DetailsBody"
+msgid "Add to the game"
+msgstr "添加到游戏"
+
+msgctxt "OptionCard"
+msgid "Add to the game"
+msgstr "添加到游戏"
+
 msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "将愿望单中的游戏加入收藏"

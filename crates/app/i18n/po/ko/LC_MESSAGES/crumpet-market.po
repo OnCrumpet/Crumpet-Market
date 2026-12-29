@@ -244,6 +244,22 @@ msgctxt "DetailsBody"
 msgid "Add to favourites"
 msgstr "즐겨찾기에 추가"
 
+msgctxt "DetailsBody"
+msgid "Add to the app"
+msgstr "앱에 추가"
+
+msgctxt "OptionCard"
+msgid "Add to the app"
+msgstr "앱에 추가"
+
+msgctxt "DetailsBody"
+msgid "Add to the game"
+msgstr "게임에 추가"
+
+msgctxt "OptionCard"
+msgid "Add to the game"
+msgstr "게임에 추가"
+
 msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "찜 목록의 게임을 즐겨찾기에 추가"

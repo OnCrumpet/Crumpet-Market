@@ -244,6 +244,22 @@ msgctxt "DetailsBody"
 msgid "Add to favourites"
 msgstr "お気に入りに追加"
 
+msgctxt "DetailsBody"
+msgid "Add to the app"
+msgstr "アプリに追加"
+
+msgctxt "OptionCard"
+msgid "Add to the app"
+msgstr "アプリに追加"
+
+msgctxt "DetailsBody"
+msgid "Add to the game"
+msgstr "ゲームに追加"
+
+msgctxt "OptionCard"
+msgid "Add to the game"
+msgstr "ゲームに追加"
+
 msgctxt "SettingsCards"
 msgid "Add wishlist games to Favourites"
 msgstr "ウィッシュリストのゲームをお気に入りに追加"
