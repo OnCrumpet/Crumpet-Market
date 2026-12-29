@@ -594,6 +594,7 @@ fn start_as_store_with(preset: &str, store_app: &str, seed: &str) -> Session {
 
 fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> Session {
     init_backend();
+    crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     std::fs::create_dir_all(dirs.config.join("market")).unwrap();
     std::fs::write(dirs.config.join("market").join("demo-settings.json"), seed).unwrap();
     let options = Options {
