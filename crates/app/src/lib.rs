@@ -224,6 +224,10 @@ struct Waiting {
     got: Vec<String>,
     /// Begun by the store itself, with nobody there to ask: nothing is put in for it.
     unattended: bool,
+    /// Only here because something else needs it: it goes when that is let go of.
+    only_first: bool,
+    /// The update of an app from the Library, which says so while it goes on.
+    updates: bool,
 }
 
 /// The app currently on the details page.
@@ -268,6 +272,10 @@ pub struct App {
     android_offered: Arc<AtomicBool>,
     /// Tests: play a Windows whose winget is missing or too old.
     winget_missing: std::sync::atomic::AtomicBool,
+    /// What is to be put in with winget, once that is set up.
+    after_winget: Mutex<Vec<(crumpet_fetch::told::First, String, first::Then)>>,
+    /// What is being installed is only installed for something else that needs it.
+    installing_only_first: std::sync::atomic::AtomicBool,
     /// It is being put in (see `App::set_up_winget`).
     setting_up_winget: std::sync::atomic::AtomicBool,
     /// The page whose app is to be installed once its run recipes are read: one was chosen

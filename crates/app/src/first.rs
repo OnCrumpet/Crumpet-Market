@@ -104,6 +104,10 @@ impl App {
         let store = ui.global::<Store>();
         let page = self.afters.lock().unwrap().page_of(&waiting.details.summary.id.to_string());
         waiting.got.push(first.name.clone());
+        // (The updates after it do not wait for all of that.)
+        if same(store.get_updating_id().as_str(), &waiting.details.summary.id.to_string()) {
+            store.set_updating_id(Default::default());
+        }
         if same(store.get_app().id.as_str(), &page) {
             self.show_problem(&store, None);
             store.set_install_state(0);
@@ -141,9 +145,18 @@ impl App {
 
     /// Or with a no: whatever waited for it is let go of.
     pub(crate) fn first_refused(self: &Arc<Self>, ui: &AppWindow) {
-        let Some((_, _, then)) = self.first_asked.lock().unwrap().take() else { return };
-        if let Then::Install(waiting) = then {
-            self.afters.lock().unwrap().let_go(&waiting.details.summary.id.to_string());
+        let mut refused: Vec<_> = self.first_asked.lock().unwrap().take().into_iter().collect();
+        // (Once winget is being set up, a no to some other question is not about it.)
+        if !self.setting_up_winget.load(Ordering::SeqCst) {
+            refused.append(&mut self.after_winget.lock().unwrap());
+        }
+        if refused.is_empty() {
+            return;
+        }
+        for (_, _, then) in refused {
+            if let Then::Install(waiting) = then {
+                self.afters.lock().unwrap().let_go(&waiting.details.summary.id.to_string());
+            }
         }
         self.show_first(&ui.global::<Store>());
         self.next_in_line(ui);
@@ -151,6 +164,17 @@ impl App {
 
     /// Install `first`, and go on with `then` when it is in.
     pub(crate) fn put_in_first(self: &Arc<Self>, ui: &AppWindow, first: First, page: String, then: Then) {
+        // It is winget's to put in, and this Windows has none: that goes in before it.
+        let from_winget = |id: &AppId| id.source == crumpet_fetch::model::SourceKind::Winget;
+        if !first.any.is_empty() && first.any.iter().all(from_winget) && self.lacks_winget() {
+            self.after_winget.lock().unwrap().push((first, page, then));
+            return self.request_setting(ui, crate::settings::Change::SetUpWinget);
+        }
+        self.begin_first(ui, first, page, then);
+    }
+
+    /// The same, where what installs it is here.
+    pub(crate) fn begin_first(self: &Arc<Self>, ui: &AppWindow, first: First, page: String, then: Then) {
         let store = ui.global::<Store>();
         let app = match &then {
             Then::Install(waiting) => Some(waiting.details.summary.id.to_string()),
@@ -220,7 +244,9 @@ impl App {
     fn look_up(&self, first: &First) -> Result<(Waiting, Vec<Agreement>), Box<Told>> {
         let catalog = self.catalog();
         let accepted = self.state().shared.accepted;
-        let found = first::look_up(first, &catalog, &accepted, &|name, url| self.pieces_put_in(name, url))?;
+        let found = first::look_up(first, &catalog, &accepted, &|id, name, url| {
+            self.pieces_put_in(&id.to_string(), name, url)
+        })?;
         // An AppImage here needs FUSE as it would from its own page.
         let platform = self.platform.read().unwrap().clone();
         let need = (found.option.plan.action == Action::PlaceAppImage)
@@ -241,6 +267,8 @@ impl App {
             replaces: None,
             got: Vec::new(),
             unattended: false,
+            only_first: true,
+            updates: false,
             details: found.details,
         };
         Ok((waiting, found.owed))
@@ -422,13 +450,16 @@ impl App {
         }
         let Some(id) = AppId::parse(page) else { return };
         let page = page.to_string();
-        let first = First { name: String::new(), any: vec![id.clone()] };
+        let first = First { any: vec![id.clone()], ..First::default() };
         self.job(
             move |app| app.look_up(&first),
             move |app, ui, found| {
                 let asks = crumpet_fetch::safety::before_first_install(id.source, "").is_some();
                 match found {
-                    Ok((waiting, owed)) if owed.is_empty() && !asks => app.start_install(ui, waiting, true),
+                    Ok((mut waiting, owed)) if owed.is_empty() && !asks => {
+                        waiting.only_first = false;
+                        app.start_install(ui, waiting, true)
+                    }
                     Ok((waiting, _)) => app.toast_about(ui, &format!("{} can be installed now.", waiting.name), &page),
                     Err(told) => app.toast_about(ui, &told.summary, &page),
                 }
@@ -473,29 +504,60 @@ impl App {
         );
     }
 
-    /// Cancel was pressed on the open page while what it needs first is looked up or waits
-    /// its turn: all of it is let go of. False where that is being installed by now: it is
-    /// stopped as any install is, and ends here through [`Self::first_ended`].
+    /// What waited for winget, which could not be set up.
+    pub(crate) fn first_not_begun(self: &Arc<Self>, ui: &AppWindow, waited: Vec<(First, String, Then)>, told: &Told) {
+        for (first, page, then) in waited {
+            let app = match &then {
+                Then::Install(waiting) => Some(waiting.details.summary.id.to_string()),
+                _ => None,
+            };
+            let rest = app.as_ref().map(|id| self.afters.lock().unwrap().let_go(id)).unwrap_or_default();
+            let after = After { id: String::new(), name: first.name.clone(), page, app, then, key: 0 };
+            let gone = std::iter::once(after).chain(rest).collect();
+            self.first_failed(ui, gone, &first.name, told.clone(), None);
+        }
+        self.next_in_line(ui);
+    }
+
+    /// Cancel was pressed on the open page while what it needs first is looked up, waits
+    /// its turn or is being installed: all of it is let go of, but for what is wanted for
+    /// something else too, which goes on. False where what is being installed is wanted for
+    /// this page alone: it is stopped as any install is, and ends here through
+    /// [`Self::first_ended`].
     pub(crate) fn cancel_first(self: &Arc<Self>, ui: &AppWindow) -> bool {
         let store = ui.global::<Store>();
         if !store.get_details_open() || !store.get_helper_going() {
             return false;
         }
         let page = store.get_app().id.to_string();
-        let ids: Vec<String> = {
+        let (ids, goes_on): (Vec<String>, Option<String>) = {
             let mut afters = self.afters.lock().unwrap();
-            if afters.of_page(&page).is_some_and(|after| self.installing_is(&after.id)) {
-                return false;
+            let running = afters.of_page(&page).filter(|after| self.installing_is(&after.id));
+            let running = running.map(|after| (after.id.clone(), after.name.clone()));
+            if let Some((id, _)) = &running {
+                let only_first = self.installing_only_first.load(Ordering::SeqCst);
+                if only_first && !afters.needed_elsewhere(id, &page) {
+                    return false;
+                }
             }
-            afters.let_go_of_page(&page).into_iter().map(|after| after.id).collect()
+            let gone = afters.let_go_of_page(&page).into_iter().map(|after| after.id).collect();
+            (gone, running.map(|(_, name)| name))
         };
-        let queued = |waiting: &Waiting| ids.iter().any(|id| same(id, &waiting.details.summary.id.to_string()));
+        // (Nor what was asked for by itself.)
+        let queued = |waiting: &Waiting| {
+            waiting.only_first && ids.iter().any(|id| same(id, &waiting.details.summary.id.to_string()))
+        };
         // (Not what another page waits for as well.)
         let wanted = |waiting: &Waiting| self.afters.lock().unwrap().wants(&waiting.details.summary.id.to_string());
         self.download_queue.lock().unwrap().retain(|waiting| !queued(waiting) || wanted(waiting));
         self.show_first(&store);
         self.show_activity(ui);
-        self.toast(ui, "Download cancelled", false);
+        match goes_on {
+            Some(name) => {
+                self.toast(ui, &format!("{name} is still being installed: it is wanted elsewhere too."), false)
+            }
+            None => self.toast(ui, "Download cancelled", false),
+        }
         // (Its look-up may have been all that was going on.)
         self.next_in_line(ui);
         true
