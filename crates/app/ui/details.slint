@@ -1163,6 +1163,9 @@ component PricesPanel inherits VerticalLayout {
 // the shop's own page. The shops are asked when this comes on screen.
 component CopiesPanel inherits VerticalLayout {
     spacing: 10px;
+    // (And once more should the page be read again while this stays on it.)
+    property <int> asked: Store.copies-state;
+    changed asked => { if (self.asked == 0) { Store.look-for-copies(); } }
     init => { if (Store.copies-state == 0) { Store.look-for-copies(); } }
     Text { text: @tr("Physical copies"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
     Text { text: SettingsWords.copies-note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }

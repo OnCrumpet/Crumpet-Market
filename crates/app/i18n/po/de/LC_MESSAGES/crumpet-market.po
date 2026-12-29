@@ -1598,11 +1598,11 @@ msgstr "Jeder ist freiwillig, kostenlos auf seiner Website zu haben und wird auf
 
 msgctxt "StreamsHead"
 msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
-msgstr "Jeder öffnet sich auf Twitch. Niemand bei Crumpet wählt sie aus oder prüft sie."
+msgstr "Jeder Stream öffnet sich auf Twitch. Niemand bei Crumpet wählt sie aus oder prüft sie."
 
 msgctxt "TvStreamsHead"
 msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
-msgstr "Jeder öffnet sich auf Twitch. Niemand bei Crumpet wählt sie aus oder prüft sie."
+msgstr "Jeder Stream öffnet sich auf Twitch. Niemand bei Crumpet wählt sie aus oder prüft sie."
 
 msgctxt "SystemBody"
 msgid "Earlier logs"

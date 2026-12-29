@@ -48,7 +48,7 @@ fn every_page_is_in_german() {
         desktop: None,
     };
     std::fs::create_dir_all(dirs.config.join("store")).unwrap();
-    let settings = r#"{"settings":{"welcomed":true,"own_server":"https://server.example.com"}}"#;
+    let settings = r#"{"settings":{"welcomed":true}}"#;
     std::fs::write(dirs.config.join("store").join("demo-settings.json"), settings).unwrap();
     let options = Options {
         demo: true,
@@ -64,6 +64,7 @@ fn every_page_is_in_german() {
     ui.window().set_size(slint::LogicalSize::new(1280.0, 4000.0));
     ui.show().unwrap();
     let store = ui.global::<Store>();
+    store.invoke_save_server("https://server.example.com".into());
 
     // What is drawn, wherever it is in English with German to be had, and where.
     let mut left: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();

@@ -73,13 +73,6 @@ pub struct Settings {
     pub hide_ratings: bool,
     /// Do not ask other places than an app's own store about it (see `borrowed`).
     pub no_look_ups: bool,
-    /// Ask Crumpet's server nothing, and offer nothing that needs it (see `server`).
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub no_server: bool,
-    /// The address of a server of the person's own, asked instead of Crumpet's; empty for
-    /// Crumpet's.
-    #[serde(skip_serializing_if = "String::is_empty")]
-    pub own_server: String,
     /// The browser a computer's web apps open in, by its key ("firefox": see
     /// `install::KNOWN_BROWSERS`); empty for the system's own.
     pub web_browser: String,

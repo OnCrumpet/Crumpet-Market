@@ -938,6 +938,7 @@ impl App {
             return;
         }
         self.look_at_family(ui);
+        self.show_server_settings(&ui.global::<Store>());
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));

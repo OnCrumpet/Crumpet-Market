@@ -2,12 +2,13 @@
 //! asked, the same on every layout, and Twitch itself is asked nothing before it is opened.
 
 use super::*;
+use crumpet_fetch::server::Choice;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 
-/// A person who gave the address of a server (the demo answers for any).
-const WITH_SERVER: &str = r#"{"settings":{"welcomed":true,"own_server":"https://server.example.com"}}"#;
+/// A server to ask (the demo answers for any).
+const SERVER: &str = "https://server.example.com";
 /// In the demo: a game that is streamed, one that nobody streams, and one the server does
 /// not answer for.
 const HOLLOW_PEAKS: &str = "steam:4100010";
@@ -16,8 +17,10 @@ const TIDEWRIGHT: &str = "steam:4100030";
 const TAB: &str = "Live";
 const FIRST: &str = "Watch Lantern Lena on Twitch";
 
-fn on_page(shell: Shell, seed: &str, id: &str) -> Session {
-    let s = start_with("linux-x64-arch", shell, Some(seed));
+/// The page of a game, for a person who gave the address of a server.
+fn on_page(shell: Shell, id: &str) -> Session {
+    let s = start("linux-x64-arch", shell);
+    s.store().invoke_save_server(SERVER.into());
     s.app.open(&s.ui, id);
     assert_eq!(s.store().get_app().id, id);
     s
@@ -38,7 +41,7 @@ fn pictured(s: &Session) -> usize {
 #[test]
 fn a_games_page_lists_who_streams_it_and_opens_one_at_twitch() {
     for shell in [Shell::Desktop, Shell::Mobile] {
-        let s = on_page(shell, WITH_SERVER, HOLLOW_PEAKS);
+        let s = on_page(shell, HOLLOW_PEAKS);
         assert!(s.has(TAB), "{shell:?}");
         let names: Vec<_> = s.store().get_streams().iter().map(|stream| stream.name.to_string()).collect();
         assert_eq!(names, ["Lantern Lena", "Trailmix", "Slow Sunday", "Nadia Plays"], "without the one for gambling");
@@ -66,7 +69,7 @@ fn a_games_page_lists_who_streams_it_and_opens_one_at_twitch() {
 
 #[test]
 fn a_remote_goes_from_stream_to_stream_and_opens_one() {
-    let s = on_page(Shell::Tv, WITH_SERVER, HOLLOW_PEAKS);
+    let s = on_page(Shell::Tv, HOLLOW_PEAKS);
     let settle = || i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
     s.press(Key::DownArrow);
     for _ in 0..12 {
@@ -121,33 +124,47 @@ fn a_remote_goes_from_stream_to_stream_and_opens_one() {
 /// in Family mode, where other places are asked nothing of an app, or for what is no game.
 #[test]
 fn it_is_there_only_where_it_may_be_asked_for_and_somebody_answers() {
-    let page = |seed: &str, id: &str| on_page(Shell::Desktop, seed, id).has(TAB);
-    let seed =
-        |more: &str| format!(r#"{{"settings":{{"welcomed":true,"own_server":"https://server.example.com"{more}}}}}"#);
-    assert!(page(&seed(""), HOLLOW_PEAKS));
-    assert!(!page(r#"{"settings":{"welcomed":true}}"#, HOLLOW_PEAKS), "no server");
-    assert!(!page(&seed(r#","no_server":true"#), HOLLOW_PEAKS), "switched off");
-    assert!(!page(&seed(r#","family_mode":true"#), HOLLOW_PEAKS), "Family mode");
-    assert!(!page(&seed(r#","no_look_ups":true"#), HOLLOW_PEAKS), "nothing is looked up");
-    assert!(!page(&seed(""), COPPER_ROAD), "nobody streams it");
-    assert!(!page(&seed(""), TIDEWRIGHT), "no answer");
-    assert!(!page(&seed(""), "github:kestrel-sh/kestrel"), "an app");
+    let page = |id: &str| on_page(Shell::Desktop, id).has(TAB);
+    assert!(page(HOLLOW_PEAKS));
+    assert!(!page(COPPER_ROAD), "nobody streams it");
+    assert!(!page(TIDEWRIGHT), "no answer");
+    assert!(!page("github:kestrel-sh/kestrel"), "an app");
+    // The same game, opened once each of these holds.
+    let without = |why: &str, change: &dyn Fn(&Session)| {
+        let s = on_page(Shell::Desktop, COPPER_ROAD);
+        change(&s);
+        s.app.open(&s.ui, HOLLOW_PEAKS);
+        assert!(!s.has(TAB), "{why}");
+    };
+    without("no server", &|s| s.store().invoke_save_server("".into()));
+    without("switched off", &|s| s.store().invoke_set_server(false));
+    without("Family mode", &|s| s.store().invoke_set_family_mode(true));
+    without("nothing is looked up", &|s| s.store().invoke_set_look_ups(false));
 }
 
 /// Switched off while its page is open, what was found goes, and Twitch is asked nothing.
 #[test]
 fn switched_off_with_the_page_open_it_is_gone() {
-    let s = on_page(Shell::Desktop, WITH_SERVER, HOLLOW_PEAKS);
+    let s = on_page(Shell::Desktop, HOLLOW_PEAKS);
     assert!(s.has(TAB));
     s.store().invoke_set_server(false);
     assert_eq!(s.store().get_streams().row_count(), 0);
     assert!(!s.has(TAB));
 
+    // Switched off in another Crumpet app: the choice is one file's.
+    let s = on_page(Shell::Desktop, HOLLOW_PEAKS);
+    let folder = s.state_file.parent().unwrap().parent().unwrap();
+    let library = crumpet_market::state::Files::of(folder, "market", true).library;
+    Choice::change(&library, |choice| choice.off = true).unwrap();
+    s.app.look_at_library(&s.ui);
+    assert_eq!(s.store().get_streams().row_count(), 0);
+    assert!(!s.has(TAB));
+
     // Family mode, likewise, and nothing being looked up any more.
-    let s = on_page(Shell::Desktop, WITH_SERVER, HOLLOW_PEAKS);
+    let s = on_page(Shell::Desktop, HOLLOW_PEAKS);
     s.store().invoke_set_look_ups(false);
     assert_eq!(s.store().get_streams().row_count(), 0);
-    let s = on_page(Shell::Desktop, WITH_SERVER, HOLLOW_PEAKS);
+    let s = on_page(Shell::Desktop, HOLLOW_PEAKS);
     s.store().invoke_set_family_mode(true);
     assert!(s.store().get_family_mode());
     assert_eq!(s.store().get_streams().row_count(), 0);
@@ -156,7 +173,7 @@ fn switched_off_with_the_page_open_it_is_gone() {
 /// "Not this one?": the streams of the game it was taken for go with what was said of it.
 #[test]
 fn another_games_streams_do_not_stay() {
-    let s = on_page(Shell::Desktop, WITH_SERVER, HOLLOW_PEAKS);
+    let s = on_page(Shell::Desktop, HOLLOW_PEAKS);
     assert!(s.has(TAB));
     s.store().invoke_choose_match(-1);
     assert_eq!(s.store().get_streams().row_count(), 0);
@@ -168,7 +185,7 @@ fn another_games_streams_do_not_stay() {
 #[test]
 fn streams_that_come_later_do_not_turn_the_page() {
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
-        let s = on_page(shell, WITH_SERVER, HOLLOW_PEAKS);
+        let s = on_page(shell, HOLLOW_PEAKS);
         let settle = || i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
         settle();
         s.activate(TAB);
@@ -196,7 +213,8 @@ fn streams_that_come_later_do_not_turn_the_page() {
 
 #[test]
 fn settings_say_what_opening_a_games_page_tells_whom() {
-    let s = start_with("linux-x64-arch", Shell::Desktop, Some(WITH_SERVER));
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.store().invoke_save_server(SERVER.into());
     s.click("Settings");
     assert!(s.has("Opening a game's page"));
     assert!(s.has("Crumpet's server, and Twitch through it, for who is streaming it: the game's number and your language. Twitch also learns this device's network address when you open Live, as the pictures come from there."));

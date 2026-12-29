@@ -905,10 +905,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // Who streams a game now, on its page.
     on!(on_look_at_streams, |app, ui| { app.look_at_streams(ui) });
     on!(on_show_copy_code, |app, ui, index| { app.show_copy_code(ui, index) });
-    on!(on_set_server, |app, ui, on| {
-        app.update_state(ui, |state| state.settings.no_server = !on);
-        app.refresh_settings(ui);
-    });
+    on!(on_set_server, |app, ui, on| { app.switch_server(ui, on) });
     on!(on_save_server, |app, ui, address| { app.save_server(ui, &address) });
     on!(on_set_ratings, |app, ui, enabled| {
         app.update_state(ui, |state| state.settings.hide_ratings = !enabled);
