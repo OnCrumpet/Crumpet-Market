@@ -621,12 +621,6 @@ impl App {
                         let store = ui.global::<Store>();
                         store.set_details_loading(false);
                         store.set_details_error(l(message.as_str()));
-                        // Amazon shows a game to nobody who is not signed in: said, with the way
-                        // to. (It read "Amazon Games has no package called …" of a game it has.)
-                        if about_id.source == SourceKind::Amazon && app.asks_to_sign_in(&store, SourceKind::Amazon) {
-                            store.set_details_error(l("Sign in to Amazon to see this game."));
-                            store.set_page_sign_in(crate::accounts::AMAZON_PAGE);
-                        }
                         app.show_glance(&store);
                         // Short because a store said to stop asking: said so, with until when.
                         app.limit_row(ui);

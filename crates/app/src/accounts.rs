@@ -24,10 +24,9 @@ pub(crate) const EPIC: &str = "epic"; // (not shown)
 pub(crate) const AMAZON: &str = "amazon"; // (not shown)
 
 /// The accounts a game's page can ask the person to sign in to, as `page-sign-in` has them.
-pub(crate) const STEAM_PAGE: i32 = 3;
-pub(crate) const GOG_PAGE: i32 = 4;
-pub(crate) const EPIC_PAGE: i32 = 5;
-pub(crate) const AMAZON_PAGE: i32 = 6;
+const STEAM_PAGE: i32 = 3;
+const GOG_PAGE: i32 = 4;
+const EPIC_PAGE: i32 = 5;
 
 /// Clear a session that was signed out of, if one is still there.
 pub(crate) fn settle_session(site: &str, session: &std::path::Path) -> crumpet_fetch::Result<()> {
@@ -271,12 +270,11 @@ impl App {
     }
 
     /// Is this store's sign-in offered on this device, and nobody signed in to it?
-    pub(crate) fn asks_to_sign_in(&self, store: &Store, kind: SourceKind) -> bool {
+    fn asks_to_sign_in(&self, store: &Store, kind: SourceKind) -> bool {
         match kind {
             SourceKind::Steam => !self.lacks_steam() && self.steam.read().unwrap().is_none(),
             SourceKind::Gog => store.get_gog_available() && self.gog.read().unwrap().is_none(),
             SourceKind::Epic => store.get_epic_available() && self.epic.read().unwrap().is_none(),
-            SourceKind::Amazon => store.get_amazon_available() && self.amazon.read().unwrap().is_none(),
             _ => false,
         }
     }
@@ -329,9 +327,6 @@ impl App {
             EPIC_PAGE if waiting => self.epic_cancel(ui),
             EPIC_PAGE if tv => self.epic_signin_phone(ui),
             EPIC_PAGE => self.epic_signin(ui),
-            AMAZON_PAGE if waiting => self.amazon_cancel(ui),
-            AMAZON_PAGE if tv => self.amazon_signin_phone(ui),
-            AMAZON_PAGE => self.amazon_signin(ui),
             _ => {}
         }
     }

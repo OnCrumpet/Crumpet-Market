@@ -5166,10 +5166,6 @@ msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "この携帯ゲーム機でサインイン"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Amazon"
-msgstr "Amazon にサインイン"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
 msgstr "Amazon にサインイン"
@@ -5573,10 +5569,6 @@ msgstr "{} のダウンロードを停止"
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "そのフォルダーへのリストの保存をやめる"
-
-msgctxt "DetailsBody"
-msgid "Stop waiting"
-msgstr "待つのをやめる"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting"
