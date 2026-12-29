@@ -315,6 +315,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         winget_missing: options.winget_missing.into(),
         setting_up_winget: Default::default(),
         install_with_recipe: Default::default(),
+        cachyos_coming: Default::default(),
+        cachyos_stop: Default::default(),
+        cachyos_chosen: Default::default(),
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
         handoff: Mutex::new(None),
@@ -1181,13 +1184,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
     on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidGames(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
-        app.change_windows(ui, None, |choices| {
-            choices.proton = if which == 1 {
-                crumpet_fetch_install::winrun::Proton::Ge
-            } else {
-                crumpet_fetch_install::winrun::Proton::Unset
-            };
-        });
+        use crumpet_fetch_install::winrun::Proton;
+        let proton = match which {
+            1 => Proton::Ge,
+            2 => Proton::Cachyos,
+            _ => Proton::Unset,
+        };
+        app.choose_proton(ui, None, proton);
     });
     on!(on_set_windows_overlay, |app, ui, on| {
         let change = move |app: &Arc<App>, ui: &AppWindow| {
@@ -1209,13 +1212,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_set_windows_app, |app, ui, id, proton, overlay| {
         use crumpet_fetch_install::winrun::Proton;
+        let proton = match proton {
+            1 => Proton::Standard,
+            2 => Proton::Ge,
+            3 => Proton::Cachyos,
+            _ => Proton::Unset,
+        };
+        app.choose_proton(ui, Some(&id), proton);
         let change = move |app: &Arc<App>, ui: &AppWindow| {
             app.change_windows(ui, Some(&id), |choices| {
-                choices.proton = match proton {
-                    1 => Proton::Standard,
-                    2 => Proton::Ge,
-                    _ => Proton::Unset,
-                };
                 choices.overlay = match overlay {
                     1 => Some(true),
                     2 => Some(false),

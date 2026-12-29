@@ -2323,7 +2323,7 @@ export component TvShell inherits Rectangle {
     }
     function windows-ok(at: int, what: int) {
         if (what == 0) {
-            Store.set-windows-app(Store.windows-installed[at].id, Math.mod(Store.windows-installed[at].proton + 1, 3), Store.windows-installed[at].overlay);
+            Store.set-windows-app(Store.windows-installed[at].id, Math.mod(Store.windows-installed[at].proton + 1, 4), Store.windows-installed[at].overlay);
         } else if (what == 1) {
             Store.set-windows-app(Store.windows-installed[at].id, Store.windows-installed[at].proton, Math.mod(Store.windows-installed[at].overlay + 1, 3));
         } else if (what == 2) {
@@ -4015,7 +4015,7 @@ export component TvShell inherits Rectangle {
                     } else if (root.sys-row == root.win-row) {
                         Store.set-windows-apps(!Store.windows-apps);
                     } else if (root.sys-row == root.proton-row) {
-                        Store.set-windows-proton(1 - Store.windows-proton);
+                        Store.set-windows-proton(Math.mod(Store.windows-proton + 1, 3));
                     } else if (root.sys-row == root.auto-row) {
                         Store.set-auto-update(!Store.auto-update);
                     } else if (root.sys-row == root.every-row) {
@@ -6147,11 +6147,11 @@ export component TvShell inherits Rectangle {
                     if root.proton-row > 0 : TvSetting {
                         u: root.u;
                         label: @tr("Proton version for Windows apps");
-                        explain: SettingsWords.proton;
-                        value: Store.windows-proton == 1 ? @tr("GE-Proton") : @tr("Standard");
+                        explain: Store.proton-step != "" ? Store.proton-step : SettingsWords.proton;
+                        value: Store.windows-proton == 2 ? "Proton-CachyOS" : Store.windows-proton == 1 ? @tr("GE-Proton") : @tr("Standard");
                         on: false;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.proton-row;
-                        clicked => { Store.set-windows-proton(1 - Store.windows-proton); }
+                        clicked => { Store.set-windows-proton(Math.mod(Store.windows-proton + 1, 3)); }
                     }
                     if root.c-win > 0 : TvSetting {
                         u: root.u;
@@ -6181,8 +6181,8 @@ export component TvShell inherits Rectangle {
                                 lift: one-app.lift;
                                 label: @tr("Proton version for Windows apps");
                                 name: app.name + ": " + self.label;
-                                explain: SettingsWords.proton;
-                                value: app.proton == 1 ? @tr("Standard") : app.proton == 2 ? @tr("GE-Proton") : @tr("Same as the others");
+                                explain: Store.proton-step != "" && app.proton == 3 ? Store.proton-step : SettingsWords.proton;
+                                value: app.proton == 1 ? @tr("Standard") : app.proton == 2 ? @tr("GE-Proton") : app.proton == 3 ? "Proton-CachyOS" : @tr("Same as the others");
                                 focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-wa + 4 * i;
                                 clicked => { root.sys-row = root.r-wa + 4 * i; root.extra-ok(); }
                             }

@@ -217,6 +217,13 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     s.store().invoke_set_windows_proton(0);
     s.store().invoke_set_windows_overlay(false);
     assert!(!crumpet_fetch_install::winrun::general_choices(&s.dirs).exists(), "nothing chosen leaves no file");
+    // Proton-CachyOS is the third: chosen, it is kept the same way.
+    s.store().invoke_set_windows_proton(2);
+    assert_eq!((s.store().get_windows_proton(), s.store().get_proton_step().as_str()), (2, ""));
+    assert_eq!(s.store().get_toast(), "Proton-CachyOS is ready. Windows apps you chose it for run on it.");
+    assert!(crumpet_fetch_install::protons::is_chosen(&s.dirs));
+    s.store().invoke_set_windows_proton(0);
+    assert!(!crumpet_fetch_install::protons::is_chosen(&s.dirs));
     // An app that is not installed has no choices to change.
     s.store().invoke_set_windows_app("github:nobody/nothing".into(), 2, 1);
     assert_eq!(s.store().get_windows_installed().row_count(), 0);

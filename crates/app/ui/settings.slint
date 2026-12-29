@@ -915,7 +915,9 @@ export component SettingsCards inherits Rectangle {
                         alignment: start;
                         ChoiceChip { text: @tr("Standard"); selected: Store.windows-proton == 0; clicked => { Store.set-windows-proton(0); } }
                         ChoiceChip { text: @tr("GE-Proton"); selected: Store.windows-proton == 1; clicked => { Store.set-windows-proton(1); } }
+                        ChoiceChip { text: "Proton-CachyOS"; selected: Store.windows-proton == 2; clicked => { Store.set-windows-proton(2); } }
                     }
+                    if Store.proton-step != "" : Text { text: Store.proton-step; color: Theme.text; font-size: Theme.text-small; accessible-role: text; wrap: word-wrap; }
                     Text { text: SettingsWords.proton; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
                 }
                 ToggleRow {
@@ -950,6 +952,12 @@ export component SettingsCards inherits Rectangle {
                         ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 0; clicked => { Store.set-windows-app(app.id, 0, app.overlay); } }
                         ChoiceChip { text: @tr("Standard"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 1; clicked => { Store.set-windows-app(app.id, 1, app.overlay); } }
                         ChoiceChip { text: @tr("GE-Proton"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 2; clicked => { Store.set-windows-app(app.id, 2, app.overlay); } }
+                        if !root.compact : ChoiceChip { text: "Proton-CachyOS"; accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 3; clicked => { Store.set-windows-app(app.id, 3, app.overlay); } }
+                    }
+                    // (A fourth beside them is wider than a phone.)
+                    if root.compact : HorizontalLayout {
+                        alignment: start;
+                        ChoiceChip { text: "Proton-CachyOS"; accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 3; clicked => { Store.set-windows-app(app.id, 3, app.overlay); } }
                     }
                     HorizontalLayout {
                         spacing: 8px;

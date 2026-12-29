@@ -5437,8 +5437,8 @@ msgid "Standard"
 msgstr "मानक"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "मानक Valve के अपने Proton पर चलता है और स्थिर विकल्प है। GE-Proton समुदाय का बनाया संस्करण है जिसमें नए सुधार हैं, जिनकी कुछ गेम को ज़रूरत होती है। दोनों में से जो भी हो, पहली बार इस्तेमाल पर लाया जाता है।"
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
+msgstr "स्टैंडर्ड Valve के अपने Proton पर चलता है और भरोसेमंद विकल्प है। GE-Proton समुदाय का बिल्ड है जिसमें नए सुधार हैं, जो कुछ गेम को चाहिए। Proton-CachyOS ऐसा ही एक और बिल्ड है, CachyOS बनाने वालों का। हर एक पहली बार इस्तेमाल पर डाउनलोड होता है।"
 
 msgctxt "TvShell"
 msgid "Stars"

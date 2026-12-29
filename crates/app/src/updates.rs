@@ -510,6 +510,7 @@ impl App {
     }
 
     pub fn check_updates(self: &Arc<Self>, ui: &AppWindow, announce: bool) {
+        self.renew_proton();
         let store = ui.global::<Store>();
         let apps: Vec<(AppId, String)> = self
             .state()

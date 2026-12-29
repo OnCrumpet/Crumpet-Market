@@ -5431,8 +5431,8 @@ msgid "Standard"
 msgstr "표준"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Either is fetched the first time it is used."
-msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 더 새로운 수정 사항이 담긴 커뮤니티 빌드로, 일부 게임에 필요합니다. 둘 다 처음 사용할 때 가져옵니다."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
+msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 최신 수정이 들어간 커뮤니티 빌드로, 일부 게임에 필요합니다. Proton-CachyOS는 CachyOS 제작자들이 만든 또 다른 빌드입니다. 각각 처음 사용할 때 가져옵니다."
 
 msgctxt "TvShell"
 msgid "Stars"

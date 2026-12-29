@@ -79,6 +79,7 @@ mod one;
 mod pages;
 mod pictures;
 pub mod power;
+mod protons;
 mod recipes;
 mod reopening;
 mod search;
@@ -273,6 +274,11 @@ pub struct App {
     /// The page whose app is to be installed once its run recipes are read: one was chosen
     /// that puts something in.
     install_with_recipe: Mutex<Option<String>>,
+    /// Proton-CachyOS is being fetched; is to stop; and what it was chosen for meanwhile
+    /// (see `protons`).
+    cachyos_coming: std::sync::atomic::AtomicBool,
+    cachyos_stop: std::sync::atomic::AtomicBool,
+    cachyos_chosen: Mutex<Vec<(std::path::PathBuf, crumpet_fetch_install::winrun::Proton)>>,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a
     /// preview of another device).
     system_motion: bool,
