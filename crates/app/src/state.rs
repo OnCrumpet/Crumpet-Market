@@ -650,12 +650,25 @@ impl State {
 
     /// Among the store's own settings as well, what another app switched: they are what
     /// counts should the shared file be damaged. Nothing is written where they say so already.
+    ///
+    /// Only the switches are changed in the file. One from before the split still holds the
+    /// library and the sign-ins, which are written nowhere else until the first save.
     pub fn keep_switches(&self, files: &Files) {
         let switches = self.settings.switches();
-        if switches_word(files).as_ref() != Some(&switches) && files.settings.exists() {
-            // (Not written now, it is at the next save.)
-            let _ = self.save_own(files);
+        if switches_word(files).as_ref() == Some(&switches) {
+            return;
         }
+        let kept = || -> Option<()> {
+            let mut whole: serde_json::Value = serde_json::from_slice(&std::fs::read(&files.settings).ok()?).ok()?;
+            let serde_json::Value::Object(own) = serde_json::to_value(OfMarket::from(&switches)).ok()? else {
+                return None;
+            };
+            whole.get_mut("settings")?.as_object_mut()?.extend(own);
+            write_private(&files.settings, serde_json::to_string_pretty(&whole).ok()?.as_bytes()).ok()?;
+            keep_switches_word(files, &switches).ok()
+        };
+        // (Not written now, it is at the next save.)
+        let _ = kept();
     }
 
     /// As [`State::save`], keeping what another Crumpet client (`crumpet-fetch`)
@@ -1117,7 +1130,8 @@ mod tests {
         assert_eq!(switches_at_start(&files).not_asked.len(), 1);
         std::fs::write(Switches::file(&files.library), "{").unwrap();
         assert!(!State::load(&files).settings.asks("wikipedia"));
-        assert!(!Switches::open(&files.library).0.asks("wikipedia"));
+        assert!(matches!(Switches::open(&files.library).1, Opened::SetAside(_)));
+        assert!(!State::load(&files).settings.asks("wikipedia"));
         State::load(&files).save(&files).unwrap();
         // An older Crumpet Market, and another app beside it: each its own switch.
         an_older_market_saves(&files, Some(("hide_windows_apps", true)), NOT_IN_0_12);
@@ -1127,6 +1141,27 @@ mod tests {
         // Heard once: what the other then switches back stays so.
         switched_in_another_app(&files, |switches| switches.windows_apps = true);
         assert!(switches_at_start(&files).windows_apps);
+    }
+
+    /// The start alone writes the switches among the settings. What else the file holds is
+    /// nowhere else yet, where it is from before the library had a file of its own.
+    #[test]
+    fn a_start_that_keeps_the_switches_loses_nothing_else_of_an_old_file() {
+        let files = temp("switches-before-the-split");
+        std::fs::create_dir_all(files.settings.parent().unwrap()).unwrap();
+        let old = r#"{"settings":{"disabled_sources":["snap"],"github_token":"kept","of_a_newer_one":7},
+          "library":[{"id":"github:kestrel-sh/kestrel","name":"Kestrel","version":"v1.20.0"}]}"#;
+        std::fs::write(&files.settings, old).unwrap();
+        for _ in 0..2 {
+            hear_older_switches(&files);
+            let state = State::load(&files);
+            state.keep_switches(&files);
+            assert_eq!(state.shared.library.len(), 1);
+            assert_eq!(state.shared.sign_ins.github_token, "kept");
+            assert!(!state.settings.switches().source_on(SourceKind::Snap));
+            assert_eq!(switches_word(&files), Some(state.settings.switches()));
+        }
+        assert!(std::fs::read_to_string(&files.settings).unwrap().contains("of_a_newer_one"));
     }
 
     #[test]
