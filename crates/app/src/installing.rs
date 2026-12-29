@@ -66,11 +66,21 @@ fn owed_licences(
     agreements::not_yet(&agreements::of_app(app, How::Winget), accepted).into_iter().cloned().collect()
 }
 
+/// Has another of the app's sources been chosen, which has not answered yet? What the page
+/// lists is then still the last one's, and the person has just turned that down: nothing
+/// is fetched from it, whichever button, file or question's answer asked for it.
+fn left_already(store: &Store) -> bool {
+    !store.get_switching_to().is_empty()
+}
+
 impl App {
     /// Fetch a file the store would not install on this device. It is checked like any
     /// other download and shown in the downloads folder; nothing is run or recorded.
     pub fn download_hidden(self: &Arc<Self>, ui: &AppWindow, index: i32) {
         let store = ui.global::<Store>();
+        if left_already(&store) {
+            return;
+        }
         // One such download at a time, and none while this page's own install runs.
         if store.get_install_state() == 1 || self.hidden_downloads.load(Ordering::SeqCst) > 0 {
             return;
@@ -353,7 +363,7 @@ impl App {
 
     pub fn install(self: &Arc<Self>, ui: &AppWindow, index: i32) {
         let store = ui.global::<Store>();
-        if store.get_install_state() == 1 {
+        if store.get_install_state() == 1 || left_already(&store) {
             return;
         }
         let (here, answered_as) = {

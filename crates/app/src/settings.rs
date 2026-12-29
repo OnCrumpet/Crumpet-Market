@@ -650,7 +650,7 @@ impl App {
         let theme = self.theme_override.clone().unwrap_or_else(|| self.state().settings.theme);
         light_or_dark(ui, form == FormFactor::Tv, &theme);
         store.set_page(0);
-        store.set_details_open(false);
+        self.close_details(ui);
         if changed {
             // What suits a TV differs (TV builds first, websites on Linux), so the lists
             // are fetched again for the new shape.

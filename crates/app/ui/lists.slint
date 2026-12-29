@@ -397,8 +397,10 @@ export component SourceWords inherits HorizontalLayout {
         Rectangle { width: root.on-tv ? 7 * root.u : 8px; height: self.width; border-radius: self.width / 2; background: Theme.source-hues[root.source.hue]; }
     }
     Text { text: root.source.label; color: root.source.on ? Theme.text : Theme.text-dim; font-size: root.size; font-weight: root.on-tv ? 700 : 600; vertical-alignment: center; }
-    if root.source.was != "" : PriceTag { price: root.source.fact; was: root.source.was; off: root.source.off; font-size: root.size; }
-    if root.source.was == "" && root.source.fact != "" : Text { text: root.source.fact; color: root.source.on ? Theme.text : Theme.text-dim; font-size: root.size; font-weight: root.on-tv ? 500 : 400; vertical-alignment: center; }
+    // (Beside "Installed" or "Yours", a sale is nothing to them.)
+    property <bool> sale: root.source.was != "" && root.source.state == 0;
+    if root.sale : PriceTag { price: root.source.fact; was: root.source.was; off: root.source.off; font-size: root.size; }
+    if !root.sale && root.source.fact != "" : Text { text: root.source.fact; color: root.source.on ? Theme.text : Theme.text-dim; font-size: root.size; font-weight: root.on-tv ? 500 : 400; vertical-alignment: center; }
     if root.source.version != "" : Text { text: root.source.version; color: Theme.text-dim; font-size: root.on-tv ? 11 * root.u : Theme.text-small; vertical-alignment: center; }
     if root.source.why-mark == 1 : VerticalLayout {
         alignment: center;
@@ -1599,6 +1601,11 @@ export global CardSaid {
     // A price as `PriceTag` shows it: "$9.99 (−50%), Usually $19.99".
     public pure function sale(price: string, was: string, off: string) -> string {
         was == "" ? price : price + (off != "" ? " (" + off + ")" : "") + ", " + @tr("Usually {}", was)
+    }
+    // What a source's tab says after its name. (Beside "Installed" or "Yours", what it is
+    // sold for now says nothing.)
+    public pure function source(tab: SourceTab) -> string {
+        tab.state == 0 ? CardSaid.sale(tab.fact, tab.was, tab.off) : tab.fact
     }
     // (What it was made for is said where the card says it: see SourceChip.)
     pure function made-for(app: AppCard) -> string {

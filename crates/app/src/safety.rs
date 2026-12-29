@@ -770,11 +770,19 @@ impl App {
         let versions = self.alternate_versions.lock().unwrap().clone();
         let kept = self.source_facts.lock().unwrap().clone();
         let priced = self.priced.lock().unwrap().clone();
-        // (Does any of them ask money for it?)
+        // (Does any of them ask money for it, or sell things and has not said?)
         let sold = sources.iter().any(|source| {
             let key = source.id.to_lowercase();
-            priced.contains(&key)
-                && kept.get(&key).and_then(|kept| safety::price_cents(&kept.fact)).is_some_and(|cents| cents > 0)
+            let price = kept.get(&key).filter(|_| priced.contains(&key));
+            match price.and_then(|kept| safety::price_cents(&kept.fact)) {
+                Some(cents) => cents > 0,
+                None => {
+                    let kind = AppId::parse(&source.id).map(|id| id.source);
+                    kind.is_some_and(|kind| !matches!(kind, SourceKind::Torrent | SourceKind::Web))
+                        && price.is_none_or(|kept| kept.fact != crate::i18n::tr("Free"))
+                        && crate::compare::price_said(kind, "", false).is_empty()
+                }
+            }
         });
         let picks = self.lead_why.lock().unwrap().clone();
         let entry = |id: &str| -> Option<AppSummary> {
@@ -1239,6 +1247,13 @@ impl App {
     /// which a search had filled when it was opened from Steam. Asked once for each
     /// (`Catalog::prices`, many at a time), then the tabs, and the page's own price,
     /// say it. [Seen for Cyberpunk 2077 opened from GOG and from Steam.]
+    /// A store that gave no price when it was asked (it could not be reached, or does not
+    /// sell it now) is asked again on the next page that needs it.
+    pub(crate) fn ask_prices_again(&self) {
+        let priced = self.priced.lock().unwrap();
+        self.source_prices_asked.lock().unwrap().retain(|id| priced.contains(id));
+    }
+
     fn ask_source_prices(&self, store: &Store) {
         let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
         let here = store.get_app().id.to_string();

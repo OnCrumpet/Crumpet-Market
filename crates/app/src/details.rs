@@ -182,7 +182,15 @@ impl App {
 
     /// Open a page without remembering the one left: Back, and a page shown again.
     pub(crate) fn open_again(self: &Arc<Self>, ui: &AppWindow, id: &str) {
-        ui.global::<Store>().set_opened_at_for(SharedString::new());
+        let store = ui.global::<Store>();
+        store.set_opened_at_for(SharedString::new());
+        // The page shown again (something of it was installed or taken off) while it is
+        // on its way to another of its sources: that one is asked now anyway, and stays
+        // the one the person chose.
+        let on_its_way = !store.get_switching_to().is_empty() && store.get_app().id.eq_ignore_ascii_case(id);
+        if on_its_way && self.install_when_loaded.lock().unwrap().is_none() {
+            return;
+        }
         let lead = self.lead_of(id);
         // The store chose this source, not the person: if it turns out to have
         // nothing for this device, the page moves on to one that has. (Said before
@@ -246,7 +254,7 @@ impl App {
             return if tip.is_empty() { self.open_tips(ui) } else { self.take_tip(ui, tip) };
         }
         if id == SYSTEM_CARD {
-            store.set_details_open(false);
+            self.close_details(ui);
             // The device page is listed in Settings.
             store.set_system_from(3);
             store.set_page(4);
@@ -471,6 +479,7 @@ impl App {
                         store.set_details_loading(false);
                         store.set_details_error(l(message.as_str()));
                         app.show_glance(&store);
+                        app.show_compare(&store);
                         // Short because a store said to stop asking: said so, with until when.
                         app.limit_row(ui);
                         // One of several updates from the AUR: said, and the next begun.
@@ -526,11 +535,18 @@ impl App {
         if !switching {
             // (Told from the last opening of the same app by its number: only the same page
             // shown again, after an install, keeps the tab that was open.)
-            if !before.id.eq_ignore_ascii_case(id) || store.get_page_key().is_empty() {
+            let same = before.id.eq_ignore_ascii_case(id) && !store.get_page_key().is_empty();
+            if !same {
                 let opened = self.details_generation.load(Ordering::SeqCst);
                 store.set_page_key(format!("{opened} {id}").into());
             }
-            self.clear_compare();
+            if same && store.get_details_open() {
+                // (Its sources may be on screen side by side: what they said still holds.)
+                self.ask_silent_again();
+            } else {
+                self.clear_compare();
+            }
+            self.ask_prices_again();
             store.set_about(SharedString::new());
             store.set_about_lead(SharedString::new());
             store.set_hero(slint::Image::default());

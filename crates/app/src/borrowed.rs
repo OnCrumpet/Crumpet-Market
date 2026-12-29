@@ -214,8 +214,13 @@ impl App {
                 id: card.id.clone(),
             });
         }
-        let own: Vec<(SharedString, SharedString)> =
-            store.get_source_list().iter().filter(|tab| shop(&tab.id)).map(|tab| (tab.label, tab.id)).collect();
+        let own: Vec<(SharedString, SharedString)> = store
+            .get_source_list()
+            .iter()
+            .map(|tab| (tab.label, tab.id))
+            .chain([(card.source.clone(), card.id.clone())])
+            .filter(|(_, id)| shop(id))
+            .collect();
         let mut credit = Credit::default();
         let mut lowest = String::new();
         if let Some(prices) = &found.prices {

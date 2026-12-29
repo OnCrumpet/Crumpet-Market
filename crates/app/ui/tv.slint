@@ -1118,7 +1118,7 @@ component TvCompareFact inherits Rectangle {
     in property <CompareCell> cell;
     height: line.preferred-height;
     accessible-role: text;
-    accessible-label: root.name + ": " + (root.cell.text == "" ? @tr("not known") : root.price ? CardSaid.sale(root.cell.text, root.cell.was, root.cell.off) : root.cell.text) + (root.cell.note != "" ? ". " + root.cell.note : "");
+    accessible-label: root.name + ": " + (root.cell.asking ? @tr("Asking it…") : root.cell.text == "" ? @tr("not known") : root.price ? CardSaid.sale(root.cell.text, root.cell.was, root.cell.off) : root.cell.text) + (root.cell.note != "" ? ". " + root.cell.note : "");
     Rectangle { y: 0; height: 0.5 * u; background: Theme.stroke; }
     line := HorizontalLayout {
         padding-top: 4 * u;
@@ -2813,7 +2813,8 @@ export component TvShell inherits Rectangle {
         return kind == 1 ? @tr("Open") : kind == 2 ? @tr("Pause") : kind == 3 || kind == 4 ? @tr("Cancel") : kind == 5 ? (root.need-base ? (Store.app.price == "" || Store.app.price == @tr("Free") ? @tr("Get anyway") : @tr("Buy anyway")) : root.main-action == @tr("Open its store page") ? @tr("Store page") : root.main-action) : kind == 6 ? @tr("Store page") : kind == 7 ? @tr("Resume") : kind == 8 ? @tr("Take it out") : kind == 9 ? @tr("See the log") : "";
     }
     function second-press(kind: int) {
-        if (Store.switching-to != "") {
+        // (What is being downloaded can be stopped, or its log read, all the same.)
+        if (Store.switching-to != "" && kind != 2 && kind != 3 && kind != 9) {
         } else if (kind == 1) {
             Store.launch();
         } else if (kind == 2) {
@@ -3657,8 +3658,16 @@ export component TvShell inherits Rectangle {
     function compare-open() {
         root.src-torrents = false;
         root.src-pick = 0;
+        root.src-pick-id = Store.source-list[0].id;
         root.src-open = true;
         Store.open-compare();
+    }
+    // In Compare: the source the remote is on, wherever in the list it is now.
+    property <string> src-pick-id;
+    function src-follow(id: string, at: int) {
+        if (root.src-open && !root.src-torrents && id == root.src-pick-id) {
+            root.src-pick = at;
+        }
     }
     // Which source is in this place of the row (as `SourceFit` has it).
     pure function seg-source(place: int) -> int {
@@ -3752,6 +3761,10 @@ export component TvShell inherits Rectangle {
             if (root.line == 0 && !root.has-switch) {
                 root.line = 1;
             }
+            // (Nor is it left on something this source's page has none of.)
+            root.on-rel = root.on-rel && root.has-rel;
+            root.on-more = root.on-more && root.sum-long;
+            root.on-tags = root.on-tags && root.has-tags;
             root.log-up = false;
             root.ver-open = false;
             root.file-sel = 0;
@@ -4584,8 +4597,10 @@ export component TvShell inherits Rectangle {
                     // remote is on.
                     if (event.text == Key.DownArrow) {
                         root.src-pick = min(Store.source-list.length - 1, root.src-pick + 1);
+                        root.src-pick-id = Store.source-list[root.src-pick].id;
                     } else if (event.text == Key.UpArrow) {
                         root.src-pick = max(0, root.src-pick - 1);
+                        root.src-pick-id = Store.source-list[root.src-pick].id;
                     } else if (event.text == Key.Return || event.text == " ") {
                         root.src-open = false;
                         if (!Store.source-list[root.src-pick].on) {
@@ -7712,8 +7727,18 @@ export component TvShell inherits Rectangle {
                                 on-tv: true;
                                 property <int> here: self.place;
                                 init => { root.seg-shown = self.shown; root.seg-here = self.place; }
-                                changed shown => { root.seg-shown = self.shown; root.seg = min(root.seg, self.shown); }
-                                changed here => { root.seg-here = self.here; }
+                                changed shown => {
+                                    // (On the row's end, the remote stays on its end.)
+                                    root.seg = root.on-switch && root.seg-shown > 0 && root.seg >= root.seg-shown ? self.shown : min(root.seg, self.shown);
+                                    root.seg-shown = self.shown;
+                                }
+                                changed here => {
+                                    // (On the page's own tab, the remote goes along with it.)
+                                    if (root.seg == root.seg-here) {
+                                        root.seg = self.here;
+                                    }
+                                    root.seg-here = self.here;
+                                }
                             }
                             HorizontalLayout {
                                 alignment: start;
@@ -7730,7 +7755,7 @@ export component TvShell inherits Rectangle {
                                     background: tab.source.on ? Theme.surface-2 : Theme.surface;
                                     accessible-role: button;
                                     accessible-label: tab.source.torrents > 0 ? tab.source.label + ", " + tab.source.fact : tab.source.on ? @tr("From {}", tab.source.label) : @tr("Show it from {}", tab.source.label);
-                                    accessible-description: tab.source.torrents > 0 ? "" : CardSaid.sale(tab.source.fact, tab.source.was, tab.source.off) + (tab.source.why-mark == 1 ? ". " + @tr("Best here") : "");
+                                    accessible-description: tab.source.torrents > 0 ? "" : CardSaid.source(tab.source) + (tab.source.why-mark == 1 ? ". " + @tr("Best here") : "");
                                     accessible-item-selectable: true;
                                     accessible-item-selected: tab.source.on;
                                     accessible-item-index: self.focused ? TvTold.page : -1;
@@ -10335,10 +10360,17 @@ export component TvShell inherits Rectangle {
                                 chosen: source.on;
                                 layer: TvTold.over;
                                 name: source.label;
+                                // (What is here already or theirs is not on sale to them.)
+                                property <bool> sale: source.was != "" && source.state == 0;
                                 price: source.fact;
-                                was: source.was;
-                                off: source.off;
-                                note: source.was == "" ? source.fact : "";
+                                was: self.sale ? source.was : "";
+                                off: self.sale ? source.off : "";
+                                note: self.sale ? "" : source.fact;
+                                // Another order of them, as they answer (one has nothing for
+                                // this device): the remote stays on the one it was on.
+                                property <string> its-id: source.id;
+                                init => { root.src-follow(self.its-id, i); }
+                                changed its-id => { root.src-follow(self.its-id, i); }
                                 clicked => {
                                     root.src-open = false;
                                     if (!source.on) {
@@ -10388,6 +10420,7 @@ export component TvShell inherits Rectangle {
                                 }
                             }
                             Text { text: Store.source-list[root.src-pick].why; color: Store.source-list[root.src-pick].why-mark == 1 ? Theme.ok : Store.source-list[root.src-pick].why-mark == 2 ? Theme.warn : Theme.text-dim; font-size: 12 * u; wrap: word-wrap; accessible-role: none; }
+                            if known && at.silent : Text { text: @tr("Its source did not answer"); color: Theme.warn; font-size: 12 * u; wrap: word-wrap; accessible-role: none; }
                             if known : VerticalLayout {
                                 for row in Store.compare-rows : TvCompareFact { u: root.u; name: row.name; price: row.price; cell: row.cells[root.src-pick]; }
                             }
