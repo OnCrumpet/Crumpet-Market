@@ -99,23 +99,27 @@ fn the_country_for_prices_can_be_chosen_and_is_remembered() {
     assert!(s.store().get_countries().row_data(0).unwrap().on);
 }
 
-/// Android apps on Linux: a switch under What is shown, on every layout, and only on a
-/// device that could run them.
+/// Android apps on Linux: Teacake, among the plugins on every layout and no longer in
+/// Settings, and only on a device that could run them.
 #[test]
 fn android_apps_have_a_switch_where_they_can_run() {
-    let title = "Offer Android apps";
-    let shown = |s: &Session| ElementHandle::find_by_accessible_label(&s.ui, title).any(|_| true);
+    let title = "Use Teacake";
     // (Only what is in view can be found: a window with room for the whole page.)
     let tall = |s: &Session| {
         let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
-        s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
+        s.ui.window().set_size(slint::LogicalSize::new(width, 4000.0));
+    };
+    let about_android = |s: &Session| {
+        let said = s.ui.root_element().query_descendants().match_predicate(|element| {
+            element.accessible_label().is_some_and(|label| label.contains("sets up Android apps to run here"))
+        });
+        said.find_all().len()
     };
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start("linux-x64-arch", shell);
         tall(&s);
-        s.store().set_page(3);
-        s.store().set_settings_section(2);
-        assert!(!shown(&s), "{shell:?}: nothing to switch on where they cannot run");
+        s.store().set_page(6);
+        assert!(!s.has(title), "{shell:?}: nothing to switch on where they cannot run");
         s.store().invoke_set_android_apps(true);
         assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
 
@@ -123,38 +127,65 @@ fn android_apps_have_a_switch_where_they_can_run() {
         tall(&s);
         s.store().set_page(3);
         s.store().set_settings_section(2);
-        assert!(shown(&s), "{shell:?}");
-        s.store().invoke_set_android_apps(false);
+        assert_eq!(about_android(&s), 0, "{shell:?}: not in Settings");
+        s.store().set_page(6);
+        s.click(title);
         assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
-        assert!(shown(&s), "{shell:?}: and can be switched on again");
+        assert!(s.has(title), "{shell:?}: and can be switched on again");
         s.click(title);
         assert!(s.saved().settings.show_android_apps && s.store().get_android_apps());
+        // Its page says what it brings with it; there is nothing to remove.
+        s.app.open_plugin(&s.ui, "run:teacake");
+        assert_eq!((s.store().get_plugin().name.as_str(), s.store().get_plugins_view()), ("Teacake", 2));
+        assert!(s.has("Open on GitHub  ↗") && !s.has("Remove Teacake") && !s.has("How safe is it?"));
+        s.click(title);
+        assert!(!s.store().get_plugin().on && !s.store().get_android_apps());
     }
 
+    // A repository's address is not said to be for another device where this will do.
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.store().invoke_set_android_apps(false);
+    s.store().invoke_add_store("https://meadow.example/fdroid/repo".into());
+    let refused = s.store().get_store_refused();
+    assert_eq!(refused, "This store has Android apps. To add it, switch on Teacake in Plugins first.");
+
     let tv = start("linux-tv+android", Shell::Tv);
-    tv.tv_tab("Settings");
-    assert_eq!(tv.store().get_page(), 3);
-    tv.tv_down_to("Offer Android apps, set up to run here through Teacake");
+    tv.tv_tab("Plugins");
+    let label = "Offer Android apps, set up to run here through Teacake";
+    tv.tv_down_to(label);
     assert!(tv.store().get_android_apps());
     tv.press(Key::Return);
     assert!(!tv.store().get_android_apps(), "OK switches it");
-    // The rows of the repositories, above it, come and go with it. The highlight stays.
-    let label = "Offer Android apps, set up to run here through Teacake";
+    // The rows of the repositories, below it, come and go with it. The highlight stays.
     for on in [true, false] {
         assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{:?}", tv.focused());
         assert_eq!(tv.store().get_repositories_here(), !on);
         // And so does what is said of it beside the list.
-        let said = tv.ui.root_element().query_descendants().match_predicate(|element| {
-            element.accessible_label().is_some_and(|label| label.contains("sets up Android apps to run here"))
-        });
-        assert_eq!(said.find_all().len(), 1, "{on}");
+        assert_eq!(about_android(&tv), 1, "{on}");
         tv.press(Key::Return);
     }
-    // The row after it still answers to the remote.
-    let before = tv.saved().settings.include_prereleases;
+    // Rows above it come and go too (Flatpak is set up, say), and it is still the one.
+    for there in [true, false] {
+        tv.store().set_can_set_up_flatpak(there);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+        assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{there}: {:?}", tv.focused());
+        assert_eq!(about_android(&tv), 1, "{there}: and what is said beside it");
+        let was = tv.store().get_android_apps();
+        tv.press(Key::Return);
+        assert_ne!(tv.store().get_android_apps(), was, "{there}: OK is still for it");
+    }
+    // The rows on both sides of it still answer to the remote, and so do those of Settings.
     tv.press(Key::DownArrow);
-    let on = tv.focused().expect("the highlight is on something");
-    assert!(!on.starts_with(title), "{on}");
+    assert!(tv.focused().is_some_and(|row| !row.starts_with(label)), "{:?}", tv.focused());
+    tv.press(Key::UpArrow);
+    assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{:?}", tv.focused());
+    tv.press(Key::UpArrow);
+    assert!(tv.focused().is_some_and(|row| row.starts_with("App repositories")), "{:?}", tv.focused());
+    let tv = start("linux-tv+android", Shell::Tv);
+    tv.tv_tab("Settings");
+    let before = tv.saved().settings.include_prereleases;
+    tv.tv_down_to("Also show apps that do not run on this device");
+    tv.press(Key::DownArrow);
     tv.press(Key::Return);
     assert_ne!(tv.saved().settings.include_prereleases, before);
 }
@@ -167,7 +198,7 @@ fn an_android_app_that_is_here_is_looked_after_with_the_switch_off() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"fdroid:org.example.lantern","name":"Lantern","version":"1.2","store_managed":true,
        "path":"{root}/Applications/Android/org.example.lantern/run","installed_at":1700000000}]}"#;
-    let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid");
+    let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid" && source.on);
     let refused = "F-Droid is not available on Arch Linux";
     let on_home = |s: &Session| s.store().get_sections().iter().any(|row| row.title.starts_with("New on F-Droid"));
 

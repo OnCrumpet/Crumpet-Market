@@ -498,7 +498,7 @@ impl App {
         );
         store.set_countries(ModelRc::new(VecModel::from(countries)));
         // (The stores the person added have a switch each: see `App::show_plugins`.)
-        let mut kinds = self.sources_here();
+        let mut kinds = self.sources_with_a_switch();
         kinds.retain(|kind| kind.group() != SourceGroup::Added);
         store.set_sources(ModelRc::new(VecModel::from(
             kinds
@@ -506,7 +506,7 @@ impl App {
                 .map(|&kind| SourceChoice {
                     id: kind.prefix().into(),
                     label: l(kind.label()),
-                    on: !settings.disabled_sources.iter().any(|name| name == kind.prefix()),
+                    on: self.source_is_on(&settings, kind),
                     count: 0,
                 })
                 .collect::<Vec<_>>(),
@@ -579,6 +579,27 @@ impl App {
             kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
         }
         kinds
+    }
+
+    /// The sources that have a switch: those to choose from, and those of Android apps on a
+    /// Linux that could run them, also while they are switched off. (Always last, so that no
+    /// row moves as they are switched.)
+    pub(crate) fn sources_with_a_switch(&self) -> Vec<SourceKind> {
+        let mut kinds = self.sources_here();
+        if self.android_possible {
+            kinds.retain(|kind| !ANDROIDS_OWN.contains(kind));
+            kinds.extend(ANDROIDS_OWN);
+        }
+        kinds
+    }
+
+    /// Is this one of the sources of Android apps, on a Linux where those are switched off?
+    pub(crate) fn waits_for_android(&self, kind: SourceKind) -> bool {
+        self.android_possible && ANDROIDS_OWN.contains(&kind) && !self.android_offered.load(Ordering::SeqCst)
+    }
+
+    pub(crate) fn source_is_on(&self, settings: &Settings, kind: SourceKind) -> bool {
+        !settings.disabled_sources.iter().any(|name| name == kind.prefix()) && !self.waits_for_android(kind)
     }
 
     pub(crate) fn rebuild_catalog(&self) {
@@ -1248,6 +1269,10 @@ impl App {
                 state.settings.disabled_sources.push(name.to_string());
             }
         });
+        // F-Droid is nothing without Android apps, so switching it on is asking for them.
+        if on && source_named(name).is_some_and(|kind| self.waits_for_android(kind)) {
+            return self.set_android_apps(ui, true);
+        }
         // What is listed depends on it: build the catalog again and redraw.
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();

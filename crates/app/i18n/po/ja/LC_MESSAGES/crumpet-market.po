@@ -438,7 +438,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android アプリのリポジトリ"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Android アプリ"
 
@@ -493,6 +493,10 @@ msgstr "アプリは「プラグイン」で選んだ提供元から届くもの
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "このデバイス向けのアプリ"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "ほかのシステム向けのアプリ"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1783,6 +1787,10 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "対象年齢：年上の子ども向けに区分されたものも除外します"
 
 msgctxt "SettingsWords"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "最初の Android アプリのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
+
+msgctxt "TeacakeCards"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "最初の Android アプリのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
 
@@ -3215,10 +3223,6 @@ msgstr "オフにすると、検索ではここにインストールできるも
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "オフにすると、成人向けのものは検索でのみ見つかります。オンにすると、ホームにも表示されることがありますが、ほかの場所と同じように隠して表示されます。"
-
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Android アプリを表示する"
 
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
@@ -6579,6 +6583,10 @@ msgid "What it is"
 msgstr "これは何か"
 
 msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "送信される内容"
+
+msgctxt "TeacakeCards"
 msgid "What it is sent"
 msgstr "送信される内容"
 

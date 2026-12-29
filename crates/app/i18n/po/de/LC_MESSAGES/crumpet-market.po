@@ -440,7 +440,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Repositorys für Android-Apps"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Android-Apps"
 
@@ -495,6 +495,10 @@ msgstr "Apps stammen aus den Quellen, die du unter „Plugins“ auswählst, und
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "Apps für dieses Gerät"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "Apps für andere Systeme"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1785,6 +1789,10 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "Für das Alter: Was für ältere Kinder eingestuft ist, wird auch ausgelassen"
 
 msgctxt "SettingsWords"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "Für die erste Android-App GitHub und Flathub: dass dieses Gerät geladen hat, was sie ausführt"
+
+msgctxt "TeacakeCards"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "Für die erste Android-App GitHub und Flathub: dass dieses Gerät geladen hat, was sie ausführt"
 
@@ -3219,10 +3227,6 @@ msgstr "Aus: Die Suche findet nur, was hier installiert werden kann. Ein: Sie fi
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "Aus: Inhalte für Erwachsene findet man nur über die Suche. Ein: Sie können auch auf der Startseite erscheinen, verdeckt wie überall sonst."
-
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Android-Apps anbieten"
 
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
@@ -6585,6 +6589,10 @@ msgid "What it is"
 msgstr "Was es ist"
 
 msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "Was ihr gesendet wird"
+
+msgctxt "TeacakeCards"
 msgid "What it is sent"
 msgstr "Was ihr gesendet wird"
 

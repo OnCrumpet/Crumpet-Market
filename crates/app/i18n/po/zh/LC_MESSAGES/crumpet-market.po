@@ -438,7 +438,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android 应用软件库"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Android 应用"
 
@@ -493,6 +493,10 @@ msgstr "应用来自你在“插件”中选择的来源，未经 Crumpet Market
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "适用于此设备的应用"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "为其他系统制作的应用"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1783,6 +1787,10 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "适用年龄：为较大儿童评级的内容也会被排除"
 
 msgctxt "SettingsWords"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "首个 Android 应用：GitHub 和 Flathub 会得知此设备获取了运行它所需的内容"
+
+msgctxt "TeacakeCards"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "首个 Android 应用：GitHub 和 Flathub 会得知此设备获取了运行它所需的内容"
 
@@ -3215,10 +3223,6 @@ msgstr "关闭时，搜索只会找到可在此处安装的内容。开启时，
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "关闭时，成人内容只能通过搜索找到。开启时，它们也可能出现在首页，并像其他地方一样被遮盖。"
-
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "提供 Android 应用"
 
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
@@ -6579,6 +6583,10 @@ msgid "What it is"
 msgstr "这是什么"
 
 msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "会向它发送什么"
+
+msgctxt "TeacakeCards"
 msgid "What it is sent"
 msgstr "会向它发送什么"
 

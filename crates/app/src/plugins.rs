@@ -42,6 +42,9 @@ pub(crate) mod view {
 const STORE: &str = "store:"; // (not shown)
 const REPOSITORY: &str = "repo:"; // (not shown)
 const THEME: &str = "theme:"; // (not shown)
+/// What runs apps made for other systems.
+const RUNNER: &str = "run:"; // (not shown)
+const TEACAKE: &str = "run:teacake"; // (not shown)
 
 /// What is known of other people's plugins while Crumpet Market is open.
 #[derive(Default)]
@@ -276,6 +279,7 @@ impl App {
                 let said = if n > 0 { i18n::trn("{n} search plugin", "{n} search plugins", n) } else { String::new() };
                 return (said.into(), 0);
             }
+            kind if self.waits_for_android(kind) => return (l("Android apps are off"), 0),
             _ => return Default::default(),
         };
         if signed_in {
@@ -288,7 +292,7 @@ impl App {
     /// Everything on "Yours", in its groups.
     pub(crate) fn show_plugins(&self, store: &Store) {
         let settings = self.state().settings;
-        let mut kinds = self.sources_here();
+        let mut kinds = self.sources_with_a_switch();
         // Which repositories there are is chosen on this source's page, also while none is in use.
         if store.get_repositories_here() && !kinds.contains(&SourceKind::Repo) {
             kinds.push(SourceKind::Repo);
@@ -312,7 +316,7 @@ impl App {
                     hue,
                     status,
                     mark,
-                    on: !settings.disabled_sources.iter().any(|name| name == kind.prefix()),
+                    on: self.source_is_on(&settings, kind),
                     kind: 0,
                     browse: active.len() > 1 && active.contains(&kind),
                 },
@@ -340,7 +344,8 @@ impl App {
         let open = store.get_plugin().id;
         let mut still_there = false;
         let themes = self.theme_rows();
-        for row in rows.iter().map(|(_, row)| row).chain(&themes) {
+        let runners = self.runner_rows(store);
+        for row in rows.iter().map(|(_, row)| row).chain(&runners).chain(&themes) {
             if row.id == open {
                 still_there = true;
                 store.set_plugin(row.clone());
@@ -352,6 +357,9 @@ impl App {
             (!of_group.is_empty()).then(|| PluginGroup { title: l(group.label()), rows: list(of_group) })
         });
         let mut groups: Vec<PluginGroup> = groups.collect();
+        if !runners.is_empty() {
+            groups.push(PluginGroup { title: l("Apps made for other systems"), rows: list(runners) });
+        }
         let themes = self.theme_rows();
         if !themes.is_empty() {
             groups.push(PluginGroup { title: l("Themes"), rows: list(themes.clone()) });
@@ -366,6 +374,24 @@ impl App {
             store.set_plugins_view(view::YOURS);
         }
         self.show_community(store);
+    }
+
+    /// What runs apps made for other systems here, one row for each.
+    fn runner_rows(&self, store: &Store) -> Vec<PluginRow> {
+        let mut rows = Vec::new();
+        if self.android_possible {
+            rows.push(PluginRow {
+                id: TEACAKE.into(),
+                name: "Teacake".into(), // (not shown)
+                about: l("Runs apps made for Android on this computer"),
+                letters: initials("Teacake").into(), // (not shown)
+                tint: tint_for(TEACAKE),
+                on: store.get_android_apps(),
+                kind: 4,
+                ..Default::default()
+            });
+        }
+        rows
     }
 
     /// Where an added store is, and whether it is in use.
@@ -395,6 +421,14 @@ impl App {
             store.set_plugin_theme(sample(plugin.theme.as_ref()));
             store.set_plugin_warning(self.warning_at(id));
             store.set_plugin_page(plugin.page.into());
+            return;
+        }
+        if id.starts_with(RUNNER) {
+            store.set_plugin_facts(ModelRc::default());
+            store.set_plugin_tally(ModelRc::default());
+            store.set_plugin_store(StoreRow::default());
+            store.set_plugin_warning(SharedString::new());
+            store.set_plugin_page("https://github.com/OnCrumpet/Teacake".into()); // (not shown)
             return;
         }
         let (mut row, mut address) = (StoreRow::default(), None);
@@ -442,6 +476,8 @@ impl App {
             Change::Store(added.to_string(), on)
         } else if let Some(added) = id.strip_prefix(REPOSITORY) {
             Change::Repository(added.to_string(), on)
+        } else if id == TEACAKE {
+            Change::AndroidApps(on)
         } else {
             Change::Source(id.to_string(), on)
         };
@@ -728,7 +764,7 @@ impl App {
                         let told = match &e {
                             // (Asked about where the person gives the address themselves.)
                             Error::PlainHttp { .. } => l("Its apps aren't on a secure (https) address."),
-                            _ => l(&e.told("").summary),
+                            _ => l(&app.why_not_added(&e).summary),
                         };
                         if tv {
                             app.toast(ui, &told, true);

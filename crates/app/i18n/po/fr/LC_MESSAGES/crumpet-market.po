@@ -440,7 +440,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Dépôts d’applications Android"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Applications Android"
 
@@ -495,6 +495,10 @@ msgstr "Les applications viennent des sources que vous choisissez dans « Plugin
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "Applications pour cet appareil"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "Applications conçues pour d'autres systèmes"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1785,6 +1789,10 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "Pour les âges : ce qui est classé pour des enfants plus âgés est aussi écarté"
 
 msgctxt "SettingsWords"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "Pour la première application Android, GitHub et Flathub : que cet appareil a téléchargé ce qui la fait tourner"
+
+msgctxt "TeacakeCards"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "Pour la première application Android, GitHub et Flathub : que cet appareil a téléchargé ce qui la fait tourner"
 
@@ -3219,10 +3227,6 @@ msgstr "Désactivé, la recherche ne trouve que ce qui peut être installé ici.
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "Désactivé, les contenus pour adultes ne se trouvent que par la recherche. Activé, ils peuvent aussi apparaître sur la page d’accueil, masqués comme partout ailleurs."
-
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Proposer les applications Android"
 
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
@@ -6585,6 +6589,10 @@ msgid "What it is"
 msgstr "Ce que c’est"
 
 msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "Ce qui lui est envoyé"
+
+msgctxt "TeacakeCards"
 msgid "What it is sent"
 msgstr "Ce qui lui est envoyé"
 

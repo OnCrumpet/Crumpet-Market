@@ -440,7 +440,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android ऐप रिपॉज़िटरी"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Android ऐप"
 
@@ -495,6 +495,10 @@ msgstr "ऐप उन स्रोतों से आते हैं जिन
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "इस डिवाइस के लिए ऐप"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "दूसरे सिस्टम के लिए बने ऐप"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1785,6 +1789,10 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "किस उम्र के लिए: बड़े बच्चों के लिए रेटेड चीज़ें भी नहीं दिखाई जातीं"
 
 msgctxt "SettingsWords"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "पहले Android ऐप के लिए, GitHub और Flathub को: कि इस डिवाइस ने उसे चलाने वाली चीज़ें डाउनलोड कीं"
+
+msgctxt "TeacakeCards"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "पहले Android ऐप के लिए, GitHub और Flathub को: कि इस डिवाइस ने उसे चलाने वाली चीज़ें डाउनलोड कीं"
 
@@ -3219,10 +3227,6 @@ msgstr "बंद होने पर खोज में सिर्फ़ व
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "बंद होने पर वयस्क चीज़ें सिर्फ़ खोजने पर मिलती हैं। चालू होने पर वे होम पेज पर भी दिख सकती हैं, बाकी जगहों की तरह ढकी हुई।"
-
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Android ऐप दिखाएँ"
 
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
@@ -6585,6 +6589,10 @@ msgid "What it is"
 msgstr "यह क्या है"
 
 msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "इसे क्या भेजा जाता है"
+
+msgctxt "TeacakeCards"
 msgid "What it is sent"
 msgstr "इसे क्या भेजा जाता है"
 

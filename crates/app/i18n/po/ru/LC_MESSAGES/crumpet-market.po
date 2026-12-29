@@ -442,7 +442,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Репозитории приложений Android"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Приложения Android"
 
@@ -497,6 +497,10 @@ msgstr "Приложения берутся из источников, кото�
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "Приложения для этого устройства"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "Приложения для других систем"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1787,6 +1791,10 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "Для возраста: то, что рассчитано на детей постарше, тоже скрыто"
 
 msgctxt "SettingsWords"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "Для первого приложения Android — GitHub и Flathub: что это устройство загрузило то, что его запускает"
+
+msgctxt "TeacakeCards"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "Для первого приложения Android — GitHub и Flathub: что это устройство загрузило то, что его запускает"
 
@@ -3223,10 +3231,6 @@ msgstr "Если выключено, поиск находит только то
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "Если выключено, контент для взрослых можно найти только поиском. Если включено, он может появляться и на главной странице — скрытым, как и везде."
-
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Предлагать приложения Android"
 
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
@@ -6591,6 +6595,10 @@ msgid "What it is"
 msgstr "Что это"
 
 msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "Что ему отправляется"
+
+msgctxt "TeacakeCards"
 msgid "What it is sent"
 msgstr "Что ему отправляется"
 

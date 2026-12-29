@@ -440,7 +440,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Repositorios de apps de Android"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Apps de Android"
 
@@ -495,6 +495,10 @@ msgstr "Las apps vienen de las fuentes que eliges en Plugins, y Crumpet Market n
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "Apps para este dispositivo"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "Apps hechas para otros sistemas"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1785,6 +1789,10 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "Para edades: también se deja fuera lo clasificado para niños mayores"
 
 msgctxt "SettingsWords"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "Para la primera app de Android, GitHub y Flathub: que este dispositivo descargó lo que la ejecuta"
+
+msgctxt "TeacakeCards"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "Para la primera app de Android, GitHub y Flathub: que este dispositivo descargó lo que la ejecuta"
 
@@ -3219,10 +3227,6 @@ msgstr "Desactivado, la búsqueda solo encuentra lo que se puede instalar aquí.
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "Desactivado, el contenido para adultos solo se encuentra buscándolo. Activado, también puede aparecer en la página de inicio, cubierto como en todas partes."
-
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Ofrecer apps de Android"
 
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
@@ -6585,6 +6589,10 @@ msgid "What it is"
 msgstr "Qué es"
 
 msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "Qué se le envía"
+
+msgctxt "TeacakeCards"
 msgid "What it is sent"
 msgstr "Qué se le envía"
 

@@ -438,7 +438,7 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android 앱 저장소"
 
-msgctxt "SettingsCards"
+msgctxt "AndroidCard"
 msgid "Android apps"
 msgstr "Android 앱"
 
@@ -493,6 +493,10 @@ msgstr "앱은 ‘플러그인’에서 선택한 출처에서 오며 Crumpet Ma
 msgctxt "PluginsBody"
 msgid "Apps for this device"
 msgstr "이 기기용 앱"
+
+msgctxt "TvShell"
+msgid "Apps made for other systems"
+msgstr "다른 시스템용 앱"
 
 msgctxt "LibraryBody"
 msgid "Apps you install from the store show up here, and the store can tell you when they have a new release."
@@ -1783,6 +1787,10 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "연령: 더 나이 많은 아이용으로 등급이 매겨진 것도 제외됩니다"
 
 msgctxt "SettingsWords"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "첫 Android 앱의 경우 GitHub와 Flathub: 이 기기가 앱을 실행하는 데 필요한 것을 받았다는 사실"
+
+msgctxt "TeacakeCards"
 msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
 msgstr "첫 Android 앱의 경우 GitHub와 Flathub: 이 기기가 앱을 실행하는 데 필요한 것을 받았다는 사실"
 
@@ -3215,10 +3223,6 @@ msgstr "끄면 검색에서 여기에 설치할 수 있는 것만 찾습니다. 
 msgctxt "SettingsWords"
 msgid "Off, adult things are only ever found by searching. On, they may also appear on the home page, covered like everywhere else."
 msgstr "끄면 성인용 항목은 검색으로만 찾을 수 있습니다. 켜면 홈 화면에도 나타날 수 있으며, 다른 곳과 마찬가지로 가려져 있습니다."
-
-msgctxt "SettingsCards"
-msgid "Offer Android apps"
-msgstr "Android 앱 제공"
 
 msgctxt "TvShell"
 msgid "Offer Android apps, set up to run here through Teacake"
@@ -6579,6 +6583,10 @@ msgid "What it is"
 msgstr "무엇인지"
 
 msgctxt "PluginsBody"
+msgid "What it is sent"
+msgstr "전송되는 내용"
+
+msgctxt "TeacakeCards"
 msgid "What it is sent"
 msgstr "전송되는 내용"
 

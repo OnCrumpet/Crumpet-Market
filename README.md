@@ -260,7 +260,7 @@ Each release lists a `SHA256SUMS` file to check a download against, and
 - On Linux, Windows programs from winget's catalog can be installed too. They run
   through Proton, the compatibility layer Steam uses, which Crumpet Market sets up.
 - On a 64-bit Linux, Android apps can be installed too, once you switch them on
-  (Settings, What is shown): F-Droid's, those of repositories like it
+  (Plugins, Teacake): F-Droid's, those of repositories like it
   (IzzyOnDroid's is on from the start, the others are off), and those that makers publish with a checksum. They run through [Teacake](https://github.com/OnCrumpet/Teacake),
   which Crumpet Market sets up; on 64-bit ARM it must be there already.
   They are marked as made for Android, and a version made for Linux goes before them.

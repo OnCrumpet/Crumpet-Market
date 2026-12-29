@@ -830,9 +830,8 @@ component TvSetting inherits Rectangle {
         TvSeen.note = self.note;
         TvSeen.wrong = self.wrong;
     }
-    // (A new row above may have been the highlighted one for a moment, and said what it is.)
-    changed y => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; self.tell(); } }
-    changed lift => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; self.tell(); } }
+    changed y => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; } }
+    changed lift => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; } }
     // For a row inside a group of rows: how far down the list its group starts.
     in property <length> lift;
     // What the setting is and does, in the desk's own words: shown beside the list
@@ -2235,7 +2234,10 @@ export component TvShell inherits Rectangle {
     property <int> c-winget: Store.can-set-up-winget ? 1 : 0;
     property <int> r-multilib: root.r-setup + root.c-flatpak + root.c-flathub-on + root.c-snapd;
     property <int> r-winget: root.r-multilib + root.c-multilib;
-    property <int> r-own: root.r-winget + root.c-winget;
+    // What runs apps made for other systems: Teacake, for Android's.
+    property <int> c-droid: Store.android-possible ? 1 : 0;
+    property <int> r-droid: root.r-winget + root.c-winget;
+    property <int> r-own: root.r-droid + root.c-droid;
     // The stores the person added: a row to sign in to or out of each that has
     // accounts, a switch for each, one to remove each, and one to add another.
     property <int> r-ownsw: root.r-own + Store.store-accounts.length;
@@ -2258,7 +2260,7 @@ export component TvShell inherits Rectangle {
     // rows are known by their numbers: the remote stays on the row it was on, and nothing
     // waits any more for a second OK, which would be another row's by now.
     property <int> own-rows: (root.r-own * 1000 + Store.store-accounts.length) * 1000 + Store.added-stores.length;
-    property <int> own-before: 0;
+    property <int> droid-before: 0;
     property <int> ownrm-before: 0;
     property <int> ownadd-before: 0;
     changed own-rows => {
@@ -2270,7 +2272,7 @@ export component TvShell inherits Rectangle {
     // remote is moved before it is held to the last row there is (`set-last`).
     function rows-moved() {
         if (root.on-settings && !root.set-nav) {
-            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.own-before ? root.r-own - root.own-before : 0;
+            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.droid-before ? root.r-droid - root.droid-before : 0;
         }
         root.own-rows-seen();
         if (root.on-settings && !root.set-nav && root.sys-row >= root.r-look + 2 * root.themes-before) {
@@ -2287,13 +2289,10 @@ export component TvShell inherits Rectangle {
             }
         }
         root.shared-before = root.shared-here;
-        if (root.on-settings && !root.set-nav && root.repos-there != root.repos-before && root.sys-row >= root.r-repo) {
-            root.sys-row += root.repos-there ? root.repos-count : -root.repos-count;
-        }
-        root.repos-before = root.repos-there;
     }
     function own-rows-seen() {
-        root.own-before = root.r-own;
+        // (Teacake's row stands right above those, and moves as they do.)
+        root.droid-before = root.r-droid;
         root.ownrm-before = root.r-ownrm;
         root.ownadd-before = root.r-ownadd;
     }
@@ -2313,15 +2312,6 @@ export component TvShell inherits Rectangle {
     }
     property <int> c-repo: Store.repositories-here ? Store.repositories.length : 0;
     property <int> c-repo-added: Store.repositories-here ? Store.repositories-added.length : 0;
-    // On a Linux these rows come and go with the switch for Android apps, which is further
-    // down: what the remote is on keeps it.
-    property <bool> repos-there: Store.repositories-here;
-    property <bool> repos-before: false;
-    property <int> repos-count: Store.repositories.length + Store.repositories-added.length;
-    changed repos-there => {
-        root.armed = -1;
-        root.rows-moved();
-    }
     property <int> r-repo-rm: root.r-repo + root.c-repo;
     property <int> r-client: root.r-repo-rm + root.c-repo-added;
     property <int> c-share: Store.torrent-client == 0 ? 1 : 0;
@@ -2342,10 +2332,7 @@ export component TvShell inherits Rectangle {
     property <int> r-recs: root.r-kind + 1;
     property <int> r-owntests: root.r-recs + 1;
     property <int> all-row: root.r-owntests + 1;
-    // Android apps, where they can run.
-    property <int> c-droid: Store.android-possible ? 1 : 0;
-    property <int> r-droid: root.all-row + 1;
-    property <int> r-pre: root.r-droid + root.c-droid;
+    property <int> r-pre: root.all-row + 1;
     // Best here: the lowest price, or the safest (as on a desk, before the country).
     property <int> r-cheap: root.r-pre + 1;
     property <int> country-row: root.r-cheap + 1;
@@ -4153,7 +4140,6 @@ export component TvShell inherits Rectangle {
         root.own-rows-seen();
         root.themes-before = root.themes-here;
         root.shared-before = root.shared-here;
-        root.repos-before = root.repos-there;
         root.keep-to-page();
         scope.focus();
         root.settle();
@@ -6129,7 +6115,7 @@ export component TvShell inherits Rectangle {
                     for source[i] in Store.sources : TvSetting {
                         u: root.u;
                         label: source.label;
-                        explain: SettingsWords.sources;
+                        explain: Store.android-possible && (source.id == "fdroid" || source.id == "repo") ? SettingsWords.android : SettingsWords.sources;
                         on: source.on;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.src-first + i;
                         clicked => { Store.set-source(source.id, !source.on); }
@@ -6173,6 +6159,15 @@ export component TvShell inherits Rectangle {
                         value: "›";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-winget;
                         clicked => { root.sys-row = root.r-winget; root.extra-ok(); }
+                    }
+                    if root.c-droid > 0 : Text { text: @tr("Apps made for other systems"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
+                    if root.c-droid > 0 : TvSetting {
+                        u: root.u;
+                        label: @tr("Offer Android apps, set up to run here through Teacake");
+                        explain: SettingsWords.android;
+                        on: Store.android-apps;
+                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-droid;
+                        clicked => { Store.set-android-apps(!Store.android-apps); }
                     }
                     Text { text: @tr("Other stores"); color: Theme.text-dim; font-size: 12 * u; font-weight: 700; }
                     for added[i] in Store.store-accounts : TvSetting {
@@ -6552,14 +6547,6 @@ export component TvShell inherits Rectangle {
                         on: Store.show-everything;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.all-row;
                         clicked => { Store.set-show-everything(!Store.show-everything); }
-                    }
-                    if root.c-droid > 0 : TvSetting {
-                        u: root.u;
-                        label: @tr("Offer Android apps, set up to run here through Teacake");
-                        explain: SettingsWords.android;
-                        on: Store.android-apps;
-                        focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-droid;
-                        clicked => { Store.set-android-apps(!Store.android-apps); }
                     }
                     TvSetting {
                         u: root.u;

@@ -189,6 +189,22 @@ component BackLink inherits HorizontalLayout {
     Button { text: "‹  " + root.text; accessible-label: @tr("Back to {}", root.text); clicked => { Store.plugins-back(); } }
 }
 
+// What Android apps on a Linux bring with them.
+component AndroidCard inherits SettingsCard {
+    title: @tr("Android apps");
+    Words { text: SettingsWords.android; }
+}
+
+// What there is to say of Teacake, which runs them.
+export component TeacakeCards inherits VerticalLayout {
+    spacing: 14px;
+    AndroidCard { }
+    SettingsCard {
+        title: @tr("What it is sent");
+        Words { text: @tr("For the first Android app, GitHub and Flathub: that this device fetched what runs it"); }
+    }
+}
+
 export component PluginsBody inherits Rectangle {
     // How wide what is on the page may be: the page itself fills the window.
     in property <length> widest: 100000px;
@@ -443,7 +459,10 @@ export component PluginsBody inherits Rectangle {
                     }
                 }
             }
-            if root.one && Store.plugin.id == "repo" : SettingsCard {
+            if root.one && Store.plugin.id == "run:teacake" : TeacakeCards { }
+            // (Switching one of these on switches them all on, so it says the same.)
+            if root.one && Store.android-possible && !Store.android-apps && (Store.plugin.id == "fdroid" || Store.plugin.id == "repo") : AndroidCard { }
+            if root.one && Store.plugin.id == "repo" && Store.repositories-here : SettingsCard {
                 title: @tr("Android app repositories");
                 Text {
                     text: SettingsWords.repositories;
@@ -694,7 +713,7 @@ export component PluginsBody inherits Rectangle {
                     wrap: word-wrap;
                 }
             }
-            if root.one : SettingsCard {
+            if root.one && Store.plugin.kind != 4 : SettingsCard {
                 title: @tr("How safe is it?");
                 HorizontalLayout {
                     alignment: start;
@@ -702,7 +721,7 @@ export component PluginsBody inherits Rectangle {
                 }
                 SafetyRows { facts: Store.plugin-facts; font-size: Theme.text-body; }
             }
-            if root.one && Store.plugin.kind != 3 : SettingsCard {
+            if root.one && Store.plugin.kind < 3 : SettingsCard {
                 title: @tr("What it is sent");
                 Words { text: SettingsWords.source-sent; }
             }
@@ -710,7 +729,7 @@ export component PluginsBody inherits Rectangle {
                 alignment: start;
                 spacing: 10px;
                 if Store.plugin-page != "" : Button { text: @tr("Open on GitHub") + "  ↗"; clicked => { Store.open-url(Store.plugin-page); } }
-                ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove {}", Store.plugin.name); ask-name: @tr("Confirm removing {}", Store.plugin.name); about: Store.plugin.id; confirmed => { Store.remove-plugin(Store.plugin.id); } }
+                if Store.plugin.kind != 4 : ConfirmButton { label: @tr("Remove"); ask: @tr("Press again to remove"); name: @tr("Remove {}", Store.plugin.name); ask-name: @tr("Confirm removing {}", Store.plugin.name); about: Store.plugin.id; confirmed => { Store.remove-plugin(Store.plugin.id); } }
             }
 
             // ---- one somebody shares, before it is added ----
