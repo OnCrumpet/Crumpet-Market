@@ -2874,6 +2874,9 @@ export component TvShell inherits Rectangle {
     property <length> menu-x: 0;
     property <length> menu-y: 0;
     changed removable => { if (!root.removable) { root.manage-open = false; } }
+    // (Nor, as either goes, is that second click for what it was over.)
+    changed manage-open => { root.just-opened = true; }
+    changed ways-open => { root.just-opened = true; }
     // Remove, in that menu or under the tab: the first OK asks, the second does it.
     // (Not at once: the second press of a double click has not read the question. And once
     // done, an OK too many is not for Install, which stands under the remote then.)
@@ -3109,19 +3112,24 @@ export component TvShell inherits Rectangle {
         return root.s1 == kind ? 1 : root.s2 == kind ? 2 : root.s3 == kind ? 3 : 0;
     }
     changed s1 => { root.buttons-moved(); }
-    // The main button has turned from Open into Update, or back, under the remote: an OK
-    // already on its way is for neither. (Not as its page opens: that is the button the
-    // person sees come. All three are looked at together, as they often change together.)
-    property <string> main-is: Store.app.id + (root.is-update ? " update" : "") + (Store.details-loading ? " loading" : "");
+    // The main button has turned from Open into Update, or back, under the remote, or can be
+    // pressed again and has the remote back from the button beside it: an OK already on its
+    // way is for neither. (Not as its page opens: that is the button the person sees come.
+    // All of it is looked at together, as it often changes together.)
+    property <bool> updates: root.is-update || root.outside;
+    property <string> main-is: Store.app.id + (root.updates ? " update" : "") + (root.first-act == 1 ? " idle" : "") + (Store.details-loading ? " loading" : "");
     property <string> main-id: "";
     property <bool> main-update: false;
+    property <int> main-first: 0;
     property <bool> main-loading: false;
     changed main-is => {
-        if (root.main-id == Store.app.id && root.main-update != root.is-update && !root.main-loading && root.act == 0 && root.on-buttons) {
+        if (root.main-id == Store.app.id && !root.main-loading && !Store.details-loading
+            && (root.main-update != root.updates || root.main-first != root.first-act) && root.act == 0 && root.on-buttons) {
             root.just-moved = true;
         }
         root.main-id = Store.app.id;
-        root.main-update = root.is-update;
+        root.main-update = root.updates;
+        root.main-first = root.first-act;
         root.main-loading = Store.details-loading;
     }
     changed s2 => { root.buttons-moved(); }
@@ -3207,8 +3215,6 @@ export component TvShell inherits Rectangle {
     // OK in the list of them: that app's page, or, on this one's own row, back to it.
     function way-ok() {
         root.ways-open = false;
-        // (Nor is a second click at once for what the list was over.)
-        root.just-opened = true;
         if (!Store.tv-ways[root.way].here) {
             // (A second OK at once is not for the main button of the page it opens.)
             root.just-moved = true;

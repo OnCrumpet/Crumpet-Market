@@ -716,6 +716,23 @@ fn a_double_click_on_a_tvs_buttons_is_one_click() {
     rest();
     s.click(&main);
     assert_ne!(s.store().get_install_state(), 0, "and a click of its own does install");
+    // Beside the menu of Manage, over Update: the first click closes the menu, no more.
+    let seed = r#"{"settings":{"welcomed":true},"library":[{"id":"github:tidewave/tidewave","name":"Tidewave",
+      "version":"v3.3.0","file":"Tidewave-3.3.0-x86_64.AppImage","path":"{root}/Applications/Tidewave.AppImage","store_managed":true,"installed_at":1700000000}]}"#;
+    let s = start_with("linux-tv", Shell::Tv, Some(seed));
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    rest();
+    s.click("Manage");
+    rest();
+    assert!(s.has("Keep this version"));
+    s.click("Update");
+    settle(50);
+    assert!(!s.has("Keep this version"));
+    s.click("Update");
+    assert_eq!(s.store().get_install_state(), 0, "the second click of the one that closed the menu");
+    rest();
+    s.click("Update");
+    assert_ne!(s.store().get_install_state(), 0);
 }
 
 /// More ways stands before Manage whatever else is there: beside Open, and after Update and
