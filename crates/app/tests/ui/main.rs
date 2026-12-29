@@ -35,6 +35,7 @@ mod fuse;
 mod keyboard;
 mod layouts;
 mod library;
+mod live;
 mod music;
 mod outside;
 mod plugins;

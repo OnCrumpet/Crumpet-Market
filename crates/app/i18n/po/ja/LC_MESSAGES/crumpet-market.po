@@ -1407,6 +1407,10 @@ msgid "Crumpet's server, and Shopify through it: the game's name and your countr
 msgstr "Crumpet のサーバーと、それを通して Shopify：ゲームの名前とお住まいの国。画像を取得するときには、Shopify と店にこのデバイスのネットワークアドレスも伝わります。"
 
 msgctxt "SettingsWords"
+msgid "Crumpet's server, and Twitch through it, for who is streaming it: the game's number and your language. Twitch also learns this device's network address when you open Live, as the pictures come from there."
+msgstr "Crumpet のサーバーと、それを通して Twitch（配信している人を調べるため）：ゲームの番号とお使いの言語。「ライブ」を開くと、画像は Twitch から届くため、このデバイスのネットワークアドレスも Twitch に伝わります。"
+
+msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet のテスター（人と AI）が、実際のデバイスや仮想マシンでアプリを試し、動かなかった場合も含めて結果を伝えます。お金を払ってテストを受けることはできません。オンにすると、お使いのものに近いデバイスで動いたアプリは検索で少し上に、そこで動かなかったバージョンは下に表示されます。オフにすると、テストは表示も取得もされず、順番にも使われません。"
 
@@ -1589,6 +1593,14 @@ msgstr "ダウンロードの保存先"
 msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "どれも任意で、各サイトで無料で取得でき、ほかのサインインと一緒にこのデバイスに保存されます。"
+
+msgctxt "StreamsHead"
+msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
+msgstr "それぞれ Twitch で開きます。Crumpet が選んだり確認したりしたものではありません。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
+msgstr "それぞれ Twitch で開きます。Crumpet が選んだり確認したりしたものではありません。"
 
 msgctxt "SystemBody"
 msgid "Earlier logs"
@@ -2636,6 +2648,22 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "全員に同じ内容のリスト"
 
+msgctxt "DetailsBody"
+msgid "Live"
+msgstr "ライブ"
+
+msgctxt "TvShell"
+msgid "Live"
+msgstr "ライブ"
+
+msgctxt "StreamsHead"
+msgid "Live now on Twitch"
+msgstr "Twitch で配信中"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on Twitch"
+msgstr "Twitch で配信中"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "動画を読み込み中…"
@@ -3527,6 +3555,14 @@ msgstr "Linux で Steam のゲームを開くとき"
 msgctxt "TvShell"
 msgid "Opening a Steam game on Linux"
 msgstr "Linux で Steam のゲームを開くとき"
+
+msgctxt "SettingsCards"
+msgid "Opening a game's page"
+msgstr "ゲームのページを開くとき"
+
+msgctxt "TvShell"
+msgid "Opening a game's page"
+msgstr "ゲームのページを開くとき"
 
 msgctxt "SettingsCards"
 msgid "Opening the home page"
@@ -5523,8 +5559,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "ゲーム、アプリ、ウェブサイトの中には成人向けのものがあります。それらは分けて扱われます。検索では専用のセクションにまとめられ、選ぶまで隠して表示され、開く前に成人であることの確認を求められます。"
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
-msgstr "店やサービスの情報の一部は、専用のキーを保管するサーバーにしか提供されません。そのサーバーを通して、ゲームのページに販売中のパッケージ版を表示します。ページのその部分を開くと、サーバーにゲームの名前とお住まいの国が伝えられ、店を探すために Shopify に渡されます。それまでは何も問い合わせません。ファミリーモードでは表示されません。"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. Neither is shown in Family mode."
+msgstr "店やサービスの情報の一部は、専用のキーを保管するサーバーにしか提供されません。そのサーバーを通して、ゲームのページに、いまそのゲームを配信している人と、販売中のパッケージ版を表示します。ゲームのページを開くと、サーバーにゲームの番号とお使いの言語が伝えられ、Twitch に問い合わせます。「パッケージ版」を開くと、ゲームの名前とお住まいの国が伝えられ、店を探すために Shopify に問い合わせます。ファミリーモードではどちらも表示されません。"
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -6597,6 +6633,14 @@ msgstr "「{}」の動画を再生"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "「{}」の動画を YouTube で見る"
+
+msgctxt "StreamCards"
+msgid "Watch {} on Twitch"
+msgstr "{} を Twitch で見る"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on Twitch"
+msgstr "{} を Twitch で見る"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

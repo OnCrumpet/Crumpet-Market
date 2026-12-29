@@ -1407,6 +1407,10 @@ msgid "Crumpet's server, and Shopify through it: the game's name and your countr
 msgstr "Crumpet 的服务器，以及经由它的 Shopify：游戏名称和你所在的国家。获取图片时，Shopify 和商店还会得知本设备的网络地址。"
 
 msgctxt "SettingsWords"
+msgid "Crumpet's server, and Twitch through it, for who is streaming it: the game's number and your language. Twitch also learns this device's network address when you open Live, as the pictures come from there."
+msgstr "Crumpet 的服务器，以及经由它的 Twitch，用来查找谁在直播：游戏编号和你的语言。打开“直播”时，Twitch 还会得知本设备的网络地址，因为图片来自那里。"
+
+msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet 的测试者（真人和 AI）在真实设备和虚拟机上试用应用，并说明结果，无法运行时也会说明。任何人都不能付费换取测试。开启后，在与你类似的设备上可以运行的应用会在搜索中排得稍靠前，在那里无法运行的版本则会靠后。关闭后，不显示、不计入也不下载这些测试。"
 
@@ -1589,6 +1593,14 @@ msgstr "下载保存到"
 msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "每个都可选，在其网站上免费获取，并与你的其他登录信息一起保存在本设备上。"
+
+msgctxt "StreamsHead"
+msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在 Twitch 上打开。Crumpet 不会挑选或审查它们。"
+
+msgctxt "TvStreamsHead"
+msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
+msgstr "每个直播都在 Twitch 上打开。Crumpet 不会挑选或审查它们。"
 
 msgctxt "SystemBody"
 msgid "Earlier logs"
@@ -2636,6 +2648,22 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "对所有人都相同的列表"
 
+msgctxt "DetailsBody"
+msgid "Live"
+msgstr "直播"
+
+msgctxt "TvShell"
+msgid "Live"
+msgstr "直播"
+
+msgctxt "StreamsHead"
+msgid "Live now on Twitch"
+msgstr "正在 Twitch 上直播"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on Twitch"
+msgstr "正在 Twitch 上直播"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "正在加载视频…"
@@ -3527,6 +3555,14 @@ msgstr "在 Linux 上打开 Steam 游戏"
 msgctxt "TvShell"
 msgid "Opening a Steam game on Linux"
 msgstr "在 Linux 上打开 Steam 游戏"
+
+msgctxt "SettingsCards"
+msgid "Opening a game's page"
+msgstr "打开游戏页面"
+
+msgctxt "TvShell"
+msgid "Opening a game's page"
+msgstr "打开游戏页面"
 
 msgctxt "SettingsCards"
 msgid "Opening the home page"
@@ -5523,8 +5559,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "有些游戏、应用和网站面向成人。它们会被单独存放：搜索时自成一栏，每一项在你选中前都保持遮盖，打开前还会请你确认已成年。"
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
-msgstr "商店和服务的部分信息只提供给保管着自己密钥的服务器。通过它，游戏页面可以显示在售的实体版。打开页面的这一部分时，服务器会得知游戏名称和你所在的国家，并转交给 Shopify 来查找商店。在此之前不会查询任何内容。家庭模式下不显示。"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. Neither is shown in Family mode."
+msgstr "商店和服务的部分信息只提供给保管着自己密钥的服务器。通过它，游戏页面可以显示现在谁在直播这款游戏，以及在售的实体版。打开游戏页面时，服务器会得知游戏编号和你的语言，并向 Twitch 查询。打开“实体版”时，它会得知游戏名称和你所在的国家，并向 Shopify 查询来查找商店。家庭模式下两者都不显示。"
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -6597,6 +6633,14 @@ msgstr "观看“{}”的视频"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "在 YouTube 上观看“{}”的视频"
+
+msgctxt "StreamCards"
+msgid "Watch {} on Twitch"
+msgstr "在 Twitch 上观看 {}"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on Twitch"
+msgstr "在 Twitch 上观看 {}"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

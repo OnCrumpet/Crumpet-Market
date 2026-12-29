@@ -1,7 +1,7 @@
 // An app's own page, shared by the desktop and phone layouts: what it is, the
 // button that installs it, its files and versions, ratings, and writing a review.
 
-import { Sounds } from "@CrumpetKit";
+import { Sounds, StreamCards, StreamsHead } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
@@ -1276,6 +1276,15 @@ component AddOnsPanel inherits VerticalLayout {
     }
 }
 
+// Who is streaming the game now, each to be opened at Twitch, which alone may play it.
+component StreamsPanel inherits VerticalLayout {
+    spacing: 10px;
+    // (Their pictures come from Twitch itself, so not before somebody looks.)
+    init => { Store.look-at-streams(); }
+    StreamsHead { }
+    StreamCards { streams: Store.streams; clicked(i) => { Store.open-url(Store.streams[i].link); } }
+}
+
 // Other apps that do the same job: each with the few facts people choose by, and
 // all of them side by side with this one for whoever wants to compare.
 component SimilarPanel inherits VerticalLayout {
@@ -2355,7 +2364,7 @@ export component DetailsBody inherits Rectangle {
     // ---- the page as agreed for every layout: one main button, the rest under tabs ----
     // The tabs, by what a person is after: 0 Overview, 7 Add-ons, 5 Manage (what can
     // be done to something they have), 6 Achievements, 1 Files and versions, 2
-    // Safety, 3 Reviews, 8 News, 4 About. A tab with nothing under it is not there.
+    // Safety, 3 Reviews, 11 Live, 8 News, 4 About. A tab with nothing under it is not there.
     // (Kept with the app it was chosen for.)
     property <int> tab-pick: 0;
     property <string> tab-for;
@@ -2370,6 +2379,7 @@ export component DetailsBody inherits Rectangle {
         return t == 0 || t == 4
             || (t == 7 && Store.add-ons.length > 0)
             || (t == 8 && (Store.news.length > 0 || Store.notes != ""))
+            || (t == 11 && Store.streams.length > 0)
             || (t == 5 && root.has-manage)
             || (t == 6 && Store.achievements-summary != "")
             || (t == 9 && Store.price-rows.length > 0)
@@ -3049,6 +3059,7 @@ export component DetailsBody inherits Rectangle {
                         if root.tab-there(1) : TabWord { text: @tr("Files and versions"); count: Store.options.length + Store.hidden.length > 1 ? Store.options.length + Store.hidden.length : ""; on: root.tab == 1; clicked => { root.tab-go(1); } }
                         if root.tab-there(2) : TabWord { text: @tr("Safety"); on: root.tab == 2; clicked => { root.tab-go(2); } }
                         if root.tab-there(3) : TabWord { text: @tr("Reviews"); on: root.tab == 3; clicked => { root.tab-go(3); } }
+                        if root.tab-there(11) : TabWord { text: @tr("Live"); count: Store.streams.length; on: root.tab == 11; clicked => { root.tab-go(11); } }
                         if root.tab-there(8) : TabWord { text: @tr("News"); on: root.tab == 8; clicked => { root.tab-go(8); } }
                         if root.tab-there(9) : TabWord { text: @tr("Prices"); count: Store.price-rows.length > 1 ? Store.price-rows.length : ""; on: root.tab == 9; clicked => { root.tab-go(9); } }
                         if root.tab-there(10) : TabWord { text: @tr("Physical copies"); count: Store.copies.length > 0 ? Store.copies.length : ""; on: root.tab == 10; clicked => { root.tab-go(10); } }
@@ -3786,6 +3797,9 @@ export component DetailsBody inherits Rectangle {
 
             // What comes with it, to download.
             if root.tab == 0 && (Store.extras.length > 0) : ExtrasPanel { }
+
+            // Who is streaming the game now.
+            if root.tab == 11 && (Store.streams.length > 0) : StreamsPanel { }
 
             // What its makers have written lately for the people who use it: their
             // announcements, in their own words, each with the way to the rest.

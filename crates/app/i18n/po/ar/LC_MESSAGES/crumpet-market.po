@@ -1417,6 +1417,10 @@ msgid "Crumpet's server, and Shopify through it: the game's name and your countr
 msgstr "خادم Crumpet، وعبره Shopify: اسم اللعبة وبلدك. ويعرف Shopify والمتاجر أيضًا عنوان هذا الجهاز على الشبكة عند جلب صورها."
 
 msgctxt "SettingsWords"
+msgid "Crumpet's server, and Twitch through it, for who is streaming it: the game's number and your language. Twitch also learns this device's network address when you open Live, as the pictures come from there."
+msgstr "خادم Crumpet، وعبره Twitch لمعرفة من يبثّها: رقم اللعبة ولغتك. ويعرف Twitch أيضًا عنوان هذا الجهاز على الشبكة عندما تفتح «مباشر»، لأن الصور تأتي من هناك."
+
+msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "يجرّب مختبرو Crumpet، من أشخاص وذكاء اصطناعي، التطبيقات على أجهزة حقيقية وأجهزة افتراضية، ويقولون كيف سار الأمر، حتى حين لا يعمل التطبيق. لا يمكن لأحد أن يدفع مقابل اختبار. عند التشغيل، يوضع التطبيق الذي عمل على جهاز مثل جهازك أعلى قليلًا في البحث، والإصدار الذي لم يعمل هناك أدنى. عند الإيقاف، لا تُعرض الاختبارات ولا تُحتسب ولا تُجلب."
 
@@ -1599,6 +1603,14 @@ msgstr "تُحفظ التنزيلات في"
 msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "كل منها اختياري، ومجاني من موقعه، ويُحفظ على هذا الجهاز مع تسجيلات دخولك الأخرى."
+
+msgctxt "StreamsHead"
+msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
+msgstr "يُفتح كل بث على Twitch. لا أحد في Crumpet يختارها أو يتحقق منها."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
+msgstr "يُفتح كل بث على Twitch. لا أحد في Crumpet يختارها أو يتحقق منها."
 
 msgctxt "SystemBody"
 msgid "Earlier logs"
@@ -2656,6 +2668,22 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "قوائم متطابقة للجميع"
 
+msgctxt "DetailsBody"
+msgid "Live"
+msgstr "مباشر"
+
+msgctxt "TvShell"
+msgid "Live"
+msgstr "مباشر"
+
+msgctxt "StreamsHead"
+msgid "Live now on Twitch"
+msgstr "مباشر الآن على Twitch"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on Twitch"
+msgstr "مباشر الآن على Twitch"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "جارٍ تحميل الفيديو…"
@@ -3547,6 +3575,14 @@ msgstr "فتح لعبة من Steam على Linux"
 msgctxt "TvShell"
 msgid "Opening a Steam game on Linux"
 msgstr "فتح لعبة من Steam على Linux"
+
+msgctxt "SettingsCards"
+msgid "Opening a game's page"
+msgstr "فتح صفحة لعبة"
+
+msgctxt "TvShell"
+msgid "Opening a game's page"
+msgstr "فتح صفحة لعبة"
 
 msgctxt "SettingsCards"
 msgid "Opening the home page"
@@ -5553,8 +5589,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "بعض الألعاب والتطبيقات والمواقع موجهة للبالغين. تُعزل عن غيرها: في البحث لها قسم خاص بها، وكل منها محجوب حتى تختاره، ويُطلب منك تأكيد أنك بالغ قبل فتح أي منها."
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
-msgstr "بعض ما تعرفه المتاجر والخدمات لا يُعطى إلا لخادم يحتفظ بمفتاح خاص به. وعبره تعرض صفحة اللعبة نسخًا ملموسة للبيع. عندما تفتح ذلك الجزء من الصفحة، يُبلَّغ الخادم باسم اللعبة وبلدك، ويمرّرهما إلى Shopify حيث يُعثر على المتاجر. لا يُطلب شيء قبل ذلك. ولا تظهر في الوضع العائلي."
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. Neither is shown in Family mode."
+msgstr "بعض ما تعرفه المتاجر والخدمات لا يُعطى إلا لخادم يحتفظ بمفتاح خاص به. وعبره تعرض صفحة اللعبة من يبثّها الآن، ونسخًا ملموسة للبيع. عندما تفتح صفحة لعبة، يُبلَّغ الخادم برقم اللعبة ولغتك، ويسأل Twitch. وعندما تفتح «نسخ ملموسة»، يُبلَّغ باسم اللعبة وبلدك، ويسأل Shopify حيث يُعثر على المتاجر. ولا يظهر أي منهما في الوضع العائلي."
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -6627,6 +6663,14 @@ msgstr "شاهد فيديو {}"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "شاهد فيديو {} على YouTube"
+
+msgctxt "StreamCards"
+msgid "Watch {} on Twitch"
+msgstr "شاهد {} على Twitch"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on Twitch"
+msgstr "شاهد {} على Twitch"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

@@ -349,6 +349,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         match_items: Mutex::new(Default::default()),
         borrowed: Mutex::new(Default::default()),
         copies_of: Mutex::new(None),
+        streams: Default::default(),
         catalog_factory,
         host,
         system,
@@ -900,6 +901,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     // Physical copies for sale, on a game's page.
     on!(on_look_for_copies, |app, ui| { app.look_for_copies(ui) });
+    // Who streams a game now, on its page.
+    on!(on_look_at_streams, |app, ui| { app.look_at_streams(ui) });
     on!(on_show_copy_code, |app, ui, index| { app.show_copy_code(ui, index) });
     on!(on_set_server, |app, ui, on| {
         app.update_state(ui, |state| state.settings.no_server = !on);

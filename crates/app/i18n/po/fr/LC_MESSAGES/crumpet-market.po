@@ -1409,6 +1409,10 @@ msgid "Crumpet's server, and Shopify through it: the game's name and your countr
 msgstr "Le serveur de Crumpet et, à travers lui, Shopify : le nom du jeu et votre pays. Shopify et les boutiques apprennent aussi l’adresse réseau de cet appareil quand leurs images sont récupérées."
 
 msgctxt "SettingsWords"
+msgid "Crumpet's server, and Twitch through it, for who is streaming it: the game's number and your language. Twitch also learns this device's network address when you open Live, as the pictures come from there."
+msgstr "Le serveur de Crumpet et, à travers lui, Twitch, pour savoir qui le diffuse : le numéro du jeu et votre langue. Twitch apprend aussi l’adresse réseau de cet appareil quand vous ouvrez « En direct », car les images viennent de là."
+
+msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Les testeurs de Crumpet, humains et IA, essaient des applications sur de vrais appareils et des machines virtuelles, et disent comment cela s’est passé, même quand cela n’a pas fonctionné. Personne ne peut payer pour un test. Activé, une application qui a fonctionné sur un appareil comme le vôtre est placée un peu plus haut dans les recherches, et une version qui n’y a pas fonctionné, plus bas. Désactivé, les tests ne sont ni affichés, ni comptés, ni téléchargés."
 
@@ -1591,6 +1595,14 @@ msgstr "Les téléchargements vont dans"
 msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "Chacune est facultative, gratuite sur son site, et gardée sur cet appareil avec vos autres connexions."
+
+msgctxt "StreamsHead"
+msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
+msgstr "Chacun s’ouvre sur Twitch. Personne chez Crumpet ne les choisit ni ne les vérifie."
+
+msgctxt "TvStreamsHead"
+msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
+msgstr "Chacun s’ouvre sur Twitch. Personne chez Crumpet ne les choisit ni ne les vérifie."
 
 msgctxt "SystemBody"
 msgid "Earlier logs"
@@ -2640,6 +2652,22 @@ msgctxt "TvShell"
 msgid "Lists that are the same for everyone"
 msgstr "Des listes identiques pour tout le monde"
 
+msgctxt "DetailsBody"
+msgid "Live"
+msgstr "En direct"
+
+msgctxt "TvShell"
+msgid "Live"
+msgstr "En direct"
+
+msgctxt "StreamsHead"
+msgid "Live now on Twitch"
+msgstr "En direct sur Twitch"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on Twitch"
+msgstr "En direct sur Twitch"
+
 msgctxt "TvShell"
 msgid "Loading the video…"
 msgstr "Chargement de la vidéo…"
@@ -3531,6 +3559,14 @@ msgstr "Ouvrir un jeu Steam sous Linux"
 msgctxt "TvShell"
 msgid "Opening a Steam game on Linux"
 msgstr "Ouvrir un jeu Steam sous Linux"
+
+msgctxt "SettingsCards"
+msgid "Opening a game's page"
+msgstr "Ouvrir la page d’un jeu"
+
+msgctxt "TvShell"
+msgid "Opening a game's page"
+msgstr "Ouvrir la page d’un jeu"
 
 msgctxt "SettingsCards"
 msgid "Opening the home page"
@@ -5529,8 +5565,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "Certains jeux, applications et sites web sont destinés aux adultes. Ils sont tenus à l’écart : dans une recherche, ils ont leur propre section, chacun reste masqué tant que vous ne le choisissez pas, et vous devez confirmer que vous êtes adulte avant d’en ouvrir un."
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
-msgstr "Une partie de ce que savent les boutiques et les services n’est donnée qu’à un serveur qui garde sa propre clé. Grâce à lui, la page d’un jeu montre des exemplaires physiques en vente. Quand vous ouvrez cette partie de la page, le serveur reçoit le nom du jeu et votre pays, et les transmet à Shopify, où se trouvent les boutiques. Rien n’est demandé avant. Ils ne sont pas affichés en mode famille."
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. Neither is shown in Family mode."
+msgstr "Une partie de ce que savent les boutiques et les services n’est donnée qu’à un serveur qui garde sa propre clé. Grâce à lui, la page d’un jeu montre qui le diffuse en ce moment et des exemplaires physiques en vente. Quand vous ouvrez la page d’un jeu, le serveur reçoit le numéro du jeu et votre langue, et interroge Twitch. Quand vous ouvrez « Exemplaires physiques », il reçoit le nom du jeu et votre pays, et interroge Shopify, où se trouvent les boutiques. Rien de cela n’est affiché en mode famille."
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -6603,6 +6639,14 @@ msgstr "Regarder la vidéo de {}"
 msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "Regarder la vidéo de {} sur YouTube"
+
+msgctxt "StreamCards"
+msgid "Watch {} on Twitch"
+msgstr "Regarder {} sur Twitch"
+
+msgctxt "TvStreamCards"
+msgid "Watch {} on Twitch"
+msgstr "Regarder {} sur Twitch"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

@@ -20,6 +20,10 @@ impl App {
         store.set_server_possible(crumpet_fetch::server::chosen(&settings.own_server).is_some());
         store.set_server_on(!settings.no_server);
         store.set_server_address(settings.own_server.as_str().into());
+        // (Switched off, or Family mode on: what it said goes from the page behind.)
+        if self.streams_server().is_none() {
+            self.forget_streams(store);
+        }
     }
 
     /// The person's own server, as they typed it; nothing typed forgets it.

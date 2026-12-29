@@ -59,6 +59,7 @@ impl App {
         // What was found before is shown straight away; nothing is asked for it.
         let kept = meta::kept(&dir, &known).unwrap_or_default();
         self.show_borrowed(&store, &known.app, &kept, cloud);
+        self.load_streams(&kept, generation);
         let me = self.clone();
         let inline = self.inline;
         let app_key = known.app.clone();
@@ -76,6 +77,7 @@ impl App {
                         if let Some(ui) = weak.upgrade() {
                             if me.details_generation.load(Ordering::SeqCst) == generation {
                                 me.show_borrowed(&ui.global::<Store>(), &key, &so_far, cloud);
+                                me.load_streams(&so_far, generation);
                             }
                         }
                     });
@@ -87,6 +89,7 @@ impl App {
                     return;
                 }
                 app.show_borrowed(&ui.global::<Store>(), &shown_key, &found, cloud);
+                app.load_streams(&found, generation);
             },
         );
     }

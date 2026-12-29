@@ -48,6 +48,7 @@ mod contrast;
 #[cfg(not(target_os = "android"))]
 mod hls;
 mod limits;
+mod live;
 mod options;
 mod preview;
 mod problems;
@@ -746,6 +747,8 @@ pub struct App {
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
     /// What physical copies are offered of on the page (see `copies`).
     copies_of: Mutex<Option<crumpet_fetch::listings::Wanted>>,
+    /// Who streams the game on the page (see `live`).
+    streams: Mutex<live::Live>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,

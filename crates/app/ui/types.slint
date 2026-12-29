@@ -1,7 +1,7 @@
 // Everything the Rust side and the three interfaces share. The interfaces never talk to
 // each other or to the network: they render `Store` and call its callbacks.
 
-import { Problem, SafetyFact, ThemeColours } from "@CrumpetKit";
+import { Problem, SafetyFact, StreamLook, ThemeColours } from "@CrumpetKit";
 
 export enum Shell { desktop, mobile, tv }
 
@@ -1300,6 +1300,12 @@ export global Store {
     // What the open app's makers have written lately for the people who use it
     // (a game's announcements). Empty for nearly everything.
     in property <[NewsRow]> news;
+    // Who streams the open game now, those in the person's language first. Empty where
+    // nobody does, and where nobody was asked (the server switched off, Family mode).
+    in property <[StreamLook]> streams;
+    // The person looks at them: only now are their pictures fetched, from Twitch.
+    callback look-at-streams();
+    in property <bool> streams-looked;
     // Home's "News from apps you have": the newest post of each of a few apps the
     // person has, newest first. Empty where none of them has said anything lately.
     in property <[HomeNews]> home-news;
