@@ -84,8 +84,8 @@ from other people's. The
   off (Settings, Privacy);
 - when you open "Physical copies" on a game's page, which is there only once you give
   Crumpet Market the address of a server (Settings, Privacy): that server learns
-  the game's name and your country, and passes them on to Shopify, where the shops are
-  found. The pictures come from Shopify and the shops, which learn your network address.
+  your network address, the game's name and your country, and passes the last two on to
+  Shopify, where the shops are found. The pictures come from Shopify and the shops, which learn your network address.
   What was found is not kept on your device. A switch beside the address turns it off, and
   it is never asked in Family mode;
 - for the home page, the stores and code hosts of a few of your games and apps, for

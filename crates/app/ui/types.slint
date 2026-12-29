@@ -678,7 +678,8 @@ export struct CopyRow {
     off: string,
     // "+ $5.99 shipping", where the shop says.
     sent: string,
-    used: bool,
+    // "New" or "Used", where the shop says.
+    condition: string,
     // The catalog it was found through.
     through: string,
     picture: image,

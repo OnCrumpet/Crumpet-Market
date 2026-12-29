@@ -1189,7 +1189,7 @@ component CopiesPanel inherits VerticalLayout {
             border-color: Theme.stroke;
             accessible-role: button;
             accessible-label: copy.title + ", " + CardSaid.sale(copy.price, copy.was, copy.off);
-            accessible-description: (copy.used ? @tr("Used") : @tr("New")) + ", " + copy.seller + (copy.sent != "" ? ", " + copy.sent : "") + ". " + @tr("Opens a web page");
+            accessible-description: (copy.condition != "" ? copy.condition + ", " : "") + copy.seller + (copy.sent != "" ? ", " + copy.sent : "") + ". " + @tr("Opens a web page");
             accessible-action-default => { Store.open-url(copy.link); }
             press := Press {
                 mouse-cursor: pointer;
@@ -1217,7 +1217,7 @@ component CopiesPanel inherits VerticalLayout {
                     alignment: center;
                     spacing: 3px;
                     Text { text: copy.title; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
-                    Text { text: (copy.used ? @tr("Used") : @tr("New")) + "  ·  " + copy.seller + "  ↗"; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                    Text { text: (copy.condition != "" ? copy.condition + "  ·  " : "") + copy.seller + "  ↗"; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
                 }
                 VerticalLayout {
                     alignment: center;

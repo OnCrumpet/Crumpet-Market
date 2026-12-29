@@ -47,6 +47,7 @@ impl App {
             self.toast(ui, &format!("Couldn't save your settings: {e}"), true);
         }
         self.refresh_settings(ui);
+        self.look_at_copies(&ui.global::<Store>());
         changed.is_ok()
     }
 }

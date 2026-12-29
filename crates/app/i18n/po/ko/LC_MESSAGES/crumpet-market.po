@@ -1403,10 +1403,6 @@ msgid "Crumpet's server"
 msgstr "Crumpet 서버"
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
-msgstr "Crumpet 서버와 이를 거친 Shopify: 게임 이름과 국가. 사진을 가져올 때 Shopify와 상점은 이 기기의 네트워크 주소도 알게 됩니다."
-
-msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet의 테스터(사람과 AI)가 실제 기기와 가상 머신에서 앱을 사용해 보고, 작동하지 않았을 때도 결과를 알려 줍니다. 누구도 돈을 내고 테스트를 받을 수 없습니다. 켜면 내 기기와 비슷한 기기에서 작동한 앱은 검색에서 조금 더 위에, 거기서 작동하지 않은 버전은 더 아래에 놓입니다. 끄면 테스트를 표시하지도, 반영하지도, 가져오지도 않습니다."
 
@@ -2923,14 +2919,6 @@ msgstr "안 함"
 msgctxt "TvShell"
 msgid "Never"
 msgstr "안 함"
-
-msgctxt "CopiesPanel"
-msgid "New"
-msgstr "새 상품"
-
-msgctxt "TvShell"
-msgid "New"
-msgstr "새 상품"
 
 msgctxt "CornerPill"
 msgid "New version"
@@ -5890,6 +5878,10 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "평가 서비스는 이 번호로 여기서 쓴 리뷰를 구분합니다: {}. 삭제를 원하면 번호를 알려 주세요. 방법은 odrs.gnome.org/privacy에 있습니다."
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "설정된 서버와 이를 통한 Shopify: 게임 이름과 사용자의 국가. 서버는 이 기기의 네트워크 주소도 알게 되며, 사진을 가져올 때는 Shopify와 상점도 알게 됩니다."
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "GNOME과 KDE가 쓰는 서비스"
@@ -6445,14 +6437,6 @@ msgstr "{} 사용"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "{} 사용"
-
-msgctxt "CopiesPanel"
-msgid "Used"
-msgstr "중고"
-
-msgctxt "TvShell"
-msgid "Used"
-msgstr "중고"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

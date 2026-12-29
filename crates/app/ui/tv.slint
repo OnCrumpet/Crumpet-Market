@@ -3581,6 +3581,12 @@ export component TvShell inherits Rectangle {
     property <int> card-count: root.dtab == 7 ? Store.add-ons.length : root.dtab == 10 ? Store.copies.length : Store.news.length;
     // Physical copies: one of them opened, to go to its shop from here or with a phone.
     property <bool> copy-open: false;
+    // (They are taken down after a few minutes, and when they are switched off: the one that
+    // is open goes with them.)
+    property <bool> no-copies: Store.copies.length == 0;
+    changed no-copies => { if (root.no-copies) { root.copy-open = false; } }
+    property <bool> copies-there: Store.copies-there;
+    changed copies-there => { if (!root.copies-there && root.sec == 16) { root.sec-go(7); } }
     function copy-show(at: int) {
         root.card = at;
         Store.show-copy-code(at);
@@ -9210,7 +9216,7 @@ export component TvShell inherits Rectangle {
                     border-color: self.focused ? Theme.focus : Theme.edge;
                     accessible-role: button;
                     accessible-label: copy.title + ", " + CardSaid.sale(copy.price, copy.was, copy.off);
-                    accessible-description: copy.format + ", " + (copy.used ? @tr("Used") : @tr("New")) + ", " + copy.seller + (copy.sent != "" ? ", " + copy.sent : "");
+                    accessible-description: copy.format + ", " + (copy.condition != "" ? copy.condition + ", " : "") + copy.seller + (copy.sent != "" ? ", " + copy.sent : "");
                     accessible-item-index: self.focused ? TvTold.page : -1;
                     accessible-action-default => { root.sec-go(16); root.copy-show(i); }
                     TouchArea { clicked => { root.sec-go(16); root.copy-show(i); } }
@@ -9231,7 +9237,7 @@ export component TvShell inherits Rectangle {
                             spacing: 2 * u;
                             horizontal-stretch: 1;
                             Marquee { text: copy.title; color: Theme.text; font-size: 13 * u; font-weight: 700; active: copycard.focused; ground: copycard.background; }
-                            Text { text: copy.format + "  ·  " + (copy.used ? @tr("Used") : @tr("New")); color: Theme.text; font-size: 11 * u; overflow: elide; }
+                            Text { text: copy.format + (copy.condition != "" ? "  ·  " + copy.condition : ""); color: Theme.text; font-size: 11 * u; overflow: elide; }
                             Text { text: copy.seller; color: Theme.text-dim; font-size: 11 * u; overflow: elide; }
                         }
                         VerticalLayout {
@@ -9822,14 +9828,15 @@ export component TvShell inherits Rectangle {
                             primary: true;
                             text: @tr("Open the shop's page") + "  ↗";
                             accessible-label: @tr("Open the shop's page");
-                            accessible-description: copy-view.copy.title + ", " + CardSaid.sale(copy-view.copy.price, copy-view.copy.was, copy-view.copy.off) + ", " + copy-view.copy.format + ", " + (copy-view.copy.used ? @tr("Used") : @tr("New")) + ", " + copy-view.copy.seller;
+                            accessible-description: copy-view.copy.title + ", " + CardSaid.sale(copy-view.copy.price, copy-view.copy.was, copy-view.copy.off) + ", " + copy-view.copy.format + ", " + (copy-view.copy.condition != "" ? copy-view.copy.condition + ", " : "") + copy-view.copy.seller;
                             layer: TvTold.over;
                             focused: true;
                             clicked => { Store.open-url(copy-view.copy.link); }
                         }
                     }
-                    Text { text: @tr("Or scan this with your phone, to buy it there."); color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
-                    HorizontalLayout {
+                    // (An address can be too long for a code.)
+                    if Store.copy-code.width > 0 : Text { text: @tr("Or scan this with your phone, to buy it there."); color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
+                    if Store.copy-code.width > 0 : HorizontalLayout {
                         alignment: start;
                         Rectangle {
                             width: 150 * u;
@@ -9868,7 +9875,7 @@ export component TvShell inherits Rectangle {
                         Text { text: copy-view.copy.title; color: Theme.text; font-size: 20 * u; font-weight: 800; wrap: word-wrap; }
                         PriceTag { price: copy-view.copy.price; was: copy-view.copy.was; off: copy-view.copy.off; at-start: true; font-size: 18 * u; }
                         if copy-view.copy.sent != "" : Text { text: copy-view.copy.sent; color: Theme.text; font-size: 13 * u; }
-                        Text { text: copy-view.copy.format + "  ·  " + (copy-view.copy.used ? @tr("Used") : @tr("New")); color: Theme.text; font-size: 14 * u; wrap: word-wrap; }
+                        Text { text: copy-view.copy.format + (copy-view.copy.condition != "" ? "  ·  " + copy-view.copy.condition : ""); color: Theme.text; font-size: 14 * u; wrap: word-wrap; }
                         Text { text: copy-view.copy.seller; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
                         Text { text: @tr("Found through {}. The shop's own page has the last word on the price.", copy-view.copy.through); color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
                     }

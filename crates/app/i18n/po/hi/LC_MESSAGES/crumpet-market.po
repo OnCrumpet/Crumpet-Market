@@ -1405,10 +1405,6 @@ msgid "Crumpet's server"
 msgstr "Crumpet का सर्वर"
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
-msgstr "Crumpet का सर्वर, और उसके ज़रिए Shopify: गेम का नाम और आपका देश। तस्वीरें लाते समय Shopify और दुकानों को इस डिवाइस का नेटवर्क पता भी मालूम हो जाता है।"
-
-msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet के परीक्षक, लोग और AI, असली डिवाइस और वर्चुअल मशीनों पर ऐप आज़माते हैं और बताते हैं कि क्या हुआ, तब भी जब ऐप नहीं चला। कोई भी जाँच के लिए पैसे नहीं दे सकता। चालू होने पर, आपके जैसे डिवाइस पर चला ऐप खोज में थोड़ा ऊपर रखा जाता है, और जो संस्करण वहाँ नहीं चला वह नीचे। बंद होने पर, जाँचें न दिखाई जाती हैं, न गिनी जाती हैं, न लाई जाती हैं।"
 
@@ -2927,14 +2923,6 @@ msgstr "कभी नहीं"
 msgctxt "TvShell"
 msgid "Never"
 msgstr "कभी नहीं"
-
-msgctxt "CopiesPanel"
-msgid "New"
-msgstr "नया"
-
-msgctxt "TvShell"
-msgid "New"
-msgstr "नया"
 
 msgctxt "CornerPill"
 msgid "New version"
@@ -5896,6 +5884,10 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "रेटिंग सेवा यहाँ लिखी समीक्षाओं को इस नंबर से पहचानती है: {}। उन्हें हटवाने के लिए उसे यह नंबर दें; odrs.gnome.org/privacy बताता है कि कैसे।"
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "सेट किया गया सर्वर, और उसके ज़रिए Shopify: गेम का नाम और आपका देश। सर्वर को इस डिवाइस का नेटवर्क पता भी मिलता है, और तस्वीरें लाते समय Shopify और दुकानों को भी।"
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "वह सेवा जिसे GNOME और KDE इस्तेमाल करते हैं"
@@ -6451,14 +6443,6 @@ msgstr "{} का उपयोग करें"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "{} का उपयोग करें"
-
-msgctxt "CopiesPanel"
-msgid "Used"
-msgstr "इस्तेमाल किया हुआ"
-
-msgctxt "TvShell"
-msgid "Used"
-msgstr "इस्तेमाल किया हुआ"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

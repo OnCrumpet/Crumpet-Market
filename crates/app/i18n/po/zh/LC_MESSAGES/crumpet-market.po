@@ -1403,10 +1403,6 @@ msgid "Crumpet's server"
 msgstr "Crumpet 的服务器"
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
-msgstr "Crumpet 的服务器，以及经由它的 Shopify：游戏名称和你所在的国家。获取图片时，Shopify 和商店还会得知本设备的网络地址。"
-
-msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet 的测试者（真人和 AI）在真实设备和虚拟机上试用应用，并说明结果，无法运行时也会说明。任何人都不能付费换取测试。开启后，在与你类似的设备上可以运行的应用会在搜索中排得稍靠前，在那里无法运行的版本则会靠后。关闭后，不显示、不计入也不下载这些测试。"
 
@@ -2923,14 +2919,6 @@ msgstr "从不"
 msgctxt "TvShell"
 msgid "Never"
 msgstr "从不"
-
-msgctxt "CopiesPanel"
-msgid "New"
-msgstr "全新"
-
-msgctxt "TvShell"
-msgid "New"
-msgstr "全新"
 
 msgctxt "CornerPill"
 msgid "New version"
@@ -5890,6 +5878,10 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "评分服务通过这个编号识别在这里写的评价：{}。若要删除它们，请提供这个编号；odrs.gnome.org/privacy 说明了方法。"
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "所设置的服务器，以及通过它的 Shopify：游戏名称和你所在的国家/地区。服务器还会得知此设备的网络地址；获取图片时，Shopify 和商店也会得知。"
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "GNOME 和 KDE 使用的服务"
@@ -6445,14 +6437,6 @@ msgstr "使用 {}"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "使用 {}"
-
-msgctxt "CopiesPanel"
-msgid "Used"
-msgstr "二手"
-
-msgctxt "TvShell"
-msgid "Used"
-msgstr "二手"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

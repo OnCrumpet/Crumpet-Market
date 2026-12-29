@@ -1413,10 +1413,6 @@ msgid "Crumpet's server"
 msgstr "خادم Crumpet"
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
-msgstr "خادم Crumpet، وعبره Shopify: اسم اللعبة وبلدك. ويعرف Shopify والمتاجر أيضًا عنوان هذا الجهاز على الشبكة عند جلب صورها."
-
-msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "يجرّب مختبرو Crumpet، من أشخاص وذكاء اصطناعي، التطبيقات على أجهزة حقيقية وأجهزة افتراضية، ويقولون كيف سار الأمر، حتى حين لا يعمل التطبيق. لا يمكن لأحد أن يدفع مقابل اختبار. عند التشغيل، يوضع التطبيق الذي عمل على جهاز مثل جهازك أعلى قليلًا في البحث، والإصدار الذي لم يعمل هناك أدنى. عند الإيقاف، لا تُعرض الاختبارات ولا تُحتسب ولا تُجلب."
 
@@ -2943,14 +2939,6 @@ msgstr "أبدًا"
 msgctxt "TvShell"
 msgid "Never"
 msgstr "أبدًا"
-
-msgctxt "CopiesPanel"
-msgid "New"
-msgstr "جديد"
-
-msgctxt "TvShell"
-msgid "New"
-msgstr "جديد"
 
 msgctxt "CornerPill"
 msgid "New version"
@@ -5920,6 +5908,10 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "تتعرّف خدمة التقييمات على المراجعات المكتوبة هنا بهذا الرقم: {}. لحذفها، أعطها الرقم؛ ويشرح odrs.gnome.org/privacy كيف."
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "الخادم المضبوط، وShopify من خلاله: اسم اللعبة وبلدك. يعرف الخادم أيضًا عنوان شبكة هذا الجهاز، وكذلك Shopify والمتاجر عند جلب صورها."
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "الخدمة التي يستخدمها GNOME وKDE"
@@ -6475,14 +6467,6 @@ msgstr "استخدام {}"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "استخدام {}"
-
-msgctxt "CopiesPanel"
-msgid "Used"
-msgstr "مستعمل"
-
-msgctxt "TvShell"
-msgid "Used"
-msgstr "مستعمل"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

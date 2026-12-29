@@ -1405,10 +1405,6 @@ msgid "Crumpet's server"
 msgstr "Il server di Crumpet"
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
-msgstr "Il server di Crumpet e, tramite esso, Shopify: il nome del gioco e il tuo paese. Shopify e i negozi vengono a conoscere anche l’indirizzo di rete di questo dispositivo quando si scaricano le loro immagini."
-
-msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "I tester di Crumpet, persone e IA, provano le app su dispositivi reali e macchine virtuali e dicono com'è andata, anche quando non hanno funzionato. Nessuno può pagare per un test. Se attivo, un'app che ha funzionato su un dispositivo come il tuo appare un po' più in alto nelle ricerche, e una versione che lì non ha funzionato più in basso. Se disattivato, i test non vengono mostrati, contati né scaricati."
 
@@ -2927,14 +2923,6 @@ msgstr "Mai"
 msgctxt "TvShell"
 msgid "Never"
 msgstr "Mai"
-
-msgctxt "CopiesPanel"
-msgid "New"
-msgstr "Nuovo"
-
-msgctxt "TvShell"
-msgid "New"
-msgstr "Nuovo"
 
 msgctxt "CornerPill"
 msgid "New version"
@@ -5896,6 +5884,10 @@ msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "Il servizio di valutazioni riconosce le recensioni scritte qui da questo numero: {}. Per farle rimuovere, comunicagli il numero; odrs.gnome.org/privacy spiega come."
 
+msgctxt "SettingsWords"
+msgid "The server that is set, and Shopify through it: the game's name and your country. The server also learns this device's network address, as do Shopify and the shops when their pictures are fetched."
+msgstr "Il server impostato e, tramite esso, Shopify: il nome del gioco e il tuo paese. Il server viene a conoscere anche l'indirizzo di rete di questo dispositivo, e così Shopify e i negozi quando vengono scaricate le loro immagini."
+
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
 msgstr "Il servizio usato da GNOME e KDE"
@@ -6451,14 +6443,6 @@ msgstr "Usa {}"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "Usa {}"
-
-msgctxt "CopiesPanel"
-msgid "Used"
-msgstr "Usato"
-
-msgctxt "TvShell"
-msgid "Used"
-msgstr "Usato"
 
 msgctxt "SimilarPanel"
 msgid "Used by"

@@ -1,23 +1,22 @@
 //! Physical copies for sale, on a game's page: discs and cartridges with their prices, from
 //! the shops Crumpet Fetch's `listings` knows. Asked only once the person opens that part of
-//! the page: Crumpet's server is asked for it (see `server`), which learns the game's name. Nothing of it is kept on the disk.
+//! the page: a server is asked for it (see `server`), which learns the game's name. Nothing of
+//! it is kept on the disk, and prices are taken off the screen after a few minutes.
 
 use crate::i18n::tr;
 use crate::{App, AppWindow, CopyRow, Store};
-use crumpet_fetch::listings::{self, Listing, Wanted};
+use crumpet_fetch::listings::{self, Condition, Found, Listing, Wanted};
 use crumpet_fetch::model::AppSummary;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::time::Instant;
 
 /// How far the looking has got, as `Store.copies-state` has it.
 const NOT_ASKED: i32 = 0;
 const LOOKING: i32 = 1;
 const FOUND: i32 = 2;
 const TROUBLE: i32 = 3;
-
-/// The largest picture of a listing that is fetched.
-const LARGEST_PICTURE: u64 = 4 << 20;
 
 impl App {
     /// The server that is asked, if any may be: not in Family mode, since what a shop puts
@@ -46,6 +45,14 @@ impl App {
         clear(store);
     }
 
+    /// Nothing of them stays, and nothing more of them is fetched, once no server may be asked:
+    /// it was switched off, or Family mode on, in this app or in another.
+    pub(crate) fn look_at_copies(&self, store: &Store) {
+        if store.get_copies_there() && self.copies_server().is_none() {
+            self.forget_copies(store);
+        }
+    }
+
     /// Look for copies of the game on the page: once, and again where that failed.
     pub(crate) fn look_for_copies(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
@@ -57,35 +64,74 @@ impl App {
         let Some(server) = self.copies_server() else { return self.forget_copies(&store) };
         store.set_copies_state(LOOKING);
         store.set_copies_said(tr("Looking in the shops…").into());
-        let generation = self.details_generation.load(Ordering::SeqCst);
+        let generation = self.page_open();
         let country = wanted.country.clone();
         self.job(
             move |app| listings::find(app.catalog().http().as_ref(), &server, &wanted),
-            move |app, ui, found| {
-                if app.details_generation.load(Ordering::SeqCst) != generation {
-                    return;
-                }
-                let store = ui.global::<Store>();
-                match found {
-                    Ok(found) => {
-                        let said = match found.is_empty() {
-                            true => {
-                                tr("No copy that can be sent to {} was found.").replacen("{}", &name_of(&country), 1)
-                            }
-                            false => String::new(),
-                        };
-                        store.set_copies_said(said.into());
-                        store.set_copies(ModelRc::new(VecModel::from(rows(&found, &country))));
-                        store.set_copies_state(FOUND);
-                        app.load_copies_pictures(found, generation);
-                    }
-                    Err(e) => {
-                        store.set_copies_said(tr(&e.told("").summary).into());
-                        store.set_copies_state(TROUBLE);
-                    }
-                }
-            },
+            move |app, ui, found| app.show_copies(ui, found, &country, generation),
         );
+    }
+
+    /// What was found, on the page it was looked for on.
+    pub fn show_copies(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        found: crumpet_fetch::error::Result<Found>,
+        country: &str,
+        generation: u64,
+    ) {
+        if !self.copies_wanted(generation) {
+            // (Left, or switched off meanwhile.)
+            return self.look_at_copies(&ui.global::<Store>());
+        }
+        let store = ui.global::<Store>();
+        match found {
+            Ok(Found { listings, until }) => {
+                let said = match listings.is_empty() {
+                    true => tr("No copy that can be sent to {} was found.").replacen("{}", &name_of(country), 1),
+                    false => String::new(),
+                };
+                store.set_copies_said(said.into());
+                store.set_copies(ModelRc::new(VecModel::from(rows(&listings, country))));
+                store.set_copies_state(FOUND);
+                if !listings.is_empty() {
+                    self.take_down_copies(ui, until, generation);
+                }
+                self.load_copies_pictures(listings, generation);
+            }
+            Err(e) => {
+                store.set_copies_said(tr(&e.told("").summary).into());
+                store.set_copies_state(TROUBLE);
+            }
+        }
+    }
+
+    /// Which page is open, for an answer that comes later to know whether it still is.
+    pub fn page_open(&self) -> u64 {
+        self.details_generation.load(Ordering::SeqCst)
+    }
+
+    /// Is this still the page they were looked for on, and may they be shown?
+    fn copies_wanted(&self, generation: u64) -> bool {
+        self.page_open() == generation && self.copies_server().is_some()
+    }
+
+    /// A price is no longer true for long, and Shopify lets it be kept ten minutes: whoever
+    /// left the page open is offered to look again.
+    fn take_down_copies(self: &Arc<Self>, ui: &AppWindow, until: Instant, generation: u64) {
+        let (app, ui) = (self.clone(), ui.as_weak());
+        slint::Timer::single_shot(until.saturating_duration_since(Instant::now()), move || {
+            let Some(ui) = ui.upgrade() else { return };
+            let store = ui.global::<Store>();
+            if app.page_open() != generation || store.get_copies().row_count() == 0 {
+                return;
+            }
+            store.set_copies(ModelRc::default());
+            store.set_copies_said(
+                tr("Prices are shown for a few minutes only. Try again to see them as they are now.").into(),
+            );
+            store.set_copies_state(TROUBLE);
+        });
     }
 
     /// The listings' pictures, one after the other, each onto its row as it comes. In memory
@@ -98,18 +144,16 @@ impl App {
         std::thread::spawn(move || {
             let http = app.catalog().http();
             for (at, listing) in found.iter().enumerate().filter(|(_, listing)| !listing.picture.is_empty()) {
-                if app.details_generation.load(Ordering::SeqCst) != generation {
+                if !app.copies_wanted(generation) {
                     return;
                 }
-                let Ok(Some(picture)) = http.get_if_changed(&listing.picture, None, None, LARGEST_PICTURE) else {
-                    continue;
-                };
-                let Some(pixels) = crate::pictures::decode_bytes(&picture.bytes, 200) else { continue };
+                let Ok(picture) = listings::picture(http.as_ref(), listing) else { continue };
+                let Some(pixels) = crate::pictures::decode_bytes(&picture, 200) else { continue };
                 let (me, link) = (app.clone(), listing.link.clone());
                 let _ = slint::invoke_from_event_loop(move || {
                     let Some(ui) = me.ui.upgrade() else { return };
                     let copies = ui.global::<Store>().get_copies();
-                    if me.details_generation.load(Ordering::SeqCst) != generation {
+                    if !me.copies_wanted(generation) {
                         return;
                     }
                     if let Some(row) = copies.row_data(at).filter(|row| row.link == link.as_str()) {
@@ -163,7 +207,12 @@ fn rows(found: &[Listing], country: &str) -> Vec<CopyRow> {
                     .map(|cost| tr("+ {} shipping").replacen("{}", &price(cost), 1))
                     .unwrap_or_default()
                     .into(),
-                used: one.used,
+                condition: match one.condition {
+                    Condition::New => tr("New"),
+                    Condition::Used => tr("Used"),
+                    Condition::Unsaid => String::new(),
+                }
+                .into(),
                 through: one.from.as_str().into(),
                 picture: slint::Image::default(),
                 link: one.link.as_str().into(),
