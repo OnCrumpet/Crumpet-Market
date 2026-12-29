@@ -667,10 +667,9 @@ impl App {
             };
             said.push((2, 3, title, note, more));
         }
-        // Whether this computer is strong enough for the game. (Beside "Will not run here" it
-        // is no comfort that it would be: then only what falls short is said.)
+        // Whether this computer is strong enough for the game.
         let will_not = said.iter().any(|(mark, place, ..)| *mark == 3 && *place >= 0);
-        said.extend(self.can_run_glance(&shown_id).filter(|(mark, ..)| *mark == 2 || !will_not));
+        said.extend(self.can_run_glance(&shown_id, will_not));
         // Where a website opens, said once: on a TV here, in Crumpet Browser; on a
         // computer beside the button, with the way to change it (see `BrowserLine`).
         if store.get_is_website() && self.opens_sites_in_browser() {

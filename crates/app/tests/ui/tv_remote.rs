@@ -394,16 +394,17 @@ fn what_others_say_stands_where_the_source_says_nothing() {
     wait(50);
     assert!(!others());
 
-    // Nothing: with the text at its largest and pictures above, it is still seen whole.
+    // Nothing: with the text at its largest and pictures above, it is below what the
+    // screen shows, and seen whole once the remote is on it.
     s.store().set_notes("".into());
     s.store().set_text_size(1.3);
     assert!(s.store().get_screenshots().row_count() > 0);
     wait(50);
+    s.tv_down_to("From Wikipedia");
+    wait(400);
     let (_, _, left, _) = drawn(&s, "From Wikipedia");
     let (_, _, right, _) = drawn(&s, "Genre: Strategy  ·  Wikidata");
     assert!(left < width(&s) / 2.0 && right > width(&s) / 2.0, "read on the left, known on the right");
-    s.tv_down_to("From Wikipedia");
-    wait(400);
     let (_, tabs, ..) = drawn(&s, "Overview");
     let (top, bottom, ..) = drawn(&s, "From Wikipedia");
     assert!(top >= tabs && bottom <= height(&s) * 0.95 + 1.0, "seen whole: {top} to {bottom}, under {tabs}");

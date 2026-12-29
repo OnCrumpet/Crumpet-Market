@@ -151,7 +151,6 @@ impl App {
     pub(crate) fn load_made(self: &Arc<Self>, id: AppId, generation: u64) {
         *self.made.lock().unwrap() = None;
         let shown = id.to_string();
-        let libraries = self.libraries_of_steam();
         // (A game several stores have is the one that is installed.)
         let mut places = vec![id];
         places.extend(self.sources_of(&shown).iter().filter_map(|(member, _)| AppId::parse(member)));
@@ -161,6 +160,7 @@ impl App {
         drop(state);
         self.job(
             move |app| {
+                let libraries = app.libraries_of_steam();
                 let folder = places.iter().find_map(|(program, id)| {
                     let program = program.as_ref().map(std::path::Path::new);
                     crumpet_fetch_install::install::game_folder(&app.dirs, &libraries, id, program)

@@ -34,11 +34,10 @@ impl App {
         let shown = id.to_string();
         // (By Steam itself too, or any other way.)
         let installed = self.lead_is_here(&shown);
-        let place = self.place_for(&id);
         self.job(
             move |app| {
                 let needs = app.catalog().needs(&at_steam)?;
-                let here = Computer::here(&platform, &place)?;
+                let here = Computer::here(&platform, &app.place_for(&id))?;
                 // (Its room is taken already.)
                 let needs = if installed { needs.once_installed() } else { needs };
                 Some(needs.on(&here))
@@ -59,9 +58,14 @@ impl App {
 
     /// Its line beside the button: the mark, its place among the others, the title, the
     /// line under it and the whole comparison.
-    pub(crate) fn can_run_glance(&self, shown: &str) -> Option<(i32, i32, String, String, String)> {
+    pub(crate) fn can_run_glance(&self, shown: &str, will_not: bool) -> Option<(i32, i32, String, String, String)> {
         let kept = self.can_run.lock().unwrap();
         let (_, answer) = kept.as_ref().filter(|(id, _)| id.eq_ignore_ascii_case(shown))?;
+        // (Beside "Will not run here" it is no comfort that the computer would be strong enough,
+        // nor of any use to make room.)
+        if will_not && !matches!(answer.overall, Overall::TooWeak(_)) {
+            return None;
+        }
         let parts = |parts: &[crumpet_fetch::needs::Part]| {
             parts.iter().map(|part| tr(part.label())).collect::<Vec<_>>().join(", ")
         };

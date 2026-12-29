@@ -1145,7 +1145,11 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         let said = s.store().get_about();
         s.store().set_about(Default::default());
         assert!(s.store().get_screenshots().row_count() > 0, "{shell:?}: the made-up app has pictures");
+        // (A phone's page is longer than its screen: here the screen is as long as the page.)
+        let now = s.ui.window().size();
+        s.ui.window().set_size(slint::PhysicalSize::new(now.width, now.height * 4));
         assert!(s.has("Genre: Puzzle game") && s.has("From Wikipedia"), "{shell:?}: in place of its store's");
+        s.ui.window().set_size(now);
         s.store().set_about(said);
         // (A phone's tab row slides; About is out of sight beyond its edge.)
         if shell == Shell::Desktop {
@@ -1290,7 +1294,17 @@ fn a_games_page_says_whether_this_computer_is_enough_for_it() {
     };
     let needs = crumpet_fetch::needs::read(Os::Linux, &list(8), &list(16)).unwrap();
     let here = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
-    let on = |memory: Option<u64>, free: Option<u64>| needs.on(&Computer { memory, free, ..Computer::unknown(&here) });
+    let on = |memory: Option<u64>, free: Option<u64>| {
+        needs.on(&Computer {
+            memory,
+            free,
+            processor: "AMD Ryzen 7 5800X 8-Core Processor".into(),
+            cores: Some(8),
+            mhz: Some(4_850),
+            graphics: vec![Graphics { name: "NVIDIA GeForce RTX 3070".into(), memory: Some(8 * GB) }],
+            ..Computer::unknown(&here)
+        })
+    };
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = start("linux-x64-arch", shell);
         s.app.open(&s.ui, "steam:4100020");
@@ -1319,6 +1333,7 @@ fn a_games_page_says_whether_this_computer_is_enough_for_it() {
         s.store().set_runs("Its anti-cheat does not support Proton.".into());
         s.store().set_runs_state(3);
         assert!(told(Some(on(Some(32 * GB), Some(100 * GB)))).is_none(), "{shell:?}");
+        assert!(told(Some(on(Some(32 * GB), Some(GB)))).is_none(), "{shell:?}: no room to be made for it");
         assert!(told(Some(on(Some(4 * GB), Some(100 * GB)))).is_some(), "{shell:?}");
 
         // Nothing of it on the next page.

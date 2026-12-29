@@ -141,7 +141,7 @@ fn an_installed_games_files_say_what_it_is_made_with() {
     let files = [
         "UnityPlayer.dll",
         "Tidewave_Data/Plugins/nvngx_dlss.dll",
-        "EasyAntiCheat/EasyAntiCheat_EOS.sys",
+        "EasyAntiCheat/EasyAntiCheat_EOS_Setup.exe",
         "steam_api64.dll",
     ];
     let made = crumpet_fetch::made::detect(files.into_iter());
