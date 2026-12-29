@@ -53,12 +53,12 @@ msgid "A risk"
 msgstr "Un rischio"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "Una ricetta di esecuzione è ciò che altri hanno scoperto servire a questo programma Windows per funzionare qui. Quella che abbastanza persone con un sistema come il tuo dicono funzionare viene usata senza chiedere; le altre puoi sceglierle tu."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "Una ricetta di esecuzione è ciò che altri hanno scoperto servire a questo programma Windows per funzionare qui. Quella che abbastanza persone con un sistema come il tuo dicono funzionare, o che è fatta per un launcher di giochi, viene usata senza chiedere; le altre puoi sceglierle tu."
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "Una ricetta di esecuzione è ciò che altri hanno scoperto servire a questo programma Windows per funzionare qui. Quella che abbastanza persone con un sistema come il tuo dicono funzionare viene usata senza chiedere; le altre puoi sceglierle tu."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "Una ricetta di esecuzione è ciò che altri hanno scoperto servire a questo programma Windows per funzionare qui. Quella che abbastanza persone con un sistema come il tuo dicono funzionare, o che è fatta per un launcher di giochi, viene usata senza chiedere; le altre puoi sceglierle tu."
 
 msgctxt "ReviewForm"
 msgid "A short title"

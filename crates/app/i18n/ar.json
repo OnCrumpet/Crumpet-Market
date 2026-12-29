@@ -95,7 +95,7 @@
  "A repository you added": "مستودع أضفته",
  "A repository's link looks like https://example.org/fdroid/repo?fingerprint=… or starts with fdroidrepos://.": "يكون رابط المستودع على شكل https://example.org/fdroid/repo?fingerprint=… أو يبدأ بـ fdroidrepos://.",
  "A review cannot contain angle brackets.": "لا يمكن أن تحتوي المراجعة على العلامتين < و >.",
- "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose.": "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها.",
+ "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose.": "وصفة التشغيل هي ما وجد الآخرون أن هذا البرنامج الخاص بـ Windows يحتاج إليه ليعمل هنا. الوصفة التي يقول عدد كافٍ من أصحاب أنظمة مثل نظامك إنها تعمل، أو التي أُعدّت لمشغّل ألعاب، تُستخدم دون سؤال؛ وأي وصفة أخرى لك أن تختارها.",
  "A save would have been written outside the game's save folder.": "كان سيُكتب ملف حفظ خارج مجلد حفظ اللعبة.",
  "A search then checks up to 20 projects there instead of 5, and GitHub answers 5,000 requests an hour instead of 60. Crumpet Market asks for no access to your account.": "عندها يفحص البحث هناك ما يصل إلى 20 مشروعًا بدلًا من 5، ويجيب GitHub عن 5,000 طلب في الساعة بدلًا من 60. لا يطلب Crumpet Market أي وصول إلى حسابك.",
  "A second kernel cannot be added yet. Nothing was changed.": "لا يمكن إضافة نواة ثانية بعد. لم يتغير شيء.",

@@ -53,12 +53,12 @@ msgid "A risk"
 msgstr "위험"
 
 msgctxt "RecipePanel"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 한 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 했거나 게임 런처용으로 만들어진 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
 
 msgctxt "TvShell"
-msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose."
-msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 한 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
+msgid "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose."
+msgstr "실행 레시피는 이 Windows 프로그램이 여기서 작동하려면 무엇이 필요한지 다른 사람들이 찾아낸 것입니다. 비슷한 시스템을 쓰는 사람들 중 충분히 많은 수가 작동한다고 했거나 게임 런처용으로 만들어진 레시피는 묻지 않고 사용하며, 나머지는 직접 고를 수 있습니다."
 
 msgctxt "ReviewForm"
 msgid "A short title"

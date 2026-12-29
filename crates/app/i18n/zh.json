@@ -95,7 +95,7 @@
  "A repository you added": "你添加的仓库",
  "A repository's link looks like https://example.org/fdroid/repo?fingerprint=… or starts with fdroidrepos://.": "软件仓库的链接形如 https://example.org/fdroid/repo?fingerprint=…，或以 fdroidrepos:// 开头。",
  "A review cannot contain angle brackets.": "评价中不能包含尖括号。",
- "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose.": "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，就会直接使用它；其他配方由你自己选择。",
+ "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose.": "运行配方是其他人发现这个 Windows 程序在这里运行所需要的设置。如果有足够多使用与你类似系统的人说某个配方有效，或者它是为游戏启动器准备的，就会直接使用它；其他配方由你自己选择。",
  "A save would have been written outside the game's save folder.": "存档本会被写到游戏存档文件夹之外。",
  "A search then checks up to 20 projects there instead of 5, and GitHub answers 5,000 requests an hour instead of 60. Crumpet Market asks for no access to your account.": "登录后，每次搜索最多检查那里的 20 个项目，而不是 5 个；GitHub 每小时可响应 5,000 次请求，而不是 60 次。Crumpet Market 不会要求访问你的账户。",
  "A second kernel cannot be added yet. Nothing was changed.": "目前还不能添加第二个内核。未做任何更改。",
