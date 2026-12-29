@@ -189,9 +189,13 @@ public class Playing extends Service {
     @SuppressWarnings("deprecation")
     private void askForSound() {
         AudioManager audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        AudioManager.OnAudioFocusChangeListener changed = change -> {
-            if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                pressed = PAUSE;
+        // (Written out: Android's own library on its own lacks what a `->` is built with.)
+        AudioManager.OnAudioFocusChangeListener changed = new AudioManager.OnAudioFocusChangeListener() {
+            @Override
+            public void onAudioFocusChange(int change) {
+                if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                    pressed = PAUSE;
+                }
             }
         };
         if (Build.VERSION.SDK_INT >= 26) {
