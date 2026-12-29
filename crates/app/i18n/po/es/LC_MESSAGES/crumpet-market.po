@@ -3252,6 +3252,10 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "En GitHub desde"
 
+msgctxt "SettingsWords"
+msgid "On a Mac with one of Apple's chips, GitHub: which apps run on them. Which app you are looking at is not told."
+msgstr "En un Mac con chip de Apple, GitHub: qué apps funcionan en él. No se dice qué app estás viendo."
+
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "En la pestaña Precios de un juego, el precio de cada tienda autorizada y el más bajo que ha tenido."

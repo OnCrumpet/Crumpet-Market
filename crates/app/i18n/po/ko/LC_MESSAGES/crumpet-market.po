@@ -3248,6 +3248,10 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "GitHub에 올라온 때"
 
+msgctxt "SettingsWords"
+msgid "On a Mac with one of Apple's chips, GitHub: which apps run on them. Which app you are looking at is not told."
+msgstr "Apple 칩을 탑재한 Mac에서는 GitHub: 어떤 앱이 실행되는지. 어떤 앱을 보고 있는지는 알리지 않습니다."
+
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "게임의 가격 탭에 공식 판매처별 가격과 역대 최저가를 보여 줍니다."

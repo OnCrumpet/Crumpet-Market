@@ -16,6 +16,9 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
+/// The title of the line on how an app runs on a Mac with one of Apple's chips.
+pub(crate) const ON_APPLES_CHIPS: &str = "On Apple's chips";
+
 /// What ProtonDB says of the game whose page is shown, by its id (see
 /// `App::keep_proton`).
 static PROTON_SHOWN: std::sync::Mutex<Option<(String, meta::protondb::Proton)>> = std::sync::Mutex::new(None);
@@ -148,7 +151,7 @@ impl App {
     pub(crate) fn load_made(self: &Arc<Self>, id: AppId, generation: u64) {
         *self.made.lock().unwrap() = None;
         let shown = id.to_string();
-        let os = self.platform.read().unwrap().os;
+        let libraries = self.libraries_of_steam();
         // (A game several stores have is the one that is installed.)
         let mut places = vec![id];
         places.extend(self.sources_of(&shown).iter().filter_map(|(member, _)| AppId::parse(member)));
@@ -158,7 +161,6 @@ impl App {
         drop(state);
         self.job(
             move |app| {
-                let libraries = crumpet_fetch::source::steam::default_libraries(os);
                 let folder = places.iter().find_map(|(program, id)| {
                     let program = program.as_ref().map(std::path::Path::new);
                     crumpet_fetch_install::install::game_folder(&app.dirs, &libraries, id, program)
@@ -406,7 +408,7 @@ impl App {
                 whole += &format!("\n{}", report.said);
             }
             whole += &format!("\n{}  ·  {}", report.credit.source, report.credit.licence);
-            said.push((mark, tr("On Apple's chips"), tr(report.runs.describe()), whole));
+            said.push((mark, tr(ON_APPLES_CHIPS), tr(report.runs.describe()), whole));
         }
         // (Said here only, with where it is from: not again under Safety.)
         if let Some(support) = found.support.as_ref().filter(|support| support.ended) {
@@ -730,7 +732,8 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
             let said = match players.fewest {
                 Some(fewest) if fewest != players.most => format!("{fewest} – {most}"),
                 Some(_) => most,
-                None => tr("Up to {} players").replacen("{}", &most, 1),
+                None if players.most == 1 => most,
+                None => trn("Up to {n} player", "Up to {n} players", players.most as usize),
             };
             facts.push(fact(tr("Players"), said, ""));
         }

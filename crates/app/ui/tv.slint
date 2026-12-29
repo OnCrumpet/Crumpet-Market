@@ -1507,9 +1507,8 @@ component TvSecurity inherits VerticalLayout {
     if Store.safety.length > 0 : SafetyRows { facts: Store.safety; font-size: 12 * root.u * root.big; }
 }
 
-// The plain facts of an app: beside its makers' words, and with its technical details.
 // What other places say of it, each with where it is from.
-// (Not a page to open, HowLongToBeat's: a TV cannot read it there.)
+// (Not a page to open, HowLongToBeat's or a trailer's: a TV cannot read it there.)
 component TvKnown inherits VerticalLayout {
     in property <length> u;
     in property <bool> wide;
@@ -1519,6 +1518,7 @@ component TvKnown inherits VerticalLayout {
         if fact.link == "" : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: fact.name; value: fact.value + "  ·  " + fact.credit.source; }
     }
 }
+// The plain facts of an app: beside its makers' words, and with its technical details.
 component TvFacts inherits VerticalLayout {
     in property <length> u;
     // Across a page: the names in a column of their own, the values after them.

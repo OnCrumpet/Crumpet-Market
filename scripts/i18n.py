@@ -51,7 +51,7 @@ PUT_TOGETHER = [
     "Contrast can be changed",
     "Camera shake and motion can be reduced",
     "Difficulty can be changed",
-    "No quick reactions needed",
+    "Can be played without timed button presses",
     "Play at your own pace",
     "Save at any time",
     "Can be played without sight",
@@ -74,13 +74,13 @@ PUT_TOGETHER = [
     # The parts of a computer a game asks for, and whether they are here (`needs`).
     "System version", "64-bit system", "Processor", "Memory", "Graphics card", "Graphics memory", "Free disk space",
     "Solid-state drive (SSD)", "Hard disk",
-    "Runs well on this computer", "Should run on this computer", "This computer is not enough for it",
-    "Not enough free disk space for it", "Cannot tell whether it runs on this computer",
+    "Strong enough to run it well", "Strong enough to run it", "This computer is not enough for it",
+    "Not enough free disk space for it", "Cannot tell if this computer is strong enough",
     # What an installed game's files hold (`made`), and an app on Apple's chips (`meta::arm`).
     "Game engine", "Upscaling and frame generation", "Anti-cheat",
     "Made for Apple's chips", "Runs on Apple's chips through Rosetta 2",
     "Was reported not to run on Apple's chips. The report may be old.",
-    "Players", "Trailer",
+    "Players", "Trailer", "On Apple's chips",
     # Under the two figures beside an app's main button, and where a log was saved.
     "reviews on {}", "stars on {}", "votes on {}", "installs a month", "downloads", "recommend it",
     "sharing it", "downloading it", "Saved to {}", "Made for this system",

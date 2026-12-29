@@ -642,10 +642,10 @@ impl App {
         // has come, as other places say: told in full under Safety.
         let borrowed = self.borrowed_glance(&shown_id);
         // (Known vulnerabilities are told in full further down Safety: their line
-        // leads there. An end of support is said here only.)
-        let ended = tr("No longer supported");
+        // leads there. An end of support, and Apple's chips, are said here only.)
+        let here_only = [tr("No longer supported"), tr(crate::borrowed::ON_APPLES_CHIPS)];
         let below: Vec<String> =
-            borrowed.iter().map(|(_, title, ..)| title.clone()).filter(|title| *title != ended).collect();
+            borrowed.iter().map(|(_, title, ..)| title.clone()).filter(|title| !here_only.contains(title)).collect();
         for (mark, title, note, more) in borrowed {
             said.push((mark, 9, title, note, more));
         }
@@ -667,8 +667,10 @@ impl App {
             };
             said.push((2, 3, title, note, more));
         }
-        // Whether this computer is strong enough for the game.
-        said.extend(self.can_run_glance(&shown_id));
+        // Whether this computer is strong enough for the game. (Beside "Will not run here" it
+        // is no comfort that it would be: then only what falls short is said.)
+        let will_not = said.iter().any(|(mark, place, ..)| *mark == 3 && *place >= 0);
+        said.extend(self.can_run_glance(&shown_id).filter(|(mark, ..)| *mark == 2 || !will_not));
         // Where a website opens, said once: on a TV here, in Crumpet Browser; on a
         // computer beside the button, with the way to change it (see `BrowserLine`).
         if store.get_is_website() && self.opens_sites_in_browser() {

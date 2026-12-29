@@ -3248,6 +3248,10 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "在 GitHub 上的时间"
 
+msgctxt "SettingsWords"
+msgid "On a Mac with one of Apple's chips, GitHub: which apps run on them. Which app you are looking at is not told."
+msgstr "在配备 Apple 芯片的 Mac 上，GitHub：哪些应用可在其上运行。不会告知你正在查看哪个应用。"
+
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "在游戏的“价格”标签页中，显示每家授权商店的价格和历史最低价。"

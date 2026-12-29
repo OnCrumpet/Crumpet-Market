@@ -3248,6 +3248,10 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "GitHub に公開された時期"
 
+msgctxt "SettingsWords"
+msgid "On a Mac with one of Apple's chips, GitHub: which apps run on them. Which app you are looking at is not told."
+msgstr "Apple のチップを搭載した Mac では GitHub：どのアプリが動くか。どのアプリを見ているかは伝わりません。"
+
 msgctxt "SettingsCards"
 msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
 msgstr "ゲームの「価格」タブに、各正規ストアの価格とこれまでの最安値を表示します。"

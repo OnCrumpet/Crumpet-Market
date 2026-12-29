@@ -1279,11 +1279,14 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
 /// with is among its facts. On a desk, a phone and a TV, and only on that game's page.
 #[test]
 fn a_games_page_says_whether_this_computer_is_enough_for_it() {
-    use crumpet_fetch::computer::Computer;
+    use crumpet_fetch::computer::{Computer, Graphics};
     use crumpet_fetch::platform::Os;
     const GB: u64 = 1 << 30;
     let list = |memory: u32| {
-        format!("<ul><li><strong>Memory:</strong> {memory} GB RAM</li><li><strong>Storage:</strong> 10 GB available space</li></ul>")
+        format!(
+            "<ul><li>Processor: Dual core at 2.0 GHz</li><li>Graphics: GTX 1060 6GB</li>\
+             <li>Memory: {memory} GB RAM</li><li>Storage: 10 GB available space</li></ul>"
+        )
     };
     let needs = crumpet_fetch::needs::read(Os::Linux, &list(8), &list(16)).unwrap();
     let here = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
@@ -1300,17 +1303,23 @@ fn a_games_page_says_whether_this_computer_is_enough_for_it() {
         };
         assert!(told(None).is_none(), "{shell:?}");
         let (mark, title, _, more) = told(Some(on(Some(32 * GB), Some(100 * GB)))).expect("said");
-        assert_eq!((mark, title.as_str()), (0, "Runs well on this computer"), "{shell:?}");
+        assert_eq!((mark, title.as_str()), (0, "Strong enough to run it well"), "{shell:?}");
         assert!(more.contains("Memory: asks for 16 GB. Here: 32 GB, enough"), "{shell:?}: {more}");
         let (mark, title, note, more) = told(Some(on(Some(4 * GB), Some(100 * GB)))).expect("said");
         assert_eq!((mark, title.as_str()), (2, "This computer is not enough for it"), "{shell:?}");
         assert!(note.contains("Memory"), "{shell:?}: {note}");
         assert!(more.contains("Memory: asks for 8 GB. Here: 4 GB, not enough"), "{shell:?}: {more}");
         let (mark, title, ..) = told(Some(on(None, None))).expect("said");
-        assert_eq!((mark, title.as_str()), (1, "Cannot tell whether it runs on this computer"), "{shell:?}");
+        assert_eq!((mark, title.as_str()), (1, "Cannot tell if this computer is strong enough"), "{shell:?}");
         let facts: Vec<String> =
             s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
         assert!(facts.contains(&"Sharing: Can be shared with your Steam family".to_string()), "{shell:?}: {facts:?}");
+
+        // Beside "Will not run here", only what falls short is said.
+        s.store().set_runs("Its anti-cheat does not support Proton.".into());
+        s.store().set_runs_state(3);
+        assert!(told(Some(on(Some(32 * GB), Some(100 * GB)))).is_none(), "{shell:?}");
+        assert!(told(Some(on(Some(4 * GB), Some(100 * GB)))).is_some(), "{shell:?}");
 
         // Nothing of it on the next page.
         s.app.open(&s.ui, "github:lumen-labs/lumen");

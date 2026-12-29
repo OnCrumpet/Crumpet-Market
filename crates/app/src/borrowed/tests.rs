@@ -105,7 +105,8 @@ fn how_many_can_play_is_said_as_far_as_it_is_known() {
         let facts = facts_of(&found, "", "", None);
         facts.iter().find(|fact| fact.name == "Players").unwrap().value.to_string()
     };
-    assert_eq!([said(Some(2), 4), said(Some(4), 4), said(None, 4)], ["2 – 4", "4", "Up to 4 players"]);
+    let said = [said(Some(2), 4), said(Some(4), 4), said(None, 4), said(None, 1)];
+    assert_eq!(said, ["2 – 4", "4", "Up to 4 players", "1"]);
 }
 
 /// What Steam marks a game with stands in one line for each kind, credited to Steam, and

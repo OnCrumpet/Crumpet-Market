@@ -79,7 +79,8 @@ from other people's. The
   OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
   and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
   from lists you added yourself are never asked about, and one switch turns all of it
-  off (Settings, Privacy);
+  off (Settings, Privacy). On a Mac with one of Apple's chips, Does It ARM's list is
+  fetched from GitHub as well, which is not told which app you look at;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;

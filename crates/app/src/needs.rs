@@ -31,12 +31,14 @@ impl App {
         };
         let Some(at_steam) = at_steam else { return };
         let platform = self.platform.read().unwrap().clone();
-        let installed = self.state().installed(&id.to_string()).is_some();
         let shown = id.to_string();
+        // (By Steam itself too, or any other way.)
+        let installed = self.lead_is_here(&shown);
+        let place = self.place_for(&id);
         self.job(
             move |app| {
                 let needs = app.catalog().needs(&at_steam)?;
-                let here = Computer::here(&platform, &games_folder(app, platform.os))?;
+                let here = Computer::here(&platform, &place)?;
                 // (Its room is taken already.)
                 let needs = if installed { needs.once_installed() } else { needs };
                 Some(needs.on(&here))
@@ -78,7 +80,8 @@ impl App {
             _ => &answer.minimum,
         };
         let mut whole: Vec<String> = Vec::new();
-        for line in lines {
+        // (What its page leaves out is nothing to compare: the title names it.)
+        for line in lines.iter().filter(|line| !line.asked.is_empty()) {
             let said = match (line.here.is_empty(), line.verdict) {
                 (true, _) => tr("{}: asks for {}"),
                 (false, Verdict::Enough) => tr("{}: asks for {}. Here: {}, enough"),
@@ -91,12 +94,30 @@ impl App {
         whole.push(tr("By what its page at Steam asks for. How fast it runs also depends on its settings."));
         Some((mark, place, tr(answer.overall.label()), note, whole.join("\n")))
     }
-}
 
-/// Where a game would go: Steam's library with the most room, else the person's own
-/// folder.
-fn games_folder(app: &App, os: crumpet_fetch::platform::Os) -> PathBuf {
-    let libraries = crumpet_fetch::source::steam::default_libraries(os);
-    let most = libraries.into_iter().max_by_key(|folder| crate::room::free_space(folder));
-    most.filter(|folder| folder.is_dir()).unwrap_or_else(|| app.dirs.cache.clone())
+    /// Steam's folders here (a test's own, in a test).
+    pub(crate) fn libraries_of_steam(&self) -> Vec<PathBuf> {
+        let os = self.platform.read().unwrap().os;
+        self.steam_libraries.clone().unwrap_or_else(|| crumpet_fetch::source::steam::default_libraries(os))
+    }
+
+    /// Is a copy of it here, put there by the store, by Steam or any other way?
+    fn lead_is_here(&self, id: &str) -> bool {
+        let mut copies: Vec<String> = self.sources_of(id).into_iter().map(|(member, _)| member).collect();
+        copies.push(id.to_string());
+        let state = self.state();
+        let elsewhere = self.elsewhere.read().unwrap();
+        copies.iter().any(|copy| state.installed(copy).is_some() || elsewhere.ids.contains(&copy.to_lowercase()))
+    }
+
+    /// The folder a game would go to, for the room and the kind of its disk: Steam's library
+    /// with the most room for one of Steam's, the store's own for any other.
+    pub(crate) fn place_for(&self, id: &AppId) -> PathBuf {
+        let libraries = if id.source == SourceKind::Steam { self.libraries_of_steam() } else { Vec::new() };
+        let most =
+            libraries.into_iter().filter(|folder| folder.is_dir()).max_by_key(|folder| crate::room::free_space(folder));
+        let folder = most.unwrap_or_else(|| self.dirs.applications.clone());
+        // (Not made before the first install: then the nearest folder that is there.)
+        folder.ancestors().find(|folder| folder.is_dir()).map(PathBuf::from).unwrap_or(folder)
+    }
 }
