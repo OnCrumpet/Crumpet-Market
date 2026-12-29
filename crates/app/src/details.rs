@@ -1987,7 +1987,9 @@ fn described(kind: SourceKind) -> u8 {
         | SourceKind::Zypper
         | SourceKind::Apk
         | SourceKind::Aur => 2,
-        SourceKind::GitHub | SourceKind::GitLab | SourceKind::Codeberg | SourceKind::Winget | SourceKind::Homebrew => 1,
+        SourceKind::GitHub | SourceKind::GitLab | SourceKind::Codeberg | SourceKind::Winget | SourceKind::Homebrew | SourceKind::Scoop
+        // (Lists that point at a project: what the project says of itself is more.)
+        | SourceKind::AppImageHub | SourceKind::DebGet | SourceKind::Obtainium | SourceKind::Sparkle => 1,
         _ => 0,
     }
 }

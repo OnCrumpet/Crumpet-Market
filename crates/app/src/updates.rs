@@ -323,6 +323,16 @@ impl App {
         let waiting: Vec<String> = {
             let updates = self.updates.lock().unwrap();
             let state = self.state();
+            // (What Crumpet Market looks after without having installed it: only when asked
+            // to. Its own updater, or whoever installed it, does so on their own terms.)
+            let here = self.elsewhere.read().unwrap();
+            let others = here
+                .apps
+                .iter()
+                .map(|(id, _)| id)
+                .filter(|_| !unattended)
+                .filter(|id| matches!(updates.get(id), Some(UpdateStatus::Available { .. })))
+                .filter(|id| state.installed(id).is_none());
             state
                 .library
                 .iter()
@@ -332,6 +342,7 @@ impl App {
                 // (Nor one that turned out to need a yes: see `ask_about_replacing`.)
                 .filter(|app| !unattended || !self.left_for_a_yes.lock().unwrap().contains(&app.id))
                 .map(|app| app.id.clone())
+                .chain(others.cloned())
                 .collect()
         };
         self.unattended.store(unattended, Ordering::SeqCst);
@@ -387,13 +398,15 @@ impl App {
         {
             // Something is downloading: this update takes its turn after it.
             let mut queue = self.update_queue.lock().unwrap();
-            if self.state.lock().unwrap().installed(id).is_some() && !queue.iter().any(|waiting| waiting == id) {
+            let known = self.state.lock().unwrap().installed(id).is_some() || self.newer_outside(id).is_some();
+            if known && !queue.iter().any(|waiting| waiting == id) {
                 queue.push_back(id.to_string());
             }
             return;
         }
         let Some(app_id) = AppId::parse(id) else { return };
-        let Some(entry) = self.state.lock().unwrap().installed(id).cloned() else { return };
+        let known = self.state.lock().unwrap().installed(id).cloned();
+        let Some(entry) = known.or_else(|| self.as_an_entry(id)) else { return };
         store.set_updating_id(id.into());
         store.set_install_progress(0.0);
         let id = id.to_string();
@@ -459,7 +472,7 @@ impl App {
                 };
                 // Nor what comes over plain http itself, with nothing to check it against.
                 let open_to_change = plain_list || release.options[option].asset.may_be_changed_on_the_way();
-                if quiet && (open_to_change || !install::unattended(&release.options[option].plan)) {
+                if quiet && (open_to_change || !install::unattended_update(&release.options[option].plan, &entry)) {
                     // It needs the person: it stays waiting in the Library.
                     store.set_updating_id(SharedString::new());
                     return app.update_next(ui);
@@ -517,14 +530,22 @@ impl App {
             .filter(|a| !(self.kept_by.is_some() && is_own(self.store_app.as_ref(), &a.id)))
             .filter_map(|a| Some((AppId::parse(&a.id)?, a.version.clone())))
             .collect();
-        if apps.is_empty() || store.get_checking_updates() {
+        let others = |app: &App| {
+            let looks = |kind: &SourceKind| matches!(kind, SourceKind::Sparkle | SourceKind::Scoop);
+            app.catalog().active_sources().iter().any(looks)
+        };
+        if (apps.is_empty() && !others(self)) || store.get_checking_updates() {
             return;
         }
         store.set_checking_updates(true);
-        let work_apps = apps.clone();
         self.job(
-            move |app| app.catalog().check_updates(&work_apps),
-            move |app, ui, statuses| {
+            move |app| {
+                let mut apps = apps;
+                apps.extend(app.looked_after());
+                let statuses = app.catalog().check_updates(&apps);
+                (apps, statuses)
+            },
+            move |app, ui, (apps, statuses)| {
                 let available = statuses.iter().filter(|s| matches!(s, UpdateStatus::Available { .. })).count();
                 let failed = statuses.iter().filter(|s| matches!(s, UpdateStatus::Unknown(_))).count();
                 // Not one could be asked, for want of the internet: said as that.

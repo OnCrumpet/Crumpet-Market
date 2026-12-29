@@ -9,10 +9,11 @@
 use crate::gate::Guarded;
 use crate::text::l;
 use crate::{App, AppWindow, Store};
+use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch_install::os::{self, Manager, Pending};
 use slint::ComponentHandle;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 /// "1.2 → 1.3". Within a line of Arabic it is kept together and from left to right:
@@ -29,6 +30,11 @@ pub(crate) fn versions_of(change: &str) -> Option<(String, String)> {
     let (from, to) = change.split_once('→')?;
     let bare = |version: &str| version.trim_matches([' ', '\u{2066}', '\u{2069}']).to_string();
     Some((bare(from), bare(to)))
+}
+
+/// Is this entry of the library only a page that is opened, and no program by that name?
+fn is_a_page(id: &str) -> bool {
+    AppId::parse(id).is_some_and(|id| matches!(id.source, SourceKind::Web | SourceKind::XboxCloud))
 }
 
 /// What a waiting update changes, as much of it as the tool said.
@@ -71,6 +77,55 @@ impl App {
         let name = crate::library::flatpak_of(id).unwrap_or(&app.key);
         let check = self.system_check.lock().unwrap();
         check.as_ref()?.pending.iter().find(|p| p.manager == manager && p.release.is_none() && p.name == name).cloned()
+    }
+
+    /// Is this one of those that only Crumpet Market looks for a newer version of? A Mac app
+    /// whose maker says where the newest is, and what somebody installed with Scoop
+    /// themselves: no tool here lists what waits for them. Not one that is in the library
+    /// already under another id, by its name or its place: Rectangle, installed here from
+    /// Homebrew, says where its newest is all the same, and was listed twice.
+    pub(crate) fn is_looked_after(state: &crate::state::State, id: &AppId, name: &str, entry: Option<&Path>) -> bool {
+        let same = |app: &crumpet_fetch::library::InstalledApp| {
+            app.id.eq_ignore_ascii_case(&id.to_string())
+                || (id.source == SourceKind::Sparkle
+                    && !is_a_page(&app.id)
+                    && (app.name.eq_ignore_ascii_case(name)
+                        || entry.is_some_and(|entry| app.path.as_deref().is_some_and(|path| Path::new(path) == entry))))
+        };
+        matches!(id.source, SourceKind::Sparkle | SourceKind::Scoop) && !state.library.iter().any(same)
+    }
+
+    /// Those, each with the version that is here. (Reads them off the disk: not for the
+    /// thread that draws.)
+    pub(crate) fn looked_after(&self) -> Vec<(AppId, String)> {
+        let (catalog, state) = (self.catalog(), self.state());
+        let mut found = catalog.installed_programs();
+        found.retain(|(id, name, entry)| App::is_looked_after(&state, id, name, entry.as_deref()));
+        found.into_iter().filter_map(|(id, _, _)| Some((id.clone(), catalog.package_on_device(&id)?.0))).collect()
+    }
+
+    /// The newer version there is of such an app, as the last look for updates found it.
+    pub(crate) fn newer_outside(&self, id: &str) -> Option<String> {
+        if self.state.lock().unwrap().installed(id).is_some() {
+            return None;
+        }
+        self.outside_name(id)?;
+        match self.updates.lock().unwrap().get(id) {
+            Some(UpdateStatus::Available { version, .. }) => Some(version.clone()),
+            _ => None,
+        }
+    }
+
+    /// Such an app as an entry of the library, which it becomes with its first update from
+    /// here. None for any other.
+    pub(crate) fn as_an_entry(&self, id: &str) -> Option<crumpet_fetch::library::InstalledApp> {
+        let (app, name) = (AppId::parse(id)?, self.outside_name(id)?);
+        if !matches!(app.source, SourceKind::Sparkle | SourceKind::Scoop) {
+            return None;
+        }
+        let (version, _) = self.catalog().package_on_device(&app)?;
+        let summary = crumpet_fetch::model::AppSummary::new(app, name);
+        Some(crumpet_fetch::library::InstalledApp::new(&summary, &version, "", "", 0))
     }
 
     /// Say on the open app's page whether an update is waiting for it outside the store.

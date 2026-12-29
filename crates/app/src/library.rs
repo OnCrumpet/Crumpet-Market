@@ -115,6 +115,10 @@ impl App {
                     if own_package(&id.key) {
                         continue;
                     }
+                    let state = app.state();
+                    if id.source == SourceKind::Sparkle && !App::is_looked_after(&state, &id, &name, entry.as_deref()) {
+                        continue;
+                    }
                     let id = id.to_string();
                     if !apps.iter().any(|(known, _)| known.eq_ignore_ascii_case(&id)) {
                         if let Some(entry) = entry {
@@ -160,7 +164,7 @@ impl App {
                         // that was kept, by its own name there.
                         let package = entry.package.strip_prefix("android:").map(String::from).or_else(|| {
                             crumpet_fetch::model::AppId::parse(&entry.id)
-                                .filter(|id| id.source == SourceKind::FDroid)
+                                .filter(|id| matches!(id.source, SourceKind::FDroid | SourceKind::Obtainium))
                                 .map(|id| id.key)
                         });
                         package.is_some_and(|package| crate::android::has_package(&package) == Some(false))
@@ -2464,7 +2468,11 @@ impl App {
             let there = match app_id.source {
                 SourceKind::Snap => platform.linux.as_ref().is_some_and(|linux| linux.snap),
                 SourceKind::OpenStore => platform.linux.as_ref().is_some_and(|linux| linux.ubuntu_touch),
-                SourceKind::Winget => platform.os == crumpet_fetch::platform::Os::Windows && !entry.store_managed,
+                SourceKind::Winget | SourceKind::Scoop => {
+                    platform.os == crumpet_fetch::platform::Os::Windows && !entry.store_managed
+                }
+                // (Asked to take off what it does not have, it is done at once.)
+                SourceKind::Homebrew => !entry.store_managed,
                 _ => self.catalog().installed_packages().contains(&app_id.key),
             };
             if there && install::removal(&app_id, &platform).is_some() {
@@ -2609,7 +2617,7 @@ impl App {
             return kept;
         }
         let app = AppId::parse(id)?;
-        let named = matches!(app.source, SourceKind::FDroid | SourceKind::GooglePlay);
+        let named = matches!(app.source, SourceKind::FDroid | SourceKind::GooglePlay | SourceKind::Obtainium);
         (named && crate::android::has_package(&app.key) == Some(true)).then_some(app.key)
     }
 

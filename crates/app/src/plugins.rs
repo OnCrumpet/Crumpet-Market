@@ -333,7 +333,7 @@ impl App {
                     on: self.source_is_on(&settings, kind),
                     kind: 0,
                     account,
-                    browse: active.len() > 1 && active.contains(&kind),
+                    browse: active.len() > 1 && active.contains(&kind) && !kind.only_updates(),
                     ..Default::default()
                 }),
             ));

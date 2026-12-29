@@ -2,7 +2,6 @@
 //! lists that load after the window is up.
 
 use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD, SYSTEM_CARD};
-use crate::pictures::picture_for;
 use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
 use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice};
@@ -11,8 +10,10 @@ use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::source::in_a_browser;
+use crumpet_fetch_install::install;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
+use std::path::Path;
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -115,11 +116,17 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                                                                           // (As `App::android_package` finds it: what neither says which app it is on the device
                                                                           // nor comes from a store that names it so can only be forgotten.)
     let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
-        || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
+        || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay | SourceKind::Obtainium));
+    let placed = kept.filter(|app| app.store_managed).and_then(|app| app.path.as_deref()).map(Path::new);
     if android && androids {
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
+    } else if placed.is_some_and(install::unpacked::is_launcher) {
+        // (Its folder goes, and many programs that come in an archive keep things there.)
+        "This uninstalls it from this device, with everything you saved in it."
+    } else if placed.is_some_and(install::fonts::is_font) {
+        "This uninstalls it from this device."
     } else if kept.is_some_and(|app| app.store_managed) {
         "This deletes the app's file from your Applications folder."
     } else if in_a_browser(id, "").is_some() {
@@ -135,6 +142,8 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                     | SourceKind::Snap
                     | SourceKind::OpenStore
                     | SourceKind::Winget
+                    | SourceKind::Scoop
+                    | SourceKind::Homebrew
                     | SourceKind::Pacman
                     | SourceKind::Apt
                     | SourceKind::Dnf
@@ -498,11 +507,17 @@ impl App {
             .collect();
         // Apps with an update waiting come first; otherwise most recently installed first.
         rows.sort_by_key(|r| r.status != 3);
-        let update_count = rows.iter().filter(|r| r.status == 3).count();
-        store.set_updates_count(update_count as i32);
         let waiting: Vec<AppCard> = rows.iter().filter(|r| r.status == 3).map(|r| r.card.clone()).collect();
-        store.set_updates_names(names_in_a_line(&waiting));
-        store.set_updates_ready(ModelRc::new(VecModel::from(waiting.into_iter().take(3).collect::<Vec<_>>())));
+        // (With them what is on this device from elsewhere and is updated from here all
+        // the same: see `App::looked_after`.)
+        let also = self.elsewhere.read().unwrap().apps.clone();
+        let also = also.into_iter().filter(|(id, _)| self.newer_outside(id).is_some());
+        let update_ready: Vec<AppCard> =
+            waiting.iter().cloned().chain(also.map(|(id, name)| self.outside_card(&state, &id, &name))).collect();
+        let update_count = update_ready.len();
+        store.set_updates_count(update_count as i32);
+        store.set_updates_names(names_in_a_line(&update_ready));
+        store.set_updates_ready(ModelRc::new(VecModel::from(update_ready.into_iter().take(3).collect::<Vec<_>>())));
         // Everything waiting, whoever looks after it: the library's own, what the
         // system's tools have (firmware too), and what came from the AUR. With more
         // than one, there is an "Update all".
@@ -566,6 +581,7 @@ impl App {
         store.set_pinned_source(pinned.map(|kind| l(kind.label())).unwrap_or_default());
         // (The one being browsed leads, so that it is in sight to be let go of.)
         let mut browsable = self.catalog().active_sources();
+        browsable.retain(|kind| !kind.only_updates());
         browsable.sort_by_key(|kind| pinned != Some(*kind));
         store.set_browse_sources(ModelRc::new(VecModel::from(
             browsable
@@ -879,22 +895,15 @@ impl App {
             .apps
             .iter()
             .filter(|(id, _)| state.installed(id).is_none())
-            .map(|(id, name)| AppCard {
-                id: id.as_str().into(),
-                name: name.as_str().into(),
-                source: l(crate::cards::source_name(id, &state.settings)),
-                author: l(crate::cards::source_name(id, &state.settings)),
-                installed: true,
-                tint: tint_for(id),
-                initials: initials(name).into(),
-                icon: picture_for(id),
-                ..Default::default()
-            })
+            .map(|(id, name)| self.outside_card(&state, id, name))
             .collect();
         for card in &mut others {
             if let Some(waiting) = self.outside_update(card.id.as_str()) {
                 card.has_update = true;
                 card.summary = crate::outside::change_of(&waiting).into();
+            } else if let Some(version) = self.newer_outside(card.id.as_str()) {
+                card.has_update = true;
+                card.summary = version.into();
             }
         }
         others.sort_by_key(|card| !card.has_update);
@@ -1284,7 +1293,8 @@ impl App {
     /// nothing is fetched for a tile).
     fn tv_browse_row(&self, ui: &AppWindow, pinned: Option<SourceKind>, known: &[AppCard]) -> Option<Section> {
         let store = ui.global::<Store>();
-        let sources = self.catalog().active_sources();
+        let mut sources = self.catalog().active_sources();
+        sources.retain(|kind| !kind.only_updates());
         if sources.len() < 2 {
             if let Some(made) = crate::models::put_by(store.get_browse_tiles(), Vec::new(), crate::library::same_tile) {
                 store.set_browse_tiles(made);

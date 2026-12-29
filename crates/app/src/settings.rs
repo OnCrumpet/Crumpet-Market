@@ -151,7 +151,7 @@ pub(crate) fn source_named(name: &str) -> Option<SourceKind> {
 }
 
 /// The sources that have nothing but Android apps.
-const ANDROIDS_OWN: [SourceKind; 2] = [SourceKind::FDroid, SourceKind::Repo];
+const ANDROIDS_OWN: [SourceKind; 3] = [SourceKind::FDroid, SourceKind::Repo, SourceKind::Obtainium];
 
 pub(crate) fn make_catalog(
     platform: &Platform,
@@ -165,6 +165,8 @@ pub(crate) fn make_catalog(
         let mut catalog = Catalog::demo(platform.clone());
         // What a made-up Crumpet OS has in its image is in the menu of the demo's own folders.
         catalog.look_for_built_in(&dirs.menu);
+        // And its Mac's apps are in its own folder of them.
+        catalog.look_for_mac_apps(&dirs.applications);
         catalog
     } else {
         // A token typed into Settings wins over the environment.

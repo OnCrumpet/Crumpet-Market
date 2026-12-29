@@ -47,13 +47,15 @@ yours, a fourth is a torrent somebody linked to.
 its own. It searches the places your device can install from, live, and shows what it
 finds as one catalog:
 
-- **Package managers**: winget, Homebrew, Flathub, the Snap Store, your Linux
+- **Package managers**: winget, Scoop, Homebrew, Flathub, the Snap Store, your Linux
   distribution's repositories, the AUR.
 - **Other stores**: Steam, GOG, Epic Games, Amazon Games, makers' own launchers
   (Battle.net, Ubisoft Connect, the EA app, Rockstar's), Xbox Cloud Gaming, the Mac App
   Store, the Microsoft Store, Google Play, F-Droid.
 - **Developers' own release pages**: GitHub, GitLab, Codeberg, and apps fetched from
-  their makers' websites.
+  their makers' websites. The lists AppImageHub, deb-get and Obtainium's users keep help
+  find more of them.
+- **Fonts**: the open-source ones Fontsource gathers.
 - **What you bring yourself**: a store somebody else runs, a list of apps on your
   own server, a website added like an app, a magnet link or a `.torrent` file.
 - **What other people share**: sources of apps, recipes for finding apps on their
@@ -340,6 +342,13 @@ Each source only appears on devices it applies to. A Windows user never sees the
 | **GitLab** | Everywhere | The same, for projects on GitLab.com |
 | **winget** | Windows; Linux through Proton | The Windows Package Manager's catalog. On Linux, the programs whose installers Proton can run |
 | **Homebrew** | macOS | Thousands of Mac apps. Crumpet Market downloads each from its publisher and checks it; Homebrew itself is not needed |
+| **Homebrew's command-line tools** | Linux | Thousands of programs for the terminal. Homebrew installs them into a folder of its own, and Crumpet Market sets Homebrew up the first time |
+| **Scoop** | Windows | Programs that go into a folder of your own and ask for no administrator password. Crumpet Market sets Scoop up the first time |
+| **Mac app updates** | macOS | Newer versions of the apps already on your Mac that say where their maker publishes them (through Sparkle). Each update must be signed with the key the app you have knows, and by the same developer |
+| **AppImageHub** | Linux | Its list of apps that are one file each, fetched from their makers |
+| **deb-get** | Debian and Ubuntu | Packages that makers publish themselves, by the list its volunteers keep. Crumpet Market reads the list; deb-get itself is not needed |
+| **Obtainium's list** | Android | Apps fetched from their makers, by the settings Obtainium's users share. Obtainium itself is not needed |
+| **Fonts** | Windows, macOS, Linux | The open-source fonts Fontsource gathers, put among your own with their licence |
 | **Flathub** | Linux with Flatpak | Its whole catalog, with ratings, reviews and install counts. An app's add-ons (another Proton for Steam, a plugin) are listed on its page, each installed and removed from a page of its own |
 | **Your distribution** | Arch (pacman), Debian and Ubuntu (apt), Fedora (dnf), openSUSE (zypper), and Alpine and postmarketOS (apk) families | Every package your system is already set up to install |
 | **The AUR** | Arch-based systems | Community build scripts, built and updated by Crumpet Market without a terminal |
@@ -376,6 +385,8 @@ from other people's, since few people use it.
 | When you | Crumpet Market contacts | It learns |
 |---|---|---|
 | Search or open an app, or let a TV's remote rest on one | Every source switched on for your device (a search), or that app's source (opening it, or resting on it for a moment, which fills the space at the top of a TV's Home; a source you switched off is not asked, nor GitHub while nobody is signed in to it) | What you searched for, opened or rested on, and your network address, as with any website |
+| Search or browse, with these switched on | GitHub, for the lists of Scoop, deb-get and Obtainium's users; `formulae.brew.sh`, for Homebrew's; `appimage.github.io`, for AppImageHub's; `api.fontsource.org`, for Fontsource's | That someone fetched those lists, now and then. The search itself runs on your device, so none of them learns what you searched for |
+| Check for updates on a Mac | The makers of the apps you have that say where their newest version is (Sparkle) | That this device asked for the newest version of that app, as the app itself does |
 | Search | The Internet Archive, unless switched off (Plugins › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
 | See prices | The stores that sell (Steam, GOG, Epic, Microsoft, Apple, Google Play) | The country prices are asked for: the one chosen in Settings, or this device's |
 | Keep a Steam, GOG or Epic game among your favourites | Steam, GOG or Epic, a minute after Crumpet Market opens and then about every six hours while it is open | Which of its games are asked about (the store's own numbers for them, up to fifty in one request) and the country prices are asked for, so that Crumpet Market can tell you when one goes on sale. No sign-in is sent with it, and a game you already have is not asked about |

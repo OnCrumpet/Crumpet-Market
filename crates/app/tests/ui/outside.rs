@@ -285,6 +285,9 @@ fn package_in(folder: &str) -> String {
 }
 
 impl crumpet_fetch_install::os::Host for ArchBox {
+    fn is_this_computer(&self) -> bool {
+        self.inner.is_this_computer()
+    }
     fn link(&self, path: &str) -> Option<String> {
         self.inner.link(path)
     }
@@ -477,4 +480,48 @@ fn pause_says_why_it_waits_for_the_package_manager() {
         }
         assert!(s.store().get_toast().starts_with("It will finish first:"), "{stop}: {}", s.store().get_toast());
     }
+}
+
+/// A Mac app that says itself where its newer versions are, version 4.1.
+fn mac_app(s: &Session, name: &str, bundle: &str) {
+    let contents = s.dirs.applications.join(format!("{name}.app/Contents"));
+    std::fs::create_dir_all(&contents).unwrap();
+    let plist = format!(
+        "<plist><dict><key>CFBundleIdentifier</key><string>{bundle}</string>\
+        <key>CFBundleVersion</key><string>41</string>\
+        <key>CFBundleShortVersionString</key><string>4.1.0</string>\
+        <key>SUFeedURL</key><string>https://larkspur.example/mac.xml</string>\
+        <key>SUPublicEDKey</key><string>AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=</string></dict></plist>"
+    );
+    std::fs::write(contents.join("Info.plist"), plist).unwrap();
+}
+
+#[test]
+fn a_mac_app_that_says_where_its_newest_is_can_be_updated_from_the_library() {
+    // One of them is in the library already, as it was installed from GitHub: it is not
+    // there a second time. The other's website is there too, which is not the app.
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:lumen-labs/lumen","name":"Lumen","version":"9.9.9","installed_at":1},
+        {"id":"web:larkspur.example","name":"Larkspur","version":"","installed_at":1}]}"#;
+    let s = start_with("macos-arm64", Shell::Desktop, Some(seed));
+    mac_app(&s, "Larkspur", "example.larkspur.mac");
+    mac_app(&s, "Lumen", "example.lumen.mac");
+    s.app.scan_installed(&s.ui);
+    let here =
+        |waiting: bool, version: &str| vec![("sparkle:example.larkspur.mac".to_string(), waiting, version.to_string())];
+    assert_eq!(also_installed(&s), here(false, ""), "until it was looked for");
+    s.app.check_updates(&s.ui, true);
+    assert_eq!(also_installed(&s), here(true, "4.2.0"));
+    assert_eq!(s.store().get_toast(), "1 update available");
+    assert_eq!((s.store().get_updates_count(), s.store().get_all_waiting()), (1, 1), "and the first page says so");
+    assert_eq!(s.store().get_updates_names(), "Larkspur");
+    s.store().set_page(2);
+    assert!(s.has("Update Larkspur"));
+    // Nobody asked: it stays, its own updater may be about to.
+    s.app.update_unattended(&s.ui);
+    assert_eq!(s.store().get_toast(), "1 update available");
+    // Asked to, Crumpet Market sets about it. (The made-up maker has no file to fetch.)
+    s.store().invoke_update_all();
+    let said = s.store().get_toast().to_string();
+    assert!(said.contains("Larkspur") && s.store().get_updating_id().is_empty(), "{said}");
 }

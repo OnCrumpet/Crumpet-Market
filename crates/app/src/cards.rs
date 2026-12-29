@@ -41,7 +41,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Web => 9,
         SourceKind::GitLab => 10,
         SourceKind::Homebrew => 11,
-        // (No device has both: this is Ubuntu Touch's store, and Homebrew is for Macs.)
+        // (No device has both: Homebrew's programs have no place on Ubuntu Touch, whose store
+        // this is.)
         SourceKind::OpenStore => 11,
         SourceKind::Winget => 12,
         SourceKind::Snap => 13,
@@ -68,6 +69,18 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::XboxCloud => 17,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
+        // (Of these, too, no device has both: Scoop is Windows', the Snap Store Linux's;
+        // deb-get is Debian's kin's, the AUR Arch's; AppImages are Linux's, the App Store a Mac's;
+        // the Macs' own updates are not on Windows, nor winget on a Mac.)
+        SourceKind::Scoop => 13,
+        SourceKind::DebGet => 4,
+        SourceKind::AppImageHub => 16,
+        SourceKind::Sparkle => 12,
+        // (Two that can be beside each other on one device, but never as sources of one
+        // app: nothing is both a font and a game, or both an Android app and one of
+        // Xbox's streamed games.)
+        SourceKind::Fonts => 18,
+        SourceKind::Obtainium => 17,
     }
 }
 
@@ -610,9 +623,10 @@ impl App {
                 _ => l(app.origin.clone().unwrap_or_else(|| app.id.source.label().to_string())),
             },
             // As its page's button will say: a file that is only fetched is downloaded.
-            download_only: app.id.source == SourceKind::Torrent
-                || app.categories.contains(&"systems")
-                || app.install_label.as_deref().is_some_and(install::only_downloaded),
+            download_only: app.id.source == SourceKind::Torrent || app.categories.contains(&"systems") || {
+                let os = self.platform.read().unwrap().os;
+                app.install_label.as_deref().is_some_and(|label| install::only_downloaded(label, os))
+            },
             badge: l(app.install_label.clone().unwrap_or_default()),
             version: app.version.clone().unwrap_or_default().into(),
             popularity: l(popularity),
@@ -738,6 +752,22 @@ impl App {
             matched: SharedString::default(),
             matched_what: SharedString::default(),
             has_update,
+        }
+    }
+
+    /// The card of an app on this device that the store did not install.
+    pub(crate) fn outside_card(&self, state: &crate::state::State, id: &str, name: &str) -> AppCard {
+        let source = l(source_name(id, &state.settings));
+        AppCard {
+            id: id.into(),
+            name: name.into(),
+            source: source.clone(),
+            author: source,
+            installed: true,
+            tint: tint_for(id),
+            initials: initials(name).into(),
+            icon: picture_for(id),
+            ..Default::default()
         }
     }
 
