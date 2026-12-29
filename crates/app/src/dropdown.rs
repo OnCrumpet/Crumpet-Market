@@ -1,4 +1,4 @@
-//! Typing in a list that drops down in Settings (`DropdownList` in ui/overlays.slint):
+//! Typing in a list that drops down in Settings (`DropdownList` in ui/dropdown.slint):
 //! which choice the letters typed so far go to.
 
 use crate::{AppWindow, Dropdown, Store};

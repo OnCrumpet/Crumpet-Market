@@ -41,7 +41,6 @@ fn value(s: &Session, name: &str) -> String {
     field(s, name).accessible_value().unwrap().to_string()
 }
 
-#[cfg(target_os = "linux")]
 fn rows(s: &Session) -> Vec<ElementHandle> {
     s.ui.root_element().query_descendants().match_accessible_role(AccessibleRole::ListItem).find_all()
 }
