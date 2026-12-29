@@ -411,14 +411,12 @@ fn todays_picks_are_in_every_layout() {
     assert_eq!((top.title.as_str(), top.look), ("Today’s picks", 3));
     let own: Vec<String> = tv.store().get_picks().iter().map(|p| p.id.to_string()).collect();
     assert_eq!(top.apps.iter().map(|p| p.id.to_string()).collect::<Vec<_>>(), own);
-    // (Fewer where the catalog has few such things: this made-up one has three.)
+    // (Fewer where the catalog has few such things.)
     assert!((1..=5).contains(&own.len()), "{own:?}");
-    // Each of them something to watch, hear or play, or made for a TV: not an office suite
-    // on the screen across the room.
-    for title in ["Web browsers", "Chat and social", "Work and create", "Utilities", "Developer tools"] {
-        let Some(row) = tv.store().get_tv_rows().iter().find(|row| row.title == title) else { continue };
-        assert!(!row.apps.iter().any(|app| own.iter().any(|id| *id == app.id.as_str())), "{title}: {own:?}");
-    }
+    // Each of them something to watch, hear or play, or made for a TV: none of what this
+    // catalog has for a desk is on the screen across the room.
+    let for_a_desk = ["relay-app/relay", "mapstack/mapstack", "driftnotes/drift", "kestrel-sh/kestrel"];
+    assert!(!own.iter().any(|id| for_a_desk.iter().any(|desk| id.ends_with(desk))), "{own:?}");
     // At the top of the page the picks are a picture across the top, with no app named
     // large above the rows; the remote starts on them.
     let first = tv.store().get_picks().row_data(0).unwrap().name;

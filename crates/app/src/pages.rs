@@ -1649,9 +1649,15 @@ impl App {
         // The kinds of app the person has: their sources' lists of those come first
         // at the end of the page.
         self.catalog().set_interests(self.interests());
+        let asked = self.collections_asked.fetch_add(1, Ordering::SeqCst) + 1;
         self.job(
             |app| app.catalog().collections(24),
-            |app, ui, sections| {
+            move |app, ui, sections| {
+                // Asked for again meanwhile (Family mode switched on, then an age chosen):
+                // these are by the settings as they were, and the later ones are on the way.
+                if app.collections_asked.load(Ordering::SeqCst) != asked {
+                    return;
+                }
                 *app.collections.lock().unwrap() = sections;
                 app.collections_in.store(true, Ordering::SeqCst);
                 app.refresh(ui);

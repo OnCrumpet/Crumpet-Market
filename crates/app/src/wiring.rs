@@ -365,6 +365,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         later_empty: std::sync::atomic::AtomicU32::new(0),
         later_starts: std::sync::atomic::AtomicUsize::new(0),
         collections_in: AtomicBool::new(false),
+        collections_asked: AtomicU64::new(0),
         charts_in: AtomicBool::new(false),
         ratings_in: AtomicBool::new(false),
         looked_through: AtomicBool::new(false),

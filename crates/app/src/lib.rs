@@ -785,6 +785,8 @@ pub struct App {
     /// then the home page is a few rows whose last is on screen without anyone
     /// having gone to it: not the end of the page, and nothing is fetched for it.
     collections_in: AtomicBool,
+    /// How often they have been asked for: only the last answer counts.
+    collections_asked: AtomicU64,
     /// So have the stores' numbers, and the ratings, and the device has been looked through
     /// for what is on it: the day's picks are settled once all of these have (see
     /// `App::picks_can_settle`).
