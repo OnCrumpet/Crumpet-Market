@@ -1102,7 +1102,9 @@ component AboutLines inherits Rectangle {
         font-weight: 600;
         wrap: word-wrap;
         overflow: elide;
-        vertical-alignment: bottom;
+        // (Never at the bottom: with one line free for two lines of facts, German kept
+        // only the end of "104k Installationen pro Monat", its "Monat".)
+        vertical-alignment: TextVerticalAlignment.top;
     }
     if self.about-lines > 0 : Rectangle {
         x: 0;
