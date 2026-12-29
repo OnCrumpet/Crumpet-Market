@@ -2231,10 +2231,6 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "설치됨"
 
-msgctxt "SimilarPanel"
-msgid "Installed"
-msgstr "설치됨"
-
 msgctxt "TvShell"
 msgid "Installed"
 msgstr "설치됨"
@@ -3408,6 +3404,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{} 열기"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{} 열기"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "{} 열기"
@@ -3425,10 +3425,6 @@ msgid "Open {}"
 msgstr "{} 열기"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "{} 열기"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "{} 열기"
 
@@ -4431,6 +4427,14 @@ msgstr "스캔했습니다. Steam 앱에서 승인하세요."
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "왼쪽으로 스크롤"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "오른쪽으로 스크롤"
 
 msgctxt "DesktopShell"
 msgid "Search"

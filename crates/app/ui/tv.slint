@@ -6,7 +6,7 @@ import { Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store, PreviewChip } from "types.slint";
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
-import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, PriceTag, SourceChip, TagChips, TorrentChip } from "lists.slint";
+import { AppArtCard, CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, Price, PriceTag, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
 import { TipsWords, TipPicture } from "tips.slint";
 import { VideoControls } from "overlays.slint";
@@ -9084,45 +9084,50 @@ export component TvShell inherits Rectangle {
                     }
                 }
             }
-            // ---- more like this: a strip of tiles, the whole width of the page ----
-            if root.dtab == 0 && Store.similar.length > 0 : VerticalLayout {
+            // ---- more like this: a row of large cards, the whole width of the page ----
+            if root.dtab == 0 && Store.similar.length > 0 : more-like := VerticalLayout {
                 property <bool> on: root.sec == 10;
                 changed on => { if (self.on) { root.see(self.y, self.height); } }
+                // (What is above it still arrives as it is looked at, and moves it down.)
+                changed y => { if (self.on) { root.see(self.y, self.height); } }
+                changed height => { if (self.on) { root.see(self.y, self.height); } }
                 spacing: 6 * u;
                 Text { text: @tr("More like this"); color: root.sec == 10 ? Theme.text : Theme.text-dim; font-size: 10 * u; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * u; }
+                property <bool> in-view: self.absolute-position.y < root.absolute-position.y + root.height;
                 Rectangle {
-                    height: 100 * u;
+                    height: likes.preferred-height + 6 * u;
                     clip: true;
-                    Rectangle {
-                        x: -max(0, root.like - 4) * 170 * u;
-                        width: Store.similar.length * 170 * u;
+                    // The one the remote is on stands in the middle, with the ones beside it
+                    // in view, but for the ends of the row.
+                    property <length> card-w: 230 * u;
+                    property <length> step: self.card-w + 10 * u;
+                    likes := HorizontalLayout {
+                        x: 3 * u - max(0px, min(self.preferred-width + 6 * u - parent.width, root.like * parent.step - (parent.width - parent.card-w) / 2));
+                        y: 3 * u;
+                        width: self.preferred-width;
+                        height: self.preferred-height;
+                        spacing: 10 * u;
                         animate x { duration: Theme.smooth; easing: ease-out; }
-                        for card[i] in Store.similar : Rectangle {
-                            property <bool> focused: root.sec == 10 && root.like == i;
-                            // (A square icon is set on its own colour; wide art fills the top.)
-                            x: i * 170 * u + 3 * u;
-                            y: 3 * u;
-                            width: 161 * u;
-                            height: 94 * u;
-                            border-radius: 7 * u;
-                            clip: true;
-                            background: self.focused ? Theme.surface-2 : Theme.surface;
-                            accessible-role: button;
-                            accessible-label: card.name + ". " + card.source;
+                        for card[i] in Store.similar : AppArtCard {
+                            tv: true;
+                            focused: root.sec == 10 && root.like == i;
+                            // Its picture is asked for once it is on the screen, or next.
+                            property <bool> near: more-like.in-view && i < root.like + 5;
+                            changed near => { if (self.near) { Store.similar-seen(i); } }
+                            init => { if (self.near) { Store.similar-seen(i); } }
+                            width: 230 * u;
+                            app: card;
+                            picture: Store.similar-pictures[i];
+                            facts: CardSaid.joined(Store.weighed[i + 1].licence, Store.weighed[i + 1].safety);
+                            pad: 6 * u;
+                            small: 12 * u;
+                            body: 12 * u;
+                            name: 15 * u;
+                            corner: 10 * u;
+                            icon: 28 * u;
+                            edge: 1 * u;
                             accessible-item-index: self.focused ? TvTold.page : -1;
-                            accessible-action-default => { root.sec-go(10); root.like = i; Store.open(card.id); }
-                            TouchArea { clicked => { root.sec-go(10); root.like = i; Store.open(card.id); } }
-                            Rectangle {
-                                y: 0;
-                                height: 52 * u;
-                                background: CardLook.wide(card) ? Theme.surface-2 : card.tint;
-                                if card.icon.width > card.icon.height * 1.3 || card.icon.width == 0 : Whole { picture: Store.picture-at(card.id, card.icon, 1, Store.pictures-tick); }
-                                if card.icon.width <= card.icon.height * 1.3 && card.icon.width > 0 : Image { width: 40 * u; height: 40 * u; source: card.icon; accessible-role: none; image-fit: contain; }
-                                if card.icon.width == 0 : Text { text: card.initials; color: white; font-size: 18 * u; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
-                            }
-                            Text { x: 8 * u; y: 57 * u; width: parent.width - 16 * u; text: card.name; color: Theme.text; font-size: 11.5 * u; font-weight: 700; overflow: elide; }
-                            Text { x: 8 * u; y: 74 * u; width: parent.width - 16 * u; text: card.source + (card.more-sources > 0 ? "  +" + card.more-sources : ""); color: Theme.text-dim; font-size: 10 * u; overflow: elide; }
-                            Rectangle { border-radius: 7 * u; border-width: parent.focused ? 2.5 * u : 0; border-color: Theme.focus; }
+                            clicked => { root.sec-go(10); root.like = i; Store.open(card.id); }
                         }
                     }
                 }

@@ -46,6 +46,7 @@ mod reviews;
 mod sales;
 mod search;
 mod settings;
+mod sideways;
 mod spoken;
 mod tested;
 mod tips;

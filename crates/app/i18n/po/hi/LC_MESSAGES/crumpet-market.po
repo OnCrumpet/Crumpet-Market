@@ -2234,10 +2234,6 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
-msgctxt "SimilarPanel"
-msgid "Installed"
-msgstr "इंस्टॉल है"
-
 msgctxt "TvShell"
 msgid "Installed"
 msgstr "इंस्टॉल है"
@@ -3412,6 +3408,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "{} खोलें"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
@@ -3429,10 +3429,6 @@ msgid "Open {}"
 msgstr "{} खोलें"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "{} खोलें"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
 
@@ -4435,6 +4431,14 @@ msgstr "स्कैन हो गया। Steam ऐप में इसे म
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "स्कैन हो गया। Steam ऐप में इसे मंज़ूर करें।"
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "बाईं ओर स्क्रॉल करें"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "दाईं ओर स्क्रॉल करें"
 
 msgctxt "DesktopShell"
 msgid "Search"

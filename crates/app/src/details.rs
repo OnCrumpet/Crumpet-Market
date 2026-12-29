@@ -407,6 +407,7 @@ impl App {
         self.clear_same(ui);
         self.clear_recipes(ui);
         store.set_similar(ModelRc::default());
+        store.set_similar_pictures(ModelRc::default());
         store.set_similar_kind(SharedString::new());
         store.set_similar_guessed(false);
         store.set_weighed(ModelRc::default());
@@ -1809,6 +1810,7 @@ impl App {
                 this.name = store.get_app().name;
                 let weighed: Vec<Weighed> =
                     std::iter::once(this).chain(found.apps.iter().map(|other| app.weighed(other, &system))).collect();
+                store.set_similar_pictures(ModelRc::default());
                 store.set_similar(app.cards(&found.apps));
                 store.set_similar_kind(l(found.group.as_str()));
                 store.set_similar_guessed(found.guessed);

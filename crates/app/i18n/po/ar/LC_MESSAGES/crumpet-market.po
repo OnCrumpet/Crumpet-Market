@@ -2246,10 +2246,6 @@ msgctxt "DetailsBody"
 msgid "Installed"
 msgstr "مثبّت"
 
-msgctxt "SimilarPanel"
-msgid "Installed"
-msgstr "مثبّت"
-
 msgctxt "TvShell"
 msgid "Installed"
 msgstr "مثبّت"
@@ -3428,6 +3424,10 @@ msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "افتح {}"
 
+msgctxt "ArtCard"
+msgid "Open {}"
+msgstr "افتح {}"
+
 msgctxt "CreditsPanel"
 msgid "Open {}"
 msgstr "افتح {}"
@@ -3445,10 +3445,6 @@ msgid "Open {}"
 msgstr "افتح {}"
 
 msgctxt "NotOffered"
-msgid "Open {}"
-msgstr "افتح {}"
-
-msgctxt "SimilarPanel"
 msgid "Open {}"
 msgstr "افتح {}"
 
@@ -4451,6 +4447,14 @@ msgstr "تم المسح. وافق عليه في تطبيق Steam."
 msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "تم المسح. وافق عليه في تطبيق Steam."
+
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "التمرير إلى اليسار"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "التمرير إلى اليمين"
 
 msgctxt "DesktopShell"
 msgid "Search"
