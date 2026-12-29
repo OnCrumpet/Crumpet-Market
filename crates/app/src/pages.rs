@@ -442,6 +442,7 @@ impl App {
         let day = if self.inline { 0 } else { now_unix() / (24 * 60 * 60) };
         let picks: Vec<AppCard> =
             crate::cards::picks_of_the_day(&offered, day, PICKS).into_iter().map(at_the_top).collect();
+        let picks: Vec<AppCard> = picks.into_iter().map(|pick| self.filled_pick(pick)).collect();
         if let Some(made) = crate::models::put(store.get_picks(), picks.clone()) {
             store.set_picks(made);
         }

@@ -15,6 +15,8 @@ thread_local! {
     /// How each of the day's picks is shown, by app id, once its pictures are fetched.
     /// `None` while they are being fetched.
     static PICK_LOOKS: RefCell<HashMap<String, Option<PickFound>>> = RefCell::new(HashMap::new());
+    /// What the source of a pick says of it, where the pick's card knows only its name.
+    static PICK_LISTED: RefCell<HashMap<String, AppSummary>> = RefCell::new(HashMap::new());
     /// What a big new version brings and a picture of it, by app id, once fetched.
     /// `None` while being fetched.
     static UPDATE_LOOKS: RefCell<HashMap<String, Option<(String, slint::Image)>>> = RefCell::new(HashMap::new());
@@ -881,9 +883,9 @@ struct PickFound {
     look: crate::PickLook,
     /// Its source's page (see `preview::page_of`), for a desk's wide banner.
     page: Option<(AppSummary, String)>,
-    /// The same for a pick whose card says only its name: what its card is filled in from.
-    listed: Option<AppSummary>,
-    /// Its description could not be asked for: when to try again.
+    /// Something could not be asked for, so that nothing is known not to be there.
+    failed: bool,
+    /// When to try that again: `None` while it is being tried.
     again: Option<std::time::Instant>,
 }
 
@@ -892,28 +894,35 @@ fn on_a_desk(ui: &AppWindow) -> bool {
     [ui.get_effective(), ui.global::<Store>().get_shell()].contains(&Shell::Desktop)
 }
 
-impl App {
-    /// What a pick's look is kept under: it is in the person's language, and a desk's has more
-    /// in it.
-    fn look_key(&self, id: &str, desk: bool) -> String {
-        format!("{}{}", self.asked_as(id), if desk { " desk" } else { "" })
+/// What a pick's look is kept under after its name: a desk's has more in it, and more
+/// pictures in a window as wide as `AppWindow.roomy` says.
+fn look_kind(ui: &AppWindow) -> &'static str {
+    match (on_a_desk(ui), ui.get_roomy()) {
+        (true, true) => " roomy",
+        (true, false) => " desk",
+        _ => "",
     }
+}
 
+impl App {
     /// Fetch the pictures of the day's picks not yet asked for, and show each pick with
     /// what it has. Until they arrive, and where there are none, a pick shows its icon.
     pub(crate) fn load_pick_looks(self: &Arc<Self>, ui: &AppWindow) {
-        /// The banner names all of the picks at its end from here on (`Picks.listed`).
-        const ROOMY: f32 = 2000.0;
         let store = ui.global::<Store>();
         let picks: Vec<AppCard> = store.get_picks().iter().collect();
-        let desk = on_a_desk(ui);
-        let roomy = desk && ui.window().size().to_logical(ui.window().scale_factor()).width >= ROOMY;
+        let (desk, kind) = (on_a_desk(ui), look_kind(ui));
+        let roomy = desk && ui.get_roomy();
+        // (What was said in another language, or in another country, is let go: a TV's person
+        // goes through the languages one by one, and each has its pictures.)
+        let now = self.asked_as("");
+        PICK_LISTED.with(|kept| kept.borrow_mut().retain(|key, _| key.starts_with(&now)));
         let wanted: Vec<(AppId, bool, String)> = PICK_LOOKS.with(|looks| {
             let mut looks = looks.borrow_mut();
+            looks.retain(|key, _| key.starts_with(&now));
             picks
                 .iter()
                 .filter_map(|card| {
-                    let key = self.look_key(&card.id, desk);
+                    let key = self.asked_as(&card.id) + kind;
                     match looks.get_mut(&key) {
                         // (Not twice at once: it is not due again until this answer is there.)
                         Some(Some(found)) if found.again.is_some_and(|due| due <= std::time::Instant::now()) => {
@@ -934,7 +943,7 @@ impl App {
         });
         self.show_pick_looks(ui);
         for (id, bare, summary) in wanted {
-            let key = self.look_key(&id.to_string(), desk);
+            let named = self.asked_as(&id.to_string());
             self.job(
                 move |app| {
                     let (shape, shots, trailer) = pick_pictures(app, &id, desk, roomy);
@@ -942,7 +951,10 @@ impl App {
                     // (What fills a desk's wide banner; the others have no room for it.)
                     let page = if desk { crate::preview::page_of(&catalog, &id) } else { None };
                     let about = if desk { catalog.about(&id) } else { Ok(None) };
-                    let again = about.is_err().then(|| std::time::Instant::now() + crate::preview::AGAIN);
+                    // (A source may answer that there is no description when it was not reached:
+                    // its page is then not there either.)
+                    let failed =
+                        about.is_err() || desk && page.is_none() && crate::preview::may_ask(&catalog, id.source);
                     let about = about.ok().flatten().unwrap_or_default();
                     let about = crate::text::about_brief(&about, &summary);
                     let listed = match (bare, &page) {
@@ -952,9 +964,9 @@ impl App {
                     };
                     // What kind of thing it is, for its banner (see `tags::shown`).
                     let tags = catalog.tags_of(&id);
-                    ((shape, shots, trailer), (listed, page, again), tags, about)
+                    ((shape, shots, trailer), (listed, page, failed), tags, about)
                 },
-                move |app, ui, ((shape, shots, trailer), (listed, page, again), tags, about)| {
+                move |app, ui, ((shape, shots, trailer), (listed, page, failed), tags, about)| {
                     let shots: Vec<slint::Image> = shots.into_iter().map(slint::Image::from_rgba8).collect();
                     let look = crate::PickLook {
                         shape,
@@ -970,8 +982,12 @@ impl App {
                         about: about.into(),
                         told: ModelRc::default(),
                     };
-                    let found = PickFound { look, page, listed, again };
-                    PICK_LOOKS.with(|looks| looks.borrow_mut().insert(key, Some(found)));
+                    let again = failed.then(|| std::time::Instant::now() + crate::preview::AGAIN);
+                    if let Some(listed) = listed {
+                        PICK_LISTED.with(|kept| kept.borrow_mut().insert(named.clone(), listed));
+                    }
+                    let found = PickFound { look, page, failed, again };
+                    PICK_LOOKS.with(|looks| looks.borrow_mut().insert(named + kind, Some(found)));
                     app.show_pick_looks(ui);
                 },
             );
@@ -1032,7 +1048,10 @@ impl App {
 
     /// A pick's card with what its source said of it, where the list it is from knows only its
     /// name (which is what it is again whenever that list is put up anew).
-    fn filled_pick(&self, old: AppCard, listed: &AppSummary) -> AppCard {
+    pub(crate) fn filled_pick(&self, old: AppCard) -> AppCard {
+        let bare = old.rating.is_empty() && old.headline.is_empty();
+        let listed = PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(&old.id)).filter(|_| bare).cloned());
+        let Some(listed) = &listed else { return old };
         let fresh = crate::cards::at_the_top(self.card(listed));
         AppCard {
             price: fresh.price,
@@ -1060,7 +1079,7 @@ impl App {
     /// Put each pick's look beside it, in the picks' order.
     pub fn show_pick_looks(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
-        let desk = on_a_desk(ui);
+        let (desk, kind) = (on_a_desk(ui), look_kind(ui));
         let uncovered = {
             let state = self.state.lock().unwrap();
             state.settings.adult_uncovered && !state.settings.family_mode
@@ -1068,24 +1087,26 @@ impl App {
         let picks = store.get_picks();
         let found: Vec<Option<PickFound>> = PICK_LOOKS.with(|looks| {
             let looks = looks.borrow();
-            picks.iter().map(|card| looks.get(&self.look_key(&card.id, desk)).cloned().flatten()).collect()
+            let kept = |card: &AppCard, kind| looks.get(&(self.asked_as(&card.id) + kind)).cloned().flatten();
+            // (A window just made wider, or narrower, keeps what it had until the rest is there.)
+            let other = if kind == " roomy" { " desk" } else { " roomy" };
+            picks.iter().map(|card| kept(&card, kind).or_else(|| kept(&card, other).filter(|_| desk))).collect()
         });
         let mut looks: Vec<crate::PickLook> = Vec::new();
         for (row, found) in found.into_iter().enumerate() {
             let Some(mut card) = picks.row_data(row) else { continue };
-            let bare = card.rating.is_empty() && card.headline.is_empty();
-            if let Some(listed) = found.as_ref().and_then(|found| found.listed.as_ref()).filter(|_| bare) {
-                let filled = self.filled_pick(card.clone(), listed);
-                if filled != card {
-                    picks.set_row_data(row, filled.clone());
-                    card = filled;
-                }
+            let filled = self.filled_pick(card.clone());
+            if filled != card {
+                picks.set_row_data(row, filled.clone());
+                card = filled;
             }
             // What is for adults, and covered, shows nothing more than its card does.
             let page = found.as_ref().and_then(|found| found.page.as_ref());
-            let covered = !uncovered && (card.adult || page.is_some_and(|(app, _)| app.adult));
+            let listed =
+                PICK_LISTED.with(|kept| kept.borrow().get(&self.asked_as(&card.id)).is_some_and(|app| app.adult));
+            let covered = !uncovered && (card.adult || listed || page.is_some_and(|(app, _)| app.adult));
             // Its description was asked for, and there is none.
-            let none = found.as_ref().is_some_and(|found| found.again.is_none() && found.look.about.is_empty());
+            let none = found.as_ref().is_some_and(|found| !found.failed && found.look.about.is_empty());
             let look = found.as_ref().filter(|_| !covered).map(|found| found.look.clone()).unwrap_or_default();
             // A pick with no picture of its own is drawn as its icon, large.
             let icon = if look.shape == 0 && !covered { picture_at(&card.id, Drawn::Pick) } else { Default::default() };

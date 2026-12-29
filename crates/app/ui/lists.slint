@@ -729,7 +729,7 @@ export component Picks inherits Rectangle {
     property <int> shots-shown: root.shots-had > 3 && root.in-a-row(4, root.small) <= root.shots-room ? 4
         : root.shots-had > 2 && root.in-a-row(3, root.small) <= root.shots-room ? 3
         : root.shots-had > 1 && root.in-a-row(2, 0.52) <= root.shots-room ? 2
-        : root.shots-had > 0 && root.shots-room >= 160px ? 1 : 0;
+        : root.shots-had > 0 && root.shots-room >= min(160px, root.in-a-row(1, 0.7)) ? 1 : 0;
     property <float> shot-scale: root.shots-shown == 0 ? 0 : min(1, (root.shots-room - (root.shots-shown - 1) * 14px) / max(1px, root.in-a-row(root.shots-shown, 1) - (root.shots-shown - 1) * 14px));
     pure function shot-width(i: int) -> length {
         i >= root.shots-shown ? 0px : root.natural(i) * root.shot-scale

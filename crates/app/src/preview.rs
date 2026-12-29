@@ -153,16 +153,19 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     more
 }
 
+/// May a source be asked about an app that is only passed by?
+pub(crate) fn may_ask(catalog: &Catalog, source: SourceKind) -> bool {
+    // (GitHub allows sixty questions an hour to a network where nobody is
+    // signed in: those are kept for what the person asks for.)
+    let spared = source == SourceKind::GitHub && !catalog.http().github_signed_in();
+    // (Nor is a store asked that the person switched off.)
+    !spared && !catalog.disabled.contains(&source)
+}
+
 /// Its source's page of an app that is only passed by, with the day it came out. `None` where
 /// that may not be asked, or says nothing. Not on the interface's thread.
 pub(crate) fn page_of(catalog: &Catalog, id: &AppId) -> Option<(AppSummary, String)> {
-    // (GitHub allows sixty questions an hour to a network where nobody is
-    // signed in: those are kept for what the person asks for.)
-    if id.source == SourceKind::GitHub && !catalog.http().github_signed_in() {
-        return None;
-    }
-    // (Nor is a store asked that the person switched off.)
-    if catalog.disabled.contains(&id.source) {
+    if !may_ask(catalog, id.source) {
         return None;
     }
     match id.source {

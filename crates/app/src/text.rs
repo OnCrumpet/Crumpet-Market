@@ -743,4 +743,15 @@ mod tests {
         assert_eq!(said_date("last spring"), "last spring");
         assert_eq!(said_date(""), "");
     }
+
+    #[test]
+    fn a_banners_description_ends_between_two_words() {
+        let long = "Draws maps of places nobody has been to. ".repeat(40);
+        let brief = about_brief(&long, "A map maker.");
+        assert!(brief.ends_with('…') && brief.chars().count() <= 701, "{brief}");
+        let last = brief.trim_end_matches('…').rsplit(' ').next().unwrap();
+        assert!(long.split([' ', '.']).any(|word| word == last), "{last} is cut");
+        assert_eq!(about_brief("Draws maps.\n\nOf islands.", "A map maker."), "Draws maps. Of islands.");
+        assert_eq!(about_brief("", "A map maker."), "");
+    }
 }

@@ -714,6 +714,7 @@ fn a_wide_banner_is_filled_with_what_is_known_of_the_pick() {
         FULL,
         Made { pictures: 4, ..FULL },
         Made { pictures: 1, ..FULL },
+        Made { pictures: 1, tall: true, ..FULL },
         Made { pictures: 4, tall: true, ..FULL },
         Made { pictures: 2, tall: true, figures: 2, ..FULL },
         Made { shape: 1, pictures: 3, ..FULL },
@@ -724,7 +725,7 @@ fn a_wide_banner_is_filled_with_what_is_known_of_the_pick() {
         site,
     ];
     let s = start("linux-x64-fedora", Shell::Desktop);
-    for width in [900.0, 1100.0, 1280.0, 1440.0, 1600.0, 1700.0, 1920.0, 2030.0, 2060.0, 2293.0, 2557.0] {
+    for width in [900.0, 1100.0, 1180.0, 1280.0, 1440.0, 1600.0, 1700.0, 1920.0, 2030.0, 2060.0, 2293.0, 2557.0] {
         for made in looks {
             let what = format!("{width}, {made:?}");
             s.ui.window().set_size(slint::LogicalSize::new(width, 1080.0));
@@ -760,8 +761,17 @@ fn a_wide_banner_is_filled_with_what_is_known_of_the_pick() {
                 for other in others.filter(|other| other.1 - other.0 < size.width * 0.9 && other.1 - other.0 > 40.0) {
                     let clear =
                         other.0 >= to - 0.5 || other.1 <= from + 0.5 || other.2 >= under - 0.5 || other.3 <= top + 0.5;
-                    assert!(clear || made.shape == 1, "{what}: a picture from {from} to {to} over {other:?}");
+                    // (A game's own picture goes up to the banner's end, under the arrow there.)
+                    let at_end = made.shape == 1 && width < 2040.0;
+                    assert!(clear || at_end, "{what}: a picture from {from} to {to} over {other:?}");
                 }
+            }
+            assert!(made.pictures == 0 || !drawn.is_empty(), "{what}: none of its pictures");
+            // Nor does what is known lie over the list of the picks.
+            let part = |name: &str| banner.query_descendants().match_inherits(name).find_first();
+            if let (Some(panel), Some(list)) = (part("PickPanel"), part("PickList")) {
+                let (panel, list) = (place(&panel), place(&list));
+                assert!(panel.1 <= list.0 + 0.5 && list.1 <= size.width - 60.0, "{what}: {panel:?} and {list:?}");
             }
             taken.push((size.width, size.width, 0.0, 0.0));
             taken.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -862,4 +872,26 @@ fn a_very_wide_banner_names_all_of_the_picks() {
     // It stays there: what a person has chosen does not turn on by itself.
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(60));
     assert!(s.has(&format!("View {}", names[2])));
+}
+
+/// Home is put up anew all the time, from lists that know only the names of the day's picks:
+/// what their sources said of them stays on their cards. And in another language they are asked
+/// again.
+#[test]
+fn what_a_picks_source_said_stays_when_home_is_put_up_anew() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    let said = || -> Vec<(String, String, String)> {
+        let picks = s.store().get_picks();
+        picks.iter().map(|p| (p.id.to_string(), p.rating.to_string(), p.headline.to_string())).collect()
+    };
+    let before = said();
+    assert!(before.iter().any(|(_, rating, headline)| !rating.is_empty() || !headline.is_empty()), "{before:?}");
+    let figures = |s: &Session| s.store().get_pick_looks().iter().map(|look| look.figures.row_count()).sum::<usize>();
+    let known = figures(&s);
+    assert!(known > 0, "something is known of the demo's picks");
+    s.app.refresh(&s.ui);
+    assert_eq!(said(), before);
+    assert_eq!(figures(&s), known);
+    s.app.set_language(&s.ui, "de");
+    assert!(s.store().get_pick_looks().iter().any(|look| !look.about.is_empty()), "asked again");
 }
