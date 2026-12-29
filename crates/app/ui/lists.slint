@@ -886,12 +886,12 @@ component SaleArt inherits Rectangle {
     in property <AppCard> app;
     // The size its picture is asked for at (see `Store.picture-at`).
     in property <int> size: 3;
-    border-radius: 8px;
+    border-radius: Theme.corner-small;
     clip: true;
     background: CardLook.wide(app) ? transparent : CardLook.under-words(app, 40%);
     if CardLook.wide(app) : Whole {
         picture: Store.picture-at(app.id, app.icon, root.size, Store.pictures-tick);
-        corner: 8px;
+        corner: Theme.corner-small;
     }
     if !CardLook.wide(app) : AppIcon {
         x: (parent.width - self.width) / 2;
