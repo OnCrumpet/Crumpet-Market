@@ -179,7 +179,7 @@ const NOW: u64 = 1_798_502_400;
 fn what_is_known_of_its_service_is_said_with_its_date_and_its_place() {
     let found = known::made_up();
     let notes = known::of_its_service(&found, NOW);
-    assert!(notes.iter().all(|note| note.link.starts_with("https://") && note.credit.link != ""));
+    assert!(notes.iter().all(|note| note.link.starts_with("https://") && !note.credit.link.is_empty()));
     let rows = said(notes);
     let titles: Vec<&str> = rows.iter().map(|(_, title, _)| title.as_str()).collect();
     assert_eq!(
