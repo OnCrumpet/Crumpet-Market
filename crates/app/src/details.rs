@@ -570,6 +570,8 @@ impl App {
                         app.ask_what_pacman_brings(ui);
                         // For one from Flathub: the same, of the parts it shares.
                         app.ask_what_flatpak_brings(ui);
+                        // For one from the AUR: which other package of the app it replaces.
+                        app.say_what_makes_way(ui);
                         // And what is sold to add to it, or the game it adds to.
                         app.load_add_ons(ui);
                         // A torrent the chosen client already has: how far it has got.
@@ -1146,6 +1148,19 @@ impl App {
                 options.set_row_data(at, row);
             },
         );
+    }
+
+    /// An AUR package that takes the place of another of its app's says so among its steps,
+    /// before anything is done.
+    pub(crate) fn say_what_makes_way(&self, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        let others = self.makes_way_for(store.get_app().id.as_str());
+        let options = store.get_options();
+        let Some(mut row) = options.row_data(0).filter(|_| !others.is_empty()) else { return };
+        let mut steps: Vec<SharedString> = row.steps.iter().collect();
+        steps.push(l(format!("It replaces {}, another package of this app", others.join(", "))));
+        row.steps = ModelRc::new(VecModel::from(steps));
+        options.set_row_data(0, row);
     }
 
     /// A Flathub app's button says the size of all that comes down for it, and its

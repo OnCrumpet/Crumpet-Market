@@ -128,11 +128,15 @@ fn aur_results_appear_only_on_arch() {
     let arch = start("linux-x64-arch", Shell::Desktop);
     arch.app.search(&arch.ui, "lumen");
     let sources: Vec<String> = arch.store().get_results().iter().map(|a| a.source.to_string()).collect();
-    // The AUR's build of lumen's release ("lumen-bin") is one more source of the
-    // project; its build of the latest code ("lumen-git") is a choice of its own.
-    assert_eq!(sources, ["GitHub", "AUR"]);
-    let results: Vec<_> = arch.store().get_results().iter().collect();
-    assert_eq!((results[0].more_sources, results[1].id.as_str()), (1, "aur:lumen-git"));
+    // The AUR's build of lumen's release ("lumen-bin") and that of its latest code
+    // ("lumen-git") are two more sources of the project, each said for what it is.
+    assert_eq!(sources, ["GitHub"]);
+    assert_eq!(arch.store().get_results().row_data(0).unwrap().more_sources, 2);
+    let labels: Vec<String> = {
+        arch.app.open(&arch.ui, "github:lumen-labs/lumen");
+        arch.store().get_app_sources().iter().map(|source| source.label.to_string()).collect()
+    };
+    assert_eq!(labels, ["GitHub", "AUR · prebuilt", "AUR · newest code"]);
 
     let debian = start("linux-x64-debian", Shell::Desktop);
     debian.app.search(&debian.ui, "lumen");

@@ -175,6 +175,19 @@ impl App {
         members.into_iter().map(|member| (member.id, in_our_words(&member.label))).collect()
     }
 
+    /// The packages built from the AUR that are on this computer and that `id`, another
+    /// package of the same app there, would take the place of.
+    pub(crate) fn makes_way_for(&self, id: &str) -> Vec<String> {
+        let Some(name) = id.strip_prefix("aur:") else { return Vec::new() };
+        let here: Vec<String> = self.aur.lock().unwrap().installed.iter().map(|(name, _)| name.clone()).collect();
+        if here.iter().any(|one| one == name) {
+            return Vec::new();
+        }
+        let members = merge::sources_of(id);
+        let others = members.iter().filter_map(|member| member.id.strip_prefix("aur:"));
+        others.filter(|other| here.iter().any(|one| one == other)).map(str::to_string).collect()
+    }
+
     /// Which source of a thing its page opens on, when it was not asked for by
     /// source: the one that is installed, else one the person's account owns, else
     /// the one asked for, unless it is known to have nothing for this device and
@@ -187,9 +200,11 @@ impl App {
         // card was Flathub's): the copy that is here, as the cards say.
         let state = self.state.lock().unwrap();
         let elsewhere = self.elsewhere.read().unwrap();
-        let installed = members
-            .iter()
-            .find(|(member, _)| state.installed(member).is_some() || elsewhere.ids.contains(&member.to_lowercase()));
+        let here = |member: &str| state.installed(member).is_some() || elsewhere.ids.contains(&member.to_lowercase());
+        // (The one asked for, where two of them are here: each is opened, updated and taken
+        // off on its own page.)
+        let asked = members.iter().find(|(member, _)| member.eq_ignore_ascii_case(id) && here(member));
+        let installed = asked.or_else(|| members.iter().find(|(member, _)| here(member)));
         drop(state);
         drop(elsewhere);
         let owned = || members.iter().find(|(member, _)| AppId::parse(member).is_some_and(|member| self.owns(&member)));

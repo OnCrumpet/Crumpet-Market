@@ -123,7 +123,8 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
 
 /// The repository a pacman tab names ("pacman · chaotic-aur"; see `merge::source_label`).
 fn repo_of(label: &str) -> Option<&str> {
-    label.strip_prefix("pacman · ") // (not shown)
+    // (After it may come which of an app's packages it is: "pacman · extra · prebuilt".)
+    label.strip_prefix("pacman · ").and_then(|rest| rest.split(" · ").next()) // (not shown)
 }
 
 /// The five things said of a source, under its name.

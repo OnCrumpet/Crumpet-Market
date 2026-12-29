@@ -930,14 +930,21 @@ impl App {
                         // made-up one in tests), through the same password prompt as the rest.
                         let mut outcome = if work_option.plan.action == Action::BuildFromAur {
                             let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
+                            // Here already: a newer one is wanted, and nothing makes way for it.
+                            let update = app.aur.lock().unwrap().installed.iter().any(|(here, _)| here == name);
+                            let replaces = app.makes_way_for(&log_id.to_string());
                             // Said in words as it goes: a build has no size to count down.
                             let weak = weak.clone();
                             let mut stepping = |done: u64, total: Option<u64>| {
                                 let doing = match done {
-                                    0 => "Fetching the build script…",
-                                    1 => "Checking what the build needs. Your system may ask for your password…",
-                                    2 => "Building it. This can take a while…",
-                                    _ => "Installing it. Your system asks for your password…",
+                                    0 => "Fetching the build script…".to_string(),
+                                    1 => "Checking what the build needs. Your system may ask for your password…".into(),
+                                    2 => "Building it. This can take a while…".into(),
+                                    _ if replaces.is_empty() => "Installing it. Your system asks for your password…".into(),
+                                    _ => format!(
+                                        "Installing it in place of {}. Your system asks for your password…",
+                                        replaces.join(", ")
+                                    ),
                                 };
                                 let say = move |ui: AppWindow| ui.global::<Store>().set_install_step(l(doing));
                                 if inline {
@@ -954,7 +961,14 @@ impl App {
                                 }
                                 progress(done, total)
                             };
-                            install::aur::carry_out(app.host.as_ref(), http.as_ref(), &app.dirs, name, &mut stepping)?
+                            install::aur::carry_out(
+                                app.host.as_ref(),
+                                http.as_ref(),
+                                &app.dirs,
+                                name,
+                                update,
+                                &mut stepping,
+                            )?
                         } else if let (Action::Torrent, Some(client)) = (&work_option.plan.action, app.own_torrents()) {
                             // Crumpet Market's own client fetches it, unless the person chose another:
                             // the torrent file itself, where its checksum is published, once
@@ -1247,6 +1261,12 @@ impl App {
                                 // again, and the next one waiting has its turn.
                                 if option.plan.action == Action::BuildFromAur {
                                     let package = format!("pacman:{}", details.summary.id.key); // (not shown)
+                                    // (What it took the place of is not updated any more: built
+                                    // now, that would take its place in turn.)
+                                    let gone = app.makes_way_for(&details.summary.id.to_string());
+                                    app.aur_queue.lock().unwrap().retain(|waiting| {
+                                        !gone.iter().any(|gone| waiting.strip_prefix("aur:") == Some(gone))
+                                    });
                                     app.package_updated(&whose.0, &details.summary.name, &package);
                                     app.scan_installed(ui);
                                     app.toast(ui, &format!("{} is installed", details.summary.name), false);
