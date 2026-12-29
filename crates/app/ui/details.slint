@@ -1922,6 +1922,9 @@ component ComparePanel inherits Rectangle {
     property <length> names: root.compact ? 96px : 132px;
     property <int> n: Store.compare-sources.length;
     property <length> each: max(root.compact ? 148px : 164px, (root.width - 2px - root.names) / max(1, root.n));
+    // The source whose column the keyboard is on: it goes along when the columns change
+    // places, as one turns out to have nothing here.
+    property <string> keyboard-on;
     // How far along the columns are for this one to be in view, from how far they are.
     pure function shown-at(i: int, x: length, room: length) -> length {
         return -i * root.each > x ? -i * root.each : root.names + (i + 1) * root.each + x > room ? room - root.names - (i + 1) * root.each : x;
@@ -1967,8 +1970,18 @@ component ComparePanel inherits Rectangle {
                         head-press := Press {
                             ring-inside: true;
                             // The keyboard brings a column out from the side.
+                            property <string> its-id: source.id;
+                            changed its-id => {
+                                if (self.its-id == root.keyboard-on) {
+                                    self.focus();
+                                }
+                            }
                             changed has-focus => {
+                                if (!self.has-focus && root.keyboard-on == source.id) {
+                                    root.keyboard-on = "";
+                                }
                                 if (self.has-focus) {
+                                    root.keyboard-on = source.id;
                                     slide.content-x = root.shown-at(i, slide.content-x, slide.width);
                                 }
                             }

@@ -7729,7 +7729,7 @@ export component TvShell inherits Rectangle {
                                 init => { root.seg-shown = self.shown; root.seg-here = self.place; }
                                 changed shown => {
                                     // (On the row's end, the remote stays on its end.)
-                                    root.seg = root.on-switch && root.seg-shown > 0 && root.seg >= root.seg-shown ? self.shown : min(root.seg, self.shown);
+                                    root.seg = root.on-switch && root.seg-shown > 0 && root.seg >= root.seg-shown ? self.shown : root.seg == root.seg-here ? min(root.seg, self.place) : min(root.seg, self.shown);
                                     root.seg-shown = self.shown;
                                 }
                                 changed here => {

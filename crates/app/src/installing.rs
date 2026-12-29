@@ -363,8 +363,14 @@ impl App {
 
     pub fn install(self: &Arc<Self>, ui: &AppWindow, index: i32) {
         let store = ui.global::<Store>();
-        if store.get_install_state() == 1 || left_already(&store) {
+        if store.get_install_state() == 1 {
             return;
+        }
+        if left_already(&store) {
+            // (What was said yes to was for this one time, and is not kept for a later one.)
+            self.forget_answers();
+            let card = store.get_app();
+            return self.toast_about(ui, &format!("{} could not be installed.", card.name), &card.id);
         }
         let (here, answered_as) = {
             let current = self.current.lock().unwrap();
@@ -1786,7 +1792,10 @@ impl App {
         let (id, name) = (id.to_string(), name.to_string());
         self.when_answered(ui, move |app, ui| {
             let store = ui.global::<Store>();
-            match store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
+            // (On its way to another of its sources, the page is no longer this one's: a yes
+            // would come to nothing.)
+            let here = store.get_details_open() && store.get_app().id.as_str().eq_ignore_ascii_case(&id);
+            match here && !left_already(&store) {
                 true => ask(app, ui),
                 false => app.toast_about(ui, &format!("{name} could not be installed."), &id),
             }

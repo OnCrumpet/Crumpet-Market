@@ -220,11 +220,16 @@ fn nothing_is_installed_from_a_source_that_was_just_left() {
         s.app.open_named(&s.ui, "github:relay-app/relay");
         assert!(s.store().get_hidden().row_count() > 0, "{shell:?}: files that were left out");
         s.store().set_switching_to(other.as_str().into());
+        s.store().invoke_download_hidden(0);
+        assert_eq!(s.store().get_toast(), "", "{shell:?}: nothing was fetched");
         for at in 0..s.store().get_options().row_count() as i32 {
             s.store().invoke_install(at);
         }
-        s.store().invoke_download_hidden(0);
-        assert_eq!(s.store().get_install_state(), 0, "{shell:?}: nothing was fetched");
+        assert_eq!(s.store().get_install_state(), 0, "{shell:?}: nor installed");
+        assert!(s.store().get_toast().contains("could not be installed"), "{shell:?}: and it is said");
+        // The page shown again meanwhile does not undo what was chosen.
+        s.app.open(&s.ui, "github:relay-app/relay");
+        assert_eq!(s.store().get_switching_to(), other.as_str(), "{shell:?}");
         s.store().set_switching_to("".into());
         s.store().invoke_install(0);
         assert_ne!(s.store().get_install_state(), 0, "{shell:?}: and now it is");
@@ -549,6 +554,43 @@ fn the_remote_is_on_the_source_it_shows() {
     assert!(s.has("S1. Why S1"), "and still is, wherever it stands now");
     s.press(Key::Return);
     assert_eq!(asked.borrow().last().unwrap(), "made-up:1");
+}
+
+/// With a keyboard: the column it is on keeps it when the columns change places, and one
+/// out of sight to the side comes into view for it.
+#[test]
+fn the_keyboard_stays_on_its_source_in_compare() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open_named(&s.ui, "pacman:relay");
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 1600.0));
+    wait(50);
+    open_compare(&s);
+    wait(50);
+    let sources = s.store().get_compare_sources();
+    let (first, second) = (sources.row_data(0).unwrap(), sources.row_data(1).unwrap());
+    let name = format!("Switch to {}", second.label);
+    let column = |s: &Session| {
+        let panel = s.ui.root_element().query_descendants().match_inherits("ComparePanel").find_first().unwrap();
+        panel.query_descendants().match_accessible_label(&name).find_first().unwrap().absolute_position().x
+    };
+    // (The tab above has the same name: on past it, to the one in Compare.)
+    let mut on = 0;
+    for _ in 0..200 {
+        s.press(Key::Tab);
+        on += usize::from(s.focused().as_deref() == Some(name.as_str()));
+        if on == 2 {
+            break;
+        }
+    }
+    assert_eq!(on, 2, "the keyboard gets to its column");
+    let was = column(&s);
+    sources.set_row_data(0, second);
+    sources.set_row_data(1, first);
+    wait(50);
+    assert!(column(&s) < was, "it stands before the other now");
+    assert_eq!(s.focused().as_deref(), Some(name.as_str()), "and has the keyboard still");
+    s.press(Key::Return);
+    assert!(name.ends_with(tabs(&s).iter().find(|tab| tab.on).unwrap().label.as_str()), "OK takes that one");
 }
 
 /// One store and torrents: Compare tells what the store has, and names the torrents apart.

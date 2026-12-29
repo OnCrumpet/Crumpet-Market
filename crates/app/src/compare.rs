@@ -60,6 +60,18 @@ fn may_need_a_purchase(kind: SourceKind) -> bool {
     )
 }
 
+/// Does this source ask money for the app, by the price it gave, if it gave one? A place
+/// that sells things and has not said is taken to: what it asks may come later.
+pub(crate) fn asks_money(kind: Option<SourceKind>, price: Option<&str>) -> bool {
+    match price.and_then(cents) {
+        Some(cents) => cents > 0,
+        None => {
+            kind.is_some_and(|kind| !matches!(kind, SourceKind::Torrent | SourceKind::Web))
+                && price_said(kind, "", false).is_empty()
+        }
+    }
+}
+
 /// What a source asks for the app, in words: what it said itself (`said`), else "Free"
 /// where it sells nothing. Empty for a torrent and a website, which have no price; for a
 /// store that has not said; and for a source whose copy may need one bought elsewhere,
@@ -106,10 +118,11 @@ fn reviewed(summary: &AppSummary, option: Option<&InstallOption>, own: &[Fact], 
 fn sandbox(summary: &AppSummary, option: Option<&InstallOption>, own: &[Fact], system: &str) -> CompareCell {
     let facts = safety::of_app(summary, option, own.to_vec(), system);
     let Some(fact) = facts.iter().find(|fact| fact.about == About::Access) else { return CompareCell::default() };
+    // (A Flatpak file on its maker's page asks for as much, and nobody there says what.)
     let says_itself = matches!(
         summary.id.source,
         SourceKind::Flathub | SourceKind::FlatpakStore | SourceKind::Snap | SourceKind::OpenStore
-    );
+    ) || option.is_some_and(|option| option.plan.action == Action::FlatpakBundle);
     match advice::sandboxed(fact) {
         Some(true) if fact.mark == Mark::Good && !(says_itself && own.is_empty()) => cell(BETTER, "Sandboxed"),
         Some(true) => {
@@ -687,6 +700,18 @@ mod tests {
         assert_eq!(said(&[]), ("Sandboxed".to_string(), PLAIN, false), "not known yet what it asks for");
         assert_eq!(said(&asks(&[])), ("Sandboxed".to_string(), BETTER, false));
         assert_eq!(said(&asks(&["host"])), ("Sandboxed".to_string(), PLAIN, true), "it holds very little");
+        // A Flatpak file beside a project's other downloads: what it asks for is not known.
+        let platform = crumpet_fetch::Platform::preset("linux-x64-arch").unwrap();
+        let catalog = crumpet_fetch::Catalog::new(
+            platform,
+            Arc::new(crumpet_fetch::demo::DemoHttp),
+            crumpet_fetch::demo::index(),
+        );
+        let mut project = catalog.details(&AppId::parse("github:relay-app/relay").unwrap()).unwrap();
+        let mut file = project.release.take().unwrap().options.remove(0);
+        file.plan.action = Action::FlatpakBundle;
+        let cell = sandbox(&project.summary, Some(&file), &[], "Arch Linux");
+        assert_eq!((cell.text.as_str(), cell.mark), ("Sandboxed", PLAIN));
         let snap = sandbox(&app("snap:fern"), None, &safety::of_snap("classic"), "Ubuntu");
         assert_eq!((snap.text.as_str(), snap.mark), ("Not sandboxed", MIND));
         for (id, warning) in [
@@ -718,5 +743,11 @@ mod tests {
         assert_eq!(price_said(Some(SourceKind::Web), "", false), "");
         assert_eq!(price_said(Some(SourceKind::Steam), "", false), "");
         assert_eq!(price_said(Some(SourceKind::Steam), "$9.99", true), "$9.99");
+        // A shop that has not said its price may well ask one.
+        assert!(asks_money(Some(SourceKind::Steam), None));
+        assert!(asks_money(Some(SourceKind::Steam), Some("$9.99")));
+        assert!(!asks_money(Some(SourceKind::Steam), Some("Free")));
+        assert!(!asks_money(Some(SourceKind::Aur), None));
+        assert!(!asks_money(Some(SourceKind::Torrent), None) && !asks_money(Some(SourceKind::Web), None));
     }
 }

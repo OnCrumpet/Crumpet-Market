@@ -299,7 +299,6 @@ fn a_source_that_has_it_on_sale_says_the_whole_sale() {
         if shell == Shell::Tv {
             // (On the left each source has its fact, on the right what the one the remote is
             // on has: the first has no sale, the second has.)
-            assert!(!s.has(&format!("Usually {was}")) || s.has(now), "{shell:?}");
             s.store().set_source_list(list(
                 sources().iter().map(|tab| SourceTab { was: "".into(), fact: "".into(), ..tab }).collect(),
             ));

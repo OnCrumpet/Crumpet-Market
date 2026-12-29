@@ -238,6 +238,7 @@ impl App {
                 if app.details_generation.load(Ordering::SeqCst) == generation && !own.is_empty() {
                     *app.safety_own.lock().unwrap() = own;
                     app.show_safety(ui);
+                    app.show_compare(&ui.global::<Store>());
                 }
             },
         );
@@ -774,15 +775,10 @@ impl App {
         let sold = sources.iter().any(|source| {
             let key = source.id.to_lowercase();
             let price = kept.get(&key).filter(|_| priced.contains(&key));
-            match price.and_then(|kept| safety::price_cents(&kept.fact)) {
-                Some(cents) => cents > 0,
-                None => {
-                    let kind = AppId::parse(&source.id).map(|id| id.source);
-                    kind.is_some_and(|kind| !matches!(kind, SourceKind::Torrent | SourceKind::Web))
-                        && price.is_none_or(|kept| kept.fact != crate::i18n::tr("Free"))
-                        && crate::compare::price_said(kind, "", false).is_empty()
-                }
-            }
+            crate::compare::asks_money(
+                AppId::parse(&source.id).map(|id| id.source),
+                price.map(|kept| kept.fact.as_str()),
+            )
         });
         let picks = self.lead_why.lock().unwrap().clone();
         let entry = |id: &str| -> Option<AppSummary> {
@@ -1242,11 +1238,6 @@ impl App {
         self.show_source_tabs(store);
     }
 
-    /// What a page's stores charge, where no list has said it yet: opened from GOG,
-    /// Cyberpunk 2077's tabs said "GOG 2.51" and "Steam" and its button no price,
-    /// which a search had filled when it was opened from Steam. Asked once for each
-    /// (`Catalog::prices`, many at a time), then the tabs, and the page's own price,
-    /// say it. [Seen for Cyberpunk 2077 opened from GOG and from Steam.]
     /// A store that gave no price when it was asked (it could not be reached, or does not
     /// sell it now) is asked again on the next page that needs it.
     pub(crate) fn ask_prices_again(&self) {
@@ -1254,6 +1245,11 @@ impl App {
         self.source_prices_asked.lock().unwrap().retain(|id| priced.contains(id));
     }
 
+    /// What a page's stores charge, where no list has said it yet: opened from GOG,
+    /// Cyberpunk 2077's tabs said "GOG 2.51" and "Steam" and its button no price,
+    /// which a search had filled when it was opened from Steam. Asked once for each
+    /// (`Catalog::prices`, many at a time), then the tabs, and the page's own price,
+    /// say it. [Seen for Cyberpunk 2077 opened from GOG and from Steam.]
     fn ask_source_prices(&self, store: &Store) {
         let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
         let here = store.get_app().id.to_string();
