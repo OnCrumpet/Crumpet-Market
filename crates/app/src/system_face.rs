@@ -407,9 +407,11 @@ impl App {
     /// changes with a check or an update that nothing else on the page hears of.
     pub(crate) fn renew_card(&self, ui: &AppWindow) {
         let rows = ui.global::<Store>().get_tv_library_rows();
-        // (First in its row; that comes second while something is being installed.)
+        // (First in its row. An update of the system has a card of the same name before it,
+        // in the row of what is going on, which says other things.)
         let own = |cards: &ModelRc<AppCard>| cards.row_data(0).filter(|card| card.id == SYSTEM_CARD);
-        let Some((cards, card)) = rows.iter().find_map(|row| own(&row.apps).map(|card| (row.apps, card))) else {
+        let Some((cards, card)) = rows.iter().filter_map(|row| own(&row.apps).map(|card| (row.apps, card))).last()
+        else {
             return;
         };
         let now = self.system_card(ui);

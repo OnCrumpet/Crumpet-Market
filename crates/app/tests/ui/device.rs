@@ -58,12 +58,15 @@ fn the_systems_name_stands_apart_from_its_version() {
         s.app.check_system(&s.ui, false);
         assert_eq!(s.store().get_system_name(), "Fedora Linux", "{shell:?}");
         s.store().set_page(4);
-        for said in ["Fedora Linux", "Version 45", "Kinoite", "Memory: 16 GB"] {
+        for said in ["Fedora Linux", "Version 45", "Kinoite"] {
             assert!(s.has(said), "{shell:?}: {said}");
         }
         assert!(!s.has("Fedora Linux 45.20261229.0 (Kinoite)"), "{shell:?}: not in one line again");
         // All of it is still there for whoever has to tell somebody.
-        assert!(s.has("Version: 45.20261229.0 (Kinoite)"), "{shell:?}");
+        // (On a phone it is further down than the screen shows.)
+        assert!(shell == Shell::Mobile || s.has("Version: 45.20261229.0 (Kinoite)"), "{shell:?}");
+        let facts = s.store().get_system_facts();
+        assert!(facts.iter().any(|fact| fact.name == "Version" && fact.value == "45.20261229.0 (Kinoite)"));
         if shell == Shell::Tv {
             s.store().set_page(2);
             let chips: Vec<String> = s.store().get_preview_chips().iter().map(|chip| chip.text.to_string()).collect();
@@ -95,42 +98,77 @@ fn the_systems_card_says_how_it_is_doing_now() {
     let found = s.store().get_system_headline();
     assert!(found.ends_with("updates available"), "{found}");
     assert!(card().summary.starts_with(found.as_str()) && card().has_update, "{}", card().summary);
+    // (At the top: `head-app` changed, and asked anew.)
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1));
+    assert_eq!(s.store().get_preview_for(), "crumpet:this-device");
+    assert_eq!(s.store().get_preview_chips().row_data(0).unwrap().text, found);
 }
 
-/// Where words are drawn large, what is known of a TV runs on below its edge: Down reads
-/// on to the last of it (past the list of what is waiting) and Up goes back.
+/// Where words are drawn large, what there is to say of a TV runs on below its edge: Down
+/// brings up the last of what is waiting, then the last of what is known, and Up goes back.
+/// In German too, where the buttons take three lines, and with a sentence over them.
 #[test]
-fn all_that_is_known_of_a_tv_can_be_read_with_large_words() {
+fn all_there_is_to_say_of_a_tv_can_be_read_with_large_words() {
+    for language in ["en", "de"] {
+        let seed = format!(r#"{{"settings":{{"welcomed":true,"language":"{language}"}}}}"#);
+        let s = start_on("linux-x64-fedora", Shell::Tv, Some(&seed), None);
+        s.app.check_system(&s.ui, false);
+        s.store().set_page(4);
+        // (The largest there is to choose.)
+        s.store().set_text_size(1.3);
+        s.store().set_system_detail("The list of updates was fetched within the last hour. ".repeat(3).into());
+        let height = s.ui.window().size().height as f32 / s.ui.window().scale_factor();
+        let facts: Vec<String> =
+            s.store().get_system_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+        let updates: Vec<_> = s.store().get_system_updates().iter().collect();
+        assert!(updates.len() > 6, "{language}: a long list");
+        let last_update = updates.last().map(|update| format!("{}   {}", update.name, update.change)).unwrap();
+        let last_fact = facts.last().unwrap();
+        // Where it ends, if any of it is on the screen, and whether all of it is.
+        let bottom = |label: &str| {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+            s.labelled(label).first().map(|shown| shown.absolute_position().y + shown.size().height)
+        };
+        let whole = |label: &str| bottom(label).is_some_and(|bottom| bottom <= height);
+        let start = bottom(&facts[1]);
+        assert!(whole(&facts[1]) && !whole(last_fact), "{language}: there is more than fits");
+        // (More presses than there are lines: it stops at the end.)
+        let presses = updates.len() + facts.len();
+        for _ in 0..presses {
+            s.press(Key::DownArrow);
+        }
+        assert!(whole(&last_update), "{language}: the last of what is waiting");
+        assert!(whole(last_fact), "{language}: the last of what is known");
+        for _ in 0..presses {
+            if bottom(&facts[1]) != start {
+                s.press(Key::UpArrow);
+            }
+        }
+        assert_eq!(bottom(&facts[1]), start, "{language}");
+    }
+}
+
+/// A fact too long for even a whole line moves along; where nothing may move, its box has
+/// a second line for it, and what is under it makes room.
+#[test]
+fn a_long_fact_has_a_second_line_where_nothing_may_move() {
     let s = start("linux-x64-fedora", Shell::Tv);
-    s.app.check_system(&s.ui, false);
     s.store().set_page(4);
-    // (The largest there is to choose.)
-    s.store().set_text_size(1.3);
-    let height = s.ui.window().size().height as f32 / s.ui.window().scale_factor();
-    let facts: Vec<String> = s.store().get_system_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
-    let last = facts.last().unwrap();
-    let bottom = |label: &str| {
-        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let fact = |name: &str, value: String| crumpet_market::Fact { name: name.into(), value: value.into() };
+    let long = "Processor with a long name ".repeat(4);
+    let facts = vec![fact("Processor", long.clone()), fact("Memory", "16 GB".into())];
+    s.store().set_system_facts(slint::ModelRc::new(slint::VecModel::from(facts)));
+    let place = |label: &str| {
         let found = s.labelled(label);
-        let shown = found.first().unwrap_or_else(|| panic!("{label} is on the page"));
-        shown.absolute_position().y + shown.size().height
+        let shown = found.first().unwrap();
+        (shown.absolute_position().y, shown.size().height)
     };
-    // (The list of what is waiting, at the left, is shorter then, and ends on the screen.)
-    let waiting = s.store().get_system_updates().row_count();
-    assert!(waiting > 3 && bottom(&format!("and {} more", waiting - 3)) <= height);
-    let start = bottom(&facts[1]);
-    assert!(bottom(last) > height, "there is more than fits");
-    // (More presses than there are lines: it stops at the end.)
-    for _ in 0..facts.len() + 6 {
-        s.press(Key::DownArrow);
-    }
-    assert!(bottom(last) <= height, "{last}: read to the end");
-    while bottom(&facts[1]) < start {
-        let before = bottom(&facts[1]);
-        s.press(Key::UpArrow);
-        assert!(bottom(&facts[1]) > before, "each press goes back some way");
-    }
-    assert_eq!(bottom(&facts[1]), start);
+    let labels = [format!("Processor: {long}"), "Memory: 16 GB".to_string()];
+    let (still, under) = (place(&labels[0]), place(&labels[1]));
+    s.ui.global::<Theme>().set_reduce_motion(true);
+    let (tall, moved) = (place(&labels[0]), place(&labels[1]));
+    assert!(tall.1 > still.1 * 1.2, "a line more: {} and {}", still.1, tall.1);
+    assert!((moved.0 - under.0 - (tall.1 - still.1)).abs() < 0.5 && moved.1 == under.1, "the next makes room");
 }
 
 /// A system update that fails opens its log by itself, with what went wrong over it,
