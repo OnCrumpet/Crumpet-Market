@@ -447,13 +447,14 @@ fn another_of_an_apps_packages_takes_the_place_of_the_one_here() {
             s.store().get_options().row_data(0).unwrap().steps.iter().map(|step| step.to_string()).collect()
         };
         let says = "It replaces lumen-git, another package of this app".to_string();
-        assert!(!steps(&s).contains(&says), "it is this one");
+        assert!(!steps(&s).contains(&says) && !s.has(&says), "it is this one");
         // (The page opens on the one that is here; the other is a press away.)
         s.app.open(&s.ui, "aur:lumen-bin");
         assert_eq!(s.store().get_app().id, "aur:lumen-git");
         s.app.switch_source(&s.ui, "aur:lumen-bin");
         assert_eq!(s.store().get_app().id, "aur:lumen-bin");
         assert!(steps(&s).contains(&says), "{:?}", steps(&s));
+        assert!(s.has(&says), "{shell:?}: and it is said where Install is pressed");
         // An update of the other is put in line while it is being installed.
         let (app, weak) = (s.app.clone(), s.ui.as_weak());
         *host.meanwhile.lock().unwrap() = Some(Box::new(move |ran| {
@@ -463,6 +464,7 @@ fn another_of_an_apps_packages_takes_the_place_of_the_one_here() {
         }));
         s.store().invoke_install(0);
         assert_eq!(s.store().get_install_message(), "Built and installed, in place of lumen-git.");
+        assert!(s.store().get_makes_way().is_empty(), "nothing is left to say");
         assert_eq!(*host.foreign.lock().unwrap(), "lumen-bin 9.9-1\n");
         let changed = host.changed.lock().unwrap().clone();
         assert!(changed.iter().any(|ran| ran.contains("pacman -U --noconfirm --ask 4 -- ")), "{changed:?}");

@@ -329,8 +329,9 @@ pub struct App {
     /// The package of the AUR whose update was asked for, from when its page is opened for it
     /// until its install begins or waits in line (see `Waiting::update`).
     aur_update: Mutex<Option<String>>,
-    /// What the open page says a package makes way for (see `say_what_makes_way`).
-    makes_way_said: Mutex<SharedString>,
+    /// The page that says what makes way for its package, and what it says (see
+    /// `say_what_makes_way`).
+    makes_way_said: Mutex<(String, SharedString)>,
     toast_generation: Arc<AtomicU64>,
     /// What a search found with the likeliest first, and the words it was for, while it is
     /// shown in another order (see `App::show_search`).

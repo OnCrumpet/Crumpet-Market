@@ -1151,12 +1151,20 @@ impl App {
         );
     }
 
-    /// An AUR package that takes the place of another of its app's says so among its steps,
-    /// before anything is done; or that it cannot, before a long build that would end so.
+    /// An AUR package that takes the place of another of its app's says so by its button and
+    /// among its steps, before anything is done; or that it cannot, before a long build that would end so.
     /// Asked of the AUR and pacman once the page has loaded, and again when more of the app's
     /// sources, or what is installed, are known: what was said before is said no more.
     pub(crate) fn say_what_makes_way(self: &Arc<Self>, ui: &AppWindow) {
-        let id = ui.global::<Store>().get_app().id.to_string();
+        let store = ui.global::<Store>();
+        let id = store.get_app().id.to_string();
+        {
+            let mut said = self.makes_way_said.lock().unwrap();
+            if said.0 != id {
+                *said = (id.clone(), SharedString::new());
+                store.set_makes_way(SharedString::new());
+            }
+        }
         let Some(name) = id.strip_prefix("aur:").map(str::to_string) else { return };
         let others = self.others_here(&id);
         self.job(
@@ -1176,7 +1184,8 @@ impl App {
                 let store = ui.global::<Store>();
                 let options = store.get_options();
                 let Some(mut row) = options.row_data(0).filter(|_| store.get_app().id == id.as_str()) else { return };
-                let before = std::mem::replace(&mut *app.makes_way_said.lock().unwrap(), line.clone());
+                let before = std::mem::replace(&mut app.makes_way_said.lock().unwrap().1, line.clone());
+                store.set_makes_way(line.clone());
                 let mut steps: Vec<SharedString> = row.steps.iter().filter(|step| *step != before).collect();
                 if !line.is_empty() {
                     steps.push(line);
