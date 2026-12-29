@@ -111,7 +111,7 @@ extern "C" fn on_sigbus(_: libc::c_int) {
     const SAID: &[u8] = b"crumpet-market: a file it was reading was cut short (a full disk?); starting again\n"; // (not shown)
     const ENDED: &[u8] =
         b"crumpet-market: a file it reads is cut short (a full disk?); free some room and start it again\n"; // (not shown)
-                                                                                                             // SAFETY: see `guard`.
+    // SAFETY: see `guard`.
     unsafe {
         if let Some(again) = AGAIN.get() {
             libc::write(2, SAID.as_ptr().cast(), SAID.len());

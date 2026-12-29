@@ -2146,30 +2146,6 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "इंस्टॉल करें"
 
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store से App Installer इंस्टॉल करें, फिर Crumpet Market दोबारा खोलें।"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store से App Installer इंस्टॉल करें, फिर Crumpet Market दोबारा खोलें।"
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "इसके लिए GameMode इंस्टॉल करें।"
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "इसके लिए MangoHud इंस्टॉल करें।"
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "खोज प्लगइन के लिए Python इंस्टॉल करें।"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "खोज प्लगइन के लिए Python इंस्टॉल करें।"
-
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "फिर से इंस्टॉल करें"
@@ -2987,6 +2963,10 @@ msgstr "अभी तक नहीं मिली"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "अभी तक नहीं मिली"
+
+msgctxt "SettingsCards"
+msgid "Not for this device"
+msgstr "इस डिवाइस के लिए नहीं"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4509,6 +4489,14 @@ msgid "Search plugins"
 msgstr "खोज प्लगइन"
 
 msgctxt "PluginsBody"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "खोज प्लगइन को Python चाहिए। आपके पहले प्लगइन के साथ वह इंस्टॉल हो जाता है।"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "खोज प्लगइन को Python चाहिए। आपके पहले प्लगइन के साथ वह इंस्टॉल हो जाता है।"
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive में खोजें"
 
@@ -6024,6 +6012,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "आवाज़ चालू करें"
 
+msgctxt "SettingsCards"
+msgid "Turning this on installs it."
+msgstr "चालू करने पर यह इंस्टॉल हो जाता है।"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "चालू करने पर यह इंस्टॉल हो जाता है।"
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "नाम लिखें और Enter दबाएँ, या किसी प्रोजेक्ट का लिंक पेस्ट करें। सिर्फ़ वही ऐप दिखते हैं जो इस डिवाइस पर चलते हैं।"
@@ -7171,6 +7167,14 @@ msgstr "{} ({}) और {} ({}) एक ही ऐप हैं।"
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} डाउनलोड"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "{} इसके बाद अपने आप आएगा।"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "{} इसके बाद अपने आप आएगा।"
 
 msgctxt "SamePanel"
 msgid "{} from {}"

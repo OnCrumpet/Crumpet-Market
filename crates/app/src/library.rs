@@ -6,14 +6,14 @@ use crate::gate::Guarded;
 use crate::state::{InstalledApp, State};
 use crate::text::{l, plain, plural};
 use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
+use crumpet_fetch::Error;
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::in_a_browser;
-use crumpet_fetch::Error;
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// The Flatpak app an id names, from Flathub (`flathub:org.example.App`) or from a
 /// store the person added (`flatpak:store/org.example.App`).
@@ -401,8 +401,8 @@ impl App {
     pub fn launch(self: &Arc<Self>, ui: &AppWindow) {
         #[cfg(target_os = "linux")]
         if !self.inline && !self.launch_waiting.load(Ordering::SeqCst) {
-            use slint::winit_030::winit::platform::startup_notify::WindowExtStartupNotify;
             use slint::winit_030::WinitWindowAccessor;
+            use slint::winit_030::winit::platform::startup_notify::WindowExtStartupNotify;
             // On Wayland the store asks itself, with the serial of the press that led
             // here, and has the answer at once.
             if let Some(token) = wayland_activation(ui, |activation| activation.token()).flatten() {
@@ -482,6 +482,24 @@ impl App {
             return;
         }
         let address = in_a_browser(&id, &name);
+        // A website on a TV, and what opens it is gone: put back, and then opened.
+        if address.is_some() && self.opens_sites_in_browser() && install::find_tv_browser(&self.dirs).is_none() {
+            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
+            let said = format!("Installing what {name} needs, then opening it…");
+            let page = id.clone();
+            let then = move |app: &Arc<App>, ui: &AppWindow| {
+                // (Still not there: said, and not tried for ever.)
+                match install::find_tv_browser(&app.dirs) {
+                    Some(_) => app.start_app(ui, id, path, name, requirement, lacks_fuse),
+                    None => app.toast(ui, &format!("Couldn't open {name}."), true),
+                }
+            };
+            self.ask_first(ui, first, page, crate::first::Then::Do(Box::new(then)));
+            if ui.global::<Store>().get_helper_going() {
+                self.toast(ui, &said, false);
+            }
+            return;
+        }
         let started = if let Some(url) = address.clone().filter(|_| !self.opens_sites_in_browser()) {
             // A window of its own where a browser here can give it one; else a page
             // in the usual browser.
@@ -495,10 +513,7 @@ impl App {
                     &browser.program,
                     &browser.args(&[format!("--url={url}")]), // (not shown)
                 ),
-                None => Err(crumpet_fetch::told::Told::new("Install Crumpet Browser to open this.")
-                    .detail("Crumpet Browser is no longer on this device.")
-                    .action(crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Browser))
-                    .into()),
+                None => Err(crumpet_fetch::Error::NotFound("Crumpet Browser is no longer on this device.".into())),
             }
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])
@@ -534,6 +549,7 @@ impl App {
             let app_id = id.clone();
             let (me, timed_id) = (self.clone(), id.clone());
             let app_name = name;
+            let started_from = path.clone();
             self.job(
                 move |app| {
                     // As when installing: FUSE where it can be had, else unpack the app.
@@ -631,6 +647,16 @@ impl App {
                         app.note_played(ui, &app_id, 0);
                     }
                     Ok(None) => app.note_played(ui, &app_id, 0),
+                    // An AppImage that turns out to need FUSE after all: unpacked, which needs
+                    // nothing, and started again.
+                    Err(crumpet_fetch::Error::Told(told))
+                        if !lacks_fuse
+                            && told.action
+                                == crumpet_fetch::told::Action::Install(crumpet_fetch::told::Helper::Fuse)
+                            && crumpet_fetch_install::needs::as_appimage(&started_from).is_some() =>
+                    {
+                        app.start_app(ui, app_id, started_from, app_name, None, true);
+                    }
                     Err(e) => app.toast(ui, &format!("Couldn't open it. {e}"), true),
                 },
             );
@@ -656,7 +682,9 @@ impl App {
         let (note, more) = match purged {
             true => (
                 l("This also removes its system settings."),
-                l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
+                l(
+                    "Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.",
+                ),
             ),
             false => (SharedString::new(), SharedString::new()),
         };
@@ -1208,11 +1236,7 @@ impl App {
             true => crate::l(format!("Last played {}", crate::l(when))),
             false => crate::l(format!("Last opened {}", crate::l(when))),
         };
-        if long.is_empty() {
-            last
-        } else {
-            format!("{long}  ·  {last}").into()
-        }
+        if long.is_empty() { last } else { format!("{long}  ·  {last}").into() }
     }
 
     /// Ask the stores what the person's favourites cost now (those sold on Steam,

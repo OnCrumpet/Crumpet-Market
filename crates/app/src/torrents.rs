@@ -192,7 +192,9 @@ impl App {
         let reach = if crumpet_fetch::torrent_search::shut_in_here() {
             l("It is a program. It will run shut away from your files and your other programs, with only the network.")
         } else {
-            l("It is a program. On this device it cannot be shut away: it runs as you, and can read and change everything you can. Add it only if you trust whoever wrote it.")
+            l(
+                "It is a program. On this device it cannot be shut away: it runs as you, and can read and change everything you can. Add it only if you trust whoever wrote it.",
+            )
         };
         // Fetched over plain http, it could have been changed on the way: said again
         // beside the fingerprint, which is how the person can tell.
@@ -210,8 +212,18 @@ impl App {
     }
 
     /// The person said yes to a plugin they were shown.
-    pub(crate) fn keep_torrent_plugin(&self, ui: &AppWindow, name: &str, text: &str) {
+    pub(crate) fn keep_torrent_plugin(self: &Arc<Self>, ui: &AppWindow, name: &str, text: &str) {
         match crumpet_fetch::torrent_search::add(&plugins_folder(&self.dirs), &format!("{name}.py"), text) {
+            // What runs it is put in with the first one.
+            Ok(name) if crumpet_fetch::torrent_search::python().is_none() => {
+                let first = self.first_for(crumpet_fetch::told::Helper::Python);
+                self.toast(ui, &format!("{name} added. It needs Python, which is being installed."), false);
+                let then = |app: &Arc<App>, ui: &AppWindow| {
+                    app.show_torrent_plugins(ui);
+                    app.toast(ui, "Torrents your search plugins find now show when you search.", false);
+                };
+                self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(then)));
+            }
             Ok(name) => self.toast(ui, &format!("{name} added. Torrents it finds now show when you search."), false),
             Err(e) => self.toast(ui, &format!("Couldn't add that plugin: {e}"), true),
         }
@@ -643,7 +655,7 @@ impl App {
         let (address, name, password) = (address.trim().to_string(), name.trim().to_string(), password.to_string());
         self.update_state(ui, |state| {
             state.settings.torrent_client = "qbittorrent".to_string(); // (not shown)
-                                                                       // A password saved for one address is never handed to another.
+            // A password saved for one address is never handed to another.
             if state.settings.qbittorrent_address != address && password.is_empty() {
                 state.sign_ins.qbittorrent_password = String::new();
             }

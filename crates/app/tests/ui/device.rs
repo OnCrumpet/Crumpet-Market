@@ -820,11 +820,7 @@ fn postmarketos_updates_through_apk_and_an_unknown_linux_points_to_its_own_updat
             .file("/etc/os-release", "NAME=\"postmarketOS\"\nID=postmarketos\nID_LIKE=alpine\n")
             .program("flatpak")
             .command("apk version -l <", 0, said);
-        if apk {
-            host.program("apk")
-        } else {
-            host
-        }
+        if apk { host.program("apk") } else { host }
     };
     let seed = Some(r#"{"settings":{"welcomed":true}}"#);
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
@@ -861,11 +857,7 @@ fn arch_names_the_second_kernel_to_start_from_while_updates_wait() {
         let host = crumpet_fetch_install::os::demo_host(&platform)
             .file("/usr/lib/modules/6.18.2-arch1-1/pkgbase", "linux\n")
             .file("/usr/lib/modules/6.12.60-1-lts/pkgbase", "linux-lts\n");
-        if snapshots {
-            host.program("limine-snapper-sync")
-        } else {
-            host
-        }
+        if snapshots { host.program("limine-snapper-sync") } else { host }
     };
     let seed = Some(r#"{"settings":{"welcomed":true}}"#);
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {

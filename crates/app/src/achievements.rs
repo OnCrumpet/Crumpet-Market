@@ -5,8 +5,8 @@ use crate::{App, AppWindow, Store};
 use crumpet_fetch::achievements::Achievement;
 use crumpet_fetch::model::{AppId, SourceKind};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 impl App {
     /// A game's page was opened: where it is a Steam game the person owns and Crumpet Market
@@ -210,9 +210,5 @@ fn gog_locale(code: &str) -> &'static str {
 
 /// A share of players as it is said: "12%", "2.5%", "0.3%".
 fn share(percent: f32) -> String {
-    if percent >= 10.0 {
-        format!("{percent:.0}%")
-    } else {
-        format!("{percent:.1}%")
-    }
+    if percent >= 10.0 { format!("{percent:.0}%") } else { format!("{percent:.1}%") }
 }

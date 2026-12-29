@@ -3,9 +3,9 @@
 use crate::pictures::{large_picture_for, own_icon, picture_for};
 use crate::state::{Favourite, InstalledApp};
 use crate::text::{counted, initials, l, ratings_text};
-use crate::{i18n, App, AppCard, AppWindow, OptionRow, Store};
+use crate::{App, AppCard, AppWindow, OptionRow, Store, i18n};
 use crumpet_fetch::catalog::UpdateStatus;
-use crumpet_fetch::model::{human_size, AppId, AppSummary, InstallOption, SourceKind};
+use crumpet_fetch::model::{AppId, AppSummary, InstallOption, SourceKind, human_size};
 use crumpet_fetch_install::install::{self, Action};
 use slint::{Model, ModelRc, SharedString, VecModel};
 use std::sync::Arc;
@@ -265,11 +265,7 @@ pub(crate) fn drawn_large(section: &crate::Section) -> bool {
 
 pub(crate) fn at_the_top(card: AppCard) -> AppCard {
     let large = large_picture_for(&card.id);
-    if large.size().width > 0 {
-        AppCard { icon: large, ..card }
-    } else {
-        card
-    }
+    if large.size().width > 0 { AppCard { icon: large, ..card } } else { card }
 }
 
 pub(crate) fn find_card(store: &Store, id: &str) -> Option<AppCard> {

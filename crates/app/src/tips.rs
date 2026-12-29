@@ -15,8 +15,8 @@ use crumpet_fetch::model::SourceKind;
 use crumpet_fetch::platform::{FormFactor, Os};
 use serde::{Deserialize, Serialize};
 use slint::{ComponentHandle, Model, SharedString};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// The page's number (see `Store.page`).
 pub(crate) const PAGE: i32 = 5;
@@ -212,7 +212,9 @@ impl App {
     fn tip(&self, one: Suggestion, noticed: &Noticed) -> Tip {
         let (title, about, action): (SharedString, SharedString, SharedString) = match one {
             Suggestion::GitHub => {
-                let mut about = i18n::tr("A search then checks up to 20 projects there instead of 5, and GitHub answers 5,000 requests an hour instead of 60. Crumpet Market asks for no access to your account.");
+                let mut about = i18n::tr(
+                    "A search then checks up to 20 projects there instead of 5, and GitHub answers 5,000 requests an hour instead of 60. Crumpet Market asks for no access to your account.",
+                );
                 if let Some(quota) = self.catalog().quota().filter(|_| noticed.github_low) {
                     about = format!("{about} {}", l(quota.describe(now_unix())));
                 }
@@ -220,22 +222,30 @@ impl App {
             }
             Suggestion::Updates => (
                 l("Update apps automatically"),
-                l("Updates are waiting for you. Crumpet Market can install them as it finds them. Those that need your password or open an installer still wait for you in the Library."),
+                l(
+                    "Updates are waiting for you. Crumpet Market can install them as it finds them. Those that need your password or open an installer still wait for you in the Library.",
+                ),
                 l("Switch it on"),
             ),
             Suggestion::TvLayout => (
                 l("A controller is connected"),
-                l("There is a layout with large text for the sofa, which works entirely with a controller or a remote. To come back from it, open This TV at the top of its screen."),
+                l(
+                    "There is a layout with large text for the sofa, which works entirely with a controller or a remote. To come back from it, open This TV at the top of its screen.",
+                ),
                 l("Use the TV layout"),
             ),
             Suggestion::Steam => (
                 l("Sign in to Steam"),
-                l("Games you already own are marked as yours instead of showing a price, with how long you have played them. Crumpet Market keeps that list on this device."),
+                l(
+                    "Games you already own are marked as yours instead of showing a price, with how long you have played them. Crumpet Market keeps that list on this device.",
+                ),
                 l("Sign in"),
             ),
             Suggestion::Gog => (
                 l("Sign in to GOG"),
-                l("Games you already own are marked as yours instead of showing a price. Crumpet Market keeps that list on this device."),
+                l(
+                    "Games you already own are marked as yours instead of showing a price. Crumpet Market keeps that list on this device.",
+                ),
                 l("Sign in"),
             ),
         };

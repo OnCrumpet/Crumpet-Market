@@ -3,7 +3,7 @@
 use crate::gate::Guarded;
 use crate::state::now_unix;
 use crate::text::{counted, l, plural};
-use crate::{i18n, App, AppWindow, Fact, Store, SystemUpdate};
+use crate::{App, AppWindow, Fact, Store, SystemUpdate, i18n};
 use crumpet_fetch_install::os::Tell;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::sync::atomic::{AtomicBool, Ordering};

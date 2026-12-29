@@ -11,12 +11,12 @@ use crate::{App, AppWindow, LinkRow, Store, StoreRow};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::live::AddedStore;
 use crumpet_fetch::stores::{Accepted, Have, Offer};
-use crumpet_fetch::{source, Error, Result};
+use crumpet_fetch::{Error, Result, source};
 use crumpet_fetch_accounts::store_account;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 /// What tells a Flatpak store's row from the others, whose id is their address.
@@ -63,10 +63,34 @@ impl App {
                         let then = AfterPlainHttp::Store(text.clone());
                         app.when_answered(ui, move |app, ui| app.ask_plain_http(ui, &url, &host, None, then))
                     }
-                    Err(e) => app.refuse_store(ui, &e),
+                    Err(e) => {
+                        let text = text.clone();
+                        app.store_needs(ui, &e, move |app, ui| app.look_at_store(ui, &text));
+                    }
                 }
             },
         );
+    }
+
+    /// A store could not be added. Where that is for want of Flatpak, Flatpak goes in and
+    /// it is tried again; else the reason is said.
+    fn store_needs(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        e: &Error,
+        again: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static,
+    ) {
+        use crumpet_fetch::told::{Action, Helper};
+        let first = match e {
+            Error::Told(told) if told.action == Action::Install(Helper::Flatpak) => self.first_for(Helper::Flatpak),
+            _ => return self.refuse_store(ui, e),
+        };
+        if first.any.is_empty() {
+            return self.refuse_store(ui, e);
+        }
+        self.toast(ui, &format!("Setting up {}…", first.name), false);
+        // (The PIN was given for adding a store, which this is part of.)
+        self.put_in_first(ui, first, String::new(), crate::first::Then::Do(Box::new(again)));
     }
 
     /// The same for a `.flatpakrepo` file on this device, which many sites hand out.
@@ -78,7 +102,10 @@ impl App {
         let platform = self.platform.read().unwrap().clone();
         match crumpet_fetch::stores::of_flatpak(&text, &platform, &self.stores_had()) {
             Ok(offer) => self.when_answered(ui, move |app, ui| app.offer_store(ui, offer)),
-            Err(e) => self.toast(ui, &e.told("").summary, true),
+            Err(e) => {
+                let file = file.to_string();
+                self.store_needs(ui, &e, move |app, ui| app.open_store_file(ui, &file));
+            }
         }
     }
 

@@ -2,16 +2,16 @@
 
 use crate::gate::Guarded;
 use crate::options::Options;
-use crate::state::{now_unix, InstalledApp, State};
+use crate::state::{InstalledApp, State, now_unix};
 use crate::text::{l, plural};
-use crate::{i18n, instance, App, AppWindow, Store, Waiting};
+use crate::{App, AppWindow, Store, Waiting, i18n, instance};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch_install::install::{self, Dirs};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// Set for a copy that was started by an older one handing over, so that two copies
 /// can never pass the person back and forth.
@@ -500,6 +500,7 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
+                    got: Vec::new(),
                     details,
                 };
                 app.start_install(ui, waiting, true);
@@ -1017,7 +1018,7 @@ mod tests {
 
     #[test]
     fn a_copy_a_package_manager_put_in_place_is_left_to_it() {
-        use super::{kept_by, KeptBy};
+        use super::{KeptBy, kept_by};
         use crumpet_fetch::platform::LinuxFamily;
         use std::path::Path;
         let arch = Some(LinuxFamily::Arch);

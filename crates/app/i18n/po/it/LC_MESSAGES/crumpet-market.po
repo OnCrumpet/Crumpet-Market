@@ -2146,30 +2146,6 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "Installa"
 
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Installa App Installer dal Microsoft Store, poi riapri Crumpet Market."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Installa App Installer dal Microsoft Store, poi riapri Crumpet Market."
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "Installa GameMode per usarlo."
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "Installa MangoHud per usarlo."
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "Installa Python per usare i plugin di ricerca."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "Installa Python per usare i plugin di ricerca."
-
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "Installa di nuovo"
@@ -2987,6 +2963,10 @@ msgstr "Non ancora ottenuto"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "Non ancora ottenuto"
+
+msgctxt "SettingsCards"
+msgid "Not for this device"
+msgstr "Non per questo dispositivo"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4509,6 +4489,14 @@ msgid "Search plugins"
 msgstr "Plugin di ricerca"
 
 msgctxt "PluginsBody"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "I plugin di ricerca richiedono Python. Viene installato con il primo che aggiungi."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "I plugin di ricerca richiedono Python. Viene installato con il primo che aggiungi."
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "Cerca nell'Internet Archive"
 
@@ -6024,6 +6012,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "Attiva l'audio"
 
+msgctxt "SettingsCards"
+msgid "Turning this on installs it."
+msgstr "Attivandolo viene installato."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "Attivandolo viene installato."
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "Digita un nome e premi Invio, oppure incolla il link di un progetto. Sono elencate solo le app che funzionano su questo dispositivo."
@@ -7171,6 +7167,14 @@ msgstr "{} ({}) e {} ({}) sono la stessa app."
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "Download di {}"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "{} segue da solo."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "{} segue da solo."
 
 msgctxt "SamePanel"
 msgid "{} from {}"

@@ -1076,18 +1076,25 @@ export global Store {
     callback remove-torrent-plugin(string);
     in property <[VersionChoice]> app-family;
     in property <string> app-family-name;
-    // An app that is needed first (Steam, for a Steam game), which this store can
-    // install: its id and what to call it. "" when nothing is missing.
+    // What installing the open page's app puts in first (Steam, for a Steam game;
+    // Flatpak, for an app of Flathub), which is not here: its id. "" when nothing is
+    // missing. The app's own button does both; where the app has none until then, the
+    // main button is `helper-label`.
     // For the TV's Versions list: the other versions and sources as rows to choose,
     // each labelled with what choosing it does.
     in property <[TvChoice]> tv-choices;
     in property <string> helper-id;
     in property <string> helper-label;
-    // What it is called while it installs: "Steam", "Flatpak".
+    // What it is called: "Steam", "Flatpak".
     in property <string> helper-name;
-    // It is being installed from this page ("Install Steam"), how far in
-    // `install-progress`: the page stays, and offers what it waited for after.
+    // Something is being put in for this page's app, which follows by itself: what (it
+    // may need something in its turn), whether it waits for another download, and
+    // whether it is too far along to be stopped. How far it is, is `install-progress`
+    // and `install-step`.
     in property <bool> helper-going;
+    in property <string> helper-now;
+    in property <bool> helper-queued;
+    in property <bool> helper-locked;
     callback install-helper();
     // Why that is needed, in a sentence, when it is not obvious (an AppImage and FUSE).
     in property <string> need-note;
@@ -1687,6 +1694,9 @@ export global Store {
     in property <bool> windows-gamemode;
     in property <bool> has-mangohud;
     in property <bool> has-gamemode;
+    // Of those two, whether it is on the device: turning on one that is not installs it.
+    in property <bool> mangohud-here;
+    in property <bool> gamemode-here;
     callback set-windows-proton(int);
     callback set-windows-overlay(bool);
     callback set-windows-gamemode(bool);

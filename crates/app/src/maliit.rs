@@ -12,10 +12,10 @@ use slint::platform::{Key, WindowEvent};
 use slint::{ComponentHandle, SharedString};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{channel, Receiver, RecvTimeoutError};
+use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
-use zbus::blocking::{connection, Connection};
+use zbus::blocking::{Connection, connection};
 use zbus::zvariant::Value;
 
 /// What is typed in: a password (shown as dots), or several lines.

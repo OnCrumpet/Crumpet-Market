@@ -15,7 +15,7 @@
 //! - **A video, or another window in front**: silence, and then it goes on from there.
 
 use super::line::Line;
-use super::track::{gain, Layer, Track, LAYERS, MUSIC, RATE};
+use super::track::{LAYERS, Layer, MUSIC, RATE, Track, gain};
 use std::path::Path;
 
 /// How often the levels are worked out: about eight hundred times a second, and in a

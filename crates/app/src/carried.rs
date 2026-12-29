@@ -11,13 +11,13 @@
 //! On a computer the program ends with its window (or stays in the tray with it), and
 //! nothing here is used.
 
-use crate::activity::{is_there, InstallEvent};
+use crate::activity::{InstallEvent, is_there};
 use crate::music::End;
 use crate::text::l;
 use crate::{App, AppWindow, Store, Waiting};
-use crumpet_fetch::library::{now_unix, Library, Opened};
+use crumpet_fetch::library::{Library, Opened, now_unix};
 use crumpet_fetch::{Error, Result};
-use crumpet_fetch_install::install::{self, finish, Outcome};
+use crumpet_fetch_install::install::{self, Outcome, finish};
 use slint::ComponentHandle;
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};

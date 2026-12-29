@@ -4,16 +4,16 @@
 use crate::accounts::signin_window;
 #[cfg(target_os = "linux")]
 use crate::activation::wayland_activation;
-use crate::options::{restart_device, system_picker, CatalogFactory, Options};
-use crate::pictures::{own_icon, OWN_PICTURE};
+use crate::options::{CatalogFactory, Options, restart_device, system_picker};
+use crate::pictures::{OWN_PICTURE, own_icon};
 use crate::settings::{
-    apply_language, form_for, light_or_dark, make_catalog, shell_chosen, source_named, system_language, theme_mode,
-    Change,
+    Change, apply_language, form_for, light_or_dark, make_catalog, shell_chosen, source_named, system_language,
+    theme_mode,
 };
 use crate::state::{Settings, State};
 use crate::text::l;
 use crate::{
-    askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Shell, Sounds, Store, Theme, UpdateTable,
+    App, AppWindow, Current, Elsewhere, Fact, Shell, Sounds, Store, Theme, UpdateTable, askpass, i18n, osk, sound,
 };
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
@@ -298,7 +298,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         same_asked: Mutex::new(String::new()),
         install_started: Mutex::new(None),
         installing: Mutex::new(None),
-        helper_install: Mutex::new(None),
+        afters: Default::default(),
+        stand_ins: Default::default(),
+        can_go_on: Default::default(),
+        first_asked: Default::default(),
         news_kept: Mutex::new(std::collections::VecDeque::new()),
         problem: Mutex::new(None),
         broken_source: Mutex::new(None),
@@ -309,7 +312,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         windows_stand_in,
         android_possible,
         android_offered,
-        winget_missing: options.winget_missing,
+        winget_missing: options.winget_missing.into(),
+        setting_up_winget: Default::default(),
+        install_with_recipe: Default::default(),
         system_motion: options.platform.is_none() && crumpet_fetch::platform::system_reduces_motion(),
         osk: Mutex::new(osk::Model::default()),
         handoff: Mutex::new(None),
@@ -472,6 +477,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         corner_failed: Mutex::new(None),
         steam_coming: Mutex::default(),
         page_reason: Mutex::default(),
+        page_option: Mutex::default(),
         steam_watching: Default::default(),
         leftovers: Mutex::new(Vec::new()),
         guard: Mutex::new(None),
@@ -763,6 +769,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
                 app.cancel_hidden.lock().unwrap().store(true, Ordering::SeqCst);
                 return;
             }
+            if app.cancel_first(&ui) {
+                return;
+            }
             // The system's package manager at work: stopped half way it can leave
             // packages half put in place, and a system that does not start. It is
             // let finish (Crumpet Fetch would not stop it either), and that is said.
@@ -996,11 +1005,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // Only the store's own cache folders, never a path from outside.
         let result = ["http", "icons"].iter().try_for_each(|name| {
             let folder = app.dirs.cache.join(name);
-            if folder.exists() {
-                std::fs::remove_dir_all(&folder)
-            } else {
-                Ok(())
-            }
+            if folder.exists() { std::fs::remove_dir_all(&folder) } else { Ok(()) }
         });
         match result {
             Ok(()) => app.toast(ui, "Cached catalogue data cleared", false),
@@ -1110,7 +1115,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             "flathub" => app.turn_on_flathub(ui),
             "multilib" => app.turn_on_multilib(ui),
             "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd)),
-            "winget" => app.open_app_installer(ui),
+            "winget" => app.set_up_winget(ui),
             _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak)),
         }
     });
@@ -1181,10 +1186,22 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         });
     });
     on!(on_set_windows_overlay, |app, ui, on| {
-        app.change_windows(ui, None, |choices| choices.overlay = on.then_some(true));
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, None, |choices| choices.overlay = on.then_some(true));
+        };
+        match on {
+            true => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            false => change(&app, ui),
+        }
     });
     on!(on_set_windows_gamemode, |app, ui, on| {
-        app.change_windows(ui, None, |choices| choices.gamemode = on.then_some(true));
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, None, |choices| choices.gamemode = on.then_some(true));
+        };
+        match on {
+            true => app.turn_on_with(ui, crumpet_fetch::told::Helper::GameMode, change),
+            false => change(&app, ui),
+        }
     });
     on!(on_set_windows_app, |app, ui, id, proton, overlay| {
         use crumpet_fetch_install::winrun::Proton;

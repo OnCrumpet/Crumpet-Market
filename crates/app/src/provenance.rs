@@ -15,9 +15,9 @@
 
 use crumpet_fetch::error::{Error, Result};
 use crumpet_fetch::http::Http;
-use sigstore_verify::trust_root::{TrustedRoot, SIGSTORE_PRODUCTION_TRUSTED_ROOT};
+use sigstore_verify::trust_root::{SIGSTORE_PRODUCTION_TRUSTED_ROOT, TrustedRoot};
 use sigstore_verify::types::{Artifact, Bundle, Sha256Hash, SignatureContent};
-use sigstore_verify::{verify, VerificationPolicy};
+use sigstore_verify::{VerificationPolicy, verify};
 
 /// Who may have built it: this workflow, in the store's own repository, run from
 /// `main` (`refs/heads/main`), which is the only place releases are made from: a tag

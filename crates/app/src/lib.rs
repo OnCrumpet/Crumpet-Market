@@ -71,6 +71,7 @@ mod details;
 mod device;
 mod drawing;
 mod extras;
+mod first;
 mod focus;
 mod models;
 pub mod music;
@@ -104,7 +105,7 @@ mod reviews;
 mod safety;
 mod same;
 #[cfg(target_os = "linux")]
-pub use pictures::{draw_svg_for_another, DRAW_SVG};
+pub use pictures::{DRAW_SVG, draw_svg_for_another};
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -136,7 +137,7 @@ pub use maliit::covers as keyboard_covers;
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
 pub use text::links_in;
-pub use updates::{newer_copy_in, KeptBy};
+pub use updates::{KeptBy, newer_copy_in};
 pub use wiring::build;
 
 use gate::Guarded;
@@ -182,7 +183,7 @@ struct UpdateTable(HashMap<String, UpdateStatus>);
 
 impl UpdateTable {
     fn key(id: &str) -> String {
-        use crumpet_fetch::model::{names_itself, ITSELF};
+        use crumpet_fetch::model::{ITSELF, names_itself};
         if names_itself(id) { ITSELF } else { id }.to_ascii_lowercase()
     }
 
@@ -219,6 +220,8 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
+    /// What was put in first for it already (see `first`): each once.
+    got: Vec<String>,
 }
 
 /// The app currently on the details page.
@@ -262,7 +265,12 @@ pub struct App {
     /// either way, so this says less than [`Platform::runs_android`].
     android_offered: Arc<AtomicBool>,
     /// Tests: play a Windows whose winget is missing or too old.
-    winget_missing: bool,
+    winget_missing: std::sync::atomic::AtomicBool,
+    /// It is being put in (see `App::set_up_winget`).
+    setting_up_winget: std::sync::atomic::AtomicBool,
+    /// The page whose app is to be installed once its run recipes are read: one was chosen
+    /// that puts something in.
+    install_with_recipe: Mutex<Option<String>>,
     /// The system asks for less motion (read once, as Crumpet Market starts; never in a
     /// preview of another device).
     system_motion: bool,
@@ -363,9 +371,16 @@ pub struct App {
     /// The app being downloaded and installed right now, if any: its id and name. Its
     /// page shows how far that has got however often it is left and come back to.
     installing: Mutex<Option<(String, String)>>,
-    /// What the open page needs first, being installed from that page (Steam, for a
-    /// Steam game): its id, and the page's.
-    helper_install: Mutex<Option<(String, String)>>,
+    /// What waits for something to be installed first (see `first`), in the order it was
+    /// asked for.
+    afters: Mutex<crumpet_fetch_install::first::Line<first::Then>>,
+    /// Tests: what is installed where one of these is needed, by its name.
+    stand_ins: Mutex<Vec<(String, AppId)>>,
+    /// Those whose wait is over: they go on before anything else that is queued.
+    can_go_on: Mutex<Vec<first::After>>,
+    /// What waits for the answer to the question on screen (the PIN, a licence): what is
+    /// to be installed first, for which page, and what goes on then.
+    first_asked: Mutex<Option<(crumpet_fetch::told::First, String, first::Then)>>,
     /// What the makers of the last few apps looked at had posted, as it was fetched:
     /// a page opened again (Back to it) has its News at once, not when it has been
     /// fetched a second time.
@@ -658,6 +673,9 @@ pub struct App {
     /// Why the open page's app is not for this device, as Fetch said it (in English):
     /// the main button may be the way out of it (see `compat::fix_for`).
     page_reason: Mutex<Option<String>>,
+    /// The open page's app (its id) and its best file, for the same reason: what it needs
+    /// first is told by that.
+    page_option: Mutex<Option<(String, crumpet_fetch::model::InstallOption)>>,
     steam_watching: std::sync::atomic::AtomicBool,
     /// For the app on the page: what is true of its publisher and build now, and
     /// what of that is different from when the person last installed it (see
@@ -1360,7 +1378,7 @@ fn android_main(android_app: slint::android::AndroidApp) {
     crumpet_fetch::platform::android_says_tv(android::is_tv(&android_app));
     // And what it has: its features, and whether Google Play is there to hand apps to.
     crumpet_fetch::platform::android_says_device(android::features(), android::enabled("com.android.vending")); // (not shown)
-                                                                                                                // (Whether it is the app on screen is Android's to say, and the music's to know.)
+    // (Whether it is the app on screen is Android's to say, and the music's to know.)
     slint::android::init_with_event_listener(android_app, android::happened)
         .expect("Slint Android backend failed to start");
     let dirs = Dirs {

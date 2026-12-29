@@ -1,7 +1,7 @@
 //! App pictures: fetched off the interface's thread, decoded once, and painted onto
 //! the tiles that are waiting for them.
 
-use crate::{App, AppCard, AppWindow, Shell, Store, ICON_PNG};
+use crate::{App, AppCard, AppWindow, ICON_PNG, Shell, Store};
 use crumpet_fetch::library::InstalledApp;
 use crumpet_fetch::model::{AppId, SourceKind};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -727,11 +727,7 @@ pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::
             _ => Drawn::Top,
         },
     );
-    if found.size().width > 0 {
-        found
-    } else {
-        given
-    }
+    if found.size().width > 0 { found } else { given }
 }
 
 /// Forget the larger pictures decoded earlier, when their key gets a new picture.
@@ -1740,7 +1736,7 @@ mod tests {
 
     #[test]
     fn pictures_on_their_way_count_among_those_asked_for_at_once_and_what_was_opened_goes_first() {
-        use super::{put_off, Turn};
+        use super::{Turn, put_off};
         let turn = |one: &(char, usize)| match one.0 {
             'o' => Turn::First,
             'g' => Turn::Last,
@@ -1834,7 +1830,7 @@ mod tests {
 
     #[test]
     fn a_games_wide_art_is_decoded_at_its_tiles_size_the_first_time() {
-        use super::{decode_pixels, first_edge, Sizes};
+        use super::{Sizes, decode_pixels, first_edge};
         let dir = std::env::temp_dir().join(format!("crumpet-wide-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let save = |name: &str, w: u32, h: u32| {

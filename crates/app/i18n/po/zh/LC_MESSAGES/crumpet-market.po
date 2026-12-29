@@ -2143,30 +2143,6 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "安装"
 
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "从 Microsoft Store 安装“应用安装程序”，然后重新打开 Crumpet Market。"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "从 Microsoft Store 安装“应用安装程序”，然后重新打开 Crumpet Market。"
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "安装 GameMode 后即可使用。"
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "安装 MangoHud 后即可使用。"
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "安装 Python 后即可使用搜索插件。"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "安装 Python 后即可使用搜索插件。"
-
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "再次安装"
@@ -2983,6 +2959,10 @@ msgstr "尚未获得"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "尚未获得"
+
+msgctxt "SettingsCards"
+msgid "Not for this device"
+msgstr "不适用于此设备"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4505,6 +4485,14 @@ msgid "Search plugins"
 msgstr "搜索插件"
 
 msgctxt "PluginsBody"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "搜索插件需要 Python。添加第一个插件时会一并安装。"
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "搜索 Internet Archive"
 
@@ -6018,6 +6006,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "打开声音"
 
+msgctxt "SettingsCards"
+msgid "Turning this on installs it."
+msgstr "开启时会自动安装。"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "开启时会自动安装。"
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "输入名称并按 Enter，或粘贴项目链接。仅列出能在此设备上使用的应用。"
@@ -7147,6 +7143,14 @@ msgstr "{}（{}）和 {}（{}）是同一个应用。"
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} 下载"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "随后会自动安装 {}。"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "随后会自动安装 {}。"
 
 msgctxt "SamePanel"
 msgid "{} from {}"

@@ -8,14 +8,14 @@
 use crate::gate::Guarded;
 use crate::state::now_unix;
 use crate::text::l;
-use crate::{i18n, App, AppWindow, Store};
+use crate::{App, AppWindow, Store, i18n};
 use crumpet_fetch::library::InstalledApp;
 use crumpet_fetch::model::AppId;
 use crumpet_fetch_install::os::{Manager, Pending};
 use crumpet_fetch_install::running::{self, Known, Updated};
 use slint::ComponentHandle;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 /// How long an app may take to close before the person is told that it did not. One
@@ -153,11 +153,17 @@ impl App {
         let (title, text) = match open.as_slice() {
             [app] => (
                 format!("Restart {}?", app.name),
-                format!("{} was updated while it was open, and is still running the old version. Save your work there before you restart it.", app.name),
+                format!(
+                    "{} was updated while it was open, and is still running the old version. Save your work there before you restart it.",
+                    app.name
+                ),
             ),
             _ => (
                 "Restart the updated apps?".to_string(),
-                format!("These were updated while they were open, and are still running their old versions: {}. Save your work there before you restart them.", names(&open)),
+                format!(
+                    "These were updated while they were open, and are still running their old versions: {}. Save your work there before you restart them.",
+                    names(&open)
+                ),
             ),
         };
         // Said of the app: "Restart now" is the device's, and some languages have another

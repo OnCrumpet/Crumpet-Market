@@ -16,7 +16,7 @@ use crate::AppWindow;
 use slint::ComponentHandle;
 use std::cell::RefCell;
 use std::ffi::c_void;
-use wayland_client::globals::{registry_queue_init, GlobalListContents};
+use wayland_client::globals::{GlobalListContents, registry_queue_init};
 use wayland_client::protocol::{wl_keyboard, wl_pointer, wl_registry, wl_seat, wl_surface};
 use wayland_client::{Connection, Dispatch, EventQueue, Proxy, QueueHandle, WEnum};
 use wayland_protocols::xdg::activation::v1::client::{xdg_activation_token_v1, xdg_activation_v1};
@@ -214,10 +214,10 @@ thread_local! {
 /// Do something with the store's ear on its Wayland connection, setting it up the
 /// first time. `None` when there is none (not Wayland, or no window yet).
 pub(crate) fn wayland_activation<T>(ui: &AppWindow, with: impl FnOnce(&mut Activation) -> T) -> Option<T> {
+    use slint::winit_030::WinitWindowAccessor;
     use slint::winit_030::winit::raw_window_handle::{
         HasDisplayHandle, HasWindowHandle, RawDisplayHandle, RawWindowHandle,
     };
-    use slint::winit_030::WinitWindowAccessor;
     ACTIVATION.with(|kept| {
         let mut kept = kept.borrow_mut();
         // The window as it is now: no window (none yet, or closed to the tray) and

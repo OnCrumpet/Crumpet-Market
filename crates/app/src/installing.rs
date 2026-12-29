@@ -1,37 +1,30 @@
 //! Downloading and installing: the button, the queue, what an app needs first, and
 //! reporting how it went.
 
-use crate::activity::{is_there, InstallEvent};
+use crate::activity::{InstallEvent, is_there};
 use crate::cards::HIDDEN_BASE;
+use crate::first::Then;
 use crate::gate::Guarded;
 use crate::music::End;
 use crate::options::Picked;
-use crate::state::{now_unix, InstalledApp};
+use crate::state::{InstalledApp, now_unix};
 use crate::text::{l, plural};
-use crate::{App, AppWindow, Store, Waiting, ICON_PNG};
+use crate::{App, AppWindow, ICON_PNG, Store, Waiting};
+use crumpet_fetch::Error;
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
-use crumpet_fetch::Error;
-use crumpet_fetch_install::install::finish::{self, keeper_of, Keeper, Step};
+use crumpet_fetch::told::First;
+use crumpet_fetch_install::install::finish::{self, Keeper, Step, keeper_of};
 use crumpet_fetch_install::install::{self, Action, Dirs};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// Why the PIN is asked for.
-const PIN_FOR_INSTALLS: &str = "Installing and removing apps on this device needs the PIN.";
-
-/// What a helper is called in what is said of it, by its id.
-fn helper_name(id: &str) -> &'static str {
-    match AppId::parse(id).map(|id| id.key.to_lowercase()).as_deref() {
-        Some("flatpak") => "Flatpak",
-        Some("snapd") => "snapd",
-        _ => "Steam",
-    }
-}
+pub(crate) const PIN_FOR_INSTALLS: &str = "Installing and removing apps on this device needs the PIN.";
 
 impl App {
     /// The software source installing option `index` of the open app sets up, as its
@@ -50,20 +43,7 @@ fn owes_licences(
     plan: &install::InstallPlan,
     accepted: &[crumpet_fetch::agreements::Accepted],
 ) -> bool {
-    !owed_licences(app, plan, accepted).is_empty()
-}
-
-/// Those licences. (winget's, which it is told to accept.)
-fn owed_licences(
-    app: &crumpet_fetch::model::AppSummary,
-    plan: &install::InstallPlan,
-    accepted: &[crumpet_fetch::agreements::Accepted],
-) -> Vec<crumpet_fetch::agreements::Agreement> {
-    use crumpet_fetch::agreements::{self, How};
-    if plan.action != Action::RunCommand || app.id.source != crumpet_fetch::model::SourceKind::Winget {
-        return Vec::new();
-    }
-    agreements::not_yet(&agreements::of_app(app, How::Winget), accepted).into_iter().cloned().collect()
+    !crumpet_fetch_install::first::owed_by_plan(app, plan, accepted).is_empty()
 }
 
 impl App {
@@ -150,6 +130,7 @@ impl App {
 
     /// What was under way has ended: whatever waited its turn behind it is begun.
     pub(crate) fn next_in_line(self: &Arc<Self>, ui: &AppWindow) {
+        self.go_on(ui);
         self.start_queued(ui);
         self.update_next(ui);
     }
@@ -170,180 +151,50 @@ impl App {
         crumpet_fetch::source::steam::default_libraries(os).is_empty()
     }
 
-    /// Install what the open page needs first (Steam, for a Steam game), from where
-    /// this device gets it, without leaving the page: its button shows how far it has
-    /// got, and once it is in, the page offers what it waited for ("Install with
-    /// Steam"). Something else being installed: its own page, as before, to install
-    /// it from there in turn.
+    /// The page of an app that nothing here can install until a source is set up or turned
+    /// on (Flatpak, a Flathub that is off): done, and the app installed after it.
     pub fn install_helper(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let helper = store.get_helper_id().to_string();
-        let page = store.get_app().id.to_string();
         if helper == crate::pages::TURN_ON_FLATHUB {
             return self.turn_on_flathub(ui);
         }
         if helper == crate::pages::TURN_ON_MULTILIB {
             return self.turn_on_multilib(ui);
         }
+        let Some(id) = AppId::parse(&helper) else { return };
         // A new source of apps comes with these two, which the PIN guards wherever it is
         // asked for.
         use crumpet_fetch::told::Helper;
-        match helper_name(&helper) {
-            "Flatpak" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Flatpak)),
+        match id.key.to_lowercase().as_str() {
+            "flatpak" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Flatpak)),
             "snapd" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Snapd)),
-            _ => self.install_helper_for(ui, helper, page),
+            _ => {
+                let first = First { name: store.get_helper_name().to_string(), any: vec![id] };
+                self.ask_first(ui, first, store.get_app().id.to_string(), Then::Page);
+            }
         }
     }
 
-    /// The same for `helper` (an app id), wherever it was asked for: `page` is the
-    /// page that waits for it, or nothing (Settings' "Set up Flatpak").
-    pub(crate) fn install_helper_for(self: &Arc<Self>, ui: &AppWindow, helper: String, page: String) {
-        let store = ui.global::<Store>();
-        let Some(helper_id) = AppId::parse(&helper) else { return };
-        if store.get_helper_going() {
-            return;
-        }
-        if self.installing.lock().unwrap().is_some() || store.get_install_state() == 1 {
-            return self.open(ui, &helper);
-        }
-        if self.needs_pin_to_install(&format!("install:{helper}")) {
-            let title = format!("Enter the PIN to install {}", helper_name(&helper));
-            return self.ask(ui, 2, &title, PIN_FOR_INSTALLS, Guarded::Helper(helper, page));
-        }
-        store.set_helper_going(true);
-        store.set_install_progress(0.0);
-        *self.helper_install.lock().unwrap() = Some((helper.clone(), page));
-        self.job(
-            move |app| {
-                let catalog = app.catalog();
-                let details = catalog.details(&helper_id).map_err(|e| e.to_string())?;
-                let seen = catalog.seen_now(&details.summary);
-                Ok::<_, String>((details, seen))
-            },
-            move |app, ui, result| {
-                let store = ui.global::<Store>();
-                let fail = |why: String| {
-                    store.set_helper_going(false);
-                    let gone = app.helper_install.lock().unwrap().take();
-                    let named = gone.map(|(id, _)| helper_name(&id)).unwrap_or("Steam");
-                    app.toast(ui, &format!("{named} could not be installed: {why}"), true);
-                };
-                let (details, seen) = match result {
-                    Ok(found) => found,
-                    Err(e) => return fail(e),
-                };
-                // Its first file is the one its own page leads with: best here.
-                let Some(release) = details.release.clone().filter(|r| !r.options.is_empty()) else {
-                    return fail(crate::i18n::tr("it has no file for this device"));
-                };
-                // Licences it accepts for the person (winget's): read and accepted first,
-                // as before an install from its own page.
-                let owed = owed_licences(&details.summary, &release.options[0].plan, &app.state().shared.accepted);
-                if !owed.is_empty() {
-                    store.set_helper_going(false);
-                    let asked = app.helper_install.lock().unwrap().take();
-                    if let Some((helper, page)) = asked {
-                        let name = details.summary.name.clone();
-                        app.when_answered(ui, move |app, ui| {
-                            let then = Guarded::AcceptForHelper(helper, page, owed.clone());
-                            app.ask_to_accept(ui, &name, &owed, then);
-                        });
-                    }
-                    return;
-                }
-                let waiting = Waiting {
-                    option: release.options[0].clone(),
-                    version: release.version.clone(),
-                    index: 0,
-                    name: details.summary.name.clone(),
-                    folder: None,
-                    requirement: None,
-                    lacks_fuse: false,
-                    seen: Some(seen),
-                    replaces: None,
-                    details,
-                };
-                app.start_install(ui, waiting, true);
-            },
-        );
-    }
-
-    /// Set up Flatpak, or snapd on Ubuntu, from this system's own repositories, so
-    /// that the apps of Flathub or the Snap Store are searched and installed here. The
-    /// package is installed like any helper; then Flathub is added (`helper_installed`).
+    /// Set up Flatpak or snapd from this system's own repositories, so that the apps of
+    /// Flathub or the Snap Store are searched and installed here: from Settings for
+    /// itself, from the page of an app that needs it with that app after it.
     pub fn set_up(self: &Arc<Self>, ui: &AppWindow, helper: crumpet_fetch::told::Helper) {
-        use crumpet_fetch::told::Helper;
-        let platform = self.platform.read().unwrap().clone();
-        let name = match helper {
-            Helper::Snapd => "snapd",
-            _ => "Flatpak",
-        };
-        let Some(package) = crumpet_fetch_install::needs::set_up_package(&platform, helper) else {
+        let first = self.first_for(helper);
+        let name = first.name.clone();
+        let Some(package) = first.any.first() else {
             return self.toast(ui, &format!("{name} is set up already, or isn't set up this way here."), true);
         };
-        if self.catalog().source_summary(&package).is_err() {
+        if self.catalog().source_summary(package).is_err() {
             return self.toast(ui, &format!("{name} isn't in this system's software sources."), true);
         }
         let store = ui.global::<Store>();
-        let page = if store.get_details_open() { store.get_app().id.to_string() } else { String::new() };
-        self.install_helper_cleared(ui, package.to_string(), page);
-        if store.get_helper_going() {
-            self.toast(ui, &format!("Setting up {name}…"), false);
-        }
-    }
-
-    /// The same as `install_helper_for`, with the PIN given for it already where one is
-    /// wanted (see `Change::SetUp`): it is not asked for twice.
-    pub(crate) fn install_helper_cleared(self: &Arc<Self>, ui: &AppWindow, helper: String, page: String) {
-        *self.install_cleared.lock().unwrap() = Some(format!("install:{helper}"));
-        self.install_helper_for(ui, helper, page);
-        *self.install_cleared.lock().unwrap() = None;
-    }
-
-    /// A helper is installed. Flatpak gets Flathub added (it has no source of apps
-    /// of its own on most systems); then, for either, the device is looked at again
-    /// and the sources it now has are searched.
-    pub(crate) fn helper_installed(self: &Arc<Self>, _ui: &AppWindow, helper: &str, page: &str) {
-        let name = helper_name(helper);
-        if !matches!(name, "Flatpak" | "snapd") {
-            return;
-        }
-        let flatpak = name == "Flatpak";
-        let page = page.to_string();
-        self.job(
-            move |app| match flatpak {
-                true => crumpet_fetch_install::install::add_flathub(&app.dirs),
-                false => Ok(()),
-            },
-            move |app, ui, added| {
-                if let Err(e) = added {
-                    return app.toast(ui, &e.told("").summary, true);
-                }
-                if let Some(linux) = app.platform.write().unwrap().linux.as_mut() {
-                    match flatpak {
-                        true => linux.flatpak = true,
-                        false => linux.snap = true,
-                    }
-                }
-                app.rebuild_catalog();
-                app.collections.lock().unwrap().clear();
-                app.load_collections(ui);
-                app.refresh_settings(ui);
-                app.refresh(ui);
-                let said = match flatpak {
-                    true => "Flatpak is set up. Apps from Flathub are searched now.",
-                    false => "The Snap Store's apps are searched now: snapd is set up.",
-                };
-                app.toast(ui, said, false);
-                let store = ui.global::<Store>();
-                if !page.is_empty()
-                    && store.get_details_open()
-                    && store.get_app().id.as_str().eq_ignore_ascii_case(&page)
-                {
-                    app.open_again(ui, &page);
-                }
-            },
-        );
+        let (page, then) = match store.get_details_open() {
+            true => (store.get_app().id.to_string(), Then::Page),
+            false => (String::new(), Then::Nothing),
+        };
+        self.toast(ui, &format!("Setting up {name}…"), false);
+        self.put_in_first(ui, first, page, then);
     }
 
     /// Is this the app being downloaded right now?
@@ -438,17 +289,6 @@ impl App {
             let current = self.current.lock().unwrap();
             current.release().and_then(|r| r.options.get(index.max(0) as usize).map(|o| o.plan.action.clone()))
         };
-        // Handing over to a store that is not on this device would hand over to
-        // nothing: the person is taken to the page that installs that store instead.
-        if action == Some(Action::OpenStore) && store.get_app().id.starts_with("steam:") && self.lacks_steam() {
-            self.toast(ui, "Install Steam first.", true);
-            // Where this device can get Steam from, its page is opened.
-            let needed = store.get_helper_id().to_string();
-            if !needed.is_empty() {
-                self.open(ui, &needed);
-            }
-            return;
-        }
         // The folder the person chose, if asked: it goes with this install, and no other.
         let folder = match action.map(|action| self.ask_where_to_save(&action)) {
             Some(None) => return,
@@ -468,8 +308,19 @@ impl App {
         let name = self.name_on_page(&store, &details.summary);
         let seen =
             self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, seen, _)| seen.clone());
-        let waiting =
-            Waiting { details, option, version, index, name, folder, requirement, lacks_fuse, seen, replaces };
+        let waiting = Waiting {
+            details,
+            option,
+            version,
+            index,
+            name,
+            folder,
+            requirement,
+            lacks_fuse,
+            seen,
+            replaces,
+            got: Vec::new(),
+        };
         // One at a time: behind another app's download, this one waits its turn.
         let busy = self.installing.lock().unwrap().as_ref().map(|(_, name)| name.clone());
         if let Some(busy) = busy {
@@ -494,8 +345,9 @@ impl App {
     /// best file for this device. Those that need the person (a password, an installer
     /// to click through, FUSE put in first) are left for their own page.
     pub fn install_favourites(self: &Arc<Self>, ui: &AppWindow) {
+        // One PIN is for all of them: it was asked for them together.
         if self.needs_pin_to_install("install:favourites") {
-            return self.toast(ui, "Install each app from its page: this device asks for the PIN each time.", true);
+            return self.ask(ui, 2, "Enter the PIN to install them", PIN_FOR_INSTALLS, Guarded::Favourites);
         }
         let state = self.state();
         let wanted: Vec<(AppId, String, bool)> = state
@@ -563,6 +415,7 @@ impl App {
                                 lacks_fuse: false,
                                 seen,
                                 replaces: None,
+                                got: Vec::new(),
                             });
                         }
                         _ => left.push(name),
@@ -692,6 +545,10 @@ impl App {
             }
             return self.show_activity(ui);
         }
+        // What it cannot do without goes in before it.
+        if let Some(first) = self.needs_first(&waiting) {
+            return self.install_after(ui, first, waiting);
+        }
         // Kept whole, to be resumed from if it is paused.
         let again = waiting.clone();
         self.pausing.store(false, Ordering::SeqCst);
@@ -707,6 +564,7 @@ impl App {
             lacks_fuse,
             seen,
             replaces,
+            got: _,
         } = waiting;
         // What the library's entry has already is what a Flatpak file may update.
         let mut accepted = self.accepted_keys();
@@ -1119,41 +977,16 @@ impl App {
                 let updating_in_place = !store.get_updating_id().is_empty();
                 store.set_updating_id(SharedString::new());
                 *app.installing.lock().unwrap() = None;
-                // What a page needed first, installed from that page: done, and that
-                // page, still open, offers now what it waited for.
-                let finished = details.summary.id.to_string();
                 // (Installed again: no longer on its way out.)
                 app.leaving.lock().unwrap().remove(&details.summary.id.key.to_lowercase());
-                let helper_done = {
-                    let mut helper = app.helper_install.lock().unwrap();
-                    let this = helper.as_ref().is_some_and(|(id, _)| id.eq_ignore_ascii_case(&finished));
-                    if this {
-                        helper.take()
-                    } else {
-                        None
-                    }
-                };
-                // Flatpak or snapd set up: `helper_installed` says so once it is
-                // ready, in place of "… is installed".
-                let set_up =
-                    result.is_ok() && helper_done.as_ref().is_some_and(|(helper, _)| helper_name(helper) != "Steam");
-                if let Some((helper, page)) = helper_done {
-                    store.set_helper_going(false);
-                    match &result {
-                        Err(e) => app.toast(ui, &format!("{} could not be installed: {e}", helper_name(&helper)), true),
-                        // Flatpak and snapd want a step more before they give apps.
-                        Ok(_) => app.helper_installed(ui, &helper, &page),
-                    }
-                    // (Flatpak's and snapd's page is opened again by `helper_installed`,
-                    // once the device knows it has them; before, it would offer them again.)
-                    if result.is_ok()
-                        && helper_name(&helper) == "Steam"
-                        && store.get_details_open()
-                        && store.get_app().id.as_str().eq_ignore_ascii_case(&page)
-                    {
-                        app.open_again(ui, &page);
-                    }
+                // It stopped at something that is missing: that is put in, and this begun
+                // again after it. Nothing has failed.
+                if result.as_ref().is_err_and(|e| app.goes_on_after(ui, e, &again)) {
+                    return app.show_activity(ui);
                 }
+                // Something waits for it (a game, for its launcher): that goes on, or says
+                // why it cannot.
+                let first_of = app.first_ended(ui, &details.summary.id, result.as_ref().map(|_| ()));
                 // Is its page the one that is open? If the person has moved on to
                 // another app's, that page is not the place to say how this one went.
                 // Nor is a page that has been shut: the last app shown stays on
@@ -1272,7 +1105,8 @@ impl App {
                                 } else {
                                     asked_name.clone()
                                 };
-                                if !set_up {
+                                // (Flatpak and snapd are said to be set up once they are.)
+                                if !first_of {
                                     app.toast(ui, &format!("{name} is installed"), false);
                                 }
                                 return app.next_in_line(ui);
@@ -1457,6 +1291,8 @@ impl App {
                             }
                         }
                     }
+                    // Said on the page of what waited for it.
+                    Err(_) if first_of && !on_page => {}
                     // Its page is not open: said in a line, with the way to the page,
                     // where the reason, the button for it and the log are. (The whole
                     // error after the name was cut off, and gone in seven seconds.)

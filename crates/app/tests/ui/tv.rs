@@ -805,10 +805,12 @@ fn a_browser_that_cannot_be_started_does_not_stop_a_gog_sign_in() {
     assert!(dirs.config.join("gog-session").join("cookies").exists(), "the store's own window was used");
     assert!(store.get_gog_signed_in(), "{}", store.get_toast());
     // The Crumpet Browser that was fetched for it is in the library all the same.
-    assert!(State::load(&crumpet_market::state::Files::of(&dirs.config, "market", true))
-        .library
-        .iter()
-        .any(|app| app.id == "github:OnCrumpet/Crumpet-Browser"));
+    assert!(
+        State::load(&crumpet_market::state::Files::of(&dirs.config, "market", true))
+            .library
+            .iter()
+            .any(|app| app.id == "github:OnCrumpet/Crumpet-Browser")
+    );
 }
 
 #[test]
@@ -1557,7 +1559,7 @@ fn a_tvs_keyboard_lies_as_a_desks_does_and_a_phone_types_only_when_asked() {
 /// and the button says that, not "post".
 #[test]
 fn the_button_for_a_review_says_whether_it_posts_or_opens_the_stores_page() {
-    use crumpet_fetch::reviewing::{open_place, Place};
+    use crumpet_fetch::reviewing::{Place, open_place};
     let s = start("linux-tv", Shell::Tv);
     s.app.open(&s.ui, "github:tidewave/tidewave");
     s.app.offer_review_at(&s.ui, vec![open_place("org.example.Tidewave")]);

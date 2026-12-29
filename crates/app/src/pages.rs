@@ -1,20 +1,20 @@
 //! Filling the pages from the catalog and the saved state: home, the library and the
 //! lists that load after the window is up.
 
-use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD, SYSTEM_CARD};
+use crate::cards::{CATEGORY_CARD, SYSTEM_CARD, at_the_top, spread_shares, tint_for};
 use crate::pictures::picture_for;
 use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
-use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice};
+use crate::{App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice, i18n};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
-use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
+use crumpet_fetch::model::{AppId, AppSummary, SourceKind, age_label, date_from_unix};
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// How many apps at the start of each home row the day's picks are chosen among.
 const PICKED_FROM_EACH_ROW: usize = 4;
@@ -103,8 +103,8 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
     // the store placed.)
     let by_windows = kept.is_some_and(|app| app.file.to_lowercase().ends_with(".msi")); // (not shown)
     let purged = kept.is_some_and(|app| app.package.starts_with("apt:")); // (not shown)
-                                                                          // (As `App::android_package` finds it: what neither says which app it is on the device
-                                                                          // nor comes from a store that names it so can only be forgotten.)
+    // (As `App::android_package` finds it: what neither says which app it is on the device
+    // nor comes from a store that names it so can only be forgotten.)
     let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
         || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
     if android && androids {
@@ -1428,21 +1428,21 @@ impl App {
         store.set_app_family_name(family.map(|f| f.name.as_str()).unwrap_or_default().into());
         store.set_app_family(ModelRc::new(VecModel::from(versions)));
 
-        // A Steam game without Steam: offer Steam itself, from wherever this device gets it.
+        // What installing it puts in first, which is not here: Steam for a Steam game, the
+        // launcher another maker's game is played through. Its button says so, and does
+        // both (see `first`).
         let mut helper = (String::new(), String::new());
-        if id.starts_with("steam:") {
-            use crumpet_fetch::source::steam;
-            let platform = self.platform.read().unwrap().clone();
-            if self.lacks_steam() {
-                if let Some(steam_app) = steam::steam_itself(&platform, &available) {
-                    helper = (steam_app.to_string(), "Install Steam".to_string());
-                }
+        let mut helper_name = String::new();
+        if let Some(first) = self.page_needs_first(&id) {
+            if let Some(from) = first.any.first() {
+                helper = (from.to_string(), "Install".to_string());
             }
+            helper_name = first.name;
         }
+        self.name_launcher_button(&store, &id, &helper_name);
         // Not for this device until a source it needs is set up or turned on (Flatpak,
         // snapd on Ubuntu, a Flathub that is off): doing that is the main button. Which
         // reasons have a way out, and which, is Fetch's to say (`compat::fix_for`).
-        let mut helper_name = "Steam";
         if helper.0.is_empty() {
             use crumpet_fetch::told::{Action, Helper, Switched};
             // (Kept apart from `current`, which the page's own drawing holds while it
@@ -1451,23 +1451,19 @@ impl App {
             let platform = self.platform.read().unwrap().clone();
             match reason.as_deref().and_then(crumpet_fetch::compat::fix_for) {
                 Some(Action::Install(what @ (Helper::Flatpak | Helper::Snapd))) => {
-                    if let Some(package) = crumpet_fetch_install::needs::set_up_package(&platform, what) {
-                        let (label, name) = match what {
-                            Helper::Snapd => ("Set up snapd", "snapd"),
-                            _ => ("Set up Flatpak", "Flatpak"),
-                        };
-                        helper = (package.to_string(), label.to_string());
-                        helper_name = name;
+                    if let Some(package) = crumpet_fetch_install::needs::to_install(&platform, what).first() {
+                        helper = (package.to_string(), "Install".to_string());
+                        helper_name = crumpet_fetch_install::first::name_of(what).to_string();
                     }
                 }
                 // (Nothing to install: the button turns it on. See `install_helper`.)
                 Some(Action::TurnOn(Switched::Flathub)) => {
                     helper = (TURN_ON_FLATHUB.to_string(), "Turn on Flathub".to_string());
-                    helper_name = "Flathub"; // (not shown)
+                    helper_name = "Flathub".to_string();
                 }
                 Some(Action::TurnOn(Switched::Multilib)) => {
                     helper = (TURN_ON_MULTILIB.to_string(), "Turn on multilib".to_string());
-                    helper_name = "multilib"; // (not shown)
+                    helper_name = "multilib".to_string(); // (not shown)
                 }
                 _ => {}
             }
@@ -1523,12 +1519,16 @@ impl App {
                         (need_note, need_more, need_restart) = match self.fuse_staged.load(Ordering::SeqCst) {
                             true => (
                                 named("Restart this device to run {name}."),
-                                i18n::tr("FUSE 2, which this app needs, has been added and starts working after a restart."),
+                                i18n::tr(
+                                    "FUSE 2, which this app needs, has been added and starts working after a restart.",
+                                ),
                                 true,
                             ),
                             false => (
                                 named("{name} needs FUSE. Crumpet Market adds it, then asks you to restart."),
-                                i18n::tr("FUSE 2, which this app needs, is added to this system's image. It starts working after a restart, which Crumpet Market offers once it is added."),
+                                i18n::tr(
+                                    "FUSE 2, which this app needs, is added to this system's image. It starts working after a restart, which Crumpet Market offers once it is added.",
+                                ),
                                 false,
                             ),
                         };
@@ -1567,6 +1567,36 @@ impl App {
         store.set_helper_id(helper.0.into());
         store.set_helper_label(l(helper.1));
         store.set_helper_name(helper_name.into());
+        self.show_first(&store);
+    }
+
+    /// What installing the open page's app would put in first, by its best file.
+    fn page_needs_first(&self, id: &str) -> Option<crumpet_fetch::told::First> {
+        let option = self.page_option.lock().unwrap().clone().filter(|(of, _)| of.eq_ignore_ascii_case(id))?.1;
+        self.missing_for(id, &option)
+    }
+
+    /// The button of a game played through its maker's launcher: "Open in Battle.net" with
+    /// the launcher here, "Install with Battle.net" while that goes in first (`missing`).
+    fn name_launcher_button(&self, store: &Store, id: &str, missing: &str) {
+        use crumpet_fetch_install::install::Action;
+        let option = self.page_option.lock().unwrap().clone();
+        let Some((_, option)) =
+            option.filter(|(of, option)| of.eq_ignore_ascii_case(id) && option.plan.action == Action::OpenLauncher)
+        else {
+            return;
+        };
+        let options = store.get_options();
+        let Some(mut row) = options.row_data(0) else { return };
+        let words = match missing {
+            "" => option.plan.verb,
+            name => format!("Install with {name}"),
+        };
+        // (Not over what is said of one that is part of the system.)
+        if row.label == row.verb {
+            (row.label, row.verb) = (l(&words), l(&words));
+            options.set_row_data(0, row);
+        }
     }
 
     /// One more step, said last, for each of the page's files of a kind ("AppImage"):

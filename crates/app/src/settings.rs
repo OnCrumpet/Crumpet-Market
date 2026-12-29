@@ -5,15 +5,15 @@ use crate::gate::Guarded;
 use crate::options::Picked;
 use crate::state::Settings;
 use crate::text::{l, plural};
-use crate::{i18n, sound, App, AppWindow, Shell, SourceChoice, Store, Theme, WindowsApp, ICON_PNG};
+use crate::{App, AppWindow, ICON_PNG, Shell, SourceChoice, Store, Theme, WindowsApp, i18n, sound};
 use crumpet_fetch::model::{AppId, SourceGroup, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
 use crumpet_fetch::{Catalog, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::path::PathBuf;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// A change to the settings a PIN guards: family and adult content, and whatever
 /// brings in programs or apps from somewhere new.
@@ -212,14 +212,63 @@ pub(crate) const APP_LIST: &str = "crumpet-market-apps.json"; // (not shown)
 const BILBYS_APP_LIST: &str = "bilby-apps.json"; // (not shown)
 
 impl App {
-    /// winget comes with App Installer: its page in the Microsoft Store is opened, to
-    /// install or update it there.
-    pub(crate) fn open_app_installer(&self, ui: &AppWindow) {
-        let page = std::path::Path::new(crumpet_fetch::source::winget::APP_INSTALLER);
-        match (self.opener)(page) {
-            Ok(()) => self.toast(ui, "Install App Installer, then open Crumpet Market again.", false),
-            Err(e) => self.toast(ui, &format!("Couldn't open the Microsoft Store: {e}"), true),
+    /// Put winget in where Windows has none, or one too old, and search its apps from then
+    /// on. (A test's Windows has it as soon as it is asked for.)
+    pub(crate) fn set_up_winget(self: &Arc<Self>, ui: &AppWindow) {
+        if self.setting_up_winget.swap(true, Ordering::SeqCst) {
+            return;
         }
+        self.toast_for(ui, "Setting up winget…", false, 60);
+        self.job(
+            |app| match app.real_device {
+                true => crumpet_fetch::source::winget::set_up(),
+                false => Ok(()),
+            },
+            |app, ui, done| {
+                app.setting_up_winget.store(false, Ordering::SeqCst);
+                if let Err(e) = done {
+                    return app.toast(ui, &e.told("winget").summary, true); // (not shown)
+                }
+                app.winget_missing.store(false, Ordering::SeqCst);
+                app.rebuild_catalog();
+                app.collections.lock().unwrap().clear();
+                app.load_collections(ui);
+                app.refresh_settings(ui);
+                app.refresh(ui);
+                app.toast(ui, "winget is set up. Its apps are searched now.", false);
+            },
+        );
+    }
+
+    /// Turn on something of a game's that is a program of its own (GameMode, MangoHud):
+    /// put in first where it is not here, and then turned on.
+    pub(crate) fn turn_on_with(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        helper: crumpet_fetch::told::Helper,
+        turn_on: impl FnOnce(&Arc<App>, &AppWindow) + Send + 'static,
+    ) {
+        if self.has_program_of(helper) {
+            return turn_on(self, ui);
+        }
+        let first = self.first_for(helper);
+        let name = first.name.clone();
+        if first.any.is_empty() {
+            return self.toast(ui, &format!("{name} isn't in this device's sources."), true);
+        }
+        self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(turn_on)));
+        if ui.global::<Store>().get_gate() == 0 && !self.has_program_of(helper) {
+            self.toast(ui, &format!("Setting up {name}…"), false);
+        }
+    }
+
+    /// Is the program of one of these on this device?
+    fn has_program_of(&self, helper: crumpet_fetch::told::Helper) -> bool {
+        let program = match helper {
+            crumpet_fetch::told::Helper::MangoHud => "mangohud",
+            _ => "gamemoderun",
+        };
+        self.dirs.programs.iter().any(|dir| dir.join(program).is_file())
     }
 
     pub(crate) fn refresh_settings(&self, ui: &AppWindow) {
@@ -284,9 +333,14 @@ impl App {
         store.set_windows_proton(i32::from(general.proton == Proton::Ge));
         store.set_windows_overlay(general.overlay == Some(true));
         store.set_windows_gamemode(general.gamemode == Some(true));
-        let on_path = |program: &str| self.dirs.programs.iter().any(|dir| dir.join(program).is_file());
-        store.set_has_mangohud(on_path("mangohud"));
-        store.set_has_gamemode(on_path("gamemoderun"));
+        {
+            use crumpet_fetch::told::Helper;
+            let (mangohud, gamemode) = (self.has_program_of(Helper::MangoHud), self.has_program_of(Helper::GameMode));
+            store.set_mangohud_here(mangohud);
+            store.set_gamemode_here(gamemode);
+            store.set_has_mangohud(mangohud || !self.first_for(Helper::MangoHud).any.is_empty());
+            store.set_has_gamemode(gamemode || !self.first_for(Helper::GameMode).any.is_empty());
+        }
         let installed: Vec<WindowsApp> = self
             .state()
             .library
@@ -327,7 +381,8 @@ impl App {
             // winget missing or too old, on a real Windows (a played one is taken to
             // have it; `winget_missing` stands in for that in tests).
             let windows = platform.os == crumpet_fetch::platform::Os::Windows;
-            let missing = self.winget_missing || (self.real_device && !crumpet_fetch::source::winget::ready());
+            let missing = self.winget_missing.load(Ordering::SeqCst)
+                || (self.real_device && !crumpet_fetch::source::winget::ready());
             store.set_can_set_up_winget(windows && missing);
             // Known of the device (`LinuxInfo::flathub_off`), or found in this store's
             // own Flatpak folders (a test's, a made-up device's).
@@ -793,11 +848,7 @@ impl App {
     /// Where downloads go: the folder the person chose in Settings, else the usual one.
     pub(crate) fn downloads_folder(&self) -> PathBuf {
         let chosen = self.state.lock().unwrap().settings.downloads_dir.trim().to_string();
-        if chosen.is_empty() {
-            self.dirs.downloads.clone()
-        } else {
-            PathBuf::from(chosen)
-        }
+        if chosen.is_empty() { self.dirs.downloads.clone() } else { PathBuf::from(chosen) }
     }
 
     /// One of the repositories switched on or off.
@@ -1039,7 +1090,7 @@ impl App {
                     ui,
                     &format!("There is no list to bring in. Put the saved file at {}", file.display()),
                     true,
-                )
+                );
             }
         };
         let Some(wanted) = crumpet_fetch_accounts::bundle::read(&text) else {
@@ -1148,7 +1199,7 @@ impl App {
 
     /// Change a family or adult-content setting, asking first where that is called for.
     pub fn request_setting(self: &Arc<Self>, ui: &AppWindow, change: Change) {
-        use crumpet_fetch::parental::{to_change_settings, Gate};
+        use crumpet_fetch::parental::{Gate, to_change_settings};
         let settings = self.state().settings;
         let has_pin = !settings.pin_hash.is_empty();
         // Switching something off, or asking for no more than is already allowed,
@@ -1221,8 +1272,12 @@ impl App {
     pub(crate) fn say_family_was_unread(&self, ui: &AppWindow) {
         let family = self.state().settings.family();
         let said = match family.family_mode && !family.has_pin() {
-            true => "Your Family mode settings could not be read. Family mode is on, and there is no PIN. Set them again in Settings.",
-            false => "Your Family mode settings could not be read, so Crumpet Market went back to its own copy of them. Look at them in Settings.",
+            true => {
+                "Your Family mode settings could not be read. Family mode is on, and there is no PIN. Set them again in Settings."
+            }
+            false => {
+                "Your Family mode settings could not be read, so Crumpet Market went back to its own copy of them. Look at them in Settings."
+            }
         };
         self.toast(ui, said, true);
     }
@@ -1278,7 +1333,7 @@ impl App {
             Change::OpenStore(file) => return self.open_store_file(ui, &file),
             Change::Repository(id, on) => return self.switch_repository(ui, &id, on),
             Change::ConnectQbittorrent(address, name, password) => {
-                return self.connect_qbittorrent(ui, &address, &name, &password)
+                return self.connect_qbittorrent(ui, &address, &name, &password);
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),

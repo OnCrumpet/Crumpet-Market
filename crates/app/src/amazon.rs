@@ -7,21 +7,21 @@
 //!
 //! [Tried with a stand-in for Nile. Nobody has signed in to a real account here yet.]
 
-use crate::accounts::{close_signin_window, ViaBrowser, SIGNIN_WINDOW};
+use crate::accounts::{SIGNIN_WINDOW, ViaBrowser, close_signin_window};
 use crate::i18n::trn;
 use crate::{App, AppCard, AppWindow, Shell, Store};
+use crumpet_fetch::Error;
 use crumpet_fetch::account::AmazonAccount;
 use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
-use crumpet_fetch::Error;
 use crumpet_fetch_accounts::amazon_account;
 use crumpet_fetch_accounts::gog_account::HandedBack;
 use crumpet_fetch_accounts::secrets::AMAZON;
 use crumpet_fetch_accounts::window;
 use crumpet_fetch_install::{nile, said};
 use slint::ComponentHandle;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// The file Crumpet Browser's answer comes back in (see `accounts::GOG_HAND_BACK`).
 const HAND_BACK: &str = "amazon.json"; // (not shown)

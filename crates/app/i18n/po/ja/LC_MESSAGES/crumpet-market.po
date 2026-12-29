@@ -2143,30 +2143,6 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "インストール"
 
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store からアプリ インストーラーを入れて、Crumpet Market を開き直してください。"
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "Microsoft Store からアプリ インストーラーを入れて、Crumpet Market を開き直してください。"
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "これを使うには GameMode をインストールしてください。"
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "これを使うには MangoHud をインストールしてください。"
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "検索プラグインを使うには Python をインストールしてください。"
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "検索プラグインを使うには Python をインストールしてください。"
-
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "再インストール"
@@ -2983,6 +2959,10 @@ msgstr "未解除"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "未解除"
+
+msgctxt "SettingsCards"
+msgid "Not for this device"
+msgstr "このデバイス非対応"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4505,6 +4485,14 @@ msgid "Search plugins"
 msgstr "検索プラグイン"
 
 msgctxt "PluginsBody"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "検索プラグインには Python が必要です。最初のプラグインを追加するときに一緒にインストールされます。"
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "検索プラグインには Python が必要です。最初のプラグインを追加するときに一緒にインストールされます。"
+
+msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
 msgstr "Internet Archive を検索"
 
@@ -6018,6 +6006,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "音を出す"
 
+msgctxt "SettingsCards"
+msgid "Turning this on installs it."
+msgstr "オンにするとインストールされます。"
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "オンにするとインストールされます。"
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "名前を入力して Enter キーを押すか、プロジェクトのリンクを貼り付けてください。このデバイスで使えるアプリだけが表示されます。"
@@ -7147,6 +7143,14 @@ msgstr "{}（{}）と {}（{}）は同じアプリです。"
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "{} ダウンロード"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "続けて {} が自動で入ります。"
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "続けて {} が自動で入ります。"
 
 msgctxt "SamePanel"
 msgid "{} from {}"

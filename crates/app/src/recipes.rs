@@ -2,7 +2,7 @@
 //! person's choice of another or of none, and their word on whether it worked
 //! (see `crumpet_fetch::runrecipe`).
 
-use crate::{l, App, AppWindow, RecipeRow, Store};
+use crate::{App, AppWindow, RecipeRow, Store, l};
 use crumpet_fetch::model::InstallOption;
 use crumpet_fetch::runrecipe::{self, Offer, RunRecipe};
 use crumpet_fetch_install::winrun;
@@ -57,6 +57,17 @@ impl App {
         let family =
             platform.linux.as_ref().map(|linux| linux.family).unwrap_or(crumpet_fetch::platform::LinuxFamily::Other);
         runrecipe::system_of(family).to_string()
+    }
+
+    /// The pieces the recipe an install of this Windows program would follow puts in, whose
+    /// licences it accepts. (Asks the published list: not for the window's own thread.)
+    pub(crate) fn pieces_put_in(&self, name: &str, url: &str) -> Vec<String> {
+        let own = self.dirs.config.join("run-recipes");
+        let kept = self.dirs.cache.join("run-recipes-kept.json");
+        let offers = runrecipe::offers_kept(self.catalog().http().as_ref(), &own, Some(&kept), name, url);
+        runrecipe::pick(&offers, None, &self.recipe_system())
+            .map(|offer| offer.recipe.winetricks.clone())
+            .unwrap_or_default()
     }
 
     /// Nothing of the last page's recipes is left.
@@ -125,6 +136,10 @@ impl App {
                 let pieces = picked().map(|offer| offer.recipe.winetricks.clone()).unwrap_or_default();
                 *app.recipe_pieces.lock().unwrap() = Some((this.clone(), pieces));
                 app.show_agreements(ui);
+                let wanted = app.install_with_recipe.lock().unwrap().take();
+                if wanted.is_some_and(|page| page.eq_ignore_ascii_case(&this)) {
+                    app.when_answered(ui, |app, ui| app.install(ui, 0));
+                }
                 // What it is set up with: for one that is installed, what was really
                 // followed; else what an install would follow.
                 let would = picked().map(|offer| offer.recipe.id.clone()).or(chosen.clone().filter(|_| lost));
@@ -190,6 +205,7 @@ impl App {
         let folder = winrun::folder_for_app(&self.dirs, &this, self.state().installed(&this));
         let installed = self.windows_folder(&this).is_some();
         let id = id.to_string();
+        let chosen_for = this.clone();
         self.job(
             move |app| {
                 runrecipe::choose(&app.dirs.config, &winrun::key_of(&folder), Some(&id))?;
@@ -206,10 +222,13 @@ impl App {
             },
             move |app, ui, done: crumpet_fetch::Result<bool>| match done {
                 Ok(again) => {
-                    app.load_recipes(ui);
+                    // What only an install puts in is put in by one, once the recipe has
+                    // been read again (an install goes by what it says).
                     if again {
-                        app.toast(ui, "Chosen. Install it again to put in what this recipe needs.", false);
+                        *app.install_with_recipe.lock().unwrap() = Some(chosen_for.clone());
+                        app.toast(ui, "Chosen. Putting in what this recipe needs…", false);
                     }
+                    app.load_recipes(ui);
                 }
                 Err(e) => app.toast(ui, &format!("That could not be kept: {e}"), true),
             },

@@ -9,8 +9,8 @@ use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, PriceRow
 use crumpet_fetch::meta::{self, Ask, Choice, Known, Meta};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// What ProtonDB says of the game whose page is shown, by its id (see
 /// `App::keep_proton`).
@@ -751,7 +751,7 @@ fn items_of(found: &Meta) -> Vec<String> {
 /// What other places might say of an app's safety, made up, for a picture of all of
 /// it at once (`--script show:vulnerable`). Not one of these is real.
 pub(crate) fn made_up_safety() -> Meta {
-    use meta::{antifeatures, eol, scorecard, security, Matched};
+    use meta::{Matched, antifeatures, eol, scorecard, security};
     let credit = |source: &str, link: &str, licence: &str| meta::Credit {
         source: source.to_string(),
         link: link.to_string(),

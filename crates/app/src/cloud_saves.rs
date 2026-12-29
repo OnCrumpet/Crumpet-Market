@@ -10,9 +10,9 @@
 use crate::i18n::trn;
 use crate::text::l;
 use crate::{App, AppWindow, Store};
-use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
-use crumpet_fetch_install::gog_play::saves::{game_through_proton, Saves};
+use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch_install::gog_play::saves::{Saves, game_through_proton};
 use crumpet_fetch_install::gog_saves::Keep;
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};

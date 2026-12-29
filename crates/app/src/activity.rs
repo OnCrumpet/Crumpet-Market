@@ -9,7 +9,7 @@ use crate::music::End;
 use crate::text::l;
 use crate::{ActivityRow, App, AppWindow, Store};
 use crumpet_fetch::model::SourceKind;
-use crumpet_fetch_install::install::finish::{keeper_of, Keeper};
+use crumpet_fetch_install::install::finish::{Keeper, keeper_of};
 use crumpet_fetch_install::install::{Action, Outcome};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
@@ -43,11 +43,7 @@ pub(crate) fn is_there(action: &Action, source: SourceKind, outcome: &Outcome) -
         Action::GogGame => outcome.file.is_some() && !outcome.store_managed,
         _ => false,
     };
-    if opened || keeper_of(action, source) == Keeper::Nobody {
-        End::Stopped
-    } else {
-        End::Finished
-    }
+    if opened || keeper_of(action, source) == Keeper::Nobody { End::Stopped } else { End::Finished }
 }
 
 /// How many endings are kept: the last few of this sitting.

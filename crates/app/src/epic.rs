@@ -8,21 +8,21 @@
 //! [Tried with a real account on Arch: signing in, the list, one small game, signing out.
 //! Not with one on Windows, macOS or a TV.]
 
-use crate::accounts::{close_signin_window, ViaBrowser, SIGNIN_WINDOW};
+use crate::accounts::{SIGNIN_WINDOW, ViaBrowser, close_signin_window};
 use crate::i18n::trn;
 use crate::{App, AppCard, AppWindow, Shell, Store};
+use crumpet_fetch::Error;
 use crumpet_fetch::account::EpicAccount;
 use crumpet_fetch::library::{Library, Opened};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
-use crumpet_fetch::Error;
 use crumpet_fetch_accounts::epic_account::{self, Kept};
 use crumpet_fetch_accounts::gog_account::HandedBack;
 use crumpet_fetch_accounts::secrets::EPIC;
 use crumpet_fetch_accounts::window;
 use crumpet_fetch_install::legendary;
 use slint::ComponentHandle;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// The file Crumpet Browser's answer comes back in (see `accounts::GOG_HAND_BACK`).
 const HAND_BACK: &str = "epic.json"; // (not shown)

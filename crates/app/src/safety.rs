@@ -10,8 +10,8 @@ use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::safety::{self, About, Fact, Mark};
 use crumpet_kit::ui::{SafetyFact, SafetyPermission};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// What is said of a source whose apps are made for another system than this one, and set
 /// up to run here: winget's Windows programs and F-Droid's Android games, on a Linux.
@@ -94,7 +94,9 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
             let listed = crumpet_fetch::source::web::listed(&summary.id.key).is_some();
             let text = match listed {
                 true => tr("{} is the site's own address: it is on Crumpet Market's list of sites checked by hand."),
-                false => tr("{} is not on Crumpet Market's list of sites checked by hand. Make sure it is the address you meant."),
+                false => tr(
+                    "{} is not on Crumpet Market's list of sites checked by hand. Make sure it is the address you meant.",
+                ),
             };
             Some(SafetyFact {
                 mark: if listed { 0 } else { 1 },
@@ -289,7 +291,12 @@ impl App {
                     "Installed along with this",
                     1,
                 ),
-                ("This is a pre-release. It may be unfinished or unstable.", "Pre-release version", "It may be unfinished", 2),
+                (
+                    "This is a pre-release. It may be unfinished or unstable.",
+                    "Pre-release version",
+                    "It may be unfinished",
+                    2,
+                ),
                 (
                     "This is an older version. The newest for this device is {newest}.",
                     "An older version",
@@ -573,7 +580,8 @@ impl App {
         let helper = store.get_helper_label().to_string();
         // Only Flatpak or snapd is missing, and the button sets it up: not a "no",
         // but what it needs first (see below).
-        let set_up = helper == tr("Set up Flatpak") || helper == tr("Set up snapd");
+        let helper_name = store.get_helper_name().to_string();
+        let set_up = !helper.is_empty() && matches!(helper_name.as_str(), "Flatpak" | "snapd");
         if !unavailable.is_empty() && !installed_here && !set_up {
             said.push((3, 0, tr("Not available here"), brief(&unavailable), unavailable.clone()));
         }
@@ -588,17 +596,9 @@ impl App {
             needs = warnings.remove(0).to_string();
         }
         if !helper.is_empty() {
-            // ("Install Steam" is the button; what is to be known is that it needs it.)
-            let title = if helper == tr("Install Steam") {
-                tr("Needs Steam")
-            } else if helper == tr("Install Chromium") {
-                tr("Needs Chromium")
-            } else if helper == tr("Set up Flatpak") {
-                tr("Needs Flatpak")
-            } else if helper == tr("Set up snapd") {
-                tr("Needs snapd")
-            } else {
-                tr("Needed first")
+            let title = match helper_name.as_str() {
+                "" | "Flathub" | "multilib" => tr("Needed first"),
+                name => tr(&format!("Needs {name}")),
             };
             let line = if set_up { tr("This sets it up first") } else { tr("This installs it first") };
             said.push((2, 0, title, line, needs));
@@ -746,7 +746,7 @@ impl App {
         }
         // Why the search showed a source first, in the few words a list has room for.
         let short = |why: &str| -> &'static str {
-            use crumpet_fetch::merge::{Why, RECOMMENDED};
+            use crumpet_fetch::merge::{RECOMMENDED, Why};
             if why == RECOMMENDED {
                 "Crumpet Market's pick for a system like this"
             } else if why == Why::Easier.sentence() {

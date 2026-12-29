@@ -7,8 +7,8 @@ use crate::App;
 use crumpet_fetch::error::Error;
 use crumpet_fetch::http::Http;
 use crumpet_fetch_accounts::secrets::Keeper;
-use crumpet_fetch_install::gog_play::time::{Playing, Telling};
 use crumpet_fetch_install::gog_play::Player;
+use crumpet_fetch_install::gog_play::time::{Playing, Telling};
 use std::sync::Arc;
 
 impl Player for App {

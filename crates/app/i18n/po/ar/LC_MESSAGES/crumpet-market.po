@@ -2158,30 +2158,6 @@ msgctxt "TvShell"
 msgid "Install"
 msgstr "تثبيت"
 
-msgctxt "PluginsBody"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "ثبّت App Installer من Microsoft Store، ثم افتح Crumpet Market مجددًا."
-
-msgctxt "TvShell"
-msgid "Install App Installer from the Microsoft Store, then open Crumpet Market again."
-msgstr "ثبّت App Installer من Microsoft Store، ثم افتح Crumpet Market مجددًا."
-
-msgctxt "SettingsCards"
-msgid "Install GameMode to use this."
-msgstr "ثبّت GameMode لاستخدام هذا."
-
-msgctxt "SettingsCards"
-msgid "Install MangoHud to use this."
-msgstr "ثبّت MangoHud لاستخدام هذا."
-
-msgctxt "PluginsBody"
-msgid "Install Python to use search plugins."
-msgstr "ثبّت Python لاستخدام إضافات البحث."
-
-msgctxt "TvShell"
-msgid "Install Python to use search plugins."
-msgstr "ثبّت Python لاستخدام إضافات البحث."
-
 msgctxt "TvShell"
 msgid "Install again"
 msgstr "إعادة التثبيت"
@@ -3003,6 +2979,10 @@ msgstr "لم يُحقَّق بعد"
 msgctxt "TvShell"
 msgid "Not earned yet"
 msgstr "لم يُحقَّق بعد"
+
+msgctxt "SettingsCards"
+msgid "Not for this device"
+msgstr "ليس لهذا الجهاز"
 
 msgctxt "TvShell"
 msgid "Not for this device"
@@ -4523,6 +4503,14 @@ msgstr "ابحث عن {}"
 msgctxt "PluginsBody"
 msgid "Search plugins"
 msgstr "إضافات البحث"
+
+msgctxt "PluginsBody"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "تحتاج إضافات البحث إلى Python. يُثبَّت مع أول إضافة تضيفها."
+
+msgctxt "TvShell"
+msgid "Search plugins need Python. It is installed with the first one you add."
+msgstr "تحتاج إضافات البحث إلى Python. يُثبَّت مع أول إضافة تضيفها."
 
 msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
@@ -6048,6 +6036,14 @@ msgctxt "VideoControls"
 msgid "Turn the sound on"
 msgstr "تشغيل الصوت"
 
+msgctxt "SettingsCards"
+msgid "Turning this on installs it."
+msgstr "يُثبَّت عند تشغيله."
+
+msgctxt "TvShell"
+msgid "Turning this on installs it."
+msgstr "يُثبَّت عند تشغيله."
+
 msgctxt "DesktopShell"
 msgid "Type a name and press Enter, or paste a link to a project. Only apps that work on this device are listed."
 msgstr "اكتب اسمًا واضغط Enter، أو الصق رابط مشروع. تُعرض فقط التطبيقات التي تعمل على هذا الجهاز."
@@ -7267,6 +7263,14 @@ msgstr "{} ({}) و{} ({}) هما التطبيق نفسه."
 msgctxt "OptionCard"
 msgid "{} download"
 msgstr "تنزيل {}"
+
+msgctxt "DetailsBody"
+msgid "{} follows by itself."
+msgstr "يليه {} تلقائيًا."
+
+msgctxt "TvShell"
+msgid "{} follows by itself."
+msgstr "يليه {} تلقائيًا."
 
 msgctxt "SamePanel"
 msgid "{} from {}"

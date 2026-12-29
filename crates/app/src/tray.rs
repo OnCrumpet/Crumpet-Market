@@ -5,7 +5,7 @@ use crate::pictures::own_icon;
 use crate::{App, AppWindow, StoreTray};
 // (What only the tray of a computer uses: Android has none.)
 #[cfg(not(target_os = "android"))]
-use crate::{instance, Store};
+use crate::{Store, instance};
 use slint::ComponentHandle;
 use std::sync::Arc;
 

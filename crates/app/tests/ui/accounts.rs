@@ -144,9 +144,9 @@ fn a_steam_web_api_key_is_had_on_the_persons_word_and_kept_only_in_the_keyring()
     // Signing out takes it away on Steam (Crumpet Market made it), and forgets it here.
     s.click("Sign out of Steam");
     s.click("Confirm signing out of Steam");
-    assert!(!std::fs::read_to_string(s.dirs.config.join("secrets.json"))
-        .unwrap_or_default()
-        .contains("0123456789ABCDEF"));
+    assert!(
+        !std::fs::read_to_string(s.dirs.config.join("secrets.json")).unwrap_or_default().contains("0123456789ABCDEF")
+    );
     assert!(!s.dirs.config.join("steam-key").exists());
     // Signed in again, with a key of the person's own already on Steam: read, and
     // never taken away on Steam when removed (Crumpet Market did not make it).
@@ -526,7 +526,7 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     assert!(std::fs::read_to_string(folder.join("recipe")).unwrap().contains("PROTONPATH='GE-Proton'"));
     s.store().invoke_choose_recipe("".into());
     assert!(!folder.join("recipe").exists());
-    // One that starts another program holds in full only once it is installed again.
+    // One that starts another program holds in full only once it is installed again:
     let own = s.dirs.config.join("run-recipes");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(
@@ -536,7 +536,9 @@ fn a_windows_program_shows_its_run_recipes_and_takes_the_persons_choice_and_word
     )
     .unwrap();
     s.store().invoke_choose_recipe("my-winspect".into());
-    assert_eq!(s.store().get_toast(), "Chosen. Install it again to put in what this recipe needs.");
+    // That is done at once. (There is no Python on this made-up device or in its sources,
+    // which is as far as it gets here.)
+    assert_eq!(s.store().get_install_problem().summary, "Python could not be installed.", "{}", s.store().get_toast());
 }
 
 #[test]

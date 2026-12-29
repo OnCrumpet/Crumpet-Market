@@ -6,18 +6,18 @@
 use crate::cards::{source_hue, tint_for};
 use crate::gate::Guarded;
 use crate::i18n;
-use crate::settings::{source_named, Change};
+use crate::settings::{Change, source_named};
 use crate::state::{AddedPlugin, AddedTheme};
 use crate::text::{initials, l};
 use crate::{App, AppWindow, CommunityRow, HiddenPlugin, PluginGroup, PluginRow, Shell, Store, StoreRow};
 use crate::{Theme, ThemeSample};
+use crumpet_fetch::Error;
 use crumpet_fetch::library::now_unix;
-use crumpet_fetch::model::{age_label, SourceGroup, SourceKind};
+use crumpet_fetch::model::{SourceGroup, SourceKind, age_label};
 use crumpet_fetch::plugins::{self, Community, Kind, Look, Order, Plugin, Reported};
 use crumpet_fetch::safety;
 use crumpet_fetch::stores::Accepted;
 use crumpet_fetch::themes::{Colours, Theme as Palette};
-use crumpet_fetch::Error;
 use crumpet_kit::ui::ThemeColours;
 use slint::{Color, ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -278,11 +278,7 @@ impl App {
             }
             _ => return Default::default(),
         };
-        if signed_in {
-            (l("Signed in"), 1)
-        } else {
-            (l("Not signed in"), 0)
-        }
+        if signed_in { (l("Signed in"), 1) } else { (l("Not signed in"), 0) }
     }
 
     /// Everything on "Yours", in its groups.

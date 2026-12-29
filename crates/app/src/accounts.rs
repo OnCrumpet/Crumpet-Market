@@ -4,14 +4,14 @@
 use crate::i18n::{tr, trn};
 use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
-use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
+use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch_accounts::my_games;
 use crumpet_fetch_accounts::window::{SignInWindow, Titles};
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// A store's sign-in window (Crumpet Fetch opens it, and has it closed again from here).
 pub(crate) static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
@@ -202,12 +202,12 @@ impl App {
                                 Poll::Pending => {}
                                 Poll::SlowDown(seconds) => interval = seconds,
                                 Poll::Denied => {
-                                    return Err(Error::Unsupported("Signing in was declined at GitHub.".into()))
+                                    return Err(Error::Unsupported("Signing in was declined at GitHub.".into()));
                                 }
                                 Poll::Expired => {
                                     return Err(Error::Unsupported(
                                         "The code ran out before it was entered. Try again.".into(),
-                                    ))
+                                    ));
                                 }
                             }
                             if started.elapsed().as_secs() > code.expires_in.max(60) {
@@ -409,7 +409,7 @@ impl App {
                     ui,
                     &format!("Couldn't start the sign-in for your phone: {e}. Is this device on your home network?"),
                     true,
-                )
+                );
             }
         };
         let to = waiting.url().trim_start_matches("http://").to_string(); // (not shown)
@@ -656,9 +656,18 @@ impl App {
     /// window of the store's own. Either way the store receives only the account's
     /// number and the ids of what it owns.
     pub fn steam_signin(self: &Arc<Self>, ui: &AppWindow) {
-        let generation = self.steam_generation.fetch_add(1, Ordering::SeqCst) + 1;
         let store = ui.global::<Store>();
         let via_browser = store.get_shell() == Shell::Tv;
+        // On a TV it is done in Crumpet Browser. Where installing asks for the PIN and that
+        // is not here yet, it goes in first, once the PIN is given.
+        let guarded = self.state().settings;
+        let guarded = guarded.pin_for_installs && !guarded.pin_hash.is_empty();
+        if via_browser && guarded && install::find_tv_browser(&self.dirs).is_none() {
+            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
+            let then = crate::first::Then::Do(Box::new(|app: &Arc<App>, ui: &AppWindow| app.steam_signin(ui)));
+            return self.ask_first(ui, first, String::new(), then);
+        }
+        let generation = self.steam_generation.fetch_add(1, Ordering::SeqCst) + 1;
         store.set_steam_state(if via_browser { 2 } else { 1 });
         self.job(
             move |app| app.steam_ask(via_browser, generation),
@@ -950,13 +959,6 @@ impl App {
                 .transpose();
         }
         let going = || self.steam_generation.load(Ordering::SeqCst) == generation;
-        // Installing is behind the PIN where one is set, and nobody was asked for it here.
-        // Never cleared: nobody was asked for the PIN for this.
-        if install::find_tv_browser(&self.dirs).is_none() && self.needs_pin_to_install("") {
-            return Err(Error::Unsupported(
-                "On a TV you sign in to Steam in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page, install it there, then sign in.".into(),
-            ));
-        }
         // Not there yet: fetched first, without the person having to go and get it.
         let browser = self.ensure_browser(&mut |_, _| going())?;
         // The answer comes back as a file only this user can read, removed once read.

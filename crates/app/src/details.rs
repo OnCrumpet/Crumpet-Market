@@ -1,18 +1,18 @@
 //! An app's own page: opening it, its description, versions and files.
 
-use crate::cards::{at_the_top, find_card, option_row, tint_for, CATEGORY_CARD, SYSTEM_CARD};
+use crate::cards::{CATEGORY_CARD, SYSTEM_CARD, at_the_top, find_card, option_row, tint_for};
 use crate::gate::Guarded;
-use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
-use crate::state::{now_unix, Favourite};
+use crate::pictures::{PICTURES, decode_picture, decode_screenshot, picture_for, picture_sizes};
+use crate::state::{Favourite, now_unix};
 use crate::text::{initials, l, links_in, plain_about, plain_licence, plain_notes};
 use crate::{App, AppCard, AppWindow, Current, Detail, HiddenRow, NewsRow, PageLink, Store, VideoRow, Weighed};
 use crumpet_fetch::advice;
-use crumpet_fetch::model::{age_label, AppDetails, AppId, AppSummary, SourceKind};
+use crumpet_fetch::model::{AppDetails, AppId, AppSummary, SourceKind, age_label};
 use crumpet_fetch_install::install::{self, Action};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::PathBuf;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 /// What an app's page fetches after it opens: the description, screenshots, the
 /// project's logo, what people wrote, and where a review can be left.
@@ -1265,6 +1265,7 @@ impl App {
             })
             .collect();
         store.set_options(ModelRc::new(VecModel::from(rows)));
+        *self.page_option.lock().unwrap() = options.first().map(|option| (shown.clone(), option.clone()));
         // Every choice hands over to another store (a Steam game: "Install with Steam",
         // its page there): none of them is a file or a version to choose between.
         let handoffs = |o: &crumpet_fetch::model::InstallOption| {

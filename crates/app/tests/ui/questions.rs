@@ -53,8 +53,9 @@ fn what_a_page_needs_first_asks_for_the_pin_too() {
     s.store().invoke_install_helper();
     s.store().invoke_gate_pin("2468".into());
     assert!(here(&s), "{}", s.store().get_toast());
-    s.store().invoke_install(0);
-    assert_eq!(s.store().get_gate(), 2, "the page's own app asks for it again");
+    let own = s.saved().library.iter().any(|app| app.id == "github:tidewave/tidewave");
+    assert!(own, "one PIN is for both: they were asked for by one press");
+    assert_eq!(s.store().get_gate(), 0);
 }
 
 /// Turning on a place apps come from is a setting the PIN guards, whether or not
