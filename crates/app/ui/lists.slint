@@ -557,20 +557,22 @@ component PickPanel inherits Rectangle {
     property <length> cell-h: look.about != "" || root.telling ? 58px : min(90px, (root.height - (root.lines - 1) * root.gap) / max(1, root.lines));
     property <length> boxes-h: root.count == 0 ? 0px : root.lines * root.cell-h + (root.lines - 1) * root.gap;
     property <length> words-room: root.height - root.boxes-h - (root.count > 0 ? 14px : 0px);
-    line := Text { visible: false; text: "X"; font-size: Theme.text-label; accessible-role: none; }
-    whole := Text { visible: false; width: min(parent.width, 860px); text: look.about; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+    line := Text { x: 0; y: 0; visible: false; text: "X"; font-size: root.about-size; accessible-role: none; }
+    // (Larger where its lines would else be too long to read.)
+    property <length> about-size: root.width > 900px ? Theme.text-heading : Theme.text-label;
+    whole := Text { x: 0; y: 0; visible: false; width: min(parent.width, 1080px); text: look.about; font-size: root.about-size; wrap: word-wrap; accessible-role: none; }
     // Whole lines of the description, no more than there are.
     property <length> about-h: look.about == "" ? 0px : min(floor(root.words-room / line.preferred-height) * line.preferred-height, whole.preferred-height);
     // Without one, what holds for all of its source's, in boxes of their own.
     property <bool> telling: look.about == "" && look.told.length > 0;
     property <int> told-across: max(1, min(look.told.length, floor((root.width + root.gap) / 230px)));
     property <int> told-lines: max(1, min(ceil(look.told.length / root.told-across), floor((root.words-room + root.gap) / (92px + root.gap))));
-    property <length> told-h: min(root.words-room, root.told-lines == 1 ? 112px : 92px);
+    property <length> told-h: min(root.words-room, root.told-lines == 1 ? 140px : 92px);
     property <length> under-h: root.telling ? root.told-lines * root.told-h + (root.told-lines - 1) * root.gap : root.about-h;
     property <length> top: (root.height - root.boxes-h - (root.under-h > 0px ? root.under-h + (root.count > 0 ? 14px : 0px) : 0px)) / 2;
     for fact[i] in root.telling ? look.told : [] : Rectangle {
         visible: i < root.told-lines * root.told-across;
-        width: min(420px, (root.width - (root.told-across - 1) * root.gap) / root.told-across);
+        width: min(460px, (root.width - (root.told-across - 1) * root.gap) / root.told-across);
         height: root.told-h;
         x: Math.mod(i, root.told-across) * (self.width + root.gap);
         y: root.top + root.boxes-h + (root.count > 0 ? 14px : 0px) + floor(i / root.told-across) * (root.told-h + root.gap);
@@ -591,7 +593,7 @@ component PickPanel inherits Rectangle {
         property <int> on-line: floor(i / root.across);
         property <int> in-row: self.on-line == root.lines - 1 ? root.last : root.across;
         visible: i < root.count;
-        width: min(300px, (root.width - (self.in-row - 1) * root.gap) / max(1, self.in-row));
+        width: min(420px, (root.width - (self.in-row - 1) * root.gap) / max(1, self.in-row));
         height: root.cell-h;
         x: Math.mod(i, root.across) * (self.width + root.gap);
         y: root.top + self.on-line * (root.cell-h + root.gap);
@@ -615,7 +617,7 @@ component PickPanel inherits Rectangle {
         height: root.about-h;
         text: look.about;
         color: #ffffffd0;
-        font-size: Theme.text-label;
+        font-size: root.about-size;
         wrap: word-wrap;
         overflow: elide;
         vertical-alignment: TextVerticalAlignment.top;
@@ -629,6 +631,10 @@ component PickList inherits VerticalLayout {
     in property <int> at;
     callback turn-to(int);
     callback reached;
+    // Which of them the pointer is on.
+    out property <int> pointed: -1;
+    callback pointed-at(bool);
+    changed pointed => { root.pointed-at(self.pointed >= 0); }
     spacing: 6px;
     alignment: center;
     for pick[i] in root.picks : Rectangle {
@@ -644,6 +650,7 @@ component PickList inherits VerticalLayout {
         press := Press {
             ring-inside: true;
             ring-radius: Theme.corner;
+            changed has-hover => { root.pointed = self.has-hover ? i : root.pointed == i ? -1 : root.pointed; }
             // Reached with the keyboard: they stop turning on their own.
             changed has-focus => {
                 if (self.has-focus) {
@@ -693,8 +700,8 @@ export component Picks inherits Rectangle {
     property <length> words-x: 68px;
     property <length> icon-w: look.shape == 0 ? 132px + 36px : 0px;
     // (No wider than its name and the line about it are, so that a short one leaves no hole.)
-    name-whole := Text { visible: false; text: app.name; font-size: look.shape == 2 ? 26px : 30px; font-weight: 800; accessible-role: none; }
-    summary-whole := Text { visible: false; text: app.summary; font-size: Theme.text-label; accessible-role: none; }
+    name-whole := Text { x: 0; y: 0; visible: false; text: app.name; font-size: look.shape == 2 ? 26px : 30px; font-weight: 800; accessible-role: none; }
+    summary-whole := Text { x: 0; y: 0; visible: false; text: app.summary; font-size: Theme.text-label; accessible-role: none; }
     property <length> words-wanted: max(name-whole.preferred-width + (look.shape == 2 ? 68px : 0px), summary-whole.preferred-width) + 4px;
     property <length> words-least: look.shape == 1 ? 340px : 304px;
     property <length> words-most: min(max(root.words-least, root.words-wanted), clamp(root.width * 0.2, root.words-least, 460px));
@@ -704,18 +711,30 @@ export component Picks inherits Rectangle {
     property <length> beside-w: max(0px, root.beside-end - root.beside-x);
     property <bool> known: look.figures.length > 0 || look.about != "" || look.told.length > 0;
     property <int> shots-had: compact || look.shape == 0 || root.at-end ? 0 : min(4, look.shots.length);
+    // Each picture in its own shape, all of one height: 236 at most, and less where that lets
+    // more of them in. (A phone's app has tall ones: four stand where two others do.)
+    pure function natural(i: int) -> length {
+        i >= root.shots-had ? 0px : min(420px, 236px * look.shots[i].width / max(1, look.shots[i].height))
+    }
+    pure function in-a-row(n: int, scale: float) -> length {
+        n <= 0 ? 0px : (root.natural(0) + (n > 1 ? root.natural(1) : 0px) + (n > 2 ? root.natural(2) : 0px) + (n > 3 ? root.natural(3) : 0px)) * scale + (n - 1) * 14px
+    }
     // What is known of it has at least this much, where two pictures (or its only one) keep a
     // good size beside it.
-    property <length> panel-least: 300px;
-    property <bool> panelled: !compact && root.known && root.beside-w >= root.panel-least + (root.shots-had == 0 ? 0px : root.shots-had == 1 ? 332px : 2 * 300px + 14px + 32px);
+    property <length> panel-least: 260px;
+    property <bool> panelled: !compact && root.known && root.beside-w >= root.panel-least + (root.shots-had == 0 ? 0px : root.in-a-row(min(2, root.shots-had), 0.7) + 32px);
     property <length> shots-room: root.beside-w - (root.panelled ? root.panel-least + 32px : 0px);
-    property <int> shots-shown: min(root.shots-had, max(root.shots-room >= 2 * 220px + 14px ? 2 : 1, floor((root.shots-room + 14px) / 374px)));
-    property <length> shot-w: root.shots-shown == 0 ? 0px : min(420px, (root.shots-room - (root.shots-shown - 1) * 14px) / root.shots-shown);
-    // (Each in its own shape, a tall one no higher than the banner allows.)
+    // (With what is known beside them, a third or fourth only where they stay large.)
+    property <float> small: root.panelled ? 0.9 : 0.7;
+    property <int> shots-shown: root.shots-had > 3 && root.in-a-row(4, root.small) <= root.shots-room ? 4
+        : root.shots-had > 2 && root.in-a-row(3, root.small) <= root.shots-room ? 3
+        : root.shots-had > 1 && root.in-a-row(2, 0.52) <= root.shots-room ? 2
+        : root.shots-had > 0 && root.shots-room >= 160px ? 1 : 0;
+    property <float> shot-scale: root.shots-shown == 0 ? 0 : min(1, (root.shots-room - (root.shots-shown - 1) * 14px) / max(1px, root.in-a-row(root.shots-shown, 1) - (root.shots-shown - 1) * 14px));
     pure function shot-width(i: int) -> length {
-        i >= root.shots-shown ? 0px : min(root.shot-w, 236px * look.shots[i].width / max(1, look.shots[i].height))
+        i >= root.shots-shown ? 0px : root.natural(i) * root.shot-scale
     }
-    property <length> shots-w: root.shots-shown == 0 ? 0px : root.shot-width(0) + root.shot-width(1) + root.shot-width(2) + root.shot-width(3) + (root.shots-shown - 1) * 14px;
+    property <length> shots-w: root.in-a-row(root.shots-shown, root.shot-scale);
     property <length> panel-x: root.beside-x + (root.shots-w > 0px ? root.shots-w + 32px : 0px);
     // The words' column: as wide as it may be where nothing stands beside it. And of it, what
     // is left for the name beside a small icon.
@@ -733,6 +752,8 @@ export component Picks inherits Rectangle {
     accessible-action-default => { Store.open(app.id); }
     // The keyboard is on one of its tags: turned now, it would take the tag from under it.
     property <bool> on-tag;
+    // The pointer is on the list of them: turned now, another would be under it.
+    property <bool> in-list;
     changed picks => { root.at = 0; }
     function turn(by: int) {
         root.held = true;
@@ -740,7 +761,7 @@ export component Picks inherits Rectangle {
     }
     Timer {
         interval: 7s;
-        running: root.picks.length > 1 && !Theme.reduce-motion && !root.held && !over.has-hover && !fs.has-focus && !root.on-tag;
+        running: root.picks.length > 1 && !Theme.reduce-motion && !root.held && !over.has-hover && !fs.has-focus && !root.on-tag && !(root.listed && root.in-list);
         triggered => { root.at = Math.mod(root.at + 1, root.picks.length); }
     }
     // The whole banner opens the app; with the keyboard on it, Enter does, and the
@@ -872,7 +893,7 @@ export component Picks inherits Rectangle {
                     named := Rectangle {
                         property <length> large: look.shape == 2 ? 26px : 30px;
                         property <bool> long: name-whole.preferred-width > root.name-room;
-                        name-line := Text { visible: false; text: "X"; font-size: 22px; font-weight: 800; accessible-role: none; }
+                        name-line := Text { x: 0; y: 0; visible: false; text: "X"; font-size: 22px; font-weight: 800; accessible-role: none; }
                         height: self.long ? min(2 * name-line.preferred-height, two.preferred-height) : name-whole.preferred-height;
                         two := Text {
                             x: 0;
@@ -916,6 +937,7 @@ export component Picks inherits Rectangle {
             root.at = i;
         }
         reached => { root.held = true; }
+        pointed-at(on) => { root.in-list = on; }
     }
 
     // The words, on a phone: under the picture, on the card's own ground.

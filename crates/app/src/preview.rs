@@ -87,7 +87,7 @@ struct Asked {
 }
 
 /// How long before a place that gave no answer is asked again, by the remote resting there.
-const AGAIN: std::time::Duration = std::time::Duration::from_secs(120);
+pub(crate) const AGAIN: std::time::Duration = std::time::Duration::from_secs(120);
 /// As many answers are kept, then they are begun anew.
 const KEPT: usize = 500;
 
@@ -323,7 +323,7 @@ impl App {
     }
 
     /// What an answer is kept under: it is in the person's language, and of their country.
-    fn asked_as(&self, id: &str) -> String {
+    pub(crate) fn asked_as(&self, id: &str) -> String {
         format!("{} {} {id}", crate::i18n::language(), self.state().settings.country)
     }
 

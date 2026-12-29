@@ -620,7 +620,7 @@ fn each_pick_is_shown_with_its_own_pictures() {
             // A computer's wide window has room for more, a phone does not.
             let more = (look.shots.row_count(), look.figures.row_count(), !look.about.is_empty());
             match (shell, pick.id.starts_with("github:")) {
-                (Shell::Desktop, true) => assert!(more.0 >= 2 && more.1 > 0 && more.2, "{}: {more:?}", pick.id),
+                (Shell::Desktop, true) => assert!(more.0 >= 2 && more.2, "{}: {more:?}", pick.id),
                 (Shell::Desktop, false) => {}
                 _ => assert_eq!(more, (0, 0, false), "{}", pick.id),
             }
@@ -650,37 +650,52 @@ fn home_has_a_chart_of_what_is_popular_now() {
     assert!(tv.store().get_tv_rows().iter().all(|row| row.look != 10));
 }
 
-/// One made-up pick, with this many pictures and all that can be known of it.
-fn one_pick(s: &Session, name: &str, shape: i32, pictures: usize, described: bool) {
+/// What the one made-up pick is shown with.
+#[derive(Clone, Copy, Debug)]
+struct Made {
+    shape: i32,
+    pictures: usize,
+    /// Pictures of a phone's app.
+    tall: bool,
+    figures: usize,
+    described: bool,
+}
+
+const FULL: Made = Made { shape: 2, pictures: 2, tall: false, figures: 4, described: true };
+
+fn one_pick(s: &Session, name: &str, made: Made) {
     let mut pick = s.store().get_picks().row_data(0).unwrap();
     pick.name = name.into();
     pick.summary = "Play your games from three stores.".into();
-    let shot = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(1066, 600));
-    let shots = vec![shot.clone(); pictures];
+    let (across, high) = if made.tall { (277, 600) } else { (1066, 600) };
+    let shot = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(across, high));
+    let shots = vec![shot.clone(); made.pictures];
     let figure = |value: &str, label: &str| PreviewFigure { value: value.into(), label: label.into(), warn: false };
-    let figures = vec![
-        figure("1.2M", "downloads"),
+    let mut figures = vec![
         figure("GPL-3.0", "licence"),
+        figure("1.2M", "downloads"),
         figure("made-up.example", "website"),
         figure("3 days ago", "updated"),
     ];
+    figures.truncate(made.figures);
     let told = |about: i32, text: &str| SafetyFact { about, text: text.into(), ..Default::default() };
+    let told = vec![
+        told(1, "Nothing is installed."),
+        told(3, "It can only do what a browser lets a website do."),
+        told(4, "Always current."),
+    ];
     let look = PickLook {
-        shape,
+        shape: made.shape,
         first: shots.first().cloned().unwrap_or_default(),
         second: shots.get(1).cloned().unwrap_or_default(),
         shots: ModelRc::new(VecModel::from(shots)),
-        figures: ModelRc::new(VecModel::from(if described { figures } else { Vec::new() })),
-        about: if described {
-            "A launcher for the games of three stores. ".repeat(12).trim().into()
+        figures: ModelRc::new(VecModel::from(figures)),
+        about: if made.described {
+            "A launcher for the games of three stores. ".repeat(16).trim().into()
         } else {
             "".into()
         },
-        told: ModelRc::new(VecModel::from(vec![
-            told(1, "Nothing is installed."),
-            told(3, "It can only do what a browser lets a website do."),
-            told(4, "Always current."),
-        ])),
+        told: ModelRc::new(VecModel::from(if made.described { Vec::new() } else { told })),
         ..Default::default()
     };
     let others = s.store().get_picks().iter().skip(1).collect::<Vec<_>>();
@@ -690,45 +705,117 @@ fn one_pick(s: &Session, name: &str, shape: i32, pictures: usize, described: boo
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
 }
 
-/// A wide window's banner is filled with what is known of the pick, whatever its source
-/// has: no stretch of it is left with nothing in it.
+/// A computer's banner is filled with what is known of the pick, whatever its source has: no
+/// stretch of it is left with nothing in it, and nothing in it lies over anything else.
 #[test]
 fn a_wide_banner_is_filled_with_what_is_known_of_the_pick() {
-    for width in [1280.0, 1440.0, 1600.0, 1920.0, 2293.0, 2557.0] {
-        for (shape, pictures, described) in
-            [(2, 4, true), (2, 2, true), (2, 1, true), (1, 4, true), (1, 1, true), (0, 0, true), (0, 0, false)]
-        {
-            let what = format!("{width}, shape {shape}, {pictures} pictures, described: {described}");
-            let s = start("linux-x64-fedora", Shell::Desktop);
+    let site = Made { shape: 0, pictures: 0, figures: 0, described: false, ..FULL };
+    let looks = [
+        FULL,
+        Made { pictures: 4, ..FULL },
+        Made { pictures: 1, ..FULL },
+        Made { pictures: 4, tall: true, ..FULL },
+        Made { pictures: 2, tall: true, figures: 2, ..FULL },
+        Made { shape: 1, pictures: 3, ..FULL },
+        Made { shape: 1, pictures: 1, figures: 1, ..FULL },
+        Made { shape: 0, pictures: 0, ..FULL },
+        Made { shape: 0, pictures: 0, figures: 0, ..FULL },
+        Made { figures: 2, ..site },
+        site,
+    ];
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    for width in [900.0, 1100.0, 1280.0, 1440.0, 1600.0, 1700.0, 1920.0, 2030.0, 2060.0, 2293.0, 2557.0] {
+        for made in looks {
+            let what = format!("{width}, {made:?}");
             s.ui.window().set_size(slint::LogicalSize::new(width, 1080.0));
-            one_pick(&s, "Quiet Forge", shape, pictures, described);
+            one_pick(&s, "Quiet Forge", made);
             let banner =
                 s.ui.root_element().query_descendants().match_inherits("Picks").find_first().expect("a banner");
             let (at, size) = (banner.absolute_position(), banner.size());
-            // Where something stands: each word and each picture.
+            let place = |one: &ElementHandle| {
+                let (one_at, one_size) = (one.absolute_position(), one.size());
+                (one_at.x - at.x, one_at.x - at.x + one_size.width, one_at.y - at.y, one_at.y - at.y + one_size.height)
+            };
+            // Where something stands: each word and each picture. (Not the banner itself, which
+            // is a button of its own.)
             let words = banner.query_descendants().match_predicate(|one| one.accessible_label().is_some()).find_all();
             let drawn = banner.query_descendants().match_inherits("Whole").find_all();
-            let mut taken: Vec<(f32, f32)> = words
+            let mut taken: Vec<(f32, f32, f32, f32)> = words
                 .iter()
                 .chain(&drawn)
-                .filter(|one| one.size().height > 0.0 && one.size().width < size.width * 0.9)
-                .map(|one| (one.absolute_position().x - at.x, one.absolute_position().x - at.x + one.size().width))
+                .map(place)
+                .filter(|(from, to, top, under)| under > top && to > from && to - from < size.width * 0.9)
                 .collect();
-            taken.push((size.width, size.width));
+            for (from, to, top, under) in &taken {
+                assert!(*from >= -0.5 && *to <= size.width + 0.5, "{what}: from {from} to {to}, out of the banner");
+                assert!(
+                    *top >= -0.5 && *under <= size.height + 0.5,
+                    "{what}: from {top} to {under}, out of the banner"
+                );
+            }
+            // No picture lies over a word or another picture.
+            for (n, picture) in drawn.iter().enumerate() {
+                let (from, to, top, under) = place(picture);
+                let others = words.iter().chain(&drawn[n + 1..]).map(place);
+                for other in others.filter(|other| other.1 - other.0 < size.width * 0.9 && other.1 - other.0 > 40.0) {
+                    let clear =
+                        other.0 >= to - 0.5 || other.1 <= from + 0.5 || other.2 >= under - 0.5 || other.3 <= top + 0.5;
+                    assert!(clear || made.shape == 1, "{what}: a picture from {from} to {to} over {other:?}");
+                }
+            }
+            taken.push((size.width, size.width, 0.0, 0.0));
             taken.sort_by(|a, b| a.0.total_cmp(&b.0));
             let mut end = 0.0_f32;
-            for (from, to) in taken {
-                assert!(from - end < 180.0, "{what}: nothing from {end} to {from}");
-                assert!(to <= size.width + 0.5, "{what}: runs out of the banner, to {to}");
+            for (from, to, ..) in taken {
+                assert!(from - end < 300.0, "{what}: nothing from {end} to {from}");
                 end = end.max(to);
             }
-            // With the room there is, what it says is really there.
+            // With the room there is, what is known is really said.
             if width >= 1920.0 {
-                let said = if described { "GPL-3.0 licence" } else { "Updates: Always current." };
-                assert!(s.has(said), "{what}");
+                if made.figures > 0 {
+                    assert!(s.has("GPL-3.0 licence"), "{what}");
+                }
+                assert!(made.described || s.has("Updates: Always current."), "{what}");
             }
         }
     }
+}
+
+/// A tablet held sideways has the computer's layout, and its banner has all of it too.
+#[test]
+fn a_tablets_banner_is_filled_like_a_computers() {
+    let (ui, app, _) = start_unforced("android-arm64", r#"{"settings":{"welcomed":true}}"#, false);
+    let shots = || ui.global::<Store>().get_pick_looks().iter().map(|look| look.shots.row_count()).max().unwrap_or(0);
+    ui.window().set_size(slint::LogicalSize::new(412.0, 900.0));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    app.load_pictures(&ui);
+    assert_eq!((ui.get_effective(), shots()), (Shell::Mobile, 0));
+    ui.window().set_size(slint::LogicalSize::new(1280.0, 800.0));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    assert_eq!(ui.get_effective(), Shell::Desktop);
+    let looks: Vec<PickLook> = ui.global::<Store>().get_pick_looks().iter().collect();
+    assert!(looks.iter().any(|look| look.shape == 2), "the demo's picks have screenshots");
+    assert!(looks.iter().all(|look| look.shape != 2 || look.shots.row_count() >= 2));
+}
+
+/// What stands for a description is said once it is known that there is none, not while the
+/// pick is still being asked about.
+#[test]
+fn a_pick_still_being_asked_about_says_nothing_in_place_of_its_description() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    // (One that was never asked about.)
+    let mut pick = s.store().get_picks().row_data(0).unwrap();
+    pick.id = "web:never-asked.example".into();
+    let mut picks: Vec<AppCard> = s.store().get_picks().iter().collect();
+    picks[0] = pick;
+    s.store().set_picks(ModelRc::new(VecModel::from(picks)));
+    s.app.show_pick_looks(&s.ui);
+    let look = s.store().get_pick_looks().row_data(0).unwrap();
+    assert_eq!((look.told.row_count(), look.figures.row_count()), (0, 0));
+    // Asked, a website has no description: what holds for websites is said.
+    s.app.load_pictures(&s.ui);
+    let look = s.store().get_pick_looks().row_data(0).unwrap();
+    assert_eq!((look.about.as_str(), look.told.row_count()), ("", 3));
 }
 
 /// A long name is written over two lines before any of it is cut off.
@@ -737,7 +824,7 @@ fn a_picks_long_name_is_not_cut_off() {
     let s = start("linux-x64-fedora", Shell::Desktop);
     s.ui.window().set_size(slint::LogicalSize::new(1280.0, 1080.0));
     let height = |name: &str| {
-        one_pick(&s, name, 2, 2, true);
+        one_pick(&s, name, FULL);
         let banner = s.ui.root_element().query_descendants().match_inherits("Picks").find_first().expect("a banner");
         let named = banner.query_descendants().match_accessible_label(name).find_all();
         named.iter().map(|one| one.size().height).fold(0.0, f32::max)

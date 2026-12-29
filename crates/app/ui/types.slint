@@ -1942,6 +1942,8 @@ export global Store {
     callback password-submit();
     callback password-cancel();
     callback open(string);
+    // The window has changed between the phone's layout and the computer's.
+    callback layout-changed();
     // Open an app's page at one of its tabs (8: News), as Home's news does: the
     // post the person pressed is under that tab, not under Overview.
     callback open-at(string, int);
