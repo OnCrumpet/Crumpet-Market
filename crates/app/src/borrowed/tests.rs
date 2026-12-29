@@ -1,5 +1,5 @@
 use super::*;
-use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds};
+use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds, Score, MODES};
 use crumpet_fetch::meta::wikipedia::About;
 use crumpet_fetch::meta::{Candidate, Matched};
 
@@ -29,6 +29,9 @@ fn hades(matched: Matched) -> Identity {
             AgeRating { board: "PEGI".to_string(), rating: "PEGI 12".to_string(), age: Some(12) },
             AgeRating { board: "ESRB".to_string(), rating: "Teen".to_string(), age: Some(13) },
         ],
+        genres: vec!["roguelike".to_string(), "action game".to_string()],
+        modes: vec!["Single-player".to_string()],
+        score: Some(Score { score: 93, by: "OpenCritic".to_string(), reviews: Some(164) }),
         how_long_to_beat: "https://howlongtobeat.com/game/62941".to_string(),
         ids: OtherIds::default(),
         wikipedia: Default::default(),
@@ -65,7 +68,10 @@ fn facts_say_what_the_page_does_not_and_each_says_where_from() {
         [
             ("Publisher", "Supergiant Games, Private Division"),
             ("Series", "Hades"),
+            ("Genre", "Roguelike, action game"),
+            ("Ways to play", "Single-player"),
             ("First released", "2020-09-17"),
+            ("Critics' score", "93/100  ·  OpenCritic  ·  164 reviews"),
             ("PEGI", "PEGI 12"),
             ("ESRB", "Teen"),
             ("How long to beat", "HowLongToBeat"),
@@ -73,13 +79,28 @@ fn facts_say_what_the_page_does_not_and_each_says_where_from() {
         ]
         .map(|(a, b)| (a.to_string(), b.to_string()))
     );
-    assert!(facts[..6].iter().all(|f| f.credit.source == "Wikidata" && f.credit.how == "By its Steam app id"));
-    assert_eq!(facts[5].link, "https://howlongtobeat.com/game/62941");
-    assert_eq!((facts[6].credit.source.as_str(), facts[6].credit.link.as_str()), ("Steam", page.as_str()));
+    assert!(facts[..9].iter().all(|f| f.credit.source == "Wikidata" && f.credit.how == "By its Steam app id"));
+    assert_eq!(facts[8].link, "https://howlongtobeat.com/game/62941");
+    assert_eq!((facts[9].credit.source.as_str(), facts[9].credit.link.as_str()), ("Steam", page.as_str()));
     // A store that names another maker: Wikidata's is said; a store's own date stands.
     let facts = facts_of(&found(Matched::SteamId), "Someone Else", "2020-09-17", None);
     assert_eq!(facts[0].name, "Developer");
     assert!(!facts.iter().any(|f| f.name == "First released" || f.name == "Cloud saves"));
+}
+
+/// The ways to play a game come from Crumpet Fetch as English words, said in the person's
+/// language: each has to be among the words that are translated.
+#[test]
+fn every_way_to_play_has_its_words_in_each_language() {
+    for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/i18n")).unwrap() {
+        let file = file.unwrap().path();
+        if file.extension().is_some_and(|kind| kind == "json") {
+            let words = std::fs::read_to_string(&file).unwrap();
+            for (_, mode) in MODES {
+                assert!(words.contains(&format!("\"{mode}\"")), "{mode} in {}", file.display());
+            }
+        }
+    }
 }
 
 /// The credits name each place once, Wikipedia's text first.

@@ -369,7 +369,7 @@ impl App {
 }
 
 /// Nothing borrowed shown: a page opening, or one there is nothing to ask about.
-fn clear(store: &Store) {
+pub(crate) fn clear(store: &Store) {
     store.set_borrowed_about(SharedString::new());
     store.set_borrowed_about_credit(Credit::default());
     store.set_borrowed_facts(ModelRc::default());
@@ -593,8 +593,8 @@ fn credit_of(credit: &meta::Credit) -> Credit {
 
 /// The facts About lists, in the order a person asks them: who made it (only where
 /// that is not what its store says, which the page already shows), who sold it, its
-/// series, when it first came out (where that is older than the page's own date),
-/// what each rating board says, how long it takes, and whether its saves follow the
+/// series, a game's genres and how it is played, when it first came out (where that is
+/// older than the page's own date), what critics gave it, what each rating board says, how long it takes, and whether its saves follow the
 /// person.
 pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<(SourceKind, String)>) -> Vec<FactRow> {
     let mut facts = Vec::new();
@@ -618,6 +618,17 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
         if !identity.series.is_empty() {
             facts.push(fact(tr("Series"), identity.series.join(", "), ""));
         }
+        if !identity.genres.is_empty() {
+            // (Wikidata writes them as in the middle of a sentence.)
+            let genres = identity.genres.join(", ");
+            let mut letters = genres.chars();
+            let first: String = letters.next().into_iter().flat_map(char::to_uppercase).collect();
+            facts.push(fact(tr("Genre"), first + letters.as_str(), ""));
+        }
+        if !identity.modes.is_empty() {
+            let modes: Vec<String> = identity.modes.iter().map(|mode| tr(mode)).collect();
+            facts.push(fact(tr("Ways to play"), modes.join(", "), ""));
+        }
         // When it first came out, where that is older than the date the page gives
         // (often its newest version's: VLC's "2026-09-17"), or the page gives none.
         let year = |date: &str| date.get(..4).and_then(|year| year.parse::<u16>().ok());
@@ -628,6 +639,14 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
         };
         if older {
             facts.push(fact(tr("First released"), identity.released.clone(), ""));
+        }
+        if let Some(score) = &identity.score {
+            // (Two sites' numbers are not one scale: whose it is stands beside it.)
+            let mut said = format!("{}/100  ·  {}", score.score, score.by);
+            if let Some(reviews) = score.reviews {
+                said += &format!("  ·  {}", trn("{n} review", "{n} reviews", reviews as usize));
+            }
+            facts.push(fact(tr("Critics' score"), said, ""));
         }
         for rating in &identity.ratings {
             facts.push(fact(rating.board.clone(), rating.rating.clone(), ""));

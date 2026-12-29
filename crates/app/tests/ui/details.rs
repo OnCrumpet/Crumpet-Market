@@ -1076,7 +1076,7 @@ fn a_videos_controls_fade_while_it_plays_and_come_back_at_a_touch() {
 /// and offers "Which of these is it?", on a desk, a phone and a TV.
 #[test]
 fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
-    use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds};
+    use crumpet_fetch::meta::wikidata::{AgeRating, Identity, OtherIds, Score};
     use crumpet_fetch::meta::wikipedia::About;
     use crumpet_fetch::meta::{Credit, Matched, Meta};
     let credit = |source: &str, licence: &str, matched: Matched| Credit {
@@ -1098,6 +1098,9 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
             series: Vec::new(),
             website: String::new(),
             ratings: vec![AgeRating { board: "PEGI".to_string(), rating: "PEGI 3".to_string(), age: Some(3) }],
+            genres: vec!["puzzle game".to_string()],
+            modes: vec!["Single-player".to_string(), "Co-op".to_string()],
+            score: Some(Score { score: 81, by: "OpenCritic".to_string(), reviews: Some(12) }),
             how_long_to_beat: String::new(),
             ids: OtherIds::default(),
             wikipedia: Default::default(),
@@ -1118,7 +1121,14 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
         let facts: Vec<String> =
             s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
-        assert_eq!(facts, ["Publisher: Lumen Press", "PEGI: PEGI 3"], "{shell:?}");
+        let every = [
+            "Publisher: Lumen Press",
+            "Genre: Puzzle game",
+            "Ways to play: Single-player, Co-op",
+            "Critics' score: 81/100  ·  OpenCritic  ·  12 reviews",
+            "PEGI: PEGI 3",
+        ];
+        assert_eq!(facts, every, "{shell:?}");
         let credits: Vec<String> = s.store().get_credits().iter().map(|c| c.source.to_string()).collect();
         assert_eq!(credits, ["Wikipedia", "Wikidata"], "{shell:?}");
         assert_eq!(s.store().get_matched_by(), "By its name and developer", "{shell:?}");
@@ -1126,6 +1136,13 @@ fn borrowed_facts_are_credited_and_a_match_by_name_can_be_undone() {
         if shell == Shell::Tv {
             continue;
         }
+        // Under Overview only where its store says nothing of what it is, pictures or not.
+        assert!(!s.has("Genre: Puzzle game"), "{shell:?}: its store's own words are there");
+        let said = s.store().get_about();
+        s.store().set_about(Default::default());
+        assert!(s.store().get_screenshots().row_count() > 0, "{shell:?}: the made-up app has pictures");
+        assert!(s.has("Genre: Puzzle game") && s.has("From Wikipedia"), "{shell:?}: in place of its store's");
+        s.store().set_about(said);
         // (A phone's tab row slides; About is out of sight beyond its edge.)
         if shell == Shell::Desktop {
             s.activate("About");

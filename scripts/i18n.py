@@ -40,6 +40,8 @@ PUT_TOGETHER = [
     "Official · {}",
     # ProtonDB's tiers, as its pages write them (see `meta::protondb::tier_label`).
     "Platinum", "Gold", "Silver", "Bronze", "Borked", "ProtonDB: {}",
+    # How a game is played (see `meta::wikidata::MODES`).
+    "Single-player", "Multiplayer", "Co-op", "Ways to play", "Genre", "Critics' score",
     # Under the two figures beside an app's main button, and where a log was saved.
     "reviews on {}", "stars on {}", "votes on {}", "installs a month", "downloads", "recommend it",
     "sharing it", "downloading it", "Saved to {}", "Made for this system",

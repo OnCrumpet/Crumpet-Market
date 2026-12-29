@@ -1508,6 +1508,17 @@ component TvSecurity inherits VerticalLayout {
 }
 
 // The plain facts of an app: beside its makers' words, and with its technical details.
+// What other places say of it, each with where it is from.
+// (Not a page to open, HowLongToBeat's: a TV cannot read it there.)
+component TvKnown inherits VerticalLayout {
+    in property <length> u;
+    in property <bool> wide;
+    for fact in Store.borrowed-facts : VerticalLayout {
+        // (One left out leaves no gap behind.)
+        padding-bottom: fact.link == "" ? 7 * root.u : 0px;
+        if fact.link == "" : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: fact.name; value: fact.value + "  ·  " + fact.credit.source; }
+    }
+}
 component TvFacts inherits VerticalLayout {
     in property <length> u;
     // Across a page: the names in a column of their own, the values after them.
@@ -1537,15 +1548,7 @@ component TvFacts inherits VerticalLayout {
     // Licences installing it accepts for the person, with where to read
     // them (asked about, with each to open, before the first install).
     for agreement in Store.app-agreements : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: @tr("Licence you accept"); value: agreement.label + "  ·  " + agreement.url; }
-    // What other places say of it, each with where it is from.
-    // (Not a page to open, HowLongToBeat's: a TV cannot read it there.)
-    VerticalLayout {
-        for fact in Store.borrowed-facts : VerticalLayout {
-            // (One left out leaves no gap behind.)
-            padding-bottom: fact.link == "" ? 7 * root.u : 0px;
-            if fact.link == "" : TvFact { u: root.u; preferred-height: self.min-height; narrow: !root.wide; name: fact.name; value: fact.value + "  ·  " + fact.credit.source; }
-        }
-    }
+    TvKnown { u: root.u; wide: root.wide; }
 }
 
 // One of the tabs across an app's page.
@@ -2932,9 +2935,7 @@ export component TvShell inherits Rectangle {
         root.on-more = false;
         root.tab-go(0);
         root.sec-go(2);
-        root.about-scroll = 0;
-        root.link = 0;
-        root.about-open = true;
+        root.about-show(root.wiki-first);
     }
     property <bool> need-base: root.has-rel && !Store.add-on-to.installed && Store.installed-version == "" && !root.busy && !root.paused && !root.waiting && Store.details-error == "";
     // Reading down what is under a tab, the top of the page makes way: a slim
@@ -3716,7 +3717,19 @@ export component TvShell inherits Rectangle {
     // The last install's log is read there too, at the end, so it also makes the row.
     // (What it is, in its makers' own words: their description where the source has
     // one, else the whole of the line the top of the page shows the start of.)
-    property <bool> has-about: Store.about != "" || Store.app.summary != "" || Store.notes != "" || Store.install-log != "";
+    property <bool> has-about: !root.untold || Store.borrowed-about != "" || Store.install-log != "";
+    // Its source says nothing of it (a game in a launcher that only names it): what other
+    // places know stands in that place, Wikipedia's words and the facts.
+    property <bool> untold: Store.about == "" && Store.app.summary == "" && Store.notes == "";
+    property <bool> wiki-first: root.untold && Store.borrowed-about != "";
+    // (Gone while the remote is on it: the remote goes to the tabs, not to nothing.)
+    changed has-about => { if (root.sec == 2 && !root.has-about) { root.to-tabs(); } }
+    property <bool> has-wiki: Store.borrowed-about != "";
+    changed has-wiki => { if (root.sec == 15 && !root.has-wiki) { root.to-tabs(); } }
+    function to-tabs() {
+        root.sec-go(7);
+        root.see(0, 0);
+    }
     // Which picture and which review the highlight is on in their rows.
     property <int> pic: 0;
     // A picture shown large, and the description opened to read and follow its links.
@@ -5089,7 +5102,7 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 2) {
                     if (event.text == Key.Return || event.text == " ") {
-                        root.about-show(false);
+                        root.about-show(root.wiki-first);
                     }
                 } else if (root.sec == 14 || root.sec == 15) {
                     // Its makers' words, or Wikipedia's: OK opens them to read in full.
@@ -8599,7 +8612,7 @@ export component TvShell inherits Rectangle {
                 }
             }
             // ---- the description: a few lines; OK opens it to read and follow links ----
-            if root.has-about && root.dtab == 0 : Rectangle {
+            if root.has-about && !root.wiki-first && root.dtab == 0 : Rectangle {
                 property <bool> focused: root.sec == 2;
                 changed focused => { if (self.focused) { root.see(self.y, self.height); } }
                 // As tall as its words, up to five lines of them.
@@ -8653,6 +8666,30 @@ export component TvShell inherits Rectangle {
                         wrap: word-wrap;
                         vertical-alignment: TextVerticalAlignment.top;
                     }
+                }
+            }
+            // Its source says nothing of it: Wikipedia's words in that place, and beside
+            // them what other places know, each with where it is from.
+            if root.dtab == 0 && root.untold && (root.wiki-first || Store.borrowed-facts.length > 0) : told-row := HorizontalLayout {
+                spacing: 24 * u;
+                VerticalLayout {
+                    width: (column.width - 24 * u) * 0.58;
+                    alignment: start;
+                    if root.wiki-first : TvWords {
+                        u: root.u;
+                        title: @tr("From {}", Store.borrowed-about-credit.source);
+                        words: Store.borrowed-about;
+                        from: Store.borrowed-about-credit.source + "  ·  " + Store.borrowed-about-credit.licence;
+                        focused: root.sec == 2 && root.zone != 1;
+                        changed focused => { if (self.focused) { root.see(told-row.y, self.height); } }
+                        clicked => { root.sec-go(2); root.about-show(true); }
+                    }
+                }
+                TvAside {
+                    horizontal-stretch: 2;
+                    u: root.u;
+                    room: view.height - 6 * u;
+                    TvKnown { u: root.u; }
                 }
             }
             // ---- reviews: on the left each store that has them, in its own terms, and
@@ -10596,8 +10633,8 @@ export component TvShell inherits Rectangle {
                         if !root.wiki-read && Store.notes != "" : Text { accessible-item-index: root.link == 0 && Store.about == "" && Store.app.summary == "" ? TvTold.over : -1; text: Store.notes; color: Theme.text-dim; font-size: 14 * u; wrap: word-wrap; }
                         // What the last install did, step by step: after everything
                         // else, for when someone wants to know why it went wrong.
-                        if !root.wiki-read && Store.install-log != "" : Text { text: @tr("Install log"); color: Theme.text; font-size: 15 * u; font-weight: 700; }
-                        if !root.wiki-read && Store.install-log != "" : Text {
+                        if (!root.wiki-read || root.wiki-first) && Store.install-log != "" : Text { text: @tr("Install log"); color: Theme.text; font-size: 15 * u; font-weight: 700; }
+                        if (!root.wiki-read || root.wiki-first) && Store.install-log != "" : Text {
                             text: Store.install-log;
                             color: Theme.text-dim;
                             font-family: Theme.mono;
@@ -10605,7 +10642,7 @@ export component TvShell inherits Rectangle {
                             wrap: word-wrap;
                             accessible-role: text;
                             accessible-label: @tr("Install log") + ". " + self.text;
-                            accessible-item-index: root.link == 0 && Store.about == "" && Store.app.summary == "" ? TvTold.over : -1;
+                            accessible-item-index: root.link == 0 && !root.wiki-read && Store.about == "" && Store.app.summary == "" ? TvTold.over : -1;
                         }
                     }
                     if root.about-max > 0 : Rectangle {

@@ -336,6 +336,7 @@ impl App {
         show_links(&store);
         store.set_about(SharedString::new());
         store.set_about_lead(SharedString::new());
+        crate::borrowed::clear(&store);
         store.set_hero(slint::Image::default());
         store.set_hero_backdrop(slint::Image::default());
         store.set_poster(slint::Image::default());
