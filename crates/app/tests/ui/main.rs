@@ -23,6 +23,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 mod accounts;
+mod ai_models;
 mod carried;
 mod details;
 mod device;
@@ -199,6 +200,11 @@ fn start_on(
                 Some(preset) => (preset, true),
                 None => (preset, false),
             };
+            // With this much memory, for the AI models ("+16-gb").
+            let (preset, memory) = match preset.strip_suffix("-gb").and_then(|rest| rest.rsplit_once('+')) {
+                Some((preset, gigabytes)) => (preset, gigabytes.parse::<u64>().ok()),
+                None => (preset, None),
+            };
             // A Linux computer with snapd.
             let (preset, snap) = match preset.strip_suffix("+snapd") {
                 Some(preset) => (preset, true),
@@ -230,6 +236,10 @@ fn start_on(
             if multilib_off {
                 platform.linux.as_mut().unwrap().multilib_off = true;
             }
+            platform.memory = memory.map(|gigabytes| crumpet_fetch::memory::Memory {
+                ram: gigabytes * crumpet_fetch::memory::GB,
+                graphics: crumpet_fetch::memory::Graphics::Unknown,
+            });
             platform
         }),
         shell: Some(shell),
