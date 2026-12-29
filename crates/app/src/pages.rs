@@ -11,6 +11,7 @@ use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::source::in_a_browser;
+use crumpet_fetch_install::ai_models;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -107,7 +108,12 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                                                                           // nor comes from a store that names it so can only be forgotten.)
     let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
         || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
-    if android && androids {
+    let model = kept.and_then(|app| app.path.as_deref()).is_some_and(|path| ai_models::is_model(path.as_ref()));
+    if model && kept.is_some_and(|app| app.store_managed) {
+        "This deletes the model from Jan and from this device."
+    } else if model {
+        "This only forgets the model here. You got it in Jan yourself, and can delete it there."
+    } else if android && androids {
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
@@ -1995,6 +2001,13 @@ mod tests {
             "package": "android:org.example.harbor", "installed_at": 0}"#;
         let app: crate::state::InstalledApp = serde_json::from_str(entry).unwrap();
         assert_eq!(removal_on(true, "github:harbor/harbor", Some(&app)), "This uninstalls it from this device.");
+        // An AI model: put into Jan from here, or got there by the person.
+        let entry = r#"{"id": "hf:heronmark/Heron", "name": "Heron", "version": "1", "label": "", "file": "",
+            "path": "/h/Jan/llamacpp/models/heronmark/Heron/model.yml", "store_managed": true, "installed_at": 0}"#;
+        let mut model: crate::state::InstalledApp = serde_json::from_str(entry).unwrap();
+        assert!(removal_on(false, "hf:heronmark/Heron", Some(&model)).contains("from Jan and from this device"));
+        model.store_managed = false;
+        assert!(removal_on(false, "hf:heronmark/Heron", Some(&model)).contains("only forgets the model here"));
         assert!(said(true, "github:harbor/harbor").starts_with("This only forgets the app here."));
         assert_eq!(said(true, "web:example.org"), "This removes it from your apps.");
         assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));

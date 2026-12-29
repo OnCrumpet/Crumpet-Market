@@ -9262,7 +9262,7 @@ export component TvShell inherits Rectangle {
                         y: root.more-y(root.o-hid + i);
                         width: parent.width;
                         focused: root.sec == 8 && root.m == root.o-hid + i;
-                        name: @tr("Download anyway: {}", row.file);
+                        name: row.fetchable ? @tr("Download anyway: {}", row.file) : row.file;
                         note: row.reason;
                         clicked => { root.m = root.o-hid + i; root.sec-go(8); root.more-ok(); }
                     }

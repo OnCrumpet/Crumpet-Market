@@ -247,13 +247,10 @@ impl App {
             0,
             tr("Fits this device"),
             tr(&format!("Takes about {} of its {} GB of memory", fit.needs, fit.has)),
-            tr(&format!(
-                "While it runs, it takes about {} GB of memory. This device has {} GB.",
-                fit.needs, fit.has
-            )),
+            tr(&format!("While it runs, it takes about {} GB of memory. This device has {} GB.", fit.needs, fit.has)),
         )];
         if fit.quick {
-            said.push((0, 1, tr("Answers quickly here"), tr("It fits on the graphics card"), String::new()));
+            said.push((0, 1, tr("Answers quickly here"), tr("This device's graphics run it"), String::new()));
         } else if let Some(slow) = option.verdict.note {
             said.push((1, 1, tr("Answers slowly here"), tr("A smaller model is quicker"), tr(&slow)));
         }

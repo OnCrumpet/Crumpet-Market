@@ -9,7 +9,7 @@ use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::in_a_browser;
 use crumpet_fetch::Error;
-use crumpet_fetch_install::install;
+use crumpet_fetch_install::{ai_models, install};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -365,7 +365,13 @@ impl App {
         if let Some(entry) = by_winget.and_then(|(key, app)| install::start_menu_entry(key, &app.name)) {
             return Some(entry);
         }
-        let app = state.installed(id).filter(|a| a.store_managed)?;
+        let app = state.installed(id)?;
+        // An AI model is opened in the app that runs it, also one the person got there.
+        let model = app.path.as_deref().map(Path::new).filter(|path| ai_models::is_model(path));
+        if let Some(path) = model {
+            return path.is_file().then(|| path.to_path_buf());
+        }
+        let app = Some(app).filter(|a| a.store_managed)?;
         let path = PathBuf::from(app.path.as_deref()?);
         (path.starts_with(&self.dirs.applications) && path.is_file()).then_some(path)
     }
@@ -2143,7 +2149,11 @@ impl App {
                             .as_deref()
                             .map(Path::new)
                             .filter(|path| crumpet_fetch_install::teacake::folder_of(&app.dirs, path).is_none())
-                            .map(crate::room::size_on_disk),
+                            .map(|path| match ai_models::is_model(path) {
+                                // (What the library has of one is a line beside it.)
+                                true => ai_models::size_of(path),
+                                false => crate::room::size_on_disk(path),
+                            }),
                     };
                     if let Some(bytes) = bytes.filter(|bytes| *bytes > 0) {
                         sizes.push((id, name, bytes));
@@ -2477,6 +2487,18 @@ impl App {
             if there && install::removal(&app_id, &platform).is_some() {
                 return self.uninstall_by_system(ui, &app_id, &entry.name, Some(id.to_string()), false);
             }
+        }
+        // An AI model stays in the library while it is here: Windows keeps a file that a
+        // program has open, and nothing else would say what fills the disk.
+        let model = self.state().installed(id).cloned();
+        let model = model.filter(|entry| entry.path.as_deref().is_some_and(|path| ai_models::is_ours(Path::new(path))));
+        if let Some(entry) = model {
+            let gone = install::remove_app(&self.dirs, &self.state(), &entry);
+            if !gone && entry.path.as_deref().is_some_and(|path| ai_models::is_ours(Path::new(path))) {
+                let said = crumpet_fetch_install::said::model_stays(&entry.name);
+                return self.toast(ui, &format!("{} {}", l(said.summary), l(said.detail)), true);
+            }
+            return self.forget_entry(ui, id, gone);
         }
         self.forget_entry(ui, id, false)
     }

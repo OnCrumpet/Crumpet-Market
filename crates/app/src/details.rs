@@ -1285,7 +1285,11 @@ impl App {
         store.set_hidden(ModelRc::new(VecModel::from(
             hidden
                 .iter()
-                .map(|h| HiddenRow { file: h.name.clone().into(), reason: l(h.reason.as_str()) })
+                .map(|h| HiddenRow {
+                    file: h.name.clone().into(),
+                    reason: l(h.reason.as_str()),
+                    fetchable: crate::installing::can_be_fetched(&h.asset),
+                })
                 .collect::<Vec<_>>(),
         )));
         store.set_notes(notes.into());

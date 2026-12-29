@@ -3172,7 +3172,7 @@ export component DetailsBody inherits Rectangle {
                             Text { text: row.file; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
                             Text { text: row.reason; color: Theme.text-dim; font-size: Theme.text-tiny; wrap: word-wrap; }
                         }
-                        VerticalLayout {
+                        if row.fetchable : VerticalLayout {
                             alignment: center;
                             Button {
                                 property <bool> mine: Store.install-state == 1 && Store.install-index == 1000 + i;

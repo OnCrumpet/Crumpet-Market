@@ -22,11 +22,18 @@ fn a_package_brings_jan(s: &Session) {
     std::fs::set_permissions(&s.dirs.elevate, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
+fn models_of(s: &Session) -> std::path::PathBuf {
+    s.dirs.menu.parent().unwrap().join("Jan/data/llamacpp/models/heronmark")
+}
+
 /// The models in the test's Jan.
 fn in_jan(s: &Session) -> Vec<String> {
-    let models = s.dirs.menu.parent().unwrap().join("Jan/data/llamacpp/models/heronmark");
-    let Ok(folders) = std::fs::read_dir(models) else { return Vec::new() };
-    folders.flatten().filter(|f| f.path().join("model.yml").is_file()).map(|f| f.file_name().into_string().unwrap()).collect()
+    let Ok(folders) = std::fs::read_dir(models_of(s)) else { return Vec::new() };
+    folders
+        .flatten()
+        .filter(|f| f.path().join("model.yml").is_file())
+        .map(|f| f.file_name().into_string().unwrap())
+        .collect()
 }
 
 /// How it fits this device, in numbers; and that a large one is slow without a graphics
@@ -89,7 +96,76 @@ fn one_press_installs_jan_and_then_the_model() {
         assert_eq!(s.store().get_app().id, SMALL, "{shell:?}: the page stays");
         let saved = s.saved();
         assert!(saved.shared.library.iter().any(|app| app.id.eq_ignore_ascii_case(SMALL)), "{shell:?}");
+        assert!(s.store().get_can_open(), "{shell:?}: Jan opens it");
+
+        // One that would not go (Windows keeps a file that is open: here a folder in its
+        // place) stays in the library, and that is said.
+        let own = models_of(&s).join(&in_jan(&s)[0]).join("model.gguf");
+        let aside = own.with_file_name("aside");
+        std::fs::rename(&own, &aside).unwrap();
+        std::fs::create_dir(&own).unwrap();
+        s.store().invoke_remove_from_library(SMALL.into());
+        assert!(s.store().get_toast().contains("could not be removed"), "{shell:?}: {}", s.store().get_toast());
+        assert_eq!(s.saved().shared.library.len(), 1, "{shell:?}");
+        std::fs::remove_dir(&own).unwrap();
+        std::fs::rename(&aside, &own).unwrap();
+        s.store().invoke_remove_from_library(SMALL.into());
+        assert_eq!(in_jan(&s), Vec::<String>::new(), "{shell:?}");
+        assert!(s.saved().shared.library.is_empty() && !s.store().get_can_open(), "{shell:?}");
+        assert!(s.store().get_toast().contains("uninstalled"), "{shell:?}: {}", s.store().get_toast());
     }
+}
+
+/// One the person got in Jan themselves is known here too, opened from here, and theirs.
+#[test]
+fn a_model_got_in_jan_is_opened_and_only_forgotten() {
+    let s = start("linux-x64-debian+16-gb", Shell::Desktop);
+    s.app.stand_in("Jan", "apt:pinecone");
+    a_package_brings_jan(&s);
+    s.app.open(&s.ui, SMALL);
+    s.store().invoke_install(0);
+    // As if Jan had made it: without the mark of what Crumpet Market put there.
+    let folder = models_of(&s).join(&in_jan(&s)[0]);
+    std::fs::remove_file(folder.join(".crumpet")).unwrap();
+    let named = std::fs::read_dir(&folder).unwrap().count();
+    s.store().invoke_remove_from_library(SMALL.into());
+    assert!(s.saved().shared.library.is_empty());
+    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), named, "nothing of it was touched");
+}
+
+/// What a model takes of the disk is the model, and not the line that names it.
+#[test]
+fn home_says_how_much_room_a_model_takes() {
+    let folder = std::env::temp_dir().join(format!("crumpet-model-room-{}", std::process::id()));
+    let model = folder.join("llamacpp/models/heronmark/Heron");
+    std::fs::create_dir_all(&model).unwrap();
+    std::fs::write(model.join("model.gguf"), vec![0u8; 3 * 1024 * 1024]).unwrap();
+    std::fs::write(model.join("model.yml"), "name: Heron").unwrap();
+    let seed = format!(
+        r#"{{"settings":{{"welcomed":true}},"library":[
+            {{"id":"{SMALL}","name":"Heron","version":"1","path":{:?},"store_managed":true}}]}}"#,
+        model.join("model.yml").to_string_lossy()
+    );
+    let s = start_with("linux-x64-debian", Shell::Desktop, Some(&seed));
+    let row = s.store().get_sections().iter().find(|row| row.title == "Room on this device").expect("no room row");
+    assert!(row.note.contains("Your apps take 3.0 MB"), "{}", row.note);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
+
+/// A file too large for the device is no use anywhere else either: it is not offered to be
+/// downloaded all the same.
+#[test]
+fn a_model_that_does_not_fit_is_not_downloaded_anyway() {
+    let s = start("linux-x64-debian+4-gb", Shell::Desktop);
+    s.app.open(&s.ui, LARGE);
+    let hidden: Vec<HiddenRow> = s.store().get_hidden().iter().collect();
+    assert!(!hidden.is_empty() && hidden.iter().all(|row| !row.fetchable));
+    s.store().invoke_download_hidden(0);
+    assert_eq!(s.store().get_install_state(), 0);
+    // An app's file for another device still is.
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    let hidden: Vec<HiddenRow> = s.store().get_hidden().iter().collect();
+    assert!(!hidden.is_empty() && hidden.iter().all(|row| row.fetchable));
 }
 
 /// A model with terms of its maker's own asks once whether they are agreed to.
