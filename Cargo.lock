@@ -1562,13 +1562,14 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a4985f7f97e0e3d88213ba26ebbdee4453cb0cba#a4985f7f97e0e3d88213ba26ebbdee4453cb0cba"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=263046b0ca060b0355367943cce4f14adfb888d8#263046b0ca060b0355367943cce4f14adfb888d8"
 dependencies = [
  "aws-lc-rs",
  "flate2",
  "libc",
  "lz4_flex",
  "md-5",
+ "quick-xml",
  "regex",
  "ruzstd",
  "serde",
@@ -1582,7 +1583,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a4985f7f97e0e3d88213ba26ebbdee4453cb0cba#a4985f7f97e0e3d88213ba26ebbdee4453cb0cba"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=263046b0ca060b0355367943cce4f14adfb888d8#263046b0ca060b0355367943cce4f14adfb888d8"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1599,7 +1600,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a4985f7f97e0e3d88213ba26ebbdee4453cb0cba#a4985f7f97e0e3d88213ba26ebbdee4453cb0cba"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=263046b0ca060b0355367943cce4f14adfb888d8#263046b0ca060b0355367943cce4f14adfb888d8"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1620,9 +1621,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "crumpet-fetch-listen"
+version = "0.12.0"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=263046b0ca060b0355367943cce4f14adfb888d8#263046b0ca060b0355367943cce4f14adfb888d8"
+dependencies = [
+ "crumpet-fetch",
+ "jni 0.22.5",
+ "rodio",
+ "symphonia-bundle-mp3",
+ "symphonia-codec-aac",
+ "symphonia-codec-vorbis",
+ "symphonia-core",
+ "symphonia-format-isomp4",
+ "symphonia-format-ogg",
+]
+
+[[package]]
 name = "crumpet-fetch-signin"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a4985f7f97e0e3d88213ba26ebbdee4453cb0cba#a4985f7f97e0e3d88213ba26ebbdee4453cb0cba"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=263046b0ca060b0355367943cce4f14adfb888d8#263046b0ca060b0355367943cce4f14adfb888d8"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -1634,7 +1651,7 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.5.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?tag=v0.5.0#857772e93a781677c5ca0423d65c850fcc8f81f4"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=7d3c4865321c2b75cac730ad5b120c24dfdf9c25#7d3c4865321c2b75cac730ad5b120c24dfdf9c25"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -1651,6 +1668,7 @@ dependencies = [
  "crumpet-fetch",
  "crumpet-fetch-accounts",
  "crumpet-fetch-install",
+ "crumpet-fetch-listen",
  "crumpet-fetch-signin",
  "crumpet-kit",
  "fxtranslate",
@@ -4619,7 +4637,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=a4985f7f97e0e3d88213ba26ebbdee4453cb0cba#a4985f7f97e0e3d88213ba26ebbdee4453cb0cba"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=263046b0ca060b0355367943cce4f14adfb888d8#263046b0ca060b0355367943cce4f14adfb888d8"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -7917,6 +7935,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "symphonia-bundle-mp3"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "98ea5ffc8716bff677dfb3b01b420c7b758de901a72b8c330bf2040ab74b4add"
+dependencies = [
+ "lazy_static",
+ "log",
+ "symphonia-core",
+]
+
+[[package]]
 name = "symphonia-codec-aac"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7962,6 +7991,18 @@ dependencies = [
  "log",
  "num-complex 0.4.6",
  "smallvec",
+]
+
+[[package]]
+name = "symphonia-format-isomp4"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e681a70e1870d34e02abf1dbc51e4267c3f1827801474e8870be8c689fc4dc3"
+dependencies = [
+ "log",
+ "symphonia-common",
+ "symphonia-core",
+ "symphonia-metadata",
 ]
 
 [[package]]

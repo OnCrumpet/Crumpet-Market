@@ -1357,5 +1357,6 @@ impl App {
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);
+        self.listening_may_be_shown(ui);
     }
 }

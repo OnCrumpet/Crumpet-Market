@@ -1,0 +1,304 @@
+// Radio and podcasts on a TV and a handheld: a page of lines to go along with the remote,
+// and what is said of the one it is on beside them. What the lines are and where the remote
+// goes is decided in `listen_tv.rs`; the tiles, the episodes and the buttons of what is on
+// are Crumpet Kit's.
+import { Theme } from "theme.slint";
+import { PlayerKeys, SoundButton, Sounding, SoundNow, SoundRow, SoundTile } from "@CrumpetKit";
+import { AppIcon, Busy } from "widgets.slint";
+import { Air, SoundAct, TvAirLine } from "listen.slint";
+
+// A button with words, as many beside each other as the line has.
+component ActButton inherits Rectangle {
+    in property <SoundAct> act;
+    in property <bool> focused;
+    in property <length> u;
+    callback clicked;
+    height: 32 * u;
+    width: words.preferred-width + 26 * u;
+    border-radius: 8 * u;
+    background: act.on ? Theme.accent : Theme.surface-2;
+    border-width: root.focused ? 2.5 * u : Theme.high-contrast && !act.on ? 1 * u : 0;
+    border-color: root.focused ? Theme.focus : Theme.edge;
+    accessible-role: button;
+    accessible-label: act.text;
+    accessible-checkable: act.on;
+    accessible-checked: act.on;
+    accessible-action-default => { root.clicked(); }
+    words := Text {
+        width: parent.width;
+        height: parent.height;
+        text: act.text;
+        color: act.on ? Theme.on-accent : Theme.text;
+        font-size: 13 * u;
+        font-weight: 700;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+export component TvListen inherits Rectangle {
+    in property <length> u;
+    in property <length> margin;
+    in property <length> bottom;
+    // It is what the screen shows; the remote is on it, and not on the bar above.
+    in property <bool> shown;
+    in property <bool> pointed;
+    // Less fits across: what is said of what the remote is on is left out.
+    in property <bool> tight;
+    // What a screen reader calls what the remote is on (`TvTold.page`).
+    in property <int> told;
+    // Something was pressed that the layout has to see to (`Air.tv-key`).
+    callback then(int);
+    visible: root.shown;
+    property <length> side: root.tight ? 0px : 236 * u;
+    property <length> room: root.width - 2 * root.margin - (root.side > 0 ? root.side + 26 * u : 0px);
+    // (Told to what lays the lines out, which counts in the TV's units.)
+    property <float> across: root.room / u;
+    property <float> down: (root.height - 112 * u - root.bottom) / u;
+    changed across => { root.measure(); }
+    changed down => { root.measure(); }
+    changed shown => {
+        Air.tv = root.shown;
+        root.measure();
+    }
+    function measure() {
+        if (root.shown && root.across > 100 && root.down > 100) {
+            Air.tv-room = root.across;
+            Air.tv-high = root.down;
+            Air.tv-measured();
+        }
+    }
+    function press(line: int, column: int) {
+        root.then(Air.tv-press(line, column));
+    }
+    if root.shown : Rectangle {
+        Text {
+            x: root.margin;
+            y: 70 * u;
+            width: root.room;
+            text: Air.view == 3 ? Air.show.name : Air.view == 1 || (Air.view == 0 && !Air.podcasts) ? @tr("Radio") : Air.view == 2 || (Air.view == 0 && !Air.radio) ? @tr("Podcasts") : @tr("Radio and podcasts");
+            color: Theme.text;
+            font-size: 26 * u;
+            font-weight: 800;
+            overflow: elide;
+        }
+        // ---- what can be pressed, on the left ----
+        Rectangle {
+            // (Wider than the lines: the tiles and the rings go out over their edges.)
+            x: root.margin - 16 * u;
+            y: 112 * u;
+            width: root.room + 32 * u;
+            height: root.down * u;
+            clip: true;
+            Rectangle {
+                x: 16 * u;
+                y: -Air.tv-scroll * u;
+                width: root.room;
+                height: parent.height;
+                animate y { duration: Theme.smooth; easing: ease-out; }
+                for line[at] in Air.tv-lines : Rectangle {
+                    property <bool> here: root.pointed && Air.tv-line == at;
+                    // (Far off the screen it need not be drawn.)
+                    property <bool> near: line.top + line.height > Air.tv-scroll - 200 && line.top < Air.tv-scroll + Air.tv-high + 200;
+                    y: line.top * u;
+                    width: root.room;
+                    height: line.height * u;
+                    property <length> above: line.title != "" && line.kind != 4 ? 28 * u : 0px;
+                    if self.above > 0 : Text { y: 4 * u; x: 0; width: parent.width; text: line.title; color: Theme.text; font-size: 15 * u; font-weight: 700; overflow: elide; }
+                    if line.kind == 0 : PlayerKeys {
+                        x: 0;
+                        y: 4 * u;
+                        width: parent.width;
+                        height: 54 * u;
+                        u: root.u;
+                        on: Air.on;
+                        focused: here ? Air.tv-column : -1;
+                        told: root.told;
+                        pressed(button) => { root.press(at, button); }
+                    }
+                    if line.kind == 1 : Rectangle {
+                        x: -3 * u;
+                        y: above + 2 * u;
+                        width: parent.width + 6 * u;
+                        height: 38 * u;
+                        clip: true;
+                        // Where the one the remote is on lies, for the rest to make way.
+                        property <length> on-x;
+                        property <length> on-w;
+                        acts := HorizontalLayout {
+                            x: 3 * u - max(0px, min(parent.on-x + parent.on-w + 60 * u - root.room, self.preferred-width - root.room));
+                            y: 3 * u;
+                            width: self.preferred-width;
+                            height: 32 * u;
+                            spacing: 8 * u;
+                            animate x { duration: Theme.smooth; easing: ease-out; }
+                            for act[column] in line.acts : ActButton {
+                                u: root.u;
+                                act: act;
+                                focused: here && Air.tv-column == column;
+                                accessible-item-index: self.focused ? root.told : -1;
+                                clicked => { root.press(at, column); }
+                                init => { if (self.focused) { self.tell(); } }
+                                changed focused => { if (self.focused) { self.tell(); } }
+                                function tell() {
+                                    on-x = self.x;
+                                    on-w = self.width;
+                                }
+                            }
+                        }
+                    }
+                    if line.kind == 2 && near : Rectangle {
+                        x: -10 * u;
+                        y: above;
+                        width: parent.width + 20 * u;
+                        height: parent.height - above;
+                        // A row longer than the screen moves on under the remote.
+                        property <length> step: (Air.tv-tile + 8) * u;
+                        property <int> fits: max(1, round((root.room + 28 * u) / self.step));
+                        property <int> first: here ? max(0, Air.tv-column - self.fits + 1) : 0;
+                        clip: false;
+                        for card[column] in line.cards : SoundTile {
+                            x: (column - first) * step;
+                            y: 0;
+                            width: Air.tv-tile * u;
+                            visible: column >= first && column < first + fits;
+                            u: root.u;
+                            remote: true;
+                            focused: here && Air.tv-column == column;
+                            accessible-item-index: self.focused ? root.told : -1;
+                            name: card.name;
+                            line: card.line;
+                            picture: card.picture;
+                            initials: card.initials;
+                            tint: card.tint;
+                            playing: card.on;
+                            kept: card.kept;
+                            clicked => { root.press(at, column); }
+                        }
+                    }
+                    if line.kind == 3 && near : Rectangle {
+                        x: 0;
+                        width: parent.width;
+                        height: parent.height;
+                        SoundRow {
+                            x: 0;
+                            y: 2 * u;
+                            width: parent.width - 52 * u;
+                            u: root.u;
+                            remote: true;
+                            focused: here && Air.tv-column == 0;
+                            accessible-item-index: self.focused ? root.told : -1;
+                            name: line.episode.name;
+                            line: line.episode.line;
+                            at: line.episode.at;
+                            heard: line.episode.heard;
+                            state: line.episode.state;
+                            play => { root.press(at, 0); }
+                        }
+                        SoundButton {
+                            x: parent.width - 42 * u;
+                            y: 13 * u;
+                            u: root.u;
+                            size: 36;
+                            remote: true;
+                            quiet: true;
+                            on: line.episode.heard;
+                            focused: here && Air.tv-column == 1;
+                            accessible-item-index: self.focused ? root.told : -1;
+                            icon: @image-url("icons/check.svg");
+                            label: line.episode.heard ? @tr("Heard: press if it was not") : @tr("Mark as heard");
+                            clicked => { root.press(at, 1); }
+                        }
+                    }
+                    if line.kind == 4 : Text { x: 0; y: 6 * u; width: parent.width; text: line.title; color: Theme.text-dim; font-size: 14 * u; overflow: elide; accessible-live-region: AccessibleLiveness.polite; }
+                }
+            }
+        }
+        // Being fetched: under what is there already.
+        if (Air.view == 0 ? Air.radio-busy || Air.podcasts-busy : Air.busy) : Rectangle {
+            x: root.margin + root.room - 28 * u;
+            y: 74 * u;
+            width: 24 * u;
+            height: 24 * u;
+            Busy { }
+        }
+        // ---- what there is to know, on the right ----
+        if root.side > 0 : Rectangle {
+            x: root.width - root.margin - root.side;
+            y: 76 * u;
+            width: root.side;
+            height: root.height - self.y - root.bottom;
+            border-radius: 16 * u;
+            background: Theme.surface;
+            border-width: Theme.high-contrast ? 1 * u : 0px;
+            border-color: Theme.stroke;
+            clip: true;
+            property <bool> seen: Air.tv-seen.name != "";
+            VerticalLayout {
+                y: 0;
+                height: parent.height - (Air.on.state != 0 ? 108 * u : 0px);
+                padding: 16 * u;
+                spacing: 6 * u;
+                alignment: start;
+                if seen : HorizontalLayout {
+                    alignment: start;
+                    AppIcon { size: 132 * u; border-radius: 12 * u; icon: Air.tv-seen.picture; initials: Air.tv-seen.initials; tint: Air.tv-seen.tint; }
+                }
+                if seen : Rectangle { height: 4 * u; }
+                if seen : Text { text: Air.tv-seen.name; color: Theme.text; font-size: 18 * u; font-weight: 800; wrap: word-wrap; max-height: self.font-size * 3.9; overflow: elide; }
+                if seen && Air.tv-seen.line != "" : Text { text: Air.tv-seen.line; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
+                if seen && Air.tv-about != "" : Text { text: Air.tv-about; color: Theme.text; font-size: 12.5 * u; wrap: word-wrap; max-height: self.font-size * (Air.on.state != 0 ? 6.6 : 13.2); overflow: elide; }
+                if !seen : Text { text: @tr("Stations from around the world, and shows straight from the people who make them."); color: Theme.text; font-size: 14 * u; wrap: word-wrap; }
+                // Where they are from, which both ask to be said.
+                if !seen && Air.radio : Text { text: @tr("Stations: {}", "Radio Browser"); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                if !seen && Air.podcasts : Text { text: @tr("Podcasts: {}", "Podcast Index"); color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+            }
+            if Air.on.state != 0 : Rectangle {
+                y: parent.height - self.height;
+                height: 104 * u;
+                Rectangle { y: 0; x: 16 * u; width: parent.width - 32 * u; height: 1px; background: Theme.stroke; }
+                SoundNow { x: 16 * u; width: parent.width - 32 * u; height: parent.height; u: root.u; on: Air.on; }
+            }
+        }
+    }
+}
+
+// What plays while another page is on screen: a mark in the corner, beside what is there
+// and not over it, which says its name once the remote is on it.
+export component TvSoundMark inherits Rectangle {
+    in property <length> u;
+    in property <bool> focused;
+    in property <length> widest;
+    callback clicked;
+    height: 34 * u;
+    width: root.focused ? min(root.widest, name.preferred-width + 62 * u) : self.height;
+    border-radius: self.height / 2;
+    background: Theme.surface;
+    border-width: root.focused ? 2.5 * u : 1 * u;
+    border-color: root.focused ? Theme.focus : Theme.stroke;
+    clip: true;
+    accessible-role: button;
+    accessible-label: @tr("Now playing: {}", Air.on.name);
+    accessible-action-default => { root.clicked(); }
+    animate width { duration: Theme.quick; easing: ease-out; }
+    Rectangle {
+        x: root.width - self.width;
+        width: root.height;
+        if Air.on.state == 2 : Sounding { size: 14 * u; }
+        if Air.on.state != 2 : Image { width: 14 * u; height: 14 * u; source: Air.on.state == 3 ? @image-url("icons/pause.svg") : Air.on.state == 4 ? @image-url("icons/caution.svg") : @image-url("icons/play.svg"); colorize: Air.on.state == 4 ? Theme.bad : Theme.text-dim; accessible-role: none; }
+    }
+    name := Text {
+        visible: root.focused;
+        x: 18 * u;
+        width: max(0px, root.width - 56 * u);
+        text: Air.on.name;
+        color: Theme.text;
+        font-size: 13 * u;
+        font-weight: 600;
+        overflow: elide;
+        accessible-role: none;
+    }
+    TouchArea { clicked => { root.clicked(); } }
+}

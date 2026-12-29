@@ -566,6 +566,10 @@ msgctxt "TvShell"
 msgid "Automatic"
 msgstr "自动"
 
+msgctxt "BackMark"
+msgid "Back"
+msgstr "返回"
+
 msgctxt "DesktopShell"
 msgid "Back"
 msgstr "返回"
@@ -609,6 +613,14 @@ msgstr "回到顶部"
 msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "返回{}"
+
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "后退 {} 秒"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "后退 {} 秒"
 
 msgctxt "PluginsBody"
 msgid "Before you add it"
@@ -1198,6 +1210,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "连接你的 Steam 账户即可评价这款游戏。"
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "正在连接…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "已复制"
@@ -1718,6 +1738,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "正在获取大家写的评价…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "收起按钮"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "文件和版本"
@@ -1829,6 +1853,14 @@ msgstr "移除这个 Prowlarr 或 Jackett"
 msgctxt "SettingsCards"
 msgid "Forget {}"
 msgstr "忘记{}"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "前进 {} 秒"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "前进 {} 秒"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -2022,6 +2054,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "开启音乐"
 
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "已听过：如果没有请按此处"
+
+msgctxt "TvListen"
+msgid "Heard: press if it was not"
+msgstr "已听过：如果没有请按此处"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "隐藏安全详情"
@@ -2074,6 +2114,10 @@ msgstr "首页"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows 应用的运行方式"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "播放进度"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -2399,6 +2443,14 @@ msgctxt "TvShell"
 msgid "Keep a second kernel"
 msgstr "保留第二个内核"
 
+msgctxt "KeepButton"
+msgid "Keep it"
+msgstr "保留"
+
+msgctxt "PlayerKeys"
+msgid "Keep it"
+msgstr "保留"
+
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "将我的列表保存在同步文件夹中"
@@ -2462,6 +2514,14 @@ msgstr "已保留在此版本。不会提供或安装更新的版本。"
 msgctxt "SettingsCards"
 msgid "Kept in {}"
 msgstr "保存在 {}"
+
+msgctxt "KeepButton"
+msgid "Kept: press to let go of it"
+msgstr "已收藏：按下可取消"
+
+msgctxt "PlayerKeys"
+msgid "Kept: press to let go of it"
+msgstr "已收藏：按下可取消"
 
 msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
@@ -2764,6 +2824,14 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "许多应用有不止一种获取方式。请选择有多种选择时 Crumpet Market 优先提供哪一种。“自动”会选择适合此系统的方式：多数系统用其自带的软件包，Fedora Kinoite 这类只读系统用 Flatpak。你随时可以在应用页面上另选。"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "标记为已听"
+
+msgctxt "TvListen"
+msgid "Mark as heard"
+msgstr "标记为已听"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "跟随系统"
@@ -2807,6 +2875,10 @@ msgstr "应用的更多信息"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "关于 {} 的更多内容"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "更多按钮"
 
 msgctxt "DetailsBody"
 msgid "More info"
@@ -3140,6 +3212,18 @@ msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "无：预告片在其他播放器中打开"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
+
+msgctxt "TvSoundMark"
+msgid "Now playing: {}"
+msgstr "正在播放：{}"
+
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "第 {0} 名：{1}"
@@ -3272,6 +3356,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "正在促销"
 
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "直播中"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "直播中"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "在此设备或其他任何设备上打开 github.com/login/device 并输入此代码："
@@ -3351,6 +3443,14 @@ msgstr "打开下载文件夹"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "打开文件夹"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "在其他播放器中打开"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "在其他播放器中打开"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3624,6 +3724,14 @@ msgctxt "DetailsBody"
 msgid "Pause"
 msgstr "暂停"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "暂停"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "暂停"
+
 msgctxt "TvShell"
 msgid "Pause"
 msgstr "暂停"
@@ -3703,6 +3811,14 @@ msgstr "第 {0} 张图片，共 {1} 张，大图"
 msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "第 {0} 张图片，共 {1} 张，大图"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "播放"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "播放"
 
 msgctxt "VideoControls"
 msgid "Play"
@@ -5542,6 +5658,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "停止"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "停止"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "停止"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "停止"
@@ -6010,7 +6134,15 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "重试"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "重试"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "重试"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "重试"
 

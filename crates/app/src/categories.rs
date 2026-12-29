@@ -23,8 +23,12 @@ const WHOLE: u32 = 480;
 /// How many are kept at the larger size: the one on screen and those just passed.
 const WHOLE_KEPT: usize = 6;
 
+/// The TV's way in to radio and podcasts, among the categories: not one of apps.
+pub(crate) const LISTENING: &str = "Radio and podcasts";
+const ABOUT_LISTENING: &str = "Stations and shows, played right here.";
+
 struct Look {
-    /// The category's key, or `game/` and the key of a kind of game.
+    /// The category's key, "listen" for radio and podcasts, or `game/` and the key of a kind of game.
     key: &'static str,
     colour: u32,
     art: &'static [u8],
@@ -37,7 +41,8 @@ macro_rules! look {
 }
 
 #[rustfmt::skip]
-static LOOKS: [Look; 47] = [
+static LOOKS: [Look; 48] = [
+    look!("listen", "listen", 0x1d6f8f),
     look!("video", "video", 0xb3263a),
     look!("music", "music", 0x7a3fd0),
     look!("games", "games", 0x4a4fd8),
@@ -92,6 +97,7 @@ static LOOKS: [Look; 47] = [
 fn look_of(title: &str) -> Option<&'static Look> {
     let is = |key: &str, of: &str| match key.strip_prefix("game/") {
         Some(kind) => GAME_KINDS.iter().any(|known| known.key == kind && known.title == of),
+        None if key == "listen" => of == LISTENING,
         None => categories::by_key(key).is_some_and(|known| known.title == of),
     };
     LOOKS.iter().find(|look| is(look.key, title))
@@ -105,6 +111,7 @@ pub(crate) fn card_of(title: &str) -> AppCard {
         .iter()
         .map(|known| (known.title, known.about))
         .chain(GAME_KINDS.iter().map(|known| (known.title, known.about)))
+        .chain([(LISTENING, ABOUT_LISTENING)])
         .find(|(known, _)| *known == title)
         .map(|(_, about)| about);
     let id = format!("{CATEGORY_CARD}{title}");
@@ -287,6 +294,11 @@ impl App {
     /// known to be in it, and the sources that have a list of it. Asked of nobody.
     pub(crate) fn category_facts(&self, id: &str) -> ModelRc<SharedString> {
         let Some(title) = id.strip_prefix(CATEGORY_CARD) else { return ModelRc::default() };
+        if title == LISTENING {
+            let from = crate::listen::PLUGINS.iter().filter_map(|id| crumpet_fetch::listen::credits(id));
+            let from: Vec<&str> = from.map(|(words, _)| words).collect();
+            return ModelRc::new(VecModel::from(vec![SharedString::new(), from.join(", ").into()]));
+        }
         let catalog = self.catalog();
         let known: Vec<String> = catalog.known_in(title, 5).into_iter().map(|app| app.name).collect();
         let from: Vec<String> =

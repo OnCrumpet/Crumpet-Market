@@ -25,8 +25,8 @@ from crates import folder
 sys.path.insert(0, os.path.join(folder("crumpet-kit"), "scripts"))
 import words
 
-# Crumpet Fetch's crates, whose words the store shows: finding, accounts, installing.
-FETCH = ("crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install")
+# Crumpet Fetch's crates, whose words the store shows: finding, accounts, installing, playing.
+FETCH = ("crumpet-fetch", "crumpet-fetch-accounts", "crumpet-fetch-install", "crumpet-fetch-listen")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "crates/app")
@@ -134,8 +134,8 @@ def rust_paths():
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
     # their machines: compared and never shown.
     passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
-    in_tests = os.sep + "tests" + os.sep
-    return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
+    made_up = (os.sep + "tests" + os.sep, os.sep + "demo" + os.sep)
+    return [path for path in paths if not any(folder in path for folder in made_up) and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
 
 
 def rust_strings():
@@ -175,6 +175,11 @@ def data_strings():
         data = json.load(open(os.path.join(folder("crumpet-fetch"), "data", name + ".json"), encoding="utf-8"))
         data.pop("_comment", None) if isinstance(data, dict) else None
         walk(data, keys)
+    # The kinds of station and of podcast, most of them one word.
+    for of in ("radio", "podcasts"):
+        source = open(os.path.join(folder("crumpet-fetch"), "src", "listen", of + ".rs"), encoding="utf-8").read()
+        kinds = source.split("pub const KINDS", 1)[1].split("];", 1)[0]
+        found += re.findall(r"""\((?:"[^"]*"|'.'), "([^"]*)"\)""", kinds)
     # What each group of apps of a kind is called ("Video players"), not its members' names.
     alike = json.load(open(os.path.join(folder("crumpet-fetch"), "data", "alike.json"), encoding="utf-8"))
     found += [group["name"] for group in alike.get("groups", [])]

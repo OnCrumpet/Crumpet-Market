@@ -241,7 +241,7 @@ impl App {
         });
         #[cfg(target_os = "android")]
         crate::android::tell_music(player.sender());
-        let so_far = self.music.so_far(folder, ui.global::<Store>().get_video_open());
+        let so_far = self.music.so_far(folder, ui.global::<Store>().get_video_open() || self.listening.sounds());
         so_far.into_iter().for_each(|say| player.say(say));
         *playing = Some(player);
     }
@@ -320,7 +320,6 @@ impl App {
         self.music.say(Say::Busy(busy));
     }
 
-    #[cfg(not(target_os = "android"))]
     pub(crate) fn music_video(&self, open: bool) {
         self.music.say(Say::Video(open));
     }

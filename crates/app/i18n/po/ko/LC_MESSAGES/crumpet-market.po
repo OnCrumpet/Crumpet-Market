@@ -566,6 +566,10 @@ msgctxt "TvShell"
 msgid "Automatic"
 msgstr "자동"
 
+msgctxt "BackMark"
+msgid "Back"
+msgstr "뒤로"
+
 msgctxt "DesktopShell"
 msgid "Back"
 msgstr "뒤로"
@@ -609,6 +613,14 @@ msgstr "맨 위로"
 msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "{}(으)로 돌아가기"
+
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{}초 뒤로"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{}초 뒤로"
 
 msgctxt "PluginsBody"
 msgid "Before you add it"
@@ -1198,6 +1210,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "이 게임을 리뷰하려면 Steam 계정을 연결하세요."
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "연결 중…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "연결 중…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "복사됨"
@@ -1718,6 +1738,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "사람들이 쓴 글을 가져오는 중…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "버튼 줄이기"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "파일 및 버전"
@@ -1829,6 +1853,14 @@ msgstr "이 Prowlarr 또는 Jackett 지우기"
 msgctxt "SettingsCards"
 msgid "Forget {}"
 msgstr "{} 잊기"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{}초 앞으로"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{}초 앞으로"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -2022,6 +2054,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "음악을 켤 때"
 
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "들음: 아니라면 누르세요"
+
+msgctxt "TvListen"
+msgid "Heard: press if it was not"
+msgstr "들음: 아니라면 누르세요"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "보안 세부 정보 숨기기"
@@ -2074,6 +2114,10 @@ msgstr "홈"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows 앱 실행 방식"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "재생 위치"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -2399,6 +2443,14 @@ msgctxt "TvShell"
 msgid "Keep a second kernel"
 msgstr "두 번째 커널 두기"
 
+msgctxt "KeepButton"
+msgid "Keep it"
+msgstr "그대로 두기"
+
+msgctxt "PlayerKeys"
+msgid "Keep it"
+msgstr "그대로 두기"
+
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "내 목록을 동기화 폴더에 보관"
@@ -2462,6 +2514,14 @@ msgstr "이 버전으로 유지됩니다. 더 새로운 버전은 제안되거�
 msgctxt "SettingsCards"
 msgid "Kept in {}"
 msgstr "{}에 보관됨"
+
+msgctxt "KeepButton"
+msgid "Kept: press to let go of it"
+msgstr "보관됨: 누르면 해제됩니다"
+
+msgctxt "PlayerKeys"
+msgid "Kept: press to let go of it"
+msgstr "보관됨: 누르면 해제됩니다"
 
 msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
@@ -2764,6 +2824,14 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "많은 앱이 여러 형태로 제공됩니다. 선택할 수 있을 때 Crumpet Market가 무엇을 먼저 제안할지 고르세요. 자동은 이 시스템에 맞는 것을 고릅니다. 대부분은 시스템 자체 패키지를, Fedora Kinoite 같은 읽기 전용 시스템에서는 Flatpak을 고릅니다. 앱 페이지에서 언제든지 다른 것을 고를 수 있습니다."
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "들은 것으로 표시"
+
+msgctxt "TvListen"
+msgid "Mark as heard"
+msgstr "들은 것으로 표시"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "시스템 설정 따르기"
@@ -2807,6 +2875,10 @@ msgstr "앱에 관한 추가 정보"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{}에 대해 더 보기"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "버튼 더 보기"
 
 msgctxt "DetailsBody"
 msgid "More info"
@@ -3140,6 +3212,18 @@ msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "없음: 예고편은 다른 플레이어에서 열립니다"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
+msgctxt "TvSoundMark"
+msgid "Now playing: {}"
+msgstr "지금 재생 중: {}"
+
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "{0}위: {1}"
@@ -3272,6 +3356,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "지금 할인 중"
 
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "방송 중"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "방송 중"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
@@ -3351,6 +3443,14 @@ msgstr "다운로드 폴더 열기"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "폴더 열기"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "다른 플레이어에서 열기"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "다른 플레이어에서 열기"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3624,6 +3724,14 @@ msgctxt "DetailsBody"
 msgid "Pause"
 msgstr "일시정지"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "일시정지"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "일시정지"
+
 msgctxt "TvShell"
 msgid "Pause"
 msgstr "일시정지"
@@ -3703,6 +3811,14 @@ msgstr "사진 {0}/{1}, 크게 보기"
 msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "사진 {0}/{1}, 크게 보기"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "재생"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "재생"
 
 msgctxt "VideoControls"
 msgid "Play"
@@ -5542,6 +5658,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "중지"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "중지"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "중지"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "중지"
@@ -6010,7 +6134,15 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "다시 시도"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "다시 시도"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "다시 시도"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "다시 시도"
 

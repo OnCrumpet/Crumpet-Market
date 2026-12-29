@@ -74,6 +74,8 @@ mod drawing;
 mod extras;
 mod focus;
 mod home_tabs;
+pub mod listen;
+mod listen_tv;
 mod models;
 pub mod music;
 mod one;
@@ -592,6 +594,8 @@ pub struct App {
     player: std::sync::OnceLock<sound::Player>,
     /// The music, and what it has been told (see `music.rs`).
     music: music::Music,
+    /// Radio and podcasts.
+    listening: listen::Listening,
     /// Never play through the speakers: a test, or a run that only takes a picture.
     silent: bool,
     /// How an address is opened in the person's browser. Tests record it instead.

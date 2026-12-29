@@ -165,7 +165,7 @@ impl App {
         let apps = rows.iter().filter(|row| !is_of_games(row)).any(|row| row.apps.iter().any(|app| !is_a_game(app)));
         let games = rows.iter().any(|row| is_of_games(row) || row.apps.iter().any(is_a_game));
         let mut tabs: Vec<HomeTabChoice> = Vec::new();
-        for (any, id, name) in [(apps, 1, "Apps"), (games, 2, "Games")] {
+        for (any, id, name) in [(apps, 1, "Apps"), (games, 2, "Games"), (self.listens(), crate::listen::TAB, "Music")] {
             if any {
                 tabs.push(HomeTabChoice { id, name: l(name) });
             }
@@ -194,6 +194,9 @@ impl App {
         *self.browsing.lock().unwrap() = None;
         // (The end of this one is a new end: see `load_later_collections`.)
         self.later_empty.store(0, Ordering::SeqCst);
+        if store.get_home_tab() == crate::listen::TAB {
+            self.show_listening(ui, crate::listen::view::FRONT);
+        }
         self.refresh(ui);
         store.set_home_top_tick(store.get_home_top_tick() + 1);
         self.load_pictures(ui);

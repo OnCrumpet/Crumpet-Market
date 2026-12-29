@@ -340,7 +340,8 @@ impl App {
         let open = store.get_plugin().id;
         let mut still_there = false;
         let themes = self.theme_rows();
-        for row in rows.iter().map(|(_, row)| row).chain(&themes) {
+        let listening = self.listening_plugins();
+        for row in rows.iter().map(|(_, row)| row).chain(&listening).chain(&themes) {
             if row.id == open {
                 still_there = true;
                 store.set_plugin(row.clone());
@@ -352,6 +353,10 @@ impl App {
             (!of_group.is_empty()).then(|| PluginGroup { title: l(group.label()), rows: list(of_group) })
         });
         let mut groups: Vec<PluginGroup> = groups.collect();
+        if let Some(ui) = self.ui.upgrade() {
+            ui.global::<crate::Air>().set_plugins(list(listening.clone()));
+        }
+        groups.push(PluginGroup { title: l("Radio and podcasts"), rows: list(listening) });
         let themes = self.theme_rows();
         if !themes.is_empty() {
             groups.push(PluginGroup { title: l("Themes"), rows: list(themes.clone()) });
@@ -397,6 +402,13 @@ impl App {
             store.set_plugin_page(plugin.page.into());
             return;
         }
+        if let Some((_, page)) = crumpet_fetch::listen::credits(id) {
+            store.set_plugin_facts(ModelRc::default());
+            store.set_plugin_store(StoreRow::default());
+            store.set_plugin_warning(SharedString::new());
+            store.set_plugin_page(page.into());
+            return;
+        }
         let (mut row, mut address) = (StoreRow::default(), None);
         let kind = if let Some(added) = id.strip_prefix(STORE) {
             row = store.get_added_stores().iter().find(|row| row.id == added).unwrap_or_default();
@@ -437,6 +449,10 @@ impl App {
         // (Colours are nobody's to lock.)
         if let Some(theme) = id.strip_prefix(THEME) {
             return self.use_theme(ui, theme, on);
+        }
+        // (Nor is there an app in these.)
+        if crumpet_fetch::listen::credits(id).is_some() {
+            return self.switch_listening(ui, id, on);
         }
         let change = if let Some(added) = id.strip_prefix(STORE) {
             Change::Store(added.to_string(), on)

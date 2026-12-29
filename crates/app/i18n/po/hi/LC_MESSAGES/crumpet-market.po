@@ -568,6 +568,10 @@ msgctxt "TvShell"
 msgid "Automatic"
 msgstr "अपने-आप"
 
+msgctxt "BackMark"
+msgid "Back"
+msgstr "वापस"
+
 msgctxt "DesktopShell"
 msgid "Back"
 msgstr "वापस"
@@ -611,6 +615,14 @@ msgstr "ऊपर वापस जाएँ"
 msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "{} पर वापस जाएँ"
+
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "{} सेकंड पीछे"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "{} सेकंड पीछे"
 
 msgctxt "PluginsBody"
 msgid "Before you add it"
@@ -1200,6 +1212,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "इस गेम की समीक्षा करने के लिए अपना Steam खाता जोड़ें।"
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "कनेक्ट हो रहा है…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "कनेक्ट हो रहा है…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "कॉपी हुआ"
@@ -1720,6 +1740,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "लोगों ने जो लिखा वह ला रहे हैं…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "कम बटन"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "फ़ाइलें और संस्करण"
@@ -1831,6 +1855,14 @@ msgstr "यह Prowlarr या Jackett हटाएँ"
 msgctxt "SettingsCards"
 msgid "Forget {}"
 msgstr "{} भूलें"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "{} सेकंड आगे"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "{} सेकंड आगे"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -2024,6 +2056,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "संगीत चालू रखना"
 
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "सुना हुआ: अगर नहीं सुना तो दबाएँ"
+
+msgctxt "TvListen"
+msgid "Heard: press if it was not"
+msgstr "सुना हुआ: अगर नहीं सुना तो दबाएँ"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "सुरक्षा विवरण छिपाएँ"
@@ -2077,6 +2117,10 @@ msgstr "होम"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Windows ऐप कैसे चलते हैं"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "कहाँ तक पहुँचा"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -2402,6 +2446,14 @@ msgctxt "TvShell"
 msgid "Keep a second kernel"
 msgstr "दूसरा कर्नेल रखें"
 
+msgctxt "KeepButton"
+msgid "Keep it"
+msgstr "रखें"
+
+msgctxt "PlayerKeys"
+msgid "Keep it"
+msgstr "रखें"
+
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "मेरी सूची किसी सिंक फ़ोल्डर में रखें"
@@ -2465,6 +2517,14 @@ msgstr "इसी संस्करण पर रखा गया है। न
 msgctxt "SettingsCards"
 msgid "Kept in {}"
 msgstr "{} में रखी गई"
+
+msgctxt "KeepButton"
+msgid "Kept: press to let go of it"
+msgstr "सहेजा हुआ: हटाने के लिए दबाएँ"
+
+msgctxt "PlayerKeys"
+msgid "Kept: press to let go of it"
+msgstr "सहेजा हुआ: हटाने के लिए दबाएँ"
 
 msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
@@ -2768,6 +2828,14 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "कई ऐप एक से ज़्यादा तरीकों से मिलते हैं। चुनें कि विकल्प होने पर Crumpet Market पहले कौन-सा दिखाए। अपने-आप वही चुनता है जो इस सिस्टम के लिए ठीक है: ज़्यादातर पर सिस्टम के अपने पैकेज, और Fedora Kinoite जैसे रीड-ओनली सिस्टम पर Flatpak। ऐप के पेज पर आप हमेशा दूसरा चुन सकते हैं।"
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "सुना हुआ चिह्नित करें"
+
+msgctxt "TvListen"
+msgid "Mark as heard"
+msgstr "सुना हुआ चिह्नित करें"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "सिस्टम जैसा"
@@ -2811,6 +2879,10 @@ msgstr "ऐप के बारे में और जानकारी"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "{} के बारे में और"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "और बटन"
 
 msgctxt "DetailsBody"
 msgid "More info"
@@ -3144,6 +3216,18 @@ msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "कुछ नहीं: ट्रेलर किसी दूसरे प्लेयर में खुलते हैं"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "अभी चल रहा है: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "अभी चल रहा है: {}"
+
+msgctxt "TvSoundMark"
+msgid "Now playing: {}"
+msgstr "अभी चल रहा है: {}"
+
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "नंबर {0}: {1}"
@@ -3276,6 +3360,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "अभी सेल में"
 
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "ऑन एयर"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "ऑन एयर"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "इस या किसी भी दूसरे डिवाइस पर github.com/login/device खोलें और यह कोड डालें:"
@@ -3355,6 +3447,14 @@ msgstr "डाउनलोड फ़ोल्डर खोलें"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "फ़ोल्डर खोलें"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "दूसरे प्लेयर में खोलें"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "दूसरे प्लेयर में खोलें"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3628,6 +3728,14 @@ msgctxt "DetailsBody"
 msgid "Pause"
 msgstr "रोकें"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "रोकें"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "रोकें"
+
 msgctxt "TvShell"
 msgid "Pause"
 msgstr "रोकें"
@@ -3707,6 +3815,14 @@ msgstr "चित्र {1} में से {0}, बड़ा"
 msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "चित्र {1} में से {0}, बड़ा"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "चलाएँ"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "चलाएँ"
 
 msgctxt "VideoControls"
 msgid "Play"
@@ -5548,6 +5664,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "बंद करें"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "बंद करें"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "बंद करें"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "बंद करें"
@@ -6016,7 +6140,15 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "फिर कोशिश करें"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "फिर कोशिश करें"
 

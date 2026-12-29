@@ -694,7 +694,7 @@ export component PluginsBody inherits Rectangle {
                     wrap: word-wrap;
                 }
             }
-            if root.one : SettingsCard {
+            if root.one && Store.plugin.kind != 4 : SettingsCard {
                 title: @tr("How safe is it?");
                 HorizontalLayout {
                     alignment: start;
@@ -704,9 +704,13 @@ export component PluginsBody inherits Rectangle {
             }
             if root.one && Store.plugin.kind != 3 : SettingsCard {
                 title: @tr("What it is sent");
-                Words { text: SettingsWords.source-sent; }
+                Words { text: Store.plugin.id == "listen:radio" ? SettingsWords.radio-sent : Store.plugin.id == "listen:podcasts" ? SettingsWords.podcasts-sent : SettingsWords.source-sent; }
             }
-            if root.one && Store.plugin.kind > 0 : HorizontalLayout {
+            if root.one && Store.plugin.kind == 4 : HorizontalLayout {
+                alignment: start;
+                Button { text: @tr("Website") + "  ↗"; clicked => { Store.open-url(Store.plugin-page); } }
+            }
+            if root.one && Store.plugin.kind > 0 && Store.plugin.kind != 4 : HorizontalLayout {
                 alignment: start;
                 spacing: 10px;
                 if Store.plugin-page != "" : Button { text: @tr("Open on GitHub") + "  ↗"; clicked => { Store.open-url(Store.plugin-page); } }

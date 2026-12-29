@@ -509,6 +509,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         heard: options.heard.clone(),
         player: std::sync::OnceLock::new(),
         music: crate::music::Music::told_to(options.tune.clone()),
+        listening: crate::listen::Listening::told_to(options.plays.clone()),
         silent: options.inline || options.screenshot.is_some(),
         browser: options.browser.clone().unwrap_or_else(|| Arc::new(install::open_url)),
         picker: options.picker.clone().unwrap_or_else(|| Arc::new(system_picker)),
@@ -626,6 +627,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             });
         };
     }
+    crate::listen::wire(&ui, &app);
     on!(on_search, |app, ui, query| { app.search(ui, &query) });
     on!(on_open_tag, |app, ui, tag, id| { app.open_tag(ui, &tag, &id) });
     on!(on_leave_search, |app, ui| { app.leave_search(ui) });

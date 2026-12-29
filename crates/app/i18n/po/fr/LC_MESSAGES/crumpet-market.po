@@ -568,6 +568,10 @@ msgctxt "TvShell"
 msgid "Automatic"
 msgstr "Automatique"
 
+msgctxt "BackMark"
+msgid "Back"
+msgstr "Retour"
+
 msgctxt "DesktopShell"
 msgid "Back"
 msgstr "Retour"
@@ -611,6 +615,14 @@ msgstr "Retour en haut"
 msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "Retour à {}"
+
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "Reculer de {} secondes"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "Reculer de {} secondes"
 
 msgctxt "PluginsBody"
 msgid "Before you add it"
@@ -1200,6 +1212,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "Connectez votre compte Steam pour donner votre avis sur ce jeu."
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "Connexion…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "Connexion…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "Copié"
@@ -1720,6 +1740,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "Chargement de ce que les gens ont écrit…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "Moins de boutons"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "Fichiers et versions"
@@ -1831,6 +1855,14 @@ msgstr "Oublier ce Prowlarr ou Jackett"
 msgctxt "SettingsCards"
 msgid "Forget {}"
 msgstr "Oublier {}"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "Avancer de {} secondes"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "Avancer de {} secondes"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -2024,6 +2056,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "Activer la musique"
 
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "Écouté : appuyez si ce n’est pas le cas"
+
+msgctxt "TvListen"
+msgid "Heard: press if it was not"
+msgstr "Écouté : appuyez si ce n’est pas le cas"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "Masquer les détails de sécurité"
@@ -2077,6 +2117,10 @@ msgstr "Accueil"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "Comment fonctionnent les applications Windows"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "Où en est la lecture"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -2402,6 +2446,14 @@ msgctxt "TvShell"
 msgid "Keep a second kernel"
 msgstr "Garder un second noyau"
 
+msgctxt "KeepButton"
+msgid "Keep it"
+msgstr "Le garder"
+
+msgctxt "PlayerKeys"
+msgid "Keep it"
+msgstr "Le garder"
+
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "Garder ma liste dans un dossier synchronisé"
@@ -2465,6 +2517,14 @@ msgstr "Conservée à cette version. Les versions plus récentes ne sont ni prop
 msgctxt "SettingsCards"
 msgid "Kept in {}"
 msgstr "Gardée dans {}"
+
+msgctxt "KeepButton"
+msgid "Kept: press to let go of it"
+msgstr "Gardé : appuyez pour le retirer"
+
+msgctxt "PlayerKeys"
+msgid "Kept: press to let go of it"
+msgstr "Gardé : appuyez pour le retirer"
 
 msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
@@ -2768,6 +2828,14 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "Beaucoup d’applications existent sous plusieurs formes. Choisissez celle que Crumpet Market propose en premier quand il y a le choix. « Automatique » prend ce qui convient à ce système : ses propres paquets le plus souvent, Flatpak sur un système en lecture seule comme Fedora Kinoite. Vous pouvez toujours en choisir une autre sur la page de l’application."
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "Marquer comme écouté"
+
+msgctxt "TvListen"
+msgid "Mark as heard"
+msgstr "Marquer comme écouté"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "Comme le système"
@@ -2811,6 +2879,10 @@ msgstr "En savoir plus sur une application"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "Plus sur {}"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "Plus de boutons"
 
 msgctxt "DetailsBody"
 msgid "More info"
@@ -3144,6 +3216,18 @@ msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "Rien : les bandes-annonces s’ouvrent dans un autre lecteur"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "En cours de lecture : {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "En cours de lecture : {}"
+
+msgctxt "TvSoundMark"
+msgid "Now playing: {}"
+msgstr "En cours de lecture : {}"
+
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "Numéro {0} : {1}"
@@ -3276,6 +3360,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "En promotion"
 
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "En direct"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "En direct"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "Sur cet appareil ou un autre, ouvrez github.com/login/device et saisissez ce code :"
@@ -3355,6 +3447,14 @@ msgstr "Ouvrir le dossier des téléchargements"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "Ouvrir le dossier"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "Ouvrir dans un autre lecteur"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "Ouvrir dans un autre lecteur"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3628,6 +3728,14 @@ msgctxt "DetailsBody"
 msgid "Pause"
 msgstr "Pause"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "Pause"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "Pause"
+
 msgctxt "TvShell"
 msgid "Pause"
 msgstr "Pause"
@@ -3707,6 +3815,14 @@ msgstr "Image {0} sur {1}, agrandie"
 msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "Image {0} sur {1}, agrandie"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "Lecture"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "Lecture"
 
 msgctxt "VideoControls"
 msgid "Play"
@@ -5548,6 +5664,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "Arrêter"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "Arrêter"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "Arrêter"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "Arrêter"
@@ -6016,7 +6140,15 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "Réessayer"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "Réessayer"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "Réessayer"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "Réessayer"
 

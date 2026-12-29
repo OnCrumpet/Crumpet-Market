@@ -362,7 +362,7 @@ impl App {
     }
 
     /// The country whose prices matter, as Settings has it.
-    fn country(&self) -> String {
+    pub(crate) fn country(&self) -> String {
         let chosen = self.state.lock().unwrap().settings.country.clone();
         crumpet_fetch::region::country(&chosen).unwrap_or_else(crate::settings::system_country)
     }

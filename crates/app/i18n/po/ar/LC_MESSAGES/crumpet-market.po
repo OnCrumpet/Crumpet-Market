@@ -576,6 +576,10 @@ msgctxt "TvShell"
 msgid "Automatic"
 msgstr "تلقائي"
 
+msgctxt "BackMark"
+msgid "Back"
+msgstr "رجوع"
+
 msgctxt "DesktopShell"
 msgid "Back"
 msgstr "رجوع"
@@ -619,6 +623,14 @@ msgstr "العودة إلى الأعلى"
 msgctxt "BackLink"
 msgid "Back to {}"
 msgstr "العودة إلى {}"
+
+msgctxt "PlayerBar"
+msgid "Back {} seconds"
+msgstr "رجوع {} ثانية"
+
+msgctxt "PlayerKeys"
+msgid "Back {} seconds"
+msgstr "رجوع {} ثانية"
 
 msgctxt "PluginsBody"
 msgid "Before you add it"
@@ -1208,6 +1220,14 @@ msgctxt "DetailsBody"
 msgid "Connect your Steam account to review this game."
 msgstr "اربط حسابك على Steam لمراجعة هذه اللعبة."
 
+msgctxt "BarWords"
+msgid "Connecting…"
+msgstr "جارٍ الاتصال…"
+
+msgctxt "SoundNow"
+msgid "Connecting…"
+msgstr "جارٍ الاتصال…"
+
 msgctxt "CommandBox"
 msgid "Copied"
 msgstr "تم النسخ"
@@ -1728,6 +1748,10 @@ msgctxt "TvShell"
 msgid "Fetching what people wrote…"
 msgstr "جارٍ جلب ما كتبه الناس…"
 
+msgctxt "PlayerBar"
+msgid "Fewer buttons"
+msgstr "أزرار أقل"
+
 msgctxt "DetailsBody"
 msgid "Files and versions"
 msgstr "الملفات والإصدارات"
@@ -1839,6 +1863,14 @@ msgstr "نسيان Prowlarr أو Jackett هذا"
 msgctxt "SettingsCards"
 msgid "Forget {}"
 msgstr "انسَ {}"
+
+msgctxt "PlayerBar"
+msgid "Forward {} seconds"
+msgstr "تقديم {} ثانية"
+
+msgctxt "PlayerKeys"
+msgid "Forward {} seconds"
+msgstr "تقديم {} ثانية"
 
 msgctxt "SimilarPanel"
 msgid "Found by what they say they do. Not all of them may be alternatives."
@@ -2032,6 +2064,14 @@ msgctxt "TvShell"
 msgid "Having the music on"
 msgstr "تشغيل الموسيقى"
 
+msgctxt "SoundRow"
+msgid "Heard: press if it was not"
+msgstr "تم الاستماع: اضغط إن لم يكن كذلك"
+
+msgctxt "TvListen"
+msgid "Heard: press if it was not"
+msgstr "تم الاستماع: اضغط إن لم يكن كذلك"
+
 msgctxt "VerdictLine"
 msgid "Hide security details"
 msgstr "إخفاء تفاصيل الأمان"
@@ -2089,6 +2129,10 @@ msgstr "الرئيسية"
 msgctxt "SettingsCards"
 msgid "How Windows apps run"
 msgstr "كيف تعمل تطبيقات Windows"
+
+msgctxt "SoundLine"
+msgid "How far along it is"
+msgstr "موضع التشغيل"
 
 msgctxt "SafetyRows"
 msgid "How it is built"
@@ -2414,6 +2458,14 @@ msgctxt "TvShell"
 msgid "Keep a second kernel"
 msgstr "احتفظ بنواة ثانية"
 
+msgctxt "KeepButton"
+msgid "Keep it"
+msgstr "احتفظ به"
+
+msgctxt "PlayerKeys"
+msgid "Keep it"
+msgstr "احتفظ به"
+
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "احفظ قائمتي في مجلد متزامن"
@@ -2477,6 +2529,14 @@ msgstr "مُبقى على هذا الإصدار. لا تُعرض الإصدار�
 msgctxt "SettingsCards"
 msgid "Kept in {}"
 msgstr "محفوظة في {}"
+
+msgctxt "KeepButton"
+msgid "Kept: press to let go of it"
+msgstr "محفوظ: اضغط لإزالته"
+
+msgctxt "PlayerKeys"
+msgid "Kept: press to let go of it"
+msgstr "محفوظ: اضغط لإزالته"
 
 msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
@@ -2784,6 +2844,14 @@ msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
 msgstr "تتوفر تطبيقات كثيرة بأكثر من طريقة. اختر ما يعرضه Crumpet Market أولًا عند وجود خيار. «تلقائي» يختار ما يناسب هذا النظام: حزمه الخاصة في أغلب الأنظمة، و Flatpak في نظام للقراءة فقط مثل Fedora Kinoite. يمكنك دائمًا اختيار طريقة أخرى من صفحة التطبيق."
 
+msgctxt "SoundRow"
+msgid "Mark as heard"
+msgstr "وضع علامة «تم الاستماع»"
+
+msgctxt "TvListen"
+msgid "Mark as heard"
+msgstr "وضع علامة «تم الاستماع»"
+
 msgctxt "SettingsCards"
 msgid "Match system"
 msgstr "مطابقة النظام"
@@ -2827,6 +2895,10 @@ msgstr "المزيد عن التطبيق"
 msgctxt "TvShell"
 msgid "More about {}"
 msgstr "المزيد عن {}"
+
+msgctxt "PlayerBar"
+msgid "More buttons"
+msgstr "أزرار أكثر"
 
 msgctxt "DetailsBody"
 msgid "More info"
@@ -3160,6 +3232,18 @@ msgctxt "TvShell"
 msgid "Nothing: trailers open in another player"
 msgstr "لا شيء: تُفتح المقاطع الدعائية في مشغّل آخر"
 
+msgctxt "PlayerBar"
+msgid "Now playing: {}"
+msgstr "يُشغَّل الآن: {}"
+
+msgctxt "SoundNow"
+msgid "Now playing: {}"
+msgstr "يُشغَّل الآن: {}"
+
+msgctxt "TvSoundMark"
+msgid "Now playing: {}"
+msgstr "يُشغَّل الآن: {}"
+
 msgctxt "ChartEntry"
 msgid "Number {0}: {1}"
 msgstr "رقم {0}: {1}"
@@ -3292,6 +3376,14 @@ msgctxt "TvSaleBanner"
 msgid "On sale now"
 msgstr "معروض بتخفيض الآن"
 
+msgctxt "BarWords"
+msgid "On the air"
+msgstr "على الهواء"
+
+msgctxt "SoundNow"
+msgid "On the air"
+msgstr "على الهواء"
+
 msgctxt "GitHubLeave"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "على هذا الجهاز أو أي جهاز آخر، افتح github.com/login/device وأدخل هذا الرمز:"
@@ -3371,6 +3463,14 @@ msgstr "فتح مجلد التنزيلات"
 msgctxt "SettingsCards"
 msgid "Open folder"
 msgstr "فتح المجلد"
+
+msgctxt "PlayerBar"
+msgid "Open in another player"
+msgstr "فتح في مشغّل آخر"
+
+msgctxt "PlayerKeys"
+msgid "Open in another player"
+msgstr "فتح في مشغّل آخر"
 
 msgctxt "SettingsCards"
 msgid "Open its folder"
@@ -3644,6 +3744,14 @@ msgctxt "DetailsBody"
 msgid "Pause"
 msgstr "إيقاف مؤقت"
 
+msgctxt "PlayButton"
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgctxt "PlayerKeys"
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
 msgctxt "TvShell"
 msgid "Pause"
 msgstr "إيقاف مؤقت"
@@ -3723,6 +3831,14 @@ msgstr "الصورة {0} من {1}، مكبّرة"
 msgctxt "TvShell"
 msgid "Picture {0} of {1}, large"
 msgstr "الصورة {0} من {1}، مكبّرة"
+
+msgctxt "PlayButton"
+msgid "Play"
+msgstr "تشغيل"
+
+msgctxt "PlayerKeys"
+msgid "Play"
+msgstr "تشغيل"
 
 msgctxt "VideoControls"
 msgid "Play"
@@ -5572,6 +5688,14 @@ msgctxt "ActivityBox"
 msgid "Stop"
 msgstr "إيقاف"
 
+msgctxt "PlayerBar"
+msgid "Stop"
+msgstr "إيقاف"
+
+msgctxt "PlayerKeys"
+msgid "Stop"
+msgstr "إيقاف"
+
 msgctxt "SettingsCards"
 msgid "Stop"
 msgstr "إيقاف"
@@ -6040,7 +6164,15 @@ msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "حاول مجددًا"
 
+msgctxt "ListenBody"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
+msgctxt "SoundSection"
 msgid "Try again"
 msgstr "حاول مجددًا"
 
