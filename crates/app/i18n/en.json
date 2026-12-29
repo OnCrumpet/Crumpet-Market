@@ -328,7 +328,7 @@
   "Get updates again",
   "Get updates for {} again",
   "GitHub access",
-  "GitHub and Valve, each time a Windows app starts: whether there is a newer Proton to fetch. Which app it is, is not told.",
+  "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told.",
   "GitHub has more than these. The ones changed lately are listed.",
   "GitHub token",
   "GitHub, for which apps Crumpet's testers tried",

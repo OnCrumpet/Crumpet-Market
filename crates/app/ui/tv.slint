@@ -818,11 +818,17 @@ global TvSeen {
     in-out property <length> over;
     in-out property <length> line-y;
     in-out property <length> line-height;
+    // Counted up when rows came or went and the highlight moved with its row. For a moment
+    // another row was the highlighted one, and may have said so here: the right one, for
+    // which nothing changed, says it again.
+    in-out property <int> again;
 }
 
 component TvSetting inherits Rectangle {
     // The highlighted row says where it is, and again if rows above it come or go.
     changed focused => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; self.tell(); } }
+    property <int> again: TvSeen.again;
+    changed again => { if (self.focused) { TvSeen.y = self.y + self.lift; TvSeen.height = self.height; self.tell(); } }
     init => { if (self.focused) { self.tell(); } }
     changed explain => { if (self.focused) { self.tell(); } }
     changed label => { if (self.focused) { self.tell(); } }
@@ -2257,8 +2263,9 @@ export component TvShell inherits Rectangle {
     property <int> c-droid: Store.android-possible ? 1 : 0;
     property <int> r-droid: root.r-winget + root.c-winget;
     property <int> win-row: Store.windows-possible ? root.r-droid + root.c-droid : -1;
-    property <int> proton-row: Store.windows-possible && Store.windows-apps ? root.win-row + 1 : -1;
-    property <int> c-win: Store.windows-possible && Store.windows-apps ? 1 : 0;
+    // (Those that are here still run with the switch off, which only stops offering more.)
+    property <int> c-win: Store.windows-possible && (Store.windows-apps || Store.windows-installed.length > 0) ? 1 : 0;
+    property <int> proton-row: root.c-win > 0 ? root.win-row + 1 : -1;
     property <int> r-gm: root.r-droid + root.c-droid + (Store.windows-possible ? 1 : 0) + root.c-win;
     property <int> r-wa: root.r-gm + 2 * root.c-win;
     property <int> n-wa: root.c-win * Store.windows-installed.length;
@@ -2293,6 +2300,7 @@ export component TvShell inherits Rectangle {
     property <int> own-rows: (root.r-own * 1000 + Store.store-accounts.length) * 1000 + Store.added-stores.length;
     property <int> droid-before: 0;
     property <int> accounts-before: 0;
+    property <int> own-before: 0;
     property <int> ownrm-before: 0;
     property <int> ownadd-before: 0;
     changed own-rows => {
@@ -2304,7 +2312,7 @@ export component TvShell inherits Rectangle {
     // remote is moved before it is held to the last row there is (`set-last`).
     function rows-moved() {
         if (root.on-settings && !root.set-nav) {
-            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.accounts-before ? root.r-accounts - root.accounts-before : root.sys-row >= root.droid-before ? root.r-droid - root.droid-before : 0;
+            root.sys-row += root.sys-row >= root.ownadd-before ? root.r-ownadd - root.ownadd-before : root.sys-row >= root.ownrm-before ? root.r-ownrm - root.ownrm-before : root.sys-row >= root.own-before ? root.r-own - root.own-before : root.sys-row >= root.accounts-before ? root.r-accounts - root.accounts-before : root.sys-row >= root.droid-before ? root.r-droid - root.droid-before : 0;
         }
         root.own-rows-seen();
         if (root.on-settings && !root.set-nav && root.sys-row >= root.r-look + 2 * root.themes-before) {
@@ -2325,6 +2333,7 @@ export component TvShell inherits Rectangle {
             root.sys-row += root.info-here - root.info-before;
         }
         root.info-before = root.info-here;
+        TvSeen.again += 1;
     }
     // Is a sign-in to this source under way?
     pure function signing-in(id: string) -> bool {
@@ -2341,6 +2350,7 @@ export component TvShell inherits Rectangle {
         // (What runs apps made for other systems stands above those, and moves as they do.)
         root.droid-before = root.r-droid;
         root.accounts-before = root.r-accounts;
+        root.own-before = root.r-own;
         root.ownrm-before = root.r-ownrm;
         root.ownadd-before = root.r-ownadd;
     }
@@ -6265,7 +6275,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         plugin: Store.runner-plugins[0];
                         label: @tr("Offer Android apps, set up to run here through Teacake");
-                        explain: SettingsWords.android;
+                        explain: SettingsWords.android + "\n" + SettingsWords.teacake-sent;
                         on: Store.android-apps;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-droid;
                         clicked => { Store.set-android-apps(!Store.android-apps); }
@@ -6274,7 +6284,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         plugin: Store.runner-plugins[root.c-droid];
                         label: @tr("Offer Windows apps, set up to run here through Proton");
-                        explain: SettingsWords.windows;
+                        explain: SettingsWords.windows + "\n" + SettingsWords.proton-sent;
                         on: Store.windows-apps;
                         note: root.c-win > 0 && Store.windows-installed.length == 0 ? SettingsWords.windows-apps : "";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.win-row;

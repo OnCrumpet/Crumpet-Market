@@ -23,6 +23,7 @@ fn row(s: &Session, id: &str) -> PluginRow {
 fn each_place_asked_about_apps_is_a_plugin_with_a_switch_of_its_own() {
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start("linux-x64-arch", shell);
+        tall(&s);
         s.click("Plugins");
         let places: Vec<String> = rows(&s, PLACES).iter().map(|row| row.name.to_string()).collect();
         for name in ["Wikidata", "Wikipedia", "ProtonDB", "Open Desktop Ratings", "Crumpet's own tests"] {
@@ -180,6 +181,8 @@ fn a_plugin_that_is_off_is_asked_for_its_picture_once_it_is_on() {
     let icons = dirs.cache.join("icons");
     std::fs::create_dir_all(&icons).unwrap();
     let picture = image::RgbaImage::from_pixel(64, 64, image::Rgba([200, 30, 30, 255]));
+    // (Else those of GitHub's people would be dropped at the start, to be had larger.)
+    std::fs::write(icons.join("larger-pictures"), "").unwrap();
     // (What a person shares on GitHub is kept under their name.)
     picture.save(icons.join("mona.png")).unwrap();
     picture.save(icons.join("app-plugin-codeberg.png")).unwrap();
@@ -234,12 +237,19 @@ fn what_leaves_this_device_follows_the_switches() {
 const RUNNERS: &str = "Apps made for other systems";
 const OFFER: &str = "Offer Windows apps, set up to run here through Proton";
 
+/// Only what is in view can be found: a window with room for the whole page.
+fn tall(s: &Session) {
+    let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
+    s.ui.window().set_size(slint::LogicalSize::new(width, 4000.0));
+}
+
 /// Proton is a plugin where it can run Windows apps, with all there is to choose of it on
 /// its page and none of it in Settings.
 #[test]
 fn proton_is_a_plugin_with_its_choices_on_its_page() {
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start("linux-x64-arch+windows", shell);
+        tall(&s);
         s.click("Settings");
         assert!(!s.has("Windows apps"), "{shell:?}: no section of Settings");
         s.click("Plugins");
@@ -253,7 +263,7 @@ fn proton_is_a_plugin_with_its_choices_on_its_page() {
         assert_eq!(s.store().get_windows_proton(), 1, "{shell:?}");
         let kept = std::fs::read_to_string(crumpet_fetch_install::winrun::general_choices(&s.dirs)).unwrap();
         assert!(kept.contains("export PROTONPATH=GE-Proton"), "{kept}");
-        // Off, there is nothing to choose of it.
+        // Off, with no Windows app here, there is nothing to choose of it.
         s.app.switch_plugin(&s.ui, "run:proton", false);
         assert!(s.saved().settings.hide_windows_apps && !row(&s, "run:proton").on);
         assert!(!s.has("GE-Proton") && s.has("Use Proton"), "{shell:?}");
@@ -278,6 +288,7 @@ fn a_tv_has_proton_and_its_choices_in_plugins() {
     tv.press(Key::RightArrow);
     assert!(tv.tv_on("Family mode: nothing for adults is shown anywhere"), "{:?}", tv.focused());
 
+    let tv = start_with("linux-tv+windows", Shell::Tv, Some(seed));
     tv.tv_tab("Plugins");
     tv.press(Key::DownArrow);
     tv.tv_down_to(OFFER);
@@ -304,6 +315,30 @@ fn a_tv_has_proton_and_its_choices_in_plugins() {
     }
     tv.press(Key::Return);
     assert!(tv.saved().settings.hide_windows_apps && tv.tv_on(OFFER));
+}
+
+/// Switching Proton off only stops offering more: the Windows apps here still run, so what
+/// is chosen for them stays within reach.
+#[test]
+fn windows_apps_already_here_keep_their_choices_with_proton_off() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true,"hide_windows_apps":true},"library":[{
+      "id":"github:winspect/winspect","name":"Winspect","author":"winspect","summary":"","version":"v0.77",
+      "label":"Installer (.exe)","file":"WinspectSetup-0.77-x64.exe","store_managed":true,"installed_at":1700000000,
+      "path":"{root}/Applications/Windows/github.com-winspect-winspect/run"}]}"#;
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start_with("linux-x64-arch+windows", shell, Some(seed));
+        tall(&s);
+        s.click("Plugins");
+        assert!(!row(&s, "run:proton").on);
+        s.click_further_down("Proton. Runs apps and games made for Windows on this computer");
+        assert!(s.has("GE-Proton") && s.has("Your Windows apps"), "{shell:?}");
+    }
+    let tv = start_with("linux-tv+windows", Shell::Tv, Some(seed));
+    tv.tv_tab("Plugins");
+    tv.press(Key::DownArrow);
+    tv.tv_down_to(OFFER);
+    tv.press(Key::DownArrow);
+    assert!(tv.tv_on("Proton version for Windows apps"), "{:?}", tv.focused());
 }
 
 /// The source of apps from their makers' own websites is called Direct, wherever it is named.

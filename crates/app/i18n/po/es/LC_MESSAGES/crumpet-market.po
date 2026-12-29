@@ -1997,8 +1997,8 @@ msgid "GitHub access"
 msgstr "Acceso a GitHub"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve, each time a Windows app starts: whether there is a newer Proton to fetch. Which app it is, is not told."
-msgstr "GitHub y Valve, cada vez que se abre una app de Windows: si hay un Proton más nuevo que descargar. No se les dice qué app es."
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
+msgstr "GitHub y Valve. Con la primera app de Windows: que este dispositivo descargó lo que la ejecuta. Cada vez que se abre una: si hay un Proton más nuevo. No se les dice qué app es."
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
