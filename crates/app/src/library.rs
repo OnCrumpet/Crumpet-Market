@@ -175,13 +175,21 @@ impl App {
                 #[cfg(not(target_os = "android"))]
                 let gone: Vec<String> = {
                     let image = app.platform.read().unwrap().linux.as_ref().is_some_and(|linux| linux.image);
+                    // One built from the AUR is a package of pacman's: gone where that no
+                    // longer has it, as when another package of the app took its place.
+                    // (Not where pacman does not even have itself: then its list was not read.)
+                    let pacmans = |name: &str| AppId::new(SourceKind::Pacman, name);
+                    let read = catalog.package_on_device(&pacmans("pacman")).is_some(); // (not shown)
+                    let as_package = |entry: &InstalledApp| match AppId::parse(&entry.id) {
+                        Some(id) if id.source == SourceKind::Aur => read.then(|| pacmans(&id.key)),
+                        _ => AppId::parse(&entry.package),
+                    };
                     app.state()
                         .library
                         .iter()
                         .filter(|_| app.real_device && !image)
                         .filter(|entry| {
-                            crumpet_fetch::model::AppId::parse(&entry.package)
-                                .is_some_and(|package| catalog.package_on_device(&package).is_none())
+                            as_package(entry).is_some_and(|package| catalog.package_on_device(&package).is_none())
                         })
                         .map(|entry| entry.id.clone())
                         .collect()

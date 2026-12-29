@@ -67,6 +67,16 @@ pub(crate) fn once_each(cards: Vec<AppCard>) -> Vec<AppCard> {
         .collect()
 }
 
+/// What a source is called, with what sets one of its packages apart in the language in use:
+/// "AUR · prebuilt". The names in it stay as they are.
+fn in_our_words(label: &str) -> String {
+    let words = |part: &str| match merge::PACKAGE_WORDS.contains(&part) {
+        true => crate::i18n::tr(part),
+        false => part.to_string(),
+    };
+    label.split(" · ").map(words).collect::<Vec<_>>().join(" · ")
+}
+
 impl App {
     /// Which of the sources `app` is known at its page would call Best here (see
     /// `safety::best_here`): the one it is installed from, then one the person owns,
@@ -162,7 +172,7 @@ impl App {
             Some(id) => self.catalog().sources_of(&id),
             None => merge::sources_of(id),
         };
-        members.into_iter().map(|member| (member.id, member.label)).collect()
+        members.into_iter().map(|member| (member.id, in_our_words(&member.label))).collect()
     }
 
     /// Which source of a thing its page opens on, when it was not asked for by
