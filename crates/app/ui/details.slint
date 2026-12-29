@@ -2399,6 +2399,14 @@ export component DetailsBody inherits Rectangle {
         root.tab-pick = t;
         root.tab-for = Store.app.id;
     }
+    // Who streams it is asked anew for every page. Coming a moment later, it would turn the
+    // page by itself, and ask Twitch for pictures that nobody opened.
+    property <bool> live-gone: root.tab-for == Store.app.id && root.tab-pick == 11 && !root.tab-there(11);
+    changed live-gone => {
+        if (root.live-gone) {
+            root.tab-pick = 0;
+        }
+    }
     // "Read more" at the end of the cut line of what it is: Overview, scrolled to
     // its tabs, where the whole description follows the pictures.
     function read-more() {

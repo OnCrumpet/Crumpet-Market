@@ -3121,6 +3121,11 @@ export component TvShell inherits Rectangle {
         if (root.tab-gone && root.sec != 0) {
             root.sec-go(7);
         }
+        // (Who streams it is asked anew for every page. Coming a moment later, it would
+        // take the page from under whoever has gone on to something else.)
+        if (root.tab-gone && root.tab-pick == 11) {
+            root.tab-pick = 0;
+        }
     }
     // What is under each tab, top to bottom, as the stops the remote makes (`sec`):
     // 1 pictures, 2 the description, 3 reviews, 5 "Read the security review", 6

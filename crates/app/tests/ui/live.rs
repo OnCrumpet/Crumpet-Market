@@ -49,7 +49,8 @@ fn a_games_page_lists_who_streams_it_and_opens_one_at_twitch() {
         assert_eq!(pictured(&s), 4, "{shell:?}");
         let said = |name: &str| s.labelled(name)[0].accessible_description().unwrap_or_default();
         assert_eq!(said(FIRST), "1.2k viewers. First time playing, no hints please!");
-        assert_eq!(said("Watch Nadia Plays on Twitch"), "7 viewers  ·  Français");
+        // (On a phone she is further down.)
+        assert_eq!(s.store().get_streams().row_data(3).unwrap().meta, "7 viewers  ·  Français");
         assert_fits(&s, "who streams it");
 
         let seen = opened(&s);
@@ -105,7 +106,8 @@ fn a_remote_goes_from_stream_to_stream_and_opens_one() {
     settle();
     assert_eq!(s.focused().as_deref(), Some(TAB));
 
-    // Opened again later, the page is where it was left, and they are fetched anew.
+    // The page opened again, they are fetched anew. (Nothing takes time here, so it still is
+    // at them.)
     s.app.open(&s.ui, COPPER_ROAD);
     s.app.open(&s.ui, HOLLOW_PEAKS);
     assert_eq!(pictured(&s), 0);
@@ -140,8 +142,56 @@ fn switched_off_with_the_page_open_it_is_gone() {
     s.store().invoke_set_server(false);
     assert_eq!(s.store().get_streams().row_count(), 0);
     assert!(!s.has(TAB));
-    s.store().invoke_look_at_streams();
-    assert_eq!(pictured(&s), 0);
+
+    // Family mode, likewise, and nothing being looked up any more.
+    let s = on_page(Shell::Desktop, WITH_SERVER, HOLLOW_PEAKS);
+    s.store().invoke_set_look_ups(false);
+    assert_eq!(s.store().get_streams().row_count(), 0);
+    let s = on_page(Shell::Desktop, WITH_SERVER, HOLLOW_PEAKS);
+    s.store().invoke_set_family_mode(true);
+    assert!(s.store().get_family_mode());
+    assert_eq!(s.store().get_streams().row_count(), 0);
+}
+
+/// "Not this one?": the streams of the game it was taken for go with what was said of it.
+#[test]
+fn another_games_streams_do_not_stay() {
+    let s = on_page(Shell::Desktop, WITH_SERVER, HOLLOW_PEAKS);
+    assert!(s.has(TAB));
+    s.store().invoke_choose_match(-1);
+    assert_eq!(s.store().get_streams().row_count(), 0);
+    assert!(!s.has(TAB));
+}
+
+/// They come a moment after the page. Somebody who was at them and has another source's
+/// page, or has come back, is left where they are when they do.
+#[test]
+fn streams_that_come_later_do_not_turn_the_page() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = on_page(shell, WITH_SERVER, HOLLOW_PEAKS);
+        let settle = || i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+        settle();
+        s.activate(TAB);
+        settle();
+        if shell == Shell::Tv {
+            s.press(Key::DownArrow);
+            settle();
+            assert_eq!(s.focused().as_deref(), Some(FIRST));
+        }
+        assert!(!s.labelled(FIRST).is_empty(), "{shell:?}");
+        let streams = s.store().get_streams();
+        s.store().set_streams(Default::default());
+        settle();
+        if shell == Shell::Tv {
+            assert_eq!(s.focused().as_deref(), Some("Overview"), "the remote is on something that is there");
+        }
+        s.store().set_streams(streams);
+        settle();
+        assert!(s.has(TAB) && s.labelled(FIRST).is_empty(), "{shell:?}");
+        if shell == Shell::Tv {
+            assert_eq!(s.focused().as_deref(), Some("Overview"));
+        }
+    }
 }
 
 #[test]

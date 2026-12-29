@@ -324,6 +324,9 @@ pub struct App {
     /// Bumped per request so a slow, superseded answer is dropped instead of shown.
     search_generation: AtomicU64,
     details_generation: AtomicU64,
+    /// Counts the times other places are asked about it, more than once where the person
+    /// says which of them it is: an answer to an earlier time is not wanted any more.
+    borrowed_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     toast_generation: Arc<AtomicU64>,

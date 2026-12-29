@@ -31,9 +31,10 @@ pub(crate) struct Live {
 
 impl App {
     /// The server to ask, if any may be: not in Family mode, since what is in a stream
-    /// nobody has looked at.
+    /// nobody has looked at, and not where nothing is to be looked up of an app.
     pub(crate) fn streams_server(&self) -> Option<String> {
-        self.server().filter(|_| live::allowed(self.state().settings.family_mode))
+        let settings = self.state().settings;
+        self.server().filter(|_| live::allowed(settings.family_mode) && !settings.no_look_ups)
     }
 
     /// Another page is opened, or they are not wanted any more: nothing of the last ones.
@@ -43,17 +44,18 @@ impl App {
         store.set_streams_looked(false);
     }
 
-    /// Ask who streams the game on the page, once it is known which game it is.
-    pub(crate) fn load_streams(self: &Arc<Self>, about: &Meta, generation: u64) {
+    /// Ask who streams the game on the page, once it is known which game it is. `all` says
+    /// that nothing more will be found out of it: what has no number then is no game, or
+    /// not the one it was taken for ("Not this one?").
+    pub(crate) fn load_streams(self: &Arc<Self>, store: &Store, about: &Meta, all: bool, generation: u64) {
         let numbers = about.identity.as_ref().map(|identity| live::numbers(identity).to_vec()).unwrap_or_default();
-        let Some(server) = self.streams_server().filter(|_| !numbers.is_empty()) else { return };
-        {
-            let mut live = self.streams.lock().unwrap();
-            if live.asked == numbers {
-                return;
-            }
-            live.asked = numbers.clone();
+        if self.streams.lock().unwrap().asked == numbers || (numbers.is_empty() && !all) {
+            return;
         }
+        // It is another game than was thought: nothing of that one stays, or is still to come.
+        self.forget_streams(store);
+        let Some(server) = self.streams_server().filter(|_| !numbers.is_empty()) else { return };
+        self.streams.lock().unwrap().asked = numbers.clone();
         let asked = numbers.clone();
         self.job(
             move |app| live::streams(app.catalog().http().as_ref(), &server, &numbers, crate::i18n::language()),
@@ -71,15 +73,7 @@ impl App {
                 }
                 let Ok(found) = found else { return };
                 store.set_streams(ModelRc::new(VecModel::from(found.iter().map(row).collect::<Vec<_>>())));
-                let looked = {
-                    let mut live = app.streams.lock().unwrap();
-                    live.found = found;
-                    std::mem::take(&mut live.looked)
-                };
-                // (Looked at already, and found anew by another number of the game's.)
-                if looked {
-                    app.look_at_streams(ui);
-                }
+                app.streams.lock().unwrap().found = found;
             },
         );
     }

@@ -280,6 +280,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         current: Mutex::new(Current::default()),
         search_generation: AtomicU64::new(0),
         details_generation: AtomicU64::new(0),
+        borrowed_generation: AtomicU64::new(0),
         install_when_loaded: Mutex::new(None),
         toast_generation: Arc::new(AtomicU64::new(0)),
         best_order: Mutex::new(None),

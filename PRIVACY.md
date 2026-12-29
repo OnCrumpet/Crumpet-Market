@@ -84,8 +84,8 @@ from other people's. The
   (Settings, Privacy): that server learns the game's number and your language, and asks
   Twitch who is streaming the game. Twitch learns nothing of you from that. Only when you
   open "Live" on the page do the streams' pictures come from Twitch, which then learns
-  your network address. None of it is kept on your device. The same switch turns it off,
-  and it is never asked in Family mode;
+  your network address. None of it is kept on your device. The switch for the server and the
+  one for what others know of an app both turn it off, and it is never asked in Family mode;
 - when you open "Physical copies" on a game's page, which is there only once you give
   Crumpet Market the address of a server (Settings, Privacy): that server learns
   the game's name and your country, and passes them on to Shopify, where the shops are
