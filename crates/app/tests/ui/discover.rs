@@ -722,6 +722,7 @@ fn a_wide_banner_is_filled_with_what_is_known_of_the_pick() {
         Made { shape: 0, pictures: 0, ..FULL },
         Made { shape: 0, pictures: 0, figures: 0, ..FULL },
         Made { figures: 2, ..site },
+        Made { figures: 1, ..site },
         site,
     ];
     let s = start("linux-x64-fedora", Shell::Desktop);

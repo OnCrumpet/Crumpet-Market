@@ -321,7 +321,13 @@ impl App {
         let first = if source == SourceKind::Web { About::Build } else { About::Review };
         let system = self.platform.read().unwrap().os_name.clone();
         let mut facts = of_source(source, &system);
-        facts.retain(|fact| fact.about == first || matches!(fact.about, About::Access | About::Updates));
+        // (A recipe's may be a whole system, to be put on a USB stick: it is not updated, nor
+        // does it reach anything here.)
+        let then = match source {
+            SourceKind::Recipe => [About::Build, About::Download],
+            _ => [About::Access, About::Updates],
+        };
+        facts.retain(|fact| fact.about == first || then.contains(&fact.about));
         crate::safety::rows(&facts)
     }
 

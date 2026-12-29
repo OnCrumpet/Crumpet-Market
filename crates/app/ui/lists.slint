@@ -550,7 +550,7 @@ component PickPanel inherits Rectangle {
     property <length> gap: 10px;
     property <int> across: max(1, min(6, floor((root.width + root.gap) / 150px)));
     // Two lines of them at most, and the last line filled.
-    property <int> count: min(look.figures.length, 2 * root.across);
+    property <int> count: root.lead > 0 ? 0 : min(look.figures.length, 2 * root.across);
     property <int> lines: ceil(root.count / root.across);
     property <int> last: root.count - (root.lines - 1) * root.across;
     // (Alone, they have the whole height; no box is taller than its words can fill.)
@@ -565,28 +565,58 @@ component PickPanel inherits Rectangle {
     property <length> about-h: look.about == "" ? 0px : min(floor(root.words-room / line.preferred-height) * line.preferred-height, whole.preferred-height);
     // Without one, what holds for all of its source's, in boxes of their own.
     property <bool> telling: look.about == "" && look.told.length > 0;
-    property <int> told-across: max(1, min(look.told.length, floor((root.width + root.gap) / 230px)));
-    property <int> told-lines: max(1, min(ceil(look.told.length / root.told-across), floor((root.words-room + root.gap) / (92px + root.gap))));
-    property <length> told-h: min(root.words-room, root.told-lines == 1 ? 140px : 92px);
+    // (One lone figure is the first of them.)
+    property <int> lead: root.telling && look.figures.length == 1 ? 1 : 0;
+    property <int> told-count: root.telling ? look.told.length + root.lead : 0;
+    property <int> told-fits: max(1, min(root.told-count, floor((root.width + root.gap) / 230px)));
+    property <int> told-across: root.told-count == 4 && root.told-fits == 3 ? 2 : root.told-fits;
+    property <length> told-w: min(460px, (root.width - (root.told-across - 1) * root.gap) / root.told-across);
+    // As high as the longest of what they say (there are three at most).
+    caption-line := Text { x: 0; y: 0; visible: false; text: "X"; font-size: Theme.text-small; accessible-role: none; }
+    first := Text { x: 0; y: 0; visible: false; width: root.told-w - 22px; text: root.telling ? look.told[0].text : ""; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+    second := Text { x: 0; y: 0; visible: false; width: root.told-w - 22px; text: root.telling ? look.told[1].text : ""; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+    third := Text { x: 0; y: 0; visible: false; width: root.told-w - 22px; text: root.telling ? look.told[2].text : ""; font-size: Theme.text-label; wrap: word-wrap; accessible-role: none; }
+    property <length> told-wanted: max(first.preferred-height, second.preferred-height, third.preferred-height) + caption-line.preferred-height + 3px + 24px;
+    property <length> told-h: min(root.words-room, root.told-wanted);
+    property <int> told-lines: max(1, min(ceil(root.told-count / root.told-across), floor((root.words-room + root.gap) / (root.told-h + root.gap))));
     property <length> under-h: root.telling ? root.told-lines * root.told-h + (root.told-lines - 1) * root.gap : root.about-h;
     property <length> top: (root.height - root.boxes-h - (root.under-h > 0px ? root.under-h + (root.count > 0 ? 14px : 0px) : 0px)) / 2;
     for fact[i] in root.telling ? look.told : [] : Rectangle {
-        visible: i < root.told-lines * root.told-across;
-        width: min(460px, (root.width - (root.told-across - 1) * root.gap) / root.told-across);
+        property <int> at: i + root.lead;
+        visible: self.at < root.told-lines * root.told-across;
+        width: root.told-w;
         height: root.told-h;
-        x: Math.mod(i, root.told-across) * (self.width + root.gap);
-        y: root.top + root.boxes-h + (root.count > 0 ? 14px : 0px) + floor(i / root.told-across) * (root.told-h + root.gap);
+        x: Math.mod(self.at, root.told-across) * (self.width + root.gap);
+        y: root.top + root.boxes-h + (root.count > 0 ? 14px : 0px) + floor(self.at / root.told-across) * (root.told-h + root.gap);
         border-radius: Theme.corner;
         background: #07090d59;
         property <string> caption: fact.about == 0 ? @tr("Review process") : fact.about == 1 ? @tr("How it is built") : fact.about == 2 ? @tr("Download check") : fact.about == 3 ? @tr("Access") : @tr("Updates");
         accessible-role: text;
         accessible-label: self.caption + ": " + fact.text;
         VerticalLayout {
-            padding: 10px;
-            padding-left: 12px;
+            padding: 12px;
+            padding-right: 10px;
             spacing: 3px;
             Text { text: caption; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
             Text { text: fact.text; color: white; font-size: Theme.text-label; wrap: word-wrap; overflow: elide; vertical-stretch: 1; accessible-role: none; }
+        }
+    }
+    if root.lead > 0 : Rectangle {
+        x: 0;
+        y: root.top;
+        width: root.told-w;
+        height: root.told-h;
+        border-radius: Theme.corner;
+        background: #07090d59;
+        accessible-role: text;
+        accessible-label: look.figures[0].value + " " + look.figures[0].label;
+        VerticalLayout {
+            padding: 12px;
+            padding-right: 10px;
+            spacing: 3px;
+            alignment: start;
+            Text { text: look.figures[0].label; color: #ffffffd0; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
+            Text { text: look.figures[0].value; color: white; font-size: Theme.text-label; font-weight: 700; overflow: elide; accessible-role: none; }
         }
     }
     for figure[i] in look.figures : Rectangle {
@@ -703,7 +733,7 @@ export component Picks inherits Rectangle {
     name-whole := Text { x: 0; y: 0; visible: false; text: app.name; font-size: look.shape == 2 ? 26px : 30px; font-weight: 800; accessible-role: none; }
     summary-whole := Text { x: 0; y: 0; visible: false; text: app.summary; font-size: Theme.text-label; accessible-role: none; }
     property <length> words-wanted: max(name-whole.preferred-width + (look.shape == 2 ? 68px : 0px), summary-whole.preferred-width) + 4px;
-    property <length> words-least: look.shape == 1 ? 340px : 304px;
+    property <length> words-least: look.shape == 1 ? 340px : clamp(root.width * 0.45, 240px, 304px);
     property <length> words-most: min(max(root.words-least, root.words-wanted), clamp(root.width * 0.2, root.words-least, 460px));
     property <length> list-w: 250px;
     property <length> beside-x: root.words-x + root.icon-w + root.words-most + 32px;
