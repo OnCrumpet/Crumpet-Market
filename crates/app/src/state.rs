@@ -5,8 +5,9 @@
 //! and the library's own fields and methods are reached through it as if its own.
 
 use crumpet_fetch::error::Result;
+use crumpet_fetch::meta::Section;
 use crumpet_fetch::parental::Family;
-use crumpet_fetch::switches::{OfMarket, Switches};
+use crumpet_fetch::switches::{place_of, OfMarket, Switches};
 use serde::{Deserialize, Serialize};
 use std::ops::{Deref, DerefMut};
 
@@ -75,8 +76,9 @@ pub struct Settings {
     /// Do not ask other places than an app's own store about it (see `borrowed`): how it
     /// was before each place had a switch of its own (see `information`).
     pub no_look_ups: bool,
-    /// The places that are not asked about an app, by their ids (see `information`).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// The places that are not asked about an app, by their ids (see `information`). Always
+    /// written: where it is missing, an older Crumpet Market wrote the settings (see
+    /// `switches_in_settings`).
     pub not_asked: Vec<String>,
     /// The browser a computer's web apps open in, by its key ("firefox": see
     /// `install::KNOWN_BROWSERS`); empty for the system's own.
@@ -597,7 +599,9 @@ impl State {
             settings.set_family(family);
         }
         let shared_switches = Switches::read(&Switches::file(&files.library));
-        if let Some(switches) = older_markets_switched(files).or(shared_switches) {
+        let switches = older_markets_switched(files).or(shared_switches);
+        // (Where there is no shared file, or a damaged one: the settings', as they are meant.)
+        if let Some(switches) = switches.or_else(|| switches_in_settings(files, switches_word(files).as_ref())) {
             settings.set_switches(&switches);
         }
         let state = State {
@@ -642,6 +646,16 @@ impl State {
         // an older version, and what they say is what the shared file says too.
         keep_word(files, &self.settings.family())?;
         keep_switches_word(files, &self.settings.switches())
+    }
+
+    /// Among the store's own settings as well, what another app switched: they are what
+    /// counts should the shared file be damaged. Nothing is written where they say so already.
+    pub fn keep_switches(&self, files: &Files) {
+        let switches = self.settings.switches();
+        if switches_word(files).as_ref() != Some(&switches) && files.settings.exists() {
+            // (Not written now, it is at the next save.)
+            let _ = self.save_own(files);
+        }
     }
 
     /// As [`State::save`], keeping what another Crumpet client (`crumpet-fetch`)
@@ -817,47 +831,74 @@ fn keep_switches_word(files: &Files, switches: &Switches) -> Result<()> {
     write_private(&file, serde_json::to_string_pretty(switches)?.as_bytes())
 }
 
-/// The switches as the store's own settings file has them.
-fn switches_in_settings(files: &Files) -> Option<Switches> {
+/// What this version last wrote of the switches among its own settings.
+fn switches_word(files: &Files) -> Option<Switches> {
+    Switches::read(&switches_word_file(files))
+}
+
+/// The switches as the store's own settings file has them. An older Crumpet Market writes
+/// that file without those it does not know: they are no choice, and `word`, which is what
+/// this version last wrote there, has them.
+fn switches_in_settings(files: &Files, word: Option<&Switches>) -> Option<Switches> {
     let whole: serde_json::Value = serde_json::from_slice(&std::fs::read(&files.settings).ok()?).ok()?;
-    Some(OfMarket::deserialize(whole.get("settings")?).ok()?.switches())
+    let settings = whole.get("settings")?;
+    let mut said = OfMarket::deserialize(settings).ok()?;
+    if let Some(kept) = word.map(OfMarket::from) {
+        macro_rules! where_missing {
+            ($($field:ident),*) => {
+                $(if settings.get(stringify!($field)).is_none() { said.$field = kept.$field.clone(); })*
+            };
+        }
+        where_missing!(disabled_sources, no_look_ups, hide_ratings, hide_own_tests, hide_windows_apps);
+        where_missing!(show_android_apps, not_asked);
+        // It has one switch for all those asked app by app, which counts where it was worked.
+        if settings.get("not_asked").is_none() && said.no_look_ups != kept.no_look_ups {
+            said.not_asked.retain(|place| !Section::ALL.into_iter().any(|part| place_of(part) == place));
+        }
+    }
+    Some(said.switches())
 }
 
 /// What counts where a Crumpet Market from before the shared switches was used since this
-/// one, as `older_markets_say` has it of Family mode. Where this version has left no word
-/// of them yet, the shared file counts: another Crumpet app made it from these settings,
-/// and what differs was switched there.
+/// one, as `older_markets_say` has it of Family mode.
 fn older_markets_switched(files: &Files) -> Option<Switches> {
     let file = Switches::file(&files.library);
-    let mut own = switches_in_settings(files)?;
-    if Switches::read(&file)? == own {
+    let word = switches_word(files);
+    let mut own = switches_in_settings(files, word.as_ref())?;
+    let shared = Switches::read(&file)?;
+    if own == shared {
         return None;
     }
-    let mut word = Switches::read(&switches_word_file(files)).filter(|word| *word != own)?;
-    own.take_in(&file, &mut word);
-    Some(own)
+    match word {
+        Some(word) if word == own => None,
+        Some(mut word) => {
+            own.take_in(&file, &mut word);
+            Some(own)
+        }
+        // This version was not here yet: another Crumpet app made the shared file. It cannot
+        // be told which of the two was worked last, so what is off in either is off.
+        None => Some(Switches {
+            sources_off: &own.sources_off | &shared.sources_off,
+            not_asked: &own.not_asked | &shared.not_asked,
+            windows_apps: own.windows_apps && shared.windows_apps,
+            android_apps: own.android_apps && shared.android_apps,
+        }),
+    }
 }
 
 /// At the start, before the files are opened, as `hear_older_markets`.
 pub fn hear_older_switches(files: &Files) {
-    let Some(own) = switches_in_settings(files) else { return };
+    let Some(mut switches) = older_markets_switched(files) else { return };
     let file = Switches::file(&files.library);
-    let Some(mut switches) = older_markets_switched(files) else {
-        if Switches::read(&file).as_ref() == Some(&own) {
-            let _ = keep_switches_word(files, &own);
-        }
-        return;
-    };
     let mut was = Switches::read(&file).unwrap_or_default();
-    if switches.save_beside(&file, &mut was).is_ok() {
-        let _ = keep_switches_word(files, &own);
-    }
+    // (What was heard is noted with the settings: see `State::keep_switches`.)
+    let _ = switches.save_beside(&file, &mut was);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crumpet_fetch::model::AppSummary;
+    use crumpet_fetch::model::{AppSummary, SourceKind};
 
     fn temp(tag: &str) -> Files {
         let dir = std::env::temp_dir().join(format!("bilby-state-{tag}-{}", std::process::id()));
@@ -1025,45 +1066,106 @@ mod tests {
         }
     }
 
-    /// One of the store's own settings as an older Crumpet Market, or none, leaves it.
-    fn set_in_settings(files: &Files, name: &str, value: serde_json::Value) {
+    /// The settings file as an older Crumpet Market leaves it: with this one changed, and
+    /// without those it does not know.
+    fn an_older_market_saves(files: &Files, change: Option<(&str, bool)>, unknown: &[&str]) {
         let mut whole: serde_json::Value = serde_json::from_slice(&std::fs::read(&files.settings).unwrap()).unwrap();
-        whole["settings"].as_object_mut().unwrap().insert(name.to_string(), value);
+        let settings = whole["settings"].as_object_mut().unwrap();
+        for name in unknown {
+            assert!(settings.remove(*name).is_some(), "{name} is always written");
+        }
+        if let Some((name, value)) = change {
+            settings.insert(name.to_string(), value.into());
+        }
         std::fs::write(&files.settings, whole.to_string()).unwrap();
     }
 
+    fn switches_at_start(files: &Files) -> Switches {
+        hear_older_switches(files);
+        let state = State::load(files);
+        state.keep_switches(files);
+        assert_eq!(Switches::read(&Switches::file(&files.library)).unwrap(), state.settings.switches());
+        state.settings.switches()
+    }
+
+    fn switched_in_another_app(files: &Files, change: impl FnOnce(&mut Switches)) {
+        let shared = Switches::file(&files.library);
+        let mut was = Switches::open(&files.library).0;
+        let mut now = was.clone();
+        change(&mut now);
+        now.save_beside(&shared, &mut was).unwrap();
+    }
+
+    fn saved_with(tag: &str, change: impl FnOnce(&mut Switches)) -> Files {
+        let files = temp(tag);
+        let mut state = State::default();
+        let mut switches = Switches::default();
+        change(&mut switches);
+        state.settings.set_switches(&switches);
+        state.save(&files).unwrap();
+        files
+    }
+
+    const NOT_IN_0_12: &[&str] = &["not_asked"];
+    const NOT_IN_0_11: &[&str] = &["not_asked", "hide_own_tests", "show_android_apps"];
+
     #[test]
     fn switches_are_shared_with_the_other_apps_and_with_an_older_market() {
-        let files = temp("switches");
-        let shared = Switches::file(&files.library);
-        let mut state = State::default();
-        state.settings.disabled_sources = vec!["snap".into()];
-        state.save(&files).unwrap();
-        assert!(!Switches::read(&shared).unwrap().sources_off.is_empty());
-        let started = |files: &Files| {
-            hear_older_switches(files);
-            let switches = State::load(files).settings.switches();
-            assert_eq!(Switches::read(&Switches::file(&files.library)).unwrap(), switches);
-            switches
-        };
-        // Another app alone.
-        let other = |change: fn(&mut Switches)| {
-            let mut was = Switches::read(&shared).unwrap();
-            let mut now = was.clone();
-            change(&mut now);
-            now.save_beside(&shared, &mut was).unwrap();
-        };
-        other(|switches| switches.set_asks("wikipedia", false));
-        assert_eq!(started(&files).not_asked.len(), 1);
-        assert_eq!(State::load(&files).settings.not_asked, ["wikipedia"]);
+        let files = saved_with("switches", |switches| switches.set_source(SourceKind::Snap, false));
+        // Another app alone. It is among the settings then too, for should the file be damaged.
+        switched_in_another_app(&files, |switches| switches.set_asks("wikipedia", false));
+        assert_eq!(switches_at_start(&files).not_asked.len(), 1);
+        std::fs::write(Switches::file(&files.library), "{").unwrap();
+        assert!(!State::load(&files).settings.asks("wikipedia"));
+        assert!(!Switches::open(&files.library).0.asks("wikipedia"));
+        State::load(&files).save(&files).unwrap();
         // An older Crumpet Market, and another app beside it: each its own switch.
-        set_in_settings(&files, "hide_windows_apps", true.into());
-        other(|switches| switches.set_asks("wikipedia", true));
-        let now = started(&files);
+        an_older_market_saves(&files, Some(("hide_windows_apps", true)), NOT_IN_0_12);
+        switched_in_another_app(&files, |switches| switches.set_asks("wikipedia", true));
+        let now = switches_at_start(&files);
         assert!(!now.windows_apps && now.not_asked.is_empty() && now.sources_off.len() == 1);
         // Heard once: what the other then switches back stays so.
-        other(|switches| switches.windows_apps = true);
-        assert!(started(&files).windows_apps);
+        switched_in_another_app(&files, |switches| switches.windows_apps = true);
+        assert!(switches_at_start(&files).windows_apps);
+    }
+
+    #[test]
+    fn what_an_older_market_does_not_know_is_not_taken_for_a_choice() {
+        for unknown in [NOT_IN_0_12, NOT_IN_0_11] {
+            for off in [vec!["anticheat"], vec!["wikipedia"], vec!["tests", "a newer app's"]] {
+                let files = saved_with("older-switches", |switches| {
+                    off.iter().for_each(|place| switches.set_asks(place, false));
+                    switches.android_apps = true;
+                });
+                let before = switches_at_start(&files);
+                an_older_market_saves(&files, None, unknown);
+                assert_eq!(switches_at_start(&files), before, "{off:?}");
+            }
+        }
+        // Its one switch for those asked app by app, worked there, is one.
+        let files = saved_with("older-look-ups", |switches| switches.set_asks("anticheat", false));
+        an_older_market_saves(&files, Some(("no_look_ups", true)), NOT_IN_0_12);
+        let now = switches_at_start(&files);
+        assert_eq!((now.left_out().len(), now.not_asked.len()), (10, 11));
+        an_older_market_saves(&files, Some(("no_look_ups", false)), NOT_IN_0_12);
+        assert_eq!(switches_at_start(&files).not_asked.into_iter().collect::<Vec<_>>(), ["anticheat"]);
+    }
+
+    /// Another app made the shared file before this version was here, and an older one went
+    /// on being used: nothing that was switched off in either is asked again.
+    #[test]
+    fn where_it_cannot_be_told_which_was_switched_last_off_is_off() {
+        let files = temp("switches-no-word");
+        std::fs::create_dir_all(files.settings.parent().unwrap()).unwrap();
+        std::fs::write(&files.settings, r#"{"settings":{"hide_ratings":true}}"#).unwrap();
+        let mut theirs = Switches::default();
+        theirs.set_asks("wikipedia", false);
+        theirs.save_beside(&Switches::file(&files.library), &mut Switches::default()).unwrap();
+        let now = switches_at_start(&files);
+        assert!(!now.asks("ratings") && !now.asks("wikipedia") && now.not_asked.len() == 2);
+        // Only that once: from here on it can be told.
+        switched_in_another_app(&files, |switches| switches.set_asks("ratings", true));
+        assert!(switches_at_start(&files).asks("ratings"));
     }
 
     /// The first start of this version finds no shared file: the settings count, those that

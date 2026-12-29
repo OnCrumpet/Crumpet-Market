@@ -964,6 +964,7 @@ impl App {
             let mut switches = before.clone();
             if switches.take_in(&Switches::file(&self.state_path.library), &mut was) && switches != before {
                 state.settings.set_switches(&switches);
+                state.keep_switches(&self.state_path);
             }
             self.switched_elsewhere.lock().unwrap().take().unwrap_or(before)
         };

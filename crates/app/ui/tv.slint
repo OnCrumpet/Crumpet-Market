@@ -6275,7 +6275,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         plugin: Store.runner-plugins[0];
                         label: @tr("Offer Android apps, set up to run here through Teacake");
-                        explain: SettingsWords.android + "\n" + SettingsWords.teacake-sent;
+                        explain: SettingsWords.android + "\n" + @tr("What it is sent") + "\n" + SettingsWords.teacake-sent;
                         on: Store.android-apps;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-droid;
                         clicked => { Store.set-android-apps(!Store.android-apps); }
@@ -6284,7 +6284,7 @@ export component TvShell inherits Rectangle {
                         u: root.u;
                         plugin: Store.runner-plugins[root.c-droid];
                         label: @tr("Offer Windows apps, set up to run here through Proton");
-                        explain: SettingsWords.windows + "\n" + SettingsWords.proton-sent;
+                        explain: SettingsWords.windows + "\n" + @tr("What it is sent") + "\n" + SettingsWords.proton-sent;
                         on: Store.windows-apps;
                         note: root.c-win > 0 && Store.windows-installed.length == 0 ? SettingsWords.windows-apps : "";
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.win-row;

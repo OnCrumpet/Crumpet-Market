@@ -323,6 +323,9 @@ impl App {
             wanted.extend(group.rows.iter().map(|row| (row.id.to_string(), row.on, self.picture_from(&row.id))));
         }
         wanted.extend(store.get_community().iter().map(|row| (row.id.to_string(), true, owner_of(&row.id))));
+        // The one whose page is open comes first: it is what is being looked at.
+        let open = store.get_plugin().id;
+        wanted.sort_by_key(|(id, ..)| open != *id);
         for (id, on, from) in wanted {
             let Some(from) = from else { continue };
             if *looks.under_way.lock().unwrap() >= AT_ONCE {

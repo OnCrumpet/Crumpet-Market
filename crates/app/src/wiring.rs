@@ -79,9 +79,18 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     // What a Crumpet Market from before that file changed since is written into it.
     crate::state::hear_older_markets(&state_path);
     // The same of the switches. (A damaged file is set aside: the settings' own count.)
-    let _ = Switches::open(&state_path.library);
+    let switches_opened = Switches::open(&state_path.library).1;
     crate::state::hear_older_switches(&state_path);
+    // (Read before the state is: what another app switches in between is then its doing.)
+    let switches_on_disk = Switches::read(&Switches::file(&state_path.library));
     let (mut state, opened) = State::open(&state_path);
+    let settings_read = matches!(opened, crate::state::Opened::Read | crate::state::Opened::Fresh);
+    if settings_read {
+        state.keep_switches(&state_path);
+    }
+    // Without such a file it is as the settings have them, and so it is where the file
+    // cannot be read: it is not written over for the start alone.
+    let switches_on_disk = switches_on_disk.unwrap_or_else(|| state.settings.switches());
     let family_unread =
         matches!(family_opened.1, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_));
     if family_unread {
@@ -102,7 +111,6 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         let unread = family_unread.then(|| family_opened.0.clone());
         Family::read(&Family::file(&state_path.library)).or(unread).unwrap_or_default()
     };
-    let switches_on_disk = Switches::read(&Switches::file(&state_path.library)).unwrap_or_default();
     // Sign-ins are kept in the system's keyring where one answers. Only the real
     // device asks it: the demo and a preview of another device keep to a file of their
     // own, and a test says where.
@@ -539,8 +547,16 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     #[cfg(not(target_os = "android"))]
     app.show_browsers(&ui.global::<Store>());
     app.say_how_settings_opened(&ui, &opened);
-    if family_unread && matches!(opened, crate::state::Opened::Read | crate::state::Opened::Fresh) {
+    if family_unread && settings_read {
         app.say_family_was_unread(&ui);
+    } else if settings_read
+        && matches!(switches_opened, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_))
+    {
+        app.toast(
+            &ui,
+            "What is switched on and off in Plugins could not be read, so Crumpet Market went back to its own copy of it. Look at it in Plugins.",
+            true,
+        );
     }
     app.restore_known_sources();
     app.take_over(&ui);

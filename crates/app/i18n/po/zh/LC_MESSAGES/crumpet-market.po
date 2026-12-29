@@ -6706,6 +6706,10 @@ msgctxt "PluginPanel"
 msgid "What it is sent"
 msgstr "会向它发送什么"
 
+msgctxt "TvShell"
+msgid "What it is sent"
+msgstr "会向它发送什么"
+
 msgctxt "TagChips"
 msgid "What kind of thing it is"
 msgstr "它是哪类东西"

@@ -346,7 +346,7 @@ fn windows_apps_already_here_keep_their_choices_with_proton_off() {
 #[test]
 fn switches_are_shared_with_other_crumpet_apps() {
     use crumpet_fetch::switches::Switches;
-    let s = start("linux-x64-arch+windows", Shell::Desktop);
+    let s = start("linux-x64-arch+windows+android", Shell::Desktop);
     tall(&s);
     let file = s.dirs.config.join("demo-switches.json");
     assert!(!file.exists(), "nothing chosen yet");
@@ -364,12 +364,34 @@ fn switches_are_shared_with_other_crumpet_apps() {
     assert!(!s.store().get_windows_apps());
     // A switch worked here, with theirs changed meanwhile: both hold, and this page says so.
     theirs.set_asks("wikipedia", true);
+    theirs.android_apps = !theirs.android_apps;
     theirs.save_beside(&file, &mut was).unwrap();
     s.click("Use ProtonDB");
     s.app.look_at_library(&s.ui);
+    // (What follows from it, and not only the switch.)
+    assert_eq!(s.store().get_android_apps(), theirs.android_apps);
     assert!(row(&s, "info:wikipedia").on && !row(&s, "info:protondb").on && !row(&s, "flathub").on);
     assert!(theirs.take_in(&file, &mut was));
     assert!(theirs.asks("wikipedia") && !theirs.asks("protondb") && !theirs.windows_apps);
+}
+
+/// The first start after an older Crumpet Market, with no shared file yet: what another app
+/// switches back on then is on here too, and stays so when something is saved here.
+#[test]
+fn what_another_app_switches_back_on_before_the_first_save_stays_on() {
+    use crumpet_fetch::switches::Switches;
+    let seed = r#"{"settings":{"welcomed":true,"disabled_sources":["flathub"]}}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    tall(&s);
+    s.click("Plugins");
+    assert!(!row(&s, "flathub").on);
+    let file = s.dirs.config.join("demo-switches.json");
+    std::fs::write(&file, serde_json::to_string(&Switches::default()).unwrap()).unwrap();
+    s.app.look_at_library(&s.ui);
+    assert!(row(&s, "flathub").on);
+    s.click("Use ProtonDB");
+    let shared = Switches::read(&file).unwrap();
+    assert!(shared.sources_off.is_empty() && !shared.asks("protondb"));
 }
 
 /// The source of apps from their makers' own websites is called Direct, wherever it is named.

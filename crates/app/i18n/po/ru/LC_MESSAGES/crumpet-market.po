@@ -6718,6 +6718,10 @@ msgctxt "PluginPanel"
 msgid "What it is sent"
 msgstr "Что ему отправляется"
 
+msgctxt "TvShell"
+msgid "What it is sent"
+msgstr "Что ему отправляется"
+
 msgctxt "TagChips"
 msgid "What kind of thing it is"
 msgstr "Что это за вещь"
