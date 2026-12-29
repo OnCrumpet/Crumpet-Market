@@ -197,11 +197,12 @@ fn runs_here(details: &AppDetails, nothing: bool, blocked: Option<&crumpet_fetch
     let action = option.map(|option| &option.plan.action);
     // (A shop says so of its game in words, whatever fetches it.)
     let warning = summary.warning.as_deref().unwrap_or_default();
-    let made_for = |system: &str| warning.starts_with(&format!("Made for {system}")); // (not shown)
+    let for_windows = warning.starts_with("Made for Windows"); // (not shown)
+    let for_android = warning.starts_with("Made for Android"); // (not shown)
     let through = match summary.id.source {
         SourceKind::Web | SourceKind::XboxCloud => "In a browser",
-        _ if summary.through_proton || action == Some(&Action::WindowsApp) || made_for("Windows") => "Through Proton",
-        _ if action == Some(&Action::AndroidApp) || made_for("Android") => "Through Teacake",
+        _ if summary.through_proton || action == Some(&Action::WindowsApp) || for_windows => "Through Proton",
+        _ if action == Some(&Action::AndroidApp) || for_android => "Through Teacake",
         _ => "",
     };
     let runs = advice::runs_line(warning, blocked).map(|(runs, _, _)| runs);

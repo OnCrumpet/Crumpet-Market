@@ -568,6 +568,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "GitHub wird gefragt, was andere geteilt haben…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "Wird gefragt…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "Wird gefragt…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Fordert vom System die volle Leistung, solange eine Windows-App läuft."
@@ -2389,6 +2397,14 @@ msgstr "Schlüssel"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "Seine Datenschutzseite"
+
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "Die Quelle hat nicht geantwortet"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "Die Quelle hat nicht geantwortet"
 
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"

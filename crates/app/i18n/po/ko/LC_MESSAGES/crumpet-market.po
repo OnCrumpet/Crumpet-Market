@@ -566,6 +566,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "사람들이 공유한 것을 GitHub에 묻는 중…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "묻는 중…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "묻는 중…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Windows 앱이 실행되는 동안 시스템에 최대 속도를 요청합니다."
@@ -2386,6 +2394,14 @@ msgstr "키"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "해당 개인정보 페이지"
+
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "출처가 응답하지 않음"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "출처가 응답하지 않음"
 
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"

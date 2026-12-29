@@ -566,6 +566,14 @@ msgctxt "TvShell"
 msgid "Asking GitHub what people have shared…"
 msgstr "共有されているものを GitHub に問い合わせています…"
 
+msgctxt "ComparePanel"
+msgid "Asking it…"
+msgstr "問い合わせ中…"
+
+msgctxt "TvCompareFact"
+msgid "Asking it…"
+msgstr "問い合わせ中…"
+
 msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Windows アプリの実行中、システムに最大の速度を求めます。"
@@ -2386,6 +2394,14 @@ msgstr "鍵"
 msgctxt "SettingsCards"
 msgid "Its privacy page"
 msgstr "そのプライバシーページ"
+
+msgctxt "ComparePanel"
+msgid "Its source did not answer"
+msgstr "提供元から応答がありません"
+
+msgctxt "TvShell"
+msgid "Its source did not answer"
+msgstr "提供元から応答がありません"
 
 msgctxt "BorrowedSafety"
 msgid "Its weakest checks"
