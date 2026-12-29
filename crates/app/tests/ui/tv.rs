@@ -363,17 +363,8 @@ fn a_tv_remote_reaches_the_system_page_and_updates_from_it() {
     let s = start("linux-tv", Shell::Tv);
     s.app.check_system(&s.ui, false);
     assert_eq!(s.store().get_system_state(), 3);
-    // Up to search, Up to the tabs, Right along them (past Library, Categories, Tips and Settings) to the device's, OK.
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::Return);
+    // Up to search, Up to the tabs, Right along them (past Library, Categories, Plugins, Tips and Settings) to the device's, OK.
+    s.tv_tab("This TV");
     assert_eq!(s.store().get_page(), 4);
     assert!(s.has("Update system") && s.has("Check again"));
     // The first button is the update.
@@ -399,11 +390,9 @@ fn the_tv_layout_has_a_way_back_that_a_remote_can_reach() {
     press(Key::UpArrow);
     press(Key::UpArrow);
     press(Key::UpArrow);
-    press(Key::RightArrow);
-    press(Key::RightArrow);
-    press(Key::RightArrow);
-    press(Key::RightArrow);
-    press(Key::RightArrow);
+    for _ in 0..6 {
+        press(Key::RightArrow);
+    }
     press(Key::Return);
     assert_eq!(ui.global::<Store>().get_page(), 4);
     press(Key::RightArrow);
@@ -431,15 +420,7 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     // Settings have a tab of their own: Up past search to the tabs, Right to it, OK, and
     // the first setting is highlighted.
     assert!(s.has("Settings"));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     assert!(s.tv_on("Language"), "the first is the language, as in General elsewhere");
     s.tv_down_to("Offer test versions of apps");
@@ -454,9 +435,9 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     for _ in 0..60 {
         s.press(Key::UpArrow);
     }
-    s.press(Key::LeftArrow);
-    s.press(Key::LeftArrow);
-    s.press(Key::LeftArrow);
+    for _ in 0..4 {
+        s.press(Key::LeftArrow);
+    }
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 2, "Library, from the top bar");
 
@@ -638,9 +619,6 @@ fn on_a_tv_the_remote_signs_in_to_epic_through_the_browser_and_out_again() {
     }
     s.store().set_page(3);
     s.press(Key::DownArrow);
-    // (The first of that name is the source, to switch off; the account is further down.)
-    s.tv_down_to("Epic Games");
-    s.press(Key::DownArrow);
     s.tv_down_to("Epic Games");
     // OK brings up the screen with the codes (here at once: nobody scans them), and OK
     // there is "Sign in on this TV".
@@ -672,9 +650,6 @@ fn on_a_tv_the_remote_signs_in_to_amazon_through_the_browser_and_out_again() {
         return;
     }
     s.store().set_page(3);
-    s.press(Key::DownArrow);
-    // (The first of that name is the source, to switch off; the account is further down.)
-    s.tv_down_to("Amazon Games");
     s.press(Key::DownArrow);
     s.tv_down_to("Amazon Games");
     // OK brings up the screen with the codes (here at once: nobody scans them), and OK
@@ -997,14 +972,7 @@ fn links_in_a_description_are_found_for_the_remote() {
 #[test]
 fn on_a_tv_only_ok_changes_a_setting_and_leaving_the_tv_layout_is_asked_about() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     // Into the first section, and down to ratings and reviews.
     s.press(Key::Return);
@@ -1040,10 +1008,10 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
-    s.press(Key::RightArrow);
+    // Library, Categories, Plugins, Make Crumpet better, Settings.
+    for _ in 0..5 {
+        s.press(Key::RightArrow);
+    }
     s.press(Key::Return);
     assert_eq!(s.store().get_page(), 3);
     // Every setting comes into view on the way down the list.
@@ -1052,7 +1020,6 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         "Language",
         "Use the desktop layout, for a mouse and keyboard",
         "Kind of app to offer first when there is a choice",
-        "Torrent client",
         "Also show apps that do not run on this device",
         "Ratings and reviews",
         "Sign in to Steam, to see what you own",
@@ -1073,16 +1040,10 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         let expected = label != "Sign in to Amazon" || crumpet_fetch_install::nile::release().is_some();
         assert_eq!(seen.contains(&label), expected, "{label}");
     }
-    // Sources can be switched off from the sofa too: up to the first of them, OK.
-    let sources: Vec<SourceChoice> = s.store().get_sources().iter().collect();
-    assert!(sources.len() >= 2 && sources.iter().all(|c| c.on));
-    s.tv_up_to(&sources[0].label);
-    s.press(Key::Return);
-    assert!(!s.store().get_sources().row_data(0).unwrap().on, "OK on a source switches it off");
-    assert_eq!(s.saved().settings.disabled_sources, [sources[0].id.to_string()]);
     // Whether apps are updated without being asked is under "Updates": Left for the
-    // list of sections (the highlight is in Sources), down to Updates (past Windows
+    // list of sections (the highlight is in General), down to Updates (past Windows
     // apps, which this TV does not offer), and in: its second row.
+    s.tv_up_to("Language");
     s.press(Key::LeftArrow);
     for _ in 0..5 {
         s.press(Key::DownArrow);
@@ -1124,11 +1085,6 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
     s.press(Key::Return);
     assert_eq!(s.saved().settings.language, "en");
     assert_eq!(s.store().get_language_name(), "English");
-    // The last of the sources.
-    let last = s.store().get_sources().iter().last().unwrap().label;
-    s.tv_down_to(&last);
-    s.press(Key::Return);
-    assert!(!s.store().get_sources().iter().last().unwrap().on);
     for _ in 0..60 {
         s.press(Key::UpArrow);
     }
@@ -1409,7 +1365,9 @@ fn a_tv_sorts_and_narrows_a_search_and_browses_one_source_with_tiles() {
         let row = rows(s).into_iter().find(|row| row.title == title);
         row.map(|row| row.apps.iter().map(|card| card.id.to_string()).collect()).unwrap_or_default()
     };
-    // The home page ends with the sources that can be browsed by themselves.
+    // Among the first rows of the home page: the sources that can be browsed by themselves.
+    let at = rows(&s).iter().position(|row| row.title == "Browse one source").expect("the row of sources");
+    assert!(at <= 4, "row {at}");
     let sources = tiles(&s, "Browse one source");
     assert!(sources.contains(&"browse:github".to_string()), "{sources:?}");
     s.store().invoke_search("music".into());
@@ -1438,6 +1396,194 @@ fn a_tv_sorts_and_narrows_a_search_and_browses_one_source_with_tiles() {
     assert_eq!(s.store().get_pinned_source(), "");
 }
 
+/// The first rows there, more of them come in under it as the remote goes down the page.
+#[test]
+fn the_row_of_sources_on_a_tvs_home_can_be_reached_and_stays_where_it_is() {
+    let s = start_with("android-arm64", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    let titles = |s: &Session| s.store().get_tv_rows().iter().map(|row| row.title.to_string()).collect::<Vec<_>>();
+    let at = titles(&s).iter().position(|title| title == "Browse one source").expect("the row of sources");
+    let before = titles(&s);
+    s.store().invoke_row_seen(before.last().unwrap().as_str().into());
+    let after = titles(&s);
+    assert!(after.len() > before.len(), "the page has grown: {after:?}");
+    assert_eq!(after[at], "Browse one source", "{after:?}");
+    // With the remote alone, from where it starts.
+    for _ in 0..at {
+        s.press(Key::DownArrow);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    }
+    s.press(Key::Return);
+    assert_ne!(s.store().get_pinned_source(), "", "OK on its first tile browses that source");
+
+    // What was searched for lately is right under it, within reach as well.
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true},"recent_searches":["editor"]}"#;
+    let s = start_with("android-arm64", Shell::Tv, Some(seed));
+    assert_eq!(titles(&s)[at..at + 2], ["Browse one source", "Recent searches"]);
+}
+
+/// Back from a search made with the remote goes to Plugins while one source chosen there is
+/// being looked through, and Home otherwise.
+#[test]
+fn on_a_tv_back_from_a_search_goes_to_plugins_only_within_a_source_chosen_there() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    // Up to the search bar, OK, two letters, and Start on a controller to finish.
+    let search = || {
+        for _ in 0..12 {
+            if s.focused().is_some_and(|on| on == "Search") {
+                break;
+            }
+            s.press(Key::UpArrow);
+            settle();
+        }
+        s.press(Key::Return);
+        s.press("t");
+        s.press("i");
+        s.press(Key::Menu);
+        settle();
+        assert_eq!((s.store().get_page(), s.store().get_query().as_str()), (1, "ti"), "{:?}", s.focused());
+    };
+    s.tv_tab("Plugins");
+    settle();
+    s.press(Key::Return);
+    settle();
+    assert!(s.store().get_from_plugins());
+    search();
+    s.press(Key::Escape);
+    settle();
+    assert_eq!(s.store().get_page(), 6, "within the source");
+    // All sources again, from the row under what it has: a search is one of the whole store.
+    s.press(Key::Return);
+    settle();
+    s.store().invoke_open("browse:".into());
+    settle();
+    search();
+    s.press(Key::Escape);
+    settle();
+    assert_eq!(s.store().get_page(), 0, "in all of them");
+    // Another page gone to in between: the same.
+    s.store().set_page(6);
+    settle();
+    s.press(Key::Return);
+    settle();
+    assert!(s.store().get_from_plugins());
+    s.store().set_page(2);
+    settle();
+    assert!(!s.store().get_from_plugins(), "another page is gone to");
+}
+
+/// Plugins has its own place in the top bar. It opens on what each source has; Back from
+/// one returns to its tile.
+#[test]
+fn a_tv_browses_one_source_from_plugins_and_back_returns_to_its_tile() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    // Past today's picks and the search, to the bar: Library, Categories, Plugins.
+    for key in [Key::UpArrow, Key::UpArrow, Key::RightArrow, Key::RightArrow, Key::RightArrow, Key::Return] {
+        s.press(key);
+        settle();
+    }
+    assert_eq!(s.store().get_page(), 6);
+    let tiles: Vec<String> = s.store().get_browse_tiles().iter().map(|tile| tile.name.to_string()).collect();
+    assert!(tiles.len() > 2, "{tiles:?}");
+    // Opened from the bar, the remote is on the first of them.
+    assert!(s.tv_on(&tiles[0]), "{:?}", s.focused());
+    s.press(Key::RightArrow);
+    settle();
+    assert!(s.tv_on(&tiles[1]), "{:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!((s.store().get_page(), s.store().get_pinned_source().as_str()), (1, tiles[1].as_str()));
+    s.press(Key::Escape);
+    settle();
+    assert_eq!((s.store().get_page(), s.store().get_pinned_source().as_str()), (6, ""));
+    assert!(s.tv_on(&tiles[1]), "{:?}", s.focused());
+    // Back from an app opened there is what the source has, and then its tile again.
+    s.press(Key::Return);
+    settle();
+    let first = s.store().get_tv_rows().iter().next().and_then(|row| row.apps.row_data(0));
+    s.store().invoke_open(first.expect("it puts something forward").id);
+    s.press(Key::Escape);
+    settle();
+    assert_eq!((s.store().get_page(), s.store().get_details_open()), (1, false));
+    s.press(Key::Escape);
+    settle();
+    assert_eq!(s.store().get_page(), 6);
+    assert!(s.tv_on(&tiles[1]), "{:?}", s.focused());
+    // Under the tiles, the switches: OK on a source's own switches it off, and its tile goes.
+    let sources: Vec<SourceChoice> = s.store().get_sources().iter().collect();
+    assert!(sources.len() >= 2 && sources.iter().all(|c| c.on));
+    s.tv_down_to(&sources[0].label);
+    s.press(Key::Return);
+    assert!(!s.store().get_sources().row_data(0).unwrap().on, "OK on a source switches it off");
+    assert_eq!(s.saved().settings.disabled_sources, [sources[0].id.to_string()]);
+    assert_eq!(s.store().get_browse_tiles().row_count(), tiles.len() - 1);
+    // Everything else about sources is here, on the way down; and up again, the tiles.
+    s.tv_down_to("Torrent client");
+    s.tv_up_to(&sources[0].label);
+    s.press(Key::UpArrow);
+    settle();
+    // What is searched for within a source goes back to Plugins too; a search of its own
+    // goes back to Home, as any does.
+    s.press(Key::Return);
+    s.store().invoke_search("music".into());
+    s.press(Key::Escape);
+    settle();
+    assert_eq!(s.store().get_page(), 6);
+    s.store().invoke_search("music".into());
+    s.press(Key::Escape);
+    settle();
+    assert_ne!(s.store().get_page(), 6);
+}
+
+/// With one source on there is nothing to choose from: no tiles, and the remote is on the
+/// first switch, however Plugins was come to.
+#[test]
+fn a_tvs_plugins_without_tiles_start_on_the_switches() {
+    let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    s.tv_tab("Plugins");
+    settle();
+    let sources: Vec<SourceChoice> = s.store().get_sources().iter().collect();
+    // All but the first switched off with the remote. (The tiles go with the last but one.)
+    for source in &sources[1..] {
+        s.tv_down_to(&source.label);
+        s.press(Key::Return);
+        settle();
+        assert!(s.tv_on(&source.label), "the remote stays on {}: {:?}", source.label, s.focused());
+    }
+    assert_eq!(s.store().get_browse_tiles().row_count(), 0);
+    s.tv_up_to(&sources[0].label);
+    // Up is the top bar, and Left the list of sections, which starts with the switches.
+    s.press(Key::LeftArrow);
+    settle();
+    assert!(s.tv_on("Sources") && !s.has("Browse one source"), "{:?}", s.focused());
+    s.press(Key::UpArrow);
+    s.press(Key::DownArrow);
+    settle();
+    assert!(s.tv_on(&sources[0].label), "{:?}", s.focused());
+    // The tiles go while the remote is on their section in the list: it is on the next.
+    s.store().invoke_set_source(sources[1].id.clone(), true);
+    settle();
+    s.press(Key::UpArrow);
+    settle();
+    s.press(Key::LeftArrow);
+    settle();
+    assert!(s.tv_on("Browse one source"), "{:?}", s.focused());
+    s.store().invoke_set_source(sources[1].id.clone(), false);
+    settle();
+    assert!(s.tv_on("Sources"), "{:?}", s.focused());
+    s.press(Key::Return);
+    settle();
+    assert!(s.tv_on(&sources[0].label), "{:?}", s.focused());
+    // Away and back again.
+    s.store().set_page(3);
+    settle();
+    assert!(s.tv_on("Language"), "{:?}", s.focused());
+    s.store().set_page(6);
+    settle();
+    assert!(s.tv_on(&sources[0].label), "{:?}", s.focused());
+}
+
 #[test]
 fn a_tv_has_the_settings_the_other_layouts_have() {
     let s = start("linux-tv", Shell::Tv);
@@ -1459,9 +1605,11 @@ fn a_tv_has_the_settings_the_other_layouts_have() {
     assert!(!s.store().get_ask_where());
     s.press(Key::Return);
     assert!(s.store().get_ask_where());
-    // Back up in Sources, Torrents: the client goes round those there are, and each
-    // brings its own rows.
-    s.tv_up_to("Torrent client");
+    // In Plugins, Torrents: the client goes round those there are, and each brings its
+    // own rows.
+    s.store().set_page(6);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(100));
+    s.tv_down_to("Torrent client");
     let client = s.store().get_torrent_client();
     s.press(Key::Return);
     assert_ne!(s.store().get_torrent_client(), client);
@@ -1545,14 +1693,7 @@ fn a_tv_has_the_settings_the_other_layouts_have() {
 #[test]
 fn on_a_tv_back_goes_up_one_level_and_left_does_not_leave_a_page() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     s.press(Key::Return);
     s.press(Key::DownArrow);
@@ -1581,19 +1722,12 @@ fn on_a_tv_back_goes_up_one_level_and_left_does_not_leave_a_page() {
 fn on_a_tv_signing_out_takes_a_second_ok() {
     let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true,"github_token":"a-token"}}"#;
     let s = start_with("linux-tv", Shell::Tv, Some(seed));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
-    // Into a section, Left to the list of them, down to the fifth, Accounts: GitHub
+    s.tv_tab("Settings");
+    // Into a section, Left to the list of them, down to the fourth, Accounts: GitHub
     // first.
     s.press(Key::Return);
     s.press(Key::LeftArrow);
-    for _ in 0..4 {
+    for _ in 0..3 {
         s.press(Key::DownArrow);
     }
     s.press(Key::Return);
@@ -1740,15 +1874,8 @@ fn a_tv_installs_its_favourites_from_a_tile() {
 fn a_secret_is_never_typed_on_a_phone() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.store().invoke_set_torrent_client(2);
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
-    assert_eq!(s.store().get_page(), 3);
+    s.tv_tab("Plugins");
+    assert_eq!(s.store().get_page(), 6);
     // An address may be typed on a phone.
     s.tv_down_to("Address of qBittorrent's web interface");
     s.press(Key::Return);

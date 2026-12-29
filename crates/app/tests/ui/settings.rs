@@ -132,13 +132,7 @@ fn android_apps_have_a_switch_where_they_can_run() {
     }
 
     let tv = start("linux-tv+android", Shell::Tv);
-    for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow] {
-        tv.press(key);
-    }
-    for _ in 0..4 {
-        tv.press(Key::RightArrow);
-    }
-    tv.press(Key::Return);
+    tv.tv_tab("Settings");
     assert_eq!(tv.store().get_page(), 3);
     tv.tv_down_to("Offer Android apps, set up to run here through Teacake");
     assert!(tv.store().get_android_apps());
@@ -356,25 +350,13 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     // On a TV: the sections are a list on the left. Left goes to it, Down along it,
     // Right into the section pointed at.
     let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    // (Up past today's picks, to search, to the tabs.)
-    for key in [
-        Key::UpArrow,
-        Key::UpArrow,
-        Key::UpArrow,
-        Key::RightArrow,
-        Key::RightArrow,
-        Key::RightArrow,
-        Key::RightArrow,
-        Key::Return,
-    ] {
-        tv.press(key);
-    }
+    tv.tv_tab("Settings");
     assert_eq!(tv.store().get_page(), 3);
     assert!(tv.has("What is shown") && tv.has("This TV"));
     // Left, Down to Family, Right: the first setting of that section is the one OK
     // changes. Windows apps, which do not run on this TV, is stepped over on the way.
     tv.press(Key::LeftArrow);
-    for _ in 0..5 {
+    for _ in 0..4 {
         tv.press(Key::DownArrow);
     }
     tv.press(Key::RightArrow);
@@ -387,8 +369,8 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     assert!(tv.saved().settings.family_mode);
     // Above the first section is This TV, its own page, as on a desktop or a phone.
     tv.press(Key::LeftArrow);
-    // (From Family: Accounts, Privacy, What is shown, Sources, General, This TV.)
-    for _ in 0..6 {
+    // (From Family: Accounts, Privacy, What is shown, General, This TV.)
+    for _ in 0..5 {
         tv.press(Key::UpArrow);
     }
     tv.press(Key::Return);
@@ -573,15 +555,7 @@ fn recommending_the_apps_everyone_knows_can_be_switched_off() {
     assert!(s.store().get_show_essentials() && !s.saved().settings.hide_essentials);
     // On a TV it is a row in Settings.
     let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    // Up past today's picks first.
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::UpArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::RightArrow);
-    tv.press(Key::Return);
+    tv.tv_tab("Settings");
     tv.tv_down_to("Recommend the apps everyone knows, on Home and in searches");
     tv.press(Key::Return);
     assert!(tv.saved().settings.hide_essentials, "OK on the row switches it off");
@@ -1489,13 +1463,7 @@ fn arch_with_one_kernel_is_offered_a_second_to_start_from() {
         match shell {
             Shell::Tv => {
                 // To Settings with the remote, as the TV's own test of its settings goes.
-                for _ in 0..3 {
-                    s.press(Key::UpArrow);
-                }
-                for _ in 0..4 {
-                    s.press(Key::RightArrow);
-                }
-                s.press(Key::Return);
+                s.tv_tab("Settings");
                 assert_eq!(s.store().get_page(), 3);
                 s.tv_down_to("Keep a second kernel");
                 assert!(s.has(line));
@@ -1548,13 +1516,7 @@ fn a_whole_image_system_goes_back_to_its_previous_image_from_settings() {
         assert_eq!(s.store().get_system_rollback(), "45.20261201.0", "{shell:?}");
         match shell {
             Shell::Tv => {
-                for _ in 0..3 {
-                    s.press(Key::UpArrow);
-                }
-                for _ in 0..4 {
-                    s.press(Key::RightArrow);
-                }
-                s.press(Key::Return);
+                s.tv_tab("Settings");
                 assert_eq!(s.store().get_page(), 3);
                 s.tv_down_to("Go back to the previous system");
                 assert!(s.has(line));

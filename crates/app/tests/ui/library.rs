@@ -730,14 +730,7 @@ fn the_switch_for_gog_achievements_is_in_settings_once_signed_in_on_every_layout
     assert!(!s.store().get_gog_galaxy() && s.saved().settings.leave_galaxy);
     // On a TV, a row of the settings, reached and switched with the remote.
     let s = start_with("linux-tv", Shell::Tv, Some(signed_in));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     s.tv_down_to("Record achievements in GOG games");
     s.press(Key::Return);
@@ -773,14 +766,7 @@ fn the_switch_for_telling_gog_playtime_is_in_settings_once_signed_in_on_every_la
     assert!(!waiting.exists());
     // On a TV, a row of the settings, reached and switched with the remote.
     let s = start_with("linux-tv", Shell::Tv, Some(signed_in));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     s.tv_down_to("Tell GOG how long you play");
     s.press(Key::Return);

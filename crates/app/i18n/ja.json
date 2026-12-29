@@ -1951,6 +1951,7 @@
  "Number {0}: {1}": "{0} 位：{1}",
  "OK": "OK",
  "OK changes it": "OK で切り替え",
+ "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections.": "提供元で OK を押すと、その中身を表示します。その下で提供元のオンとオフを切り替えます。左はセクションの一覧です。",
  "OK or Back to close.": "OK または戻るで閉じます。",
  "OK pauses · Left and Right move · Up and Down for sound · Back closes": "OK で一時停止 · 左右で移動 · 上下で音量 · 戻るで閉じる",
  "OK shows all": "OK ですべて表示",

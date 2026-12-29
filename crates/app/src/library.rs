@@ -2022,6 +2022,7 @@ impl App {
                     _ => crate::l("On").to_string(),
                 };
                 crate::SourceTile {
+                    id: kind.prefix().into(),
                     name: crate::l(kind.label()),
                     hue: crate::cards::source_hue(kind),
                     status: status.into(),
@@ -2727,7 +2728,8 @@ impl App {
 /// are compared by what is in them.)
 pub(crate) fn same_tile(was: &crate::SourceTile, is: &crate::SourceTile) -> bool {
     use slint::Model;
-    (&was.name, was.hue, &was.status, &was.about, was.on) == (&is.name, is.hue, &is.status, &is.about, is.on)
+    (&was.id, &was.name, was.hue, &was.status, &was.about, was.on)
+        == (&is.id, &is.name, is.hue, &is.status, &is.about, is.on)
         && was.icons.row_count() == is.icons.row_count()
         && was.icons.iter().zip(is.icons.iter()).all(|(was, is)| was == is)
 }

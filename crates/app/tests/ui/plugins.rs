@@ -149,12 +149,6 @@ fn community_lists_what_people_share_and_why_the_rest_is_hidden() {
         assert_eq!(why("Sea shanties"), Some("It needs a newer Crumpet Market."));
         assert_eq!(why("Pale mist"), Some("Its colours make some text hard to read."));
         assert_eq!(why("quick-tools"), Some("It was reported for harmful apps."));
-        // A phone's Back goes to what is the person's own, then to Settings.
-        if shell == Shell::Mobile {
-            s.store().invoke_show_plugins(0);
-            s.press(Key::Back);
-            assert_eq!(s.store().get_page(), 3);
-        }
     }
 }
 
@@ -347,7 +341,7 @@ fn a_plugin_reported_after_it_was_added_is_said_once() {
 #[test]
 fn a_tv_adds_a_shared_plugin_with_the_remote_alone() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    s.store().set_page(3);
+    s.store().set_page(6);
     s.press(Key::RightArrow);
     s.tv_down_to("Plugins other people share");
     s.press(Key::Return);
@@ -373,7 +367,7 @@ fn a_tv_wears_a_shared_theme_and_takes_it_off_with_the_remote_alone() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     let sky = || s.ui.global::<Theme>().get_tv_sky_bottom();
     let own = sky();
-    s.store().set_page(3);
+    s.store().set_page(6);
     s.press(Key::RightArrow);
     s.tv_down_to("Plugins other people share");
     s.press(Key::Return);
@@ -442,7 +436,7 @@ fn family_mode_shows_nothing_of_community() {
     assert!(!community(&s).is_empty() && !s.has(not_now));
 
     let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"family_mode":true}}"#));
-    tv.store().set_page(3);
+    tv.store().set_page(6);
     tv.press(Key::RightArrow);
     tv.tv_down_to("Plugins other people share");
     tv.press(Key::Return);
@@ -471,7 +465,7 @@ fn a_shared_plugin_whose_store_is_not_added_is_not_kept() {
 #[test]
 fn on_a_tv_a_question_on_screen_is_answered_before_a_shared_plugins() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    s.store().set_page(3);
+    s.store().set_page(6);
     s.store().invoke_ask_community();
     let small = shared(&s, "Small makers").id;
     let another = || {
@@ -487,7 +481,7 @@ fn on_a_tv_a_question_on_screen_is_answered_before_a_shared_plugins() {
     s.store().invoke_gate_cancel();
     assert_eq!((s.store().get_gate(), s.store().get_shared_state()), (0, 0), "put away, nothing is looked at");
 
-    // Gone from Settings by then, they are not asked.
+    // Gone from Plugins by then, they are not asked.
     another();
     s.store().invoke_look_at_plugin(small.clone());
     s.store().set_page(0);
@@ -495,7 +489,7 @@ fn on_a_tv_a_question_on_screen_is_answered_before_a_shared_plugins() {
     assert_eq!((s.store().get_gate(), s.store().get_shared_state()), (0, 0));
 
     // One they have says so.
-    s.store().set_page(3);
+    s.store().set_page(6);
     s.store().invoke_look_at_plugin(small.clone());
     s.store().invoke_gate_answer(true);
     s.store().invoke_look_at_plugin(small);
@@ -509,7 +503,7 @@ fn on_a_tv_a_question_on_screen_is_answered_before_a_shared_plugins() {
 fn on_a_tv_what_people_share_comes_in_without_moving_the_remote() {
     let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
     let s = start_with("linux-tv", Shell::Tv, Some(seed));
-    s.store().set_page(3);
+    s.store().set_page(6);
     s.press(Key::RightArrow);
     s.tv_down_to("Plugins other people share");
     s.press(Key::Return);
@@ -553,7 +547,7 @@ fn on_a_tv_a_row_that_waits_for_a_second_ok_stops_waiting_as_others_come_in() {
     let removed = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
     let told = removed.clone();
     s.store().on_remove_torrent_plugin(move |name| told.borrow_mut().push(name));
-    s.store().set_page(3);
+    s.store().set_page(6);
     s.press(Key::RightArrow);
     s.tv_down_to("Remove the plugin second");
     s.press(Key::Return);
@@ -605,7 +599,7 @@ fn on_a_tv_the_remote_stays_on_family_mode_as_it_takes_community_away() {
 #[test]
 fn family_mode_from_another_app_ends_the_question_and_brings_community_back() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    s.store().set_page(3);
+    s.store().set_page(6);
     s.store().invoke_ask_community();
     s.store().invoke_look_at_plugin(shared(&s, "Small makers").id);
     assert_eq!(s.store().get_gate(), 1);
@@ -624,4 +618,51 @@ fn family_mode_from_another_app_ends_the_question_and_brings_community_back() {
     s.store().set_page(6);
     another_app_sets_family_mode(&s, false);
     assert!(!community(&s).is_empty(), "it is asked for as the page is open");
+}
+
+/// On a desk and a phone alike: Plugins is one press away, shows what one source has, and
+/// Back returns to it.
+#[test]
+fn one_source_is_browsed_from_plugins_and_back_returns_there() {
+    for (preset, shell) in [("linux-x64-arch", Shell::Desktop), ("android-arm64", Shell::Mobile)] {
+        let s = start(preset, shell);
+        s.click("Plugins");
+        assert_eq!((s.store().get_page(), s.store().get_plugins_view()), (6, 0), "{shell:?}");
+        s.click("Browse GitHub");
+        assert_eq!((s.store().get_page(), s.store().get_pinned_source().as_str()), (1, "GitHub"), "{shell:?}");
+        s.press(Key::Escape);
+        assert_eq!((s.store().get_page(), s.store().get_pinned_source().as_str()), (6, ""), "{shell:?}");
+        // From the source's own page too.
+        s.open_plugin("github");
+        s.click("Browse GitHub");
+        assert_eq!((s.store().get_page(), s.store().get_pinned_source().as_str()), (1, "GitHub"), "{shell:?}");
+        s.press(Key::Escape);
+        assert_eq!(s.store().get_page(), 6, "{shell:?}");
+        // Plugins opened again lets go of the source: they are all there to choose from.
+        s.click("Browse GitHub");
+        s.store().invoke_search("music".into());
+        s.click("Plugins");
+        assert_eq!((s.store().get_page(), s.store().get_pinned_source().as_str()), (6, ""), "{shell:?}");
+        s.click("Browse GitHub");
+        assert_eq!((s.store().get_page(), s.store().get_pinned_source().as_str()), (1, "GitHub"), "{shell:?}");
+        // (Android's own Back key, on a phone.)
+        s.press(if shell == Shell::Mobile { Key::Back } else { Key::Escape });
+        assert_eq!(s.store().get_page(), 6, "{shell:?}");
+        // Another page gone to in between, a search goes back to Discover.
+        s.click("Browse GitHub");
+        s.click("Library");
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+        s.store().invoke_search("music".into());
+        s.press(Key::Escape);
+        assert_eq!(s.store().get_page(), 0, "{shell:?}");
+        s.click("Plugins");
+        // One chosen on Discover goes back to Discover, also when Plugins was where the
+        // last one was chosen.
+        s.click("Browse GitHub");
+        s.click("Discover");
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+        s.store().invoke_browse_source("github".into());
+        s.press(Key::Escape);
+        assert_eq!(s.store().get_page(), 0, "{shell:?}");
+    }
 }

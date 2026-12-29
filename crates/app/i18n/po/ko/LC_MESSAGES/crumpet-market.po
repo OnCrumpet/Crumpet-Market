@@ -678,11 +678,19 @@ msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "출처 하나만 둘러보기"
 
+msgctxt "TvShell"
+msgid "Browse one source"
+msgstr "출처 하나만 둘러보기"
+
 msgctxt "DesktopShell"
 msgid "Browse {}"
 msgstr "{} 둘러보기"
 
 msgctxt "MobileShell"
+msgid "Browse {}"
+msgstr "{} 둘러보기"
+
+msgctxt "PluginsBody"
 msgid "Browse {}"
 msgstr "{} 둘러보기"
 
@@ -3144,6 +3152,10 @@ msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "OK로 바꾸기"
 
+msgctxt "TvShell"
+msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
+msgstr "소스에서 확인을 누르면 그 안의 앱을 보여 줍니다. 그 아래에서 소스를 켜거나 끌 수 있습니다. 왼쪽은 섹션 목록입니다."
+
 msgctxt "TvReader"
 msgid "OK or Back to close."
 msgstr "OK 또는 뒤로 가기로 닫습니다."
@@ -3737,10 +3749,6 @@ msgid "Plugins"
 msgstr "플러그인"
 
 msgctxt "PluginsBody"
-msgid "Plugins"
-msgstr "플러그인"
-
-msgctxt "SettingsBody"
 msgid "Plugins"
 msgstr "플러그인"
 
@@ -5475,6 +5483,10 @@ msgid "Sources"
 msgstr "소스"
 
 msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "소스"
+
+msgctxt "TvShell"
 msgid "Sources"
 msgstr "소스"
 

@@ -210,7 +210,7 @@ pub type Runner = Arc<dyn Fn(&std::path::Path, &[String]) -> crumpet_fetch::Resu
 pub type CatalogFactory = Arc<dyn Fn(&Platform, &Settings, &str, &Dirs) -> Arc<Catalog> + Send + Sync>;
 
 /// The store's own pages, as `--page` calls them and in the order `Store.page` counts them.
-const PAGES: [&str; 6] = ["discover", "search", "library", "settings", "system", "tips"];
+const PAGES: [&str; 7] = ["discover", "search", "library", "settings", "system", "tips", "plugins"];
 
 /// The number of the page with this name.
 pub(crate) fn page_named(name: &str) -> Option<i32> {

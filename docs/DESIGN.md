@@ -231,7 +231,7 @@ on it.
 source, not as long as all of them added together, and the results are merged in a
 fixed order so the list comes out the same every time.
 
-**Switching sources off.** Settings lists every source this device has, each with a
+**Switching sources off.** Plugins lists every source this device has, each with a
 switch. Results can also be narrowed to one source with the chips under the search
 box.
 
@@ -643,12 +643,12 @@ All three are Slint components in one program, chosen when it starts
 split-screen tablet and a narrow desktop window all get the phone layout. The
 screenshots in `docs/screenshots/` are made by the real program, driven by a script.
 
-- **Desktop**: a sidebar (Discover, Search, Library, Settings), an always-visible
+- **Desktop**: a sidebar (Discover, Search, Library, Plugins, Settings), an always-visible
   search box, a spotlight and category chips, and a grid of cards that reflows with
   the window. Fully usable from the keyboard: Ctrl+K or `/` to search, Escape or
   Alt+Left to go back, Tab through every control with a visible focus ring. Browse
   pages keep their place while an app's page is open.
-- **Phone**: one column, four tabs along the bottom, full-screen app pages. Android's
+- **Phone**: one column, five tabs along the bottom, full-screen app pages. Android's
   Back button leaves an app's page. Safe-area insets are respected.
 - **TV**: no pointer (but a gaming handheld's desktop shows this layout too, so all that
   OK does a press does as well). Exactly one focused element, with a thick white outline; what is
@@ -818,10 +818,10 @@ The TV interface follows Android TV's published guidance, and tvOS's where they 
 | Text readable from 3 m | [Design for TV](https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv) | Body text 12 to 14dp |
 | Four cards fill a row | [Cards](https://developer.android.com/design/ui/tv/guides/components/cards) | Four tiles a row, 20dp apart |
 
-**Getting around.** Tabs along the top (Home, Library, Settings and the device's own
-page), a wide search bar under them, then rows of apps with the focused one described
-in large type. Up from the apps reaches search, then the tabs; Left and Right move
-along; OK or Down goes in. Back closes the list of files, then the app's page, then
+**Getting around.** Tabs along the top (Home, Library, Categories, Plugins, Make
+Crumpet better, Settings and the device's own page), a wide search bar under them, then
+rows of apps with the focused one described in large type. Up from the apps reaches
+search, then the tabs; Left and Right move along; OK or Down goes in. Back closes the list of files, then the app's page, then
 goes up to the bar, then Home. The search bar stays in place on a page of results, so
 the next search is one press away, and typing with it highlighted goes straight in.
 

@@ -131,6 +131,10 @@ export component DesktopShell inherits Rectangle {
             Store.page = Store.system-from;
         } else if (Store.page == 6) {
             Store.plugins-back();
+        } else if (Store.page == 1 && Store.from-plugins) {
+            // One source, chosen in Plugins.
+            Store.leave-search();
+            Store.page = 6;
         } else if (Store.page == 1) {
             Store.leave-search();
         }

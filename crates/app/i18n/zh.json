@@ -1951,6 +1951,7 @@
  "Number {0}: {1}": "第 {0} 名：{1}",
  "OK": "确定",
  "OK changes it": "确定以更改",
+ "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections.": "在来源上按确定键可查看其中的内容。下方可开启或关闭来源。左键是分区列表。",
  "OK or Back to close.": "按 OK 或返回关闭。",
  "OK pauses · Left and Right move · Up and Down for sound · Back closes": "OK 暂停 · 左右键移动 · 上下键调节音量 · 返回键关闭",
  "OK shows all": "确定以显示全部",

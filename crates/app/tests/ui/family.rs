@@ -347,14 +347,7 @@ fn family_mode_for_an_age_offers_no_unrated_app_of_a_code_host() {
 fn a_tv_steps_through_family_modes_ages() {
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     // To Settings, as the TV's own test of its settings goes there.
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    for _ in 0..4 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     s.tv_down_to("Family mode: nothing for adults is shown anywhere");
     s.press(Key::Return);
@@ -558,13 +551,7 @@ fn the_pin_guards_offering_windows_apps() {
         s.store().invoke_gate_pin("2580".into());
         s.store().invoke_gate_pin("2580".into());
         if shell == Shell::Tv {
-            for key in [Key::UpArrow, Key::UpArrow, Key::UpArrow] {
-                s.press(key);
-            }
-            for _ in 0..4 {
-                s.press(Key::RightArrow);
-            }
-            s.press(Key::Return);
+            s.tv_tab("Settings");
             assert_eq!(s.store().get_page(), 3);
             s.tv_down_to("Offer Windows apps, set up to run here through Proton");
         } else {

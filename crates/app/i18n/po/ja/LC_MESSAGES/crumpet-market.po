@@ -678,11 +678,19 @@ msgctxt "SourceBrowser"
 msgid "Browse one source"
 msgstr "提供元を 1 つ選んで見る"
 
+msgctxt "TvShell"
+msgid "Browse one source"
+msgstr "提供元を 1 つ選んで見る"
+
 msgctxt "DesktopShell"
 msgid "Browse {}"
 msgstr "{}を見る"
 
 msgctxt "MobileShell"
+msgid "Browse {}"
+msgstr "{}を見る"
+
+msgctxt "PluginsBody"
 msgid "Browse {}"
 msgstr "{}を見る"
 
@@ -3144,6 +3152,10 @@ msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "OK で切り替え"
 
+msgctxt "TvShell"
+msgid "OK on a source shows what it has. Under them you switch sources on and off. Left is the list of sections."
+msgstr "提供元で OK を押すと、その中身を表示します。その下で提供元のオンとオフを切り替えます。左はセクションの一覧です。"
+
 msgctxt "TvReader"
 msgid "OK or Back to close."
 msgstr "OK または戻るで閉じます。"
@@ -3737,10 +3749,6 @@ msgid "Plugins"
 msgstr "プラグイン"
 
 msgctxt "PluginsBody"
-msgid "Plugins"
-msgstr "プラグイン"
-
-msgctxt "SettingsBody"
 msgid "Plugins"
 msgstr "プラグイン"
 
@@ -5475,6 +5483,10 @@ msgid "Sources"
 msgstr "提供元"
 
 msgctxt "SourceFilter"
+msgid "Sources"
+msgstr "提供元"
+
+msgctxt "TvShell"
 msgid "Sources"
 msgstr "提供元"
 
