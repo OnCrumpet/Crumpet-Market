@@ -4199,7 +4199,7 @@
  "{} is out of Crumpet Market, but Flatpak still has it.": "{} 已从 Crumpet Market 中移除，但 Flatpak 中仍有它。",
  "{} is part of this system and is updated with it.": "{} 是此系统的一部分，会随系统一起更新。",
  "{} is queued. It starts when {} has finished.": "{} 已加入队列，将在 {} 完成后开始。",
- "{} is ready. Windows apps you chose it for run on it.": "{} 已就绪。您为其选择它的 Windows 应用将用它运行。",
+ "{} is ready. Windows apps you chose it for run on it.": "{} 已准备好。您为其选择它的 Windows 应用将用它运行。",
  "{} is set up already, or isn't set up this way here.": "{} 已经设置好，或者在这里不能这样设置。",
  "{} is signed in a way Crumpet Market can't check.": "{} 的签名方式是 Crumpet Market 无法检查的。",
  "{} is still being installed: it is wanted elsewhere too.": "{} 仍在安装：其他地方也需要它。",
