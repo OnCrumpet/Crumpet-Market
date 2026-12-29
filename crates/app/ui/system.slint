@@ -37,6 +37,8 @@ export component SystemHero inherits Rectangle {
     in property <length> name: 28 * u;
     in property <length> small: 13 * u;
     in property <length> pad: 16 * u;
+    // Without the line that says what is among the facts too.
+    in property <bool> brief;
     height: row.preferred-height;
     border-radius: 14 * u;
     border-width: 1px;
@@ -82,7 +84,7 @@ export component SystemHero inherits Rectangle {
                     words := Text { text: chip.text; color: Theme.text; font-size: root.small; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
                 }
             }
-            Text { text: Store.system-tagline; color: Theme.text-dim; font-size: root.small * 0.95; overflow: elide; }
+            if !root.brief : Text { text: Store.system-tagline; color: Theme.text-dim; font-size: root.small * 0.95; overflow: elide; }
         }
     }
 }
@@ -123,7 +125,7 @@ component SystemBox inherits Rectangle {
             }
         }
         // (Too long for even a whole line, it moves along; read out, it is said whole.)
-        Marquee { text: tile.value; color: Theme.text; font-size: root.value; font-weight: 600; active: !Theme.reduce-motion; }
+        Marquee { text: tile.value; color: Theme.text; font-size: root.value; font-weight: 600; active: true; }
     }
 }
 
@@ -137,12 +139,15 @@ export component SystemBoxes inherits Rectangle {
     property <length> half: (root.width - root.gap) / 2;
     // (A letter is about six tenths as wide as it is high.)
     property <[SystemTile]> tiles: Store.system-tiles(floor((root.half - 24 * u) / (root.value * 0.6)), Store.system-facts, Store.system-taken);
-    height: root.tiles.length == 0 ? 0px : (root.tiles[root.tiles.length - 1].row + 1) * (root.tall + root.gap) - root.gap;
+    // (Where nothing may move, one too long for even a whole line has a second.)
+    property <length> more: Theme.reduce-motion ? root.value * 1.3 : 0px;
+    property <SystemTile> last: root.tiles[root.tiles.length - 1];
+    height: root.tiles.length == 0 ? 0px : (root.last.row + 1) * (root.tall + root.gap) - root.gap + (root.last.above + root.last.lines - 1) * root.more;
     for tile in root.tiles : SystemBox {
         x: tile.column * (root.half + root.gap);
-        y: tile.row * (root.tall + root.gap);
+        y: tile.row * (root.tall + root.gap) + tile.above * root.more;
         width: tile.wide ? root.width : root.half;
-        height: root.tall;
+        height: root.tall + (tile.lines - 1) * root.more;
         tile: tile;
         u: root.u;
         caption: root.caption;

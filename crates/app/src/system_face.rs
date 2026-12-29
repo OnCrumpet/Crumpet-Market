@@ -3,8 +3,9 @@
 //! (Kinoite)"), its own logo where the system has one on the device, and what is known of
 //! the device laid out in boxes.
 
-use crate::text::said_date;
-use crate::{l, App, AppWindow, Fact, PreviewChip, Store, SystemTile};
+use crate::cards::{tint_for, SYSTEM_CARD};
+use crate::text::{initials, said_date};
+use crate::{l, App, AppCard, AppWindow, Fact, PreviewChip, Store, SystemTile};
 use crumpet_fetch::platform::Os;
 use crumpet_fetch_install::os::{Host, Report};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -15,6 +16,9 @@ use std::sync::Arc;
 /// Names of Fedora's image-based desktops, which systems built on one of them carry in
 /// their own version ("45.20261203 (Kinoite)" on Bazzite): the base's name, not theirs.
 const FEDORA_BASES: [&str; 5] = ["Kinoite", "Silverblue", "Sericea", "Onyx", "Cosmic Atomic"]; // (not shown)
+
+/// What Crumpet OS puts after its version when the person has changed the system.
+const WITH_CHANGES: &str = " with your changes"; // (not shown)
 
 /// The system's name in its parts. What is not known is empty.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -77,28 +81,33 @@ fn linux(release: &str, known: &str) -> Face {
         Some((version, edition)) => (version.trim(), edition.trim().trim_end_matches(')').trim()),
         None => (version.trim(), ""),
     };
-    let mut built = String::new();
-    let mut kept: Vec<&str> = Vec::new();
-    for part in version.split('.') {
-        match as_day(part) {
-            Some(day) => {
-                built = day;
-                break;
-            }
-            None => kept.push(part),
-        }
-    }
-    let version = kept.join(".");
-    let fedora = value(release, "ID").as_deref() == Some("fedora"); // (not shown)
-    let of_base = !fedora && FEDORA_BASES.contains(&edition);
+    // Changed by whoever has it, and said so by Crumpet OS (its `own-version`).
+    let (version, own) = match version.strip_suffix(WITH_CHANGES) {
+        Some(version) => (version.trim(), true),
+        None => (version, false),
+    };
+    let parts: Vec<&str> = version.split('.').collect();
+    let day = parts.iter().position(|part| as_day(part).is_some());
+    let built = day.and_then(|at| as_day(parts[at])).unwrap_or_default();
+    let id = value(release, "ID").unwrap_or_default();
+    let rolling = value(release, "BUILD_ID").as_deref() == Some("rolling") || id == "opensuse-tumbleweed"; // (not shown)
+                                                                                                           // "45.20261229.0" is 45 to whoever has it. Where the day is all of the version there
+                                                                                                           // is ("20261229.123", Crumpet OS), it is the version; a system that rolls has none.
+    let version = match day {
+        Some(0) if rolling => String::new(),
+        Some(at) if at > 0 => parts[..at].join("."),
+        _ => version.to_string(),
+    };
+    let of_base = id != "fedora" && FEDORA_BASES.contains(&edition); // (not shown)
     let repeated = name.to_lowercase().contains(&edition.to_lowercase());
     let mut letters = edition.chars();
     let edition = match letters.next() {
+        _ if own => l("With your changes").to_string(),
         // (Debian writes its own small: "trixie".)
         Some(first) if !of_base && !repeated => first.to_uppercase().chain(letters).collect(),
         _ => String::new(),
     };
-    let rolling = version.is_empty() && (!built.is_empty() || value(release, "BUILD_ID").as_deref() == Some("rolling")); // (not shown)
+    let rolling = rolling && version.is_empty();
     Face { name, version, edition, built, rolling }
 }
 
@@ -140,13 +149,34 @@ impl Face {
 /// free of it, "212.4 GB".
 fn taken(storage: &str) -> Option<(f32, String)> {
     let bytes = |said: &str| -> Option<f64> {
-        let (number, unit) = said.trim().split_once(' ')?;
+        // (Fetch has no words for nothing at all: " free of 466 GB" is a disk quite full.)
+        let (number, unit) = match said.trim() {
+            "" => ("0", "B"),
+            said => said.split_once(' ')?,
+        };
         let times = ["B", "KB", "MB", "GB", "TB", "PB"].iter().position(|known| *known == unit)?; // (not shown)
         Some(number.parse::<f64>().ok()? * 1024f64.powi(times as i32))
     };
     let (free, all) = storage.split_once(" free of ")?; // (not shown)
     let (left, all) = (bytes(free)?, bytes(all)?);
-    (all > 0.0).then(|| ((1.0 - left / all).clamp(0.0, 1.0) as f32, free.trim().to_string()))
+    (all > 0.0).then(|| ((1.0 - left / all).clamp(0.0, 1.0) as f32, some_room(free)))
+}
+
+/// "212.4 GB", and "0 B" where it is none.
+fn some_room(free: &str) -> String {
+    match free.trim() {
+        "" => "0 B".to_string(),
+        free => free.to_string(),
+    }
+}
+
+/// The room on the disk as Fetch says it, with a disk that is quite full put in words too.
+pub(crate) fn room_said(storage: &str) -> String {
+    let full = storage.starts_with(" free of "); // (not shown)
+    match full {
+        true => format!("0 B{storage}"),
+        false => storage.to_string(),
+    }
 }
 
 /// How wide a text is, counted in letters: a Chinese, Japanese or Korean one takes the
@@ -157,18 +187,31 @@ fn breadth(text: &str) -> usize {
 
 /// The facts as boxes, two to a line in the order they come; one of more than `letters`
 /// has a line to itself. One left alone before a long one is joined by the next short one,
-/// so that no line has a hole in it. The system's whole name is left out: it stands over
-/// them, in its parts.
-pub(crate) fn tiles(letters: usize, facts: impl Iterator<Item = Fact>, storage: f32) -> Vec<SystemTile> {
-    let system = l("Operating system");
+/// so that no line has a hole in it. The system's whole name is left out where its version
+/// is among them: both stand over them, in their parts.
+pub(crate) fn tiles(letters: usize, facts: &[Fact], storage: f32) -> Vec<SystemTile> {
+    let (system, version) = (l("Operating system"), l("Version"));
+    let versioned = facts.iter().any(|fact| fact.name == version);
+    // (A whole line is two halves and what is between them.)
+    let line = letters * 2 + 4;
     let named = l("Storage");
     let mut laid: Vec<SystemTile> = Vec::new();
     let mut waiting: Option<usize> = None;
     let mut row = 0;
-    for fact in facts.filter(|fact| fact.name != system) {
+    for fact in facts.iter().filter(|fact| fact.name != system || !versioned) {
         let wide = breadth(&fact.value).max(breadth(&fact.name)) > letters;
         let share = if fact.name == named { storage } else { -1.0 };
-        let mut tile = SystemTile { name: fact.name.clone(), value: fact.value.clone(), row, column: 0, wide, share };
+        let lines = if breadth(&fact.value) > line { 2 } else { 1 };
+        let mut tile = SystemTile {
+            name: fact.name.clone(),
+            value: fact.value.clone(),
+            row,
+            column: 0,
+            wide,
+            share,
+            lines,
+            above: 0,
+        };
         match (wide, waiting.take()) {
             (false, Some(beside)) => {
                 tile.row = laid[beside].row;
@@ -191,6 +234,11 @@ pub(crate) fn tiles(letters: usize, facts: impl Iterator<Item = Fact>, storage: 
     }
     // (In the order they are looked at, which is the order they are read out.)
     laid.sort_by_key(|tile| (tile.row, tile.column));
+    let mut above = 0;
+    for tile in &mut laid {
+        tile.above = above;
+        above += tile.lines - 1;
+    }
     laid
 }
 
@@ -331,6 +379,45 @@ pub(crate) fn card_picture(ui: &AppWindow) -> (slint::Image, Option<slint::Color
 }
 
 impl App {
+    /// The system's own card, first in a TV's Library.
+    pub(crate) fn system_card(&self, ui: &AppWindow) -> AppCard {
+        let store = ui.global::<Store>();
+        let (icon, tint) = card_picture(ui);
+        let (which, how) = card_words(&store);
+        let name = match store.get_system_name().is_empty() {
+            true => store.get_device_name(),
+            false => store.get_system_name(),
+        };
+        AppCard {
+            id: SYSTEM_CARD.into(),
+            initials: initials(&name).into(),
+            name,
+            // Its version, where it has one: its name says no more than what it is.
+            author: which,
+            summary: how,
+            has_update: store.get_system_state() == 3,
+            // (Not "Installed": of what the device runs on that goes without saying.)
+            tint: tint.unwrap_or(tint_for(SYSTEM_CARD)),
+            icon,
+            ..Default::default()
+        }
+    }
+
+    /// What the system's card says is true again, there and at the top of the page: its state
+    /// changes with a check or an update that nothing else on the page hears of.
+    pub(crate) fn renew_card(&self, ui: &AppWindow) {
+        let rows = ui.global::<Store>().get_tv_library_rows();
+        // (First in its row; that comes second while something is being installed.)
+        let own = |cards: &ModelRc<AppCard>| cards.row_data(0).filter(|card| card.id == SYSTEM_CARD);
+        let Some((cards, card)) = rows.iter().find_map(|row| own(&row.apps).map(|card| (row.apps, card))) else {
+            return;
+        };
+        let now = self.system_card(ui);
+        if now != card {
+            cards.set_row_data(0, now);
+        }
+    }
+
     /// Put the system's name in its parts on screen, and look for its logo the first time.
     pub(crate) fn show_face(&self, ui: &AppWindow, storage: Option<&str>) {
         let store = ui.global::<Store>();
@@ -372,7 +459,7 @@ impl App {
                 let small = little(&whole, crate::pictures::picture_sizes(ui).small);
                 LOGO.with(|logo| *logo.borrow_mut() = Some(Some(Logo { whole, small, large, tint })));
                 // Its card in a TV's Library was made without it.
-                app.refresh(ui);
+                app.renew_card(ui);
             },
         );
     }
@@ -438,6 +525,12 @@ mod tests {
         assert_eq!(linux(phone, ""), face("postmarketOS", "v26.06", "", "", false));
         let own = "PRETTY_NAME=\"Crumpet OS 2\"\nID=crumpetos\n";
         assert_eq!(linux(own, ""), face("Crumpet OS", "2", "", "", false));
+        // Its version is a day and a number, and it does not roll.
+        let own =
+            "NAME=\"Crumpet OS\"\nPRETTY_NAME=\"Crumpet OS 20261229.123\"\nID=crumpetos\nIMAGE_VERSION=20261229.123\n";
+        assert_eq!(linux(own, ""), face("Crumpet OS", "20261229.123", "", "2026-12-29", false));
+        let changed = own.replace(".123\"", ".123 with your changes\"");
+        assert_eq!(linux(&changed, ""), face("Crumpet OS", "20261229.123", "With your changes", "2026-12-29", false));
         // Nothing to read, or nothing that is a version: what is known, and no more.
         assert_eq!(linux("", "4MLinux"), face("4MLinux", "", "", "", false));
         assert_eq!(linux("NAME=Odd\nVERSION_ID=TEMPLATE\n", ""), face("Odd", "", "", "", false));
@@ -467,7 +560,7 @@ mod tests {
         let long = "8 × Intel(R) Core(TM) i7-8086K CPU @ 4.00GHz";
         let facts =
             [fact("Version", "45"), fact("Processor", long), fact("Memory", "16 GB"), fact("Device name", "tv")];
-        let laid: Vec<(String, i32, i32, bool)> = tiles(26, facts.iter().cloned(), -1.0)
+        let laid: Vec<(String, i32, i32, bool)> = tiles(26, &facts, -1.0)
             .into_iter()
             .map(|tile| (tile.name.to_string(), tile.row, tile.column, tile.wide))
             .collect();
@@ -482,8 +575,18 @@ mod tests {
             ]
         );
         // Where the words are drawn large, only the shortest stand beside each other.
-        let narrow = tiles(8, facts.iter().cloned(), -1.0);
+        let narrow = tiles(8, &facts, -1.0);
         assert_eq!(narrow.iter().map(|tile| tile.row).collect::<Vec<_>>(), [0, 0, 1, 2]);
+        // (The processor takes a second line there where nothing may move.)
+        assert_eq!(
+            narrow.iter().map(|tile| (tile.lines, tile.above)).collect::<Vec<_>>(),
+            [(1, 0), (1, 0), (2, 0), (1, 1)]
+        );
+        // A system without a version of its own among the facts keeps its whole name there.
+        let whole = [fact("Operating system", "Crumpet OS 20261229.123"), fact("Memory", "16 GB")];
+        assert_eq!(tiles(26, &whole, -1.0).len(), 2);
+        let both = [fact("Operating system", "Fedora Linux 45"), fact("Version", "45")];
+        assert_eq!(tiles(26, &both, -1.0).len(), 1);
     }
 
     #[test]
@@ -493,5 +596,9 @@ mod tests {
         assert_eq!(free, "116.4 GB");
         assert!((taken("512 GB free of 1 TB").unwrap().0 - 0.5).abs() < 0.001);
         assert_eq!(taken("plenty"), None);
+        // Quite full: that is when it matters.
+        assert_eq!(taken(" free of 466 GB"), Some((1.0, "0 B".to_string())));
+        assert_eq!(room_said(" free of 466 GB"), "0 B free of 466 GB");
+        assert_eq!(room_said("2.1 GB free of 466 GB"), "2.1 GB free of 466 GB");
     }
 }

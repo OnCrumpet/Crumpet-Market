@@ -726,7 +726,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         tips.and_then(|tips| tips.iter().position(|tip| tip.id == id)).map_or(-1, |at| at as i32)
     });
     ui.global::<Store>().on_system_tiles(|letters, facts, taken| {
-        let laid = crate::system_face::tiles(letters.max(0) as usize, facts.iter(), taken);
+        let facts: Vec<crate::Fact> = facts.iter().collect();
+        let laid = crate::system_face::tiles(letters.max(0) as usize, &facts, taken);
         ModelRc::new(VecModel::from(laid))
     });
     ui.global::<Store>().on_picture_at(|id, given, size, _| crate::pictures::picture_drawn(&id, given, size));

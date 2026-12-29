@@ -68,7 +68,7 @@ fn the_systems_name_stands_apart_from_its_version() {
             s.store().set_page(2);
             let chips: Vec<String> = s.store().get_preview_chips().iter().map(|chip| chip.text.to_string()).collect();
             let headline = s.store().get_system_headline().to_string();
-            assert_eq!(chips, ["Version 45", "Kinoite", headline.as_str()], "what it is and how it is, once each");
+            assert_eq!(chips, [headline.as_str(), "Version 45", "Kinoite"], "what it is and how it is, once each");
             // Other apps' pictures arriving leave the system's own sign on its card: every
             // picture that came took it off again, and two letters stood there.
             s.app.search(&s.ui, "notes");
@@ -80,6 +80,23 @@ fn the_systems_name_stands_apart_from_its_version() {
     }
 }
 
+/// With the remote on the system's card in a TV's Library, what it says there and at the
+/// top of the page is what the last check found, with nothing else having to be drawn anew.
+#[test]
+fn the_systems_card_says_how_it_is_doing_now() {
+    let s = start("linux-x64-fedora", Shell::Tv);
+    s.store().set_page(2);
+    let card = || {
+        let rows = s.store().get_tv_library_rows();
+        rows.iter().find_map(|row| row.apps.row_data(0).filter(|card| card.id == "crumpet:this-device")).unwrap()
+    };
+    assert!(card().summary.starts_with(s.store().get_system_headline().as_str()) && !card().has_update);
+    s.app.check_system(&s.ui, false);
+    let found = s.store().get_system_headline();
+    assert!(found.ends_with("updates available"), "{found}");
+    assert!(card().summary.starts_with(found.as_str()) && card().has_update, "{}", card().summary);
+}
+
 /// Where words are drawn large, what is known of a TV runs on below its edge: Down reads
 /// on to the last of it (past the list of what is waiting) and Up goes back.
 #[test]
@@ -87,7 +104,8 @@ fn all_that_is_known_of_a_tv_can_be_read_with_large_words() {
     let s = start("linux-x64-fedora", Shell::Tv);
     s.app.check_system(&s.ui, false);
     s.store().set_page(4);
-    s.store().set_text_size(1.4);
+    // (The largest there is to choose.)
+    s.store().set_text_size(1.3);
     let height = s.ui.window().size().height as f32 / s.ui.window().scale_factor();
     let facts: Vec<String> = s.store().get_system_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
     let last = facts.last().unwrap();
@@ -97,6 +115,9 @@ fn all_that_is_known_of_a_tv_can_be_read_with_large_words() {
         let shown = found.first().unwrap_or_else(|| panic!("{label} is on the page"));
         shown.absolute_position().y + shown.size().height
     };
+    // (The list of what is waiting, at the left, is shorter then, and ends on the screen.)
+    let waiting = s.store().get_system_updates().row_count();
+    assert!(waiting > 3 && bottom(&format!("and {} more", waiting - 3)) <= height);
     let start = bottom(&facts[1]);
     assert!(bottom(last) > height, "there is more than fits");
     // (More presses than there are lines: it stops at the end.)

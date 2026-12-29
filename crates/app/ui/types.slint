@@ -496,6 +496,10 @@ export struct SystemTile {
     column: int,
     wide: bool,
     share: float,
+    // How many lines its words take where they may not move, and how many more than one
+    // each the rows above it take.
+    lines: int,
+    above: int,
 }
 
 // One update waiting for the operating system.

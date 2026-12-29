@@ -84,6 +84,7 @@ impl App {
         store.set_system_tagline(l(report.tagline.as_str()));
         // (The room as of the last check, not as of the start: an update fills it.)
         let storage = self.system_check.lock().unwrap().as_ref().and_then(|c| c.storage.clone());
+        let storage = storage.map(|room| crate::system_face::room_said(&room));
         let room = report.facts.iter().find(|fact| fact.name == "Storage").map(|fact| fact.value.as_str());
         self.show_face(ui, storage.as_deref().or(room));
         let mut facts: Vec<Fact> = report
@@ -91,6 +92,7 @@ impl App {
             .iter()
             .map(|f| match (f.name, &storage) {
                 ("Storage", Some(now)) => Fact { name: l(f.name), value: l(now) },
+                ("Storage", None) => Fact { name: l(f.name), value: l(&crate::system_face::room_said(&f.value)) },
                 // (By itself the word is read as the kind of computer, and was translated so.)
                 ("Desktop", _) => Fact { name: l("Desktop environment"), value: l(&f.value) },
                 _ => Fact { name: l(f.name), value: l(&f.value) },
@@ -333,6 +335,7 @@ impl App {
         // The image before this one, to go back to (Settings › Updates).
         let before = check.as_ref().and_then(|c| c.rollback.clone()).unwrap_or_default();
         store.set_system_rollback(before.into());
+        self.renew_card(ui);
     }
 
     /// Look for system updates. A quiet check (`asked` false) never asks for a

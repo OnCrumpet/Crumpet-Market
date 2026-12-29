@@ -2106,7 +2106,9 @@ export component TvShell inherits Rectangle {
     // On This TV, `sys-row` 1 is the list of what is waiting, where it is longer than
     // what is shown, and this the first line of it that is.
     property <int> sys-from: 0;
-    property <int> sys-from-last: max(0, Store.system-updates.length - 6);
+    // (Fewer at a time where words are drawn large: the last ones were off the screen.)
+    property <int> sys-lines: root.tight ? 3 : 6;
+    property <int> sys-from-last: max(0, Store.system-updates.length - root.sys-lines);
     // How much of what is known of this TV is below the screen's edge (where words are drawn
     // large), and how far down it Down has come.
     property <length> facts-over: 0;
@@ -5908,6 +5910,7 @@ export component TvShell inherits Rectangle {
                 name: (root.tight ? 22 : 28) * u;
                 small: 12 * u;
                 pad: (root.tight ? 8 : 12) * u;
+                brief: root.tight;
             }
             VerticalLayout {
                 x: margin;
@@ -6082,13 +6085,13 @@ export component TvShell inherits Rectangle {
                 if Store.system-updates.length > 0 : VerticalLayout {
                     spacing: 3 * u;
                     padding-top: 8 * u;
-                    // (Six at a time: Down goes on to them, and through the rest.)
+                    // (Some at a time: Down goes on to them, and through the rest.)
                     TvHeading { u: root.u; text: @tr("Waiting to be installed"); focused: root.zone == 0 && root.sys-row == 1; }
                     Rectangle {
-                        height: min(6, Store.system-updates.length) * 18 * u;
+                        height: min(root.sys-lines, Store.system-updates.length) * 18 * u;
                         clip: true;
                         for update[i] in Store.system-updates : Text {
-                            visible: i >= root.sys-from && i < root.sys-from + 6;
+                            visible: i >= root.sys-from && i < root.sys-from + root.sys-lines;
                             x: 0;
                             width: parent.width;
                             y: (i - root.sys-from) * 18 * u;
@@ -6100,7 +6103,7 @@ export component TvShell inherits Rectangle {
                             overflow: elide;
                         }
                     }
-                    if Store.system-updates.length > 6 : Text { text: root.sys-from + 6 < Store.system-updates.length ? @tr("and {} more", Store.system-updates.length - root.sys-from - 6) : ""; color: Theme.text-dim; font-size: 12 * u; }
+                    if Store.system-updates.length > root.sys-lines : Text { text: root.sys-from + root.sys-lines < Store.system-updates.length ? @tr("and {} more", Store.system-updates.length - root.sys-from - root.sys-lines) : ""; color: Theme.text-dim; font-size: 12 * u; }
                 }
             }
             Rectangle {
@@ -7568,8 +7571,9 @@ export component TvShell inherits Rectangle {
                         min-width: 0px;
                         spacing: 10 * u;
                         // (Where the remote is on the system's own card, the top of the page
-                        // says this already, larger. How far an update is, it does not.)
-                        visible: head-app.id != "crumpet:this-device" || on-sys-line || Store.system-state == 4;
+                        // says this already, larger. How far an update is, it does not, nor
+                        // surely what takes many words: trouble, or a new release's name.)
+                        visible: head-app.id != "crumpet:this-device" || on-sys-line || Store.system-state == 4 || sys-said.preferred-width > 190 * u;
                         Text {
                             text: Store.system-name + (Store.system-version != "" ? " " + Store.system-version : "");
                             color: Theme.text;
@@ -7578,7 +7582,7 @@ export component TvShell inherits Rectangle {
                             vertical-alignment: center;
                             overflow: elide;
                         }
-                        Text {
+                        sys-said := Text {
                             horizontal-stretch: 1;
                             min-width: 0px;
                             text: Store.system-state == 4 ? (Store.system-progress <= 0.01 || Store.system-by-steps ? "" : round(Store.system-progress * 100) + "%" + (Store.system-step != "" ? "  ·  " : "")) + Store.system-step : Store.system-headline;
