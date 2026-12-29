@@ -135,6 +135,7 @@ impl App {
     /// Open an app's page. A thing known at several sources opens on the one the
     /// person has (see `lead_of`); [`App::switch_source`] opens the one named.
     pub fn open(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        self.look_for_jan(id);
         // From results narrowed to one source, the person asked for that source's:
         // its page is on that source (see `open_named`).
         let store = ui.global::<Store>();
@@ -147,11 +148,30 @@ impl App {
         self.open_again(ui, id);
     }
 
+    /// Which of a model's files can be opened goes by how old the Jan is that is here. It may
+    /// have come, gone or been updated since Crumpet Market started.
+    fn look_for_jan(&self, id: &str) {
+        if AppId::parse(id).is_none_or(|id| id.source != SourceKind::HuggingFace) {
+            return;
+        }
+        let jan = {
+            let platform = self.platform.read().unwrap();
+            let jan = crumpet_fetch::jan::Jan::on(&platform, &self.dirs);
+            if jan == platform.jan {
+                return;
+            }
+            jan
+        };
+        self.platform.write().unwrap().jan = jan;
+        self.rebuild_catalog();
+    }
+
     /// Open an app's page on the source that was named: an id given when Crumpet
     /// Market was started (`--open pacman:steam`), or a result under one source's
     /// filter. It opened on whichever source was installed, which is not what was
     /// asked for: the others are a tab away, marked.
     pub fn open_named(self: &Arc<Self>, ui: &AppWindow, id: &str) {
+        self.look_for_jan(id);
         self.remember_page_left(ui, id);
         ui.global::<Store>().set_opened_at_for(SharedString::new());
         self.choose_source(ui, id);

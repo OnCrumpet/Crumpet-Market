@@ -116,6 +116,26 @@ fn one_press_installs_jan_and_then_the_model() {
     }
 }
 
+/// Jan may have been updated since Crumpet Market started: how old the one is that is here is
+/// read again as a model's page opens.
+#[test]
+fn an_older_jan_is_told_from_the_one_it_was_updated_to() {
+    let s = start("linux-x64-debian+16-gb", Shell::Desktop);
+    let jan = s.dirs.programs[0].join("Jan-Desktop");
+    std::fs::write(&jan, "").unwrap();
+    // (The demo's models were made on 14 June 2026.)
+    let made = |secs| {
+        let day = std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs);
+        std::fs::File::options().write(true).open(&jan).unwrap().set_modified(day).unwrap();
+        s.app.open(&s.ui, SMALL);
+    };
+    made(1_780_000_000); // 28 May
+    assert_eq!(s.store().get_options().row_count(), 0);
+    assert!(s.store().get_unavailable().contains("newer than Jan"), "{}", s.store().get_unavailable());
+    made(1_790_000_000); // 21 September
+    assert!(s.store().get_options().row_count() > 0, "{}", s.store().get_unavailable());
+}
+
 /// One the person got in Jan themselves is known here too, opened from here, and theirs.
 #[test]
 fn a_model_got_in_jan_is_opened_and_only_forgotten() {

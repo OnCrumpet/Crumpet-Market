@@ -1239,7 +1239,8 @@ impl App {
                                 Step::RemoveOld(old) => {
                                     // (Not one that another app is started by: earlier
                                     // versions could put two in one place.)
-                                    install::remove_replaced(&app.dirs, &app.state().shared, &id, old);
+                                    let library = app.state().shared;
+                                    install::replace_old(&app.dirs, &library, &mut finished.entry, old);
                                 }
                             }
                         }

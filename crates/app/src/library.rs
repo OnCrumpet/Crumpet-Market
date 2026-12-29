@@ -369,7 +369,7 @@ impl App {
         // An AI model is opened in the app that runs it, also one the person got there.
         let model = app.path.as_deref().map(Path::new).filter(|path| ai_models::is_model(path));
         if let Some(path) = model {
-            return path.is_file().then(|| path.to_path_buf());
+            return ai_models::find(&self.dirs, path);
         }
         let app = Some(app).filter(|a| a.store_managed)?;
         let path = PathBuf::from(app.path.as_deref()?);
@@ -2151,7 +2151,7 @@ impl App {
                             .filter(|path| crumpet_fetch_install::teacake::folder_of(&app.dirs, path).is_none())
                             .map(|path| match ai_models::is_model(path) {
                                 // (What the library has of one is a line beside it.)
-                                true => ai_models::size_of(path),
+                                true => ai_models::find(&app.dirs, path).map_or(0, |path| ai_models::size_of(&path)),
                                 false => crate::room::size_on_disk(path),
                             }),
                     };
@@ -2490,11 +2490,13 @@ impl App {
         }
         // An AI model stays in the library while it is here: Windows keeps a file that a
         // program has open, and nothing else would say what fills the disk.
-        let model = self.state().installed(id).cloned();
-        let model = model.filter(|entry| entry.path.as_deref().is_some_and(|path| ai_models::is_ours(Path::new(path))));
+        let model = self.state().installed(id).cloned().filter(|entry| ai_models::still_here(&self.dirs, entry));
         if let Some(entry) = model {
-            let gone = install::remove_app(&self.dirs, &self.state(), &entry);
-            if !gone && entry.path.as_deref().is_some_and(|path| ai_models::is_ours(Path::new(path))) {
+            let state = self.state();
+            let gone = install::remove_app(&self.dirs, &state, &entry);
+            // (Another entry that is started by the same one keeps it, and this one goes.)
+            let anothers = state.library.iter().any(|other| other.id != entry.id && other.path == entry.path);
+            if !anothers && ai_models::still_here(&self.dirs, &entry) {
                 let said = crumpet_fetch_install::said::model_stays(&entry.name);
                 return self.toast(ui, &format!("{} {}", l(said.summary), l(said.detail)), true);
             }

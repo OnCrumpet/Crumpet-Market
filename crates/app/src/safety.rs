@@ -132,6 +132,28 @@ pub(crate) fn of_source(kind: SourceKind, id: &str, system: &str) -> SourceSafet
     SourceSafety { id: id.into(), label: l(kind.label()), facts: rows(&facts), tally: tally(&facts) }
 }
 
+/// What an AI model takes of this device's memory, in a few words and in a sentence. All of
+/// it may be on the graphics card, whose memory it is then.
+fn memory_taken(fit: &crumpet_fetch::memory::Fit) -> (String, String) {
+    let (needs, has, card) = (fit.needs, fit.has, fit.card);
+    match card {
+        0 => (
+            format!("Takes about {needs} of its {has} GB of memory"),
+            format!("While it runs, it takes about {needs} GB of memory. This device has {has} GB."),
+        ),
+        _ if fit.quick => (
+            format!("Takes about {needs} of its graphics card's {card} GB"),
+            format!("While it runs, it takes about {needs} GB of memory. This device's graphics card has {card} GB."),
+        ),
+        _ => (
+            format!("Takes about {needs} of its {} GB of memory", has + card),
+            format!(
+                "While it runs, it takes about {needs} GB of memory. This device has {has} GB, and {card} GB on its graphics card."
+            ),
+        ),
+    }
+}
+
 impl App {
     /// The facts for the app on the page and the file its button installs; and for
     /// each other file offered, the lines that would be different for that one.
@@ -242,13 +264,8 @@ impl App {
         let Some(fit) = crumpet_fetch::memory::fit(option.asset.size, &self.platform.read().unwrap()) else {
             return Vec::new();
         };
-        let mut said = vec![(
-            0,
-            0,
-            tr("Fits this device"),
-            tr(&format!("Takes about {} of its {} GB of memory", fit.needs, fit.has)),
-            tr(&format!("While it runs, it takes about {} GB of memory. This device has {} GB.", fit.needs, fit.has)),
-        )];
+        let (short, long) = memory_taken(&fit);
+        let mut said = vec![(0, 0, tr("Fits this device"), tr(&short), tr(&long))];
         if fit.quick {
             said.push((0, 1, tr("Answers quickly here"), tr("This device's graphics run it"), String::new()));
         } else if let Some(slow) = option.verdict.note {
@@ -1501,6 +1518,16 @@ fn hue_of(site: &str) -> i32 {
 mod tests {
     use super::*;
     use crumpet_fetch::platform::Os;
+
+    /// A model that is all on a card of its own takes nothing of the device's memory: 23 of
+    /// its 16 GB would be said otherwise.
+    #[test]
+    fn a_models_memory_is_said_of_where_it_is() {
+        let said = |has, card, quick| memory_taken(&crumpet_fetch::memory::Fit { needs: 23, has, card, quick }).0;
+        assert_eq!(said(32, 0, false), "Takes about 23 of its 32 GB of memory");
+        assert_eq!(said(16, 24, true), "Takes about 23 of its graphics card's 24 GB");
+        assert_eq!(said(16, 12, false), "Takes about 23 of its 28 GB of memory");
+    }
 
     #[test]
     fn android_apps_are_only_to_look_at_where_they_are_not_offered() {
