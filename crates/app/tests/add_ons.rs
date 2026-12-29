@@ -146,9 +146,8 @@ fn an_add_on_goes_into_its_game_and_comes_out_again() {
     write(saves.join("1/profile.jkr"), "mine");
     assert_eq!(s.install(), Vec::<String>::new());
     assert!(s.store().get_add_on_to().installed, "its page knows that the game is here");
-    let says = |label: &str| {
-        i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.ui, label).next().is_some()
-    };
+    let says =
+        |label: &str| i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.ui, label).next().is_some();
     assert!(says("Reinstall Game add-on") && !says("Add to the game Game add-on"), "its button, now that it is in");
     assert_eq!(s.problem(), (String::new(), String::new()));
     let library = saves.join("Mods/smods/src/core.lua");
