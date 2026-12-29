@@ -118,8 +118,9 @@ for i in range(desk.get_child_count()):
         continue
     buttons = [n.get_name() for n in nodes(app) if "button" in n.get_role_name() and n.get_name()]
     print(f"Crumpet Market shows a screen reader {len(list(nodes(app)))} things, {len(buttons)} of them buttons.")
-    # A demo app's card, which opens its page, read out by the app's name.
-    found["desk"] = "Tidewave" in buttons
+    # A demo game's card, which opens its page, read out by the game's name: the first of
+    # those given away. (The rows under that banner are below the window, and not drawn yet.)
+    found["desk"] = "Ferry Nights" in buttons
 sys.exit(0 if found.get("desk") and found.get("tv") else 1)
 PY
     then
