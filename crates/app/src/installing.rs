@@ -712,6 +712,7 @@ impl App {
         let mut accepted = self.accepted_keys();
         let entry = self.state().installed(&details.summary.id.to_string()).map(|entry| entry.flatpak.clone());
         accepted.extend(entry.filter(|flatpak| !flatpak.is_empty()).map(|flatpak| install::holds(&flatpak)));
+        let take_over = replaces.clone();
         accepted.extend(replaces.map(|flatpak| install::may_replace(&flatpak)));
         // From the queue, the page that is open may be some other app's: its buttons
         // are left as they are.
@@ -779,7 +780,6 @@ impl App {
         // What it needs first (FUSE, for an AppImage) is installed first, as part of this.
         let layering = if lacks_fuse { self.layering.clone() } else { None };
         let log_id = details.summary.id.clone();
-        #[cfg(target_os = "linux")]
         let offered = version.clone();
         let log_title = format!("{} · {}", details.summary.name, option.label());
         // For the question to restart, once FUSE has been added for it.
@@ -928,7 +928,20 @@ impl App {
                         }
                         // A build from the AUR runs on the computer the store looks at (a
                         // made-up one in tests), through the same password prompt as the rest.
-                        let mut outcome = if work_option.plan.action == Action::BuildFromAur {
+                        let mut outcome = if crumpet_fetch_install::community::is_one(&log_id) {
+                            // An add-on goes into its game or app, with what it needs.
+                            let platform = app.platform.read().unwrap().clone();
+                            let version = Some(offered.as_str()).filter(|version| !version.is_empty());
+                            crumpet_fetch_install::community::add(
+                                &app.catalog(),
+                                &app.dirs,
+                                &platform,
+                                &log_id,
+                                version,
+                                take_over.as_deref(),
+                                &mut progress,
+                            )?
+                        } else if work_option.plan.action == Action::BuildFromAur {
                             let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
                             // Said in words as it goes: a build has no size to count down.
                             let weak = weak.clone();
@@ -1436,7 +1449,10 @@ impl App {
                     // its page, where Install was pressed. An update is not asked about:
                     // it is left, and said with the way to its page.
                     Err(crumpet_fetch::Error::Told(told))
-                        if matches!(told.action, crumpet_fetch::told::Action::AllowReplacing { .. }) =>
+                        if matches!(
+                            told.action,
+                            crumpet_fetch::told::Action::AllowReplacing { .. } | crumpet_fetch::told::Action::TakeOver(_)
+                        ) =>
                     {
                         store.set_install_state(0);
                         match &told.action {
@@ -1446,6 +1462,12 @@ impl App {
                                 let (id, there) = (id.clone(), there.clone());
                                 app.ask_on_its_page(ui, &details.summary.id, &asked_name, move |app, ui| {
                                     app.ask_about_replacing(ui, index, &id, &there)
+                                });
+                            }
+                            crumpet_fetch::told::Action::TakeOver(there) if on_page && !updating_in_place => {
+                                let there = there.clone();
+                                app.ask_on_its_page(ui, &details.summary.id, &asked_name, move |app, ui| {
+                                    app.ask_about_taking_over(ui, index, &there)
                                 });
                             }
                             _ => {
@@ -2050,6 +2072,36 @@ impl App {
         self.ask(ui, 1, &format!("Replace {there}?"), &text, Guarded::Replaces(index, flatpak.to_string()));
         store.set_gate_no(l("Cancel"));
         store.set_gate_yes(l("Replace it"));
+    }
+
+    /// The same for an add-on, where something of its name is in the game already that was
+    /// not put there from here.
+    fn ask_about_taking_over(self: &Arc<Self>, ui: &AppWindow, index: i32, there: &str) {
+        let store = ui.global::<Store>();
+        let text = format!(
+            "Already in the game, and not put there by Crumpet Market: {there}. If you replace it, what is there now is kept in a folder of Crumpet Market's."
+        );
+        self.ask(ui, 1, &format!("Replace {there}?"), &text, Guarded::Replaces(index, there.to_string()));
+        store.set_gate_no(l("Cancel"));
+        store.set_gate_yes(l("Replace it"));
+    }
+
+    /// World of Warcraft is not where it usually is: ask for its folder, remember it, and
+    /// begin again.
+    pub(crate) fn find_the_game(self: &Arc<Self>, ui: &AppWindow) {
+        let home = std::env::home_dir().unwrap_or_default();
+        let folder = match (self.picker)(&home) {
+            Picked::Folder(folder) => folder,
+            Picked::Cancelled => return,
+            Picked::NoDialog => {
+                return self.toast(ui, "This system has no folder chooser Crumpet Market can call.", true)
+            }
+        };
+        let platform = self.platform.read().unwrap().clone();
+        match crumpet_fetch_install::addons::remember_folder(&self.dirs, &platform, &folder) {
+            Ok(_) => self.install(ui, ui.global::<Store>().get_install_index().max(0)),
+            Err(e) => self.toast(ui, &e.told("").summary, true),
+        }
     }
 }
 

@@ -718,6 +718,10 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "이름순"
 
+msgctxt "CardSaid"
+msgid "Came out {}"
+msgstr "{} 출시"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "취소"
@@ -1041,6 +1045,10 @@ msgstr "같은 네트워크의 휴대폰으로 스캔할 코드"
 msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "출처: {}"
+
+msgctxt "CardSaid"
+msgid "Comes out {}"
+msgstr "{} 출시 예정"
 
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
@@ -1838,6 +1846,10 @@ msgctxt "ResultOrder"
 msgid "Free only"
 msgstr "무료만"
 
+msgctxt "AddOnsPanel"
+msgid "Free, to add to {0}. The makers of {0} didn't make or check these."
+msgstr "{0}에 무료로 추가할 수 있습니다. {0} 제작사가 만들거나 확인한 것이 아닙니다."
+
 msgctxt "SideBySide"
 msgid "From"
 msgstr "제공"
@@ -2215,10 +2227,6 @@ msgctxt "LibraryBody"
 msgid "Install them all"
 msgstr "모두 설치"
 
-msgctxt "AddOnsPanel"
-msgid "Installed"
-msgstr "설치됨"
-
 msgctxt "CardSaid"
 msgid "Installed"
 msgstr "설치됨"
@@ -2228,10 +2236,6 @@ msgid "Installed"
 msgstr "설치됨"
 
 msgctxt "DetailsBody"
-msgid "Installed"
-msgstr "설치됨"
-
-msgctxt "TvShell"
 msgid "Installed"
 msgstr "설치됨"
 
@@ -2700,6 +2704,14 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "제작"
 
+msgctxt "AddOnsPanel"
+msgid "Made by other people"
+msgstr "다른 사람들이 제작"
+
+msgctxt "TvShell"
+msgid "Made by other people"
+msgstr "다른 사람들이 제작"
+
 msgctxt "PluginsBody"
 msgid "Made by other people and shared on GitHub."
 msgstr "다른 사람들이 만들어 GitHub에 공유했습니다."
@@ -3023,6 +3035,10 @@ msgstr "나중에: {}"
 msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "나중에: {}"
+
+msgctxt "CardSaid"
+msgid "Not out yet"
+msgstr "아직 출시되지 않음"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3397,10 +3413,6 @@ msgid "Open the full log"
 msgstr "전체 로그 열기"
 
 msgctxt "ActivityBox"
-msgid "Open {}"
-msgstr "{} 열기"
-
-msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{} 열기"
 
@@ -4880,6 +4892,10 @@ msgctxt "MobileShell"
 msgid "Show all {0} in {1}"
 msgstr "{1}의 {0}개 모두 보기"
 
+msgctxt "AddOnsPanel"
+msgid "Show all {}"
+msgstr "{}개 모두 보기"
+
 msgctxt "DesktopShell"
 msgid "Show all {}"
 msgstr "{}개 모두 보기"
@@ -5445,6 +5461,10 @@ msgstr "소리: 이동할 때 조용한 틱 소리"
 msgctxt "SettingsWords"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "소리: 이동하거나 누를 때 조용한 틱 또는 팝 소리가 납니다."
+
+msgctxt "CardSaid"
+msgid "Soundtrack"
+msgstr "사운드트랙"
 
 msgctxt "SettingsSections"
 msgid "Sources"

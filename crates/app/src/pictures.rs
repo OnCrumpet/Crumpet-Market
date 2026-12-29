@@ -1199,6 +1199,7 @@ impl App {
             store.get_favourites(),
             store.get_picks(),
             store.get_add_ons(),
+            store.get_made_for_it(),
             store.get_also_installed(),
             store.get_updates_ready(),
         ] {
@@ -1682,6 +1683,7 @@ impl App {
         repaint(store.get_owned_amazon());
         repaint(store.get_favourites());
         repaint(store.get_add_ons());
+        repaint(store.get_made_for_it());
         repaint(store.get_also_installed());
         repaint(store.get_updates_ready());
         for library in [store.get_library(), store.get_everything()] {

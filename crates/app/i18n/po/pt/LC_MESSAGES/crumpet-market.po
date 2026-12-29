@@ -720,6 +720,10 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "Por nome"
 
+msgctxt "CardSaid"
+msgid "Came out {}"
+msgstr "Lançado: {}"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "Cancelar"
@@ -1043,6 +1047,10 @@ msgstr "Código para escanear com um celular na mesma rede"
 msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "Vem de {}"
+
+msgctxt "CardSaid"
+msgid "Comes out {}"
+msgstr "Lançamento: {}"
 
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
@@ -1840,6 +1848,10 @@ msgctxt "ResultOrder"
 msgid "Free only"
 msgstr "Só grátis"
 
+msgctxt "AddOnsPanel"
+msgid "Free, to add to {0}. The makers of {0} didn't make or check these."
+msgstr "Grátis, para adicionar ao {0}. Os criadores do {0} não os fizeram nem verificaram."
+
 msgctxt "SideBySide"
 msgid "From"
 msgstr "Origem"
@@ -2218,10 +2230,6 @@ msgctxt "LibraryBody"
 msgid "Install them all"
 msgstr "Instalar todos"
 
-msgctxt "AddOnsPanel"
-msgid "Installed"
-msgstr "Instalado"
-
 msgctxt "CardSaid"
 msgid "Installed"
 msgstr "Instalado"
@@ -2231,10 +2239,6 @@ msgid "Installed"
 msgstr "Instalado"
 
 msgctxt "DetailsBody"
-msgid "Installed"
-msgstr "Instalado"
-
-msgctxt "TvShell"
 msgid "Installed"
 msgstr "Instalado"
 
@@ -2704,6 +2708,14 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "Feito por"
 
+msgctxt "AddOnsPanel"
+msgid "Made by other people"
+msgstr "Feitos por outras pessoas"
+
+msgctxt "TvShell"
+msgid "Made by other people"
+msgstr "Feitos por outras pessoas"
+
 msgctxt "PluginsBody"
 msgid "Made by other people and shared on GitHub."
 msgstr "Feitos por outras pessoas e compartilhados no GitHub."
@@ -3027,6 +3039,10 @@ msgstr "Agora não: {}"
 msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "Agora não: {}"
+
+msgctxt "CardSaid"
+msgid "Not out yet"
+msgstr "Ainda não lançado"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3401,10 +3417,6 @@ msgid "Open the full log"
 msgstr "Abrir o registro completo"
 
 msgctxt "ActivityBox"
-msgid "Open {}"
-msgstr "Abrir {}"
-
-msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "Abrir {}"
 
@@ -4884,6 +4896,10 @@ msgctxt "MobileShell"
 msgid "Show all {0} in {1}"
 msgstr "Mostrar todos os {0} em {1}"
 
+msgctxt "AddOnsPanel"
+msgid "Show all {}"
+msgstr "Mostrar todos os {}"
+
 msgctxt "DesktopShell"
 msgid "Show all {}"
 msgstr "Mostrar todos os {}"
@@ -5451,6 +5467,10 @@ msgstr "Sons: um clique suave ao navegar"
 msgctxt "SettingsWords"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "Sons: um clique ou estalo suave ao navegar e pressionar as coisas."
+
+msgctxt "CardSaid"
+msgid "Soundtrack"
+msgstr "Trilha sonora"
 
 msgctxt "SettingsSections"
 msgid "Sources"

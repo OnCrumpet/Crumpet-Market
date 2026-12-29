@@ -720,6 +720,10 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "नाम के अनुसार"
 
+msgctxt "CardSaid"
+msgid "Came out {}"
+msgstr "{} को आया"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "रद्द करें"
@@ -1043,6 +1047,10 @@ msgstr "उसी नेटवर्क पर फ़ोन से स्कै�
 msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "स्रोत: {}"
+
+msgctxt "CardSaid"
+msgid "Comes out {}"
+msgstr "{} को आएगा"
 
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
@@ -1840,6 +1848,10 @@ msgctxt "ResultOrder"
 msgid "Free only"
 msgstr "केवल मुफ़्त"
 
+msgctxt "AddOnsPanel"
+msgid "Free, to add to {0}. The makers of {0} didn't make or check these."
+msgstr "मुफ़्त, {0} में जोड़ने के लिए। इन्हें {0} के निर्माताओं ने न बनाया है, न जाँचा है।"
+
 msgctxt "SideBySide"
 msgid "From"
 msgstr "स्रोत"
@@ -2218,10 +2230,6 @@ msgctxt "LibraryBody"
 msgid "Install them all"
 msgstr "सब इंस्टॉल करें"
 
-msgctxt "AddOnsPanel"
-msgid "Installed"
-msgstr "इंस्टॉल है"
-
 msgctxt "CardSaid"
 msgid "Installed"
 msgstr "इंस्टॉल है"
@@ -2231,10 +2239,6 @@ msgid "Installed"
 msgstr "इंस्टॉल है"
 
 msgctxt "DetailsBody"
-msgid "Installed"
-msgstr "इंस्टॉल है"
-
-msgctxt "TvShell"
 msgid "Installed"
 msgstr "इंस्टॉल है"
 
@@ -2704,6 +2708,14 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "निर्माता"
 
+msgctxt "AddOnsPanel"
+msgid "Made by other people"
+msgstr "दूसरे लोगों के बनाए"
+
+msgctxt "TvShell"
+msgid "Made by other people"
+msgstr "दूसरे लोगों के बनाए"
+
 msgctxt "PluginsBody"
 msgid "Made by other people and shared on GitHub."
 msgstr "दूसरे लोगों के बनाए और GitHub पर साझा किए गए।"
@@ -3027,6 +3039,10 @@ msgstr "अभी नहीं: {}"
 msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "अभी नहीं: {}"
+
+msgctxt "CardSaid"
+msgid "Not out yet"
+msgstr "अभी नहीं आया"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3401,10 +3417,6 @@ msgid "Open the full log"
 msgstr "पूरा लॉग खोलें"
 
 msgctxt "ActivityBox"
-msgid "Open {}"
-msgstr "{} खोलें"
-
-msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{} खोलें"
 
@@ -4884,6 +4896,10 @@ msgctxt "MobileShell"
 msgid "Show all {0} in {1}"
 msgstr "{1} में सभी {0} दिखाएँ"
 
+msgctxt "AddOnsPanel"
+msgid "Show all {}"
+msgstr "सभी {} दिखाएँ"
+
 msgctxt "DesktopShell"
 msgid "Show all {}"
 msgstr "सभी {} दिखाएँ"
@@ -5451,6 +5467,10 @@ msgstr "आवाज़ें: इधर-उधर जाने पर हल्
 msgctxt "SettingsWords"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "आवाज़ें: इधर-उधर जाने और कुछ दबाने पर हल्की टिक या पॉप।"
+
+msgctxt "CardSaid"
+msgid "Soundtrack"
+msgstr "साउंडट्रैक"
 
 msgctxt "SettingsSections"
 msgid "Sources"

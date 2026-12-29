@@ -542,6 +542,7 @@ export component MobileShell inherits Rectangle {
                                     for app[i] in Store.results : AppRow {
                                         app: app;
                                         first: i == 0;
+                                        goes-on: i + 1 < Store.results.length && Store.results[i + 1].under;
                                         clicked => { if (!Store.results-just-moved) { Store.open(app.id); } }
                                     }
                                 }

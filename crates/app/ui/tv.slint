@@ -1061,6 +1061,22 @@ component TvButton inherits Rectangle {
     }
 }
 
+// Something to add to the app whose page is open, as a large card.
+component TvAddOn inherits AppArtCard {
+    in property <length> u;
+    tv: true;
+    facts: CardSaid.added(self.app);
+    lines: 3;
+    pad: 6 * root.u;
+    small: 12 * root.u;
+    body: 12 * root.u;
+    name: 15 * root.u;
+    corner: 10 * root.u;
+    icon: 28 * root.u;
+    edge: 1 * root.u;
+    accessible-item-index: self.focused ? TvTold.page : -1;
+}
+
 // One row of the "More" list of an app's page: what it is, and beside it a few
 // words more (its price, where it is from, what kind of row it is).
 component TvMoreRow inherits Rectangle {
@@ -2824,7 +2840,7 @@ export component TvShell inherits Rectangle {
     property <[int]> tab-order: [0, 7, 5, 6, 1, 2, 3, 8, 4];
     pure function tab-there(t: int) -> bool {
         return t == 0 || t == 4
-            || (t == 7 && Store.add-ons.length > 0)
+            || (t == 7 && Store.add-ons.length + Store.made-for-it.length > 0)
             || (t == 8 && Store.news.length > 0)
             || (t == 5 && root.removable && root.o-add > 0)
             // (Achievements are the person's own: where there are any, the game is theirs.)
@@ -3235,48 +3251,72 @@ export component TvShell inherits Rectangle {
     property <length> grid-y: 0;
     property <length> post-scroll: 0;
     property <length> post-max: 0;
-    // Among cards laid two to a row: sideways within the row, Up and Down by rows,
+    // Among cards laid in rows: sideways within the row, Up and Down by rows,
     // off either end to what is above or below. OK opens the add-on's page, or the
     // post to read.
     pure function post-kind(kind: int) -> string {
         return kind == 0 ? @tr("New version") : kind == 2 ? @tr("Event") : @tr("Announcement");
     }
+    // (Add-ons are three to a row, what its makers sell first and then what other people
+    // made, which begins a row of its own. Posts are two to a row.)
+    property <int> across: root.dtab == 7 ? 3 : 2;
+    property <int> card-first: root.dtab == 7 ? Store.add-ons.length : Store.news.length;
+    property <int> card-count: root.card-first + (root.dtab == 7 ? Store.made-for-it.length : 0);
+    pure function card-row(i: int) -> int {
+        return i < root.card-first ? floor(i / root.across) : ceil(root.card-first / root.across) + floor((i - root.card-first) / root.across);
+    }
+    pure function card-column(i: int) -> int {
+        return Math.mod(i < root.card-first ? i : i - root.card-first, root.across);
+    }
+    // The card in this row and column, or the last of the row.
+    pure function card-at(row: int, column: int) -> int {
+        return row < ceil(root.card-first / root.across) ? min(root.card-first - 1, row * root.across + column)
+            : min(root.card-count - 1, root.card-first + (row - ceil(root.card-first / root.across)) * root.across + column);
+    }
+    function card-see() {
+        // (A row of add-ons brings itself into view.)
+        if (root.sec == 12) {
+            root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
+        }
+    }
+    function add-on-open(i: int) {
+        if (i < Store.add-ons.length) {
+            Store.open(Store.add-ons[i].id);
+        } else if (i < root.card-count) {
+            Store.open(Store.made-for-it[i - Store.add-ons.length].id);
+        }
+    }
     function card-key(event: KeyEvent) {
         if (event.text == Key.RightArrow) {
-            if (Math.mod(root.card, 2) == 0 && root.card + 1 < root.card-count) {
+            if (root.card + 1 < root.card-count && root.card-row(root.card + 1) == root.card-row(root.card)) {
                 root.card += 1;
             }
         } else if (event.text == Key.LeftArrow) {
-            if (Math.mod(root.card, 2) == 1) {
+            if (root.card-column(root.card) > 0) {
                 root.card -= 1;
             }
         } else if (event.text == Key.DownArrow) {
-            if (root.card + 2 < root.card-count) {
-                root.card += 2;
-            } else if (Math.mod(root.card, 2) == 0 && root.card + 1 < root.card-count && floor(root.card / 2) < floor((root.card-count - 1) / 2)) {
-                root.card += 1;
+            if (root.card-row(root.card) < root.card-row(root.card-count - 1)) {
+                root.card = root.card-at(root.card-row(root.card) + 1, root.card-column(root.card));
             } else {
                 root.sec-down();
             }
         } else if (event.text == Key.UpArrow) {
-            if (root.card >= 2) {
-                root.card -= 2;
+            if (root.card-row(root.card) > 0) {
+                root.card = root.card-at(root.card-row(root.card) - 1, root.card-column(root.card));
             } else {
                 root.sec-up();
             }
         } else if (event.text == Key.Return || event.text == " ") {
-            if (root.sec == 11 && root.card < Store.add-ons.length) {
-                Store.open(Store.add-ons[root.card].id);
+            if (root.sec == 11) {
+                root.add-on-open(root.card);
             } else if (root.sec == 12 && root.card < Store.news.length) {
                 root.post-scroll = 0;
                 root.post-open = true;
             }
         }
-        if (root.sec == 11 || root.sec == 12) {
-            root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
-        }
+        root.card-see();
     }
-    property <int> card-count: root.dtab == 7 ? Store.add-ons.length : Store.news.length;
     function list-key(event: KeyEvent) {
         if (event.text == Key.DownArrow) {
             if (root.m < root.m-hi - 1) {
@@ -3543,7 +3583,7 @@ export component TvShell inherits Rectangle {
     // has only the second.)
     property <int> post-act: 0;
     changed post-open => { root.post-act = 0; }
-    property <length> card-tall: root.dtab == 7 ? 70 * u : max(88 * u, root.news-tall);
+    property <length> card-tall: max(88 * u, root.news-tall);
     // What the tallest card of news needs: a script's lines may stand taller.
     property <length> news-tall: 0;
     property <bool> about-open: false;
@@ -3556,7 +3596,7 @@ export component TvShell inherits Rectangle {
     // In the opened description: 0 is the text, 1 and up its links.
     property <int> link: 0;
     pure function sec-exists(n: int) -> bool {
-        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || n == 4 || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0);
+        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || n == 4 || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length + Store.made-for-it.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0);
     }
     // Which stop of the open tab the remote is on: -1 on the tabs themselves.
     pure function sec-at() -> int {
@@ -3578,9 +3618,9 @@ export component TvShell inherits Rectangle {
             root.saf = down ? 0 : max(0, Store.glance-all.length - 1);
             root.see(root.saf-y + root.saf * 48 * root.u, 44 * root.u);
         } else if (n == 11 || n == 12) {
-            // The cards of add-ons or of news, two to a row.
-            root.card = down ? 0 : max(0, (n == 11 ? Store.add-ons.length : Store.news.length) - 1);
-            root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
+            // The cards of add-ons or of news.
+            root.card = down ? 0 : max(0, root.card-count - 1);
+            root.card-see();
         }
     }
     function sec-try(n: int, down: bool) -> bool {
@@ -8032,7 +8072,7 @@ export component TvShell inherits Rectangle {
                                 // (Every file the tab lists, as on a desk: those for
                                 // other devices too, under "Show N files for other
                                 // devices". The TV said 2 where the desk said 6.)
-                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + Store.add-ons.length : "";
+                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + (Store.add-ons.length + Store.made-for-it.length) : "";
                                 there: root.tab-there(t);
                                 current: root.dtab == t;
                                 place: root.tab-place(t);
@@ -8954,52 +8994,49 @@ export component TvShell inherits Rectangle {
             // (Under Overview they come after the pictures and the words: what is sold
             // to add to it, what its makers wrote, apps like it.)
             // ---- add-ons: what is sold or given to add to it, a card each ----
-            if root.dtab == 7 : Rectangle {
-                height: ceil(Store.add-ons.length / 2) * (root.card-tall + 8 * u);
-                init => { root.grid-y = self.y; }
-                changed y => { root.grid-y = self.y; }
-                for card[i] in Store.add-ons : addon := Rectangle {
-                    property <bool> focused: root.sec == 11 && root.card == i;
-                    x: Math.mod(i, 2) * (parent.width + 8 * u) / 2;
-                    y: floor(i / 2) * (root.card-tall + 8 * u);
-                    width: (parent.width - 8 * u) / 2;
-                    height: root.card-tall;
-                    border-radius: 8 * u;
-                    background: self.focused ? Theme.surface-2 : Theme.surface;
-                    border-width: self.focused ? 2.5 * u : Theme.high-contrast ? 1 * u : 0;
-                    border-color: self.focused ? Theme.focus : Theme.edge;
-                    accessible-role: button;
-                    accessible-label: card.name + (card.price != "" ? ". " + CardSaid.price(card) : "");
-                    accessible-description: (card.installed ? @tr("Installed") + ". " : "") + card.summary;
-                    accessible-item-index: self.focused ? TvTold.page : -1;
-                    accessible-action-default => { root.sec-go(11); root.card = i; Store.open(card.id); }
-                    TouchArea { clicked => { root.sec-go(11); root.card = i; Store.open(card.id); } }
-                    HorizontalLayout {
-                        padding: 7 * u;
+            if root.dtab == 7 : adding := VerticalLayout {
+                property <length> card-w: (self.width - 20 * u) / 3;
+                spacing: 10 * u;
+                if Store.add-ons.length > 0 : sold := VerticalLayout {
+                    spacing: 10 * u;
+                    Text { text: Store.add-ons-free ? @tr("Add-ons") : @tr("From its makers"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                    for row in ceil(Store.add-ons.length / 3) : HorizontalLayout {
+                        property <bool> on: root.sec == 11 && root.card >= row * 3 && root.card < min(Store.add-ons.length, row * 3 + 3);
+                        changed on => { if (self.on) { root.see(adding.y + sold.y + self.y, self.height); } }
+                        changed y => { if (self.on) { root.see(adding.y + sold.y + self.y, self.height); } }
+                        changed height => { if (self.on) { root.see(adding.y + sold.y + self.y, self.height); } }
+                        alignment: start;
                         spacing: 10 * u;
-                        Rectangle {
-                            width: 100 * u;
-                            border-radius: 5 * u;
-                            clip: true;
-                            background: CardLook.wide(card) ? Theme.surface-2 : card.tint;
-                            Whole { picture: Store.picture-at(card.id, card.icon, 1, Store.pictures-tick); }
+                        for place in min(3, Store.add-ons.length - row * 3) : TvAddOn {
+                            property <int> at: row * 3 + place;
+                            u: root.u;
+                            width: adding.card-w;
+                            app: Store.add-ons[row * 3 + place];
+                            focused: root.sec == 11 && root.card == self.at;
+                            clicked => { root.sec-go(11); root.card = self.at; root.add-on-open(self.at); }
                         }
-                        VerticalLayout {
-                            alignment: center;
-                            spacing: 2 * u;
-                            horizontal-stretch: 1;
-                            Marquee { text: card.name; color: Theme.text; font-size: 13 * u; font-weight: 700; active: addon.focused; ground: addon.background; }
-                            if card.summary != "" : Marquee { text: card.summary; color: Theme.text; font-size: 11 * u; active: addon.focused; ground: addon.background; }
-                            Text {
-                                text: (card.fig1 != "" ? card.fig1 + " " + card.fig1-note : card.rating != "" ? card.rating-mark : "") + (card.size != "" ? (card.fig1 != "" || card.rating != "" ? "  ·  " : "") + card.size : "");
-                                color: Theme.text-dim;
-                                font-size: 10 * u;
-                                overflow: elide;
-                            }
-                        }
-                        if card.installed : Text { text: @tr("Installed"); color: Theme.text-dim; font-size: 11 * u; font-weight: 700; vertical-alignment: center; }
-                        if !card.installed && card.price != "" : Price { app: card; stacked: true; ink: card.price == @tr("Free") ? Theme.ok : Theme.text; font-size: 13 * u; }
                     }
+                }
+                if Store.made-for-it.length > 0 : made := VerticalLayout {
+                    spacing: 10 * u;
+                    Text { text: @tr("Made by other people"); color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                    for row in ceil(Store.made-for-it.length / 3) : HorizontalLayout {
+                        property <bool> on: root.sec == 11 && root.card >= Store.add-ons.length + row * 3 && root.card < Store.add-ons.length + min(Store.made-for-it.length, row * 3 + 3);
+                        changed on => { if (self.on) { root.see(adding.y + made.y + self.y, self.height); } }
+                        changed y => { if (self.on) { root.see(adding.y + made.y + self.y, self.height); } }
+                        changed height => { if (self.on) { root.see(adding.y + made.y + self.y, self.height); } }
+                        alignment: start;
+                        spacing: 10 * u;
+                        for place in min(3, Store.made-for-it.length - row * 3) : TvAddOn {
+                            property <int> at: Store.add-ons.length + row * 3 + place;
+                            u: root.u;
+                            width: adding.card-w;
+                            app: Store.made-for-it[row * 3 + place];
+                            focused: root.sec == 11 && root.card == self.at;
+                            clicked => { root.sec-go(11); root.card = self.at; root.add-on-open(self.at); }
+                        }
+                    }
+                    if Store.made-for-it-more != "" : Text { text: Store.made-for-it-more; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
                 }
             }
             // ---- news: what its makers have said, newest first, a card each; one

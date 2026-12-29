@@ -2039,15 +2039,16 @@ fn a_tv_shows_what_is_under_each_tab_of_an_apps_page() {
         card("Expansion", "$9.99"),
         card("Soundtrack", "Free"),
     ])));
-    assert!(s.has("Add-ons") && !s.has("Soundtrack"));
-    while !s.has("Soundtrack") {
+    assert!(s.has("Add-ons") && !s.has("Open Soundtrack"));
+    while !s.has("Open Soundtrack") {
         s.press(Key::LeftArrow);
         if s.has("What it is") {
             s.press(Key::RightArrow);
         }
     }
-    assert!(s.has("Expansion") && s.has("$9.99"));
     s.press(Key::DownArrow);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(2));
+    assert!(s.has("Expansion") && s.has("$9.99"));
     s.press(Key::RightArrow);
     s.press(Key::Return);
     assert_eq!(store.get_app().id, "github:kestrel-sh/kestrel", "the add-on's own page");

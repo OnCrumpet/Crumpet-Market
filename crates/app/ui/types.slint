@@ -141,6 +141,17 @@ export struct AppCard {
     tested: string,
     tested-short: string,
     tested-bad: bool,
+    // Where it is an add-on: what it is to its game ("Add-on", "Soundtrack") and the game
+    // it is for. "" for everything else.
+    adds-as: string,
+    adds-to: string,
+    // In a list, straight under the game it is for, which stands before it.
+    under: bool,
+    // The day it came out, as people write it ("26 September 2023"); or, where it is
+    // still to come, the day it is to. "" where its store does not say.
+    released: string,
+    // It is not out yet, by its store's word.
+    to-come: bool,
 }
 
 // What a pick at the top of the home page is shown with. A game's store has a wide
@@ -1316,6 +1327,10 @@ export global Store {
     // What is sold to add to the open game (its DLC), each opened like any app; and,
     // on an add-on's own page, the game it is for (no id where it is not one).
     in property <[AppCard]> add-ons;
+    // What other people made for it, each with a page of its own.
+    in property <[AppCard]> made-for-it;
+    // That there are more than these, where it is known or may be.
+    in property <string> made-for-it-more;
     // They cost nothing and are installed like apps (Flathub's), not sold (a game's).
     in property <bool> add-ons-free;
     in property <AppCard> add-on-to;

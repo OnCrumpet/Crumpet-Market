@@ -23,6 +23,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 mod accounts;
+mod add_ons;
 mod carried;
 mod details;
 mod device;

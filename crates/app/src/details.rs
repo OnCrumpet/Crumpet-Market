@@ -401,6 +401,8 @@ impl App {
         store.set_review_spread(ModelRc::default());
         store.set_reviews_more(false);
         store.set_add_ons(ModelRc::default());
+        store.set_made_for_it(ModelRc::default());
+        store.set_made_for_it_more(SharedString::new());
         store.set_add_ons_free(false);
         store.set_reviews_from(SharedString::new());
         store.set_add_on_to(AppCard::default());
@@ -1522,7 +1524,9 @@ impl App {
     /// answer the page has neither.
     pub(crate) fn load_add_ons(self: &Arc<Self>, ui: &AppWindow) {
         let Some(id) = self.current.lock().unwrap().details.as_ref().map(|d| d.summary.id.clone()) else { return };
-        if !matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Flathub) {
+        self.load_made_for_it(id.clone());
+        let known = crumpet_fetch_install::community::is_one(&id);
+        if !known && !matches!(id.source, SourceKind::Steam | SourceKind::Gog | SourceKind::Flathub) {
             return;
         }
         // Flathub's are not sold, and are for apps as much as for games: the page
@@ -1551,6 +1555,29 @@ impl App {
                 if let Some(card) = game.and_then(|game| app.cards(&[game]).iter().next()) {
                     store.set_add_on_to(card);
                 }
+                app.load_pictures(ui);
+            },
+        );
+    }
+
+    /// What other people made for it, which takes longer to ask for: several sites, one of
+    /// them for each add-on.
+    fn load_made_for_it(self: &Arc<Self>, id: AppId) {
+        let shown = id.to_string();
+        self.job(
+            move |app| app.catalog().community_add_ons(&id),
+            move |app, ui, found| {
+                let store = ui.global::<Store>();
+                if found.apps.is_empty() || store.get_app().id != shown.as_str() {
+                    return;
+                }
+                let more = match (found.whole, found.more) {
+                    (false, _) => l("Not every site answered, so there may be more."),
+                    (true, true) => l("There are more. Search for one by its name to find it."),
+                    (true, false) => SharedString::new(),
+                };
+                store.set_made_for_it_more(more);
+                store.set_made_for_it(app.cards(&found.apps));
                 app.load_pictures(ui);
             },
         );

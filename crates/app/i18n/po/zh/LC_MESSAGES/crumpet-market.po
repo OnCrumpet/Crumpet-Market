@@ -718,6 +718,10 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "按名称"
 
+msgctxt "CardSaid"
+msgid "Came out {}"
+msgstr "{} 发布"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "取消"
@@ -1041,6 +1045,10 @@ msgstr "用同一网络中的手机扫描的二维码"
 msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "来自 {}"
+
+msgctxt "CardSaid"
+msgid "Comes out {}"
+msgstr "{} 发布（即将推出）"
 
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
@@ -1838,6 +1846,10 @@ msgctxt "ResultOrder"
 msgid "Free only"
 msgstr "仅免费"
 
+msgctxt "AddOnsPanel"
+msgid "Free, to add to {0}. The makers of {0} didn't make or check these."
+msgstr "免费添加到 {0}。这些内容并非由 {0} 的开发者制作，也未经其检查。"
+
 msgctxt "SideBySide"
 msgid "From"
 msgstr "来自"
@@ -2215,10 +2227,6 @@ msgctxt "LibraryBody"
 msgid "Install them all"
 msgstr "全部安装"
 
-msgctxt "AddOnsPanel"
-msgid "Installed"
-msgstr "已安装"
-
 msgctxt "CardSaid"
 msgid "Installed"
 msgstr "已安装"
@@ -2228,10 +2236,6 @@ msgid "Installed"
 msgstr "已安装"
 
 msgctxt "DetailsBody"
-msgid "Installed"
-msgstr "已安装"
-
-msgctxt "TvShell"
 msgid "Installed"
 msgstr "已安装"
 
@@ -2700,6 +2704,14 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "开发者"
 
+msgctxt "AddOnsPanel"
+msgid "Made by other people"
+msgstr "由其他人制作"
+
+msgctxt "TvShell"
+msgid "Made by other people"
+msgstr "由其他人制作"
+
 msgctxt "PluginsBody"
 msgid "Made by other people and shared on GitHub."
 msgstr "由其他人制作并在 GitHub 上分享。"
@@ -3023,6 +3035,10 @@ msgstr "以后再说：{}"
 msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "以后再说：{}"
+
+msgctxt "CardSaid"
+msgid "Not out yet"
+msgstr "尚未发布"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3397,10 +3413,6 @@ msgid "Open the full log"
 msgstr "打开完整日志"
 
 msgctxt "ActivityBox"
-msgid "Open {}"
-msgstr "打开{}"
-
-msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "打开{}"
 
@@ -4880,6 +4892,10 @@ msgctxt "MobileShell"
 msgid "Show all {0} in {1}"
 msgstr "显示 {1} 中的全部 {0} 项"
 
+msgctxt "AddOnsPanel"
+msgid "Show all {}"
+msgstr "显示全部 {}"
+
 msgctxt "DesktopShell"
 msgid "Show all {}"
 msgstr "显示全部 {}"
@@ -5445,6 +5461,10 @@ msgstr "声音：移动时发出轻微的滴答声"
 msgctxt "SettingsWords"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "声音：移动和按键时发出轻微的滴答声或啪嗒声。"
+
+msgctxt "CardSaid"
+msgid "Soundtrack"
+msgstr "原声音乐"
 
 msgctxt "SettingsSections"
 msgid "Sources"

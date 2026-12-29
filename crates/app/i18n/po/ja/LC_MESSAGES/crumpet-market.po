@@ -718,6 +718,10 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "名前順"
 
+msgctxt "CardSaid"
+msgid "Came out {}"
+msgstr "{} に発売"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "キャンセル"
@@ -1041,6 +1045,10 @@ msgstr "同じネットワークのスマートフォンで読み取るコード
 msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "提供元：{}"
+
+msgctxt "CardSaid"
+msgid "Comes out {}"
+msgstr "{} に発売予定"
 
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
@@ -1838,6 +1846,10 @@ msgctxt "ResultOrder"
 msgid "Free only"
 msgstr "無料のみ"
 
+msgctxt "AddOnsPanel"
+msgid "Free, to add to {0}. The makers of {0} didn't make or check these."
+msgstr "{0} に無料で追加できます。これらは {0} の開発元が作ったものでも、確認したものでもありません。"
+
 msgctxt "SideBySide"
 msgid "From"
 msgstr "提供元"
@@ -2215,10 +2227,6 @@ msgctxt "LibraryBody"
 msgid "Install them all"
 msgstr "すべてインストール"
 
-msgctxt "AddOnsPanel"
-msgid "Installed"
-msgstr "インストール済み"
-
 msgctxt "CardSaid"
 msgid "Installed"
 msgstr "インストール済み"
@@ -2228,10 +2236,6 @@ msgid "Installed"
 msgstr "インストール済み"
 
 msgctxt "DetailsBody"
-msgid "Installed"
-msgstr "インストール済み"
-
-msgctxt "TvShell"
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -2700,6 +2704,14 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "作成者"
 
+msgctxt "AddOnsPanel"
+msgid "Made by other people"
+msgstr "ほかの人が作成"
+
+msgctxt "TvShell"
+msgid "Made by other people"
+msgstr "ほかの人が作成"
+
 msgctxt "PluginsBody"
 msgid "Made by other people and shared on GitHub."
 msgstr "ほかの人が作り、GitHub で共有しているものです。"
@@ -3023,6 +3035,10 @@ msgstr "今はしない: {}"
 msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "今はしない: {}"
+
+msgctxt "CardSaid"
+msgid "Not out yet"
+msgstr "未発売"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3397,10 +3413,6 @@ msgid "Open the full log"
 msgstr "完全なログを開く"
 
 msgctxt "ActivityBox"
-msgid "Open {}"
-msgstr "{}を開く"
-
-msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "{}を開く"
 
@@ -4880,6 +4892,10 @@ msgctxt "MobileShell"
 msgid "Show all {0} in {1}"
 msgstr "{1} の {0} をすべて表示"
 
+msgctxt "AddOnsPanel"
+msgid "Show all {}"
+msgstr "{} をすべて表示"
+
 msgctxt "DesktopShell"
 msgid "Show all {}"
 msgstr "{} をすべて表示"
@@ -5445,6 +5461,10 @@ msgstr "サウンド：移動するときに小さな音が鳴ります"
 msgctxt "SettingsWords"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "サウンド：移動したりボタンを押したりするときに、小さな音が鳴ります。"
+
+msgctxt "CardSaid"
+msgid "Soundtrack"
+msgstr "サウンドトラック"
 
 msgctxt "SettingsSections"
 msgid "Sources"

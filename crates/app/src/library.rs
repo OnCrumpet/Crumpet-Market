@@ -771,6 +771,41 @@ impl App {
         );
     }
 
+    /// Take an add-on out of its game or app, with what only came along for it. It leaves
+    /// the library once it is gone.
+    fn uninstall_add_on(self: &Arc<Self>, ui: &AppWindow, id: AppId, entry: InstalledApp) {
+        if self.is_on_its_way(ui, &entry.id) {
+            return self.toast(ui, &wait_to_remove(&entry.name), true);
+        }
+        self.toast(ui, &format!("Uninstalling {}…", entry.name), false);
+        // (Asked twice: the first is still at it.)
+        if !self.leaving.lock().unwrap().insert(entry.id.to_lowercase()) {
+            return;
+        }
+        self.refresh(ui);
+        self.job(
+            move |app| {
+                let platform = app.platform.read().unwrap().clone();
+                crumpet_fetch_install::community::remove(&app.dirs, &platform, &id, &mut || true)
+            },
+            move |app, ui, removed| {
+                app.leaving.lock().unwrap().remove(&entry.id.to_lowercase());
+                match removed {
+                    Ok(kept) => {
+                        app.forget_entry(ui, &entry.id, true);
+                        if let Some(kept) = kept {
+                            app.toast(ui, &kept, false);
+                        }
+                    }
+                    Err(e) => {
+                        app.refresh(ui);
+                        app.toast(ui, &e.told(&entry.name).summary, true);
+                    }
+                }
+            },
+        );
+    }
+
     /// Have Teacake take an Android game off this Linux, with what was saved in it. It
     /// leaves the library once it is gone: where Teacake could not, it is still here, and
     /// can be removed another time.
@@ -2435,6 +2470,11 @@ impl App {
         if let Some((key, name, from_file)) = flatpak {
             return self.uninstall_flatpak(ui, id, &key, &name, from_file);
         }
+        if let Some(app_id) = AppId::parse(id).filter(crumpet_fetch_install::community::is_one) {
+            if let Some(entry) = self.state().installed(id).cloned() {
+                return self.uninstall_add_on(ui, app_id, entry);
+            }
+        }
         // An Android game on Linux is Teacake's to take off, and stays until it has.
         let teacakes = self.state().installed(id).cloned().filter(|entry| self.is_teacakes(entry));
         if let Some(entry) = teacakes {
@@ -2473,8 +2513,9 @@ impl App {
     }
 
     /// The library's side of it: the entry, what is known of its updates, its files
-    /// where the store placed them. `by_flatpak` is that Flatpak has taken it off.
-    fn forget_entry(self: &Arc<Self>, ui: &AppWindow, id: &str, by_flatpak: bool) {
+    /// where the store placed them. `gone` is that it has been taken off already, by
+    /// Flatpak or out of its game.
+    fn forget_entry(self: &Arc<Self>, ui: &AppWindow, id: &str, gone: bool) {
         let mut removed = None;
         // What was put into it (extra content for a game) leaves the library with it.
         let mut with_it: Vec<String> = Vec::new();
@@ -2536,7 +2577,7 @@ impl App {
         if id.starts_with("web:") {
             message = format!("{} removed from your apps", entry.name);
         }
-        if by_flatpak {
+        if gone {
             message = format!("{} uninstalled", entry.name);
         }
         let store = ui.global::<Store>();

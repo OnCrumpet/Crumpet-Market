@@ -652,6 +652,38 @@ impl App {
                 }
             }
         }
+        // An add-on is shown straight under the game it is for, wherever each would have
+        // stood by itself; and which card is whose is kept for further down.
+        let mut game_of: HashMap<SharedString, SharedString> = HashMap::new();
+        let mut of_game = |id: String, under: bool, game: &mut SharedString| match under {
+            true => drop(game_of.insert(id.into(), game.clone())),
+            false => *game = id.into(),
+        };
+        let mut game = SharedString::new();
+        let results: Vec<AppSummary> = match filter {
+            None => results,
+            Some(kind) => {
+                let of_one = results.into_iter().filter(|app| app.id.source == kind).collect();
+                let placed = crumpet_fetch::addons::under_their_games(&query, of_one, |app| vec![app]);
+                placed
+                    .into_iter()
+                    .map(|(app, under)| {
+                        of_game(app.id.to_string(), under, &mut game);
+                        app
+                    })
+                    .collect()
+            }
+        };
+        let groups: Vec<crumpet_fetch::merge::Group> =
+            crumpet_fetch::addons::under_their_games(&query, groups, |group| group.members().collect())
+                .into_iter()
+                .map(|(group, under)| {
+                    if filter.is_none() {
+                        of_game(group.lead.id.to_string(), under, &mut game);
+                    }
+                    group
+                })
+                .collect();
         // Where another of an app's sources that works here costs less than the one it
         // is shown from, its card says so ("$17.99 on GOG"): the difference is seen
         // without the setting.
@@ -762,15 +794,21 @@ impl App {
         let cards: Vec<AppCard> = match filter {
             // Narrowed to one source, each entry is shown as that source has it.
             // (With no word of its other sources: the person asked for this one's.)
-            Some(kind) => results
+            Some(_) => results
                 .iter()
-                .filter(|app| app.id.source == kind)
                 .map(|app| AppCard { more_sources: 0, more_hues: ModelRc::default(), ..matched(app, self.card(app)) })
                 .collect(),
             None => groups
                 .iter()
                 .map(|group| {
                     let mut card = matched(&group.lead, self.card(&group.lead));
+                    // (Which game it is for may be another of its stores' word.)
+                    if let Some(to) = group.members().find_map(|app| app.adds_to.as_ref()) {
+                        card.adds_to = to.name.as_str().into();
+                        if card.adds_as.is_empty() {
+                            card.adds_as = l("Add-on");
+                        }
+                    }
                     // "+N" counts its other sources, all its torrents as one (as its
                     // page has one Torrents tab for them), like the AUR or GitHub.
                     let torrent = |app: &AppSummary| app.id.source == SourceKind::Torrent;
@@ -829,6 +867,7 @@ impl App {
         // Everything for adults goes to the end of the list, covered.
         let (mut cards, adult): (Vec<AppCard>, Vec<AppCard>) = cards.into_iter().partition(|card| !card.adult);
         cards.extend(adult);
+        crate::cards::mark_under(&mut cards, &game_of);
         let found = cards.clone();
         if let Some(made) = crate::models::put(store.get_results(), cards) {
             store.set_results(made);
@@ -1194,6 +1233,9 @@ impl App {
             }
         } else {
             const TOP: usize = 6;
+            // An add-on is not among the games in the first row: it is in the row right
+            // under it, which says whose it is.
+            let (added, found): (Vec<AppCard>, Vec<AppCard>) = found.into_iter().partition(|card| card.under);
             // Things for adults are never among the top results or the other rows:
             // they have a row of their own, last, each one covered.
             let (adult, found): (Vec<AppCard>, Vec<AppCard>) = found.into_iter().partition(|card| card.adult);
@@ -1212,6 +1254,19 @@ impl App {
                     ..Default::default()
                 });
             }
+            let kinds_from = tv.len();
+            let mut games: Vec<(&SharedString, Vec<AppCard>)> = Vec::new();
+            for card in &added {
+                match games.iter_mut().find(|(game, _)| *game == &card.adds_to) {
+                    Some((_, cards)) => cards.push(card.clone()),
+                    None => games.push((&card.adds_to, vec![card.clone()])),
+                }
+            }
+            tv.extend(games.into_iter().map(|(game, cards)| Section {
+                title: i18n::tr("Add-ons for {}").replacen("{}", game, 1).into(),
+                apps: ModelRc::new(VecModel::from(cards)),
+                ..Default::default()
+            }));
             // Under the likeliest: the orders to sort by, only what is free, and only
             // what one source gave, as tiles the remote presses like any other.
             let tile = |id: String, name: &str, on: bool, said: String| AppCard {
@@ -1266,7 +1321,6 @@ impl App {
                 ..Default::default()
             });
             tv.extend(self.tv_browse_row(ui, pinned, &found).filter(|_| pinned.is_some()));
-            let kinds_from = tv.len();
             for kind in
                 ["Apps", "Games", "Web apps", "From your own sources", "From developers", "System packages", "Adult"]
             {
@@ -1283,7 +1337,7 @@ impl App {
                     });
                 }
             }
-            // The remote is among them while the rest of the sources answer: a kind that is
+            // The remote is among them while the rest of the sources answer: a row that is
             // new comes last, and moves no row that is there.
             if self.results_keep_their_places(ui) {
                 let shown: Vec<SharedString> = store.get_tv_rows().iter().map(|row| row.title).collect();

@@ -722,6 +722,10 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "По названию"
 
+msgctxt "CardSaid"
+msgid "Came out {}"
+msgstr "Дата выхода: {}"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "Отмена"
@@ -1045,6 +1049,10 @@ msgstr "Код для сканирования телефоном в той же
 msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "Источник: {}"
+
+msgctxt "CardSaid"
+msgid "Comes out {}"
+msgstr "Выйдет: {}"
 
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
@@ -1842,6 +1850,10 @@ msgctxt "ResultOrder"
 msgid "Free only"
 msgstr "Только бесплатное"
 
+msgctxt "AddOnsPanel"
+msgid "Free, to add to {0}. The makers of {0} didn't make or check these."
+msgstr "Бесплатные дополнения для {0}. Разработчики {0} их не создавали и не проверяли."
+
 msgctxt "SideBySide"
 msgid "From"
 msgstr "Источник"
@@ -2221,10 +2233,6 @@ msgctxt "LibraryBody"
 msgid "Install them all"
 msgstr "Установить все"
 
-msgctxt "AddOnsPanel"
-msgid "Installed"
-msgstr "Установлено"
-
 msgctxt "CardSaid"
 msgid "Installed"
 msgstr "Установлено"
@@ -2234,10 +2242,6 @@ msgid "Installed"
 msgstr "Установлено"
 
 msgctxt "DetailsBody"
-msgid "Installed"
-msgstr "Установлено"
-
-msgctxt "TvShell"
 msgid "Installed"
 msgstr "Установлено"
 
@@ -2708,6 +2712,14 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "Разработчик"
 
+msgctxt "AddOnsPanel"
+msgid "Made by other people"
+msgstr "Созданы сторонними авторами"
+
+msgctxt "TvShell"
+msgid "Made by other people"
+msgstr "Созданы сторонними авторами"
+
 msgctxt "PluginsBody"
 msgid "Made by other people and shared on GitHub."
 msgstr "Сделаны другими людьми и выложены на GitHub."
@@ -3031,6 +3043,10 @@ msgstr "Не сейчас: {}"
 msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "Не сейчас: {}"
+
+msgctxt "CardSaid"
+msgid "Not out yet"
+msgstr "Ещё не вышло"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3405,10 +3421,6 @@ msgid "Open the full log"
 msgstr "Открыть полный журнал"
 
 msgctxt "ActivityBox"
-msgid "Open {}"
-msgstr "Открыть {}"
-
-msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "Открыть {}"
 
@@ -4888,6 +4900,10 @@ msgctxt "MobileShell"
 msgid "Show all {0} in {1}"
 msgstr "Показать все ({0}) в разделе «{1}»"
 
+msgctxt "AddOnsPanel"
+msgid "Show all {}"
+msgstr "Показать все: {}"
+
 msgctxt "DesktopShell"
 msgid "Show all {}"
 msgstr "Показать все: {}"
@@ -5457,6 +5473,10 @@ msgstr "Звуки: тихий щелчок при перемещении"
 msgctxt "SettingsWords"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "Звуки: тихий щелчок при перемещении и нажатиях."
+
+msgctxt "CardSaid"
+msgid "Soundtrack"
+msgstr "Саундтрек"
 
 msgctxt "SettingsSections"
 msgid "Sources"

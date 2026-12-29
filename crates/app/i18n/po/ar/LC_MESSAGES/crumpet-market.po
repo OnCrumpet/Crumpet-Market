@@ -728,6 +728,10 @@ msgctxt "TvShell"
 msgid "By name"
 msgstr "حسب الاسم"
 
+msgctxt "CardSaid"
+msgid "Came out {}"
+msgstr "صدر في {}"
+
 msgctxt "ActivityBox"
 msgid "Cancel"
 msgstr "إلغاء"
@@ -1051,6 +1055,10 @@ msgstr "رمز للمسح بهاتف على الشبكة نفسها"
 msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "المصدر: {}"
+
+msgctxt "CardSaid"
+msgid "Comes out {}"
+msgstr "يصدر في {}"
 
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
@@ -1848,6 +1856,10 @@ msgctxt "ResultOrder"
 msgid "Free only"
 msgstr "المجاني فقط"
 
+msgctxt "AddOnsPanel"
+msgid "Free, to add to {0}. The makers of {0} didn't make or check these."
+msgstr "مجانية، لإضافتها إلى {0}. لم يصنعها مطوّرو {0} ولم يفحصوها."
+
 msgctxt "SideBySide"
 msgid "From"
 msgstr "من"
@@ -2230,10 +2242,6 @@ msgctxt "LibraryBody"
 msgid "Install them all"
 msgstr "تثبيتها كلها"
 
-msgctxt "AddOnsPanel"
-msgid "Installed"
-msgstr "مثبّت"
-
 msgctxt "CardSaid"
 msgid "Installed"
 msgstr "مثبّت"
@@ -2243,10 +2251,6 @@ msgid "Installed"
 msgstr "مثبّت"
 
 msgctxt "DetailsBody"
-msgid "Installed"
-msgstr "مثبّت"
-
-msgctxt "TvShell"
 msgid "Installed"
 msgstr "مثبّت"
 
@@ -2720,6 +2724,14 @@ msgctxt "TvShell"
 msgid "Made by"
 msgstr "من صنع"
 
+msgctxt "AddOnsPanel"
+msgid "Made by other people"
+msgstr "من صنع آخرين"
+
+msgctxt "TvShell"
+msgid "Made by other people"
+msgstr "من صنع آخرين"
+
 msgctxt "PluginsBody"
 msgid "Made by other people and shared on GitHub."
 msgstr "صنعها أشخاص آخرون وشاركوها على GitHub."
@@ -3043,6 +3055,10 @@ msgstr "ليس الآن: {}"
 msgctxt "TipsBanners"
 msgid "Not now: {}"
 msgstr "ليس الآن: {}"
+
+msgctxt "CardSaid"
+msgid "Not out yet"
+msgstr "لم يصدر بعد"
 
 msgctxt "DetailsBody"
 msgid "Not playable here"
@@ -3417,10 +3433,6 @@ msgid "Open the full log"
 msgstr "افتح السجل الكامل"
 
 msgctxt "ActivityBox"
-msgid "Open {}"
-msgstr "افتح {}"
-
-msgctxt "AddOnsPanel"
 msgid "Open {}"
 msgstr "افتح {}"
 
@@ -4900,6 +4912,10 @@ msgctxt "MobileShell"
 msgid "Show all {0} in {1}"
 msgstr "عرض كل {0} في {1}"
 
+msgctxt "AddOnsPanel"
+msgid "Show all {}"
+msgstr "عرض كل {}"
+
 msgctxt "DesktopShell"
 msgid "Show all {}"
 msgstr "عرض كل {}"
@@ -5475,6 +5491,10 @@ msgstr "الأصوات: نقرة هادئة أثناء التنقل"
 msgctxt "SettingsWords"
 msgid "Sounds: a quiet tick or pop as you move about and press things."
 msgstr "الأصوات: نقرة أو فرقعة هادئة أثناء التنقل والضغط على الأشياء."
+
+msgctxt "CardSaid"
+msgid "Soundtrack"
+msgstr "الموسيقى التصويرية"
 
 msgctxt "SettingsSections"
 msgid "Sources"
