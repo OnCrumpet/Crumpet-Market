@@ -1,5 +1,7 @@
 //! The settings chosen from a list that drops down: the language, the browser web apps
-//! open in, the country for prices. (A TV has forms of its own for them.)
+//! open in, the country for prices. (A TV has forms of its own for them.) No test here
+//! chooses another language, which would be the one of every test running beside it: that
+//! is in `languages.rs`.
 
 use super::*;
 use slint::private_unstable_api::re_exports::AccessibleRole;
@@ -110,19 +112,6 @@ fn a_setting_with_many_choices_drops_down_a_list_of_them() {
         a_moment();
         assert!(!s.store().get_details_open(), "{shell:?}: and Escape comes back from it");
         assert!(value(&s, "Web apps open in").starts_with("Brave"), "{shell:?}");
-
-        s.click("Language");
-        a_moment();
-        s.click("Deutsch");
-        a_moment();
-        assert_eq!((open(&s), s.saved().settings.language.as_str()), (0, "de"), "{shell:?}");
-        // (Findable by who cannot read German, as before.)
-        let combos = s.ui.root_element().query_descendants().match_accessible_role(AccessibleRole::Combobox).find_all();
-        let language = combos.iter().find(|e| e.accessible_label().unwrap().contains("Language")).unwrap();
-        assert_eq!(language.accessible_value().unwrap(), "Deutsch");
-        let browser = s.store().get_browsers().row_data(0).unwrap().name;
-        assert_ne!(browser, "Your system's browser", "{shell:?}: the choices are in the new language too");
-        s.store().invoke_set_language("en".into());
     }
 }
 
