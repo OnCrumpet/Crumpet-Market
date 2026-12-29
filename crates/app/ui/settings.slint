@@ -434,51 +434,6 @@ export component SettingsCards inherits Rectangle {
             }
 
             if Store.settings-section == 3 : SettingsCard {
-                title: @tr("Crumpet's server");
-                if !Store.server-possible : Text {
-                    text: SettingsWords.server;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                if Store.server-possible : ToggleRow {
-                    title: @tr("Use Crumpet's server");
-                    about: SettingsWords.server;
-                    checked: Store.server-on;
-                    toggled(on) => { Store.set-server(on); }
-                }
-                Text {
-                    text: SettingsWords.server-own;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                HorizontalLayout {
-                    spacing: 8px;
-                    server-field := TextField {
-                        horizontal-stretch: 1;
-                        text: Store.server-address;
-                        placeholder: "http://localhost:8787";
-                        label: @tr("Address of your own server");
-                        accepted => { Store.save-server(self.text); }
-                    }
-                    Button {
-                        primary: false;
-                        text: @tr("Save");
-                        accessible-label: @tr("Save the address of your own server");
-                        clicked => { Store.save-server(server-field.text); }
-                    }
-                }
-                if Store.server-said != "" : Text {
-                    text: Store.server-said;
-                    accessible-live-region: AccessibleLiveness.polite;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-            }
-
-            if Store.settings-section == 3 : SettingsCard {
                 title: @tr("Licences you accepted");
                 Text {
                     text: Store.accepted-agreements.length == 0 ? SettingsWords.licences : SettingsWords.agreements;
@@ -586,6 +541,51 @@ export component SettingsCards inherits Rectangle {
                     text: @tr("Features that use a server of Crumpet Market's own may come later. Each will be optional and will have its own switch here, and the store keeps working without them.");
                     color: Theme.text-dim;
                     font-size: Theme.text-small;
+                    wrap: word-wrap;
+                }
+            }
+
+            if Store.settings-section == 3 : SettingsCard {
+                title: @tr("Crumpet's server");
+                if !Store.server-possible : Text {
+                    text: SettingsWords.server;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                if Store.server-possible : ToggleRow {
+                    title: @tr("Use Crumpet's server");
+                    about: SettingsWords.server;
+                    checked: Store.server-on;
+                    toggled(on) => { Store.set-server(on); }
+                }
+                Text {
+                    text: SettingsWords.server-own;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    server-field := TextField {
+                        horizontal-stretch: 1;
+                        text: Store.server-address;
+                        placeholder: "http://localhost:8787";
+                        label: @tr("Address of your own server");
+                        accepted => { Store.save-server(self.text); }
+                    }
+                    Button {
+                        primary: false;
+                        text: @tr("Save");
+                        accessible-label: @tr("Save the address of your own server");
+                        clicked => { Store.save-server(server-field.text); }
+                    }
+                }
+                if Store.server-said != "" : Text {
+                    text: Store.server-said;
+                    accessible-live-region: AccessibleLiveness.polite;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
                     wrap: word-wrap;
                 }
             }
