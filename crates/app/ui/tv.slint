@@ -1503,6 +1503,13 @@ component TvSecurity inherits VerticalLayout {
         font-size: 12 * root.u * root.big;
         wrap: word-wrap;
     }
+    if Store.service-safety.length > 0 : Text { text: @tr("Your account and privacy"); color: Theme.text-dim; font-size: 10 * root.u * root.big; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * root.u; wrap: word-wrap; }
+    for note in Store.service-safety : Text {
+        text: (note.mark == 0 ? "✓ " : note.mark == 2 ? "⚠ " : "") + note.title + (note.text != "" ? "  —  " + note.text : "") + "  ·  " + note.credit.source;
+        color: note.mark == 0 ? Theme.ok : note.mark == 2 ? Theme.warn : Theme.text-dim;
+        font-size: 12 * root.u * root.big;
+        wrap: word-wrap;
+    }
     if Store.safety.length > 0 : Text { text: @tr("{} security details", Store.app.source); color: Theme.text-dim; font-size: 10 * root.u * root.big; font-weight: 700; letter-spacing: Store.joined-letters ? 0 : 0.6 * root.u; wrap: word-wrap; }
     if Store.safety.length > 0 : SafetyRows { facts: Store.safety; font-size: 12 * root.u * root.big; }
 }
@@ -3107,7 +3114,7 @@ export component TvShell inherits Rectangle {
     // with nothing else in it is not offered.)
     property <bool> has-safety: Store.safety.length > 0 || Store.source-notes != "" || root.has-borrowed-safety || (Store.glance-all.length == 0 && !Store.details-loading && (Store.verdict.length > 0 || Store.runs != "" || Store.app.controls != "" || Store.warning != "" || Store.health != "" || Store.need-note != ""));
     // What other places know of its safety (see the desk's `BorrowedSafety`).
-    property <bool> has-borrowed-safety: Store.vulnerable != "" || Store.scorecard-line != "" || Store.borrowed-safety.length > 0;
+    property <bool> has-borrowed-safety: Store.vulnerable != "" || Store.scorecard-line != "" || Store.borrowed-safety.length > 0 || Store.service-safety.length > 0;
     // (What can be done with something not yet installed, its run recipe say, is
     // under Overview: Manage is for what the person has.)
     // (What is sold to add to it and what its makers wrote have tabs of their own,

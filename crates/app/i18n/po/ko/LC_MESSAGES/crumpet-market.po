@@ -6854,6 +6854,14 @@ msgctxt "SettingsCards"
 msgid "Your Windows apps"
 msgstr "내 Windows 앱"
 
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "내 계정과 개인정보"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "내 계정과 개인정보"
+
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
 msgstr "답변은 다음 사람이 고르는 데 도움이 됩니다. Crumpet Market가 대신 GitHub에, 내 GitHub 이름으로, 실행한 시스템 종류와 Proton과 함께 게시합니다. 누구나 읽을 수 있습니다."

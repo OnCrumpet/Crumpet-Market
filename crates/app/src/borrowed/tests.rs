@@ -165,3 +165,111 @@ fn the_first_release_is_said_where_it_is_older_than_the_pages_date() {
     let facts = facts_of(&found(Matched::SteamId), "Supergiant Games", "2026-09-17", None);
     assert!(facts.iter().any(|f| f.name == "First released" && f.value == "2020-09-17"));
 }
+
+fn said(notes: Vec<CreditedNote>) -> Vec<(i32, String, String)> {
+    notes.into_iter().map(|note| (note.mark, note.title.to_string(), note.text.to_string())).collect()
+}
+
+/// 2026-12-29.
+const NOW: u64 = 1_798_502_400;
+
+/// What is known of the service, in plain words, each with its place's page to open; one
+/// place each in the credits.
+#[test]
+fn what_is_known_of_its_service_is_said_with_its_date_and_its_place() {
+    let found = known::made_up();
+    let notes = known::of_its_service(&found, NOW);
+    assert!(notes.iter().all(|note| note.link.starts_with("https://") && note.credit.link != ""));
+    let rows = said(notes);
+    let titles: Vec<&str> = rows.iter().map(|(_, title, _)| title.as_str()).collect();
+    assert_eq!(
+        titles,
+        [
+            "lumen.example leaked accounts in 2024",
+            "Two-step sign-in at lumen.example",
+            "Terms of Lumen: grade D",
+            "Deleting an account at lumen.example",
+            "Recommended by Privacy Guides",
+        ]
+    );
+    assert_eq!(
+        rows[0].2,
+        "1.4M accounts: passwords, email addresses, names. If you had one then, change its password."
+    );
+    assert_eq!(rows[1].2, "With a code from an app, a security key, a text message.");
+    assert!(rows[2].2.contains("last on 2026-06-17: 15 points for, 28 against."), "{}", rows[2].2);
+    assert_eq!(rows.iter().map(|row| row.0).collect::<Vec<_>>(), [1, 0, 1, 1, 0]);
+    let named: Vec<String> = credits_of(&found).iter().map(|c| c.source.to_string()).collect();
+    assert_eq!(
+        named,
+        [
+            "CISA",
+            "IzzyOnDroid",
+            "Exodus Privacy",
+            "Have I Been Pwned",
+            "2FA Directory",
+            "ToS;DR",
+            "JustDeleteMe",
+            "Privacy Guides"
+        ]
+    );
+    // A leak of the last twelve months is a risk, and a service with no second step is told.
+    let mut found = found;
+    found.breaches.as_mut().unwrap().found[0].date = "2026-03-01".to_string();
+    found.two_step.as_mut().unwrap().methods.clear();
+    let rows = said(known::of_its_service(&found, NOW));
+    assert_eq!(rows[0].0, 2);
+    assert_eq!((rows[1].0, rows[1].1.as_str()), (1, "No two-step sign-in at lumen.example"));
+    // Nothing known is nothing said: least of all that it is safe.
+    assert!(
+        known::of_its_service(&Meta::default(), NOW).is_empty() && known::of_this_file(&Meta::default()).is_empty()
+    );
+}
+
+/// The file's own: a flaw under attack in this version stands beside the button and first
+/// among its vulnerabilities; what was seen in the file itself goes before what its
+/// manifest named; and who signed it is Windows' word.
+#[test]
+fn what_is_known_of_the_file_says_no_more_than_was_seen() {
+    use crumpet_fetch::looked::{Looked, Signature};
+    use crumpet_fetch::meta::attacked::Attacked;
+    let mut found = known::made_up();
+    let rows = said(known::of_this_file(&found));
+    let titles: Vec<&str> = rows.iter().map(|(_, title, _)| title.as_str()).collect();
+    assert_eq!(titles, ["Attackers have used a flaw in this app", "Matches its published code", "2 known trackers"]);
+    assert_eq!(rows[2].2, "Example Ads, Example Analytics. There may be more that show only once it is downloaded.");
+    assert!(known::attacked_now(&found).is_none());
+
+    let flaw = found.attacked.take().unwrap().before.unwrap();
+    found.attacked = Some(Attacked { here: vec![flaw], before: None });
+    let now = known::attacked_now(&found).unwrap();
+    assert_eq!((now.mark, now.title.as_str()), (2, "Attackers are using a flaw in this version"));
+    assert!(now.text.contains("CVE-0000-0001") && now.text.contains("since 2026-11-20"));
+
+    let trackers =
+        crumpet_fetch::trackers::Trackers { found: Vec::new(), whole: true, ..found.trackers.clone().unwrap() };
+    let looked = |signature: Signature| Looked {
+        date: "2026-12-29".to_string(),
+        signature: Some(signature),
+        trackers: Some(trackers.clone()),
+        ..Looked::default()
+    };
+    let mut rows = |signature: Signature| {
+        found.looked = Some(looked(signature));
+        said(known::of_this_file(&found))
+    };
+    let by = rows(Signature::By("Igor Pavlov".to_string()));
+    assert_eq!(by[0], (0, "Signed by Igor Pavlov".into(), "Windows checked the file you got on 2026-12-29.".into()));
+    assert_eq!(by[2].1, "No known trackers", "the whole file was gone through");
+    assert!(by[2].2.contains("428") && by[2].2.contains("2026-12-29"));
+    assert_eq!(rows(Signature::None)[0].0, 1, "many good programs are not signed");
+    assert_eq!(rows(Signature::Unproven("My Own".to_string()))[0].0, 1);
+    assert_eq!(rows(Signature::Broken("VideoLAN".to_string()))[0].0, 2);
+    // Code for crash reports alone is not called a tracker.
+    found.looked = None;
+    let trackers = found.trackers.as_mut().unwrap();
+    trackers.found.truncate(1);
+    trackers.found[0].name = "ACRA".to_string();
+    trackers.found[0].kinds = vec!["Crash reporting".to_string()];
+    assert_eq!(said(known::of_this_file(&found)).last().unwrap().1, "Can send crash reports");
+}

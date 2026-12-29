@@ -6884,6 +6884,14 @@ msgctxt "SettingsCards"
 msgid "Your Windows apps"
 msgstr "تطبيقات Windows الخاصة بك"
 
+msgctxt "BorrowedSafety"
+msgid "Your account and privacy"
+msgstr "حسابك وخصوصيتك"
+
+msgctxt "TvSecurity"
+msgid "Your account and privacy"
+msgstr "حسابك وخصوصيتك"
+
 msgctxt "VotePanel"
 msgid "Your answer helps the next person choose. Crumpet Market posts it on GitHub for you, under your GitHub name, with the kind of system and the Proton you ran it on. Anyone can read it."
 msgstr "إجابتك تساعد الشخص التالي على الاختيار. ينشرها Crumpet Market على GitHub نيابةً عنك، باسمك على GitHub، مع نوع النظام وإصدار Proton اللذين شغّلته عليهما. يمكن لأي شخص قراءتها."

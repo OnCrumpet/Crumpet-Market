@@ -4,6 +4,7 @@
 //! them, in About, with a credit beside each and a list of every place at its end.
 //! Nothing here decides anything: not whether it is safe, not which source is best.
 
+use crate::app_safety as known;
 use crate::i18n::{tr, trn};
 use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, PriceRow, Store};
 use crumpet_fetch::meta::{self, Ask, Choice, Known, Meta};
@@ -45,8 +46,14 @@ impl App {
                 known.also(&AppSummary::new(other, known.name.clone()));
             }
         }
+        // The version and, for an Android app, the very file on offer: what is known of it.
+        if let Some(details) = self.current.lock().unwrap().details.as_ref().filter(|details| details.summary.id == id)
+        {
+            let offered = details.release.as_ref().and_then(|release| release.options.first());
+            known.apk = offered.and_then(|offered| meta::Apk::of(&details.summary, &offered.asset, &offered.info));
+        }
         let cloud = shown.filter(|summary| summary.cloud_saves).map(|summary| summary.id.source);
-        let dir = self.dirs.cache.join("meta");
+        let dir = meta::folder(&self.dirs.cache);
         let ask = Ask {
             language: crate::i18n::language().to_string(),
             country: self.country(),
@@ -113,6 +120,7 @@ impl App {
         store.set_matched_by(by_name.map(|how| tr(how.describe())).unwrap_or_default().into());
         store.set_match_choices(ModelRc::new(VecModel::from(choices_of(found))));
         show_safety(store, found);
+        show_service(store, found);
         self.show_prices_tab(store, Some(found));
         self.fill_art(store, found);
         // What the glance beside the button says of it: known vulnerabilities, and
@@ -325,6 +333,10 @@ impl App {
         if !app.eq_ignore_ascii_case(shown) {
             return said;
         }
+        if let Some(note) = known::attacked_now(&found) {
+            let whole = format!("{}  ·  {}", note.text, note.credit.source);
+            said.push((2, note.title.to_string(), note.text.to_string(), whole));
+        }
         if let Some(security) = found.security.as_ref().filter(|security| !security.advisories.is_empty()) {
             let n = security.advisories.len();
             let title = trn("{n} known vulnerability", "{n} known vulnerabilities", n);
@@ -378,9 +390,12 @@ fn clear(store: &Store) {
     store.set_match_choices(ModelRc::default());
     store.set_picker_open(false);
     show_safety(store, &Meta::default());
+    show_service(store, &Meta::default());
 }
 
-/// Safety's part of what was found: vulnerabilities, Scorecard, support, anti-features.
+/// Safety's part of what was found: vulnerabilities, Scorecard, support, anti-features,
+/// and what is known of the file on offer. What is known of its service is shown by
+/// [`show_service`]: it stays where the page goes from one source to another.
 fn show_safety(store: &Store, found: &Meta) {
     let notes = |notes: Vec<CreditedNote>| ModelRc::new(VecModel::from(notes));
     match &found.security {
@@ -394,7 +409,10 @@ fn show_safety(store: &Store, found: &Meta) {
             store.set_vulnerable_any(n > 0);
             store.set_vulnerable_line(if n > 0 { vulnerable_line(security) } else { String::new() }.into());
             store.set_vulnerable_credit(credit_of(&security.credit));
-            store.set_vulnerabilities(notes(security.advisories.iter().map(advisory_note).collect()));
+            let first = known::attacked_now(found);
+            store.set_vulnerabilities(notes(
+                first.into_iter().chain(security.advisories.iter().map(advisory_note)).collect(),
+            ));
         }
         None => {
             store.set_vulnerable(SharedString::new());
@@ -419,7 +437,15 @@ fn show_safety(store: &Store, found: &Meta) {
             store.set_scorecard_weakest(ModelRc::default());
         }
     }
-    store.set_borrowed_safety(notes(safety_notes(found)));
+    let mut said = known::of_this_file(found);
+    said.extend(safety_notes(found));
+    store.set_borrowed_safety(notes(said));
+}
+
+/// What is known of the service the app belongs to: leaks, second steps, terms, leaving.
+fn show_service(store: &Store, found: &Meta) {
+    let notes = known::of_its_service(found, crumpet_fetch::library::now_unix());
+    store.set_service_safety(ModelRc::new(VecModel::from(notes)));
 }
 
 /// How bad they are and what fixes them: "The worst is high. Version 1.4.3 fixes
@@ -581,7 +607,7 @@ pub(crate) fn safety_notes(found: &Meta) -> Vec<CreditedNote> {
 }
 
 /// A credit as the page shows it.
-fn credit_of(credit: &meta::Credit) -> Credit {
+pub(crate) fn credit_of(credit: &meta::Credit) -> Credit {
     Credit {
         source: credit.source.clone().into(),
         link: credit.link.clone().into(),
@@ -692,6 +718,32 @@ pub(crate) fn credits_of(found: &Meta) -> Vec<Credit> {
     }
     if let Some(anti) = &found.anti_features {
         add(&anti.credit);
+    }
+    // What is known of its file and its service (see `known`), in the order it is shown.
+    for flaw in found.attacked.iter().flat_map(|attacked| attacked.here.iter().chain(&attacked.before)) {
+        add(&flaw.credit);
+    }
+    if let Some(rebuilt) = &found.rebuilt {
+        add(&rebuilt.credit);
+    }
+    let in_file = found.looked.as_ref().and_then(|looked| looked.trackers.as_ref());
+    if let Some(trackers) = in_file.or(found.trackers.as_ref()) {
+        add(&trackers.credit);
+    }
+    for breach in found.breaches.iter().flat_map(|breaches| &breaches.found) {
+        add(&breach.credit);
+    }
+    if let Some(two_step) = &found.two_step {
+        add(&two_step.credit);
+    }
+    if let Some(terms) = &found.terms {
+        add(&terms.credit);
+    }
+    if let Some(leaving) = &found.leaving {
+        add(&leaving.credit);
+    }
+    if let Some(recommended) = &found.recommended {
+        add(&recommended.credit);
     }
     // Where what players report (ProtonDB), the prices (IsThereAnyDeal) and the
     // artwork (SteamGridDB) are from.

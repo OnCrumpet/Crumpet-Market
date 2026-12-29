@@ -42,6 +42,8 @@ PUT_TOGETHER = [
     "Platinum", "Gold", "Silver", "Bronze", "Borked", "ProtonDB: {}",
     # Under the two figures beside an app's main button, and where a log was saved.
     "reviews on {}", "stars on {}", "votes on {}", "installs a month", "downloads", "recommend it",
+    # What a leak held, in one word (see `app_safety`).
+    "names", "passwords", "purchases",
     "sharing it", "downloading it", "Saved to {}", "Made for this system",
     # The steps of a new image of the whole system, two of them in one word (Crumpet
     # Fetch's `os::image_steps`).

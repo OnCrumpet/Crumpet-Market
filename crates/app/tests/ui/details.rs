@@ -1195,6 +1195,43 @@ fn a_known_vulnerability_is_said_under_safety_and_beside_the_button() {
     }
 }
 
+/// What is known of an app's service is shown under Safety with a heading of its own, and
+/// is gone when another app's page opens.
+#[test]
+fn what_is_known_of_its_service_is_under_safety_until_another_page_opens() {
+    use crumpet_fetch::meta::two_step::TwoStep;
+    use crumpet_fetch::meta::{Credit, Matched, Meta};
+    let two_step = TwoStep {
+        site: "lumen.example".to_string(),
+        methods: vec!["totp".to_string()],
+        how: "https://example.com/how".to_string(),
+        credit: Credit {
+            source: "2FA Directory".to_string(),
+            link: "https://2fa.directory/".to_string(),
+            licence: "MIT".to_string(),
+            licence_link: String::new(),
+            matched: Matched::Website,
+            by: String::new(),
+        },
+    };
+    let found = Meta { two_step: Some(two_step), ..Meta::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "github:lumen-labs/lumen");
+        let id = s.store().get_app().id.to_string();
+        s.app.show_borrowed(&s.store(), &id, &found, None);
+        assert_eq!(s.store().get_service_safety().row_count(), 1, "{shell:?}");
+        assert_eq!(s.store().get_borrowed_safety().row_count(), 0, "{shell:?}: not of its file");
+        if shell == Shell::Desktop {
+            s.activate("Safety");
+            assert!(s.has("Your account and privacy"), "{shell:?}");
+            assert!(s.has("Good: Two-step sign-in at lumen.example. With a code from an app."), "{shell:?}");
+        }
+        s.app.open(&s.ui, "github:kestrel-sh/kestrel");
+        assert_eq!(s.store().get_service_safety().row_count(), 0, "{shell:?}");
+    }
+}
+
 /// A Windows game Steam runs through Proton, on Linux: ProtonDB's rating is inside
 /// "Runs well here" (credited, under the ODbL), and its card in a search has a
 /// small ProtonDB badge; which source is best here is not changed by it. Nothing

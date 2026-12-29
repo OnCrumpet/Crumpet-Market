@@ -76,10 +76,15 @@ from other people's. The
   update an app;
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia,
-  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
-  and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
-  from lists you added yourself are never asked about, and one switch turns all of it
-  off (Settings, Privacy);
+  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date, GitLab, ToS;DR and, for an
+  Android app, Codeberg, and SteamGridDB and IsThereAnyDeal only with a key of your
+  own. They learn which app it was (ToS;DR, its website). Apps from lists you added
+  yourself are never asked about, and one switch turns all of it off (Settings,
+  Privacy);
+- with the same switch, CISA, Have I Been Pwned, 2FA Directory and JustDeleteMe, for
+  their whole lists, at most once a day. The lists are searched on your device, so none
+  of them learns which app you looked at. Who signed a Windows program and the trackers
+  in an Android app are also looked for on your device, and sent to nobody;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;

@@ -1155,6 +1155,9 @@ export global Store {
     in property <Credit> scorecard-credit;
     in property <[CreditedNote]> scorecard-weakest;
     in property <[CreditedNote]> borrowed-safety;
+    // What is known of the service it belongs to and an account there: leaks, a second
+    // step at sign-in, its terms, deleting an account.
+    in property <[CreditedNote]> service-safety;
     // The artwork for the top of the page (see `details::load_art`): a wide picture
     // that fills it and fades into the page, and a game's tall cover, shown in place
     // of its icon. Empty where the source has none.
