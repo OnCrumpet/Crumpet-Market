@@ -250,6 +250,11 @@ fn the_part_of_the_page_being_read_stays_open() {
         assert!(s.has("Information"), "{shell:?}: still on About");
         s.app.open(&s.ui, "github:tidewave/tidewave");
         assert!(!s.has("Information"), "{shell:?}: another app's page begins on Overview");
+        // (Drawn before the way back is taken, as a person sees it.)
+        wait(100);
+        s.app.details_back(&s.ui);
+        assert_eq!(s.store().get_app().id.as_str(), other, "{shell:?}");
+        assert!(s.has("Information"), "{shell:?}: and come back to, it is on About as it was left");
     }
 }
 

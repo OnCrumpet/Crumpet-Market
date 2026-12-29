@@ -533,12 +533,12 @@ impl App {
         let known = find_card(&store, id);
         let before = store.get_app();
         if !switching {
-            // (Told from the last opening of the same app by its number: only the same page
-            // shown again, after an install, keeps the tab that was open.)
+            // (By the source it was opened on: come back to, a page is on the tab it was
+            // left on, as long as no other page's was chosen meanwhile.)
             let same = before.id.eq_ignore_ascii_case(id) && !store.get_page_key().is_empty();
             if !same {
-                let opened = self.details_generation.load(Ordering::SeqCst);
-                store.set_page_key(format!("{opened} {id}").into());
+                let key = self.page_keys.lock().unwrap().get(&id.to_lowercase()).cloned();
+                store.set_page_key(key.unwrap_or_else(|| id.to_string()).into());
             }
             if same && store.get_details_open() {
                 // (Its sources may be on screen side by side: what they said still holds.)
@@ -568,6 +568,8 @@ impl App {
             store.set_similar_kind(SharedString::new());
             store.set_similar_guessed(false);
             store.set_weighed(ModelRc::default());
+        } else {
+            self.page_keys.lock().unwrap().insert(id.to_lowercase(), store.get_page_key().to_string());
         }
         // (Only these sources say what adds to an app: from any other, none.)
         let adds = AppId::parse(id).is_some_and(|id| has_add_ons(id.source));

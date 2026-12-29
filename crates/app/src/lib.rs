@@ -494,6 +494,9 @@ pub struct App {
     needed: Mutex<Option<AppId>>,
     /// Where the videos of the app on screen are, in the order its page shows them.
     videos: Mutex<Vec<String>>,
+    /// The page each source was switched to on, by the source that page was opened on
+    /// (`Store.page-key`): so that it is known for the same page when it is come back to.
+    page_keys: Mutex<HashMap<String, String>>,
     /// What the source of the app on screen says of that one app's safety.
     safety_own: Mutex<Vec<crumpet_fetch::safety::Fact>>,
     /// The app on screen is an AppImage and this system lacks the FUSE it would use.

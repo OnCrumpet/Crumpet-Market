@@ -428,6 +428,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         notified: Mutex::new(String::new()),
         needed: Mutex::new(None),
         videos: Mutex::new(Vec::new()),
+        page_keys: Mutex::new(HashMap::new()),
         safety_own: Mutex::new(Vec::new()),
         lacks_fuse: std::sync::atomic::AtomicBool::new(false),
         steam: std::sync::RwLock::new(None),
