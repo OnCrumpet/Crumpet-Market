@@ -4,7 +4,7 @@ use crate::cards::{at_the_top, find_card, option_row, tint_for, CATEGORY_CARD, S
 use crate::gate::Guarded;
 use crate::pictures::{decode_picture, decode_screenshot, picture_for, picture_sizes, PICTURES};
 use crate::state::{now_unix, Favourite};
-use crate::text::{initials, l, links_in, plain_about, plain_licence, plain_notes};
+use crate::text::{initials, l, links_beside, plain_about, plain_licence, plain_notes};
 use crate::{App, AppCard, AppWindow, Current, Detail, HiddenRow, NewsRow, PageLink, Store, VideoRow, Weighed};
 use crumpet_fetch::advice;
 use crumpet_fetch::model::{age_label, AppDetails, AppId, AppSummary, SourceKind};
@@ -65,12 +65,13 @@ fn backdrop_of(
     Some(slint::SharedPixelBuffer::clone_from_slice(soft.as_raw(), w, h))
 }
 
-/// Put the links of what is being shown where a remote can pick them.
-pub(crate) fn show_links(store: &Store) {
+/// Put the links of what is being shown where a remote can pick them. `lent`: the donation
+/// address found for the app, if one was (see `App::lent_donate`).
+pub(crate) fn show_links(store: &Store, lent: &str) {
     // The project's own page and the other pages its makers name come first: on a
     // TV this list is the way to them.
     let named: Vec<String> = std::iter::once(store.get_homepage().to_string())
-        .chain(store.get_links().iter().map(|link| link.url.to_string()))
+        .chain(store.get_links().iter().map(|link| link.url.to_string()).filter(|url| url != lent))
         .collect();
     // (And a page its technical details name: the recipe it is fetched by.)
     let named: Vec<String> = named
@@ -78,8 +79,12 @@ pub(crate) fn show_links(store: &Store) {
         .chain(store.get_technical().iter().map(|detail| detail.url.to_string()).filter(|url| !url.is_empty()))
         .collect();
     let text = format!("{}\n{}\n{}", named.join("\n"), store.get_about(), store.get_notes());
-    let links: Vec<SharedString> = links_in(&text).into_iter().map(SharedString::from).collect();
-    store.set_about_links(ModelRc::new(VecModel::from(links)));
+    let now: Vec<String> = store.get_about_links().iter().map(|link| link.to_string()).collect();
+    let links = links_beside(&now, &text, lent);
+    if links != now {
+        let links: Vec<SharedString> = links.into_iter().map(SharedString::from).collect();
+        store.set_about_links(ModelRc::new(VecModel::from(links)));
+    }
 }
 
 /// The posts as the page shows them: what sort each is, who said it and when, and
@@ -333,13 +338,13 @@ impl App {
         *self.page_reason.lock().unwrap() = None;
         store.set_warning(SharedString::new());
         store.set_notes(SharedString::new());
-        show_links(&store);
+        show_links(&store, "");
         store.set_about(SharedString::new());
         store.set_about_lead(SharedString::new());
         store.set_hero(slint::Image::default());
         store.set_hero_backdrop(slint::Image::default());
         store.set_poster(slint::Image::default());
-        show_links(&store);
+        show_links(&store, "");
         store.set_screenshots(ModelRc::default());
         store.set_app_tags(ModelRc::default());
         *self.tags_from.lock().unwrap() = None;
@@ -734,7 +739,7 @@ impl App {
                     let about = crate::text::without_summary(&about, &store.get_app().summary);
                     store.set_about_lead(crate::text::about_lead(&about).into());
                     store.set_about(about.into());
-                    show_links(&store);
+                    show_links(&store, &app.lent_donate.lock().unwrap().clone());
                     // A backdrop for the top of the page where its store has no artwork:
                     // the first wide picture, blurred and dimmed to colour and mood (its
                     // detail, a busy window, was a mess behind the name).
@@ -1301,7 +1306,7 @@ impl App {
                 .collect::<Vec<_>>(),
         )));
         store.set_notes(notes.into());
-        show_links(&store);
+        show_links(&store, &self.lent_donate.lock().unwrap().clone());
         // Things worth knowing before installing, most important first.
         let age = age_label(&date, now_unix());
         // "Will it run here?" has a line of its own, in the colour of its answer:

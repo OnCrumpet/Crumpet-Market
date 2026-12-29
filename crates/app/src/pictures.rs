@@ -856,14 +856,18 @@ fn pick_pictures(app: &App, id: &AppId) -> (i32, Vec<slint::SharedPixelBuffer<sl
 /// at GitHub, which are asked for nothing else of it: not where the person has switched
 /// off asking other places about apps.
 pub(crate) fn of_app(app: &App, catalog: &crumpet_fetch::Catalog, id: &AppId) -> Vec<String> {
+    match may_be_asked_for(id, app.state().settings.no_look_ups) {
+        true => catalog.pictures(id),
+        false => Vec::new(),
+    }
+}
+
+fn may_be_asked_for(id: &AppId, no_look_ups: bool) -> bool {
     let of_system = matches!(
         id.source,
         SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
     );
-    match of_system && app.state().settings.no_look_ups {
-        true => Vec::new(),
-        false => catalog.pictures(id),
-    }
+    !(of_system && no_look_ups)
 }
 
 impl App {
@@ -1737,6 +1741,18 @@ mod tests {
 
     fn icon(parts: &[(Rgba, usize)]) -> Vec<Rgba8Pixel> {
         parts.iter().flat_map(|&((r, g, b, a), n)| std::iter::repeat_n(Rgba8Pixel { r, g, b, a }, n)).collect()
+    }
+
+    #[test]
+    fn a_packages_pictures_wait_for_leave_to_ask_elsewhere() {
+        let asked =
+            |id: &str, off: bool| super::may_be_asked_for(&crumpet_fetch::model::AppId::parse(id).unwrap(), off);
+        for package in ["apt:kettle", "pacman:kettle", "dnf:kettle", "zypper:kettle", "apk:kettle"] {
+            assert!(asked(package, false), "{package}");
+            assert!(!asked(package, true), "{package}: look-ups are off");
+        }
+        // (Its own store's, which is asked for the page anyway.)
+        assert!(asked("flathub:org.kettle.Kettle", true));
     }
 
     #[test]

@@ -154,7 +154,7 @@ impl App {
         if links != before {
             store.set_links(ModelRc::new(VecModel::from(links.clone())));
             // And where a remote picks them, beside the description.
-            crate::details::show_links(store);
+            crate::details::show_links(store, &lent);
         }
         let Some(funding) = &found.funding else { return Vec::new() };
         // (A TV opens nothing from About: there the address is said, to be typed elsewhere.)

@@ -1169,9 +1169,15 @@ fn where_its_makers_take_money_is_a_button_and_lists_stay_credited() {
         let s = start("linux-x64-arch", shell);
         s.app.open(&s.ui, "github:lumen-labs/lumen");
         s.app.credit_similar(&s.store(), &[credit("Awesome Privacy")]);
+        let beside = || -> Vec<String> { s.store().get_about_links().iter().map(|url| url.to_string()).collect() };
+        let mut before = beside();
         for _ in 0..2 {
             s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
         }
+        // (Last: one put before the others would move them under a remote's highlight.)
+        before.push("https://liberapay.com/lumen".to_string());
+        assert!(before.len() > 1, "{shell:?}: there are others");
+        assert_eq!(beside(), before, "{shell:?}");
         let donate: Vec<String> =
             s.store().get_links().iter().filter(|l| l.label == "Donate").map(|l| l.url.to_string()).collect();
         assert_eq!(donate, ["https://liberapay.com/lumen"], "{shell:?}");
@@ -1195,11 +1201,11 @@ fn where_its_makers_take_money_is_a_button_and_lists_stay_credited() {
             s.store().get_links().iter().filter(|l| l.label == "Donate").map(|l| l.url.to_string()).collect()
         };
         assert_eq!(donate(), ["https://liberapay.com/other"], "{shell:?}");
-        let beside = || s.store().get_about_links().iter().any(|url| url.contains("liberapay"));
-        assert!(beside(), "{shell:?}: where a remote picks it");
+        before.pop();
+        assert_eq!(beside().last().unwrap(), "https://liberapay.com/other", "{shell:?}: where a remote picks it");
         s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &Meta::default(), None);
         assert!(donate().is_empty(), "{shell:?}: none of these, so nobody's");
-        assert!(!beside(), "{shell:?}: nor beside the description");
+        assert_eq!(beside(), before, "{shell:?}: nor beside the description");
         s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
         // Another app's page starts without them.
         s.app.open(&s.ui, "github:tidewave/tidewave");
