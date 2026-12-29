@@ -66,6 +66,8 @@ pub(crate) fn source_hue(kind: SourceKind) -> i32 {
         SourceKind::Launchers => 19,
         // (The Microsoft Store's: it is the same shop's.)
         SourceKind::XboxCloud => 17,
+        // (Nor openSUSE's packages, except on openSUSE itself.)
+        SourceKind::HuggingFace => 8,
         // The person's own games for older consoles: Crumpet Games shows them, not this.
         SourceKind::Retro => 0,
     }
@@ -617,6 +619,7 @@ impl App {
             // the last few releases.
             downloads_note: l(match app.id.source {
                 SourceKind::Flathub | SourceKind::GooglePlay | SourceKind::OpenStore => "in total",
+                SourceKind::HuggingFace => "in the last 30 days",
                 _ => "of recent versions",
             }),
             downloads: downloads.into(),

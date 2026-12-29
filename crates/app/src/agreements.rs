@@ -34,6 +34,8 @@ impl App {
                 all.extend(pieces.iter().map(|piece| agreements::of_winetricks(piece)));
                 all
             }
+            // An AI model whose maker has terms of their own for it.
+            _ if app.id.source == SourceKind::HuggingFace => app.agreements.clone(),
             _ => Vec::new(),
         })
     }

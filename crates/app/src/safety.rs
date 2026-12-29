@@ -229,6 +229,37 @@ impl App {
         store.set_other_sources(ModelRc::new(VecModel::from(others)));
     }
 
+    /// What an AI model's page says of how it fits this device: the memory it takes, by the
+    /// file that would be installed, and whether it answers quickly here.
+    fn model_glance(&self, shown_id: &str) -> Vec<(i32, i32, String, String, String)> {
+        let tr = crate::i18n::tr;
+        let option = self.page_option.lock().unwrap().clone();
+        let Some((_, option)) = option.filter(|(of, option)| {
+            of.eq_ignore_ascii_case(shown_id) && option.info.format == crumpet_fetch::asset::Format::AiModel
+        }) else {
+            return Vec::new();
+        };
+        let Some(fit) = crumpet_fetch::memory::fit(option.asset.size, &self.platform.read().unwrap()) else {
+            return Vec::new();
+        };
+        let mut said = vec![(
+            0,
+            0,
+            tr("Fits this device"),
+            tr(&format!("Takes about {} of its {} GB of memory", fit.needs, fit.has)),
+            tr(&format!(
+                "While it runs, it takes about {} GB of memory. This device has {} GB.",
+                fit.needs, fit.has
+            )),
+        )];
+        if fit.quick {
+            said.push((0, 1, tr("Answers quickly here"), tr("It fits on the graphics card"), String::new()));
+        } else if let Some(slow) = option.verdict.note {
+            said.push((1, 1, tr("Answers slowly here"), tr("A smaller model is quicker"), tr(&slow)));
+        }
+        said
+    }
+
     /// What is worth knowing of the open app, most important first
     /// (`Store.glance-all`), and the three of them its page sets beside its main
     /// button (`Store.glance`), from what the page already says at length: whether it
@@ -634,6 +665,8 @@ impl App {
         for (mark, title, note, more) in borrowed {
             said.push((mark, 9, title, note, more));
         }
+        // An AI model: what it takes of this device's memory, and how quickly it answers.
+        said.extend(self.model_glance(&shown_id));
         // Another company's account the game needs as well as its store, and the
         // launcher it plays through, as Steam says: "Ubisoft account needed · Played
         // through Ubisoft Connect". (Its page is among the page's links.)

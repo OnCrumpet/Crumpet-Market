@@ -258,6 +258,12 @@ impl Options {
                     };
                     let mut platform = Platform::preset(&preset)
                         .ok_or_else(|| format!("unknown platform \"{name}\". Known: {}", PRESETS.join(", ")))?; // (not shown)
+                    // (A made-up device has an everyday amount of memory, for the AI models.)
+                    let gigabytes = if platform.os == crumpet_fetch::platform::Os::Android { 8 } else { 16 };
+                    platform.memory = Some(crumpet_fetch::memory::Memory {
+                        ram: gigabytes * crumpet_fetch::memory::GB,
+                        graphics: crumpet_fetch::memory::Graphics::Unknown,
+                    });
                     if let Some(linux) = platform.linux.as_mut().filter(|_| windows) {
                         linux.windows = true;
                     }
