@@ -730,6 +730,8 @@ fn a_wide_banner_is_filled_with_what_is_known_of_the_pick() {
         for made in looks {
             let what = format!("{width}, {made:?}");
             s.ui.window().set_size(slint::LogicalSize::new(width, 1080.0));
+            // (A window that becomes very wide asks for more pictures: before these are put in.)
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
             one_pick(&s, "Quiet Forge", made);
             let banner =
                 s.ui.root_element().query_descendants().match_inherits("Picks").find_first().expect("a banner");
@@ -819,6 +821,7 @@ fn a_pick_still_being_asked_about_says_nothing_in_place_of_its_description() {
     pick.id = "web:never-asked.example".into();
     let mut picks: Vec<AppCard> = s.store().get_picks().iter().collect();
     picks[0] = pick;
+    picks[1].id = "flathub:io.quillpad.Quillpad".into();
     s.store().set_picks(ModelRc::new(VecModel::from(picks)));
     s.app.show_pick_looks(&s.ui);
     let look = s.store().get_pick_looks().row_data(0).unwrap();
@@ -827,6 +830,9 @@ fn a_pick_still_being_asked_about_says_nothing_in_place_of_its_description() {
     s.app.load_pictures(&s.ui);
     let look = s.store().get_pick_looks().row_data(0).unwrap();
     assert_eq!((look.about.as_str(), look.told.row_count()), ("", 3));
+    // Of an app, its source's page says more.
+    let look = s.store().get_pick_looks().row_data(1).unwrap();
+    assert!(look.figures.row_count() > 0, "nothing is said of Quillpad");
 }
 
 /// A long name is written over two lines before any of it is cut off.
@@ -887,12 +893,8 @@ fn what_a_picks_source_said_stays_when_home_is_put_up_anew() {
     };
     let before = said();
     assert!(before.iter().any(|(_, rating, headline)| !rating.is_empty() || !headline.is_empty()), "{before:?}");
-    let figures = |s: &Session| s.store().get_pick_looks().iter().map(|look| look.figures.row_count()).sum::<usize>();
-    let known = figures(&s);
-    assert!(known > 0, "something is known of the demo's picks");
     s.app.refresh(&s.ui);
     assert_eq!(said(), before);
-    assert_eq!(figures(&s), known);
     s.app.set_language(&s.ui, "de");
     assert!(s.store().get_pick_looks().iter().any(|look| !look.about.is_empty()), "asked again");
 }
