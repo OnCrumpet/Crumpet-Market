@@ -1240,6 +1240,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "Diese App konnte nicht geladen werden"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "Land für Preise"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "Land für Preise"
@@ -1897,8 +1901,8 @@ msgid "Game controller"
 msgstr "Gamecontroller"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "Gamecontroller: Steuerkreuz oder Stick bewegen, die untere Taste ist OK und die rechte Zurück. Schalte das aus, wenn jeder Druck doppelt zählt; das passiert, wenn etwas anderes (zum Beispiel Steam) den Controller schon in Tastendrücke umsetzt."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "Gamecontroller: Damit bewegst du dich durch Crumpet Market. Wenn jeder Druck doppelt zählt, verarbeitet ihn auch eine andere App wie Steam. Schalte das dann hier aus."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2445,6 +2449,10 @@ msgstr "Dateityp"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "Arten von Spielen"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "Sprache"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6449,6 +6457,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "Das Video zu {} auf YouTube ansehen"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Web-Apps öffnen sich in"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "Web-Apps öffnen sich in"
 

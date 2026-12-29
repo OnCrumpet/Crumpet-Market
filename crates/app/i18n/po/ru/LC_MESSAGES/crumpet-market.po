@@ -1242,6 +1242,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "Не удалось загрузить это приложение"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "Страна для цен"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "Страна для цен"
@@ -1899,8 +1903,8 @@ msgid "Game controller"
 msgstr "Игровой контроллер"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "Игровой контроллер: крестовина или стик перемещают, нижняя кнопка — ОК, правая — Назад. Отключите, если каждое нажатие считается дважды: так бывает, когда что-то ещё (например, Steam) уже превращает контроллер в нажатия клавиш."
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "Игровой контроллер: с ним можно перемещаться по Crumpet Market. Если каждое нажатие считается дважды, контроллер использует и другое приложение, например Steam: тогда отключите это здесь."
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2448,6 +2452,10 @@ msgstr "Тип файла"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "Жанры игр"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "Язык"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6455,6 +6463,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "Смотреть видео «{}» на YouTube"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "Веб-приложения открываются в"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "Веб-приложения открываются в"
 

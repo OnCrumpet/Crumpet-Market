@@ -695,6 +695,9 @@ impl App {
         store.set_platform_title(l(platform.title()));
         store.set_device_name(l(platform.friendly()));
         self.refresh_settings(ui);
+        // ("Your system's browser", in the list of them.)
+        #[cfg(not(target_os = "android"))]
+        self.show_browsers(&store);
         self.show_system(ui, 0, "");
         self.load_collections(ui);
         self.refresh(ui);

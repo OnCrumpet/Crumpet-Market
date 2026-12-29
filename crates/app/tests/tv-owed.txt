@@ -79,6 +79,7 @@ app-family = tv-choices: the rows "Other ways to use it", first under the tab Fi
 app-family-name = the heading of those rows
 review-by-verdict = set only where Crumpet Market posts to Steam itself, in its sign-in window, which a TV does not have: there the words are copied and Steam's own page, opened, asks whether it is recommended
 browsers = not on a TV: websites open in Crumpet Browser there, under the shared contract with it, whatever a computer's choice of browser is
+browser-chosen = the same
 web-browser = the same
 web-browser-window = the same
 browser-picker-open = the same

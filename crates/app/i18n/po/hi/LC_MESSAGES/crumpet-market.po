@@ -1240,6 +1240,10 @@ msgctxt "DetailsBody"
 msgid "Couldn't load this app"
 msgstr "यह ऐप लोड नहीं हो सका"
 
+msgctxt "DropdownList"
+msgid "Country for prices"
+msgstr "कीमतों के लिए देश"
+
 msgctxt "SettingsCards"
 msgid "Country for prices"
 msgstr "कीमतों के लिए देश"
@@ -1897,8 +1901,8 @@ msgid "Game controller"
 msgstr "गेम कंट्रोलर"
 
 msgctxt "SettingsCards"
-msgid "Game controller: its D-pad or stick moves about, its lower button is OK and its right one Back. Switch this off if every press counts twice, which happens where something else (Steam, for one) already turns the controller into key presses."
-msgstr "गेम कंट्रोलर: इसका डी-पैड या स्टिक घुमाता है, नीचे का बटन OK है और दायाँ बटन वापस। अगर हर दबाव दो बार गिना जाए तो इसे बंद करें; ऐसा तब होता है जब कोई और चीज़ (जैसे Steam) पहले से कंट्रोलर को कुंजी दबाव में बदल रही हो।"
+msgid "Game controller: use it to move around Crumpet Market. If every press counts twice, another app such as Steam is handling it too, so switch this off here."
+msgstr "गेम कंट्रोलर: इससे Crumpet Market में घूमें। अगर हर दबाव दो बार गिना जाए, तो Steam जैसा कोई दूसरा ऐप भी कंट्रोलर को संभाल रहा है; तब इसे यहाँ बंद करें।"
 
 msgctxt "SettingsWords"
 msgid "Games and apps rated for older children are left out too, by the rating in your country (PEGI, the ESRB, the USK) or the app's own. Many apps have no rating, and those are shown, except from GitHub, GitLab and Codeberg, where anyone can publish: from there, only what people picked is offered."
@@ -2445,6 +2449,10 @@ msgstr "फ़ाइल का प्रकार"
 msgctxt "GameKinds"
 msgid "Kinds of game"
 msgstr "गेम के प्रकार"
+
+msgctxt "DropdownList"
+msgid "Language"
+msgstr "भाषा"
 
 msgctxt "SettingsCards"
 msgid "Language"
@@ -6449,6 +6457,10 @@ msgid "Watch the video of {} on YouTube"
 msgstr "YouTube पर {} का वीडियो देखें"
 
 msgctxt "BrowserPicker"
+msgid "Web apps open in"
+msgstr "वेब ऐप्स इसमें खुलते हैं"
+
+msgctxt "DropdownList"
 msgid "Web apps open in"
 msgstr "वेब ऐप्स इसमें खुलते हैं"
 

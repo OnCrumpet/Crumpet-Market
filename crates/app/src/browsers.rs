@@ -51,6 +51,11 @@ impl App {
             installed: here.contains(&browser.key),
             on: chosen == browser.key,
         }));
+        let said = choices.iter().find(|choice| choice.on).map(|choice| match choice.note.as_str() {
+            "" => choice.name.clone(),
+            note => format!("{}  ·  {note}", choice.name).into(),
+        });
+        store.set_browser_chosen(said.unwrap_or_default());
         store.set_browsers(ModelRc::new(VecModel::from(choices)));
     }
 
@@ -95,7 +100,7 @@ impl App {
 
     /// Is this the install of one of the known browsers? Then the web apps already
     /// added are set to open in it, if it is the one chosen.
-    pub(crate) fn browser_installed(&self, id: &str) {
+    pub(crate) fn browser_installed(&self, ui: &AppWindow, id: &str) {
         let chosen = self.state().settings.web_browser.clone();
         let Some(browser) = KNOWN_BROWSERS.iter().find(|browser| browser.key == chosen) else { return };
         let ours = [
@@ -112,6 +117,8 @@ impl App {
         .any(|known| known.to_string().eq_ignore_ascii_case(id));
         if ours {
             self.rewrite_web_shortcuts();
+            // (Settings no longer says that it is not installed.)
+            self.show_browsers(&ui.global::<Store>());
         }
     }
 }
