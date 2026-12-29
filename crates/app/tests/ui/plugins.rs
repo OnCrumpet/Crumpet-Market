@@ -45,7 +45,7 @@ fn plugins_is_in_the_menu_and_holds_every_source_in_its_group() {
     let shown = groups(&s);
     let titles: Vec<&str> = shown.iter().map(|(title, _)| title.as_str()).collect();
     let sources = ["Sources: apps", "Sources: open source", "Sources: games", "Added by you"];
-    let others = ["Movies and TV", "Your own movies and TV", "Information about apps"];
+    let others = ["Movies and TV", "Your own movies, TV and music", "Music", "Information about apps"];
     assert_eq!((&titles[..4], &titles[4..]), (&sources[..], &others[..]));
     // Every source with a switch is there once, and so is what the person added.
     let ids: Vec<String> = shown.iter().flat_map(|(_, rows)| rows).map(|row| row.id.to_string()).collect();

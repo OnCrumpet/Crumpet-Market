@@ -16,7 +16,9 @@ export global SettingsWords {
     // Movies and TV: a service, the key, and the person's own server.
     out property <string> streaming-sent: @tr("What is on it comes from those named at the end of the Movies & TV page. They are told which list or title you look at, your language and your country, and not who you are. Like any website they see this device's network address.");
     out property <string> key-sent: @tr("Your key, your country and language, and the lists and titles you look at. Like any website it sees this device's network address.");
-    out property <string> server-sent: @tr("Your sign-in, and the titles you search for or open, to see whether you have them. It goes to your own server. For Plex, its website is asked where your servers are.");
+    out property <string> server-sent: @tr("Your sign-in, and the movies and shows you search for or open, to see whether you have them. Of your music, only the list is asked for. It goes to your own server. For Plex, its website is asked where your servers are.");
+    out property <string> music-server-sent: @tr("Your sign-in, and a question for the list of artists and albums there. Your own server is not told what you look for or open.");
+    out property <string> music-sent: @tr("Nothing, until you open its website from here. Artists and albums come from a list that is looked through on this device, so nobody learns what you look for.");
     out property <string> community: @tr("Anyone can publish here, and Crumpet Market doesn't check these plugins. None of them can run a program of its own, but the apps they offer you can.");
     out property <string> community-unchecked: @tr("The list of reported plugins couldn't be read, so one that was reported may be among these.");
     out property <string> community-more: @tr("GitHub has more than these. The ones changed lately are listed.");

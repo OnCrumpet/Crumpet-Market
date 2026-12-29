@@ -316,8 +316,8 @@ const WORDS = {
 
 // For the kinds that are no store. In order, for a key: the title, what to do there, step two,
 // the box, "that is no key", step one and its button. For a media server: the title, the
-// opening line, its three boxes, what is enough for Jellyfin, "the address first". And
-// what happens to what is typed.
+// opening line, its three boxes, what is enough for Jellyfin, "the address first". Then
+// what happens to what is typed, and what a music server takes.
 const OWN = {
  "en": [
   "Your key for your TV",
@@ -334,7 +334,8 @@ const OWN = {
   "Your password there",
   "Jellyfin can also be signed in to with a code: then the address is enough.",
   "Give the server's address first.",
-  "What you type is not sent to this page's server. It is sealed in your browser with a key that was shown only on your TV's screen, then handed to your TV on your home network."
+  "What you type is not sent to this page's server. It is sealed in your browser with a key that was shown only on your TV's screen, then handed to your TV on your home network.",
+  "A music server such as Navidrome wants your name and password too. If you made an API key there, paste it as the password and leave the name empty."
  ],
  "es": [
   "Tu clave para tu televisor",
@@ -351,7 +352,8 @@ const OWN = {
   "Tu contraseña allí",
   "En Jellyfin también se puede iniciar sesión con un código: entonces basta con la dirección.",
   "Escribe primero la dirección del servidor.",
-  "Lo que escribes no se envía al servidor de esta página. Se sella en tu navegador con una clave que solo se mostró en la pantalla de tu televisor y luego se entrega a tu televisor en tu red doméstica."
+  "Lo que escribes no se envía al servidor de esta página. Se sella en tu navegador con una clave que solo se mostró en la pantalla de tu televisor y luego se entrega a tu televisor en tu red doméstica.",
+  "Un servidor de música como Navidrome también pide el nombre y la contraseña. Si creaste allí una clave de API, pégala como contraseña y deja el nombre vacío."
  ],
  "fr": [
   "Votre clé pour votre téléviseur",
@@ -368,7 +370,8 @@ const OWN = {
   "Votre mot de passe sur ce serveur",
   "Jellyfin accepte aussi une connexion par code : l'adresse suffit alors.",
   "Indiquez d'abord l'adresse du serveur.",
-  "Ce que vous saisissez n'est pas envoyé au serveur de cette page. C'est scellé dans votre navigateur avec une clé qui n'a été montrée que sur l'écran de votre téléviseur, puis remis à votre téléviseur sur votre réseau domestique."
+  "Ce que vous saisissez n'est pas envoyé au serveur de cette page. C'est scellé dans votre navigateur avec une clé qui n'a été montrée que sur l'écran de votre téléviseur, puis remis à votre téléviseur sur votre réseau domestique.",
+  "Un serveur de musique comme Navidrome demande aussi le nom et le mot de passe. Si vous y avez créé une clé d'API, collez-la comme mot de passe et laissez le nom vide."
  ],
  "de": [
   "Dein Schlüssel für deinen Fernseher",
@@ -385,7 +388,8 @@ const OWN = {
   "Dein Passwort dort",
   "Bei Jellyfin kannst du dich auch mit einem Code anmelden: Dann genügt die Adresse.",
   "Gib zuerst die Adresse des Servers an.",
-  "Was du eingibst, wird nicht an den Server dieser Seite gesendet. Es wird in deinem Browser mit einem Schlüssel versiegelt, der nur auf dem Bildschirm deines Fernsehers zu sehen war, und dann in deinem Heimnetz an deinen Fernseher übergeben."
+  "Was du eingibst, wird nicht an den Server dieser Seite gesendet. Es wird in deinem Browser mit einem Schlüssel versiegelt, der nur auf dem Bildschirm deines Fernsehers zu sehen war, und dann in deinem Heimnetz an deinen Fernseher übergeben.",
+  "Ein Musikserver wie Navidrome braucht auch Namen und Passwort. Wenn du dort einen API-Schlüssel erstellt hast, füge ihn als Passwort ein und lass den Namen leer."
  ],
  "pt": [
   "A sua chave para a sua TV",
@@ -402,7 +406,8 @@ const OWN = {
   "A sua palavra-passe lá",
   "No Jellyfin também se pode iniciar sessão com um código: nesse caso basta o endereço.",
   "Indique primeiro o endereço do servidor.",
-  "O que escrever não é enviado para o servidor desta página. É selado no seu navegador com uma chave que só foi mostrada no ecrã da sua TV e depois entregue à sua TV na sua rede doméstica."
+  "O que escrever não é enviado para o servidor desta página. É selado no seu navegador com uma chave que só foi mostrada no ecrã da sua TV e depois entregue à sua TV na sua rede doméstica.",
+  "Um servidor de música como o Navidrome pede também o nome e a palavra-passe. Se criou lá uma chave de API, cole-a como palavra-passe e deixe o nome vazio."
  ],
  "it": [
   "La tua chiave per la tua TV",
@@ -419,7 +424,8 @@ const OWN = {
   "La tua password sul server",
   "Su Jellyfin si può accedere anche con un codice: allora basta l'indirizzo.",
   "Indica prima l'indirizzo del server.",
-  "Ciò che scrivi non viene inviato al server di questa pagina. Viene sigillato nel tuo browser con una chiave mostrata solo sullo schermo della tua TV e poi consegnato alla tua TV sulla rete di casa."
+  "Ciò che scrivi non viene inviato al server di questa pagina. Viene sigillato nel tuo browser con una chiave mostrata solo sullo schermo della tua TV e poi consegnato alla tua TV sulla rete di casa.",
+  "Un server musicale come Navidrome vuole anche nome e password. Se lì hai creato una chiave API, incollala come password e lascia vuoto il nome."
  ],
  "ru": [
   "Ваш ключ для вашего телевизора",
@@ -436,7 +442,8 @@ const OWN = {
   "Ваш пароль на сервере",
   "В Jellyfin можно войти и по коду: тогда достаточно адреса.",
   "Сначала укажите адрес сервера.",
-  "Введённое не отправляется на сервер этой страницы. Оно запечатывается в вашем браузере ключом, который был показан только на экране вашего телевизора, и передаётся телевизору в домашней сети."
+  "Введённое не отправляется на сервер этой страницы. Оно запечатывается в вашем браузере ключом, который был показан только на экране вашего телевизора, и передаётся телевизору в домашней сети.",
+  "Музыкальному серверу, например Navidrome, нужны также имя и пароль. Если вы создали там ключ API, вставьте его вместо пароля, а имя оставьте пустым."
  ],
  "zh": [
   "用于电视的密钥",
@@ -453,7 +460,8 @@ const OWN = {
   "你在那里的密码",
   "Jellyfin 也可以用代码登录：这时只需要地址。",
   "请先填写服务器地址。",
-  "你输入的内容不会发送到此页面的服务器。它会在你的浏览器中用仅在你电视屏幕上显示过的密钥加密，然后在家庭网络中交给你的电视。"
+  "你输入的内容不会发送到此页面的服务器。它会在你的浏览器中用仅在你电视屏幕上显示过的密钥加密，然后在家庭网络中交给你的电视。",
+  "Navidrome 等音乐服务器还需要用户名和密码。如果你在那里创建了 API 密钥，请将它粘贴为密码，并将用户名留空。"
  ],
  "ja": [
   "テレビ用のキー",
@@ -470,7 +478,8 @@ const OWN = {
   "サーバーでのパスワード",
   "Jellyfin にはコードでもサインインできます。その場合はアドレスだけで足ります。",
   "先にサーバーのアドレスを入力してください。",
-  "入力した内容がこのページのサーバーに送られることはありません。テレビの画面にだけ表示された鍵でブラウザー内で封をし、家庭内ネットワークでテレビに渡します。"
+  "入力した内容がこのページのサーバーに送られることはありません。テレビの画面にだけ表示された鍵でブラウザー内で封をし、家庭内ネットワークでテレビに渡します。",
+  "Navidrome などの音楽サーバーでは、名前とパスワードも必要です。そこで API キーを作った場合は、パスワードの欄に貼り付け、名前は空のままにしてください。"
  ],
  "ko": [
   "TV용 키",
@@ -487,7 +496,8 @@ const OWN = {
   "서버에서 쓰는 비밀번호",
   "Jellyfin은 코드로도 로그인할 수 있습니다. 그때는 주소만 있으면 됩니다.",
   "먼저 서버 주소를 입력하세요.",
-  "입력한 내용은 이 페이지의 서버로 보내지 않습니다. TV 화면에만 표시된 키로 브라우저에서 봉인한 뒤 가정 내 네트워크에서 TV에 전달합니다."
+  "입력한 내용은 이 페이지의 서버로 보내지 않습니다. TV 화면에만 표시된 키로 브라우저에서 봉인한 뒤 가정 내 네트워크에서 TV에 전달합니다.",
+  "Navidrome 같은 음악 서버에는 이름과 비밀번호도 필요합니다. 그곳에서 API 키를 만들었다면 비밀번호 칸에 붙여 넣고 이름은 비워 두세요."
  ],
  "hi": [
   "आपके टीवी के लिए आपकी कुंजी",
@@ -504,7 +514,8 @@ const OWN = {
   "वहाँ आपका पासवर्ड",
   "Jellyfin में कोड से भी साइन इन किया जा सकता है: तब पता काफ़ी है।",
   "पहले सर्वर का पता दें।",
-  "आप जो टाइप करते हैं वह इस पेज के सर्वर को नहीं भेजा जाता। उसे आपके ब्राउज़र में उस कुंजी से सील किया जाता है जो केवल आपके टीवी की स्क्रीन पर दिखाई गई थी, फिर आपके घर के नेटवर्क पर आपके टीवी को दिया जाता है।"
+  "आप जो टाइप करते हैं वह इस पेज के सर्वर को नहीं भेजा जाता। उसे आपके ब्राउज़र में उस कुंजी से सील किया जाता है जो केवल आपके टीवी की स्क्रीन पर दिखाई गई थी, फिर आपके घर के नेटवर्क पर आपके टीवी को दिया जाता है।",
+  "Navidrome जैसे संगीत सर्वर को नाम और पासवर्ड भी चाहिए। अगर आपने वहाँ API कुंजी बनाई है, तो उसे पासवर्ड की जगह पेस्ट करें और नाम खाली छोड़ दें।"
  ],
  "ar": [
   "مفتاحك لتلفازك",
@@ -521,7 +532,8 @@ const OWN = {
   "كلمة مرورك على الخادم",
   "يمكن أيضًا تسجيل الدخول إلى Jellyfin برمز: عندها يكفي العنوان.",
   "اكتب عنوان الخادم أولًا.",
-  "لا يُرسل ما تكتبه إلى خادم هذه الصفحة. يُختم في متصفحك بمفتاح لم يظهر إلا على شاشة تلفازك، ثم يُسلَّم إلى تلفازك على شبكتك المنزلية."
+  "لا يُرسل ما تكتبه إلى خادم هذه الصفحة. يُختم في متصفحك بمفتاح لم يظهر إلا على شاشة تلفازك، ثم يُسلَّم إلى تلفازك على شبكتك المنزلية.",
+  "يحتاج خادم موسيقى مثل Navidrome إلى الاسم وكلمة المرور أيضًا. إن أنشأت مفتاح API هناك، فالصقه مكان كلمة المرور واترك الاسم فارغًا."
  ]
 };
 
@@ -598,6 +610,7 @@ const OWN = {
     put('title', said[0]);
     put('told', said[1]);
     put('enough', said[5]);
+    put('music', said[8]);
     put('note', said[7]);
     put('wrong', '');
     put('hand-over', WORDS[document.documentElement.lang][7]);

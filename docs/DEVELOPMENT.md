@@ -192,6 +192,8 @@ crates/app      crumpet-market, the window
   ui/watch-types.slint, watch.slint, tv-watch.slint
                                 Movies & TV: `Watch` (as `Store` is, for these pages only), the
                                 pages for a computer and a phone, and those for a TV
+  ui/albums-types.slint, albums.slint, tv-albums.slint
+                                Music, in the same way: `Albums`, and its pages
   src/lib.rs                    `App`, the controller, and what it holds while running
   src/wiring.rs                 connects each callback of `Store` to a method of `App`
   src/state.rs                  the store's own settings (store/settings.json), with
@@ -203,12 +205,15 @@ crates/app      crumpet-market, the window
   src/watch.rs, watch_show.rs, watch_pictures.rs, watch_plugins.rs
                                 Movies & TV: which page is open and what is asked for, how it is
                                 put on screen, its pictures, and its plugins and sign-ins
+  src/albums.rs, albums_show.rs, albums_pictures.rs, albums_plugins.rs
+                                Music, in the same way. (The sign-ins to the person's own
+                                servers are in watch_plugins.rs, for both.)
   src/provenance.rs             was an update of the store built by its own workflow?
   src/translate.rs, translating.rs    translating a review on the device
   src/video.rs, hls.rs, tray.rs, keyboard.rs
                                 trailers, the tray, the TV's keyboard (its keys, the sounds and
                                 the controller are Crumpet Kit's)
-  src/music.rs, music/          the music: what it is told, the mixer, the sound device
+  src/music.rs, music/          the soft music while someone looks about: what it is told, the mixer, the sound device
                                 (`CRUMPET_MUSIC=folder` plays an unpacked soundtrack from
                                 there, to hear one that is still being made)
   src/android.rs                what only Android can do, through its Java side (android/)

@@ -20,11 +20,11 @@ fn ui(file: &str) -> String {
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
-/// The names of the store that these files use: every `Store.<name>`, and every
-/// `Watch.<name>` of the pages of movies and TV, which goes by `Watch.<name>` here.
+/// The names of the store that these files use: every `Store.<name>`, and every `Watch.<name>`
+/// of the pages of movies and TV and `Albums.<name>` of music's, which go by all of that here.
 fn used(files: &[&str]) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
-    for (file, global) in files.iter().flat_map(|file| [(file, "Store."), (file, "Watch.")]) {
+    for (file, global) in files.iter().flat_map(|file| [(file, "Store."), (file, "Watch."), (file, "Albums.")]) {
         let text = ui(file);
         for (at, _) in text.match_indices(global) {
             // Not the tail of a longer word ("AppStore.").
@@ -36,7 +36,7 @@ fn used(files: &[&str]) -> BTreeSet<String> {
                 .take_while(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == '-')
                 .collect();
             if name.starts_with(|c: char| c.is_ascii_lowercase()) {
-                let of = if global == "Watch." { global } else { "" };
+                let of = if global == "Store." { "" } else { global };
                 names.insert(format!("{of}{}", name.trim_end_matches('-')));
             }
         }
@@ -45,7 +45,8 @@ fn used(files: &[&str]) -> BTreeSet<String> {
 }
 
 /// What the desktop and the phone layouts are both built from.
-const SHARED: [&str; 11] = [
+const SHARED: [&str; 13] = [
+    "albums.slint",
     "categories.slint",
     "details.slint",
     "home-tabs.slint",
@@ -53,6 +54,7 @@ const SHARED: [&str; 11] = [
     "settings.slint",
     "settings-page.slint",
     "plugins.slint",
+    "plugin-settings.slint",
     "library.slint",
     "tips.slint",
     "watch.slint",
@@ -79,7 +81,7 @@ fn the_phone_and_the_desktop_can_do_the_same_things() {
 
 #[test]
 fn the_tv_layout_falls_no_further_behind() {
-    let tv = used(&["tv.slint", "tv-watch.slint"]);
+    let tv = used(&["tv.slint", "tv-watch.slint", "tv-albums.slint"]);
     let others = with_shared("desktop.slint");
     let list = std::fs::read_to_string(format!("{}/tests/tv-owed.txt", env!("CARGO_MANIFEST_DIR"))).unwrap();
     let mut excused: BTreeMap<String, bool> = BTreeMap::new();
@@ -110,6 +112,7 @@ fn the_tv_layout_falls_no_further_behind() {
 fn text_and_corners_keep_to_the_theme() {
     let mut found = Vec::new();
     for file in [
+        "albums",
         "categories",
         "details",
         "home-tabs",

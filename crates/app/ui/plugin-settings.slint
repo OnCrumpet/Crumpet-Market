@@ -160,10 +160,69 @@ component WatchKey inherits SettingsCard {
     }
 }
 
+// Signing in to a server for music alone (Navidrome, Gonic and others that speak OpenSubsonic):
+// first where it is, then a name and password, or a key where it takes one.
+component MusicServer inherits VerticalLayout {
+    property <bool> with-key: false;
+    // (Of one that was found and then left: the next is asked for its address.)
+    init => { Watch.found = ""; }
+    property <string> found: Watch.found;
+    changed found => { root.with-key = false; }
+    spacing: 10px;
+    if Watch.found == "" : VerticalLayout {
+        spacing: 10px;
+        Words { text: @tr("The address your music app uses. It works with Navidrome, Gonic and other servers that speak OpenSubsonic."); }
+        address := TextField { placeholder: @tr("Its address, for example {}", "192.168.1.10:4533"); label: @tr("Address of the server"); accepted => { root.look(address.text); } }
+        HorizontalLayout {
+            alignment: start;
+            Button { text: @tr("Continue"); enabled: address.text != "" && !Watch.busy; clicked => { root.look(address.text); } }
+        }
+    }
+    if Watch.found != "" : VerticalLayout {
+        spacing: 10px;
+        Text { text: Watch.found + "  ·  " + Watch.found-at; color: Theme.text; font-size: Theme.text-label; font-weight: 600; wrap: word-wrap; }
+        Words { text: root.with-key ? @tr("Make a key on your server's own page and paste it here. Crumpet Market keeps it on this device with your other sign-ins.") : @tr("The password itself is neither kept nor sent. Crumpet Market makes a proof from it and keeps that."); }
+        if !root.with-key : VerticalLayout {
+            spacing: 10px;
+            name := TextField { placeholder: @tr("Your name there"); label: @tr("Your name there"); accepted => { root.sign-in(name.text, password.text); } }
+            password := TextField { placeholder: @tr("Your password there"); label: @tr("Your password there"); secret: true; accepted => { root.sign-in(name.text, password.text); } }
+            HorizontalLayout {
+                alignment: start;
+                Button { text: @tr("Sign in"); accessible-label: @tr("Sign in to {}", Watch.found); enabled: name.text != "" && !Watch.busy; clicked => { root.sign-in(name.text, password.text); } }
+            }
+        }
+        if root.with-key : VerticalLayout {
+            spacing: 10px;
+            key := TextField { placeholder: @tr("Paste a key"); label: @tr("Your API key"); secret: true; accepted => { root.sign-in("", key.text); } }
+            HorizontalLayout {
+                alignment: start;
+                Button { text: @tr("Sign in"); accessible-label: @tr("Sign in to {}", Watch.found); enabled: key.text != "" && !Watch.busy; clicked => { root.sign-in("", key.text); } }
+            }
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            if Watch.found-keys : ChoiceChip { text: root.with-key ? @tr("Use your name and password") : @tr("Use an API key"); choice: false; clicked => { root.with-key = !root.with-key; } }
+            ChoiceChip { text: @tr("Another address"); choice: false; clicked => { Watch.found = ""; } }
+        }
+    }
+    function look(address: string) {
+        if (address != "" && !Watch.busy) {
+            Watch.sign-in-server(Store.plugin.id, address, "", "");
+        }
+    }
+    function sign-in(name: string, password: string) {
+        if ((name != "" || (root.with-key && password != "")) && !Watch.busy) {
+            Watch.sign-in-server(Store.plugin.id, Watch.found-at, name, password);
+        }
+    }
+}
+
 // The person's own media servers of one kind, and signing in to another.
 component WatchServers inherits VerticalLayout {
     in property <bool> compact;
     property <bool> by-code: Store.plugin.id == "server:plex";
+    property <bool> music: Store.plugin.id == "server:subsonic";
     spacing: 14px;
     if Watch.servers.length > 0 : SettingsCard {
         title: @tr("Signed in");
@@ -194,7 +253,8 @@ component WatchServers inherits VerticalLayout {
             here => { Store.open-url(Store.store-signin-page); }
             stop => { Watch.sign-in-stop(); }
         }
-        if !root.by-code && Store.store-signin-id != Store.plugin.id : VerticalLayout {
+        if root.music : MusicServer { }
+        if !root.by-code && !root.music && Store.store-signin-id != Store.plugin.id : VerticalLayout {
             spacing: 10px;
             Words { text: Store.plugin.id == "server:jellyfin" ? @tr("With the address alone, Jellyfin gives you a code to enter where you are signed in already. Or give your name and password there. Crumpet Market does not keep the password.") : @tr("Your name and password go to your own server and nowhere else. Crumpet Market does not keep the password."); }
             address := TextField { placeholder: @tr("Its address, for example {}", "192.168.1.10:8096"); label: @tr("Address of the server"); accepted => { root.sign-in(address.text, name.text, password.text); } }
@@ -588,7 +648,7 @@ export component PluginPanel inherits VerticalLayout {
     }
     if Store.plugin.kind != 3 : SettingsCard {
         title: @tr("What it is sent");
-        Words { text: Store.plugin.kind == 4 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.kind == 6 ? SettingsWords.streaming-sent : Store.plugin.kind == 7 ? SettingsWords.key-sent : Store.plugin.kind == 8 ? SettingsWords.server-sent : SettingsWords.source-sent; }
+        Words { text: Store.plugin.kind == 4 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.kind == 6 ? SettingsWords.streaming-sent : Store.plugin.kind == 7 ? SettingsWords.key-sent : Store.plugin.id == "server:subsonic" ? SettingsWords.music-server-sent : Store.plugin.kind == 8 ? SettingsWords.server-sent : Store.plugin.kind == 9 ? SettingsWords.music-sent : SettingsWords.source-sent; }
     }
     if Store.plugin.kind > 0 && Store.plugin.kind < 4 : HorizontalLayout {
         alignment: start;

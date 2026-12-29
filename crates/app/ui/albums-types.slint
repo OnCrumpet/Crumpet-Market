@@ -1,0 +1,133 @@
+// What the pages of music show and can do, for every layout: the "Music" tab of Home, all of
+// one of its rows, what a search found, and an artist's or an album's page.
+import { WatchCredit, WatchHint, WatchWay } from "watch-types.slint";
+
+// An album or an artist.
+export struct AlbumCard {
+    key: string,
+    name: string,
+    // The line under it: who it is by.
+    note: string,
+    // What a screen reader says after the name.
+    spoken: string,
+    // On the picture's corner: "Yours".
+    badge: string,
+    picture: image,
+    // The cover that is drawn where there is no picture (Crumpet Kit's `Sleeve`).
+    tint: color,
+    ink: color,
+    figure: int,
+    // An artist: a circle, with these letters until there is a photo.
+    round: bool,
+    initials: string,
+}
+
+export struct AlbumSong {
+    key: string,
+    // "3", or "2-3" on a second disc; "" in a list that has no numbers.
+    number: string,
+    name: string,
+    by: string,
+    // "3:42", and the same in words.
+    length: string,
+    spoken: string,
+}
+
+export struct AlbumRow {
+    key: string,
+    title: string,
+    cards: [AlbumCard],
+    // Songs are a list and not cards: one of the two is empty.
+    songs: [AlbumSong],
+    // There is more of it, on a page of its own.
+    more: bool,
+    // Its cards are on their way.
+    coming: bool,
+}
+
+// Somebody who made an album and has a page here.
+export struct AlbumMaker {
+    id: string,
+    name: string,
+}
+
+export struct AlbumPage {
+    key: string,
+    // An artist's page, else an album's.
+    person: bool,
+    name: string,
+    // Who made it, as the album says it itself.
+    by: string,
+    // "Album · 2001-05-04 · 10 songs · 38 min", "Since 1998".
+    facts: string,
+    genres: string,
+    about: string,
+    // Whose words those are, and where.
+    about-from: string,
+    about-page: string,
+    // The artist's photo, or the cover from the person's own server.
+    picture: image,
+    photo-credit: string,
+    photo-page: string,
+    tint: color,
+    ink: color,
+    figure: int,
+    initials: string,
+}
+
+export global Albums {
+    // 0 the front page, 1 all of a row, 2 what a search found, 3 an artist's or album's page.
+    in property <int> view;
+    // Counted up when another page is shown: it starts from its top.
+    in property <int> top-tick;
+    // The front page and what a search found.
+    in property <[AlbumRow]> rows;
+    in property <[WatchHint]> hints;
+    in property <[WatchCredit]> credits;
+    in property <string> searched;
+    // The list is on its way for the first time, or is being looked through.
+    in property <bool> coming;
+    // It could not be had: only the person's own music is here.
+    in property <bool> unread;
+    // A search found nothing.
+    in property <bool> nothing;
+    // All of a row: cards, or songs. It is there under a page that was opened from it as
+    // well, so that Back finds it where it was left.
+    in property <bool> in-whole;
+    in property <string> whole-title;
+    in property <[AlbumCard]> whole;
+    in property <[AlbumSong]> whole-songs;
+    in property <bool> whole-more;
+    in property <bool> whole-coming;
+    // An artist's page or an album's.
+    in property <AlbumPage> page;
+    in property <[AlbumMaker]> makers;
+    in property <[WatchWay]> ways;
+    // How many of those have it for certain: the person's own server, and the services with a
+    // page of it. The others are searched.
+    in property <int> sure-ways;
+    // What the artist made.
+    in property <[AlbumCard]> made;
+    in property <[AlbumSong]> songs;
+    // 0 they are here (or none are known), 1 on their way, 2 nobody answered.
+    in property <int> songs-state;
+    in property <bool> page-coming;
+    // There is no such page: Family mode leaves it out, or the list no longer has it.
+    in property <bool> page-gone;
+
+    // The tab came to the screen.
+    callback here();
+    // Ask for the list again, or for an album's songs.
+    callback again();
+    callback songs-again();
+    callback card-seen(string);
+    callback open(string);
+    callback open-maker(string);
+    callback back();
+    callback show-all(string);
+    callback more();
+    callback search(string);
+    callback go(int);
+    callback hint(string);
+    callback go-credit(string);
+}

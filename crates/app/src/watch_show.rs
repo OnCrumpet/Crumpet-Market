@@ -20,7 +20,7 @@ pub(crate) const ADD_SERVER: &str = "server"; // (not shown)
 pub(crate) const TO_PLUGINS: &str = "plugins"; // (not shown)
 
 /// Things said beside each other, with a dot between them.
-fn dotted(parts: impl IntoIterator<Item = String>) -> String {
+pub(crate) fn dotted(parts: impl IntoIterator<Item = String>) -> String {
     parts.into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" · ")
 }
 
@@ -38,13 +38,11 @@ fn score_text(score: Score) -> String {
 }
 
 /// How long a movie or an episode is.
-fn length(minutes: u32) -> String {
+pub(crate) fn length(minutes: u32) -> String {
     match (minutes / 60, minutes % 60) {
         (0, minutes) => tr(&counted(minutes.into(), "{n} min", "{n} min")),
         (hours, 0) => tr(&counted(hours.into(), "{n} h", "{n} h")),
-        (hours, minutes) => {
-            tr("{0} h {1} min").replace("{0}", &hours.to_string()).replace("{1}", &minutes.to_string())
-        }
+        (hours, minutes) => tr("{0} h {1} min").replace("{0}", &hours.to_string()).replace("{1}", &minutes.to_string()),
     }
 }
 
@@ -72,7 +70,8 @@ fn deal_text(deal: &Deal) -> String {
 /// Everything an offer says of how, and the last day it is there where that is near.
 fn how_text(offer: &Offer, now: i64) -> String {
     const SOON: i64 = 60 * 24 * 60 * 60;
-    let until = offer.deals.iter().filter_map(|deal| deal.until).min().filter(|until| (now..now + SOON).contains(until));
+    let until =
+        offer.deals.iter().filter_map(|deal| deal.until).min().filter(|until| (now..now + SOON).contains(until));
     let last = until.map(|until| {
         let day = crumpet_fetch::model::date_from_unix(until);
         tr("Until {}").replace("{}", &day)
@@ -201,8 +200,7 @@ fn row(row: &Row, watching: &Watching) -> Option<WatchRow> {
     };
     let fits = |of: &&Card| watching.only.is_none_or(|only| only == of.kind);
     let found = matches!(row, Row::Found(_) | Row::OwnFound(_));
-    let cards: Vec<WatchCard> =
-        shown.cards.iter().filter(|card| found || fits(card)).map(|of| card(of, row)).collect();
+    let cards: Vec<WatchCard> = shown.cards.iter().filter(|card| found || fits(card)).map(|of| card(of, row)).collect();
     if cards.is_empty() && shown.left_out == 0 {
         return None;
     }
@@ -254,7 +252,12 @@ fn title(opened: &Opened) -> WatchTitle {
     };
     WatchTitle {
         name: of.name.as_str().into(),
-        original: details.original.as_ref().map(|name| tr("Originally {}").replace("{}", name)).unwrap_or_default().into(),
+        original: details
+            .original
+            .as_ref()
+            .map(|name| tr("Originally {}").replace("{}", name))
+            .unwrap_or_default()
+            .into(),
         facts: dotted(facts).into(),
         score: of.score.map(score_text).unwrap_or_default().into(),
         genres: details.genres.join(", ").into(),
@@ -273,7 +276,7 @@ fn title(opened: &Opened) -> WatchTitle {
 
 /// Put a list on the screen without taking apart what is there: a row keeps its place, and
 /// a card the keyboard is on keeps it, as long as it is the same.
-fn put<T: Clone + PartialEq + 'static>(
+pub(crate) fn put<T: Clone + PartialEq + 'static>(
     shown: ModelRc<T>,
     made: Vec<T>,
     same: impl Fn(&T, &T) -> bool,
@@ -439,7 +442,9 @@ fn hints(watching: &Watching) -> Vec<WatchHint> {
         hints.push(WatchHint {
             id: ADD_SERVER.into(),
             title: l("Your own movies and TV shows"),
-            text: l("Sign in to your Jellyfin, Emby or Plex server, and a title's page says first whether you have it."),
+            text: l(
+                "Sign in to your Jellyfin, Emby or Plex server, and a title's page says first whether you have it.",
+            ),
             action: l("Connect your server"),
         });
     }

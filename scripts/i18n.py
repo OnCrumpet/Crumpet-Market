@@ -73,6 +73,8 @@ PUT_TOGETHER = [
     "critical", "high", "moderate", "low",
     # Movies and TV, whose labels are Crumpet Fetch's (`watch`) or one word in watch_show.rs.
     "Movie", "Movies", "Popular", "Newest", "Included", "Rent", "Buy", "Yours", "Open", "S{} E{}",
+    # Music, in the same way: what kind of record it is, and the rows of what was found.
+    "Album", "EP", "Single", "Compilation", "Soundtrack", "Remixes", "Artists", "Albums", "Songs",
     # What kind of match found a search's result, in a word on its card.
     # The groups of sources (Crumpet Fetch's `SourceGroup`), and whose a plugin on GitHub is.
     "Sources: apps", "Sources: games",
@@ -118,8 +120,9 @@ NOT_SHOWN_OF_FETCH = ("retro.rs", os.path.join("retro", "retroarch.rs"), os.path
 NOT_SHOWN_TEXTS = {"Retro games", "Games for older consoles, from your own folders"}
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
 # output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, and what a
-# test in the middle of its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}"} | {"signed in", "someone else"}
+# test in the middle of its `window.rs` writes in a file. And what a list of music calls itself
+# in a log, and an id in one that is none.
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}", "not an id of MusicBrainz's", "List { {}, {} artists, {} albums, {} songs }"} | {"signed in", "someone else"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 
@@ -139,10 +142,10 @@ def rust_paths():
     # recipe.rs and themes.rs speak to whoever writes a recipe or a theme, at a terminal; categories/map.rs
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
     # their machines: compared and never shown.
-    # demo/watch.rs is what a made-up film service says.
-    passed_over = ("demo.rs", os.path.join("demo", "watch.rs"), "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
-    in_tests = os.sep + "tests" + os.sep
-    return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
+    # Crumpet Fetch's demo folder is what made-up services say (films, music and what comes yet).
+    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    in_tests, made_up = os.sep + "tests" + os.sep, os.path.join("src", "demo") + os.sep
+    return [path for path in paths if in_tests not in path and made_up not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
 
 
 def rust_strings():

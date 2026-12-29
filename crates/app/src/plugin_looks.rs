@@ -109,6 +109,7 @@ const LOOKS: &[Look] = &[
     look("server:jellyfin", From::Site("jellyfin.org"), "", ""), // (not shown)
     look("server:emby", From::Site("emby.media"), "", ""), // (not shown)
     look("server:plex", From::Site("www.plex.tv"), "", ""), // (not shown)
+    look("server:subsonic", From::Site("www.navidrome.org"), "", ""), // (not shown)
     look("info:steamgriddb", From::Site("www.steamgriddb.com"), "", "Q125001208"), // (not shown)
     look("info:isthereanydeal", From::Site("isthereanydeal.com"), "", "Q125180978"), // (not shown)
     look("info:ratings", From::Site("www.gnome.org"), "", ""), // (not shown)
@@ -217,6 +218,7 @@ fn page_of(id: &str) -> String {
         Some(Look { from: From::System, .. }) => system_page(),
         Some(look) if !look.page.is_empty() => look.page.to_string(),
         _ if crate::watch_plugins::is_one(id) => App::watch_plugin_page(id).to_string(),
+        _ if crate::albums_plugins::is_one(id) => crate::albums_plugins::page(id).to_string(),
         _ => id.strip_prefix(INFORMATION).map(information_page).unwrap_or_default().to_string(),
     }
 }

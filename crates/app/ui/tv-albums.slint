@@ -1,0 +1,691 @@
+// Music on a TV and a handheld: the same pages as albums.slint, moved about in with a remote's
+// arrows, OK and Back. What can be pressed stands on the left of an artist's or album's page,
+// and what there is to read on the right.
+import { CoverCard, Cover, SongRow, WhereRow } from "@CrumpetKit";
+import { Theme } from "theme.slint";
+import { Albums, AlbumCard, AlbumRow } from "albums-types.slint";
+import { AlbumWords } from "albums.slint";
+import { WatchWords } from "watch.slint";
+import { TvCredits, TvHint, TvWord } from "tv-watch.slint";
+
+component TvSleeve inherits CoverCard {
+    in property <AlbumCard> card;
+    in property <length> u;
+    tv: true;
+    shape: 1;
+    name: card.name;
+    note: card.note;
+    spoken: card.spoken;
+    badge: card.badge;
+    picture: card.picture;
+    tint: card.tint;
+    ink: card.ink;
+    figure: card.figure;
+    round: card.round;
+    initials: card.initials;
+    name-size: 12 * u;
+    note-size: 11 * u;
+    name-lines: 1;
+    corner: root.round ? root.cover-w / 2 : 8 * u;
+    seen => { Albums.card-seen(card.key); }
+}
+
+export component TvAlbums inherits Rectangle {
+    in property <length> u;
+    in property <length> margin;
+    in property <length> bottom;
+    // The remote is in the page, not in the bar above it.
+    in property <bool> focused;
+    // Which highlight that is to a screen reader (`TvTold` in tv.slint).
+    in property <int> told;
+    // It was pressed with a pointer: the page has the remote now.
+    callback pointed;
+
+    property <length> cover-w: 116 * u;
+    property <length> cover-gap: 16 * u;
+    property <length> row-h: root.cover-w + 78 * u;
+    property <length> room: root.width - 2 * root.margin;
+    property <int> across: max(1, floor((root.room + root.cover-gap) / (root.cover-w + root.cover-gap)));
+
+    // ---- the rows: the front page and what a search found ----
+    property <bool> front: Albums.view == 0;
+    property <int> front-row: 0;
+    property <int> front-col: 0;
+    property <int> found-row: 0;
+    property <int> found-col: 0;
+    property <int> at-row: root.front ? root.front-row : root.found-row;
+    property <int> at-col: root.front ? root.front-col : root.found-col;
+    // Under the rows of covers: "Try again" where the list did not come, then what would show
+    // more.
+    property <int> n-again: Albums.unread ? 1 : 0;
+    property <int> n-hints: root.front && Albums.hints.length > 0 ? 1 : 0;
+    property <int> n-rows: Albums.rows.length + root.n-again + root.n-hints;
+    pure function on-again(r: int) -> bool { root.n-again == 1 && r == Albums.rows.length }
+    pure function on-hints(r: int) -> bool { root.n-hints == 1 && r == Albums.rows.length + root.n-again }
+    // Songs are the last of what is found, one to a line: each is a step of its own down
+    // (`at-col`), and not across.
+    pure function on-songs(r: int) -> bool { r < Albums.rows.length && Albums.rows[r].songs.length > 0 }
+    pure function cols(r: int) -> int {
+        r >= Albums.rows.length ? (root.on-hints(r) ? Albums.hints.length : 1) : (root.on-songs(r) ? Albums.rows[r].songs.length : Albums.rows[r].cards.length) + (Albums.rows[r].more ? 1 : 0)
+    }
+    function go(r: int, c: int) {
+        if (root.front) {
+            root.front-row = r;
+            root.front-col = c;
+        } else {
+            root.found-row = r;
+            root.found-col = c;
+        }
+    }
+    property <length> head: root.front ? (Albums.coming ? 26 * root.u : 0px) : 30 * root.u;
+    pure function top-of(r: int) -> length { root.head + r * root.row-h }
+    // Rows come and go as the list is read.
+    changed n-rows => { root.keep(); }
+    property <int> cols-here: root.cols(root.at-row);
+    changed cols-here => { root.keep(); }
+    function keep() {
+        if (Albums.view == 0 || Albums.view == 2) {
+            root.go(clamp(root.at-row, 0, max(0, root.n-rows - 1)), clamp(root.at-col, 0, max(0, root.cols(clamp(root.at-row, 0, max(0, root.n-rows - 1))) - 1)));
+        }
+    }
+    function press-row(r: int, c: int) {
+        if (root.on-again(r)) {
+            Albums.again();
+        } else if (root.on-hints(r)) {
+            Albums.hint(Albums.hints[c].id);
+        } else if (r < Albums.rows.length) {
+            if (root.on-songs(r)) {
+                if (c < Albums.rows[r].songs.length) {
+                    Albums.open(Albums.rows[r].songs[c].key);
+                } else {
+                    Albums.show-all(Albums.rows[r].key);
+                }
+            } else if (c < Albums.rows[r].cards.length) {
+                Albums.open(Albums.rows[r].cards[c].key);
+            } else {
+                Albums.show-all(Albums.rows[r].key);
+            }
+        }
+    }
+
+    // ---- all of a row: covers in lines, or songs ----
+    property <bool> whole-of-songs: Albums.whole-songs.length > 0;
+    property <int> whole-cols: root.whole-of-songs ? 1 : root.across;
+    property <int> whole-count: root.whole-of-songs ? Albums.whole-songs.length : Albums.whole.length;
+    property <length> whole-line: root.whole-of-songs ? 46 * u : root.row-h;
+    property <int> whole-at: 0;
+    property <int> whole-row: floor(root.whole-at / root.whole-cols);
+    property <int> whole-rows: ceil(root.whole-count / root.whole-cols);
+    // More is added some rows before the end.
+    property <bool> near-end: Albums.view == 1 && Albums.whole-more && !Albums.whole-coming && root.whole-row > root.whole-rows - 6;
+    changed near-end => { if (self.near-end) { Albums.more(); } }
+
+    // ---- an artist's page or an album's ----
+    // The way to what the artist made, or to whoever made the album; then the places, which
+    // an album's page starts on; then the artist's songs; and as the last the row of what the
+    // artist made.
+    property <int> at: 0;
+    property <int> made-col: 0;
+    property <int> n-made: Albums.made.length > 0 ? 1 : 0;
+    property <int> n-ways: Albums.ways.length;
+    property <int> n-makers: Albums.makers.length;
+    property <int> n-songs: Albums.page.person ? Albums.songs.length : Albums.songs-state == 2 ? 1 : 0;
+    property <int> n-top: root.n-made + root.n-makers;
+    // An album's page starts on its first place, which may be read a moment after the page has
+    // opened: the remote goes along until it is used.
+    property <bool> moved;
+    property <int> first: Albums.page.person || root.n-ways == 0 ? 0 : root.n-top;
+    changed first => { if (Albums.view == 3 && !root.moved) { root.at = root.first; } }
+    property <int> n-left: root.n-top + root.n-ways + root.n-songs;
+    property <bool> on-made: root.n-made > 0 && root.at >= root.n-left;
+    changed n-left => { root.at = clamp(root.at, 0, max(0, root.n-left - 1 + root.n-made)); }
+    property <bool> reading;
+    property <length> read-to: 0px;
+    property <length> left-to: 0px;
+    // The one the remote is on moves into view.
+    function see(y: length, height: length) {
+        if (y < root.left-to) {
+            root.left-to = max(0px, y - 8 * root.u);
+        } else if (y + height > root.left-to + left.height) {
+            root.left-to = y + height - left.height + 8 * root.u;
+        }
+    }
+
+    property <int> top-tick: Albums.top-tick;
+    changed top-tick => {
+        if (Albums.view == 1) {
+            root.whole-at = 0;
+        } else if (Albums.view == 2) {
+            root.found-row = 0;
+            root.found-col = 0;
+        } else if (Albums.view == 3) {
+            root.moved = false;
+            root.at = root.first;
+            root.made-col = 0;
+            root.reading = false;
+            root.read-to = 0px;
+            root.left-to = 0px;
+        }
+    }
+    property <int> view: Albums.view;
+    changed view => { root.reading = false; }
+
+    // The remote comes to the page from above.
+    public function enter() {
+        if (Albums.view == 0) {
+            root.go(0, 0);
+        }
+    }
+    // What a key of the remote does: 0 it was taken, 1 up and out to the bar, 2 nothing here.
+    public function key(event: KeyEvent) -> int {
+        if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
+            if (Albums.view == 3 && root.reading) {
+                root.reading = false;
+                return 0;
+            }
+            if (Albums.view > 0) {
+                Albums.back();
+                return 0;
+            }
+            if (root.front-row > 0) {
+                root.go(0, 0);
+                return 0;
+            }
+            return 1;
+        }
+        if (Albums.view == 1) {
+            return root.key-whole(event);
+        }
+        if (Albums.view == 3) {
+            return root.key-page(event);
+        }
+        if (event.text == Key.RightArrow) {
+            if (!root.on-songs(root.at-row)) {
+                root.go(root.at-row, min(root.at-col + 1, max(0, root.cols(root.at-row) - 1)));
+            }
+        } else if (event.text == Key.LeftArrow) {
+            if (!root.on-songs(root.at-row)) {
+                root.go(root.at-row, max(0, root.at-col - 1));
+            }
+        } else if (event.text == Key.DownArrow) {
+            if (root.on-songs(root.at-row) && root.at-col < root.cols(root.at-row) - 1) {
+                root.go(root.at-row, root.at-col + 1);
+            } else if (root.at-row < root.n-rows - 1) {
+                root.go(root.at-row + 1, root.on-songs(root.at-row + 1) || root.at-col > 4 ? 0 : min(root.at-col, max(0, root.cols(root.at-row + 1) - 1)));
+            }
+        } else if (event.text == Key.UpArrow) {
+            if (root.on-songs(root.at-row) && root.at-col > 0) {
+                root.go(root.at-row, root.at-col - 1);
+            } else if (root.at-row <= 0) {
+                return 1;
+            } else {
+                root.go(root.at-row - 1, root.at-col > 4 ? 0 : min(root.at-col, max(0, root.cols(root.at-row - 1) - 1)));
+            }
+        } else if (event.text == Key.Return || event.text == " ") {
+            root.press-row(root.at-row, root.at-col);
+        } else {
+            return 2;
+        }
+        return 0;
+    }
+    function key-whole(event: KeyEvent) -> int {
+        if (event.text == Key.RightArrow) {
+            if (mod(root.whole-at, root.whole-cols) < root.whole-cols - 1 && root.whole-at < root.whole-count - 1) {
+                root.whole-at += 1;
+            }
+        } else if (event.text == Key.LeftArrow) {
+            if (mod(root.whole-at, root.whole-cols) > 0) {
+                root.whole-at -= 1;
+            }
+        } else if (event.text == Key.DownArrow) {
+            if (root.whole-row < root.whole-rows - 1) {
+                root.whole-at = min(root.whole-at + root.whole-cols, root.whole-count - 1);
+            }
+        } else if (event.text == Key.UpArrow) {
+            if (root.whole-at < root.whole-cols) {
+                return 1;
+            }
+            root.whole-at -= root.whole-cols;
+        } else if (event.text == Key.Return || event.text == " ") {
+            if (root.whole-at < root.whole-count) {
+                Albums.open(root.whole-of-songs ? Albums.whole-songs[root.whole-at].key : Albums.whole[root.whole-at].key);
+            }
+        } else {
+            return 2;
+        }
+        return 0;
+    }
+    function key-page(event: KeyEvent) -> int {
+        root.moved = true;
+        if (root.reading) {
+            if (event.text == Key.DownArrow) {
+                root.read-to = min(max(0px, words.preferred-height - right.height), root.read-to + 80 * root.u);
+            } else if (event.text == Key.UpArrow) {
+                root.read-to = max(0px, root.read-to - 80 * root.u);
+            } else if (event.text == Key.LeftArrow || event.text == Key.Return || event.text == " ") {
+                root.reading = false;
+            }
+            return 0;
+        }
+        if (event.text == Key.DownArrow) {
+            if (root.at < root.n-left - 1 + root.n-made) {
+                root.at += 1;
+            }
+        } else if (event.text == Key.UpArrow) {
+            if (root.at == 0) {
+                return 1;
+            }
+            root.at = root.on-made ? root.back-from-made : root.at - 1;
+        } else if (event.text == Key.RightArrow) {
+            if (root.on-made) {
+                root.made-col = min(root.made-col + 1, Albums.made.length - 1);
+            } else if (words.preferred-height > right.height) {
+                root.reading = true;
+            }
+        } else if (event.text == Key.LeftArrow) {
+            if (root.on-made) {
+                root.made-col = max(0, root.made-col - 1);
+            }
+        } else if (event.text == Key.Return || event.text == " ") {
+            root.press-left(root.at);
+        } else {
+            return 2;
+        }
+        return 0;
+    }
+    // Up from what the artist made: to where the remote came from.
+    property <int> back-from-made: 0;
+    function press-left(i: int) {
+        if (root.on-made) {
+            if (root.made-col < Albums.made.length) {
+                Albums.open(Albums.made[root.made-col].key);
+            }
+        } else if (i < root.n-made) {
+            root.back-from-made = i;
+            root.at = root.n-left;
+        } else if (i < root.n-top) {
+            Albums.open-maker(Albums.makers[i - root.n-made].id);
+        } else if (i < root.n-top + root.n-ways) {
+            Albums.go(i - root.n-top);
+        } else if (i < root.n-left) {
+            if (Albums.page.person) {
+                Albums.open(Albums.songs[i - root.n-top - root.n-ways].key);
+            } else {
+                Albums.songs-again();
+            }
+        }
+    }
+    changed at => { if (!root.on-made) { root.back-from-made = root.at; } }
+
+    clip: true;
+
+    // ---- drawn: the rows ----
+    if Albums.view == 0 || Albums.view == 2 : Rectangle {
+        height: parent.height - root.bottom;
+        clip: true;
+        if Albums.nothing && Albums.view == 2 : VerticalLayout {
+            x: root.margin;
+            width: root.room;
+            alignment: center;
+            spacing: 8 * u;
+            Text { text: AlbumWords.nothing(Albums.searched); color: Theme.text; font-size: 18 * u; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
+            Text { text: AlbumWords.nothing-why; color: Theme.text-dim; font-size: 13 * u; horizontal-alignment: center; wrap: word-wrap; }
+        }
+        Rectangle {
+            // (The songs are one long row: it goes on up while the remote goes down in it.)
+            property <length> in-songs: root.on-songs(root.at-row) ? max(0px, (root.at-col - 5) * 46 * u) : 0px;
+            y: 6 * u - (root.at-row <= 0 ? 0px : root.top-of(root.at-row)) - self.in-songs;
+            height: root.top-of(root.n-rows + 1) + 460 * u;
+            animate y { duration: Theme.glide; easing: ease-out; }
+            if !root.front : Text { x: root.margin; y: 0px; width: root.room; text: Albums.coming ? AlbumWords.looking : AlbumWords.found(Albums.searched); color: Theme.text; font-size: 16 * u; font-weight: 700; overflow: elide; }
+            if root.front && Albums.coming : Text { x: root.margin; y: 0px; width: root.room; text: AlbumWords.coming; color: Theme.text-dim; font-size: 12 * u; overflow: elide; accessible-live-region: polite; }
+            for row[r] in Albums.rows : Rectangle {
+                property <bool> here: root.at-row == r;
+                property <bool> near: r >= root.at-row - 1 && r <= root.at-row + 2;
+                property <int> shift: self.here && row.songs.length == 0 ? max(0, root.at-col - max(0, root.across - 2)) : 0;
+                visible: self.near;
+                y: root.top-of(r);
+                height: root.row-h;
+                Text { x: root.margin; y: 0px; width: root.room; height: 22 * u; text: row.title; color: here ? Theme.text : Theme.text-dim; font-size: 14 * u; font-weight: 700; vertical-alignment: center; overflow: elide; }
+                if row.songs.length > 0 : VerticalLayout {
+                    x: root.margin;
+                    y: 28 * u;
+                    width: min(560 * u, root.room);
+                    alignment: start;
+                    for song[i] in row.songs : SongRow {
+                        height: 46 * u;
+                        tv: true;
+                        can: true;
+                        font-size: 13 * u;
+                        name: song.name;
+                        by: song.by;
+                        spoken: song.spoken;
+                        last: i == row.songs.length - 1;
+                        focused: root.focused && here && root.at-col == i;
+                        told-as: root.told;
+                        clicked => { root.pointed(); root.go(r, i); root.press-row(r, i); }
+                    }
+                    if row.more : HorizontalLayout {
+                        alignment: start;
+                        padding-top: 6 * u;
+                        TvWord {
+                            u: root.u;
+                            text: WatchWords.show-all;
+                            spoken: WatchWords.show-all + ": " + row.title;
+                            focused: root.focused && here && root.at-col == row.songs.length;
+                            told: root.told;
+                            clicked => { root.pointed(); root.go(r, row.songs.length); root.press-row(r, row.songs.length); }
+                        }
+                    }
+                }
+                if row.songs.length == 0 : Rectangle {
+                    x: root.margin - shift * (root.cover-w + root.cover-gap);
+                    y: 34 * u;
+                    animate x { duration: Theme.glide; easing: ease-out; }
+                    for card[i] in row.cards : TvSleeve {
+                        x: i * (root.cover-w + root.cover-gap);
+                        y: 0px;
+                        u: root.u;
+                        card: card;
+                        cover-w: root.cover-w;
+                        told-as: root.told;
+                        focused: root.focused && here && root.at-col == i;
+                        in-view: near && i >= shift - 1 && i <= shift + root.across + 1;
+                        clicked => { root.pointed(); root.go(r, i); root.press-row(r, i); }
+                    }
+                    if row.more : TvWord {
+                        x: row.cards.length * (root.cover-w + root.cover-gap);
+                        y: (root.cover-w - self.height) / 2;
+                        u: root.u;
+                        text: WatchWords.show-all;
+                        spoken: WatchWords.show-all + ": " + row.title;
+                        focused: root.focused && here && root.at-col == row.cards.length;
+                        told: root.told;
+                        clicked => { root.pointed(); root.go(r, row.cards.length); root.press-row(r, row.cards.length); }
+                    }
+                }
+            }
+            // The list that did not come, what would show more, and who told all this. (Rows
+            // of another kind, radio stations or podcasts, belong before these.)
+            VerticalLayout {
+                x: root.margin;
+                y: root.top-of(Albums.rows.length) + (Albums.rows.length > 0 && root.on-songs(Albums.rows.length - 1) ? max(0px, Albums.rows[Albums.rows.length - 1].songs.length * 46 * u + 80 * u - root.row-h) : 0px);
+                width: root.room;
+                spacing: 10 * u;
+                alignment: start;
+                if Albums.unread : TvHint {
+                    u: root.u;
+                    title: AlbumWords.unread;
+                    text: AlbumWords.unread-why;
+                    action: WatchWords.again;
+                    focused: root.focused && root.on-again(root.at-row);
+                    told: root.told;
+                    clicked => { root.pointed(); root.go(Albums.rows.length, 0); Albums.again(); }
+                }
+                if root.n-hints > 0 : HorizontalLayout {
+                    spacing: 16 * u;
+                    for hint[i] in Albums.hints : TvHint {
+                        u: root.u;
+                        title: hint.title;
+                        text: hint.text;
+                        action: hint.action;
+                        focused: root.focused && root.on-hints(root.at-row) && root.at-col == i;
+                        told: root.told;
+                        horizontal-stretch: 1;
+                        preferred-width: 200 * u;
+                        clicked => { root.pointed(); root.go(Albums.rows.length + root.n-again, i); Albums.hint(hint.id); }
+                    }
+                }
+                TvCredits { u: root.u; credits: Albums.credits; }
+            }
+        }
+    }
+
+    // ---- drawn: all of a row ----
+    if Albums.view == 1 : Rectangle {
+        height: parent.height - root.bottom;
+        clip: true;
+        Rectangle {
+            property <length> head: 38 * u;
+            y: 6 * u - (root.whole-row <= (root.whole-of-songs ? 4 : 0) ? 0px : self.head + (root.whole-row - (root.whole-of-songs ? 4 : 0)) * root.whole-line);
+            height: self.head + (root.whole-rows + 1) * root.whole-line + 200 * u;
+            animate y { duration: Theme.glide; easing: ease-out; }
+            Text { x: root.margin; y: 0px; width: root.room; text: Albums.whole-title; color: Theme.text; font-size: 18 * u; font-weight: 700; overflow: elide; }
+            for card[i] in Albums.whole : TvSleeve {
+                property <int> line: floor(i / root.whole-cols);
+                x: root.margin + mod(i, root.whole-cols) * (root.cover-w + root.cover-gap);
+                y: parent.head + line * root.whole-line;
+                visible: line >= root.whole-row - 2 && line <= root.whole-row + 3;
+                u: root.u;
+                card: card;
+                cover-w: root.cover-w;
+                told-as: root.told;
+                focused: root.focused && root.whole-at == i;
+                in-view: self.visible;
+                clicked => { root.pointed(); root.whole-at = i; Albums.open(card.key); }
+            }
+            for song[i] in Albums.whole-songs : SongRow {
+                x: root.margin;
+                y: parent.head + i * root.whole-line;
+                width: min(560 * u, root.room);
+                height: root.whole-line;
+                visible: i >= root.whole-at - 8 && i <= root.whole-at + 12;
+                tv: true;
+                can: true;
+                font-size: 13 * u;
+                name: song.name;
+                by: song.by;
+                spoken: song.spoken;
+                focused: root.focused && root.whole-at == i;
+                told-as: root.told;
+                clicked => { root.pointed(); root.whole-at = i; Albums.open(song.key); }
+            }
+            TvCredits { x: root.margin; y: parent.head + root.whole-rows * root.whole-line; width: root.room; u: root.u; credits: Albums.credits; }
+        }
+    }
+
+    // ---- drawn: an artist's page or an album's ----
+    page := Rectangle {
+        visible: Albums.view == 3;
+        height: parent.height - root.bottom;
+        clip: true;
+        // The row of what the artist made takes the screen once the remote is on it.
+        property <bool> down: root.on-made;
+        Rectangle {
+            y: page.down ? -parent.height : 0px;
+            animate y { duration: Theme.glide; easing: ease-out; }
+            left := Rectangle {
+                x: root.margin - 8 * u;
+                y: 8 * u;
+                width: 0.46 * root.room + 16 * u;
+                height: parent.height - 16 * u;
+                clip: true;
+                VerticalLayout {
+                    x: 8 * u;
+                    y: 4 * u - root.left-to;
+                    width: parent.width - 16 * u;
+                    animate y { duration: Theme.glide; easing: ease-out; }
+                    alignment: start;
+                    spacing: 8 * u;
+                    if root.n-made > 0 : HorizontalLayout {
+                        alignment: start;
+                        TvWord {
+                            property <bool> here: root.at == 0;
+                            changed here => { if (self.here) { root.left-to = 0px; } }
+                            u: root.u;
+                            text: AlbumWords.albums;
+                            focused: root.focused && root.at == 0 && !root.reading;
+                            told: root.told;
+                            clicked => { root.pointed(); root.at = 0; root.press-left(0); }
+                        }
+                    }
+                    for maker[i] in Albums.makers : maker-line := HorizontalLayout {
+                        alignment: start;
+                        property <bool> here: root.at == root.n-made + i;
+                        changed here => { if (self.here) { root.left-to = 0px; } }
+                        TvWord {
+                            u: root.u;
+                            text: @tr("More by {}", maker.name);
+                            focused: root.focused && maker-line.here && !root.reading;
+                            told: root.told;
+                            clicked => { root.pointed(); root.at = root.n-made + i; Albums.open-maker(maker.id); }
+                        }
+                    }
+                    if root.n-ways > 0 : Text { text: AlbumWords.where; color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                    for way[i] in Albums.ways : WhereRow {
+                        property <bool> here: root.at == root.n-top + i;
+                        changed here => { if (self.here) { if (i == 0) { root.left-to = 0px; } else { root.see(self.y, self.height); } } }
+                        tv: true;
+                        font-size: 13 * u;
+                        name: way.name;
+                        how: way.how;
+                        unsure: way.unsure;
+                        action: way.action;
+                        best: way.best;
+                        logo: way.logo;
+                        initials: way.initials;
+                        tint: way.tint;
+                        focused: root.focused && self.here && !root.reading;
+                        told-as: root.told;
+                        clicked => { root.pointed(); root.at = root.n-top + i; Albums.go(i); }
+                    }
+                    if Albums.page.person && Albums.songs.length > 0 : Text { text: AlbumWords.most-heard; color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                    if Albums.page.person : songs-here := VerticalLayout {
+                        for song[i] in Albums.songs : SongRow {
+                            property <bool> here: root.at == root.n-top + root.n-ways + i;
+                            changed here => { if (self.here) { root.see(songs-here.y + self.y, self.height); } }
+                            tv: true;
+                            can: true;
+                            font-size: 13 * u;
+                            name: song.name;
+                            by: song.by;
+                            spoken: song.spoken;
+                            last: i == Albums.songs.length - 1;
+                            focused: root.focused && self.here && !root.reading;
+                            told-as: root.told;
+                            clicked => { root.pointed(); root.at = root.n-top + root.n-ways + i; Albums.open(song.key); }
+                        }
+                    }
+                    if !Albums.page.person && Albums.songs-state == 2 : songs-line := HorizontalLayout {
+                        alignment: start;
+                        property <bool> here: root.at == root.n-left - 1;
+                        changed here => { if (self.here) { root.see(self.y, self.height); } }
+                        TvWord {
+                            u: root.u;
+                            text: WatchWords.again;
+                            spoken: AlbumWords.songs-failed + " " + WatchWords.again;
+                            focused: root.focused && songs-line.here && !root.reading;
+                            told: root.told;
+                            clicked => { root.pointed(); root.at = root.n-left - 1; Albums.songs-again(); }
+                        }
+                    }
+                    if Albums.page-coming : Text { text: AlbumWords.looking; color: Theme.text-dim; font-size: 12 * u; accessible-live-region: polite; }
+                    if Albums.page-gone : Text { text: AlbumWords.gone; color: Theme.text; font-size: 14 * u; font-weight: 700; wrap: word-wrap; }
+                    if Albums.page-gone : Text { text: AlbumWords.gone-why; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                }
+            }
+            right := Rectangle {
+                x: left.x + left.width + 20 * u;
+                y: 8 * u;
+                width: root.width - root.margin - self.x;
+                height: parent.height - 16 * u;
+                clip: true;
+                words := VerticalLayout {
+                    y: -root.read-to;
+                    width: parent.width;
+                    animate y { duration: Theme.glide; easing: ease-out; }
+                    alignment: start;
+                    spacing: 6 * u;
+                    HorizontalLayout {
+                        spacing: 14 * u;
+                        VerticalLayout {
+                            alignment: start;
+                            Cover {
+                                property <float> shape: Albums.page.picture.height > 0 ? clamp(Albums.page.picture.width / Albums.page.picture.height, 0.75, 1.5) : 1;
+                                width: 128 * u;
+                                height: self.width / self.shape;
+                                round: Albums.page.person && Albums.page.picture.width <= 0;
+                                border-radius: self.round ? self.width / 2 : 8 * u;
+                                picture: Albums.page.picture;
+                                name: Albums.page.name;
+                                tint: Albums.page.tint;
+                                ink: Albums.page.ink;
+                                figure: Albums.page.person ? -1 : Albums.page.figure;
+                                initials: Albums.page.initials;
+                                font-size: 13 * u;
+                            }
+                        }
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: start;
+                            spacing: 5 * u;
+                            Text { text: Albums.page.name; color: Theme.text; font-size: 22 * u; font-weight: 800; wrap: word-wrap; }
+                            if Albums.page.by != "" && !Albums.page.person : Text { text: Albums.page.by; color: Theme.text; font-size: 14 * u; font-weight: 700; wrap: word-wrap; }
+                            if Albums.page.facts != "" : Text { text: Albums.page.facts; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                            if Albums.page.genres != "" : Text { text: Albums.page.genres; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+                            if Albums.page.photo-credit != "" && Albums.page.picture.width > 0 : Text { text: Albums.page.photo-credit; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
+                        }
+                    }
+                    if Albums.page.about != "" : Text { text: Albums.page.about; color: Theme.text; font-size: 13 * u; wrap: word-wrap; }
+                    if Albums.page.about != "" : Text { text: Albums.page.about-from; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
+                    if !Albums.page.person && Albums.page.name != "" : VerticalLayout {
+                        padding-top: 4 * u;
+                        spacing: 2 * u;
+                        Text { text: AlbumWords.songs; color: Theme.text; font-size: 14 * u; font-weight: 700; }
+                        if Albums.songs-state == 0 && Albums.songs.length == 0 : Text { text: AlbumWords.no-songs; color: Theme.text-dim; font-size: 12 * u; }
+                        if Albums.songs-state == 2 : Text { text: AlbumWords.songs-failed; color: Theme.text-dim; font-size: 12 * u; }
+                        for song[i] in Albums.songs : SongRow {
+                            tv: true;
+                            font-size: 12 * u;
+                            number: song.number;
+                            number-letters: Albums.songs[Albums.songs.length - 1].number.character-count;
+                            name: song.name;
+                            by: song.by;
+                            length: song.length;
+                            spoken: song.spoken;
+                            last: i == Albums.songs.length - 1;
+                        }
+                    }
+                    TvCredits { u: root.u; credits: Albums.credits; }
+                }
+                // There is more to read below: said where it is cut off.
+                if words.preferred-height - root.read-to > right.height + 2 * u : Rectangle {
+                    y: parent.height - self.height;
+                    height: 44 * u;
+                    background: @linear-gradient(180deg, Theme.bg.with-alpha(0) 0%, Theme.bg 70%);
+                    Text {
+                        y: parent.height - self.height;
+                        width: parent.width;
+                        text: root.reading ? @tr("Down reads on  ·  Left goes back") : @tr("Right reads on");
+                        color: Theme.text;
+                        font-size: 11 * u;
+                        font-weight: 700;
+                    }
+                }
+            }
+        }
+        if Albums.made.length > 0 : Rectangle {
+            property <int> shift: max(0, root.made-col - max(0, root.across - 2));
+            y: page.down ? 6 * u : parent.height;
+            height: root.row-h;
+            animate y { duration: Theme.glide; easing: ease-out; }
+            Text { x: root.margin; y: 0px; text: AlbumWords.albums; color: Theme.text; font-size: 14 * u; font-weight: 700; }
+            Rectangle {
+                x: root.margin - shift * (root.cover-w + root.cover-gap);
+                y: 34 * u;
+                animate x { duration: Theme.glide; easing: ease-out; }
+                for card[i] in Albums.made : TvSleeve {
+                    x: i * (root.cover-w + root.cover-gap);
+                    y: 0px;
+                    u: root.u;
+                    card: card;
+                    cover-w: root.cover-w;
+                    told-as: root.told;
+                    focused: root.focused && root.on-made && root.made-col == i;
+                    in-view: Albums.view == 3 && i >= shift - 1 && i <= shift + root.across + 1;
+                    clicked => { root.pointed(); root.at = root.n-left; root.made-col = i; Albums.open(card.key); }
+                }
+            }
+        }
+    }
+}

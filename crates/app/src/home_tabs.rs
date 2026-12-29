@@ -30,8 +30,8 @@ impl HomeTab {
         match number {
             1 => HomeTab::Apps,
             2 => HomeTab::Games,
-            // (The tab of movies and TV is a page of its own over the rows, which stay as they
-            // are under it: see `watch.rs`.)
+            // (The tabs of movies and TV and of music are pages of their own over the rows, which
+            // stay as they are under them: see `watch.rs` and `albums.rs`.)
             _ => HomeTab::Everything,
         }
     }
@@ -167,7 +167,15 @@ impl App {
         let apps = rows.iter().filter(|row| !is_of_games(row)).any(|row| row.apps.iter().any(|app| !is_a_game(app)));
         let games = rows.iter().any(|row| is_of_games(row) || row.apps.iter().any(is_a_game));
         let mut tabs: Vec<HomeTabChoice> = Vec::new();
-        for (any, id, name) in [(apps, 1, "Apps"), (games, 2, "Games"), (true, crate::watch::TAB, "Movies & TV")] {
+        // (Those of movies and of music ask nobody before they are opened, so what they have is
+        // not known here: if it cannot be had, they say so themselves.)
+        let all = [
+            (apps, 1, "Apps"),
+            (games, 2, "Games"),
+            (true, crate::watch::TAB, "Movies & TV"),
+            (true, crate::albums::TAB, "Music"),
+        ];
+        for (any, id, name) in all {
             if any {
                 tabs.push(HomeTabChoice { id, name: l(name) });
             }
@@ -191,16 +199,25 @@ impl App {
     /// to everything.
     pub fn show_home_tab(self: &Arc<Self>, ui: &AppWindow, number: i32) {
         let store = ui.global::<Store>();
-        // (From one of its own pages, the tab of movies and TV leads to its front page first.)
+        // (From one of its own pages, a tab of that kind leads to its front page first.)
         if number == crate::watch::TAB && store.get_home_tab() == number && self.leave_watch() {
             return self.open_watch(ui);
+        }
+        if number == crate::albums::TAB && store.get_home_tab() == number && self.leave_albums() {
+            return self.open_albums(ui);
         }
         store.set_home_tab(if store.get_home_tab() == number { 0 } else { number });
         store.set_category(SharedString::new());
         *self.browsing.lock().unwrap() = None;
-        self.leave_watch();
+        // (What was looked for in one of them stands in the search box no longer.)
+        if self.leave_watch() | self.leave_albums() {
+            store.set_query(SharedString::new());
+        }
         if store.get_home_tab() == crate::watch::TAB {
             return self.open_watch(ui);
+        }
+        if store.get_home_tab() == crate::albums::TAB {
+            return self.open_albums(ui);
         }
         // (The end of this one is a new end: see `load_later_collections`.)
         self.later_empty.store(0, Ordering::SeqCst);

@@ -464,6 +464,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         room: Mutex::new(None),
         room_measured_for: std::sync::atomic::AtomicUsize::new(0),
         watching: Mutex::default(),
+        listening: Mutex::default(),
         top_this_week: Mutex::new(Vec::new()),
         top_asked: AtomicBool::new(false),
         review_places: Mutex::new(Vec::new()),
@@ -630,6 +631,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         };
     }
     crate::watch::connect(&ui, &app);
+    crate::albums::connect(&ui, &app);
     on!(on_search, |app, ui, query| { app.search(ui, &query) });
     on!(on_open_tag, |app, ui, tag, id| { app.open_tag(ui, &tag, &id) });
     on!(on_leave_search, |app, ui| { app.leave_search(ui) });

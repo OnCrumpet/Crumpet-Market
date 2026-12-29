@@ -51,6 +51,11 @@ pub(crate) fn kept(key: &str) -> Option<Image> {
     PICTURES.with(|pictures| pictures.borrow().by_key.get(key).cloned())
 }
 
+/// Keep it for every card that is drawn from now on.
+pub(crate) fn keep(key: String, image: Image) {
+    PICTURES.with(|pictures| pictures.borrow_mut().keep(key, image));
+}
+
 /// What the wide picture at the top of a title's page is kept under.
 pub(crate) fn wide_key(key: &str) -> String {
     format!("{key} wide") // (not shown)
@@ -72,12 +77,12 @@ fn file_key(address: &str) -> String {
 }
 
 /// Ask for something once.
-fn first_time(key: &str) -> bool {
+pub(crate) fn first_time(key: &str) -> bool {
     PICTURES.with(|pictures| pictures.borrow_mut().asked.insert(key.to_string()))
 }
 
 /// It failed for want of a network: the next look asks again.
-fn not_asked(key: &str) {
+pub(crate) fn not_asked(key: &str) {
     PICTURES.with(|pictures| pictures.borrow_mut().asked.remove(key));
 }
 
@@ -88,7 +93,7 @@ pub(crate) fn on_dark(ui: &AppWindow) -> bool {
 
 impl App {
     /// How many pixels the shorter side of a poster is drawn at.
-    fn poster_edge(&self, ui: &AppWindow) -> u32 {
+    pub(crate) fn poster_edge(&self, ui: &AppWindow) -> u32 {
         let across = match ui.global::<Store>().get_shell() {
             // (A TV's covers grow with its screen: see `cover-w` in `ui/tv-watch.slint`.)
             Shell::Tv => ui.window().size().height as f32 / 540.0 * 118.0,
@@ -143,7 +148,7 @@ impl App {
     }
 
     /// Fetch a picture, or take the copy that is on the device, and decode it.
-    fn picture_at(
+    pub(crate) fn picture_at(
         &self,
         address: &str,
         edge: u32,
@@ -158,7 +163,7 @@ impl App {
 
     /// Draw it on every card of its title.
     fn watch_picture_came(&self, ui: &AppWindow, key: String, image: Image) {
-        PICTURES.with(|pictures| pictures.borrow_mut().keep(key.clone(), image.clone()));
+        keep(key.clone(), image.clone());
         let watch = Watch::get(ui);
         let on_cards = |cards: ModelRc<WatchCard>| {
             for at in 0..cards.row_count() {

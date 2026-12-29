@@ -104,7 +104,11 @@ fn the_tabs_show_only_the_apps_or_only_the_games() {
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start_with("linux-x64-arch", shell, Some(seed));
         let titles = |s: &Session| -> Vec<String> { s.section_names().into_iter().map(|(title, _)| title).collect() };
-        assert_eq!(home_tabs(&s), (["Apps", "Games", "Movies & TV"].map(String::from).to_vec(), vec![]), "{shell:?}");
+        assert_eq!(
+            home_tabs(&s),
+            (["Apps", "Games", "Movies & TV", "Music"].map(String::from).to_vec(), vec![]),
+            "{shell:?}"
+        );
         let (everything, picks) = (on_home(&s), s.store().get_picks().row_count());
         assert!(titles(&s).iter().any(|title| title == "Continue playing"));
 

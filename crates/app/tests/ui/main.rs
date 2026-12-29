@@ -23,6 +23,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 mod accounts;
+mod albums;
 mod carried;
 mod details;
 mod device;
@@ -541,7 +542,7 @@ impl Session {
         for _ in 0..3 {
             self.press(Key::UpArrow);
         }
-        for _ in 0..8 {
+        for _ in 0..10 {
             if self.focused().is_some_and(|on| on.starts_with(name)) {
                 return self.press(Key::Return);
             }

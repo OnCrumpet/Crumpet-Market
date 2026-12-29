@@ -336,8 +336,19 @@ to one kind of thing: *Apps* or *Games*. None is chosen while it shows everythin
 the chosen one again, Discover or Escape goes back to that. Every app stands under one of the two:
 under Games what is from a shop with only games, what its source files under games, and what is in
 the row of games. The panels about the device are shown with everything only. A tab is there while
-it has something to show, and one alone is not shown, so a device with only apps has none. Numbers
-are kept for *Movies & TV* (3) and *Music* (4).
+it has something to show, and one alone is not shown, so a device with only apps has none.
+*Movies & TV* (3) and *Music* (4) have pages of their own there in place of Home's rows.
+
+**Music** (`app/src/albums.rs`, `ui/albums.slint`, `ui/tv-albums.slint`; what there is and where it
+opens is Crumpet Fetch's `music`) plays nothing: a page leads to where a thing can be heard. Four
+decisions show in it. A button says whether it opens the album itself or searches for it, and the
+places known to have it stand first. What the person has on their own server comes before every
+service. There are no covers but from that server, since they belong to the record companies: an
+album without one has a drawn cover, whose colours and figure are made from its number, so it looks
+the same each time and unlike its neighbours; an artist has a photo from Wikimedia Commons, whose
+maker is named on the artist's page. And the list is one file that is searched on the device, off
+the interface's thread, so that nobody learns what was looked for. The front page is rows of one
+kind under another: rows of other kinds of sound belong under them, in the same tab.
 
 ### Web apps (`source/web.rs`, `data/SOURCES.md`)
 

@@ -360,7 +360,9 @@ impl App {
         let watch = self.watch_groups(self.ui.upgrade().is_some_and(|ui| crate::watch_pictures::on_dark(&ui)));
         let watch_accounts = self.watch_accounts();
         let of_watch: Vec<PluginRow> = watch.iter().flat_map(|group| group.rows.iter().collect::<Vec<_>>()).collect();
-        let others = information.iter().chain(&themes).chain(&of_watch).chain(&watch_accounts);
+        let music = self.music_group();
+        let of_music: Vec<PluginRow> = music.rows.iter().collect();
+        let others = information.iter().chain(&themes).chain(&of_watch).chain(&of_music).chain(&watch_accounts);
         for row in rows.iter().map(|(_, row)| row).chain(others) {
             if row.id == open && !still_there {
                 still_there = true;
@@ -378,6 +380,7 @@ impl App {
         });
         let mut groups: Vec<PluginGroup> = groups.collect();
         groups.extend(watch);
+        groups.push(music);
         groups.push(PluginGroup { title: information::title(), rows: list(information), accounts: false });
         let themes = self.theme_rows();
         if !themes.is_empty() {
@@ -388,6 +391,7 @@ impl App {
         store.set_watch_accounts(watch_accounts.len() as i32);
         store.set_account_plugins(list(accounts.cloned().chain(watch_accounts).collect()));
         store.set_watch_plugins(list(of_watch.into_iter().filter(|row| row.id != crate::watch_plugins::KEY).collect()));
+        store.set_music_plugins(list(of_music));
         let apps = rows.iter().map(|(_, row)| row).filter(|row| !row.app.is_empty());
         store.set_app_plugins(list(apps.cloned().collect()));
         let source = |id: &str| rows.iter().map(|(_, row)| row).find(|row| row.id == id).cloned().unwrap_or_default();
@@ -434,7 +438,7 @@ impl App {
             store.set_plugin_page(plugin.page.into());
             return;
         }
-        if id.starts_with(INFORMATION) || crate::watch_plugins::is_one(id) {
+        if id.starts_with(INFORMATION) || crate::watch_plugins::is_one(id) || crate::albums_plugins::is_one(id) {
             store.set_plugin_facts(ModelRc::default());
             store.set_plugin_store(StoreRow::default());
             store.set_plugin_warning(SharedString::new());
@@ -503,6 +507,9 @@ impl App {
         }
         if crate::watch_plugins::is_one(id) {
             return self.switch_watch_plugin(ui, id, on);
+        }
+        if crate::albums_plugins::is_one(id) {
+            return self.switch_music_plugin(ui, id, on);
         }
         let change = if let Some(added) = id.strip_prefix(STORE) {
             Change::Store(added.to_string(), on)

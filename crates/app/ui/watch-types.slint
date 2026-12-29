@@ -132,10 +132,18 @@ export global Watch {
     in property <string> said;
     // The servers of the plugin whose page is open.
     in property <[WatchServer]> servers;
+    // A server for music alone that answered at the address given: its name, where it is, and
+    // whether it takes a key made on its own page in place of a name and password.
+    in-out property <string> found;
+    in property <string> found-at;
+    in property <bool> found-keys;
     // A TV is to type something: 0 the key, 1 a server's address, 2 the name there, 3 the
-    // password there. Asked each time the number goes up.
+    // password there, 4 a key made there, 5 the name, or nothing for whoever has such a key.
+    // Asked each time the number goes up.
     in property <int> type-tick;
     in property <int> type-what;
+    // An address as such a server's is.
+    in property <string> type-example;
 
     // The tab came to the screen.
     callback here();
