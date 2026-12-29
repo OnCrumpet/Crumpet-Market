@@ -332,14 +332,6 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "वयस्क सामग्री बिना ढके (फ़ैमिली मोड में बंद)"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "सभी"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "सभी"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "सभी"

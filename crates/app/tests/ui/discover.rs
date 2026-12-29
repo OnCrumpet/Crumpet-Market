@@ -45,17 +45,270 @@ fn discover_shows_only_what_runs_on_this_machine() {
     assert!(win.has("Winspect") && !win.has("Barley"));
 }
 
+/// What Home's rows hold, without the row's names: the ids of the apps on it.
+fn on_home(s: &Session) -> Vec<String> {
+    let rows = s.store().get_sections();
+    rows.iter().flat_map(|row| row.apps.iter().map(|card| card.id.to_string()).collect::<Vec<_>>()).collect()
+}
+
+/// The names of the tabs, and the one that is chosen as a screen reader is told it.
+fn home_tabs(s: &Session) -> (Vec<String>, Vec<String>) {
+    use slint::private_unstable_api::re_exports::AccessibleRole;
+    let names: Vec<String> = s.store().get_home_tabs().iter().map(|tab| tab.name.to_string()).collect();
+    let root = s.ui.root_element();
+    let drawn: Vec<_> = root.query_descendants().match_accessible_role(AccessibleRole::Tab).find_all();
+    let of = |on: bool| -> Vec<String> {
+        let label =
+            |tab: &i_slint_backend_testing::ElementHandle| tab.accessible_label().unwrap_or_default().to_string();
+        drawn.iter().filter(|tab| !on || tab.accessible_item_selected() == Some(true)).map(label).collect()
+    };
+    (of(false).into_iter().filter(|name| names.contains(name)).collect(), {
+        of(true).into_iter().filter(|name| names.contains(name)).collect()
+    })
+}
+
+/// A row shown in full has a way back to all of them: the button, Escape, and Discover.
 #[test]
-fn category_chips_filter_discover() {
+fn a_row_shown_in_full_leads_back_to_all_of_them() {
+    for (preset, shell) in [("linux-x64-debian", Shell::Desktop), ("linux-x64-debian", Shell::Mobile)] {
+        let s = start(preset, shell);
+        assert!(!s.has("Back"), "{shell:?}: nowhere to go back to yet");
+        let open = |s: &Session| {
+            s.store().set_category("Developer tools".into());
+            s.store().invoke_browse_category("Developer tools".into());
+            assert_eq!(s.store().get_category(), "Developer tools");
+            assert!(s.has("Lumen"));
+            // Tidewave is a Media app; with the picks hidden too, it is gone from the page.
+            assert!(!s.has("Tidewave") && !s.has(&view_first_pick(s)));
+            assert!(home_tabs(s).0.is_empty(), "{shell:?}: Back stands in place of the tabs");
+        };
+        open(&s);
+        s.click("Back");
+        assert_eq!(s.store().get_category(), "", "{shell:?}");
+        assert!(s.has(&view_first_pick(&s)) && home_tabs(&s).0.len() == 2);
+        open(&s);
+        s.press(Key::Escape);
+        assert_eq!(s.store().get_category(), "", "{shell:?}: Escape");
+        open(&s);
+        s.click("Discover");
+        assert_eq!(s.store().get_category(), "", "{shell:?}: Discover");
+    }
+}
+
+/// The tabs narrow Home to the apps or to the games, and each app stands under one of them.
+#[test]
+fn the_tabs_show_only_the_apps_or_only_the_games() {
+    // (One store's game, one listed as a game, and one app, in the library.)
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"gog:77001","name":"Played","version":"1.0","played":5400,"last_played":1700500000}]}"#;
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start_with("linux-x64-arch", shell, Some(seed));
+        let titles = |s: &Session| -> Vec<String> { s.section_names().into_iter().map(|(title, _)| title).collect() };
+        assert_eq!(home_tabs(&s), (vec!["Apps".to_string(), "Games".to_string()], vec![]), "{shell:?}");
+        let (everything, picks) = (on_home(&s), s.store().get_picks().row_count());
+        assert!(titles(&s).iter().any(|title| title == "Continue playing"));
+
+        s.click("Games");
+        assert_eq!(home_tabs(&s).1, ["Games"], "{shell:?}");
+        let games = on_home(&s);
+        assert!(games.iter().any(|id| id.starts_with("steam:")), "{shell:?}: {games:?}");
+        assert!(!s.has("Lumen") && !games.iter().any(|id| id.contains("lumen")), "{shell:?}: an editor is no game");
+        for title in titles(&s) {
+            assert!(title != "Developer tools" && title != "Web browsers", "{shell:?}: {title}");
+        }
+        assert!(titles(&s).iter().any(|title| title == "Continue playing"), "{shell:?}");
+        let games_picks = s.store().get_picks().row_count();
+
+        s.click("Apps");
+        assert_eq!(home_tabs(&s).1, ["Apps"], "{shell:?}");
+        let apps = on_home(&s);
+        assert!(apps.iter().any(|id| id.contains("lumen")), "{shell:?}: {apps:?}");
+        for title in titles(&s) {
+            assert!(!["Games", "On sale", "Continue playing"].contains(&title.as_str()), "{shell:?}: {title}");
+        }
+        assert!(apps.iter().all(|id| !games.contains(id)), "{shell:?}: under one tab only");
+        assert_eq!(games_picks + s.store().get_picks().row_count(), picks, "{shell:?}: the day's picks, shared out");
+
+        // The chosen one again, Escape, and Discover, all lead back to everything. (Lists that
+        // came in meanwhile stand at its end.)
+        let back = |how: &str| {
+            assert_eq!(home_tabs(&s).1.len(), 0, "{shell:?}: {how}");
+            let all = on_home(&s);
+            let gone: Vec<&String> = everything.iter().filter(|id| !all.contains(id)).collect();
+            assert!(gone.is_empty(), "{shell:?}: {how}: {gone:?}");
+            assert!(all.iter().any(|id| games.contains(id)), "{shell:?}: {how}");
+        };
+        s.click("Apps");
+        back("the tab again");
+        s.click("Games");
+        s.press(Key::Escape);
+        back("Escape");
+        s.click("Games");
+        s.click("Library");
+        s.click("Discover");
+        back("Discover");
+        // But an app's page, opened from a tab, leads back to that tab.
+        s.click("Games");
+        s.store().invoke_open("github:tidewave/tidewave".into());
+        assert!(home_tabs(&s).0.is_empty());
+        s.press(Key::Escape);
+        assert_eq!(home_tabs(&s).1, ["Games"], "{shell:?}: back from an app");
+        // A tab that is there no more leaves the page with everything, not with nothing.
+        s.store().set_home_tab(4);
+        s.app.refresh(&s.ui);
+        assert_eq!(s.store().get_home_tab(), 0, "{shell:?}");
+        back("a tab that has gone");
+    }
+    // A TV has no tabs, and its Home is not narrowed by one chosen in another layout.
+    let tv = start("linux-tv", Shell::Tv);
+    let rows =
+        |s: &Session| -> Vec<String> { s.store().get_tv_rows().iter().map(|row| row.title.to_string()).collect() };
+    let before = rows(&tv);
+    tv.store().set_home_tab(2);
+    tv.app.refresh(&tv.ui);
+    assert_eq!(rows(&tv), before);
+}
+
+/// Back from a row shown in full, the page is where it was left; the row itself starts at
+/// its top, though the page was far down.
+#[test]
+fn back_from_a_row_the_page_is_where_it_was() {
+    let moment = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    for (shell, width) in [(Shell::Desktop, 1280.0), (Shell::Mobile, 412.0)] {
+        let s = start("linux-x64-debian", shell);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 700.0));
+        // (A window is laid out when it is looked at.)
+        let top_of = |label: &str| s.labelled(label).first().map(|found| found.absolute_position().y);
+        let row = "Developer tools";
+        for _ in 0..40 {
+            if top_of(row).is_some_and(|y| y < 320.0) {
+                break;
+            }
+            let position = slint::LogicalPosition::new(width / 2.0, 500.0);
+            let event = WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y: -60.0 };
+            s.ui.window().dispatch_event(event);
+            moment();
+        }
+        let was = top_of(row).expect("scrolled to");
+        assert!(was < 320.0 && top_of(&view_first_pick(&s)).is_none_or(|y| y < 0.0), "{shell:?}: {was}");
+        s.store().set_category(row.into());
+        s.store().invoke_browse_category(row.into());
+        moment();
+        moment();
+        let opened = top_of(row).expect("the row's title");
+        assert!((60.0..240.0).contains(&opened), "{shell:?}: it starts at its top, not at {opened}");
+        s.click("Back");
+        moment();
+        moment();
+        let back = top_of(row).expect("in view again");
+        assert!((back - was).abs() < 2.0, "{shell:?}: left at {was}, back at {back}");
+        // Discover starts from the top.
+        s.store().set_category(row.into());
+        s.store().invoke_browse_category(row.into());
+        moment();
+        s.click("Discover");
+        moment();
+        moment();
+        assert!(top_of(&view_first_pick(&s)).is_some_and(|y| y > 0.0), "{shell:?}: at the top");
+    }
+}
+
+/// A tab puts other rows in the places of those that were in view: they are told as seen (a
+/// website's icon is fetched for rows that were), and so is the one that is last now, which
+/// is what brings the rows after it.
+#[test]
+fn the_rows_a_tab_brings_into_view_are_seen() {
+    use slint::{ModelRc, VecModel};
+    let moment = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell).tall();
+        s.has("Games");
+        moment();
+        let seen: std::rc::Rc<std::cell::RefCell<Vec<String>>> = Default::default();
+        let told = seen.clone();
+        s.store().on_row_seen(move |title| told.borrow_mut().push(title.to_string()));
+        s.click("Games");
+        moment();
+        let rows: Vec<String> = s.store().get_sections().iter().map(|row| row.title.to_string()).collect();
+        assert_eq!(rows[0], "Games");
+        assert!(seen.borrow().contains(&rows[0]), "{shell:?}: {:?} of {rows:?}", seen.borrow());
+        // The same row at the same place, with nothing after it any more.
+        let two: Vec<_> = s.store().get_sections().iter().take(2).collect();
+        let model = std::rc::Rc::new(VecModel::from(two));
+        s.store().set_sections(ModelRc::from(model.clone()));
+        s.has("Games");
+        moment();
+        seen.borrow_mut().clear();
+        model.remove(1);
+        s.has("Games");
+        moment();
+        assert_eq!(*seen.borrow(), ["Games"], "{shell:?}: the last one now");
+    }
+}
+
+/// A tab with fewer of the day's picks starts with its first, wherever the banner was.
+#[test]
+fn a_tab_starts_with_the_first_of_its_picks() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        let all = s.store().get_picks().row_count();
+        // Turned from the keyboard, to the last of them.
+        for _ in 0..40 {
+            if s.focused().is_some_and(|on| on == view_first_pick(&s)) {
+                break;
+            }
+            s.press(Key::Tab);
+        }
+        s.press(Key::LeftArrow);
+        let last = s.store().get_picks().row_data(all - 1).unwrap().name;
+        assert!(s.has(&format!("View {last}")), "{shell:?}: turned");
+        s.click("Apps");
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
+        let picks = s.store().get_picks();
+        assert!((2..all).contains(&picks.row_count()), "{shell:?}: {}", picks.row_count());
+        assert!(s.has(&view_first_pick(&s)), "{shell:?}");
+    }
+}
+
+/// The tabs and the search field share a line where there is room, and never overlap: in a
+/// narrow window, or with long names, the search has a line of its own.
+#[test]
+fn the_tabs_and_the_search_do_not_overlap() {
+    use slint::{ModelRc, VecModel};
     let s = start("linux-x64-debian", Shell::Desktop);
-    assert!(s.has("Tidewave") && s.has("Lumen"));
-    s.click("Developer tools");
-    assert_eq!(s.store().get_category(), "Developer tools");
-    assert!(s.has("Lumen"));
-    // Tidewave is a Media app; with the picks hidden too, it is gone from the page.
-    assert!(!s.has("Tidewave") && !s.has(&view_first_pick(&s)));
-    s.click("All");
-    assert!(s.has("Tidewave"));
+    let four = |names: [&str; 4]| {
+        let tabs = names.iter().enumerate();
+        let tabs: Vec<_> = tabs.map(|(at, name)| HomeTabChoice { id: at as i32 + 1, name: (*name).into() }).collect();
+        s.store().set_home_tabs(ModelRc::new(VecModel::from(tabs)));
+    };
+    let english = ["Apps", "Games", "Movies & TV", "Music"];
+    let long = ["Anwendungen", "Computerspiele", "Filme und Serien", "Musik und Hörbücher"];
+    for (names, width, one_line) in [
+        (english, 1280.0, true),
+        (english, 1000.0, true),
+        (english, 900.0, false),
+        (english, 720.0, false),
+        (long, 1400.0, true),
+        (long, 720.0, false),
+    ] {
+        four(names);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 800.0));
+        let place = |label: &str| {
+            let element = s.labelled(label).into_iter().next().unwrap_or_else(|| panic!("{label} at {width}"));
+            (element.absolute_position(), element.size())
+        };
+        let (search, field) = place("Search");
+        assert!(search.x + field.width <= width, "the search field ends inside a window of {width}");
+        assert!(field.width >= 180.0, "{width}: {}", field.width);
+        let (last, _) = place(names[0]);
+        assert_eq!((last.y - search.y).abs() < 20.0, one_line, "{names:?} at {width}");
+        if one_line {
+            for name in names {
+                let (at, size) = place(name);
+                assert!(at.x + size.width < search.x, "{name} at {width} lies under the search field");
+            }
+        }
+    }
 }
 
 /// The Games page can be narrowed to one kind of game, and back to all of them.
@@ -159,9 +412,9 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     s.press(Key::Return);
     assert!(s.store().get_details_open());
 
-    // On a desktop the chips do it: the section then holds the category in full.
+    // On a desktop "Show all" does it: the section then holds the category in full.
     let s = start("linux-x64-debian", Shell::Desktop);
-    let name = s.store().get_categories().row_data(0).unwrap();
+    let name: SharedString = "Developer tools".into();
     s.store().invoke_browse_category(name.clone());
     let section = s.store().get_sections().iter().find(|section| section.title == name).unwrap();
     assert!(section.apps.row_count() > 0);
@@ -188,9 +441,13 @@ fn the_categories_have_a_page_on_a_computer() {
     assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (1, ""));
     s.press(Key::Escape);
     assert_eq!(s.store().get_page(), 0);
-    // And from the search page's own entry, a category is put away.
+    // And Return in the search field, with nothing typed, opens the search page: a category
+    // is put away.
     s.store().invoke_open("category:Utilities".into());
-    s.click("Search");
+    s.ui.window().dispatch_event(WindowEvent::KeyPressed { text: Key::Control.into() });
+    s.press("k");
+    s.ui.window().dispatch_event(WindowEvent::KeyReleased { text: Key::Control.into() });
+    s.press(Key::Return);
     assert_eq!((s.store().get_page(), s.store().get_browsed().id.as_str()), (1, ""));
 
     // A phone has them on its search page, and Back from one leads there.

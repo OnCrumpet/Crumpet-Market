@@ -452,6 +452,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         store_played: Mutex::new(HashMap::new()),
         gog_titles: Mutex::new(Vec::new()),
         yours_listed: Mutex::new(HashMap::new()),
+        yours_failed: Mutex::new(HashMap::new()),
         side_by_side: Mutex::new(None),
         side_by_side_tried: Mutex::new(HashSet::new()),
         side_by_side_busy: AtomicBool::new(false),
@@ -1164,6 +1165,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.choose_on_close(ui, on);
     });
     on!(on_browse_category, |app, ui, name| { app.browse_category(ui, &name, false) });
+    on!(on_show_home_tab, |app, ui, tab| { app.show_home_tab(ui, tab) });
     on!(on_show_categories, |app, ui| { app.show_categories(ui) });
     on!(on_row_seen, |app, ui, title| {
         if app.seen_rows.lock().unwrap().insert(title.to_string()) {

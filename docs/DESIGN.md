@@ -319,8 +319,16 @@ bundled lists, worked out once and remembered:
 - **The sources' own lists**, where a source keeps them: popular, trending, and new
   and updated on Flathub. These leave out anything a row above already shows.
 
-On a TV, *Made for TV* comes first. On a desktop and a phone, "All" shows the start
-of each section with "Show all", and a chip per section shows the whole of it.
+On a TV, *Made for TV* comes first. On a desktop and a phone the page shows the start
+of each section with "Show all", which shows the whole of it with Back in place of the tabs.
+
+**The tabs** (`app/src/home_tabs.rs`, `ui/home-tabs.slint`; a desktop and a phone) narrow the page
+to one kind of thing: *Apps* or *Games*. None is chosen while it shows everything, and pressing
+the chosen one again, Discover or Escape goes back to that. Every app stands under one of the two:
+under Games what is from a shop with only games, what its source files under games, and what is in
+the row of games. The panels about the device are shown with everything only. A tab is there while
+it has something to show, and one alone is not shown, so a device with only apps has none. Numbers
+are kept for *Movies & TV* (3) and *Music* (4).
 
 ### Web apps (`source/web.rs`, `data/SOURCES.md`)
 
@@ -664,8 +672,9 @@ All three are Slint components in one program, chosen when it starts
 split-screen tablet and a narrow desktop window all get the phone layout. The
 screenshots in `docs/screenshots/` are made by the real program, driven by a script.
 
-- **Desktop**: a sidebar (Discover, Search, Categories, Library, Plugins, Settings), an
-  always-visible search box, a spotlight and category chips, and a grid of cards that reflows with
+- **Desktop**: a sidebar (Discover, Categories, Library, Plugins, Settings), the home page's
+  tabs at the top with an always-visible search box at their right (above them in a narrow window;
+  Return in it while it is empty opens the search page), a spotlight, and a grid of cards that reflows with
   the window. Fully usable from the keyboard: Ctrl+K or `/` to search, Escape or
   Alt+Left to go back, Tab through every control with a visible focus ring. Browse
   pages keep their place while an app's page is open.

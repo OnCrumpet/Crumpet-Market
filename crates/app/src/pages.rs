@@ -2,6 +2,7 @@
 //! lists that load after the window is up.
 
 use crate::cards::{at_the_top, spread_shares, tint_for, SYSTEM_CARD};
+use crate::home_tabs::{self, HomeTab, Narrowed};
 use crate::pictures::picture_for;
 use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
@@ -102,6 +103,11 @@ impl Paging {
 /// on Steam", and its second and third helpings at the end of the home page): never
 /// shown, and in no title a source gives.
 const NTH: char = '\u{1f}';
+
+/// A row's title without its place in such a run.
+pub(crate) fn plain_title(title: &str) -> &str {
+    title.split(NTH).next().unwrap_or(title)
+}
 
 /// A row's title as it is shown: in the person's language, and with its place in
 /// the run where it is not the first.
@@ -211,7 +217,7 @@ impl App {
     }
 
     /// The day's picks, as cards that say why each is one (see `crumpet_fetch::picks`).
-    fn picks_of_the_day(&self, own_rows: &[CoreSection], demo: bool) -> Vec<AppCard> {
+    fn picks_of_the_day(&self, own_rows: &[CoreSection], demo: bool, here: &Narrowed) -> Vec<AppCard> {
         let mut have: Vec<(AppId, String)> = Vec::new();
         for app in &self.state.lock().unwrap().library {
             have.extend(AppId::parse(&app.id).map(|id| (id, app.name.clone())));
@@ -236,6 +242,8 @@ impl App {
         let picks = self.catalog().picks_of_the_day(kept, from);
         picks
             .iter()
+            // (The day's are the day's, on every tab: each shows those that belong there.)
+            .filter(|pick| here.holds(&pick.app, true))
             .map(|pick| AppCard { picked_for: picked_for(&pick.why), ..at_the_top(self.card(&pick.app)) })
             // (On the device after all, by what only a card finds out.)
             .filter(|card| !card.installed)
@@ -338,6 +346,12 @@ impl App {
             // something failed to load. (The starter list's rows keep to the same.)
             featured.retain(|row| row.apps.len() > 1);
         }
+        // Only the apps, or only the games, where the person chose one of the tabs.
+        self.show_home_tabs(&store, &featured);
+        let tab = self.home_tab(ui);
+        let here = Narrowed::new(tab, &featured);
+        let titles: HashSet<String> = own_rows.iter().map(|row| row.title.clone()).collect();
+        home_tabs::narrow(&mut featured, tab, &titles);
         let to_sections = |list: &[CoreSection]| -> Vec<Section> {
             list.iter()
                 .map(|s| Section {
@@ -369,7 +383,9 @@ impl App {
         }
         // Every other row says how it was made, under its title: what is most used, and whose
         // lists joined it; or a source's own list, marked in its colour.
-        let own: HashMap<&str, HashSet<String>> = own_rows
+        let mut mine_here = own_rows.clone();
+        home_tabs::narrow(&mut mine_here, tab, &titles);
+        let own: HashMap<&str, HashSet<String>> = mine_here
             .iter()
             .map(|row| (row.title.as_str(), row.apps.iter().map(|app| app.id.to_string()).collect()))
             .collect();
@@ -394,26 +410,36 @@ impl App {
         // (Not in a category being browsed: that page is the category's.)
         if browsing.is_none() {
             // Then what the person bought or saved and has not installed.
-            let mine: Vec<Section> = [self.continue_row(), self.yours_row()].into_iter().flatten().collect();
+            // (A program used through Steam is among what was played, and is no game.)
+            let played = self.continue_row().filter(|_| tab != HomeTab::Apps).and_then(|mut row| {
+                let cards: Vec<AppCard> = row.apps.iter().filter(|card| here.holds_id(&card.id)).collect();
+                row.apps = ModelRc::new(VecModel::from(cards));
+                (row.apps.row_count() > 0).then_some(row)
+            });
+            let mine: Vec<Section> = [played, self.yours_row(&here)].into_iter().flatten().collect();
             home.splice(0..0, mine);
             // What is popular now across the stores, near the top: a chart, not a row.
-            if let Some(row) = self.top_row() {
+            if let Some(row) = self.top_row(&here) {
                 home.insert(2.min(home.len()), row);
             }
             // A big new version of something the person has, under the first rows.
-            if let Some(row) = self.big_update_row() {
+            if let Some(row) = self.big_update_row(&here) {
                 home.insert(2.min(home.len()), row);
             }
             // Apps that do the same job as one the person has, a little further down:
             // something to weigh, not the first thing seen.
-            if let Some(row) = self.side_by_side_row() {
+            if let Some(row) = self.side_by_side_row(&here) {
                 home.insert(3.min(home.len()), row);
             }
             // A store that said to stop asking, and until when: among the first rows,
             // where what it would have added is missing.
-            if let Some(row) = self.limit_row(ui) {
+            if let Some(row) = self.limit_row(ui, tab) {
                 home.insert(3.min(home.len()), row);
             }
+        }
+        // The panels about the device and about Crumpet Market itself, and what is said of
+        // apps of every kind, are the whole page's.
+        if browsing.is_none() && tab == HomeTab::Everything {
             // A few things that would make Crumpet Market work better here, as small banners.
             if let Some(row) = self.tips_row(ui) {
                 home.insert(1.min(home.len()), row);
@@ -448,19 +474,13 @@ impl App {
                 home.insert(0, row);
             }
         }
-        // Set only when they differ: the chips are made again when this is, and the
-        // one just pressed would lose the keyboard's focus.
-        let categories: Vec<SharedString> = featured.iter().map(|s| l(&s.title)).collect();
-        if store.get_categories().iter().ne(categories.iter().cloned()) {
-            store.set_categories(ModelRc::new(VecModel::from(categories)));
-        }
         // A row of Home's own ("Continue playing") shown in full is no category, and
         // stays chosen.
         let own_row = home.iter().any(|row| row.title == store.get_category());
         if !own_row && !featured.iter().any(|s| i18n::tr(&s.title) == store.get_category().as_str()) {
             store.set_category(SharedString::new());
         }
-        let picks = self.picks_of_the_day(&own_rows, store.get_demo());
+        let picks = self.picks_of_the_day(&own_rows, store.get_demo(), &here);
         if let Some(made) = crate::models::put(store.get_picks(), picks.clone()) {
             store.set_picks(made);
         }
@@ -1769,7 +1789,7 @@ impl App {
                                 for mut row in rows.into_iter().filter(|row| !row.apps.is_empty()) {
                                     // A list goes on under its own name: told apart from
                                     // what came before by its place in the run.
-                                    let plain = |title: &str| title.split(NTH).next() == Some(row.title.as_str());
+                                    let plain = |title: &str| plain_title(title) == row.title;
                                     let before = own.iter().filter(|title| plain(title)).count()
                                         + later.iter().filter(|section| plain(&section.title)).count();
                                     if before > 0 {
@@ -1793,13 +1813,14 @@ impl App {
                 app.refresh_timed(ui);
                 // Nothing new came to be shown (a helping of things the page has, or
                 // that do not run here) and the person is still at the end, where no
-                // row will come into view to ask again: the next helping, a few times.
+                // row will come into view to ask again: the next helping, a few times. (More under
+                // a tab, where whole helpings are of the other kind.)
                 app.show_home_end(ui);
                 let shown_more = last(&store) != was;
                 let empty = if shown_more { 0 } else { app.later_empty.fetch_add(1, Ordering::SeqCst) + 1 };
                 if shown_more {
                     app.later_empty.store(0, Ordering::SeqCst);
-                } else if more_to_come && empty < 4 {
+                } else if more_to_come && empty < if app.home_tab(ui) == HomeTab::Everything { 4 } else { 12 } {
                     app.load_later_collections(ui);
                 }
             },

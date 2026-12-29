@@ -332,14 +332,6 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "Contenuti per adulti non oscurati (no in Modalità famiglia)"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "Tutte"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "Tutte"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "Tutte"

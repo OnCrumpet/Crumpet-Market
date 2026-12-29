@@ -330,14 +330,6 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "성인 콘텐츠를 가리지 않음(가족 모드에서는 꺼짐)"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "전체"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "전체"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "전체"

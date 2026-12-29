@@ -1,0 +1,69 @@
+// The tabs at the top of the home page of a computer and a phone: only the apps, only the
+// games. None is chosen while the page shows everything; pressing the chosen one again
+// goes back to that. (A TV has its bar and its categories instead.)
+import { Theme } from "theme.slint";
+import { HomeTabChoice, Store } from "types.slint";
+import { ChipRow, Press } from "widgets.slint";
+
+component HomeTab inherits Rectangle {
+    in property <string> name;
+    in property <bool> chosen;
+    callback clicked;
+    height: 42px;
+    border-radius: Theme.corner;
+    background: root.chosen ? Theme.accent.with-alpha(0.16) : press.has-hover ? Theme.surface-2 : transparent;
+    animate background { duration: Theme.quick; }
+    accessible-role: tab;
+    accessible-label: root.name;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.chosen;
+    accessible-action-default => { root.clicked(); }
+    // (Inside: what lies around the row of tabs cuts off a ring drawn outside it.)
+    press := Press {
+        ring-inside: true;
+        ring-radius: Theme.corner;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        words := Text {
+            text: root.name;
+            color: root.chosen ? Theme.text : Theme.text-dim;
+            font-size: Theme.text-field;
+            font-weight: 600;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+export component HomeTabs inherits Rectangle {
+    // Off where the page shows something else, and there are none to reach.
+    in property <bool> shown: true;
+    in property <length> inset;
+    property <[HomeTabChoice]> tabs: root.shown ? Store.home-tabs : [];
+    // As wide as they all are: with less room than that, they slide sideways.
+    out property <length> whole: measured.preferred-width;
+    height: 42px;
+    accessible-role: tab-list;
+    // (What slides says nothing of how wide it would like to be.)
+    measured := HorizontalLayout {
+        visible: false;
+        spacing: 8px;
+        for tab in root.tabs : HorizontalLayout {
+            padding-left: 16px;
+            padding-right: 16px;
+            Text { text: tab.name; font-size: Theme.text-field; font-weight: 600; accessible-role: none; }
+        }
+    }
+    ChipRow {
+        inset-left: root.inset;
+        inset-right: root.inset;
+        for tab in root.tabs : HomeTab {
+            name: tab.name;
+            chosen: Store.home-tab == tab.id;
+            clicked => { Store.show-home-tab(tab.id); }
+        }
+    }
+}

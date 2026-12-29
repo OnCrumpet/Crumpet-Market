@@ -340,14 +340,6 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "محتوى البالغين دون حجب (متوقف في الوضع العائلي)"
 
-msgctxt "DesktopShell"
-msgid "All"
-msgstr "الكل"
-
-msgctxt "MobileShell"
-msgid "All"
-msgstr "الكل"
-
 msgctxt "SourceFilter"
 msgid "All"
 msgstr "الكل"

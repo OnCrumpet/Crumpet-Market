@@ -43,9 +43,10 @@ fn used(files: &[&str]) -> BTreeSet<String> {
 }
 
 /// What the desktop and the phone layouts are both built from.
-const SHARED: [&str; 9] = [
+const SHARED: [&str; 10] = [
     "categories.slint",
     "details.slint",
+    "home-tabs.slint",
     "lists.slint",
     "settings.slint",
     "settings-page.slint",
@@ -108,6 +109,7 @@ fn text_and_corners_keep_to_the_theme() {
     for file in [
         "categories",
         "details",
+        "home-tabs",
         "library",
         "settings",
         "plugins",
