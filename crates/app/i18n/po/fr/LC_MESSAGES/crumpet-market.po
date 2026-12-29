@@ -1620,6 +1620,10 @@ msgctxt "TvShell"
 msgid "Epic Games"
 msgstr "Epic Games"
 
+msgctxt "ListenBody"
+msgid "Episodes"
+msgstr "Épisodes"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "Événement"
@@ -1632,6 +1636,10 @@ msgctxt "TvShell"
 msgid "Every 4 hours"
 msgstr "Toutes les 4 heures"
 
+msgctxt "ListenBody"
+msgid "Every country"
+msgstr "Tous les pays"
+
 msgctxt "SettingsCards"
 msgid "Every day"
 msgstr "Chaque jour"
@@ -1647,6 +1655,10 @@ msgstr "Toutes les heures"
 msgctxt "TvShell"
 msgid "Every hour"
 msgstr "Toutes les heures"
+
+msgctxt "ListenBody"
+msgid "Every language"
+msgstr "Toutes les langues"
 
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
@@ -1799,6 +1811,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "Dossier synchronisé entre vos appareils"
+
+msgctxt "ListenBody"
+msgid "Follow"
+msgstr "Suivre"
+
+msgctxt "ListenBody"
+msgid "Following"
+msgstr "Suivi"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2031,6 +2051,10 @@ msgstr "Revenir au système précédent"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "Revenir au système précédent"
+
+msgctxt "ListenBody"
+msgid "Go on listening"
+msgstr "Reprendre l’écoute"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2446,14 +2470,6 @@ msgctxt "TvShell"
 msgid "Keep a second kernel"
 msgstr "Garder un second noyau"
 
-msgctxt "KeepButton"
-msgid "Keep it"
-msgstr "Le garder"
-
-msgctxt "PlayerKeys"
-msgid "Keep it"
-msgstr "Le garder"
-
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "Garder ma liste dans un dossier synchronisé"
@@ -2517,14 +2533,6 @@ msgstr "Conservée à cette version. Les versions plus récentes ne sont ni prop
 msgctxt "SettingsCards"
 msgid "Kept in {}"
 msgstr "Gardée dans {}"
-
-msgctxt "KeepButton"
-msgid "Kept: press to let go of it"
-msgstr "Gardé : appuyez pour le retirer"
-
-msgctxt "PlayerKeys"
-msgid "Kept: press to let go of it"
-msgstr "Gardé : appuyez pour le retirer"
 
 msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
@@ -2671,6 +2679,14 @@ msgstr "Pages claires"
 msgctxt "PluginsBody"
 msgid "List every repository"
 msgstr "Afficher tous les dépôts"
+
+msgctxt "SettingsCards"
+msgid "Listening to radio and podcasts"
+msgstr "Écouter la radio et les podcasts"
+
+msgctxt "TvShell"
+msgid "Listening to radio and podcasts"
+msgstr "Écouter la radio et les podcasts"
 
 msgctxt "SettingsCards"
 msgid "Lists that are the same for everyone"
@@ -3035,6 +3051,14 @@ msgstr "Aucun trousseau n'a été trouvé sur ce système : Crumpet Market conse
 msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "Personne n’a partagé de plugin qui fonctionne sur cet appareil."
+
+msgctxt "ListenBody"
+msgid "No podcast of that name"
+msgstr "Aucun podcast de ce nom"
+
+msgctxt "ListenBody"
+msgid "No station of that name"
+msgstr "Aucune station de ce nom"
 
 msgctxt "GateOverlay"
 msgid "No, I am not"
@@ -3876,6 +3900,26 @@ msgctxt "TvShell"
 msgid "Plugins other people share"
 msgstr "Plugins partagés par d’autres personnes"
 
+msgctxt "ListenBody"
+msgid "Podcasts"
+msgstr "Podcasts"
+
+msgctxt "TvListen"
+msgid "Podcasts"
+msgstr "Podcasts"
+
+msgctxt "ListenBody"
+msgid "Podcasts you follow"
+msgstr "Podcasts que vous suivez"
+
+msgctxt "Credits"
+msgid "Podcasts: {}"
+msgstr "Podcasts : {}"
+
+msgctxt "TvListen"
+msgid "Podcasts: {}"
+msgstr "Podcasts : {}"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "Pointez l'appareil photo de votre téléphone vers le code. Ce que vous y tapez apparaît sur cette TV. Votre téléphone doit être sur le même réseau que cette TV."
@@ -4067,6 +4111,30 @@ msgstr "En attente · retirer {}"
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
 msgstr "Quitter Crumpet Market"
+
+msgctxt "ListenBody"
+msgid "Radio"
+msgstr "Radio"
+
+msgctxt "TvListen"
+msgid "Radio"
+msgstr "Radio"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser is told your country, what you search for and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser apprend votre pays, ce que vous cherchez et quelle station vous avez lancée. La station que vous écoutez et les sites qui hébergent les images voient l’adresse réseau de cet appareil, comme n’importe quel site web."
+
+msgctxt "SettingsWords"
+msgid "Radio Browser: your country, what you search for and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once you open or play them"
+msgstr "Radio Browser : votre pays, ce que vous cherchez et quelle station vous avez lancée. Podcasts : GitHub, que cet appareil a récupéré la liste. Les stations et les émissions elles-mêmes, dès que vous les ouvrez ou les écoutez"
+
+msgctxt "TvListen"
+msgid "Radio and podcasts"
+msgstr "Radio et podcasts"
+
+msgctxt "TvShell"
+msgid "Radio and podcasts"
+msgstr "Radio et podcasts"
 
 msgctxt "SideBySide"
 msgid "Rating"
@@ -4500,6 +4568,14 @@ msgctxt "SettingsCards"
 msgid "Save"
 msgstr "Enregistrer"
 
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "Garder"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "Garder"
+
 msgctxt "SettingsCards"
 msgid "Save my list"
 msgstr "Enregistrer ma liste"
@@ -4531,6 +4607,14 @@ msgstr "Enregistrer {}"
 msgctxt "SettingsCards"
 msgid "Saved"
 msgstr "Enregistré"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "Gardé : appuyez pour le retirer"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "Gardé : appuyez pour le retirer"
 
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
@@ -4647,6 +4731,22 @@ msgstr "Rechercher {}"
 msgctxt "PluginsBody"
 msgid "Search plugins"
 msgstr "Plugins de recherche"
+
+msgctxt "ListenBody"
+msgid "Search podcasts"
+msgstr "Chercher des podcasts"
+
+msgctxt "ListenBody"
+msgid "Search stations"
+msgstr "Chercher des stations"
+
+msgctxt "ListenBody"
+msgid "Search stations and podcasts"
+msgstr "Chercher des stations et des podcasts"
+
+msgctxt "TvShell"
+msgid "Search stations and podcasts"
+msgstr "Chercher des stations et des podcasts"
 
 msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
@@ -4984,6 +5084,10 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "Afficher le contenu pour adultes sans masquage ni question"
 
+msgctxt "SoundSection"
+msgid "Show all"
+msgstr "Tout afficher"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "Tout afficher ({})"
@@ -5111,6 +5215,10 @@ msgstr "Afficher le journal"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "Afficher le journal"
+
+msgctxt "ListenBody"
+msgid "Show more"
+msgstr "Afficher plus"
 
 msgctxt "SettingsCards"
 msgid "Show performance figures"
@@ -5628,6 +5736,18 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "Démarrage de Steam…"
 
+msgctxt "TvListen"
+msgid "Stations from around the world, and shows straight from the people who make them."
+msgstr "Des stations du monde entier, et des émissions directement auprès de ceux qui les font."
+
+msgctxt "Credits"
+msgid "Stations: {}"
+msgstr "Stations : {}"
+
+msgctxt "TvListen"
+msgid "Stations: {}"
+msgstr "Stations : {}"
+
 msgctxt "SettingsCards"
 msgid "Steam"
 msgstr "Steam"
@@ -5901,6 +6021,10 @@ msgid "The list couldn't be fetched"
 msgstr "La liste n’a pas pu être récupérée"
 
 msgctxt "SettingsWords"
+msgid "The list of podcasts is fetched once a week and searched on this device: what you look for is told to nobody. A show's own servers see this device's network address when you open the show or listen to it."
+msgstr "La liste des podcasts est récupérée une fois par semaine et la recherche se fait sur cet appareil : personne n’apprend ce que vous cherchez. Les serveurs d’une émission voient l’adresse réseau de cet appareil quand vous ouvrez l’émission ou l’écoutez."
+
+msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
 msgstr "La liste des plugins signalés n’a pas pu être lue : l’un d’eux peut se trouver parmi ceux-ci."
 
@@ -6155,6 +6279,10 @@ msgstr "Réessayer"
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "Réessayer"
+
+msgctxt "ListenBody"
+msgid "Try another name, or another kind."
+msgstr "Essayez un autre nom, ou un autre genre."
 
 msgctxt "PluginsBody"
 msgid "Turn on"
@@ -6624,6 +6752,14 @@ msgctxt "SettingsCards"
 msgid "Web apps open in"
 msgstr "Les applis web s’ouvrent dans"
 
+msgctxt "ListenBody"
+msgid "Website"
+msgstr "Site web"
+
+msgctxt "PluginsBody"
+msgid "Website"
+msgstr "Site web"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Market"
 msgstr "Bienvenue dans Crumpet Market"
@@ -7035,6 +7171,10 @@ msgstr "Votre numéro d’auteur d’avis"
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "Vos connexions sont conservées dans le trousseau de votre système, chiffrées, et non dans les fichiers de Crumpet Market."
+
+msgctxt "ListenBody"
+msgid "Your stations"
+msgstr "Vos stations"
 
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."

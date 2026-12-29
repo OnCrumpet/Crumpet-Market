@@ -983,18 +983,30 @@ impl App {
         self.show_what_changed(ui);
     }
 
+    /// To Home, on the tab this is on, however it is being looked at there.
+    fn to_the_tab(self: &Arc<Self>, ui: &AppWindow) {
+        let store = ui.global::<Store>();
+        if store.get_page() != 0 || store.get_details_open() {
+            self.leave_search(ui);
+        }
+        if store.get_home_tab() != TAB {
+            self.show_home_tab(ui, TAB);
+        }
+    }
+
+    /// From its tile among the kinds of app, which stand beside the search.
+    pub(crate) fn show_radio_and_podcasts(self: &Arc<Self>, ui: &AppWindow) {
+        self.to_the_tab(ui);
+        self.show_listening(ui, view::FRONT);
+    }
+
     /// To where what is on is from.
     pub(crate) fn show_sound(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let on = self.listening.on.lock().unwrap().clone();
         let Some(on) = on else { return };
         if store.get_shell() != Shell::Tv {
-            if store.get_page() != 0 || store.get_details_open() {
-                self.leave_search(ui);
-            }
-            if store.get_home_tab() != TAB {
-                self.show_home_tab(ui, TAB);
-            }
+            self.to_the_tab(ui);
         }
         if let On::Episode(show, _) = on {
             let air = ui.global::<Air>();

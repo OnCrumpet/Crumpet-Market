@@ -253,6 +253,10 @@ impl App {
             self.keep_torrents(ui);
         }
         if let Some(title) = id.strip_prefix(CATEGORY_CARD) {
+            // (No apps are in this one: it is a tab of Home. A TV opens its own page for it.)
+            if title == crate::categories::LISTENING {
+                return self.show_radio_and_podcasts(ui);
+            }
             return self.browse_category(ui, title, true);
         }
         // A TV's tiles for sorting and narrowing what a search found.

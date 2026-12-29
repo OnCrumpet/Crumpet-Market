@@ -251,6 +251,7 @@ Crumpet Fetch   github.com/OnCrumpet/Crumpet-Fetch: everything the store knows a
     src/winrun.rs, umu.rs         Windows programs on Linux
     src/os.rs, storage.rs         the system's own updates; what the store's files take up
     src/torrent_client.rs, qbittorrent.rs    torrents
+  crates/listen     crumpet-fetch-listen: playing radio stations and podcasts
   crates/cli, crates/signin       the `crumpet-fetch` command; the sign-in window
 ```
 

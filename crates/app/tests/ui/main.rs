@@ -34,6 +34,7 @@ mod fuse;
 mod keyboard;
 mod layouts;
 mod library;
+mod listen;
 mod music;
 mod outside;
 mod plugins;
@@ -68,6 +69,8 @@ struct Session {
     awake: Arc<Mutex<Vec<bool>>>,
     /// What the music was told.
     told: Arc<Mutex<Vec<crumpet_market::music::Say>>>,
+    /// What the player of stations and podcasts was asked for.
+    sound: Arc<Mutex<Vec<crumpet_fetch_listen::Do>>>,
 }
 
 /// A session's folder goes with it: a few hundred of them, left behind by every
@@ -140,6 +143,7 @@ fn start_on(
     crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let awake: Arc<Mutex<Vec<bool>>> = Arc::default();
     let told: Arc<Mutex<Vec<crumpet_market::music::Say>>> = Arc::default();
+    let sound: Arc<Mutex<Vec<crumpet_fetch_listen::Do>>> = Arc::default();
     let root = temp_root();
     let dirs = dirs_in(&root);
     let state_file = dirs.config.join("market").join("demo-settings.json");
@@ -348,6 +352,15 @@ fn start_on(
             let told = told.clone();
             Arc::new(move |what| told.lock().unwrap().push(what))
         }),
+        // Nor for stations and podcasts: what was asked for is noted, and a test answers
+        // in the player's place (`App::heard_of`).
+        plays: Some({
+            let sound = sound.clone();
+            Arc::new(move |_| {
+                let sound = sound.clone();
+                Box::new(move |what| sound.lock().unwrap().push(what))
+            })
+        }),
         awake: Some({
             let asked = awake.clone();
             Arc::new(move |on| asked.lock().unwrap().push(on))
@@ -364,7 +377,7 @@ fn start_on(
     };
     ui.window().set_size(slint::LogicalSize::new(w, h));
     ui.show().unwrap();
-    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told }
+    Session { ui, app, dirs, state_file, opened, web_opened, notified, awake, told, sound }
 }
 
 thread_local! {
@@ -621,6 +634,7 @@ fn start_as_store_in(dirs: Dirs, preset: &str, store_app: &str, seed: &str) -> S
         notified: Arc::default(),
         awake: Arc::default(),
         told: Arc::default(),
+        sound: Arc::default(),
     }
 }
 

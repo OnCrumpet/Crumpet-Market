@@ -1618,6 +1618,10 @@ msgctxt "TvShell"
 msgid "Epic Games"
 msgstr "Epic Games"
 
+msgctxt "ListenBody"
+msgid "Episodes"
+msgstr "エピソード"
+
 msgctxt "TvShell"
 msgid "Event"
 msgstr "イベント"
@@ -1630,6 +1634,10 @@ msgctxt "TvShell"
 msgid "Every 4 hours"
 msgstr "4 時間ごと"
 
+msgctxt "ListenBody"
+msgid "Every country"
+msgstr "すべての国"
+
 msgctxt "SettingsCards"
 msgid "Every day"
 msgstr "毎日"
@@ -1645,6 +1653,10 @@ msgstr "1 時間ごと"
 msgctxt "TvShell"
 msgid "Every hour"
 msgstr "1 時間ごと"
+
+msgctxt "ListenBody"
+msgid "Every language"
+msgstr "すべての言語"
 
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
@@ -1797,6 +1809,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "デバイス間で同期しているフォルダー"
+
+msgctxt "ListenBody"
+msgid "Follow"
+msgstr "フォロー"
+
+msgctxt "ListenBody"
+msgid "Following"
+msgstr "フォロー中"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2029,6 +2049,10 @@ msgstr "以前のシステムに戻す"
 msgctxt "TvShell"
 msgid "Go back to the previous system"
 msgstr "以前のシステムに戻す"
+
+msgctxt "ListenBody"
+msgid "Go on listening"
+msgstr "続きを聴く"
 
 msgctxt "CheckSaid"
 msgid "Good"
@@ -2443,14 +2467,6 @@ msgctxt "TvShell"
 msgid "Keep a second kernel"
 msgstr "予備のカーネルを入れておく"
 
-msgctxt "KeepButton"
-msgid "Keep it"
-msgstr "残す"
-
-msgctxt "PlayerKeys"
-msgid "Keep it"
-msgstr "残す"
-
 msgctxt "TvShell"
 msgid "Keep my list in a synced folder"
 msgstr "リストを同期フォルダーに置く"
@@ -2514,14 +2530,6 @@ msgstr "このバージョンのままです。新しいバージョンは提案
 msgctxt "SettingsCards"
 msgid "Kept in {}"
 msgstr "{} に置いています"
-
-msgctxt "KeepButton"
-msgid "Kept: press to let go of it"
-msgstr "保存済み：押すと外します"
-
-msgctxt "PlayerKeys"
-msgid "Kept: press to let go of it"
-msgstr "保存済み：押すと外します"
 
 msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
@@ -2667,6 +2675,14 @@ msgstr "明るいページ"
 msgctxt "PluginsBody"
 msgid "List every repository"
 msgstr "すべてのリポジトリを表示"
+
+msgctxt "SettingsCards"
+msgid "Listening to radio and podcasts"
+msgstr "ラジオとポッドキャストを聴く"
+
+msgctxt "TvShell"
+msgid "Listening to radio and podcasts"
+msgstr "ラジオとポッドキャストを聴く"
 
 msgctxt "SettingsCards"
 msgid "Lists that are the same for everyone"
@@ -3031,6 +3047,14 @@ msgstr "このシステムにはキーリングが見つからなかったため
 msgctxt "PluginsBody"
 msgid "No one has shared a plugin that works on this device."
 msgstr "このデバイスで使えるプラグインは、まだ共有されていません。"
+
+msgctxt "ListenBody"
+msgid "No podcast of that name"
+msgstr "その名前のポッドキャストはありません"
+
+msgctxt "ListenBody"
+msgid "No station of that name"
+msgstr "その名前の放送局はありません"
 
 msgctxt "GateOverlay"
 msgid "No, I am not"
@@ -3872,6 +3896,26 @@ msgctxt "TvShell"
 msgid "Plugins other people share"
 msgstr "ほかの人が共有しているプラグイン"
 
+msgctxt "ListenBody"
+msgid "Podcasts"
+msgstr "ポッドキャスト"
+
+msgctxt "TvListen"
+msgid "Podcasts"
+msgstr "ポッドキャスト"
+
+msgctxt "ListenBody"
+msgid "Podcasts you follow"
+msgstr "フォロー中のポッドキャスト"
+
+msgctxt "Credits"
+msgid "Podcasts: {}"
+msgstr "ポッドキャスト: {}"
+
+msgctxt "TvListen"
+msgid "Podcasts: {}"
+msgstr "ポッドキャスト: {}"
+
 msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this TV. Your phone must be on the same network as this TV."
 msgstr "スマートフォンのカメラをコードに向けてください。そこで入力した内容がこのテレビに表示されます。スマートフォンはこのテレビと同じネットワークにある必要があります。"
@@ -4063,6 +4107,30 @@ msgstr "待機中 · {} を取り消す"
 msgctxt "StoreTray"
 msgid "Quit Crumpet Market"
 msgstr "Crumpet Market を終了"
+
+msgctxt "ListenBody"
+msgid "Radio"
+msgstr "ラジオ"
+
+msgctxt "TvListen"
+msgid "Radio"
+msgstr "ラジオ"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser is told your country, what you search for and which station you started. The station you listen to and the sites that keep the pictures see this device's network address, as any website does."
+msgstr "Radio Browser には、国、検索した内容、再生した放送局が伝わります。聴いている放送局と、画像を置いているサイトには、どのウェブサイトとも同じく、このデバイスのネットワークアドレスが見えます。"
+
+msgctxt "SettingsWords"
+msgid "Radio Browser: your country, what you search for and which station you started. Podcasts: GitHub, that this device fetched the list. The stations and shows themselves, once you open or play them"
+msgstr "Radio Browser: 国、検索した内容、再生した放送局。ポッドキャスト: GitHub に、このデバイスが一覧を取得したこと。放送局や番組そのものには、開いたり再生したりしたとき"
+
+msgctxt "TvListen"
+msgid "Radio and podcasts"
+msgstr "ラジオとポッドキャスト"
+
+msgctxt "TvShell"
+msgid "Radio and podcasts"
+msgstr "ラジオとポッドキャスト"
 
 msgctxt "SideBySide"
 msgid "Rating"
@@ -4496,6 +4564,14 @@ msgctxt "SettingsCards"
 msgid "Save"
 msgstr "保存"
 
+msgctxt "KeepButton"
+msgid "Save it"
+msgstr "保存する"
+
+msgctxt "PlayerKeys"
+msgid "Save it"
+msgstr "保存する"
+
 msgctxt "SettingsCards"
 msgid "Save my list"
 msgstr "自分のリストを保存"
@@ -4527,6 +4603,14 @@ msgstr "{}を保存"
 msgctxt "SettingsCards"
 msgid "Saved"
 msgstr "保存しました"
+
+msgctxt "KeepButton"
+msgid "Saved: press to let go of it"
+msgstr "保存済み：押すと外します"
+
+msgctxt "PlayerKeys"
+msgid "Saved: press to let go of it"
+msgstr "保存済み：押すと外します"
 
 msgctxt "TvShell"
 msgid "Saves in GOG's cloud"
@@ -4643,6 +4727,22 @@ msgstr "「{}」を検索"
 msgctxt "PluginsBody"
 msgid "Search plugins"
 msgstr "検索プラグイン"
+
+msgctxt "ListenBody"
+msgid "Search podcasts"
+msgstr "ポッドキャストを検索"
+
+msgctxt "ListenBody"
+msgid "Search stations"
+msgstr "放送局を検索"
+
+msgctxt "ListenBody"
+msgid "Search stations and podcasts"
+msgstr "放送局とポッドキャストを検索"
+
+msgctxt "TvShell"
+msgid "Search stations and podcasts"
+msgstr "放送局とポッドキャストを検索"
 
 msgctxt "PluginsBody"
 msgid "Search the Internet Archive"
@@ -4980,6 +5080,10 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "成人向けコンテンツを隠さず、確認なしで表示"
 
+msgctxt "SoundSection"
+msgid "Show all"
+msgstr "すべて表示"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "すべて表示（{}）"
@@ -5107,6 +5211,10 @@ msgstr "ログを表示"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "ログを表示"
+
+msgctxt "ListenBody"
+msgid "Show more"
+msgstr "もっと見る"
 
 msgctxt "SettingsCards"
 msgid "Show performance figures"
@@ -5622,6 +5730,18 @@ msgctxt "TvShell"
 msgid "Starting Steam…"
 msgstr "Steam を起動しています…"
 
+msgctxt "TvListen"
+msgid "Stations from around the world, and shows straight from the people who make them."
+msgstr "世界中の放送局と、制作者から直接届く番組。"
+
+msgctxt "Credits"
+msgid "Stations: {}"
+msgstr "放送局: {}"
+
+msgctxt "TvListen"
+msgid "Stations: {}"
+msgstr "放送局: {}"
+
 msgctxt "SettingsCards"
 msgid "Steam"
 msgstr "Steam"
@@ -5895,6 +6015,10 @@ msgid "The list couldn't be fetched"
 msgstr "一覧を取得できませんでした"
 
 msgctxt "SettingsWords"
+msgid "The list of podcasts is fetched once a week and searched on this device: what you look for is told to nobody. A show's own servers see this device's network address when you open the show or listen to it."
+msgstr "ポッドキャストの一覧は週に一度取得し、検索はこのデバイス上で行います。何を探したかはだれにも伝わりません。番組を開いたり聴いたりすると、その番組のサーバーにこのデバイスのネットワークアドレスが見えます。"
+
+msgctxt "SettingsWords"
 msgid "The list of reported plugins couldn't be read, so one that was reported may be among these."
 msgstr "報告されたプラグインの一覧を読み取れなかったため、報告されたものがこの中にあるかもしれません。"
 
@@ -6149,6 +6273,10 @@ msgstr "もう一度試す"
 msgctxt "TvShell"
 msgid "Try again"
 msgstr "もう一度試す"
+
+msgctxt "ListenBody"
+msgid "Try another name, or another kind."
+msgstr "別の名前か、別の種類をお試しください。"
 
 msgctxt "PluginsBody"
 msgid "Turn on"
@@ -6618,6 +6746,14 @@ msgctxt "SettingsCards"
 msgid "Web apps open in"
 msgstr "Web アプリを開くブラウザー"
 
+msgctxt "ListenBody"
+msgid "Website"
+msgstr "ウェブサイト"
+
+msgctxt "PluginsBody"
+msgid "Website"
+msgstr "ウェブサイト"
+
 msgctxt "TvShell"
 msgid "Welcome to Crumpet Market"
 msgstr "Crumpet Market へようこそ"
@@ -7029,6 +7165,10 @@ msgstr "あなたのレビュー投稿者番号"
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
 msgstr "サインイン情報はシステムのキーリングに暗号化して保存され、Crumpet Market 自身のファイルには保存されません。"
+
+msgctxt "ListenBody"
+msgid "Your stations"
+msgstr "あなたの放送局"
 
 msgctxt "SettingsCards"
 msgid "Your system asks for less motion, so it stays on."
