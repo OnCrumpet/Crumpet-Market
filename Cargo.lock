@@ -1634,7 +1634,7 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.5.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=11938b3b9ae2835218d6b2241bc2092d7fd9b1f3#11938b3b9ae2835218d6b2241bc2092d7fd9b1f3"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=fb9e1beefaef4898fd42665e35a95740197b2f32#fb9e1beefaef4898fd42665e35a95740197b2f32"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
