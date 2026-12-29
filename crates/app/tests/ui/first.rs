@@ -155,20 +155,68 @@ fn it_waits_its_turn_behind_another_download() {
 #[test]
 fn one_press_sets_up_flatpak_and_then_installs_the_app() {
     for shell in SHELLS {
-        let s = start("linux-arm64-debian+no-flatpak", shell);
+        let s = start("linux-x64-arch+no-flatpak", shell);
         std::fs::create_dir_all(s.dirs.flatpak.parent().unwrap()).unwrap();
         let calls = s.dirs.cache.join("flatpak-calls.txt");
         std::fs::create_dir_all(&s.dirs.cache).unwrap();
         std::fs::write(&s.dirs.flatpak, format!("#!/bin/sh\necho \"$@\" >> '{}'\n", calls.display())).unwrap();
         std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
         when_a_package_is_installed(&s, "");
-        s.app.open(&s.ui, "github:marquee-tv/marquee");
+        s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
         assert_eq!(s.store().get_helper_label(), "Install", "{shell:?}: the main button");
         s.store().invoke_install_helper();
-        assert!(asked_of_the_system(&s).contains("flatpak"), "{shell:?}");
+        assert!(asked_of_the_system(&s).contains("flatpak"), "{shell:?}: {}", s.store().get_toast());
         let said = std::fs::read_to_string(&calls).unwrap_or_default();
         assert!(said.contains("remote-add") && said.contains("install"), "{shell:?}: {said:?}");
-        assert_eq!(s.store().get_app().id, "github:marquee-tv/marquee", "{shell:?}");
+        assert_eq!(s.store().get_app().id, "flathub:io.quillpad.Quillpad", "{shell:?}");
         assert_eq!(s.store().get_unavailable(), "", "{shell:?}");
     }
+}
+
+/// Two pages wait for the same thing, behind another download. Cancelled on one, the other
+/// still gets it, once.
+#[test]
+fn what_two_pages_need_is_installed_once_and_kept_for_the_one_that_still_wants_it() {
+    let s = start("linux-x64-arch+no-flatpak", Shell::Desktop);
+    std::fs::create_dir_all(&s.dirs.cache).unwrap();
+    let calls = s.dirs.cache.join("flatpak-calls.txt");
+    std::fs::write(&s.dirs.flatpak, format!("#!/bin/sh\necho \"$@\" >> '{}'\n", calls.display())).unwrap();
+    std::fs::set_permissions(&s.dirs.flatpak, std::fs::Permissions::from_mode(0o755)).unwrap();
+    when_a_package_is_installed(&s, "");
+    s.app.hold_download(&s.ui, Some(("github:relay-app/relay".into(), "Relay".into())));
+    for page in ["flathub:io.quillpad.Quillpad", "flathub:org.sundial.Sundial"] {
+        s.app.open(&s.ui, page);
+        s.store().invoke_install_helper();
+        assert!(s.store().get_helper_going() && s.store().get_helper_queued(), "{page}");
+    }
+    std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
+    s.store().invoke_cancel_install();
+    assert!(!s.store().get_helper_going(), "cancelled on the page that is open");
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    assert!(s.store().get_helper_going(), "and still on its way for the other");
+    s.app.hold_download(&s.ui, None);
+    assert_eq!(asked_of_the_system(&s).lines().count(), 1, "{}", asked_of_the_system(&s));
+    let said = std::fs::read_to_string(&calls).unwrap_or_default();
+    assert!(said.contains("Quillpad") && !said.contains("Sundial"), "{said}");
+}
+
+/// Cancelled while it waits, the rest of the queue has its turn all the same.
+#[test]
+fn what_is_queued_behind_a_cancelled_one_still_goes_on() {
+    let s = start("linux-x64-debian+windows", Shell::Desktop);
+    s.app.stand_in("Marlin Launcher", "apt:pinecone");
+    when_a_package_is_installed(&s, "");
+    s.app.hold_download(&s.ui, Some(("github:relay-app/relay".into(), "Relay".into())));
+    s.app.open(&s.ui, GAME);
+    s.store().invoke_install(0);
+    s.app.open(&s.ui, "github:tidewave/tidewave");
+    s.store().invoke_install(0);
+    assert!(s.store().get_queued());
+    std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
+                                                                // Pressed again, the game is taken out of the queue, and what it would need with it.
+    s.app.open(&s.ui, GAME);
+    s.store().invoke_install(0);
+    s.app.hold_download(&s.ui, None);
+    assert_eq!(asked_of_the_system(&s), "", "nothing is put in for a game nobody waits for");
+    assert!(s.saved().library.iter().any(|app| app.id == "github:tidewave/tidewave"));
 }

@@ -2,14 +2,14 @@
 
 use crate::settings::Change;
 use crate::text::{counted, l, plural};
-use crate::{App, AppWindow, Shell, Store, i18n};
+use crate::{i18n, App, AppWindow, Shell, Store};
 use crumpet_fetch::catalog::SearchOutcome;
 use crumpet_fetch::model::{AppId, AppSummary};
 use slint::{ComponentHandle, Model, ModelRc, SharedString};
 use std::collections::HashMap;
 use std::hash::Hash;
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 impl App {
     /// Out of a search and back to Home: the box is emptied and the results put away,
@@ -605,7 +605,7 @@ impl App {
         was_out: bool,
         held: bool,
     ) {
-        use crumpet_fetch::refine::{Order, arrange};
+        use crumpet_fetch::refine::{arrange, Order};
         let mut best = None;
         let mut shown = ranked.clone();
         if held && !query.is_empty() && results.0 == query {

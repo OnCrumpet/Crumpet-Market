@@ -5,12 +5,12 @@
 use crate::device::UpdateLog;
 use crate::gate::Guarded;
 use crate::text::{counted, l};
-use crate::{App, AppWindow, Store, SystemPackage, i18n};
+use crate::{i18n, App, AppWindow, Store, SystemPackage};
 use crumpet_fetch::arch_packages::{self, ArchPackage};
 use crumpet_fetch_install::os::{self, Change, Changes, HeldBack};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// What a search for packages is told and shows, in `Store.system-search-state`.
 const NOTHING_ASKED: i32 = 0;
@@ -66,9 +66,7 @@ impl App {
                 version("This is the tested system, version {}."),
                 i18n::tr(&counted(n, "You added {n} package to it.", "You added {n} packages to it."))
             ),
-            (true, _) => version(
-                "Everything is as new as Arch Linux had it when you changed it. Nobody tested these versions together. The tested system underneath is version {}.",
-            ),
+            (true, _) => version("Everything is as new as Arch Linux had it when you changed it. Nobody tested these versions together. The tested system underneath is version {}."),
         };
         store.set_system_made_of(made_of.into());
         let added: Vec<SharedString> = changes.packages.iter().map(|name| name.as_str().into()).collect();
@@ -190,18 +188,13 @@ impl App {
             ),
             Change::Newest => (
                 "Move everything to Arch's newest?".to_string(),
-                vec![i18n::tr(
-                    "Everything in the system becomes as new as Arch Linux has it today. Nobody has tested these versions together, so something may stop working. You can go back to the tested system at any time.",
-                )],
+                vec![i18n::tr("Everything in the system becomes as new as Arch Linux has it today. Nobody has tested these versions together, so something may stop working. You can go back to the tested system at any time.")],
                 "Move to the newest",
             ),
             Change::Tested => {
                 let gone = match changes.packages.is_empty() {
                     true => i18n::tr("Everything in the system goes back to the versions that were tested together."),
-                    false => first(
-                        "Everything goes back to the versions that were tested together, and what you added goes: {}.",
-                        &changes.packages,
-                    ),
+                    false => first("Everything goes back to the versions that were tested together, and what you added goes: {}.", &changes.packages),
                 };
                 ("Go back to the tested system?".to_string(), vec![gone], "Go back")
             }
@@ -214,10 +207,7 @@ impl App {
                 "Update without your changes?".to_string(),
                 vec![match changes.packages.is_empty() {
                     true => i18n::tr("Everything in the system goes back to the versions that were tested together."),
-                    false => first(
-                        "Everything goes back to the versions that were tested together, and what you added goes: {}.",
-                        &changes.packages,
-                    ),
+                    false => first("Everything goes back to the versions that were tested together, and what you added goes: {}.", &changes.packages),
                 }],
                 "Update",
             ),

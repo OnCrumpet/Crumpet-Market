@@ -1,27 +1,27 @@
 //! Downloading and installing: the button, the queue, what an app needs first, and
 //! reporting how it went.
 
-use crate::activity::{InstallEvent, is_there};
+use crate::activity::{is_there, InstallEvent};
 use crate::cards::HIDDEN_BASE;
 use crate::first::Then;
 use crate::gate::Guarded;
 use crate::music::End;
 use crate::options::Picked;
-use crate::state::{InstalledApp, now_unix};
+use crate::state::{now_unix, InstalledApp};
 use crate::text::{l, plural};
-use crate::{App, AppWindow, ICON_PNG, Store, Waiting};
-use crumpet_fetch::Error;
+use crate::{App, AppWindow, Store, Waiting, ICON_PNG};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
 use crumpet_fetch::told::First;
-use crumpet_fetch_install::install::finish::{self, Keeper, Step, keeper_of};
+use crumpet_fetch::Error;
+use crumpet_fetch_install::install::finish::{self, keeper_of, Keeper, Step};
 use crumpet_fetch_install::install::{self, Action, Dirs};
 use slint::{ComponentHandle, SharedString};
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// Why the PIN is asked for.
 pub(crate) const PIN_FOR_INSTALLS: &str = "Installing and removing apps on this device needs the PIN.";
@@ -224,6 +224,7 @@ impl App {
         };
         if let Some(gone) = gone {
             store.set_queued(false);
+            self.not_coming(ui, &here);
             self.show_activity(ui);
             self.toast(ui, &format!("{} is no longer queued", gone.name), false);
             return;
@@ -320,6 +321,7 @@ impl App {
             seen,
             replaces,
             got: Vec::new(),
+            unattended: false,
         };
         // One at a time: behind another app's download, this one waits its turn.
         let busy = self.installing.lock().unwrap().as_ref().map(|(_, name)| name.clone());
@@ -416,6 +418,7 @@ impl App {
                                 seen,
                                 replaces: None,
                                 got: Vec::new(),
+                                unattended: false,
                             });
                         }
                         _ => left.push(name),
@@ -518,6 +521,7 @@ impl App {
             store.set_install_message(SharedString::new());
             store.set_queued(false);
         }
+        self.not_coming(ui, &id);
         self.show_activity(ui);
         self.next_in_line(ui);
     }
@@ -537,6 +541,10 @@ impl App {
         // takes its turn after it.
         if self.installing.lock().unwrap().is_some() {
             let id = waiting.details.summary.id.to_string();
+            // Asked for by something else that needs it, while it is being installed.
+            if self.installing_is(&id) && self.afters.lock().unwrap().wants(&id) {
+                return self.show_first(&store);
+            }
             if !self.is_queued(&id) {
                 self.download_queue.lock().unwrap().push_back(waiting);
             }
@@ -565,6 +573,7 @@ impl App {
             seen,
             replaces,
             got: _,
+            unattended: _,
         } = waiting;
         // What the library's entry has already is what a Flatpak file may update.
         let mut accepted = self.accepted_keys();
@@ -607,6 +616,8 @@ impl App {
             store.set_install_locked(changes_system);
         }
         *self.install_started.lock().unwrap() = Some(std::time::Instant::now());
+        // (The page that waits for it said that it was queued.)
+        self.show_first(&store);
         self.show_activity(ui);
 
         let inline = self.inline;
@@ -986,7 +997,8 @@ impl App {
                 }
                 // Something waits for it (a game, for its launcher): that goes on, or says
                 // why it cannot.
-                let first_of = app.first_ended(ui, &details.summary.id, result.as_ref().map(|_| ()));
+                let there = result.as_ref().map(|_| !matches!(option.plan.action, Action::OpenFile | Action::Reveal));
+                let first_of = app.first_ended(ui, &details.summary.id, there);
                 // Is its page the one that is open? If the person has moved on to
                 // another app's, that page is not the place to say how this one went.
                 // Nor is a page that has been shut: the last app shown stays on
@@ -1384,6 +1396,7 @@ impl App {
             store.set_install_state(0);
             store.set_install_message(SharedString::new());
         }
+        self.not_coming(ui, id);
         self.toast(ui, "Download cancelled", false);
         self.show_activity(ui);
     }

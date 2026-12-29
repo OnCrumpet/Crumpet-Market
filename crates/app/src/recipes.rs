@@ -2,7 +2,7 @@
 //! person's choice of another or of none, and their word on whether it worked
 //! (see `crumpet_fetch::runrecipe`).
 
-use crate::{App, AppWindow, RecipeRow, Store, l};
+use crate::{l, App, AppWindow, RecipeRow, Store};
 use crumpet_fetch::model::InstallOption;
 use crumpet_fetch::runrecipe::{self, Offer, RunRecipe};
 use crumpet_fetch_install::winrun;
@@ -95,6 +95,9 @@ impl App {
     pub(crate) fn load_recipes(self: &Arc<Self>, ui: &AppWindow) {
         self.clear_recipes(ui);
         let this = ui.global::<Store>().get_app().id.to_string();
+        // (Taken here: a wish for this reading of them, and no later one.)
+        let wanted = self.install_with_recipe.lock().unwrap().take();
+        let install = wanted.is_some_and(|page| page.eq_ignore_ascii_case(&this));
         let Some((name, url)) = self.windows_installer() else {
             *self.recipe_pieces.lock().unwrap() = Some((this, Vec::new()));
             self.show_agreements(ui);
@@ -136,8 +139,7 @@ impl App {
                 let pieces = picked().map(|offer| offer.recipe.winetricks.clone()).unwrap_or_default();
                 *app.recipe_pieces.lock().unwrap() = Some((this.clone(), pieces));
                 app.show_agreements(ui);
-                let wanted = app.install_with_recipe.lock().unwrap().take();
-                if wanted.is_some_and(|page| page.eq_ignore_ascii_case(&this)) {
+                if install {
                     app.when_answered(ui, |app, ui| app.install(ui, 0));
                 }
                 // What it is set up with: for one that is installed, what was really

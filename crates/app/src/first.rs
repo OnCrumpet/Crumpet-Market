@@ -13,16 +13,16 @@
 use crate::gate::{Guarded, Later};
 use crate::text::l;
 use crate::{App, AppWindow, Store, Waiting};
-use crumpet_fetch::Error;
 use crumpet_fetch::agreements::Agreement;
 use crumpet_fetch::model::{AppId, InstallOption};
 use crumpet_fetch::told::{First, Helper, Told};
+use crumpet_fetch::Error;
 use crumpet_fetch_install::first::{self, name_of};
 use crumpet_fetch_install::install::Action;
 use crumpet_fetch_install::needs;
 use slint::ComponentHandle;
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// What goes on once something is installed.
 pub(crate) enum Then {
@@ -77,7 +77,7 @@ impl App {
     /// starts.
     pub(crate) fn needs_first(&self, waiting: &Waiting) -> Option<First> {
         let first = self.missing_for(&waiting.details.summary.id.to_string(), &waiting.option)?;
-        (!waiting.got.contains(&first.name) && !self.unattended.load(Ordering::SeqCst)).then_some(first)
+        (!waiting.got.contains(&first.name) && !waiting.unattended).then_some(first)
     }
 
     /// What installing this app from `option` needs that is not on this device.
@@ -95,7 +95,7 @@ impl App {
         let platform = self.platform.read().unwrap().clone();
         let first = first::missing_after_all(error, &platform, &self.catalog().available_sources())?;
         let first = self.or_stand_in(first);
-        let had = waiting.got.contains(&first.name) || self.unattended.load(Ordering::SeqCst);
+        let had = waiting.got.contains(&first.name) || waiting.unattended;
         (!had && !first.any.is_empty()).then_some(first)
     }
 
@@ -179,7 +179,7 @@ impl App {
             move |app, ui, found| {
                 // Cancelled while it was looked up.
                 if !app.afters.lock().unwrap().waits(key) {
-                    return;
+                    return app.next_in_line(ui);
                 }
                 let (waiting, owed) = match found {
                     Ok(found) => found,
@@ -191,7 +191,7 @@ impl App {
                             let rest = rest.map(|id| afters.let_go(&id)).unwrap_or_default();
                             first.into_iter().chain(rest).collect()
                         };
-                        app.first_failed(ui, gone, &first.name, told, None);
+                        app.first_failed(ui, gone, &first.name, *told, None);
                         return app.next_in_line(ui);
                     }
                 };
@@ -217,7 +217,7 @@ impl App {
 
     /// Find what to install for `first`, ready to be installed, with the licences the person
     /// has not accepted yet.
-    fn look_up(&self, first: &First) -> Result<(Waiting, Vec<Agreement>), Told> {
+    fn look_up(&self, first: &First) -> Result<(Waiting, Vec<Agreement>), Box<Told>> {
         let catalog = self.catalog();
         let accepted = self.state().shared.accepted;
         let found = first::look_up(first, &catalog, &accepted, &|name, url| self.pieces_put_in(name, url))?;
@@ -240,20 +240,23 @@ impl App {
             seen: Some(catalog.seen_now(&found.details.summary)),
             replaces: None,
             got: Vec::new(),
+            unattended: false,
             details: found.details,
         };
         Ok((waiting, found.owed))
     }
 
     /// An install has ended: what waited for it goes on when its turn comes
-    /// (`next_in_line`), or says why it cannot. True where something waited.
-    pub(crate) fn first_ended(self: &Arc<Self>, ui: &AppWindow, id: &AppId, ended: Result<(), &Error>) -> bool {
+    /// (`next_in_line`), or says why it cannot. `ended` says whether it is there now, or an
+    /// installer was only opened for the person. True where something waited.
+    pub(crate) fn first_ended(self: &Arc<Self>, ui: &AppWindow, id: &AppId, ended: Result<bool, &Error>) -> bool {
         let whose = id.to_string();
         if !self.afters.lock().unwrap().wants(&whose) {
             return false;
         }
         match ended {
-            Ok(()) => {
+            Ok(false) => self.first_opened(ui, whose),
+            Ok(true) => {
                 let done = self.afters.lock().unwrap().done(&whose);
                 match brings_a_source(&whose) {
                     Some(helper) => self.source_set_up(helper, done),
@@ -273,12 +276,85 @@ impl App {
         true
     }
 
-    /// `name` could not be put in: said where it was asked for, with its reason, its log
-    /// and the way on.
+    /// The installer of something needed first was opened, and is the person's to go through
+    /// (a Mac's disk image): what waits goes on waiting, and has its turn once it is there.
+    fn first_opened(self: &Arc<Self>, ui: &AppWindow, id: String) {
+        let name = {
+            let afters = self.afters.lock().unwrap();
+            let name = afters.name_of(&id).unwrap_or_default();
+            name.to_string()
+        };
+        self.toast_for(ui, &format!("{name}'s installer is open. The rest follows once it is done."), false, 20);
+        let (weak, app) = (ui.as_weak(), self.clone());
+        let timer = std::rc::Rc::new(slint::Timer::default());
+        let (kept, since) = (timer.clone(), std::time::Instant::now());
+        timer.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(3), move || {
+            let Some(ui) = weak.upgrade() else { return kept.stop() };
+            if !app.afters.lock().unwrap().wants(&id) {
+                return kept.stop();
+            }
+            let here = app.is_there_now(&id, &name);
+            if !here && since.elapsed() < std::time::Duration::from_secs(60 * 60) {
+                return;
+            }
+            kept.stop();
+            match here {
+                true => {
+                    let done = app.afters.lock().unwrap().done(&id);
+                    app.can_go_on.lock().unwrap().extend(done);
+                }
+                false => drop(app.afters.lock().unwrap().let_go(&id)),
+            }
+            app.show_first(&ui.global::<Store>());
+            // (Nothing is begun in the middle of another install.)
+            if app.installing.lock().unwrap().is_none() {
+                app.next_in_line(&ui);
+            }
+        });
+    }
+
+    /// Is what was opened to be installed there by now? By its own folder on a Mac, else by
+    /// whether what waited for it still misses it.
+    fn is_there_now(&self, id: &str, name: &str) -> bool {
+        if self.platform.read().unwrap().os == crumpet_fetch::platform::Os::MacOs {
+            let homes = std::env::var_os("HOME").map(|home| std::path::PathBuf::from(home).join("Applications")); // (not shown)
+            return homes
+                .into_iter()
+                .chain([std::path::PathBuf::from("/Applications")])
+                .any(|folder| folder.join(format!("{name}.app")).is_dir());
+        }
+        let wanted = {
+            let afters = self.afters.lock().unwrap();
+            let then = afters.waiting_for(id).find_map(|after| match &after.then {
+                Then::Install(waiting) => Some((waiting.details.summary.id.to_string(), waiting.option.clone())),
+                _ => None,
+            });
+            then
+        };
+        wanted.is_some_and(|(app, option)| self.missing_for(&app, &option).is_none())
+    }
+
+    /// What waited for these is let go of: they are not to be installed after all.
+    pub(crate) fn not_coming(&self, ui: &AppWindow, id: &str) {
+        self.afters.lock().unwrap().let_go(id);
+        self.show_first(&ui.global::<Store>());
+    }
+
+    /// `name` could not be put in: said on every page it was asked for from, with its
+    /// reason, its log and the way on.
     fn first_failed(&self, ui: &AppWindow, gone: Vec<After>, name: &str, told: Told, id: Option<&AppId>) {
+        self.show_first(&ui.global::<Store>());
+        for (at, after) in gone.iter().enumerate() {
+            // (Of one page's, the last is what was asked for to begin with.)
+            if gone[at + 1..].iter().any(|later| later.page.eq_ignore_ascii_case(&after.page)) {
+                continue;
+            }
+            self.first_failed_for(ui, after, name, told.clone(), id);
+        }
+    }
+
+    fn first_failed_for(&self, ui: &AppWindow, last: &After, name: &str, told: Told, id: Option<&AppId>) {
         let store = ui.global::<Store>();
-        self.show_first(&store);
-        let Some(last) = gone.last() else { return };
         let could_not = match name {
             "" => "What it needs could not be installed.".to_string(),
             name => format!("{name} could not be installed."),
@@ -414,10 +490,14 @@ impl App {
             afters.let_go_of_page(&page).into_iter().map(|after| after.id).collect()
         };
         let queued = |waiting: &Waiting| ids.iter().any(|id| same(id, &waiting.details.summary.id.to_string()));
-        self.download_queue.lock().unwrap().retain(|waiting| !queued(waiting));
+        // (Not what another page waits for as well.)
+        let wanted = |waiting: &Waiting| self.afters.lock().unwrap().wants(&waiting.details.summary.id.to_string());
+        self.download_queue.lock().unwrap().retain(|waiting| !queued(waiting) || wanted(waiting));
         self.show_first(&store);
         self.show_activity(ui);
         self.toast(ui, "Download cancelled", false);
+        // (Its look-up may have been all that was going on.)
+        self.next_in_line(ui);
         true
     }
 

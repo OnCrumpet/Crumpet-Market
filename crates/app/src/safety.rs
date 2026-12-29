@@ -10,8 +10,8 @@ use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::safety::{self, About, Fact, Mark};
 use crumpet_kit::ui::{SafetyFact, SafetyPermission};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// What is said of a source whose apps are made for another system than this one, and set
 /// up to run here: winget's Windows programs and F-Droid's Android games, on a Linux.
@@ -94,9 +94,7 @@ fn origin_fact(summary: &AppSummary) -> Option<SafetyFact> {
             let listed = crumpet_fetch::source::web::listed(&summary.id.key).is_some();
             let text = match listed {
                 true => tr("{} is the site's own address: it is on Crumpet Market's list of sites checked by hand."),
-                false => tr(
-                    "{} is not on Crumpet Market's list of sites checked by hand. Make sure it is the address you meant.",
-                ),
+                false => tr("{} is not on Crumpet Market's list of sites checked by hand. Make sure it is the address you meant."),
             };
             Some(SafetyFact {
                 mark: if listed { 0 } else { 1 },
@@ -291,12 +289,7 @@ impl App {
                     "Installed along with this",
                     1,
                 ),
-                (
-                    "This is a pre-release. It may be unfinished or unstable.",
-                    "Pre-release version",
-                    "It may be unfinished",
-                    2,
-                ),
+                ("This is a pre-release. It may be unfinished or unstable.", "Pre-release version", "It may be unfinished", 2),
                 (
                     "This is an older version. The newest for this device is {newest}.",
                     "An older version",
@@ -590,10 +583,10 @@ impl App {
             needs = unavailable.clone();
         }
         let warned = store.get_warning().to_string();
-        let mut warnings: Vec<&str> = warned.split('\n').filter(|line| !line.trim().is_empty()).collect();
+        let warnings: Vec<&str> = warned.split('\n').filter(|line| !line.trim().is_empty()).collect();
         // What it needs first, and the page's word on why, are one thing to know.
-        if !helper.is_empty() && needs.is_empty() && !warnings.is_empty() {
-            needs = warnings.remove(0).to_string();
+        if helper_name == "Steam" && needs.is_empty() {
+            needs = tr(crate::pages::NO_STEAM);
         }
         if !helper.is_empty() {
             let title = match helper_name.as_str() {
@@ -746,7 +739,7 @@ impl App {
         }
         // Why the search showed a source first, in the few words a list has room for.
         let short = |why: &str| -> &'static str {
-            use crumpet_fetch::merge::{RECOMMENDED, Why};
+            use crumpet_fetch::merge::{Why, RECOMMENDED};
             if why == RECOMMENDED {
                 "Crumpet Market's pick for a system like this"
             } else if why == Why::Easier.sentence() {

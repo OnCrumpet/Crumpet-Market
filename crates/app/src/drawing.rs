@@ -22,8 +22,8 @@
 
 use crate::{App, AppWindow, Store, Theme};
 use slint::{ComponentHandle, Model};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// What is known of the drawing: the words for it, and whether it is done without a
 /// graphics card though nobody asked for that.

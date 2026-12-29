@@ -1,12 +1,12 @@
 //! Writing a review: where it can be left, and sending it.
 
 use crate::text::l;
-use crate::{App, AppWindow, ReviewPlace, ReviewRow, ReviewStore, Store, i18n};
+use crate::{i18n, App, AppWindow, ReviewPlace, ReviewRow, ReviewStore, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::{Catalog, Error};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 impl App {
     /// What people wrote, as rows to show: who and when under each, and for a store
@@ -335,8 +335,8 @@ impl App {
             !chosen.is_empty() && chosen.iter().all(|place| place.account && place.id == "steam"),
         ); // (not shown)
         store.set_review_titled(chosen.iter().any(|place| place.from_here || place.id == "gog")); // (not shown)
-        // Named for where it goes, when it goes to one store's own pages: it is a
-        // post there, under the person's account, not something kept by Crumpet Market.
+                                                                                                  // Named for where it goes, when it goes to one store's own pages: it is a
+                                                                                                  // post there, under the person's account, not something kept by Crumpet Market.
         let button = match chosen.as_slice() {
             // One place, and Crumpet Market posts it there itself.
             [one] if one.account || one.from_here => i18n::tr(&format!("Post to {}", one.name)),

@@ -4,16 +4,16 @@
 use crate::accounts::signin_window;
 #[cfg(target_os = "linux")]
 use crate::activation::wayland_activation;
-use crate::options::{CatalogFactory, Options, restart_device, system_picker};
-use crate::pictures::{OWN_PICTURE, own_icon};
+use crate::options::{restart_device, system_picker, CatalogFactory, Options};
+use crate::pictures::{own_icon, OWN_PICTURE};
 use crate::settings::{
-    Change, apply_language, form_for, light_or_dark, make_catalog, shell_chosen, source_named, system_language,
-    theme_mode,
+    apply_language, form_for, light_or_dark, make_catalog, shell_chosen, source_named, system_language, theme_mode,
+    Change,
 };
 use crate::state::{Settings, State};
 use crate::text::l;
 use crate::{
-    App, AppWindow, Current, Elsewhere, Fact, Shell, Sounds, Store, Theme, UpdateTable, askpass, i18n, osk, sound,
+    askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Shell, Sounds, Store, Theme, UpdateTable,
 };
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
@@ -769,7 +769,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
                 app.cancel_hidden.lock().unwrap().store(true, Ordering::SeqCst);
                 return;
             }
-            if app.cancel_first(&ui) {
+            if app.cancel_first(ui) {
                 return;
             }
             // The system's package manager at work: stopped half way it can leave
@@ -1005,7 +1005,11 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // Only the store's own cache folders, never a path from outside.
         let result = ["http", "icons"].iter().try_for_each(|name| {
             let folder = app.dirs.cache.join(name);
-            if folder.exists() { std::fs::remove_dir_all(&folder) } else { Ok(()) }
+            if folder.exists() {
+                std::fs::remove_dir_all(&folder)
+            } else {
+                Ok(())
+            }
         });
         match result {
             Ok(()) => app.toast(ui, "Cached catalogue data cleared", false),
@@ -1115,7 +1119,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             "flathub" => app.turn_on_flathub(ui),
             "multilib" => app.turn_on_multilib(ui),
             "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd)),
-            "winget" => app.set_up_winget(ui),
+            "winget" => app.request_setting(ui, Change::SetUpWinget),
             _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak)),
         }
     });
@@ -1205,18 +1209,24 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_set_windows_app, |app, ui, id, proton, overlay| {
         use crumpet_fetch_install::winrun::Proton;
-        app.change_windows(ui, Some(&id), |choices| {
-            choices.proton = match proton {
-                1 => Proton::Standard,
-                2 => Proton::Ge,
-                _ => Proton::Unset,
-            };
-            choices.overlay = match overlay {
-                1 => Some(true),
-                2 => Some(false),
-                _ => None,
-            };
-        });
+        let change = move |app: &Arc<App>, ui: &AppWindow| {
+            app.change_windows(ui, Some(&id), |choices| {
+                choices.proton = match proton {
+                    1 => Proton::Standard,
+                    2 => Proton::Ge,
+                    _ => Proton::Unset,
+                };
+                choices.overlay = match overlay {
+                    1 => Some(true),
+                    2 => Some(false),
+                    _ => None,
+                };
+            });
+        };
+        match overlay {
+            1 => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            _ => change(&app, ui),
+        }
     });
     on!(on_open_windows_tool, |app, ui, id| {
         let opened = app

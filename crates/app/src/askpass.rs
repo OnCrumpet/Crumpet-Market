@@ -84,10 +84,7 @@ pub fn set_up(dir: &Path) -> Option<Asking> {
     };
     program(
         &ask,
-        format!(
-            "#!/bin/sh\n# Crumpet Market: the password, as typed on screen.\nword=$(cat '{}')\n[ -n \"$word\" ] || exit 1\nprintf '%s\\n' \"$word\"\n",
-            asking.pipe.display()
-        ),
+        format!("#!/bin/sh\n# Crumpet Market: the password, as typed on screen.\nword=$(cat '{}')\n[ -n \"$word\" ] || exit 1\nprintf '%s\\n' \"$word\"\n", asking.pipe.display()),
     )?;
     program(
         &asking.elevate,

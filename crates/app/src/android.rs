@@ -9,7 +9,7 @@
 use crumpet_fetch::{Error, Result};
 use jni::objects::{JClass, JObject, JString, JValue};
 use jni::refs::Global;
-use jni::{Env, jni_sig, jni_str};
+use jni::{jni_sig, jni_str, Env};
 use slint::android::AndroidApp;
 use std::sync::{Mutex, OnceLock};
 
@@ -434,7 +434,7 @@ pub fn install_apk(apk: &std::path::Path) -> Result<()> {
         let said = said_of(env, class, session);
         // No room: the way on is to make some, one press away.
         if other == 6 {
-            use crumpet_fetch::told::{Action, NAME, Told};
+            use crumpet_fetch::told::{Action, Told, NAME};
             return Ok(Err(Told::new(format!("Free some room to install {NAME}."))
                 .plain("Free some room to install this.")
                 .detail("Android says there is not enough room on the device.")

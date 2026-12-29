@@ -12,8 +12,8 @@
 //! what its generated code uses, and may change with the version `Cargo.toml` names.]
 
 use crate::{AppWindow, Store};
+use slint::private_unstable_api::re_exports::{ensure_item_tree_instantiated, FocusReason, ItemWeak, WindowInner};
 use slint::ComponentHandle;
-use slint::private_unstable_api::re_exports::{FocusReason, ItemWeak, WindowInner, ensure_item_tree_instantiated};
 use std::cell::RefCell;
 use std::rc::Rc;
 

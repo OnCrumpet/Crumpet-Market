@@ -121,7 +121,7 @@ impl App {
                 let title = crate::text::l(format!("Updating {}", pending.name)).to_string();
                 let mut log =
                     crate::device::UpdateLog::start(&app.dirs, &what, "system-update", title, inline, weak.clone()); // (not shown)
-                // Looked over first, as before any change to the system (`os::preflight`).
+                                                                                                                     // Looked over first, as before any change to the system (`os::preflight`).
                 let one = std::slice::from_ref(&pending);
                 let result = os::preflight(app.host.as_ref(), &app.system, one, true).and_then(|notes| {
                     notes.iter().for_each(|note| log.line(&crate::i18n::tr(note)));

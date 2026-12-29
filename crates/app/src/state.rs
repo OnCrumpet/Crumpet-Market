@@ -9,7 +9,7 @@ use crumpet_fetch::parental::Family;
 use serde::{Deserialize, Serialize};
 use std::ops::{Deref, DerefMut};
 
-pub use crumpet_fetch::library::{Backup, Favourite, Files, InstalledApp, Library, Opened, now_unix, write_private};
+pub use crumpet_fetch::library::{now_unix, write_private, Backup, Favourite, Files, InstalledApp, Library, Opened};
 
 pub const MAX_RECENT_SEARCHES: usize = 6;
 

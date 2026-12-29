@@ -204,7 +204,10 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     // The Windows section is only offered where Windows apps can run; not on this stand-in.
     assert!(!s.has("Windows apps"));
 
-    // How Windows apps run is kept where their launchers read it, and shown back.
+    // How Windows apps run is kept where their launchers read it, and shown back. (Their
+    // performance figures are MangoHud's, which is here already.)
+    std::fs::create_dir_all(&s.dirs.programs[0]).unwrap();
+    std::fs::write(s.dirs.programs[0].join("mangohud"), "").unwrap();
     assert_eq!((s.store().get_windows_proton(), s.store().get_windows_overlay()), (0, false));
     s.store().invoke_set_windows_proton(1);
     s.store().invoke_set_windows_overlay(true);
@@ -1298,7 +1301,8 @@ fn without_a_keyring_settings_says_so_and_offers_the_ones_this_system_can_instal
         assert!(store.get_keys_in_file() && !store.get_keys_in_keyring() && store.get_keyring_apps(), "{shell:?}");
         store.set_page(3);
         store.set_settings_section(4);
-        let warned = "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only \
+        let warned =
+            "No keyring was found on this system, so Crumpet Market keeps your sign-ins in a private file that only \
                       you can read. A keyring keeps them encrypted and opens with your login.";
         assert!(
             shell == Shell::Tv || ElementHandle::find_by_accessible_label(&ui, warned).next().is_some(),

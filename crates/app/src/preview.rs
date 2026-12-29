@@ -4,7 +4,7 @@
 //! what the card and the store already hold: no request is made for it.
 
 use crate::text::counted;
-use crate::{App, AppCard, AppWindow, PreviewChip, PreviewFigure, Store, l};
+use crate::{l, App, AppCard, AppWindow, PreviewChip, PreviewFigure, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 

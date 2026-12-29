@@ -5,9 +5,9 @@ use super::mixer::{End, Mixer};
 use super::speakers::{Listens, Speakers, Took};
 use crumpet_kit::sound::Sound;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// What the music is told.

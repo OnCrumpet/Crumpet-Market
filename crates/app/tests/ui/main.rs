@@ -8,12 +8,12 @@
 //! The tests are in the modules below, one per part of the store. What they share (a
 //! `Session` holding the window, and ways to press and find things in it) is here.
 
-use crumpet_fetch::Platform;
 use crumpet_fetch::model::{AppId, AppSummary};
+use crumpet_fetch::Platform;
 use crumpet_fetch_install::install::Dirs;
 use crumpet_market::state::State;
 use crumpet_market::{
-    App, AppCard, AppWindow, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice, build,
+    build, App, AppCard, AppWindow, Options, PickLook, Shell, SourceChoice, Store, Theme, VersionChoice,
 };
 use i_slint_backend_testing::{ElementHandle, ElementRoot};
 use slint::platform::{Key, PointerEventButton, WindowEvent};
@@ -29,6 +29,7 @@ mod device;
 mod dialogs;
 mod discover;
 mod family;
+#[cfg(target_os = "linux")]
 mod first;
 mod flatpak;
 mod fuse;

@@ -44,9 +44,7 @@ fn an_app_the_system_installed_is_updated_by_itself_from_the_library() {
     s.activate("Update harbor");
     assert_eq!(
         *host.streamed.lock().unwrap(),
-        [
-            "pkexec env DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::=--force-confold install --only-upgrade harbor"
-        ]
+        ["pkexec env DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::=--force-confold install --only-upgrade harbor"]
     );
     assert_eq!(s.store().get_toast(), "harbor updated");
     assert!(!s.store().get_details_open(), "the Library stays where it was");

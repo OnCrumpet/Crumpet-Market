@@ -254,15 +254,9 @@ impl App {
             "{host} sends this over plain http, without encryption. Anyone between you and {host}, such as others on the same Wi-Fi or your internet provider, can see what you fetch and swap it for something harmful."
         );
         let check = match checked {
-            Some(true) => {
-                "Crumpet Market still checks it against the checksum its source publishes, which would catch a swapped file."
-            }
-            Some(false) => {
-                "Its source publishes no checksum, so Crumpet Market cannot tell whether it was changed. Go on only if you trust the network you are on."
-            }
-            None => {
-                "Crumpet Market cannot tell whether it was changed on the way. Go on only if you trust the network you are on."
-            }
+            Some(true) => "Crumpet Market still checks it against the checksum its source publishes, which would catch a swapped file.",
+            Some(false) => "Its source publishes no checksum, so Crumpet Market cannot tell whether it was changed. Go on only if you trust the network you are on.",
+            None => "Crumpet Market cannot tell whether it was changed on the way. Go on only if you trust the network you are on.",
         };
         let text = format!("{} {}", crate::i18n::tr(&risk), crate::i18n::tr(check));
         self.ask(ui, 1, "This download is not encrypted", "", Guarded::PlainHttp(url.to_string(), then));

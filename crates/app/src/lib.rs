@@ -105,7 +105,7 @@ mod reviews;
 mod safety;
 mod same;
 #[cfg(target_os = "linux")]
-pub use pictures::{DRAW_SVG, draw_svg_for_another};
+pub use pictures::{draw_svg_for_another, DRAW_SVG};
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -137,7 +137,7 @@ pub use maliit::covers as keyboard_covers;
 pub use options::{Browser, CatalogFactory, Heard, Notifier, Opener, Options, Picked, Picker, Restart, Runner, SignIn};
 pub use settings::Change;
 pub use text::links_in;
-pub use updates::{KeptBy, newer_copy_in};
+pub use updates::{newer_copy_in, KeptBy};
 pub use wiring::build;
 
 use gate::Guarded;
@@ -183,7 +183,7 @@ struct UpdateTable(HashMap<String, UpdateStatus>);
 
 impl UpdateTable {
     fn key(id: &str) -> String {
-        use crumpet_fetch::model::{ITSELF, names_itself};
+        use crumpet_fetch::model::{names_itself, ITSELF};
         if names_itself(id) { ITSELF } else { id }.to_ascii_lowercase()
     }
 
@@ -222,6 +222,8 @@ struct Waiting {
     replaces: Option<String>,
     /// What was put in first for it already (see `first`): each once.
     got: Vec<String>,
+    /// Begun by the store itself, with nobody there to ask: nothing is put in for it.
+    unattended: bool,
 }
 
 /// The app currently on the details page.
@@ -1378,7 +1380,7 @@ fn android_main(android_app: slint::android::AndroidApp) {
     crumpet_fetch::platform::android_says_tv(android::is_tv(&android_app));
     // And what it has: its features, and whether Google Play is there to hand apps to.
     crumpet_fetch::platform::android_says_device(android::features(), android::enabled("com.android.vending")); // (not shown)
-    // (Whether it is the app on screen is Android's to say, and the music's to know.)
+                                                                                                                // (Whether it is the app on screen is Android's to say, and the music's to know.)
     slint::android::init_with_event_listener(android_app, android::happened)
         .expect("Slint Android backend failed to start");
     let dirs = Dirs {

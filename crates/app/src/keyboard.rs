@@ -1,10 +1,10 @@
 //! The on-screen keyboard of the TV layout, and the system's password asked for on it.
 
 use crate::text::l;
-use crate::{App, AppWindow, OskKey, Store, i18n, osk};
+use crate::{i18n, osk, App, AppWindow, OskKey, Store};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// Is what a key sent something to write: one letter, digit or sign? Slint sends
 /// every other key as a character as well: a control character (Return, Shift, Alt

@@ -5,15 +5,15 @@ use crate::gate::Guarded;
 use crate::options::Picked;
 use crate::state::Settings;
 use crate::text::{l, plural};
-use crate::{App, AppWindow, ICON_PNG, Shell, SourceChoice, Store, Theme, WindowsApp, i18n, sound};
+use crate::{i18n, sound, App, AppWindow, Shell, SourceChoice, Store, Theme, WindowsApp, ICON_PNG};
 use crumpet_fetch::model::{AppId, SourceGroup, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
 use crumpet_fetch::{Catalog, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::path::PathBuf;
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// A change to the settings a PIN guards: family and adult content, and whatever
 /// brings in programs or apps from somewhere new.
@@ -54,6 +54,8 @@ pub enum Change {
     SetUp(crumpet_fetch::told::Helper),
     /// The country whose prices, and whose age ratings, the stores are asked for.
     Country(String),
+    /// winget put in on this Windows, and with it the apps it has.
+    SetUpWinget,
     /// Windows programs offered on this Linux, set up to run through Proton.
     WindowsApps(bool),
 }
@@ -227,7 +229,7 @@ impl App {
             |app, ui, done| {
                 app.setting_up_winget.store(false, Ordering::SeqCst);
                 if let Err(e) = done {
-                    return app.toast(ui, &e.told("winget").summary, true); // (not shown)
+                    return app.winget_not_set_up(ui, &e.told("winget")); // (not shown)
                 }
                 app.winget_missing.store(false, Ordering::SeqCst);
                 app.rebuild_catalog();
@@ -238,6 +240,19 @@ impl App {
                 app.toast(ui, "winget is set up. Its apps are searched now.", false);
             },
         );
+    }
+
+    /// It could not be put in: why, and the Microsoft Store's page of it, which is the one
+    /// other way there is.
+    fn winget_not_set_up(&self, ui: &AppWindow, told: &crumpet_fetch::told::Told) {
+        let tr = crate::i18n::tr;
+        let mut said = vec![tr(&told.summary), tr(&told.detail)];
+        let page = std::path::Path::new(crumpet_fetch::source::winget::APP_INSTALLER);
+        if (self.opener)(page).is_ok() {
+            said.push(tr("The Microsoft Store has it too: its page is open now."));
+        }
+        said.retain(|line| !line.is_empty());
+        self.toast_for(ui, &said.join(" "), true, 20);
     }
 
     /// Turn on something of a game's that is a program of its own (GameMode, MangoHud):
@@ -848,7 +863,11 @@ impl App {
     /// Where downloads go: the folder the person chose in Settings, else the usual one.
     pub(crate) fn downloads_folder(&self) -> PathBuf {
         let chosen = self.state.lock().unwrap().settings.downloads_dir.trim().to_string();
-        if chosen.is_empty() { self.dirs.downloads.clone() } else { PathBuf::from(chosen) }
+        if chosen.is_empty() {
+            self.dirs.downloads.clone()
+        } else {
+            PathBuf::from(chosen)
+        }
     }
 
     /// One of the repositories switched on or off.
@@ -1090,7 +1109,7 @@ impl App {
                     ui,
                     &format!("There is no list to bring in. Put the saved file at {}", file.display()),
                     true,
-                );
+                )
             }
         };
         let Some(wanted) = crumpet_fetch_accounts::bundle::read(&text) else {
@@ -1199,7 +1218,7 @@ impl App {
 
     /// Change a family or adult-content setting, asking first where that is called for.
     pub fn request_setting(self: &Arc<Self>, ui: &AppWindow, change: Change) {
-        use crumpet_fetch::parental::{Gate, to_change_settings};
+        use crumpet_fetch::parental::{to_change_settings, Gate};
         let settings = self.state().settings;
         let has_pin = !settings.pin_hash.is_empty();
         // Switching something off, or asking for no more than is already allowed,
@@ -1218,6 +1237,7 @@ impl App {
             // Another country's board may rate a game for younger children.
             Change::Country(_) => !(settings.family_mode && settings.family_age.is_some()),
             Change::SetUp(_)
+            | Change::SetUpWinget
             | Change::SetPin
             | Change::RemovePin
             | Change::AddPlugin(_)
@@ -1272,12 +1292,8 @@ impl App {
     pub(crate) fn say_family_was_unread(&self, ui: &AppWindow) {
         let family = self.state().settings.family();
         let said = match family.family_mode && !family.has_pin() {
-            true => {
-                "Your Family mode settings could not be read. Family mode is on, and there is no PIN. Set them again in Settings."
-            }
-            false => {
-                "Your Family mode settings could not be read, so Crumpet Market went back to its own copy of them. Look at them in Settings."
-            }
+            true => "Your Family mode settings could not be read. Family mode is on, and there is no PIN. Set them again in Settings.",
+            false => "Your Family mode settings could not be read, so Crumpet Market went back to its own copy of them. Look at them in Settings.",
         };
         self.toast(ui, said, true);
     }
@@ -1333,13 +1349,14 @@ impl App {
             Change::OpenStore(file) => return self.open_store_file(ui, &file),
             Change::Repository(id, on) => return self.switch_repository(ui, &id, on),
             Change::ConnectQbittorrent(address, name, password) => {
-                return self.connect_qbittorrent(ui, &address, &name, &password);
+                return self.connect_qbittorrent(ui, &address, &name, &password)
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
             Change::AndroidGames(on) => return self.set_android_games(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
             Change::SetUp(helper) => return self.set_up(ui, helper),
+            Change::SetUpWinget => return self.set_up_winget(ui),
             Change::Country(code) => return self.country_chosen(ui, &code),
             Change::WindowsApps(on) => return self.set_windows_apps(ui, on),
             Change::SetPin => {

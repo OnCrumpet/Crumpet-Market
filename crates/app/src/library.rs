@@ -6,14 +6,14 @@ use crate::gate::Guarded;
 use crate::state::{InstalledApp, State};
 use crate::text::{l, plain, plural};
 use crate::{App, AppCard, AppWindow, Elsewhere, Section, Store};
-use crumpet_fetch::Error;
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::in_a_browser;
+use crumpet_fetch::Error;
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// The Flatpak app an id names, from Flathub (`flathub:org.example.App`) or from a
 /// store the person added (`flatpak:store/org.example.App`).
@@ -401,8 +401,8 @@ impl App {
     pub fn launch(self: &Arc<Self>, ui: &AppWindow) {
         #[cfg(target_os = "linux")]
         if !self.inline && !self.launch_waiting.load(Ordering::SeqCst) {
-            use slint::winit_030::WinitWindowAccessor;
             use slint::winit_030::winit::platform::startup_notify::WindowExtStartupNotify;
+            use slint::winit_030::WinitWindowAccessor;
             // On Wayland the store asks itself, with the serial of the press that led
             // here, and has the answer at once.
             if let Some(token) = wayland_activation(ui, |activation| activation.token()).flatten() {
@@ -682,9 +682,7 @@ impl App {
         let (note, more) = match purged {
             true => (
                 l("This also removes its system settings."),
-                l(
-                    "Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay.",
-                ),
+                l("Crumpet Market installed it from a package file, so apt removes it together with the settings it keeps on the system, such as a software source it set up. Your own files stay."),
             ),
             false => (SharedString::new(), SharedString::new()),
         };
@@ -840,6 +838,7 @@ impl App {
                     store.set_queued(false);
                 }
                 app.discard_paused(ui, &entry.id);
+                app.not_coming(ui, &entry.id);
                 app.forget_entry(ui, &entry.id, gone);
                 if let Some(stays) = stays.filter(|_| gone) {
                     app.toast(ui, stays, false);
@@ -1236,7 +1235,11 @@ impl App {
             true => crate::l(format!("Last played {}", crate::l(when))),
             false => crate::l(format!("Last opened {}", crate::l(when))),
         };
-        if long.is_empty() { last } else { format!("{long}  ·  {last}").into() }
+        if long.is_empty() {
+            last
+        } else {
+            format!("{long}  ·  {last}").into()
+        }
     }
 
     /// Ask the stores what the person's favourites cost now (those sold on Steam,

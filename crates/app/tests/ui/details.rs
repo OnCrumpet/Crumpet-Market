@@ -1201,7 +1201,7 @@ fn a_known_vulnerability_is_said_under_safety_and_beside_the_button() {
 /// of it on Windows, nor for a game made for Linux. On a desk, a phone and a TV.
 #[test]
 fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
-    use crumpet_fetch::meta::{Credit, Matched, Meta, ODBL, protondb::Proton};
+    use crumpet_fetch::meta::{protondb::Proton, Credit, Matched, Meta, ODBL};
     let proton = Proton {
         tier: "gold".to_string(),
         trending: String::new(),

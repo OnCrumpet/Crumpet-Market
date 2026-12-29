@@ -32,12 +32,12 @@ pub use phone::Speakers;
 
 #[cfg(not(target_os = "android"))]
 mod computer {
-    use super::{AHEAD, Listens, Took};
+    use super::{Listens, Took, AHEAD};
     use crate::music::track::RATE;
     use rodio::source::Source;
     use std::num::NonZero;
+    use std::sync::mpsc::{sync_channel, Receiver, SyncSender, TrySendError};
     use std::sync::Arc;
-    use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
     use std::time::{Duration, Instant};
 
     /// No room for this long: the device has stopped listening, and said nothing of it.
@@ -120,12 +120,12 @@ mod computer {
 
 #[cfg(target_os = "android")]
 mod phone {
-    use super::{AHEAD, Listens, Took};
+    use super::{Listens, Took, AHEAD};
     use crate::music::player::BLOCK;
     use crate::music::track::RATE;
     use jni::objects::{JObject, JValue};
     use jni::refs::Global;
-    use jni::{Env, JavaVM, jni_sig, jni_str};
+    use jni::{jni_sig, jni_str, Env, JavaVM};
     use std::sync::Arc;
 
     // What Android calls these, in AudioAttributes, AudioFormat and AudioTrack.

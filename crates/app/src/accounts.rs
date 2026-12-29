@@ -4,14 +4,14 @@
 use crate::i18n::{tr, trn};
 use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
-use crumpet_fetch::Error;
 use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::Error;
 use crumpet_fetch_accounts::my_games;
 use crumpet_fetch_accounts::window::{SignInWindow, Titles};
 use crumpet_fetch_install::install;
 use slint::{ComponentHandle, SharedString};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// A store's sign-in window (Crumpet Fetch opens it, and has it closed again from here).
 pub(crate) static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
@@ -202,12 +202,12 @@ impl App {
                                 Poll::Pending => {}
                                 Poll::SlowDown(seconds) => interval = seconds,
                                 Poll::Denied => {
-                                    return Err(Error::Unsupported("Signing in was declined at GitHub.".into()));
+                                    return Err(Error::Unsupported("Signing in was declined at GitHub.".into()))
                                 }
                                 Poll::Expired => {
                                     return Err(Error::Unsupported(
                                         "The code ran out before it was entered. Try again.".into(),
-                                    ));
+                                    ))
                                 }
                             }
                             if started.elapsed().as_secs() > code.expires_in.max(60) {
@@ -409,7 +409,7 @@ impl App {
                     ui,
                     &format!("Couldn't start the sign-in for your phone: {e}. Is this device on your home network?"),
                     true,
-                );
+                )
             }
         };
         let to = waiting.url().trim_start_matches("http://").to_string(); // (not shown)

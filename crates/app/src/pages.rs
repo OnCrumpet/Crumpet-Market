@@ -1,20 +1,20 @@
 //! Filling the pages from the catalog and the saved state: home, the library and the
 //! lists that load after the window is up.
 
-use crate::cards::{CATEGORY_CARD, SYSTEM_CARD, at_the_top, spread_shares, tint_for};
+use crate::cards::{at_the_top, spread_shares, tint_for, CATEGORY_CARD, SYSTEM_CARD};
 use crate::pictures::picture_for;
 use crate::state::now_unix;
 use crate::text::{counted, initials, kind_of, l, ratings_text};
-use crate::{App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice, i18n};
+use crate::{i18n, App, AppCard, AppWindow, LibraryRow, Section, SourceChoice, Store, TvChoice, VersionChoice};
 use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
-use crumpet_fetch::model::{AppId, AppSummary, SourceKind, age_label, date_from_unix};
+use crumpet_fetch::model::{age_label, date_from_unix, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::source::in_a_browser;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// How many apps at the start of each home row the day's picks are chosen among.
 const PICKED_FROM_EACH_ROW: usize = 4;
@@ -103,8 +103,8 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
     // the store placed.)
     let by_windows = kept.is_some_and(|app| app.file.to_lowercase().ends_with(".msi")); // (not shown)
     let purged = kept.is_some_and(|app| app.package.starts_with("apt:")); // (not shown)
-    // (As `App::android_package` finds it: what neither says which app it is on the device
-    // nor comes from a store that names it so can only be forgotten.)
+                                                                          // (As `App::android_package` finds it: what neither says which app it is on the device
+                                                                          // nor comes from a store that names it so can only be forgotten.)
     let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
         || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
     if android && androids {
@@ -146,6 +146,9 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
 /// The main button's "what it needs first" where that is turning Flathub on, not
 /// installing a package (see `App::install_helper`).
 pub(crate) const TURN_ON_FLATHUB: &str = "turn-on:flathub"; // (not shown)
+
+/// What Fetch says of a Steam game where there is no Steam.
+pub(crate) const NO_STEAM: &str = "Steam is not installed on this device.";
 /// The same for Arch's multilib (see `installing::turn_on_multilib`).
 pub(crate) const TURN_ON_MULTILIB: &str = "turn-on:multilib"; // (not shown)
 
@@ -1519,16 +1522,12 @@ impl App {
                         (need_note, need_more, need_restart) = match self.fuse_staged.load(Ordering::SeqCst) {
                             true => (
                                 named("Restart this device to run {name}."),
-                                i18n::tr(
-                                    "FUSE 2, which this app needs, has been added and starts working after a restart.",
-                                ),
+                                i18n::tr("FUSE 2, which this app needs, has been added and starts working after a restart."),
                                 true,
                             ),
                             false => (
                                 named("{name} needs FUSE. Crumpet Market adds it, then asks you to restart."),
-                                i18n::tr(
-                                    "FUSE 2, which this app needs, is added to this system's image. It starts working after a restart, which Crumpet Market offers once it is added.",
-                                ),
+                                i18n::tr("FUSE 2, which this app needs, is added to this system's image. It starts working after a restart, which Crumpet Market offers once it is added."),
                                 false,
                             ),
                         };
@@ -1564,6 +1563,14 @@ impl App {
         // (Its other sources are in the switch at the top of its page, and the apps
         // that do the same job under Overview: neither is a choice of file.)
         store.set_tv_choices(ModelRc::new(VecModel::from(rows)));
+        // The button says that Steam goes in first: "Steam is not installed on this device."
+        // beside it said one thing twice. (What else there is to know of it stays.)
+        if helper_name == "Steam" {
+            let warned = store.get_warning().to_string();
+            let no_steam = i18n::tr(NO_STEAM);
+            let besides: Vec<&str> = warned.split('\n').filter(|line| *line != no_steam).collect();
+            store.set_warning(besides.join("\n").into());
+        }
         store.set_helper_id(helper.0.into());
         store.set_helper_label(l(helper.1));
         store.set_helper_name(helper_name.into());

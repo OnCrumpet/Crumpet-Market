@@ -3057,9 +3057,7 @@ export component DetailsBody inherits Rectangle {
                 Text { horizontal-stretch: 1; text: @tr("Sign in to Steam in Settings to see what you own."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
                 VerticalLayout { alignment: center; Button { text: @tr("Sign in"); primary: false; accessible-label: @tr("Sign in to Steam"); clicked => { Store.connect-steam(); } } }
             }
-            // (Not where the main button already says it: "Install Steam" beside
-            // "Steam is not installed on this device." said one thing twice.)
-            if root.tab == 0 && Store.warning != "" && Store.helper-label == "" : Callout { text: Store.warning; }
+            if root.tab == 0 && Store.warning != "" : Callout { text: Store.warning; }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && Store.need-note != "" && !root.main-helper : VerticalLayout {
                 spacing: 8px;

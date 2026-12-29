@@ -1,7 +1,7 @@
 //! The player's thread, playing to something that listens in place of a sound device. What
 //! it is told is told as the store tells it.
 
-use super::super::mixer::tests::{BEATS, FINISHED, MELODY, OCTAVE, PADS, loudness_of, tones};
+use super::super::mixer::tests::{loudness_of, tones, BEATS, FINISHED, MELODY, OCTAVE, PADS};
 use super::super::speakers::AHEAD;
 use super::*;
 use std::collections::VecDeque;

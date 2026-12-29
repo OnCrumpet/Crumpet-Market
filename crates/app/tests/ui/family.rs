@@ -51,12 +51,11 @@ fn adult_things_have_a_covered_section_and_ask_before_opening() {
     assert_eq!(s.store().get_gate(), 0);
     assert!(s.store().get_details_open());
     // The tile in the list stays covered all the same.
-    assert!(
-        s.store()
-            .get_results()
-            .iter()
-            .any(|c| c.id == id.as_str() && c.adult && c.summary == "Adult content. Select to view")
-    );
+    assert!(s
+        .store()
+        .get_results()
+        .iter()
+        .any(|c| c.id == id.as_str() && c.adult && c.summary == "Adult content. Select to view"));
 
     // For those who want no cover at all: shown as itself, among everything else.
     s.store().set_details_open(false);

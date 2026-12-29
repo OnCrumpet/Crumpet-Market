@@ -11,8 +11,8 @@ use crate::text::l;
 use crate::translate;
 use crate::{App, AppWindow, ReviewRow, Store};
 use slint::{ComponentHandle, Model};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 /// The language's own name, for one of Crumpet Market's codes ("Deutsch").
 fn name_of(language: &str) -> String {
@@ -53,12 +53,8 @@ impl App {
         }
         // Asked first: it is a download, and the person should know what and why.
         let said = match missing.len() {
-            1 => {
-                "To translate this, Crumpet Market needs a language pack, about 25 MB. It is fetched once, from Crumpet Market's own copies of the open translation models Firefox uses. The translating itself happens on this device: no part of a review is sent anywhere."
-            }
-            _ => {
-                "To translate this, Crumpet Market needs two language packs, about 50 MB together. They are fetched once, from Crumpet Market's own copies of the open translation models Firefox uses. The translating itself happens on this device: no part of a review is sent anywhere."
-            }
+            1 => "To translate this, Crumpet Market needs a language pack, about 25 MB. It is fetched once, from Crumpet Market's own copies of the open translation models Firefox uses. The translating itself happens on this device: no part of a review is sent anywhere.",
+            _ => "To translate this, Crumpet Market needs two language packs, about 50 MB together. They are fetched once, from Crumpet Market's own copies of the open translation models Firefox uses. The translating itself happens on this device: no part of a review is sent anywhere.",
         };
         self.ask(ui, 1, "Download a language pack?", said, Guarded::FetchPacks(index));
         store.set_gate_no(l("Not now"));

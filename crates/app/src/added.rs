@@ -11,12 +11,12 @@ use crate::{App, AppWindow, LinkRow, Store, StoreRow};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::live::AddedStore;
 use crumpet_fetch::stores::{Accepted, Have, Offer};
-use crumpet_fetch::{Error, Result, source};
+use crumpet_fetch::{source, Error, Result};
 use crumpet_fetch_accounts::store_account;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// What tells a Flatpak store's row from the others, whose id is their address.

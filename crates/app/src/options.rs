@@ -2,7 +2,7 @@
 //! in place of the real system.
 
 use crate::state::Settings;
-use crate::{Shell, sound};
+use crate::{sound, Shell};
 use crumpet_fetch::platform::PRESETS;
 use crumpet_fetch::{Catalog, Error, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
