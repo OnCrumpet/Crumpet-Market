@@ -157,6 +157,14 @@ export struct PickLook {
     icon: image,
     // What kind of thing it is, in a few words ("Roguelite", "Hack and Slash").
     tags: [string],
+    // On a desk, for a wide window: all of its pictures (the first two among them), what
+    // else is known of it, and the start of its description.
+    shots: [image],
+    figures: [PreviewFigure],
+    about: string,
+    // For one that no description is known of (a website): what holds for all that its source
+    // has, as its page says it.
+    told: [SafetyFact],
 }
 
 export struct Section {

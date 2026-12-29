@@ -6,6 +6,7 @@
 
 use crate::text::counted;
 use crate::{l, App, AppCard, AppWindow, PreviewChip, PreviewFigure, Store};
+use crumpet_fetch::catalog::Catalog;
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
@@ -152,6 +153,29 @@ fn fillers(card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFi
     more
 }
 
+/// Its source's page of an app that is only passed by, with the day it came out. `None` where
+/// that may not be asked, or says nothing. Not on the interface's thread.
+pub(crate) fn page_of(catalog: &Catalog, id: &AppId) -> Option<(AppSummary, String)> {
+    // (GitHub allows sixty questions an hour to a network where nobody is
+    // signed in: those are kept for what the person asks for.)
+    if id.source == SourceKind::GitHub && !catalog.http().github_signed_in() {
+        return None;
+    }
+    // (Nor is a store asked that the person switched off.)
+    if catalog.disabled.contains(&id.source) {
+        return None;
+    }
+    match id.source {
+        SourceKind::Steam => catalog.glance(id).ok(),
+        // (A game's day is in its release, which its page is asked for anyway.)
+        SourceKind::Gog => catalog.details(id).ok().map(|details| {
+            let day = details.release.as_ref().map(|release| release.published.clone());
+            (details.summary, day.unwrap_or_default())
+        }),
+        _ => catalog.source_summary(id).ok().map(|summary| (summary, String::new())),
+    }
+}
+
 /// The day a game came out: lately as people say it ("3 days ago"), else the day itself.
 fn came_out(day: &str) -> SharedString {
     let day = day.get(..10).unwrap_or(day);
@@ -235,22 +259,7 @@ impl App {
                 }
                 (app.preview_turn.load(Ordering::SeqCst) == turn).then(|| {
                     let catalog = app.catalog();
-                    // (GitHub allows sixty questions an hour to a network where nobody is
-                    // signed in: those are kept for what the person asks for.)
-                    let spared = parsed.source == SourceKind::GitHub && !catalog.http().github_signed_in();
-                    let shop = matches!(parsed.source, SourceKind::Steam | SourceKind::Gog);
-                    // (Nor is a store asked that the person switched off.)
-                    let off = catalog.disabled.contains(&parsed.source);
-                    let page = match (spared || off, shop) {
-                        (true, _) => None,
-                        (_, true) if parsed.source == SourceKind::Steam => catalog.glance(&parsed).ok(),
-                        // (A game's day is in its release, which its page is asked for anyway.)
-                        (_, true) => catalog.details(&parsed).ok().map(|details| {
-                            let day = details.release.as_ref().map(|release| release.published.clone());
-                            (details.summary, day.unwrap_or_default())
-                        }),
-                        _ => catalog.source_summary(&parsed).ok().map(|summary| (summary, String::new())),
-                    };
+                    let page = page_of(&catalog, &parsed);
                     let until = page.is_none().then(|| std::time::Instant::now() + AGAIN);
                     Asked { tags: catalog.tags_of(&parsed), page, until }
                 })
@@ -270,6 +279,47 @@ impl App {
                 }
             },
         );
+    }
+
+    /// What one of the day's picks says on a wide banner beyond what stands under its name
+    /// (its maker, what people think of it, its size and its price): how many use it, and
+    /// what else is known.
+    pub(crate) fn pick_figures(&self, card: &AppCard, page: Option<&(AppSummary, String)>) -> Vec<PreviewFigure> {
+        const MOST: usize = 6;
+        let source = AppId::parse(&card.id).map(|id| id.source);
+        let mut figures = Vec::new();
+        // (With no rating, the first of these is what stands under its name: see `headline`.)
+        if !card.rating.is_empty() && !card.fig2.is_empty() && source != Some(SourceKind::Steam) {
+            figures.push(figure(card.fig2.clone(), card.fig2_note.clone()));
+        }
+        if !card.downloads.is_empty() && !card.rating.is_empty() {
+            figures.push(split_figure(&card.downloads, &l("downloads")));
+        }
+        if !card.popularity.is_empty() && card.popularity != card.headline {
+            let stars = (source == Some(SourceKind::GitHub))
+                .then(|| crate::i18n::tr("stars on {}").replacen("{}", SourceKind::GitHub.label(), 1));
+            figures.push(split_figure(&card.popularity, &stars.unwrap_or_default()));
+        }
+        figures.extend(fillers(card, page));
+        if source == Some(SourceKind::Web) && self.opens_sites_in_browser() {
+            figures.push(figure("Crumpet Browser", l("opens in")));
+        }
+        let mut said = std::collections::HashSet::from([card.byline.clone(), card.size.clone()]);
+        figures.retain(|figure| said.insert(figure.value.clone()));
+        figures.truncate(MOST);
+        figures
+    }
+
+    /// What a wide banner says of a pick that no description is known of: what holds for all
+    /// that its source has. (That nothing is installed is news of a website; of a package, who
+    /// looks at it is.)
+    pub(crate) fn pick_told(&self, source: SourceKind) -> slint::ModelRc<crumpet_kit::ui::SafetyFact> {
+        use crumpet_fetch::safety::{of_source, About};
+        let first = if source == SourceKind::Web { About::Build } else { About::Review };
+        let system = self.platform.read().unwrap().os_name.clone();
+        let mut facts = of_source(source, &system);
+        facts.retain(|fact| fact.about == first || matches!(fact.about, About::Access | About::Updates));
+        crate::safety::rows(&facts)
     }
 
     /// What an answer is kept under: it is in the person's language, and of their country.

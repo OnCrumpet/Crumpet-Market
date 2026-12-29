@@ -1,6 +1,9 @@
 //! The home page.
 
 use super::*;
+use crumpet_kit::ui::SafetyFact;
+use crumpet_market::PreviewFigure;
+use slint::{ModelRc, VecModel};
 
 #[test]
 fn first_run_explains_the_store_once() {
@@ -614,6 +617,13 @@ fn each_pick_is_shown_with_its_own_pictures() {
                 _ => {}
             }
             assert!(!look.trailer, "only a game's store has trailers");
+            // A computer's wide window has room for more, a phone does not.
+            let more = (look.shots.row_count(), look.figures.row_count(), !look.about.is_empty());
+            match (shell, pick.id.starts_with("github:")) {
+                (Shell::Desktop, true) => assert!(more.0 >= 2 && more.1 > 0 && more.2, "{}: {more:?}", pick.id),
+                (Shell::Desktop, false) => {}
+                _ => assert_eq!(more, (0, 0, false), "{}", pick.id),
+            }
         }
     }
 }
@@ -638,4 +648,131 @@ fn home_has_a_chart_of_what_is_popular_now() {
     // A TV charts only what belongs on a TV: here, too few for a chart.
     let tv = start("linux-x64-debian", Shell::Tv);
     assert!(tv.store().get_tv_rows().iter().all(|row| row.look != 10));
+}
+
+/// One made-up pick, with this many pictures and all that can be known of it.
+fn one_pick(s: &Session, name: &str, shape: i32, pictures: usize, described: bool) {
+    let mut pick = s.store().get_picks().row_data(0).unwrap();
+    pick.name = name.into();
+    pick.summary = "Play your games from three stores.".into();
+    let shot = slint::Image::from_rgba8(slint::SharedPixelBuffer::new(1066, 600));
+    let shots = vec![shot.clone(); pictures];
+    let figure = |value: &str, label: &str| PreviewFigure { value: value.into(), label: label.into(), warn: false };
+    let figures = vec![
+        figure("1.2M", "downloads"),
+        figure("GPL-3.0", "licence"),
+        figure("made-up.example", "website"),
+        figure("3 days ago", "updated"),
+    ];
+    let told = |about: i32, text: &str| SafetyFact { about, text: text.into(), ..Default::default() };
+    let look = PickLook {
+        shape,
+        first: shots.first().cloned().unwrap_or_default(),
+        second: shots.get(1).cloned().unwrap_or_default(),
+        shots: ModelRc::new(VecModel::from(shots)),
+        figures: ModelRc::new(VecModel::from(if described { figures } else { Vec::new() })),
+        about: if described {
+            "A launcher for the games of three stores. ".repeat(12).trim().into()
+        } else {
+            "".into()
+        },
+        told: ModelRc::new(VecModel::from(vec![
+            told(1, "Nothing is installed."),
+            told(3, "It can only do what a browser lets a website do."),
+            told(4, "Always current."),
+        ])),
+        ..Default::default()
+    };
+    let others = s.store().get_picks().iter().skip(1).collect::<Vec<_>>();
+    let looks = std::iter::once(look).chain(others.iter().map(|_| PickLook::default())).collect::<Vec<_>>();
+    s.store().set_picks(ModelRc::new(VecModel::from(std::iter::once(pick).chain(others).collect::<Vec<_>>())));
+    s.store().set_pick_looks(ModelRc::new(VecModel::from(looks)));
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+}
+
+/// A wide window's banner is filled with what is known of the pick, whatever its source
+/// has: no stretch of it is left with nothing in it.
+#[test]
+fn a_wide_banner_is_filled_with_what_is_known_of_the_pick() {
+    for width in [1280.0, 1440.0, 1600.0, 1920.0, 2293.0, 2557.0] {
+        for (shape, pictures, described) in
+            [(2, 4, true), (2, 2, true), (2, 1, true), (1, 4, true), (1, 1, true), (0, 0, true), (0, 0, false)]
+        {
+            let what = format!("{width}, shape {shape}, {pictures} pictures, described: {described}");
+            let s = start("linux-x64-fedora", Shell::Desktop);
+            s.ui.window().set_size(slint::LogicalSize::new(width, 1080.0));
+            one_pick(&s, "Quiet Forge", shape, pictures, described);
+            let banner =
+                s.ui.root_element().query_descendants().match_inherits("Picks").find_first().expect("a banner");
+            let (at, size) = (banner.absolute_position(), banner.size());
+            // Where something stands: each word and each picture.
+            let words = banner.query_descendants().match_predicate(|one| one.accessible_label().is_some()).find_all();
+            let drawn = banner.query_descendants().match_inherits("Whole").find_all();
+            let mut taken: Vec<(f32, f32)> = words
+                .iter()
+                .chain(&drawn)
+                .filter(|one| one.size().height > 0.0 && one.size().width < size.width * 0.9)
+                .map(|one| (one.absolute_position().x - at.x, one.absolute_position().x - at.x + one.size().width))
+                .collect();
+            taken.push((size.width, size.width));
+            taken.sort_by(|a, b| a.0.total_cmp(&b.0));
+            let mut end = 0.0_f32;
+            for (from, to) in taken {
+                assert!(from - end < 180.0, "{what}: nothing from {end} to {from}");
+                assert!(to <= size.width + 0.5, "{what}: runs out of the banner, to {to}");
+                end = end.max(to);
+            }
+            // With the room there is, what it says is really there.
+            if width >= 1920.0 {
+                let said = if described { "GPL-3.0 licence" } else { "Updates: Always current." };
+                assert!(s.has(said), "{what}");
+            }
+        }
+    }
+}
+
+/// A long name is written over two lines before any of it is cut off.
+#[test]
+fn a_picks_long_name_is_not_cut_off() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 1080.0));
+    let height = |name: &str| {
+        one_pick(&s, name, 2, 2, true);
+        let banner = s.ui.root_element().query_descendants().match_inherits("Picks").find_first().expect("a banner");
+        let named = banner.query_descendants().match_accessible_label(name).find_all();
+        named.iter().map(|one| one.size().height).fold(0.0, f32::max)
+    };
+    let short = height("Relay");
+    assert!(short > 0.0);
+    assert!(height("Heroic Games Launcher") > short * 1.2, "a second line");
+}
+
+/// In a very wide window all of the picks are named at the banner's end, and a press on a
+/// name turns to it; in a smaller one the dots are enough.
+#[test]
+fn a_very_wide_banner_names_all_of_the_picks() {
+    let s = start("linux-x64-fedora", Shell::Desktop);
+    let names: Vec<String> = s.store().get_picks().iter().map(|p| p.name.to_string()).collect();
+    let listed = |s: &Session| -> Vec<String> {
+        let list = s.ui.root_element().query_descendants().match_inherits("PickList").find_first();
+        let buttons = |list: ElementHandle| {
+            let all = list
+                .query_descendants()
+                .match_accessible_role(slint::private_unstable_api::re_exports::AccessibleRole::Button);
+            all.find_all().iter().filter_map(|one| Some(one.accessible_label()?.to_string())).collect()
+        };
+        list.map(buttons).unwrap_or_default()
+    };
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 1080.0));
+    assert!(listed(&s).is_empty());
+    s.ui.window().set_size(slint::LogicalSize::new(2557.0, 1300.0));
+    assert_eq!(listed(&s), names);
+    let list = s.ui.root_element().query_descendants().match_inherits("PickList").find_first().unwrap();
+    let third = list.query_descendants().match_accessible_label(names[2].as_str()).find_first().unwrap();
+    third.invoke_accessible_default_action();
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    assert!(s.has(&format!("View {}", names[2])), "{names:?}");
+    // It stays there: what a person has chosen does not turn on by itself.
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(60));
+    assert!(s.has(&format!("View {}", names[2])));
 }

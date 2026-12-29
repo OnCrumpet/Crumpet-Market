@@ -197,6 +197,24 @@ pub(crate) fn about_lead(about: &str) -> String {
     lead
 }
 
+/// The start of a description in one paragraph, for a banner: what it says beyond the line
+/// about the app that stands there already.
+pub(crate) fn about_brief(markdown: &str, summary: &str) -> String {
+    const MOST: usize = 700;
+    let about = without_summary(&plain_about(markdown), summary);
+    let lead = about_lead(&about);
+    let said = if lead.is_empty() { &about } else { &lead };
+    let said = said.split_whitespace().collect::<Vec<_>>().join(" ");
+    match said.char_indices().nth(MOST) {
+        // (Between two words, where it is written with spaces at all.)
+        Some((at, _)) => {
+            let end = said[..at].rfind(' ').filter(|end| *end > at / 2).unwrap_or(at);
+            format!("{}…", said[..end].trim_end_matches([' ', ',', '.', ';', ':']))
+        }
+        None => said,
+    }
+}
+
 /// Is this line only links, with nothing between them but separators: two or more
 /// (`[Homepage][homepage] • [Discord](https://…)`), or one that leads elsewhere in
 /// the README or to another of its files (`- [About](#about)`, `[中文](README_ZH.md)`)?

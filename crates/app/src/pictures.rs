@@ -3,7 +3,7 @@
 
 use crate::{App, AppCard, AppWindow, Shell, Store, ICON_PNG};
 use crumpet_fetch::library::InstalledApp;
-use crumpet_fetch::model::{AppId, SourceKind};
+use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -15,6 +15,8 @@ thread_local! {
     /// How each of the day's picks is shown, by app id, once its pictures are fetched.
     /// `None` while they are being fetched.
     static PICK_LOOKS: RefCell<HashMap<String, Option<crate::PickLook>>> = RefCell::new(HashMap::new());
+    /// What each pick's source says of it (see `preview::page_of`), for a desk's wide banner.
+    static PICK_PAGES: RefCell<HashMap<String, (AppSummary, String)>> = RefCell::new(HashMap::new());
     /// What a big new version brings and a picture of it, by app id, once fetched.
     /// `None` while being fetched.
     static UPDATE_LOOKS: RefCell<HashMap<String, Option<(String, slint::Image)>>> = RefCell::new(HashMap::new());
@@ -584,6 +586,15 @@ pub(crate) fn picture_of(
 /// Decode a cached screenshot, scaled down to what a page can use. Tiny images are
 /// not screenshots, and absurd ones are refused before they cost memory.
 pub(crate) fn decode_screenshot(path: &std::path::Path) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+    decode_shot(path, (1920, 1080))
+}
+
+/// The most a pick's picture is drawn at on a desk's banner (300 high), on a screen of twice
+/// the usual sharpness.
+const DESK_SHOT: (u32, u32) = (1066, 600);
+
+/// The same, no larger than `most`.
+fn decode_shot(path: &std::path::Path, most: (u32, u32)) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
     let (width, height) = image::image_dimensions(path).ok()?;
     if width < 200 || height < 120 || width > 8000 || height > 8000 {
         return None;
@@ -595,8 +606,8 @@ pub(crate) fn decode_screenshot(path: &std::path::Path) -> Option<slint::SharedP
     };
     // Shrink what is larger than a screen can show; never enlarge. Kept at up to a
     // full 1080p screen, so a picture opened large is sharp and not stretched.
-    let decoded = if width > 1920 || height > 1080 {
-        decoded.resize(1920, 1080, image::imageops::FilterType::Triangle)
+    let decoded = if width > most.0 || height > most.1 {
+        decoded.resize(most.0, most.1, image::imageops::FilterType::Triangle)
     } else {
         decoded
     }
@@ -818,8 +829,9 @@ pub(crate) const MAKER_SITE: &str = "maker:"; // (not shown)
 
 /// What a pick is shown with: a game store's wide picture, else up to two of the
 /// source's screenshots (or a GitHub README's), else nothing, which leaves its icon.
-/// Runs off the interface's thread.
-fn pick_pictures(app: &App, id: &AppId) -> (i32, Vec<slint::SharedPixelBuffer<slint::Rgba8Pixel>>, bool) {
+/// Runs off the interface's thread. `desk`: for a computer's window, where a wide banner has
+/// room for more of them, each smaller than a phone's or a TV's.
+fn pick_pictures(app: &App, id: &AppId, desk: bool) -> (i32, Vec<slint::SharedPixelBuffer<slint::Rgba8Pixel>>, bool) {
     let catalog = app.catalog();
     let http = catalog.http();
     let wide = matches!(
@@ -840,8 +852,15 @@ fn pick_pictures(app: &App, id: &AppId) -> (i32, Vec<slint::SharedPixelBuffer<sl
     let shots: Vec<_> = urls
         .iter()
         .filter_map(|url| crumpet_fetch::screenshots::fetch(http.as_ref(), &dir, url).ok().flatten())
-        .filter_map(|path| decode_screenshot(&path))
-        .take(if wide { 1 } else { 2 })
+        .filter_map(|path| match desk {
+            true => decode_shot(&path, DESK_SHOT),
+            false => decode_screenshot(&path),
+        })
+        .take(match (desk, wide) {
+            (true, _) => 4,
+            (_, true) => 1,
+            _ => 2,
+        })
         .collect();
     let trailer = wide && !shots.is_empty() && !catalog.videos(id).is_empty();
     let shape = match (shots.is_empty(), wide) {
@@ -852,41 +871,57 @@ fn pick_pictures(app: &App, id: &AppId) -> (i32, Vec<slint::SharedPixelBuffer<sl
     (shape, shots, trailer)
 }
 
+/// What a pick's look is kept under: a desk's has more in it.
+fn look_key(id: &str, desk: bool) -> String {
+    format!("{id}{}", if desk { " desk" } else { "" })
+}
+
 impl App {
     /// Fetch the pictures of the day's picks not yet asked for, and show each pick with
     /// what it has. Until they arrive, and where there are none, a pick shows its icon.
     pub(crate) fn load_pick_looks(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let picks: Vec<AppCard> = store.get_picks().iter().collect();
-        let wanted: Vec<(AppId, bool)> = PICK_LOOKS.with(|looks| {
+        let desk = store.get_shell() == crate::Shell::Desktop;
+        let wanted: Vec<(AppId, bool, String)> = PICK_LOOKS.with(|looks| {
             let mut looks = looks.borrow_mut();
             picks
                 .iter()
                 .filter_map(|card| {
                     let id = card.id.to_string();
-                    if looks.contains_key(&id) {
+                    if looks.contains_key(&look_key(&id, desk)) {
                         return None;
                     }
-                    looks.insert(id.clone(), None);
+                    looks.insert(look_key(&id, desk), None);
                     // A pick from Crumpet Market's own list knows only its name and words; its
                     // source is asked for the rest (what it costs, what people think).
                     // ("Free" is said of such a pick before its source is asked.)
                     let bare = card.rating.is_empty() && card.headline.is_empty();
-                    AppId::parse(&id).map(|id| (id, bare))
+                    AppId::parse(&id).map(|id| (id, bare, card.summary.to_string()))
                 })
                 .collect()
         });
         self.show_pick_looks(ui);
-        for (id, bare) in wanted {
+        for (id, bare, summary) in wanted {
             self.job(
                 move |app| {
-                    let found = pick_pictures(app, &id);
-                    let listed = if bare { app.catalog().source_summary(&id).ok() } else { None };
+                    let found = pick_pictures(app, &id, desk);
+                    let catalog = app.catalog();
+                    // (What fills a desk's wide banner; the others have no room for it.)
+                    let page = if desk { crate::preview::page_of(&catalog, &id) } else { None };
+                    let about =
+                        if desk { catalog.about(&id).ok().flatten().unwrap_or_default() } else { String::new() };
+                    let about = crate::text::about_brief(&about, &summary);
+                    let listed = match (bare, &page) {
+                        (false, _) => None,
+                        (true, Some((page, _))) => Some(page.clone()),
+                        (true, None) => catalog.source_summary(&id).ok(),
+                    };
                     // What kind of thing it is, for its banner (see `tags::shown`).
-                    let tags = app.catalog().tags_of(&id);
-                    (id, found, listed, tags)
+                    let tags = catalog.tags_of(&id);
+                    (id, found, listed, tags, page, about)
                 },
-                |app, ui, (id, (shape, shots, trailer), listed, tags)| {
+                move |app, ui, (id, (shape, shots, trailer), listed, tags, page, about)| {
                     if let Some(listed) = listed {
                         let picks = ui.global::<Store>().get_picks();
                         for row in 0..picks.row_count() {
@@ -905,24 +940,37 @@ impl App {
                                         rating_count: fresh.rating_count,
                                         headline: fresh.headline,
                                         size: fresh.size,
+                                        fig2: fresh.fig2,
+                                        fig2_note: fresh.fig2_note,
+                                        popularity: fresh.popularity,
+                                        downloads: fresh.downloads,
+                                        byline: if old.author.is_empty() { fresh.byline } else { old.byline.clone() },
                                         ..old
                                     },
                                 );
                             }
                         }
                     }
-                    let mut shots = shots.into_iter().map(slint::Image::from_rgba8);
+                    let shots: Vec<slint::Image> = shots.into_iter().map(slint::Image::from_rgba8).collect();
                     let look = crate::PickLook {
                         shape,
-                        first: shots.next().unwrap_or_default(),
-                        second: shots.next().unwrap_or_default(),
+                        first: shots.first().cloned().unwrap_or_default(),
+                        second: shots.get(1).cloned().unwrap_or_default(),
                         trailer,
                         icon: slint::Image::default(),
                         tags: ModelRc::new(VecModel::from(
                             tags.into_iter().take(4).map(SharedString::from).collect::<Vec<_>>(),
                         )),
+                        shots: ModelRc::new(VecModel::from(if desk { shots } else { Vec::new() })),
+                        figures: ModelRc::default(),
+                        about: about.into(),
+                        told: ModelRc::default(),
                     };
-                    PICK_LOOKS.with(|looks| looks.borrow_mut().insert(id.to_string(), Some(look)));
+                    let id = id.to_string();
+                    if let Some(page) = page {
+                        PICK_PAGES.with(|pages| pages.borrow_mut().insert(id.clone(), page));
+                    }
+                    PICK_LOOKS.with(|looks| looks.borrow_mut().insert(look_key(&id, desk), Some(look)));
                     app.show_pick_looks(ui);
                 },
             );
@@ -968,7 +1016,7 @@ impl App {
                     move |app| {
                         let details = app.catalog().details_for(&app_id, installed.as_deref()).ok();
                         let notes = details.and_then(|d| d.release).map(|r| r.notes).unwrap_or_default();
-                        let (_, shots, _) = pick_pictures(app, &app_id);
+                        let (_, shots, _) = pick_pictures(app, &app_id, false);
                         (id, crate::text::brief_notes(&notes), shots.into_iter().next())
                     },
                     |app, ui, (id, brief, shot)| {
@@ -984,29 +1032,53 @@ impl App {
     /// Put each pick's look beside it, in the picks' order.
     fn show_pick_looks(&self, ui: &AppWindow) {
         let store = ui.global::<Store>();
+        let desk = store.get_shell() == crate::Shell::Desktop;
+        let uncovered = {
+            let state = self.state.lock().unwrap();
+            state.settings.adult_uncovered && !state.settings.family_mode
+        };
         let looks: Vec<crate::PickLook> = PICK_LOOKS.with(|looks| {
             let looks = looks.borrow();
             store
                 .get_picks()
                 .iter()
                 .map(|card| {
-                    let look = looks.get(card.id.as_str()).cloned().flatten().unwrap_or_default();
+                    let look = looks.get(&look_key(&card.id, desk)).cloned().flatten().unwrap_or_default();
                     // A pick with no picture of its own is drawn as its icon, large.
                     let icon = if look.shape == 0 && !card.adult {
                         picture_at(&card.id, Drawn::Pick)
                     } else {
                         slint::Image::default()
                     };
-                    crate::PickLook { icon, ..look }
+                    // (Made afresh each time: in the language of now, and by what the card says now.)
+                    let figures = PICK_PAGES.with(|pages| {
+                        let pages = pages.borrow();
+                        let page = pages.get(card.id.as_str());
+                        let page = page.filter(|(app, _)| uncovered || !(card.adult || app.adult));
+                        if desk {
+                            self.pick_figures(&card, page)
+                        } else {
+                            Vec::new()
+                        }
+                    });
+                    let about = if card.adult && !uncovered { SharedString::new() } else { look.about.clone() };
+                    let told = match (desk && about.is_empty() && !card.adult, AppId::parse(&card.id)) {
+                        (true, Some(id)) => self.pick_told(id.source),
+                        _ => ModelRc::default(),
+                    };
+                    crate::PickLook { icon, about, told, figures: ModelRc::new(VecModel::from(figures)), ..look }
                 })
                 .collect()
         });
         let shown = store.get_pick_looks();
         let same = shown.row_count() == looks.len()
-            && shown
-                .iter()
-                .zip(&looks)
-                .all(|(a, b)| a.shape == b.shape && a.first == b.first && a.trailer == b.trailer && a.icon == b.icon);
+            && shown.iter().zip(&looks).all(|(a, b)| {
+                let same = a.shape == b.shape && a.first == b.first && a.trailer == b.trailer && a.icon == b.icon;
+                same && a.about == b.about
+                    && a.told.row_count() == b.told.row_count()
+                    && a.tags.iter().eq(b.tags.iter())
+                    && a.figures.iter().eq(b.figures.iter())
+            });
         if !same {
             store.set_pick_looks(ModelRc::new(slint::VecModel::from(looks)));
         }
