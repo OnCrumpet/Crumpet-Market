@@ -112,12 +112,18 @@ export component SettingsBody inherits Rectangle {
     // Placed, not laid out: each body sizes what it shows from its own width.
     property <length> rail: 220px;
     property <length> chips: 46px;
+    // On a wide screen the sections and what is beside them stand together in the
+    // middle, as an app's page does.
+    property <length> side: max(0px, (root.width - root.rail - root.widest) / 2);
     if !compact : Rectangle {
         width: root.width;
         height: root.height;
         VerticalLayout {
-            x: 0;
+            x: root.side;
             y: 0;
+            // (Over the page, which fills the window under it. Named before the page
+            // all the same, so that Tab comes here first.)
+            z: 1;
             width: root.rail;
             height: parent.height;
             padding-left: 24px;
@@ -135,8 +141,8 @@ export component SettingsBody inherits Rectangle {
                 clicked => { SettingsSections.open(i); }
             }
         }
-        if Store.page == 4 : SystemBody { x: root.rail; width: parent.width - root.rail; compact: false; widest: root.widest; }
-        if Store.page != 4 : SettingsCards { x: root.rail; width: parent.width - root.rail; compact: false; widest: root.widest; }
+        if Store.page == 4 : SystemBody { compact: false; before: root.side + root.rail; widest: root.widest; }
+        if Store.page != 4 : SettingsCards { compact: false; before: root.side + root.rail; widest: root.widest; }
     }
     if compact : Rectangle {
         width: root.width;

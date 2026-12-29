@@ -282,6 +282,50 @@ fn window_width_picks_desktop_or_mobile() {
     assert_eq!(ui.get_effective(), Shell::Desktop);
 }
 
+/// On a wide screen what a page shows stands in the middle of the room beside the
+/// sidebar, as an app's page does, and not against the sidebar with the rest empty.
+/// In a small window it starts at the page's edge and runs past neither side.
+#[test]
+fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
+    let seed = r#"{"settings":{"welcomed":true},"library":[
+        {"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","label":"AppImage · x86_64","installed_at":1794000000}]}"#;
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(seed));
+    let mut wrong = Vec::new();
+    // Each page, and what on it reaches its left and its right edge.
+    for (page, body, edges) in [
+        (3, "SettingsBody", ["DeviceEntry", "SettingsCard"]),
+        (4, "SettingsBody", ["DeviceEntry", "InfoRow"]),
+    ] {
+        s.store().set_page(page);
+        for width in [2560.0, 1920.0, 900.0] {
+            s.ui.window().set_size(slint::LogicalSize::new(width, 1300.0));
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+            let sides = |of: &ElementHandle| {
+                let from = of.absolute_position().x;
+                (from, from + of.size().width)
+            };
+            let bodies = s.ui.root_element().query_descendants().match_inherits(body).find_all();
+            let room = bodies.first().unwrap_or_else(|| panic!("page {page} is a {body}"));
+            let of = |name: &str| -> Vec<(f32, f32)> {
+                let all = room.query_descendants().match_inherits(name).find_all();
+                assert!(!all.is_empty(), "page {page} has a {name}");
+                all.iter().map(sides).collect()
+            };
+            let first = of(edges[0]).iter().map(|(from, _)| *from).fold(f32::MAX, f32::min);
+            let last = of(edges[1]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
+            let (from, to) = sides(room);
+            let (left, right) = (first - from, to - last);
+            let at = format!("page {page} at {width}: {left} free on the left, {right} on the right");
+            let middle = (left - right).abs() <= 10.0 && left > 100.0;
+            let well = left >= 0.0 && right >= 0.0 && if width > 1500.0 { middle } else { left <= 32.0 };
+            if !well {
+                wrong.push(at);
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// What a tile says along its edges (where it comes from and its corner's word at
 /// the top, what it costs at the bottom) stays inside the tile, however much a tile
 /// has to say. A long name is cut short instead of pushing the rest out.

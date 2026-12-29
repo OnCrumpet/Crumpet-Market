@@ -227,6 +227,8 @@ export component SystemBody inherits Rectangle {
     // How wide what is on the page may be. The page itself fills the window, so the
     // wheel scrolls it wherever the pointer is, also beside what it shows.
     in property <length> widest: 100000px;
+    // What is kept free before it, for the list of sections (settings-page.slint).
+    in property <length> before: 0px;
     in property <bool> compact;
     property <bool> all-updates: false;
     property <int> shown: root.all-updates ? Store.system-updates.length : min(Store.system-updates.length, 8);
@@ -239,7 +241,8 @@ export component SystemBody inherits Rectangle {
         }
         VerticalLayout {
             padding: compact ? 16px : 32px;
-            padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
+            padding-left: (compact ? 16px : 32px) + root.before;
+            padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.before - root.widest);
             padding-top: compact ? 8px : 14px;
             spacing: 16px;
             alignment: start;
