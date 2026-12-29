@@ -1845,7 +1845,9 @@ impl App {
         let safety = safety.join(", ");
         // Under its name in the list: what people think of it, what it costs, and
         // what sets its source apart.
-        let line = [rating.as_str(), card.price.as_str(), licence.as_str(), safety.as_str()]
+        // (A price on sale is drawn beside it, with the usual one struck through.)
+        let price = if card.was.is_empty() { card.price.as_str() } else { "" };
+        let line = [rating.as_str(), price, licence.as_str(), safety.as_str()]
             .iter()
             .filter(|part| !part.is_empty())
             .cloned()
@@ -1861,6 +1863,8 @@ impl App {
                 true => l("Free"),
                 false => card.price.clone(),
             },
+            was: card.was.clone(),
+            off: card.discount.clone(),
             licence,
             safety: safety.into(),
             source: card.source.clone(),
