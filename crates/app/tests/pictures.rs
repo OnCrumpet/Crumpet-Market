@@ -136,10 +136,11 @@ fn pictures_appear_are_cached_and_their_absence_is_harmless() {
     assert_eq!(icon_width(&s, "Lumen"), 0);
     assert_eq!(icon_width(&s, "Kestrel"), 0);
     // A pick with no picture of its own is drawn as its icon, at 132: where it has a
-    // picture, it has it at that size, not a tile's drawn three times larger. (The
-    // demo's picks have none here; this is seen in the real app.)
+    // picture, it has it at that size, not a tile's drawn three times larger. (The two
+    // of the demo's picks that have one have it at 128, which is all there is of it.)
     let looks = s.ui.global::<Store>().get_pick_looks();
-    assert!(looks.iter().all(|look| [0, 132].contains(&look.icon.size().width)));
+    assert!(looks.iter().all(|look| [0, 128, 132].contains(&look.icon.size().width)));
+    assert!(looks.iter().any(|look| look.icon.size().width == 128));
     let first_round = s.downloads.load(Ordering::SeqCst);
     assert_eq!(first_round, 9, "one request per owner on screen");
 
