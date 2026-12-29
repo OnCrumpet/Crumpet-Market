@@ -44,7 +44,7 @@ component LibraryItem inherits Rectangle {
                 horizontal-stretch: 1;
                 Text { text: entry.card.name; color: Theme.text; font-size: Theme.text-field; font-weight: 600; overflow: elide; }
                 Text { text: updating ? @tr("Updating…") : entry.detail; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
-                if entry.status != 0 : Text {
+                if entry.status-text != "" : Text {
                     text: entry.status-text;
                     color: entry.status == 3 ? Theme.accent : entry.status == 4 ? Theme.warn : entry.status == 2 ? Theme.ok : Theme.text-dim;
                     font-size: Theme.text-small;
