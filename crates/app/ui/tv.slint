@@ -2117,6 +2117,8 @@ export component TvShell inherits Rectangle {
     // How much of what is at the left is below that edge too: many buttons, or sentences
     // over them, push the list down. With the remote on the list its end is on the screen.
     property <length> sys-over: 0;
+    // How much of the column the list of what is waiting takes, under the buttons.
+    property <length> sys-waits: 0;
     property <bool> sys-list: root.sys-from-last > 0 || (root.sys-over > 0 && Store.system-updates.length > 0);
     changed sys-from-last => { root.sys-from = min(root.sys-from, root.sys-from-last); }
     changed sys-list => {
@@ -5923,7 +5925,10 @@ export component TvShell inherits Rectangle {
                 clip: true;
                 sys-does := VerticalLayout {
                     x: 10 * u;
-                    y: 10 * u - (root.sys-row == 1 ? root.sys-over : 0px);
+                    y: 10 * u - (root.sys-row == 1 ? root.sys-over : root.zone == 0 ? min(root.sys-over, max(0px, self.lit + 24 * u - parent.height)) : 0px);
+                    // Where the lit button ends: the first line of them, or the last. Long
+                    // sentences over them pushed them below the edge, lit where nobody saw it.
+                    property <length> lit: root.sys-act == 0 ? sys-keys.y + 50 * u : self.preferred-height - (Store.system-updates.length > 0 ? root.sys-waits : 0px);
                     width: parent.width - 20 * u;
                     height: self.preferred-height;
                     animate y { duration: Theme.quick; easing: ease-out; }
@@ -5991,7 +5996,7 @@ export component TvShell inherits Rectangle {
                     }
                     // (On to a second line where the words are long: in one, "Desktop
                     // layout" lay over the facts beside them in Russian or Spanish.)
-                    FlexboxLayout {
+                    sys-keys := FlexboxLayout {
                         spacing: 12 * u;
                         alignment: start;
                         padding-top: 6 * u;
@@ -6094,6 +6099,9 @@ export component TvShell inherits Rectangle {
                         }
                     }
                     if Store.system-updates.length > 0 : VerticalLayout {
+                        property <length> tall: self.preferred-height + 12 * u;
+                        init => { root.sys-waits = self.tall; }
+                        changed tall => { root.sys-waits = self.tall; }
                         spacing: 3 * u;
                         padding-top: 8 * u;
                         // (Some at a time: Down goes on to them, and through the rest.)
