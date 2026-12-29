@@ -67,6 +67,7 @@ mod achievements;
 mod borrowed;
 mod cards;
 pub mod carried;
+mod copies;
 mod details;
 mod device;
 mod drawing;
@@ -105,6 +106,7 @@ mod safety;
 mod same;
 #[cfg(target_os = "linux")]
 pub use pictures::{draw_svg_for_another, DRAW_SVG};
+mod server;
 mod settings;
 #[cfg(target_os = "linux")]
 pub mod sigbus;
@@ -742,6 +744,8 @@ pub struct App {
     /// What other places were last found to say of an app, by its id: for the glance
     /// beside its button (see `borrowed::borrowed_glance`).
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
+    /// What physical copies are offered of on the page (see `copies`).
+    copies_of: Mutex<Option<crumpet_fetch::listings::Wanted>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,

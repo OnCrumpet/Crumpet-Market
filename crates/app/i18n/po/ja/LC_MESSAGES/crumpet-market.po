@@ -314,6 +314,14 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent のウェブ画面のアドレス"
 
+msgctxt "SettingsCards"
+msgid "Address of your own server"
+msgstr "自分のサーバーのアドレス"
+
+msgctxt "TvShell"
+msgid "Address of your own server"
+msgstr "自分のサーバーのアドレス"
+
 msgctxt "TvShell"
 msgid "Adult content on Home (off in Family mode)"
 msgstr "ホームに成人向けコンテンツを表示（ファミリーモードではオフ）"
@@ -1390,6 +1398,14 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "Crumpet OS は全体をまとめてテストしています。それでも自分好みに変えられます。Arch Linux 自身のパッケージからプログラムを追加したり、すべてを Arch の最新版に切り替えたりできます。テスト済みのアップデートはその後も届き、追加したものは残ります。ほとんどのアプリは、Crumpet Market のそれぞれのページからインストールするほうがおすすめです。システムはそのまま変わりません。"
 
+msgctxt "SettingsCards"
+msgid "Crumpet's server"
+msgstr "Crumpet のサーバー"
+
+msgctxt "SettingsWords"
+msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
+msgstr "Crumpet のサーバーと、それを通して Shopify：ゲームの名前とお住まいの国。画像を取得するときには、Shopify と店にこのデバイスのネットワークアドレスも伝わります。"
+
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "Crumpet のテスター（人と AI）が、実際のデバイスや仮想マシンでアプリを試し、動かなかった場合も含めて結果を伝えます。お金を払ってテストを受けることはできません。オンにすると、お使いのものに近いデバイスで動いたアプリは検索で少し上に、そこで動かなかったバージョンは下に表示されます。オフにすると、テストは表示も取得もされず、順番にも使われません。"
@@ -1822,6 +1838,14 @@ msgctxt "TvShell"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "各アプリの説明をもとに見つけました。すべてが代わりになるとは限りません。"
 
+msgctxt "CopiesPanel"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "{} で見つかりました。正しい価格は店のページで確認してください。"
+
+msgctxt "TvShell"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "{} で見つかりました。正しい価格は店のページで確認してください。"
+
 msgctxt "SettingsWords"
 msgid "Four digits. With a PIN set, it is asked for to change anything in this card, to open adult content (in place of the question about being an adult), and to add a place apps, programs or torrents come from."
 msgstr "4 桁の数字です。PIN を設定すると、このカードの変更、成人向けコンテンツを開くとき（成人かどうかの質問の代わりに）、アプリやプログラム、トレントの入手元を追加するときに求められます。"
@@ -1865,6 +1889,10 @@ msgstr "開発元より"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "開発元より"
+
+msgctxt "SettingsWords"
+msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
+msgstr "お住まいの国に発送する店の商品です。購入先はその店で、Crumpet Market ではありません。"
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2896,6 +2924,14 @@ msgctxt "TvShell"
 msgid "Never"
 msgstr "しない"
 
+msgctxt "CopiesPanel"
+msgid "New"
+msgstr "新品"
+
+msgctxt "TvShell"
+msgid "New"
+msgstr "新品"
+
 msgctxt "CornerPill"
 msgid "New version"
 msgstr "新バージョン"
@@ -3052,6 +3088,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "おすすめしない"
 
+msgctxt "TvShell"
+msgid "Not set"
+msgstr "未設定"
+
 msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "共有していません"
@@ -3112,9 +3152,17 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "なし：オフになっています"
 
+msgctxt "SettingsWords"
+msgid "Nothing: it is switched off"
+msgstr "なし：オフになっています"
+
 msgctxt "TvShell"
 msgid "Nothing: it is switched off"
 msgstr "なし：オフになっています"
+
+msgctxt "SettingsWords"
+msgid "Nothing: no server is set"
+msgstr "なし：サーバーが設定されていません"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -3416,6 +3464,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "完全なログを開く"
 
+msgctxt "TvShell"
+msgid "Open the shop's page"
+msgstr "店のページを開く"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "{}を開く"
@@ -3461,6 +3513,14 @@ msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "OpenH264 Video Codec は Cisco Systems, Inc. が提供しています"
 
 msgctxt "SettingsCards"
+msgid "Opening Physical copies on a game's page"
+msgstr "ゲームのページで「パッケージ版」を開くとき"
+
+msgctxt "TvShell"
+msgid "Opening Physical copies on a game's page"
+msgstr "ゲームのページで「パッケージ版」を開くとき"
+
+msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
 msgstr "Linux で Steam のゲームを開くとき"
 
@@ -3475,6 +3535,10 @@ msgstr "ホームを開くとき"
 msgctxt "TvShell"
 msgid "Opening the home page"
 msgstr "ホームを開くとき"
+
+msgctxt "CopiesPanel"
+msgid "Opens a web page"
+msgstr "ウェブページを開きます"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3495,6 +3559,10 @@ msgstr "または、デバイス間で同期しているフォルダー（Syncth
 msgctxt "SettingsCards"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "または個人用アクセストークンを貼り付けてください（スコープなしのもので十分です）："
+
+msgctxt "TvShell"
+msgid "Or scan this with your phone, to buy it there."
+msgstr "または、これをスマートフォンで読み取って、そちらで購入できます。"
 
 msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
@@ -3675,6 +3743,18 @@ msgstr "スマートフォン向けアプリ"
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "スマートフォン向けアプリ"
+
+msgctxt "CopiesPanel"
+msgid "Physical copies"
+msgstr "パッケージ版"
+
+msgctxt "DetailsBody"
+msgid "Physical copies"
+msgstr "パッケージ版"
+
+msgctxt "TvShell"
+msgid "Physical copies"
+msgstr "パッケージ版"
 
 msgctxt "TvShell"
 msgid "Pick letters, then choose search"
@@ -3913,6 +3993,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "Steam アプリで読み取る QR コード"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "スマートフォンのカメラで読み取る QR コード"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "スマートフォンのカメラで読み取る QR コード"
 
@@ -4395,6 +4479,10 @@ msgstr "自分のアプリのリストをファイルに保存"
 msgctxt "TvShell"
 msgid "Save my list of apps to a file"
 msgstr "自分のアプリのリストをファイルに保存"
+
+msgctxt "SettingsCards"
+msgid "Save the address of your own server"
+msgstr "自分のサーバーのアドレスを保存"
 
 msgctxt "DetailsBody"
 msgid "Save to a file"
@@ -5435,6 +5523,10 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "ゲーム、アプリ、ウェブサイトの中には成人向けのものがあります。それらは分けて扱われます。検索では専用のセクションにまとめられ、選ぶまで隠して表示され、開く前に成人であることの確認を求められます。"
 
 msgctxt "SettingsWords"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
+msgstr "店やサービスの情報の一部は、専用のキーを保管するサーバーにしか提供されません。そのサーバーを通して、ゲームのページに販売中のパッケージ版を表示します。ページのその部分を開くと、サーバーにゲームの名前とお住まいの国が伝えられ、店を探すために Shopify に渡されます。それまでは何も問い合わせません。ファミリーモードでは表示されません。"
+
+msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "Internet Archive への誰かのアップロードです。Crumpet Market はこれらをホストしていません。"
 
@@ -6014,6 +6106,10 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "別の名前を試してください。このデバイスで使えないアプリは除外されています。"
 
+msgctxt "CopiesPanel"
+msgid "Try again"
+msgstr "もう一度試す"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "もう一度試す"
@@ -6303,6 +6399,14 @@ msgid "Updating…"
 msgstr "アップデート中…"
 
 msgctxt "SettingsCards"
+msgid "Use Crumpet's server"
+msgstr "Crumpet のサーバーを使う"
+
+msgctxt "TvShell"
+msgid "Use Crumpet's server"
+msgstr "Crumpet のサーバーを使う"
+
+msgctxt "SettingsCards"
 msgid "Use GameMode"
 msgstr "GameMode を使う"
 
@@ -6341,6 +6445,14 @@ msgstr "{} を使う"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "{} を使う"
+
+msgctxt "CopiesPanel"
+msgid "Used"
+msgstr "中古"
+
+msgctxt "TvShell"
+msgid "Used"
+msgstr "中古"
 
 msgctxt "SimilarPanel"
 msgid "Used by"
@@ -6797,6 +6909,10 @@ msgstr "あなたがシステムに追加したものです。"
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "サインインしています。GitHub は 1 時間に 5,000 回のリクエストを許可します。"
+
+msgctxt "SettingsWords"
+msgid "You can run this server yourself: it is in Crumpet Fetch, in the folder called server. Its address goes here."
+msgstr "このサーバーは自分で動かすこともできます。Crumpet Fetch の server というフォルダーにあります。そのアドレスをここに入力します。"
 
 msgctxt "PluginsBody"
 msgid "You can switch it off or remove it. What you installed from it stays."

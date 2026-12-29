@@ -666,6 +666,26 @@ export struct PriceRow {
     id: string,
 }
 
+// A physical copy of a game for sale: at its shop, as its shop calls it.
+export struct CopyRow {
+    // What it is on ("PlayStation 5"), above the first of those that are.
+    heading: string,
+    format: string,
+    title: string,
+    seller: string,
+    price: string,
+    was: string,
+    off: string,
+    // "+ $5.99 shipping", where the shop says.
+    sent: string,
+    used: bool,
+    // The catalog it was found through.
+    through: string,
+    picture: image,
+    // The shop's page of it, opened exactly as it is.
+    link: string,
+}
+
 // An Android app repository in F-Droid's format, as Settings lists it.
 export struct RepositoryRow {
     // Its id: "izzyondroid", or one made from an added one's address.
@@ -1041,6 +1061,25 @@ export global Store {
     in property <string> price-seen;
     in property <Credit> price-credit;
     in property <bool> price-ask-key;
+    // Physical copies of a game for sale. `copies-there` offers them; nothing is asked
+    // before `look-for-copies`. `copies-state`: 0 not asked, 1 looking, 2 what there is,
+    // 3 it did not work; and that in words ("" where there are copies).
+    in property <bool> copies-there;
+    in property <int> copies-state;
+    in property <string> copies-said;
+    in property <[CopyRow]> copies;
+    callback look-for-copies();
+    // The code a phone reads to open a copy's page, for a TV: made for the one asked for.
+    in property <image> copy-code;
+    callback show-copy-code(int);
+    // Crumpet's server, in Settings: whether there is one to ask, whether it may be, and
+    // the address of the person's own.
+    in property <bool> server-possible;
+    in property <bool> server-on;
+    in property <string> server-address;
+    in property <string> server-said;
+    callback set-server(bool);
+    callback save-server(string);
     // The person's own SteamGridDB and IsThereAnyDeal keys are kept (Settings ›
     // Accounts); `save-game-key(0, …)` keeps SteamGridDB's, `(1, …)` IsThereAnyDeal's,
     // and an empty key forgets it.

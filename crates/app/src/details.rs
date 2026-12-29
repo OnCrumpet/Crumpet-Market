@@ -404,6 +404,7 @@ impl App {
         store.set_add_ons_free(false);
         store.set_reviews_from(SharedString::new());
         store.set_add_on_to(AppCard::default());
+        self.forget_copies(&store);
         self.clear_same(ui);
         self.clear_recipes(ui);
         store.set_similar(ModelRc::default());
@@ -586,6 +587,10 @@ impl App {
                         app.load_art(about_id.clone(), generation, ui.window().size().width);
                         app.load_tags(about_id.clone(), generation);
                         app.load_borrowed(about_id.clone(), generation);
+                        let about = app.current.lock().unwrap().details.as_ref().map(|d| d.summary.clone());
+                        if let Some(about) = about.filter(|about| about.id == about_id) {
+                            app.offer_copies(&ui.global::<Store>(), &about);
+                        }
                         app.load_about(about_id, generation);
                         // Asked for from a list: carry on to the install.
                         let direct = {

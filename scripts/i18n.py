@@ -33,6 +33,8 @@ APP = os.path.join(ROOT, "crates/app")
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
     "Makers' websites",
+    # What an album for sale is on (Crumpet Fetch's `listings::format_of`).
+    "Vinyl", "Cassette",
     # The first row of Home and its chip, which Crumpet Fetch names in one word
     # (`essentials::rows`): it stood in English in every language.
     "Essentials",

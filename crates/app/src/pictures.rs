@@ -414,7 +414,27 @@ pub(crate) fn decode_pixels(path: &std::path::Path, edge: u32) -> Option<slint::
     if width == 0 || height == 0 || width > LARGEST || height > LARGEST {
         return None;
     }
-    let decoded = read_picture(path)?.into_rgba8();
+    Some(sized(read_picture(path)?.into_rgba8(), edge))
+}
+
+/// The same for a picture that is in no file: one that may not be kept.
+pub(crate) fn decode_bytes(bytes: &[u8], edge: u32) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
+    let reader = || image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().ok();
+    let (width, height) = reader()?.into_dimensions().ok()?;
+    if width == 0 || height == 0 || width > LARGEST || height > LARGEST {
+        return None;
+    }
+    if u64::from(width) * u64::from(height) > MOST_PIXELS {
+        return None;
+    }
+    let mut reader = reader()?;
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(MOST_PIXELS * 10);
+    reader.limits(limits);
+    Some(sized(reader.decode().ok()?.into_rgba8(), edge))
+}
+
+fn sized(decoded: image::RgbaImage, edge: u32) -> slint::SharedPixelBuffer<slint::Rgba8Pixel> {
     let (width, height) = decoded.dimensions();
     // The shorter side fills the square it is shown in; the rest is cropped there.
     // (Wide art, a game's, keeps its shape: where it is drawn wide, all of it shows.)
@@ -434,7 +454,7 @@ pub(crate) fn decode_pixels(path: &std::path::Path, edge: u32) -> Option<slint::
             if w < width { image::imageops::FilterType::Lanczos3 } else { image::imageops::FilterType::CatmullRom };
         image::imageops::resize(&decoded, w, h, filter)
     };
-    Some(slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(sized.as_raw(), w, h))
+    slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(sized.as_raw(), w, h)
 }
 
 /// The option that has Crumpet Market draw one SVG and close (see `draw_svg`).

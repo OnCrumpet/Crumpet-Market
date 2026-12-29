@@ -434,6 +434,51 @@ export component SettingsCards inherits Rectangle {
             }
 
             if Store.settings-section == 3 : SettingsCard {
+                title: @tr("Crumpet's server");
+                if !Store.server-possible : Text {
+                    text: SettingsWords.server;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                if Store.server-possible : ToggleRow {
+                    title: @tr("Use Crumpet's server");
+                    about: SettingsWords.server;
+                    checked: Store.server-on;
+                    toggled(on) => { Store.set-server(on); }
+                }
+                Text {
+                    text: SettingsWords.server-own;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    server-field := TextField {
+                        horizontal-stretch: 1;
+                        text: Store.server-address;
+                        placeholder: "http://localhost:8787";
+                        label: @tr("Address of your own server");
+                        accepted => { Store.save-server(self.text); }
+                    }
+                    Button {
+                        primary: false;
+                        text: @tr("Save");
+                        accessible-label: @tr("Save the address of your own server");
+                        clicked => { Store.save-server(server-field.text); }
+                    }
+                }
+                if Store.server-said != "" : Text {
+                    text: Store.server-said;
+                    accessible-live-region: AccessibleLiveness.polite;
+                    color: Theme.text-dim;
+                    font-size: Theme.text-body;
+                    wrap: word-wrap;
+                }
+            }
+
+            if Store.settings-section == 3 : SettingsCard {
                 title: @tr("Licences you accepted");
                 Text {
                     text: Store.accepted-agreements.length == 0 ? SettingsWords.licences : SettingsWords.agreements;
@@ -520,6 +565,7 @@ export component SettingsCards inherits Rectangle {
                     PrivacyRow { compact: root.compact; name: @tr("Searching or opening an app"); value: @tr("The stores switched on for this device, or that app's own"); }
                     PrivacyRow { compact: root.compact; name: @tr("What others know of an app"); value: Store.look-ups ? SettingsWords.leaves-known : @tr("Nothing: it is switched off"); }
                     PrivacyRow { compact: root.compact; name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
+                    PrivacyRow { compact: root.compact; name: @tr("Opening Physical copies on a game's page"); value: SettingsWords.leaves-copies; }
                     PrivacyRow { compact: root.compact; name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
                     PrivacyRow { compact: root.compact; name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
                     PrivacyRow { compact: root.compact; name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }

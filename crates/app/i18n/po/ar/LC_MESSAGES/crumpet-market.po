@@ -324,6 +324,14 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "عنوان واجهة الويب لـ qBittorrent"
 
+msgctxt "SettingsCards"
+msgid "Address of your own server"
+msgstr "عنوان خادمك الخاص"
+
+msgctxt "TvShell"
+msgid "Address of your own server"
+msgstr "عنوان خادمك الخاص"
+
 msgctxt "TvShell"
 msgid "Adult content on Home (off in Family mode)"
 msgstr "محتوى البالغين في الرئيسية (متوقف في الوضع العائلي)"
@@ -1400,6 +1408,14 @@ msgctxt "SettingsWords"
 msgid "Crumpet OS is tested as a whole. You can still make it your own: add programs from Arch Linux's own packages, or move everything to Arch's newest. Your tested updates keep coming and keep what you added. Most apps are better installed from their page in Crumpet Market, which leaves the system as it is."
 msgstr "يُختبَر Crumpet OS كوحدة متكاملة. ومع ذلك يمكنك تخصيصه كما تريد: أضف برامج من حزم Arch Linux نفسها، أو انقل كل شيء إلى أحدث إصدارات Arch. ستستمر تحديثاتك المختبَرة في الوصول وستُبقي ما أضفته. من الأفضل تثبيت معظم التطبيقات من صفحاتها في Crumpet Market، فذلك يترك النظام كما هو."
 
+msgctxt "SettingsCards"
+msgid "Crumpet's server"
+msgstr "خادم Crumpet"
+
+msgctxt "SettingsWords"
+msgid "Crumpet's server, and Shopify through it: the game's name and your country. Shopify and the shops also learn this device's network address when their pictures are fetched."
+msgstr "خادم Crumpet، وعبره Shopify: اسم اللعبة وبلدك. ويعرف Shopify والمتاجر أيضًا عنوان هذا الجهاز على الشبكة عند جلب صورها."
+
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
 msgstr "يجرّب مختبرو Crumpet، من أشخاص وذكاء اصطناعي، التطبيقات على أجهزة حقيقية وأجهزة افتراضية، ويقولون كيف سار الأمر، حتى حين لا يعمل التطبيق. لا يمكن لأحد أن يدفع مقابل اختبار. عند التشغيل، يوضع التطبيق الذي عمل على جهاز مثل جهازك أعلى قليلًا في البحث، والإصدار الذي لم يعمل هناك أدنى. عند الإيقاف، لا تُعرض الاختبارات ولا تُحتسب ولا تُجلب."
@@ -1832,6 +1848,14 @@ msgctxt "TvShell"
 msgid "Found by what they say they do. Not all of them may be alternatives."
 msgstr "عُثر عليها بحسب ما تقوله عن نفسها. قد لا تكون كلها بدائل."
 
+msgctxt "CopiesPanel"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "عُثر عليه عبر {}. السعر المعتمد هو ما تعرضه صفحة المتجر نفسه."
+
+msgctxt "TvShell"
+msgid "Found through {}. The shop's own page has the last word on the price."
+msgstr "عُثر عليه عبر {}. السعر المعتمد هو ما تعرضه صفحة المتجر نفسه."
+
 msgctxt "SettingsWords"
 msgid "Four digits. With a PIN set, it is asked for to change anything in this card, to open adult content (in place of the question about being an adult), and to add a place apps, programs or torrents come from."
 msgstr "أربعة أرقام. عند تعيين رمز PIN، يُطلب لتغيير أي شيء في هذه البطاقة، ولفتح محتوى البالغين (بدل السؤال عن كونك بالغًا)، ولإضافة مكان تأتي منه التطبيقات أو البرامج أو التورنت."
@@ -1875,6 +1899,10 @@ msgstr "من صانعيه"
 msgctxt "TvShell"
 msgid "From its makers"
 msgstr "من صانعيه"
+
+msgctxt "SettingsWords"
+msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
+msgstr "من متاجر ترسل إلى بلدك. أنت تشتري من المتجر، لا من Crumpet Market."
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2916,6 +2944,14 @@ msgctxt "TvShell"
 msgid "Never"
 msgstr "أبدًا"
 
+msgctxt "CopiesPanel"
+msgid "New"
+msgstr "جديد"
+
+msgctxt "TvShell"
+msgid "New"
+msgstr "جديد"
+
 msgctxt "CornerPill"
 msgid "New version"
 msgstr "إصدار جديد"
@@ -3072,6 +3108,10 @@ msgctxt "ReviewForm"
 msgid "Not recommended"
 msgstr "لا يُنصح به"
 
+msgctxt "TvShell"
+msgid "Not set"
+msgstr "غير محدد"
+
 msgctxt "ActivityBox"
 msgid "Not shared"
 msgstr "غير مُشارَك"
@@ -3132,9 +3172,17 @@ msgctxt "SettingsCards"
 msgid "Nothing: it is switched off"
 msgstr "لا شيء: هذا متوقف"
 
+msgctxt "SettingsWords"
+msgid "Nothing: it is switched off"
+msgstr "لا شيء: هذا متوقف"
+
 msgctxt "TvShell"
 msgid "Nothing: it is switched off"
 msgstr "لا شيء: هذا متوقف"
+
+msgctxt "SettingsWords"
+msgid "Nothing: no server is set"
+msgstr "لا شيء: لم يُحدَّد خادم"
 
 msgctxt "SettingsCards"
 msgid "Nothing: they are switched off"
@@ -3436,6 +3484,10 @@ msgctxt "SystemBody"
 msgid "Open the full log"
 msgstr "افتح السجل الكامل"
 
+msgctxt "TvShell"
+msgid "Open the shop's page"
+msgstr "فتح صفحة المتجر"
+
 msgctxt "ActivityBox"
 msgid "Open {}"
 msgstr "افتح {}"
@@ -3481,6 +3533,14 @@ msgid "OpenH264 Video Codec provided by Cisco Systems, Inc."
 msgstr "برنامج ترميز الفيديو OpenH264 مقدَّم من Cisco Systems, Inc."
 
 msgctxt "SettingsCards"
+msgid "Opening Physical copies on a game's page"
+msgstr "فتح «نسخ ملموسة» في صفحة لعبة"
+
+msgctxt "TvShell"
+msgid "Opening Physical copies on a game's page"
+msgstr "فتح «نسخ ملموسة» في صفحة لعبة"
+
+msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
 msgstr "فتح لعبة من Steam على Linux"
 
@@ -3495,6 +3555,10 @@ msgstr "فتح الصفحة الرئيسية"
 msgctxt "TvShell"
 msgid "Opening the home page"
 msgstr "فتح الصفحة الرئيسية"
+
+msgctxt "CopiesPanel"
+msgid "Opens a web page"
+msgstr "يفتح صفحة ويب"
 
 msgctxt "TvMoreRow"
 msgid "Opens a web page"
@@ -3515,6 +3579,10 @@ msgstr "أو احفظها في مجلد تزامنه بين أجهزتك (عبر
 msgctxt "SettingsCards"
 msgid "Or paste a personal access token (one with no scopes is enough):"
 msgstr "أو الصق رمز وصول شخصيًا (يكفي رمز بلا صلاحيات):"
+
+msgctxt "TvShell"
+msgid "Or scan this with your phone, to buy it there."
+msgstr "أو امسح هذا بهاتفك لتشتريه من هناك."
 
 msgctxt "SettingsCards"
 msgid "Or type a folder's full path and press Enter"
@@ -3695,6 +3763,18 @@ msgstr "تطبيق للهاتف"
 msgctxt "SourceChip"
 msgid "Phone app"
 msgstr "تطبيق للهاتف"
+
+msgctxt "CopiesPanel"
+msgid "Physical copies"
+msgstr "نسخ ملموسة"
+
+msgctxt "DetailsBody"
+msgid "Physical copies"
+msgstr "نسخ ملموسة"
+
+msgctxt "TvShell"
+msgid "Physical copies"
+msgstr "نسخ ملموسة"
 
 msgctxt "TvShell"
 msgid "Pick letters, then choose search"
@@ -3933,6 +4013,10 @@ msgid "QR code to scan with the Steam app"
 msgstr "رمز QR لمسحه بتطبيق Steam"
 
 msgctxt "PluginsBody"
+msgid "QR code to scan with your phone's camera"
+msgstr "رمز QR لمسحه بكاميرا هاتفك"
+
+msgctxt "TvShell"
 msgid "QR code to scan with your phone's camera"
 msgstr "رمز QR لمسحه بكاميرا هاتفك"
 
@@ -4415,6 +4499,10 @@ msgstr "حفظ قائمة تطبيقاتي في ملف"
 msgctxt "TvShell"
 msgid "Save my list of apps to a file"
 msgstr "حفظ قائمة تطبيقاتي في ملف"
+
+msgctxt "SettingsCards"
+msgid "Save the address of your own server"
+msgstr "حفظ عنوان خادمك الخاص"
 
 msgctxt "DetailsBody"
 msgid "Save to a file"
@@ -5465,6 +5553,10 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "بعض الألعاب والتطبيقات والمواقع موجهة للبالغين. تُعزل عن غيرها: في البحث لها قسم خاص بها، وكل منها محجوب حتى تختاره، ويُطلب منك تأكيد أنك بالغ قبل فتح أي منها."
 
 msgctxt "SettingsWords"
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows physical copies for sale. When you open that part of the page, the server is told the game's name and your country, and passes them on to Shopify, where the shops are found. Nothing is asked before that. They are not shown in Family mode."
+msgstr "بعض ما تعرفه المتاجر والخدمات لا يُعطى إلا لخادم يحتفظ بمفتاح خاص به. وعبره تعرض صفحة اللعبة نسخًا ملموسة للبيع. عندما تفتح ذلك الجزء من الصفحة، يُبلَّغ الخادم باسم اللعبة وبلدك، ويمرّرهما إلى Shopify حيث يُعثر على المتاجر. لا يُطلب شيء قبل ذلك. ولا تظهر في الوضع العائلي."
+
+msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
 msgstr "ما رفعه آخرون إلى Internet Archive. لا يستضيفه Crumpet Market."
 
@@ -6044,6 +6136,10 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "جرّب اسمًا آخر. تُستبعد التطبيقات التي لا تعمل على هذا الجهاز."
 
+msgctxt "CopiesPanel"
+msgid "Try again"
+msgstr "حاول مجددًا"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "حاول مجددًا"
@@ -6333,6 +6429,14 @@ msgid "Updating…"
 msgstr "جارٍ التحديث…"
 
 msgctxt "SettingsCards"
+msgid "Use Crumpet's server"
+msgstr "استخدام خادم Crumpet"
+
+msgctxt "TvShell"
+msgid "Use Crumpet's server"
+msgstr "استخدام خادم Crumpet"
+
+msgctxt "SettingsCards"
 msgid "Use GameMode"
 msgstr "استخدام GameMode"
 
@@ -6371,6 +6475,14 @@ msgstr "استخدام {}"
 msgctxt "PluginsBody"
 msgid "Use {}"
 msgstr "استخدام {}"
+
+msgctxt "CopiesPanel"
+msgid "Used"
+msgstr "مستعمل"
+
+msgctxt "TvShell"
+msgid "Used"
+msgstr "مستعمل"
 
 msgctxt "SimilarPanel"
 msgid "Used by"
@@ -6827,6 +6939,10 @@ msgstr "أنت أضفت هذا إلى النظام."
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
 msgstr "تم تسجيل دخولك. يسمح GitHub بـ 5,000 طلب في الساعة."
+
+msgctxt "SettingsWords"
+msgid "You can run this server yourself: it is in Crumpet Fetch, in the folder called server. Its address goes here."
+msgstr "يمكنك تشغيل هذا الخادم بنفسك: تجده في Crumpet Fetch، في المجلد المسمّى server. ضع عنوانه هنا."
 
 msgctxt "PluginsBody"
 msgid "You can switch it off or remove it. What you installed from it stays."

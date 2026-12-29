@@ -6,6 +6,7 @@ import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
 import { FamilyPanel } from "settings.slint";
+import { SettingsWords } from "settings-words.slint";
 import { CardSaid, CheckSaid, OriginMark, Price, PriceTag, StarsSaid, TagChips, TorrentChip } from "lists.slint";
 
 // Another source the same app can come from: the same five things about it, and
@@ -1158,6 +1159,75 @@ component PricesPanel inherits VerticalLayout {
     }
 }
 
+// Discs and cartridges of a game that shops sell: a row each, by what they are on. Pressed,
+// the shop's own page. The shops are asked when this comes on screen.
+component CopiesPanel inherits VerticalLayout {
+    spacing: 10px;
+    init => { if (Store.copies-state == 0) { Store.look-for-copies(); } }
+    Text { text: @tr("Physical copies"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
+    Text { text: SettingsWords.copies-note; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+    if Store.copies-said != "" : HorizontalLayout {
+        spacing: 10px;
+        if Store.copies-state == 1 : VerticalLayout { alignment: center; Busy { } }
+        Text { horizontal-stretch: 1; text: Store.copies-said; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; vertical-alignment: center; accessible-live-region: polite; }
+    }
+    if Store.copies-state == 3 : HorizontalLayout {
+        alignment: start;
+        Button { text: @tr("Try again"); primary: false; clicked => { Store.look-for-copies(); } }
+    }
+    for copy in Store.copies : VerticalLayout {
+        spacing: 8px;
+        if copy.heading != "" : Text { text: copy.heading; color: Theme.text; font-size: Theme.text-label; font-weight: 700; }
+        Rectangle {
+            height: line.preferred-height;
+            border-radius: Theme.corner-large;
+            background: press.has-hover ? Theme.surface-2 : Theme.surface;
+            border-width: 1px;
+            border-color: Theme.stroke;
+            accessible-role: button;
+            accessible-label: copy.title + ", " + CardSaid.sale(copy.price, copy.was, copy.off);
+            accessible-description: (copy.used ? @tr("Used") : @tr("New")) + ", " + copy.seller + (copy.sent != "" ? ", " + copy.sent : "") + ". " + @tr("Opens a web page");
+            accessible-action-default => { Store.open-url(copy.link); }
+            press := Press {
+                mouse-cursor: pointer;
+                ring-radius: Theme.corner-large;
+                clicked => { Store.open-url(copy.link); }
+            }
+            line := HorizontalLayout {
+                padding: 10px;
+                padding-right: 14px;
+                spacing: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    // (On white, as shops photograph what they sell.)
+                    Rectangle {
+                        width: 52px;
+                        height: 64px;
+                        border-radius: Theme.corner;
+                        clip: true;
+                        background: copy.picture.width > 0 ? white : Theme.bg;
+                        Image { width: 100%; height: 100%; source: copy.picture; image-fit: contain; accessible-role: none; }
+                    }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 3px;
+                    Text { text: copy.title; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+                    Text { text: (copy.used ? @tr("Used") : @tr("New")) + "  ·  " + copy.seller + "  ↗"; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 3px;
+                    PriceTag { price: copy.price; was: copy.was; off: copy.off; stacked: true; font-size: Theme.text-body; }
+                    if copy.sent != "" : Text { text: copy.sent; color: Theme.text-dim; font-size: Theme.text-small; horizontal-alignment: right; accessible-role: none; }
+                }
+            }
+        }
+    }
+    if Store.copies.length > 0 : Text { text: @tr("Found through {}. The shop's own page has the last word on the price.", Store.copies[0].through); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+}
+
 component AddOnsPanel inherits VerticalLayout {
     spacing: 10px;
     Text { text: @tr("Add-ons"); color: Theme.text; font-size: Theme.text-heading; font-weight: 700; }
@@ -2303,6 +2373,8 @@ export component DetailsBody inherits Rectangle {
             || (t == 5 && root.has-manage)
             || (t == 6 && Store.achievements-summary != "")
             || (t == 9 && Store.price-rows.length > 0)
+            // (An add-on is in no box of its own.)
+            || (t == 10 && Store.copies-there && Store.add-on-to.id == "")
             // (One file, one version, nothing left out: there is nothing to choose,
             // and what installing it does is told under Safety.)
             // (Nor where every choice is another store's to carry out: its page there
@@ -2979,6 +3051,7 @@ export component DetailsBody inherits Rectangle {
                         if root.tab-there(3) : TabWord { text: @tr("Reviews"); on: root.tab == 3; clicked => { root.tab-go(3); } }
                         if root.tab-there(8) : TabWord { text: @tr("News"); on: root.tab == 8; clicked => { root.tab-go(8); } }
                         if root.tab-there(9) : TabWord { text: @tr("Prices"); count: Store.price-rows.length > 1 ? Store.price-rows.length : ""; on: root.tab == 9; clicked => { root.tab-go(9); } }
+                        if root.tab-there(10) : TabWord { text: @tr("Physical copies"); count: Store.copies.length > 0 ? Store.copies.length : ""; on: root.tab == 10; clicked => { root.tab-go(10); } }
                         TabWord { text: @tr("About"); on: root.tab == 4; clicked => { root.tab-go(4); } }
                     }
                 }
@@ -3704,6 +3777,9 @@ export component DetailsBody inherits Rectangle {
 
             // What it costs at each store, and the lowest it has been.
             if root.tab == 9 && (Store.price-rows.length > 0) : PricesPanel { }
+
+            // What shops ask for it on a disc or a cartridge.
+            if root.tab == 10 : CopiesPanel { }
 
             // Which of its achievements the person has.
             if root.tab == 6 && (Store.achievements-summary != "") : AchievementsPanel { }

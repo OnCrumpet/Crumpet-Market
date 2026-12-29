@@ -230,6 +230,7 @@ impl App {
         store.set_lowest_price(settings.best_lowest_price);
         store.set_show_ratings(!settings.hide_ratings);
         store.set_look_ups(!settings.no_look_ups);
+        self.show_server_settings(&store);
         store.set_reviewer_number(self.state().reviewer.into());
         self.show_accepted(ui);
         store.set_plays_trailers(cfg!(not(target_os = "android")));
