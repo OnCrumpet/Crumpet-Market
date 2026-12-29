@@ -95,7 +95,7 @@
  "A repository you added": "あなたが追加したリポジトリ",
  "A repository's link looks like https://example.org/fdroid/repo?fingerprint=… or starts with fdroidrepos://.": "リポジトリのリンクは https://example.org/fdroid/repo?fingerprint=… のような形か、fdroidrepos:// で始まります。",
  "A review cannot contain angle brackets.": "レビューに山かっこ（< >）は使えません。",
- "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works is used without asking; any other is yours to choose.": "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものは確認なしで使われ、それ以外は自分で選べます。",
+ "A run recipe is what others found this Windows program needs in order to work here. One that enough people on a system like yours say works, or that was made for a game launcher, is used without asking; any other is yours to choose.": "実行レシピとは、この Windows プログラムをここで動かすために必要だと他の人が見つけた設定です。あなたと同じようなシステムの十分な数の人が「動く」と言っているものと、ゲームランチャー用に作られたものは確認なしで使われ、それ以外は自分で選べます。",
  "A save would have been written outside the game's save folder.": "セーブデータがゲームのセーブフォルダーの外に書き込まれるところでした。",
  "A search then checks up to 20 projects there instead of 5, and GitHub answers 5,000 requests an hour instead of 60. Crumpet Market asks for no access to your account.": "検索時に確認するプロジェクトが 5 件から最大 20 件に増え、GitHub が応じるリクエストも 1 時間あたり 60 件から 5,000 件になります。Crumpet Market がアカウントへのアクセスを求めることはありません。",
  "A second kernel cannot be added yet. Nothing was changed.": "2 つ目のカーネルはまだ追加できません。何も変更されていません。",
