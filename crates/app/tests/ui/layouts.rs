@@ -295,6 +295,9 @@ fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
     for (page, body, edges) in [
         (3, "SettingsBody", ["DeviceEntry", "SettingsCard"]),
         (4, "SettingsBody", ["DeviceEntry", "InfoRow"]),
+        (2, "LibraryBody", ["SystemCard", "SystemCard"]),
+        (6, "PluginsBody", ["PluginCard", "PluginCard"]),
+        (5, "TipsBody", ["TipCard", "TipCard"]),
     ] {
         s.store().set_page(page);
         for width in [2560.0, 1920.0, 900.0] {
