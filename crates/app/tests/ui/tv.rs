@@ -982,6 +982,9 @@ fn ok_on_a_tvs_sign_in_on_a_games_page_presses_it() {
     s.press(Key::Return);
     assert_eq!(pressed.get(), 2);
     s.app.open(&s.ui, "amazon:tide-1");
+    // (GitHub's limit may be used up as well: that is not what this page waits for.)
+    s.store().set_limit_title("GitHub's limit for this hour is used up".into());
+    s.store().set_limit_signin(true);
     settle();
     assert!(s.tv_on("Sign in to Amazon"), "on {:?}", s.focused());
     s.press(Key::Return);

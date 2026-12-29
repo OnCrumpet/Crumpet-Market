@@ -3018,7 +3018,7 @@ export component TvShell inherits Rectangle {
     // on, when something is.
     // Short because a store said to stop asking: what Home's banner of it says, in
     // the band, and its button is the page's main one where signing in helps.
-    property <string> band-says: Store.details-error != "" && Store.limit-title != "" ? Store.limit-title + ". " + Store.limit-note : Store.details-error != "" ? Store.details-error
+    property <string> band-says: Store.details-error != "" && Store.limit-title != "" && !root.sign-in-first ? Store.limit-title + ". " + Store.limit-note : Store.details-error != "" ? Store.details-error
         : root.locked ? @tr("It will finish first: stopping now could leave the system half-changed.")
         : root.busy ? @tr("It carries on if you leave this page.")
         : root.paused ? @tr("It carries on from where it stopped.")
@@ -3037,8 +3037,9 @@ export component TvShell inherits Rectangle {
     // (While something is coming down, stopped or waiting, the bar is its progress.)
     property <bool> main-going: root.busy || root.paused || root.waiting;
     // Its page is shown only to whoever is signed in there (Amazon): signing in is the step.
+    // (Whatever GitHub's limit is at: that is not what this page waits for.)
     property <bool> sign-in-first: Store.details-error != "" && Store.page-sign-in == 6;
-    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-error != "" && Store.limit-signin ? @tr("Sign in to GitHub") : root.sign-in-first ? (Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to Amazon")) : Store.details-error != "" ? @tr("Try again") : root.busy ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || root.has-ach ? @tr("Not playable here") : @tr("Not available here")) : root.failed && Store.install-problem.action-label != "" ? Store.install-problem.action-label : root.failed ? @tr("Try again") : root.main-action;
+    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : root.sign-in-first ? (Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to Amazon")) : Store.details-error != "" && Store.limit-signin ? @tr("Sign in to GitHub") : Store.details-error != "" ? @tr("Try again") : root.busy ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || root.has-ach ? @tr("Not playable here") : @tr("Not available here")) : root.failed && Store.install-problem.action-label != "" ? Store.install-problem.action-label : root.failed ? @tr("Try again") : root.main-action;
     // Beside it, at most two more, by what they do: 1 open the app (an update is
     // the main step), 2 pause and 3 cancel what is coming down (while stopping is
     // safe), 4 let go of a paused download, 5 the app's own button (the main one is
@@ -4261,10 +4262,10 @@ export component TvShell inherits Rectangle {
     }
     function press-main() {
         root.remove-armed = false;
-        if (Store.details-error != "" && Store.limit-signin) {
-            Store.github-signin();
-        } else if (root.sign-in-first) {
+        if (root.sign-in-first) {
             Store.page-sign-in-press();
+        } else if (Store.details-error != "" && Store.limit-signin) {
+            Store.github-signin();
         } else if (Store.details-error != "") {
             Store.retry-details();
         } else if (root.busy || root.paused) {

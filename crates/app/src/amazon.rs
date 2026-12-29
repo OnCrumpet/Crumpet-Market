@@ -67,6 +67,7 @@ impl App {
                 _ if phone => match app.phones_answer(What::Amazon, &going)? {
                     Some(line) => {
                         // The codes have done their work; what follows takes a moment.
+                        app.sign_in_asked();
                         app.on_ui(|ui| {
                             let store = ui.global::<Store>();
                             // (Unless Back was pressed just now.)

@@ -310,12 +310,12 @@ impl App {
     pub fn page_sign_in(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let waiting = store.get_page_sign_in_state() != 0;
-        // "Stop waiting" takes the button's own place: the second press of a double one was
-        // for "Sign in", and stopped it again unseen.
-        if waiting && self.sign_in_just_asked() {
+        // "Stop waiting" takes the place of "Sign in", and the other way round: the second
+        // press of a double one was for the first, and undid it unseen.
+        if self.sign_in_just_asked() {
             return;
         }
-        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
+        self.sign_in_asked();
         // On a TV, the screen with every way there is to sign in.
         let tv = store.get_shell() == Shell::Tv;
         match store.get_page_sign_in() {
@@ -488,6 +488,7 @@ impl App {
                     return Ok(None);
                 };
                 // The codes have done their work; what follows takes a moment.
+                app.sign_in_asked();
                 app.on_ui(|ui| {
                     let store = ui.global::<Store>();
                     // (Unless Back was pressed just now.)
@@ -595,7 +596,7 @@ impl App {
 
     /// A sign-in fills the TV's screen from now on.
     pub(crate) fn sign_in_shown(&self) {
-        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
+        self.sign_in_asked();
         self.let_go_of_browser();
     }
 
@@ -604,6 +605,11 @@ impl App {
     fn let_go_of_browser(&self) {
         self.browser_turn.fetch_add(1, Ordering::SeqCst);
         self.on_ui(|ui| ui.global::<Store>().set_sign_in_fetching(false));
+    }
+
+    /// What a press does to a sign-in has just changed.
+    pub(crate) fn sign_in_asked(&self) {
+        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
     }
 
     /// Was a sign-in asked for so short a time ago that this press may still be of that one?
@@ -620,7 +626,7 @@ impl App {
             return;
         }
         // (And a second one here is not for the page that comes back from under it.)
-        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
+        self.sign_in_asked();
         let store = ui.global::<Store>();
         if store.get_signin_state() == 2 {
             self.open_on_tv(ui, "https://github.com/login/device".into());

@@ -1190,6 +1190,7 @@ fn a_games_page_asks_to_sign_in_to_its_store_and_then_offers_what_is_owned() {
         assert!(!s.has(&ask_to_install("Epic")));
         s.click("Stop waiting for Epic");
         assert_eq!(s.store().get_epic_state(), 0);
+        double_press_is_over();
         s.click("Sign in to Epic");
         assert!(s.store().get_epic_signed_in(), "{shell:?}: {}", s.store().get_toast());
         assert!(s.store().get_details_open() && s.store().get_app().id == owned, "the page stays");
@@ -1249,6 +1250,11 @@ fn a_page_asks_for_a_sign_in_only_where_it_would_change_something() {
     assert_eq!(s.app.sign_in_for(&s.store(), &details), 0, "it does not run here");
 }
 
+/// Long enough for a press to be one of its own.
+fn double_press_is_over() {
+    std::thread::sleep(std::time::Duration::from_millis(800));
+}
+
 /// Whichever store it is: while its sign-in is waited for, the same button stops it, and
 /// does not start another. The second press of a double one does neither.
 #[test]
@@ -1273,18 +1279,24 @@ fn the_button_on_a_games_page_stops_the_sign_in_it_started() {
             assert_eq!(get(&s.store()), (0, false), "{shell:?}, {page}: stopped, and not begun again");
         }
     }
-    // Begun a moment ago: that press was for "Sign in".
+    // A second press that comes at once was for what the button said before.
     let s = start("linux-x64-debian", Shell::Desktop);
-    s.store().set_page_sign_in(4);
-    s.store().invoke_page_sign_in_press();
-    s.app.gog_signout(&s.ui);
-    s.store().set_page_sign_in(4);
-    s.store().set_gog_state(1);
-    s.store().invoke_page_sign_in_press();
-    assert_eq!(s.store().get_gog_state(), 1, "still waited for");
-    std::thread::sleep(std::time::Duration::from_millis(800));
-    s.store().invoke_page_sign_in_press();
-    assert_eq!(s.store().get_gog_state(), 0);
+    let waited_for = |wait: bool| {
+        s.store().set_page_sign_in(4);
+        s.store().set_gog_state(i32::from(wait));
+        s.store().invoke_page_sign_in_press();
+        (s.store().get_gog_state(), s.store().get_gog_signed_in())
+    };
+    assert_eq!(waited_for(true), (0, false), "stopped");
+    assert_eq!(waited_for(false), (0, false), "and not begun again");
+    double_press_is_over();
+    // Begun on the screen a TV fills with the codes, which goes from over the page.
+    s.store().invoke_sign_in_here();
+    assert_eq!(waited_for(true), (1, false), "still waited for");
+    double_press_is_over();
+    assert_eq!(waited_for(true), (0, false));
+    double_press_is_over();
+    assert_eq!(waited_for(false), (0, true));
 }
 
 /// Steam's, away from a TV: Settings has its two ways, and what each reads.
