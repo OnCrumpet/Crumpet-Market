@@ -406,7 +406,14 @@ impl App {
         }
         let Some(app_id) = AppId::parse(id) else { return };
         let known = self.state.lock().unwrap().installed(id).cloned();
-        let Some(entry) = known.or_else(|| self.as_an_entry(id)) else { return };
+        let Some(entry) = known.or_else(|| self.as_an_entry(id)) else {
+            // Taken off since it was last looked for: looked again, so that its row goes.
+            if let Some(name) = self.outside_name(id) {
+                self.toast(ui, &format!("{name} is no longer on this device."), true);
+                self.scan_installed(ui);
+            }
+            return;
+        };
         store.set_updating_id(id.into());
         store.set_install_progress(0.0);
         let id = id.to_string();
@@ -433,6 +440,14 @@ impl App {
                     Ok(found) => found,
                     Err(e) => return fail(format!("Couldn't update {}: {e}", entry.name)),
                 };
+                // A Mac app may have brought itself up to date since it was looked at.
+                if details.unavailable_reason.as_deref() == Some(crumpet_fetch::catalog::NEWEST_HERE) {
+                    app.has_the_newest(ui, &id);
+                    store.set_updating_id(SharedString::new());
+                    app.toast(ui, crumpet_fetch::catalog::NEWEST_HERE, false);
+                    app.scan_installed(ui);
+                    return app.update_next(ui);
+                }
                 let Some(release) = details.release.clone().filter(|r| !r.options.is_empty()) else {
                     return fail(format!("{} no longer has a file for this device", entry.name));
                 };
@@ -475,6 +490,16 @@ impl App {
                 if quiet && (open_to_change || !install::unattended_update(&release.options[option].plan, &entry)) {
                     // It needs the person: it stays waiting in the Library.
                     store.set_updating_id(SharedString::new());
+                    return app.update_next(ui);
+                }
+                // One its maker wants chosen by whoever has it (it may need a new licence,
+                // and the old one goes): never by "Update", which cannot say so. Its page
+                // does, before its own button is pressed.
+                if release.options[option].plan.action == install::Action::UpgradeMacApp {
+                    store.set_updating_id(SharedString::new());
+                    let why = "Its maker wants you to choose this version yourself: it may need a new licence";
+                    app.toast(ui, why, true);
+                    app.open(ui, &id);
                     return app.update_next(ui);
                 }
                 // The checks an install from its page makes, made here, since this

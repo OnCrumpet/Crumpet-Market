@@ -871,7 +871,6 @@ impl App {
                     | SourceKind::Dnf
                     | SourceKind::Zypper
                     | SourceKind::Apk
-                    | SourceKind::Homebrew
                     | SourceKind::MicrosoftStore
                     | SourceKind::MacAppStore
                     | SourceKind::GooglePlay

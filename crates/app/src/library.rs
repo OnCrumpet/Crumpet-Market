@@ -509,7 +509,7 @@ impl App {
             }
         } else if let Some(app_id) = self.flatpak_app(&id) {
             (self.runner)(&path, &["run".to_string(), app_id])
-        } else if for_the_system(&id, &path) {
+        } else if for_the_system(&id, &path) || crate::outside::is_mac_app(&path) {
             (self.opener)(&path)
         } else if path.extension().is_some_and(|end| end == "desktop")
             || self.outside_entry(&id).is_some_and(|entry| entry == path)

@@ -97,8 +97,8 @@ the card's heading counts each.
   open side by side, with a button to switch.
 - **Plugins has the same cards** for every source, next to the switch that turns
   the source off.
-- **The first install from a source nobody reviews** (GitHub, GitLab, Codeberg, the
-  AUR, a list of your own, a recipe, a torrent) is preceded, once, by a short word on
+- **The first install from a source nobody reviews** (GitHub, GitLab, Codeberg,
+  AppImageHub, the AUR, a list of your own, a recipe, a torrent) is preceded, once, by a short word on
   what is different there.
 - **The source's own page is one press away**, so the code or the build script can be
   read before it runs. On a TV it opens in Crumpet Browser.
@@ -385,7 +385,7 @@ from other people's, since few people use it.
 | When you | Crumpet Market contacts | It learns |
 |---|---|---|
 | Search or open an app, or let a TV's remote rest on one | Every source switched on for your device (a search), or that app's source (opening it, or resting on it for a moment, which fills the space at the top of a TV's Home; a source you switched off is not asked, nor GitHub while nobody is signed in to it) | What you searched for, opened or rested on, and your network address, as with any website |
-| Search or browse, with these switched on | GitHub, for the lists of Scoop, deb-get and Obtainium's users; `formulae.brew.sh`, for Homebrew's; `appimage.github.io`, for AppImageHub's; `api.fontsource.org`, for Fontsource's | That someone fetched those lists, now and then. The search itself runs on your device, so none of them learns what you searched for |
+| Search or browse, with these switched on | GitHub, for the lists of Scoop, deb-get and Obtainium's users; `formulae.brew.sh`, for Homebrew's; `appimage.github.io`, for AppImageHub's; `api.fontsource.org`, for Fontsource's | That someone fetched those lists, now and then. The search itself runs on your device, so none of them learns what you searched for. For what AppImageHub's list has of it, the code host of up to a few of those projects (GitHub, GitLab or Codeberg) is asked for its newest version, as in a search of that host |
 | Check for updates on a Mac | The makers of the apps you have that say where their newest version is (Sparkle) | That this device asked for the newest version of that app, as the app itself does |
 | Search | The Internet Archive, unless switched off (Plugins › Torrents); and the search plugins, Prowlarr, Jackett or qBittorrent you added, which pass it on to the sites they search | What you searched for |
 | See prices | The stores that sell (Steam, GOG, Epic, Microsoft, Apple, Google Play) | The country prices are asked for: the one chosen in Settings, or this device's |

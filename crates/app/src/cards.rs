@@ -620,6 +620,8 @@ impl App {
             // (A torrent says it is one, by itself: never a store's name.)
             source: match app.id.source {
                 SourceKind::Torrent => l("Torrent"),
+                // (Which of its lists, "extras", says nothing: the page has it further down.)
+                SourceKind::Scoop => l(app.id.source.label()),
                 _ => l(app.origin.clone().unwrap_or_else(|| app.id.source.label().to_string())),
             },
             // As its page's button will say: a file that is only fetched is downloaded.

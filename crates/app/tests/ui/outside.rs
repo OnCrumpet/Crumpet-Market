@@ -482,14 +482,14 @@ fn pause_says_why_it_waits_for_the_package_manager() {
     }
 }
 
-/// A Mac app that says itself where its newer versions are, version 4.1.
-fn mac_app(s: &Session, name: &str, bundle: &str) {
+/// A Mac app that says itself where its newer versions are: `version`, the maker's `build`.
+fn mac_app(s: &Session, name: &str, bundle: &str, version: &str, build: u32) {
     let contents = s.dirs.applications.join(format!("{name}.app/Contents"));
     std::fs::create_dir_all(&contents).unwrap();
     let plist = format!(
         "<plist><dict><key>CFBundleIdentifier</key><string>{bundle}</string>\
-        <key>CFBundleVersion</key><string>41</string>\
-        <key>CFBundleShortVersionString</key><string>4.1.0</string>\
+        <key>CFBundleVersion</key><string>{build}</string>\
+        <key>CFBundleShortVersionString</key><string>{version}</string>\
         <key>SUFeedURL</key><string>https://larkspur.example/mac.xml</string>\
         <key>SUPublicEDKey</key><string>AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=</string></dict></plist>"
     );
@@ -500,12 +500,12 @@ fn mac_app(s: &Session, name: &str, bundle: &str) {
 fn a_mac_app_that_says_where_its_newest_is_can_be_updated_from_the_library() {
     // One of them is in the library already, as it was installed from GitHub: it is not
     // there a second time. The other's website is there too, which is not the app.
-    let seed = r#"{"settings":{"welcomed":true},"library":[
+    let seed = r#"{"settings":{"welcomed":true,"auto_update":true},"library":[
         {"id":"github:lumen-labs/lumen","name":"Lumen","version":"9.9.9","installed_at":1},
-        {"id":"web:larkspur.example","name":"Larkspur","version":"","installed_at":1}]}"#;
+        {"id":"web:larkspur.example","name":"Larkspur","version":"web","installed_at":1}]}"#;
     let s = start_with("macos-arm64", Shell::Desktop, Some(seed));
-    mac_app(&s, "Larkspur", "example.larkspur.mac");
-    mac_app(&s, "Lumen", "example.lumen.mac");
+    mac_app(&s, "Larkspur", "example.larkspur.mac", "4.1.0", 41);
+    mac_app(&s, "Lumen", "example.lumen.mac", "4.1.0", 41);
     s.app.scan_installed(&s.ui);
     let here =
         |waiting: bool, version: &str| vec![("sparkle:example.larkspur.mac".to_string(), waiting, version.to_string())];
@@ -520,8 +520,55 @@ fn a_mac_app_that_says_where_its_newest_is_can_be_updated_from_the_library() {
     // Nobody asked: it stays, its own updater may be about to.
     s.app.update_unattended(&s.ui);
     assert_eq!(s.store().get_toast(), "1 update available");
-    // Asked to, Crumpet Market sets about it. (The made-up maker has no file to fetch.)
+    // Asked to, Crumpet Market sets about it. (No test's device is a Mac it could be put on.)
     s.store().invoke_update_all();
     let said = s.store().get_toast().to_string();
     assert!(said.contains("Larkspur") && s.store().get_updating_id().is_empty(), "{said}");
+    assert!(!said.contains("no longer has a file"), "{said}");
+}
+
+/// Larkspur on a made-up Mac, looked at and found to be behind.
+fn a_mac_behind(version: &str, build: u32) -> Session {
+    let s = start_with("macos-arm64", Shell::Desktop, Some(r#"{"settings":{"welcomed":true}}"#));
+    mac_app(&s, "Larkspur", "example.larkspur.mac", version, build);
+    s.app.scan_installed(&s.ui);
+    s.app.check_updates(&s.ui, true);
+    assert_eq!(s.store().get_updates_count(), 1);
+    s
+}
+
+#[test]
+fn a_mac_app_that_brought_itself_up_to_date_is_not_offered_again() {
+    let s = a_mac_behind("4.1.0", 41);
+    mac_app(&s, "Larkspur", "example.larkspur.mac", "4.2.0", 42);
+    s.store().invoke_update_all();
+    assert_eq!(s.store().get_toast(), "You have the newest version.");
+    assert_eq!((s.store().get_updates_count(), s.store().get_all_waiting()), (0, 0));
+    assert_eq!(also_installed(&s), vec![("sparkle:example.larkspur.mac".to_string(), false, String::new())]);
+    // Its page says so too, and opens it.
+    s.store().invoke_open("sparkle:example.larkspur.mac".into());
+    assert_eq!(s.store().get_unavailable(), "You have the newest version.");
+    assert!(s.store().get_can_open(), "a Mac app is a folder, which the system opens");
+}
+
+#[test]
+fn a_mac_app_taken_off_meanwhile_is_said_to_be_gone() {
+    let s = a_mac_behind("4.1.0", 41);
+    std::fs::remove_dir_all(s.dirs.applications.join("Larkspur.app")).unwrap();
+    s.store().invoke_update_all();
+    assert_eq!(s.store().get_toast(), "Larkspur is no longer on this device.");
+    assert_eq!((s.store().get_updates_count(), also_installed(&s)), (0, vec![]));
+}
+
+/// Its maker says that whoever has a version as old as this one is to choose: it may need a
+/// new licence. "Update all" cannot say that; the app's page does, before its button is
+/// pressed.
+#[test]
+fn a_mac_version_to_be_chosen_is_not_put_in_by_update_all() {
+    let s = a_mac_behind("3.9.0", 39);
+    s.store().invoke_update_all();
+    assert!(s.store().get_details_open());
+    assert_eq!(s.store().get_app().id, "sparkle:example.larkspur.mac");
+    assert!(s.store().get_toast().starts_with("Its maker wants you to choose this version yourself"));
+    assert_eq!(s.store().get_updates_count(), 1, "and it waits");
 }

@@ -133,6 +133,11 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
         "This removes it from your apps."
     } else if kept.is_some_and(|app| !app.package.is_empty() || !app.flatpak.is_empty())
         || by_windows
+        // (Homebrew's programs are taken off by it. Its Mac apps were only opened for the
+        // person to put in place, as any `.dmg` is.)
+        || AppId::parse(id).is_some_and(|id| {
+            id.source == SourceKind::Homebrew && id.key.starts_with(crumpet_fetch::source::linuxbrew::FORMULA)
+        })
         || matches!(
             source,
             Some(
@@ -143,7 +148,6 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                     | SourceKind::OpenStore
                     | SourceKind::Winget
                     | SourceKind::Scoop
-                    | SourceKind::Homebrew
                     | SourceKind::Pacman
                     | SourceKind::Apt
                     | SourceKind::Dnf
@@ -1998,5 +2002,12 @@ mod tests {
         assert!(said(true, "github:harbor/harbor").starts_with("This only forgets the app here."));
         assert_eq!(said(true, "web:example.org"), "This removes it from your apps.");
         assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));
+        assert_eq!(said(false, "brew:formula/ripgrep"), "This uninstalls it from this device.");
+        assert!(
+            said(false, "brew:rectangle").starts_with("This only forgets the app here."),
+            "a Mac app of Homebrew's"
+        );
+        assert_eq!(said(false, "scoop:main/jq"), "This uninstalls it from this device.");
+        assert_eq!(said(true, "obtainium:org.example.harbor"), "This uninstalls it from this device.");
     }
 }

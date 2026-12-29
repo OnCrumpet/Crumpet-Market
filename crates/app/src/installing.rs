@@ -1268,6 +1268,13 @@ impl App {
                                     app.toast(ui, &format!("{} is installed", details.summary.name), false);
                                     return app.next_in_line(ui);
                                 }
+                                // A Mac app is the version it was just given, and no longer
+                                // one with an update waiting. (No other list says so: it was
+                                // offered again until the next look for updates.)
+                                let mac = matches!(option.plan.action, Action::UpdateMacApp | Action::UpgradeMacApp);
+                                if mac {
+                                    app.has_the_newest(ui, &details.summary.id.to_string());
+                                }
                                 if on_page {
                                     store.set_installed_version(if version.is_empty() {
                                         "installed".into()
@@ -1288,7 +1295,9 @@ impl App {
                                 } else {
                                     asked_name.clone()
                                 };
-                                if !set_up {
+                                if mac {
+                                    app.toast(ui, &format!("{name} updated to {version}"), false);
+                                } else if !set_up {
                                     app.toast(ui, &format!("{name} is installed"), false);
                                 }
                                 return app.next_in_line(ui);

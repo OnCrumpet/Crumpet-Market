@@ -37,6 +37,11 @@ fn is_a_page(id: &str) -> bool {
     AppId::parse(id).is_some_and(|id| matches!(id.source, SourceKind::Web | SourceKind::XboxCloud))
 }
 
+/// A Mac app is a folder, which the system opens as the program in it.
+pub(crate) fn is_mac_app(path: &Path) -> bool {
+    path.extension().is_some_and(|end| end == "app") && path.is_dir()
+}
+
 /// What a waiting update changes, as much of it as the tool said.
 pub(crate) fn change_of(pending: &Pending) -> String {
     match (pending.from.is_empty(), pending.to.is_empty()) {
@@ -47,7 +52,7 @@ pub(crate) fn change_of(pending: &Pending) -> String {
 
 impl App {
     /// The name the device knows an app by, when the store did not install it.
-    fn outside_name(&self, id: &str) -> Option<String> {
+    pub(crate) fn outside_name(&self, id: &str) -> Option<String> {
         let known = self.elsewhere.read().unwrap();
         known.apps.iter().find(|(app, _)| app.eq_ignore_ascii_case(id)).map(|(_, name)| name.clone())
     }
@@ -116,8 +121,15 @@ impl App {
         }
     }
 
-    /// Such an app as an entry of the library, which it becomes with its first update from
-    /// here. None for any other.
+    /// It has the newest version now: nothing waits for it any more, on any page.
+    pub(crate) fn has_the_newest(&self, ui: &AppWindow, id: &str) {
+        self.updates.lock().unwrap().insert(id.to_string(), UpdateStatus::UpToDate);
+        self.refresh(ui);
+    }
+
+    /// Such an app as an entry of the library, for the update of it that is asked for: with
+    /// that, what Scoop has becomes one, and a Mac app stays its maker's. None for any other,
+    /// and for one that is gone.
     pub(crate) fn as_an_entry(&self, id: &str) -> Option<crumpet_fetch::library::InstalledApp> {
         let (app, name) = (AppId::parse(id)?, self.outside_name(id)?);
         if !matches!(app.source, SourceKind::Sparkle | SourceKind::Scoop) {
@@ -285,7 +297,7 @@ impl App {
     /// The app-menu entry of an app the system's package manager installed.
     pub(crate) fn outside_entry(&self, id: &str) -> Option<PathBuf> {
         let entry = self.elsewhere.read().unwrap().entries.get(&id.to_ascii_lowercase()).cloned()?;
-        entry.is_file().then_some(entry)
+        (entry.is_file() || is_mac_app(&entry)).then_some(entry)
     }
 
     /// Start an app the system's package manager installed, the way its menu entry
