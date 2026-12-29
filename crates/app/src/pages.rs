@@ -840,6 +840,8 @@ impl App {
         // either has an update, whoever installed what.
         let mut device = Vec::new();
         if store.get_system_supported() || !store.get_system_name().is_empty() {
+            let (icon, tint) = crate::system_face::card_picture(ui);
+            let (which, how) = crate::system_face::card_words(&store);
             device.push(AppCard {
                 id: SYSTEM_CARD.into(),
                 name: if store.get_system_name().is_empty() {
@@ -847,12 +849,13 @@ impl App {
                 } else {
                     store.get_system_name()
                 },
-                author: "This device's own software".into(),
-                summary: store.get_system_headline(),
+                // Its version, where it has one: its name says no more than what it is.
+                author: which,
+                summary: how,
                 has_update: store.get_system_state() == 3,
-                installed: true,
-                tint: tint_for(SYSTEM_CARD),
-                // No picture of its own: its initials, like any app without one.
+                // (Not "Installed": of what the device runs on that goes without saying.)
+                tint: tint.unwrap_or(tint_for(SYSTEM_CARD)),
+                icon,
                 initials: initials(&if store.get_system_name().is_empty() {
                     store.get_device_name()
                 } else {

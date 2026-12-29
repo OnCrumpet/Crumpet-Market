@@ -44,6 +44,74 @@ fn the_system_s_updates_are_in_the_library_and_on_their_own_page() {
     assert!(!s.has("Update system") && s.has("Up to date"));
 }
 
+/// "Fedora Linux 45.20261229.0 (Kinoite)" was one long title, cut short on a TV. Its name
+/// stands alone now, with version and edition beside it, and nothing says "Installed" of
+/// what the device runs on. The same on a desk, a phone and a TV.
+#[test]
+fn the_systems_name_stands_apart_from_its_version() {
+    let platform = Platform::preset("linux-x64-fedora").unwrap();
+    let release = "NAME=\"Fedora Linux\"\nID=fedora\nVERSION=\"45.20261229.0 (Kinoite)\"\nPRETTY_NAME=\"Fedora Linux 45.20261229.0 (Kinoite)\"\n";
+    let seed = Some(r#"{"settings":{"welcomed":true}}"#);
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let host = crumpet_fetch_install::os::demo_host(&platform).file("/etc/os-release", release);
+        let s = start_on("linux-x64-fedora", shell, seed, Some(Arc::new(host)));
+        s.app.check_system(&s.ui, false);
+        assert_eq!(s.store().get_system_name(), "Fedora Linux", "{shell:?}");
+        s.store().set_page(4);
+        for said in ["Fedora Linux", "Version 45", "Kinoite", "Memory: 16 GB"] {
+            assert!(s.has(said), "{shell:?}: {said}");
+        }
+        assert!(!s.has("Fedora Linux 45.20261229.0 (Kinoite)"), "{shell:?}: not in one line again");
+        // All of it is still there for whoever has to tell somebody.
+        assert!(s.has("Version: 45.20261229.0 (Kinoite)"), "{shell:?}");
+        if shell == Shell::Tv {
+            s.store().set_page(2);
+            let chips: Vec<String> = s.store().get_preview_chips().iter().map(|chip| chip.text.to_string()).collect();
+            let headline = s.store().get_system_headline().to_string();
+            assert_eq!(chips, ["Version 45", "Kinoite", headline.as_str()], "what it is and how it is, once each");
+            // Other apps' pictures arriving leave the system's own sign on its card: every
+            // picture that came took it off again, and two letters stood there.
+            s.app.search(&s.ui, "notes");
+            assert!(s.store().get_results().iter().any(|card| card.icon.size().width > 0), "pictures arrived");
+            let card = s.store().get_tv_library_rows().row_data(0).unwrap().apps.row_data(0).unwrap();
+            assert_eq!((card.name.as_str(), card.author.as_str()), ("Fedora Linux", "Version 45 · Kinoite"));
+            assert!(card.icon.size().width > 0 && !card.installed, "a sign of its own, and no word of \"Installed\"");
+        }
+    }
+}
+
+/// Where words are drawn large, what is known of a TV runs on below its edge: Down reads
+/// on to the last of it (past the list of what is waiting) and Up goes back.
+#[test]
+fn all_that_is_known_of_a_tv_can_be_read_with_large_words() {
+    let s = start("linux-x64-fedora", Shell::Tv);
+    s.app.check_system(&s.ui, false);
+    s.store().set_page(4);
+    s.store().set_text_size(1.4);
+    let height = s.ui.window().size().height as f32 / s.ui.window().scale_factor();
+    let facts: Vec<String> = s.store().get_system_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
+    let last = facts.last().unwrap();
+    let bottom = |label: &str| {
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let found = s.labelled(label);
+        let shown = found.first().unwrap_or_else(|| panic!("{label} is on the page"));
+        shown.absolute_position().y + shown.size().height
+    };
+    let start = bottom(&facts[1]);
+    assert!(bottom(last) > height, "there is more than fits");
+    // (More presses than there are lines: it stops at the end.)
+    for _ in 0..facts.len() + 6 {
+        s.press(Key::DownArrow);
+    }
+    assert!(bottom(last) <= height, "{last}: read to the end");
+    while bottom(&facts[1]) < start {
+        let before = bottom(&facts[1]);
+        s.press(Key::UpArrow);
+        assert!(bottom(&facts[1]) > before, "each press goes back some way");
+    }
+    assert_eq!(bottom(&facts[1]), start);
+}
+
 /// A system update that fails opens its log by itself, with what went wrong over it,
 /// on a desk, a phone and a TV. All of it is kept in a file with the settings, less a
 /// password an address carried; the log can be shown again from the Library and

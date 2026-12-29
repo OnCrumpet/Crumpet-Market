@@ -2166,10 +2166,6 @@ msgctxt "SystemBody"
 msgid "Information"
 msgstr "معلومات"
 
-msgctxt "TvShell"
-msgid "Information"
-msgstr "معلومات"
-
 msgctxt "DetailsBody"
 msgid "Install"
 msgstr "تثبيت"

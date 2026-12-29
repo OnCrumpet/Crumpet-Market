@@ -81,10 +81,11 @@ impl App {
     pub(crate) fn show_system(&self, ui: &AppWindow, state: i32, log: &str) {
         let store = ui.global::<Store>();
         let report = &self.system;
-        store.set_system_name(report.name.as_str().into());
         store.set_system_tagline(l(report.tagline.as_str()));
         // (The room as of the last check, not as of the start: an update fills it.)
         let storage = self.system_check.lock().unwrap().as_ref().and_then(|c| c.storage.clone());
+        let room = report.facts.iter().find(|fact| fact.name == "Storage").map(|fact| fact.value.as_str());
+        self.show_face(ui, storage.as_deref().or(room));
         let mut facts: Vec<Fact> = report
             .facts
             .iter()
@@ -95,6 +96,16 @@ impl App {
                 _ => Fact { name: l(f.name), value: l(&f.value) },
             })
             .collect();
+        // How old this image of the system is, after its version.
+        let built = store.get_system_built();
+        if !built.is_empty() {
+            let version = l("Version");
+            let after = facts.iter().position(|fact| fact.name == version).map_or(facts.len(), |at| at + 1);
+            // ("today" stands alone here, as every value does.)
+            let mut letters = built.chars();
+            let value: String = letters.next().into_iter().flat_map(char::to_uppercase).chain(letters).collect();
+            facts.insert(after, Fact { name: l("Released"), value: value.into() });
+        }
         // What draws the window: the first thing to know of a device it moves slowly on.
         let drawn_by = store.get_drawn_by();
         if !drawn_by.is_empty() {

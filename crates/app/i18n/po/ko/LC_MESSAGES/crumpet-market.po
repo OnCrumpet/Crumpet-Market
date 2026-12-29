@@ -2151,10 +2151,6 @@ msgctxt "SystemBody"
 msgid "Information"
 msgstr "정보"
 
-msgctxt "TvShell"
-msgid "Information"
-msgstr "정보"
-
 msgctxt "DetailsBody"
 msgid "Install"
 msgstr "설치"

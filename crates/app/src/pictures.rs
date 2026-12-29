@@ -518,6 +518,11 @@ fn social_preview(path: &std::path::Path) -> bool {
 /// light where what is drawn is dark (made for GitHub's white page), dark where it
 /// is light, so that its lettering never vanishes into the screen behind it.
 fn on_plate(picture: image::RgbaImage) -> image::RgbaImage {
+    on_plate_from(picture, 128)
+}
+
+/// The same, on the light plate unless what is drawn is lighter than `light` (0 to 255).
+pub(crate) fn on_plate_from(picture: image::RgbaImage, light: u64) -> image::RgbaImage {
     let mut picture = picture;
     let (mut sum, mut weight) = (0u64, 0u64);
     for p in picture.pixels() {
@@ -528,7 +533,7 @@ fn on_plate(picture: image::RgbaImage) -> image::RgbaImage {
     if weight == picture.pixels().len() as u64 * 255 {
         return picture;
     }
-    let dark = weight > 0 && sum / weight < 128;
+    let dark = weight > 0 && sum / weight < light;
     let plate: [u32; 3] = if dark { [0xee, 0xf0, 0xf3] } else { [0x1b, 0x1f, 0x27] };
     for p in picture.pixels_mut() {
         let a = p[3] as u32;
@@ -718,6 +723,9 @@ pub(crate) fn picture_drawn(id: &str, given: slint::Image, size: i32) -> slint::
     // Something for adults keeps its logo covered, as its tile does.
     if given.size().width == 0 {
         return given;
+    }
+    if id == crate::cards::SYSTEM_CARD {
+        return crate::system_face::logo_drawn(given, size);
     }
     let found = picture_at(
         id,
@@ -1541,6 +1549,10 @@ impl App {
         // The store's own tile keeps the picture it was built with.
         let fresh = |card: &AppCard| -> Option<slint::Image> {
             if crate::updates::is_own(own.as_ref(), card.id.as_str()) {
+                return None;
+            }
+            // The system's own card has the system's logo, which is not kept with the apps'.
+            if card.id == crate::cards::SYSTEM_CARD {
                 return None;
             }
             // Something for adults keeps its logo covered in a list.
