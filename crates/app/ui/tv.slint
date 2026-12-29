@@ -1068,7 +1068,8 @@ component TvMoreRow inherits Rectangle {
     // In a menu, narrower than the page: its words may take two lines.
     in property <bool> snug;
     callback clicked;
-    height: 40 * u;
+    // (Room for two lines over that line, also in Japanese, whose lines are taller.)
+    height: root.snug && root.waiting ? 44 * u : 40 * u;
     border-radius: 10 * u;
     background: focused ? Theme.surface-2 : Theme.surface;
     border-width: focused ? 2 * u : 0.5 * u;

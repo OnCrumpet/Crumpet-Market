@@ -1378,7 +1378,10 @@ fn a_tv_chooses_a_run_recipe_and_says_whether_it_worked() {
     .unwrap();
     s.store().invoke_open("github:winspect/winspect".into());
     assert_eq!(s.store().get_vote_state(), 1);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
     s.activate("Manage");
+    // (The menu's own pause after it opens begins with the next look at the clock.)
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(50));
     i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(500));
     // First in the menu: which recipe it is set up with, then whether it worked.
     assert!(s.has("Set up with: Winspect") && s.has("It worked") && s.has("It did not") && s.has("Keep this version"));
