@@ -2357,6 +2357,7 @@
  "Remove those installers": "删除这些安装包",
  "Remove what does not fit, and update?": "移除不兼容的内容并更新吗？",
  "Remove {}": "移除 {}",
+ "Remove {} first: something else needs it, or it is held back, so this cannot replace it": "请先移除 {}：有其他程序需要它，或它已被锁定，因此无法取代它",
  "Remove {} from the system": "从系统中移除 {}",
  "Remove {} from your software sources.": "请从你的软件源中移除 {}。",
  "Removed from favourites": "已取消收藏",

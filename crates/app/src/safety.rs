@@ -989,7 +989,12 @@ impl App {
                 })
                 .sum()
         };
-        const LETTERS: usize = 78;
+        // (A handheld's screen is less wide for its height than a TV's, and is drawn as one.)
+        let narrow = self.ui.upgrade().is_some_and(|ui| {
+            let size = ui.window().size();
+            store.get_shell() == crate::Shell::Tv && size.width * 10 < size.height * 17
+        });
+        let letters = if narrow { 68 } else { 78 };
         let fitted = |room: usize| -> Vec<crate::SourceTab> {
             let mut shown: Vec<crate::SourceTab> = all.iter().take(room).cloned().collect();
             if let Some(on) = all.iter().position(|tab| tab.on).filter(|at| *at >= room) {
@@ -1008,7 +1013,7 @@ impl App {
         };
         let mut room = all.len().min(4);
         let mut shown_tabs = fitted(room);
-        while room > 2 && room_for(&shown_tabs) > LETTERS {
+        while room > 2 && room_for(&shown_tabs) > letters {
             room -= 1;
             shown_tabs = fitted(room);
         }

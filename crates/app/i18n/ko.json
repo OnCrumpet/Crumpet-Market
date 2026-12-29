@@ -2357,6 +2357,7 @@
  "Remove those installers": "그 설치 파일 삭제",
  "Remove what does not fit, and update?": "맞지 않는 항목을 제거하고 업데이트할까요?",
  "Remove {}": "{} 제거",
+ "Remove {} first: something else needs it, or it is held back, so this cannot replace it": "먼저 {}을(를) 제거하세요. 다른 항목이 필요로 하거나 고정되어 있어 대체할 수 없습니다",
  "Remove {} from the system": "시스템에서 {} 제거",
  "Remove {} from your software sources.": "소프트웨어 소스에서 {}을(를) 제거하세요.",
  "Removed from favourites": "즐겨찾기에서 제거했습니다",

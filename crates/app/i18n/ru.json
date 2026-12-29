@@ -2375,6 +2375,7 @@
  "Remove those installers": "Удалить эти установщики",
  "Remove what does not fit, and update?": "Удалить то, что не сочетается, и обновить?",
  "Remove {}": "Удалить {}",
+ "Remove {} first: something else needs it, or it is held back, so this cannot replace it": "Сначала удалите {}: он нужен чему-то ещё или закреплён, поэтому заменить его нельзя",
  "Remove {} from the system": "Удалить {} из системы",
  "Remove {} from your software sources.": "Удалите {} из источников программ.",
  "Removed from favourites": "Убрано из избранного",

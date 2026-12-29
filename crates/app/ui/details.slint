@@ -2856,7 +2856,7 @@ export component DetailsBody inherits Rectangle {
                         Button { text: @tr("Close"); font-size: Theme.text-small; accessible-label: @tr("Close the list of sources"); clicked => { root.src-open = false; } }
                     }
                     for source in Store.source-list : Rectangle {
-                        height: 44px;
+                        height: compact ? 56px : 44px;
                         border-radius: Theme.corner;
                         background: source.on ? Theme.accent.with-alpha(0.14) : one-press.has-hover ? Theme.surface-2 : transparent;
                         accessible-role: button;
@@ -2879,9 +2879,19 @@ export component DetailsBody inherits Rectangle {
                                 alignment: center;
                                 Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.source-hues[source.hue]; }
                             }
-                            Text { width: compact ? 96px : 170px; text: source.label; color: Theme.text; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; overflow: elide; accessible-role: none; }
-                            Text { width: compact ? 70px : 110px; text: source.fact; color: Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
-                            Text { horizontal-stretch: 1; text: source.why; color: source.why-mark == 1 ? Theme.ok : source.why-mark == 2 ? Theme.warn : Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                            // (Room for the longest there is, "AUR · CurseForge beta · prebuilt": several
+                            // of one source are told apart by how their names end. On a narrow window
+                            // the name has a line of its own.)
+                            if compact : VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                spacing: 2px;
+                                Text { text: source.label; color: Theme.text; font-size: Theme.text-label; font-weight: 600; overflow: elide; accessible-role: none; }
+                                Text { text: source.why; color: source.why-mark == 1 ? Theme.ok : source.why-mark == 2 ? Theme.warn : Theme.text-dim; font-size: Theme.text-small; overflow: elide; accessible-role: none; }
+                            }
+                            if !compact : Text { width: 270px; text: source.label; color: Theme.text; font-size: Theme.text-label; font-weight: 600; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                            Text { width: compact ? 70px : 110px; text: source.fact; color: Theme.text-dim; font-size: Theme.text-body; horizontal-alignment: compact ? right : left; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                            if !compact : Text { horizontal-stretch: 1; text: source.why; color: source.why-mark == 1 ? Theme.ok : source.why-mark == 2 ? Theme.warn : Theme.text-dim; font-size: Theme.text-body; vertical-alignment: center; overflow: elide; accessible-role: none; }
                         }
                     }
                     // How the one that is open compares with the others, in a line.

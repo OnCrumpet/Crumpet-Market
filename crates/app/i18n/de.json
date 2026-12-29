@@ -2366,6 +2366,7 @@
  "Remove those installers": "Diese Installationsdateien entfernen",
  "Remove what does not fit, and update?": "Entfernen, was nicht passt, und aktualisieren?",
  "Remove {}": "{} entfernen",
+ "Remove {} first: something else needs it, or it is held back, so this cannot replace it": "Entferne zuerst {}: Etwas anderes braucht es oder es wird zurückgehalten, deshalb kann dies es nicht ersetzen",
  "Remove {} from the system": "{} vom System entfernen",
  "Remove {} from your software sources.": "Entferne {} aus deinen Softwarequellen.",
  "Removed from favourites": "Aus Favoriten entfernt",

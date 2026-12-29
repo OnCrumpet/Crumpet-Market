@@ -175,17 +175,29 @@ impl App {
         members.into_iter().map(|member| (member.id, in_our_words(&member.label))).collect()
     }
 
-    /// The packages built from the AUR that are on this computer and that `id`, another
-    /// package of the same app there, would take the place of.
+    /// The Arch packages on this computer, from the AUR or the system's repositories, that
+    /// `id`, a package of the same app in the AUR, would take the place of. None where `id`
+    /// itself is here.
     pub(crate) fn makes_way_for(&self, id: &str) -> Vec<String> {
         let Some(name) = id.strip_prefix("aur:") else { return Vec::new() };
-        let here: Vec<String> = self.aur.lock().unwrap().installed.iter().map(|(name, _)| name.clone()).collect();
-        if here.iter().any(|one| one == name) {
+        let catalog = self.catalog();
+        let built: Vec<String> = self.aur.lock().unwrap().installed.iter().map(|(name, _)| name.clone()).collect();
+        let here = |kind: SourceKind, name: &str| {
+            built.iter().any(|one| one == name)
+                || (kind == SourceKind::Pacman && catalog.package_on_device(&AppId::new(kind, name)).is_some())
+        };
+        if here(SourceKind::Pacman, name) {
             return Vec::new();
         }
-        let members = merge::sources_of(id);
-        let others = members.iter().filter_map(|member| member.id.strip_prefix("aur:"));
-        others.filter(|other| here.iter().any(|one| one == other)).map(str::to_string).collect()
+        let members = merge::sources_of(id).into_iter().filter_map(|member| AppId::parse(&member.id));
+        let mut others: Vec<String> = members
+            .filter(|other| matches!(other.source, SourceKind::Aur | SourceKind::Pacman))
+            .filter(|other| here(other.source, &other.key))
+            .map(|other| other.key)
+            .collect();
+        others.sort();
+        others.dedup();
+        others
     }
 
     /// Which source of a thing its page opens on, when it was not asked for by

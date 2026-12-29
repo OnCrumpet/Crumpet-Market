@@ -930,9 +930,16 @@ impl App {
                         // made-up one in tests), through the same password prompt as the rest.
                         let mut outcome = if work_option.plan.action == Action::BuildFromAur {
                             let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
-                            // Here already: a newer one is wanted, and nothing makes way for it.
-                            let update = app.aur.lock().unwrap().installed.iter().any(|(here, _)| here == name);
-                            let replaces = app.makes_way_for(&log_id.to_string());
+                            // Here already, or waiting in line as an update: a newer one is
+                            // wanted, and nothing makes way for it.
+                            let asked_to_update =
+                                app.aur_update.lock().unwrap().take_if(|id| *id == log_id.to_string()).is_some();
+                            let update = asked_to_update
+                                || app.aur.lock().unwrap().installed.iter().any(|(here, _)| here == name);
+                            let mut replaces = if update { Vec::new() } else { app.makes_way_for(&log_id.to_string()) };
+                            if !install::aur::would_make_way(app.host.as_ref(), &replaces) {
+                                replaces.clear();
+                            }
                             // Said in words as it goes: a build has no size to count down.
                             let weak = weak.clone();
                             let mut stepping = |done: u64, total: Option<u64>| {
@@ -1263,10 +1270,13 @@ impl App {
                                     let package = format!("pacman:{}", details.summary.id.key); // (not shown)
                                     // (What it took the place of is not updated any more: built
                                     // now, that would take its place in turn.)
-                                    let gone = app.makes_way_for(&details.summary.id.to_string());
-                                    app.aur_queue.lock().unwrap().retain(|waiting| {
-                                        !gone.iter().any(|gone| waiting.strip_prefix("aur:") == Some(gone))
-                                    });
+                                    const INSTEAD: &str = "Built and installed, in place of "; // (not shown)
+ if let Some(gone) = outcome.message.strip_prefix(INSTEAD) {
+                                        let gone: Vec<&str> = gone.trim_end_matches('.').split(", ").collect();
+                                        app.aur_queue.lock().unwrap().retain(|waiting| {
+                                            !waiting.strip_prefix("aur:").is_some_and(|name| gone.contains(&name))
+                                        });
+                                    }
                                     app.package_updated(&whose.0, &details.summary.name, &package);
                                     app.scan_installed(ui);
                                     app.toast(ui, &format!("{} is installed", details.summary.name), false);

@@ -205,6 +205,7 @@ impl App {
                 if store.get_details_open() {
                     app.show_aur_installed(&store);
                     app.show_outside_update(&store);
+                    app.say_what_makes_way(ui);
                     // And which of its sources it is installed from.
                     app.show_source_tabs(&store);
                 }

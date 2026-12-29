@@ -323,6 +323,9 @@ pub struct App {
     details_generation: AtomicU64,
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
+    /// The package of the AUR whose update was asked for, from when its page is opened for it
+    /// until it has gone in: an update never takes another package's place.
+    aur_update: Mutex<Option<String>>,
     toast_generation: Arc<AtomicU64>,
     /// What a search found with the likeliest first, and the words it was for, while it is
     /// shown in another order (see `App::show_search`).

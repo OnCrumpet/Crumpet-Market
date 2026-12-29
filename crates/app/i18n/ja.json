@@ -2357,6 +2357,7 @@
  "Remove those installers": "それらのインストーラーを削除",
  "Remove what does not fit, and update?": "合わないものを削除してアップデートしますか？",
  "Remove {}": "{} を削除",
+ "Remove {} first: something else needs it, or it is held back, so this cannot replace it": "先に {} を削除してください。ほかで必要とされているか固定されているため、置き換えられません",
  "Remove {} from the system": "{} をシステムから削除",
  "Remove {} from your software sources.": "ソフトウェアの提供元から {} を削除してください。",
  "Removed from favourites": "お気に入りから削除しました",

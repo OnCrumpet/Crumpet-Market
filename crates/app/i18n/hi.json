@@ -2366,6 +2366,7 @@
  "Remove those installers": "वे इंस्टॉलर हटाएँ",
  "Remove what does not fit, and update?": "जो मेल नहीं खाता उसे हटाकर अपडेट करें?",
  "Remove {}": "{} हटाएँ",
+ "Remove {} first: something else needs it, or it is held back, so this cannot replace it": "पहले {} हटाएँ: किसी और को इसकी ज़रूरत है या इसे रोककर रखा गया है, इसलिए यह उसकी जगह नहीं ले सकता",
  "Remove {} from the system": "सिस्टम से {} हटाएँ",
  "Remove {} from your software sources.": "{} को अपने सॉफ़्टवेयर स्रोतों से हटाएँ।",
  "Removed from favourites": "पसंदीदा से हटाया गया",

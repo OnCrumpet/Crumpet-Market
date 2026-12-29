@@ -262,6 +262,8 @@ pub(crate) struct ArchBox {
     changed: Mutex<Vec<String>>,
     /// The package whose build stops.
     broken: &'static str,
+    /// What the person told pacman to leave as it is.
+    held: &'static str,
     /// What the person does while a command is running (the command is given).
     meanwhile: Mutex<Option<Meanwhile>>,
 }
@@ -270,11 +272,16 @@ type Meanwhile = Box<dyn FnMut(&str) + Send>;
 
 /// An Arch with these packages from the AUR on it.
 fn arch_box(foreign: &str, broken: &'static str) -> Arc<ArchBox> {
+    arch_box_holding(foreign, broken, "")
+}
+
+fn arch_box_holding(foreign: &str, broken: &'static str, held: &'static str) -> Arc<ArchBox> {
     Arc::new(ArchBox {
         inner: crumpet_fetch_install::os::demo_host(&Platform::preset("linux-x64-arch").unwrap()),
         foreign: Mutex::new(foreign.to_string()),
         changed: Mutex::default(),
         broken,
+        held,
         meanwhile: Mutex::default(),
     })
 }
@@ -316,8 +323,9 @@ impl crumpet_fetch_install::os::Host for ArchBox {
         match (program, args) {
             ("pacman", ["-Qm"]) => said(0, self.foreign.lock().unwrap().clone()),
             // "lumen-bin" and "lumen-git" are two packages of one app: one or the other.
-            ("env", ["LC_ALL=C", "pacman", "-Qi" | "-Qip", rest @ ..]) => {
+            ("env", ["LC_ALL=C", "pacman", what @ ("-Qi" | "-Qip"), rest @ ..]) => {
                 let names: Vec<String> = match rest {
+                    [_, name] if *what == "-Qi" => vec![name.to_string()],
                     [_, file] => vec![package_in(file)],
                     _ => {
                         self.foreign.lock().unwrap().lines().filter_map(|l| Some(l.split_once(' ')?.0.into())).collect()
@@ -329,6 +337,7 @@ impl crumpet_fetch_install::os::Host for ArchBox {
                 };
                 said(0, names.iter().map(told).collect())
             }
+            ("pacman-conf", ["IgnorePkg"]) => said(0, self.held.to_string()),
             ("pacman-conf", _) => said(0, String::new()),
             ("pacman", ["-Qq"]) => said(
                 0,
@@ -459,6 +468,34 @@ fn another_of_an_apps_packages_takes_the_place_of_the_one_here() {
         assert!(changed.iter().any(|ran| ran.contains("pacman -U --noconfirm --ask 4 -- ")), "{changed:?}");
         assert!(!changed.iter().any(|ran| ran.contains("makepkg") && ran.contains("lumen-git")), "{changed:?}");
     }
+}
+
+/// One that the person told pacman to keep is not said to be replaced, and is not. Nor does
+/// an update that was waiting for a package that has gone meanwhile bring it back in the
+/// place of the one that is here now.
+#[test]
+fn a_package_that_is_held_stays_and_an_update_takes_no_place() {
+    let says = |s: &Session, begins: &str| {
+        let steps = s.store().get_options().row_data(0).unwrap().steps;
+        steps.iter().any(|step| step.starts_with(begins))
+    };
+    let host = arch_box_holding("lumen-git 0.1.0-1\n", "", "lumen-git\n");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    s.app.switch_source(&s.ui, "aur:lumen-bin");
+    assert!(says(&s, "Remove lumen-git first") && !says(&s, "It replaces"));
+    s.store().invoke_install(0);
+    assert!(!host.changed.lock().unwrap().iter().any(|ran| ran.contains("--ask")));
+
+    let host = arch_box("lumen-git 0.1.0-1\n", "");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    s.app.build_in_turn(&s.ui, vec!["aur:lumen-bin".into()]);
+    let changed = host.changed.lock().unwrap().clone();
+    assert!(changed.iter().any(|ran| ran.contains("pacman -U")), "{changed:?}");
+    assert!(!changed.iter().any(|ran| ran.contains("--ask")), "{changed:?}");
 }
 
 /// Two packages of one app are here: each has its own page, whichever is asked for.

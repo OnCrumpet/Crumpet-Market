@@ -515,6 +515,7 @@ impl App {
         let here = self.state().of_project(&app_id);
         // Taken now, so it applies to this opening only and never to a later visit.
         let auto_install = self.install_when_loaded.lock().unwrap().take();
+        self.aur_update.lock().unwrap().take_if(|update| auto_install.as_ref() != Some(update));
         self.job(
             move |app| {
                 let catalog = app.catalog();
@@ -1151,16 +1152,38 @@ impl App {
     }
 
     /// An AUR package that takes the place of another of its app's says so among its steps,
-    /// before anything is done.
-    pub(crate) fn say_what_makes_way(&self, ui: &AppWindow) {
-        let store = ui.global::<Store>();
-        let others = self.makes_way_for(store.get_app().id.as_str());
-        let options = store.get_options();
-        let Some(mut row) = options.row_data(0).filter(|_| !others.is_empty()) else { return };
-        let mut steps: Vec<SharedString> = row.steps.iter().collect();
-        steps.push(l(format!("It replaces {}, another package of this app", others.join(", "))));
-        row.steps = ModelRc::new(VecModel::from(steps));
-        options.set_row_data(0, row);
+    /// before anything is done; or that it cannot, before a long build that would end so.
+    /// Asked of pacman once the page has loaded, and again when more of the app's sources, or
+    /// what is installed, are known.
+    pub(crate) fn say_what_makes_way(self: &Arc<Self>, ui: &AppWindow) {
+        let id = ui.global::<Store>().get_app().id.to_string();
+        let others = self.makes_way_for(&id);
+        if others.is_empty() {
+            return;
+        }
+        self.job(
+            move |app| {
+                let may = crumpet_fetch_install::install::aur::would_make_way(app.host.as_ref(), &others);
+                let others = others.join(", ");
+                match may {
+                    true => l(format!("It replaces {others}, another package of this app")),
+                    false => l(format!(
+                        "Remove {others} first: something else needs it, or it is held back, so this cannot replace it"
+                    )),
+                }
+            },
+            move |_, ui, line| {
+                let store = ui.global::<Store>();
+                let options = store.get_options();
+                let Some(mut row) = options.row_data(0).filter(|_| store.get_app().id == id.as_str()) else { return };
+                let mut steps: Vec<SharedString> = row.steps.iter().collect();
+                if !steps.contains(&line) {
+                    steps.push(line);
+                    row.steps = ModelRc::new(VecModel::from(steps));
+                    options.set_row_data(0, row);
+                }
+            },
+        );
     }
 
     /// A Flathub app's button says the size of all that comes down for it, and its
@@ -1790,6 +1813,8 @@ impl App {
                     // Another source found, where the one shown has nothing here.
                     app.lead_elsewhere_if_better(ui);
                     app.show_app_sources(ui);
+                    // One of them may be here already, and make way for this one.
+                    app.say_what_makes_way(ui);
                     // Cards of it on the pages behind say so too.
                     app.refresh(ui);
                 }
