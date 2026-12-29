@@ -41,7 +41,7 @@ fn how_made(title: &str) -> &'static str {
         "Works on handhelds" => "Works with a handheld’s controls, the most used first",
         "Web apps" => "Websites that open like an app, the most used first",
         "Operating systems" => "Given away by their makers, for another computer",
-        _ => "The most used across the stores, kept to what runs here",
+        _ => "What people use most, kept to what runs here",
     }
 }
 
@@ -385,7 +385,7 @@ impl App {
             let from = joined.iter().map(|label| i18n::tr(label)).collect::<Vec<_>>().join(", ");
             (row.note, row.marked) = match (mine.is_some(), joined.len()) {
                 (true, 0) => (l(how_made(&list.title)), false),
-                (true, _) => (l(format!("The most used across the stores, then from {from}")), false),
+                (true, _) => (l(format!("What people use most, then from {from}")), false),
                 (false, 1) => (l(format!("{from}’s own list, kept to what runs here")), true),
                 (false, _) => (l(format!("From {from}, kept to what runs here")), false),
             };

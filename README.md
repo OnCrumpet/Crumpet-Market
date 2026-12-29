@@ -165,8 +165,9 @@ Each release lists a `SHA256SUMS` file to check a download against, and
 - Or browse the home page. It opens with the apps and sites people use most, each in the
   version for your device and in the order that suits the kind of device it is: things to
   watch and play on a TV, a browser and the usual first installs on a computer. Nobody
-  picks them by hand: your device works them out from the numbers Flathub, Homebrew and
-  Google Play publish, and you can switch it off in Settings. Below it are
+  picks them by hand: your device works them out from public numbers (the installs Flathub and
+  Homebrew count, how much websites are visited, and in how many languages Wikipedia tells
+  of an app), and you can switch it off in Settings. Below it are
   web apps by purpose and, on Linux, what is popular and trending on Flathub.
 - Five picks a day, each saying why it is there: much used, on the rise, because of an app
   you have, or rated very well and known to few.

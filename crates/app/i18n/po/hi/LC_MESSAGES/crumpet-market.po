@@ -1381,8 +1381,8 @@ msgid "Crumpet Market was installed with Scoop, which also updates it: scoop upd
 msgstr "Crumpet Market को Scoop से इंस्टॉल किया गया है और वही इसे अपडेट भी करता है: scoop update crumpet-market"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market works out on this device which apps and websites are used most, from the numbers that Flathub, Homebrew and Google Play publish. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
-msgstr "Crumpet Market इसी डिवाइस पर हिसाब लगाता है कि कौन से ऐप और वेबसाइट सबसे ज़्यादा इस्तेमाल होते हैं, उन आँकड़ों से जो Flathub, Homebrew और Google Play प्रकाशित करते हैं। चालू होने पर होम इन्हीं से शुरू होता है, इस डिवाइस के लिए बने संस्करण में, और जिन ऐप को लोग नाम से खोजते हैं वे खोज में थोड़ा ऊपर आते हैं। बंद होने पर केवल स्रोतों की अपनी सूचियाँ दिखती हैं।"
+msgid "Crumpet Market works out on this device which apps and websites are used most, from public numbers: the installs Flathub and Homebrew count, how much websites are visited, and in how many languages Wikipedia tells of an app. On, the home page starts with them in the version for this device, and the apps people look for by name are placed a little higher in a search. Off, you get only the sources' own lists."
+msgstr "Crumpet Market इसी डिवाइस पर हिसाब लगाता है कि कौन से ऐप और वेबसाइट सबसे ज़्यादा इस्तेमाल होते हैं, सार्वजनिक आँकड़ों से: Flathub और Homebrew के गिने हुए इंस्टॉल, वेबसाइटों पर कितने लोग जाते हैं, और विकिपीडिया कितनी भाषाओं में किसी ऐप के बारे में बताता है। चालू होने पर होम इन्हीं से शुरू होता है, इस डिवाइस के लिए बने संस्करण में, और जिन ऐप को लोग नाम से खोजते हैं वे खोज में थोड़ा ऊपर आते हैं। बंद होने पर केवल स्रोतों की अपनी सूचियाँ दिखती हैं।"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market {0} is available. You have {1}."
