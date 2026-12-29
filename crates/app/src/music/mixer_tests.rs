@@ -241,13 +241,33 @@ fn with_nobody_there_the_tune_goes_and_later_all_of_it() {
     heard.go(4.5);
     assert!(near(heard.now(MELODY), -4.5) && near(heard.now(PADS), -4.5));
 
-    // After five minutes only the ambience is left, and after ten nothing.
-    heard.mixer.loudness(-20.0);
-    heard.pass(5.0 * 60.0);
-    heard.go(12.5);
-    assert!(heard.now(MELODY) < -50.0 && heard.now(PADS) < -50.0 && near(heard.now(DRONE), -23.5));
-    assert!(near(heard.now(TEXTURE), 2.5), "{}", heard.now(TEXTURE));
-    heard.mixer.loudness(0.0);
+    // The chords stay until five minutes have gone by, and then there is no music: at no
+    // moment on the way is the ambience brought up by itself.
+    let silent = |heard: &Heard| [PADS, DRONE, TEXTURE, MELODY].iter().all(|tone| heard.now(*tone) < -50.0);
+    heard.pass(280.0);
+    heard.go(10.0);
+    assert!(near(heard.now(PADS), -7.0) && near(heard.now(TEXTURE), -4.5), "{}", heard.now(TEXTURE));
+    heard.go(9.0);
+    assert!(heard.now(PADS) > -40.0 && heard.now(PADS) < -8.0, "it fades, and does not stop dead");
+    assert!(heard.now(TEXTURE) < -4.5, "{}", heard.now(TEXTURE));
+    heard.go(6.0);
+    assert!(silent(&heard));
+    // Not with a long text left open either.
+    heard.mixer.busy(true);
+    heard.go(5.0);
+    assert!(silent(&heard));
+    heard.mixer.busy(false);
+
+    // An install that begins now has its bells and its chime, and brings no music back.
+    heard.mixer.install_started();
+    heard.go(5.0);
+    assert!(near(heard.now(BEATS), 9.5) && silent(&heard));
+    let ended = heard.mixer.now;
+    heard.mixer.install_ended(End::Finished);
+    heard.go(9.0);
+    assert!(heard.first(ended, FINISHED).is_some() && silent(&heard));
+
+    // After ten minutes there is nothing at all.
     heard.pass(5.0 * 60.0);
     heard.go(9.0);
     assert!(heard.mixer.resting());
@@ -259,7 +279,7 @@ fn with_nobody_there_the_tune_goes_and_later_all_of_it() {
     heard.mixer.install_started();
     heard.pass(20.0 * 60.0);
     heard.go(9.0);
-    assert!(near(heard.now(BEATS), 9.5));
+    assert!(near(heard.now(BEATS), 9.5) && silent(&heard), "its bells, and none of the music");
 }
 
 #[test]
