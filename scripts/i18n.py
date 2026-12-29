@@ -32,7 +32,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "crates/app")
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
-    "Makers' websites",
+    # The source of apps fetched from their makers' own websites.
+    "Direct",
     # The first row of Home and its chip, which Crumpet Fetch names in one word
     # (`essentials::rows`): it stood in English in every language.
     "Essentials",

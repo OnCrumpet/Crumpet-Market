@@ -192,7 +192,7 @@ fn a_plugin_that_is_off_is_asked_for_its_picture_once_it_is_on() {
     // It is there to be had by now, and the PIN is asked for first.
     picture.save(icons.join("app-plugin-flathub.png")).unwrap();
     s.click("Settings");
-    s.store().set_settings_section(5);
+    s.store().set_settings_section(6);
     s.click("Set a PIN");
     let enter = |pin: &str| s.store().invoke_gate_pin(pin.into());
     enter("2580");

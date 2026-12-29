@@ -8,3 +8,4 @@
   says of it, its website, and how many of your apps came from it.
 - A plugin that is an app too, such as Steam, has its switch, sign-in and settings on the
   app's own page, under "Plugin".
+- The source "Makers' websites" is called "Direct" now.

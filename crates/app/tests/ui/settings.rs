@@ -1494,7 +1494,8 @@ fn other_places_are_not_asked_about_an_app_where_that_is_off_or_the_list_is_the_
         assert_eq!(asked(&s, "github:relay-app/relay"), 0, "{shell:?}: switched off");
         s.store().invoke_switch_plugin("info:osv".into(), true);
         let kept = s.saved().settings;
-        assert!(!kept.no_look_ups && kept.not_asked.iter().any(|id| id == "wikidata"), "{:?}", kept.not_asked);
+        // (The old switch stays off with any of them, for whoever goes back to an older one.)
+        assert!(kept.no_look_ups && kept.not_asked.iter().any(|id| id == "wikidata"), "{:?}", kept.not_asked);
         assert!(!kept.not_asked.iter().any(|id| id == "osv"));
     }
 }
