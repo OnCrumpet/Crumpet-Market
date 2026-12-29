@@ -371,6 +371,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         steam_libraries: options.steam_libraries.clone(),
         result_filter: Mutex::new(None),
         result_refine: Mutex::new((0, false)),
+        laid_out_for: Mutex::default(),
         tags_from: Mutex::new(None),
         pinned: Mutex::new(None),
         alternate_versions: Mutex::new(HashMap::new()),

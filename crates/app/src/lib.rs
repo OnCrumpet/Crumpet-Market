@@ -246,6 +246,9 @@ impl Current {
 type HomePost =
     (crumpet_fetch::model::AppSummary, crumpet_fetch::model::News, Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>);
 
+/// The words of a search, its order and "Free only", one source and one kind.
+type LaidOutFor = (String, (i32, bool), Option<SourceKind>, Option<&'static str>);
+
 pub struct App {
     ui: slint::Weak<AppWindow>,
     catalog: RwLock<Arc<Catalog>>,
@@ -798,6 +801,9 @@ pub struct App {
     /// The order the person asked to see results in (`refine::Order`, by number)
     /// and whether only what costs nothing is shown. Kept while the store is open.
     result_refine: Mutex<(i32, bool)>,
+    /// What the results on screen were last laid out for: the words, and all they were narrowed
+    /// and ordered by. While that is the same, what is there can be held in its place.
+    laid_out_for: Mutex<LaidOutFor>,
     /// The page's app and the source its tags were taken from, where that is another of
     /// the app's sources (see `load_tags`).
     tags_from: Mutex<Option<(String, AppId)>>,

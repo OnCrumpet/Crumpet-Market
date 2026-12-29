@@ -131,6 +131,7 @@ fn an_add_on_goes_into_its_game_and_comes_out_again() {
     // The game is not here: said, with the way to its page.
     let asked = s.install();
     assert_eq!(asked, ["Your first game add-on"], "what to know of such add-ons, once");
+    assert!(!s.store().get_add_on_to().installed);
     assert_eq!(s.problem(), ("Balatro wasn't found on this device.".to_string(), "Open its page".to_string()));
     s.store().invoke_problem_action();
     assert_eq!(s.store().get_app().id, "steam:2379780");
@@ -144,6 +145,11 @@ fn an_add_on_goes_into_its_game_and_comes_out_again() {
     let saves = steam.join("compatdata/2379780/pfx/drive_c/users/steamuser/AppData/Roaming/Balatro");
     write(saves.join("1/profile.jkr"), "mine");
     assert_eq!(s.install(), Vec::<String>::new());
+    assert!(s.store().get_add_on_to().installed, "its page knows that the game is here");
+    let says = |label: &str| {
+        i_slint_backend_testing::ElementHandle::find_by_accessible_label(&s.ui, label).next().is_some()
+    };
+    assert!(says("Reinstall Game add-on") && !says("Add to the game Game add-on"), "its button, now that it is in");
     assert_eq!(s.problem(), (String::new(), String::new()));
     let library = saves.join("Mods/smods/src/core.lua");
     assert!(library.is_file() && game.join("winmm.dll").is_file(), "{}", s.store().get_install_message());
@@ -168,5 +174,27 @@ fn an_add_on_goes_into_its_game_and_comes_out_again() {
     assert_eq!(std::fs::read_to_string(&library).unwrap(), "the person's");
     assert_eq!(s.install().len(), 1);
     assert_eq!(std::fs::read_to_string(&library).unwrap(), "a", "{:?}", s.problem());
+
+    // With a PIN on installs, it is asked for on the way in and on the way out.
+    let pin = || s.store().invoke_gate_pin("2468".into());
+    s.store().invoke_remove_from_library(MOD.into());
+    assert!(!library.exists());
+    s.store().invoke_set_pin();
+    pin();
+    pin();
+    s.store().invoke_set_pin_for_installs(true);
+    if s.store().get_gate() == 2 {
+        pin();
+    }
+    assert!(s.store().get_pin_for_installs());
+    s.app.open(&s.ui, MOD);
+    s.store().invoke_install(0);
+    assert!(s.store().get_gate() == 2 && !library.exists());
+    pin();
+    assert!(library.is_file(), "{:?}", s.problem());
+    s.store().invoke_remove_from_library(MOD.into());
+    assert!(s.store().get_gate() == 2 && library.is_file());
+    pin();
+    assert!(!library.exists());
     let _ = std::fs::remove_dir_all(&root);
 }

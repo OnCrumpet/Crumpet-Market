@@ -621,7 +621,8 @@ impl App {
         if !base.id.is_empty() {
             let name = base.name.to_string();
             if base.installed {
-                said.push((0, -1, tr("You have the game"), name, String::new()));
+                let title = if store.get_add_ons_free() { tr("You have the app") } else { tr("You have the game") };
+                said.push((0, -1, title, name, String::new()));
             } else {
                 said.push((2, -1, tr("Needs {}").replace("{}", &name), tr("It is not on this device"), String::new()));
             }

@@ -1530,17 +1530,25 @@ impl App {
             return;
         }
         // Flathub's are not sold, and are for apps as much as for games: the page
-        // words them so.
-        ui.global::<Store>().set_add_ons_free(id.source == SourceKind::Flathub);
+        // words them so. (An extension is always an app's.)
+        let of_apps = matches!(id.source, SourceKind::Flathub | SourceKind::Extensions);
+        ui.global::<Store>().set_add_ons_free(of_apps);
         let shown = id.to_string();
         self.job(
             move |app| {
                 let catalog = app.catalog();
-                Ok((catalog.add_ons(&id), catalog.add_on_to(&id)))
+                let game = catalog.add_on_to(&id);
+                // (A game that no store here put on the device is in no list of installed
+                // apps: World of Warcraft.)
+                let platform = app.platform.read().unwrap().clone();
+                let here = known
+                    && game
+                        .as_ref()
+                        .is_some_and(|game| crumpet_fetch_install::addons::is_here(&app.dirs, &platform, &game.id));
+                (catalog.add_ons(&id), game, here)
             },
-            move |app, ui, found: crumpet_fetch::Result<(Vec<AppSummary>, Option<AppSummary>)>| {
+            move |app, ui, (add_ons, game, here): (Vec<AppSummary>, Option<AppSummary>, bool)| {
                 let store = ui.global::<Store>();
-                let Ok((add_ons, game)) = found else { return };
                 if store.get_app().id != shown.as_str() {
                     return;
                 }
@@ -1552,7 +1560,8 @@ impl App {
                     }
                 }
                 store.set_add_ons(ModelRc::new(VecModel::from(cards)));
-                if let Some(card) = game.and_then(|game| app.cards(&[game]).iter().next()) {
+                if let Some(mut card) = game.and_then(|game| app.cards(&[game]).iter().next()) {
+                    card.installed |= here;
                     store.set_add_on_to(card);
                 }
                 app.load_pictures(ui);

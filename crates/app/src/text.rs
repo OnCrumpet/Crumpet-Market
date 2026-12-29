@@ -512,6 +512,7 @@ pub(crate) fn kind_of(id: &str) -> &'static str {
     match id.split(':').next().unwrap_or("") {
         "steam" => "Games",
         "web" => "Web apps",
+        "addon" | "ext" => "Add-ons",
         "github" | "gitlab" | "codeberg" => "From developers",
         "apt" | "pacman" | "dnf" | "zypper" | "aur" => "System packages",
         "own" => "From your own sources",

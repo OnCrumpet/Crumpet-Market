@@ -116,7 +116,9 @@ fn removal_on(android: bool, id: &str, kept: Option<&crate::state::InstalledApp>
                                                                           // nor comes from a store that names it so can only be forgotten.)
     let androids = kept.is_some_and(|app| app.package.starts_with("android:")) // (not shown)
         || matches!(source, Some(SourceKind::FDroid | SourceKind::GooglePlay));
-    if android && androids {
+    if matches!(source, Some(SourceKind::AddOns | SourceKind::Extensions)) {
+        "This takes it out of what it was added to, with anything that only came along with it."
+    } else if android && androids {
         "This uninstalls it from this device."
     } else if purged {
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."
@@ -654,6 +656,15 @@ impl App {
         }
         // An add-on is shown straight under the game it is for, wherever each would have
         // stood by itself; and which card is whose is kept for further down.
+        // (While somebody is among them, what is on screen stays where it is, and an add-on
+        // that comes late stands by itself after it.)
+        let refine = *self.result_refine.lock().unwrap();
+        let laid_out_for = (query.clone(), refine, filter, *self.kind_filter.lock().unwrap());
+        let same = std::mem::replace(&mut *self.laid_out_for.lock().unwrap(), laid_out_for.clone()) == laid_out_for;
+        let on_screen: Vec<SharedString> = match same && self.results_keep_their_places(ui) {
+            true => store.get_results().iter().map(|card| card.id).collect(),
+            false => Vec::new(),
+        };
         let mut game_of: HashMap<SharedString, SharedString> = HashMap::new();
         let mut of_game = |id: String, under: bool, game: &mut SharedString| match under {
             true => drop(game_of.insert(id.into(), game.clone())),
@@ -665,7 +676,7 @@ impl App {
             Some(kind) => {
                 let of_one = results.into_iter().filter(|app| app.id.source == kind).collect();
                 let placed = crumpet_fetch::addons::under_their_games(&query, of_one, |app| vec![app]);
-                placed
+                crate::search::hold(&on_screen, placed, |app| vec![app])
                     .into_iter()
                     .map(|(app, under)| {
                         of_game(app.id.to_string(), under, &mut game);
@@ -674,16 +685,17 @@ impl App {
                     .collect()
             }
         };
-        let groups: Vec<crumpet_fetch::merge::Group> =
-            crumpet_fetch::addons::under_their_games(&query, groups, |group| group.members().collect())
-                .into_iter()
-                .map(|(group, under)| {
-                    if filter.is_none() {
-                        of_game(group.lead.id.to_string(), under, &mut game);
-                    }
-                    group
-                })
-                .collect();
+        let placed = crumpet_fetch::addons::under_their_games(&query, groups, |group| group.members().collect());
+        let placed = crate::search::hold(&on_screen, placed, |group| group.members().collect());
+        let groups: Vec<crumpet_fetch::merge::Group> = placed
+            .into_iter()
+            .map(|(group, under)| {
+                if filter.is_none() {
+                    of_game(group.lead.id.to_string(), under, &mut game);
+                }
+                group
+            })
+            .collect();
         // Where another of an app's sources that works here costs less than the one it
         // is shown from, its card says so ("$17.99 on GOG"): the difference is seen
         // without the setting.
@@ -1235,7 +1247,8 @@ impl App {
             const TOP: usize = 6;
             // An add-on is not among the games in the first row: it is in the row right
             // under it, which says whose it is.
-            let (added, found): (Vec<AppCard>, Vec<AppCard>) = found.into_iter().partition(|card| card.under);
+            let (added, found): (Vec<AppCard>, Vec<AppCard>) =
+                found.into_iter().partition(|card| card.under && !card.adult);
             // Things for adults are never among the top results or the other rows:
             // they have a row of their own, last, each one covered.
             let (adult, found): (Vec<AppCard>, Vec<AppCard>) = found.into_iter().partition(|card| card.adult);
@@ -1321,9 +1334,16 @@ impl App {
                 ..Default::default()
             });
             tv.extend(self.tv_browse_row(ui, pinned, &found).filter(|_| pinned.is_some()));
-            for kind in
-                ["Apps", "Games", "Web apps", "From your own sources", "From developers", "System packages", "Adult"]
-            {
+            for kind in [
+                "Apps",
+                "Games",
+                "Add-ons",
+                "Web apps",
+                "From your own sources",
+                "From developers",
+                "System packages",
+                "Adult",
+            ] {
                 let of_kind: Vec<AppCard> = if kind == "Adult" {
                     adult.clone()
                 } else {
@@ -2059,6 +2079,9 @@ mod tests {
         assert_eq!(removal_on(true, "github:harbor/harbor", Some(&app)), "This uninstalls it from this device.");
         assert!(said(true, "github:harbor/harbor").starts_with("This only forgets the app here."));
         assert_eq!(said(true, "web:example.org"), "This removes it from your apps.");
+        for add_on in ["addon:balatro-mod-index/balatro/Steamodded/smods", "ext:open-vsx/a/b"] {
+            assert!(said(false, add_on).starts_with("This takes it out of what it was added to"), "{add_on}");
+        }
         assert!(said(false, "github:harbor/harbor").starts_with("This only forgets the app here."));
     }
 }

@@ -1710,6 +1710,61 @@ fn a_later_answer_moves_no_result_from_under_somebody_who_is_among_them() {
     }
 }
 
+/// An add-on that is found late goes under its game, but not between what somebody is among:
+/// it then stands by itself, after them.
+#[test]
+fn an_add_on_that_comes_late_goes_after_what_somebody_is_among() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let app = |id: &str, name: &str| AppSummary::new(AppId::parse(id).unwrap(), name);
+    let (game, other) = (app("steam:4100040", "Small Orchard"), app("flathub:org.example.Harbor", "Harbor"));
+    let mut add_on = app("steam:4100041", "Lantern Season");
+    add_on.adds_to = Some(crumpet_fetch::model::AddsTo { id: game.id.clone(), name: game.name.clone() });
+    let first = SearchOutcome { apps: vec![game.clone(), other.clone()], ..Default::default() };
+    let whole = SearchOutcome { apps: vec![add_on, game, other], ..Default::default() };
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        for held in [false, true] {
+            let s = start("linux-x64-arch", shell);
+            let store = s.store();
+            store.set_page(1);
+            s.app.show_search(&s.ui, "small orchard", &first, true);
+            store.set_results_held(held);
+            s.app.show_search(&s.ui, "small orchard", &whole, false);
+            let shown: Vec<(String, bool)> =
+                store.get_results().iter().map(|card| (card.name.to_string(), card.under)).collect();
+            let wanted = match held {
+                false => [("Small Orchard", false), ("Lantern Season", true), ("Harbor", false)],
+                true => [("Small Orchard", false), ("Harbor", false), ("Lantern Season", false)],
+            };
+            assert_eq!(shown, wanted.map(|(name, under)| (name.to_string(), under)), "{shell:?} {held}");
+            assert_eq!(store.get_results_just_moved(), !held, "{shell:?}");
+        }
+    }
+}
+
+/// On a TV an add-on for adults is in their own row, the last, and not up under its game's.
+#[test]
+fn an_add_on_for_adults_is_in_the_row_for_adults() {
+    use crumpet_fetch::catalog::SearchOutcome;
+    let game = AppSummary::new(AppId::parse("steam:4100040").unwrap(), "Small Orchard");
+    let add_on = |adult: bool| {
+        let mut add_on = AppSummary::new(AppId::parse("steam:4100041").unwrap(), "Lantern Season");
+        add_on.adds_to = Some(crumpet_fetch::model::AddsTo { id: game.id.clone(), name: game.name.clone() });
+        add_on.adult = adult;
+        add_on
+    };
+    for (adult, title) in [(false, "Add-ons for Small Orchard"), (true, "Adult")] {
+        let s = start("linux-tv", Shell::Tv);
+        s.store().set_page(1);
+        let found = SearchOutcome { apps: vec![game.clone(), add_on(adult)], ..Default::default() };
+        s.app.show_search(&s.ui, "small orchard", &found, false);
+        let rows: Vec<String> = s.store().get_tv_rows().iter().map(|row| row.title.to_string()).collect();
+        assert_eq!(rows.iter().any(|row| row == "Adult"), adult, "{rows:?}");
+        assert_eq!(rows.iter().any(|row| row.starts_with("Add-ons for")), !adult, "{rows:?}");
+        let row = s.store().get_tv_rows().iter().find(|row| row.title == title).unwrap();
+        assert_eq!(row.apps.row_count(), 1, "{title}");
+    }
+}
+
 /// On a TV the rows of kinds under the likeliest keep their places too: a new kind comes last.
 #[test]
 fn on_a_tv_a_new_kind_of_result_comes_under_the_rows_that_are_there() {
