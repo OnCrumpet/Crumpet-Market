@@ -58,13 +58,16 @@ fn the_systems_name_stands_apart_from_its_version() {
         s.app.check_system(&s.ui, false);
         assert_eq!(s.store().get_system_name(), "Fedora Linux", "{shell:?}");
         s.store().set_page(4);
+        if shell == Shell::Mobile {
+            // (Only what is on the screen is found: one tall enough for all of the page.)
+            s.ui.window().set_size(slint::LogicalSize::new(412.0, 3000.0));
+        }
         for said in ["Fedora Linux", "Version 45", "Kinoite"] {
             assert!(s.has(said), "{shell:?}: {said}");
         }
         assert!(!s.has("Fedora Linux 45.20261229.0 (Kinoite)"), "{shell:?}: not in one line again");
         // All of it is still there for whoever has to tell somebody.
-        // (On a phone it is further down than the screen shows.)
-        assert!(shell == Shell::Mobile || s.has("Version: 45.20261229.0 (Kinoite)"), "{shell:?}");
+        assert!(s.has("Version: 45.20261229.0 (Kinoite)"), "{shell:?}");
         let facts = s.store().get_system_facts();
         assert!(facts.iter().any(|fact| fact.name == "Version" && fact.value == "45.20261229.0 (Kinoite)"));
         if shell == Shell::Tv {
