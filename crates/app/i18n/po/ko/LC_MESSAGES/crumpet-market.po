@@ -1962,6 +1962,10 @@ msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
 msgstr "GitHub에는 더 있습니다. 최근에 변경된 것만 표시합니다."
 
+msgctxt "SettingsWords"
+msgid "GitHub is asked where its makers take donations, and Wikimedia how often its Wikipedia article is read."
+msgstr "GitHub에는 제작자가 후원을 받는 곳을, Wikimedia에는 Wikipedia 문서가 얼마나 자주 읽히는지를 묻습니다."
+
 msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub 토큰"

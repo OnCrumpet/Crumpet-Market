@@ -352,6 +352,7 @@
  "AreWeAntiCheatYet reports that it does not work on Linux because its anti-cheat does not support Proton.": "AreWeAntiCheatYet によると、チート対策が Proton に対応していないため、Linux では動きません。",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat ({}) to refuse Proton.": "AreWeAntiCheatYet によると、開発元がチート対策（{}）を Proton を拒否するよう設定しているため、Linux では動きません。",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat to refuse Proton.": "AreWeAntiCheatYet によると、開発元がチート対策を Proton を拒否するよう設定しているため、Linux では動きません。",
+ "Arm processor": "Arm プロセッサ",
  "Arrange windows with the keyboard, for Mac.": "キーボードでウィンドウを整列、Mac 用。",
  "Artwork": "アートワーク",
  "Artwork for a game that has none of its own.": "自前の画像がないゲームの画像。",
@@ -439,6 +440,7 @@
  "By its name and developer": "名前と開発者で",
  "By its name and the year it came out": "名前と発売年で",
  "By its name and website": "名前とウェブサイトで",
+ "By its name on the list": "リストにある名前で",
  "By its package name": "パッケージ名で",
  "By its winget id": "winget の id で",
  "By name": "名前順",
@@ -793,6 +795,7 @@
  "Documents, spreadsheets and slides, free.": "文書、表計算、スライド。無料です。",
  "Documents, spreadsheets and slides.": "文書、表計算、スライド。",
  "Does not run on Linux, players say. It is made for Windows, and Steam's Proton does not manage it.": "プレイヤーによると Linux では動作しません。Windows 向けのゲームで、Steam の Proton でも動かせません。",
+ "Does not run on it": "動作しません",
  "Doesn't match the published checksum: don't open it": "公開されたチェックサムと一致しません。開かないでください",
  "Don't share": "共有しない",
  "Donate": "寄付",
@@ -1117,6 +1120,7 @@
  "GitHub gave no checksum for it.": "GitHub はそのチェックサムを示していません。",
  "GitHub has more than these. The ones changed lately are listed.": "GitHub にはほかにもあります。最近変更されたものを表示しています。",
  "GitHub has no build record for it.": "GitHub にはそのビルド記録がありません。",
+ "GitHub is asked where its makers take donations, and Wikimedia how often its Wikipedia article is read.": "GitHub には開発者が寄付を受け付けている場所を、Wikimedia には Wikipedia の記事が読まれた回数を問い合わせます。",
  "GitHub token": "GitHub トークン",
  "GitHub website": "GitHub ウェブサイト",
  "GitHub would not sign in: {}": "GitHub にサインインできませんでした：{}",
@@ -1651,6 +1655,7 @@
  "Made for a remote control and a big screen. Everything works from the sofa.": "リモコンと大きな画面向けです。すべてソファから使えます。",
  "Made for a touch screen held in the hand.": "手に持つタッチ画面向けです。",
  "Made for an Android too old for {} to install": "古すぎる Android 向けのため、{} ではインストールできません",
+ "Made for it": "専用に作られています",
  "Made for phones": "スマホ向けに作られています",
  "Made for this system": "このシステム向けに作られています",
  "Made to look after Windows itself. Here it would see only the small copy of Windows it runs in.": "Windows 自体の手入れをするためのものです。ここでは、自分が動いている小さな Windows の環境しか見えません。",
@@ -2303,6 +2308,7 @@
  "Read and sign PDFs.": "PDF を読んで署名。",
  "Read it": "読む",
  "Read it there": "そちらで読む",
+ "Read on Wikipedia": "Wikipedia で読まれた回数",
  "Read the books of your Kindle library.": "Kindle ライブラリの本を読めます。",
  "Read the full review": "レビューの全文を読む",
  "Read the full review {}": "レビュー {} の全文を読む",
@@ -2456,6 +2462,7 @@
  "Runs through Windows' {} emulation": "Windows の {} エミュレーションで動作します",
  "Runs well here": "ここでよく動きます",
  "Runs well on Linux, players say. It is made for Windows, and Steam runs it through Proton.": "プレイヤーによると Linux で快適に動作します。Windows 向けのゲームで、Steam が Proton を使って動かします。",
+ "Runs, but slower than an app made for it": "動作しますが、専用に作られたアプリより遅くなります",
  "Safety": "安全性",
  "Safety of its build automation": "ビルド自動化の安全性",
  "Same as the others": "他と同じ",
@@ -3676,6 +3683,7 @@
  "Windows version, through Proton": "Windows 版（Proton で動作）",
  "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Windows のインストーラーは終了しましたが、プログラムは現れませんでした。その出力のログはアプリのフォルダーにあります。",
  "Wishlists": "ウィッシュリスト",
+ "With picks from {}": "{} のおすすめを含みます",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "ご自身の IsThereAnyDeal のキーを「設定 › アカウント」で入れると、各正規ストアの価格とこれまでの最安値もここに表示されます。",
  "Word, Excel and PowerPoint from Microsoft. Needs a subscription.": "Microsoft の Word、Excel、PowerPoint。サブスクリプションが必要です。",
  "Word, Excel and PowerPoint in the browser.": "ブラウザで使う Word、Excel、PowerPoint。",
@@ -4093,6 +4101,9 @@
  ],
  "{n} thing about it": [
   "これについての {n} 項目すべて"
+ ],
+ "{n} time a month": [
+  "月 {n} 回"
  ],
  "{n} update": [
   "{n} 件のアップデート"

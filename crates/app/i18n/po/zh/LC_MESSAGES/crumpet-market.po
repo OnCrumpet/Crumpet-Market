@@ -1962,6 +1962,10 @@ msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
 msgstr "GitHub 上还有更多。这里列出的是最近更改过的。"
 
+msgctxt "SettingsWords"
+msgid "GitHub is asked where its makers take donations, and Wikimedia how often its Wikipedia article is read."
+msgstr "还会向 GitHub 查询其制作者在何处接受捐款，并向维基媒体查询其维基百科条目的阅读次数。"
+
 msgctxt "SettingsCards"
 msgid "GitHub token"
 msgstr "GitHub 令牌"

@@ -76,8 +76,8 @@ from other people's. The
   update an app;
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia,
-  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
-  and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
+  OSV.dev, OpenSSF Scorecard, Repology, endoflife.date, GitLab, GitHub and Wikimedia,
+  and SteamGridDB and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
   from lists you added yourself are never asked about, and one switch turns all of it
   off (Settings, Privacy);
 - for the home page, the stores and code hosts of a few of your games and apps, for

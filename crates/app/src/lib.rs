@@ -742,6 +742,9 @@ pub struct App {
     /// What other places were last found to say of an app, by its id: for the glance
     /// beside its button (see `borrowed::borrowed_glance`).
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
+    /// Whose lists the page's similar apps were picked with (see
+    /// `App::credit_similar`).
+    similar_from: Mutex<Vec<Credit>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,

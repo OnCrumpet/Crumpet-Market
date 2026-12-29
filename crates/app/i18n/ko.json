@@ -352,6 +352,7 @@
  "AreWeAntiCheatYet reports that it does not work on Linux because its anti-cheat does not support Proton.": "AreWeAntiCheatYet에 따르면 안티치트가 Proton을 지원하지 않아 Linux에서 작동하지 않습니다.",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat ({}) to refuse Proton.": "AreWeAntiCheatYet에 따르면 제작사가 안티치트({})를 Proton을 거부하도록 설정해 Linux에서 작동하지 않습니다.",
  "AreWeAntiCheatYet reports that it does not work on Linux because its makers have set its anti-cheat to refuse Proton.": "AreWeAntiCheatYet에 따르면 제작사가 안티치트를 Proton을 거부하도록 설정해 Linux에서 작동하지 않습니다.",
+ "Arm processor": "Arm 프로세서",
  "Arrange windows with the keyboard, for Mac.": "Mac에서 키보드로 창을 정렬합니다.",
  "Artwork": "아트워크",
  "Artwork for a game that has none of its own.": "자체 그림이 없는 게임의 그림.",
@@ -439,6 +440,7 @@
  "By its name and developer": "이름과 개발자로",
  "By its name and the year it came out": "이름과 출시 연도로",
  "By its name and website": "이름과 웹사이트로",
+ "By its name on the list": "목록에 있는 이름으로",
  "By its package name": "패키지 이름으로",
  "By its winget id": "winget id로",
  "By name": "이름순",
@@ -793,6 +795,7 @@
  "Documents, spreadsheets and slides, free.": "문서, 스프레드시트, 슬라이드를 무료로.",
  "Documents, spreadsheets and slides.": "문서, 스프레드시트, 슬라이드.",
  "Does not run on Linux, players say. It is made for Windows, and Steam's Proton does not manage it.": "플레이어들에 따르면 Linux에서 실행되지 않습니다. Windows용으로 만들어졌으며 Steam의 Proton으로도 실행되지 않습니다.",
+ "Does not run on it": "실행되지 않음",
  "Doesn't match the published checksum: don't open it": "공개된 체크섬과 일치하지 않습니다. 열지 마세요",
  "Don't share": "공유하지 않기",
  "Donate": "후원",
@@ -1117,6 +1120,7 @@
  "GitHub gave no checksum for it.": "GitHub가 그 체크섬을 주지 않았습니다.",
  "GitHub has more than these. The ones changed lately are listed.": "GitHub에는 더 있습니다. 최근에 변경된 것만 표시합니다.",
  "GitHub has no build record for it.": "GitHub에 그 빌드 기록이 없습니다.",
+ "GitHub is asked where its makers take donations, and Wikimedia how often its Wikipedia article is read.": "GitHub에는 제작자가 후원을 받는 곳을, Wikimedia에는 Wikipedia 문서가 얼마나 자주 읽히는지를 묻습니다.",
  "GitHub token": "GitHub 토큰",
  "GitHub website": "GitHub 웹사이트",
  "GitHub would not sign in: {}": "GitHub에 로그인할 수 없습니다: {}",
@@ -1651,6 +1655,7 @@
  "Made for a remote control and a big screen. Everything works from the sofa.": "리모컨과 큰 화면용입니다. 모든 것을 소파에서 할 수 있습니다.",
  "Made for a touch screen held in the hand.": "손에 든 터치 화면용입니다.",
  "Made for an Android too old for {} to install": "너무 오래된 Android용이라 {}에서 설치할 수 없음",
+ "Made for it": "전용으로 제작됨",
  "Made for phones": "휴대폰용으로 만들어짐",
  "Made for this system": "이 시스템용으로 만들어졌습니다",
  "Made to look after Windows itself. Here it would see only the small copy of Windows it runs in.": "Windows 자체를 관리하기 위한 프로그램입니다. 여기서는 자신이 실행되는 작은 Windows 사본만 볼 수 있습니다.",
@@ -2303,6 +2308,7 @@
  "Read and sign PDFs.": "PDF를 읽고 서명합니다.",
  "Read it": "읽기",
  "Read it there": "그곳에서 읽기",
+ "Read on Wikipedia": "Wikipedia에서 읽힌 횟수",
  "Read the books of your Kindle library.": "Kindle 라이브러리의 책을 읽습니다.",
  "Read the full review": "리뷰 전체 읽기",
  "Read the full review {}": "리뷰 {} 전체 읽기",
@@ -2456,6 +2462,7 @@
  "Runs through Windows' {} emulation": "Windows의 {} 에뮬레이션으로 실행됩니다",
  "Runs well here": "여기서 잘 작동함",
  "Runs well on Linux, players say. It is made for Windows, and Steam runs it through Proton.": "플레이어들에 따르면 Linux에서 잘 실행됩니다. Windows용으로 만들어졌으며 Steam이 Proton으로 실행합니다.",
+ "Runs, but slower than an app made for it": "실행되지만 전용으로 제작된 앱보다 느림",
  "Safety": "안전",
  "Safety of its build automation": "빌드 자동화의 안전성",
  "Same as the others": "다른 앱과 동일",
@@ -3676,6 +3683,7 @@
  "Windows version, through Proton": "Windows 버전, Proton으로 실행",
  "Windows' installer finished, but no program appeared. The log of what it said is in the app's folder.": "Windows 설치 프로그램이 끝났지만 프로그램이 나타나지 않았습니다. 설치 프로그램이 남긴 기록은 앱 폴더에 있습니다.",
  "Wishlists": "찜 목록",
+ "With picks from {}": "{}의 추천 포함",
  "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too.": "설정 › 계정에 자신의 IsThereAnyDeal 키를 넣으면 공식 판매처별 가격과 역대 최저가도 여기에 표시됩니다.",
  "Word, Excel and PowerPoint from Microsoft. Needs a subscription.": "Microsoft의 Word, Excel, PowerPoint. 구독이 필요합니다.",
  "Word, Excel and PowerPoint in the browser.": "브라우저에서 쓰는 Word, Excel, PowerPoint.",
@@ -4093,6 +4101,9 @@
  ],
  "{n} thing about it": [
   "이에 관한 {n}가지 모두"
+ ],
+ "{n} time a month": [
+  "한 달에 {n}회"
  ],
  "{n} update": [
   "업데이트 {n}개"

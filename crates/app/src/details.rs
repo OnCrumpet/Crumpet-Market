@@ -408,6 +408,7 @@ impl App {
         self.clear_recipes(ui);
         store.set_similar(ModelRc::default());
         store.set_similar_kind(SharedString::new());
+        self.similar_from.lock().unwrap().clear();
         store.set_similar_guessed(false);
         store.set_weighed(ModelRc::default());
         store.set_other_sources(ModelRc::default());
@@ -1816,8 +1817,9 @@ impl App {
                 let weighed: Vec<Weighed> =
                     std::iter::once(this).chain(found.apps.iter().map(|other| app.weighed(other, &system))).collect();
                 store.set_similar(app.cards(&found.apps));
-                store.set_similar_kind(l(found.group.as_str()));
+                store.set_similar_kind(similar_kind(&found));
                 store.set_similar_guessed(found.guessed);
+                app.credit_similar(&store, &found.credits);
                 store.set_weighed(ModelRc::new(VecModel::from(if found.apps.is_empty() {
                     Vec::new()
                 } else {
@@ -2073,8 +2075,18 @@ fn technical(
     rows
 }
 
+/// The line over the apps like this one: the kind of app they all are, or whose lists
+/// they were picked with.
+fn similar_kind(found: &crumpet_fetch::similar::Similar) -> SharedString {
+    let names: Vec<&str> = found.credits.iter().map(|credit| credit.source.as_str()).collect();
+    match names.is_empty() {
+        true => l(found.group.as_str()),
+        false => crate::i18n::tr("With picks from {}").replacen("{}", &names.join(", "), 1).into(),
+    }
+}
+
 /// Do these two addresses lead to one page? (A last slash, "www." and ".git" aside.)
-fn same_page(a: &str, b: &str) -> bool {
+pub(crate) fn same_page(a: &str, b: &str) -> bool {
     let bare = |url: &str| {
         let url = url.trim().to_ascii_lowercase();
         let url = url.strip_prefix("https://").or(url.strip_prefix("http://")).unwrap_or(&url);
