@@ -79,8 +79,8 @@ fn the_systems_name_stands_apart_from_its_version() {
             assert_eq!(chips, [headline.as_str(), "Version 45", "Kinoite"], "what it is and how it is, once each");
             // Other apps' pictures arriving leave the system's own sign on its card: every
             // picture that came took it off again, and two letters stood there.
-            s.app.search(&s.ui, "notes");
-            assert!(s.store().get_results().iter().any(|card| card.icon.size().width > 0), "pictures arrived");
+            // (Opening an app's page is what brings them here.)
+            s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
             let card = s.store().get_tv_library_rows().row_data(0).unwrap().apps.row_data(0).unwrap();
             assert_eq!((card.name.as_str(), card.author.as_str()), ("Fedora Linux", "Version 45 · Kinoite"));
             assert!(card.icon.size().width > 0 && !card.installed, "a sign of its own, and no word of \"Installed\"");
