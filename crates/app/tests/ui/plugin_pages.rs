@@ -341,6 +341,37 @@ fn windows_apps_already_here_keep_their_choices_with_proton_off() {
     assert!(tv.tv_on("Proton version for Windows apps"), "{:?}", tv.focused());
 }
 
+/// What is switched on and off is one choice for the device, not one for each Crumpet app:
+/// what another app switches is so here at once, and a change made here does not undo it.
+#[test]
+fn switches_are_shared_with_other_crumpet_apps() {
+    use crumpet_fetch::switches::Switches;
+    let s = start("linux-x64-arch+windows", Shell::Desktop);
+    tall(&s);
+    let file = s.dirs.config.join("demo-switches.json");
+    assert!(!file.exists(), "nothing chosen yet");
+    s.click("Plugins");
+    let mut theirs = Switches::default();
+    let mut was = theirs.clone();
+    theirs.set_source(crumpet_fetch::model::SourceKind::Flathub, false);
+    theirs.set_asks("wikipedia", false);
+    theirs.windows_apps = false;
+    theirs.save_beside(&file, &mut was).unwrap();
+    s.app.look_at_library(&s.ui);
+    for id in ["flathub", "info:wikipedia", "run:proton"] {
+        assert!(!row(&s, id).on, "{id}");
+    }
+    assert!(!s.store().get_windows_apps());
+    // A switch worked here, with theirs changed meanwhile: both hold, and this page says so.
+    theirs.set_asks("wikipedia", true);
+    theirs.save_beside(&file, &mut was).unwrap();
+    s.click("Use ProtonDB");
+    s.app.look_at_library(&s.ui);
+    assert!(row(&s, "info:wikipedia").on && !row(&s, "info:protondb").on && !row(&s, "flathub").on);
+    assert!(theirs.take_in(&file, &mut was));
+    assert!(theirs.asks("wikipedia") && !theirs.asks("protondb") && !theirs.windows_apps);
+}
+
 /// The source of apps from their makers' own websites is called Direct, wherever it is named.
 #[test]
 fn apps_from_their_makers_websites_are_named_direct() {

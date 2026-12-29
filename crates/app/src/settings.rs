@@ -8,6 +8,7 @@ use crate::text::{l, plural};
 use crate::{i18n, sound, App, AppWindow, Shell, SourceChoice, Store, Theme, WindowsApp, ICON_PNG};
 use crumpet_fetch::model::{AppId, SourceGroup, SourceKind};
 use crumpet_fetch::platform::{FormFactor, Os};
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch::{Catalog, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -552,23 +553,42 @@ impl App {
             return;
         }
         self.update_state(ui, |state| state.settings.show_android_apps = on);
+        self.offer_android_apps(on);
+        self.offers_changed(ui);
+    }
+
+    /// Go by the switch for Android apps, as it now is.
+    fn offer_android_apps(&self, on: bool) {
         self.android_offered.store(on, Ordering::SeqCst);
-        {
-            // The apps that are here, or on their way, still open, update and have pages.
-            // (What is being installed now is known by its id alone, which does not say.)
-            let coming = |w: &crate::Waiting| w.option.info.format == crumpet_fetch::asset::Format::Apk;
-            let installing = self.installing.lock().unwrap().is_some();
-            let waiting = self.download_queue.lock().unwrap().iter().any(coming);
-            let paused = self.paused.lock().unwrap().iter().any(coming);
-            let looked_after = on || installing || waiting || paused || self.state().has_android_apps(&self.dirs);
-            let mut platform = self.platform.write().unwrap();
-            match (self.real_device, platform.linux.as_mut()) {
-                (true, _) => platform.offer_android(looked_after),
-                (false, Some(linux)) => linux.android = looked_after,
-                (false, None) => {}
-            }
+        // The apps that are here, or on their way, still open, update and have pages.
+        // (What is being installed now is known by its id alone, which does not say.)
+        let coming = |w: &crate::Waiting| w.option.info.format == crumpet_fetch::asset::Format::Apk;
+        let installing = self.installing.lock().unwrap().is_some();
+        let waiting = self.download_queue.lock().unwrap().iter().any(coming);
+        let paused = self.paused.lock().unwrap().iter().any(coming);
+        let looked_after = on || installing || waiting || paused || self.state().has_android_apps(&self.dirs);
+        let mut platform = self.platform.write().unwrap();
+        match (self.real_device, platform.linux.as_mut()) {
+            (true, _) => platform.offer_android(looked_after),
+            (false, Some(linux)) => linux.android = looked_after,
+            (false, None) => {}
+        }
+    }
+
+    /// Another Crumpet app switched something: what follows from it here, as where it is
+    /// switched in this one.
+    pub(crate) fn switches_changed(self: &Arc<Self>, ui: &AppWindow, before: &Switches, now: &Switches) {
+        if before.android_apps != now.android_apps && self.android_possible {
+            self.offer_android_apps(now.android_apps);
+        }
+        if before.windows_apps != now.windows_apps && self.windows_possible() {
+            self.offer_windows_apps(now.windows_apps);
+        }
+        for place in before.not_asked.symmetric_difference(&now.not_asked) {
+            self.place_switched(ui, place, now.asks(place));
         }
         self.offers_changed(ui);
+        self.plugin_details_changed(ui);
     }
 
     /// The sources of this device that can be chosen from: not those of Android apps on a Linux
@@ -1297,15 +1317,18 @@ impl App {
             return;
         }
         self.update_state(ui, |state| state.settings.hide_windows_apps = !on);
-        {
-            let mut platform = self.platform.write().unwrap();
-            match (self.real_device, platform.linux.as_mut()) {
-                (true, _) => platform.offer_windows(on),
-                (false, Some(linux)) => linux.windows = on,
-                (false, None) => {}
-            }
-        }
+        self.offer_windows_apps(on);
         self.offers_changed(ui);
+    }
+
+    /// Go by the switch for Windows apps, as it now is.
+    fn offer_windows_apps(&self, on: bool) {
+        let mut platform = self.platform.write().unwrap();
+        match (self.real_device, platform.linux.as_mut()) {
+            (true, _) => platform.offer_windows(on),
+            (false, Some(linux)) => linux.windows = on,
+            (false, None) => {}
+        }
     }
 
     pub(crate) fn apply_setting(self: &Arc<Self>, ui: &AppWindow, change: Change) {

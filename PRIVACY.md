@@ -35,6 +35,8 @@ in files only you can read:
   torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG,
   Epic or Amazon, the list of what you own there. Every Crumpet program on the device reads this
   one file, so the `crumpet-fetch` command sees the same library as the store.
+- **What you switched on and off in Plugins**, in `switches.json`: other Crumpet apps on the
+  device go by it too, so a place you do not want asked is asked by none of them.
 
 If you signed in to Epic, what Epic says of the games you own is also kept by Legendary, the
 program that speaks to Epic for you, in the folder `Epic` where the programs Crumpet Market

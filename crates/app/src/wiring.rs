@@ -17,6 +17,7 @@ use crate::{
 };
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch::{Error, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use crumpet_fetch_install::os::Change as SystemChange;
@@ -77,6 +78,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let family_opened = crumpet_fetch::parental::Family::open_told(&state_path.library);
     // What a Crumpet Market from before that file changed since is written into it.
     crate::state::hear_older_markets(&state_path);
+    // The same of the switches. (A damaged file is set aside: the settings' own count.)
+    let _ = Switches::open(&state_path.library);
+    crate::state::hear_older_switches(&state_path);
     let (mut state, opened) = State::open(&state_path);
     let family_unread =
         matches!(family_opened.1, crate::state::Opened::SetAside(_) | crate::state::Opened::Unreadable(_));
@@ -98,6 +102,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         let unread = family_unread.then(|| family_opened.0.clone());
         Family::read(&Family::file(&state_path.library)).or(unread).unwrap_or_default()
     };
+    let switches_on_disk = Switches::read(&Switches::file(&state_path.library)).unwrap_or_default();
     // Sign-ins are kept in the system's keyring where one answers. Only the real
     // device asks it: the demo and a preview of another device keep to a file of their
     // own, and a test says where.
@@ -269,6 +274,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         library_on_disk: Mutex::new(library_on_disk),
         library_stamp: Mutex::new(None),
         family_on_disk: Mutex::new(family_on_disk),
+        switches_on_disk: Mutex::new(switches_on_disk),
+        switched_elsewhere: Mutex::new(None),
         library_stale: Mutex::new(None),
         keeper,
         keys_in_file,

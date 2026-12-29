@@ -18,12 +18,7 @@ use std::sync::Arc;
 /// What tells their rows from the sources', whose id is their short name.
 pub(crate) const INFORMATION: &str = "info:"; // (not shown)
 
-pub(crate) const PROTONDB: &str = "protondb"; // (not shown)
-pub(crate) const RATINGS: &str = "ratings"; // (not shown)
-pub(crate) const ANTICHEAT: &str = "anticheat"; // (not shown)
-pub(crate) const STEAMGRIDDB: &str = "steamgriddb"; // (not shown)
-pub(crate) const ISTHEREANYDEAL: &str = "isthereanydeal"; // (not shown)
-pub(crate) const OWN_TESTS: &str = "tests"; // (not shown)
+pub(crate) use crumpet_fetch::switches::{ANTICHEAT, ISTHEREANYDEAL, OWN_TESTS, PROTONDB, RATINGS, STEAMGRIDDB};
 
 struct Place {
     id: &'static str,
@@ -125,50 +120,21 @@ const PLACES: [Place; 13] = [
     ),
 ];
 
-/// Is this one of those asked app by app?
-fn by_app(id: &str) -> bool {
-    PLACES.iter().any(|place| place.id == id && place.section.is_some())
-}
-
 impl Settings {
     /// Is this place asked?
     pub(crate) fn asks(&self, id: &str) -> bool {
-        match id {
-            RATINGS => !self.hide_ratings,
-            OWN_TESTS => !self.hide_own_tests,
-            _ if self.off_together() && by_app(id) => false,
-            _ => !self.not_asked.iter().any(|off| off == id),
-        }
-    }
-
-    /// Were the places asked app by app switched off as one, before each had a switch?
-    fn off_together(&self) -> bool {
-        self.no_look_ups && !self.not_asked.iter().any(|off| by_app(off))
+        self.switches().asks(id)
     }
 
     pub(crate) fn set_asks(&mut self, id: &str, on: bool) {
-        match id {
-            RATINGS => self.hide_ratings = !on,
-            OWN_TESTS => self.hide_own_tests = !on,
-            _ => {
-                // From here on each is off by itself, but for the one switched on.
-                if self.off_together() {
-                    self.not_asked.extend(PLACES.iter().filter(|p| p.section.is_some()).map(|p| p.id.to_string()));
-                }
-                self.not_asked.push(id.to_string());
-                self.not_asked.sort();
-                self.not_asked.dedup();
-                self.not_asked.retain(|off| !on || off != id);
-                // (An older Crumpet Market knows only this one: gone back to, it asks none
-                // of them rather than one that is off.)
-                self.no_look_ups = self.not_asked.iter().any(|off| by_app(off));
-            }
-        }
+        let mut switches = self.switches();
+        switches.set_asks(id, on);
+        self.set_switches(&switches);
     }
 
     /// The parts of an app's facts that are not asked for.
     pub(crate) fn left_out(&self) -> Vec<Section> {
-        PLACES.iter().filter(|place| !self.asks(place.id)).filter_map(|place| place.section).collect()
+        self.switches().left_out()
     }
 }
 
@@ -253,6 +219,19 @@ impl App {
             return;
         }
         self.update_state(ui, |state| state.settings.set_asks(id, on));
+        self.place_switched(ui, id, on);
+        self.refresh_settings(ui);
+        self.refresh(ui);
+        self.plugin_details_changed(ui);
+        let store = ui.global::<Store>();
+        let query = store.get_query().to_string();
+        if id == OWN_TESTS && store.get_page() == 1 && !query.trim().is_empty() {
+            self.search(ui, &query);
+        }
+    }
+
+    /// One of them is asked from now on, or no longer: what follows from it at once.
+    pub(crate) fn place_switched(self: &Arc<Self>, ui: &AppWindow, id: &str, on: bool) {
         match id {
             RATINGS if on => self.load_ratings(ui),
             RATINGS => {
@@ -270,14 +249,6 @@ impl App {
             }
             _ => {}
         }
-        self.refresh_settings(ui);
-        self.refresh(ui);
-        self.plugin_details_changed(ui);
-        let store = ui.global::<Store>();
-        let query = store.get_query().to_string();
-        if id == OWN_TESTS && store.get_page() == 1 && !query.trim().is_empty() {
-            self.search(ui, &query);
-        }
     }
 }
 
@@ -294,6 +265,13 @@ pub(crate) fn title() -> slint::SharedString {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_place_goes_by_the_name_every_crumpet_app_has_for_it() {
+        for place in &PLACES {
+            assert!(place.section.is_none_or(|section| crumpet_fetch::switches::place_of(section) == place.id));
+        }
+    }
 
     #[test]
     fn places_that_were_off_together_stay_off_until_each_is_switched_on() {

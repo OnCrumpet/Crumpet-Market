@@ -17,6 +17,7 @@ use crumpet_fetch::catalog::UpdateStatus;
 use crumpet_fetch::index::Section as CoreSection;
 use crumpet_fetch::model::{AppDetails, AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::FormFactor;
+use crumpet_fetch::switches::Switches;
 use crumpet_fetch::{Catalog, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use slint::{ComponentHandle, SharedString};
@@ -302,6 +303,11 @@ pub struct App {
     library_on_disk: Mutex<crumpet_fetch::library::Library>,
     /// The same of the family mode and PIN every Crumpet app goes by.
     family_on_disk: Mutex<crumpet_fetch::parental::Family>,
+    /// The same of the switches every Crumpet app goes by (see `crumpet_fetch::switches`).
+    switches_on_disk: Mutex<Switches>,
+    /// The switches as they were here before a save took in what another Crumpet app
+    /// switched meanwhile: what follows from that is done at the next look at the library.
+    switched_elsewhere: Mutex<Option<Switches>>,
     /// When the library file was last changed and how long it was, as last looked
     /// at: a look that finds them the same reads nothing.
     library_stamp: Mutex<Option<(std::time::SystemTime, u64)>>,
@@ -867,8 +873,15 @@ impl App {
                     written.sign_ins = self.keeper.stow(&state.sign_ins);
                     let mut was = self.library_on_disk.lock().unwrap();
                     let mut family_was = self.family_on_disk.lock().unwrap();
-                    let (took_in, saved) = written.save_beside(&self.state_path, &mut was, &mut family_was);
+                    let mut switches_was = self.switches_on_disk.lock().unwrap();
+                    let (took_in, saved) =
+                        written.save_beside(&self.state_path, &mut was, &mut family_was, &mut switches_was);
                     state.settings.set_family(written.settings.family());
+                    let (before, now) = (state.settings.switches(), written.settings.switches());
+                    if before != now {
+                        state.settings.set_switches(&now);
+                        self.switched_elsewhere.lock().unwrap().get_or_insert(before);
+                    }
                     // What `crumpet-fetch` did meanwhile is now this library's too.
                     // The sign-ins stay as they are held here: the file's are the
                     // ones the keyring does not hold. (Also where a file after the library
@@ -941,6 +954,25 @@ impl App {
         }
     }
 
+    /// Something was switched on or off in another Crumpet app: this one goes by it at
+    /// once, as if it had been switched here. Costs reading one small file.
+    fn look_at_switches(self: &Arc<Self>, ui: &AppWindow) {
+        let before = {
+            let mut state = self.state.lock().unwrap();
+            let mut was = self.switches_on_disk.lock().unwrap();
+            let before = state.settings.switches();
+            let mut switches = before.clone();
+            if switches.take_in(&Switches::file(&self.state_path.library), &mut was) && switches != before {
+                state.settings.set_switches(&switches);
+            }
+            self.switched_elsewhere.lock().unwrap().take().unwrap_or(before)
+        };
+        let now = self.state().settings.switches();
+        if now != before {
+            self.switches_changed(ui, &before, &now);
+        }
+    }
+
     /// Look at the shared library's file, and take in what another Crumpet client
     /// wrote to it while Crumpet Market was open: an app `crumpet-fetch` installed is
     /// in the Library page without a restart, and one it removed is gone from it.
@@ -950,6 +982,7 @@ impl App {
             return;
         }
         self.look_at_family(ui);
+        self.look_at_switches(ui);
         let path = &self.state_path.library;
         let mut before = self.library_stale.lock().unwrap().take();
         let stamp = std::fs::metadata(path).ok().and_then(|file| Some((file.modified().ok()?, file.len())));
