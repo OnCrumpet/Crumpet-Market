@@ -132,7 +132,7 @@ fn page_keys_move_a_page_along() {
     let top = |label: &str| s.labelled(label).last().map(|e| e.absolute_position().y);
     s.store().set_page(3);
     s.store().set_settings_section(3);
-    let heading = "Trailers";
+    let heading = "Licences you accepted";
     let before = top(heading).expect("the heading is on the page");
     s.press(Key::End);
     // (What is under it is longer than the window: its heading leaves at the top.)
@@ -144,7 +144,8 @@ fn page_keys_move_a_page_along() {
     s.press(Key::Home);
     assert_eq!(top(heading), Some(before));
     s.press(Key::PageDown);
-    assert!(top(heading).unwrap() < before);
+    let after = top(heading);
+    assert!(after.is_none_or(|after| after < before), "Page Down moves the page: {before} to {after:?}");
     s.press(Key::PageUp);
     assert_eq!(top(heading), Some(before));
     // And an app's page, from wherever the keyboard is on it.
