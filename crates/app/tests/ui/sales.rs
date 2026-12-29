@@ -140,13 +140,84 @@ fn a_sale_is_whole_on_every_card_of_a_computers_and_a_phones_home() {
         for (look, place) in looks {
             for sale in [MADE_UP, LONG] {
                 for (corner, card) in with_other_corners(sale) {
-                    // (With a wide picture, as most games come: how much is off is beside it.)
+                    // (With a wide picture, as most games come: how much is off may be on it.)
                     let card = if look == 1 { AppCard { icon: wide_picture(), ..card } } else { card };
                     home_with(&s, look, vec![card.clone(), card]);
                     whole(&s, place, sale, &format!("{shell:?} {width}, {place}, {corner}"));
                 }
             }
         }
+    }
+}
+
+/// A game on sale with all a store says of it.
+fn told(sale: Sale) -> AppCard {
+    AppCard {
+        icon: wide_picture(),
+        byline: "Quiet Forge".into(),
+        rating: "4.7".into(),
+        rating_mark: "94%".into(),
+        rating_said: "94% · 28K".into(),
+        ..priced(sale)
+    }
+}
+
+/// These words in a tile, all of them inside it and each under the one before.
+fn in_order(tile: &ElementHandle, words: &[&str], what: &str) {
+    let mut under = tile.absolute_position().y;
+    let foot = under + tile.size().height;
+    for said in words {
+        let word = tile.query_descendants().match_accessible_label(said).find_all().into_iter().next();
+        let word = word.unwrap_or_else(|| panic!("{what}: {said:?} is not on the tile"));
+        let (y, height) = (word.absolute_position().y, word.size().height);
+        assert!(height > 1.0 && word.size().width > 1.0, "{what}: {said:?} has no room");
+        assert!(y >= under - 0.5, "{what}: {said:?} at {y} lies on what is above it, which ends at {under}");
+        assert!(y + height <= foot + 0.5, "{what}: {said:?} ends at {}, its tile at {foot}", y + height);
+        under = y + height;
+    }
+}
+
+#[test]
+fn a_game_on_sale_says_who_made_it_and_what_players_think_of_it() {
+    let broad: &[&str] = &["Salegame", "Quiet Forge", "94% · 28K", "Steam", MADE_UP.0, "A made-up game."];
+    let narrow: &[&str] = &["Salegame", "Quiet Forge", "94% · 28K", MADE_UP.0];
+    for (shell, width, games, words) in [
+        (Shell::Desktop, 2293.0, 4, broad),
+        (Shell::Desktop, 1280.0, 4, narrow),
+        // (Three share the room of four.)
+        (Shell::Desktop, 1280.0, 3, broad),
+        (Shell::Desktop, 900.0, 4, narrow),
+        (Shell::Mobile, 412.0, 4, narrow),
+        (Shell::Mobile, 360.0, 2, narrow),
+    ] {
+        let s = start(if shell == Shell::Mobile { "android-arm64" } else { "windows-x64" }, shell);
+        s.ui.window().set_size(LogicalSize::new(width, 3000.0));
+        home_with(&s, 1, vec![told(MADE_UP); games]);
+        settle();
+        let tiles = s.ui.root_element().query_descendants().match_inherits("SaleTile").find_all();
+        assert_eq!(tiles.len(), games);
+        for tile in &tiles {
+            in_order(tile, words, &format!("{shell:?} {width}, {games} games"));
+        }
+        // Where the prices take two lines, the maker's line is theirs, and all of it still fits.
+        home_with(&s, 1, vec![AppCard { installed: true, ..told(LONG) }; games]);
+        settle();
+        for tile in s.ui.root_element().query_descendants().match_inherits("SaleTile").find_all() {
+            in_order(&tile, &["Salegame", "94% · 28K", LONG.0], &format!("{shell:?} {width}, a long price"));
+        }
+    }
+}
+
+#[test]
+fn a_game_on_sale_with_little_known_of_it_says_that_much() {
+    let s = start("windows-x64", Shell::Desktop);
+    s.ui.window().set_size(LogicalSize::new(2293.0, 3000.0));
+    // No picture, no rating, no maker, no description: what else is known stands there.
+    let card = AppCard { summary: "".into(), byline: "Puzzle".into(), more: "Version 2".into(), ..priced(MADE_UP) };
+    home_with(&s, 1, vec![card; 4]);
+    settle();
+    for tile in s.ui.root_element().query_descendants().match_inherits("SaleTile").find_all() {
+        in_order(&tile, &["Salegame", "Puzzle", "Steam", MADE_UP.0, "Version 2"], "little known");
     }
 }
 

@@ -818,10 +818,100 @@ export component Picks inherits Rectangle {
     }
 }
 
+// What an app is, in as many whole lines as there is room for, and under it what else is
+// known of it where the description leaves lines free.
+component AboutLines inherits Rectangle {
+    in property <AppCard> app;
+    in property <length> font-size: Theme.text-body;
+    min-height: 0px;
+    preferred-height: 0px;
+    // One line's height, to show whole lines only.
+    line := Text { text: "X"; font-size: root.font-size; visible: false; }
+    // (None where not even one fits: a chosen card whose long name takes two lines, as
+    // it does where nothing may move, had it drawn across the source's name. A line
+    // short of a hair of its height still fits.)
+    property <int> lines: floor(self.height / line.preferred-height + 0.15);
+    // What the description leaves free is not left empty: what else is known of the app
+    // stands on the last of those lines, level with its neighbours' in the row.
+    about := Text { visible: false; width: parent.width; text: app.summary; font-size: root.font-size; wrap: word-wrap; accessible-role: none; }
+    others := Text { visible: false; width: parent.width; text: app.more; font-size: root.font-size; font-weight: 600; wrap: word-wrap; accessible-role: none; }
+    property <int> about-lines: app.summary == "" ? 0 : min(self.lines, round(about.preferred-height / line.preferred-height));
+    property <int> more-lines: app.more == "" ? 0 : min(self.lines - self.about-lines, round(others.preferred-height / line.preferred-height));
+    if self.more-lines > 0 : Text {
+        x: 0;
+        y: (parent.lines - parent.more-lines) * line.preferred-height;
+        width: parent.width;
+        height: parent.more-lines * line.preferred-height;
+        text: app.more;
+        // (Heavier than the description over it, not lighter: it is the lesser of
+        // the two, and still its own line.)
+        color: Theme.text-dim;
+        font-size: root.font-size;
+        font-weight: 600;
+        wrap: word-wrap;
+        overflow: elide;
+        vertical-alignment: bottom;
+    }
+    if self.about-lines > 0 : Rectangle {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.about-lines * line.preferred-height;
+        clip: true;
+        Text {
+            x: 0;
+            y: 0;
+            width: parent.width;
+            // (Cut with "…" on its last line: clipped, "A web browser for the
+            // TV," stopped at its comma as if that were all.)
+            height: parent.height;
+            text: app.summary;
+            color: Theme.text-dim;
+            font-size: root.font-size;
+            wrap: word-wrap;
+            overflow: elide;
+            vertical-alignment: top;
+        }
+    }
+}
+
+// How many times as wide as it is high a store's picture of a game is (Steam's, 616 by 353).
+global SaleShape {
+    out property <float> wide: 1.745;
+}
+
+// The picture of a game on sale, in the shape stores draw them; what has only an icon
+// has it on its own colour.
+component SaleArt inherits Rectangle {
+    in property <AppCard> app;
+    // The size its picture is asked for at (see `Store.picture-at`).
+    in property <int> size: 3;
+    border-radius: 8px;
+    clip: true;
+    background: CardLook.wide(app) ? transparent : CardLook.under-words(app, 40%);
+    if CardLook.wide(app) : Whole {
+        picture: Store.picture-at(app.id, app.icon, root.size, Store.pictures-tick);
+        corner: 8px;
+    }
+    if !CardLook.wide(app) : AppIcon {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        initials: app.initials;
+        tint: app.tint;
+        icon: app.icon;
+        size: root.height * 0.6;
+    }
+}
+
 // One game on sale, small, in the banner of what is on sale: its picture, how much is
 // off, its name and its prices.
 component SaleTile inherits Rectangle {
     in property <AppCard> app;
+    // Its picture beside the words, with the description under both; else over them.
+    in property <bool> broad;
+    // On a phone.
+    in property <bool> compact;
+    in property <length> art-h;
     border-radius: 14px;
     background: ta.pressed ? Theme.pressed : ta.has-hover ? Theme.surface.mix(Theme.surface-2, 0.6) : Theme.surface;
     border-width: fs.has-focus ? 2px : 1px;
@@ -848,26 +938,83 @@ component SaleTile inherits Rectangle {
             }
         }
     }
-    // The usual price goes under the price now where both do not fit on a line ("CDN$ 79.99"),
-    // or where how much is off goes beside it, as the corner says something else ("Installed").
-    property <bool> cut: CardLook.corner(root.app) != 4;
-    property <bool> tall: root.cut || on-a-line.preferred-width > root.width - 24px;
+    property <int> corner: CardLook.corner(root.app);
+    property <length> art-w: root.broad ? min(root.art-h * SaleShape.wide, root.width * 0.44) : root.width - 16px;
+    property <length> words-w: root.broad ? root.width - 36px - root.art-w : root.width - 28px;
+    // How much is off stands with the price; on a narrow tile in the corner of the
+    // picture, unless that says something else ("Installed").
+    property <bool> cut: root.broad || root.corner != 4;
+    // The usual price goes under the price now where both do not fit on a line ("CDN$ 79.99").
+    // (The maker's line gives its room to it.)
+    property <bool> tall: on-a-line.preferred-width > root.words-w;
     on-a-line := Price { visible: false; app: root.app; cut: root.cut; }
-    VerticalLayout {
+    // What people think of it, whole: the figure alone where the rest does not fit.
+    property <string> figures: app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot;
+    all-figures := Text { visible: false; text: root.figures; font-size: Theme.text-small; accessible-role: none; }
+    property <string> thought: app.rating != "" && all-figures.preferred-width > root.words-w ? app.rating-mark : root.figures;
+    if root.broad : VerticalLayout {
         padding: 12px;
-        spacing: root.tall ? 5px : 8px;
+        spacing: 10px;
         HorizontalLayout {
-            spacing: 8px;
-            // (Wide only where that leaves room for how much is off beside it.)
-            icon := AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 40px; may-widen: root.width >= 184px; }
-            Rectangle { horizontal-stretch: 1; }
+            spacing: 12px;
             VerticalLayout {
                 alignment: start;
-                CornerPill { app: root.app; room: root.width - 32px - icon.width; }
+                SaleArt { app: root.app; size: root.compact ? 2 : 3; width: root.art-w; height: min(root.art-h, root.art-w / SaleShape.wide); }
+            }
+            VerticalLayout {
+                height: root.art-h;
+                spacing: 4px;
+                HorizontalLayout {
+                    spacing: 6px;
+                    Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
+                    if root.corner > 0 && root.corner != 4 : CornerPill { app: root.app; font-size: Theme.text-tiny; room: root.words-w * 0.4; }
+                }
+                if !root.tall && app.byline != "" : Text { text: app.byline; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+                if root.thought != "" : Text { text: root.thought; color: Theme.text; font-size: Theme.text-small; font-weight: 600; overflow: elide; }
+                Rectangle {
+                    height: chip.height;
+                    chip := SourceChip {
+                        x: 0;
+                        width: min(self.preferred-width, parent.width);
+                        app: root.app;
+                        ring: root.background;
+                        visible: root.app.source-hue > 0;
+                    }
+                }
+                Rectangle { vertical-stretch: 1; }
+                Price { app: root.app; stacked: root.tall; at-start: true; }
             }
         }
-        Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
-        Price { app: root.app; cut: root.cut; stacked: root.tall; }
+        AboutLines { vertical-stretch: 1; app: root.app; }
+    }
+    if !root.broad : VerticalLayout {
+        padding: 8px;
+        spacing: 8px;
+        Rectangle {
+            height: root.art-h;
+            // (A phone keeps its games' art small, for its rows; the next size is this one's.)
+            SaleArt { app: root.app; size: root.compact ? 2 : 3; width: parent.width; height: parent.height; }
+            pill := CornerPill {
+                x: parent.width - self.width - 6px;
+                y: 6px;
+                app: root.app;
+                on-picture: true;
+                font-size: root.compact ? Theme.text-tiny : Theme.text-small;
+                room: parent.width - 12px;
+            }
+        }
+        VerticalLayout {
+            vertical-stretch: 1;
+            padding-left: 6px;
+            padding-right: 6px;
+            padding-bottom: 5px;
+            spacing: 4px;
+            Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+            if !root.tall && app.byline != "" : Text { text: app.byline; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+            if root.thought != "" : Text { text: root.thought; color: Theme.text; font-size: Theme.text-small; font-weight: 600; overflow: elide; }
+            Rectangle { vertical-stretch: 1; }
+            Price { app: root.app; cut: root.cut; stacked: root.tall; at-start: true; }
+        }
     }
 }
 
@@ -878,12 +1025,22 @@ export component SaleBanner inherits Rectangle {
     in property <bool> compact;
     // (In a small window four beside each other are too narrow for a game's picture with
     // how much is off beside it, and for the price.)
-    property <int> columns: compact || root.width < 820px ? 2 : 4;
+    // (No more places than there are games: the ones there are share the room.)
+    property <int> columns: compact || root.width < 820px ? 2 : max(2, root.shown);
     property <int> shown: Math.min(compact ? 4 : 4, section.apps.length);
     property <length> gap: 12px;
     property <length> pad: compact ? 14px : 20px;
     property <length> tile-w: (self.width - 2 * pad - (columns - 1) * gap) / columns;
-    property <length> tile-h: 124px;
+    // As high as its lines: a tile's words follow the size of text that is set.
+    property <bool> broad: root.tile-w >= 300px;
+    label-line := Text { visible: false; text: "X"; font-size: Theme.text-label; font-weight: 700; accessible-role: none; }
+    body-line := Text { visible: false; text: "X"; font-size: Theme.text-body; font-weight: 700; accessible-role: none; }
+    small-line := Text { visible: false; text: "X"; font-size: Theme.text-small; accessible-role: none; }
+    price-line := PriceTag { visible: false; price: "$1"; was: "$2"; off: "−1%"; }
+    // Beside the picture: name, maker, what people think, where from, price.
+    property <length> beside-h: label-line.preferred-height + 2 * small-line.preferred-height + Theme.text-small * 1.85 + price-line.preferred-height + 5 * 4px;
+    property <length> art-h: root.broad ? root.beside-h : (root.tile-w - 16px) / SaleShape.wide;
+    property <length> tile-h: root.broad ? root.beside-h + 34px + 2 * body-line.preferred-height : root.art-h + label-line.preferred-height + 2 * small-line.preferred-height + price-line.preferred-height + 45px;
     property <int> lines: Math.ceil(shown / columns);
     border-radius: 18px;
     background: Theme.surface.mix(Theme.ok, 0.92);
@@ -920,6 +1077,9 @@ export component SaleBanner inherits Rectangle {
         y: head.y + head.preferred-height + 14px + floor(i / columns) * (tile-h + gap);
         width: tile-w;
         height: tile-h;
+        broad: root.broad;
+        compact: root.compact;
+        art-h: root.art-h;
         app: section.apps[i];
     }
 }
@@ -1717,59 +1877,11 @@ export component CardFace inherits VerticalLayout {
         }
     }
     // The description takes whatever room is left, in whole lines.
-    Rectangle {
+    AboutLines {
         vertical-stretch: 1;
-        min-height: 0px;
-        preferred-height: 0px;
-        // One line's height, to show whole lines only.
-        line := Text { text: "X"; font-size: root.body; visible: false; }
+        app: root.app;
+        font-size: root.body;
         cost := Price { visible: false; app: root.app; cut: CardLook.corner(root.app) != 4; font-size: root.body; }
-        // (None where not even one fits: a chosen card whose long name takes two lines, as
-        // it does where nothing may move, had it drawn across the source's name. A line
-        // short of a hair of its height still fits.)
-        property <int> lines: floor(self.height / line.preferred-height + 0.15);
-        // What the description leaves free is not left empty: what else is known of the app
-        // stands on the last of those lines, level with its neighbours' in the row.
-        about := Text { visible: false; width: parent.width; text: app.summary; font-size: root.body; wrap: word-wrap; accessible-role: none; }
-        others := Text { visible: false; width: parent.width; text: app.more; font-size: root.body; font-weight: 600; wrap: word-wrap; accessible-role: none; }
-        property <int> about-lines: app.summary == "" ? 0 : min(self.lines, round(about.preferred-height / line.preferred-height));
-        property <int> more-lines: app.more == "" ? 0 : min(self.lines - self.about-lines, round(others.preferred-height / line.preferred-height));
-        if self.more-lines > 0 : Text {
-            x: 0;
-            y: (parent.lines - parent.more-lines) * line.preferred-height;
-            width: parent.width;
-            height: parent.more-lines * line.preferred-height;
-            text: app.more;
-            // (Heavier than the description over it, not lighter: it is the lesser of
-            // the two, and still its own line.)
-            color: Theme.text-dim;
-            font-size: root.body;
-            font-weight: 600;
-            wrap: word-wrap;
-            overflow: elide;
-            vertical-alignment: bottom;
-        }
-        if self.about-lines > 0 : Rectangle {
-            x: 0;
-            y: 0;
-            width: parent.width;
-            height: parent.about-lines * line.preferred-height;
-            clip: true;
-            Text {
-                x: 0;
-                y: 0;
-                width: parent.width;
-                // (Cut with "…" on its last line: clipped, "A web browser for the
-                // TV," stopped at its comma as if that were all.)
-                height: parent.height;
-                text: app.summary;
-                color: Theme.text-dim;
-                font-size: root.body;
-                wrap: word-wrap;
-                overflow: elide;
-                vertical-alignment: top;
-            }
-        }
     }
     if root.narrow : CardSource { app: root.app; small: root.small; ring: root.ring; narrow: true; }
     HorizontalLayout {
