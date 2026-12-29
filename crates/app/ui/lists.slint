@@ -903,8 +903,8 @@ component SaleArt inherits Rectangle {
     }
 }
 
-// One game on sale, small, in the banner of what is on sale: its picture, how much is
-// off, its name and its prices.
+// One game on sale, in the banner of what is on sale: its picture, who made it, what
+// people think of it, where it is from and its prices; and where it is broad, what it is.
 component SaleTile inherits Rectangle {
     in property <AppCard> app;
     // Its picture beside the words, with the description under both; else over them.
@@ -945,12 +945,12 @@ component SaleTile inherits Rectangle {
     // picture, unless that says something else ("Installed").
     property <bool> cut: root.broad || root.corner != 4;
     // The usual price goes under the price now where both do not fit on a line ("CDN$ 79.99").
-    // (The maker's line gives its room to it.)
+    // (On a narrow tile the maker's line gives its room to it.)
     property <bool> tall: on-a-line.preferred-width > root.words-w;
     on-a-line := Price { visible: false; app: root.app; cut: root.cut; }
     // What people think of it, whole: the figure alone where the rest does not fit.
     property <string> figures: app.rating != "" ? app.rating-said : app.headline != "" ? app.headline : app.foot;
-    all-figures := Text { visible: false; text: root.figures; font-size: Theme.text-small; accessible-role: none; }
+    all-figures := Text { visible: false; text: root.figures; font-size: Theme.text-small; font-weight: 600; accessible-role: none; }
     property <string> thought: app.rating != "" && all-figures.preferred-width > root.words-w ? app.rating-mark : root.figures;
     if root.broad : VerticalLayout {
         padding: 12px;
@@ -959,17 +959,26 @@ component SaleTile inherits Rectangle {
             spacing: 12px;
             VerticalLayout {
                 alignment: start;
-                SaleArt { app: root.app; size: root.compact ? 2 : 3; width: root.art-w; height: min(root.art-h, root.art-w / SaleShape.wide); }
+                Rectangle {
+                    width: root.art-w;
+                    height: min(root.art-h, root.art-w / SaleShape.wide);
+                    SaleArt { app: root.app; size: root.compact ? 2 : 3; width: parent.width; height: parent.height; }
+                    // (Not beside the name: a word of caution had room for its sign alone.)
+                    if root.corner > 0 && root.corner != 4 : CornerPill {
+                        x: parent.width - self.width - 6px;
+                        y: 6px;
+                        app: root.app;
+                        on-picture: true;
+                        font-size: Theme.text-tiny;
+                        room: parent.width - 12px;
+                    }
+                }
             }
             VerticalLayout {
                 height: root.art-h;
                 spacing: 4px;
-                HorizontalLayout {
-                    spacing: 6px;
-                    Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; horizontal-stretch: 1; min-width: 0px; }
-                    if root.corner > 0 && root.corner != 4 : CornerPill { app: root.app; font-size: Theme.text-tiny; room: root.words-w * 0.4; }
-                }
-                if !root.tall && app.byline != "" : Text { text: app.byline; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+                Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+                if app.byline != "" : Text { text: app.byline; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
                 if root.thought != "" : Text { text: root.thought; color: Theme.text; font-size: Theme.text-small; font-weight: 600; overflow: elide; }
                 Rectangle {
                     height: chip.height;
@@ -987,6 +996,8 @@ component SaleTile inherits Rectangle {
         }
         AboutLines { vertical-stretch: 1; app: root.app; }
     }
+    property <string> first: app.byline != "" ? app.byline : root.thought != "" ? app.summary : app.more;
+    whence := SourceChip { visible: false; width: self.preferred-width; app: root.app; brief: true; font-size: Theme.text-tiny; }
     if !root.broad : VerticalLayout {
         padding: 8px;
         spacing: 8px;
@@ -1010,10 +1021,20 @@ component SaleTile inherits Rectangle {
             padding-bottom: 5px;
             spacing: 4px;
             Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
-            if !root.tall && app.byline != "" : Text { text: app.byline; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
+            // (Of a game with no maker or no rating named, what it is stands there.)
+            if !root.tall && root.first != "" : Text { text: root.first; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
             if root.thought != "" : Text { text: root.thought; color: Theme.text; font-size: Theme.text-small; font-weight: 600; overflow: elide; }
+            if root.thought == "" && app.summary != "" : Text { text: app.summary; color: Theme.text-dim; font-size: Theme.text-small; overflow: elide; }
             Rectangle { vertical-stretch: 1; }
-            Price { app: root.app; cut: root.cut; stacked: root.tall; at-start: true; }
+            HorizontalLayout {
+                Price { app: root.app; cut: root.cut; stacked: root.tall; at-start: true; horizontal-stretch: 1; }
+                // Where it is from, where there is room for it: the banner's own line names the stores too.
+                if root.app.source-hue > 0 && whence.preferred-width + on-a-line.preferred-width + 8px <= root.words-w : VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 0;
+                    SourceChip { app: root.app; brief: true; font-size: Theme.text-tiny; ring: root.background; }
+                }
+            }
         }
     }
 }
@@ -1026,19 +1047,21 @@ export component SaleBanner inherits Rectangle {
     // (In a small window four beside each other are too narrow for a game's picture with
     // how much is off beside it, and for the price.)
     // (No more places than there are games: the ones there are share the room.)
-    property <int> columns: compact || root.width < 820px ? 2 : max(2, root.shown);
+    property <int> columns: clamp(root.shown, 1, root.width < (compact ? 700px : 820px) ? 2 : 4);
     property <int> shown: Math.min(compact ? 4 : 4, section.apps.length);
     property <length> gap: 12px;
     property <length> pad: compact ? 14px : 20px;
     property <length> tile-w: (self.width - 2 * pad - (columns - 1) * gap) / columns;
     // As high as its lines: a tile's words follow the size of text that is set.
-    property <bool> broad: root.tile-w >= 300px;
+    property <bool> broad: root.tile-w >= 340px;
     label-line := Text { visible: false; text: "X"; font-size: Theme.text-label; font-weight: 700; accessible-role: none; }
     body-line := Text { visible: false; text: "X"; font-size: Theme.text-body; font-weight: 700; accessible-role: none; }
     small-line := Text { visible: false; text: "X"; font-size: Theme.text-small; accessible-role: none; }
     price-line := PriceTag { visible: false; price: "$1"; was: "$2"; off: "−1%"; }
-    // Beside the picture: name, maker, what people think, where from, price.
-    property <length> beside-h: label-line.preferred-height + 2 * small-line.preferred-height + Theme.text-small * 1.85 + price-line.preferred-height + 5 * 4px;
+    price-lines := PriceTag { visible: false; price: "$1"; was: "$2"; off: "−1%"; stacked: true; }
+    // Beside the picture: name, maker, what people think, where from, and the price, on two
+    // lines where it is a long one.
+    property <length> beside-h: label-line.preferred-height + 2 * small-line.preferred-height + Theme.text-small * 1.85 + price-lines.preferred-height + 5 * 4px;
     property <length> art-h: root.broad ? root.beside-h : (root.tile-w - 16px) / SaleShape.wide;
     property <length> tile-h: root.broad ? root.beside-h + 34px + 2 * body-line.preferred-height : root.art-h + label-line.preferred-height + 2 * small-line.preferred-height + price-line.preferred-height + 45px;
     property <int> lines: Math.ceil(shown / columns);
