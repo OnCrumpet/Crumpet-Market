@@ -6708,7 +6708,7 @@ msgstr "{} の入手先"
 
 msgctxt "SettingsCards"
 msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
-msgstr "ゲームの入手先を比べる画面に、正規ストアごとの価格と過去最安値を表示します。"
+msgstr "ゲームの入手先を比べる画面に、正規ストアごとの価格と、これまでの最安値を表示します。"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"

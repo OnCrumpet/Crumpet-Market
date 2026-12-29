@@ -407,7 +407,7 @@ fn a_source_is_chosen_in_compare() {
         let press = s.ui.root_element().query_descendants().match_inherits("ComparePanel").find_first().expect("open");
         let head = press
             .query_descendants()
-            .match_accessible_label(&format!("Switch to {label}"))
+            .match_accessible_label(format!("Switch to {label}"))
             .find_first()
             .expect("the source heads its column");
         head.invoke_accessible_default_action();
