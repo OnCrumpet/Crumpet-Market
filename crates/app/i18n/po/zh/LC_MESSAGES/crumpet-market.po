@@ -1316,7 +1316,7 @@ msgstr "Crumpet Market 会自行把种子下载到你的下载文件夹，并在
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market fetches a list that is the same for everyone, from GitHub. Which app you are looking at is not told. Switched off, the list is not fetched, and nothing from it is shown."
-msgstr "Crumpet Market 会从 GitHub 获取一份对所有人都相同的列表，不会透露你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
+msgstr "Crumpet Market 会从 GitHub 获取一份对所有人都相同的列表，不会告知你正在查看哪个应用。关闭后，不会获取该列表，也不会显示其中的任何内容。"
 
 msgctxt "SettingsCards"
 msgid "Crumpet Market goes by what its sources say: Steam's adult-only marks, an app's own age rating, and its list of well-known adult sites. A site it has never heard of is not recognised, and most sources say nothing about age at all."
@@ -2020,7 +2020,7 @@ msgstr "GitHub，仅一次，在首次开启音乐时：此设备获取了音乐
 
 msgctxt "SettingsWords"
 msgid "GitHub: how to set apps up, which websites suit a TV and, if you added a plugin from Community, which plugins were reported. Which app you are looking at is not told."
-msgstr "GitHub：如何设置应用、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会透露你正在查看哪个应用。"
+msgstr "GitHub：如何设置应用、哪些网站适合电视，以及（如果你添加了社区插件）哪些插件被举报。不会告知你正在查看哪个应用。"
 
 msgctxt "SettingsCards"
 msgid "Go back"
