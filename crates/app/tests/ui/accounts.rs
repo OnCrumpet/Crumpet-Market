@@ -902,142 +902,48 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
     }
 }
 
-/// A stand-in for Nile where Crumpet Fetch keeps the real one: it signs in, lists two games,
-/// and puts one on the device. What it writes of a sign-in is what Nile 1.2.0 wrote for a
-/// made-up account. Whether there is a Python to run it. (On Linux, Crumpet Fetch fetches the
-/// real one for this processor only; elsewhere Amazon is not offered, as the TV's settings
-/// test sees.)
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-pub(crate) fn nile_for(dirs: &crumpet_fetch::dirs::Dirs) -> bool {
-    use std::os::unix::fs::PermissionsExt;
-    let there = std::process::Command::new("python3").arg("-V").output().is_ok_and(|ran| ran.status.success());
-    const SAYS: &str = r#"#!/usr/bin/env python3
-import base64, json, os, struct, sys
-own = os.path.join(os.environ["NILE_CONFIG_PATH"], "nile")
-def at(name): return os.path.join(own, name)
-words = sys.argv[1:]
-with open("asked", "a") as asked: asked.write(" ".join(words) + "\n")
-os.makedirs(at("SDK/Amazon Games Services/Legacy"), exist_ok=True)
-open(at("SDK/Amazon Games Services/Legacy/FuelSDK_x64.dll"), "w").write("MZ")
-stored = base64.b64decode(
-    "rFeM/519/KVoOipGyfoqOHRZ6XseYMNmFUQDwQmP9+HedfEC7kQjBfqgcvvMM++ABB4sXgs72Eqcm4cv1xCgHmRzN6VHD0kuaacf"
-    "+mbJTWCqtvzwVLjV3jJZvbLAtAILMJ+QEZUXXsEZ//Fzr0+3K3hRgCxkwT240jdp/2NO2/bTAt6m4KZV5djFLssmrKGDqVquF8TD"
-    "rnWx693aWkQvgM2J3KLOjG4fiyD/la9Lnv6zY9M+0XhlIMl2w0KgC9e7IouLCjfvScq0pjo+dNlIttmSDx3Bh4Yqbd9nkhEIHw0D"
-    "rU1zPeT8tMZE9qYHV0iYjYaKq3kZlgOwXHO9NCxtLmWv31XJgn7/VdCt6TSneQPkbwJJDCB7C0gBa1wJV8s9")
-game = "amzn1.adg.product.tide-1"
-if words[0] == "register":
-    open(at("1bca8290dd2b1dd9d106a71c91a04892.enc"), "wb").write(stored)
-    json.dump({"name": "Ada", "user_id": "amzn1.account.MADEUP"}, open(at("current_user.json"), "w"))
-elif words[0] == "library":
-    json.dump([{"id": "e1", "product": {"id": game, "title": "Tidewater Lanterns", "sku": "S1"}},
-               {"id": "e2", "product": {"id": "amzn1.adg.product.moss-2", "title": "Mossgate", "sku": "S2"}}],
-              open(at("library.json"), "w"))
-elif words[0] == "auth":
-    with open("whose", "a") as whose: whose.write(open(at("user.json")).read() + "\n")
-    print("INFO [AUTH_MANAGER]: Successfully deregistered a device", file=sys.stderr)
-elif words[0] == "launch":
-    here = json.load(open(at("installed.json")))[0]
-    print(json.dumps({"command": {"instruction": here["path"] + "/tide.exe", "arguments": []}, "env": {}}))
-elif words[0] == "install":
-    folder = words[words.index("--path") + 1]
-    os.makedirs(folder, exist_ok=True)
-    open(os.path.join(folder, "tide.exe"), "w").write("MZ")
-    def field(n, b): return bytes([n << 3 | 2, len(b)]) + b
-    heading = field(1, b"")
-    package = field(2, field(1, b"tide.exe") + bytes([3 << 3, 2]))
-    os.makedirs(at("manifests"), exist_ok=True)
-    open(at("manifests/" + game + ".raw"), "wb").write(struct.pack(">I", len(heading)) + heading + field(1, package))
-    json.dump([{"id": game, "version": "v1", "path": folder, "size": 2}], open(at("installed.json"), "w"))
-"#;
-    let home = crumpet_fetch_install::nile::home(dirs);
-    std::fs::create_dir_all(&home).unwrap();
-    let program = home.join(format!("nile-{}", crumpet_fetch_install::nile::VERSION));
-    std::fs::write(&program, SAYS).unwrap();
-    std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
-    there
-}
-
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+/// Crumpet signs in to Amazon no longer. A sign-in from an earlier version is forgotten, and a
+/// game it installed stays: it is started and removed from its page as before. (Asking Amazon
+/// itself is tested in Crumpet Fetch; here is nothing to ask it with.)
 #[test]
-fn an_amazon_library_is_signed_in_to_installed_from_and_signed_out_of() {
-    use std::os::unix::fs::PermissionsExt;
+fn a_sign_in_to_amazon_from_before_is_forgotten_and_its_games_stay() {
+    let seed = r#"{"settings":{"welcomed":true,"disabled_sources":["amazon","xcloud"]},
+        "amazon":{"name":"Ada","owned":[{"key":"tide-1","title":"Tidewater Lanterns"},{"key":"moss-2","title":"Mossgate"}]},
+        "library":[{"id":"amazon:tide-1","name":"Tidewater Lanterns","version":"latest","store_managed":true,"path":"HERE"}]}"#;
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
-        let s = start("linux-x64-debian+windows", shell);
-        let proton = s.dirs.applications.join("Windows").join(".runner");
-        std::fs::create_dir_all(&proton).unwrap();
-        std::fs::write(proton.join("umu-run"), "#!/bin/sh\n").unwrap();
-        std::fs::set_permissions(proton.join("umu-run"), std::fs::Permissions::from_mode(0o755)).unwrap();
-        if !nile_for(&s.dirs) {
-            return;
-        }
-        s.store().set_settings_section(4);
-        s.store().set_page(3);
-        match shell {
-            Shell::Desktop => s.click("Sign in to Amazon"),
-            _ => s.app.amazon_signin(&s.ui),
-        }
-        assert!(s.store().get_amazon_signed_in(), "{shell:?}: {}", s.store().get_toast());
-        assert_eq!(s.store().get_amazon_summary(), "2 games");
-        // The list is kept with the library, the key only where sign-ins are.
-        let kept = std::fs::read_to_string(&s.state_file).unwrap();
-        assert!(!kept.contains("made-up"));
+        let game = temp_root().join("tide.sh");
+        std::fs::write(&game, "#!/bin/sh\n").unwrap();
+        let seed = seed.replace("HERE", &game.display().to_string().replace('\\', "/"));
+        let s = start_with("linux-x64-debian+windows", shell, Some(&seed));
         let vault = s.dirs.config.join("secrets.json");
-        let another = std::fs::read_to_string(&vault).unwrap().replace("made-up", "made-up-too");
-        assert!(another.contains("made-up-too"));
-        let yours: Vec<String> = s.store().get_owned_amazon().iter().map(|card| card.name.to_string()).collect();
-        assert_eq!(yours, ["Mossgate", "Tidewater Lanterns"], "{shell:?}");
-        let shelves = s.store().get_tv_library_rows();
-        assert!(shelves.iter().any(|shelf| shelf.title == "Yours on Amazon"), "no shelf on the TV");
-
-        // One is installed from its page, which only the account's own list gives it.
-        let id = "amazon:tide-1";
-        assert!(s.app.owns(&AppId::parse(id).unwrap()));
-        s.app.open(&s.ui, id);
-        assert_eq!(s.store().get_app().name, "Tidewater Lanterns");
-        s.app.install(&s.ui, 0);
-        assert!(s.saved().shared.installed(id).is_some(), "{shell:?}: {}", s.store().get_install_problem().summary);
-        assert_eq!(s.store().get_owned_amazon().row_count(), 1, "it is here now");
-        s.store().set_details_open(false);
-
-        s.app.amazon_signout(&s.ui);
-        assert!(!s.store().get_amazon_signed_in() && s.saved().shared.amazon.is_none());
-        assert!(!vault.exists(), "and so does Amazon's key");
-        let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
-        assert!(asked.ends_with("auth --logout\n"), "Amazon was not told: {asked}");
-        assert_eq!(s.store().get_owned_amazon().row_count(), 0);
-        assert!(s.saved().shared.installed(id).is_some(), "the game stays");
-        // And so does its page, which nothing of Amazon's gives it now.
-        s.app.open(&s.ui, id);
-        assert_eq!(
-            (s.store().get_app().name.as_str(), s.store().get_details_error().as_str()),
-            ("Tidewater Lanterns", "")
-        );
-        assert!(s.store().get_can_open(), "{shell:?}: it cannot be started from its page");
-        s.store().set_details_open(false);
-
-        // A key from another sign-in is written over at the next one: Amazon hears of both.
-        let told = || {
-            let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
-            asked.matches("auth --logout").count()
-        };
-        let before = told();
-        std::fs::write(&vault, another).unwrap();
-        s.app.amazon_signin(&s.ui);
-        assert!(s.store().get_amazon_signed_in());
-        assert!(!std::fs::read_to_string(&vault).unwrap().contains("made-up-too"));
-        assert_eq!(told(), before + 1, "{shell:?}");
-        let whose = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("whose")).unwrap();
-        let of_older = whose.lines().map(|line| line.contains("made-up-too")).collect::<Vec<_>>();
-        assert!(of_older.last() == Some(&true) && !of_older[0], "{shell:?}: {of_older:?}");
-
-        // One that cannot be written down did not happen: the key is there for a second try.
+        std::fs::write(&vault, r#"{"amazon":"{\"key\":\"made-up\"}","gog":"another"}"#).unwrap();
+        s.app.forget_amazon();
+        let key = || std::fs::read_to_string(&vault).is_ok_and(|text| text.contains("made-up"));
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
         let library = s.dirs.config.join("demo-library.json");
-        std::fs::remove_file(&library).unwrap();
-        std::fs::create_dir_all(library.join("in the way")).unwrap();
-        s.app.amazon_signout(&s.ui);
-        assert!(s.store().get_amazon_signed_in() && !s.store().get_toast().starts_with("Signed out"));
-        assert!(std::fs::read_to_string(&vault).unwrap().contains("made-up"));
-        assert_eq!(told(), before + 1, "{shell:?}");
+        let known = || std::fs::read_to_string(&library).unwrap().contains("Ada");
+        while (key() || known()) && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        assert!(!key() && !known(), "{shell:?}");
+        assert!(std::fs::read_to_string(&vault).unwrap().contains("another"), "GOG's stays");
+        // The next thing that is saved does not write it back.
+        s.app.set_family_mode(&s.ui, false);
+        assert!(!known(), "{shell:?}");
+
+        let id = "amazon:tide-1";
+        s.app.open(&s.ui, id);
+        let store = s.store();
+        assert_eq!((store.get_app().name.as_str(), store.get_details_error().as_str()), ("Tidewater Lanterns", ""));
+        assert_eq!(store.get_about(), "Updates come from Amazon's own app.");
+        assert!(store.get_can_open() && store.get_unavailable().is_empty(), "{shell:?}");
+        // There is no such source to switch on or off.
+        assert!(!store.get_sources().iter().any(|source| ["amazon", "xcloud"].contains(&source.id.as_str())));
+        s.app.remove_from_library(&s.ui, id);
+        assert!(s.saved().shared.installed(id).is_none());
+        // One that was owned and not installed is not to be had here.
+        s.app.open(&s.ui, "amazon:moss-2");
+        assert!(s.store().get_details_error().contains("Amazon's own app"), "{}", s.store().get_details_error());
     }
 }
 
@@ -1116,52 +1022,4 @@ fn an_epic_sign_in_that_cannot_be_written_down_is_none() {
     assert!(!s.store().get_epic_signed_in());
     assert!(!s.store().get_toast().starts_with("Signed in"), "{}", s.store().get_toast());
     assert_eq!(s.app.session().unwrap(), None);
-}
-
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-#[test]
-fn an_amazon_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
-    use crumpet_fetch_accounts::window;
-    let s = start("linux-x64-debian+windows", Shell::Desktop);
-    if !nile_for(&s.dirs) {
-        return;
-    }
-    let session = s.dirs.config.join("amazon-session");
-    let half = || {
-        std::fs::create_dir_all(&session).unwrap();
-        std::fs::write(session.join("cookies"), "stand-in").unwrap();
-    };
-    let vault = s.dirs.config.join("secrets.json");
-    let key = || std::fs::read_to_string(&vault).is_ok_and(|text| text.contains("made-up"));
-
-    // The window was closed after Amazon's page knew who it is.
-    half();
-    std::fs::write(session.join("closed-early"), "").unwrap();
-    s.app.amazon_signin(&s.ui);
-    assert!(!s.store().get_amazon_signed_in() && s.store().get_amazon_state() == 0);
-    assert!(!session.exists() && !key());
-
-    // At the next start, after one that was cut short; but what another sign-in under way
-    // has there, here or in another Crumpet app, is that one's.
-    half();
-    s.store().set_amazon_state(1);
-    s.app.settle_amazon_sign_in(&s.ui);
-    assert!(session.exists());
-    s.store().set_amazon_state(0);
-    let theirs = window::signing_in(&session);
-    s.app.settle_amazon_sign_in(&s.ui);
-    assert!(session.exists());
-    drop(theirs);
-    s.app.settle_amazon_sign_in(&s.ui);
-    assert!(!session.exists());
-
-    // One that cannot be written down is none, and Amazon is told so.
-    let library = s.dirs.config.join("demo-library.json");
-    let _ = std::fs::remove_file(&library);
-    std::fs::create_dir_all(library.join("in the way")).unwrap();
-    s.app.amazon_signin(&s.ui);
-    assert!(!s.store().get_amazon_signed_in() && !key());
-    assert!(!s.store().get_toast().starts_with("Signed in"), "{}", s.store().get_toast());
-    let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
-    assert!(asked.ends_with("auth --logout\n"), "Amazon was not told: {asked}");
 }

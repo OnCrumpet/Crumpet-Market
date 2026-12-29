@@ -2349,8 +2349,7 @@ export component DetailsBody inherits Rectangle {
     // off the screen, and it does not move as the steps' words get longer and shorter.)
     property <bool> s1-below: root.tight && root.s1 != 0 && (root.main-long || root.s2 != 0 || root.going || main-bar.min-width + 8px + s1-words.preferred-width + 2.8 * Theme.text-label > root.width - 2 * root.side - 28px);
     // (Nor does the line on which browser a website opens in always fit beside a long
-    // button: "Included with Xbox Game Pass" pushed its "Change" under the checks. Beside
-    // a rating it never does.)
+    // button: its "Change" was pushed under the checks. Beside a rating it never does.)
     property <bool> browser-below: root.tight || Store.app.fig1 != "" || main-bar.min-width + (root.s1 != 0 ? 8px + s1-words.preferred-width + 2.8 * Theme.text-label : 0px) + 17px + 220px > root.width - 2 * root.side - 28px - (Store.glance.length > 0 ? 290px : 0px);
     property <int> s2: root.going && !root.locked && Store.install-step == "" ? 3 : root.paused ? 4 : 0;
     pure function second-text(kind: int) -> string {

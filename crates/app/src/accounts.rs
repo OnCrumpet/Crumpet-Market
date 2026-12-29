@@ -20,7 +20,6 @@ pub(crate) static SIGNIN_WINDOW: SignInWindow = SignInWindow::new();
 const STEAM: &str = "steam"; // (not shown)
 const GOG: &str = "gog"; // (not shown)
 pub(crate) const EPIC: &str = "epic"; // (not shown)
-pub(crate) const AMAZON: &str = "amazon"; // (not shown)
 
 /// Clear a session that was signed out of, if one is still there.
 pub(crate) fn settle_session(site: &str, session: &std::path::Path) -> crumpet_fetch::Result<()> {
@@ -32,7 +31,7 @@ pub(crate) fn close_signin_window() {
     SIGNIN_WINDOW.close();
 }
 
-/// Show a store's sign-in page (`steam`, `gog`, `epic`, `amazon`) in the store's own small window and
+/// Show a store's sign-in page (`steam`, `gog`, `epic`) in the store's own small window and
 /// wait for it to hand back its answer, or to be closed.
 pub(crate) fn signin_window(site: &str, data_dir: &std::path::Path) -> crumpet_fetch::Result<Option<String>> {
     SIGNIN_WINDOW.ask_titled(site, data_dir, &window_titles(site))
@@ -44,8 +43,6 @@ fn window_titles(site: &str) -> Titles {
     let store = match site {
         _ if site.contains("gog") => SourceKind::Gog.label(),
         _ if site.contains("epic") => SourceKind::Epic.label(),
-        // (The account is one for all of Amazon, not for its games alone.)
-        _ if site.contains("amazon") => "Amazon", // (not shown)
         _ => SourceKind::Steam.label(),
     };
     let named = |words: &str| tr(words).replacen("{}", store, 1);
@@ -256,7 +253,6 @@ impl App {
             SourceKind::Steam => self.steam.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             SourceKind::Gog => self.gog.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             SourceKind::Epic => self.epic.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
-            SourceKind::Amazon => self.amazon.read().unwrap().as_ref().is_some_and(|account| account.owns_key(&id.key)),
             _ => false,
         }
     }
@@ -583,10 +579,6 @@ impl App {
         self.dirs.config.join("epic-session") // (not shown)
     }
 
-    pub(crate) fn amazon_session(&self) -> std::path::PathBuf {
-        self.dirs.config.join("amazon-session") // (not shown)
-    }
-
     /// Signed out of a store: the window's own session with it goes too. Noted at once,
     /// so that nobody is shown it again, and cleared in a job of its own: on Windows the
     /// window's web engine holds its files for a moment after it is gone, and on a Mac
@@ -615,16 +607,32 @@ impl App {
 
     /// At start: what an earlier signing out could not finish before the app was closed.
     pub(crate) fn settle_signed_out(self: &Arc<Self>, ui: &AppWindow) {
-        let sessions = [
-            (STEAM, self.steam_session()),
-            (GOG, self.gog_session()),
-            (EPIC, self.epic_session()),
-            (AMAZON, self.amazon_session()),
-        ];
+        let sessions = [(STEAM, self.steam_session()), (GOG, self.gog_session()), (EPIC, self.epic_session())];
         for (site, session) in sessions {
             self.settle_window(site, session);
         }
         self.settle_owed_revoke(ui);
+    }
+
+    /// At start: a sign-in to Amazon from an earlier version is ended, which is said when it
+    /// is done. (Not where the library could not be read: it is as good as nobody's then.)
+    pub(crate) fn forget_amazon(self: &Arc<Self>) {
+        use crumpet_fetch_install::nile::{forget_amazon, Forgotten};
+        if self.state_unreadable.is_some() {
+            return;
+        }
+        let me = self.clone();
+        forget_amazon(&self.dirs, &self.state_path.library, &self.state().shared, &self.keeper, move |came_to| {
+            let said = match came_to {
+                Forgotten::TakenOff => "Crumpet Market no longer signs in to Amazon Games. This device is off your Amazon account, and the games you installed stay.",
+                Forgotten::NotTold => "Signed out of Amazon on this device, but Amazon could not be told. To end the sign-in there too, remove \"Amazon Games\" from the devices in your Amazon account.",
+            };
+            let weak = me.ui.clone();
+            // (For as long as it takes to read: nothing else says it, and it is said once.)
+            let _ = weak.upgrade_in_event_loop(move |ui| {
+                me.toast_for(&ui, said, false, 15);
+            });
+        });
     }
 
     /// Forget the GOG account: what it owns, and the sign-in window's own data.
@@ -1030,7 +1038,7 @@ mod tests {
     /// The title is all that says whose page the window shows, so it never names another store.
     #[test]
     fn a_sign_in_window_is_named_after_its_own_store() {
-        for (site, store) in [("steam", "Steam"), ("gog", "GOG"), ("epic", "Epic Games"), ("amazon", "Amazon")] {
+        for (site, store) in [("steam", "Steam"), ("gog", "GOG"), ("epic", "Epic Games")] {
             assert!(window_titles(site).window.contains(store), "{site}: {}", window_titles(site).window);
         }
     }

@@ -713,7 +713,12 @@ impl App {
                 // In the person's own language first, where the service can be asked.
                 let reviews = catalog.reviews_in(&id, crate::i18n::language());
                 let places = app.review_places_for(&catalog, &id);
-                (plain_about(&readme), pictures, videos, logo, reviews, places)
+                // (Crumpet's own words, where a source has none to give.)
+                let about = match id.source {
+                    SourceKind::GooglePlay | SourceKind::Amazon | SourceKind::XboxCloud => crate::i18n::tr(&readme),
+                    _ => plain_about(&readme),
+                };
+                (about, pictures, videos, logo, reviews, places)
             },
             move |app, ui, (about, pictures, videos, logo, reviews, places): PageExtras| {
                 if let Some(image) = logo.as_deref().and_then(|path| decode_picture(path, picture_sizes(ui))) {
@@ -1847,8 +1852,8 @@ impl App {
             name: card.name.clone(),
             rating,
             // No price at a source means nothing there costs anything. (A torrent has
-            // no price at all.)
-            price: match card.price.is_empty() && !card.id.starts_with("torrent:") {
+            // no price at all, and what one is elsewhere is not always known here.)
+            price: match card.price.is_empty() && !unpriced(&card.id) {
                 true => l("Free"),
                 false => card.price.clone(),
             },
@@ -2057,4 +2062,10 @@ fn technical(
 fn on_path(program: &str) -> Option<PathBuf> {
     let folders = std::env::var_os("PATH")?;
     std::env::split_paths(&folders).map(|folder| folder.join(program)).find(|path| path.is_file())
+}
+
+/// An app whose price is none, or not for this app to know: Google Play's is on its own pages.
+fn unpriced(id: &str) -> bool {
+    ["torrent:", "play:", "xcloud:", "amazon:"].iter().any(|kind| id.starts_with(kind))
+    // (not shown)
 }

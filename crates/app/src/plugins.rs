@@ -269,7 +269,6 @@ impl App {
             SourceKind::Steam if store.get_steam_available() => store.get_steam_signed_in(),
             SourceKind::Gog if store.get_gog_available() => store.get_gog_signed_in(),
             SourceKind::Epic if store.get_epic_available() => store.get_epic_signed_in(),
-            SourceKind::Amazon if store.get_amazon_available() => store.get_amazon_signed_in(),
             SourceKind::GitHub => store.get_has_token(),
             SourceKind::Torrent => {
                 let n = store.get_torrent_plugins().row_count();

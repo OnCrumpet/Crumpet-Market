@@ -24,7 +24,6 @@ fn label(action: &Action) -> &'static str {
         Action::SignIn(Account::GitHub) => "Sign in to GitHub",
         Action::SignIn(Account::Gog) => "Sign in to GOG",
         Action::SignIn(Account::Epic) => "Sign in to Epic",
-        Action::SignIn(Account::Amazon) => "Sign in to Amazon",
         Action::SignIn(Account::Steam) => "Sign in to Steam",
         Action::FreeRoom => "See what takes room",
         Action::OpenPage(_) => "Open its page",
@@ -111,7 +110,6 @@ impl App {
             Action::SignIn(Account::GitHub) => self.github_signin_shown(ui),
             Action::SignIn(Account::Gog) => self.gog_signin(ui),
             Action::SignIn(Account::Epic) => self.epic_signin(ui),
-            Action::SignIn(Account::Amazon) => self.amazon_signin(ui),
             Action::SignIn(Account::Steam) => self.steam_signin(ui),
             // Settings › Storage, which lists what takes room and can clear it.
             Action::FreeRoom => {

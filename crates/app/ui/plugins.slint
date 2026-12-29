@@ -360,7 +360,7 @@ export component PluginsBody inherits Rectangle {
             if root.one && Store.plugin-warning != "" : Callout { tone: Theme.bad; text: Store.plugin-warning + (Store.plugin.kind == 3 ? "" : " " + @tr("You can switch it off or remove it. What you installed from it stays.")); }
             if root.one && Store.plugin.kind == 3 : ThemePictures { compact: root.compact; sample: Store.plugin-theme; }
             // The accounts stay in Settings, with the others.
-            if root.one && ((Store.plugin.id == "steam" && Store.steam-available) || (Store.plugin.id == "gog" && Store.gog-available) || (Store.plugin.id == "epic" && Store.epic-available) || (Store.plugin.id == "amazon" && Store.amazon-available) || Store.plugin.id == "github") : SettingsCard {
+            if root.one && ((Store.plugin.id == "steam" && Store.steam-available) || (Store.plugin.id == "gog" && Store.gog-available) || (Store.plugin.id == "epic" && Store.epic-available) || Store.plugin.id == "github") : SettingsCard {
                 title: @tr("Account");
                 Words { text: Store.plugin.status; }
                 HorizontalLayout {

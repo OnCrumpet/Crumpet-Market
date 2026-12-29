@@ -1442,7 +1442,7 @@ impl App {
     }
 
     /// What is the person's and could be on this device but is not, the likeliest
-    /// next install of all: games their GOG, Epic and Amazon accounts own first, then their
+    /// next install of all: games their GOG and Epic accounts own first, then their
     /// favourites from sources this device can use. As little as is kept of each: see
     /// `yours_listed` for the rest. Nothing in family mode: favourites carry no word
     /// of whether they are for adults, and whoever is using the device then did not
@@ -1467,7 +1467,6 @@ impl App {
             found.push(app);
         }
         found.extend(self.epic_owned().into_iter().filter(|app| state.installed(&app.id.to_string()).is_none()));
-        found.extend(self.amazon_owned().into_iter().filter(|app| state.installed(&app.id.to_string()).is_none()));
         let here = self.catalog().active_sources();
         // Games the Steam account owns, played last first: Steam gives only their
         // numbers, so each has no name until its store page is asked (`load_yours`),
@@ -1983,7 +1982,6 @@ impl App {
         let steam = self.steam.read().unwrap().as_ref().map(|account| account.owned.len());
         let gog = self.gog.read().unwrap().as_ref().map(|account| account.owned.len());
         let epic = self.epic.read().unwrap().as_ref().map(|account| account.owned.len());
-        let amazon = self.amazon.read().unwrap().as_ref().map(|account| account.owned.len());
         kinds
             .iter()
             .map(|&kind| {
@@ -1999,10 +1997,6 @@ impl App {
                         crate::i18n::trn("{n} owned", "{n} owned", epic.unwrap_or_default())
                     }
                     (SourceKind::Epic, ..) if store.get_epic_available() => crate::l("Not signed in").to_string(),
-                    (SourceKind::Amazon, ..) if amazon.is_some() => {
-                        crate::i18n::trn("{n} owned", "{n} owned", amazon.unwrap_or_default())
-                    }
-                    (SourceKind::Amazon, ..) if store.get_amazon_available() => crate::l("Not signed in").to_string(),
                     _ if yours > 0 => crate::i18n::trn("{n} of yours", "{n} of yours", yours),
                     _ => crate::l("On").to_string(),
                 };

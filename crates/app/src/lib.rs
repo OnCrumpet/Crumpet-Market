@@ -88,7 +88,6 @@ mod tips;
 mod accounts;
 mod added;
 mod agreements;
-mod amazon;
 mod cloud_saves;
 mod epic;
 mod gate;
@@ -309,7 +308,7 @@ pub struct App {
     library_stale: Mutex<Option<crumpet_fetch::library::Library>>,
     /// Where sign-ins are kept (the system's keyring, or a private file), and what
     /// moves between there and the settings.
-    keeper: crumpet_fetch_accounts::secrets::Keeper,
+    keeper: Arc<crumpet_fetch_accounts::secrets::Keeper>,
     /// No keyring answered on a device that could have one: said in Settings.
     keys_in_file: bool,
     /// The real device runs KDE's Plasma, whose own keyring is then offered first.
@@ -501,10 +500,6 @@ pub struct App {
     epic: std::sync::RwLock<Option<crumpet_fetch::account::EpicAccount>>,
     epic_asked: Mutex<Option<std::time::Instant>>,
     epic_generation: std::sync::atomic::AtomicU64,
-    /// The Amazon account signed in to for its games, the same three.
-    amazon: std::sync::RwLock<Option<crumpet_fetch::account::AmazonAccount>>,
-    amazon_asked: Mutex<Option<std::time::Instant>>,
-    amazon_generation: std::sync::atomic::AtomicU64,
     /// Playing GOG games, and the keys to the person's GOG account.
     gog_play: crumpet_fetch_install::gog_play::GogPlay,
     /// What each favourite sold on Steam or GOG cost at the last look, by its id.
@@ -847,6 +842,7 @@ impl App {
         let result = {
             let mut state = self.state.lock().unwrap();
             change(&mut state);
+            self.share_theirs(&state);
             let saved = match &self.state_unreadable {
                 Some(why) => Err(why.clone()),
                 // Sign-ins go to the keyring, where there is one, and not into the file.
@@ -913,6 +909,12 @@ impl App {
         }
     }
 
+    /// Tell the catalog of the games the person has from places that are no source any more
+    /// (Amazon Games, Xbox's cloud): their pages are made of what the library says of them.
+    pub(crate) fn share_theirs(&self, state: &State) {
+        self.catalog().set_theirs(&state.library, &state.favourites);
+    }
+
     /// Look at the shared library's file, and take in what another Crumpet client
     /// wrote to it while Crumpet Market was open: an app `crumpet-fetch` installed is
     /// in the Library page without a restart, and one it removed is gone from it.
@@ -935,6 +937,7 @@ impl App {
             if shared.take_in(path, &mut was) {
                 shared.sign_ins = sign_ins;
                 before.get_or_insert(std::mem::replace(&mut state.shared, shared));
+                self.share_theirs(&state);
             }
         }
         let Some(before) = before else { return };
@@ -1124,8 +1127,6 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     }
     #[cfg(not(target_os = "android"))]
     translate_remote_keys(&ui, &app);
-    #[cfg(not(target_os = "android"))]
-    let the_one = later_starts.is_some();
     if let Some(heard) = later_starts {
         let (app, weak) = (app.clone(), ui.as_weak());
         let hear = move |message: String| {
@@ -1250,7 +1251,6 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
             app.check_prices();
             app.check_gog_wishlist();
             app.refresh_epic_quietly();
-            app.refresh_amazon_quietly();
         });
     }
     // Left open (as on a TV) or in the tray: look again as often as the person chose
@@ -1272,7 +1272,6 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 app.load_own_tests();
             }
             app.refresh_epic_quietly();
-            app.refresh_amazon_quietly();
             app.check_reported();
             let hours = app.state().check_every_hours();
             if hours > 0 && last.get().elapsed() >= std::time::Duration::from_secs(u64::from(hours) * 60 * 60) {
@@ -1338,13 +1337,6 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
     // On Android the program can go on without its window, and so does an install.
     #[cfg(target_os = "android")]
     app.window_gone();
-    // (Nobody could tell Amazon later. Opened again meanwhile, it is a new start.)
-    #[cfg(not(target_os = "android"))]
-    crumpet_fetch_install::nile::closing(|| {
-        if the_one {
-            let _ = std::fs::remove_file(instance::note(&app.dirs.cache));
-        }
-    });
     ran?;
     Ok(())
 }
