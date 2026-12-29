@@ -199,7 +199,10 @@ fn lines(air: &Air, room: f32) -> Vec<Line> {
     let search = act(act::SEARCH, if typed.is_empty() { l("Search") } else { typed.clone() }, !typed.is_empty());
     let of = air.get_view();
     let trouble = |key: &str, what: SharedString| {
-        [words(&format!("{key}:words"), what), acts(key, SharedString::new(), vec![act(act::AGAIN, l("Try again"), false)])]
+        [
+            words(&format!("{key}:words"), what),
+            acts(key, SharedString::new(), vec![act(act::AGAIN, l("Try again"), false)]),
+        ]
     };
     match of {
         view::FRONT => {
@@ -275,7 +278,8 @@ fn lines(air: &Air, room: f32) -> Vec<Line> {
             lines.push(acts("first", SharedString::new(), first));
             let chosen = air.get_kind();
             let names = air.get_kinds();
-            let kinds = names.iter().enumerate().map(|(at, name)| act(act::KIND + at as i32, name, at as i32 == chosen));
+            let kinds =
+                names.iter().enumerate().map(|(at, name)| act(act::KIND + at as i32, name, at as i32 == chosen));
             lines.push(acts("kinds", SharedString::new(), kinds.collect()));
             for (at, some) in cards(&air.get_found()).chunks(across).enumerate() {
                 lines.push(Line {
@@ -373,9 +377,7 @@ impl App {
                 let about = self.about_card(&card);
                 (card, about)
             }
-            (None, Some(one)) => {
-                (SoundCard { name: one.name, line: one.line, kind: 2, ..air.get_show() }, one.about)
-            }
+            (None, Some(one)) => (SoundCard { name: one.name, line: one.line, kind: 2, ..air.get_show() }, one.about),
             (None, None) if of_show => (air.get_show(), air.get_show_about()),
             _ => Default::default(),
         };
@@ -437,7 +439,8 @@ impl App {
                     self.listening_back(ui);
                     self.show_tv_air(ui);
                     self.stand(&air, |_, lines| {
-                        let place = |line: &Line| line.cards.iter().position(|card| card.id == show && of == view::SHOW);
+                        let place =
+                            |line: &Line| line.cards.iter().position(|card| card.id == show && of == view::SHOW);
                         let found = lines.iter().enumerate().find_map(|(at, line)| Some((at, place(line)?)));
                         let (line, column) = match found {
                             Some(found) => found,

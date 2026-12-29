@@ -660,6 +660,10 @@ fn assert_fits(s: &Session, what: &str) {
             if s.store().get_page() == 6 && parts.contains(&label.as_str()) {
                 continue;
             }
+            // And the kinds of stations and of podcasts.
+            if s.ui.global::<crumpet_market::Air>().get_kinds().iter().any(|kind| kind == label) {
+                continue;
+            }
             // And the languages and the row of Settings' sections.
             if s.store().get_languages().iter().any(|choice| choice.label == label) {
                 continue;

@@ -281,6 +281,8 @@ export component DesktopShell inherits Rectangle {
         VerticalLayout {
             HorizontalLayout {
                 vertical-stretch: 1;
+                // (A phone's keyboard may leave less than its pages ask for: they scroll.)
+                min-height: 0px;
                 // ---- sidebar ----
                 Rectangle {
                     width: 228px;

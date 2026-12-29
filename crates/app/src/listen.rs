@@ -9,12 +9,12 @@ use crate::gate::{AfterPlainHttp, Guarded};
 use crate::text::{initials, l};
 use crate::{Air, App, AppWindow, EpisodeLine, PluginRow, Shell, SoundCard, Store};
 use crumpet_fetch::library::now_unix;
-use crumpet_fetch::model::{age_label, date_from_unix};
 use crumpet_fetch::listen::feed::{self, Episode, Feed};
 use crumpet_fetch::listen::kept::Kept;
 use crumpet_fetch::listen::podcasts::{self, List, Show};
 use crumpet_fetch::listen::radio::{self, Station};
-use crumpet_fetch::listen::{Ask, PODCASTS, RADIO};
+use crumpet_fetch::listen::{over_https, Ask, PODCASTS, RADIO};
+use crumpet_fetch::model::{age_label, date_from_unix};
 use crumpet_fetch::Error;
 use crumpet_fetch_listen::{Do, From, Is, Item, Now, Player};
 use crumpet_kit::ui::SoundOn;
@@ -192,14 +192,21 @@ impl App {
     }
 
     /// Read what was kept: as Crumpet Market starts, and as the tab is opened.
-    pub(crate) fn read_listening(&self) {
-        *self.listening.kept.lock().unwrap() = Kept::read(&self.kept_file());
+    pub(crate) fn read_listening(&self, ui: &AppWindow) {
+        self.has_kept(ui, Kept::read(&self.kept_file()));
+    }
+
+    fn has_kept(&self, ui: &AppWindow, kept: Kept) {
+        if let Some(aside) = &kept.set_aside {
+            self.toast(ui, &format!("What you saved of radio and podcasts could not be read, so it starts afresh. The old file is kept as {}.", aside.display()), true);
+        }
+        *self.listening.kept.lock().unwrap() = kept;
     }
 
     /// Change what is kept, and write it down.
     fn keep_listening(&self, ui: &AppWindow, change: impl FnOnce(&mut Kept)) {
         match Kept::change(&self.kept_file(), change) {
-            Ok(kept) => *self.listening.kept.lock().unwrap() = kept,
+            Ok(kept) => self.has_kept(ui, kept),
             Err(e) => self.toast(ui, &format!("Couldn't save your settings: {e}"), true),
         }
     }
@@ -373,7 +380,8 @@ impl App {
                     )
                 }
             }));
-            shows.extend(kept.shows.iter().filter(|show| !podcasts::hidden(ask, show)).map(|show| self.show_card(show)));
+            shows
+                .extend(kept.shows.iter().filter(|show| !podcasts::hidden(ask, show)).map(|show| self.show_card(show)));
         }
         if air.get_radio() {
             let seen = kept.stations.iter().filter(|station| !radio::hidden(ask, station));
@@ -432,7 +440,7 @@ impl App {
         air.set_top_tick(air.get_top_tick() + 1);
         if to == view::FRONT {
             // (Another Crumpet app may have been listened with meanwhile.)
-            self.read_listening();
+            self.read_listening(ui);
             return self.show_front(ui);
         }
         air.set_kind(0);
@@ -629,9 +637,12 @@ impl App {
             let seconds = begun.map(|one| one.seconds).filter(|long| *long > 0.0);
             let seconds = seconds.or(episode.seconds.map(f64::from)).unwrap_or(0.0);
             let at = begun.filter(|one| !one.heard && seconds > 0.0).map_or(0.0, |one| one.at / seconds);
-            let day = episode.published.map(|then| l(age_label(&date_from_unix(then), now)).to_string()).unwrap_or_default();
+            let day =
+                episode.published.map(|then| l(age_label(&date_from_unix(then), now)).to_string()).unwrap_or_default();
             let long = match at > 0.0 {
-                true => crate::preview::hours((seconds * (1.0 - at)).max(60.0) as u64).map(|left| l(format!("{left} left"))),
+                true => {
+                    crate::preview::hours((seconds * (1.0 - at)).max(60.0) as u64).map(|left| l(format!("{left} left")))
+                }
                 false => crate::preview::hours(seconds as u64),
             };
             let parts = [day, long.unwrap_or_default().to_string()];
@@ -762,17 +773,14 @@ impl App {
         if let (Is::Failed, Some(why)) = (now.is, &now.why) {
             if let Error::PlainHttp { host, .. } = &**why {
                 // (Not at the address it was led to, which can be another each time.)
-                self.ask_plain_sound(ui, on.address(), host);
+                self.ask_plain_sound(ui, on.address(), host, false);
             }
         }
         if now.is == Is::Playing {
             if let On::Station(station) = &on {
                 if !self.listening.counted.swap(true, Ordering::SeqCst) {
                     let (station, ask) = (station.clone(), self.listen_ask());
-                    self.job(
-                        move |app| radio::played(app.catalog().http().as_ref(), &ask, &station),
-                        |_, _, ()| {},
-                    );
+                    self.job(move |app| radio::played(app.catalog().http().as_ref(), &ask, &station), |_, _, ()| {});
                 }
             }
         }
@@ -930,15 +938,26 @@ impl App {
     pub(crate) fn skip_sound(self: &Arc<Self>, ui: &AppWindow, by: i32) {
         let at = self.listening.now.lock().unwrap().as_ref().map(|now| now.at);
         if let Some(at) = at {
-            self.tell_player(ui, Do::Seek((at + f64::from(by)).max(0.0)));
+            self.go_to(ui, (at + f64::from(by)).max(0.0));
         }
     }
 
     pub(crate) fn seek_sound(self: &Arc<Self>, ui: &AppWindow, to: f32) {
         let seconds = self.sound_lasts();
         if let Some(seconds) = seconds {
-            self.tell_player(ui, Do::Seek(seconds * f64::from(to.clamp(0.0, 1.0))));
+            self.go_to(ui, seconds * f64::from(to.clamp(0.0, 1.0)));
         }
+    }
+
+    /// To another place in the episode. It is taken as there at once: a second press goes on
+    /// from it, not from where the player still was. (The player says so where it cannot.)
+    fn go_to(self: &Arc<Self>, ui: &AppWindow, at: f64) {
+        let at = self.sound_lasts().map_or(at, |seconds| at.min(seconds));
+        if let Some(now) = &mut *self.listening.now.lock().unwrap() {
+            now.at = at;
+        }
+        self.tell_player(ui, Do::Seek(at));
+        self.show_on(ui);
     }
 
     fn sound_lasts(&self) -> Option<f64> {
@@ -1021,9 +1040,20 @@ impl App {
     pub(crate) fn sound_elsewhere(self: &Arc<Self>, ui: &AppWindow) {
         let on = self.listening.on.lock().unwrap().clone();
         let Some(on) = on else { return };
-        let (name, address) = match &on {
-            On::Station(station) => (station.name.clone(), station.address.clone()),
-            On::Episode(_, episode) => (episode.title.clone(), episode.address.clone()),
+        let mut address = on.address().to_string();
+        let agreed = self.listening.kept.lock().unwrap().may_be_plain(&address);
+        if !agreed {
+            // The other player asks nobody: what may not be heard here is asked about first,
+            // and what is heard here without a question comes over https.
+            let why = self.listening.now.lock().unwrap().as_ref().and_then(|now| now.why.clone());
+            if let Some(Error::PlainHttp { host, .. }) = why.as_deref() {
+                return self.ask_plain_sound(ui, &address, host, true);
+            }
+            address = over_https(&address);
+        }
+        let name = match &on {
+            On::Station(station) => station.name.clone(),
+            On::Episode(_, episode) => episode.title.clone(),
         };
         match self.open_elsewhere(&name, &address) {
             Ok(()) => self.stop_sound(ui),
@@ -1053,13 +1083,13 @@ impl App {
 
     // ---- stations that are not encrypted ----
 
-    fn ask_plain_sound(self: &Arc<Self>, ui: &AppWindow, address: &str, host: &str) {
+    fn ask_plain_sound(self: &Arc<Self>, ui: &AppWindow, address: &str, host: &str, elsewhere: bool) {
         let store = ui.global::<Store>();
         // (Another question is on screen: pressed again, it is asked then.)
         if store.get_gate() != 0 {
             return;
         }
-        let then = Guarded::PlainHttp(address.to_string(), AfterPlainHttp::Listen);
+        let then = Guarded::PlainHttp(address.to_string(), AfterPlainHttp::Listen { elsewhere });
         self.ask(ui, 1, "This one is not encrypted", "", then);
         store.set_gate_text(l(format!(
             "{host} sends its sound over plain http, without encryption. Others on the same Wi-Fi or your internet provider can see what you listen to, and could change what you hear."
@@ -1069,10 +1099,13 @@ impl App {
     }
 
     /// They do want to hear it. It is not asked again of this one.
-    pub(crate) fn listen_plainly(self: &Arc<Self>, ui: &AppWindow, address: &str) {
+    pub(crate) fn listen_plainly(self: &Arc<Self>, ui: &AppWindow, address: &str, elsewhere: bool) {
         self.keep_listening(ui, |kept| kept.agree_to_plain(address));
         let on = self.listening.on.lock().unwrap().clone();
         if let Some(on) = on.filter(|on| on.address() == address) {
+            if elsewhere {
+                return self.sound_elsewhere(ui);
+            }
             self.put_on(ui, on, true);
         }
     }
@@ -1128,7 +1161,11 @@ impl App {
             for address in addresses {
                 let have = PICTURES.with(|kept| kept.borrow().contains_key(address.as_str()));
                 let address = address.to_string();
-                if !address.is_empty() && !have && !pictures.asked.contains(&address) && !pictures.wanted.contains(&address) {
+                if !address.is_empty()
+                    && !have
+                    && !pictures.asked.contains(&address)
+                    && !pictures.wanted.contains(&address)
+                {
                     pictures.wanted.push_back(address);
                 }
             }
@@ -1314,7 +1351,7 @@ pub(crate) fn wire(ui: &AppWindow, app: &Arc<App>) {
         move |line, column| weak.upgrade().map_or(0, |ui| app.tv_air_touch(&ui, line, column))
     });
     air.set_tile(crate::categories::card_of(crate::categories::LISTENING).id);
-    app.read_listening();
+    app.read_listening(ui);
 }
 
 /// A player without a sound, which says that it plays.

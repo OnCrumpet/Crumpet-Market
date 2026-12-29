@@ -27,6 +27,7 @@ every other app.)
 | The TV's keyboard | In the TV layout, Android's own keyboard is kept away: the layout has one for the remote, and a real keyboard types as well |
 | Sounds | The quiet sounds of moving about, through Android's own player. On a TV they are on from the start |
 | Music | On quietly from the start on a TV, off on a phone. Through an `AudioTrack` of its own; silent while another app is on screen, and it does not begin where another app is already playing. Tried in an emulator of Android 17, in the TV layout |
+| Radio and podcasts | Through an `AudioTrack` of their own. They play on when the person leaves: a second foreground service keeps a notification with Pause and Stop, which Android also shows on the lock screen and gives to a headset's buttons. They stop for a call and for another app that plays. Not yet tried on Android |
 | A real phone or a real TV | Not tried |
 
 **Google Play Protect currently refuses to install or update Crumpet Market** on
@@ -77,11 +78,11 @@ python3 ../../scripts/android-finish.py ../../target/debug/apk    # signed with 
 ```
 
 cargo-apk cannot write everything the manifest needs: the TV banner (without it a
-TV's home screen shows an empty tile), the foreground service that keeps a
-download going when the person leaves, and that Android's backup leaves the app out. `scripts/android-finish.py` takes the manifest
+TV's home screen shows an empty tile), the foreground services that keep a
+download and what is listened to going when the person leaves, and that Android's backup leaves the app out. `scripts/android-finish.py` takes the manifest
 cargo-apk wrote, adds those, packages it again and puts the Java part in as the
 package's own code. A debug package built by cargo-apk alone still works, without the
-banner, the service and the word to the backup: it loads the Java part from a file it
+banner, the services and the word to the backup: it loads the Java part from a file it
 writes out. A release build has no such way in, and must be finished. (`--strip` makes
 a debug build small enough to copy about.)
 
@@ -90,7 +91,7 @@ for a TV's home screen) are in `crates/app/Cargo.toml` under
 `[package.metadata.android]`. Its icon and TV banner are in `packaging/android/res`.
 
 The small part that has to be Java (Android's installer, opening and removing apps,
-the notifications and their service, the sounds) is `crates/app/android/java`, built
+the notifications and their services, the sounds) is `crates/app/android/java`, built
 into `crates/app/android/installer.dex`, which is committed so that building needs no
 Java. After changing the source, rebuild it with `scripts/android-dex.sh`; CI checks
 that the two still match.

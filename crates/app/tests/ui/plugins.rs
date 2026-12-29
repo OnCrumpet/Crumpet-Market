@@ -44,7 +44,10 @@ fn plugins_is_in_the_menu_and_holds_every_source_in_its_group() {
     assert_eq!((s.store().get_page(), s.store().get_plugins_view()), (6, 0));
     let shown = groups(&s);
     let titles: Vec<&str> = shown.iter().map(|(title, _)| title.as_str()).collect();
-    assert_eq!(titles, ["Sources: apps", "Sources: open source", "Sources: games", "Added by you"]);
+    assert_eq!(
+        titles,
+        ["Sources: apps", "Sources: open source", "Sources: games", "Added by you", "Radio and podcasts"]
+    );
     // Every source with a switch is there once, and so is what the person added.
     let ids: Vec<String> = shown.iter().flat_map(|(_, rows)| rows).map(|row| row.id.to_string()).collect();
     for source in s.store().get_sources().iter() {

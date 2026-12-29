@@ -24,23 +24,23 @@ publish = false
 #     crumpet-fetch-listen = { path = "../Crumpet-Fetch/crates/listen" }
 #     crumpet-fetch-signin = { path = "../Crumpet-Fetch/crates/signin" }
 [workspace.dependencies]
-crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "85af97415ae4c3b4fecafed44e2ed27d6d379775" }
-crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "85af97415ae4c3b4fecafed44e2ed27d6d379775" }
-crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "85af97415ae4c3b4fecafed44e2ed27d6d379775" }
-crumpet-fetch-listen = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "85af97415ae4c3b4fecafed44e2ed27d6d379775" }
-crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "85af97415ae4c3b4fecafed44e2ed27d6d379775" }
+crumpet-fetch = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "5a5d96f238e483b374f87f13d1fb35c9d00a1e98" }
+crumpet-fetch-accounts = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "5a5d96f238e483b374f87f13d1fb35c9d00a1e98" }
+crumpet-fetch-install = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "5a5d96f238e483b374f87f13d1fb35c9d00a1e98" }
+crumpet-fetch-listen = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "5a5d96f238e483b374f87f13d1fb35c9d00a1e98" }
+crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "5a5d96f238e483b374f87f13d1fb35c9d00a1e98" }
 # What Crumpet Market and Crumpet Games have in common, from its own repository at a tag
 # (or a commit, as above), and worked on beside this one in the same way:
 #
 #     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
 #     crumpet-kit = { path = "../Crumpet-Kit" }
-crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "a951e616cdaca53f78947c16765569a4fe0a26ad" }
+crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "8c7b4037f28670dda097a057c76d2451873cbdda" }
 
 # The torrent client's part that asks trackers by UDP does not start where the system has
 # no IPv6. Fetch has a copy that does, which only the program that is built can choose: at
 # the same commit or tag as the lines above.
 [patch.crates-io]
-librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "85af97415ae4c3b4fecafed44e2ed27d6d379775" }
+librqbit-tracker-comms = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev = "5a5d96f238e483b374f87f13d1fb35c9d00a1e98" }
 
 # The same few extra checks for every crate. `cargo clippy -- -D warnings` in CI makes
 # them errors.

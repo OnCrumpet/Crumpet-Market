@@ -2079,6 +2079,10 @@ msgid "Having the music on"
 msgstr "음악을 켤 때"
 
 msgctxt "SoundRow"
+msgid "Heard"
+msgstr "들음"
+
+msgctxt "SoundRow"
 msgid "Heard: press if it was not"
 msgstr "들음: 아니라면 누르세요"
 
@@ -3868,6 +3872,14 @@ msgctxt "TvShell"
 msgid "Play video: {}"
 msgstr "동영상 재생: {}"
 
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "지금 재생 중"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "지금 재생 중"
+
 msgctxt "SettingsCards"
 msgid "Playing a trailer the first time"
 msgstr "예고편을 처음 재생할 때"
@@ -4601,6 +4613,10 @@ msgid "Save {}"
 msgstr "{} 저장"
 
 msgctxt "SettingsCards"
+msgid "Saved"
+msgstr "저장됨"
+
+msgctxt "SoundTile"
 msgid "Saved"
 msgstr "저장됨"
 

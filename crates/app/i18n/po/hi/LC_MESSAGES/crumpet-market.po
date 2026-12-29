@@ -2081,6 +2081,10 @@ msgid "Having the music on"
 msgstr "संगीत चालू रखना"
 
 msgctxt "SoundRow"
+msgid "Heard"
+msgstr "सुना हुआ"
+
+msgctxt "SoundRow"
 msgid "Heard: press if it was not"
 msgstr "सुना हुआ: अगर नहीं सुना तो दबाएँ"
 
@@ -3872,6 +3876,14 @@ msgctxt "TvShell"
 msgid "Play video: {}"
 msgstr "वीडियो चलाएँ: {}"
 
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "अभी चल रहा है"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "अभी चल रहा है"
+
 msgctxt "SettingsCards"
 msgid "Playing a trailer the first time"
 msgstr "पहली बार कोई ट्रेलर चलाना"
@@ -4605,6 +4617,10 @@ msgid "Save {}"
 msgstr "{} सहेजें"
 
 msgctxt "SettingsCards"
+msgid "Saved"
+msgstr "सेव हुआ"
+
+msgctxt "SoundTile"
 msgid "Saved"
 msgstr "सेव हुआ"
 

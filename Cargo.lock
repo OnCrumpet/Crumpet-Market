@@ -1562,7 +1562,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85af97415ae4c3b4fecafed44e2ed27d6d379775#85af97415ae4c3b4fecafed44e2ed27d6d379775"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5a5d96f238e483b374f87f13d1fb35c9d00a1e98#5a5d96f238e483b374f87f13d1fb35c9d00a1e98"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1577,13 +1577,14 @@ dependencies = [
  "sha1",
  "sha2 0.11.3",
  "tar",
+ "unicode-normalization",
  "ureq",
 ]
 
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85af97415ae4c3b4fecafed44e2ed27d6d379775#85af97415ae4c3b4fecafed44e2ed27d6d379775"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5a5d96f238e483b374f87f13d1fb35c9d00a1e98#5a5d96f238e483b374f87f13d1fb35c9d00a1e98"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1600,7 +1601,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85af97415ae4c3b4fecafed44e2ed27d6d379775#85af97415ae4c3b4fecafed44e2ed27d6d379775"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5a5d96f238e483b374f87f13d1fb35c9d00a1e98#5a5d96f238e483b374f87f13d1fb35c9d00a1e98"
 dependencies = [
  "bzip2-rs",
  "crumpet-fetch",
@@ -1623,7 +1624,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-listen"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85af97415ae4c3b4fecafed44e2ed27d6d379775#85af97415ae4c3b4fecafed44e2ed27d6d379775"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5a5d96f238e483b374f87f13d1fb35c9d00a1e98#5a5d96f238e483b374f87f13d1fb35c9d00a1e98"
 dependencies = [
  "crumpet-fetch",
  "jni 0.22.5",
@@ -1639,7 +1640,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.12.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85af97415ae4c3b4fecafed44e2ed27d6d379775#85af97415ae4c3b4fecafed44e2ed27d6d379775"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5a5d96f238e483b374f87f13d1fb35c9d00a1e98#5a5d96f238e483b374f87f13d1fb35c9d00a1e98"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -1651,7 +1652,7 @@ dependencies = [
 [[package]]
 name = "crumpet-kit"
 version = "0.5.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=a951e616cdaca53f78947c16765569a4fe0a26ad#a951e616cdaca53f78947c16765569a4fe0a26ad"
+source = "git+https://github.com/OnCrumpet/Crumpet-Kit?rev=8c7b4037f28670dda097a057c76d2451873cbdda#8c7b4037f28670dda097a057c76d2451873cbdda"
 dependencies = [
  "gilrs",
  "jni 0.22.5",
@@ -4637,7 +4638,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=85af97415ae4c3b4fecafed44e2ed27d6d379775#85af97415ae4c3b4fecafed44e2ed27d6d379775"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=5a5d96f238e483b374f87f13d1fb35c9d00a1e98#5a5d96f238e483b374f87f13d1fb35c9d00a1e98"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -8698,6 +8699,15 @@ name = "unicode-linebreak"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b09c83c3c29d37506a3e260c08c03743a6bb66a9cd432c6934ab501a190571f"
+
+[[package]]
+name = "unicode-normalization"
+version = "0.1.26"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"
+dependencies = [
+ "tinyvec",
+]
 
 [[package]]
 name = "unicode-script"

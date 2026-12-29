@@ -2089,6 +2089,10 @@ msgid "Having the music on"
 msgstr "تشغيل الموسيقى"
 
 msgctxt "SoundRow"
+msgid "Heard"
+msgstr "تم الاستماع"
+
+msgctxt "SoundRow"
 msgid "Heard: press if it was not"
 msgstr "تم الاستماع: اضغط إن لم يكن كذلك"
 
@@ -3888,6 +3892,14 @@ msgctxt "TvShell"
 msgid "Play video: {}"
 msgstr "تشغيل الفيديو: {}"
 
+msgctxt "SoundRow"
+msgid "Playing"
+msgstr "يُشغَّل الآن"
+
+msgctxt "SoundTile"
+msgid "Playing"
+msgstr "يُشغَّل الآن"
+
 msgctxt "SettingsCards"
 msgid "Playing a trailer the first time"
 msgstr "تشغيل مقطع دعائي لأول مرة"
@@ -4621,6 +4633,10 @@ msgid "Save {}"
 msgstr "احفظ {}"
 
 msgctxt "SettingsCards"
+msgid "Saved"
+msgstr "تم الحفظ"
+
+msgctxt "SoundTile"
 msgid "Saved"
 msgstr "تم الحفظ"
 

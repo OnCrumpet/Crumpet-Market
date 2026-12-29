@@ -1075,10 +1075,11 @@ impl App {
         // page of their own, behind a button at the top: they are not a row among the rows.
         let mut kinds: Vec<AppCard> =
             self.catalog().categories().iter().map(|title| categories::card_of(title)).collect();
-        // Among them, on a TV, radio and podcasts: beside the apps for music.
+        // Among them radio and podcasts, after the three that come first (videos, music and
+        // games: a TV's first line).
         if self.listens() && !kinds.is_empty() {
-            let music = kinds.iter().position(|kind| kind.id == categories::card_of("Music").id);
-            kinds.insert(music.map_or(kinds.len(), |at| at + 1), categories::card_of(categories::LISTENING));
+            let games = kinds.iter().position(|kind| kind.id == categories::card_of("Games").id);
+            kinds.insert(games.map_or(kinds.len(), |at| at + 1), categories::card_of(categories::LISTENING));
         }
         if store.get_tv_categories().iter().ne(kinds.iter().cloned()) {
             self.decode_ahead(&kinds);

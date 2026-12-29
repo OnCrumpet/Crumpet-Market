@@ -153,7 +153,10 @@ fn stations_and_podcasts_are_looked_for_by_name_and_kind() {
         s.click("Radio: Show all");
         assert_fits(&s, "all stations");
         s.click("Every country");
-        s.click("Jazz");
+        // (Along the row, where a phone does not show it yet.)
+        let jazz = air(&s).get_kinds().iter().position(|kind| kind == "Jazz").expect("it is one of the kinds");
+        air(&s).set_kind(jazz as i32);
+        air(&s).invoke_look();
         assert_eq!(names(air(&s).get_found()), ["Night Train Jazz"], "{shell:?}");
         s.click("Back");
         s.click("Podcasts: Show all");
@@ -161,6 +164,34 @@ fn stations_and_podcasts_are_looked_for_by_name_and_kind() {
         s.click("Every language");
         assert!(names(air(&s).get_found()).contains(&"Der Kiosk um die Ecke".to_string()), "{shell:?}");
     }
+}
+
+/// Another player is no way round that question, and is given the safe address where there is one.
+#[test]
+fn another_player_is_not_handed_what_was_not_agreed_to() {
+    use crumpet_fetch::Error;
+    let handed = |s: &Session| {
+        let file = s.opened.lock().unwrap().pop()?;
+        std::fs::read_to_string(file).ok()?.lines().last().map(str::to_string)
+    };
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    s.click("Sunday Vinyl");
+    let why = Error::PlainHttp { url: "http://vinyl.example/live".into(), host: "vinyl.example".into() };
+    hears(&s, Now { is: Is::Failed, why: Some(Arc::new(why)), of: 1, ..Now::default() });
+    s.click("Cancel");
+    s.click("Open in another player");
+    assert_eq!(handed(&s), None, "it is asked first");
+    s.click("Listen anyway");
+    assert!(handed(&s).is_some_and(|address| address.starts_with("http://")));
+    assert_eq!(asked(&s), ["play live", "stop"], "it is not played here as well");
+    // Heard here without a question, it came over https.
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    s.click("Sunday Vinyl");
+    hears(&s, playing(1, 1.0, None));
+    s.click("Open in another player");
+    assert!(handed(&s).is_some_and(|address| address.starts_with("https://")));
 }
 
 /// The tile among the kinds of app, beside the search, is a way there too.
@@ -195,6 +226,30 @@ fn switched_off_they_are_nowhere() {
     assert!(tabs(&s).contains(&"Music".to_string()));
 }
 
+/// What was saved is not lost without a word when its file is broken.
+#[test]
+fn what_cannot_be_read_any_more_is_said_to_be_kept_aside() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Music");
+    s.click("Kettle FM");
+    s.click("Save it");
+    fn find(folder: &std::path::Path) -> Option<PathBuf> {
+        std::fs::read_dir(folder).ok()?.flatten().map(|entry| entry.path()).find_map(|path| match path.is_dir() {
+            true => find(&path),
+            false => path.to_string_lossy().ends_with("listening.json").then_some(path),
+        })
+    }
+    let file = find(s.dirs.config.parent().unwrap()).expect("what was saved is in a file");
+    std::fs::write(&file, "{").unwrap();
+    s.click("Discover");
+    s.click("Music");
+    let said = s.store().get_toast();
+    assert!(said.starts_with("What you saved of radio and podcasts could not be read"), "{said}");
+    let aside = PathBuf::from(said.split("kept as ").nth(1).unwrap().trim_end_matches('.'));
+    assert_eq!(std::fs::read_to_string(aside).unwrap(), "{");
+    assert_eq!(air(&s).get_kept_stations().row_count(), 0);
+}
+
 #[test]
 fn family_mode_leaves_out_what_calls_itself_explicit() {
     let seed = r#"{"settings":{"welcomed":true}}"#;
@@ -220,20 +275,20 @@ fn a_tv_plays_a_station_and_goes_back_the_way_it_came() {
     assert!(air(&s).get_tv(), "its page is open");
     assert_eq!(s.focused().as_deref(), Some("Search"));
     s.press(Key::DownArrow);
-    assert_eq!(s.focused().as_deref(), Some("Kettle FM"));
+    assert_eq!(s.focused().as_deref(), Some("Night Train Jazz"));
     s.press(Key::Return);
     assert_eq!(asked(&s), ["play live"]);
     hears(&s, playing(1, 1.0, None));
     settle();
     // The player's buttons are above now, and the remote is still on the station.
-    assert_eq!(s.focused().as_deref(), Some("Kettle FM"));
+    assert_eq!(s.focused().as_deref(), Some("Night Train Jazz"));
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     assert_eq!(s.focused().as_deref(), Some("Pause"));
     s.press(Key::Return);
     assert_eq!(asked(&s), ["pause"]);
     let window = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
-    for name in ["Pause", "Search", "All stations", "Kettle FM"] {
+    for name in ["Pause", "Search", "All stations", "Night Train Jazz"] {
         let button = &s.labelled(name)[0];
         assert!(button.absolute_position().x < window * 0.7, "{name} is on the left");
     }
@@ -243,5 +298,5 @@ fn a_tv_plays_a_station_and_goes_back_the_way_it_came() {
     settle();
     assert!(!air(&s).get_tv());
     assert_eq!(asked(&s), [""; 0]);
-    assert!(s.has("Now playing: Kettle FM"));
+    assert!(s.has("Now playing: Night Train Jazz"));
 }
