@@ -61,7 +61,9 @@ fn the_systems_name_stands_apart_from_its_version() {
         for said in ["Fedora Linux", "Version 45", "Kinoite"] {
             assert!(s.has(said), "{shell:?}: {said}");
         }
-        assert!(!s.has("Fedora Linux 45.20261229.0 (Kinoite)"), "{shell:?}: not in one line again");
+        // (On a phone what the store goes by is in view too, and says what it read, once.)
+        let whole = s.labelled("Fedora Linux 45.20261229.0 (Kinoite)").len();
+        assert!(whole <= usize::from(shell == Shell::Mobile), "{shell:?}: in one line again, {whole} times");
         // All of it is still there for whoever has to tell somebody.
         // (On a phone it is further down than the screen shows.)
         assert!(shell == Shell::Mobile || s.has("Version: 45.20261229.0 (Kinoite)"), "{shell:?}");
@@ -69,6 +71,8 @@ fn the_systems_name_stands_apart_from_its_version() {
         assert!(facts.iter().any(|fact| fact.name == "Version" && fact.value == "45.20261229.0 (Kinoite)"));
         if shell == Shell::Tv {
             s.store().set_page(2);
+            // (The top of the page follows the highlight a moment later.)
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(1));
             let chips: Vec<String> = s.store().get_preview_chips().iter().map(|chip| chip.text.to_string()).collect();
             let headline = s.store().get_system_headline().to_string();
             assert_eq!(chips, [headline.as_str(), "Version 45", "Kinoite"], "what it is and how it is, once each");

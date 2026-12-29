@@ -392,7 +392,8 @@ export component SystemBody inherits Rectangle {
                 Rectangle { height: compact ? 6px : 10px; }
                 if !compact : SystemBoxes { }
                 if !compact : Rectangle { height: 6px; }
-                for fact in compact ? Store.system-facts : [] : InfoRow { name: fact.name; value: fact.value; }
+                // (One to a line, and without the whole name in one line, as on the wider layouts.)
+                for fact in compact ? Store.system-tiles(0, Store.system-facts, Store.system-taken) : [] : InfoRow { name: fact.name; value: fact.value; }
                 InfoRow { name: "Crumpet Market"; value: Store.app-version; }
             }
 
