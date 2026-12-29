@@ -1185,6 +1185,9 @@ fn a_games_page_asks_to_sign_in_to_its_store_and_then_offers_what_is_owned() {
         s.app.open(&s.ui, owned);
         assert!(s.has(&ask_to_install("Epic")), "{shell:?}: {}", s.store().get_details_error());
         assert!(s.store().get_handoff_only(), "all there is, is Epic's page");
+        // Above the tabs, where it is seen without going down the page.
+        let top = |label: &str| s.labelled(label).first().unwrap().absolute_position().y;
+        assert!(top(&ask_to_install("Epic")) < top("Overview"), "{shell:?}");
         // While Epic's window is open: how to stop.
         s.store().set_epic_state(1);
         assert!(!s.has(&ask_to_install("Epic")));

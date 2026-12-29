@@ -1018,8 +1018,9 @@ fn the_button_on_a_games_page_on_a_tv_is_answered_by_a_phone() {
     if !here.is_some_and(|ip| matches!(ip, std::net::IpAddr::V4(v4) if v4.is_private())) {
         return eprintln!("not tried: this machine is on no home network");
     }
-    for (page, name) in [(4, "gog"), (5, "epic"), (6, "amazon")] {
-        let (ui, address) = from_a_phone(false, "0123456789abcdef0123456789abcdef", |store| {
+    let code = "0123456789abcdef0123456789abcdef";
+    for (page, name, words) in [(4, "gog", "one-time-code-1"), (5, "epic", code), (6, "amazon", code)] {
+        let (ui, address) = from_a_phone(false, words, |store| {
             store.set_page_sign_in(page);
             store.invoke_page_sign_in_press();
         });

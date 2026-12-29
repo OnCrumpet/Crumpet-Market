@@ -2854,6 +2854,10 @@ export component DetailsBody inherits Rectangle {
                   }
                 }
             }
+            // A game at a store nobody is signed in to here: owned or not is not known. Right
+            // under the buttons: below the tabs, it was off the edge of a window of the usual
+            // height on a page with a wide picture.
+            if Store.page-sign-in != 0 && Store.details-error == "" && !root.need-base : SignInNotice { }
             if root.tight && Store.glance.length > 0 : Rectangle {
                 border-radius: Theme.corner-large;
                 background: Theme.themed ? Theme.surface-2 : Theme.dark ? Theme.surface-2.brighter(0.22) : Theme.surface;
@@ -3083,8 +3087,6 @@ export component DetailsBody inherits Rectangle {
             if root.blocked && Store.runs != "" && !Store.details-loading : Callout { text: Store.runs; tone: Store.runs-state == 3 ? Theme.bad : Theme.warn; }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && root.has-option && root.best.note != "" && !root.main-helper : Callout { text: root.best.note; }
-            // A game at a store nobody is signed in to here: owned or not is not known.
-            if root.tab == 0 && Store.page-sign-in != 0 && Store.details-error == "" && !root.need-base : SignInNotice { }
             // (Not where the main button already says it: "Install Steam" beside
             // "Steam is not installed on this device." said one thing twice.)
             if root.tab == 0 && Store.warning != "" && Store.helper-label == "" : Callout { text: Store.warning; }
