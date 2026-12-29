@@ -1323,6 +1323,9 @@ export global Store {
     in property <bool> is-package;
     // The app is a website that opens in Crumpet Browser (Linux TVs).
     in property <bool> is-website;
+    // Its ratings and the like are kept where it is from, and that place's pages are not read
+    // here: Google Play's, Amazon's and Xbox's. (So it is not said that there are none.)
+    in property <bool> details-elsewhere;
     // Releases that have a file for this machine, newest first, and the one shown.
     in property <[string]> versions;
     in property <int> selected-version;

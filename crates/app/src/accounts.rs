@@ -616,7 +616,7 @@ impl App {
 
     /// At start: a sign-in to Amazon from an earlier version is ended, which is said when it
     /// is done. (Not where the library could not be read: it is as good as nobody's then.)
-    pub(crate) fn forget_amazon(self: &Arc<Self>) {
+    pub fn forget_amazon(self: &Arc<Self>) {
         use crumpet_fetch_install::nile::{forget_amazon, Forgotten};
         if self.state_unreadable.is_some() {
             return;

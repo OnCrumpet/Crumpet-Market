@@ -462,6 +462,8 @@ impl App {
                 }
                 let (status, status_text) = match updates.get(&app.id) {
                     None => (0, String::new()),
+                    // (Nobody here can look, so nobody says that it is up to date.)
+                    Some(_) if app.id.starts_with("amazon:") => (0, "Updates come from Amazon's own app.".to_string()),
                     Some(UpdateStatus::UpToDate) if app.held => (2, format!("Kept at {}", app.version)),
                     Some(UpdateStatus::UpToDate) if !app.skipped_version.is_empty() => {
                         (2, format!("Up to date  ·  skipping {}", app.skipped_version))

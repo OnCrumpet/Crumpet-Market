@@ -907,40 +907,52 @@ fn an_epic_library_is_signed_in_to_installed_from_started_and_signed_out_of() {
 /// itself is tested in Crumpet Fetch; here is nothing to ask it with.)
 #[test]
 fn a_sign_in_to_amazon_from_before_is_forgotten_and_its_games_stay() {
-    let seed = r#"{"settings":{"welcomed":true,"disabled_sources":["amazon","xcloud"]},
-        "amazon":{"name":"Ada","owned":[{"key":"tide-1","title":"Tidewater Lanterns"},{"key":"moss-2","title":"Mossgate"}]},
-        "library":[{"id":"amazon:tide-1","name":"Tidewater Lanterns","version":"latest","store_managed":true,"path":"HERE"}]}"#;
+    let seed = r#"{"settings":{"welcomed":true,"disabled_sources":["amazon","xcloud"]}}"#;
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
-        let game = temp_root().join("tide.sh");
+        let s = start_with("linux-x64-debian+windows", shell, Some(seed));
+        std::fs::create_dir_all(&s.dirs.applications).unwrap();
+        let game = s.dirs.applications.join("tide.sh");
         std::fs::write(&game, "#!/bin/sh\n").unwrap();
-        let seed = seed.replace("HERE", &game.display().to_string().replace('\\', "/"));
-        let s = start_with("linux-x64-debian+windows", shell, Some(&seed));
+        let library = s.dirs.config.join("demo-library.json");
+        let as_kept = serde_json::json!({
+            "amazon": { "name": "Ada", "owned": [
+                { "key": "tide-1", "title": "Tidewater Lanterns" }, { "key": "moss-2", "title": "Mossgate" },
+            ] },
+            "library": [{ "id": "amazon:tide-1", "name": "Tidewater Lanterns", "version": "latest",
+                "store_managed": true, "path": game }],
+        });
+        std::fs::write(&library, as_kept.to_string()).unwrap();
+        s.app.look_at_library(&s.ui);
+        assert!(s.app.state().shared.amazon.is_some());
         let vault = s.dirs.config.join("secrets.json");
         std::fs::write(&vault, r#"{"amazon":"{\"key\":\"made-up\"}","gog":"another"}"#).unwrap();
         s.app.forget_amazon();
         let key = || std::fs::read_to_string(&vault).is_ok_and(|text| text.contains("made-up"));
         let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
-        let library = s.dirs.config.join("demo-library.json");
         let known = || std::fs::read_to_string(&library).unwrap().contains("Ada");
         while (key() || known()) && std::time::Instant::now() < until {
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         assert!(!key() && !known(), "{shell:?}");
         assert!(std::fs::read_to_string(&vault).unwrap().contains("another"), "GOG's stays");
-        // The next thing that is saved does not write it back.
-        s.app.set_family_mode(&s.ui, false);
-        assert!(!known(), "{shell:?}");
 
         let id = "amazon:tide-1";
+        // Nobody here can look whether it is the newest, so it is not said to be.
+        s.app.check_updates(&s.ui, false);
+        let row = s.store().get_library().iter().find(|row| row.card.id == id).unwrap();
+        assert_eq!(row.status_text, "Updates come from Amazon's own app.", "{shell:?}");
         s.app.open(&s.ui, id);
         let store = s.store();
         assert_eq!((store.get_app().name.as_str(), store.get_details_error().as_str()), ("Tidewater Lanterns", ""));
         assert_eq!(store.get_about(), "Updates come from Amazon's own app.");
+        // What Amazon's own pages say of it is not read, so it is not said that they say nothing.
+        assert!(!s.has("Amazon Games keeps no ratings or download counts."), "{shell:?}");
         assert!(store.get_can_open() && store.get_unavailable().is_empty(), "{shell:?}");
         // There is no such source to switch on or off.
         assert!(!store.get_sources().iter().any(|source| ["amazon", "xcloud"].contains(&source.id.as_str())));
         s.app.remove_from_library(&s.ui, id);
         assert!(s.saved().shared.installed(id).is_none());
+        assert!(!known(), "{shell:?}: what is saved next writes the account back");
         // One that was owned and not installed is not to be had here.
         s.app.open(&s.ui, "amazon:moss-2");
         assert!(s.store().get_details_error().contains("Amazon's own app"), "{}", s.store().get_details_error());

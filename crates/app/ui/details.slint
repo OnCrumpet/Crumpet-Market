@@ -2687,13 +2687,13 @@ export component DetailsBody inherits Rectangle {
                                     clicked => { root.second-press(root.s2); }
                                 }
                                 // (Only where something follows it: the figures, or the word beside.)
-                                if !root.tight && (root.band-says == "" || !root.says-below) && !(Store.is-website && root.browser-below && Store.app.fig1 == "") : Rectangle { width: 1px; background: Theme.stroke; }
+                                if !root.tight && (root.band-says == "" || !root.says-below) && !(Store.is-website && root.browser-below && Store.app.fig1 == "") && !(Store.details-elsewhere && root.band-says == "" && Store.app.fig1 == "") : Rectangle { width: 1px; background: Theme.stroke; }
                                 if !root.tight && root.band-says == "" && Store.app.fig1 != "" : BandStat { value: Store.app.fig1; caption: Store.app.fig1-note; }
                                 if !root.tight && root.band-says == "" && Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
                                 if !root.browser-below && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine {
                                     width: 220px;
                                 }
-                                if !root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && Store.app.fig1 == "" && Store.app.source != "" : Text {
+                                if !root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && !Store.details-elsewhere && Store.app.fig1 == "" && Store.app.source != "" : Text {
                                     width: 200px;
                                     text: @tr("{} keeps no ratings or download counts.", Store.app.source);
                                     color: Theme.text-dim;
@@ -2746,7 +2746,7 @@ export component DetailsBody inherits Rectangle {
                                 if Store.app.fig2 != "" : BandStat { value: Store.app.fig2; caption: Store.app.fig2-note; }
                             }
                             if root.browser-below && root.band-says == "" && !Store.details-loading && Store.is-website : BrowserLine { }
-                            if root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && Store.app.fig1 == "" && Store.app.source != "" : Text {
+                            if root.tight && root.band-says == "" && !Store.details-loading && !Store.is-website && !Store.details-elsewhere && Store.app.fig1 == "" && Store.app.source != "" : Text {
                                 text: @tr("{} keeps no ratings or download counts.", Store.app.source);
                                 color: Theme.text-dim;
                                 font-size: Theme.text-small;

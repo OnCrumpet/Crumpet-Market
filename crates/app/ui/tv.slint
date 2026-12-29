@@ -7743,7 +7743,7 @@ export component TvShell inherits Rectangle {
                                             root.second-press(root.s2);
                                         }
                                     }
-                                    Rectangle { width: 1 * u; horizontal-stretch: 0; background: Theme.stroke.brighter(0.5); }
+                                    if !(Store.details-elsewhere && root.band-says == "" && Store.app.fig1 == "") : Rectangle { width: 1 * u; horizontal-stretch: 0; background: Theme.stroke.brighter(0.5); }
                                     // How well liked it is, in its source's own terms: two
                                     // figures side by side. While something is coming down,
                                     // stopped, waiting or has gone wrong, a word on that.
@@ -7751,7 +7751,7 @@ export component TvShell inherits Rectangle {
                                     if root.band-says == "" && Store.app.fig2 != "" : TvStat { u: root.u; value: Store.app.fig2; caption: Store.app.fig2-note; }
                                     // A source that keeps no such figures says so: never
                                     // another source's in their place.
-                                    if root.band-says == "" && !Store.details-loading && Store.app.fig1 == "" && Store.app.source != "" : Text {
+                                    if root.band-says == "" && !Store.details-loading && !Store.details-elsewhere && Store.app.fig1 == "" && Store.app.source != "" : Text {
                                         width: 190 * u;
                                         text: @tr("{} keeps no ratings or download counts.", Store.app.source);
                                         color: Theme.text-dim;

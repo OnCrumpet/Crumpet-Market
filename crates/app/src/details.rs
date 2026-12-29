@@ -901,6 +901,10 @@ impl App {
                 | SourceKind::Winget
         ));
         store.set_is_website(matches!(details.summary.id.source, SourceKind::Web | SourceKind::XboxCloud));
+        store.set_details_elsewhere(matches!(
+            details.summary.id.source,
+            SourceKind::GooglePlay | SourceKind::Amazon | SourceKind::XboxCloud
+        ));
         store.set_is_steam(details.summary.id.source == SourceKind::Steam);
         // By its name too, now that it is known: opened by its id alone (from a link,
         // or a list whose card shows another source of it), the page had no name to
