@@ -488,7 +488,8 @@ fn a_package_that_is_held_stays_and_an_update_takes_no_place() {
     s.store().invoke_install(0);
     assert!(!host.changed.lock().unwrap().iter().any(|ran| ran.contains("--ask")));
 
-    let host = arch_box("lumen-git 0.1.0-1\n", "");
+    // Both are here, and it is only the new version of one that cannot be with the other.
+    let host = arch_box("lumen-bin 0.1.0-1\nlumen-git 0.1.0-1\n", "");
     let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
     looked(&s);
     s.app.search(&s.ui, "lumen");
