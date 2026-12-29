@@ -482,6 +482,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         source_accepted: Mutex::new(None),
         store_offer: Mutex::new(None),
         shared_plugins: Default::default(),
+        plugin_looks: Default::default(),
         gate_more: Mutex::default(),
         store_accounts: Mutex::default(),
         store_signin_turn: Default::default(),
@@ -891,22 +892,6 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.update_state(ui, |state| state.settings.no_openh264 = !on);
         app.refresh_settings(ui);
     });
-    // Whether other places than an app's own store are asked about it.
-    on!(on_set_look_ups, |app, ui, on| {
-        app.update_state(ui, |state| state.settings.no_look_ups = !on);
-        app.refresh_settings(ui);
-        app.refresh(ui);
-    });
-    on!(on_set_ratings, |app, ui, enabled| {
-        app.update_state(ui, |state| state.settings.hide_ratings = !enabled);
-        if enabled {
-            app.load_ratings(ui);
-        } else {
-            app.catalog().drop_ratings();
-            app.refresh(ui);
-        }
-        app.refresh_settings(ui);
-    });
     // 0 only when Crumpet Market opens, then every hour, 4 hours, day.
     on!(on_set_check_every, |app, ui, choice| {
         let hours = [0, 1, 4, 24][choice.clamp(0, 3) as usize];
@@ -1083,6 +1068,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_add_store, |app, ui, address| { app.request_setting(ui, Change::AddStore(address.into())) });
     on!(on_open_plugin, |app, ui, id| { app.open_plugin(ui, &id) });
+    on!(on_tell_of_plugin, |app, ui, id| { app.tell_of_plugin(ui, &id) });
+    on!(on_plugins_shown, |app, ui| { app.load_plugin_pictures(ui) });
+    on!(on_plugin_sign_in, |app, ui, id| { app.plugin_sign_in(ui, &id) });
+    on!(on_plugin_sign_out, |app, ui, id| { app.plugin_sign_out(ui, &id) });
     on!(on_switch_plugin, |app, ui, id, on| { app.switch_plugin(ui, &id, on) });
     on!(on_remove_plugin, |app, ui, id| { app.remove_plugin(ui, &id) });
     on!(on_show_plugins, |app, ui, view| { app.show_plugins_view(ui, view) });
@@ -1237,18 +1226,6 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         // What a search finds depends on it: a new catalog, and the search made again.
         app.rebuild_catalog();
         app.refresh_settings(ui);
-        let query = ui.global::<Store>().get_query().to_string();
-        if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
-            app.search(ui, &query);
-        }
-    });
-    on!(on_set_own_tests, |app, ui, on| {
-        app.update_state(ui, |state| state.settings.hide_own_tests = !on);
-        // A search counts them, and every tile shows them.
-        app.rebuild_catalog();
-        app.refresh_settings(ui);
-        app.refresh(ui);
-        app.load_own_tests();
         let query = ui.global::<Store>().get_query().to_string();
         if ui.global::<Store>().get_page() == 1 && !query.trim().is_empty() {
             app.search(ui, &query);

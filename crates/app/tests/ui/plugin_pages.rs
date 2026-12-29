@@ -1,0 +1,232 @@
+//! What a plugin's own page holds, and its tile: the places asked for information about
+//! apps, signing in, a picture of its own, and the page of one that is an app as well.
+
+use super::*;
+use crate::remote::settle;
+use crumpet_market::PluginRow;
+
+const PLACES: &str = "Information about apps";
+
+fn rows(s: &Session, group: &str) -> Vec<PluginRow> {
+    let groups = s.store().get_plugin_groups();
+    let found = groups.iter().find(|of| of.title == group);
+    found.unwrap_or_else(|| panic!("no group {group:?}")).rows.iter().collect()
+}
+
+fn row(s: &Session, id: &str) -> PluginRow {
+    let groups = s.store().get_plugin_groups();
+    let all = groups.iter().flat_map(|group| group.rows.iter().collect::<Vec<_>>());
+    all.into_iter().find(|row| row.id == id).unwrap_or_else(|| panic!("no plugin {id:?}"))
+}
+
+#[test]
+fn each_place_asked_about_apps_is_a_plugin_with_a_switch_of_its_own() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.click("Plugins");
+        let places: Vec<String> = rows(&s, PLACES).iter().map(|row| row.name.to_string()).collect();
+        for name in ["Wikidata", "Wikipedia", "ProtonDB", "Open Desktop Ratings", "Crumpet's own tests"] {
+            assert_eq!(places.iter().filter(|place| *place == name).count(), 1, "{shell:?}: {name}");
+        }
+        assert!(rows(&s, PLACES).iter().all(|row| row.on), "{shell:?}: on to begin with");
+        s.click_further_down("Use Wikidata");
+        assert_eq!(s.saved().settings.not_asked, ["wikidata"], "{shell:?}");
+        assert!(!row(&s, "info:wikidata").on && row(&s, "info:osv").on);
+        // Wikipedia is asked for the article Wikidata names.
+        assert_eq!(row(&s, "info:wikipedia").status, "Needs Wikidata, which is off");
+        s.click("Use Wikidata");
+        assert!(s.saved().settings.not_asked.is_empty());
+        assert_eq!(row(&s, "info:wikipedia").status, "");
+        // Its page: what it is sent, and its website.
+        s.click_further_down("Wikipedia. A few lines about an app");
+        assert_eq!((s.store().get_plugins_view(), s.store().get_plugin().id.as_str()), (2, "info:wikipedia"));
+        assert!(s.has("What it is sent") && !s.has("How safe is it?"));
+        assert_eq!(s.store().get_plugin_site(), "https://www.wikipedia.org/");
+        s.click("Use Wikipedia");
+        assert_eq!(s.saved().settings.not_asked, ["wikipedia"]);
+    }
+    // Anti-cheat and Proton are about playing on Linux.
+    let s = start("windows-x64", Shell::Desktop);
+    s.click("Plugins");
+    assert!(rows(&s, PLACES).iter().all(|row| row.id != "info:protondb" && row.id != "info:anticheat"));
+}
+
+#[test]
+fn settings_leads_to_the_places_asked() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Settings");
+    s.click("Choose in Plugins");
+    assert_eq!((s.store().get_page(), s.store().get_plugins_view()), (6, 0));
+
+    let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
+    tv.tv_tab("Settings");
+    tv.tv_down_to("More about an app");
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_page(), 6);
+    settle();
+    let first = rows(&tv, PLACES)[0].name.to_string();
+    assert!(tv.tv_on(&first), "on {:?}, not {first:?}", tv.focused());
+    tv.press(Key::Return);
+    assert!(!rows(&tv, PLACES)[0].on, "OK switches it off");
+    assert_eq!(tv.saved().settings.not_asked.len(), 1);
+}
+
+/// A computer with Epic's helper on it, which the demo signs in with; none without Python.
+#[cfg(target_os = "linux")]
+fn with_epic(preset: &str, shell: Shell) -> Option<Session> {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with(preset, shell, Some(seed));
+    crate::accounts::legendary_for(&s.dirs).then_some(s)
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_plugin_is_signed_in_to_from_its_tile() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let Some(s) = with_epic("linux-x64-debian+windows", shell) else { return };
+        s.click("Plugins");
+        assert_eq!((row(&s, "epic").account, row(&s, "flathub").account), (1, 0));
+        s.click_further_down("Sign in to Epic Games");
+        assert!(s.store().get_epic_signed_in(), "{shell:?}: {}", s.store().get_toast());
+        assert_eq!((row(&s, "epic").account, row(&s, "epic").status.as_str()), (2, "Signed in"));
+        // It went on on its page, which has the way out again; so has Settings.
+        assert_eq!(s.store().get_plugin().id, "epic");
+        assert!(s.has("Sign out of Epic"), "{shell:?}");
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn a_tv_signs_in_and_out_from_the_rows_of_plugins() {
+    let Some(s) = with_epic("linux-tv+windows", Shell::Tv) else { return };
+    s.tv_tab("Plugins");
+    s.tv_down_to("Sign in to Epic Games");
+    // OK brings up the screen with the codes (here at once: nobody scans them), and OK
+    // there is "Sign in on this TV".
+    s.store().set_epic_state(3);
+    settle();
+    assert!(s.has("Sign in on this TV"));
+    s.press(Key::Return);
+    assert!(s.store().get_epic_signed_in(), "{}", s.store().get_toast());
+    assert!(s.tv_on("Signed in to Epic Games"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert!(s.store().get_epic_signed_in(), "one press only asks");
+    s.press(Key::Return);
+    assert!(!s.store().get_epic_signed_in());
+}
+
+/// Steam is an app too: what there is to choose of it as a plugin is on the app's page.
+#[test]
+fn a_plugin_that_is_an_app_has_its_switch_on_the_apps_own_page() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.click("Plugins");
+        let steam = row(&s, "steam");
+        assert_eq!(steam.app, "flathub:com.valvesoftware.Steam");
+        s.click_further_down(&format!("Steam. {}. {}", steam.about, steam.status));
+        assert!(s.store().get_details_open(), "{shell:?}");
+        assert_eq!((s.store().get_app().id, s.store().get_page_plugin().as_str()), (steam.app, "steam"));
+        s.click("Use Steam");
+        assert_eq!(s.saved().settings.disabled_sources, ["steam"], "{shell:?}");
+        s.click("Use Steam");
+        assert!(s.saved().settings.disabled_sources.is_empty());
+        // Back is Plugins again.
+        s.press(Key::Escape);
+        assert_eq!((s.store().get_details_open(), s.store().get_page()), (false, 6), "{shell:?}");
+        // Another app is no plugin.
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert_eq!(s.store().get_page_plugin(), "");
+        assert!(!s.has("Plugin"), "{shell:?}");
+    }
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let tv = start_with("linux-tv", Shell::Tv, Some(seed));
+    tv.tv_tab("Plugins");
+    tv.tv_down_to("Steam is an app too");
+    tv.press(Key::Return);
+    assert_eq!((tv.store().get_details_open(), tv.store().get_page_plugin().as_str()), (true, "steam"));
+    tv.tv_down_to("Use Steam");
+    tv.press(Key::Return);
+    assert_eq!(tv.saved().settings.disabled_sources, ["steam"]);
+    // What is found of the app later stands before these rows, and moves the remote off none.
+    let link = tv.store().get_links().iter().next().unwrap_or_default();
+    let more: Vec<_> = tv.store().get_links().iter().chain([link.clone(), link]).collect();
+    tv.store().set_links(slint::ModelRc::new(slint::VecModel::from(more)));
+    settle();
+    assert!(tv.tv_on("Use Steam"), "on {:?}", tv.focused());
+}
+
+/// A picture that was fetched stands in place of the letters, wherever the plugin is
+/// shown; one that is off has the one kept from before, and is asked once it is on.
+#[test]
+fn a_plugin_shows_its_own_picture() {
+    let dirs = dirs_in(&temp_root());
+    let icons = dirs.cache.join("icons");
+    std::fs::create_dir_all(&icons).unwrap();
+    let picture = image::RgbaImage::from_pixel(128, 128, image::Rgba([200, 30, 30, 255]));
+    picture.save(icons.join("app-plugin-flathub.png")).unwrap();
+    let s = start_as_store_in(dirs, "linux-x64-arch", "OnCrumpet/Crumpet-Market", r#"{"settings":{"welcomed":true}}"#);
+    assert_eq!(row(&s, "flathub").icon.size().width, 0, "not before Plugins is gone to");
+    s.click("Plugins");
+    assert_eq!(row(&s, "flathub").icon.size().width, 128);
+    assert_eq!(row(&s, "info:osv").icon.size().width, 0, "its letters, where there is none");
+    assert!(row(&s, "web").drawing > 0 && row(&s, "info:tests").icon.size().width > 0, "Crumpet Market's own");
+    s.open_plugin("flathub");
+    assert_eq!(s.store().get_plugin().icon.size().width, 128);
+}
+
+#[test]
+fn a_plugin_that_is_off_is_asked_for_its_picture_once_it_is_on() {
+    let dirs = dirs_in(&temp_root());
+    let icons = dirs.cache.join("icons");
+    std::fs::create_dir_all(&icons).unwrap();
+    let picture = image::RgbaImage::from_pixel(64, 64, image::Rgba([200, 30, 30, 255]));
+    // (What a person shares on GitHub is kept under their name.)
+    picture.save(icons.join("mona.png")).unwrap();
+    picture.save(icons.join("app-plugin-codeberg.png")).unwrap();
+    let seed = r#"{"settings":{"welcomed":true,"disabled_sources":["flathub","codeberg"],
+        "themes":[{"id":"mona/dusk","name":"Dusk","about":"","colours":"","on":false}]}}"#;
+    let s = start_as_store_in(dirs, "linux-x64-arch", "OnCrumpet/Crumpet-Market", seed);
+    let wide = |id: &str| row(&s, id).icon.size().width;
+    s.click("Plugins");
+    assert_eq!((wide("codeberg"), wide("theme:mona/dusk"), wide("flathub")), (64, 64, 0));
+    // It is there to be had by now, and the PIN is asked for first.
+    picture.save(icons.join("app-plugin-flathub.png")).unwrap();
+    s.click("Settings");
+    s.store().set_settings_section(5);
+    s.click("Set a PIN");
+    let enter = |pin: &str| s.store().invoke_gate_pin(pin.into());
+    enter("2580");
+    enter("2580");
+    s.click("Plugins");
+    s.store().invoke_switch_plugin("flathub".into(), true);
+    assert_eq!((s.store().get_gate(), wide("flathub")), (2, 0));
+    enter("2580");
+    s.app.load_pictures(&s.ui);
+    assert!(row(&s, "flathub").on);
+    assert_eq!(wide("flathub"), 64);
+}
+
+/// Switched off, what the ratings service said goes from Home as well.
+#[test]
+fn home_shows_no_review_once_the_ratings_service_is_off() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let there = |s: &Session| s.store().get_sections().iter().any(|row| row.title == "What people say");
+    assert!(there(&s));
+    s.store().invoke_switch_plugin("info:ratings".into(), false);
+    assert!(!there(&s));
+}
+
+/// What leaves this device names the places that are asked, and no other.
+#[test]
+fn what_leaves_this_device_follows_the_switches() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    let store = s.store();
+    assert!(store.get_asks_anticheat() && store.get_asks_tests() && store.get_asks_protondb());
+    assert_eq!(store.get_keys_asked(), "SteamGridDB, IsThereAnyDeal");
+    for place in ["anticheat", "tests", "protondb", "steamgriddb"] {
+        store.invoke_switch_plugin(format!("info:{place}").into(), false);
+    }
+    assert!(!store.get_asks_anticheat() && !store.get_asks_tests() && !store.get_asks_protondb());
+    assert_eq!(store.get_keys_asked(), "IsThereAnyDeal");
+    assert!(!store.get_places_asked().contains("ProtonDB"), "{}", store.get_places_asked());
+}

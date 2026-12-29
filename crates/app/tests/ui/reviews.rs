@@ -22,14 +22,14 @@ fn star_ratings_are_shown_where_known_and_can_be_turned_off() {
     assert!(s.has("★ 4.6 821 ratings"));
 
     // Settings: off means gone from the screen straight away, and remembered.
-    s.store().invoke_set_ratings(false);
+    s.store().invoke_switch_plugin("info:ratings".into(), false);
     assert!(s.saved().settings.hide_ratings);
     assert!(!s.store().get_show_ratings());
     s.app.search(&s.ui, "notes");
     assert!(s.store().get_results().iter().all(|c| c.rating.is_empty()));
 
     // And back on.
-    s.store().invoke_set_ratings(true);
+    s.store().invoke_switch_plugin("info:ratings".into(), true);
     s.app.search(&s.ui, "notes");
     assert!(s.store().get_results().iter().any(|c| c.rating == "4.6"));
 }
@@ -107,7 +107,7 @@ fn written_reviews_appear_only_for_apps_that_have_them() {
     assert!(!s.has("Ratings and reviews"));
 
     // With ratings and reviews turned off, nothing is asked for and nothing is shown.
-    s.store().invoke_set_ratings(false);
+    s.store().invoke_switch_plugin("info:ratings".into(), false);
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
     assert_eq!(s.store().get_reviews().row_count(), 0);
 }
@@ -160,7 +160,7 @@ fn a_review_can_be_written_on_an_apps_page_and_sent_from_there() {
     assert!(!s.has("Write a review"));
 
     // With ratings and reviews turned off, there is nowhere to send one.
-    s.store().invoke_set_ratings(false);
+    s.store().invoke_switch_plugin("info:ratings".into(), false);
     s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
     assert_eq!(s.store().get_review_places().row_count(), 0);
 }

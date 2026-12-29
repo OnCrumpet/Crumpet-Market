@@ -426,11 +426,11 @@ fn a_tv_remote_reaches_settings_and_can_remove_an_app() {
     s.tv_down_to("Offer test versions of apps");
     s.press(Key::Return);
     assert!(s.saved().settings.include_prereleases);
-    s.tv_down_to("Ratings and reviews");
-    assert!(s.store().get_show_ratings());
+    s.tv_down_to("Best here: always pick the lowest price");
+    assert!(!s.store().get_lowest_price());
     s.press(Key::Return);
-    assert!(!s.store().get_show_ratings(), "OK switches the focused setting");
-    assert!(s.saved().settings.hide_ratings);
+    assert!(s.store().get_lowest_price(), "OK switches the focused setting");
+    assert!(s.saved().settings.best_lowest_price);
     // Up climbs back through the settings to the top bar.
     for _ in 0..60 {
         s.press(Key::UpArrow);
@@ -974,14 +974,14 @@ fn on_a_tv_only_ok_changes_a_setting_and_leaving_the_tv_layout_is_asked_about() 
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
-    // Into the first section, and down to ratings and reviews.
+    // Into the first section, and down to how the price counts.
     s.press(Key::Return);
-    s.tv_down_to("Ratings and reviews");
-    let shown = s.store().get_show_ratings();
+    s.tv_down_to("Best here: always pick the lowest price");
+    let shown = s.store().get_lowest_price();
     s.press(Key::RightArrow);
-    assert_eq!(s.store().get_show_ratings(), shown, "Right changes nothing");
+    assert_eq!(s.store().get_lowest_price(), shown, "Right changes nothing");
     s.press(Key::Return);
-    assert_eq!(s.store().get_show_ratings(), !shown, "OK does");
+    assert_eq!(s.store().get_lowest_price(), !shown, "OK does");
     // Up near the top is the desktop layout: OK asks, and OK again stays.
     s.tv_up_to("Use the desktop layout, for a mouse and keyboard");
     s.press(Key::RightArrow);
@@ -1021,7 +1021,7 @@ fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
         "Use the desktop layout, for a mouse and keyboard",
         "Kind of app to offer first when there is a choice",
         "Also show apps that do not run on this device",
-        "Ratings and reviews",
+        "More about an app",
         "Sign in to Steam, to see what you own",
         "Sign in to Epic",
         "Sign in to Amazon",
@@ -2072,7 +2072,7 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     let s = start("linux-tv", Shell::Tv);
     s.store().set_page(3);
     s.press(Key::DownArrow);
-    s.tv_down_to("Ratings and reviews");
+    s.tv_down_to("More about an app");
     s.tv_down_to("What leaves this device");
     s.press(Key::RightArrow);
     s.tv_down_to("Signing in: Only the store signed in to");
@@ -2288,12 +2288,11 @@ fn a_tvs_settings_say_what_the_highlighted_one_does() {
     let motion = "Reduce motion: pages and buttons change at once instead of moving.";
     assert!(s.has(motion), "nothing is said of the highlighted setting");
     // It follows the highlight.
-    s.tv_down_to("Ratings and reviews");
+    s.tv_down_to("More about an app");
     assert!(!s.has(motion));
     assert!(s.has(
-        "They come from the service the GNOME and KDE app stores use (odrs.gnome.org). Star ratings arrive as one \
-         file a day for every app. Written reviews are asked for when you open the page of an app that has them, \
-         which tells that service which app it was. Nothing that identifies you is sent."
+        "What an app's page tells beside its own store's words is asked of other places, such as Wikipedia, ProtonDB \
+         and the ratings service. Each is a plugin, and can be switched off by itself."
     ));
 }
 

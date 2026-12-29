@@ -346,7 +346,7 @@ impl App {
     /// next where it has not been.
     fn proton_badge(&self, app: &AppSummary) -> String {
         let linux = self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Linux;
-        let asks = !self.state.lock().unwrap().settings.no_look_ups;
+        let asks = self.state.lock().unwrap().settings.asks(crate::information::PROTONDB);
         if !(linux && asks && app.through_proton && app.id.source == SourceKind::Steam) {
             return String::new();
         }
@@ -365,7 +365,11 @@ impl App {
     /// time, each once in a run; the cards are drawn again when they are known.
     pub(crate) fn ask_proton(self: &Arc<Self>, ui: &AppWindow) {
         let wanted: Vec<String> = {
+            let asks = self.state().settings.asks(crate::information::PROTONDB);
             let mut proton = self.proton.lock().unwrap();
+            if !asks {
+                proton.1.clear();
+            }
             let asked: Vec<String> = proton.1.iter().take(16).cloned().collect();
             // (Marked as asked at once, so a card drawn meanwhile does not ask again.)
             for key in &asked {
@@ -512,7 +516,8 @@ impl App {
         // TV, what was made for a computer or a phone says so: it may want a mouse and
         // a keyboard, or a touch screen.
         let platform = self.platform.read().unwrap().clone();
-        let alert = crumpet_fetch::anticheat::of(&app.id, &app.name, &platform)
+        let alert = self
+            .kept_away(&app.id, &app.name, &platform)
             .map(|blocked| blocked.alert())
             .unwrap_or_else(|| alert_of(app.warning.as_deref().unwrap_or("")));
         let alert = match app.made_for_other_than_tv() {

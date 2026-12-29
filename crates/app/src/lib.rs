@@ -72,6 +72,7 @@ mod device;
 mod drawing;
 mod extras;
 mod focus;
+mod information;
 mod models;
 pub mod music;
 mod one;
@@ -99,6 +100,7 @@ mod library;
 #[cfg(target_os = "linux")]
 mod maliit;
 mod outside;
+mod plugin_looks;
 mod plugins;
 mod reviews;
 mod safety;
@@ -676,6 +678,7 @@ pub struct App {
     store_offer: Mutex<Option<crumpet_fetch::stores::Offer>>,
     /// What people share on GitHub (see `plugins`).
     shared_plugins: plugins::Shared,
+    plugin_looks: plugin_looks::Looks,
     /// What the question says once "More info" under it is pressed.
     gate_more: Mutex<String>,
     /// The added stores that have accounts, and the person's there (see `added`).

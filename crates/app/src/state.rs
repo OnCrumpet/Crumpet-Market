@@ -71,8 +71,12 @@ pub struct Settings {
     pub skip_update_check_on_start: bool,
     /// Do not fetch or show star ratings.
     pub hide_ratings: bool,
-    /// Do not ask other places than an app's own store about it (see `borrowed`).
+    /// Do not ask other places than an app's own store about it (see `borrowed`): how it
+    /// was before each place had a switch of its own (see `information`).
     pub no_look_ups: bool,
+    /// The places that are not asked about an app, by their ids (see `information`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub not_asked: Vec<String>,
     /// The browser a computer's web apps open in, by its key ("firefox": see
     /// `install::KNOWN_BROWSERS`); empty for the system's own.
     pub web_browser: String,

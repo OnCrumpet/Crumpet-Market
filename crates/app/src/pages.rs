@@ -1839,6 +1839,9 @@ impl App {
         if !self.real_device || self.platform.read().unwrap().os != crumpet_fetch::platform::Os::Linux {
             return;
         }
+        if !self.state().settings.asks(crate::information::ANTICHEAT) {
+            return;
+        }
         self.job(
             |app| crumpet_fetch::anticheat::load(app.catalog().http().as_ref(), &app.dirs.cache),
             |app, ui, loaded| {
@@ -1922,7 +1925,10 @@ impl App {
         self.job(
             |app| app.catalog().load_ratings(&app.dirs.cache),
             |app, ui, loaded| {
-                if loaded {
+                if app.state().settings.hide_ratings {
+                    // Switched off while they were on their way.
+                    app.catalog().drop_ratings();
+                } else if loaded {
                     app.refresh(ui);
                     let store = ui.global::<Store>();
                     // Only where the ratings service knows the app: a rating its own
