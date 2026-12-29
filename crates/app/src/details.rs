@@ -346,7 +346,7 @@ impl App {
         store.set_videos(ModelRc::default());
         self.videos.lock().unwrap().clear();
         store.set_is_steam(id.starts_with("steam:"));
-        store.set_steam_owned_unknown(false);
+        store.set_page_sign_in(0);
         // Taken off in Steam itself since it was last looked for: no longer marked
         // installed beside its other sources ("Steam · Installed" stood beside
         // "Install with Steam").
@@ -621,6 +621,12 @@ impl App {
                         let store = ui.global::<Store>();
                         store.set_details_loading(false);
                         store.set_details_error(l(message.as_str()));
+                        // Amazon shows a game to nobody who is not signed in: said, with the way
+                        // to. (It read "Amazon Games has no package called …" of a game it has.)
+                        if about_id.source == SourceKind::Amazon && app.asks_to_sign_in(&store, SourceKind::Amazon) {
+                            store.set_details_error(l("Sign in to Amazon to see this game."));
+                            store.set_page_sign_in(crate::accounts::AMAZON_PAGE);
+                        }
                         app.show_glance(&store);
                         // Short because a store said to stop asking: said so, with until when.
                         app.limit_row(ui);
@@ -911,20 +917,11 @@ impl App {
         if !store.get_can_open() {
             store.set_can_open(self.to_start(&details.summary.id.to_string(), &details.summary.name).is_some());
         }
-        // Whether the person owns a paid Steam game is known only through the sign-in
-        // here: with Steam on the device and no sign-in, "See it in Steam · $8.99"
-        // could be a game they have played for years. Said, with the way to sign in.
-        let paid = details.summary.price.as_deref().is_some_and(|price| price.chars().any(|c| c.is_ascii_digit()));
-        let unknown = details.summary.id.source == SourceKind::Steam
-            && paid
-            && !self.lacks_steam()
-            && self.steam.read().unwrap().is_none()
-            && details.summary.installed_version.is_none();
-        store.set_steam_owned_unknown(unknown);
         // What the system's package manager has, when the store's own library has nothing.
         if store.get_installed_version().is_empty() {
             store.set_installed_version(details.summary.installed_version.clone().unwrap_or_default().into());
         }
+        store.set_page_sign_in(self.sign_in_for(&store, &details));
         self.show_aur_installed(&store);
         store.set_can_uninstall(self.can_uninstall(&self.state(), &store));
         self.show_outside_update(&store);

@@ -1064,6 +1064,39 @@ component AchievementsPanel inherits VerticalLayout {
     }
 }
 
+// On the page of a game at a store nobody is signed in to here: the person may have it
+// already, and signed in, it is installed from the page. While a sign-in is waited for,
+// where it is being done, and the way to stop.
+component SignInNotice inherits Rectangle {
+    property <string> store: Store.page-sign-in == 3 ? "Steam" : Store.page-sign-in == 4 ? "GOG" : "Epic";
+    // (Steam's is waited for in Settings, where its button leads.)
+    property <bool> waiting: Store.page-sign-in-state != 0 && Store.page-sign-in != 3;
+    border-radius: Theme.corner;
+    background: Theme.surface-2;
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 12px;
+        Text {
+            horizontal-stretch: 1;
+            text: !root.waiting ? @tr("Already own it on {}? Sign in to install it here.", root.store) : Store.page-sign-in == 4 ? @tr("Sign in on GOG's page in the window that opened. Close it to stop.") : @tr("Sign in on Epic's page in the window that opened. Close it to stop.");
+            accessible-live-region: polite;
+            color: Theme.text;
+            font-size: Theme.text-label;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Button {
+                text: root.waiting ? @tr("Stop waiting") : @tr("Sign in");
+                primary: false;
+                accessible-label: root.waiting ? (Store.page-sign-in == 4 ? @tr("Stop waiting for GOG") : @tr("Stop waiting for Epic")) : @tr("Sign in to {}", root.store);
+                clicked => { Store.page-sign-in-press(); }
+            }
+        }
+    }
+}
+
 // What comes with a GOG game the person owns, each a press from their downloads
 // folder: nothing to install.
 component ExtrasPanel inherits VerticalLayout {
@@ -2321,7 +2354,9 @@ export component DetailsBody inherits Rectangle {
     property <bool> has-own: root.has-option || root.outside || root.open-instead;
     // Nothing to press: it cannot be had on this device.
     property <bool> main-off: !root.main-helper && !root.need-base && !root.has-own && Store.details-error == "" && !root.going && !root.paused && !root.waiting;
-    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
+    // Its page is shown only to whoever is signed in there (Amazon): signing in is the step.
+    property <bool> sign-in-first: Store.details-error != "" && Store.page-sign-in == 6;
+    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : root.sign-in-first ? (Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to Amazon")) : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
     // What pressing it installs or costs, at its right end. (Of what it needs
     // first, nothing: its size is not known until its own page is asked.)
     property <string> main-size: root.has-option ? root.best.size : "";
@@ -2383,7 +2418,9 @@ export component DetailsBody inherits Rectangle {
         }
     }
     function press-main() {
-        if (Store.details-error != "") {
+        if (root.sign-in-first) {
+            Store.page-sign-in-press();
+        } else if (Store.details-error != "") {
             Store.retry-details();
         } else if (root.going || root.paused) {
             // The progress: what the install is doing, line by line.
@@ -3046,12 +3083,8 @@ export component DetailsBody inherits Rectangle {
             if root.blocked && Store.runs != "" && !Store.details-loading : Callout { text: Store.runs; tone: Store.runs-state == 3 ? Theme.bad : Theme.warn; }
             // (Where the main button is the thing needed, it has said so.)
             if root.tab == 0 && root.has-option && root.best.note != "" && !root.main-helper : Callout { text: root.best.note; }
-            // A paid Steam game, with Steam here but no sign-in: owned or not is not known.
-            if root.tab == 0 && Store.steam-owned-unknown : HorizontalLayout {
-                spacing: 12px;
-                Text { horizontal-stretch: 1; text: @tr("Sign in to Steam in Settings to see what you own."); color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; vertical-alignment: center; }
-                VerticalLayout { alignment: center; Button { text: @tr("Sign in"); primary: false; accessible-label: @tr("Sign in to Steam"); clicked => { Store.connect-steam(); } } }
-            }
+            // A game at a store nobody is signed in to here: owned or not is not known.
+            if root.tab == 0 && Store.page-sign-in != 0 && Store.details-error == "" && !root.need-base : SignInNotice { }
             // (Not where the main button already says it: "Install Steam" beside
             // "Steam is not installed on this device." said one thing twice.)
             if root.tab == 0 && Store.warning != "" && Store.helper-label == "" : Callout { text: Store.warning; }
@@ -3573,8 +3606,8 @@ export component DetailsBody inherits Rectangle {
                 error: true;
                 title: @tr("Couldn't load this app");
                 body: Store.details-error;
-                action: @tr("Try again");
-                acted => { Store.retry-details(); }
+                action: root.sign-in-first ? root.main-text : @tr("Try again");
+                acted => { root.press-main(); }
             }
             // A torrent the person's own client is fetching: how far it has got.
             if root.tab == 0 && (Store.torrent-status != "") : VerticalLayout {

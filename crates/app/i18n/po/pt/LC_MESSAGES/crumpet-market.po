@@ -376,6 +376,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "Permitir no GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to install it here."
+msgstr "Já tem no {}? Entre para instalar aqui."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to install it here."
+msgstr "Já tem no {}? Entre para instalar aqui."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "Mostrar também apps que não rodam neste dispositivo"
@@ -3564,6 +3572,10 @@ msgctxt "TvShell"
 msgid "Overview"
 msgstr "Visão geral"
 
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "Já tem no {}? Entre"
+
 msgctxt "DetailsBody"
 msgid "PHONE APP"
 msgstr "APP DE CELULAR"
@@ -5108,11 +5120,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Mostrado: torrent {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Entrar"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "Entrar"
 
@@ -5132,7 +5144,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Entre na página da Epic na janela que abriu. Feche-a para parar."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Entre na página da Epic na janela que abriu. Feche-a para parar."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Entre na página da GOG na janela que abriu. Feche-a para parar."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Entre na página da GOG na janela que abriu. Feche-a para parar."
 
@@ -5155,6 +5175,10 @@ msgstr "Entrar nesta TV"
 msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "Entrar neste console portátil"
+
+msgctxt "DetailsBody"
+msgid "Sign in to Amazon"
+msgstr "Entrar na Amazon"
 
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
@@ -5192,22 +5216,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Entre no GitHub para ter mais buscas por hora"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Entrar no Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Entrar no Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Entre no Steam nas Configurações para ver o que você tem."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Entre no Steam nas Configurações para ver o que você tem."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "Entrar no Steam pelo navegador"
@@ -5237,6 +5245,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "Entre para ver seus jogos da Epic aqui, instalá-los e iniciá-los. A página de login da própria Epic abre, e sua senha vai só para a Epic. A Epic não tem um jeito oficial de outros apps fazerem isso: o Crumpet Market usa o Legendary, um programa aberto feito para isso, baixado quando você entra pela primeira vez. Ele pode parar de funcionar quando a Epic mudar algo. Seu login fica guardado no mesmo lugar que os outros; sair o remove."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "Entrar em {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "Entrar em {}"
 
@@ -5572,7 +5584,15 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "Parar de manter sua lista nessa pasta"
 
+msgctxt "DetailsBody"
+msgid "Stop waiting"
+msgstr "Parar de esperar"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting"
+msgstr "Parar de esperar"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting"
 msgstr "Parar de esperar"
 
@@ -5588,7 +5608,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Parar de esperar a Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Parar de esperar a Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "Parar de esperar a GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "Parar de esperar a GOG"
 

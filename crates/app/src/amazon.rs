@@ -167,6 +167,7 @@ impl App {
             count,
         );
         self.toast(ui, &said, false);
+        self.page_after_sign_in(ui, SourceKind::Amazon);
         true
     }
 

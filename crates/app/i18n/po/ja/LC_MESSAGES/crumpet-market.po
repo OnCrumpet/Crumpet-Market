@@ -374,6 +374,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "GitHub で許可する"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to install it here."
+msgstr "{} ですでに持っていますか？サインインすると、ここでインストールできます。"
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to install it here."
+msgstr "{} ですでに持っていますか？サインインすると、ここでインストールできます。"
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "このデバイスで動作しないアプリも表示する"
@@ -3560,6 +3568,10 @@ msgctxt "TvShell"
 msgid "Overview"
 msgstr "概要"
 
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "{} で所有済み？サインイン"
+
 msgctxt "DetailsBody"
 msgid "PHONE APP"
 msgstr "スマホ向け"
@@ -5102,11 +5114,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "表示中：トレント {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "サインイン"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "サインイン"
 
@@ -5126,7 +5138,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで Epic のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで Epic のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "開いたウィンドウで GOG のページにサインインしてください。中止するにはウィンドウを閉じます。"
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "開いたウィンドウで GOG のページにサインインしてください。中止するにはウィンドウを閉じます。"
 
@@ -5149,6 +5169,10 @@ msgstr "このテレビでサインイン"
 msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "この携帯ゲーム機でサインイン"
+
+msgctxt "DetailsBody"
+msgid "Sign in to Amazon"
+msgstr "Amazon にサインイン"
 
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
@@ -5186,22 +5210,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "GitHub にサインインして 1 時間あたりの検索回数を増やす"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Steam にサインイン"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Steam にサインイン"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "持っているものを見るには、設定で Steam にサインインしてください。"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "持っているものを見るには、設定で Steam にサインインしてください。"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "ブラウザーで Steam にサインイン"
@@ -5231,6 +5239,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "サインインすると、Epic のゲームをここで表示、インストール、起動できます。Epic のサインインページが開き、パスワードは Epic にだけ送られます。Epic はほかのアプリ向けの公式な方法を用意していません。Crumpet Market は、そのために作られたオープンなプログラム Legendary を使い、最初のサインイン時に取得します。Epic が何かを変更すると、動かなくなることがあります。サインイン情報はほかのものと同じ場所に保存され、サインアウトすると削除されます。"
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "{} にサインイン"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "{} にサインイン"
 
@@ -5566,7 +5578,15 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "そのフォルダーへのリストの保存をやめる"
 
+msgctxt "DetailsBody"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting"
+msgstr "待つのをやめる"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting"
 msgstr "待つのをやめる"
 
@@ -5582,7 +5602,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Epic を待つのをやめる"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Epic を待つのをやめる"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "GOG を待つのをやめる"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "GOG を待つのをやめる"
 

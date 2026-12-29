@@ -376,6 +376,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "Autoriser sur GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to install it here."
+msgstr "Vous l'avez déjà sur {} ? Connectez-vous pour l'installer ici."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to install it here."
+msgstr "Vous l'avez déjà sur {} ? Connectez-vous pour l'installer ici."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "Afficher aussi les applications qui ne fonctionnent pas sur cet appareil"
@@ -3564,6 +3572,10 @@ msgctxt "TvShell"
 msgid "Overview"
 msgstr "Aperçu"
 
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "Déjà sur {} ? Se connecter"
+
 msgctxt "DetailsBody"
 msgid "PHONE APP"
 msgstr "APPLI MOBILE"
@@ -5108,11 +5120,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Affiché : torrent {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Se connecter"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "Se connecter"
 
@@ -5132,7 +5144,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Connectez-vous sur la page d'Epic dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Connectez-vous sur la page d'Epic dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Connectez-vous sur la page de GOG dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Connectez-vous sur la page de GOG dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
 
@@ -5155,6 +5175,10 @@ msgstr "Se connecter sur ce téléviseur"
 msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "Se connecter sur cette console portable"
+
+msgctxt "DetailsBody"
+msgid "Sign in to Amazon"
+msgstr "Se connecter à Amazon"
 
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
@@ -5192,22 +5216,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Connectez-vous à GitHub pour plus de recherches par heure"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Se connecter à Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Se connecter à Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Connecte-toi à Steam dans les Réglages pour voir ce que tu possèdes."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Connecte-toi à Steam dans les Réglages pour voir ce que tu possèdes."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "Se connecter à Steam dans un navigateur"
@@ -5237,6 +5245,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "Connectez-vous pour voir ici vos jeux Epic, les installer et les lancer. La page de connexion d'Epic s'ouvre, et votre mot de passe ne va qu'à Epic. Epic n'offre aucun moyen officiel aux autres applications de le faire : Crumpet Market utilise Legendary, un programme ouvert conçu pour cela, récupéré à votre première connexion. Il peut cesser de fonctionner quand Epic change quelque chose. Votre connexion est conservée au même endroit que les autres ; la déconnexion la supprime."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "Se connecter à {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "Se connecter à {}"
 
@@ -5572,7 +5584,15 @@ msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "Ne plus garder votre liste dans ce dossier"
 
+msgctxt "DetailsBody"
+msgid "Stop waiting"
+msgstr "Ne plus attendre"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting"
+msgstr "Ne plus attendre"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting"
 msgstr "Ne plus attendre"
 
@@ -5588,7 +5608,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Ne plus attendre Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Ne plus attendre Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "Ne plus attendre GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "Ne plus attendre GOG"
 
