@@ -300,7 +300,7 @@ fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
         (5, "TipsBody", ["TipCard", "TipCard"]),
     ] {
         s.store().set_page(page);
-        for width in [2560.0, 1920.0, 900.0] {
+        for width in [2560.0, 1920.0, 1400.0, 1100.0, 900.0] {
             s.ui.window().set_size(slint::LogicalSize::new(width, 1300.0));
             i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
             let sides = |of: &ElementHandle| {
@@ -319,14 +319,65 @@ fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
             let (from, to) = sides(room);
             let (left, right) = (first - from, to - last);
             let at = format!("page {page} at {width}: {left} free on the left, {right} on the right");
-            let middle = (left - right).abs() <= 10.0 && left > 100.0;
-            let well = left >= 0.0 && right >= 0.0 && if width > 1500.0 { middle } else { left <= 32.0 };
-            if !well {
+            let middle = (left - right).abs() <= 10.0 && (left > 100.0 || width < 1500.0);
+            // What stands beside the list of sections begins after it.
+            let apart = edges[0] == edges[1] || {
+                let list = of(edges[0]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
+                of(edges[1]).iter().all(|(from, _)| *from >= list)
+            };
+            if !(left >= 0.0 && right >= 0.0 && middle && apart) {
                 wrong.push(at);
             }
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// In Settings, Tab comes to the list of sections before what is beside it, and the wheel
+/// scrolls the page also where the pointer is over that list or in the room beside it.
+#[test]
+fn the_sections_of_settings_come_first_and_the_wheel_works_beside_them() {
+    use slint::platform::WindowEvent;
+    for (width, page, inside) in [(900.0, 3, "English"), (2560.0, 3, "English"), (2560.0, 4, "Check again")] {
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
+        s.store().set_page(page);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+        let device = list.accessible_label().unwrap().to_string();
+        let mut met = Vec::new();
+        for _ in 0..40 {
+            s.press(Key::Tab);
+            met.extend(s.focused());
+            if met.iter().any(|m| m == inside) {
+                break;
+            }
+        }
+        let at = |label: &str| met.iter().position(|m| m == label);
+        assert!(at(&device).is_some() && at(&device) < at(inside), "page {page} at {width}: {met:?}");
+
+        // Over the list, then (where there is any) in the room before it.
+        let s = start("linux-x64-arch", Shell::Desktop);
+        s.ui.window().set_size(slint::LogicalSize::new(width, 500.0));
+        s.store().set_page(page);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+        let name = if page == 3 { "SettingsCard" } else { "SystemHeadline" };
+        let top = || {
+            let all = s.ui.root_element().query_descendants().match_inherits(name).find_all();
+            all.iter().map(|e| e.absolute_position().y).fold(f32::MAX, f32::min)
+        };
+        let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+        let (x, y) = (list.absolute_position().x, list.absolute_position().y + 20.0);
+        for x in if width > 1500.0 { vec![x + 50.0, x - 200.0] } else { vec![x + 50.0] } {
+            let before = top();
+            for (delta_y, moved) in [(-40.0, -40.0), (1000.0, 0.0)] {
+                let position = slint::LogicalPosition::new(x, y);
+                s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+                i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+                assert_eq!((top() - before).round(), moved, "page {page} at {width}, the wheel at {x} by {delta_y}");
+            }
+        }
+    }
 }
 
 /// What a tile says along its edges (where it comes from and its corner's word at

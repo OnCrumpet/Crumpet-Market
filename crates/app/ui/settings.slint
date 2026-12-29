@@ -115,8 +115,9 @@ export component SettingsCards inherits Rectangle {
     // How wide what is on the page may be. The page itself fills the window, so the
     // wheel scrolls it wherever the pointer is, also beside what it shows.
     in property <length> widest: 100000px;
-    // What is kept free before it, for the list of sections (settings-page.slint).
-    in property <length> before: 0px;
+    // How far the wheel was turned beside the page, in all (settings-page.slint): the
+    // page follows it.
+    in property <length> wheeled;
     in property <bool> compact;
     property <bool> token-saved: false;
     Flickable {
@@ -129,10 +130,16 @@ export component SettingsCards inherits Rectangle {
                 self.content-y = Store.turned(self.content-y, self.height, self.content-height);
             }
         }
+        property <length> followed;
+        property <length> wheeled: root.wheeled;
+        init => { self.followed = root.wheeled; }
+        changed wheeled => {
+            self.content-y = clamp(self.content-y + self.wheeled - self.followed, min(0px, self.height - self.content-height), 0px);
+            self.followed = self.wheeled;
+        }
         VerticalLayout {
             padding: compact ? 16px : 32px;
-            padding-left: (compact ? 16px : 32px) + root.before;
-            padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.before - root.widest);
+            padding-right: (compact ? 16px : 32px) + max(0px, root.width - root.widest);
             padding-top: compact ? 8px : 14px;
             spacing: 14px;
             alignment: start;
@@ -157,7 +164,7 @@ export component SettingsCards inherits Rectangle {
                 // As many to a row as there is room for: five across were wider than the
                 // page in a window a little under full width, and pushed every card of
                 // this page off its right edge.
-                property <length> room: min(root.width - root.before, root.widest) - 96px;
+                property <length> room: min(root.width, root.widest) - 96px;
                 property <int> per-row: self.room >= 760px ? 5 : self.room >= 590px ? 4 : self.room >= 430px ? 3 : 2;
                 if !compact : VerticalLayout {
                     spacing: 12px;
@@ -232,7 +239,7 @@ export component SettingsCards inherits Rectangle {
                     wrap: word-wrap;
                 }
                 // In rows of as many as fit, as the languages are.
-                property <length> room: min(root.width - root.before, root.widest) - 96px;
+                property <length> room: min(root.width, root.widest) - 96px;
                 property <int> per-row: self.room >= 760px ? 3 : self.room >= 430px ? 2 : 1;
                 VerticalLayout {
                     spacing: 8px;
