@@ -890,12 +890,15 @@ fn older_markets_switched(files: &Files) -> Option<Switches> {
         }
         // This version was not here yet: another Crumpet app made the shared file. It cannot
         // be told which of the two was worked last, so what is off in either is off.
-        None => Some(Switches {
-            sources_off: &own.sources_off | &shared.sources_off,
-            not_asked: &own.not_asked | &shared.not_asked,
-            windows_apps: own.windows_apps && shared.windows_apps,
-            android_apps: own.android_apps && shared.android_apps,
-        }),
+        // Android apps are off as they come, so off among the settings is no choice there; the
+        // other app took it over from them if it was on, and what it says since counts.
+        None => {
+            let mut both = shared.clone();
+            both.sources_off = &own.sources_off | &shared.sources_off;
+            both.not_asked = &own.not_asked | &shared.not_asked;
+            both.windows_apps = own.windows_apps && shared.windows_apps;
+            Some(both)
+        }
     }
 }
 
@@ -1195,9 +1198,11 @@ mod tests {
         std::fs::write(&files.settings, r#"{"settings":{"hide_ratings":true}}"#).unwrap();
         let mut theirs = Switches::default();
         theirs.set_asks("wikipedia", false);
+        theirs.android_apps = true;
         theirs.save_beside(&Switches::file(&files.library), &mut Switches::default()).unwrap();
         let now = switches_at_start(&files);
         assert!(!now.asks("ratings") && !now.asks("wikipedia") && now.not_asked.len() == 2);
+        assert!(now.android_apps, "off as it comes is not switched off");
         // Only that once: from here on it can be told.
         switched_in_another_app(&files, |switches| switches.set_asks("ratings", true));
         assert!(switches_at_start(&files).asks("ratings"));

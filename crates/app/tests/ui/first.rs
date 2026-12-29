@@ -290,3 +290,39 @@ fn winget_goes_in_first_where_it_is_what_installs_the_launcher() {
     assert!(!store.get_can_set_up_winget(), "winget is here");
     assert_eq!(store.get_install_problem().summary, "Marlin Launcher could not be installed.", "and was asked for it");
 }
+
+/// A code screen's "Sign in on this TV" needs Crumpet Browser. Where installing asks for the
+/// PIN, that is asked, the browser goes in and the sign-in's page opens in it: nobody is sent
+/// to install it. Nothing opens for a sign-in that ended meanwhile.
+#[test]
+fn signing_in_on_a_tv_puts_the_browser_in_once_the_pin_is_given() {
+    let on_the_page = |s: &Session| {
+        let (files, pages) = (s.opened.lock().unwrap(), s.web_opened.lock().unwrap());
+        let github = |text: String| text.contains("github.com/login/device");
+        files.iter().any(|file| github(file.display().to_string()))
+            || pages.iter().any(|(_, page)| github(page.clone()))
+    };
+    for ended in [false, true] {
+        let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true}}"#));
+        s.app.stand_in("Crumpet Browser", "github:tidewave/tidewave");
+        let enter = |pin: &str| s.store().invoke_gate_pin(pin.into());
+        s.store().invoke_set_pin();
+        enter("2580");
+        enter("2580");
+        s.store().invoke_set_pin_for_installs(true);
+        s.store().set_signin_state(2);
+        s.store().invoke_sign_in_here();
+        assert_eq!(
+            (s.store().get_gate(), s.store().get_gate_title().as_str()),
+            (2, "Enter the PIN to install Crumpet Browser")
+        );
+        if ended {
+            s.store().set_signin_state(0);
+        }
+        assert!(!on_the_page(&s));
+        enter("2580");
+        assert_eq!(s.store().get_gate(), 0);
+        assert_eq!(s.saved().shared.library.len(), 1, "{}", s.store().get_toast());
+        assert_eq!(on_the_page(&s), !ended);
+    }
+}

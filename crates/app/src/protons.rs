@@ -26,10 +26,28 @@ impl App {
         if proton == Proton::Cachyos && before != proton {
             return self.bring_cachyos(Some((file, before)));
         }
-        // (Nobody wants it any more: what is on its way is let go of.)
-        if !protons::is_chosen(&self.dirs) {
+        self.let_go_of_cachyos(ui);
+    }
+
+    /// Is Proton-CachyOS wanted for anything? Not with Windows apps switched off and none here.
+    fn wants_cachyos(&self) -> bool {
+        protons::is_wanted(&self.dirs, self.state().settings.switches().windows_apps)
+    }
+
+    /// Where nobody wants it any more, what is on its way is let go of.
+    fn let_go_of_cachyos(&self, ui: &AppWindow) {
+        if !self.wants_cachyos() {
             self.cachyos_stop.store(true, Ordering::SeqCst);
             ui.global::<Store>().set_proton_step("".into());
+        }
+    }
+
+    /// Windows apps were switched on or off. The choice stays either way: off, nothing is
+    /// fetched for it, and on again, it is.
+    pub(crate) fn windows_apps_switched(self: &Arc<Self>, ui: &AppWindow) {
+        self.let_go_of_cachyos(ui);
+        if self.wants_cachyos() && protons::here(&self.dirs).is_none() && self.real_device {
+            self.bring_cachyos(None);
         }
     }
 
@@ -79,7 +97,7 @@ impl App {
                         app.toast(ui, &format!("{CACHYOS} is ready. Windows apps you chose it for run on it."), false)
                     }
                     // Stopped, and chosen again since.
-                    Err(Error::Cancelled) if protons::is_chosen(&app.dirs) => return app.bring_cachyos(None),
+                    Err(Error::Cancelled) if app.wants_cachyos() => return app.bring_cachyos(None),
                     Err(Error::Cancelled) => {}
                     // The one that is here goes on being used; the next check tries again.
                     Err(_) if quiet => {}
@@ -126,11 +144,11 @@ impl App {
         if !self.real_device || self.cachyos_coming.load(Ordering::SeqCst) {
             return;
         }
-        match (protons::is_chosen(&self.dirs), protons::here(&self.dirs)) {
+        match (self.wants_cachyos(), protons::here(&self.dirs)) {
             (true, _) => self.bring_cachyos(None),
             (false, Some(_)) => {
-                let dirs = self.dirs.clone();
-                std::thread::spawn(move || protons::remove(&dirs));
+                let (dirs, offered) = (self.dirs.clone(), self.state().settings.switches().windows_apps);
+                std::thread::spawn(move || protons::remove(&dirs, offered));
             }
             (false, None) => {}
         }

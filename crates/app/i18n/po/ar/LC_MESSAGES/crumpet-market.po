@@ -2005,8 +2005,8 @@ msgid "GitHub access"
 msgstr "الوصول إلى GitHub"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub وValve. عند أول تطبيق Windows: أن هذا الجهاز جلب ما يشغّله. وفي كل مرة يبدأ فيها أحدها: هل يوجد إصدار أحدث من Proton. ولا يُذكر أي تطبيق هو."
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub وValve. عند أول تطبيق Windows: أن هذا الجهاز جلب ما يشغّله. وفي كل مرة يبدأ فيها أحدها: هل يوجد إصدار أحدث من Proton. أما Proton-CachyOS فيُسأل عنه عند اختياره وعند كل بحث عن التحديثات. ولا يُذكر أي تطبيق هو."
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -5617,8 +5617,8 @@ msgid "Standard"
 msgstr "قياسي"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
-msgstr "يتبع الإصدار القياسي Proton الخاص بـ Valve وهو الخيار المستقر. ‏GE-Proton إصدار من المجتمع بإصلاحات أحدث تحتاجها بعض الألعاب. ‏Proton-CachyOS إصدار آخر من صانعي CachyOS. يُجلب كل منها عند أول استخدام."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "يتبع الإصدار القياسي Proton الخاص بـ Valve وهو الخيار المستقر. ‏GE-Proton إصدار من المجتمع بإصلاحات أحدث تحتاجها بعض الألعاب. ‏Proton-CachyOS إصدار آخر من صانعي CachyOS: يُجلب فور اختياره ويحتاج إلى نحو 1.5 غيغابايت من المساحة. أما الإصداران الآخران فيُجلبان عند أول استخدام."
 
 msgctxt "TvShell"
 msgid "Stars"

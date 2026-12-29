@@ -134,7 +134,10 @@ from other people's. The
   Epic's name for the game, whether it knows that game;
 - GitHub and Valve, when a Windows app is installed or started on Linux: that this device
   fetched umu, Proton and the Steam Runtime, which run it, and each time whether there is a
-  newer Proton or Steam Runtime; not which app it is for;
+  newer Proton or Steam Runtime; not which app it is for. Where you chose Proton-CachyOS,
+  GitHub is asked for it then, and for a newer one at each check for updates;
+- Microsoft and its PowerShell Gallery, when you have Crumpet Market set up winget on a
+  Windows without it: that this device fetched it;
 - GitHub and Flathub, when the first Android app is installed on Linux, which is off
   until you switch it on: that this device fetched the engine such apps run in,
   and again when there is a newer one;

@@ -6614,7 +6614,6 @@ export component TvShell inherits Rectangle {
                         explain: SettingsWords.plugins;
                         value: @tr("A plugin's file or address");
                         note: Store.torrent-search-ready ? "" : @tr("Search plugins need Python. It is installed with the first one you add.");
-                        wrong: true;
                         focused: root.zone == 0 && !root.set-nav && root.sys-row == root.r-pladd;
                         clicked => { root.sys-row = root.r-pladd; root.extra-ok(); }
                     }

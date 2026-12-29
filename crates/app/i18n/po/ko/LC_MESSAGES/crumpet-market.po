@@ -1995,8 +1995,8 @@ msgid "GitHub access"
 msgstr "GitHub 액세스"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub와 Valve. 첫 Windows 앱일 때: 이 기기가 실행에 필요한 것을 받았다는 사실. Windows 앱이 시작될 때마다: 새 Proton이 있는지. 어떤 앱인지는 알리지 않습니다."
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub와 Valve. 첫 Windows 앱일 때: 이 기기가 실행에 필요한 것을 받았다는 사실. Windows 앱이 시작될 때마다: 새 Proton이 있는지. Proton-CachyOS는 선택할 때와 업데이트를 확인할 때마다 문의합니다. 어떤 앱인지는 알리지 않습니다."
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -5587,8 +5587,8 @@ msgid "Standard"
 msgstr "표준"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
-msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 최신 수정이 들어간 커뮤니티 빌드로, 일부 게임에 필요합니다. Proton-CachyOS는 CachyOS 제작자들이 만든 또 다른 빌드입니다. 각각 처음 사용할 때 가져옵니다."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "표준은 Valve의 Proton을 따르는 안정적인 선택입니다. GE-Proton은 최신 수정이 들어간 커뮤니티 빌드로, 일부 게임에 필요합니다. Proton-CachyOS는 CachyOS 제작자들이 만든 또 다른 빌드로, 선택하는 즉시 가져오며 약 1.5GB의 공간을 차지합니다. 나머지 둘은 처음 사용할 때 가져옵니다."
 
 msgctxt "TvShell"
 msgid "Stars"

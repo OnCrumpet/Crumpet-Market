@@ -1999,8 +1999,8 @@ msgid "GitHub access"
 msgstr "Доступ к GitHub"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub и Valve. При первом приложении для Windows: что это устройство загрузило то, что его запускает. При каждом запуске такого приложения: есть ли более новый Proton. Какое это приложение, не сообщается."
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub и Valve. При первом приложении для Windows: что это устройство загрузило то, что его запускает. При каждом запуске такого приложения: есть ли более новый Proton. О Proton-CachyOS запрос отправляется, когда вы его выбираете, и при каждой проверке обновлений. Какое это приложение, не сообщается."
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -5599,8 +5599,8 @@ msgid "Standard"
 msgstr "Стандартный"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
-msgstr "Стандартный вариант следует Proton от Valve и надёжен. GE-Proton — сборка сообщества с более новыми исправлениями, которые нужны некоторым играм. Proton-CachyOS — ещё одна, от создателей CachyOS. Каждый загружается при первом использовании."
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "Стандартный вариант следует Proton от Valve и надёжен. GE-Proton — сборка сообщества с более новыми исправлениями, которые нужны некоторым играм. Proton-CachyOS — ещё одна, от создателей CachyOS: она загружается сразу после выбора и занимает около 1,5 ГБ. Остальные загружаются при первом использовании."
 
 msgctxt "TvShell"
 msgid "Stars"

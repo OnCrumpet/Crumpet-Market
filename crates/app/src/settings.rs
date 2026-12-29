@@ -667,6 +667,7 @@ impl App {
         }
         if before.windows_apps != now.windows_apps && self.windows_possible() {
             self.offer_windows_apps(now.windows_apps);
+            self.windows_apps_switched(ui);
         }
         for place in before.not_asked.symmetric_difference(&now.not_asked) {
             self.place_switched(ui, place, now.asks(place));
@@ -1403,6 +1404,7 @@ impl App {
         }
         self.update_state(ui, |state| state.settings.hide_windows_apps = !on);
         self.offer_windows_apps(on);
+        self.windows_apps_switched(ui);
         self.offers_changed(ui);
     }
 

@@ -1995,8 +1995,8 @@ msgid "GitHub access"
 msgstr "GitHub 访问"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub 和 Valve。安装第一个 Windows 应用时：这台设备获取了运行它所需的程序。每次启动这类应用时：是否有更新的 Proton。不会告知是哪个应用。"
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub 和 Valve。安装第一个 Windows 应用时：这台设备获取了运行它所需的程序。每次启动这类应用时：是否有更新的 Proton。选择 Proton-CachyOS 时以及每次检查更新时会询问它的版本。不会告知是哪个应用。"
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -5587,8 +5587,8 @@ msgid "Standard"
 msgstr "标准"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
-msgstr "“标准”跟随 Valve 自家的 Proton，是稳妥的选择。GE-Proton 是社区版本，包含部分游戏需要的较新修复。Proton-CachyOS 是另一个版本，由 CachyOS 的开发者制作。每个版本都在首次使用时下载。"
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "“标准”跟随 Valve 自家的 Proton，是稳妥的选择。GE-Proton 是社区版本，包含部分游戏需要的较新修复。Proton-CachyOS 是另一个版本，由 CachyOS 的开发者制作：选择后立即下载，约占 1.5 GB 空间。另外两个在首次使用时下载。"
 
 msgctxt "TvShell"
 msgid "Stars"

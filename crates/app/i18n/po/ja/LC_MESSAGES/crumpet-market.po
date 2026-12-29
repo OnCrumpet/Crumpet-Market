@@ -1995,8 +1995,8 @@ msgid "GitHub access"
 msgstr "GitHub へのアクセス"
 
 msgctxt "SettingsWords"
-msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Which app it is, is not told."
-msgstr "GitHub と Valve。最初の Windows アプリのとき: この端末がそれを動かすものを取得したこと。Windows アプリを起動するたびに: 新しい Proton があるか。どのアプリかは伝えません。"
+msgid "GitHub and Valve. For the first Windows app: that this device fetched what runs it. Each time one starts: whether there is a newer Proton. Proton-CachyOS is asked about when you choose it and at each check for updates. Which app it is, is not told."
+msgstr "GitHub と Valve。最初の Windows アプリのとき: この端末がそれを動かすものを取得したこと。Windows アプリを起動するたびに: 新しい Proton があるか。Proton-CachyOS については、選んだときと更新を確認するたびに問い合わせます。どのアプリかは伝えません。"
 
 msgctxt "SettingsWords"
 msgid "GitHub has more than these. The ones changed lately are listed."
@@ -5587,8 +5587,8 @@ msgid "Standard"
 msgstr "標準"
 
 msgctxt "SettingsWords"
-msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used."
-msgstr "標準は Valve 自身の Proton に沿った、安定した選択です。GE-Proton は新しい修正を含むコミュニティ版で、必要とするゲームがあります。Proton-CachyOS は CachyOS の作者による別の版です。それぞれ初めて使うときに取得されます。"
+msgid "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS: it is fetched as soon as you choose it, and takes about 1.5 GB of room. The others are fetched the first time they are used."
+msgstr "標準は Valve 自身の Proton に沿った、安定した選択です。GE-Proton は新しい修正を含むコミュニティ版で、必要とするゲームがあります。Proton-CachyOS は CachyOS の作者による別の版で、選ぶとすぐに取得され、約 1.5 GB の容量を使います。ほかの 2 つは初めて使うときに取得されます。"
 
 msgctxt "TvShell"
 msgid "Stars"

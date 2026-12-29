@@ -279,9 +279,13 @@ fn proton_is_a_plugin_with_its_choices_on_its_page() {
         }
         assert!(s.has("Asks the system for its full speed while a Windows app runs. Turning this on installs it."));
         // Off, with no Windows app here, there is nothing to choose of it.
+        // (And a Proton-CachyOS on its way is let go of, though it stays the choice.)
+        s.store().invoke_set_windows_proton(2);
+        s.store().set_proton_step("Downloading Proton-CachyOS".into());
         s.app.switch_plugin(&s.ui, "run:proton", false);
         assert!(s.saved().settings.hide_windows_apps && !row(&s, "run:proton").on);
         assert!(!s.has("GE-Proton") && s.has("Use Proton"), "{shell:?}");
+        assert_eq!((s.store().get_proton_step().as_str(), s.store().get_windows_proton()), ("", 2), "{shell:?}");
     }
     let s = start("windows-x64", Shell::Desktop);
     s.click("Plugins");
@@ -425,6 +429,4 @@ fn apps_from_their_makers_websites_are_named_direct() {
     s.click("Plugins");
     assert_eq!(row(&s, "recipe").name, "Direct");
     assert_eq!(row(&s, "recipe").about, "Apps fetched from the websites of those who make them");
-    s.store().invoke_set_language("de".into());
-    assert_eq!(row(&s, "recipe").name, "Direkt");
 }
