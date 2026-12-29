@@ -10,7 +10,8 @@ use crate::gate::Guarded;
 use crate::settings::Change;
 use crate::text::l;
 use crate::{
-    App, AppWindow, BookCard, BookFact, BookPage, BookRow, BookServer, BookServerFound, BookSource, BookWay, Books,
+    App, AppWindow, BookCard, BookFact, BookPage, BookRow, BookSeries, BookServer, BookServerFound, BookSource,
+    BookWay, Books,
 };
 use crumpet_fetch::books::following::{self, Followed};
 use crumpet_fetch::books::front::{self, Card, Choices, Files, Opens, Row, Shown, TitlePage};
@@ -22,9 +23,17 @@ use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, MutexGuard};
+use std::time::Instant;
 
 /// How many cards a row slides through. The rest is behind "Show all".
 const IN_A_ROW: usize = 20;
+/// How many of the person's own books are shown at once in full. (A page of any other list
+/// is as long as its place makes it.)
+const AT_ONCE: usize = 60;
+/// How long the rows stand before they are asked for again when the person comes back.
+const STALE: std::time::Duration = std::time::Duration::from_secs(3 * 60 * 60);
+/// Two presses this close together are one: what stood under the first is gone by the second.
+const ONE_PRESS: std::time::Duration = std::time::Duration::from_millis(800);
 /// How many covers are kept ready to draw, about 60 MB of them.
 const MANY_COVERS: usize = 400;
 
@@ -43,6 +52,30 @@ enum View {
 struct Asked {
     row: Row,
     shown: Option<Result<Shown, String>>,
+    /// Which question it waits for: the answer to one before it comes too late.
+    number: u64,
+}
+
+impl Asked {
+    fn new(row: &Row) -> Asked {
+        Asked { row: row.clone(), shown: None, number: 0 }
+    }
+
+    /// All of it is known already, and an app shows as much of it as it likes.
+    fn is_own(&self) -> bool {
+        matches!(self.row, Row::Own | Row::OwnFound(_))
+    }
+}
+
+/// These rows, with what is known already of those that were there before.
+fn kept_of(rows: &[Row], mut before: Vec<Asked>) -> Vec<Asked> {
+    let known = |row: &Row| before.iter().position(|asked| asked.row == *row).map(|at| before.swap_remove(at));
+    rows.iter()
+        .map({
+            let mut known = known;
+            move |row| known(row).unwrap_or_else(|| Asked::new(row))
+        })
+        .collect()
 }
 
 /// What the tab knows. Forgotten when Market is closed: what lasts is in [`Files`].
@@ -53,10 +86,17 @@ pub(crate) struct Kept {
     /// What it was all asked with: with another language or in Family mode, all of it is
     /// asked for anew.
     asked_with: Option<(String, Policy, Vec<String>)>,
-    /// Counts up whenever the rows, a search or a title is asked for, so that an answer that
+    asked_at: Option<Instant>,
+    /// Which servers and series there are is still being read.
+    asking: bool,
+    /// The keyring did not say which servers there are: it is asked again next time.
+    unanswered: bool,
+    /// The list of what is followed is there, and cannot be read.
+    following_unread: bool,
+    /// Counts up whenever all of it, a row or a title is asked for, so that an answer that
     /// comes late is known for one.
     turn: u64,
-    search_turn: u64,
+    row_number: u64,
     page_turn: u64,
     /// Where Back leads, the last on top.
     behind: Vec<View>,
@@ -76,11 +116,40 @@ pub(crate) struct Kept {
     unread: HashMap<String, String>,
     answered: Vec<book_server::Found>,
     look_turn: u64,
+    signed_out_at: Option<Instant>,
 }
 
 impl Kept {
     pub(crate) fn new(made_up: bool) -> Kept {
         Kept { made_up, ..Kept::default() }
+    }
+
+    /// Back to the first page, with nothing on it, and what is still on its way comes too late.
+    fn forget_what_was_shown(&mut self) {
+        self.turn += 1;
+        self.page_turn += 1;
+        (self.rows, self.found, self.whole, self.page) = (Vec::new(), Vec::new(), None, None);
+        if self.view == View::Places {
+            self.behind = vec![View::Rows];
+        } else {
+            (self.view, self.behind) = (View::Rows, Vec::new());
+        }
+    }
+
+    /// This row, of the front page or of a search.
+    fn row_mut(&mut self, row: &Row) -> Option<&mut Asked> {
+        let searched = matches!(row, Row::Found(..) | Row::OwnFound(_));
+        let rows = if searched { &mut self.found } else { &mut self.rows };
+        rows.iter_mut().find(|asked| asked.row == *row)
+    }
+
+    /// Signed out of the server at this address. Says whether it was there.
+    fn forget_server(&mut self, address: &str) -> bool {
+        let before = (self.servers.len(), self.shelves.len());
+        self.servers.retain(|server| server.address != address);
+        self.shelves.retain(|shelf| shelf.address != address);
+        self.unread.remove(address);
+        before != (self.servers.len(), self.shelves.len())
     }
 }
 
@@ -88,6 +157,8 @@ thread_local! {
     /// Covers as they are drawn, by address and whether it is the large one. Pictures belong
     /// to the interface's thread. Nothing for one that could not be had.
     static COVERS: RefCell<HashMap<(String, bool), Option<slint::Image>>> = RefCell::new(HashMap::new());
+    /// Those of them that could not be asked for: no connection, or a site that was busy.
+    static FAILED: RefCell<HashSet<(String, bool)>> = RefCell::new(HashSet::new());
     static WANTED: RefCell<Vec<(String, bool)>> = const { RefCell::new(Vec::new()) };
     static FETCHING: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TOLD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -95,6 +166,19 @@ thread_local! {
 
 fn list<T: Clone + 'static>(of: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(of))
+}
+
+/// Covers that could not be asked for may be asked for again.
+fn forget_failed_covers() {
+    let failed = FAILED.with(|failed| std::mem::take(&mut *failed.borrow_mut()));
+    COVERS.with(|covers| covers.borrow_mut().retain(|key, _| !failed.contains(key)));
+}
+
+/// What a cover's file is called.
+fn cover_key(address: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let number: String = Sha256::digest(address.as_bytes()).iter().take(12).map(|b| format!("{b:02x}")).collect();
+    format!("cover-{number}") // (not shown)
 }
 
 fn kind_of(form: Form) -> Kind {
@@ -134,19 +218,57 @@ impl App {
             },
             cache: self.dirs.cache.join("books"), // (not shown)
             made_up: self.books().made_up,
-            // (One that cannot be read says nothing of what is off. It is not written over.)
-            off: Choices::open(&self.book_files().choices).unwrap_or_default().off,
+            // (One that cannot be read does not say what is off: then nobody is asked, and the
+            // person is told. It is not written over.)
+            off: match Choices::open(&self.book_files().choices) {
+                Ok(choices) => choices.off,
+                Err(_) => front::SOURCES.iter().map(|source| source.plugin.to_string()).collect(),
+            },
         }
     }
 
     /// The tab is on screen: its rows are asked for the first time, and again if what they
-    /// were asked with has changed since.
+    /// were asked with has changed since, or some hours have passed.
     pub fn books_shown(self: &Arc<Self>, ui: &AppWindow) {
+        forget_failed_covers();
         let ask = self.book_ask();
         let with = (ask.language, ask.policy, ask.off);
-        if self.books().asked_with.as_ref() != Some(&with) {
-            self.ask_for_books(ui);
+        if self.books().asked_with.as_ref() != Some(&with) || self.books_are_old() {
+            return self.ask_for_books(ui);
         }
+        let (turn, unread) = {
+            let kept = self.books();
+            (kept.turn, !kept.asking && !kept.unread.is_empty())
+        };
+        if unread {
+            // (A server that was off may be on by now.)
+            self.read_servers(turn);
+        }
+    }
+
+    /// Only the front page grows old: whoever is reading a title is not taken away from it.
+    fn books_are_old(&self) -> bool {
+        let kept = self.books();
+        let old = kept.asked_at.is_some_and(|at| at.elapsed() > STALE);
+        kept.view == View::Rows && !kept.asking && (old || kept.unanswered)
+    }
+
+    /// Another may be shown now than before: Family mode was switched, here or in another
+    /// Crumpet app, or what is for adults was let onto the home page. Nothing that was shown
+    /// before stays.
+    pub(crate) fn books_may_differ(self: &Arc<Self>, ui: &AppWindow) {
+        if self.books().asked_with.is_none() {
+            return;
+        }
+        if ui.global::<crate::Store>().get_home_tab() == crate::home_tabs::BOOKS {
+            return self.ask_for_books(ui);
+        }
+        {
+            let mut kept = self.books();
+            kept.asked_with = None;
+            kept.forget_what_was_shown();
+        }
+        self.show_books(ui);
     }
 
     /// Ask for all of it anew, from the front page.
@@ -155,23 +277,16 @@ impl App {
         let turn = {
             let mut kept = self.books();
             kept.asked_with = Some((ask.language.clone(), ask.policy, ask.off.clone()));
+            (kept.asked_at, kept.asking) = (Some(Instant::now()), true);
             // (What came of an earlier question may be what is not to be shown any more.)
-            kept.turn += 1;
-            kept.search_turn += 1;
-            kept.page_turn += 1;
-            (kept.rows, kept.found, kept.whole, kept.page) = (Vec::new(), Vec::new(), None, None);
-            if kept.view != View::Places {
-                (kept.view, kept.behind) = (View::Rows, Vec::new());
-            } else {
-                kept.behind = vec![View::Rows];
-            }
+            kept.forget_what_was_shown();
             kept.turn
         };
         self.show_books(ui);
         let files = self.book_files();
         self.job(
             move |app| {
-                let servers = book_server::servers(&app.keeper);
+                let servers = book_server::known(&app.keeper);
                 let shelves = book_server::shelves(&app.keeper, &files.shelves);
                 (servers, shelves, following::all(&files.following))
             },
@@ -181,25 +296,31 @@ impl App {
                     if kept.turn != turn {
                         return;
                     }
-                    (kept.servers, kept.shelves) = (servers, shelves);
+                    (kept.asking, kept.unanswered) = (false, servers.is_none());
+                    (kept.servers, kept.shelves) = (servers.unwrap_or_default(), shelves);
+                    kept.following_unread = followed.is_err();
                     kept.followed = followed.unwrap_or_default();
                     let rows = front::rows(&ask, &kept.shelves, &kept.followed);
-                    kept.rows = rows.iter().map(|row| Asked { row: row.clone(), shown: None }).collect();
+                    kept.rows = rows.iter().map(Asked::new).collect();
                     rows
                 };
                 app.show_books(ui);
-                rows.into_iter().for_each(|row| app.ask_for_row(turn, row));
+                rows.into_iter().for_each(|row| app.ask_for_row(row));
                 app.read_servers(turn);
             },
         );
     }
 
     /// Ask for one row, of the front page or of a search.
-    fn ask_for_row(self: &Arc<Self>, turn: u64, row: Row) {
+    fn ask_for_row(self: &Arc<Self>, row: Row) {
         let ask = self.book_ask();
-        let (shelves, followed) = {
-            let kept = self.books();
-            (kept.shelves.clone(), kept.followed.clone())
+        let (number, shelves, followed) = {
+            let mut kept = self.books();
+            kept.row_number += 1;
+            let number = kept.row_number;
+            let Some(asked) = kept.row_mut(&row) else { return };
+            asked.number = number;
+            (number, kept.shelves.clone(), kept.followed.clone())
         };
         let asked = row.clone();
         self.job(
@@ -207,13 +328,7 @@ impl App {
             move |app, ui, shown| {
                 {
                     let mut kept = app.books();
-                    let kept = &mut *kept;
-                    let searched = matches!(row, Row::Found(..) | Row::OwnFound(_));
-                    let now = if searched { kept.search_turn } else { kept.turn };
-                    let rows = if searched { &mut kept.found } else { &mut kept.rows };
-                    let Some(place) = rows.iter_mut().find(|asked| asked.row == row).filter(|_| now == turn) else {
-                        return;
-                    };
+                    let Some(place) = kept.row_mut(&row).filter(|asked| asked.number == number) else { return };
                     place.shown = Some(shown.map_err(|e| e.told("").summary));
                 }
                 app.show_books(ui);
@@ -267,40 +382,42 @@ impl App {
     /// asked for again, and a row that was not there before comes in its place.
     fn shelves_changed(self: &Arc<Self>) {
         let ask = self.book_ask();
-        let (turn, anew) = {
+        let anew = {
             let mut kept = self.books();
-            let rows = front::rows(&ask, &kept.shelves, &kept.followed);
-            let mut before = std::mem::take(&mut kept.rows);
-            kept.rows = rows
-                .iter()
-                .map(|row| match before.iter().position(|asked| asked.row == *row) {
-                    Some(at) => before.swap_remove(at),
-                    None => Asked { row: row.clone(), shown: None },
-                })
-                .collect();
-            (kept.turn, rows)
+            let mut rows = front::rows(&ask, &kept.shelves, &kept.followed);
+            let before = std::mem::take(&mut kept.rows);
+            kept.rows = kept_of(&rows, before);
+            // (And what a search found, which may be what Back leads to.)
+            if kept.view == View::Found || kept.behind.contains(&View::Found) {
+                let found = front::found(&ask, &kept.shelves, &kept.words);
+                let before = std::mem::take(&mut kept.found);
+                kept.found = kept_of(&found, before);
+                rows.extend(found);
+            }
+            rows
         };
         // (The others are kept, and come from there: only the marks on their cards are new.)
-        anew.into_iter().for_each(|row| self.ask_for_row(turn, row));
+        anew.into_iter().for_each(|row| self.ask_for_row(row));
     }
 
     pub fn search_books(self: &Arc<Self>, ui: &AppWindow, words: &str) {
         let ask = self.book_ask();
-        let (turn, rows) = {
+        let rows = {
             let mut kept = self.books();
             let rows = front::found(&ask, &kept.shelves, words);
             if rows.is_empty() && words.trim().is_empty() {
                 return;
             }
-            kept.search_turn += 1;
             kept.words = words.trim().to_string();
-            kept.found = rows.iter().map(|row| Asked { row: row.clone(), shown: None }).collect();
+            kept.found = rows.iter().map(Asked::new).collect();
+            // (A title that has not come yet does not come over what was found.)
+            kept.page_turn += 1;
             (kept.behind, kept.view) = (vec![View::Rows], View::Found);
-            (kept.search_turn, rows)
+            rows
         };
         ui.global::<Books>().set_query(words.trim().into());
         self.show_from_the_top(ui);
-        rows.into_iter().for_each(|row| self.ask_for_row(turn, row));
+        rows.into_iter().for_each(|row| self.ask_for_row(row));
     }
 
     pub fn pick_book_kind(&self, ui: &AppWindow, number: i32) {
@@ -314,7 +431,7 @@ impl App {
     }
 
     /// One step back. `false` where the rows are shown already.
-    pub fn books_back(&self, ui: &AppWindow) -> bool {
+    pub fn books_back(self: &Arc<Self>, ui: &AppWindow) -> bool {
         {
             let mut kept = self.books();
             let Some(view) = kept.behind.pop() else { return false };
@@ -322,6 +439,9 @@ impl App {
                 kept.page_turn += 1;
             }
             kept.view = view;
+        }
+        if self.books_are_old() {
+            self.ask_for_books(ui);
         }
         self.show_from_the_top(ui);
         true
@@ -369,22 +489,26 @@ impl App {
 
     pub fn open_book(self: &Arc<Self>, ui: &AppWindow, row: &str, at: i32) {
         let Some(card) = self.book_card(row, at) else { return };
-        if card.adult {
-            let waiting = Guarded::OpenBook(card.clone());
-            match self.gate_for_adult() {
-                Gate::Open => {}
-                Gate::Blocked => return self.toast(ui, "This is not available while Family mode is on.", true),
-                Gate::ConfirmAdult => {
-                    let text = "Its pictures and description stay hidden until you say so. Are you 18 or over?";
-                    return self.ask(ui, 1, "This is marked for adults", text, waiting);
-                }
-                Gate::Pin => {
-                    let text = "This is meant for adults, and a PIN guards it on this device.";
-                    return self.ask(ui, 2, "Enter the PIN", text, waiting);
-                }
+        if !card.adult || self.may_open_adult_book(ui, Guarded::OpenBook(card.clone())) {
+            self.open_book_card(ui, card);
+        }
+    }
+
+    /// Or it is asked first, and goes on with what is waiting once that is answered.
+    fn may_open_adult_book(self: &Arc<Self>, ui: &AppWindow, waiting: Guarded) -> bool {
+        match self.gate_for_adult() {
+            Gate::Open => return true,
+            Gate::Blocked => self.toast(ui, "This is not available while Family mode is on.", true),
+            Gate::ConfirmAdult => {
+                let text = "Its pictures and description stay hidden until you say so. Are you 18 or over?";
+                self.ask(ui, 1, "This is marked for adults", text, waiting);
+            }
+            Gate::Pin => {
+                let text = "This is meant for adults, and a PIN guards it on this device.";
+                self.ask(ui, 2, "Enter the PIN", text, waiting);
             }
         }
-        self.open_book_card(ui, card);
+        false
     }
 
     /// The same, with nothing left to ask.
@@ -441,7 +565,7 @@ impl App {
 
     /// Open a page of one of the person's own servers. At home those have no `https`, which
     /// nothing else is opened without: so it has to be a page of a server they signed in to.
-    fn open_on_own_server(&self, ui: &AppWindow, address: &str) {
+    pub(crate) fn open_on_own_server(&self, ui: &AppWindow, address: &str) {
         let known = self.books().shelves.iter().any(|shelf| shelf.has_page(address));
         if !known {
             return self.toast(ui, "That address is not one of your server's.", true);
@@ -454,14 +578,15 @@ impl App {
         }
     }
 
-    pub fn open_own_way(&self, ui: &AppWindow, at: i32) {
-        let address = {
+    pub fn open_own_way(self: &Arc<Self>, ui: &AppWindow, at: i32) {
+        let way = {
             let kept = self.books();
-            let way = kept.page.as_ref().and_then(|page| page.own.get(usize::try_from(at).ok()?));
-            way.map(|way| way.address.clone())
+            kept.page.as_ref().and_then(|page| page.own.get(usize::try_from(at).ok()?)).cloned()
         };
-        if let Some(address) = address {
-            self.open_on_own_server(ui, &address);
+        let Some(way) = way else { return };
+        // (The server may mark for adults what the title's own place says nothing of.)
+        if !way.adult || self.may_open_adult_book(ui, Guarded::OpenOwnBook(way.address.clone())) {
+            self.open_on_own_server(ui, &way.address);
         }
     }
 
@@ -480,25 +605,42 @@ impl App {
     pub fn follow_series(self: &Arc<Self>, on: bool) {
         let Some(page) = self.books().page.clone() else { return };
         let (ask, file) = (self.book_ask(), self.book_files().following);
-        let id = page.details.title.id;
+        self.change_following(move |app| {
+            if on {
+                if let Some(series) = page.follow(app.catalog().http().as_ref(), &ask)? {
+                    following::follow(&file, series)?;
+                }
+            } else if let Some(feed) = &page.followed {
+                following::unfollow(&file, feed)?;
+            }
+            Ok(())
+        });
+    }
+
+    /// Stop following one of those in the list.
+    pub fn stop_following(self: &Arc<Self>, feed: &str) {
+        let (feed, file) = (feed.to_string(), self.book_files().following);
+        self.change_following(move |_| following::unfollow(&file, &feed));
+    }
+
+    fn change_following(
+        self: &Arc<Self>,
+        change: impl FnOnce(&App) -> crumpet_fetch::error::Result<()> + Send + 'static,
+    ) {
+        let file = self.book_files().following;
         self.job(
             move |app| {
-                if on {
-                    if let Some(series) = page.follow(app.catalog().http().as_ref(), &ask)? {
-                        following::follow(&file, series)?;
-                    }
-                } else if let Some(feed) = &page.details.feed {
-                    following::unfollow(&file, feed)?;
-                }
+                change(app)?;
                 following::all(&file)
             },
             move |app, ui, now| {
                 match now {
                     Ok(followed) => {
                         let mut kept = app.books();
-                        if let Some(page) = kept.page.as_mut().filter(|page| page.details.title.id == id) {
-                            let feed = page.details.feed.clone();
-                            page.followed = followed.iter().any(|series| Some(&series.feed) == feed.as_ref());
+                        if let Some(page) = kept.page.as_mut() {
+                            let (id, feed) = (page.details.title.id, page.details.feed.as_ref());
+                            let same = |known: &&Followed| known.id == Some(id) || Some(&known.feed) == feed;
+                            page.followed = followed.iter().find(same).map(|known| known.feed.clone());
                         }
                         kept.followed = followed;
                     }
@@ -516,7 +658,7 @@ impl App {
             let rows = if kept.view == View::Found { &kept.found } else { &kept.rows };
             let Some(asked) = rows.iter().find(|asked| asked.row.key() == key) else { return };
             let shown = asked.shown.as_ref().and_then(|shown| shown.as_ref().ok()).cloned();
-            kept.whole = Some((Asked { row: asked.row.clone(), shown: shown.map(Ok) }, 1));
+            kept.whole = Some((Asked { shown: shown.map(Ok), ..Asked::new(&asked.row) }, 1));
         }
         self.step_to(ui, View::Whole);
     }
@@ -528,8 +670,10 @@ impl App {
             let turn = kept.turn;
             let Some((asked, pages)) = &mut kept.whole else { return };
             *pages += 1;
-            (turn, asked.row.clone(), *pages)
+            // (All of the person's own is here already.)
+            (turn, Some(asked.row.clone()).filter(|_| !asked.is_own()), *pages)
         };
+        let Some(row) = row else { return self.show_books(ui) };
         let ask = self.book_ask();
         let shelves = self.books().shelves.clone();
         let store = ui.global::<Books>();
@@ -572,6 +716,7 @@ impl App {
 
     /// Try again what could not be read: a row, or the page of a title.
     pub fn books_again(self: &Arc<Self>, ui: &AppWindow, what: &str) {
+        forget_failed_covers();
         let (view, id) = {
             let kept = self.books();
             (kept.view, kept.asked_id)
@@ -584,16 +729,15 @@ impl App {
         }
         let asked = {
             let mut kept = self.books();
-            let turn = if view == View::Found { kept.search_turn } else { kept.turn };
             let rows = if view == View::Found { &mut kept.found } else { &mut kept.rows };
             rows.iter_mut().find(|asked| asked.row.key() == what).map(|asked| {
                 asked.shown = None;
-                (turn, asked.row.clone())
+                asked.row.clone()
             })
         };
-        if let Some((turn, row)) = asked {
+        if let Some(row) = asked {
             self.show_books(ui);
-            self.ask_for_row(turn, row);
+            self.ask_for_row(row);
         }
     }
 
@@ -615,6 +759,20 @@ impl App {
         self.request_setting(ui, Change::BookSource(plugin.to_string(), on));
         // (A switch that waits for the PIN shows what is, not what was asked for.)
         self.show_books(ui);
+    }
+
+    /// What cannot be read of the person's choices is put aside, once the PIN is given where
+    /// one is wanted: all the places are on again then.
+    pub(crate) fn start_books_again(self: &Arc<Self>, ui: &AppWindow) {
+        let files = self.book_files();
+        let choices = Choices::open(&files.choices).err().map(|_| &files.choices);
+        let following = following::all(&files.following).err().map(|_| &files.following);
+        for file in choices.into_iter().chain(following) {
+            if let Err(e) = front::start_again(file) {
+                self.toast(ui, &e.told("").summary, true);
+            }
+        }
+        self.ask_for_books(ui);
     }
 
     /// Look for a server at the address the person gave.
@@ -649,7 +807,9 @@ impl App {
         );
     }
 
-    pub fn sign_in_to_book_server(self: &Arc<Self>, ui: &AppWindow, at: i32, name: &str, password: &str) {
+    /// Sign in there, once the PIN is given where one is wanted: nobody says of most books
+    /// whom they are for, so whoever adds a place answers for what is in it.
+    pub(crate) fn sign_in_to_book_server(self: &Arc<Self>, ui: &AppWindow, at: i32, name: &str, password: &str) {
         let (turn, found) = {
             let mut kept = self.books();
             let Some(found) = usize::try_from(at).ok().and_then(|at| kept.answered.get(at)).cloned() else { return };
@@ -676,7 +836,7 @@ impl App {
                 }
                 match answer {
                     Ok((server, shelf)) => {
-                        let count = shelf.as_ref().map_or(0, |shelf| shelf.items.len());
+                        let count = shelf.as_ref().ok().map(|shelf| shelf.items.len());
                         {
                             let mut kept = app.books();
                             let address = server.address.clone();
@@ -694,14 +854,22 @@ impl App {
                             }
                             kept.servers.push(server.clone());
                         }
-                        let said = crate::i18n::trn(
-                            "Signed in to {}. {n} title is there.",
-                            "Signed in to {}. {n} titles are there.",
-                            count,
-                        );
                         app.shelves_changed();
                         app.show_books(ui);
-                        app.toast(ui, &said.replacen("{}", &server.name, 1), false);
+                        match count {
+                            Some(count) => {
+                                let said = crate::i18n::trn(
+                                    "Signed in to {}. {n} title is there.",
+                                    "Signed in to {}. {n} titles are there.",
+                                    count,
+                                );
+                                app.toast(ui, &said.replacen("{}", &server.name, 1), false);
+                            }
+                            None => {
+                                let said = "Signed in to {}, but its list of books could not be read. It is tried again when you next open Books.";
+                                app.toast(ui, &crate::i18n::tr(said).replacen("{}", &server.name, 1), true);
+                            }
+                        }
                     }
                     Err(e) if current => store.set_server_problem(said_whole(&e)),
                     Err(_) => {}
@@ -710,37 +878,76 @@ impl App {
         );
     }
 
-    pub fn sign_out_of_book_server(self: &Arc<Self>, ui: &AppWindow, at: i32) {
-        let server = {
+    /// By its address, not its place: the next one takes that at once.
+    pub fn sign_out_of_book_server(self: &Arc<Self>, ui: &AppWindow, address: &str) {
+        let (server, shelf) = {
             let mut kept = self.books();
-            let Some(at) = usize::try_from(at).ok().filter(|at| *at < kept.servers.len()) else { return };
-            let server = kept.servers.remove(at);
-            kept.shelves.retain(|shelf| shelf.address != server.address);
-            kept.unread.remove(&server.address);
-            server
+            // (The second press of two was meant for the one that is gone.)
+            if kept.signed_out_at.is_some_and(|at| at.elapsed() < ONE_PRESS) {
+                return;
+            }
+            let Some(server) = kept.servers.iter().find(|one| one.address == address).cloned() else { return };
+            kept.signed_out_at = Some(Instant::now());
+            let shelf = kept.shelves.iter().find(|shelf| shelf.address == server.address).cloned();
+            kept.forget_server(&server.address);
+            (server, shelf)
         };
         self.shelves_changed();
         self.show_books(ui);
-        let (folder, name, software) = (self.book_files().shelves, server.name.clone(), server.software);
-        let again = server.clone();
+        let folder = self.book_files().shelves;
+        let covers: Vec<String> =
+            shelf.iter().flat_map(|shelf| shelf.items.iter().filter_map(|item| item.cover.clone())).collect();
+        let gone = server.clone();
         self.job(
-            move |app| book_server::sign_out(app.catalog().http().as_ref(), &app.keeper, &folder, &server),
-            move |app, ui, ended| match ended {
-                Ok(true) => app.toast(ui, &format!("Signed out of {name}"), false),
-                Ok(false) if software == Software::Komga => app.toast(
-                    ui,
-                    "Signed out on this device. In Komga's settings you can take back the key it gave.",
-                    false,
-                ),
-                Ok(false) => app.toast(ui, "Signed out on this device.", false),
-                Err(e) => {
-                    // Still signed in: said, and shown as it is.
-                    app.books().servers.push(again);
-                    app.show_books(ui);
-                    app.toast(ui, &e.told("").summary, true);
+            move |app| {
+                let ended = book_server::sign_out(app.catalog().http().as_ref(), &app.keeper, &folder, &gone)?;
+                app.forget_cover_files(&covers);
+                Ok::<_, crumpet_fetch::Error>(ended)
+            },
+            move |app, ui, ended| {
+                let changed = {
+                    let mut kept = app.books();
+                    match (&ended, shelf) {
+                        // (It may have been read from the keyring again before it was gone from
+                        // there.)
+                        (Ok(_), _) => kept.forget_server(&server.address),
+                        // Still signed in: said, and shown as it is.
+                        (Err(_), shelf) => {
+                            kept.forget_server(&server.address);
+                            kept.servers.push(server.clone());
+                            kept.shelves.extend(shelf);
+                            true
+                        }
+                    }
+                };
+                if changed {
+                    app.shelves_changed();
+                }
+                app.show_books(ui);
+                match ended {
+                    Ok(true) => app.toast(ui, &format!("Signed out of {}", server.name), false),
+                    Ok(false) if server.software == Software::Komga => app.toast(
+                        ui,
+                        "Signed out on this device. In Komga's settings you can take back the key it gave.",
+                        false,
+                    ),
+                    Ok(false) => app.toast(ui, "Signed out on this device.", false),
+                    Err(e) => app.toast(ui, &e.told("").summary, true),
                 }
             },
         );
+    }
+
+    /// The covers of a server the person signed out of go with it.
+    fn forget_cover_files(&self, addresses: &[String]) {
+        let keys: HashSet<String> = addresses.iter().map(|address| cover_key(address)).collect();
+        let files = std::fs::read_dir(self.dirs.cache.join("icons")).into_iter().flatten().flatten(); // (not shown)
+        for file in files {
+            let name = file.file_name().to_string_lossy().into_owned();
+            if keys.contains(name.split('.').next().unwrap_or_default()) {
+                let _ = std::fs::remove_file(file.path());
+            }
+        }
     }
 
     // ---- Putting it on screen
@@ -762,24 +969,42 @@ impl App {
         let front = rows(&kept.rows);
         let found = rows(&kept.found);
         let waiting = |all: &[Asked]| all.iter().any(|asked| asked.shown.is_none());
+        let left_out = |asked: &Asked| matches!(&asked.shown, Some(Ok(shown)) if shown.left_out > 0);
+        let all_off = || l("Every place books come from is switched off.");
+        let broken = if Choices::open(&self.book_files().choices).is_err() {
+            l("Which places you switched off for books could not be read. None of them is asked until you start again, with all of them on.")
+        } else if kept.following_unread {
+            l("The list of the series you follow could not be read. Start again to follow series anew.")
+        } else {
+            SharedString::new()
+        };
         let note = match kept.view {
+            View::Rows if !broken.is_empty() => broken.clone(),
+            View::Rows if front.is_empty() && kept.asking => l("Looking…"),
             View::Rows if front.is_empty() && !kept.rows.is_empty() => l("There is nothing of this kind."),
-            View::Rows if front.is_empty() && kept.asked_with.is_some() => {
-                l("Every place books come from is switched off.")
-            }
+            View::Rows if front.is_empty() && kept.asked_with.is_some() => all_off(),
+            View::Found if kept.found.is_empty() => all_off(),
             View::Found if found.is_empty() && !waiting(&kept.found) => {
-                l(format!("Nothing was found for “{}”.", kept.words))
+                if kept.found.iter().any(left_out) {
+                    l(format!("What was found for “{}” is left out in Family mode.", kept.words))
+                } else {
+                    l(format!("Nothing was found for “{}”.", kept.words))
+                }
             }
             _ => SharedString::new(),
         };
         store.set_note(note);
-        set_rows(&store.get_rows(), front, |rows| store.set_rows(rows));
-        set_rows(&store.get_found(), found, |rows| store.set_found(rows));
+        store.set_broken(broken);
+        store.set_family(ask.policy.family_mode);
+        let mut changed = set_rows(&store.get_rows(), front, |rows| store.set_rows(rows));
+        changed |= set_rows(&store.get_found(), found, |rows| store.set_found(rows));
+        if changed {
+            store.set_rows_tick(store.get_rows_tick().wrapping_add(1));
+        }
         store.set_whole(match &kept.whole {
-            Some((asked, _)) => {
-                let more = matches!(&asked.shown, Some(Ok(shown)) if shown.more);
-                let row = self.book_row(&ask, asked, kept.kind, usize::MAX).unwrap_or_default();
-                BookRow { more, ..row }
+            Some((asked, pages)) => {
+                let most = if asked.is_own() { *pages as usize * AT_ONCE } else { usize::MAX };
+                self.book_row(&ask, asked, kept.kind, most).unwrap_or_default()
             }
             None => BookRow::default(),
         });
@@ -795,7 +1020,12 @@ impl App {
                         crate::i18n::tr(&format!("{} at {address}", server.who))
                     };
                     let problem = kept.unread.get(&server.address).cloned().unwrap_or_default();
-                    BookServer { name: server.name.as_str().into(), about: about.into(), problem: l(problem) }
+                    BookServer {
+                        name: server.name.as_str().into(),
+                        about: about.into(),
+                        problem: l(problem),
+                        address: server.address.as_str().into(),
+                    }
                 })
                 .collect(),
         ));
@@ -808,6 +1038,11 @@ impl App {
                     signed: found.signed,
                     keeps_password: found.keeps_password(),
                 })
+                .collect(),
+        ));
+        store.set_followed(list(
+            following::shown(&ask, &kept.followed)
+                .map(|series| BookSeries { name: series.name.as_str().into(), feed: series.feed.as_str().into() })
                 .collect(),
         ));
         // (Hardcover needs a key of the person's own, which there is no place to give yet.)
@@ -868,7 +1103,7 @@ impl App {
         }
         if self.inline {
             // (Under test there is no second thread to fetch it on.)
-            let image = self.fetch_cover(address, large).map(slint::Image::from_rgba8);
+            let image = self.fetch_cover(address, large).ok().flatten().map(slint::Image::from_rgba8);
             COVERS.with(|covers| covers.borrow_mut().insert(key, image.clone()));
             return image.unwrap_or_default();
         }
@@ -885,14 +1120,18 @@ impl App {
         slint::Image::default()
     }
 
-    fn fetch_cover(&self, address: &str, large: bool) -> Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>> {
-        use sha2::{Digest, Sha256};
-        let number: String = Sha256::digest(address.as_bytes()).iter().take(12).map(|b| format!("{b:02x}")).collect();
+    /// Nothing where there is none, or it is no picture. An error where it could not be asked
+    /// for, which says nothing of whether there is one.
+    fn fetch_cover(
+        &self,
+        address: &str,
+        large: bool,
+    ) -> crumpet_fetch::error::Result<Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>> {
         let folder = self.dirs.cache.join("icons"); // (not shown)
         let http = self.catalog().http();
-        let key = format!("cover-{number}"); // (not shown)
-        let file = crumpet_fetch::icons::fetch_exactly(http.as_ref(), &folder, &key, address, 8 * 1024 * 1024);
-        crate::pictures::decode_pixels(&file.ok().flatten()?, if large { 440 } else { 220 })
+        let key = cover_key(address);
+        let file = crumpet_fetch::icons::fetch_exactly(http.as_ref(), &folder, &key, address, 8 * 1024 * 1024)?;
+        Ok(file.and_then(|file| crate::pictures::decode_pixels(&file, if large { 440 } else { 220 })))
     }
 
     /// A few to a job and a few jobs at once: the first are there before the last is asked
@@ -921,11 +1160,13 @@ impl App {
                 },
                 |app, ui, fetched| {
                     FETCHING.set(FETCHING.get().saturating_sub(1));
-                    COVERS.with(|covers| {
-                        let fetched =
-                            fetched.into_iter().map(|(key, pixels)| (key, pixels.map(slint::Image::from_rgba8)));
-                        covers.borrow_mut().extend(fetched);
-                    });
+                    for (key, pixels) in fetched {
+                        if pixels.is_err() {
+                            FAILED.with(|failed| failed.borrow_mut().insert(key.clone()));
+                        }
+                        let picture = pixels.ok().flatten().map(slint::Image::from_rgba8);
+                        COVERS.with(|covers| covers.borrow_mut().insert(key, picture));
+                    }
                     let store = ui.global::<Books>();
                     store.set_covers_tick(store.get_covers_tick().wrapping_add(1));
                     app.fetch_covers();
@@ -987,7 +1228,7 @@ fn book_page(ask: &Ask, page: &TitlePage) -> BookPage {
         ways: list(ways.collect()),
         facts: list(facts),
         can_follow: page.can_follow(ask),
-        followed: page.followed,
+        followed: page.followed.is_some(),
         credit: l(credit),
         link: link.into(),
     }
@@ -1011,6 +1252,7 @@ fn said_card(card: &Card, uncovered: bool) -> BookCard {
         .filter(|part| !part.is_empty())
         .collect();
     BookCard {
+        key: card.key.as_str().into(),
         name: card.name.as_str().into(),
         note: note.as_str().into(),
         spoken: spoken.join(". ").into(),
@@ -1040,19 +1282,23 @@ fn said_whole(e: &crumpet_fetch::Error) -> SharedString {
 }
 
 /// Put the rows in place one by one: a row that has not changed keeps its cards, how far it
-/// was slid, and the keyboard.
-fn set_rows(now: &ModelRc<BookRow>, rows: Vec<BookRow>, set: impl FnOnce(ModelRc<BookRow>)) {
+/// was slid, and the keyboard. Says whether any did.
+fn set_rows(now: &ModelRc<BookRow>, rows: Vec<BookRow>, set: impl FnOnce(ModelRc<BookRow>)) -> bool {
     use slint::Model;
     let same_keys = now.row_count() == rows.len() && now.iter().zip(&rows).all(|(one, other)| one.key == other.key);
     if !same_keys || rows.is_empty() {
-        return set(list(rows));
+        set(list(rows));
+        return !same_keys;
     }
+    let mut changed = false;
     for (at, row) in rows.into_iter().enumerate() {
         let Some(before) = now.row_data(at) else { continue };
         let same_cards = before.cards.iter().eq(row.cards.iter());
         let row = if same_cards { BookRow { cards: before.cards.clone(), ..row } } else { row };
         if before != row {
             now.set_row_data(at, row);
+            changed = true;
         }
     }
+    changed
 }

@@ -48,6 +48,10 @@ pub enum Change {
     Source(String, bool),
     /// The same of the places books come from (`books::front::SOURCES`).
     BookSource(String, bool),
+    /// Sign in to the server of books at this place among those that answered.
+    BookServer(i32, String, String),
+    /// Put aside what cannot be read of what was chosen for books.
+    BooksAgain,
     /// F-Droid's Android games offered on this Linux.
     AndroidGames(bool),
     /// The Internet Archive's torrents searched, and those with no rights stated.
@@ -1177,7 +1181,9 @@ impl App {
             | Change::SharedPlugin(_)
             | Change::OpenStore(_)
             | Change::ConnectQbittorrent(..)
-            | Change::ConnectIndexers(..) => false,
+            | Change::ConnectIndexers(..)
+            | Change::BookServer(..)
+            | Change::BooksAgain => false,
         };
         if to_change_settings(has_pin, stricter) == Gate::Pin {
             self.ask(ui, 2, "Enter the PIN", "The PIN guards these settings.", Guarded::Setting(change));
@@ -1285,6 +1291,8 @@ impl App {
             }
             Change::ConnectIndexers(address, key) => return self.connect_indexers(ui, &address, &key),
             Change::BookSource(plugin, on) => return self.set_book_source(ui, &plugin, on),
+            Change::BookServer(at, name, password) => return self.sign_in_to_book_server(ui, at, &name, &password),
+            Change::BooksAgain => return self.start_books_again(ui),
             Change::Source(name, on) => return self.set_source(ui, &name, on),
             Change::AndroidGames(on) => return self.set_android_games(ui, on),
             Change::ArchiveSearch(on, unstated) => return self.set_archive_search(ui, on, unstated),
@@ -1361,5 +1369,6 @@ impl App {
         self.refresh_settings(ui);
         self.refresh(ui);
         self.community_may_be_shown(ui);
+        self.books_may_differ(ui);
     }
 }

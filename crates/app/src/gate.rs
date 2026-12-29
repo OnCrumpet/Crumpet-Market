@@ -15,6 +15,8 @@ pub(crate) enum Guarded {
     OpenAdult(String),
     /// The same of a book, from its card.
     OpenBook(crumpet_fetch::books::front::Card),
+    /// The same of a book on the person's own server, by its address there.
+    OpenOwnBook(String),
     Setting(Change),
     Install(i32),
     /// Not a guard: the first install from a source where nobody checks what is
@@ -731,7 +733,10 @@ impl App {
                 if right {
                     // Given to open adult content, it holds for the rest of this
                     // sitting; given for anything else, it covers that one thing.
-                    if matches!(*self.pending.lock().unwrap(), Some(Guarded::OpenAdult(_) | Guarded::OpenBook(_))) {
+                    if matches!(
+                        *self.pending.lock().unwrap(),
+                        Some(Guarded::OpenAdult(_) | Guarded::OpenBook(_) | Guarded::OpenOwnBook(_))
+                    ) {
                         self.adult_unlocked.store(true, Ordering::SeqCst);
                     }
                     self.close_gate(ui);
@@ -781,6 +786,7 @@ impl App {
         match waiting {
             Guarded::OpenAdult(id) => self.open(ui, &id),
             Guarded::OpenBook(card) => self.open_book_card(ui, card),
+            Guarded::OpenOwnBook(address) => self.open_on_own_server(ui, &address),
             Guarded::Install(index) => {
                 let here = self.current.lock().unwrap().id.clone();
                 *self.install_cleared.lock().unwrap() = Some(format!("install:{here}"));

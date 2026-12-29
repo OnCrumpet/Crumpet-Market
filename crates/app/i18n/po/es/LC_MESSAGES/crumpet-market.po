@@ -2226,6 +2226,10 @@ msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "Si usas Prowlarr o Jackett, una búsqueda también puede preguntarle, y con él a todos los sitios de torrents que hayas configurado allí. Indica su dirección y la clave de API de sus propios ajustes. Qué sitios se buscan se decide allí: Crumpet Market no añade ninguno. La clave se guarda en el archivo de ajustes de Crumpet Market en este dispositivo."
 
+msgctxt "BooksWords"
+msgid "In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12."
+msgstr "En el modo familiar se omite lo que tu servidor marca como solo para adultos. Kavita y los catálogos OPDS no dicen para quién es un libro: se muestra todo, o nada a un niño menor de 12 años."
+
 msgctxt "SettingsWords"
 msgid "In the small window you cannot sign in through Google, Apple or a console."
 msgstr "En la ventana pequeña no puedes iniciar sesión con Google, Apple o una consola."
@@ -2873,8 +2877,8 @@ msgid "Manga and webcomics"
 msgstr "Manga y webcómics"
 
 msgctxt "SettingsWords"
-msgid "MangaUpdates, Standard Ebooks, Kiwix and Project Gutenberg for their lists, LibriVox about an audiobook you open, and Open Library and the Internet Archive for covers. What you search for there is told to MangaUpdates only. WEBTOON is asked about the series you follow, and your own server what is on it."
-msgstr "MangaUpdates, Standard Ebooks, Kiwix y Project Gutenberg para sus listas, LibriVox sobre un audiolibro que abras, y Open Library e Internet Archive para las portadas. Lo que buscas allí solo lo sabe MangaUpdates. A WEBTOON se le pregunta por las series que sigues, y a tu propio servidor por lo que contiene."
+msgid "MangaUpdates, Standard Ebooks, Kiwix and Project Gutenberg for their lists. What you search for there is told to MangaUpdates only. When you open a title: MangaUpdates or LibriVox, or for other books Wikidata and Wikipedia, which one it is. For covers: those sites, Open Library, the Internet Archive and whatever site your own catalogue names. WEBTOON is asked about the series you follow, and your own server what is on it."
+msgstr "MangaUpdates, Standard Ebooks, Kiwix y Project Gutenberg para sus listas. Lo que buscas allí solo lo sabe MangaUpdates. Cuando abres un título: MangaUpdates o LibriVox o, para otros libros, Wikidata y Wikipedia, cuál es. Para las portadas: esos sitios, Open Library, Internet Archive y cualquier sitio que nombre tu propio catálogo. A WEBTOON se le pregunta por las series que sigues, y a tu propio servidor por lo que contiene."
 
 msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
@@ -4868,6 +4872,14 @@ msgctxt "VotePanel"
 msgid "Sent under your GitHub name. Thank you: it helps the next person choose."
 msgstr "Enviado con tu nombre de GitHub. Gracias: ayuda a la siguiente persona a elegir."
 
+msgctxt "Places"
+msgid "Series you follow"
+msgstr "Series que sigues"
+
+msgctxt "TvBooks"
+msgid "Series you follow"
+msgstr "Series que sigues"
+
 msgctxt "SettingsCards"
 msgid "Set a PIN"
 msgstr "Definir un PIN"
@@ -5704,6 +5716,14 @@ msgctxt "TvShell"
 msgid "Stars on GitHub"
 msgstr "Estrellas en GitHub"
 
+msgctxt "Broken"
+msgid "Start again"
+msgstr "Empezar de nuevo"
+
+msgctxt "TvBooks"
+msgid "Start again"
+msgstr "Empezar de nuevo"
+
 msgctxt "DetailsBody"
 msgid "Starting Steam…"
 msgstr "Iniciando Steam…"
@@ -5764,9 +5784,21 @@ msgctxt "Actions"
 msgid "Stop following"
 msgstr "Dejar de seguir"
 
+msgctxt "Places"
+msgid "Stop following"
+msgstr "Dejar de seguir"
+
 msgctxt "TvBooks"
 msgid "Stop following"
 msgstr "Dejar de seguir"
+
+msgctxt "Places"
+msgid "Stop following {}"
+msgstr "Dejar de seguir {}"
+
+msgctxt "TvBooks"
+msgid "Stop following {}"
+msgstr "Dejar de seguir {}"
 
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"

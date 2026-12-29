@@ -40,6 +40,24 @@ impl Session {
         self.books().invoke_back();
     }
 
+    /// Where the books' files are kept, by the name each has in `Files`.
+    fn book_files(&self) -> crumpet_fetch::books::front::Files {
+        let library = crumpet_market::state::Files::of(&self.dirs.config, "market", true).library;
+        crumpet_fetch::books::front::Files::beside(&library, &self.dirs.cache)
+    }
+
+    /// Followed since before its newest episodes, or since after them.
+    fn follows_moonlit_courier(&self, seen: i64) {
+        let feed = "https://www.webtoons.com/en/fantasy/moonlit-courier/rss?title_no=9100001";
+        let one = serde_json::json!([{ "feed": feed, "name": "Moonlit Courier", "seen": seen }]);
+        std::fs::write(self.book_files().following, one.to_string()).unwrap();
+    }
+
+    /// Do all the work that was kept waiting, and what comes of it.
+    fn let_all_go(&self) {
+        while self.app.let_go(&self.ui, 0) > 0 {}
+    }
+
     fn addresses(&self) -> Vec<String> {
         self.opened.lock().unwrap().iter().map(|path| path.display().to_string()).collect()
     }
@@ -47,7 +65,13 @@ impl Session {
 
 /// With its tab opened, as a person does it.
 fn at_books(shell: Shell) -> Session {
+    at_books_with(shell, |_| {})
+}
+
+/// The same, after something was made ready for it.
+fn at_books_with(shell: Shell, ready: impl FnOnce(&Session)) -> Session {
     let s = start("linux-x64-arch", shell);
+    ready(&s);
     if shell == Shell::Tv {
         s.tv_tab("Categories");
         s.press(Key::Return);
@@ -173,8 +197,7 @@ fn a_followed_series_has_a_row_of_its_new_episodes() {
     s.click("Back");
     // (What was there when it was followed is not new.)
     assert_eq!(s.row_keys()[0], "popular-comic");
-    let library = crumpet_market::state::Files::of(&s.dirs.config, "market", true).library;
-    let file = crumpet_fetch::books::front::Files::beside(&library, &s.dirs.cache).following;
+    let file = s.book_files().following;
     let kept = std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
     assert!(kept.contains("moonlit-courier"), "{kept}");
 
@@ -298,6 +321,195 @@ fn what_is_for_adults_is_covered_and_asked_about() {
     assert_eq!(s.found_keys(), Vec::<String>::new());
 }
 
+/// What was open when Family mode was switched on, here or in another Crumpet app, goes at
+/// once.
+#[test]
+fn family_mode_closes_what_is_open() {
+    let s = at_books(Shell::Desktop);
+    s.books().invoke_search("last tram".into());
+    s.click("After the Last Tram");
+    s.store().invoke_gate_answer(true);
+    assert_eq!(s.books().get_page().name, "After the Last Tram");
+    s.store().invoke_set_family_mode(true);
+    assert_eq!((s.books().get_view(), s.books().get_page().name.as_str()), (0, ""));
+    assert!(s.found_keys().is_empty() && !s.row_keys().is_empty());
+}
+
+/// Of most books nobody says whom they are for: whoever adds a place answers for what is in it.
+#[test]
+fn an_own_server_is_added_only_with_the_pin() {
+    let s = at_books(Shell::Desktop);
+    s.store().invoke_set_pin();
+    s.store().invoke_gate_pin("2580".into());
+    s.store().invoke_gate_pin("2580".into());
+    s.books().invoke_places();
+    s.books().invoke_look(SERVER.into());
+    s.books().invoke_sign_in(0, "ana".into(), "demo".into());
+    assert_eq!((s.store().get_gate(), s.books().get_servers().row_count()), (2, 0));
+    s.store().invoke_gate_cancel();
+    assert_eq!(s.books().get_servers().row_count(), 0);
+    s.books().invoke_sign_in(0, "ana".into(), "demo".into());
+    s.store().invoke_gate_pin("2580".into());
+    assert_eq!((s.store().get_gate(), s.books().get_servers().row_count()), (0, 1));
+}
+
+#[test]
+fn new_episodes_come_first_and_one_that_was_opened_is_not_new_again() {
+    let s = at_books_with(Shell::Desktop, |s| s.follows_moonlit_courier(0));
+    assert_eq!(s.row_keys()[0], "new");
+    let card = s.books().get_rows().row_data(0).unwrap().cards.row_data(0).unwrap();
+    assert_eq!(card.name, "Moonlit Courier");
+    assert!(card.badge.ends_with(" new") && !card.note.is_empty(), "{card:?}");
+    s.books().invoke_open("new".into(), 0);
+    let opened = s.addresses();
+    assert!(opened.len() == 1 && opened[0].contains("moonlit-courier"), "{opened:?}");
+    assert_eq!(s.row_keys()[0], "popular-comic");
+}
+
+/// Also where its page is not to be had: the place that has it is switched off, or it was
+/// followed in another language.
+#[test]
+fn following_can_be_stopped_without_the_page() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = at_books_with(shell, |s| s.follows_moonlit_courier(0));
+        s.books().invoke_places();
+        s.click("Use MangaUpdates");
+        if shell == Shell::Tv {
+            i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+            s.tv_down_to("Stop following Moonlit Courier");
+            s.press(Key::Return);
+        } else {
+            s.click("Stop following Moonlit Courier");
+        }
+        assert_eq!(s.books().get_followed().row_count(), 0, "{shell:?}");
+        let kept = std::fs::read_to_string(s.book_files().following).unwrap();
+        assert!(!kept.contains("moonlit-courier"), "{shell:?}: {kept}");
+        s.books().invoke_back();
+        assert!(!s.row_keys().contains(&"new".to_string()), "{shell:?}");
+    }
+}
+
+/// Which places are off is not known then: nobody is asked, and the person is told.
+#[test]
+fn choices_that_cannot_be_read_ask_nobody_until_the_person_starts_again() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = at_books_with(shell, |s| std::fs::write(s.book_files().choices, "{ broken").unwrap());
+        assert_eq!(s.row_keys(), Vec::<String>::new(), "{shell:?}");
+        assert!(s.books().get_broken().contains("could not be read"), "{shell:?}");
+        assert_eq!(std::fs::read_to_string(s.book_files().choices).unwrap(), "{ broken");
+        s.click("Start again");
+        assert_eq!((s.row_keys().len(), s.books().get_broken().as_str()), (5, ""), "{shell:?}");
+    }
+    let s = at_books_with(Shell::Desktop, |s| std::fs::write(s.book_files().following, "[ broken").unwrap());
+    assert!(s.books().get_broken().contains("follow") && s.row_keys().len() == 5);
+    s.click("Start again");
+    assert_eq!(s.books().get_broken(), "");
+}
+
+// ---- Answers that come late, or in another order
+
+#[test]
+fn nothing_is_said_to_be_switched_off_before_it_was_looked_at() {
+    let s = at_books_with(Shell::Desktop, |s| s.app.hold_jobs());
+    assert_eq!(s.books().get_note(), "Looking…");
+    s.let_all_go();
+    assert_eq!((s.books().get_note().as_str(), s.row_keys().len()), ("", 5));
+}
+
+#[test]
+fn an_earlier_search_does_not_come_over_a_later_one() {
+    let s = at_books(Shell::Desktop);
+    s.app.hold_jobs();
+    s.books().invoke_search("winter orchard".into());
+    s.books().invoke_search("quiet engines".into());
+    // The last asked answers first.
+    let mut waiting = 6;
+    while waiting > 0 {
+        waiting = s.app.let_go(&s.ui, waiting - 1);
+    }
+    assert_eq!(s.shelf("found-book"), ["Quiet Engines"]);
+}
+
+#[test]
+fn a_title_that_was_left_does_not_come_back() {
+    let s = at_books(Shell::Desktop);
+    s.app.hold_jobs();
+    s.click("Moonlit Courier");
+    assert!(s.books().get_page_busy());
+    s.click("Back");
+    s.click("Clockwork Blossom");
+    s.let_all_go();
+    assert_eq!((s.books().get_view(), s.books().get_page().name.as_str()), (3, "Clockwork Blossom"));
+    s.click("Back");
+    s.click("Moonlit Courier");
+    s.books().invoke_back();
+    s.let_all_go();
+    assert_eq!((s.books().get_view(), s.books().get_page().name.as_str()), (0, ""));
+}
+
+/// The keyring still has it while the server is being told; and what a search found there
+/// goes too.
+#[test]
+fn a_server_signed_out_of_does_not_come_back() {
+    let s = at_books(Shell::Desktop);
+    s.sign_in_at_home();
+    s.books().invoke_search("slow comet".into());
+    assert_eq!(s.found_keys()[0], "own-found");
+    s.books().invoke_places();
+    s.app.hold_jobs();
+    s.click("Sign out of Audiobookshelf");
+    s.click("Use Kiwix");
+    assert_eq!(s.books().get_servers().row_count(), 0);
+    // First what reads the servers again, then the signing out.
+    let waiting = s.app.let_go(&s.ui, 0);
+    assert!(waiting > 0);
+    let mut left = waiting;
+    while left > 0 {
+        left = s.app.let_go(&s.ui, left - 1);
+    }
+    assert_eq!(s.books().get_servers().row_count(), 0);
+    s.books().invoke_back();
+    assert!(!s.row_keys().contains(&"own".to_string()));
+}
+
+#[test]
+fn what_was_found_on_a_server_goes_with_it() {
+    let s = at_books(Shell::Desktop);
+    s.sign_in_at_home();
+    s.books().invoke_search("slow comet".into());
+    assert_eq!(s.found_keys()[0], "own-found");
+    s.books().invoke_places();
+    s.click("Sign out of Audiobookshelf");
+    s.click("Back");
+    assert_eq!((s.books().get_view(), s.found_keys().contains(&"own-found".to_string())), (1, false));
+}
+
+/// A row in which nothing turned out to be new goes from above the one the remote is on.
+#[test]
+fn on_a_tv_the_remote_stays_on_its_card_when_a_row_above_goes() {
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    let s = at_books_with(Shell::Tv, |s| {
+        s.follows_moonlit_courier(i64::from(u32::MAX));
+        s.app.hold_jobs();
+    });
+    // Which there are, and then all rows but the first.
+    let mut waiting = s.app.let_go(&s.ui, 0);
+    while s.shelf("popular-comic").is_empty() {
+        assert!(waiting > 1, "{:?}", s.row_keys());
+        waiting = s.app.let_go(&s.ui, 1);
+    }
+    assert_eq!(s.row_keys()[0], "new");
+    settle();
+    s.tv_down_to("Moonlit Courier");
+    s.press(Key::RightArrow);
+    settle();
+    assert!(s.tv_on("Clockwork Blossom"), "{:?}", s.focused());
+    s.let_all_go();
+    settle();
+    assert_eq!(s.row_keys()[0], "popular-comic");
+    assert!(s.tv_on("Clockwork Blossom"), "{:?}", s.focused());
+}
+
 /// What this device's TV layout does with the remote alone.
 #[test]
 fn a_tv_has_the_books_with_the_remote() {
@@ -371,8 +583,22 @@ fn a_tv_signs_in_to_an_own_server_with_the_remote() {
     s.press(Key::Return);
     assert_eq!(s.books().get_server_problem(), "");
     assert_eq!(s.books().get_servers().row_count(), 1);
+    // The remote is on nothing that a second OK would change.
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    settle();
+    assert!(s.tv_on("Address of your server"), "{:?}", s.focused());
+    s.press(Key::UpArrow);
+    settle();
+    assert!(s.tv_on("Sign out of Audiobookshelf"), "{:?}", s.focused());
     s.press(Key::Escape);
     assert_eq!(s.row_keys()[0], "own");
+    s.books().invoke_places();
+    settle();
+    assert!(s.tv_on("Sign out of Audiobookshelf"), "{:?}", s.focused());
+    s.press(Key::Return);
+    settle();
+    assert_eq!(s.books().get_servers().row_count(), 0);
+    assert!(s.tv_on("Address of your server"), "{:?}", s.focused());
 }
 
 /// As `assert_fits`, but for what slides sideways: a row's cards, and the kinds above them.

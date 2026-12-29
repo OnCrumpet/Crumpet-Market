@@ -47,12 +47,13 @@ Crumpet's the first time Crumpet Market starts. On Android, Crumpet Market is a 
 and brings nothing across from Bilby.
 
 Sign-ins (a GitHub sign-in, GOG's, Epic's and Amazon's keys to your accounts there, a Steam Web API key if you
-chose to keep one, a torrent client's password, a Prowlarr or Jackett key) are
+chose to keep one, a torrent client's password, a Prowlarr or Jackett key, the keys of your
+own book servers, or for an OPDS catalogue the name and password you gave) are
 kept in your system's keyring where there is one: encrypted, opened by your login, and
 not in Crumpet's own files, so not in a backup or a synced folder of them either. Where
 no keyring answers, they are kept in files only you can read, in the same folder: the
 GitHub sign-in, the torrent client's password and the Prowlarr or Jackett key in
-`library.json`, GOG's, Epic's and Amazon's keys and the Steam key in `secrets.json`. Settings › Accounts
+`library.json`, GOG's, Epic's and Amazon's keys, the Steam key and those of book servers in `secrets.json`. Settings › Accounts
 then says so and shows the keyrings your system can install. (On Android they are
 always in those files, inside the app's own storage, which Android keeps from other
 apps. Android's own backup, to your Google account or to a new phone, is told to leave all
@@ -80,6 +81,12 @@ from other people's. The
   and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
   from lists you added yourself are never asked about, and one switch turns all of it
   off (Settings, Privacy);
+- when you open Books on the home page: MangaUpdates, Standard Ebooks, Kiwix, Project
+  Gutenberg, LibriVox, Open Library, the Internet Archive, Wikidata, Wikipedia and, for the
+  series you follow, WEBTOON. They learn which title you opened or which list was fetched;
+  only MangaUpdates learns what you search for there. Each has a switch of its own under
+  "Your server and sources". A book server of your own is asked what is on it, and nobody
+  else is told of it;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;

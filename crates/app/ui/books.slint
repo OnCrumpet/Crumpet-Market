@@ -9,6 +9,8 @@ import { Store } from "types.slint";
 import { Busy, Button, Callout, ChipRow, ChoiceChip, EmptyState, Press, SearchField, TextField, Toggle } from "widgets.slint";
 
 export struct BookCard {
+    // What it is told apart by in its row.
+    key: string,
     name: string,
     note: string,
     // What a screen reader says of it after its name.
@@ -74,6 +76,15 @@ export struct BookServer {
     about: string,
     // Why it could not be read just now.
     problem: string,
+    // What it is told apart by.
+    address: string,
+}
+
+// A series the person follows.
+export struct BookSeries {
+    name: string,
+    // What it is told apart by.
+    feed: string,
 }
 
 // One that answered at the address the person gave.
@@ -114,7 +125,13 @@ export global Books {
     in property <bool> looking;
     in property <string> server-problem;
     in property <[BookSource]> sources;
+    in property <[BookSeries]> followed;
     in property <string> note;
+    // What was chosen here before cannot be read, and what comes of that. Empty where it can.
+    in property <string> broken;
+    in property <bool> family;
+    // Moves on whenever the rows or their cards are others.
+    in property <int> rows-tick;
     // Moves on whenever another cover has come.
     in property <int> covers-tick;
     // Moves on whenever something else is shown, which begins at its top.
@@ -134,7 +151,13 @@ export global Books {
     callback places();
     callback look(string);
     callback sign-in(int, string, string);
-    callback sign-out(int);
+    callback sign-out(string);
+    callback unfollow(string);
+    callback start-again();
+    // Where the row with this key, and the card with the second one in it, are now. -1 for
+    // nowhere.
+    pure callback row-at(string) -> int;
+    pure callback card-at(string, string) -> int;
     callback switch-source(string, bool);
     callback again(string);
 }
@@ -142,6 +165,7 @@ export global Books {
 // What is said of it in more than one layout.
 export global BooksWords {
     out property <string> server: @tr("Add the server you keep your own books on: Audiobookshelf, Kavita, Komga, Calibre or any OPDS catalogue. A title you have there then opens from it first.");
+    out property <string> family: @tr("In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12.");
     out property <string> following: @tr("Crumpet Market looks at WEBTOON for new episodes of the series you follow. WEBTOON is told nothing about you.");
     public pure function password-of(server: string, kept: bool) -> string {
         kept ? @tr("{} gives out no key of its own, so your password is kept on this device, with your other sign-ins.", server) : @tr("Your password goes to {} only, and is not kept.", server)
@@ -415,17 +439,17 @@ component ServerForm inherits VerticalLayout {
     if Books.server-problem != "" : Callout { text: Books.server-problem; }
     if Books.answered.length > 1 : ChipRow {
         under: Theme.surface;
-        for one[i] in Books.answered : ChoiceChip { text: one.name; selected: i == root.chosen; clicked => { root.chosen = i; } }
+        for one[i] in Books.answered : ChoiceChip { text: one.name; selected: i == root.chosen; clicked => { root.chosen = i; Typed.name = ""; Typed.password = ""; } }
     }
     for one[i] in Books.answered : VerticalLayout {
-        // (Hidden ones take no room: each has fields of its own, so that a name typed for one
-        // is not sent to another.)
+        // (Hidden ones take no room. What was typed for one is forgotten when another is
+        // picked, so that it is not sent there.)
         if i == min(root.chosen, Books.answered.length - 1) : VerticalLayout {
             spacing: 10px;
             Text { text: @tr("{0} answered at {1}", one.name, one.address); color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
             if one.signed : Words { text: BooksWords.password-of(one.name, one.keeps-password); }
             if one.signed : name := TextField { label: @tr("Your name there"); placeholder: @tr("Your name there"); text <=> Typed.name; }
-            if one.signed : TextField { label: @tr("Your password there"); placeholder: @tr("Your password there"); secret: true; text <=> Typed.password; accepted => { Books.sign-in(i, Typed.name, Typed.password); Typed.password = ""; } }
+            if one.signed : TextField { label: @tr("Your password there"); placeholder: @tr("Your password there"); secret: true; text <=> Typed.password; accepted => { if (!Books.looking && Typed.name != "") { Books.sign-in(i, Typed.name, Typed.password); Typed.password = ""; } } }
             HorizontalLayout {
                 alignment: start;
                 Button {
@@ -439,11 +463,20 @@ component ServerForm inherits VerticalLayout {
     }
 }
 
+// What was chosen before cannot be read, with the way out of that.
+component Broken inherits VerticalLayout {
+    spacing: 10px;
+    alignment: start;
+    Callout { text: Books.broken; }
+    HorizontalLayout { alignment: start; Button { text: @tr("Start again"); clicked => { Books.start-again(); } } }
+}
+
 component Places inherits VerticalLayout {
     in property <bool> compact;
     spacing: 18px;
     alignment: start;
     Title { text: @tr("Where books come from"); }
+    if Books.broken != "" : Broken { }
     Panel {
         title: @tr("Your own server");
         for server[i] in Books.servers : HorizontalLayout {
@@ -459,10 +492,19 @@ component Places inherits VerticalLayout {
             }
             VerticalLayout {
                 alignment: center;
-                Button { text: @tr("Sign out"); accessible-label: @tr("Sign out of {}", server.name); clicked => { Books.sign-out(i); } }
+                Button { text: @tr("Sign out"); accessible-label: @tr("Sign out of {}", server.name); clicked => { Books.sign-out(server.address); } }
             }
         }
+        if Books.family : Words { text: BooksWords.family; }
         ServerForm { compact: root.compact; }
+    }
+    if Books.followed.length > 0 : Panel {
+        title: @tr("Series you follow");
+        for series in Books.followed : HorizontalLayout {
+            spacing: 12px;
+            Text { horizontal-stretch: 1; min-width: 0px; vertical-alignment: center; text: series.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+            Button { text: @tr("Stop following"); accessible-label: @tr("Stop following {}", series.name); clicked => { Books.unfollow(series.feed); } }
+        }
     }
     Panel {
         title: @tr("Everywhere else");
@@ -532,7 +574,8 @@ export component BooksBody inherits Rectangle {
                 }
                 ChoiceChip { text: @tr("Your server and sources"); choice: false; clicked => { Books.places(); } }
             }
-            if Books.view < 2 && Books.note != "" : HorizontalLayout { padding-left: root.pad; padding-right: root.pad; Words { text: Books.note; accessible-live-region: AccessibleLiveness.polite; } }
+            if Books.view == 0 && Books.broken != "" : HorizontalLayout { padding-left: root.pad; padding-right: root.pad; Broken { max-width: 860px; } }
+            if Books.view < 2 && Books.note != "" && (Books.view == 1 || Books.broken == "") : HorizontalLayout { padding-left: root.pad; padding-right: root.pad; Words { text: Books.note; accessible-live-region: AccessibleLiveness.polite; } }
             for row in Books.view == 0 ? Books.rows : Books.view == 1 ? Books.found : [] : Row {
                 shown-row: row;
                 compact: root.compact;

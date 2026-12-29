@@ -2223,6 +2223,10 @@ msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "如果你在运行 Prowlarr 或 Jackett，搜索时也可以询问它，以及你在其中设置的所有种子站点。请填写它的地址和它自己设置中的 API 密钥。搜索哪些站点由它决定：Crumpet Market 不会添加任何站点。密钥保存在此设备上 Crumpet Market 的设置文件中。"
 
+msgctxt "BooksWords"
+msgid "In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12."
+msgstr "在家庭模式下，你的服务器标记为成人的内容不会显示。Kavita 和 OPDS 目录不会说明图书适合哪些人：要么全部显示，要么对 12 岁以下的孩子全部不显示。"
+
 msgctxt "SettingsWords"
 msgid "In the small window you cannot sign in through Google, Apple or a console."
 msgstr "在小窗口中无法通过 Google、Apple 或游戏主机账户登录。"
@@ -2869,8 +2873,8 @@ msgid "Manga and webcomics"
 msgstr "漫画和网络漫画"
 
 msgctxt "SettingsWords"
-msgid "MangaUpdates, Standard Ebooks, Kiwix and Project Gutenberg for their lists, LibriVox about an audiobook you open, and Open Library and the Internet Archive for covers. What you search for there is told to MangaUpdates only. WEBTOON is asked about the series you follow, and your own server what is on it."
-msgstr "向 MangaUpdates、Standard Ebooks、Kiwix 和 Project Gutenberg 获取它们的列表，向 LibriVox 查询你打开的有声书，向 Open Library 和 Internet Archive 获取封面。你在那里搜索的内容只会告诉 MangaUpdates。会向 WEBTOON 查询你关注的系列，并向你自己的服务器查询其中有什么。"
+msgid "MangaUpdates, Standard Ebooks, Kiwix and Project Gutenberg for their lists. What you search for there is told to MangaUpdates only. When you open a title: MangaUpdates or LibriVox, or for other books Wikidata and Wikipedia, which one it is. For covers: those sites, Open Library, the Internet Archive and whatever site your own catalogue names. WEBTOON is asked about the series you follow, and your own server what is on it."
+msgstr "向 MangaUpdates、Standard Ebooks、Kiwix 和 Project Gutenberg 获取它们的列表。你在那里搜索的内容只会告诉 MangaUpdates。打开作品时，会告诉 MangaUpdates 或 LibriVox 是哪一部；其他图书则告诉 Wikidata 和 Wikipedia。封面来自这些网站、Open Library、Internet Archive，以及你自己的目录所指的网站。会向 WEBTOON 查询你关注的系列，并向你自己的服务器查询其中有什么。"
 
 msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
@@ -4864,6 +4868,14 @@ msgctxt "VotePanel"
 msgid "Sent under your GitHub name. Thank you: it helps the next person choose."
 msgstr "已以你的 GitHub 名称发送。谢谢：这会帮助下一个人做选择。"
 
+msgctxt "Places"
+msgid "Series you follow"
+msgstr "你关注的系列"
+
+msgctxt "TvBooks"
+msgid "Series you follow"
+msgstr "你关注的系列"
+
 msgctxt "SettingsCards"
 msgid "Set a PIN"
 msgstr "设置 PIN"
@@ -5698,6 +5710,14 @@ msgctxt "TvShell"
 msgid "Stars on GitHub"
 msgstr "GitHub 星标数"
 
+msgctxt "Broken"
+msgid "Start again"
+msgstr "重新开始"
+
+msgctxt "TvBooks"
+msgid "Start again"
+msgstr "重新开始"
+
 msgctxt "DetailsBody"
 msgid "Starting Steam…"
 msgstr "正在启动 Steam…"
@@ -5758,9 +5778,21 @@ msgctxt "Actions"
 msgid "Stop following"
 msgstr "取消关注"
 
+msgctxt "Places"
+msgid "Stop following"
+msgstr "取消关注"
+
 msgctxt "TvBooks"
 msgid "Stop following"
 msgstr "取消关注"
+
+msgctxt "Places"
+msgid "Stop following {}"
+msgstr "取消关注 {}"
+
+msgctxt "TvBooks"
+msgid "Stop following {}"
+msgstr "取消关注 {}"
 
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"

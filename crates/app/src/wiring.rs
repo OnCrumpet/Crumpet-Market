@@ -254,6 +254,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         detected,
         theme_override: options.theme.clone(),
         inline: options.inline,
+        held: Mutex::new(None),
         toasts_stay: options.screenshot.is_some() || options.report.is_some(),
         gog_play: crumpet_fetch_install::gog_play::GogPlay::new(&dirs),
         dirs,
@@ -1019,7 +1020,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     });
     on!(on_clear_cache, |app, ui| {
         // Only the store's own cache folders, never a path from outside.
-        let result = ["http", "icons"].iter().try_for_each(|name| {
+        let result = ["http", "icons", "books", "book-shelves"].iter().try_for_each(|name| {
             let folder = app.dirs.cache.join(name);
             if folder.exists() {
                 std::fs::remove_dir_all(&folder)
@@ -1402,8 +1403,30 @@ fn connect_books(app: &Arc<App>, ui: &AppWindow) {
     on!(on_open_link, |app, ui, address| { app.open_address(ui, &address) });
     on!(on_places, |app, ui| { app.show_book_places(ui) });
     on!(on_look, |app, ui, address| { app.look_for_book_server(ui, &address) });
-    on!(on_sign_in, |app, ui, at, name, password| { app.sign_in_to_book_server(ui, at, &name, &password) });
-    on!(on_sign_out, |app, ui, at| { app.sign_out_of_book_server(ui, at) });
+    on!(on_sign_in, |app, ui, at, name, password| {
+        app.request_setting(ui, Change::BookServer(at, name.into(), password.into()))
+    });
+    on!(on_sign_out, |app, ui, address| { app.sign_out_of_book_server(ui, &address) });
+    on!(on_start_again, |app, ui| { app.request_setting(ui, Change::BooksAgain) });
+    let stopping = app.clone();
+    books.on_unfollow(move |feed| stopping.stop_following(&feed));
+    // Where a row and a card are now, for a remote that was on them.
+    let weak = ui.as_weak();
+    let rows = move || {
+        use slint::Model;
+        let books = weak.upgrade()?;
+        let books = books.global::<Books>();
+        let rows = if books.get_view() == 1 { books.get_found() } else { books.get_rows() };
+        Some(rows.iter().collect::<Vec<_>>())
+    };
+    let place = |at: Option<usize>| at.map_or(-1, |at| at as i32);
+    let all = rows.clone();
+    books.on_row_at(move |key| place(all().and_then(|rows| rows.iter().position(|row| row.key == key))));
+    books.on_card_at(move |key, card| {
+        use slint::Model;
+        let row = rows().and_then(|rows| rows.into_iter().find(|row| row.key == key));
+        place(row.and_then(|row| row.cards.iter().position(|one| one.key == card)))
+    });
     on!(on_switch_source, |app, ui, source, on| { app.switch_book_source(ui, &source, on) });
     on!(on_again, |app, ui, what| { app.books_again(ui, &what) });
 }
