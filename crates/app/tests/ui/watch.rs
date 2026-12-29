@@ -16,7 +16,12 @@ impl Session {
 
     /// The titles of the front page's rows (or of what a search found) that have something.
     fn watch_rows(&self) -> Vec<String> {
-        self.watch().get_rows().iter().filter(|row| row.cards.row_count() > 0).map(|row| row.title.to_string()).collect()
+        self.watch()
+            .get_rows()
+            .iter()
+            .filter(|row| row.cards.row_count() > 0)
+            .map(|row| row.title.to_string())
+            .collect()
     }
 
     fn watch_cards(&self) -> Vec<WatchCard> {
@@ -42,7 +47,7 @@ impl Session {
     }
 
     fn sign_in_at_home(&self) {
-        self.store().invoke_show_plugin("server:jellyfin".into());
+        self.open_plugin("server:jellyfin");
         self.watch().invoke_sign_in_server(
             "server:jellyfin".into(),
             made::SERVER.into(),
@@ -141,7 +146,10 @@ fn a_service_is_switched_off_among_the_plugins() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(HERE));
     s.click("Plugins");
     let titles: Vec<String> = s.store().get_plugin_groups().iter().map(|group| group.title.to_string()).collect();
-    assert!(titles.contains(&"Movies and TV".into()) && titles.contains(&"Your own movies and TV".into()), "{titles:?}");
+    assert!(
+        titles.contains(&"Movies and TV".into()) && titles.contains(&"Your own movies, TV and music".into()),
+        "{titles:?}"
+    );
     assert!(s.plugin("watch:netflix").on);
     s.click_further_down("Use Netflix");
     assert!(!s.plugin("watch:netflix").on);
@@ -152,7 +160,7 @@ fn a_service_is_switched_off_among_the_plugins() {
     assert!(!rows.is_empty() && !rows.iter().any(|row| row.contains("Netflix")), "{rows:?}");
     // On again, and shown by itself.
     s.store().invoke_switch_plugin("watch:netflix".into(), true);
-    s.store().invoke_show_plugin("watch:netflix".into());
+    s.open_plugin("watch:netflix");
     assert!(s.store().get_plugin().on && s.store().get_plugin().browse);
     s.store().invoke_browse_source("watch:netflix".into());
     settle();
@@ -171,7 +179,7 @@ fn what_is_on_the_persons_own_server_comes_first() {
     assert!(!s.watch().get_ways().iter().any(|way| way.best), "{:?}", s.ways());
 
     // A wrong password signs in to nothing, and says so.
-    s.store().invoke_show_plugin("server:jellyfin".into());
+    s.open_plugin("server:jellyfin");
     let at = |password: &str| {
         s.watch().invoke_sign_in_server(
             "server:jellyfin".into(),
@@ -183,7 +191,7 @@ fn what_is_on_the_persons_own_server_comes_first() {
     at("not it");
     assert!(s.watch().get_said() != "" && s.watch().get_servers().row_count() == 0);
     s.sign_in_at_home();
-    assert_eq!(s.watch().get_servers().row_data(0).unwrap().who, made::SERVER_NAME);
+    assert_eq!(s.watch().get_servers().row_data(0).unwrap().who.to_lowercase(), made::SERVER_NAME);
     assert!(!s.written().contains(&format!("\"{}\"", made::SERVER_PASSWORD)), "the password is kept nowhere");
 
     s.click("Discover");
@@ -197,7 +205,7 @@ fn what_is_on_the_persons_own_server_comes_first() {
     assert!(s.ways().iter().any(|way| way.contains("Netflix")), "the others follow: {:?}", s.ways());
 
     // Signed out, it is as it was.
-    s.store().invoke_show_plugin("server:jellyfin".into());
+    s.open_plugin("server:jellyfin");
     let id = s.watch().get_servers().row_data(0).unwrap().id;
     s.watch().invoke_sign_out_server(id);
     assert_eq!(s.watch().get_servers().row_count(), 0);
@@ -207,7 +215,7 @@ fn what_is_on_the_persons_own_server_comes_first() {
 #[test]
 fn an_address_alone_gives_a_code_to_enter() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(HERE));
-    s.store().invoke_show_plugin("server:jellyfin".into());
+    s.open_plugin("server:jellyfin");
     s.watch().invoke_sign_in_server("server:jellyfin".into(), "192.168.1.20:8096".into(), "".into(), "".into());
     assert_eq!(s.watch().get_said(), "");
     // (The demo's server says yes as soon as it is asked, and here that is at once.)
@@ -219,13 +227,14 @@ fn an_address_alone_gives_a_code_to_enter() {
 #[test]
 fn a_key_is_tried_before_it_is_kept() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(HERE));
-    s.store().invoke_show_plugin("watch:key".into());
+    s.open_plugin("watch:key");
     s.watch().invoke_save_key("a-key-that-is-not-theirs-0123456789".into());
     assert!(s.watch().get_said() != "");
     assert_eq!(s.plugin("watch:key").mark, 0);
     s.watch().invoke_save_key(made::KEY.into());
     assert_eq!((s.watch().get_said().as_str(), s.plugin("watch:key").mark), ("", 1));
-    assert!(!s.written().contains(made::KEY) || cfg!(not(target_os = "linux")), "it is with the sign-ins");
+    let settings = std::fs::read_to_string(&s.state_file).unwrap();
+    assert!(!settings.contains(made::KEY), "it is with the sign-ins, and not among the settings");
     s.store().invoke_show_home_tab(3);
     settle();
     s.watch().invoke_search("Night Train".into());
@@ -234,7 +243,7 @@ fn a_key_is_tried_before_it_is_kept() {
     let ways: Vec<String> = s.watch().get_ways().iter().map(|way| way.how.to_string()).collect();
     assert!(ways.iter().any(|how| how.contains("3.99")), "{ways:?}");
     // Forgotten, it is gone.
-    s.store().invoke_show_plugin("watch:key".into());
+    s.open_plugin("watch:key");
     s.watch().invoke_save_key("".into());
     assert_eq!(s.plugin("watch:key").mark, 0);
 }

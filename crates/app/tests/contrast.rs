@@ -16,7 +16,7 @@ const OVERLAYS: &str = include_str!("../ui/overlays.slint");
 const DETAILS: &str = include_str!("../ui/details.slint");
 const WIDGETS: &str = include_str!("../ui/widgets.slint");
 const TV: &str = include_str!("../ui/tv.slint");
-const PLUGINS: &str = include_str!("../ui/plugins.slint");
+const PLUGINS: &str = include_str!("../ui/plugin-settings.slint");
 
 const WHITE: Rgb = [255.0; 3];
 const BLACK: Rgb = [0.0; 3];
@@ -215,9 +215,9 @@ fn initials_in_place_of_a_picture_read_on_every_made_up_colour() {
 fn a_sources_initials_read_on_its_own_colour() {
     let stop = number(WIDGETS, "tint.darker(", "tint.darker(", ")");
     let dark = number(PLUGINS, "Theme.dark ? Theme.source-hues[plugin.hue]", ".darker(", ")");
-    // (Said in one place, for a card and for the page it opens.)
+    // (Said in one place, for a card and for the page it opens: both draw the same picture.)
     assert_eq!(PLUGINS.matches("Theme.source-hues[").count(), 2);
-    assert_eq!(PLUGINS.matches("tint: Letters.ground(").count(), 2);
+    assert_eq!(PLUGINS.matches("tint: Letters.ground(").count(), 1);
     for shade in Shade::both() {
         for hue in shade.hues() {
             let tint = if shade.name == "dark" { darker(hue, dark) } else { hue };
