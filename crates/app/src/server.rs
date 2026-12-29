@@ -25,6 +25,9 @@ impl App {
         if self.streams_server().is_none() {
             self.forget_streams(store);
         }
+        if self.videos_server().is_none() {
+            self.forget_videos(store);
+        }
     }
 
     pub(crate) fn switch_server(self: &Arc<Self>, ui: &AppWindow, on: bool) {

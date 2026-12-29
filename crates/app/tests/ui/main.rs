@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex};
 
 mod accounts;
 mod carried;
+mod channel;
 mod copies;
 mod details;
 mod device;

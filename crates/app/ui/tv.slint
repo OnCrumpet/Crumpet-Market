@@ -2,7 +2,7 @@
 // and Back (Escape). One thing has focus at a time and it is always obvious which.
 // Every size is a multiple of `u` so the layout looks the same on a 540dp Android TV
 // surface and a 1080p or 4K desktop window.
-import { Sounds, StreamSizes, TvStreamCards, TvStreamsHead } from "@CrumpetKit";
+import { Sounds, StreamSizes, TvStreamCards, TvStreamsHead, TvVideosAsk, TvVideosHead } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, CopyRow, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store, PreviewChip } from "types.slint";
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
@@ -2761,7 +2761,7 @@ export component TvShell inherits Rectangle {
     property <int> read-at: 0;
     property <length> panel-down: 0px;
     changed sys-row => { root.panel-in = false; root.panel-down = 0px; root.read-at = 0; }
-    property <int> panel-lines: root.sys-row == root.r-told ? 15 + root.c-h264
+    property <int> panel-lines: root.sys-row == root.r-told ? 16 + root.c-h264
         : root.sys-row == root.r-measure && Store.storage-measured ? Store.storage-rooms.length + Store.storage-apps.length : 0;
     property <bool> has-panel: TvSeen.explain != "" || TvSeen.note != "" || root.panel-lines > 0;
     pure function read(at: int) -> bool {
@@ -3053,13 +3053,14 @@ export component TvShell inherits Rectangle {
     // (7 Add-ons and 8 News came later: what is sold to add to it, straight after
     // Overview, and what its makers have said, before About.)
     // (10, physical copies for sale: elsewhere than here, so near the end.)
-    // (11 Live, who streams the game now: before News.)
-    property <[int]> tab-order: [0, 7, 5, 6, 1, 2, 3, 11, 8, 10, 4];
+    // (11 Live, who streams the game now, and 12 Videos, its makers' newest: before News.)
+    property <[int]> tab-order: [0, 7, 5, 6, 1, 2, 3, 11, 12, 8, 10, 4];
     pure function tab-there(t: int) -> bool {
         return t == 0 || t == 4
             || (t == 7 && Store.add-ons.length > 0)
             || (t == 8 && Store.news.length > 0)
             || (t == 11 && Store.streams.length > 0)
+            || (t == 12 && Store.channel-there)
             || (t == 10 && Store.copies-there && Store.add-on-to.id == "")
             || (t == 5 && root.removable && root.o-weigh > 0)
             // (Achievements are the person's own: where there are any, the game is theirs.)
@@ -3069,17 +3070,17 @@ export component TvShell inherits Rectangle {
             || (t == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0));
     }
     pure function tab-pos(t: int) -> int {
-        return t == 0 ? 0 : t == 7 ? 1 : t == 5 ? 2 : t == 6 ? 3 : t == 1 ? 4 : t == 2 ? 5 : t == 3 ? 6 : t == 11 ? 7 : t == 8 ? 8 : t == 10 ? 9 : 10;
+        return t == 0 ? 0 : t == 7 ? 1 : t == 5 ? 2 : t == 6 ? 3 : t == 1 ? 4 : t == 2 ? 5 : t == 3 ? 6 : t == 11 ? 7 : t == 12 ? 8 : t == 8 ? 9 : t == 10 ? 10 : 11;
     }
     // Its place among those that are there, for a screen reader.
     pure function tab-place(t: int) -> int {
-        return root.tab-before(0, t) + root.tab-before(7, t) + root.tab-before(5, t) + root.tab-before(6, t) + root.tab-before(1, t) + root.tab-before(2, t) + root.tab-before(3, t) + root.tab-before(11, t) + root.tab-before(8, t) + root.tab-before(10, t);
+        return root.tab-before(0, t) + root.tab-before(7, t) + root.tab-before(5, t) + root.tab-before(6, t) + root.tab-before(1, t) + root.tab-before(2, t) + root.tab-before(3, t) + root.tab-before(11, t) + root.tab-before(12, t) + root.tab-before(8, t) + root.tab-before(10, t);
     }
     pure function tab-before(other: int, t: int) -> int {
         return root.tab-there(other) && root.tab-pos(other) < root.tab-pos(t) ? 1 : 0;
     }
     pure function tab-name(t: int) -> string {
-        return t == 0 ? @tr("Overview") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 11 ? @tr("Live") : t == 10 ? @tr("Physical copies") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? (Store.is-website ? @tr("Other ways") : @tr("Files and versions")) : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
+        return t == 0 ? @tr("Overview") : t == 7 ? @tr("Add-ons") : t == 8 ? @tr("News") : t == 11 ? @tr("Live") : t == 12 ? @tr("Videos") : t == 10 ? @tr("Physical copies") : t == 5 ? @tr("Manage") : t == 6 ? @tr("Achievements") : t == 1 ? (Store.is-website ? @tr("Other ways") : @tr("Files and versions")) : t == 2 ? @tr("Safety") : t == 3 ? @tr("Reviews") : @tr("About");
     }
     function tab-go(t: int) {
         root.tab-pick = t;
@@ -3098,17 +3099,18 @@ export component TvShell inherits Rectangle {
         if (root.tab-try(7, d)) { return; }
         if (root.tab-try(8, d)) { return; }
         if (root.tab-try(9, d)) { return; }
-        root.tab-try(10, d);
+        if (root.tab-try(10, d)) { return; }
+        root.tab-try(11, d);
     }
     // Is there another tab that way?
     pure function tab-more(d: int) -> bool {
-        return root.tab-is(1, d) || root.tab-is(2, d) || root.tab-is(3, d) || root.tab-is(4, d) || root.tab-is(5, d) || root.tab-is(6, d) || root.tab-is(7, d) || root.tab-is(8, d) || root.tab-is(9, d) || root.tab-is(10, d);
+        return root.tab-is(1, d) || root.tab-is(2, d) || root.tab-is(3, d) || root.tab-is(4, d) || root.tab-is(5, d) || root.tab-is(6, d) || root.tab-is(7, d) || root.tab-is(8, d) || root.tab-is(9, d) || root.tab-is(10, d) || root.tab-is(11, d);
     }
     pure function tab-is(n: int, d: int) -> bool {
-        return root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 10 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d]);
+        return root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 11 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d]);
     }
     function tab-try(n: int, d: int) -> bool {
-        if (root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 10 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d])) {
+        if (root.tab-pos(root.dtab) + n * d >= 0 && root.tab-pos(root.dtab) + n * d <= 11 && root.tab-there(root.tab-order[root.tab-pos(root.dtab) + n * d])) {
             root.tab-go(root.tab-order[root.tab-pos(root.dtab) + n * d]);
             return true;
         }
@@ -3121,9 +3123,10 @@ export component TvShell inherits Rectangle {
         if (root.tab-gone && root.sec != 0) {
             root.sec-go(7);
         }
-        // (Who streams it is asked anew for every page. Coming a moment later, it would
-        // take the page from under whoever has gone on to something else.)
-        if (root.tab-gone && root.tab-pick == 11) {
+        // (Who streams it is asked anew for every page, and whose videos there are found
+        // anew. Coming a moment later, they would take the page from under whoever has gone
+        // on to something else.)
+        if (root.tab-gone && (root.tab-pick == 11 || root.tab-pick == 12)) {
             root.tab-pick = 0;
         }
     }
@@ -3131,7 +3134,8 @@ export component TvShell inherits Rectangle {
     // 1 pictures, 2 the description, 3 reviews, 5 "Read the security review", 6
     // achievements, 8 a list of things to press (the rows `m-lo` up to `m-hi` of the
     // list below), 9 this release's files, 13 what is known of it, 14 and 15 its
-    // makers' words and Wikipedia's under About, 16 its physical copies, 17 who streams it. -1 past the last.
+    // makers' words and Wikipedia's under About, 16 its physical copies, 17 who streams it, 18 its
+    // makers' videos and 19 the buttons there. -1 past the last.
     // Every stop is something to press. What there is to read stands beside them, and
     // is read in full on a page of its own (`TvReader`): a stop that was only there to
     // be scrolled had to be found first, and lost its top under the tabs.
@@ -3140,6 +3144,7 @@ export component TvShell inherits Rectangle {
             : t == 1 ? (n == 0 ? 9 : n == 1 ? 8 : -1)
             : t == 2 ? (n == 0 ? 5 : n == 1 ? 13 : -1)
             : t == 4 ? (n == 0 ? 14 : n == 1 ? 15 : n == 2 ? 8 : -1)
+            : t == 12 ? (n == 0 ? 18 : n == 1 ? 19 : -1)
             : n != 0 ? -1 : t == 5 ? 8 : t == 6 ? 6 : t == 7 ? 11 : t == 8 ? 12 : t == 10 ? 16 : t == 11 ? 17 : 3;
     }
     // (What its list of checks says already is not the review's to say again: a review
@@ -3582,13 +3587,15 @@ export component TvShell inherits Rectangle {
                 Store.look-for-copies();
             } else if (root.sec == 17 && root.card < Store.streams.length) {
                 Store.open-url(Store.streams[root.card].link);
+            } else if (root.sec == 18 && root.card < Store.channel-videos.length) {
+                Store.open-url(Store.channel-videos[root.card].link);
             }
         }
-        if (root.sec == 11 || root.sec == 12 || root.sec == 16 || root.sec == 17) {
+        if (root.sec == 11 || root.sec == 12 || root.sec == 16 || root.sec == 17 || root.sec == 18) {
             root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
         }
     }
-    property <int> card-count: root.dtab == 7 ? Store.add-ons.length : root.dtab == 10 ? Store.copies.length : root.dtab == 11 ? Store.streams.length : Store.news.length;
+    property <int> card-count: root.dtab == 7 ? Store.add-ons.length : root.dtab == 10 ? Store.copies.length : root.dtab == 11 ? Store.streams.length : root.dtab == 12 ? Store.channel-videos.length : Store.news.length;
     // Physical copies: one of them opened, to go to its shop from here or with a phone.
     property <bool> copy-open: false;
     function copy-show(at: int) {
@@ -3608,6 +3615,53 @@ export component TvShell inherits Rectangle {
         interval: 700ms;
         running: Store.details-open && root.dtab == 11 && !Store.streams-looked;
         triggered => { Store.look-at-streams(); }
+    }
+    // And whoever makes it, for their videos.
+    Timer {
+        interval: 700ms;
+        running: Store.details-open && root.dtab == 12 && Store.channel-state == 0;
+        triggered => { Store.look-for-channel(); }
+    }
+    // The buttons beside or under the videos, one below the other: to agree and what to read
+    // before; to try again and to stop; or only to stop.
+    property <int> va: 0;
+    property <length> va-y: 0;
+    property <int> va-count: Store.channel-state == 4 ? 1 + Store.channel-to-read.length : Store.channel-state == 3 ? 2 : Store.channel-state == 2 ? 1 : 0;
+    pure function va-name(at: int) -> string {
+        return Store.channel-state == 4 ? (at == 0 ? @tr("Agree and show videos") : Store.channel-to-read[at - 1].name) : Store.channel-state == 3 && at == 0 ? @tr("Try again") : SettingsWords.stop-videos;
+    }
+    function va-press(at: int) {
+        if (Store.channel-state == 4 && at > 0) {
+            Store.open-url(Store.channel-to-read[at - 1].link);
+        } else {
+            // What is there next is not what was pressed: from the tabs down to it.
+            root.sec-go(7);
+            if (Store.channel-state == 4) {
+                Store.agree-to-channel();
+            } else if (Store.channel-state == 3 && at == 0) {
+                Store.look-for-channel();
+            } else {
+                Store.stop-channel();
+            }
+        }
+    }
+    function va-see() {
+        root.see(root.va-y + root.va * 42 * root.u, 34 * root.u);
+    }
+    function va-key(event: KeyEvent) {
+        if (event.text == Key.DownArrow && root.va + 1 < root.va-count) {
+            root.va += 1;
+            root.va-see();
+        } else if (event.text == Key.DownArrow) {
+            root.sec-down();
+        } else if (event.text == Key.UpArrow && root.va > 0) {
+            root.va -= 1;
+            root.va-see();
+        } else if (event.text == Key.UpArrow) {
+            root.sec-up();
+        } else if (event.text == Key.Return || event.text == " ") {
+            root.va-press(root.va);
+        }
     }
     function list-key(event: KeyEvent) {
         if (event.text == Key.DownArrow) {
@@ -3876,7 +3930,7 @@ export component TvShell inherits Rectangle {
     // has only the second.)
     property <int> post-act: 0;
     changed post-open => { root.post-act = 0; }
-    property <length> card-tall: root.dtab == 7 || root.dtab == 10 ? 70 * u : root.dtab == 11 ? StreamSizes.tv-tall * u : max(88 * u, root.news-tall);
+    property <length> card-tall: root.dtab == 7 || root.dtab == 10 ? 70 * u : root.dtab == 11 || root.dtab == 12 ? StreamSizes.tv-tall * u : max(88 * u, root.news-tall);
     // What the tallest card of news needs: a script's lines may stand taller.
     property <length> news-tall: 0;
     property <bool> about-open: false;
@@ -3889,7 +3943,7 @@ export component TvShell inherits Rectangle {
     // In the opened description: 0 is the text, 1 and up its links.
     property <int> link: 0;
     pure function sec-exists(n: int) -> bool {
-        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "") || (n == 16 && (Store.copies.length > 0 || Store.copies-state == 3)) || (n == 17 && Store.streams.length > 0);
+        return (n == 1 && root.has-pics) || (n == 2 && root.has-about) || (n == 3 && (root.has-reviews || root.can-review || Store.review-stores.length > 0)) || (n == 5 && root.has-safety) || (n == 6 && root.has-ach && Store.achievements.length > 0) || (n == 8 && root.m-hi > root.m-lo) || (n == 9 && root.has-files) || (n == 10 && Store.similar.length > 0) || (n == 11 && Store.add-ons.length > 0) || (n == 12 && Store.news.length > 0) || (n == 13 && Store.glance-all.length > 0) || (n == 14 && (Store.about != "" || Store.app.summary != "")) || (n == 15 && Store.borrowed-about != "") || (n == 16 && (Store.copies.length > 0 || Store.copies-state == 3)) || (n == 17 && Store.streams.length > 0) || (n == 18 && Store.channel-videos.length > 0) || (n == 19 && root.va-count > 0);
     }
     // Which stop of the open tab the remote is on: -1 on the tabs themselves.
     pure function sec-at() -> int {
@@ -3909,8 +3963,11 @@ export component TvShell inherits Rectangle {
         } else if (n == 13) {
             root.saf = down ? 0 : max(0, Store.glance-all.length - 1);
             root.see(root.saf-y + root.saf * 48 * root.u, 44 * root.u);
-        } else if (n == 11 || n == 12 || n == 16 || n == 17) {
-            // The cards of add-ons, of news, of copies or of streams, two to a row.
+        } else if (n == 19) {
+            root.va = down ? 0 : max(0, root.va-count - 1);
+            root.va-see();
+        } else if (n == 11 || n == 12 || n == 16 || n == 17 || n == 18) {
+            // The cards of add-ons, of news, of copies, of streams or of videos, two to a row.
             root.card = down ? 0 : max(0, root.card-count - 1);
             root.see(root.grid-y + floor(root.card / 2) * (root.card-tall + 8 * root.u), root.card-tall);
         }
@@ -4989,8 +5046,10 @@ export component TvShell inherits Rectangle {
                     }
                 } else if (root.sec == 8) {
                     root.list-key(event);
-                } else if (root.sec == 11 || root.sec == 12 || root.sec == 16 || root.sec == 17) {
+                } else if (root.sec == 11 || root.sec == 12 || root.sec == 16 || root.sec == 17 || root.sec == 18) {
                     root.card-key(event);
+                } else if (root.sec == 19) {
+                    root.va-key(event);
                 } else if (root.sec == 6 && (event.text == Key.DownArrow || event.text == Key.UpArrow)) {
                     // The achievements, four to a row: Up and Down by rows.
                     if (event.text == Key.DownArrow && root.ach + 4 < Store.achievements.length) {
@@ -5997,17 +6056,18 @@ export component TvShell inherits Rectangle {
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(2); name: @tr("Extra pictures and prices"); value: SettingsWords.leaves-keys; }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(3); name: @tr("Opening a game's page"); value: SettingsWords.leaves-streams; }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(4); name: @tr("Opening Physical copies on a game's page"); value: SettingsWords.leaves-copies; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(5); name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(6); name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(7); name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(8); name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(9); name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(10); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(14); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
-                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(15); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(5); name: @tr("Opening Videos on an app's page"); value: SettingsWords.leaves-videos; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(6); name: @tr("Lists that are the same for everyone"); value: SettingsWords.leaves-lists; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(7); name: @tr("Finding and downloading torrents"); value: SettingsWords.leaves-torrents; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(8); name: @tr("Setting up a Windows game on Linux"); value: SettingsWords.leaves-umu; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(9); name: @tr("Checking for updates"); value: @tr("The stores of the apps in your library, and GitHub for Crumpet Market itself"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(10); name: @tr("Updating this system"); value: SettingsWords.leaves-system; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(14); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(15); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
+                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(16); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-rooms : [] : TvFact { u: root.u; stacked: true; focused: root.read(i); name: fact.name; value: fact.value; }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-apps : [] : TvFact { u: root.u; stacked: true; focused: root.read(Store.storage-rooms.length + i); name: fact.name; value: fact.value; }
                     }
@@ -8313,7 +8373,7 @@ export component TvShell inherits Rectangle {
                         clip: true;
                         property <length> over: max(0px, tab-line.preferred-width - self.width);
                         tab-line := HorizontalLayout {
-                            x: -parent.over * root.tab-pos(root.dtab) / 10;
+                            x: -parent.over * root.tab-pos(root.dtab) / 11;
                             width: self.preferred-width;
                             spacing: 0;
                             animate x { duration: Theme.quick; easing: ease-out; }
@@ -8323,7 +8383,7 @@ export component TvShell inherits Rectangle {
                                 // (Every file the tab lists, as on a desk: those for
                                 // other devices too, under "Show N files for other
                                 // devices". The TV said 2 where the desk said 6.)
-                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + Store.add-ons.length : t == 10 && Store.copies.length > 0 ? "" + Store.copies.length : t == 11 ? "" + Store.streams.length : "";
+                                note: t == 1 && root.nfiles + Store.hidden.length > 1 && !Store.is-website ? "" + (root.nfiles + Store.hidden.length) : t == 7 ? "" + Store.add-ons.length : t == 10 && Store.copies.length > 0 ? "" + Store.copies.length : t == 11 ? "" + Store.streams.length : t == 12 && Store.channel-videos.length > 0 ? "" + Store.channel-videos.length : "";
                                 there: root.tab-there(t);
                                 current: root.dtab == t;
                                 place: root.tab-place(t);
@@ -9261,8 +9321,8 @@ export component TvShell inherits Rectangle {
                 }
             }
             // ---- live: who streams the game now, a card each. OK opens the stream at
-            // Twitch, which alone may play it ----
-            if root.dtab == 11 : TvStreamsHead { u: root.u; }
+            // Twitch or Kick, which alone may play it ----
+            if root.dtab == 11 : TvStreamsHead { u: root.u; on: Store.streams-on[0]; and-on: Store.streams-on.length > 1 ? Store.streams-on[1] : ""; }
             if root.dtab == 11 : TvStreamCards {
                 u: root.u;
                 streams: Store.streams;
@@ -9271,6 +9331,59 @@ export component TvShell inherits Rectangle {
                 init => { root.grid-y = self.y; }
                 changed y => { root.grid-y = self.y; }
                 clicked(i) => { root.sec-go(17); root.card = i; Store.open-url(Store.streams[i].link); }
+            }
+            // ---- videos: its makers' newest. What to press before there are any stands at
+            // the left, and what it is about at the right ----
+            if root.dtab == 12 && Store.channel-state != 2 : HorizontalLayout {
+                spacing: 20 * u;
+                init => { root.va-y = self.y; }
+                changed y => { root.va-y = self.y; }
+                if root.va-count > 0 : VerticalLayout {
+                    width: 290 * u;
+                    alignment: start;
+                    spacing: 8 * u;
+                    for i in root.va-count : TvButton {
+                        u: root.u;
+                        text: root.va-name(i);
+                        bar: true;
+                        layer: TvTold.page;
+                        focused: root.sec == 19 && root.va == i && root.zone != 1;
+                        clicked => { root.va = i; root.va-press(i); }
+                    }
+                }
+                if Store.channel-state == 1 : VerticalLayout { alignment: center; Busy { } }
+                if Store.channel-state != 4 : Text { horizontal-stretch: 1; text: Store.channel-said; color: Theme.text; font-size: 13 * u; wrap: word-wrap; vertical-alignment: center; accessible-live-region: polite; }
+                if Store.channel-state == 4 : VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: start;
+                    TvVideosAsk { u: root.u; }
+                }
+            }
+            if root.dtab == 12 && Store.channel-state == 2 : VerticalLayout {
+                spacing: 8 * u;
+                TvVideosHead { u: root.u; channel: Store.channel-name; }
+                if Store.channel-said != "" : Text { text: Store.channel-said; color: Theme.text; font-size: 13 * u; wrap: word-wrap; accessible-live-region: polite; }
+            }
+            if root.dtab == 12 && Store.channel-state == 2 : TvStreamCards {
+                u: root.u;
+                streams: Store.channel-videos;
+                focused: root.sec == 18 ? root.card : -1;
+                told: TvTold.page;
+                init => { root.grid-y = self.y; }
+                changed y => { root.grid-y = self.y; }
+                clicked(i) => { root.sec-go(18); root.card = i; Store.open-url(Store.channel-videos[i].link); }
+            }
+            if root.dtab == 12 && Store.channel-state == 2 : HorizontalLayout {
+                alignment: start;
+                init => { root.va-y = self.y; }
+                changed y => { root.va-y = self.y; }
+                TvButton {
+                    u: root.u;
+                    text: SettingsWords.stop-videos;
+                    layer: TvTold.page;
+                    focused: root.sec == 19 && root.zone != 1;
+                    clicked => { root.va-press(0); }
+                }
             }
             // ---- news: what its makers have said, newest first, a card each; one
             // with a picture or a video shows it before it is opened ----

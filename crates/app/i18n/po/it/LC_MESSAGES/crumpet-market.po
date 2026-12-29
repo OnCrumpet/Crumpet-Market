@@ -340,6 +340,14 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "Contenuti per adulti non oscurati (no in Modalità famiglia)"
 
+msgctxt "TvShell"
+msgid "Agree and show videos"
+msgstr "Accetta e mostra i video"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "Accetta e mostra i video"
+
 msgctxt "DesktopShell"
 msgid "All"
 msgstr "Tutte"
@@ -1409,8 +1417,8 @@ msgid "Crumpet's server, and Shopify through it: the game's name and your countr
 msgstr "Il server di Crumpet e, tramite esso, Shopify: il nome del gioco e il tuo paese. Shopify e i negozi vengono a conoscere anche l’indirizzo di rete di questo dispositivo quando si scaricano le loro immagini."
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Twitch through it, for who is streaming it: the game's number and your language. Twitch also learns this device's network address when you open Live, as the pictures come from there."
-msgstr "Il server di Crumpet e, tramite esso, Twitch, per sapere chi lo trasmette: il numero del gioco e la tua lingua. Twitch viene a conoscere anche l’indirizzo di rete di questo dispositivo quando apri «In diretta», perché le immagini arrivano da lì."
+msgid "Crumpet's server, and Twitch and Kick through it, for who is streaming it: the game's number and your language. Twitch and Kick also learn this device's network address when you open Live, as the pictures come from there."
+msgstr "Il server di Crumpet e, tramite esso, Twitch e Kick, per sapere chi lo trasmette: il numero del gioco e la tua lingua. Twitch e Kick vengono a conoscere anche l’indirizzo di rete di questo dispositivo quando apri «In diretta», perché le immagini arrivano da lì."
 
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
@@ -1596,13 +1604,21 @@ msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "Ognuna è facoltativa, gratuita sul suo sito, e viene conservata su questo dispositivo con gli altri accessi."
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "Ognuno si apre su YouTube."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "Ognuno si apre su YouTube."
+
 msgctxt "StreamsHead"
-msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
-msgstr "Ognuna si apre su Twitch. Nessuno in Crumpet le sceglie o le controlla."
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "Ognuna si apre dove viene trasmessa. Nessuno in Crumpet le sceglie o le controlla."
 
 msgctxt "TvStreamsHead"
-msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
-msgstr "Ognuna si apre su Twitch. Nessuno in Crumpet le sceglie o le controlla."
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "Ognuna si apre dove viene trasmessa. Nessuno in Crumpet le sceglie o le controlla."
 
 msgctxt "SystemBody"
 msgid "Earlier logs"
@@ -1907,6 +1923,14 @@ msgstr "Dai suoi autori"
 msgctxt "SettingsWords"
 msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
 msgstr "Da negozi che spediscono nel tuo paese. Compri dal negozio, non da Crumpet Market."
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "Dal canale {}. Ognuno si apre su YouTube."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "Dal canale {}. Ognuno si apre su YouTube."
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2661,12 +2685,20 @@ msgid "Live"
 msgstr "In diretta"
 
 msgctxt "StreamsHead"
-msgid "Live now on Twitch"
-msgstr "Ora in diretta su Twitch"
+msgid "Live now on {}"
+msgstr "Ora in diretta su {}"
 
 msgctxt "TvStreamsHead"
-msgid "Live now on Twitch"
-msgstr "Ora in diretta su Twitch"
+msgid "Live now on {}"
+msgstr "Ora in diretta su {}"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "Ora in diretta su {} e {}"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "Ora in diretta su {} e {}"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -3140,6 +3172,10 @@ msgctxt "TvShell"
 msgid "Not this one?"
 msgstr "Non è questo?"
 
+msgctxt "SettingsWords"
+msgid "Nothing before you agree to YouTube's terms there. Then Crumpet's server, and YouTube through it: whose videos they are. YouTube also learns this device's network address, as the pictures come from there."
+msgstr "Niente prima che tu accetti lì i termini di YouTube. Poi il server di Crumpet e, tramite esso, YouTube: di chi sono i video. YouTube viene a conoscere anche l’indirizzo di rete di questo dispositivo, perché le immagini arrivano da lì."
+
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
 msgstr "Ancora niente in evidenza per questo dispositivo"
@@ -3551,6 +3587,14 @@ msgstr "Aprire «Copie fisiche» nella pagina di un gioco"
 msgctxt "TvShell"
 msgid "Opening Physical copies on a game's page"
 msgstr "Aprire «Copie fisiche» nella pagina di un gioco"
+
+msgctxt "SettingsCards"
+msgid "Opening Videos on an app's page"
+msgstr "Aprire «Video» nella pagina di un’app"
+
+msgctxt "TvShell"
+msgid "Opening Videos on an app's page"
+msgstr "Aprire «Video» nella pagina di un’app"
 
 msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
@@ -5565,8 +5609,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "Alcuni giochi, app e siti web sono destinati agli adulti. Vengono tenuti separati: nelle ricerche hanno una sezione a parte, ciascuno oscurato finché non lo scegli, e prima di aprirne uno ti viene chiesto di confermare che sei maggiorenne."
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. Neither is shown in Family mode."
-msgstr "Una parte di ciò che sanno negozi e servizi viene data solo a un server che custodisce una propria chiave. Tramite esso, la pagina di un gioco mostra chi lo sta trasmettendo ora e le copie fisiche in vendita. Quando apri la pagina di un gioco, il server riceve il numero del gioco e la tua lingua, e chiede a Twitch. Quando apri «Copie fisiche», riceve il nome del gioco e il tuo paese, e chiede a Shopify, dove si trovano i negozi. Niente di tutto ciò è mostrato in modalità famiglia."
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch and Kick. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. When you open Videos on an app's page, it is told whose videos they are, and asks YouTube. None of them is shown in Family mode."
+msgstr "Una parte di ciò che sanno negozi e servizi viene data solo a un server che custodisce una propria chiave. Tramite esso, la pagina di un gioco mostra chi lo sta trasmettendo ora e le copie fisiche in vendita. Quando apri la pagina di un gioco, il server riceve il numero del gioco e la tua lingua, e chiede a Twitch e a Kick. Quando apri «Copie fisiche», riceve il nome del gioco e il tuo paese, e chiede a Shopify, dove si trovano i negozi. Quando apri «Video» nella pagina di un’app, riceve di chi sono i video, e chiede a YouTube. Niente di tutto ciò è mostrato in modalità famiglia."
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -5695,6 +5739,10 @@ msgstr "Ferma il download di {}"
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "Smetti di tenere il tuo elenco in quella cartella"
+
+msgctxt "SettingsWords"
+msgid "Stop showing videos from YouTube"
+msgstr "Non mostrare più i video di YouTube"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting"
@@ -5923,6 +5971,14 @@ msgstr "Il nome da mostrare accanto"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "Il nome da mostrare accanto"
+
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "Qui si possono mostrare i video più recenti di chi l’ha creato. Il server di Crumpet li chiede a YouTube e le immagini arrivano da YouTube, che così conosce l’indirizzo di rete di questo dispositivo. Continuando accetti i termini di servizio di YouTube. Puoi ripensarci sotto i video."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "Qui si possono mostrare i video più recenti di chi l’ha creato. Il server di Crumpet li chiede a YouTube e le immagini arrivano da YouTube, che così conosce l’indirizzo di rete di questo dispositivo. Continuando accetti i termini di servizio di YouTube. Puoi ripensarci sotto i video."
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -6161,6 +6217,10 @@ msgid "Try again"
 msgstr "Riprova"
 
 msgctxt "TvShell"
+msgid "Try again"
+msgstr "Riprova"
+
+msgctxt "VideosPanel"
 msgid "Try again"
 msgstr "Riprova"
 
@@ -6548,6 +6608,26 @@ msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "Video"
 
+msgctxt "DetailsBody"
+msgid "Videos"
+msgstr "Video"
+
+msgctxt "TvShell"
+msgid "Videos"
+msgstr "Video"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "Video su YouTube"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "Video su YouTube"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "Video su YouTube"
+
 msgctxt "TvPicksBanner"
 msgid "View"
 msgstr "Vedi"
@@ -6641,12 +6721,12 @@ msgid "Watch the video of {} on YouTube"
 msgstr "Guarda il video di {} su YouTube"
 
 msgctxt "StreamCards"
-msgid "Watch {} on Twitch"
-msgstr "Guarda {} su Twitch"
+msgid "Watch {} on {}"
+msgstr "Guarda {} su {}"
 
 msgctxt "TvStreamCards"
-msgid "Watch {} on Twitch"
-msgstr "Guarda {} su Twitch"
+msgid "Watch {} on {}"
+msgstr "Guarda {} su {}"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

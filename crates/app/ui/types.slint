@@ -1,7 +1,7 @@
 // Everything the Rust side and the three interfaces share. The interfaces never talk to
 // each other or to the network: they render `Store` and call its callbacks.
 
-import { Problem, SafetyFact, StreamLook, ThemeColours } from "@CrumpetKit";
+import { Problem, SafetyFact, StreamLook, ThemeColours, ToRead } from "@CrumpetKit";
 
 export enum Shell { desktop, mobile, tv }
 
@@ -1303,9 +1303,25 @@ export global Store {
     // Who streams the open game now, those in the person's language first. Empty where
     // nobody does, and where nobody was asked (the server switched off, Family mode).
     in property <[StreamLook]> streams;
-    // The person looks at them: only now are their pictures fetched, from Twitch.
+    // The names of the services they are on, one or two.
+    in property <[string]> streams-on;
+    // The person looks at them: only now are their pictures fetched, from Twitch and Kick.
     callback look-at-streams();
     in property <bool> streams-looked;
+    // The newest videos on YouTube of whoever makes the open app. (`videos` are its own
+    // trailers, from its store.) `channel-there` offers them; nothing is asked before
+    // `look-for-channel`. `channel-state`: 0 not asked, 1 looking, 2 what there is, 3 it did
+    // not work, 4 the person has yet to agree to YouTube's terms; and that in words, where
+    // something is to be said. `channel-name` is whose they are.
+    in property <bool> channel-there;
+    in property <int> channel-state;
+    in property <string> channel-said;
+    in property <string> channel-name;
+    in property <[StreamLook]> channel-videos;
+    in property <[ToRead]> channel-to-read;
+    callback look-for-channel();
+    callback agree-to-channel();
+    callback stop-channel();
     // Home's "News from apps you have": the newest post of each of a few apps the
     // person has, newest first. Empty where none of them has said anything lately.
     in property <[HomeNews]> home-news;

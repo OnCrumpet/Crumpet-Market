@@ -351,6 +351,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         borrowed: Mutex::new(Default::default()),
         copies_of: Mutex::new(None),
         streams: Default::default(),
+        videos_of: Default::default(),
+        videos_generation: Default::default(),
         catalog_factory,
         host,
         system,
@@ -904,6 +906,10 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_look_for_copies, |app, ui| { app.look_for_copies(ui) });
     // Who streams a game now, on its page.
     on!(on_look_at_streams, |app, ui| { app.look_at_streams(ui) });
+    // And its makers' newest videos.
+    on!(on_look_for_channel, |app, ui| { app.look_for_videos(ui) });
+    on!(on_agree_to_channel, |app, ui| { app.agree_to_videos(ui) });
+    on!(on_stop_channel, |app, ui| { app.stop_videos(ui) });
     on!(on_show_copy_code, |app, ui, index| { app.show_copy_code(ui, index) });
     on!(on_set_server, |app, ui, on| { app.switch_server(ui, on) });
     on!(on_save_server, |app, ui, address| { app.save_server(ui, &address) });

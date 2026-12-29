@@ -1,9 +1,10 @@
 //! Who is streaming a game right now, on its page: the tab "Live".
 //!
 //! Which game it is comes from what other places say of it (see `borrowed`), and who
-//! streams it from Twitch, asked through Crumpet's server (see `server`) when the page
-//! opens: a tab for a game nobody streams would be an empty one. Twitch itself is asked
-//! for nothing before the person opens that tab; then the pictures come from there. None
+//! streams it from Twitch and Kick, asked through Crumpet's server (see `server`) when the
+//! page opens: a tab for a game nobody streams would be an empty one. Twitch and Kick
+//! themselves are asked for nothing before the person opens that tab; then the pictures come
+//! from there. None
 //! of it is kept on the disk, and it is asked anew each time a page opens, as a stream is
 //! over soon.
 //!
@@ -11,7 +12,8 @@
 //! the person switched it off, the page has no such tab and says nothing of it.
 
 use crate::{App, AppWindow, Store};
-use crumpet_fetch::live::{self, Stream};
+use crumpet_fetch::http::Http;
+use crumpet_fetch::live::{self, Service, Stream};
 use crumpet_fetch::meta::Meta;
 use crumpet_kit::ui::StreamLook;
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
@@ -41,6 +43,7 @@ impl App {
     pub(crate) fn forget_streams(&self, store: &Store) {
         *self.streams.lock().unwrap() = Live::default();
         store.set_streams(ModelRc::default());
+        store.set_streams_on(ModelRc::default());
         store.set_streams_looked(false);
     }
 
@@ -72,6 +75,9 @@ impl App {
                     return app.forget_streams(&store);
                 }
                 let Ok(found) = found else { return };
+                let on = [Service::Twitch, Service::Kick].into_iter();
+                let on = on.filter(|service| found.iter().any(|stream| stream.service == *service));
+                store.set_streams_on(ModelRc::new(VecModel::from(on.map(|one| one.name().into()).collect::<Vec<_>>())));
                 store.set_streams(ModelRc::new(VecModel::from(found.iter().map(row).collect::<Vec<_>>())));
                 app.streams.lock().unwrap().found = found;
             },
@@ -93,16 +99,33 @@ impl App {
             live.found.clone()
         };
         ui.global::<Store>().set_streams_looked(true);
+        let pictures = found.into_iter().map(|stream| (stream.link.clone(), stream)).collect();
+        self.fetch_pictures(
+            pictures,
+            HEIGHT,
+            |http, stream| live::picture_of(http, stream),
+            |store| store.get_streams(),
+        );
+    }
+
+    /// Fetch the picture of each of these cards, by the page each leads to, and put it onto
+    /// its row in `rows` as it comes, if that is still there. For videos too (see `channel`).
+    pub(crate) fn fetch_pictures<T: Send + 'static>(
+        self: &Arc<Self>,
+        cards: Vec<(String, T)>,
+        high: u32,
+        picture_of: fn(&dyn Http, &T) -> Option<Vec<u8>>,
+        rows: fn(&Store) -> ModelRc<StreamLook>,
+    ) {
         let generation = self.details_generation.load(Ordering::SeqCst);
-        for (at, stream) in found.into_iter().enumerate() {
-            let link = stream.link.clone();
+        for (at, (link, card)) in cards.into_iter().enumerate() {
             self.job(
                 move |app| {
-                    let picture = live::picture_of(app.catalog().http().as_ref(), &stream)?;
-                    crate::pictures::decode_bytes(&picture, HEIGHT)
+                    let picture = picture_of(app.catalog().http().as_ref(), &card)?;
+                    crate::pictures::decode_bytes(&picture, high)
                 },
                 move |app, ui, picture| {
-                    let streams = ui.global::<Store>().get_streams();
+                    let streams = rows(&ui.global::<Store>());
                     let row = streams.row_data(at).filter(|row| row.link == link.as_str());
                     if app.details_generation.load(Ordering::SeqCst) != generation {
                         return;
@@ -123,9 +146,10 @@ const HEIGHT: u32 = 248;
 fn row(stream: &Stream) -> StreamLook {
     let shown = crumpet_fetch::model::human_count(stream.viewers);
     StreamLook {
+        service: stream.service.name().into(),
         name: stream.name.as_str().into(),
         title: stream.title.as_str().into(),
-        meta: crumpet_kit::streams::said(stream.viewers, &shown, &stream.language).into(),
+        meta: crumpet_kit::streams::said(stream.service.name(), stream.viewers, &shown, &stream.language).into(),
         link: stream.link.as_str().into(),
         ..Default::default()
     }

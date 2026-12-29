@@ -127,9 +127,18 @@ fn every_page_is_in_german() {
     let named = |label: &str| ElementHandle::find_by_accessible_label(&ui, label).next();
     named("Live").expect("somebody streams it").invoke_accessible_default_action();
     look("who streams a game");
-    assert!(named("Jetzt live auf Twitch").is_some(), "Crumpet Kit's words are in German too");
+    assert!(named("Jetzt live auf Twitch und Kick").is_some(), "Crumpet Kit's words are in German too");
     let first = named("Lantern Lena auf Twitch ansehen").expect("and what a screen reader is told");
-    assert!(first.accessible_description().unwrap().starts_with("1.2k Zuschauer. First"));
+    assert!(first.accessible_description().unwrap().starts_with("Twitch  ·  1.2k Zuschauer. First"));
+    // Its makers' videos likewise, and what is asked before the first.
+    named("Videos").expect("they have a channel").invoke_accessible_default_action();
+    look("before the first videos");
+    assert!(named("Nutzungsbedingungen von YouTube").is_some());
+    named("Zustimmen und Videos zeigen").expect("to agree").invoke_accessible_default_action();
+    look("the makers' videos");
+    assert!(named("Vom Kanal Tarn Studio. Jedes öffnet sich auf YouTube.").is_some());
+    let first = named("The team plays the new trail, with your questions auf YouTube ansehen").expect("live now");
+    assert!(first.accessible_description().unwrap().starts_with("860 Zuschauer"));
     app.close_details(&ui);
     store.set_page(2);
     look("library");

@@ -45,6 +45,7 @@ mod browsers;
 #[cfg(target_os = "linux")]
 mod contrast;
 // (Only trailers use it, and Android plays none: see `video`.)
+mod channel;
 #[cfg(not(target_os = "android"))]
 mod hls;
 mod limits;
@@ -752,6 +753,9 @@ pub struct App {
     copies_of: Mutex<Option<crumpet_fetch::listings::Wanted>>,
     /// Who streams the game on the page (see `live`).
     streams: Mutex<live::Live>,
+    /// Whose videos the page offers (see `channel`), and which time of asking is the last.
+    videos_of: Mutex<channel::Wanted>,
+    videos_generation: AtomicU64,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,

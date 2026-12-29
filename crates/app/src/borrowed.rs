@@ -65,6 +65,7 @@ impl App {
         let kept = meta::kept(&dir, &known).unwrap_or_default();
         self.show_borrowed(&store, &known.app, &kept, cloud);
         self.load_streams(&store, &kept, false, generation);
+        self.offer_videos(&store, &kept, false);
         let me = self.clone();
         let inline = self.inline;
         let app_key = known.app.clone();
@@ -84,6 +85,7 @@ impl App {
                                 let store = ui.global::<Store>();
                                 me.show_borrowed(&store, &key, &so_far, cloud);
                                 me.load_streams(&store, &so_far, false, generation);
+                                me.offer_videos(&store, &so_far, false);
                             }
                         }
                     });
@@ -97,6 +99,7 @@ impl App {
                 let store = ui.global::<Store>();
                 app.show_borrowed(&store, &shown_key, &found, cloud);
                 app.load_streams(&store, &found, true, generation);
+                app.offer_videos(&store, &found, true);
             },
         );
     }

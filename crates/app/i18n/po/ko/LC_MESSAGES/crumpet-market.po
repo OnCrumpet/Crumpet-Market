@@ -338,6 +338,14 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "성인 콘텐츠를 가리지 않음(가족 모드에서는 꺼짐)"
 
+msgctxt "TvShell"
+msgid "Agree and show videos"
+msgstr "동의하고 동영상 보기"
+
+msgctxt "VideosAsk"
+msgid "Agree and show videos"
+msgstr "동의하고 동영상 보기"
+
 msgctxt "DesktopShell"
 msgid "All"
 msgstr "전체"
@@ -1407,8 +1415,8 @@ msgid "Crumpet's server, and Shopify through it: the game's name and your countr
 msgstr "Crumpet 서버와 이를 거친 Shopify: 게임 이름과 국가. 사진을 가져올 때 Shopify와 상점은 이 기기의 네트워크 주소도 알게 됩니다."
 
 msgctxt "SettingsWords"
-msgid "Crumpet's server, and Twitch through it, for who is streaming it: the game's number and your language. Twitch also learns this device's network address when you open Live, as the pictures come from there."
-msgstr "Crumpet 서버와 이를 거친 Twitch(누가 방송하는지 찾기 위해): 게임 번호와 사용자의 언어. ‘라이브’를 열면 사진을 Twitch에서 가져오므로 Twitch는 이 기기의 네트워크 주소도 알게 됩니다."
+msgid "Crumpet's server, and Twitch and Kick through it, for who is streaming it: the game's number and your language. Twitch and Kick also learn this device's network address when you open Live, as the pictures come from there."
+msgstr "Crumpet 서버와 이를 거친 Twitch 및 Kick(누가 방송하는지 찾기 위해): 게임 번호와 사용자의 언어. ‘라이브’를 열면 사진을 Twitch와 Kick에서 가져오므로 두 곳은 이 기기의 네트워크 주소도 알게 됩니다."
 
 msgctxt "SettingsWords"
 msgid "Crumpet's testers, people and AI, try apps on real devices and virtual machines, and say how it went, also when it did not work. Nobody can pay for a test. On, an app that worked on a device like yours is placed a little higher in a search, and a version that did not work there lower. Off, the tests are not shown, not counted and not fetched."
@@ -1594,13 +1602,21 @@ msgctxt "SettingsCards"
 msgid "Each is optional, free from its site, and kept on this device with your other sign-ins."
 msgstr "모두 선택 사항이며 각 사이트에서 무료로 받을 수 있고, 다른 로그인과 함께 이 기기에 보관됩니다."
 
+msgctxt "TvVideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "Each opens on YouTube."
+msgstr "각 동영상은 YouTube에서 열립니다."
+
 msgctxt "StreamsHead"
-msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
-msgstr "각 방송은 Twitch에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
 
 msgctxt "TvStreamsHead"
-msgid "Each opens on Twitch. Nobody at Crumpet chooses or checks them."
-msgstr "각 방송은 Twitch에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
+msgid "Each opens where it is streamed. Nobody at Crumpet chooses or checks them."
+msgstr "각 방송은 방송 중인 곳에서 열립니다. Crumpet에서 고르거나 확인한 것이 아닙니다."
 
 msgctxt "SystemBody"
 msgid "Earlier logs"
@@ -1905,6 +1921,14 @@ msgstr "제작자 소식"
 msgctxt "SettingsWords"
 msgid "From shops that send to your country. You buy from the shop, not from Crumpet Market."
 msgstr "해당 국가로 배송하는 상점의 상품입니다. 구매는 Crumpet Market이 아니라 상점에서 합니다."
+
+msgctxt "TvVideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
+
+msgctxt "VideosHead"
+msgid "From the channel {}. Each opens on YouTube."
+msgstr "채널: {}. 각 동영상은 YouTube에서 열립니다."
 
 msgctxt "CreditMark"
 msgid "From {0}: {1}. Open it there"
@@ -2657,12 +2681,20 @@ msgid "Live"
 msgstr "라이브"
 
 msgctxt "StreamsHead"
-msgid "Live now on Twitch"
-msgstr "지금 Twitch에서 방송 중"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
 
 msgctxt "TvStreamsHead"
-msgid "Live now on Twitch"
-msgstr "지금 Twitch에서 방송 중"
+msgid "Live now on {}"
+msgstr "지금 {}에서 방송 중"
+
+msgctxt "StreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
+
+msgctxt "TvStreamsHead"
+msgid "Live now on {} and {}"
+msgstr "지금 {} 및 {}에서 방송 중"
 
 msgctxt "TvShell"
 msgid "Loading the video…"
@@ -3136,6 +3168,10 @@ msgctxt "TvShell"
 msgid "Not this one?"
 msgstr "이게 아닌가요?"
 
+msgctxt "SettingsWords"
+msgid "Nothing before you agree to YouTube's terms there. Then Crumpet's server, and YouTube through it: whose videos they are. YouTube also learns this device's network address, as the pictures come from there."
+msgstr "그곳에서 YouTube 약관에 동의하기 전에는 아무것도 알리지 않습니다. 그 뒤에는 Crumpet 서버와 이를 거친 YouTube: 누구의 동영상인지. 사진을 YouTube에서 가져오므로 YouTube는 이 기기의 네트워크 주소도 알게 됩니다."
+
 msgctxt "DesktopShell"
 msgid "Nothing featured for this device yet"
 msgstr "아직 이 기기용 추천 항목이 없습니다"
@@ -3547,6 +3583,14 @@ msgstr "게임 페이지에서 ‘실물 패키지’ 열기"
 msgctxt "TvShell"
 msgid "Opening Physical copies on a game's page"
 msgstr "게임 페이지에서 ‘실물 패키지’ 열기"
+
+msgctxt "SettingsCards"
+msgid "Opening Videos on an app's page"
+msgstr "앱 페이지에서 ‘동영상’ 열기"
+
+msgctxt "TvShell"
+msgid "Opening Videos on an app's page"
+msgstr "앱 페이지에서 ‘동영상’ 열기"
 
 msgctxt "SettingsCards"
 msgid "Opening a Steam game on Linux"
@@ -5559,8 +5603,8 @@ msgid "Some games, apps and websites are meant for adults. They are kept apart: 
 msgstr "일부 게임, 앱, 웹사이트는 성인용입니다. 이런 항목은 따로 관리됩니다. 검색에서는 별도 섹션에 표시되고, 선택하기 전까지 각각 가려져 있으며, 열기 전에 성인인지 확인합니다."
 
 msgctxt "SettingsWords"
-msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. Neither is shown in Family mode."
-msgstr "상점과 서비스가 가진 정보 중 일부는 자체 키를 보관하는 서버에만 제공됩니다. 그 서버를 통해 게임 페이지에 지금 그 게임을 방송하는 사람과 판매 중인 실물 패키지를 표시합니다. 게임 페이지를 열면 서버가 게임 번호와 사용자의 언어를 받아 Twitch에 묻습니다. ‘실물 패키지’를 열면 게임 이름과 국가를 받아, 상점을 찾는 Shopify에 묻습니다. 가족 모드에서는 둘 다 표시되지 않습니다."
+msgid "Some of what shops and services know is only given to a server that keeps a key of its own. Through it, a game's page shows who is streaming the game now, and physical copies for sale. When you open a game's page, the server is told the game's number and your language, and asks Twitch and Kick. When you open Physical copies, it is told the game's name and your country, and asks Shopify, where the shops are found. When you open Videos on an app's page, it is told whose videos they are, and asks YouTube. None of them is shown in Family mode."
+msgstr "상점과 서비스가 가진 정보 중 일부는 자체 키를 보관하는 서버에만 제공됩니다. 그 서버를 통해 게임 페이지에 지금 그 게임을 방송하는 사람과 판매 중인 실물 패키지를 표시합니다. 게임 페이지를 열면 서버가 게임 번호와 사용자의 언어를 받아 Twitch와 Kick에 묻습니다. ‘실물 패키지’를 열면 게임 이름과 국가를 받아, 상점을 찾는 Shopify에 묻습니다. 앱 페이지에서 ‘동영상’을 열면 누구의 동영상인지를 받아 YouTube에 묻습니다. 가족 모드에서는 어느 것도 표시되지 않습니다."
 
 msgctxt "SettingsWords"
 msgid "Someone's uploads on the Internet Archive. Crumpet Market doesn't host them."
@@ -5689,6 +5733,10 @@ msgstr "{} 다운로드 중지"
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "그 폴더에 목록 보관 중지"
+
+msgctxt "SettingsWords"
+msgid "Stop showing videos from YouTube"
+msgstr "YouTube 동영상 그만 보기"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting"
@@ -5917,6 +5965,14 @@ msgstr "옆에 표시할 이름"
 msgctxt "TvShell"
 msgid "The name to show next to it"
 msgstr "옆에 표시할 이름"
+
+msgctxt "TvVideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
+
+msgctxt "VideosAsk"
+msgid "The newest videos of whoever makes this can be shown here. Crumpet's server asks YouTube for them, and their pictures come from YouTube, which then learns this device's network address. By going on you agree to YouTube's terms of service. You can take that back below the videos."
+msgstr "제작자의 최신 동영상을 여기에 표시할 수 있습니다. Crumpet 서버가 YouTube에 요청하고, 이미지는 YouTube에서 가져오므로 YouTube가 이 기기의 네트워크 주소를 알게 됩니다. 계속하면 YouTube 서비스 약관에 동의하게 됩니다. 동의는 동영상 아래에서 철회할 수 있습니다."
 
 msgctxt "SettingsCards"
 msgid "The ratings service knows the reviews written here by a number made on this device. To have them removed, give it this number; its privacy page says how."
@@ -6155,6 +6211,10 @@ msgid "Try again"
 msgstr "다시 시도"
 
 msgctxt "TvShell"
+msgid "Try again"
+msgstr "다시 시도"
+
+msgctxt "VideosPanel"
 msgid "Try again"
 msgstr "다시 시도"
 
@@ -6542,6 +6602,26 @@ msgctxt "VideoOverlay"
 msgid "Video"
 msgstr "동영상"
 
+msgctxt "DetailsBody"
+msgid "Videos"
+msgstr "동영상"
+
+msgctxt "TvShell"
+msgid "Videos"
+msgstr "동영상"
+
+msgctxt "TvVideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosAsk"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
+msgctxt "VideosHead"
+msgid "Videos on YouTube"
+msgstr "YouTube 동영상"
+
 msgctxt "TvPicksBanner"
 msgid "View"
 msgstr "보기"
@@ -6635,12 +6715,12 @@ msgid "Watch the video of {} on YouTube"
 msgstr "YouTube에서 {} 영상 보기"
 
 msgctxt "StreamCards"
-msgid "Watch {} on Twitch"
-msgstr "Twitch에서 {} 보기"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
 
 msgctxt "TvStreamCards"
-msgid "Watch {} on Twitch"
-msgstr "Twitch에서 {} 보기"
+msgid "Watch {} on {}"
+msgstr "{1}에서 {0} 보기"
 
 msgctxt "BrowserPicker"
 msgid "Web apps open in"

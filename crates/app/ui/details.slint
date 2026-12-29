@@ -1,7 +1,7 @@
 // An app's own page, shared by the desktop and phone layouts: what it is, the
 // button that installs it, its files and versions, ratings, and writing a review.
 
-import { Sounds, StreamCards, StreamsHead } from "@CrumpetKit";
+import { Sounds, StreamCards, StreamsHead, VideosAsk, VideosHead } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { Brief, Credit, CreditedNote, Detail, FactRow, OptionRow, SameRow, SourceSafety, SourceTab, Store, Weighed } from "types.slint";
 import { AppIcon, Chip, ChipRow, ChoiceChip, Button, ConfirmButton, SecondRing, Busy, ProblemLine, ProgressBar, DoneMark, Toggle, EmptyState, LimitBanner, SafetyMark, SafetyRows, SafetyTally, SearchField, Press, TextField, Callout, SummaryLines, ToggleRow, ChipRow } from "widgets.slint";
@@ -1279,13 +1279,44 @@ component AddOnsPanel inherits VerticalLayout {
     }
 }
 
-// Who is streaming the game now, each to be opened at Twitch, which alone may play it.
+// Who is streaming the game now, each to be opened where it is streamed, which alone may
+// play it.
 component StreamsPanel inherits VerticalLayout {
     spacing: 10px;
-    // (Their pictures come from Twitch itself, so not before somebody looks.)
+    // (Their pictures come from Twitch and Kick themselves, so not before somebody looks.)
     init => { Store.look-at-streams(); }
-    StreamsHead { }
+    StreamsHead { on: Store.streams-on[0]; and-on: Store.streams-on.length > 1 ? Store.streams-on[1] : ""; }
     StreamCards { streams: Store.streams; clicked(i) => { Store.open-url(Store.streams[i].link); } }
+}
+
+// The newest videos of whoever makes it. YouTube is asked once this is open, and only of
+// somebody who agreed to its terms.
+component VideosPanel inherits VerticalLayout {
+    spacing: 10px;
+    property <int> asked: Store.channel-state;
+    changed asked => { if (self.asked == 0) { Store.look-for-channel(); } }
+    init => { if (Store.channel-state == 0) { Store.look-for-channel(); } }
+    if Store.channel-state == 4 : VideosAsk {
+        to-read: Store.channel-to-read;
+        open(link) => { Store.open-url(link); }
+        agreed => { Store.agree-to-channel(); }
+    }
+    if Store.channel-state != 4 : VideosHead { channel: Store.channel-name; }
+    if Store.channel-said != "" : HorizontalLayout {
+        spacing: 10px;
+        if Store.channel-state == 1 : VerticalLayout { alignment: center; Busy { } }
+        Text { horizontal-stretch: 1; text: Store.channel-said; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; vertical-alignment: center; accessible-live-region: polite; }
+    }
+    if Store.channel-state == 3 : HorizontalLayout {
+        alignment: start;
+        Button { text: @tr("Try again"); primary: false; clicked => { Store.look-for-channel(); } }
+    }
+    if Store.channel-state == 2 : StreamCards { streams: Store.channel-videos; clicked(i) => { Store.open-url(Store.channel-videos[i].link); } }
+    if Store.channel-state == 2 || Store.channel-state == 3 : HorizontalLayout {
+        alignment: start;
+        padding-top: 6px;
+        Button { text: SettingsWords.stop-videos; clicked => { Store.stop-channel(); } }
+    }
 }
 
 // Other apps that do the same job: each with the few facts people choose by, and
@@ -2367,7 +2398,7 @@ export component DetailsBody inherits Rectangle {
     // ---- the page as agreed for every layout: one main button, the rest under tabs ----
     // The tabs, by what a person is after: 0 Overview, 7 Add-ons, 5 Manage (what can
     // be done to something they have), 6 Achievements, 1 Files and versions, 2
-    // Safety, 3 Reviews, 11 Live, 8 News, 4 About. A tab with nothing under it is not there.
+    // Safety, 3 Reviews, 11 Live, 12 Videos, 8 News, 4 About. A tab with nothing under it is not there.
     // (Kept with the app it was chosen for.)
     property <int> tab-pick: 0;
     property <string> tab-for;
@@ -2383,6 +2414,7 @@ export component DetailsBody inherits Rectangle {
             || (t == 7 && Store.add-ons.length > 0)
             || (t == 8 && (Store.news.length > 0 || Store.notes != ""))
             || (t == 11 && Store.streams.length > 0)
+            || (t == 12 && Store.channel-there)
             || (t == 5 && root.has-manage)
             || (t == 6 && Store.achievements-summary != "")
             || (t == 9 && Store.price-rows.length > 0)
@@ -2402,9 +2434,10 @@ export component DetailsBody inherits Rectangle {
         root.tab-pick = t;
         root.tab-for = Store.app.id;
     }
-    // Who streams it is asked anew for every page. Coming a moment later, it would turn the
-    // page by itself, and ask Twitch for pictures that nobody opened.
-    property <bool> live-gone: root.tab-for == Store.app.id && root.tab-pick == 11 && !root.tab-there(11);
+    // Who streams it is asked anew for every page, and whose videos there are found anew.
+    // Coming a moment later, they would turn the page by themselves, and ask Twitch or
+    // YouTube for what nobody opened.
+    property <bool> live-gone: root.tab-for == Store.app.id && (root.tab-pick == 11 || root.tab-pick == 12) && !root.tab-there(root.tab-pick);
     changed live-gone => {
         if (root.live-gone) {
             root.tab-pick = 0;
@@ -3071,6 +3104,7 @@ export component DetailsBody inherits Rectangle {
                         if root.tab-there(2) : TabWord { text: @tr("Safety"); on: root.tab == 2; clicked => { root.tab-go(2); } }
                         if root.tab-there(3) : TabWord { text: @tr("Reviews"); on: root.tab == 3; clicked => { root.tab-go(3); } }
                         if root.tab-there(11) : TabWord { text: @tr("Live"); count: Store.streams.length; on: root.tab == 11; clicked => { root.tab-go(11); } }
+                        if root.tab-there(12) : TabWord { text: @tr("Videos"); count: Store.channel-videos.length > 0 ? Store.channel-videos.length : ""; on: root.tab == 12; clicked => { root.tab-go(12); } }
                         if root.tab-there(8) : TabWord { text: @tr("News"); on: root.tab == 8; clicked => { root.tab-go(8); } }
                         if root.tab-there(9) : TabWord { text: @tr("Prices"); count: Store.price-rows.length > 1 ? Store.price-rows.length : ""; on: root.tab == 9; clicked => { root.tab-go(9); } }
                         if root.tab-there(10) : TabWord { text: @tr("Physical copies"); count: Store.copies.length > 0 ? Store.copies.length : ""; on: root.tab == 10; clicked => { root.tab-go(10); } }
@@ -3811,6 +3845,9 @@ export component DetailsBody inherits Rectangle {
 
             // Who is streaming the game now.
             if root.tab == 11 && (Store.streams.length > 0) : StreamsPanel { }
+
+            // The newest videos of whoever makes it.
+            if root.tab == 12 : VideosPanel { }
 
             // What its makers have written lately for the people who use it: their
             // announcements, in their own words, each with the way to the rest.

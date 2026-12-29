@@ -1,5 +1,6 @@
 //! Who is streaming a game, on its page: there only where somebody is and a server may be
-//! asked, the same on every layout, and Twitch itself is asked nothing before it is opened.
+//! asked, the same on every layout, and Twitch and
+//! Kick themselves are asked nothing before it is opened.
 
 use super::*;
 use crumpet_fetch::server::Choice;
@@ -48,17 +49,18 @@ fn a_games_page_lists_who_streams_it_and_opens_one_at_twitch() {
         assert_eq!(pictured(&s), 0, "{shell:?}: nothing comes from Twitch by opening the page");
 
         s.activate(TAB);
-        assert!(s.has("Live now on Twitch"), "{shell:?}");
+        assert!(s.has("Live now on Twitch and Kick"), "{shell:?}");
         assert_eq!(pictured(&s), 4, "{shell:?}");
         let said = |name: &str| s.labelled(name)[0].accessible_description().unwrap_or_default();
-        assert_eq!(said(FIRST), "1.2k viewers. First time playing, no hints please!");
+        assert_eq!(said(FIRST), "Twitch  ·  1.2k viewers. First time playing, no hints please!");
         // (On a phone she is further down.)
-        assert_eq!(s.store().get_streams().row_data(3).unwrap().meta, "7 viewers  ·  Français");
+        assert_eq!(s.store().get_streams().row_data(3).unwrap().meta, "Twitch  ·  7 viewers  ·  Français");
         assert_fits(&s, "who streams it");
 
         let seen = opened(&s);
         s.activate(FIRST);
-        assert_eq!(*seen.borrow(), ["https://www.twitch.tv/lanternlena"]);
+        s.activate("Watch Slow Sunday on Kick");
+        assert_eq!(*seen.borrow(), ["https://www.twitch.tv/lanternlena", "https://kick.com/slowsunday"]);
 
         // Another page has nothing of it.
         s.app.open(&s.ui, COPPER_ROAD);
@@ -218,7 +220,7 @@ fn settings_say_what_opening_a_games_page_tells_whom() {
     s.store().invoke_save_server(SERVER.into());
     s.click("Settings");
     assert!(s.has("Opening a game's page"));
-    assert!(s.has("Crumpet's server, and Twitch through it, for who is streaming it: the game's number and your language. Twitch also learns this device's network address when you open Live, as the pictures come from there."));
+    assert!(s.has("Crumpet's server, and Twitch and Kick through it, for who is streaming it: the game's number and your language. Twitch and Kick also learn this device's network address when you open Live, as the pictures come from there."));
     s.activate("Use Crumpet's server");
-    assert_eq!(s.labelled("Nothing: it is switched off").len(), 2, "for both that use it");
+    assert_eq!(s.labelled("Nothing: it is switched off").len(), 3, "for all that use it");
 }
