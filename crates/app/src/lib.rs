@@ -219,6 +219,9 @@ struct Waiting {
     seen: Option<crumpet_fetch::guard::Seen>,
     /// The Flatpak app (its id) the person said this file may take the place of.
     replaces: Option<String>,
+    /// An AUR package that was here when this was asked for: a newer one is wanted, and it
+    /// takes the place of no other, however long it waited or was paused.
+    update: bool,
 }
 
 /// The app currently on the details page.
@@ -324,8 +327,10 @@ pub struct App {
     /// An app whose install was asked for from a list, before its files were known.
     install_when_loaded: Mutex<Option<String>>,
     /// The package of the AUR whose update was asked for, from when its page is opened for it
-    /// until it has gone in: an update never takes another package's place.
+    /// until its install begins or waits in line (see `Waiting::update`).
     aur_update: Mutex<Option<String>>,
+    /// What the open page says a package makes way for (see `say_what_makes_way`).
+    makes_way_said: Mutex<SharedString>,
     toast_generation: Arc<AtomicU64>,
     /// What a search found with the likeliest first, and the words it was for, while it is
     /// shown in another order (see `App::show_search`).

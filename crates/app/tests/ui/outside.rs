@@ -499,6 +499,26 @@ fn a_package_that_is_held_stays_and_an_update_takes_no_place() {
     assert!(!changed.iter().any(|ran| ran.contains("--ask")), "{changed:?}");
 }
 
+/// An update waits behind another download, and the person puts another of the app's
+/// packages in its place meanwhile: when its turn comes, it does not take that one's.
+#[test]
+fn an_update_that_waited_does_not_take_the_place_of_what_was_chosen_since() {
+    let host = arch_box("lumen-git 0.1.0-1\n", "");
+    let s = start_on("linux-x64-arch", Shell::Desktop, WELCOMED, Some(host.clone()));
+    looked(&s);
+    s.app.search(&s.ui, "lumen");
+    s.app.open(&s.ui, "aur:lumen-git");
+    s.app.hold_download(&s.ui, Some(("github:tidewave/tidewave".into(), "Tidewave".into())));
+    s.store().invoke_install(0);
+    assert!(host.changed.lock().unwrap().is_empty(), "it waits");
+    *host.foreign.lock().unwrap() = "lumen-bin 9.9-1\n".into();
+    s.app.scan_installed(&s.ui);
+    s.app.hold_download(&s.ui, None);
+    let changed = host.changed.lock().unwrap().clone();
+    assert!(changed.iter().any(|ran| ran.contains("pacman -U") && ran.contains("lumen-git")), "{changed:?}");
+    assert!(!changed.iter().any(|ran| ran.contains("--ask")), "{changed:?}");
+}
+
 /// Two packages of one app are here: each has its own page, whichever is asked for.
 #[test]
 fn each_of_two_packages_of_one_app_that_are_here_opens_as_itself() {

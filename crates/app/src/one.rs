@@ -175,10 +175,15 @@ impl App {
         members.into_iter().map(|member| (member.id, in_our_words(&member.label))).collect()
     }
 
+    /// Is this package of the AUR's on this computer?
+    pub(crate) fn built_here(&self, id: &AppId) -> bool {
+        id.source == SourceKind::Aur && self.aur.lock().unwrap().installed.iter().any(|(name, _)| *name == id.key)
+    }
+
     /// The Arch packages on this computer, from the AUR or the system's repositories, that
-    /// `id`, a package of the same app in the AUR, would take the place of. None where `id`
-    /// itself is here.
-    pub(crate) fn makes_way_for(&self, id: &str) -> Vec<String> {
+    /// are of the same app as `id`, one of the AUR's: `id` may take the place of some. None
+    /// where `id` itself is here.
+    pub(crate) fn others_here(&self, id: &str) -> Vec<String> {
         let Some(name) = id.strip_prefix("aur:") else { return Vec::new() };
         let catalog = self.catalog();
         let built: Vec<String> = self.aur.lock().unwrap().installed.iter().map(|(name, _)| name.clone()).collect();

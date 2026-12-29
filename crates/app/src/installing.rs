@@ -261,6 +261,7 @@ impl App {
                     lacks_fuse: false,
                     seen: Some(seen),
                     replaces: None,
+                    update: false,
                     details,
                 };
                 app.start_install(ui, waiting, true);
@@ -468,8 +469,11 @@ impl App {
         let name = self.name_on_page(&store, &details.summary);
         let seen =
             self.guard.lock().unwrap().as_ref().filter(|(id, _, _)| *id == here).map(|(_, seen, _)| seen.clone());
+        let id = details.summary.id.to_string();
+        let asked_to_update = self.aur_update.lock().unwrap().take_if(|update| *update == id).is_some();
+        let update = asked_to_update || self.built_here(&details.summary.id);
         let waiting =
-            Waiting { details, option, version, index, name, folder, requirement, lacks_fuse, seen, replaces };
+            Waiting { details, option, version, index, name, folder, requirement, lacks_fuse, seen, replaces, update };
         // One at a time: behind another app's download, this one waits its turn.
         let busy = self.installing.lock().unwrap().as_ref().map(|(_, name)| name.clone());
         if let Some(busy) = busy {
@@ -563,6 +567,7 @@ impl App {
                                 lacks_fuse: false,
                                 seen,
                                 replaces: None,
+                                update: false,
                             });
                         }
                         _ => left.push(name),
@@ -707,6 +712,7 @@ impl App {
             lacks_fuse,
             seen,
             replaces,
+            update,
         } = waiting;
         // What the library's entry has already is what a Flatpak file may update.
         let mut accepted = self.accepted_keys();
@@ -930,16 +936,12 @@ impl App {
                         // made-up one in tests), through the same password prompt as the rest.
                         let mut outcome = if work_option.plan.action == Action::BuildFromAur {
                             let name = work_option.asset.name.split_whitespace().next().unwrap_or_default();
-                            // Here already, or waiting in line as an update: a newer one is
-                            // wanted, and nothing makes way for it.
-                            let asked_to_update =
-                                app.aur_update.lock().unwrap().take_if(|id| *id == log_id.to_string()).is_some();
-                            let update = asked_to_update
-                                || app.aur.lock().unwrap().installed.iter().any(|(here, _)| here == name);
-                            let mut replaces = if update { Vec::new() } else { app.makes_way_for(&log_id.to_string()) };
-                            if !install::aur::would_make_way(app.host.as_ref(), &replaces) {
-                                replaces.clear();
-                            }
+                            // (Nothing makes way for a newer one of a package that is here.)
+                            let update = update || app.built_here(&log_id);
+                            let others = if update { Vec::new() } else { app.others_here(&log_id.to_string()) };
+                            let host = app.host.as_ref();
+                            let found = install::aur::in_the_way(host, http.as_ref(), name, &others);
+                            let replaces = if found.may_go { found.names } else { Vec::new() };
                             // Said in words as it goes: a build has no size to count down.
                             let weak = weak.clone();
                             let mut stepping = |done: u64, total: Option<u64>| {
