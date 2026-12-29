@@ -745,6 +745,9 @@ pub struct App {
     /// Whose lists the page's similar apps were picked with (see
     /// `App::credit_similar`).
     similar_from: Mutex<Vec<Credit>>,
+    /// The address of the page's "Donate" button, where it is not from the app's own store
+    /// (see `App::show_funding`).
+    lent_donate: Mutex<String>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,

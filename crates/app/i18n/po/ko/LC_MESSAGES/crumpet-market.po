@@ -1964,7 +1964,7 @@ msgstr "GitHub에는 더 있습니다. 최근에 변경된 것만 표시합니�
 
 msgctxt "SettingsWords"
 msgid "GitHub is asked where its makers take donations, and Wikimedia how often its Wikipedia article is read."
-msgstr "GitHub에는 제작자가 후원을 받는 곳을, Wikimedia에는 Wikipedia 문서가 얼마나 자주 읽히는지를 묻습니다."
+msgstr "GitHub에는 제작자가 후원을 받는 곳을, 위키미디어에는 위키백과 문서가 얼마나 자주 읽히는지를 묻습니다."
 
 msgctxt "SettingsCards"
 msgid "GitHub token"
@@ -6647,8 +6647,8 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "Crumpet Market에서 시작한 GOG 게임이 끝나면, Crumpet Market는 GOG Galaxy처럼 언제 몇 분 동안 플레이했는지 GOG에 알려 그 시간이 GOG 계정에 표시되게 합니다. GOG에 연결할 수 없으면 다음에 연결될 때 알립니다. 게임에 대한 다른 정보는 보내지 않습니다."
 
 msgctxt "SettingsWords"
-msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
-msgstr "앱 페이지를 열 때: Wikidata, 위키백과, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub, 그리고 GitLab에 있는 F-Droid 기록. 각각 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 되지만 누구인지는 알지 못합니다."
+msgid "When its page opens: Wikidata, Wikipedia, Wikimedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "앱 페이지를 열 때: Wikidata, 위키백과, 위키미디어, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub, 그리고 GitLab에 있는 F-Droid 기록. 각각 어떤 앱인지(일부는 앱 버전이나 사용 언어도) 알게 되지만 누구인지는 알지 못합니다."
 
 msgctxt "TipsWords"
 msgid "When something would make it work better here, it is suggested on this page."

@@ -1964,7 +1964,7 @@ msgstr "GitHub にはほかにもあります。最近変更されたものを�
 
 msgctxt "SettingsWords"
 msgid "GitHub is asked where its makers take donations, and Wikimedia how often its Wikipedia article is read."
-msgstr "GitHub には開発者が寄付を受け付けている場所を、Wikimedia には Wikipedia の記事が読まれた回数を問い合わせます。"
+msgstr "GitHub には開発者が寄付を受け付けている場所を、ウィキメディア には ウィキペディア の記事が読まれた回数を問い合わせます。"
 
 msgctxt "SettingsCards"
 msgid "GitHub token"
@@ -6647,8 +6647,8 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "Crumpet Market から起動した GOG のゲームが終わると、Crumpet Market は GOG Galaxy と同じように、いつ何分プレイしたかを GOG に伝え、その時間が GOG アカウントに表示されるようにします。GOG に接続できない場合は、次に接続できたときに伝えます。ゲームについてそれ以外の情報は送信されません。"
 
 msgctxt "SettingsWords"
-msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
-msgstr "アプリのページを開いたとき：Wikidata、ウィキペディア、OSV、OpenSSF Scorecard、endoflife.date、Repology、ProtonDB、GitHub、GitLab にある F-Droid の記録。それぞれにどのアプリか（一部にはバージョンや言語も）が伝わりますが、あなたが誰かは伝わりません。"
+msgid "When its page opens: Wikidata, Wikipedia, Wikimedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "アプリのページを開いたとき：Wikidata、ウィキペディア、ウィキメディア、OSV、OpenSSF Scorecard、endoflife.date、Repology、ProtonDB、GitHub、GitLab にある F-Droid の記録。それぞれにどのアプリか（一部にはバージョンや言語も）が伝わりますが、あなたが誰かは伝わりません。"
 
 msgctxt "TipsWords"
 msgid "When something would make it work better here, it is suggested on this page."

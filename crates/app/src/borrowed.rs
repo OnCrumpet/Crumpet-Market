@@ -5,8 +5,8 @@
 //! Nothing here decides anything: not whether it is safe, not which source is best.
 
 use crate::i18n::{tr, trn};
-use crate::text::{counted, l};
-use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, PageLink, PriceRow, Store};
+use crate::text::counted;
+use crate::{App, AppWindow, Credit, CreditedNote, FactRow, MatchChoice, PageLink, PriceRow, Shell, Store};
 use crumpet_fetch::meta::{self, Ask, Choice, Known, Meta};
 use crumpet_fetch::model::{AppId, AppSummary, SourceKind};
 use crumpet_fetch::platform::Platform;
@@ -27,6 +27,7 @@ impl App {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
         clear(&store);
+        self.show_funding(&store, &Meta::default());
         // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
         // app from a list of the person's own, whose name may be nobody else's to know.)
         if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
@@ -136,24 +137,41 @@ impl App {
 
     /// The pages where the app's makers take money, by their own file at GitHub: the
     /// first is the page's "Donate" button where its store names none, and what is not
-    /// a button is a line in About.
+    /// a button is a line in About. (A button lent before goes first: what was found may
+    /// have been another app, which the person has just said.)
     fn show_funding(&self, store: &Store, found: &Meta) -> Vec<FactRow> {
-        let Some(funding) = &found.funding else { return Vec::new() };
         let donate = tr("Donate");
+        let mut lent = self.lent_donate.lock().unwrap();
         let mut links: Vec<PageLink> = store.get_links().iter().collect();
-        if let Some(first) = funding.ways.first().filter(|_| !links.iter().any(|link| link.label == donate.as_str())) {
+        let there = links.len();
+        links.retain(|link| lent.is_empty() || link.label != donate.as_str() || link.url != lent.as_str());
+        let taken = links.len() != there;
+        lent.clear();
+        let ways = found.funding.as_ref().map(|funding| funding.ways.as_slice()).unwrap_or(&[]);
+        let first = ways.first().filter(|_| !links.iter().any(|link| link.label == donate.as_str()));
+        if let Some(first) = first {
             links.push(PageLink { label: donate.clone().into(), url: first.link.clone().into() });
+            *lent = first.link.clone();
+        }
+        if taken || first.is_some() {
             store.set_links(ModelRc::new(VecModel::from(links.clone())));
         }
-        funding
-            .ways
-            .iter()
+        let Some(funding) = &found.funding else { return Vec::new() };
+        // (A TV opens nothing from About: there the address is said, to be typed elsewhere.)
+        let on_tv = store.get_shell() == Shell::Tv;
+        ways.iter()
             .filter(|way| !links.iter().any(|link| crate::details::same_page(&link.url, &way.link)))
-            .map(|way| FactRow {
-                name: donate.clone().into(),
-                value: way.place.clone().into(),
-                link: way.link.clone().into(),
-                credit: credit_of(&funding.credit),
+            .map(|way| {
+                let address = way.link.trim_start_matches("https://").trim_start_matches("www.");
+                FactRow {
+                    name: donate.clone().into(),
+                    value: match on_tv {
+                        true => format!("{}  ·  {address}", way.place).into(),
+                        false => way.place.clone().into(),
+                    },
+                    link: if on_tv { SharedString::new() } else { way.link.clone().into() },
+                    credit: credit_of(&funding.credit),
+                }
             })
             .collect()
     }
@@ -714,9 +732,12 @@ pub(crate) fn facts_of(found: &Meta, maker: &str, released: &str, cloud: Option<
         });
     }
     if let Some(views) = &found.views {
+        // (Of one article, in one language: it says which.)
+        let times = tr(&counted(views.views, "{n} time a month", "{n} times a month"));
+        let spoken = crate::i18n::languages().into_iter().find(|(code, _)| *code == views.language);
         facts.push(FactRow {
             name: tr("Read on Wikipedia").into(),
-            value: l(counted(views.views, "{n} time a month", "{n} times a month")),
+            value: spoken.map(|(_, name)| format!("{times}  ·  {name}")).unwrap_or(times).into(),
             link: SharedString::new(),
             credit: credit_of(&views.credit),
         });

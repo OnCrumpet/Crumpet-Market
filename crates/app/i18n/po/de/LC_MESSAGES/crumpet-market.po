@@ -6653,8 +6653,8 @@ msgid "When a GOG game you started from Crumpet Market ends, Crumpet Market tell
 msgstr "Wenn ein GOG-Spiel endet, das du aus Crumpet Market gestartet hast, teilt Crumpet Market GOG mit, wann du es gespielt hast und wie viele Minuten lang, wie GOG Galaxy es tut, damit die Zeit in deinem GOG-Konto erscheint. Ist GOG nicht erreichbar, teilt Crumpet Market es beim nächsten Mal mit, wenn es geht. Sonst wird nichts über das Spiel gesendet."
 
 msgctxt "SettingsWords"
-msgid "When its page opens: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
-msgstr "Wenn ihre Seite geöffnet wird: Wikidata, Wikipedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub und die Daten von F-Droid bei GitLab. Jede Stelle erfährt, um welche App es geht (manche auch ihre Version oder deine Sprache), aber nicht, wer du bist."
+msgid "When its page opens: Wikidata, Wikipedia, Wikimedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub and F-Droid's records at GitLab. Each is told which app it is (some its version, or your language), and not who you are."
+msgstr "Wenn ihre Seite geöffnet wird: Wikidata, Wikipedia, Wikimedia, OSV, OpenSSF Scorecard, endoflife.date, Repology, ProtonDB, GitHub und die Daten von F-Droid bei GitLab. Jede Stelle erfährt, um welche App es geht (manche auch ihre Version oder deine Sprache), aber nicht, wer du bist."
 
 msgctxt "TipsWords"
 msgid "When something would make it work better here, it is suggested on this page."

@@ -1177,9 +1177,27 @@ fn where_its_makers_take_money_is_a_button_and_lists_stay_credited() {
         assert_eq!(donate, ["https://liberapay.com/lumen"], "{shell:?}");
         let facts: Vec<String> =
             s.store().get_borrowed_facts().iter().map(|f| format!("{}: {}", f.name, f.value)).collect();
-        assert_eq!(facts, ["Donate: Ko-fi", "Donate: Patreon"], "{shell:?}");
+        match shell {
+            // (Nothing opens from there: the address is said, and drawn.)
+            Shell::Tv => {
+                assert_eq!(facts, ["Donate: Ko-fi  ·  ko-fi.com/lumen", "Donate: Patreon  ·  patreon.com/lumen"]);
+                assert!(s.store().get_borrowed_facts().iter().all(|f| f.link.is_empty()), "a TV draws only those");
+            }
+            _ => assert_eq!(facts, ["Donate: Ko-fi", "Donate: Patreon"], "{shell:?}"),
+        }
         let credits: Vec<String> = s.store().get_credits().iter().map(|c| c.source.to_string()).collect();
         assert_eq!(credits, ["its own file", "Awesome Privacy"], "{shell:?}");
+        // It was another app after all: its button goes, and the right one's is there.
+        let theirs = vec![way("Liberapay", "https://liberapay.com/other")];
+        let right = Meta { funding: Some(Funding { ways: theirs, credit: credit("its own file") }), ..Meta::default() };
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &right, None);
+        let donate = || -> Vec<String> {
+            s.store().get_links().iter().filter(|l| l.label == "Donate").map(|l| l.url.to_string()).collect()
+        };
+        assert_eq!(donate(), ["https://liberapay.com/other"], "{shell:?}");
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &Meta::default(), None);
+        assert!(donate().is_empty(), "{shell:?}: none of these, so nobody's");
+        s.app.show_borrowed(&s.store(), "github:lumen-labs/lumen", &found, None);
         // Another app's page starts without them.
         s.app.open(&s.ui, "github:tidewave/tidewave");
         assert!(!s.store().get_links().iter().any(|l| l.url.contains("liberapay")), "{shell:?}");

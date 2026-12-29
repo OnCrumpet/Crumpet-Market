@@ -421,6 +421,7 @@ impl App {
         store.set_license(SharedString::new());
         store.set_homepage(SharedString::new());
         store.set_links(ModelRc::default());
+        self.lent_donate.lock().unwrap().clear();
         store.set_source_page(SharedString::new());
         store.set_options(ModelRc::default());
         store.set_handoff_only(false);
@@ -520,6 +521,8 @@ impl App {
             move |app| {
                 let catalog = app.catalog();
                 app.ask_whether_bought(&app_id);
+                // (Asked of Windows here, once: its page is drawn by the answer.)
+                crumpet_fetch::platform::windows_on_arm(&app.platform.read().unwrap().clone());
                 let (details, known) = catalog.details_here(&app_id, &here).map_err(|e| e.to_string())?;
                 // Who publishes it and what its build does, now: kept at an install,
                 // and set against what was kept at the last one.
@@ -662,7 +665,14 @@ impl App {
                 }
                 // Pictures are fetched and decoded here, off the interface's thread. The
                 // source's own screenshots first (Flathub has them), else the README's.
-                let mut urls = catalog.pictures(&id);
+                // (A system package's come from its distribution's server or GitHub, which
+                // are asked for nothing else here: not where the person wants no asking.)
+                let of_system = matches!(
+                    id.source,
+                    SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
+                );
+                let asks = !of_system || !app.state().settings.no_look_ups;
+                let mut urls = if asks { catalog.pictures(&id) } else { Vec::new() };
                 if urls.is_empty() {
                     urls = crumpet_fetch::screenshots::from_readme(&readme, &id);
                 }
@@ -869,6 +879,7 @@ impl App {
         }
         *self.also_needs.lock().unwrap() = needs.map(|needs| (details.summary.id.to_string(), needs));
         store.set_links(ModelRc::new(VecModel::from(links)));
+        self.lent_donate.lock().unwrap().clear();
         // The app's own page where it is downloaded from, always a press away.
         let distro = self.platform.read().unwrap().linux.as_ref().map(|linux| linux.distro.clone()).unwrap_or_default();
         let source_page = crumpet_fetch::model::source_page(&details.summary.id, &distro).or_else(|| {

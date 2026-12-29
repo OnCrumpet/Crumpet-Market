@@ -178,10 +178,13 @@ fn how_many_read_about_it_is_said_and_credited() {
     };
     let mut some = Meta { views: Some(views(48_213)), ..Meta::default() };
     let facts = facts_of(&some, "", "", None);
-    assert_eq!((facts[0].name.as_str(), facts[0].value.as_str()), ("Read on Wikipedia", "48k times a month"));
+    assert_eq!(
+        (facts[0].name.as_str(), facts[0].value.as_str()),
+        ("Read on Wikipedia", "48k times a month  ·  English")
+    );
     assert_eq!(facts[0].credit.source, "Wikimedia Pageviews");
     some.views = Some(views(1));
-    assert_eq!(facts_of(&some, "", "", None)[0].value, "1 time a month");
+    assert_eq!(facts_of(&some, "", "", None)[0].value, "1 time a month  ·  English");
     some.funding = Some(meta::funding::Funding {
         ways: Vec::new(),
         credit: credit("its own file", "https://example.org/", Matched::Repository),
