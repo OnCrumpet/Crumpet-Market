@@ -5176,10 +5176,6 @@ msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "Auf diesem Handheld anmelden"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Amazon"
-msgstr "Bei Amazon anmelden"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
 msgstr "Bei Amazon anmelden"
@@ -5583,10 +5579,6 @@ msgstr "Download von {} stoppen"
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "Deine Liste nicht mehr in diesem Ordner halten"
-
-msgctxt "DetailsBody"
-msgid "Stop waiting"
-msgstr "Nicht mehr warten"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting"

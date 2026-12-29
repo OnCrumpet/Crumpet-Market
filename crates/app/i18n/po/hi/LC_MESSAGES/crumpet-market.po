@@ -5176,10 +5176,6 @@ msgctxt "TvSignIn"
 msgid "Sign in on this handheld"
 msgstr "इस हैंडहेल्ड पर साइन इन करें"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Amazon"
-msgstr "Amazon में साइन इन करें"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Amazon"
 msgstr "Amazon में साइन इन करें"
@@ -5583,10 +5579,6 @@ msgstr "{} का डाउनलोड बंद करें"
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
 msgstr "उस फ़ोल्डर में अपनी सूची रखना बंद करें"
-
-msgctxt "DetailsBody"
-msgid "Stop waiting"
-msgstr "इंतज़ार बंद करें"
 
 msgctxt "SettingsCards"
 msgid "Stop waiting"

@@ -2354,9 +2354,7 @@ export component DetailsBody inherits Rectangle {
     property <bool> has-own: root.has-option || root.outside || root.open-instead;
     // Nothing to press: it cannot be had on this device.
     property <bool> main-off: !root.main-helper && !root.need-base && !root.has-own && Store.details-error == "" && !root.going && !root.paused && !root.waiting;
-    // Its page is shown only to whoever is signed in there (Amazon): signing in is the step.
-    property <bool> sign-in-first: Store.details-error != "" && Store.page-sign-in == 6;
-    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : root.sign-in-first ? (Store.page-sign-in-state != 0 ? @tr("Stop waiting") : @tr("Sign in to Amazon")) : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
+    property <string> main-text: Store.steam-starting ? @tr("Starting Steam…") : Store.details-loading ? @tr("Looking it up…") : Store.details-error != "" ? @tr("Try again") : root.going ? (Store.install-step != "" ? Store.install-step : @tr("Downloading  ·  {}%", round(Store.install-progress * 100))) : root.paused ? (Store.install-progress > 0 ? @tr("Paused  ·  {}%", round(Store.install-progress * 100)) : @tr("Paused")) : root.waiting ? @tr("Queued  ·  waiting its turn") : root.need-base ? @tr("See {}", Store.add-on-to.name) : root.main-helper && Store.helper-going ? @tr("Installing {}  ·  {}%", Store.helper-name, round(Store.install-progress * 100)) : root.main-helper ? Store.helper-label : root.main-off ? (Store.is-steam || Store.achievements-summary != "" ? @tr("Not playable here") : @tr("Not available here")) : root.failed ? @tr("Try again") : root.action;
     // What pressing it installs or costs, at its right end. (Of what it needs
     // first, nothing: its size is not known until its own page is asked.)
     property <string> main-size: root.has-option ? root.best.size : "";
@@ -2418,9 +2416,7 @@ export component DetailsBody inherits Rectangle {
         }
     }
     function press-main() {
-        if (root.sign-in-first) {
-            Store.page-sign-in-press();
-        } else if (Store.details-error != "") {
+        if (Store.details-error != "") {
             Store.retry-details();
         } else if (root.going || root.paused) {
             // The progress: what the install is doing, line by line.
@@ -3597,19 +3593,19 @@ export component DetailsBody inherits Rectangle {
             }
             // Short because a store said to stop asking: said as Home says it, with
             // until when, and the way to sign in where that helps.
-            if Store.details-error != "" && Store.limit-title != "" && !root.sign-in-first : LimitBanner {
+            if Store.details-error != "" && Store.limit-title != "" : LimitBanner {
                 title: Store.limit-title;
                 note: Store.limit-note;
                 signin: Store.limit-signin;
                 sign-in => { Store.github-signin(); }
                 compact: root.width < 600px;
             }
-            if Store.details-error != "" && (Store.limit-title == "" || root.sign-in-first) : EmptyState {
+            if Store.details-error != "" && Store.limit-title == "" : EmptyState {
                 error: true;
                 title: @tr("Couldn't load this app");
                 body: Store.details-error;
-                action: root.sign-in-first ? root.main-text : @tr("Try again");
-                acted => { root.press-main(); }
+                action: @tr("Try again");
+                acted => { Store.retry-details(); }
             }
             // A torrent the person's own client is fetching: how far it has got.
             if root.tab == 0 && (Store.torrent-status != "") : VerticalLayout {

@@ -1264,11 +1264,10 @@ fn double_press_is_over() {
 fn the_button_on_a_games_page_stops_the_sign_in_it_started() {
     type Set = fn(&Store<'_>, i32);
     type Get = fn(&Store<'_>) -> (i32, bool);
-    let stores: [(i32, Set, Get); 4] = [
+    let stores: [(i32, Set, Get); 3] = [
         (3, |s, state| s.set_steam_state(state), |s| (s.get_steam_state(), s.get_steam_signed_in())),
         (4, |s, state| s.set_gog_state(state), |s| (s.get_gog_state(), s.get_gog_signed_in())),
         (5, |s, state| s.set_epic_state(state), |s| (s.get_epic_state(), s.get_epic_signed_in())),
-        (6, |s, state| s.set_amazon_state(state), |s| (s.get_amazon_state(), s.get_amazon_signed_in())),
     ];
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         for (page, set, get) in stores {
@@ -1334,32 +1333,4 @@ fn signing_in_to_gog_from_a_games_page_looks_the_page_up_again() {
     assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
     assert!(s.store().get_details_open() && s.store().get_page_sign_in() == 0);
     assert_eq!(s.store().get_details_error(), none, "it was asked for again");
-}
-
-/// Amazon shows a game to nobody who is not signed in: its page (of a favourite, say) offers
-/// that, in place of trying again, which would say the same.
-#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-#[test]
-fn a_page_of_an_amazon_game_offers_the_sign_in_it_needs() {
-    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
-        let s = start("linux-x64-debian+windows", shell);
-        if !nile_for(&s.dirs) {
-            return;
-        }
-        let id = "amazon:tide-1";
-        s.app.open(&s.ui, id);
-        assert!(s.store().get_details_error().contains("Sign in to Amazon"), "{}", s.store().get_details_error());
-        assert!(s.has("Sign in to Amazon") && !s.has("Try again"), "{shell:?}");
-        // (Nor GitHub's, where its limit for the hour is used up as well.)
-        s.store().set_limit_title("GitHub's limit for this hour is used up".into());
-        s.store().set_limit_signin(true);
-        assert!(s.has("Sign in to Amazon") && !s.has("Sign in to GitHub"), "{shell:?}");
-        match shell {
-            // (A TV's shows its codes, which nobody scans here: see `tv`.)
-            Shell::Tv => s.app.amazon_signin(&s.ui),
-            _ => s.click("Sign in to Amazon"),
-        }
-        assert!(s.store().get_amazon_signed_in(), "{shell:?}: {}", s.store().get_toast());
-        assert_eq!((s.store().get_details_error().as_str(), s.store().get_app().id.as_str()), ("", id), "{shell:?}");
-    }
 }

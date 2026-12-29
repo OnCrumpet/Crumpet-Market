@@ -950,8 +950,8 @@ fn on_a_tv_a_games_page_signs_in_to_its_store_with_the_remote() {
 }
 
 /// OK on each of the places a TV's page offers a sign-in at is a press of it: the button
-/// beside the main one, the main one of a page that needs it, and, where a log to read has
-/// the button's place, the row among what can be done with the game.
+/// beside the main one and, where a log to read has its place, the row among what can be
+/// done with the game.
 #[test]
 fn ok_on_a_tvs_sign_in_on_a_games_page_presses_it() {
     let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
@@ -981,14 +981,6 @@ fn ok_on_a_tvs_sign_in_on_a_games_page_presses_it() {
     s.tv_down_to("Sign in to Epic");
     s.press(Key::Return);
     assert_eq!(pressed.get(), 2);
-    s.app.open(&s.ui, "amazon:tide-1");
-    // (GitHub's limit may be used up as well: that is not what this page waits for.)
-    s.store().set_limit_title("GitHub's limit for this hour is used up".into());
-    s.store().set_limit_signin(true);
-    settle();
-    assert!(s.tv_on("Sign in to Amazon"), "on {:?}", s.focused());
-    s.press(Key::Return);
-    assert_eq!(pressed.get(), 3);
 }
 
 /// Steam's own code, from the page of a game that costs money, with the remote alone.
@@ -1019,13 +1011,13 @@ fn the_button_on_a_games_page_on_a_tv_is_answered_by_a_phone() {
         return eprintln!("not tried: this machine is on no home network");
     }
     let code = "0123456789abcdef0123456789abcdef";
-    for (page, name, words) in [(4, "gog", "one-time-code-1"), (5, "epic", code), (6, "amazon", code)] {
+    for (page, name, words) in [(4, "gog", "one-time-code-1"), (5, "epic", code)] {
         let (ui, address) = from_a_phone(false, words, |store| {
             store.set_page_sign_in(page);
             store.invoke_page_sign_in_press();
         });
         assert!(address.contains(&format!("&s={name}&")), "{address}");
-        // (Epic's and Amazon's libraries are read by programs that may not be here.)
+        // (Epic's library is read by a program that may not be here.)
         let store = ui.global::<Store>();
         assert!(page != 4 || store.get_gog_signed_in(), "{}", store.get_toast());
         assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
