@@ -319,7 +319,9 @@ fn a_desktops_pages_stand_in_the_middle_of_a_wide_window() {
             let (from, to) = sides(room);
             let (left, right) = (first - from, to - last);
             let at = format!("page {page} at {width}: {left} free on the left, {right} on the right");
-            let middle = (left - right).abs() <= 10.0 && (left > 100.0 || width < 1500.0);
+            let at_edge = left <= 32.0;
+            let middle =
+                (left - right).abs() <= 10.0 && (left > 100.0 || width < 1500.0) && (at_edge || width > 1000.0);
             // What stands beside the list of sections begins after it.
             let apart = edges[0] == edges[1] || {
                 let list = of(edges[0]).iter().map(|(_, to)| *to).fold(f32::MIN, f32::max);
@@ -378,6 +380,35 @@ fn the_sections_of_settings_come_first_and_the_wheel_works_beside_them() {
             }
         }
     }
+
+    // Turned as far as it goes, it stops where the wheel over the page itself does. And
+    // the device page, opened after that, moves by its own turns alone.
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.ui.window().set_size(slint::LogicalSize::new(1280.0, 500.0));
+    s.store().set_page(3);
+    let turn = |x: f32, delta_y: f32| {
+        let position = slint::LogicalPosition::new(x, 300.0);
+        s.ui.window().dispatch_event(WindowEvent::PointerScrolled { position, delta_x: 0.0, delta_y });
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    };
+    let first = |name: &str| {
+        let all = s.ui.root_element().query_descendants().match_inherits(name).find_all();
+        all.iter().map(|e| e.absolute_position().y).fold(f32::MAX, f32::min)
+    };
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let list = s.ui.root_element().query_descendants().match_inherits("DeviceEntry").find_first().unwrap();
+    let (list, page) = (list.absolute_position().x + 50.0, list.absolute_position().x + 400.0);
+    turn(page, -100000.0);
+    let end = first("SettingsCard");
+    turn(page, 100000.0);
+    assert!(first("SettingsCard") > end, "the page is longer than the window");
+    turn(list, -100000.0);
+    assert_eq!(first("SettingsCard"), end, "the end of the page");
+    s.store().set_page(4);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_secs(1));
+    let before = first("SystemHeadline");
+    turn(list, -40.0);
+    assert_eq!((first("SystemHeadline") - before).round(), -40.0, "the device page after Settings was scrolled");
 }
 
 /// What a tile says along its edges (where it comes from and its corner's word at
