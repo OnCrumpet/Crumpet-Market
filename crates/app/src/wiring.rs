@@ -313,6 +313,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         android_possible,
         android_offered,
         winget_missing: options.winget_missing.into(),
+        after_winget: Mutex::new(Vec::new()),
+        installing_only_first: std::sync::atomic::AtomicBool::new(false),
         setting_up_winget: Default::default(),
         install_with_recipe: Default::default(),
         cachyos_coming: Default::default(),
@@ -1218,6 +1220,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
             3 => Proton::Cachyos,
             _ => Proton::Unset,
         };
+        let shown_for = id.clone();
         app.choose_proton(ui, Some(&id), proton);
         let change = move |app: &Arc<App>, ui: &AppWindow| {
             app.change_windows(ui, Some(&id), |choices| {
@@ -1228,8 +1231,13 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
                 };
             });
         };
+        // (Its Proton alone was changed: what it shows over the game stays as it was.)
+        let shown = app.windows_folder(&shown_for).is_some_and(|folder| {
+            use crumpet_fetch_install::winrun::{app_choices, Choices};
+            Choices::read(&app_choices(&folder)).overlay == Some(true)
+        });
         match overlay {
-            1 => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
+            1 if !shown => app.turn_on_with(ui, crumpet_fetch::told::Helper::MangoHud, change),
             _ => change(&app, ui),
         }
     });

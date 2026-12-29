@@ -220,3 +220,73 @@ fn what_is_queued_behind_a_cancelled_one_still_goes_on() {
     assert_eq!(asked_of_the_system(&s), "", "nothing is put in for a game nobody waits for");
     assert!(s.saved().library.iter().any(|app| app.id == "github:tidewave/tidewave"));
 }
+
+/// The same while it is being installed: Cancel on one page is that page's alone.
+#[test]
+fn cancelling_one_page_leaves_what_another_needs_being_installed() {
+    let s = start("linux-x64-arch+no-flatpak", Shell::Desktop);
+    s.app.hold_download(&s.ui, Some(("github:relay-app/relay".into(), "Relay".into())));
+    for page in ["flathub:io.quillpad.Quillpad", "flathub:org.sundial.Sundial"] {
+        s.app.open(&s.ui, page);
+        s.store().invoke_install_helper();
+    }
+    // Its turn has come.
+    s.app.hold_download(&s.ui, Some(("pacman:flatpak".into(), "Flatpak".into())));
+    std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
+    s.store().invoke_cancel_install();
+    assert_eq!(s.store().get_toast(), "Flatpak is still being installed: it is wanted elsewhere too.");
+    assert!(!s.store().get_helper_going());
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    assert!(s.store().get_helper_going(), "the other still gets it");
+}
+
+/// What was asked for by itself is not taken out of the queue with an app that would have
+/// needed it too.
+#[test]
+fn what_was_asked_for_by_itself_stays_when_the_app_that_needs_it_is_cancelled() {
+    let s = start("linux-x64-arch+no-flatpak", Shell::Desktop);
+    when_a_package_is_installed(&s, "");
+    s.app.hold_download(&s.ui, Some(("github:relay-app/relay".into(), "Relay".into())));
+    s.app.open(&s.ui, "pacman:flatpak");
+    s.store().invoke_install(0);
+    assert!(s.store().get_queued(), "{}", s.store().get_toast());
+    s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+    s.store().invoke_install_helper();
+    assert!(s.store().get_helper_going());
+    std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
+    s.store().invoke_cancel_install();
+    assert!(!s.store().get_helper_going());
+    s.app.hold_download(&s.ui, None);
+    assert!(asked_of_the_system(&s).contains("flatpak"), "it was asked for on its own page");
+}
+
+/// Where winget would put it in and this Windows has none, winget goes in before it, behind
+/// the PIN as from Settings; with a no, nothing is left waiting.
+#[test]
+fn winget_goes_in_first_where_it_is_what_installs_the_launcher() {
+    init_backend();
+    let options = Options {
+        demo: true,
+        inline: true,
+        platform: Platform::preset("windows-x64"),
+        shell: Some(Shell::Desktop),
+        dirs: Some(dirs_in(&temp_root())),
+        winget_missing: true,
+        ..Default::default()
+    };
+    let (ui, app) = build(&options).unwrap();
+    let store = ui.global::<Store>();
+    store.invoke_set_pin();
+    store.invoke_gate_pin("2468".into());
+    store.invoke_gate_pin("2468".into());
+    app.stand_in("Marlin Launcher", "winget:Nobody.Nothing");
+    app.open(&ui, GAME);
+    store.invoke_install(0);
+    assert_eq!(store.get_gate(), 2, "{}", store.get_toast());
+    store.invoke_gate_answer(false);
+    assert!(store.get_can_set_up_winget() && !store.get_helper_going());
+    store.invoke_install(0);
+    store.invoke_gate_pin("2468".into());
+    assert!(!store.get_can_set_up_winget(), "winget is here");
+    assert_eq!(store.get_install_problem().summary, "Marlin Launcher could not be installed.", "and was asked for it");
+}

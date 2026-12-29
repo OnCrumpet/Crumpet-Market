@@ -228,8 +228,11 @@ impl App {
             },
             |app, ui, done| {
                 app.setting_up_winget.store(false, Ordering::SeqCst);
+                let waited = std::mem::take(&mut *app.after_winget.lock().unwrap());
                 if let Err(e) = done {
-                    return app.winget_not_set_up(ui, &e.told("winget")); // (not shown)
+                    let told = e.told("winget"); // (not shown)
+                    app.winget_not_set_up(ui, &told);
+                    return app.first_not_begun(ui, waited, &told);
                 }
                 app.winget_missing.store(false, Ordering::SeqCst);
                 app.rebuild_catalog();
@@ -238,8 +241,19 @@ impl App {
                 app.refresh_settings(ui);
                 app.refresh(ui);
                 app.toast(ui, "winget is set up. Its apps are searched now.", false);
+                for (first, page, then) in waited {
+                    app.begin_first(ui, first, page, then);
+                }
             },
         );
+    }
+
+    /// Is winget missing or too old, on a real Windows? (A played one is taken to have it;
+    /// `winget_missing` stands in for that in tests.)
+    pub(crate) fn lacks_winget(&self) -> bool {
+        self.platform.read().unwrap().os == crumpet_fetch::platform::Os::Windows
+            && (self.winget_missing.load(Ordering::SeqCst)
+                || (self.real_device && !crumpet_fetch::source::winget::ready()))
     }
 
     /// It could not be put in: why, and the Microsoft Store's page of it, which is the one
@@ -398,12 +412,7 @@ impl App {
             let can = |helper| crumpet_fetch_install::needs::set_up_package(&platform, helper).is_some();
             store.set_can_set_up_flatpak(can(Helper::Flatpak));
             store.set_can_set_up_snapd(can(Helper::Snapd));
-            // winget missing or too old, on a real Windows (a played one is taken to
-            // have it; `winget_missing` stands in for that in tests).
-            let windows = platform.os == crumpet_fetch::platform::Os::Windows;
-            let missing = self.winget_missing.load(Ordering::SeqCst)
-                || (self.real_device && !crumpet_fetch::source::winget::ready());
-            store.set_can_set_up_winget(windows && missing);
+            store.set_can_set_up_winget(self.lacks_winget());
             // Known of the device (`LinuxInfo::flathub_off`), or found in this store's
             // own Flatpak folders (a test's, a made-up device's).
             let linux = platform.linux.as_ref();

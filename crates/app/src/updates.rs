@@ -502,6 +502,8 @@ impl App {
                     replaces: None,
                     got: Vec::new(),
                     unattended: quiet,
+                    only_first: false,
+                    updates: true,
                     details,
                 };
                 app.start_install(ui, waiting, true);

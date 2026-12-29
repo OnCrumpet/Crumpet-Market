@@ -61,11 +61,14 @@ impl App {
 
     /// The pieces the recipe an install of this Windows program would follow puts in, whose
     /// licences it accepts. (Asks the published list: not for the window's own thread.)
-    pub(crate) fn pieces_put_in(&self, name: &str, url: &str) -> Vec<String> {
+    pub(crate) fn pieces_put_in(&self, id: &str, name: &str, url: &str) -> Vec<String> {
         let own = self.dirs.config.join("run-recipes");
         let kept = self.dirs.cache.join("run-recipes-kept.json");
         let offers = runrecipe::offers_kept(self.catalog().http().as_ref(), &own, Some(&kept), name, url);
-        runrecipe::pick(&offers, None, &self.recipe_system())
+        // (One they chose before is followed again.)
+        let folder = winrun::folder_for_app(&self.dirs, id, self.state().installed(id));
+        let chosen = winrun::chosen_recipe(&self.dirs, &folder, url);
+        runrecipe::pick(&offers, chosen.as_deref(), &self.recipe_system())
             .map(|offer| offer.recipe.winetricks.clone())
             .unwrap_or_default()
     }

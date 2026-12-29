@@ -170,7 +170,7 @@ impl App {
             "flatpak" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Flatpak)),
             "snapd" => self.request_setting(ui, crate::settings::Change::SetUp(Helper::Snapd)),
             _ => {
-                let first = First { name: store.get_helper_name().to_string(), any: vec![id] };
+                let first = First { name: store.get_helper_name().to_string(), any: vec![id], ..First::default() };
                 self.ask_first(ui, first, store.get_app().id.to_string(), Then::Page);
             }
         }
@@ -322,6 +322,8 @@ impl App {
             replaces,
             got: Vec::new(),
             unattended: false,
+            only_first: false,
+            updates: false,
         };
         // One at a time: behind another app's download, this one waits its turn.
         let busy = self.installing.lock().unwrap().as_ref().map(|(_, name)| name.clone());
@@ -419,6 +421,8 @@ impl App {
                                 replaces: None,
                                 got: Vec::new(),
                                 unattended: false,
+                                only_first: false,
+                                updates: false,
                             });
                         }
                         _ => left.push(name),
@@ -543,10 +547,15 @@ impl App {
             let id = waiting.details.summary.id.to_string();
             // Asked for by something else that needs it, while it is being installed.
             if self.installing_is(&id) && self.afters.lock().unwrap().wants(&id) {
+                self.installing_only_first.fetch_and(waiting.only_first, Ordering::SeqCst);
                 return self.show_first(&store);
             }
-            if !self.is_queued(&id) {
-                self.download_queue.lock().unwrap().push_back(waiting);
+            {
+                let mut queue = self.download_queue.lock().unwrap();
+                match queue.iter_mut().find(|w| w.details.summary.id.to_string().eq_ignore_ascii_case(&id)) {
+                    Some(queued) => queued.only_first &= waiting.only_first,
+                    None => queue.push_back(waiting),
+                }
             }
             if store.get_app().id.as_str().eq_ignore_ascii_case(&id) {
                 store.set_queued(true);
@@ -572,9 +581,16 @@ impl App {
             lacks_fuse,
             seen,
             replaces,
-            got: _,
+            got,
             unattended: _,
+            only_first,
+            updates,
         } = waiting;
+        self.installing_only_first.store(only_first, Ordering::SeqCst);
+        // (An update that waited for something else: it let the others go on meanwhile.)
+        if updates && !got.is_empty() {
+            store.set_updating_id(details.summary.id.to_string().into());
+        }
         // What the library's entry has already is what a Flatpak file may update.
         let mut accepted = self.accepted_keys();
         let entry = self.state().installed(&details.summary.id.to_string()).map(|entry| entry.flatpak.clone());
