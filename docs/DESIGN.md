@@ -261,16 +261,35 @@ the word in its name; the app whose name is exactly what was typed gets a fixed 
 and stays first. A source that publishes no figures gets a neutral value, so missing
 data never sinks a result.
 
-**The apps everyone expects** (`essentials.rs`, `data/essentials.json`). The sources'
-figures say what is popular on each source. They do not say that someone setting up a
-computer wants a browser, a video player and the names everybody knows, whichever
-source carries them. That is editorial judgement, so it is a curated list: about 140
-apps and sites, each with the id it goes by at every source, every one checked to
-exist. Each also says which devices it suits and where it leads: a TV opens with
-things to watch and play, a computer with a browser and what people install first, a
-phone with what people use on phones. In a search they get a fixed lift, enough to
-put the real Firefox above its look-alikes and not enough to beat an exact name. One
-switch in Settings turns the list off, leaving only what the sources say.
+**What is most used** (`charts.rs`). The home page puts forward what people use, and
+nobody's hand decides it. Each device works it out for itself from numbers anybody may
+look up: Flathub's installs in the last month (asked once a day), Homebrew's in the last
+thirty and ninety days (once a week), Google Play's round figures for the apps the lists
+name (a file made at a release, `data/play-installs.txt`: a page of over a megabyte for
+each app is not for every device to fetch), and whether a website is among the thousand
+most visited. A service also counts by the apps others make for it: YouTube has none of
+its own on Flathub, and tens of thousands a month install one to watch it there. The
+numbers do not compare, so each is set against its own store's tenth highest, on a scale
+where ten times as many is one step up; an app's best store counts most and two others
+bear it out. Every device asks for the same lists, so nothing about the person or the
+device is told by asking.
+
+**The apps people look for by name** (`essentials.rs`, `data/essentials.json`). That
+`org.mozilla.firefox`, `Mozilla.Firefox` and `firefox` are one app is something no store
+says, so it is kept by hand: about 140 apps and sites, each with the id it goes by at
+every source, its kind and the devices it suits. It holds facts only. How high any of them
+stands is not in it, and the order of the file means nothing. In a search they get a fixed
+lift, enough to put the real Firefox above its look-alikes and not enough to beat an exact
+name. One switch in Settings turns both this and what is most used off, leaving only what
+the sources say.
+
+**Today's picks** (`picks.rs`). Five a day, chosen on the device by rule, each saying why
+it is one: among the most used (more often the more it is used); on the rise at a store;
+doing the job of an app the person has; updated lately and rated well; rated very highly
+and known to few. A place whose rule finds nothing goes to the first. Never what is
+installed, what does not suit the device or whoever uses it, or a program for saving
+videos from other people's sites; not again within two weeks, nor more than two of a kind,
+while there is enough to choose from. Kept in a file, so that they stay the same all day.
 
 **What Crumpet's own testers tried** (`tested.rs`, `data/tested.json`). A test is one
 small file, kept in public in the recipes' repository and never edited: the app at one
@@ -289,9 +308,11 @@ The home page costs no requests of its own. (On a TV the source of the app the r
 rests on is asked about it, once, for the space at the top.) It is composed from the
 bundled lists, worked out once and remembered:
 
-- **Essentials** first, each in the version this device can use.
+- **Most popular** first: the twelve most used of every kind, each in the version this
+  device can use. (On a TV, of what is to watch, hear and play.)
 - **A row per kind** (web browsers, music and video, chat, games, work, handy tools,
-  developer tools), in the order that suits the device. Websites sit in the same rows
+  developer tools), the most used first, in the order that suits the device. What nobody
+  has a number for is in its category and in a search, and not put forward here. Websites sit in the same rows
   as apps of their kind. Nothing appears twice: what leads the page is not repeated in
   the row beside it.
 - **Web apps**, one row with every listed website.

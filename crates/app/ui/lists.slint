@@ -484,7 +484,7 @@ export component OnePick inherits Rectangle {
             spacing: 6px;
             horizontal-stretch: 1;
             min-width: 0px;
-            Text { text: @tr("Today’s picks"); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+            Text { text: PickWords.label(app); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
             HorizontalLayout {
                 spacing: 12px;
                 if root.pictured : AppIcon { initials: app.initials; tint: app.tint; icon: app.icon; size: 44px; }
@@ -674,7 +674,7 @@ export component Picks inherits Rectangle {
             max-width: look.shape == 1 ? 378px : 10000px;
             min-width: 0px;
             horizontal-stretch: 1;
-            Text { text: @tr("Today’s picks"); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+            Text { text: PickWords.label(app); color: #ffffffd0; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
             // With screenshots beside it, the icon goes by the name.
             HorizontalLayout {
                 spacing: 12px;
@@ -701,7 +701,7 @@ export component Picks inherits Rectangle {
         padding-top: 12px;
         padding-bottom: 20px;
         spacing: 5px;
-        Text { text: @tr("Today’s picks"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
+        Text { text: PickWords.label(app); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; overflow: elide; }
         HorizontalLayout {
             spacing: 8px;
             Text { text: app.name; color: Theme.text; font-size: 18px; font-weight: 700; overflow: elide; horizontal-stretch: 1; min-width: 0px; vertical-alignment: center; }
@@ -1458,6 +1458,13 @@ export global CardLook {
     }
 }
 
+// The line over one of the day's picks: what it is, and why this app is one.
+export global PickWords {
+    public pure function label(app: AppCard) -> string {
+        @tr("Today’s picks") + (app.picked-for != "" ? "  ·  " + app.picked-for : "")
+    }
+}
+
 // What a card shows besides its app's name, in words for a screen reader, the first
 // first that choosing goes by: whether it is here or has an update, what to know before,
 // what it costs, what people think of it and where it is from. Then what it is.
@@ -1480,7 +1487,7 @@ export global CardSaid {
     // `about`: with its summary, where there is no other place to hear it.
     public pure function of(app: AppCard, about: bool) -> string {
         CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(CardSaid.and(
-            app.matched != "" ? app.matched + ": " + app.matched-what : "",
+            app.matched != "" ? app.matched + ": " + app.matched-what : app.picked-for,
             app.has-update ? @tr("Update available") : app.installed && !app.recent ? @tr("Installed") : ""),
             app.alert),
             app.tested),

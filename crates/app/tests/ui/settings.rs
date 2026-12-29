@@ -421,7 +421,7 @@ fn recommending_the_apps_everyone_knows_can_be_switched_off() {
     // On a TV it is a row in Settings.
     let tv = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
     tv.tv_tab("Settings");
-    tv.tv_down_to("Recommend the apps everyone knows, on Home and in searches");
+    tv.tv_down_to("Recommend the most used apps, on Home and in searches");
     tv.press(Key::Return);
     assert!(tv.saved().settings.hide_essentials, "OK on the row switches it off");
 }

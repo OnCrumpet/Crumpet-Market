@@ -162,12 +162,14 @@ Each release lists a `SHA256SUMS` file to check a download against, and
   Microsoft Store on Windows, Homebrew and the Mac App Store on a Mac, Flathub, the Snap Store and your
   distribution's repositories on Linux (tens of thousands of packages on a typical
   system), plus Steam and every project with releases on GitHub and GitLab.
-- Or browse the home page. It opens with the apps and sites nearly everyone looks for
-  (a browser, a video player, the big names), each in the version for your device
-  and chosen for the kind of device it is: things to watch and play on a TV, a
-  browser and the usual first installs on a computer. It is a list of about 140,
-  chosen by people, which you can switch off in Settings. Below it are
+- Or browse the home page. It opens with the apps and sites people use most, each in the
+  version for your device and in the order that suits the kind of device it is: things to
+  watch and play on a TV, a browser and the usual first installs on a computer. Nobody
+  picks them by hand: your device works them out from the numbers Flathub, Homebrew and
+  Google Play publish, and you can switch it off in Settings. Below it are
   web apps by purpose and, on Linux, what is popular and trending on Flathub.
+- Five picks a day, each saying why it is there: much used, on the rise, because of an app
+  you have, or rated very well and known to few.
 - One app is one result, even when several sources have it. Its page shows which
   source the button uses and lets you switch.
 - Different ways to use the same service are gathered on one page: for YouTube,

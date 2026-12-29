@@ -191,6 +191,7 @@ impl App {
             },
             |app, ui, (found, aur, gone)| {
                 *app.elsewhere.write().unwrap() = found;
+                app.looked_through.store(true, Ordering::SeqCst);
                 *app.aur.lock().unwrap() = aur;
                 if !gone.is_empty() {
                     app.update_state(ui, |state| {

@@ -180,8 +180,13 @@ fn the_tv_has_a_library_page_and_a_home_that_is_the_store() {
 #[test]
 fn the_tv_app_page_has_one_main_button_and_the_rest_a_step_away() {
     let s = start_with("android-tv", Shell::Tv, Some(&no_tips()));
+    // (Wherever its use puts it in the first row of cards.)
+    let row = s.store().get_tv_rows().row_data(1).unwrap();
+    let along = row.apps.iter().position(|app| app.id == "github:marquee-tv/marquee").expect("in the first row");
     s.press(Key::DownArrow);
-    s.press(Key::RightArrow);
+    for _ in 0..along {
+        s.press(Key::RightArrow);
+    }
     s.press(Key::Return);
     let id = s.store().get_app().id.to_string();
     assert_eq!(id, "github:marquee-tv/marquee");
