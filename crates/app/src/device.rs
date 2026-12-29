@@ -92,7 +92,7 @@ impl App {
             .iter()
             .map(|f| match (f.name, &storage) {
                 ("Storage", Some(now)) => Fact { name: l(f.name), value: l(now) },
-                ("Storage", None) => Fact { name: l(f.name), value: l(&crate::system_face::room_said(&f.value)) },
+                ("Storage", None) => Fact { name: l(f.name), value: l(crate::system_face::room_said(&f.value)) },
                 // (By itself the word is read as the kind of computer, and was translated so.)
                 ("Desktop", _) => Fact { name: l("Desktop environment"), value: l(&f.value) },
                 _ => Fact { name: l(f.name), value: l(&f.value) },
