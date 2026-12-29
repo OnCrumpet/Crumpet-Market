@@ -192,7 +192,7 @@ fn a_plugin_that_is_off_is_asked_for_its_picture_once_it_is_on() {
     // It is there to be had by now, and the PIN is asked for first.
     picture.save(icons.join("app-plugin-flathub.png")).unwrap();
     s.click("Settings");
-    s.store().set_settings_section(5);
+    s.store().set_settings_section(6);
     s.click("Set a PIN");
     let enter = |pin: &str| s.store().invoke_gate_pin(pin.into());
     enter("2580");
@@ -229,4 +229,90 @@ fn what_leaves_this_device_follows_the_switches() {
     assert!(!store.get_asks_anticheat() && !store.get_asks_tests() && !store.get_asks_protondb());
     assert_eq!(store.get_keys_asked(), "IsThereAnyDeal");
     assert!(!store.get_places_asked().contains("ProtonDB"), "{}", store.get_places_asked());
+}
+
+const RUNNERS: &str = "Apps made for other systems";
+const OFFER: &str = "Offer Windows apps, set up to run here through Proton";
+
+/// Proton is a plugin where it can run Windows apps, with all there is to choose of it on
+/// its page and none of it in Settings.
+#[test]
+fn proton_is_a_plugin_with_its_choices_on_its_page() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch+windows", shell);
+        s.click("Settings");
+        assert!(!s.has("Windows apps"), "{shell:?}: no section of Settings");
+        s.click("Plugins");
+        assert_eq!(rows(&s, RUNNERS).iter().map(|row| row.name.to_string()).collect::<Vec<_>>(), ["Proton"]);
+        assert!(row(&s, "run:proton").on);
+        s.click_further_down("Proton. Runs apps and games made for Windows on this computer");
+        assert_eq!((s.store().get_plugins_view(), s.store().get_plugin().id.as_str()), (2, "run:proton"));
+        assert_eq!(s.store().get_plugin_site(), "https://github.com/ValveSoftware/Proton");
+        assert!(s.has("What it is sent") && !s.has("How safe is it?"), "{shell:?}");
+        s.click_further_down("GE-Proton");
+        assert_eq!(s.store().get_windows_proton(), 1, "{shell:?}");
+        let kept = std::fs::read_to_string(crumpet_fetch_install::winrun::general_choices(&s.dirs)).unwrap();
+        assert!(kept.contains("export PROTONPATH=GE-Proton"), "{kept}");
+        // Off, there is nothing to choose of it.
+        s.app.switch_plugin(&s.ui, "run:proton", false);
+        assert!(s.saved().settings.hide_windows_apps && !row(&s, "run:proton").on);
+        assert!(!s.has("GE-Proton") && s.has("Use Proton"), "{shell:?}");
+    }
+    let s = start("windows-x64", Shell::Desktop);
+    s.click("Plugins");
+    assert!(s.store().get_plugin_groups().iter().all(|group| group.title != RUNNERS), "none on Windows itself");
+}
+
+/// On a TV the same are rows of Plugins, which come and go with the switch above them.
+#[test]
+fn a_tv_has_proton_and_its_choices_in_plugins() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let tv = start_with("linux-tv+windows", Shell::Tv, Some(seed));
+    tv.tv_tab("Settings");
+    assert!(!tv.has(OFFER) && !tv.has("Windows apps"));
+    // Family is reached along the sections: none is offered that leads nowhere.
+    tv.press(Key::LeftArrow);
+    for _ in 0..4 {
+        tv.press(Key::DownArrow);
+    }
+    tv.press(Key::RightArrow);
+    assert!(tv.tv_on("Family mode: nothing for adults is shown anywhere"), "{:?}", tv.focused());
+
+    tv.tv_tab("Plugins");
+    tv.press(Key::DownArrow);
+    tv.tv_down_to(OFFER);
+    tv.press(Key::DownArrow);
+    assert!(tv.tv_on("Proton version for Windows apps"), "{:?}", tv.focused());
+    tv.press(Key::Return);
+    assert_eq!(tv.store().get_windows_proton(), 1);
+    // Switched off from a phone, say, while the remote is further down: it stays there.
+    tv.tv_down_to("Plugins other people share");
+    let before = tv.focused();
+    tv.app.switch_plugin(&tv.ui, "run:proton", false);
+    settle();
+    assert!(!tv.has("Proton version for Windows apps"));
+    assert_eq!(tv.focused(), before, "the remote stays on its row");
+    tv.app.switch_plugin(&tv.ui, "run:proton", true);
+    settle();
+    assert_eq!(tv.focused(), before, "and as they come back");
+    // Up from there is the switch again, and OK works it.
+    for _ in 0..40 {
+        if tv.tv_on(OFFER) {
+            break;
+        }
+        tv.press(Key::UpArrow);
+    }
+    tv.press(Key::Return);
+    assert!(tv.saved().settings.hide_windows_apps && tv.tv_on(OFFER));
+}
+
+/// The source of apps from their makers' own websites is called Direct, wherever it is named.
+#[test]
+fn apps_from_their_makers_websites_are_named_direct() {
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.click("Plugins");
+    assert_eq!(row(&s, "recipe").name, "Direct");
+    assert_eq!(row(&s, "recipe").about, "Apps fetched from the websites of those who make them");
+    s.store().invoke_set_language("de".into());
+    assert_eq!(row(&s, "recipe").name, "Direkt");
 }

@@ -257,6 +257,8 @@ export struct Detail {
     copy: bool,
     // A page it can be opened at ("" for none): the row has a button for it.
     url: string,
+    // The plain facts beside it on a TV say this one too.
+    said: bool,
 }
 
 // What an app that does the same job has to set against the one on the page,
@@ -672,7 +674,7 @@ export struct RepositoryRow {
 // they added.
 export struct PluginRow {
     // A source's short name ("steam"), "store:" and an added store's id, or "repo:" and
-    // an added repository's.
+    // an added repository's. "run:" and a name for what runs apps made for other systems.
     id: string,
     name: string,
     about: string,
@@ -686,7 +688,7 @@ export struct PluginRow {
     // Its place in `Theme.source-hues`; 0 where it has only its tint.
     hue: int,
     // 0 one Crumpet Market has of its own, 1 an added store, 2 an added repository, 3 a theme,
-    // 4 a place asked for information about apps.
+    // 4 a place asked for information about apps, 5 what runs apps made for another system.
     kind: int,
     // Has it an account? 0 no, 1 the person is not signed in, 2 signed in.
     account: int,
@@ -1126,6 +1128,8 @@ export global Store {
     // The date is the newest version's (a project, a package), not when the app came
     // out (a shop's game): said as "Updated", not "Released".
     in property <bool> release-date-latest;
+    // That day is still to come: a game that is announced and not out.
+    in property <bool> release-date-ahead;
     in property <string> release-age;
     in property <string> license;
     in property <string> notes;
@@ -1318,6 +1322,10 @@ export global Store {
     // The open app's own page at the source it is downloaded from. Empty when the
     // source has none.
     in property <string> source-page;
+    // Its website, or one of its other pages, is that same page.
+    in property <bool> source-page-linked;
+    // Its own website is only that page: it is one row, by the source's name.
+    in property <bool> homepage-is-source-page;
     // Set when nothing in the app's releases fits this machine.
     in property <string> unavailable;
     in property <[OptionRow]> options;
@@ -1713,7 +1721,7 @@ export global Store {
     in property <bool> windows-possible;
     in property <bool> windows-apps;
     callback set-windows-apps(bool);
-    // The same for Android games on a Linux, through Teacake.
+    // The same for Android apps on a Linux, through Teacake.
     in property <bool> android-possible;
     in property <bool> android-apps;
     callback set-android-apps(bool);
@@ -1772,6 +1780,8 @@ export global Store {
     callback tell-of-plugin(string);
     // Those of `sources`, in the same order, with their pictures.
     in property <[PluginRow]> source-plugins;
+    // What runs apps made for other systems here: Teacake, then Proton.
+    in property <[PluginRow]> runner-plugins;
     // The plugins that are apps.
     in property <[PluginRow]> app-plugins;
     // Plugins has been gone to.

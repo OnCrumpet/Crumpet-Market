@@ -139,15 +139,15 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     if let Some(linux) = platform.linux.as_mut().filter(|_| windows_stand_in) {
         linux.windows = !state.settings.hide_windows_apps;
     }
-    let (android_possible, android_offered) = match options.platform.is_none() && !options.demo {
-        true => {
-            let could = platform.could_run_android();
-            let (offered, looked_after) = state.android_at_start(could);
-            platform.offer_android(looked_after);
-            (could, offered)
-        }
-        false => (platform.runs_android(), platform.runs_android()),
-    };
+    let android_stand_in = options.platform.is_some() || options.demo;
+    let android_possible = if android_stand_in { platform.runs_android() } else { platform.could_run_android() };
+    let some = android_possible && state.has_android_apps(&dirs);
+    let (android_offered, looked_after) = state.android_at_start(android_possible, some);
+    match platform.linux.as_mut().filter(|_| android_stand_in) {
+        Some(linux) => linux.android = looked_after,
+        None if android_stand_in => {}
+        None => platform.offer_android(looked_after),
+    }
     let android_offered = Arc::new(AtomicBool::new(android_offered));
     // A controller with nothing else pointing at a TV: worth one question. (A gaming
     // handheld has one built in, and is not a TV.)
@@ -376,6 +376,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         alternate_versions: Mutex::new(HashMap::new()),
         lead_why: Mutex::new(HashMap::new()),
         unusable: Mutex::default(),
+        found_for_android: Mutex::default(),
         store_led: Mutex::default(),
         limit_wake: Default::default(),
         controls_asked: Mutex::default(),
@@ -519,6 +520,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         install_cleared: Mutex::new(None),
     });
     let _ = app.me.set(Arc::downgrade(&app));
+    app.tell_of_android_apps();
     // The store's own picture, kept under its own app's name before anything is drawn.
     if let Some(own) = &app.store_app {
         let picture = own_icon();
@@ -1171,7 +1173,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_home_refresh, |app, ui| { app.home_refresh(ui) });
     on!(on_set_auto_update, |app, ui, on| { app.request_setting(ui, Change::AutoUpdate(on)) });
     on!(on_set_windows_apps, |app, ui, on| { app.request_setting(ui, Change::WindowsApps(on)) });
-    on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidGames(on)) });
+    on!(on_set_android_apps, |app, ui, on| { app.request_setting(ui, Change::AndroidApps(on)) });
     on!(on_set_windows_proton, |app, ui, which| {
         app.change_windows(ui, None, |choices| {
             choices.proton = if which == 1 {

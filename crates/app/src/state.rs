@@ -90,7 +90,7 @@ pub struct Settings {
     pub country: String,
     /// Do not offer Windows programs on Linux, set up to run through Proton.
     pub hide_windows_apps: bool,
-    /// Offer Android games on Linux, set up to run through Teacake. Off until the person
+    /// Offer Android apps on Linux, set up to run through Teacake. Off until the person
     /// asks for them: they are made for touch, and need about 2 GB of room.
     pub show_android_apps: bool,
     /// Which interface to use: `desktop`, `tv`, or anything else for "decide for me".
@@ -471,19 +471,20 @@ struct Before {
 }
 
 impl State {
-    /// Did Crumpet Market set up an Android app that is still here? (Asked on a Linux. The
-    /// computers of one account may share this list, so it can be another one's game: then
-    /// nothing is different but that F-Droid is asked about it.)
-    pub fn has_android_games(&self) -> bool {
-        self.library.iter().any(|app| app.store_managed && app.id.starts_with("fdroid:"))
+    /// Did Crumpet Market set up an Android app, on this Linux, that is still here? (The
+    /// computers of one account may share this list, so it can be another one's app: then
+    /// nothing is different but that its source is asked about it.)
+    pub fn has_android_apps(&self, dirs: &crumpet_fetch_install::install::Dirs) -> bool {
+        // (One that is only in the list has no package: see `AndroidHere`.)
+        crumpet_fetch_install::teacake::here(dirs, &self.shared).iter().any(|app| !app.package.is_empty())
     }
 
-    /// As Crumpet Market starts on a Linux that could run Android games, or could not: are
-    /// they offered, and is F-Droid asked at all? It also is for the games that are here,
-    /// with the switch off (see `App::android_offered`).
-    pub(crate) fn android_at_start(&self, could: bool) -> (bool, bool) {
+    /// As Crumpet Market starts on a Linux that could run Android apps, or could not: are
+    /// they offered, and are their sources asked at all? They also are for the apps that are
+    /// here (`some`), with the switch off (see `App::android_offered`).
+    pub(crate) fn android_at_start(&self, could: bool, some: bool) -> (bool, bool) {
         let offered = could && self.settings.show_android_apps;
-        (offered, offered || (could && self.has_android_games()))
+        (offered, offered || (could && some))
     }
 
     /// Load both files, for reading only: whatever went wrong, a state is returned.
@@ -764,21 +765,14 @@ mod tests {
     }
 
     #[test]
-    fn android_games_are_off_as_it_comes_and_the_ones_here_are_looked_after() {
+    fn android_apps_are_off_as_it_comes_and_the_ones_here_are_looked_after() {
         let mut state = State::default();
-        assert_eq!(state.android_at_start(true), (false, false), "off until it is switched on");
+        assert_eq!(state.android_at_start(true, false), (false, false), "off until it is switched on");
+        assert_eq!(state.android_at_start(true, true), (false, true));
+        assert_eq!(state.android_at_start(false, true), (false, false));
         state.settings.show_android_apps = true;
-        assert_eq!(state.android_at_start(true), (true, true));
-        assert_eq!(state.android_at_start(false), (false, false), "not where they cannot run");
-        state.settings.show_android_apps = false;
-        // (One noted from a file or another device's list is not one that was set up here.)
-        let mut game = app("fdroid:org.example.mines", "1.0");
-        state.library.push(game.clone());
-        assert_eq!(state.android_at_start(true), (false, false));
-        game.store_managed = true;
-        state.library = vec![game];
-        assert_eq!(state.android_at_start(true), (false, true));
-        assert_eq!(state.android_at_start(false), (false, false));
+        assert_eq!(state.android_at_start(true, false), (true, true));
+        assert_eq!(state.android_at_start(false, true), (false, false), "not where they cannot run");
     }
 
     /// The store listed itself as `owner/bilby` and recorded its own update as

@@ -551,18 +551,17 @@ fn the_pin_guards_offering_windows_apps() {
         s.store().invoke_gate_pin("2580".into());
         s.store().invoke_gate_pin("2580".into());
         if shell == Shell::Tv {
-            s.tv_tab("Settings");
-            assert_eq!(s.store().get_page(), 3);
+            s.tv_tab("Plugins");
+            assert_eq!(s.store().get_page(), 6);
+            s.press(Key::DownArrow);
             s.tv_down_to("Offer Windows apps, set up to run here through Proton");
         } else {
-            let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
-            s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
-            s.store().set_page(3);
-            s.store().set_settings_section(5);
+            s.store().set_page(6);
+            s.app.open_plugin(&s.ui, "run:proton");
         }
         let press = || match shell {
             Shell::Tv => s.press(Key::Return),
-            _ => s.click("Offer Windows apps"),
+            _ => s.click("Use Proton"),
         };
         assert!(offered(&s), "{shell:?}: on, as it is at first");
         press();
@@ -604,7 +603,7 @@ fn the_pin_guards_offering_windows_apps() {
     assert!(!s.store().get_windows_apps() && !found(&s));
 }
 
-/// Android games on a Linux are one more place apps come from: the PIN lets them in.
+/// Android apps on a Linux are one more place apps come from: the PIN lets them in.
 #[test]
 fn the_pin_guards_offering_android_games() {
     let s = start("linux-x64-arch+android", Shell::Desktop);

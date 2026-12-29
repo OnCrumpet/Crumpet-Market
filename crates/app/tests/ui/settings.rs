@@ -99,23 +99,27 @@ fn the_country_for_prices_can_be_chosen_and_is_remembered() {
     assert!(s.store().get_countries().row_data(0).unwrap().on);
 }
 
-/// Android games on Linux: a switch under What is shown, on every layout, and only on a
-/// device that could run them.
+/// Android apps on Linux: Teacake, among the plugins on every layout and no longer in
+/// Settings, and only on a device that could run them.
 #[test]
-fn android_games_have_a_switch_where_they_can_run() {
-    let title = "Offer Android games";
-    let shown = |s: &Session| ElementHandle::find_by_accessible_label(&s.ui, title).any(|_| true);
+fn android_apps_have_a_switch_where_they_can_run() {
+    let title = "Use Teacake";
     // (Only what is in view can be found: a window with room for the whole page.)
     let tall = |s: &Session| {
         let width = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
-        s.ui.window().set_size(slint::LogicalSize::new(width, 3000.0));
+        s.ui.window().set_size(slint::LogicalSize::new(width, 4000.0));
+    };
+    let about_android = |s: &Session| {
+        let said = s.ui.root_element().query_descendants().match_predicate(|element| {
+            element.accessible_label().is_some_and(|label| label.contains("sets up Android apps to run here"))
+        });
+        said.find_all().len()
     };
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start("linux-x64-arch", shell);
         tall(&s);
-        s.store().set_page(3);
-        s.store().set_settings_section(2);
-        assert!(!shown(&s), "{shell:?}: nothing to switch on where they cannot run");
+        s.store().set_page(6);
+        assert!(!s.has(title), "{shell:?}: nothing to switch on where they cannot run");
         s.store().invoke_set_android_apps(true);
         assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
 
@@ -123,39 +127,78 @@ fn android_games_have_a_switch_where_they_can_run() {
         tall(&s);
         s.store().set_page(3);
         s.store().set_settings_section(2);
-        assert!(shown(&s), "{shell:?}");
-        s.store().invoke_set_android_apps(false);
+        assert_eq!(about_android(&s), 0, "{shell:?}: not in Settings");
+        s.store().set_page(6);
+        s.click(title);
         assert!(!s.saved().settings.show_android_apps && !s.store().get_android_apps());
-        assert!(shown(&s), "{shell:?}: and can be switched on again");
+        assert!(s.has(title), "{shell:?}: and can be switched on again");
         s.click(title);
         assert!(s.saved().settings.show_android_apps && s.store().get_android_apps());
+        // Its page says what it brings with it; there is nothing to remove.
+        s.app.open_plugin(&s.ui, "run:teacake");
+        assert_eq!((s.store().get_plugin().name.as_str(), s.store().get_plugins_view()), ("Teacake", 2));
+        assert!(s.has("Open on GitHub  ↗") && !s.has("Remove Teacake") && !s.has("How safe is it?"));
+        s.click(title);
+        assert!(!s.store().get_plugin().on && !s.store().get_android_apps());
     }
 
+    // A repository's address is not said to be for another device where this will do.
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.store().invoke_set_android_apps(false);
+    s.store().invoke_add_store("https://meadow.example/fdroid/repo".into());
+    let refused = s.store().get_store_refused();
+    assert_eq!(refused, "This store has Android apps. To add it, switch on Teacake in Plugins first.");
+
     let tv = start("linux-tv+android", Shell::Tv);
-    tv.tv_tab("Settings");
-    assert_eq!(tv.store().get_page(), 3);
-    tv.tv_down_to("Offer Android games, set up to run here through Teacake");
+    tv.tv_tab("Plugins");
+    let label = "Offer Android apps, set up to run here through Teacake";
+    tv.tv_down_to(label);
     assert!(tv.store().get_android_apps());
     tv.press(Key::Return);
     assert!(!tv.store().get_android_apps(), "OK switches it");
-    // The row after it still answers to the remote.
-    let before = tv.saved().settings.include_prereleases;
+    // The rows of the repositories, below it, come and go with it. The highlight stays.
+    for on in [true, false] {
+        assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{:?}", tv.focused());
+        assert_eq!(tv.store().get_repositories_here(), !on);
+        // And so does what is said of it beside the list.
+        assert_eq!(about_android(&tv), 1, "{on}");
+        tv.press(Key::Return);
+    }
+    // Rows above it come and go too (Flatpak is set up, say), and it is still the one.
+    for there in [true, false] {
+        tv.store().set_can_set_up_flatpak(there);
+        i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+        assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{there}: {:?}", tv.focused());
+        assert_eq!(about_android(&tv), 1, "{there}: and what is said beside it");
+        let was = tv.store().get_android_apps();
+        tv.press(Key::Return);
+        assert_ne!(tv.store().get_android_apps(), was, "{there}: OK is still for it");
+    }
+    // The rows on both sides of it still answer to the remote, and so do those of Settings.
     tv.press(Key::DownArrow);
-    let on = tv.focused().expect("the highlight is on something");
-    assert!(!on.starts_with(title), "{on}");
+    assert!(tv.focused().is_some_and(|row| !row.starts_with(label)), "{:?}", tv.focused());
+    tv.press(Key::UpArrow);
+    assert!(tv.focused().is_some_and(|row| row.starts_with(label)), "{:?}", tv.focused());
+    tv.press(Key::UpArrow);
+    assert!(tv.focused().is_some_and(|row| row.starts_with("App repositories")), "{:?}", tv.focused());
+    let tv = start("linux-tv+android", Shell::Tv);
+    tv.tv_tab("Settings");
+    let before = tv.saved().settings.include_prereleases;
+    tv.tv_down_to("Also show apps that do not run on this device");
+    tv.press(Key::DownArrow);
     tv.press(Key::Return);
     assert_ne!(tv.saved().settings.include_prereleases, before);
 }
 
-/// Switched off, Android games are no longer offered; one that is here still has its page.
+/// Switched off, Android apps are no longer offered; one that is here still has its page.
 /// (On Windows a folder's name cannot stand in the seed as it is.)
 #[cfg(unix)]
 #[test]
-fn an_android_game_that_is_here_is_looked_after_with_the_switch_off() {
+fn an_android_app_that_is_here_is_looked_after_with_the_switch_off() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"fdroid:org.example.lantern","name":"Lantern","version":"1.2","store_managed":true,
        "path":"{root}/Applications/Android/org.example.lantern/run","installed_at":1700000000}]}"#;
-    let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid");
+    let offered = |s: &Session| s.store().get_sources().iter().any(|source| source.id == "fdroid" && source.on);
     let refused = "F-Droid is not available on Arch Linux";
     let on_home = |s: &Session| s.store().get_sections().iter().any(|row| row.title.starts_with("New on F-Droid"));
 
@@ -181,8 +224,131 @@ fn an_android_game_that_is_here_is_looked_after_with_the_switch_off() {
     assert_eq!(s.store().get_details_error(), refused);
 }
 
+/// A project with an app for Linux and one for Android, both of this name.
+const TIDEWAVE: &str = "github:tidewave/tidewave";
+/// The Android one, as the library has it once it is set up here.
+#[cfg(unix)]
+const ITS_ANDROID_APP: &str = r#"{"id":"github:tidewave/tidewave","name":"Tidewave","version":"v3.3.0","store_managed":true,
+   "label":"APK · x86_64","file":"tidewave-3.3.0-x86_64.apk",
+   "path":"{root}/Applications/Android/org.example.tidewave/run","installed_at":1700000000}"#;
+
+/// What the page that is open offers.
+fn files_offered(s: &Session) -> Vec<String> {
+    s.store().get_options().iter().map(|option| option.label.to_string()).collect()
+}
+
+fn is_android(label: &str) -> bool {
+    label.starts_with("APK")
+}
+
+/// A project's own Android app: the version for Linux leads for everybody, one that is here
+/// is updated as what it is, and with the switch off no other is offered.
+#[cfg(unix)]
 #[test]
-fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
+fn a_projects_android_app_is_kept_up_and_never_put_before_the_linux_version() {
+    let files = |s: &Session| {
+        s.app.open(&s.ui, TIDEWAVE);
+        assert_eq!(s.store().get_details_error(), "");
+        files_offered(s)
+    };
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    let offered = files(&s);
+    assert!(!is_android(&offered[0]) && offered.iter().any(|label| is_android(label)), "{offered:?}");
+    // Switched off with its page open: what the page still shows is not installed.
+    s.store().invoke_set_android_apps(false);
+    let at = files_offered(&s).iter().position(|label| is_android(label)).expect("the page is as it was read");
+    s.store().invoke_install(at as i32);
+    assert_eq!(s.store().get_toast(), "Made for Android, whose apps are switched off here");
+    assert!(s.app.state().library.is_empty());
+    assert!(!files(&s).iter().any(|label| is_android(label)));
+
+    // As the store starts, with nothing pressed first.
+    let seed = format!(r#"{{"settings":{{"welcomed":true}},"library":[{ITS_ANDROID_APP}]}}"#);
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(&seed));
+    let only_android = |s: &Session, when: &str| {
+        let offered = files(s);
+        assert!(!offered.is_empty() && offered.iter().all(|label| is_android(label)), "{when}: {offered:?}");
+        s.app.check_updates(&s.ui, false);
+        assert_eq!(s.store().get_updates_count(), 1, "{when}");
+    };
+    only_android(&s, "at the start");
+    for on in [true, false] {
+        s.store().invoke_set_android_apps(on);
+        only_android(&s, if on { "on" } else { "off" });
+    }
+    // And with the switch off since the last time: this one is looked after, and no other is
+    // offered.
+    let seed = seed.replace(r#""welcomed":true"#, r#""welcomed":true,"show_android_apps":false"#);
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(&seed));
+    assert!(!s.store().get_android_apps());
+    only_android(&s, "started with the switch off");
+    let seed = seed.replace(TIDEWAVE, "github:example/other").replace("tidewave", "other");
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(&seed));
+    let offered = files(&s);
+    assert!(!offered.is_empty() && !offered.iter().any(|label| is_android(label)), "{offered:?}");
+}
+
+/// Another program of Crumpet's can install one while the store is open: from then on it is
+/// that app here too, and what an open page still shows is not installed over it.
+#[cfg(unix)]
+#[test]
+fn an_android_app_that_another_program_installed_is_not_replaced_by_the_linux_version() {
+    use crumpet_fetch::library::Library;
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.app.open(&s.ui, TIDEWAVE);
+    let root = s.state_file.parent().unwrap().parent().unwrap();
+    let file = root.join("demo-library.json");
+    let entry = ITS_ANDROID_APP.replace("{root}/Applications", &s.dirs.applications.display().to_string());
+    let mut theirs = Library::open(&file).0;
+    theirs.record_install(serde_json::from_str(&entry).unwrap());
+    theirs.save(&file).unwrap();
+    s.app.look_at_library(&s.ui);
+    let at = files_offered(&s).iter().position(|label| !is_android(label)).expect("the page is as it was read");
+    s.store().invoke_install(at as i32);
+    assert_eq!(s.store().get_toast(), "You have the Android app. Remove that first to install this version.");
+    assert_eq!(s.app.state().installed(TIDEWAVE).unwrap().version, "v3.3.0");
+    s.app.open(&s.ui, TIDEWAVE);
+    let offered = files_offered(&s);
+    assert!(!offered.is_empty() && offered.iter().all(|label| is_android(label)), "{offered:?}");
+}
+
+/// Switched off while one is on its way: its source is still asked about it. An app that only
+/// the library names, brought by a backup, is none that is here.
+#[test]
+fn switched_off_android_sources_are_kept_only_for_what_is_here_or_coming() {
+    let answers = |s: &Session| {
+        s.store().invoke_set_android_apps(false);
+        s.app.open(&s.ui, "fdroid:org.example.lantern");
+        s.store().get_details_error().is_empty()
+    };
+    let s = start("linux-x64-arch+android", Shell::Desktop);
+    s.app.hold_download(&s.ui, Some(("fdroid:org.example.lantern".into(), "Lantern".into())));
+    assert!(answers(&s));
+    let brought = r#"{"settings":{"welcomed":true},"library":[
+      {"id":"fdroid:org.example.lantern","name":"Lantern","version":"1.2","label":"APK · Universal"}]}"#;
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(brought));
+    assert!(!answers(&s));
+}
+
+/// Before the first Android app from GitHub on a Linux: that Teacake keeps it apart, which is
+/// not so of GitHub's other files, asked about on their own.
+#[test]
+fn the_word_before_a_first_android_app_is_its_own() {
+    let seed = r#"{"settings":{"welcomed":true,"warned_sources":[]}}"#;
+    let s = start_with("linux-x64-arch+android", Shell::Desktop, Some(seed));
+    s.app.open(&s.ui, TIDEWAVE);
+    let first = |android: bool| files_offered(&s).iter().position(|label| is_android(label) == android).unwrap() as i32;
+    s.store().invoke_install(first(true));
+    assert_eq!(s.store().get_gate_title(), "Your first Android app from GitHub");
+    assert!(s.store().get_gate_text().contains("Teacake keeps it apart from your files"));
+    s.app.gate_answer(&s.ui, false);
+    s.store().invoke_install(first(false));
+    assert_eq!(s.store().get_gate_title(), "Your first install from GitHub");
+    assert!(s.store().get_gate_text().contains("without a sandbox"));
+}
+
+#[test]
+fn settings_come_in_sections_and_how_windows_apps_run_is_kept() {
     // On a desktop: one section at a time. General first; a setting elsewhere is in its section.
     let s = start("linux-x64-debian", Shell::Desktop);
     s.click("Settings");
@@ -195,8 +361,6 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     s.click("Library");
     s.click("Settings");
     assert_eq!(s.store().get_settings_section(), 0);
-    // The Windows section is only offered where Windows apps can run; not on this stand-in.
-    assert!(!s.has("Windows apps"));
 
     // How Windows apps run is kept where their launchers read it, and shown back.
     assert_eq!((s.store().get_windows_proton(), s.store().get_windows_overlay()), (0, false));
@@ -219,7 +383,7 @@ fn settings_come_in_sections_and_windows_apps_have_choices_of_their_own() {
     assert_eq!(tv.store().get_page(), 3);
     assert!(tv.has("What is shown") && tv.has("This TV"));
     // Left, Down to Family, Right: the first setting of that section is the one OK
-    // changes. Windows apps, which do not run on this TV, is stepped over on the way.
+    // changes.
     tv.press(Key::LeftArrow);
     for _ in 0..4 {
         tv.press(Key::DownArrow);
@@ -1494,7 +1658,8 @@ fn other_places_are_not_asked_about_an_app_where_that_is_off_or_the_list_is_the_
         assert_eq!(asked(&s, "github:relay-app/relay"), 0, "{shell:?}: switched off");
         s.store().invoke_switch_plugin("info:osv".into(), true);
         let kept = s.saved().settings;
-        assert!(!kept.no_look_ups && kept.not_asked.iter().any(|id| id == "wikidata"), "{:?}", kept.not_asked);
+        // (The old switch stays off with any of them, for whoever goes back to an older one.)
+        assert!(kept.no_look_ups && kept.not_asked.iter().any(|id| id == "wikidata"), "{:?}", kept.not_asked);
         assert!(!kept.not_asked.iter().any(|id| id == "osv"));
     }
 }

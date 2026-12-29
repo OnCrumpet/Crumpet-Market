@@ -97,18 +97,30 @@ const LOOKS: &[Look] = &[
     look("epic", From::At("https://github.com/EpicGames.png"), "https://store.epicgames.com/", "Q59510068"), // (not shown)
     look("amazon", From::Site("www.amazon.com"), "", ""), // (not shown)
     look("xcloud", From::Site("www.xbox.com"), "https://www.xbox.com/play", "Q64487188"), // (not shown)
+    look(
+        "run:teacake",                                // (not shown)
+        From::At("https://github.com/OnCrumpet.png"), // (not shown)
+        "https://github.com/OnCrumpet/Teacake",       // (not shown)
+        "",
+    ),
+    look(
+        "run:proton",                                     // (not shown)
+        From::At("https://github.com/ValveSoftware.png"), // (not shown)
+        "https://github.com/ValveSoftware/Proton",        // (not shown)
+        "Q60982120",                                      // (not shown)
+    ),
     look("info:wikidata", From::Site("www.wikidata.org"), "", "Q2013"), // (not shown)
     look("info:wikipedia", From::Site("www.wikipedia.org"), "", "Q52"), // (not shown)
-    look("info:osv", From::Site("osv.dev"), "", ""),      // (not shown)
-    look("info:endoflife", From::Site("endoflife.date"), "", ""), // (not shown)
-    look("info:fdroid", From::Site("f-droid.org"), "", "Q1386210"), // (not shown)
+    look("info:osv", From::Site("osv.dev"), "", ""),                    // (not shown)
+    look("info:endoflife", From::Site("endoflife.date"), "", ""),       // (not shown)
+    look("info:fdroid", From::Site("f-droid.org"), "", "Q1386210"),     // (not shown)
     look("info:scorecard", From::At("https://github.com/ossf.png"), "", ""), // (not shown)
     look("info:repology", From::Site("repology.org"), "", "Q107409859"), // (not shown)
     look("info:protondb", From::Site("www.protondb.com"), "", "Q111496408"), // (not shown)
     look("info:steamgriddb", From::Site("www.steamgriddb.com"), "", "Q125001208"), // (not shown)
     look("info:isthereanydeal", From::Site("isthereanydeal.com"), "", "Q125180978"), // (not shown)
-    look("info:ratings", From::Site("www.gnome.org"), "", ""), // (not shown)
-    look("info:tests", From::Own, "", ""),                // (not shown)
+    look("info:ratings", From::Site("www.gnome.org"), "", ""),          // (not shown)
+    look("info:tests", From::Own, "", ""),                              // (not shown)
 ];
 
 fn look_of(id: &str) -> Option<&'static Look> {
@@ -373,6 +385,7 @@ impl App {
         put(&store.get_my_themes());
         put(&store.get_app_plugins());
         put(&store.get_source_plugins());
+        put(&store.get_runner_plugins());
         let community = store.get_community();
         for n in 0..community.row_count() {
             if let Some(mut row) = community.row_data(n).filter(|row| row.id == id) {

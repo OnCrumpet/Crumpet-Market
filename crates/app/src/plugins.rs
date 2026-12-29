@@ -46,6 +46,10 @@ const PLUGIN_TAB: i32 = 10;
 pub(crate) const STORE: &str = "store:"; // (not shown)
 pub(crate) const REPOSITORY: &str = "repo:"; // (not shown)
 pub(crate) const THEME: &str = "theme:"; // (not shown)
+/// What runs apps made for other systems.
+const RUNNER: &str = "run:"; // (not shown)
+const TEACAKE: &str = "run:teacake"; // (not shown)
+const PROTON: &str = "run:proton"; // (not shown)
 
 /// What is known of other people's plugins while Crumpet Market is open.
 #[derive(Default)]
@@ -286,6 +290,7 @@ impl App {
                 let said = if n > 0 { i18n::trn("{n} search plugin", "{n} search plugins", n) } else { String::new() };
                 return (said.into(), 0, 0);
             }
+            kind if self.waits_for_android(kind) => return (l("Android apps are off"), 0, 0),
             _ => return Default::default(),
         };
         if signed_in && kind == SourceKind::Steam && !store.get_steam_note().is_empty() {
@@ -301,7 +306,7 @@ impl App {
     /// Everything on "Yours", in its groups.
     pub(crate) fn show_plugins(&self, store: &Store) {
         let settings = self.state().settings;
-        let mut kinds = self.sources_here();
+        let mut kinds = self.sources_with_a_switch();
         // Which repositories there are is chosen on this source's page, also while none is in use.
         if store.get_repositories_here() && !kinds.contains(&SourceKind::Repo) {
             kinds.push(SourceKind::Repo);
@@ -325,7 +330,7 @@ impl App {
                     hue,
                     status,
                     mark,
-                    on: !settings.disabled_sources.iter().any(|name| name == kind.prefix()),
+                    on: self.source_is_on(&settings, kind),
                     kind: 0,
                     account,
                     browse: active.len() > 1 && active.contains(&kind),
@@ -357,7 +362,8 @@ impl App {
         let mut still_there = false;
         let themes = self.theme_rows();
         let information = self.information_rows(store);
-        for row in rows.iter().map(|(_, row)| row).chain(&information).chain(&themes) {
+        let runners = self.runner_rows(store);
+        for row in rows.iter().map(|(_, row)| row).chain(&runners).chain(&information).chain(&themes) {
             if row.id == open {
                 still_there = true;
                 store.set_plugin(row.clone());
@@ -373,6 +379,13 @@ impl App {
             })
         });
         let mut groups: Vec<PluginGroup> = groups.collect();
+        if !runners.is_empty() {
+            groups.push(PluginGroup {
+                title: l("Apps made for other systems"),
+                rows: list(runners.clone()),
+                accounts: false,
+            });
+        }
         groups.push(PluginGroup { title: information::title(), rows: list(information), accounts: false });
         let themes = self.theme_rows();
         if !themes.is_empty() {
@@ -387,6 +400,7 @@ impl App {
         store.set_source_plugins(list(store.get_sources().iter().map(|choice| source(&choice.id)).collect()));
         store.set_plugin_groups(list(groups));
         store.set_my_themes(list(themes));
+        store.set_runner_plugins(list(runners));
         if still_there {
             self.show_one_plugin(store, &open);
         } else if store.get_plugins_view() == view::ONE {
@@ -395,6 +409,37 @@ impl App {
             store.set_plugins_view(view::YOURS);
         }
         self.show_community(store);
+    }
+
+    /// What runs apps made for other systems here, one row for each. (On a TV each is found
+    /// by its place in this order: ui/tv.slint.)
+    fn runner_rows(&self, store: &Store) -> Vec<PluginRow> {
+        let row = |id: &str, name: &str, about: &str, on: bool| {
+            let mut row = PluginRow {
+                id: id.into(),
+                name: name.into(),
+                about: l(about),
+                letters: initials(name).into(),
+                tint: tint_for(id),
+                on,
+                kind: 5,
+                ..Default::default()
+            };
+            self.dress(&mut row);
+            row
+        };
+        let mut rows = Vec::new();
+        if self.android_possible {
+            let name = "Teacake"; // (not shown)
+            let about = "Runs apps made for Android on this computer";
+            rows.push(row(TEACAKE, name, about, store.get_android_apps()));
+        }
+        if store.get_windows_possible() {
+            let name = "Proton"; // (not shown)
+            let about = "Runs apps and games made for Windows on this computer";
+            rows.push(row(PROTON, name, about, store.get_windows_apps()));
+        }
+        rows
     }
 
     /// Where an added store is, and whether it is in use.
@@ -427,7 +472,7 @@ impl App {
             store.set_plugin_page(plugin.page.into());
             return;
         }
-        if id.starts_with(INFORMATION) {
+        if id.starts_with(INFORMATION) || id.starts_with(RUNNER) {
             store.set_plugin_facts(ModelRc::default());
             store.set_plugin_store(StoreRow::default());
             store.set_plugin_warning(SharedString::new());
@@ -497,6 +542,10 @@ impl App {
             Change::Store(added.to_string(), on)
         } else if let Some(added) = id.strip_prefix(REPOSITORY) {
             Change::Repository(added.to_string(), on)
+        } else if id == TEACAKE {
+            Change::AndroidApps(on)
+        } else if id == PROTON {
+            Change::WindowsApps(on)
         } else {
             Change::Source(id.to_string(), on)
         };
@@ -837,7 +886,7 @@ impl App {
                         let told = match &e {
                             // (Asked about where the person gives the address themselves.)
                             Error::PlainHttp { .. } => l("Its apps aren't on a secure (https) address."),
-                            _ => l(&e.told("").summary),
+                            _ => l(&app.why_not_added(&e).summary),
                         };
                         if tv {
                             app.toast(ui, &told, true);

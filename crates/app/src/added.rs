@@ -11,6 +11,7 @@ use crate::{App, AppWindow, LinkRow, Store, StoreRow};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::source::live::AddedStore;
 use crumpet_fetch::stores::{Accepted, Have, Offer};
+use crumpet_fetch::told::Told;
 use crumpet_fetch::{source, Error, Result};
 use crumpet_fetch_accounts::store_account;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
@@ -82,8 +83,19 @@ impl App {
         }
     }
 
-    fn refuse_store(&self, ui: &AppWindow, e: &Error) {
+    /// Why a store or a plugin is not added. One of Android apps is told to be for another
+    /// device, which is not so where only Teacake's switch is off.
+    pub(crate) fn why_not_added(&self, e: &Error) -> Told {
         let told = e.told("");
+        let off = self.android_possible && !self.android_offered.load(Ordering::SeqCst);
+        if off && told.summary == crumpet_fetch::stores::for_android().summary {
+            return Told::new("This store has Android apps. To add it, switch on Teacake in Plugins first.");
+        }
+        told
+    }
+
+    fn refuse_store(&self, ui: &AppWindow, e: &Error) {
+        let told = self.why_not_added(e);
         let said = [told.summary, told.detail].map(|words| i18n::tr(&words));
         let said: Vec<String> = said.into_iter().filter(|words| !words.is_empty()).collect();
         ui.global::<Store>().set_store_refused(said.join("\n").into());

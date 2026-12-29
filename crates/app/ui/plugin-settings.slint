@@ -118,6 +118,83 @@ export component Words inherits Text {
     wrap: word-wrap;
 }
 
+// What Android apps on a Linux bring with them.
+component AndroidCard inherits SettingsCard {
+    title: @tr("Android apps");
+    Words { text: SettingsWords.android; }
+}
+
+// What there is to say and to choose of Proton, which runs Windows apps here.
+component ProtonCards inherits VerticalLayout {
+    spacing: 14px;
+    SettingsCard {
+        title: @tr("Windows apps");
+        Words { text: SettingsWords.windows; }
+    }
+    if Store.windows-apps : SettingsCard {
+        title: @tr("How Windows apps run");
+        Text { text: @tr("These apply to every Windows app, unless an app below says otherwise."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+        VerticalLayout {
+            spacing: 6px;
+            Text { text: @tr("Proton version"); color: Theme.text; font-size: Theme.text-label; }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                ChoiceChip { text: @tr("Standard"); selected: Store.windows-proton == 0; clicked => { Store.set-windows-proton(0); } }
+                ChoiceChip { text: @tr("GE-Proton"); selected: Store.windows-proton == 1; clicked => { Store.set-windows-proton(1); } }
+            }
+            Text { text: SettingsWords.proton; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
+        }
+        ToggleRow {
+            title: @tr("Show performance figures");
+            about: Store.has-mangohud ? SettingsWords.performance : @tr("Install MangoHud to use this.");
+            checked: Store.windows-overlay;
+            toggled(on) => { Store.set-windows-overlay(on); }
+        }
+        ToggleRow {
+            title: @tr("Use GameMode");
+            about: Store.has-gamemode ? SettingsWords.gamemode : @tr("Install GameMode to use this.");
+            checked: Store.windows-gamemode;
+            toggled(on) => { Store.set-windows-gamemode(on); }
+        }
+    }
+
+    if Store.windows-apps : SettingsCard {
+        title: @tr("Your Windows apps");
+        if Store.windows-installed.length == 0 : Text {
+            text: SettingsWords.windows-apps;
+            color: Theme.text-dim;
+            font-size: Theme.text-body;
+            wrap: word-wrap;
+        }
+        for app in Store.windows-installed : VerticalLayout {
+            spacing: 6px;
+            Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Text { text: @tr("Proton version"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
+                ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 0; clicked => { Store.set-windows-app(app.id, 0, app.overlay); } }
+                ChoiceChip { text: @tr("Standard"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 1; clicked => { Store.set-windows-app(app.id, 1, app.overlay); } }
+                ChoiceChip { text: @tr("GE-Proton"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 2; clicked => { Store.set-windows-app(app.id, 2, app.overlay); } }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                Text { text: @tr("Performance figures"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
+                ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 0; clicked => { Store.set-windows-app(app.id, app.proton, 0); } }
+                ChoiceChip { text: @tr("On"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 1; clicked => { Store.set-windows-app(app.id, app.proton, 1); } }
+                ChoiceChip { text: @tr("Off"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 2; clicked => { Store.set-windows-app(app.id, app.proton, 2); } }
+            }
+            FlexboxLayout {
+                spacing: 8px;
+                Button { text: @tr("Windows settings"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-tool(app.id); } }
+                Button { text: @tr("Open its folder"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-folder(app.id); } }
+            }
+        }
+    }
+}
+
 export component PluginPanel inherits VerticalLayout {
     in property <bool> compact;
     // On the page of the app it is: with its switch, which a page of its own has above.
@@ -158,6 +235,10 @@ export component PluginPanel inherits VerticalLayout {
     if Store.plugin.id == "info:steamgriddb" : GameKeys { only: 0; }
     if Store.plugin.id == "info:isthereanydeal" : GameKeys { only: 1; }
     if Store.plugin.kind == 4 && Store.plugin.mark == 2 : Callout { tone: Theme.warn; text: Store.plugin.status; }
+    if Store.plugin.id == "run:teacake" : AndroidCard { }
+    // (Switching one of these on switches them all on, so it says the same.)
+    if Store.android-possible && !Store.android-apps && (Store.plugin.id == "fdroid" || Store.plugin.id == "repo") : AndroidCard { }
+    if Store.plugin.id == "run:proton" : ProtonCards { }
     if Store.plugin.kind == 1 && Store.plugin-store.account > 0 : SettingsCard {
         title: @tr("Account");
         Words { text: Store.plugin-store.account == 1 ? @tr("Not signed in") : Store.plugin-store.who != "" ? @tr("Signed in as {}", Store.plugin-store.who) : @tr("Signed in"); }
@@ -212,7 +293,7 @@ export component PluginPanel inherits VerticalLayout {
             }
         }
     }
-    if Store.plugin.id == "repo" : SettingsCard {
+    if Store.plugin.id == "repo" && Store.repositories-here : SettingsCard {
         title: @tr("Android app repositories");
         Text {
             text: SettingsWords.repositories;
@@ -463,7 +544,7 @@ export component PluginPanel inherits VerticalLayout {
             wrap: word-wrap;
         }
     }
-    if Store.plugin.kind != 4 : SettingsCard {
+    if Store.plugin.kind < 4 : SettingsCard {
         title: @tr("How safe is it?");
         HorizontalLayout {
             alignment: start;
@@ -473,9 +554,9 @@ export component PluginPanel inherits VerticalLayout {
     }
     if Store.plugin.kind != 3 : SettingsCard {
         title: @tr("What it is sent");
-        Words { text: Store.plugin.kind == 4 ? SettingsWords.sent-to(Store.plugin.id) : SettingsWords.source-sent; }
+        Words { text: Store.plugin.kind == 4 ? SettingsWords.sent-to(Store.plugin.id) : Store.plugin.id == "run:teacake" ? SettingsWords.teacake-sent : Store.plugin.id == "run:proton" ? SettingsWords.proton-sent : SettingsWords.source-sent; }
     }
-    if Store.plugin.kind > 0 && Store.plugin.kind != 4 : HorizontalLayout {
+    if Store.plugin.kind > 0 && Store.plugin.kind < 4 : HorizontalLayout {
         alignment: start;
         spacing: 10px;
         if Store.plugin-page != "" : Button { text: @tr("Open on GitHub") + "  ↗"; clicked => { Store.open-url(Store.plugin-page); } }

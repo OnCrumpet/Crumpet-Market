@@ -699,16 +699,6 @@ export component SettingsCards inherits Rectangle {
                 }
             }
 
-            if Store.settings-section == 2 && Store.android-possible : SettingsCard {
-                title: @tr("Android games");
-                ToggleRow {
-                    title: @tr("Offer Android games");
-                    about: SettingsWords.android;
-                    checked: Store.android-apps;
-                    toggled(on) => { Store.set-android-apps(on); }
-                }
-            }
-
             if Store.settings-section == 2 : SettingsCard {
                 title: @tr("Releases");
                 ToggleRow {
@@ -890,79 +880,6 @@ export component SettingsCards inherits Rectangle {
 
             // The person's own keys at two places that know about games.
             if Store.settings-section == 4 : GameKeys { }
-
-            if Store.settings-section == 5 && Store.windows-possible : SettingsCard {
-                title: @tr("Windows apps");
-                ToggleRow {
-                    title: @tr("Offer Windows apps");
-                    about: SettingsWords.windows;
-                    checked: Store.windows-apps;
-                    toggled(on) => { Store.set-windows-apps(on); }
-                }
-            }
-
-            if Store.settings-section == 5 && Store.windows-possible : SettingsCard {
-                title: @tr("How Windows apps run");
-                Text { text: @tr("These apply to every Windows app, unless an app below says otherwise."); color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                VerticalLayout {
-                    spacing: 6px;
-                    Text { text: @tr("Proton version"); color: Theme.text; font-size: Theme.text-label; }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        ChoiceChip { text: @tr("Standard"); selected: Store.windows-proton == 0; clicked => { Store.set-windows-proton(0); } }
-                        ChoiceChip { text: @tr("GE-Proton"); selected: Store.windows-proton == 1; clicked => { Store.set-windows-proton(1); } }
-                    }
-                    Text { text: SettingsWords.proton; color: Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; }
-                }
-                ToggleRow {
-                    title: @tr("Show performance figures");
-                    about: Store.has-mangohud ? SettingsWords.performance : @tr("Install MangoHud to use this.");
-                    checked: Store.windows-overlay;
-                    toggled(on) => { Store.set-windows-overlay(on); }
-                }
-                ToggleRow {
-                    title: @tr("Use GameMode");
-                    about: Store.has-gamemode ? SettingsWords.gamemode : @tr("Install GameMode to use this.");
-                    checked: Store.windows-gamemode;
-                    toggled(on) => { Store.set-windows-gamemode(on); }
-                }
-            }
-
-            if Store.settings-section == 5 && Store.windows-possible : SettingsCard {
-                title: @tr("Your Windows apps");
-                if Store.windows-installed.length == 0 : Text {
-                    text: SettingsWords.windows-apps;
-                    color: Theme.text-dim;
-                    font-size: Theme.text-body;
-                    wrap: word-wrap;
-                }
-                for app in Store.windows-installed : VerticalLayout {
-                    spacing: 6px;
-                    Text { text: app.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        Text { text: @tr("Proton version"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
-                        ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 0; clicked => { Store.set-windows-app(app.id, 0, app.overlay); } }
-                        ChoiceChip { text: @tr("Standard"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 1; clicked => { Store.set-windows-app(app.id, 1, app.overlay); } }
-                        ChoiceChip { text: @tr("GE-Proton"); accessible-label: app.name + ", " + @tr("Proton version") + ": " + self.text; selected: app.proton == 2; clicked => { Store.set-windows-app(app.id, 2, app.overlay); } }
-                    }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        alignment: start;
-                        Text { text: @tr("Performance figures"); color: Theme.text-dim; font-size: Theme.text-small; vertical-alignment: center; width: 150px; }
-                        ChoiceChip { text: @tr("Same as the others"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 0; clicked => { Store.set-windows-app(app.id, app.proton, 0); } }
-                        ChoiceChip { text: @tr("On"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 1; clicked => { Store.set-windows-app(app.id, app.proton, 1); } }
-                        ChoiceChip { text: @tr("Off"); accessible-label: app.name + ", " + @tr("Performance figures") + ": " + self.text; selected: app.overlay == 2; clicked => { Store.set-windows-app(app.id, app.proton, 2); } }
-                    }
-                    FlexboxLayout {
-                        spacing: 8px;
-                        Button { text: @tr("Windows settings"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-tool(app.id); } }
-                        Button { text: @tr("Open its folder"); accessible-label: self.text + ": " + app.name; clicked => { Store.open-windows-folder(app.id); } }
-                    }
-                }
-            }
 
             if Store.settings-section == 6 : SettingsCard {
                 title: @tr("Family and adult content");
