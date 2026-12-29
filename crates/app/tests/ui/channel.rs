@@ -14,6 +14,8 @@ const HOLLOW_PEAKS: &str = "steam:4100010";
 const COPPER_ROAD: &str = "steam:4100020";
 const TIDEWRIGHT: &str = "steam:4100030";
 const EMPTY: &str = "steam:4100050";
+/// One whose maker has a channel, with nothing of this game on it.
+const NOT_NAMED: &str = "steam:4100040";
 const TAB: &str = "Videos";
 const AGREE: &str = "Agree and show videos";
 const STOP: &str = "Stop showing videos from YouTube";
@@ -48,12 +50,52 @@ fn accepted(s: &Session) -> Vec<String> {
     s.store().get_accepted_agreements().iter().map(|one| one.label.to_string()).collect()
 }
 
+/// How often the server was asked for videos.
+fn asked() -> usize {
+    crumpet_fetch::demo::VIDEOS_ASKED.with(|asked| asked.get())
+}
+
+/// Whether the agreement is there when the app is started again.
+fn kept(s: &Session) -> bool {
+    crumpet_fetch::videos::agreed(&s.saved().shared.accepted)
+}
+
 /// What was opened, instead of a browser.
 fn opened(s: &Session) -> Rc<RefCell<Vec<String>>> {
     let seen = Rc::new(RefCell::new(Vec::new()));
     let note = seen.clone();
     s.store().on_open_url(move |url| note.borrow_mut().push(url.to_string()));
     seen
+}
+
+/// A window as tall as the page: a phone's own shows only what has been scrolled to.
+fn whole(s: &Session, shell: Shell) {
+    if shell == Shell::Mobile {
+        s.ui.window().set_size(slint::LogicalSize::new(390.0, 3000.0));
+        settle();
+    }
+}
+
+/// Open the tab, on a TV with the remote.
+fn open_tab(s: &Session, shell: Shell) {
+    if shell == Shell::Tv {
+        s.press(Key::DownArrow);
+        to_tab(s);
+    } else {
+        s.activate(TAB);
+    }
+    i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
+}
+
+fn to_tab(s: &Session) {
+    for _ in 0..14 {
+        if s.focused().as_deref() == Some(TAB) {
+            break;
+        }
+        s.press(Key::RightArrow);
+        settle();
+    }
+    assert_eq!(s.focused().as_deref(), Some(TAB));
 }
 
 fn settle() {
@@ -64,12 +106,18 @@ fn settle() {
 fn nobody_is_asked_before_the_person_agreed_and_then_the_videos_are_there() {
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = on_page(shell, HOLLOW_PEAKS);
+        whole(&s, shell);
+        let before = asked();
         assert_eq!((s.has(TAB), state(&s)), (true, TO_AGREE), "{shell:?}");
         s.activate(TAB);
         settle();
         assert_eq!((state(&s), s.store().get_channel_videos().row_count()), (TO_AGREE, 0), "{shell:?}");
-        assert!(accepted(&s).is_empty());
+        assert!(accepted(&s).is_empty() && !kept(&s));
         assert_fits(&s, "before the videos");
+        // Nor where the page itself were to ask too early.
+        s.store().invoke_look_for_channel();
+        settle();
+        assert_eq!((state(&s), asked()), (TO_AGREE, before), "{shell:?}");
 
         // Each can be read there first.
         let seen = opened(&s);
@@ -84,13 +132,15 @@ fn nobody_is_asked_before_the_person_agreed_and_then_the_videos_are_there() {
                 "https://github.com/OnCrumpet/Crumpet-Market/blob/main/PRIVACY.md"
             ]
         );
-        assert_eq!(state(&s), TO_AGREE, "{shell:?}: reading is not agreeing");
+        assert_eq!((state(&s), asked()), (TO_AGREE, before), "{shell:?}: reading is not agreeing");
 
         s.activate(AGREE);
         settle();
-        assert_eq!(state(&s), FOUND, "{shell:?}");
+        assert_eq!((state(&s), asked()), (FOUND, before + 1), "{shell:?}");
+        assert!(kept(&s), "{shell:?}");
+        // (The other two are to be read, not agreed to.)
         let agreed = accepted(&s);
-        assert!(agreed.len() == 2 && agreed[0].starts_with("YouTube's terms of service, accepted 20"), "{agreed:?}");
+        assert!(agreed.len() == 1 && agreed[0].starts_with("YouTube's terms of service, accepted 20"), "{agreed:?}");
         let videos: Vec<_> = s.store().get_channel_videos().iter().collect();
         assert_eq!(videos.len(), 5);
         assert!(videos.iter().all(|video| video.pictured && video.video), "{shell:?}");
@@ -106,6 +156,7 @@ fn nobody_is_asked_before_the_person_agreed_and_then_the_videos_are_there() {
         // Another page: there to be opened, and nothing asked for yet.
         s.app.open(&s.ui, COPPER_ROAD);
         assert_eq!((state(&s), s.store().get_channel_videos().row_count()), (NOT_ASKED, 0), "{shell:?}");
+        assert_eq!(asked(), before + 1, "{shell:?}: a page that is opened asks nothing");
         // Its maker's, and only what names the game.
         s.activate(TAB);
         settle();
@@ -119,25 +170,18 @@ fn nobody_is_asked_before_the_person_agreed_and_then_the_videos_are_there() {
         s.activate(STOP);
         settle();
         assert_eq!((state(&s), s.store().get_channel_videos().row_count()), (TO_AGREE, 0), "{shell:?}");
-        assert!(accepted(&s).is_empty());
+        assert!(accepted(&s).is_empty() && !kept(&s));
+        s.store().invoke_look_for_channel();
         s.app.open(&s.ui, HOLLOW_PEAKS);
-        assert_eq!(state(&s), TO_AGREE);
+        s.store().invoke_look_for_channel();
+        settle();
+        assert_eq!((state(&s), asked()), (TO_AGREE, before + 2), "{shell:?}");
     }
 }
 
 #[test]
 fn the_remote_reaches_everything_there_and_passing_by_asks_nothing() {
     let s = on_page(Shell::Tv, HOLLOW_PEAKS);
-    let to_tab = |s: &Session| {
-        for _ in 0..14 {
-            if s.focused().as_deref() == Some(TAB) {
-                break;
-            }
-            s.press(Key::RightArrow);
-            settle();
-        }
-        assert_eq!(s.focused().as_deref(), Some(TAB));
-    };
     s.press(Key::DownArrow);
     to_tab(&s);
     i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
@@ -207,8 +251,7 @@ fn without_an_answer_it_can_be_tried_again_and_an_empty_channel_says_so() {
     for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
         let s = agreed_on_page(shell, TIDEWRIGHT);
         assert_eq!(state(&s), NOT_ASKED, "{shell:?}");
-        s.activate(TAB);
-        i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
+        open_tab(&s, shell);
         assert_eq!(state(&s), TROUBLE, "{shell:?}");
         assert!(!s.store().get_channel_said().is_empty() && s.has(STOP), "{shell:?}");
         s.activate("Try again");
@@ -216,10 +259,14 @@ fn without_an_answer_it_can_be_tried_again_and_an_empty_channel_says_so() {
         assert_eq!(state(&s), TROUBLE, "{shell:?}");
 
         let s = agreed_on_page(shell, EMPTY);
-        s.activate(TAB);
-        i_slint_backend_testing::mock_elapsed_time(Duration::from_secs(1));
+        open_tab(&s, shell);
         assert_eq!(state(&s), FOUND, "{shell:?}");
         assert!(s.has("There are no videos right now."), "{shell:?}");
+
+        // (That would be untrue of a maker with videos of other games.)
+        let s = agreed_on_page(shell, NOT_NAMED);
+        open_tab(&s, shell);
+        assert!(state(&s) == FOUND && s.has("None of its makers' newest videos is about this game."), "{shell:?}");
     }
 }
 
@@ -257,5 +304,5 @@ fn settings_say_what_opening_the_videos_tells_whom_and_what_was_agreed_to() {
     s.click("Settings");
     assert!(s.has("Opening Videos on an app's page"));
     assert!(s.has("Nothing before you agree to YouTube's terms there. Then Crumpet's server, and YouTube through it: whose videos they are. YouTube also learns this device's network address, as the pictures come from there."));
-    assert_eq!(accepted(&s).len(), 2);
+    assert_eq!(accepted(&s).len(), 1);
 }

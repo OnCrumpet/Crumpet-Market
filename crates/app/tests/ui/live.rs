@@ -43,6 +43,10 @@ fn pictured(s: &Session) -> usize {
 fn a_games_page_lists_who_streams_it_and_opens_one_at_twitch() {
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = on_page(shell, HOLLOW_PEAKS);
+        if shell == Shell::Mobile {
+            // (As tall as the page: what was not scrolled to is not there to be pressed.)
+            s.ui.window().set_size(slint::LogicalSize::new(390.0, 3000.0));
+        }
         assert!(s.has(TAB), "{shell:?}");
         let names: Vec<_> = s.store().get_streams().iter().map(|stream| stream.name.to_string()).collect();
         assert_eq!(names, ["Lantern Lena", "Trailmix", "Slow Sunday", "Nadia Plays"], "without the one for gambling");

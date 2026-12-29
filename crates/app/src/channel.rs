@@ -120,6 +120,11 @@ impl App {
         }
         self.clear_videos(&store, LOOKING);
         store.set_channel_said(tr("Asking YouTube…").into());
+        // (Of a maker's channel only what names the game is shown.)
+        let none = match wanted.channels.iter().all(|one| one.makers) {
+            true => tr("None of its makers' newest videos is about this game."),
+            false => tr("There are no videos right now."),
+        };
         let time = self.videos_generation.load(Ordering::SeqCst);
         self.job(
             move |app| {
@@ -136,9 +141,7 @@ impl App {
                 }
                 match found {
                     Ok(found) => {
-                        let none =
-                            if found.videos.is_empty() { tr("There are no videos right now.") } else { String::new() };
-                        store.set_channel_said(none.into());
+                        store.set_channel_said(if found.videos.is_empty() { none } else { String::new() }.into());
                         store.set_channel_name(found.channel.as_str().into());
                         store.set_channel_videos(ModelRc::new(VecModel::from(
                             found.videos.iter().map(row).collect::<Vec<_>>(),
@@ -177,7 +180,8 @@ impl App {
     /// What there is to read before agreeing.
     pub(crate) fn show_videos_terms(&self, store: &Store) {
         let mut all: Vec<ToRead> = videos::agreements()
-            .iter()
+            .into_iter()
+            .chain([videos::also_to_read()])
             .map(|one| ToRead { name: l(&one.name), link: one.url.as_str().into() })
             .collect();
         all.push(ToRead { name: tr("Crumpet Market's privacy policy").into(), link: PRIVACY.into() });
