@@ -4,7 +4,7 @@
 // here is only how they lie on Crumpet Market's pages.
 
 import { Theme } from "theme.slint";
-import { CoverCard, Cover } from "@CrumpetKit";
+import { CoverCard, Cover, Strip } from "@CrumpetKit";
 import { Store } from "types.slint";
 import { Busy, Button, Callout, ChipRow, ChoiceChip, EmptyState, Press, SearchField, TextField, Toggle } from "widgets.slint";
 
@@ -231,15 +231,32 @@ component Row inherits VerticalLayout {
         Words { horizontal-stretch: 1; min-width: 0px; text: root.shown-row.problem; vertical-alignment: center; }
         VerticalLayout { alignment: center; Button { text: @tr("Try again"); clicked => { Books.again(root.shown-row.key); } } }
     }
-    if root.shown-row.cards.length > 0 : ChipRow {
-        height: root.compact ? 264px : 296px;
-        inset-left: root.pad;
-        inset-right: root.pad;
-        for card[i] in root.shown-row.cards : Card {
-            card: card;
-            cover-w: root.compact ? 124px : 148px;
-            in-view: root.seen;
-            clicked => { Books.open(root.shown-row.key, i); }
+    if root.shown-row.cards.length > 0 : HorizontalLayout {
+        // (Each card has room around it for the ring that says the keyboard is on it.)
+        padding-left: root.pad - 4px;
+        padding-right: root.pad - 4px;
+        strip := Strip {
+            count: root.shown-row.cards.length;
+            compact: root.compact;
+            gap: root.compact ? 6px : 8px;
+            arrows-at: (root.compact ? 124px : 148px) / 0.667 / 2;
+            for card[i] in root.shown-row.cards : Rectangle {
+                property <bool> sought: strip.seeks(self.x, self.width);
+                changed sought => { if (self.sought) { strip.land(self.x, self.width); } }
+                property <bool> called: strip.called == i;
+                changed called => { if (self.called) { one.take-focus(); } }
+                width: one.width + 8px;
+                height: one.height + 8px;
+                one := Card {
+                    x: 4px;
+                    y: 4px;
+                    card: card;
+                    cover-w: root.compact ? 124px : 148px;
+                    in-view: root.seen;
+                    reached => { strip.reached(i, parent.x, parent.width); }
+                    clicked => { Books.open(root.shown-row.key, i); }
+                }
+            }
         }
     }
 }

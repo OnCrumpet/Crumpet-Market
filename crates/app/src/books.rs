@@ -726,10 +726,12 @@ impl App {
         self.job(
             move |app| book_server::sign_out(app.catalog().http().as_ref(), &app.keeper, &folder, &server),
             move |app, ui, ended| match ended {
-                Ok(true) => app.toast(ui, &format!("Signed out of {name}."), false),
-                Ok(false) if software == Software::Komga => {
-                    app.toast(ui, "Signed out on this device. In Komga's settings you can take back the key it gave.", false)
-                }
+                Ok(true) => app.toast(ui, &format!("Signed out of {name}"), false),
+                Ok(false) if software == Software::Komga => app.toast(
+                    ui,
+                    "Signed out on this device. In Komga's settings you can take back the key it gave.",
+                    false,
+                ),
                 Ok(false) => app.toast(ui, "Signed out on this device.", false),
                 Err(e) => {
                     // Still signed in: said, and shown as it is.
@@ -920,7 +922,8 @@ impl App {
                 |app, ui, fetched| {
                     FETCHING.set(FETCHING.get().saturating_sub(1));
                     COVERS.with(|covers| {
-                        let fetched = fetched.into_iter().map(|(key, pixels)| (key, pixels.map(slint::Image::from_rgba8)));
+                        let fetched =
+                            fetched.into_iter().map(|(key, pixels)| (key, pixels.map(slint::Image::from_rgba8)));
                         covers.borrow_mut().extend(fetched);
                     });
                     let store = ui.global::<Books>();
@@ -953,7 +956,7 @@ fn book_page(ask: &Ask, page: &TitlePage) -> BookPage {
     };
     fact("Length", details.minutes.map(length_said).unwrap_or_default());
     fact("Genres", details.genres.join(", "));
-    fact("How far it is", details.status.clone());
+    fact("Out so far", details.status.clone());
     fact("Published by", details.publishers.join(", "));
     fact("Also called", details.also.join("  ·  "));
     fact("Text from", details.from.iter().map(|credit| credit.source.clone()).collect::<Vec<_>>().join(", "));
@@ -1003,8 +1006,10 @@ fn said_card(card: &Card, uncovered: bool) -> BookCard {
         None if card.own => crate::i18n::tr("On your server"),
         None => String::new(),
     };
-    let spoken: Vec<&str> =
-        [form.as_str(), if card.episode.is_some() { &note } else { &by }, &badge].into_iter().filter(|part| !part.is_empty()).collect();
+    let spoken: Vec<&str> = [form.as_str(), if card.episode.is_some() { &note } else { &by }, &badge]
+        .into_iter()
+        .filter(|part| !part.is_empty())
+        .collect();
     BookCard {
         name: card.name.as_str().into(),
         note: note.as_str().into(),

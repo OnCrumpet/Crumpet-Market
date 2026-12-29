@@ -83,6 +83,8 @@ PUT_TOGETHER = [
     # What a source says it does not have, each word in its own sentence: put into
     # "{} has no {} called …" by itself, it was taken for a name and stayed English.
     "{} has no project called “{}”.", "{} has no package called “{}”.",
+    # What a title among the books is, in one word (Crumpet Fetch's `books::Form`).
+    "Book", "Audiobook", "Manga", "Manhwa", "Manhua", "Comic", "Audiobooks",
     # Kinds of what comes with a GOG game.
     "Music", "Manual", "Wallpapers", "Artwork", "Guide", "Video", "Avatars", "Add-ons",
 ]
@@ -135,6 +137,10 @@ def rust_paths():
     # their machines: compared and never shown.
     passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
     in_tests = os.sep + "tests" + os.sep
+    # (What the demo makes up, `src/demo/`. And Crumpet Fetch's movies and TV, which nothing
+    # here shows yet: whoever adds their tab takes this out again.)
+    not_ours = (os.sep + "demo" + os.sep, os.path.join("fetch", "src", "watch"), os.path.join("accounts", "src", "media_server"))
+    paths = [path for path in paths if not any(part in path for part in not_ours)]
     return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
 
 

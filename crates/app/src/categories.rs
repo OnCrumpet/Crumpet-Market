@@ -251,8 +251,7 @@ impl App {
         if self.inline {
             return;
         }
-        let mut looks: Vec<&'static Look> =
-            kinds.iter().filter_map(|kind| look_of_card(&kind.id)).collect();
+        let mut looks: Vec<&'static Look> = kinds.iter().filter_map(|kind| look_of_card(&kind.id)).collect();
         BEGUN.with(|begun| looks.retain(|look| begun.borrow_mut().insert(look.key)));
         if looks.is_empty() {
             return;

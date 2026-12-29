@@ -13,7 +13,8 @@ use crate::settings::{
 use crate::state::{Settings, State};
 use crate::text::l;
 use crate::{
-    askpass, i18n, osk, sound, App, AppWindow, Current, Elsewhere, Fact, Books, Shell, Sounds, Store, Theme, UpdateTable,
+    askpass, i18n, osk, sound, App, AppWindow, Books, Current, Elsewhere, Fact, Shell, Sounds, Store, Theme,
+    UpdateTable,
 };
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::platform::FormFactor;

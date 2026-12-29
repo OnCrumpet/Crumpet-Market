@@ -85,7 +85,7 @@ fn a_row_shown_in_full_leads_back_to_all_of_them() {
         open(&s);
         s.click("Back");
         assert_eq!(s.store().get_category(), "", "{shell:?}");
-        assert!(s.has(&view_first_pick(&s)) && home_tabs(&s).0.len() == 2);
+        assert!(s.has(&view_first_pick(&s)) && home_tabs(&s).0.len() == 3);
         open(&s);
         s.press(Key::Escape);
         assert_eq!(s.store().get_category(), "", "{shell:?}: Escape");
@@ -104,7 +104,11 @@ fn the_tabs_show_only_the_apps_or_only_the_games() {
     for shell in [Shell::Desktop, Shell::Mobile] {
         let s = start_with("linux-x64-arch", shell, Some(seed));
         let titles = |s: &Session| -> Vec<String> { s.section_names().into_iter().map(|(title, _)| title).collect() };
-        assert_eq!(home_tabs(&s), (vec!["Apps".to_string(), "Games".to_string()], vec![]), "{shell:?}");
+        assert_eq!(
+            home_tabs(&s),
+            (vec!["Apps".to_string(), "Games".to_string(), "Books".to_string()], vec![]),
+            "{shell:?}"
+        );
         let (everything, picks) = (on_home(&s), s.store().get_picks().row_count());
         assert!(titles(&s).iter().any(|title| title == "Continue playing"));
 
@@ -346,7 +350,9 @@ fn a_category_can_be_chosen_and_browsed_in_full() {
     let home = rows(&s);
     assert!(home.iter().all(|(title, _)| title != "Categories"), "the categories are not a row of the home page");
     let kinds: Vec<String> = s.store().get_tv_categories().iter().map(|kind| kind.id.to_string()).collect();
-    assert!(kinds.len() > 1 && kinds.iter().all(|id| id.starts_with("category:")), "{kinds:?}");
+    // (The books come first, which are no category of apps: see `books.rs`.)
+    assert_eq!(kinds[0], "books:");
+    assert!(kinds.len() > 2 && kinds[1..].iter().all(|id| id.starts_with("category:")), "{kinds:?}");
     // They are kinds of app, not the home page's recommendations or where apps come from.
     let names: Vec<String> = kinds.iter().map(|id| id.trim_start_matches("category:").to_string()).collect();
     for kind in ["Video", "Music", "Games"] {
@@ -492,12 +498,18 @@ fn a_tv_says_what_the_category_pointed_at_holds() {
         s.press(key);
     }
     let kinds: Vec<_> = s.store().get_tv_categories().iter().take(2).collect();
-    assert!(s.has(&kinds[0].summary) && !s.has(&kinds[1].summary) && s.has("Comes from"));
+    assert!(s.has(&kinds[0].summary) && !s.has(&kinds[1].summary));
     s.press(Key::RightArrow);
     assert!(s.has(&kinds[1].summary) && !s.has(&kinds[0].summary), "it follows the remote");
+    assert!(s.has("Comes from"));
     // On the page of Games its kinds are the first row, and one of them opens.
     let at = s.store().get_tv_categories().iter().position(|kind| kind.id == "category:Games").unwrap();
-    for _ in 1..at {
+    // (Three to a row, from the first of them.)
+    s.press(Key::LeftArrow);
+    for _ in 0..at / 3 {
+        s.press(Key::DownArrow);
+    }
+    for _ in 0..at % 3 {
         s.press(Key::RightArrow);
     }
     s.press(Key::Return);
