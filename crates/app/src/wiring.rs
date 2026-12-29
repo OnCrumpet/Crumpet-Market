@@ -349,6 +349,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         match_items: Mutex::new(Default::default()),
         borrowed: Mutex::new(Default::default()),
         copies_of: Mutex::new(None),
+        copies_asked: Mutex::new(None),
         catalog_factory,
         host,
         system,

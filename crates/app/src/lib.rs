@@ -746,6 +746,8 @@ pub struct App {
     borrowed: Mutex<(String, crumpet_fetch::meta::Meta)>,
     /// What physical copies are offered of on the page (see `copies`).
     copies_of: Mutex<Option<crumpet_fetch::listings::Wanted>>,
+    /// When the shops were asked for the copies that are shown.
+    copies_asked: Mutex<Option<crumpet_fetch::listings::Asked>>,
     catalog_factory: CatalogFactory,
     /// The machine itself, what it is, and what the last look for updates found.
     host: Arc<dyn crumpet_fetch_install::os::Host>,
@@ -929,7 +931,7 @@ impl App {
     /// Costs one look at the file's date where nothing changed.
     pub fn look_at_library(self: &Arc<Self>, ui: &AppWindow) {
         if self.state_unreadable.is_some() {
-            return;
+            return self.look_at_copies(&ui.global::<Store>());
         }
         self.look_at_family(ui);
         self.show_server_settings(&ui.global::<Store>());

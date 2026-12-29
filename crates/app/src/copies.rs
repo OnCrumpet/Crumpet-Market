@@ -5,18 +5,20 @@
 
 use crate::i18n::tr;
 use crate::{App, AppWindow, CopyRow, Store};
-use crumpet_fetch::listings::{self, Condition, Found, Listing, Wanted};
+use crumpet_fetch::listings::{self, Asked, Condition, Found, Listing, Wanted};
 use crumpet_fetch::model::AppSummary;
+use crumpet_fetch::told::Action;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
-use std::time::Instant;
 
 /// How far the looking has got, as `Store.copies-state` has it.
 const NOT_ASKED: i32 = 0;
 const LOOKING: i32 = 1;
 const FOUND: i32 = 2;
 const TROUBLE: i32 = 3;
+/// Trouble that asking again would not end: no "Try again".
+const NO_USE: i32 = 4;
 
 impl App {
     /// The server that is asked, if any may be: not in Family mode, since what a shop puts
@@ -34,6 +36,7 @@ impl App {
         if *self.copies_of.lock().unwrap() == wanted {
             return;
         }
+        *self.copies_asked.lock().unwrap() = None;
         clear(store);
         store.set_copies_there(wanted.is_some());
         *self.copies_of.lock().unwrap() = wanted;
@@ -42,14 +45,21 @@ impl App {
     /// Another page is opened: nothing of the last one's.
     pub(crate) fn forget_copies(&self, store: &Store) {
         *self.copies_of.lock().unwrap() = None;
+        *self.copies_asked.lock().unwrap() = None;
         clear(store);
     }
 
-    /// Nothing of them stays, and nothing more of them is fetched, once no server may be asked:
-    /// it was switched off, or Family mode on, in this app or in another.
+    /// Looked at every few seconds, and when a switch is pressed. Nothing of them stays, and
+    /// nothing more of them is fetched, once no server may be asked: it was switched off, or
+    /// Family mode on, in this app or in another. And after a device has slept, prices from
+    /// before are taken down (the timer slept too).
     pub(crate) fn look_at_copies(&self, store: &Store) {
         if store.get_copies_there() && self.copies_server().is_none() {
-            self.forget_copies(store);
+            return self.forget_copies(store);
+        }
+        let asked = *self.copies_asked.lock().unwrap();
+        if asked.is_some_and(|asked| asked.left().is_zero()) {
+            self.take_down_copies(store);
         }
     }
 
@@ -85,8 +95,10 @@ impl App {
             return self.look_at_copies(&ui.global::<Store>());
         }
         let store = ui.global::<Store>();
+        // (Whatever was shown before is gone, and its time with it.)
+        *self.copies_asked.lock().unwrap() = None;
         match found {
-            Ok(Found { listings, until }) => {
+            Ok(Found { listings, asked }) => {
                 let said = match listings.is_empty() {
                     true => tr("No copy that can be sent to {} was found.").replacen("{}", &name_of(country), 1),
                     false => String::new(),
@@ -95,13 +107,14 @@ impl App {
                 store.set_copies(ModelRc::new(VecModel::from(rows(&listings, country))));
                 store.set_copies_state(FOUND);
                 if !listings.is_empty() {
-                    self.take_down_copies(ui, until, generation);
+                    self.take_down_copies_later(ui, asked, generation);
                 }
                 self.load_copies_pictures(listings, generation);
             }
             Err(e) => {
-                store.set_copies_said(tr(&e.told("").summary).into());
-                store.set_copies_state(TROUBLE);
+                let told = e.told("");
+                store.set_copies_said(tr(&told.summary).into());
+                store.set_copies_state(if told.action == Action::TryAgain { TROUBLE } else { NO_USE });
             }
         }
     }
@@ -112,26 +125,31 @@ impl App {
     }
 
     /// Is this still the page they were looked for on, and may they be shown?
-    fn copies_wanted(&self, generation: u64) -> bool {
+    pub fn copies_wanted(&self, generation: u64) -> bool {
         self.page_open() == generation && self.copies_server().is_some()
     }
 
     /// A price is no longer true for long, and Shopify lets it be kept ten minutes: whoever
     /// left the page open is offered to look again.
-    fn take_down_copies(self: &Arc<Self>, ui: &AppWindow, until: Instant, generation: u64) {
+    fn take_down_copies_later(self: &Arc<Self>, ui: &AppWindow, asked: Asked, generation: u64) {
+        *self.copies_asked.lock().unwrap() = Some(asked);
         let (app, ui) = (self.clone(), ui.as_weak());
-        slint::Timer::single_shot(until.saturating_duration_since(Instant::now()), move || {
+        slint::Timer::single_shot(asked.left(), move || {
             let Some(ui) = ui.upgrade() else { return };
-            let store = ui.global::<Store>();
-            if app.page_open() != generation || store.get_copies().row_count() == 0 {
-                return;
+            // (Not another page's, nor those that were looked for again since.)
+            if app.page_open() == generation && *app.copies_asked.lock().unwrap() == Some(asked) {
+                app.take_down_copies(&ui.global::<Store>());
             }
-            store.set_copies(ModelRc::default());
-            store.set_copies_said(
-                tr("Prices are shown for a few minutes only. Try again to see them as they are now.").into(),
-            );
-            store.set_copies_state(TROUBLE);
         });
+    }
+
+    fn take_down_copies(&self, store: &Store) {
+        *self.copies_asked.lock().unwrap() = None;
+        store.set_copies(ModelRc::default());
+        store.set_copies_said(
+            tr("Prices are shown for a few minutes only. Try again to see them as they are now.").into(),
+        );
+        store.set_copies_state(TROUBLE);
     }
 
     /// The listings' pictures, one after the other, each onto its row as it comes. In memory

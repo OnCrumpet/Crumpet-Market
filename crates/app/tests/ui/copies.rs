@@ -3,12 +3,12 @@
 
 use super::*;
 use crumpet_fetch::error::Error;
-use crumpet_fetch::listings::{Found, KEPT};
+use crumpet_fetch::listings::{find, Asked, Found, Kind, Listing, Wanted, KEPT};
 use crumpet_fetch::server::{Choice, ADDRESS};
 use slint::Model;
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 /// A server to ask (the demo answers for any).
 const SERVER: &str = "https://copies.example.com";
@@ -236,6 +236,8 @@ fn switched_off_in_another_app_what_is_shown_goes() {
     let s = on_page(Shell::Desktop, SERVER, HOLLOW_PEAKS);
     let page = s.app.page_open();
     off(&s);
+    // (The pictures ask the same before each one.)
+    assert!(!s.app.copies_wanted(page));
     s.app.show_copies(&s.ui, Err(Error::Network("late".into())), "CA", page);
     assert_eq!(s.store().get_copies_state(), 0);
 
@@ -282,13 +284,106 @@ fn prices_are_taken_down_after_a_few_minutes() {
         s.activate("Try again");
         assert_eq!(s.store().get_copies_state(), 2, "{shell:?}");
     }
-    // One found a while ago is shown for what is left of its time.
+    // One found a while ago is shown for what is left of its time, on its own page only.
     let s = on_page(Shell::Desktop, SERVER, HOLLOW_PEAKS);
     open_tab(&s);
-    let nothing = Found { listings: Vec::new(), until: Instant::now() };
+    let minute = Duration::from_secs(60);
+    let state = || (s.store().get_copies_state(), s.store().get_copies().row_count());
+    s.app.show_copies(&s.ui, Ok(Found { asked: Asked::before(KEPT - minute), ..found() }), "CA", s.app.page_open());
+    i_slint_backend_testing::mock_elapsed_time(minute / 2);
+    assert_eq!(state(), (2, 5));
+    i_slint_backend_testing::mock_elapsed_time(minute);
+    assert_eq!(state(), (3, 0));
+    s.app.show_copies(&s.ui, Ok(Found { asked: Asked::before(KEPT - minute), ..found() }), "CA", s.app.page_open());
+    s.app.open(&s.ui, KILN_AND_KETTLE);
+    s.app.show_copies(&s.ui, Ok(found()), "CA", s.app.page_open());
+    i_slint_backend_testing::mock_elapsed_time(minute * 2);
+    assert_eq!(state(), (2, 5), "the last page's time is not this one's");
+    let nothing = Found { listings: Vec::new(), asked: Asked::now() };
     s.app.show_copies(&s.ui, Ok(nothing), "CA", s.app.page_open());
     i_slint_backend_testing::mock_elapsed_time(KEPT * 2);
-    assert_eq!(s.store().get_copies_state(), 2, "that there is none stays said");
+    assert_eq!(state(), (2, 0), "that there is none stays said");
+
+    // A device that slept: the timer did as well, and the next look at the clock tells.
+    s.app.show_copies(&s.ui, Ok(Found { asked: Asked::before(KEPT * 9), ..found() }), "CA", s.app.page_open());
+    s.app.look_at_library(&s.ui);
+    assert_eq!(state(), (3, 0));
+    s.app.show_copies(&s.ui, Ok(found()), "CA", s.app.page_open());
+    s.app.look_at_library(&s.ui);
+    assert_eq!(state(), (2, 5));
+}
+
+/// What the demo's shops have, as it is found.
+fn found() -> Found {
+    let wanted =
+        Wanted { kind: Kind::Game, title: "Hollow Peaks".into(), by: String::new(), year: None, country: "CA".into() };
+    let found = find(&crumpet_fetch::demo::DemoHttp, SERVER, &wanted).unwrap();
+    Found { asked: Asked::now(), ..found }
+}
+
+/// "Try again" is there only where it may help.
+#[test]
+fn a_server_without_a_key_is_said_to_have_none() {
+    for shell in [Shell::Desktop, Shell::Tv] {
+        let s = on_page(shell, SERVER, HOLLOW_PEAKS);
+        s.activate(TAB);
+        assert!(s.has(TAB));
+        let refused = listings_error(501);
+        s.app.show_copies(&s.ui, Err(refused), "CA", s.app.page_open());
+        assert!(s.has("This server has no key that works, so it cannot ask the shops."), "{shell:?}");
+        assert!(!s.has("Try again"), "{shell:?}");
+    }
+}
+
+/// What Fetch says when the server answers with this.
+fn listings_error(code: u16) -> Error {
+    struct Refusing(u16);
+    impl crumpet_fetch::http::Http for Refusing {
+        fn get(&self, url: &str) -> crumpet_fetch::error::Result<String> {
+            Err(Error::Status { code: self.0, url: url.into() })
+        }
+        fn get_only_now(&self, url: &str, _: &dyn Fn(&str) -> bool, _: u64) -> crumpet_fetch::error::Result<Vec<u8>> {
+            Err(Error::Status { code: self.0, url: url.into() })
+        }
+        fn download(
+            &self,
+            url: &str,
+            _: &std::path::Path,
+            _: &mut dyn FnMut(u64, Option<u64>) -> bool,
+        ) -> crumpet_fetch::error::Result<String> {
+            self.get(url)
+        }
+    }
+    let wanted = Wanted {
+        kind: Kind::Game,
+        title: format!("Refused {code}"),
+        by: String::new(),
+        year: None,
+        country: "CA".into(),
+    };
+    find(&Refusing(code), SERVER, &wanted).unwrap_err()
+}
+
+/// An address too long for a code leaves no empty square on a TV: only the button.
+#[test]
+fn a_copy_whose_address_fits_no_code_shows_none() {
+    let s = on_page(Shell::Tv, SERVER, HOLLOW_PEAKS);
+    open_tab(&s);
+    let code = "QR code to scan with your phone's camera";
+    let show = |link: String| {
+        let Found { listings, asked } = found();
+        let listings = listings.into_iter().take(1).map(|one| Listing { link: link.clone(), ..one }).collect();
+        s.app.show_copies(&s.ui, Ok(Found { listings, asked }), "CA", s.app.page_open());
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+        s.activate("Hollow Peaks - PlayStation 5, $24.99");
+        i_slint_backend_testing::mock_elapsed_time(Duration::from_millis(100));
+        assert!(s.has("Open the shop's page"));
+        let shown = s.has(code) && s.has("Or scan this with your phone, to buy it there.");
+        s.press(Key::Escape);
+        shown
+    };
+    assert!(show("https://shop.example.com/short".into()));
+    assert!(!show(format!("https://shop.example.com/{}", "a".repeat(4000))));
 }
 
 #[test]
