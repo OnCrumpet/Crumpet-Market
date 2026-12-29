@@ -215,7 +215,7 @@
  "Allow at GitHub": "GitHub で許可する",
  "Allow installs on the screen that opened": "開いた画面でインストールを許可してください",
  "Alpine Linux": "Alpine Linux",
- "Already own it on {}? Sign in to install it here.": "{} ですでに持っていますか？サインインすると、ここでインストールできます。",
+ "Already own it on {}? Sign in to see if you can install it here.": "{} ですでに持っていますか？サインインすると、ここでインストールできるか確認できます。",
  "Also show apps that do not run on this device": "このデバイスで動作しないアプリも表示する",
  "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things.": "アップロードした人が権利を示していないものも表示します。それぞれ「アップロード者による権利の記載なし」と表示されます。多くは誰かの所有物で、Archive が図書館のように保管しているものです。",
  "Always": "常に",

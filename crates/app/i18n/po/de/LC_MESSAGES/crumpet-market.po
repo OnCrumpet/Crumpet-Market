@@ -377,12 +377,12 @@ msgid "Allow at GitHub"
 msgstr "Bei GitHub erlauben"
 
 msgctxt "SignInNotice"
-msgid "Already own it on {}? Sign in to install it here."
-msgstr "Gehört es dir auf {} schon? Melde dich an, um es hier zu installieren."
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Gehört es dir auf {} schon? Melde dich an, um zu sehen, ob du es hier installieren kannst."
 
 msgctxt "TvShell"
-msgid "Already own it on {}? Sign in to install it here."
-msgstr "Gehört es dir auf {} schon? Melde dich an, um es hier zu installieren."
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Gehört es dir auf {} schon? Melde dich an, um zu sehen, ob du es hier installieren kannst."
 
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
@@ -3574,7 +3574,7 @@ msgstr "Übersicht"
 
 msgctxt "TvShell"
 msgid "Own it on {}? Sign in"
-msgstr "Bei {} gekauft? Anmelden"
+msgstr "Auf {} im Besitz? Anmelden"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"

@@ -215,7 +215,7 @@
  "Allow at GitHub": "在 GitHub 上允许",
  "Allow installs on the screen that opened": "在打开的界面上允许安装",
  "Alpine Linux": "Alpine Linux",
- "Already own it on {}? Sign in to install it here.": "已在 {} 拥有它？登录即可在此安装。",
+ "Already own it on {}? Sign in to see if you can install it here.": "已在 {} 拥有它？登录即可查看能否在此安装。",
  "Also show apps that do not run on this device": "同时显示无法在此设备上运行的应用",
  "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things.": "同时显示上传者未注明权利的内容。每一项都标为“上传者未注明权利”：其中很多是别人的财产，由 Archive 像图书馆一样保存。",
  "Always": "始终",

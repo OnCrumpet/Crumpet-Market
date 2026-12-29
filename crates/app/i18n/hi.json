@@ -218,7 +218,7 @@
  "Allow at GitHub": "GitHub पर अनुमति दें",
  "Allow installs on the screen that opened": "खुली स्क्रीन पर इंस्टॉल करने की अनुमति दें",
  "Alpine Linux": "Alpine Linux",
- "Already own it on {}? Sign in to install it here.": "{} पर यह पहले से आपके पास है? यहाँ इंस्टॉल करने के लिए साइन इन करें।",
+ "Already own it on {}? Sign in to see if you can install it here.": "{} पर यह पहले से आपके पास है? यहाँ इंस्टॉल हो सकता है या नहीं, यह देखने के लिए साइन इन करें।",
  "Also show apps that do not run on this device": "वे ऐप भी दिखाएँ जो इस डिवाइस पर नहीं चलते",
  "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things.": "वह भी दिखाएँ जिसके लिए अपलोड करने वाले ने कोई अधिकार नहीं बताए। हर एक पर \"अपलोड करने वाले ने अधिकार नहीं बताए\" लिखा होता है: इसमें बहुत कुछ किसी की संपत्ति है, जिसे Archive पुस्तकालय की तरह रखता है।",
  "Always": "हमेशा",

@@ -1042,7 +1042,7 @@ fn a_game_steam_installs_shows_its_progress_joins_the_library_and_can_be_uninsta
     // whether it is owned is not known, and the page says how to know.
     s.app.open(&s.ui, "steam:4100010");
     assert_eq!(s.store().get_page_sign_in(), 3);
-    assert!(s.has("Already own it on Steam? Sign in to install it here."));
+    assert!(s.has("Already own it on Steam? Sign in to see if you can install it here."));
     // "See it in Steam" opens its page there: nothing is installed, and the Activity
     // list keeps no row for it.
     s.store().invoke_install(0);

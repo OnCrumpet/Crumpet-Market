@@ -1168,7 +1168,7 @@ fn an_amazon_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
 
 /// What an app's page asks for, where nobody is signed in to the store the game is from.
 fn ask_to_install(store: &str) -> String {
-    format!("Already own it on {store}? Sign in to install it here.")
+    format!("Already own it on {store}? Sign in to see if you can install it here.")
 }
 
 /// A game's page at Epic says that the person may have it already, with the way to sign in.
@@ -1231,6 +1231,76 @@ fn a_page_asks_for_a_sign_in_only_where_it_would_change_something() {
     assert_eq!(asked("android-arm64", &gog, Some("$8.99"), |_| ()), 0, "no GOG game runs there");
     let app = AppId::parse("github:lumen-labs/lumen").unwrap();
     assert_eq!(asked(linux, &app, None, |_| ()), 0, "nothing to sign in to");
+    // Steam is here, and only what costs money is known to be owned by the sign-in.
+    let steam = AppId::parse("steam:4100010").unwrap();
+    let library = temp_root().join("steamapps");
+    std::fs::create_dir_all(&library).unwrap();
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+    assert_eq!(asked(linux, &steam, Some("$8.99"), |_| ()), 3);
+    assert_eq!(asked(linux, &steam, Some("Free"), |_| ()), 0, "whoever asks installs it");
+    // Nothing of it runs here: owned or not, there is nothing to install.
+    let s = start(linux, Shell::Desktop);
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+    let mut details =
+        crumpet_fetch::Catalog::demo(Platform::preset("linux-x64-debian").unwrap()).details(&epic).unwrap();
+    if let Some(release) = details.release.as_mut() {
+        release.options.clear();
+    }
+    assert_eq!(s.app.sign_in_for(&s.store(), &details), 0, "it does not run here");
+}
+
+/// Whichever store it is: while its sign-in is waited for, the same button stops it, and
+/// does not start another. The second press of a double one does neither.
+#[test]
+fn the_button_on_a_games_page_stops_the_sign_in_it_started() {
+    type Set = fn(&Store<'_>, i32);
+    type Get = fn(&Store<'_>) -> (i32, bool);
+    let stores: [(i32, Set, Get); 4] = [
+        (3, |s, state| s.set_steam_state(state), |s| (s.get_steam_state(), s.get_steam_signed_in())),
+        (4, |s, state| s.set_gog_state(state), |s| (s.get_gog_state(), s.get_gog_signed_in())),
+        (5, |s, state| s.set_epic_state(state), |s| (s.get_epic_state(), s.get_epic_signed_in())),
+        (6, |s, state| s.set_amazon_state(state), |s| (s.get_amazon_state(), s.get_amazon_signed_in())),
+    ];
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        for (page, set, get) in stores {
+            if page == 3 && shell != Shell::Tv {
+                continue; // (Settings has Steam's two ways, and its own button to stop.)
+            }
+            let s = start("linux-x64-debian+windows", shell);
+            s.store().set_page_sign_in(page);
+            set(&s.store(), 1);
+            s.store().invoke_page_sign_in_press();
+            assert_eq!(get(&s.store()), (0, false), "{shell:?}, {page}: stopped, and not begun again");
+        }
+    }
+    // Begun a moment ago: that press was for "Sign in".
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.store().set_page_sign_in(4);
+    s.store().invoke_page_sign_in_press();
+    s.app.gog_signout(&s.ui);
+    s.store().set_page_sign_in(4);
+    s.store().set_gog_state(1);
+    s.store().invoke_page_sign_in_press();
+    assert_eq!(s.store().get_gog_state(), 1, "still waited for");
+    std::thread::sleep(std::time::Duration::from_millis(800));
+    s.store().invoke_page_sign_in_press();
+    assert_eq!(s.store().get_gog_state(), 0);
+}
+
+/// Steam's, away from a TV: Settings has its two ways, and what each reads.
+#[test]
+fn a_steam_games_page_leads_to_the_two_ways_to_sign_in_to_steam() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let library = temp_root().join("steamapps");
+        std::fs::create_dir_all(&library).unwrap();
+        STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+        let s = start("linux-x64-arch", shell);
+        STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+        s.app.open(&s.ui, "steam:4100010");
+        assert!(s.has(&ask_to_install("Steam")), "{shell:?}");
+        s.click("Sign in to Steam");
+        assert_eq!((s.store().get_page(), s.store().get_settings_section()), (3, 4), "{shell:?}");
+    }
 }
 
 /// A sign-in to GOG from the page of one of its games: asked for in GOG's name, and the page
@@ -1261,7 +1331,7 @@ fn a_page_of_an_amazon_game_offers_the_sign_in_it_needs() {
         if !nile_for(&s.dirs) {
             return;
         }
-        let id = "amazon:amzn1.adg.product.tide-1";
+        let id = "amazon:tide-1";
         s.app.open(&s.ui, id);
         assert!(s.store().get_details_error().contains("Sign in to Amazon"), "{}", s.store().get_details_error());
         assert!(s.has("Sign in to Amazon") && !s.has("Try again"), "{shell:?}");

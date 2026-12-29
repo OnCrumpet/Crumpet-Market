@@ -949,19 +949,83 @@ fn on_a_tv_a_games_page_signs_in_to_its_store_with_the_remote() {
     assert!(s.saved().shared.installed(id).is_none() && s.store().get_install_state() == 0);
 }
 
-/// The button's own press brings up the codes, for another device to sign in with.
+/// OK on each of the places a TV's page offers a sign-in at is a press of it: the button
+/// beside the main one, the main one of a page that needs it, and, where a log to read has
+/// the button's place, the row among what can be done with the game.
+#[test]
+fn ok_on_a_tvs_sign_in_on_a_games_page_presses_it() {
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-x64-debian+windows", Shell::Tv, Some(seed));
+    let pressed = std::rc::Rc::new(std::cell::Cell::new(0));
+    let seen = pressed.clone();
+    s.store().on_page_sign_in_press(move || seen.set(seen.get() + 1));
+    s.app.open(&s.ui, "epic:d1f00000000000000000000000000002");
+    settle();
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Own it on Epic? Sign in"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(pressed.get(), 1);
+    // Signed in, and the game is not theirs: the button goes, and the OK that comes just
+    // then is not for what came into its place.
+    let opened = s.opened.lock().unwrap().len();
+    s.store().set_page_sign_in(0);
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(20));
+    s.press(Key::Return);
+    assert_eq!((pressed.get(), s.opened.lock().unwrap().len()), (1, opened));
+    // An install went wrong, and its log is what the button beside the main one shows.
+    s.store().set_page_sign_in(5);
+    s.store().set_install_log("It went wrong.".into());
+    s.store().set_install_state(3);
+    settle();
+    assert!(!s.has("Own it on Epic? Sign in"));
+    s.tv_down_to("Sign in to Epic");
+    s.press(Key::Return);
+    assert_eq!(pressed.get(), 2);
+    s.app.open(&s.ui, "amazon:tide-1");
+    settle();
+    assert!(s.tv_on("Sign in to Amazon"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(pressed.get(), 3);
+}
+
+/// Steam's own code, from the page of a game that costs money, with the remote alone.
+#[test]
+fn on_a_tv_a_steam_games_page_signs_in_with_steams_code() {
+    let library = temp_root().join("steamapps");
+    std::fs::create_dir_all(&library).unwrap();
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+    let seed = r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#;
+    let s = start_with("linux-x64-arch", Shell::Tv, Some(seed));
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+    s.app.open(&s.ui, "steam:4100010");
+    settle();
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("Own it on Steam? Sign in"), "on {:?}", s.focused());
+    // (The demo's Steam says yes to the code at once.)
+    s.press(Key::Return);
+    assert!(s.store().get_steam_signed_in(), "{}", s.store().get_toast());
+    assert!(s.store().get_details_open() && s.store().get_app().id == "steam:4100010");
+    assert_eq!(s.store().get_page_sign_in(), 0, "looked up again");
+}
+
+/// The button's own press brings up that store's codes, for another device to sign in with.
 #[test]
 fn the_button_on_a_games_page_on_a_tv_is_answered_by_a_phone() {
     let here = crumpet_fetch_accounts::handoff::own_address();
     if !here.is_some_and(|ip| matches!(ip, std::net::IpAddr::V4(v4) if v4.is_private())) {
         return eprintln!("not tried: this machine is on no home network");
     }
-    let (ui, address) = from_a_phone(false, "one-time-code-1", |store| {
-        store.set_page_sign_in(4);
-        store.invoke_page_sign_in_press();
-    });
-    assert!(address.contains("&s=gog"), "{address}");
-    assert!(ui.global::<Store>().get_gog_signed_in(), "{}", ui.global::<Store>().get_toast());
+    for (page, name) in [(4, "gog"), (5, "epic"), (6, "amazon")] {
+        let (ui, address) = from_a_phone(false, "0123456789abcdef0123456789abcdef", |store| {
+            store.set_page_sign_in(page);
+            store.invoke_page_sign_in_press();
+        });
+        assert!(address.contains(&format!("&s={name}&")), "{address}");
+        // (Epic's and Amazon's libraries are read by programs that may not be here.)
+        let store = ui.global::<Store>();
+        assert!(page != 4 || store.get_gog_signed_in(), "{}", store.get_toast());
+        assert!(!store.get_toast().contains("phone"), "{}", store.get_toast());
+    }
 }
 
 thread_local! {

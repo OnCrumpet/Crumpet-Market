@@ -385,12 +385,12 @@ msgid "Allow at GitHub"
 msgstr "السماح في GitHub"
 
 msgctxt "SignInNotice"
-msgid "Already own it on {}? Sign in to install it here."
-msgstr "أتملكها على {} بالفعل؟ سجّل الدخول لتثبيتها هنا."
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "أتملكها على {} بالفعل؟ سجّل الدخول لمعرفة ما إذا كان يمكنك تثبيتها هنا."
 
 msgctxt "TvShell"
-msgid "Already own it on {}? Sign in to install it here."
-msgstr "أتملكها على {} بالفعل؟ سجّل الدخول لتثبيتها هنا."
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "أتملكها على {} بالفعل؟ سجّل الدخول لمعرفة ما إذا كان يمكنك تثبيتها هنا."
 
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"

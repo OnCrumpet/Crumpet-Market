@@ -375,12 +375,12 @@ msgid "Allow at GitHub"
 msgstr "GitHub で許可する"
 
 msgctxt "SignInNotice"
-msgid "Already own it on {}? Sign in to install it here."
-msgstr "{} ですでに持っていますか？サインインすると、ここでインストールできます。"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{} ですでに持っていますか？サインインすると、ここでインストールできるか確認できます。"
 
 msgctxt "TvShell"
-msgid "Already own it on {}? Sign in to install it here."
-msgstr "{} ですでに持っていますか？サインインすると、ここでインストールできます。"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "{} ですでに持っていますか？サインインすると、ここでインストールできるか確認できます。"
 
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"

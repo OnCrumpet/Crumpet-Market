@@ -221,7 +221,7 @@
  "Allow at GitHub": "Разрешить на GitHub",
  "Allow installs on the screen that opened": "Разрешите установку на открывшемся экране",
  "Alpine Linux": "Alpine Linux",
- "Already own it on {}? Sign in to install it here.": "Уже есть в {}? Войдите, чтобы установить здесь.",
+ "Already own it on {}? Sign in to see if you can install it here.": "Уже есть в {}? Войдите, чтобы узнать, можно ли установить здесь.",
  "Also show apps that do not run on this device": "Показывать и приложения, которые не работают на этом устройстве",
  "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things.": "Показывать и то, для чего загрузивший не указал прав. Каждый такой результат помечен «Загрузивший не указал прав»: многое из этого — чья-то собственность, которую Archive хранит, как библиотека.",
  "Always": "Всегда",

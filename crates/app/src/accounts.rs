@@ -310,6 +310,12 @@ impl App {
     pub fn page_sign_in(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let waiting = store.get_page_sign_in_state() != 0;
+        // "Stop waiting" takes the button's own place: the second press of a double one was
+        // for "Sign in", and stopped it again unseen.
+        if waiting && self.sign_in_just_asked() {
+            return;
+        }
+        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
         // On a TV, the screen with every way there is to sign in.
         let tv = store.get_shell() == Shell::Tv;
         match store.get_page_sign_in() {
@@ -600,15 +606,21 @@ impl App {
         self.on_ui(|ui| ui.global::<Store>().set_sign_in_fetching(false));
     }
 
+    /// Was a sign-in asked for so short a time ago that this press may still be of that one?
+    fn sign_in_just_asked(&self) -> bool {
+        self.sign_in_since.lock().unwrap().is_some_and(|since| since.elapsed().as_millis() < 700)
+    }
+
     /// "Sign in on this TV", from the screen with the codes: the same store's sign-in in
     /// Crumpet Browser, which a remote can drive. GitHub's and an added store's codes stay
     /// good there; the others' are let go of.
     pub fn sign_in_here(self: &Arc<Self>, ui: &AppWindow) {
         // The press that brought the screen up, held a little long, is not an answer to it.
-        let just_now = |since: std::time::Instant| since.elapsed().as_millis() < 700;
-        if !self.inline && self.sign_in_since.lock().unwrap().is_some_and(just_now) {
+        if !self.inline && self.sign_in_just_asked() {
             return;
         }
+        // (And a second one here is not for the page that comes back from under it.)
+        *self.sign_in_since.lock().unwrap() = Some(std::time::Instant::now());
         let store = ui.global::<Store>();
         if store.get_signin_state() == 2 {
             self.open_on_tv(ui, "https://github.com/login/device".into());
