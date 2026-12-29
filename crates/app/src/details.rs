@@ -1879,6 +1879,7 @@ impl App {
         }
         self.show_release(ui);
         self.show_safety(ui);
+        self.show_safety_of_version(&ui.global::<Store>());
     }
 
     /// Back, from an app's page: to the page it was opened from, where it was opened

@@ -370,7 +370,7 @@
  "Asking it…": "正在询问…",
  "Asking the umu database whether it knows this game.": "正在询问 umu 数据库是否认识这款游戏。",
  "Asks the system for its full speed while a Windows app runs.": "在 Windows 应用运行时请求系统全速运行。",
- "Attackers are using a flaw in this version": "攻击者正在利用此版本中的漏洞",
+ "Attackers are using a flaw in version {}": "攻击者正在利用版本 {} 中的漏洞",
  "Attackers have used a flaw in this app": "攻击者曾利用此应用的漏洞",
  "Audio Production": "音频制作",
  "Audiobooks from Amazon.": "Amazon 的有声书。",
@@ -656,6 +656,7 @@
  "Crumpet Market adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place.": "Crumpet Market 首次运行时会把自己添加到此设备的应用列表，这样就能像其他应用一样启动。如果你移动了它的文件，请从新位置启动一次。",
  "Crumpet Market already has Flathub.": "Crumpet Market 已经有 Flathub 了。",
  "Crumpet Market already knows these two are the same app.": "Crumpet Market 已经知道这两个是同一个应用。",
+ "Crumpet Market also asks ToS;DR how the terms of the app's website are graded and, for an Android app, Codeberg whether IzzyOnDroid built it again. From CISA, Have I Been Pwned, 2FA Directory and GitHub it fetches whole lists, at most once a day: they do not learn which app.": "Crumpet Market 还会向 ToS;DR 询问应用网站条款的评级；对于 Android 应用，会向 Codeberg 询问 IzzyOnDroid 是否重新构建过它。它从 CISA、Have I Been Pwned、2FA Directory 和 GitHub 获取完整列表，每天最多一次：它们不会知道是哪个应用。",
  "Crumpet Market asks before the first install that accepts one. Every one you accepted is listed in Settings › Privacy.": "在首次需要接受许可的安装前，Crumpet Market 会先询问。你接受过的每一项都列在“设置 › 隐私”中。",
  "Crumpet Market can add a Flatpak store (its .flatpakrepo file), a Crumpet store (crumpet-store.json), an Android app repository in F-Droid's format, and a list of apps. A store's own site usually gives the address to use.": "Crumpet Market 可以添加 Flatpak 商店（其 .flatpakrepo 文件）、Crumpet 商店（crumpet-store.json）、F-Droid 格式的 Android 应用软件库，以及应用列表。商店自己的网站通常会给出要使用的地址。",
  "Crumpet Market can stay in the system tray, where it goes on looking for updates, or close completely. You can change this in Settings.": "Crumpet Market 可以留在系统托盘中继续检查更新，也可以完全关闭。你可以在设置中更改。",
@@ -1225,6 +1226,7 @@
  "In step with GOG's cloud: {n} saved file.": [
   "与 GOG 云端一致：{n} 个存档文件。"
  ],
+ "In the file you got on {}.": "来自你于 {} 获取的文件。",
  "In the small window you cannot sign in through Google, Apple or a console.": "在小窗口中无法通过 Google、Apple 或游戏主机账户登录。",
  "In version {}": "在 {} 版本中",
  "In your browser": "在浏览器中",
@@ -1492,7 +1494,7 @@
  "Its {} isn't signed with the key you agreed to when you added it.": "它的 {} 没有用你添加时同意的密钥签名。",
  "Its {}.sig could not be fetched: {}": "无法获取它的 {}.sig：{}",
  "IzzyOnDroid built version {} from its code and got a different file. The reason can be harmless.": "IzzyOnDroid 用版本 {} 的代码构建，得到了不同的文件。原因可能并无危害。",
- "IzzyOnDroid built version {} from its code and got exactly this file.": "IzzyOnDroid 用版本 {} 的代码构建，得到了完全相同的文件。",
+ "IzzyOnDroid built version {} from its code and got exactly the file its maker published.": "IzzyOnDroid 用版本 {} 的代码构建，得到了与制作者发布的完全相同的文件。",
  "Jellyfin media client for Android TV and Fire TV.": "适用于 Android TV 和 Fire TV 的 Jellyfin 媒体客户端。",
  "KDE's Android apps in their released versions, from KDE": "KDE 的 Android 应用正式发布版，来自 KDE",
  "KDE's own keyring: keeps sign-ins encrypted and opens with your login.": "KDE 自带的密钥环：加密保存登录信息，并在您登录系统时打开。",

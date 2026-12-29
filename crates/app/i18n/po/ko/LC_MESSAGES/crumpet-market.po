@@ -1270,6 +1270,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place."
 msgstr "Crumpet Market는 처음 실행될 때 이 기기의 앱 목록에 자신을 추가하므로 다른 앱처럼 실행할 수 있습니다. 파일을 옮겼다면 새 위치에서 한 번 실행하세요."
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market also asks ToS;DR how the terms of the app's website are graded and, for an Android app, Codeberg whether IzzyOnDroid built it again. From CISA, Have I Been Pwned, 2FA Directory and GitHub it fetches whole lists, at most once a day: they do not learn which app."
+msgstr "Crumpet Market은 앱 웹사이트의 약관 등급을 ToS;DR에, Android 앱이면 IzzyOnDroid가 다시 빌드했는지를 Codeberg에 묻습니다. CISA, Have I Been Pwned, 2FA Directory, GitHub에서는 하루에 한 번까지만 전체 목록을 받습니다. 어떤 앱인지는 알려지지 않습니다."
+
 msgctxt "DetailsBody"
 msgid "Crumpet Market asks before the first install that accepts one. Every one you accepted is listed in Settings › Privacy."
 msgstr "Crumpet Market는 라이선스에 동의하는 첫 설치 전에 묻습니다. 동의한 모든 라이선스는 설정 › 개인정보에 나열됩니다."

@@ -1232,6 +1232,33 @@ fn what_is_known_of_its_service_is_under_safety_until_another_page_opens() {
     }
 }
 
+/// What is known of the file on offer is not said of another version that is chosen; what
+/// is known of the service stays.
+#[test]
+fn what_is_known_of_a_file_is_not_said_of_another_version() {
+    use crumpet_fetch::meta::{rebuilt::Rebuilt, recommended::Recommended, Credit, Matched, Meta};
+    let credit = Credit {
+        source: "IzzyOnDroid".to_string(),
+        link: String::new(),
+        licence: String::new(),
+        licence_link: String::new(),
+        matched: Matched::File,
+        by: String::new(),
+    };
+    let rebuilt = Rebuilt { same: true, version: "1".into(), date: String::new(), credit: credit.clone() };
+    let found = Meta { rebuilt: Some(rebuilt), recommended: Some(Recommended { credit }), ..Meta::default() };
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open(&s.ui, "github:kestrel-sh/kestrel");
+    let id = s.store().get_app().id.to_string();
+    s.app.show_borrowed(&s.store(), &id, &found, None);
+    let shown = || (s.store().get_borrowed_safety().row_count(), s.store().get_service_safety().row_count());
+    assert_eq!(shown(), (1, 1));
+    s.store().invoke_select_version(1);
+    assert_eq!(shown(), (0, 1), "another version's file");
+    s.store().invoke_select_version(0);
+    assert_eq!(shown(), (1, 1));
+}
+
 /// A Windows game Steam runs through Proton, on Linux: ProtonDB's rating is inside
 /// "Runs well here" (credited, under the ODbL), and its card in a search has a
 /// small ProtonDB badge; which source is best here is not changed by it. Nothing

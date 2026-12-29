@@ -8,7 +8,7 @@
 //! safe.
 
 use crate::borrowed::credit_of;
-use crate::i18n::{tr, trn};
+use crate::i18n::{self, tr, trn};
 use crate::{Credit, CreditedNote};
 use crumpet_fetch::looked::Signature;
 use crumpet_fetch::meta::breaches::Breach;
@@ -28,7 +28,21 @@ const LEAKS: usize = 3;
 const NAMED: usize = 5;
 
 fn note(mark: i32, title: String, text: String, link: &str, credit: Credit) -> CreditedNote {
-    CreditedNote { mark, title: title.into(), text: text.into(), link: link.into(), credit }
+    // A line of Arabic that begins with a website's name reads from the right all the same.
+    let line = |line: String| match i18n::language() {
+        "ar" if !line.is_empty() => format!("\u{200F}{line}"),
+        _ => line,
+    };
+    CreditedNote { mark, title: line(title).into(), text: line(text).into(), link: link.into(), credit }
+}
+
+/// A name, date or figure put into a sentence. Within Arabic each is kept together and in
+/// its own direction: there "1.4M" was torn apart, and "2026-11-20" turned round.
+fn part(what: &str) -> String {
+    match i18n::language() {
+        "ar" => format!("\u{2068}{what}\u{2069}"),
+        _ => what.to_string(),
+    }
 }
 
 /// The names, as many as fit, and that there are others: "A, B, C and 4 more".
@@ -37,7 +51,7 @@ fn listed(names: &[String]) -> String {
     let first = names[..names.len() - more].join(", ");
     match more {
         0 => first,
-        _ => tr("{} and {} more").replacen("{}", &first, 1).replacen("{}", &more.to_string(), 1),
+        _ => tr("{} and {} more").replacen("{}", &part(&first), 1).replacen("{}", &part(&more.to_string()), 1),
     }
 }
 
@@ -45,9 +59,11 @@ fn listed(names: &[String]) -> String {
 /// known vulnerabilities, and beside the button.
 pub(crate) fn attacked_now(found: &Meta) -> Option<CreditedNote> {
     let flaw = found.attacked.as_ref()?.here.first()?;
+    // (Named, because another version may be chosen on the page.)
+    let version = &found.security.as_ref()?.version;
     Some(note(
         RISK,
-        tr("Attackers are using a flaw in this version"),
+        tr("Attackers are using a flaw in version {}").replacen("{}", &part(version), 1),
         flaw_line(flaw),
         &flaw.credit.link,
         credit_of(&flaw.credit),
@@ -55,11 +71,9 @@ pub(crate) fn attacked_now(found: &Meta) -> Option<CreditedNote> {
 }
 
 fn flaw_line(flaw: &attacked::Flaw) -> String {
-    let mut line = tr("{} is on CISA's list of flaws used in attacks since {}.").replacen("{}", &flaw.id, 1).replacen(
-        "{}",
-        &flaw.since,
-        1,
-    );
+    let mut line = tr("{} is on CISA's list of flaws used in attacks since {}.")
+        .replacen("{}", &part(&flaw.id), 1)
+        .replacen("{}", &part(&flaw.since), 1);
     if flaw.ransom {
         line = format!("{line} {}", tr("It has been used to hold people's files for ransom."));
     }
@@ -85,7 +99,7 @@ pub(crate) fn of_this_file(found: &Meta) -> Vec<CreditedNote> {
             true => (
                 GOOD,
                 tr("Matches its published code"),
-                tr("IzzyOnDroid built version {} from its code and got exactly this file."),
+                tr("IzzyOnDroid built version {} from its code and got exactly the file its maker published."),
             ),
             false => (
                 NOTE,
@@ -93,7 +107,7 @@ pub(crate) fn of_this_file(found: &Meta) -> Vec<CreditedNote> {
                 tr("IzzyOnDroid built version {} from its code and got a different file. The reason can be harmless."),
             ),
         };
-        let text = text.replacen("{}", &rebuilt.version, 1);
+        let text = text.replacen("{}", &part(&rebuilt.version), 1);
         notes.push(note(mark, title, text, &rebuilt.credit.link, credit_of(&rebuilt.credit)));
     }
     // What is in the file that was fetched says all of it; its manifest alone, some.
@@ -106,12 +120,14 @@ pub(crate) fn of_this_file(found: &Meta) -> Vec<CreditedNote> {
 
 /// Who signed a Windows program, as Windows said when it was fetched.
 fn signed(signature: &Signature, when: &str) -> CreditedNote {
-    let checked = || tr("Windows checked the file you got on {}.").replacen("{}", when, 1);
+    let checked = || tr("Windows checked the file you got on {}.").replacen("{}", &part(when), 1);
     let (mark, title, text) = match signature {
-        Signature::By(name) => (GOOD, tr("Signed by {}").replacen("{}", name, 1), checked()),
-        Signature::Unproven(name) => {
-            (NOTE, tr("Signed by {}, unconfirmed").replacen("{}", name, 1), tr("Windows can't confirm who that is."))
-        }
+        Signature::By(name) => (GOOD, tr("Signed by {}").replacen("{}", &part(name), 1), checked()),
+        Signature::Unproven(name) => (
+            NOTE,
+            tr("Signed by {}, unconfirmed").replacen("{}", &part(name), 1),
+            tr("Windows can't confirm who that is."),
+        ),
         Signature::None => (NOTE, tr("Not signed"), tr("The file doesn't say who made it, so Windows can't check.")),
         Signature::Broken(_) => (RISK, tr("Changed after it was signed"), checked()),
     };
@@ -128,19 +144,22 @@ fn tracked(trackers: &Trackers, when: &str) -> CreditedNote {
     let link = credit.link.to_string();
     if names.is_empty() {
         let text = tr("None of the {} on Exodus Privacy's list is in the file you got on {}.")
-            .replacen("{}", &trackers.looked_for.to_string(), 1)
-            .replacen("{}", when, 1);
+            .replacen("{}", &part(&trackers.looked_for.to_string()), 1)
+            .replacen("{}", &part(when), 1);
         return note(GOOD, tr("No known trackers"), text, &link, credit);
     }
-    let crashes = trackers.found.iter().all(|one| one.kinds.iter().all(|kind| kind == "Crash reporting")); // (not shown)
+    // (Of many Exodus Privacy says no kind: they are not taken for harmless.)
+    let reports = |kinds: &[String]| !kinds.is_empty() && kinds.iter().all(|kind| kind == "Crash reporting"); // (not shown)
+    let crashes = trackers.found.iter().all(|one| reports(&one.kinds));
     let title = match crashes {
         true => tr("Can send crash reports"),
         false => trn("{n} known tracker", "{n} known trackers", names.len()),
     };
-    let mut text = listed(&names);
-    if !trackers.whole {
-        text = format!("{text}. {}", tr("There may be more that show only once it is downloaded."));
-    }
+    let where_from = match trackers.whole {
+        true => tr("In the file you got on {}.").replacen("{}", &part(when), 1),
+        false => tr("There may be more that show only once it is downloaded."),
+    };
+    let text = format!("{}. {where_from}", listed(&names));
     note(NOTE, title, text, &link, credit)
 }
 
@@ -155,11 +174,11 @@ pub(crate) fn of_its_service(found: &Meta, now: u64) -> Vec<CreditedNote> {
         let methods: Vec<String> = two_step.methods.iter().filter_map(|method| method_words(method)).collect();
         let (mark, title, text) = match two_step.methods.is_empty() {
             true => (NOTE, tr("No two-step sign-in at {}"), tr("Use a password there that you use nowhere else.")),
-            false => (GOOD, tr("Two-step sign-in at {}"), tr("With {}.").replacen("{}", &listed(&methods), 1)),
+            false => (GOOD, tr("Two-step sign-in at {}"), tr("With {}.").replacen("{}", &part(&listed(&methods)), 1)),
         };
         notes.push(note(
             mark,
-            title.replacen("{}", &two_step.site, 1),
+            title.replacen("{}", &part(&two_step.site), 1),
             text,
             &two_step.how,
             credit_of(&two_step.credit),
@@ -171,12 +190,15 @@ pub(crate) fn of_its_service(found: &Meta, now: u64) -> Vec<CreditedNote> {
             'E' => RISK,
             _ => NOTE,
         };
-        let title =
-            tr("Terms of {}: grade {}").replacen("{}", &terms.name, 1).replacen("{}", &terms.grade.to_string(), 1);
+        let title = tr("Terms of {}: grade {}").replacen("{}", &part(&terms.name), 1).replacen(
+            "{}",
+            &part(&terms.grade.to_string()),
+            1,
+        );
         let mut text = tr("Volunteers graded them from A (best) to E, last on {}: {} points for, {} against.")
-            .replacen("{}", &terms.date, 1)
-            .replacen("{}", &terms.good.to_string(), 1)
-            .replacen("{}", &terms.bad.to_string(), 1);
+            .replacen("{}", &part(&terms.date), 1)
+            .replacen("{}", &part(&terms.good.to_string()), 1)
+            .replacen("{}", &part(&terms.bad.to_string()), 1);
         // (ToS;DR's own words are English only, so what leads to them is too.)
         if let Some(worst) = terms.worst.first().filter(|_| mark != GOOD && crate::i18n::language() == "en") {
             let worst = worst.trim_end_matches('.');
@@ -192,7 +214,7 @@ pub(crate) fn of_its_service(found: &Meta, now: u64) -> Vec<CreditedNote> {
             Difficulty::Limited => (NOTE, tr("Only possible in some places.")),
             Difficulty::Impossible => (RISK, tr("Not possible.")),
         };
-        let title = tr("Deleting an account at {}").replacen("{}", &leaving.site, 1);
+        let title = tr("Deleting an account at {}").replacen("{}", &part(&leaving.site), 1);
         notes.push(note(mark, title, text, &leaving.link, credit_of(&leaving.credit)));
     }
     if let Some(recommended) = &found.recommended {
@@ -207,9 +229,9 @@ pub(crate) fn of_its_service(found: &Meta, now: u64) -> Vec<CreditedNote> {
 /// is worth knowing.
 fn leaked(breach: &Breach, now: u64) -> CreditedNote {
     let lately = days_since(&breach.date, now).is_some_and(|days| days < 365);
-    let title = tr("{} leaked accounts in {}").replacen("{}", &breach.site, 1).replacen(
+    let title = tr("{} leaked accounts in {}").replacen("{}", &part(&breach.site), 1).replacen(
         "{}",
-        breach.date.get(..4).unwrap_or(""),
+        &part(breach.date.get(..4).unwrap_or("")),
         1,
     );
     // The gravest first; the kinds not known here are left to its page.
@@ -220,7 +242,7 @@ fn leaked(breach: &Breach, now: u64) -> CreditedNote {
         .collect();
     let mut text = trn("{n} account", "{n} accounts", breach.accounts as usize).replacen(
         &breach.accounts.to_string(),
-        &human_count(breach.accounts),
+        &part(&human_count(breach.accounts)),
         1,
     );
     if !kinds.is_empty() {

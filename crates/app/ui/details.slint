@@ -564,7 +564,10 @@ component BorrowedSafety inherits VerticalLayout {
         for check in Store.scorecard-weakest : NoteLine { note: check; credited: false; }
     }
     for note in Store.borrowed-safety : NoteLine { note: note; }
-    if Store.service-safety.length > 0 : Text { text: @tr("Your account and privacy"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; wrap: word-wrap; }
+    if Store.service-safety.length > 0 : VerticalLayout {
+        padding-top: 10px;
+        Text { text: @tr("Your account and privacy"); color: Theme.text-dim; font-size: Theme.text-small; font-weight: 700; wrap: word-wrap; }
+    }
     for note in Store.service-safety : NoteLine { note: note; }
 }
 

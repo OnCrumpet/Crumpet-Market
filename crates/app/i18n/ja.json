@@ -370,7 +370,7 @@
  "Asking it…": "問い合わせ中…",
  "Asking the umu database whether it knows this game.": "umu データベースにこのゲームを知っているか問い合わせています。",
  "Asks the system for its full speed while a Windows app runs.": "Windows アプリの実行中、システムに最大の速度を求めます。",
- "Attackers are using a flaw in this version": "このバージョンの欠陥が攻撃に使われています",
+ "Attackers are using a flaw in version {}": "バージョン {} の欠陥が攻撃に使われています",
  "Attackers have used a flaw in this app": "このアプリの欠陥が攻撃に使われたことがあります",
  "Audio Production": "オーディオ制作",
  "Audiobooks from Amazon.": "Amazon のオーディオブック。",
@@ -656,6 +656,7 @@
  "Crumpet Market adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place.": "Crumpet Market は初回起動時にこのデバイスのアプリ一覧に自身を追加するので、ほかのアプリと同じように起動できます。ファイルを移動した場合は、新しい場所から一度起動してください。",
  "Crumpet Market already has Flathub.": "Crumpet Market にはすでに Flathub があります。",
  "Crumpet Market already knows these two are the same app.": "Crumpet Market はこの 2 つが同じアプリだとすでに把握しています。",
+ "Crumpet Market also asks ToS;DR how the terms of the app's website are graded and, for an Android app, Codeberg whether IzzyOnDroid built it again. From CISA, Have I Been Pwned, 2FA Directory and GitHub it fetches whole lists, at most once a day: they do not learn which app.": "Crumpet Market は、アプリのウェブサイトの規約の評価を ToS;DR に、Android アプリなら IzzyOnDroid が再ビルドしたかどうかを Codeberg に問い合わせます。CISA、Have I Been Pwned、2FA Directory、GitHub からは、多くても 1 日 1 回、リスト全体を取得します。どのアプリかは伝わりません。",
  "Crumpet Market asks before the first install that accepts one. Every one you accepted is listed in Settings › Privacy.": "Crumpet Market は、それを承諾する最初のインストールの前に確認します。承諾したものはすべて［設定 › プライバシー］に一覧されます。",
  "Crumpet Market can add a Flatpak store (its .flatpakrepo file), a Crumpet store (crumpet-store.json), an Android app repository in F-Droid's format, and a list of apps. A store's own site usually gives the address to use.": "Crumpet Market に追加できるのは、Flatpak ストア（.flatpakrepo ファイル）、Crumpet ストア（crumpet-store.json）、F-Droid 形式の Android アプリのリポジトリ、アプリの一覧です。使うアドレスは、たいていストアのサイトに書かれています。",
  "Crumpet Market can stay in the system tray, where it goes on looking for updates, or close completely. You can change this in Settings.": "Crumpet Market はシステムトレイに残ってアップデートの確認を続けることも、完全に終了することもできます。設定で変更できます。",
@@ -1225,6 +1226,7 @@
  "In step with GOG's cloud: {n} saved file.": [
   "GOG クラウドと同期済み：セーブファイル {n} 件。"
  ],
+ "In the file you got on {}.": "{} に入手したファイルの内容です。",
  "In the small window you cannot sign in through Google, Apple or a console.": "小さなウィンドウでは、Google、Apple、ゲーム機のアカウントからはサインインできません。",
  "In version {}": "バージョン {}",
  "In your browser": "ブラウザーで",
@@ -1492,7 +1494,7 @@
  "Its {} isn't signed with the key you agreed to when you added it.": "{} は、追加したときに同意した鍵で署名されていません。",
  "Its {}.sig could not be fetched: {}": "{}.sig を取得できませんでした：{}",
  "IzzyOnDroid built version {} from its code and got a different file. The reason can be harmless.": "IzzyOnDroid がバージョン {} をコードからビルドしたところ、異なるファイルになりました。理由は無害な場合もあります。",
- "IzzyOnDroid built version {} from its code and got exactly this file.": "IzzyOnDroid がバージョン {} をコードからビルドしたところ、まったく同じファイルになりました。",
+ "IzzyOnDroid built version {} from its code and got exactly the file its maker published.": "IzzyOnDroid がバージョン {} をコードからビルドしたところ、作成者が公開したファイルとまったく同じになりました。",
  "Jellyfin media client for Android TV and Fire TV.": "Android TV と Fire TV 用の Jellyfin メディアクライアント。",
  "KDE's Android apps in their released versions, from KDE": "KDE の Android アプリのリリース版（KDE 提供）",
  "KDE's own keyring: keeps sign-ins encrypted and opens with your login.": "KDE 独自のキーリング。サインイン情報を暗号化して保存し、ログイン時に開きます。",

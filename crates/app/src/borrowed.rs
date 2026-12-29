@@ -25,13 +25,13 @@ impl App {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
         clear(&store);
-        // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
-        // app from a list of the person's own, whose name may be nobody else's to know.)
-        if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
-            || self.state().settings.no_look_ups
-        {
-            return;
-        }
+        // Asked for by a name it no longer goes by, by its project's or in other letters:
+        // what is kept of it, and what its file was seen to hold, is under its own.
+        let id = {
+            let current = self.current.lock().unwrap();
+            let own = current.details.as_ref().map(|details| details.summary.id.clone());
+            own.filter(|own| own.source == id.source).unwrap_or(id)
+        };
         let shown: Option<AppSummary> = {
             let current = self.current.lock().unwrap();
             current.details.as_ref().map(|details| details.summary.clone()).filter(|summary| summary.id == id)
@@ -39,10 +39,7 @@ impl App {
         let mut known =
             Known::of(&shown.clone().unwrap_or_else(|| AppSummary::new(id.clone(), store.get_app().name.to_string())));
         for (member, _) in self.sources_of(&id.to_string()) {
-            if let Some(other) = AppId::parse(&member).filter(|other| {
-                *other != id
-                    && !matches!(other.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
-            }) {
+            if let Some(other) = AppId::parse(&member).filter(|other| *other != id && !private(other)) {
                 known.also(&AppSummary::new(other, known.name.clone()));
             }
         }
@@ -65,6 +62,11 @@ impl App {
         };
         // What was found before is shown straight away; nothing is asked for it.
         let kept = meta::kept(&dir, &known).unwrap_or_default();
+        if private(&id) || self.state().settings.no_look_ups {
+            // Nobody is asked. What was seen here in its file is nobody else's word.
+            self.show_borrowed(&store, &known.app, &Meta { looked: kept.looked, ..Meta::default() }, None);
+            return;
+        }
         self.show_borrowed(&store, &known.app, &kept, cloud);
         let me = self.clone();
         let inline = self.inline;
@@ -98,6 +100,26 @@ impl App {
         );
     }
 
+    /// Another version was chosen on the page: what is known of the file that was on offer
+    /// is not known of this one.
+    pub(crate) fn show_safety_of_version(&self, store: &Store) {
+        let (app, found) = self.borrowed.lock().unwrap().clone();
+        if app.eq_ignore_ascii_case(&store.get_app().id) {
+            show_safety(store, &self.of_chosen(&found));
+        }
+    }
+
+    /// What was found, without what is of another file than the version chosen.
+    fn of_chosen(&self, found: &Meta) -> Meta {
+        let current = self.current.lock().unwrap();
+        let offered = current.details.as_ref().and_then(|details| details.release.as_ref());
+        let same = offered.map(|release| &release.version) == current.release().map(|release| &release.version);
+        match same {
+            true => found.clone(),
+            false => Meta { rebuilt: None, trackers: None, ..found.clone() },
+        }
+    }
+
     /// Put what was found of `app` on the page: Wikipedia's words, the facts, the
     /// credits, and what it might be where nothing was sure. `cloud` is the store that
     /// says its saves are kept in its cloud, where one does.
@@ -119,7 +141,7 @@ impl App {
         let by_name = found.identity.as_ref().map(|identity| identity.credit.matched).filter(|how| how.by_name());
         store.set_matched_by(by_name.map(|how| tr(how.describe())).unwrap_or_default().into());
         store.set_match_choices(ModelRc::new(VecModel::from(choices_of(found))));
-        show_safety(store, found);
+        show_safety(store, &self.of_chosen(found));
         show_service(store, found);
         self.show_prices_tab(store, Some(found));
         self.fill_art(store, found);
@@ -377,6 +399,22 @@ impl App {
     fn country(&self) -> String {
         let chosen = self.state.lock().unwrap().settings.country.clone();
         crumpet_fetch::region::country(&chosen).unwrap_or_else(crate::settings::system_country)
+    }
+}
+
+/// Is this an app nobody is asked about? A torrent by itself is: nothing ties it to
+/// anything. So is one from a list, a store or a repository the person added, whose name
+/// may be nobody else's to know.
+fn private(id: &AppId) -> bool {
+    match id.source {
+        SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore => true,
+        SourceKind::Repo => {
+            let repository = id.key.split('/').next().unwrap_or_default();
+            // (With none added, those that come with Crumpet Fetch are left.)
+            let ours = crumpet_fetch::fdroid::listed(&crumpet_fetch::fdroid::Settings::default());
+            !ours.iter().any(|one| one.id.eq_ignore_ascii_case(repository))
+        }
+        _ => false,
     }
 }
 

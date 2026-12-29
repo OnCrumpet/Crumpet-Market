@@ -241,9 +241,16 @@ fn what_is_known_of_the_file_says_no_more_than_was_seen() {
     assert!(known::attacked_now(&found).is_none());
 
     let flaw = found.attacked.take().unwrap().before.unwrap();
+    let flaw_credit = flaw.credit.clone();
     found.attacked = Some(Attacked { here: vec![flaw], before: None });
+    found.security = Some(crumpet_fetch::meta::security::Security {
+        version: "1.4.2".to_string(),
+        asked: Vec::new(),
+        advisories: Vec::new(),
+        credit: flaw_credit,
+    });
     let now = known::attacked_now(&found).unwrap();
-    assert_eq!((now.mark, now.title.as_str()), (2, "Attackers are using a flaw in this version"));
+    assert_eq!((now.mark, now.title.as_str()), (2, "Attackers are using a flaw in version 1.4.2"));
     assert!(now.text.contains("CVE-0000-0001") && now.text.contains("since 2026-11-20"));
 
     let trackers =
@@ -272,4 +279,21 @@ fn what_is_known_of_the_file_says_no_more_than_was_seen() {
     trackers.found[0].name = "ACRA".to_string();
     trackers.found[0].kinds = vec!["Crash reporting".to_string()];
     assert_eq!(said(known::of_this_file(&found)).last().unwrap().1, "Can send crash reports");
+    // Of one Exodus Privacy gives no kind of, it is not known that it is harmless.
+    found.trackers.as_mut().unwrap().found[0].kinds.clear();
+    assert_eq!(said(known::of_this_file(&found)).last().unwrap().1, "1 known tracker");
+}
+
+/// The name of an app in a repository, a list or a store the person added is told to nobody.
+#[test]
+fn an_app_from_what_the_person_added_is_asked_of_nobody() {
+    for (id, asked) in [
+        ("repo:izzyondroid/org.example.app", true),
+        ("repo:ourcompany/org.example.app", false),
+        ("own:list/app", false),
+        ("fdroid:org.example.app", true),
+        ("github:a/b", true),
+    ] {
+        assert_eq!(!private(&AppId::parse(id).unwrap()), asked, "{id}");
+    }
 }

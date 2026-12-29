@@ -370,7 +370,7 @@
  "Asking it…": "묻는 중…",
  "Asking the umu database whether it knows this game.": "umu 데이터베이스에 이 게임을 아는지 묻는 중입니다.",
  "Asks the system for its full speed while a Windows app runs.": "Windows 앱이 실행되는 동안 시스템에 최대 속도를 요청합니다.",
- "Attackers are using a flaw in this version": "공격자들이 이 버전의 결함을 이용하고 있습니다",
+ "Attackers are using a flaw in version {}": "공격자들이 버전 {}의 결함을 이용하고 있습니다",
  "Attackers have used a flaw in this app": "공격자들이 이 앱의 결함을 이용한 적이 있습니다",
  "Audio Production": "오디오 제작",
  "Audiobooks from Amazon.": "Amazon의 오디오북.",
@@ -656,6 +656,7 @@
  "Crumpet Market adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place.": "Crumpet Market는 처음 실행될 때 이 기기의 앱 목록에 자신을 추가하므로 다른 앱처럼 실행할 수 있습니다. 파일을 옮겼다면 새 위치에서 한 번 실행하세요.",
  "Crumpet Market already has Flathub.": "Crumpet Market에는 이미 Flathub가 있습니다.",
  "Crumpet Market already knows these two are the same app.": "Crumpet Market는 이 둘이 같은 앱임을 이미 알고 있습니다.",
+ "Crumpet Market also asks ToS;DR how the terms of the app's website are graded and, for an Android app, Codeberg whether IzzyOnDroid built it again. From CISA, Have I Been Pwned, 2FA Directory and GitHub it fetches whole lists, at most once a day: they do not learn which app.": "Crumpet Market은 앱 웹사이트의 약관 등급을 ToS;DR에, Android 앱이면 IzzyOnDroid가 다시 빌드했는지를 Codeberg에 묻습니다. CISA, Have I Been Pwned, 2FA Directory, GitHub에서는 하루에 한 번까지만 전체 목록을 받습니다. 어떤 앱인지는 알려지지 않습니다.",
  "Crumpet Market asks before the first install that accepts one. Every one you accepted is listed in Settings › Privacy.": "Crumpet Market는 라이선스에 동의하는 첫 설치 전에 묻습니다. 동의한 모든 라이선스는 설정 › 개인정보에 나열됩니다.",
  "Crumpet Market can add a Flatpak store (its .flatpakrepo file), a Crumpet store (crumpet-store.json), an Android app repository in F-Droid's format, and a list of apps. A store's own site usually gives the address to use.": "Crumpet Market에는 Flatpak 스토어(.flatpakrepo 파일), Crumpet 스토어(crumpet-store.json), F-Droid 형식의 Android 앱 저장소, 앱 목록을 추가할 수 있습니다. 사용할 주소는 보통 스토어 사이트에 나와 있습니다.",
  "Crumpet Market can stay in the system tray, where it goes on looking for updates, or close completely. You can change this in Settings.": "Crumpet Market는 시스템 트레이에 남아 업데이트를 계속 확인하거나 완전히 종료할 수 있습니다. 설정에서 바꿀 수 있습니다.",
@@ -1225,6 +1226,7 @@
  "In step with GOG's cloud: {n} saved file.": [
   "GOG 클라우드와 일치: 저장 파일 {n}개."
  ],
+ "In the file you got on {}.": "{}에 받은 파일 기준입니다.",
  "In the small window you cannot sign in through Google, Apple or a console.": "작은 창에서는 Google, Apple 또는 콘솔 계정으로 로그인할 수 없습니다.",
  "In version {}": "버전 {}",
  "In your browser": "브라우저에서 열기",
@@ -1492,7 +1494,7 @@
  "Its {} isn't signed with the key you agreed to when you added it.": "{}이(가) 추가할 때 동의한 키로 서명되지 않았습니다.",
  "Its {}.sig could not be fetched: {}": "{}.sig을(를) 가져올 수 없습니다: {}",
  "IzzyOnDroid built version {} from its code and got a different file. The reason can be harmless.": "IzzyOnDroid가 버전 {}의 코드로 빌드했더니 다른 파일이 나왔습니다. 이유는 해롭지 않을 수도 있습니다.",
- "IzzyOnDroid built version {} from its code and got exactly this file.": "IzzyOnDroid가 버전 {}의 코드로 빌드했더니 정확히 이 파일이 나왔습니다.",
+ "IzzyOnDroid built version {} from its code and got exactly the file its maker published.": "IzzyOnDroid가 버전 {}의 코드로 빌드했더니 만든 곳에서 공개한 파일과 정확히 같았습니다.",
  "Jellyfin media client for Android TV and Fire TV.": "Android TV와 Fire TV용 Jellyfin 미디어 클라이언트.",
  "KDE's Android apps in their released versions, from KDE": "KDE Android 앱의 정식 출시 버전, KDE 제공",
  "KDE's own keyring: keeps sign-ins encrypted and opens with your login.": "KDE 자체 키링: 로그인 정보를 암호화해 보관하고 시스템에 로그인하면 열립니다.",

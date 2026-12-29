@@ -1272,6 +1272,10 @@ msgctxt "SettingsWords"
 msgid "Crumpet Market adds itself to this device's list of apps the first time it runs, so it can be started like any other app. If you move its file, start it once from the new place."
 msgstr "Crumpet Market trägt sich beim ersten Start in die App-Liste dieses Geräts ein, damit es wie jede andere App gestartet werden kann. Wenn du die Datei verschiebst, starte sie einmal vom neuen Ort aus."
 
+msgctxt "SettingsWords"
+msgid "Crumpet Market also asks ToS;DR how the terms of the app's website are graded and, for an Android app, Codeberg whether IzzyOnDroid built it again. From CISA, Have I Been Pwned, 2FA Directory and GitHub it fetches whole lists, at most once a day: they do not learn which app."
+msgstr "Crumpet Market fragt außerdem ToS;DR, wie die Nutzungsbedingungen der Website der App benotet sind, und bei einer Android-App Codeberg, ob IzzyOnDroid sie noch einmal gebaut hat. Von CISA, Have I Been Pwned, 2FA Directory und GitHub holt es ganze Listen, höchstens einmal am Tag: Sie erfahren nicht, um welche App es geht."
+
 msgctxt "DetailsBody"
 msgid "Crumpet Market asks before the first install that accepts one. Every one you accepted is listed in Settings › Privacy."
 msgstr "Crumpet Market fragt vor der ersten Installation, die eine akzeptiert. Jede, die du akzeptiert hast, steht in Einstellungen › Datenschutz."
