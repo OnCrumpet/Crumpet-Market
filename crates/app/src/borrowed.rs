@@ -27,7 +27,6 @@ impl App {
         let Some(ui) = self.ui.upgrade() else { return };
         let store = ui.global::<Store>();
         clear(&store);
-        self.show_funding(&store, &Meta::default());
         // (A torrent by itself is not asked about: nothing ties it to anything. Nor is an
         // app from a list of the person's own, whose name may be nobody else's to know.)
         if matches!(id.source, SourceKind::Torrent | SourceKind::Own | SourceKind::FlatpakStore)
@@ -142,19 +141,20 @@ impl App {
     fn show_funding(&self, store: &Store, found: &Meta) -> Vec<FactRow> {
         let donate = tr("Donate");
         let mut lent = self.lent_donate.lock().unwrap();
-        let mut links: Vec<PageLink> = store.get_links().iter().collect();
-        let there = links.len();
+        let before: Vec<PageLink> = store.get_links().iter().collect();
+        let mut links = before.clone();
         links.retain(|link| lent.is_empty() || link.label != donate.as_str() || link.url != lent.as_str());
-        let taken = links.len() != there;
         lent.clear();
         let ways = found.funding.as_ref().map(|funding| funding.ways.as_slice()).unwrap_or(&[]);
-        let first = ways.first().filter(|_| !links.iter().any(|link| link.label == donate.as_str()));
-        if let Some(first) = first {
+        if let Some(first) = ways.first().filter(|_| !links.iter().any(|link| link.label == donate.as_str())) {
             links.push(PageLink { label: donate.clone().into(), url: first.link.clone().into() });
             *lent = first.link.clone();
         }
-        if taken || first.is_some() {
+        // (Set only when they differ: made anew, the one a keyboard is on would lose it.)
+        if links != before {
             store.set_links(ModelRc::new(VecModel::from(links.clone())));
+            // And where a remote picks them, beside the description.
+            crate::details::show_links(store);
         }
         let Some(funding) = &found.funding else { return Vec::new() };
         // (A TV opens nothing from About: there the address is said, to be typed elsewhere.)

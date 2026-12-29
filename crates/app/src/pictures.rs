@@ -831,7 +831,7 @@ fn pick_pictures(app: &App, id: &AppId) -> (i32, Vec<slint::SharedPixelBuffer<sl
             | SourceKind::Launchers
             | SourceKind::XboxCloud
     );
-    let mut urls = catalog.pictures(id);
+    let mut urls = of_app(app, &catalog, id);
     if urls.is_empty() && id.source == SourceKind::GitHub {
         let readme = catalog.about(id).ok().flatten().unwrap_or_default();
         urls = crumpet_fetch::screenshots::from_readme(&readme, id);
@@ -850,6 +850,20 @@ fn pick_pictures(app: &App, id: &AppId) -> (i32, Vec<slint::SharedPixelBuffer<sl
         (false, false) => 2,
     };
     (shape, shots, trailer)
+}
+
+/// Where an app's own pictures are. A system package's are at its distribution's server or
+/// at GitHub, which are asked for nothing else of it: not where the person has switched
+/// off asking other places about apps.
+pub(crate) fn of_app(app: &App, catalog: &crumpet_fetch::Catalog, id: &AppId) -> Vec<String> {
+    let of_system = matches!(
+        id.source,
+        SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
+    );
+    match of_system && app.state().settings.no_look_ups {
+        true => Vec::new(),
+        false => catalog.pictures(id),
+    }
 }
 
 impl App {

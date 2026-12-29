@@ -665,14 +665,7 @@ impl App {
                 }
                 // Pictures are fetched and decoded here, off the interface's thread. The
                 // source's own screenshots first (Flathub has them), else the README's.
-                // (A system package's come from its distribution's server or GitHub, which
-                // are asked for nothing else here: not where the person wants no asking.)
-                let of_system = matches!(
-                    id.source,
-                    SourceKind::Pacman | SourceKind::Apt | SourceKind::Dnf | SourceKind::Zypper | SourceKind::Apk
-                );
-                let asks = !of_system || !app.state().settings.no_look_ups;
-                let mut urls = if asks { catalog.pictures(&id) } else { Vec::new() };
+                let mut urls = crate::pictures::of_app(app, &catalog, &id);
                 if urls.is_empty() {
                     urls = crumpet_fetch::screenshots::from_readme(&readme, &id);
                 }
