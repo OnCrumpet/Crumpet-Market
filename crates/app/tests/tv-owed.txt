@@ -95,6 +95,8 @@ save-game-key = a SteamGridDB or IsThereAnyDeal key is long to type with a remot
 has-steamgriddb-key = the same
 has-itad-key = the same
 price-ask-key = the same: the TV lists the prices it has, among the facts beside About
+price-elsewhere = the prices other stores ask are among those facts, always in view there: nothing to open
+price-more = (as price-elsewhere)
 activity-listed = a TV's Library has no Activity box beside the system's row: the update is said once there already
 system-restart-later = "Restart now" is one button on the system's row, which the remote passes by: there is nothing to put off
 

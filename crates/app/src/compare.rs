@@ -1,0 +1,599 @@
+//! The app's sources set side by side: what each one asks for it, whether it runs here,
+//! how new its version is, who published it and checked it, how it is kept up to date
+//! and what it takes. For whoever wants to choose where to get it, on every layout.
+//!
+//! What a source is like is known without asking anyone, and is there at once. What it
+//! has of this app is asked when the comparison is opened, not before: every source of
+//! every page asked for would use up what GitHub allows in an hour.
+
+use crate::text::l;
+use crate::{App, AppWindow, CompareCell, CompareRow, CompareSource, SourceTab, Store};
+use crumpet_fetch::model::{age_label, human_size, AppDetails, AppId, AppSummary, SourceKind};
+use crumpet_fetch::plan::Action;
+use crumpet_fetch::safety::{self, About, Mark};
+use crumpet_fetch::{advice, refine};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use std::collections::HashMap;
+use std::sync::atomic::Ordering;
+use std::sync::Arc;
+
+/// What is known of the app at one of its sources.
+#[derive(Clone)]
+pub(crate) enum Asked {
+    /// It is being asked now.
+    Waiting,
+    Answered(Box<AppDetails>),
+    /// It could not be asked (offline, taken down, asked too often).
+    Silent,
+}
+
+// How a cell reads: nothing in particular, the better of them, or something to mind.
+const PLAIN: i32 = 0;
+const BETTER: i32 = 1;
+const MIND: i32 = 2;
+
+fn cell(mark: i32, text: &str) -> CompareCell {
+    CompareCell { text: l(text), mark, ..Default::default() }
+}
+
+fn cell_with(mark: i32, text: &str, note: &str) -> CompareCell {
+    CompareCell { note: l(note), ..cell(mark, text) }
+}
+
+/// Is what this source gives away often a program that somebody else sells: a script or
+/// a listing that fetches a file its buyers have, or a trial? Such a source is not said
+/// to have it "Free" beside a store that asks money for it.
+fn may_need_a_purchase(kind: SourceKind) -> bool {
+    matches!(
+        kind,
+        SourceKind::Aur
+            | SourceKind::Own
+            | SourceKind::Repo
+            | SourceKind::FlatpakStore
+            | SourceKind::Recipe
+            | SourceKind::Homebrew
+            | SourceKind::Winget
+            | SourceKind::Snap
+    )
+}
+
+/// What a source asks for the app, in words: what it said itself (`said`), else "Free"
+/// where it sells nothing. Empty for a torrent and a website, which have no price; for a
+/// store that has not said; and for a source whose copy may need one bought elsewhere,
+/// where another does ask money (`sold`).
+pub(crate) fn price_said(kind: Option<SourceKind>, said: &str, sold: bool) -> String {
+    let Some(kind) = kind.filter(|kind| !matches!(kind, SourceKind::Torrent | SourceKind::Web)) else {
+        return String::new();
+    };
+    // (Nothing said of it: does this place sell anything at all?)
+    let free = refine::cost(&AppSummary::new(AppId::new(kind, "any"), "")) == Some(0);
+    if sold && free && may_need_a_purchase(kind) {
+        return String::new();
+    }
+    match said.is_empty() && free {
+        true => crate::i18n::tr("Free"),
+        false => said.to_string(),
+    }
+}
+
+/// Who checks what is published there, in a few words.
+fn reviewed(summary: &AppSummary, option: Option<&crumpet_fetch::model::InstallOption>, system: &str) -> CompareCell {
+    let kind = summary.id.source;
+    let facts = safety::of_app(summary, option, Vec::new(), system);
+    let said = advice::verdict(&facts, kind, &safety::reviewer(summary, system));
+    let review = facts.iter().find(|fact| fact.about == About::Review).map(|fact| fact.mark);
+    // (Its first words are about the review, where it has any to say of one.)
+    let brief = said.first().filter(|brief| brief.text.contains("eviewed") || brief.text.starts_with("Made by"));
+    match (review, brief) {
+        (Some(Mark::Good), Some(brief)) => cell(BETTER, &brief.text),
+        (Some(Mark::Risk), Some(brief)) => cell(MIND, &brief.text),
+        (_, Some(brief)) => cell(PLAIN, &brief.text),
+        _ => match kind {
+            SourceKind::Snap | SourceKind::Winget | SourceKind::OpenStore => cell(PLAIN, "Automatic checks"),
+            SourceKind::Epic | SourceKind::Launchers | SourceKind::Recipe => cell(PLAIN, "Its maker publishes it"),
+            SourceKind::Repo | SourceKind::FlatpakStore => cell(PLAIN, "Up to whoever runs it"),
+            _ => CompareCell::default(),
+        },
+    }
+}
+
+/// Whether it is kept apart from the person's files and other programs.
+fn sandbox(summary: &AppSummary, option: Option<&crumpet_fetch::model::InstallOption>, system: &str) -> CompareCell {
+    let facts = safety::of_app(summary, option, Vec::new(), system);
+    let Some(fact) = facts.iter().find(|fact| fact.about == About::Access) else { return CompareCell::default() };
+    match advice::sandboxed(fact) {
+        Some(true) => cell(BETTER, "Sandboxed"),
+        Some(false) if fact.mark == Mark::Risk => cell(MIND, "Not sandboxed"),
+        Some(false) => cell(PLAIN, "Not sandboxed"),
+        None => match summary.id.source {
+            SourceKind::Snap | SourceKind::OpenStore => cell(PLAIN, "Usually sandboxed"),
+            SourceKind::Web | SourceKind::XboxCloud => cell(BETTER, "Kept in the browser"),
+            _ => CompareCell::default(),
+        },
+    }
+}
+
+/// Who brings its new versions.
+fn updates(kind: SourceKind) -> CompareCell {
+    use SourceKind as S;
+    match kind {
+        S::Pacman | S::Apt | S::Dnf | S::Zypper | S::Apk | S::OpenStore => cell(PLAIN, "With your system"),
+        S::Steam | S::MacAppStore | S::MicrosoftStore | S::GooglePlay | S::Snap => cell(PLAIN, "By its store"),
+        S::Launchers => cell(PLAIN, "By its launcher"),
+        S::Web | S::XboxCloud => cell(PLAIN, "Always current"),
+        S::Gog | S::Amazon => cell(MIND, "You do it yourself"),
+        S::Torrent | S::Retro => CompareCell::default(),
+        _ => cell(PLAIN, "By Crumpet Market"),
+    }
+}
+
+/// Whether a bought copy is tied to its store.
+fn copy_protection(kind: SourceKind) -> CompareCell {
+    match kind {
+        SourceKind::Gog => cell(BETTER, "None"),
+        SourceKind::Steam | SourceKind::Epic => cell(PLAIN, "Up to its maker"),
+        _ => CompareCell::default(),
+    }
+}
+
+/// Who put it there: its maker, a volunteer, the system's packagers; and whether its
+/// source has made sure of it, where it does that.
+fn publisher(summary: &AppSummary, system: &str) -> CompareCell {
+    use SourceKind as S;
+    let author = summary.author.trim();
+    let said =
+        |text: &str, note: SharedString, mark: i32| CompareCell { text: text.into(), note, mark, ..Default::default() };
+    match summary.id.source {
+        S::Pacman | S::Apt | S::Dnf | S::Zypper | S::Apk => {
+            said(&safety::reviewer(summary, system), SharedString::new(), PLAIN)
+        }
+        _ if author.is_empty() => CompareCell::default(),
+        S::Aur => said(author, l("By a volunteer"), PLAIN),
+        _ if summary.verified => said(author, l("Confirmed"), BETTER),
+        S::Flathub | S::Snap => said(author, l("Not confirmed"), PLAIN),
+        _ => said(author, SharedString::new(), PLAIN),
+    }
+}
+
+/// Does it run on this device, and as what?
+fn runs_here(details: &AppDetails, nothing: bool, blocked: Option<&crumpet_fetch::anticheat::Blocked>) -> CompareCell {
+    let summary = &details.summary;
+    if nothing {
+        return cell(MIND, "Not for this device");
+    }
+    let action = details.release.as_ref().and_then(|release| release.options.first()).map(|option| &option.plan.action);
+    let through = match summary.id.source {
+        SourceKind::Web | SourceKind::XboxCloud => "In a browser",
+        _ if summary.through_proton || action == Some(&Action::WindowsApp) => "Through Proton",
+        _ if action == Some(&Action::AndroidApp) => "Through Teacake",
+        _ => "",
+    };
+    let runs = advice::runs_line(summary.warning.as_deref().unwrap_or_default(), blocked).map(|(runs, _, _)| runs);
+    let (mark, note) = match runs {
+        Some(advice::Runs::Badly) => (MIND, "Something stops it here"),
+        Some(advice::Runs::Partly) => (PLAIN, "It may need some care"),
+        Some(advice::Runs::Well) if !through.is_empty() => (PLAIN, "Runs well here"),
+        _ => (PLAIN, ""),
+    };
+    match through.is_empty() {
+        true => cell_with(if mark == MIND { MIND } else { BETTER }, "Made for this system", note),
+        false => cell_with(mark, through, note),
+    }
+}
+
+/// Which of these versions are the newest, and which are older than another of them:
+/// marked so, where they differ. (A system's packaging of a version is that version.)
+fn mark_versions(ids: &[Option<AppId>], cells: &mut [CompareCell]) {
+    let apps: Vec<Option<AppSummary>> = ids
+        .iter()
+        .zip(cells.iter())
+        .map(|(id, cell)| {
+            let mut app = AppSummary::new(id.clone()?, "");
+            app.version = Some(cell.text.to_string()).filter(|version| !version.is_empty());
+            app.version.is_some().then_some(app)
+        })
+        .collect();
+    // (Said by the same words that say how one source differs from another.)
+    let newer = |than: &AppSummary, other: &AppSummary| {
+        advice::differs(&[], than, &[], other).iter().any(|said| said.starts_with("newer"))
+        // (not shown)
+    };
+    let marks: Vec<i32> = apps
+        .iter()
+        .map(|app| {
+            let Some(app) = app else { return PLAIN };
+            let others = || apps.iter().flatten().filter(|other| other.id != app.id);
+            if others().any(|other| newer(app, other)) {
+                MIND
+            } else if others().any(|other| newer(other, app)) {
+                BETTER
+            } else {
+                PLAIN
+            }
+        })
+        .collect();
+    for (cell, mark) in cells.iter_mut().zip(marks) {
+        cell.mark = mark;
+        if mark == MIND {
+            cell.note = l("Older");
+        }
+    }
+}
+
+/// The lowest of these prices, where they differ.
+fn mark_prices(cells: &mut [CompareCell]) {
+    let sums: Vec<Option<u64>> = cells.iter().map(|cell| cents(&cell.text)).collect();
+    let Some(least) = sums.iter().flatten().min().copied() else { return };
+    if sums.iter().flatten().all(|sum| *sum == least) {
+        return;
+    }
+    for (cell, sum) in cells.iter_mut().zip(sums) {
+        if sum == Some(least) {
+            cell.mark = BETTER;
+        }
+    }
+}
+
+/// A price as a sum, in whatever language "Free" is said.
+fn cents(price: &str) -> Option<u64> {
+    if !price.is_empty() && price == crate::i18n::tr("Free") {
+        return Some(0);
+    }
+    safety::price_cents(price)
+}
+
+/// The rows worth showing: a row nobody has an answer for is left out, and one where all
+/// say the same is told in a line of its own (the second of what is returned), so that
+/// what is left is what they differ in. While some are still being asked, every row
+/// stays where it is.
+fn worth_showing(rows: Vec<CompareRow>, asking: bool) -> (Vec<CompareRow>, String) {
+    if asking {
+        return (rows, String::new());
+    }
+    let mut same = Vec::new();
+    let mut shown = Vec::new();
+    for row in rows {
+        let cells: Vec<CompareCell> = row.cells.iter().collect();
+        let Some(first) = cells.first() else { continue };
+        if cells.iter().all(|cell| cell.text.is_empty()) {
+            continue;
+        }
+        let alike = |cell: &CompareCell| {
+            (&cell.text, &cell.note, &cell.was) == (&first.text, &first.note, &first.was) && !cell.text.is_empty()
+        };
+        // (What it costs is always beside each: it is what people look for first.)
+        if cells.len() > 1 && !row.price && cells.iter().all(alike) {
+            let note = if first.note.is_empty() { String::new() } else { format!(" ({})", first.note) };
+            same.push(format!("{}: {}{note}", row.name, first.text));
+        } else {
+            shown.push(row);
+        }
+    }
+    (shown, same.join("  ·  "))
+}
+
+impl App {
+    /// The comparison was opened: ask each of the app's other sources what it has.
+    pub fn open_compare(self: &Arc<Self>, ui: &AppWindow) {
+        self.comparing.store(true, Ordering::SeqCst);
+        self.ask_to_compare(&ui.global::<Store>());
+        self.show_compare(&ui.global::<Store>());
+    }
+
+    /// Nothing is left of what was asked for the last app's page.
+    pub(crate) fn clear_compare(&self) {
+        self.comparing.store(false, Ordering::SeqCst);
+        self.compared.lock().unwrap().clear();
+    }
+
+    /// Ask each source that has not been asked since the page was opened.
+    pub(crate) fn ask_to_compare(&self, store: &Store) {
+        if !self.comparing.load(Ordering::SeqCst) || store.get_source_list().row_count() < 2 {
+            return;
+        }
+        let Some(me) = self.me.get().and_then(std::sync::Weak::upgrade) else { return };
+        let here = self.current.lock().unwrap().id.to_lowercase();
+        let page = store.get_page_key();
+        for tab in store.get_source_list().iter().filter(|tab| tab.torrents == 0) {
+            let key = tab.id.to_lowercase();
+            let Some(id) = AppId::parse(&tab.id).filter(|_| key != here) else { continue };
+            {
+                let mut compared = me.compared.lock().unwrap();
+                if compared.contains_key(&key) {
+                    continue;
+                }
+                compared.insert(key.clone(), Asked::Waiting);
+            }
+            let page = page.to_string();
+            me.job(
+                move |app| app.catalog().details(&id).ok(),
+                move |app, ui, details| {
+                    let store = ui.global::<Store>();
+                    if store.get_page_key() != page.as_str() {
+                        return;
+                    }
+                    let nothing = details.as_ref().is_some_and(|details| app.has_nothing_here(details, ""));
+                    let changed = nothing && app.unusable.lock().unwrap().insert(key.clone());
+                    let answer = details.map_or(Asked::Silent, |details| Asked::Answered(Box::new(details)));
+                    app.compared.lock().unwrap().insert(key, answer);
+                    match changed {
+                        // (Which one is best here may be another now.)
+                        true => app.show_source_tabs(&store),
+                        false => app.show_compare(&store),
+                    }
+                },
+            );
+        }
+    }
+
+    /// Has this source nothing of the app that installs here? (Not one that a source set
+    /// up with one button would give, Flathub without Flatpak: it still comes before a
+    /// Windows build run through Proton.)
+    pub(crate) fn has_nothing_here(&self, details: &AppDetails, installed: &str) -> bool {
+        let fixable = details.unavailable_reason.as_deref().and_then(crumpet_fetch::compat::fix_for).is_some();
+        details.release.as_ref().is_none_or(|release| release.options.is_empty())
+            && !fixable
+            && installed.is_empty()
+            && self.state().installed(&details.summary.id.to_string()).is_none()
+    }
+
+    /// Set the sources side by side, by what is known of them so far.
+    pub(crate) fn show_compare(&self, store: &Store) {
+        let tabs: Vec<SourceTab> = store.get_source_list().iter().filter(|tab| tab.torrents == 0).collect();
+        if tabs.len() < 2 {
+            store.set_compare_sources(ModelRc::default());
+            store.set_compare_rows(ModelRc::default());
+            store.set_compare_same(SharedString::new());
+            return;
+        }
+        let system = self.platform.read().unwrap().os_name.clone();
+        let known: HashMap<String, Asked> = self.compared.lock().unwrap().clone();
+        let current = {
+            let current = self.current.lock().unwrap();
+            current.details.clone().map(|details| (current.id.to_lowercase(), details))
+        };
+        let asked: Vec<Option<Asked>> = tabs
+            .iter()
+            .map(|tab| {
+                let key = tab.id.to_lowercase();
+                match &current {
+                    Some((id, details)) if *id == key => Some(Asked::Answered(Box::new(details.clone()))),
+                    _ => known.get(&key).cloned(),
+                }
+            })
+            .collect();
+        let asking = asked.iter().any(|asked| !matches!(asked, Some(Asked::Answered(_) | Asked::Silent)));
+        let ids: Vec<Option<AppId>> = tabs.iter().map(|tab| AppId::parse(&tab.id)).collect();
+        // What is known of each: what its source answered, else what kind of place it is.
+        let details: Vec<Option<&AppDetails>> = asked
+            .iter()
+            .map(|asked| match asked {
+                Some(Asked::Answered(details)) => Some(details.as_ref()),
+                _ => None,
+            })
+            .collect();
+        let summaries: Vec<AppSummary> = ids
+            .iter()
+            .zip(&details)
+            .zip(&tabs)
+            .map(|((id, details), tab)| match details {
+                Some(details) => details.summary.clone(),
+                None => {
+                    let mut app = AppSummary::new(
+                        id.clone().unwrap_or_else(|| AppId::new(SourceKind::Web, tab.id.to_string())),
+                        "",
+                    );
+                    // (The repository a package is in is in its tab's name.)
+                    app.origin = crate::safety::repo_of(&tab.label).map(str::to_string);
+                    app
+                }
+            })
+            .collect();
+        let option = |at: usize| details[at].and_then(|d| d.release.as_ref()).and_then(|r| r.options.first());
+        let weighed: Vec<Option<crate::Weighed>> =
+            details.iter().map(|details| details.map(|details| self.weighed(&details.summary, &system))).collect();
+
+        let mut rows: Vec<CompareRow> = Vec::new();
+        let mut row = |name: &str, cells: Vec<CompareCell>| {
+            rows.push(CompareRow {
+                name: l(name),
+                price: name == "Price", // (not shown)
+                cells: ModelRc::new(VecModel::from(cells)),
+            });
+        };
+        // A cell that only its source can fill: until it has answered, it says so.
+        let each = |fill: &dyn Fn(usize, &AppDetails) -> CompareCell| -> Vec<CompareCell> {
+            (0..tabs.len())
+                .map(|at| match (&details[at], &asked[at]) {
+                    (Some(details), _) => fill(at, details),
+                    (None, Some(Asked::Silent)) => CompareCell::default(),
+                    _ => CompareCell { asking: true, ..Default::default() },
+                })
+                .collect()
+        };
+        let source_says = |fill: &dyn Fn(usize) -> CompareCell| (0..tabs.len()).map(fill).collect::<Vec<_>>();
+
+        let lows = store.get_price_rows();
+        let mut prices = source_says(&|at| {
+            let tab = &tabs[at];
+            let low = lows.iter().find(|row| !row.link.is_empty() && row.id == tab.id);
+            CompareCell {
+                text: tab.price.clone(),
+                was: tab.was.clone(),
+                off: tab.off.clone(),
+                note: low.map(|low| low.note).unwrap_or_default(),
+                ..Default::default()
+            }
+        });
+        mark_prices(&mut prices);
+        row("Price", prices);
+        row(
+            "Runs here",
+            each(&|at, details| {
+                let device = self.platform.read().unwrap().clone();
+                let blocked = crumpet_fetch::anticheat::of(&details.summary.id, &details.summary.name, &device);
+                let installed = matches!(tabs[at].state, 1);
+                runs_here(details, !installed && self.has_nothing_here(details, ""), blocked.as_ref())
+            }),
+        );
+        let mut versions = each(&|at, details| {
+            let known = details.release.as_ref().map(|release| release.version.clone());
+            let version = known.or_else(|| details.summary.version.clone()).unwrap_or_default();
+            match summaries[at].id.source {
+                // (A website's and a shop's stand-in for a version is no version.)
+                SourceKind::Web | SourceKind::XboxCloud | SourceKind::Steam | SourceKind::Epic => {
+                    CompareCell::default()
+                }
+                _ => CompareCell { text: version.into(), ..Default::default() },
+            }
+        });
+        for (cell, tab) in versions.iter_mut().zip(&tabs).filter(|(cell, tab)| cell.asking && !tab.version.is_empty()) {
+            *cell = CompareCell { text: tab.version.clone(), ..Default::default() };
+        }
+        mark_versions(&ids, &mut versions);
+        row("Version", versions);
+        row(
+            "Last update",
+            each(&|at, details| {
+                // (A shop says when a game came out, not when it last changed.)
+                if is_shop(summaries[at].id.source) {
+                    return CompareCell::default();
+                }
+                let date = details.release.as_ref().map(|release| release.published.clone()).unwrap_or_default();
+                cell(PLAIN, &age_label(&date, crate::state::now_unix()))
+            }),
+        );
+        row("Checked", source_says(&|at| reviewed(&summaries[at], option(at), &system)));
+        row("Sandbox", source_says(&|at| sandbox(&summaries[at], option(at), &system)));
+        row("Published by", each(&|at, _| publisher(&summaries[at], &system)));
+        row("Updates", source_says(&|at| updates(summaries[at].id.source)));
+        row("Copy protection", source_says(&|at| copy_protection(summaries[at].id.source)));
+        row(
+            "Also needs",
+            each(&|_, details| match &details.summary.also_needs {
+                Some(needs) => CompareCell {
+                    text: needs.launcher.clone().unwrap_or_else(|| needs.account.clone()).into(),
+                    mark: MIND,
+                    ..Default::default()
+                },
+                None => CompareCell::default(),
+            }),
+        );
+        row(
+            "Cloud saves",
+            each(&|_, details| match details.summary.cloud_saves {
+                true => cell(BETTER, "Yes"),
+                false => CompareCell::default(),
+            }),
+        );
+        let size =
+            |bytes: Option<u64>| CompareCell { text: human_size(bytes.unwrap_or(0)).into(), ..Default::default() };
+        row("Download size", each(&|at, _| size(option(at).map(|option| option.asset.size))));
+        row("Takes up", each(&|_, details| size(details.summary.installed_size.or(details.summary.space))));
+        let of_weighed = |pick: &dyn Fn(&crate::Weighed) -> SharedString| {
+            each(&|at, _| CompareCell {
+                text: weighed[at].as_ref().map(pick).unwrap_or_default(),
+                ..Default::default()
+            })
+        };
+        row("Rating", of_weighed(&|weighed| weighed.rating.clone()));
+        row("Used by", of_weighed(&|weighed| weighed.used.clone()));
+        row("Licence", of_weighed(&|weighed| weighed.licence.clone()));
+
+        let (rows, same) = worth_showing(rows, asking);
+        let sources: Vec<CompareSource> = tabs
+            .iter()
+            .zip(&asked)
+            .map(|(tab, asked)| CompareSource {
+                id: tab.id.clone(),
+                label: tab.label.clone(),
+                hue: tab.hue,
+                on: tab.on,
+                state: tab.state,
+                why: tab.why.clone(),
+                why_mark: tab.why_mark,
+                silent: matches!(asked, Some(Asked::Silent)),
+            })
+            .collect();
+        store.set_compare_sources(ModelRc::new(VecModel::from(sources)));
+        store.set_compare_rows(ModelRc::new(VecModel::from(rows)));
+        store.set_compare_same(same.into());
+    }
+}
+
+/// Does this place sell games, and give the day one came out, not when it last changed?
+pub(crate) fn is_shop(kind: SourceKind) -> bool {
+    matches!(
+        kind,
+        SourceKind::Gog
+            | SourceKind::Steam
+            | SourceKind::Epic
+            | SourceKind::Amazon
+            | SourceKind::Launchers
+            | SourceKind::XboxCloud
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(name: &str, cells: &[&str]) -> CompareRow {
+        let cells: Vec<CompareCell> =
+            cells.iter().map(|text| CompareCell { text: (*text).into(), ..Default::default() }).collect();
+        CompareRow { name: name.into(), price: name == "Price", cells: ModelRc::new(VecModel::from(cells)) }
+    }
+
+    /// What nobody answers is left out, and what is the same everywhere is one line;
+    /// the price is always beside each.
+    #[test]
+    fn only_what_differs_is_a_row() {
+        let rows = || {
+            vec![
+                row("Price", &["Free", "Free"]),
+                row("Version", &["1.0", "2.0"]),
+                row("Licence", &["GPL", "GPL"]),
+                row("Rating", &["", ""]),
+                row("Download", &["5 MB", ""]),
+            ]
+        };
+        let names = |rows: &[CompareRow]| rows.iter().map(|row| row.name.to_string()).collect::<Vec<_>>();
+        let (shown, same) = worth_showing(rows(), false);
+        assert_eq!(names(&shown), ["Price", "Version", "Download"]);
+        assert_eq!(same, "Licence: GPL");
+        // While one is still being asked nothing moves.
+        let (shown, same) = worth_showing(rows(), true);
+        assert_eq!(shown.len(), 5);
+        assert_eq!(same, "");
+    }
+
+    #[test]
+    fn the_newest_version_and_the_lowest_price_are_marked() {
+        let ids: Vec<Option<AppId>> =
+            ["github:openfern/fern", "pacman:fern", "aur:fern", "flathub:org.fern.Fern"].map(AppId::parse).to_vec();
+        let mut cells: Vec<CompareCell> = row("Version", &["2.1.0", "2.1.0-3", "1.9-1", ""]).cells.iter().collect();
+        mark_versions(&ids, &mut cells);
+        assert_eq!(cells.iter().map(|cell| cell.mark).collect::<Vec<_>>(), [BETTER, BETTER, MIND, PLAIN]);
+        let mut cells: Vec<CompareCell> = row("Price", &["$59.99", "$17.99", ""]).cells.iter().collect();
+        mark_prices(&mut cells);
+        assert_eq!(cells.iter().map(|cell| cell.mark).collect::<Vec<_>>(), [PLAIN, BETTER, PLAIN]);
+        // The same everywhere: none is the lowest.
+        let mut cells: Vec<CompareCell> = row("Price", &["$5", "$5"]).cells.iter().collect();
+        mark_prices(&mut cells);
+        assert!(cells.iter().all(|cell| cell.mark == PLAIN));
+    }
+
+    /// A torrent never has a price, and a script for something sold elsewhere is not a
+    /// way to have it free.
+    #[test]
+    fn free_is_said_only_where_it_is_so() {
+        assert_eq!(price_said(Some(SourceKind::Flathub), "", false), "Free");
+        assert_eq!(price_said(Some(SourceKind::Aur), "", false), "Free");
+        assert_eq!(price_said(Some(SourceKind::Aur), "", true), "");
+        assert_eq!(price_said(Some(SourceKind::Aur), "Free", true), "");
+        assert_eq!(price_said(Some(SourceKind::Torrent), "Free", false), "");
+        assert_eq!(price_said(Some(SourceKind::Web), "", false), "");
+        assert_eq!(price_said(Some(SourceKind::Steam), "", false), "");
+        assert_eq!(price_said(Some(SourceKind::Steam), "$9.99", true), "$9.99");
+    }
+}

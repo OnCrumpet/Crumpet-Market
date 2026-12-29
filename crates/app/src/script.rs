@@ -50,7 +50,9 @@ pub(crate) fn screenshot_after_script(
         if let Some(what) = steps.peek().and_then(|s| s.strip_prefix("until:")) {
             let store = ui.global::<Store>();
             let there = match what {
-                "loaded" => !store.get_details_loading() && store.get_options().row_count() > 0,
+                "loaded" => !store.get_details_loading()
+                    && store.get_switching_to().is_empty()
+                    && store.get_options().row_count() > 0,
                 "installed" => store.get_install_state() != 1,
                 "checked" => !store.get_checking_updates(),
                 "updated" => store.get_updating_id().is_empty(),
@@ -103,6 +105,9 @@ pub(crate) fn screenshot_after_script(
                         window.dispatch_event(WindowEvent::PointerScrolled { position, delta_x: -300.0, delta_y: 0.0 });
                     } else if let Some(index) = other.strip_prefix("video:") {
                         ui.global::<Store>().invoke_play_video(index.parse().unwrap_or(0));
+                    } else if let Some(id) = other.strip_prefix("source:") {
+                        // Another of the open page's sources, as pressing its tab does.
+                        ui.global::<Store>().invoke_switch_source(id.into());
                     } else if let Some(section) = other.strip_prefix("section:") {
                         // A section of Settings by its number, as its chips are in order.
                         ui.global::<Store>().set_settings_section(section.parse().unwrap_or(0));
@@ -156,6 +161,13 @@ pub(crate) fn screenshot_after_script(
                                 store.set_install_live(log.into());
                             }
                             "queued" => store.set_queued(true),
+                            // Another of its sources was chosen and takes its time to answer.
+                            "switching" => {
+                                let other = store.get_source_tabs().iter().find(|tab| !tab.on);
+                                store.set_switching_to(other.map(|tab| tab.id).unwrap_or_default());
+                                crate::safety::mark_switch(&store);
+                                store.set_switch_slow(true);
+                            }
                             // The choice of browser for web apps, open.
                             // "Which of these is it?": open, with what other places
                             // know by the app's name; or the page matched by name
@@ -422,7 +434,7 @@ pub(crate) fn screenshot_after_script(
                 waiting.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(100), move || {
                     let Some(ui) = weak.upgrade() else { return };
                     let store = ui.global::<Store>();
-                    let out = store.get_checking_updates() || store.get_searching() || store.get_details_loading();
+                    let out = store.get_checking_updates() || store.get_searching() || store.get_details_loading() || !store.get_switching_to().is_empty();
                     let waited = began.elapsed();
                     if waited < settle || (out && waited < std::time::Duration::from_secs(20)) {
                         return;

@@ -5,7 +5,7 @@
 //! Those are for the eye, in pictures of the real app; `contrast.rs` checks they can be read.)
 
 use super::*;
-use crumpet_market::{Section, SourceTab, Weighed};
+use crumpet_market::{CompareCell, CompareRow, CompareSource, Section, SourceTab, Weighed};
 use slint::{LogicalSize, ModelRc, VecModel};
 
 /// What must be read in a place: the price now, the usual one and how much is off.
@@ -245,7 +245,7 @@ fn the_button_that_buys_it_says_the_whole_sale() {
     }
 }
 
-/// The switch between an app's sources, and the list of them all.
+/// The switch between an app's sources, and the sources side by side.
 #[test]
 fn a_source_that_has_it_on_sale_says_the_whole_sale() {
     let (now, was, off) = MADE_UP;
@@ -272,17 +272,22 @@ fn a_source_that_has_it_on_sale_says_the_whole_sale() {
         if shell == Shell::Tv {
             continue;
         }
-        // The list by itself: the tabs say no price now.
+        // Set side by side, by itself: the tabs say no price now.
         s.store().set_source_list(sources());
-        s.store().set_source_more(1);
         let bare = sources();
         let bare = bare.iter().map(|tab| SourceTab { was: "".into(), off: "".into(), fact: "".into(), ..tab });
         s.store().set_source_tabs(list(bare.collect()));
         settle();
-        let open = s.ui.root_element().query_descendants().match_inherits("SourceTabs").find_all();
-        assert!(!open.is_empty(), "{shell:?}: the tabs are drawn");
-        s.click("1 more");
-        whole(&s, "", MADE_UP, &format!("{shell:?}, the list of sources"));
+        s.activate("Compare");
+        let price = |text: &str| CompareCell { text: text.into(), ..Default::default() };
+        let sale = CompareCell { was: was.into(), off: off.into(), ..price(now) };
+        s.store().set_compare_sources(list(vec![
+            CompareSource { id: "steam:1".into(), label: "Steam".into(), on: true, ..Default::default() },
+            CompareSource { id: "gog:1".into(), label: "GOG".into(), ..Default::default() },
+        ]));
+        let cells = list(vec![price("$24.28"), sale]);
+        s.store().set_compare_rows(list(vec![CompareRow { name: "Price".into(), price: true, cells }]));
+        whole(&s, "ComparePanel", MADE_UP, &format!("{shell:?}, the sources side by side"));
     }
 }
 
@@ -322,8 +327,11 @@ fn its_prices_and_its_add_ons_say_the_whole_sale() {
             ..row
         }]));
         settle();
-        s.activate(if shell == Shell::Tv { "About" } else { "Prices" });
-        whole(&s, "", MADE_UP, &format!("{shell:?} {width}, its prices"));
+        // (On a desk and a phone they are under Compare, beside the sources.)
+        if shell == Shell::Tv {
+            s.activate("About");
+            whole(&s, "", MADE_UP, &format!("{shell:?} {width}, its prices"));
+        }
         s.store().set_price_rows(ModelRc::default());
         s.store().set_add_ons(list(vec![addon.clone()]));
         settle();

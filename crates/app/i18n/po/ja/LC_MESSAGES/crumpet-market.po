@@ -386,6 +386,10 @@ msgctxt "SettingsWords"
 msgid "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things."
 msgstr "アップロードした人が権利を示していないものも表示します。それぞれ「アップロード者による権利の記載なし」と表示されます。多くは誰かの所有物で、Archive が図書館のように保管しているものです。"
 
+msgctxt "ComparePanel"
+msgid "Also sold at"
+msgstr "ほかの販売店"
+
 msgctxt "DetailsBody"
 msgid "Always"
 msgstr "常に"
@@ -634,11 +638,19 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "このデバイスに最適"
 
+msgctxt "ComparePanel"
+msgid "Best here"
+msgstr "ここで最適"
+
 msgctxt "SettingsCards"
 msgid "Best here"
 msgstr "ここで最適"
 
 msgctxt "SourceTabs"
+msgid "Best here"
+msgstr "ここで最適"
+
+msgctxt "SourceWords"
 msgid "Best here"
 msgstr "ここで最適"
 
@@ -1002,6 +1014,10 @@ msgctxt "BrowserPicker"
 msgid "Close"
 msgstr "閉じる"
 
+msgctxt "ComparePanel"
+msgid "Close"
+msgstr "閉じる"
+
 msgctxt "DetailsBody"
 msgid "Close"
 msgstr "閉じる"
@@ -1026,7 +1042,7 @@ msgctxt "VideoOverlay"
 msgid "Close"
 msgstr "閉じる"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Close the list of sources"
 msgstr "入手先の一覧を閉じる"
 
@@ -1062,7 +1078,11 @@ msgctxt "TvShell"
 msgid "Community"
 msgstr "コミュニティ"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "Compare"
+msgstr "比較"
+
+msgctxt "SourceFit"
 msgid "Compare"
 msgstr "比較"
 
@@ -2223,6 +2243,10 @@ msgctxt "CardSaid"
 msgid "Installed"
 msgstr "インストール済み"
 
+msgctxt "ComparePanel"
+msgid "Installed"
+msgstr "インストール済み"
+
 msgctxt "CornerPill"
 msgid "Installed"
 msgstr "インストール済み"
@@ -2254,6 +2278,10 @@ msgstr "{} からインストール済み"
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Crumpet Market がダウンロードするインストーラーなどのファイルはここに保存されます。1 つのファイルで動くアプリ（AppImage）はその後ホームフォルダーの Applications フォルダーに移動され、パッケージ、Flatpak、ストアのアプリはシステムが決めた場所に入ります。"
+
+msgctxt "ComparePanel"
+msgid "Installing from {}"
+msgstr "{} からインストール中"
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
@@ -3232,10 +3260,6 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "GitHub に公開された時期"
 
-msgctxt "SettingsCards"
-msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
-msgstr "ゲームの「価格」タブに、各正規ストアの価格とこれまでの最安値を表示します。"
-
 msgctxt "SettingsWords"
 msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
 msgstr "アプリのページでは、Crumpet Market が Wikidata と Wikipedia にどんなアプリかを、OSV.dev と OpenSSF Scorecard に安全性を、Repology と endoflife.date にどのくらい新しいかを、GitLab に F-Droid の注記を問い合わせます。Steam のゲームのバッジについては ProtonDB に問い合わせます。どの問い合わせ先にも、どのアプリについてかと、このデバイスのネットワークアドレスが伝わります。自分で追加したリストのアプリについては、決して問い合わせません。"
@@ -3259,6 +3283,10 @@ msgstr "このデバイスまたは別のデバイスで github.com/login/device
 msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "このデバイスまたは別のデバイスで github.com/login/device を開き、次のコードを入力してください："
+
+msgctxt "ComparePanel"
+msgid "On this page"
+msgstr "このページ"
 
 msgctxt "TvShell"
 msgid "On your phone"
@@ -3836,11 +3864,7 @@ msgctxt "TvShell"
 msgid "Price"
 msgstr "価格"
 
-msgctxt "DetailsBody"
-msgid "Prices"
-msgstr "価格"
-
-msgctxt "PricesPanel"
+msgctxt "SourceEnd"
 msgid "Prices"
 msgstr "価格"
 
@@ -5602,6 +5626,10 @@ msgctxt "SettingsWords"
 msgid "Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link."
 msgstr "アプリを入手したくない提供元はオフにしてください。オフにした提供元は検索とホームから除外されますが、その提供元のアプリはリンクから開くことができます。"
 
+msgctxt "ComparePanel"
+msgid "Switch to {}"
+msgstr "{} に切り替え"
+
 msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "{} に切り替え"
@@ -5769,6 +5797,14 @@ msgstr "評価サービスは、このデバイスで作った番号でここで
 msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "評価サービスはこの番号でここで書いたレビューを見分けます：{}。削除してもらうには番号を伝えてください。方法は odrs.gnome.org/privacy にあります。"
+
+msgctxt "ComparePanel"
+msgid "The same at each:"
+msgstr "どこでも同じ："
+
+msgctxt "TvShell"
+msgid "The same at each:"
+msgstr "どこでも同じ："
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6298,6 +6334,10 @@ msgctxt "TvShell"
 msgid "Use the usual folder"
 msgstr "通常のフォルダーを使う"
 
+msgctxt "ComparePanel"
+msgid "Use this one"
+msgstr "これを使う"
+
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "この提供元を使う"
@@ -6518,10 +6558,6 @@ msgctxt "PluginsBody"
 msgid "What it can do"
 msgstr "できること"
 
-msgctxt "PricesPanel"
-msgid "What it costs at each store that sells it."
-msgstr "販売している各ストアでの価格。"
-
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "何をしたか、順を追って"
@@ -6646,13 +6682,17 @@ msgctxt "VideoControls"
 msgid "Where the video is"
 msgstr "動画の位置"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Where to get {}"
 msgstr "{} の入手先"
 
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{} の入手先"
+
+msgctxt "SettingsCards"
+msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
+msgstr "ゲームの入手先を比べる画面に、正規ストアごとの価格と過去最安値を表示します。"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6694,7 +6734,7 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "ウィッシュリスト"
 
-msgctxt "PricesPanel"
+msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "ご自身の IsThereAnyDeal のキーを「設定 › アカウント」で入れると、各正規ストアの価格とこれまでの最安値もここに表示されます。"
 
@@ -6886,6 +6926,10 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "システムのキーリングがロックされているか、応答しませんでした。キーリングのロックを解除して Crumpet Market を起動し直すまで、そこに保存されたサインイン情報は使われません。その間に行ったサインインは、あなただけが読める非公開ファイルに保存されます。"
 
+msgctxt "ComparePanel"
+msgid "Yours"
+msgstr "所有済み"
+
 msgctxt "LibraryBody"
 msgid "Yours on Amazon"
 msgstr "Amazon にあるあなたのゲーム"
@@ -6933,6 +6977,14 @@ msgstr "ライセンス"
 msgctxt "TvShell"
 msgid "newest"
 msgstr "最新"
+
+msgctxt "ComparePanel"
+msgid "not known"
+msgstr "不明"
+
+msgctxt "TvCompareFact"
+msgid "not known"
+msgstr "不明"
 
 msgctxt "DetailsBody"
 msgid "not on this device yet"
@@ -7148,7 +7200,11 @@ msgctxt "TvShell"
 msgid "{} keeps no ratings or download counts."
 msgstr "{} には評価もダウンロード数もありません。"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "{} more"
+msgstr "ほか {} 件"
+
+msgctxt "SourceFit"
 msgid "{} more"
 msgstr "ほか {} 件"
 

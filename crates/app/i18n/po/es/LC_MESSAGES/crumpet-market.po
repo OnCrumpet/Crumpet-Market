@@ -388,6 +388,10 @@ msgctxt "SettingsWords"
 msgid "Also show what its uploader stated no rights for. Each is marked \"Uploader stated no rights\": much of it is somebody's property, kept by the Archive as a library keeps things."
 msgstr "Mostrar también aquello para lo que quien lo subió no indicó derechos. Cada elemento lleva «Quien lo subió no indicó derechos»: gran parte es propiedad de alguien, y el Archive lo guarda como una biblioteca."
 
+msgctxt "ComparePanel"
+msgid "Also sold at"
+msgstr "También a la venta en"
+
 msgctxt "DetailsBody"
 msgid "Always"
 msgstr "Siempre"
@@ -636,11 +640,19 @@ msgctxt "OptionCard"
 msgid "Best for this device"
 msgstr "Lo mejor para este dispositivo"
 
+msgctxt "ComparePanel"
+msgid "Best here"
+msgstr "La mejor aquí"
+
 msgctxt "SettingsCards"
 msgid "Best here"
 msgstr "La mejor aquí"
 
 msgctxt "SourceTabs"
+msgid "Best here"
+msgstr "La mejor aquí"
+
+msgctxt "SourceWords"
 msgid "Best here"
 msgstr "La mejor aquí"
 
@@ -1004,6 +1016,10 @@ msgctxt "BrowserPicker"
 msgid "Close"
 msgstr "Cerrar"
 
+msgctxt "ComparePanel"
+msgid "Close"
+msgstr "Cerrar"
+
 msgctxt "DetailsBody"
 msgid "Close"
 msgstr "Cerrar"
@@ -1028,7 +1044,7 @@ msgctxt "VideoOverlay"
 msgid "Close"
 msgstr "Cerrar"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Close the list of sources"
 msgstr "Cerrar la lista de fuentes"
 
@@ -1064,7 +1080,11 @@ msgctxt "TvShell"
 msgid "Community"
 msgstr "Comunidad"
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "Compare"
+msgstr "Comparar"
+
+msgctxt "SourceFit"
 msgid "Compare"
 msgstr "Comparar"
 
@@ -2226,6 +2246,10 @@ msgctxt "CardSaid"
 msgid "Installed"
 msgstr "Instalada"
 
+msgctxt "ComparePanel"
+msgid "Installed"
+msgstr "Instalada"
+
 msgctxt "CornerPill"
 msgid "Installed"
 msgstr "Instalada"
@@ -2257,6 +2281,10 @@ msgstr "Instalado desde {}"
 msgctxt "SettingsWords"
 msgid "Installers and other files Crumpet Market downloads are saved here. Apps that run as one file (AppImages) are then moved to the Applications folder in your home folder; packages, Flatpaks and store apps go where your system puts them."
 msgstr "Los instaladores y otros archivos que Crumpet Market descarga se guardan aquí. Las apps que funcionan como un solo archivo (AppImage) se mueven después a la carpeta Applications de tu carpeta personal; los paquetes, los Flatpak y las apps de tiendas van adonde los pone tu sistema."
+
+msgctxt "ComparePanel"
+msgid "Installing from {}"
+msgstr "Instalando desde {}"
 
 msgctxt "SourceTabs"
 msgid "Installing from {}"
@@ -3236,10 +3264,6 @@ msgctxt "PluginsBody"
 msgid "On GitHub since"
 msgstr "En GitHub desde"
 
-msgctxt "SettingsCards"
-msgid "On a game's Prices tab, every authorised store's price and the lowest it has been."
-msgstr "En la pestaña Precios de un juego, el precio de cada tienda autorizada y el más bajo que ha tenido."
-
 msgctxt "SettingsWords"
 msgid "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about."
 msgstr "En la página de una app, Crumpet Market pregunta a Wikidata y Wikipedia qué es la app, a OSV.dev y OpenSSF Scorecard por su seguridad, a Repology y endoflife.date si está al día, y a GitLab qué indica F-Droid sobre ella. Para las insignias de los juegos de Steam pregunta a ProtonDB. Cada uno sabe por qué app se preguntó y la dirección de red de este dispositivo. Nunca se pregunta por las apps de listas que añadiste tú."
@@ -3263,6 +3287,10 @@ msgstr "En este u otro dispositivo, abre github.com/login/device e introduce est
 msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "En este u otro dispositivo, abre github.com/login/device e introduce este código:"
+
+msgctxt "ComparePanel"
+msgid "On this page"
+msgstr "En esta página"
 
 msgctxt "TvShell"
 msgid "On your phone"
@@ -3840,11 +3868,7 @@ msgctxt "TvShell"
 msgid "Price"
 msgstr "Precio"
 
-msgctxt "DetailsBody"
-msgid "Prices"
-msgstr "Precios"
-
-msgctxt "PricesPanel"
+msgctxt "SourceEnd"
 msgid "Prices"
 msgstr "Precios"
 
@@ -5608,6 +5632,10 @@ msgctxt "SettingsWords"
 msgid "Switch off any place you do not want apps from. It is then left out of searches and the home page; an app from it can still be opened by its link."
 msgstr "Desactiva cualquier lugar del que no quieras apps. Así queda fuera de las búsquedas y de la página de inicio; una app de ese lugar aún se puede abrir con su enlace."
 
+msgctxt "ComparePanel"
+msgid "Switch to {}"
+msgstr "Cambiar a {}"
+
 msgctxt "SourceTabs"
 msgid "Switch to {}"
 msgstr "Cambiar a {}"
@@ -5775,6 +5803,14 @@ msgstr "El servicio de valoraciones reconoce las reseñas escritas aquí por un 
 msgctxt "TvShell"
 msgid "The ratings service knows the reviews written here by this number: {}. To have them removed, give it the number; odrs.gnome.org/privacy says how."
 msgstr "El servicio de valoraciones reconoce las reseñas escritas aquí por este número: {}. Para que las borren, dale el número; odrs.gnome.org/privacy explica cómo."
+
+msgctxt "ComparePanel"
+msgid "The same at each:"
+msgstr "Igual en todas:"
+
+msgctxt "TvShell"
+msgid "The same at each:"
+msgstr "Igual en todas:"
 
 msgctxt "SettingsCards"
 msgid "The service GNOME and KDE use"
@@ -6304,6 +6340,10 @@ msgctxt "TvShell"
 msgid "Use the usual folder"
 msgstr "Usar la carpeta habitual"
 
+msgctxt "ComparePanel"
+msgid "Use this one"
+msgstr "Usar esta"
+
 msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "Usar esta fuente"
@@ -6524,10 +6564,6 @@ msgctxt "PluginsBody"
 msgid "What it can do"
 msgstr "Qué puede hacer"
 
-msgctxt "PricesPanel"
-msgid "What it costs at each store that sells it."
-msgstr "Lo que cuesta en cada tienda que lo vende."
-
 msgctxt "TvShell"
 msgid "What it did, step by step"
 msgstr "Lo que hizo, paso a paso"
@@ -6652,13 +6688,17 @@ msgctxt "VideoControls"
 msgid "Where the video is"
 msgstr "Punto del vídeo"
 
-msgctxt "DetailsBody"
+msgctxt "ComparePanel"
 msgid "Where to get {}"
 msgstr "Dónde conseguir {}"
 
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "Dónde conseguir {}"
+
+msgctxt "SettingsCards"
+msgid "Where you compare a game's stores: every authorised store's price, and the lowest it has been."
+msgstr "Donde comparas las tiendas de un juego: el precio en cada tienda autorizada y el más bajo que ha tenido."
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6700,7 +6740,7 @@ msgctxt "SettingsCards"
 msgid "Wishlists"
 msgstr "Listas de deseos"
 
-msgctxt "PricesPanel"
+msgctxt "ComparePanel"
 msgid "With your own IsThereAnyDeal key, in Settings › Accounts, every authorised store's price and the lowest it has been are shown here too."
 msgstr "Con tu propia clave de IsThereAnyDeal, en Ajustes › Cuentas, aquí también se muestran el precio de cada tienda autorizada y el más bajo que ha tenido."
 
@@ -6892,6 +6932,10 @@ msgctxt "SettingsWords"
 msgid "Your system's keyring is locked or did not answer. Sign-ins kept there are not in use until Crumpet Market is started again with it unlocked, and one made meanwhile is kept in a private file that only you can read."
 msgstr "El llavero de tu sistema está bloqueado o no respondió. Los inicios de sesión guardados allí no se usan hasta que Crumpet Market se inicie de nuevo con el llavero desbloqueado, y uno hecho mientras tanto se guarda en un archivo privado que solo tú puedes leer."
 
+msgctxt "ComparePanel"
+msgid "Yours"
+msgstr "Tuyo"
+
 msgctxt "LibraryBody"
 msgid "Yours on Amazon"
 msgstr "Tuyos en Amazon"
@@ -6939,6 +6983,14 @@ msgstr "licencia"
 msgctxt "TvShell"
 msgid "newest"
 msgstr "la más reciente"
+
+msgctxt "ComparePanel"
+msgid "not known"
+msgstr "no se sabe"
+
+msgctxt "TvCompareFact"
+msgid "not known"
+msgstr "no se sabe"
 
 msgctxt "DetailsBody"
 msgid "not on this device yet"
@@ -7172,7 +7224,11 @@ msgctxt "TvShell"
 msgid "{} keeps no ratings or download counts."
 msgstr "{} no guarda valoraciones ni recuentos de descargas."
 
-msgctxt "SourceTabs"
+msgctxt "SourceEnd"
+msgid "{} more"
+msgstr "{} más"
+
+msgctxt "SourceFit"
 msgid "{} more"
 msgstr "{} más"
 

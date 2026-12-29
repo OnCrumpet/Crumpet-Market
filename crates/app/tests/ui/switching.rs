@@ -1,0 +1,409 @@
+//! Choosing another source of the app whose page is open: the page stays as it is until
+//! that source has answered, and every source says what it asks for the app.
+
+use super::*;
+use crumpet_fetch::demo::DemoHttp;
+use crumpet_fetch::http::Http;
+use crumpet_market::{CompareRow, SourceTab};
+use std::cell::Cell;
+use std::rc::Rc;
+
+fn wait(ms: u64) {
+    i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+}
+
+type Look = Rc<dyn Fn(&str)>;
+
+thread_local! {
+    /// Called as a source is being asked, before it answers: what is on the page then.
+    /// (Under test the asking is done inline, so that this is the middle of it.)
+    static LOOK: std::cell::RefCell<Option<Look>> = const { std::cell::RefCell::new(None) };
+}
+
+/// The made-up network, with somebody looking at the page while it is asked.
+struct Watched;
+
+fn look(url: &str) {
+    let look = LOOK.with(|look| look.borrow().clone());
+    if let Some(look) = look {
+        look(url);
+    }
+}
+
+impl Http for Watched {
+    fn get(&self, url: &str) -> crumpet_fetch::Result<String> {
+        look(url);
+        DemoHttp.get(url)
+    }
+    fn download(
+        &self,
+        url: &str,
+        to: &std::path::Path,
+        progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
+    ) -> crumpet_fetch::Result<String> {
+        DemoHttp.download(url, to, progress)
+    }
+}
+
+fn watched(shell: Shell) -> Session {
+    let made: crumpet_market::CatalogFactory = Arc::new(|platform, _, _, _| {
+        Arc::new(crumpet_fetch::Catalog::new(platform.clone(), Arc::new(Watched), crumpet_fetch::demo::index()))
+    });
+    CATALOG.with(|catalog| *catalog.borrow_mut() = Some(made));
+    let s = start("linux-x64-arch", shell);
+    CATALOG.with(|catalog| *catalog.borrow_mut() = None);
+    s
+}
+
+fn tabs(s: &Session) -> Vec<SourceTab> {
+    s.store().get_source_list().iter().collect()
+}
+
+/// With a window that has a whole page in view (only what is in view can be found).
+fn roomy(shell: Shell) -> Session {
+    let s = start("linux-x64-arch", shell);
+    if shell == Shell::Mobile {
+        s.ui.window().set_size(slint::LogicalSize::new(760.0, 2400.0));
+    }
+    s
+}
+
+/// Relay's page, on the source a search leads with, and the id of another that has it.
+fn relay(s: &Session) -> String {
+    page_with_another(s, "relay")
+}
+
+/// The same of an app both of whose sources are asked over the network.
+fn lumen(s: &Session) -> String {
+    page_with_another(s, "lumen")
+}
+
+fn page_with_another(s: &Session, name: &str) -> String {
+    s.app.search(&s.ui, name);
+    let found = s.store().get_results().iter().find(|card| card.name.to_lowercase() == name).expect("found");
+    s.app.open(&s.ui, &found.id);
+    tabs(s).iter().find(|tab| !tab.on && tab.torrents == 0).expect("another source has it").id.to_string()
+}
+
+/// What a page shows, where a page taken down for its next source would show nothing.
+#[derive(Clone, Debug, PartialEq)]
+struct Page {
+    id: String,
+    version: String,
+    options: usize,
+    about: String,
+    facts: usize,
+    glance: usize,
+    loading: bool,
+    height: i32,
+}
+
+fn page_of(ui: &AppWindow) -> Page {
+    let store = ui.global::<Store>();
+    Page {
+        id: store.get_app().id.to_string(),
+        version: store.get_app().version.to_string(),
+        options: store.get_options().row_count(),
+        about: store.get_about().to_string(),
+        facts: store.get_facts().row_count(),
+        glance: store.get_glance_all().row_count(),
+        loading: store.get_details_loading(),
+        height: ui
+            .root_element()
+            .query_descendants()
+            .match_inherits("DetailsBody")
+            .find_all()
+            .first()
+            .map_or(0, |body| body.size().height as i32),
+    }
+}
+
+#[test]
+fn the_page_stays_until_the_other_source_has_answered() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = watched(shell);
+        let other = lumen(&s);
+        let before = page_of(&s.ui);
+        assert!(before.options > 0 && !before.version.is_empty(), "{shell:?}: a whole page to begin with: {before:?}");
+        let during: Rc<std::cell::RefCell<Vec<(Page, String, bool)>>> = Rc::default();
+        let (seen, ui) = (during.clone(), s.ui.as_weak());
+        LOOK.with(|look| {
+            *look.borrow_mut() = Some(Rc::new(move |_| {
+                let ui = ui.unwrap();
+                let to = ui.global::<Store>().get_switching_to().to_string();
+                let marked = ui.global::<Store>().get_source_tabs().iter().any(|tab| tab.on && tab.id == to.as_str());
+                seen.borrow_mut().push((page_of(&ui), to, marked));
+            }))
+        });
+        s.store().invoke_switch_source(other.as_str().into());
+        LOOK.with(|look| *look.borrow_mut() = None);
+        let during = during.borrow();
+        let (page, to, marked) = during.first().expect("the other source was asked");
+        assert_eq!(*page, before, "{shell:?}: nothing of the page went while the other source was asked");
+        assert_eq!(to.as_str(), other, "{shell:?}");
+        assert!(marked, "{shell:?}: the source chosen is marked at once");
+        // And then all of it is the other source's.
+        assert_eq!(s.store().get_app().id.as_str(), other, "{shell:?}");
+        assert_eq!(s.store().get_switching_to(), "", "{shell:?}");
+        assert!(s.store().get_options().row_count() > 0, "{shell:?}");
+        assert_eq!(tabs(&s).iter().filter(|tab| tab.on).count(), 1, "{shell:?}");
+    }
+}
+
+/// While another source is asked, the buttons are still the old one's: pressed then, they
+/// do nothing, so that nobody gets the app from a source they have just left.
+#[test]
+fn nothing_is_installed_from_a_source_that_was_just_left() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        let other = relay(&s);
+        let was = s.store().get_app().id.to_string();
+        let asked = Rc::new(Cell::new(0));
+        let count = asked.clone();
+        s.store().on_install(move |_| count.set(count.get() + 1));
+        let press = |s: &Session| {
+            let root = s.ui.root_element();
+            let main = root
+                .query_descendants()
+                .match_predicate(|one| {
+                    one.accessible_role() == Some(slint::private_unstable_api::re_exports::AccessibleRole::Button)
+                        && one.accessible_label().is_some_and(|label| label.starts_with("Install"))
+                        && !one.accessible_label().is_some_and(|label| label.starts_with("Installing from"))
+                })
+                .find_first()
+                .expect("the main button");
+            main.invoke_accessible_default_action();
+        };
+        s.store().set_switching_to(other.as_str().into());
+        press(&s);
+        assert_eq!(asked.get(), 0, "{shell:?}: {was} was left");
+        s.store().set_switching_to("".into());
+        press(&s);
+        assert_eq!(asked.get(), 1, "{shell:?}: and it is the button that installs");
+    }
+}
+
+/// The tab that was open under the sources stays open, and a new page begins on its first.
+#[test]
+fn the_part_of_the_page_being_read_stays_open() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-arch", shell);
+        s.ui.window().set_size(slint::LogicalSize::new(if shell == Shell::Mobile { 760.0 } else { 1280.0 }, 2400.0));
+        let other = relay(&s);
+        s.click("About");
+        assert!(s.has("Information"), "{shell:?}");
+        s.store().invoke_switch_source(other.as_str().into());
+        assert_eq!(s.store().get_app().id.as_str(), other);
+        assert!(s.has("Information"), "{shell:?}: still on About");
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        assert!(!s.has("Information"), "{shell:?}: another app's page begins on Overview");
+    }
+}
+
+/// Every source says what it asks for the app, not only the one the page is on; one that
+/// is installed or owned says that too.
+#[test]
+fn every_source_says_its_price_whichever_the_page_is_on() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = roomy(shell);
+        let other = relay(&s);
+        for _ in 0..2 {
+            for tab in tabs(&s).iter().filter(|tab| tab.torrents == 0) {
+                assert_eq!(tab.price, "Free", "{shell:?}: {} on {}", tab.label, s.store().get_app().id);
+            }
+            let drawn = s.store().get_source_tabs().iter().filter(|tab| tab.price == "Free").count();
+            let free = s.labelled("Free").len();
+            assert!(shell == Shell::Tv || free >= drawn, "{shell:?}: {free} of {drawn} on screen");
+            s.store().invoke_switch_source(other.as_str().into());
+        }
+        s.store().invoke_install(0);
+        let on = tabs(&s).into_iter().find(|tab| tab.on).unwrap();
+        assert_eq!((on.fact.as_str(), on.price.as_str(), on.state), ("Installed", "Free", 1), "{shell:?}");
+    }
+}
+
+/// Press what ends the row of sources: "Compare", or "N more" where they do not all fit.
+fn open_compare(s: &Session) {
+    let all = s.store().get_source_tabs().row_count();
+    let more = (1..all).flat_map(|n| {
+        let many = if n == 1 { "" } else { "s" };
+        [format!("{n} more"), format!("{n} more source{many}")]
+    });
+    let end = std::iter::once("Compare".to_string()).chain(more).find(|label| s.has(label));
+    s.activate(&end.expect("the row of sources ends with the way to compare them"));
+}
+
+fn rows(s: &Session) -> Vec<CompareRow> {
+    s.store().get_compare_rows().iter().collect()
+}
+
+/// Compare says what the sources differ in, with each source's own answer; nothing is
+/// asked for it before it is opened; and a row that no source answers is not there.
+#[test]
+fn compare_says_what_the_sources_differ_in() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = roomy(shell);
+        relay(&s);
+        assert!(
+            rows(&s).iter().any(|row| row.cells.iter().any(|cell| cell.asking)),
+            "{shell:?}: not asked before it is wanted"
+        );
+        open_compare(&s);
+        let sources: Vec<_> = s.store().get_compare_sources().iter().collect();
+        assert!(sources.len() >= 2, "{shell:?}");
+        let shown = rows(&s);
+        assert!(!shown.iter().any(|row| row.cells.iter().any(|cell| cell.asking)), "{shell:?}: all have answered");
+        assert_eq!(shown[0].name, "Price", "{shell:?}");
+        for row in &shown {
+            assert_eq!(row.cells.row_count(), sources.len(), "{shell:?}: {}", row.name);
+            assert!(row.cells.iter().any(|cell| !cell.text.is_empty()), "{shell:?}: {} says nothing", row.name);
+            let first = row.cells.row_data(0).unwrap();
+            assert!(
+                row.price || row.cells.iter().any(|cell| (&cell.text, &cell.note) != (&first.text, &first.note)),
+                "{shell:?}: {} is the same at each",
+                row.name
+            );
+            // (To a screen reader each cell is whole: "GitHub, Version: 3.4", on a TV
+            // "Version: 3.4".)
+            let said = format!("{}: ", row.name);
+            let on_screen = s.ui.root_element();
+            let on_screen = on_screen
+                .query_descendants()
+                .match_predicate(move |one| one.accessible_label().is_some_and(|label| label.contains(&said)));
+            assert!(on_screen.find_first().is_some(), "{shell:?}: {}", row.name);
+        }
+        let names: Vec<String> = shown.iter().map(|row| row.name.to_string()).collect();
+        for name in ["Version", "Published by"] {
+            let same = s.store().get_compare_same();
+            assert!(names.iter().any(|row| row == name) || same.contains(name), "{shell:?}: {name}: {names:?}, {same}");
+        }
+    }
+}
+
+/// A source chosen in Compare is the page's, on a desk, a phone and with a remote.
+#[test]
+fn a_source_is_chosen_in_compare() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = roomy(shell);
+        if shell == Shell::Tv {
+            // By the remote: up to the sources, along to their end, OK; down to the last, OK.
+            s.app.open(&s.ui, "github:relay-app/relay");
+            let here = s.store().get_app().id.to_string();
+            s.press(Key::UpArrow);
+            for _ in 0..s.store().get_source_tabs().row_count() {
+                s.press(Key::RightArrow);
+            }
+            s.press(Key::Return);
+            assert!(s.has("Where to get Relay"), "{shell:?}: Compare is open");
+            let sources: Vec<_> = s.store().get_compare_sources().iter().collect();
+            let to = sources.iter().position(|source| source.id != here.as_str()).expect("another source");
+            for _ in 0..to {
+                s.press(Key::DownArrow);
+            }
+            s.press(Key::Return);
+            assert_eq!(s.store().get_app().id, sources[to].id, "{shell:?}");
+            assert!(!s.has("Where to get Relay"), "{shell:?}: and it is closed");
+            continue;
+        }
+        let other = relay(&s);
+        open_compare(&s);
+        let label = tabs(&s).iter().find(|tab| tab.id == other.as_str()).unwrap().label.to_string();
+        let press = s.ui.root_element().query_descendants().match_inherits("ComparePanel").find_first().expect("open");
+        let head = press
+            .query_descendants()
+            .match_accessible_label(&format!("Switch to {label}"))
+            .find_first()
+            .expect("the source heads its column");
+        head.invoke_accessible_default_action();
+        assert_eq!(s.store().get_app().id.as_str(), other, "{shell:?}");
+    }
+}
+
+/// As many sources are tabs as there is room for, by the width they really take, with
+/// what each asks: "N more" is for those that do not fit, and never there beside room for
+/// them. The one the page is on is always among them.
+#[test]
+fn a_source_is_left_to_more_only_where_it_does_not_fit() {
+    let source = |at: usize, on: bool| SourceTab {
+        id: format!("made-up:{at}").into(),
+        label: format!("S{at}").into(),
+        fact: "Free".into(),
+        price: "Free".into(),
+        on,
+        ..Default::default()
+    };
+    for shell in [Shell::Desktop, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "github:tidewave/tidewave");
+        // (Under test every letter is as wide as the widest: fewer on a TV.)
+        let n = if shell == Shell::Tv { 4 } else { 6 };
+        let mut most = 0;
+        for width in if shell == Shell::Tv { vec![1280.0, 1920.0] } else { vec![820.0, 1000.0, 1280.0, 1600.0, 2000.0] }
+        {
+            for on in [0, n - 1] {
+                let height = if shell == Shell::Tv { width * 0.5625 } else { 1100.0 };
+                s.ui.window().set_size(slint::LogicalSize::new(width, height));
+                let all = || {
+                    slint::ModelRc::new(slint::VecModel::from(
+                        (0..n).map(|at| source(at, at == on)).collect::<Vec<_>>(),
+                    ))
+                };
+                s.store().set_source_at(on as i32);
+                s.store().set_source_tabs(all());
+                s.store().set_source_list(all());
+                wait(50);
+                let what = format!("{shell:?}, {width} wide, on the {on}th");
+                let words = |label: &str, on: bool| match (shell, on) {
+                    (Shell::Tv, true) => format!("From {label}"),
+                    (Shell::Tv, false) => format!("Show it from {label}"),
+                    (_, true) => format!("Installing from {label}"),
+                    (_, false) => format!("Switch to {label}"),
+                };
+                let tab = |at: usize| s.labelled(&words(&source(at, false).label, at == on)).into_iter().next();
+                let drawn: Vec<usize> = (0..n).filter(|at| tab(*at).is_some()).collect();
+                assert!(drawn.contains(&on), "{what}: the page's own is there: {drawn:?}");
+                let more = match shell {
+                    Shell::Tv => {
+                        format!("{} more source{}", n - drawn.len(), if drawn.len() + 1 == n { "" } else { "s" })
+                    }
+                    _ => format!("{} more", n - drawn.len()),
+                };
+                let last = if drawn.len() == n { "Compare".to_string() } else { more };
+                let end = s.labelled(&last).into_iter().next();
+                let end = end.unwrap_or_else(|| panic!("{what}: {drawn:?} and no {last:?}"));
+                // Nothing runs under the column beside it, or out of the window.
+                let right = end.absolute_position().x + end.size().width;
+                let things = format!("All {} things about it", s.store().get_glance_all().row_count());
+                let edge = match s.labelled(&things).first().filter(|_| width > 1200.0) {
+                    Some(column) => column.absolute_position().x,
+                    None => width,
+                };
+                assert!(right <= edge + 0.5, "{what}: the row ends at {right}, past {edge}");
+                // (All these names are as long as each other: one more would need as much
+                // room again as one of those that are there.)
+                let wide = tab(drawn[0]).unwrap().size().width;
+                // (And "Compare" is longer than "1 more", and the row keeps clear of the
+                // column, whose words begin inside it.)
+                let spare = if shell == Shell::Tv { 80.0 } else { 40.0 };
+                assert!(
+                    drawn.len() == n || right + wide > edge - spare,
+                    "{what}: room for one more: {right} of {edge}"
+                );
+                most = most.max(drawn.len());
+            }
+        }
+        assert_eq!(most, n, "{shell:?}: where there is room, all of them are there");
+    }
+}
+
+/// At one place only, that place says what it asks too, a sale whole.
+#[test]
+fn the_only_source_says_its_price() {
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = start("linux-x64-arch", shell);
+        s.app.open(&s.ui, "steam:4100010");
+        assert_eq!(s.store().get_source_tabs().row_count(), 0, "{shell:?}: Steam alone has it");
+        // (Without Steam here the main button is for getting Steam, and says no price.)
+        assert!(s.has("$5.99") && s.has("Usually $19.99") && s.has("−70%"), "{shell:?}");
+    }
+}
