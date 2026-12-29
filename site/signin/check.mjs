@@ -48,7 +48,7 @@ const sealed = await s.seal(s.fromLetters(vector.key), vector.words, s.fromLette
 if (sealed !== vector.sealed) wrong += console.log('sealing has changed') || 1;
 if (s.codeIn('https://embed.gog.com/on_login_success?origin=client&code=Abc_123-xyz') !== 'Abc_123-xyz' || s.codeIn('hello there')) wrong += console.log('the code is not found as it should be') || 1;
 
-// The same three stores and no other, each opened at its own address.
+// The same three stores, each opened at its own address.
 for (const [what, starts] of [['gog', 'https://auth.gog.com/auth?'], ['epic', 'https://www.epicgames.com/id/login?'], ['amazon', 'https://www.amazon.com/ap/signin?']]) {
   const want = s.asked(`#to=10.0.0.5:80/${secret}&k=${key}&s=${what}`);
   if (want?.what !== what || !(await s.opens(want)).startsWith(starts)) wrong += console.log('not opened as it should be:', what) || 1;
@@ -75,6 +75,18 @@ const epic = '{"redirectUrl":"https://localhost/launcher/authorized?code=0123456
 if (s.codeIn(epic, 'epic') !== '0123456789abcdef0123456789abcdef' || s.codeIn('hello', 'epic') || s.codeIn('{"authorizationCode":null}', 'epic')) wrong += console.log("Epic's code is not found as it should be") || 1;
 const amazon = 'https://www.amazon.com/?openid.assoc_handle=amzn&openid.oa2.authorization_code=ANabc.DEF-123&openid.mode=id_res';
 if (s.codeIn(amazon, 'amazon') !== 'ANabc.DEF-123' || s.codeIn('https://www.amazon.com/', 'amazon') || s.codeIn('www.amazon.com', 'amazon')) wrong += console.log("Amazon's code is not found as it should be") || 1;
+
+// The kinds that are no store: a key, which is had at one address, and a media server, which is
+// only told of.
+for (const [what, at] of [['streaming', 'https://developers.movieofthenight.com/'], ['server', '']]) {
+  const want = s.asked(`#to=10.0.0.5:80/${secret}&k=${key}&s=${what}`);
+  if (want?.what !== what || (await s.opens(want)) !== at) wrong += console.log('not opened as it should be:', what) || 1;
+}
+for (const not of ['constructor', '__proto__', 'toString', '']) {
+  if (s.asked(`#to=10.0.0.5:80/${secret}&k=${key}&s=${not}`)) wrong += console.log('WRONGLY TAKEN as a kind:', not) || 1;
+}
+if (s.codeIn(' abcdEFGH0123456789== ', 'streaming') !== 'abcdEFGH0123456789==' || s.codeIn('my key is abcdEFGH0123456789', 'streaming') || s.codeIn('short', 'streaming')) wrong += console.log('a key is not found as it should be') || 1;
+if (s.serverIn(' nas:8096 ', ' ana ', ' a "b" ') !== '{"address":"nas:8096","name":"ana","password":" a \\"b\\" "}' || s.serverIn('  ', 'ana', 'x') || s.serverIn('nas', 'a'.repeat(301), '')) wrong += console.log('a server is not told of as it should be') || 1;
 
 console.log(wrong ? `${wrong} wrong` : 'seal.js does what it should');
 process.exit(wrong ? 1 : 0);

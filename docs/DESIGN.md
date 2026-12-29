@@ -235,6 +235,15 @@ fixed order so the list comes out the same every time.
 switch. Results can also be narrowed to one source with the chips under the search
 box.
 
+**Everything Market is made of is a plugin** (`plugins.rs`, `information.rs`). Not only
+the sources: each place that tells about apps (Wikidata, OSV.dev, ProtonDB, the ratings
+service) has a card and a switch of its own, and what is switched off is not asked at all.
+A plugin that is an app itself, as Steam is, has no second page: its switch, sign-in and
+settings are the "Plugin" tab of the app's page. Which plugin is which app is one table,
+in `plugin_looks.rs`, with where each one's picture comes from. Pictures are fetched from
+the plugin's own site when Plugins is opened, and never shipped: they belong to their
+owners.
+
 **One app, several sources** (`merge.rs`). The same app in a repository, on Flathub
 and on its release page is one result, marked with how many sources carry it. Its
 page says which source the button uses and offers the others. Catalogs are trusted to

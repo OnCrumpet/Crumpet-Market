@@ -30,6 +30,8 @@ impl HomeTab {
         match number {
             1 => HomeTab::Apps,
             2 => HomeTab::Games,
+            // (The tab of movies and TV is a page of its own over the rows, which stay as they
+            // are under it: see `watch.rs`.)
             _ => HomeTab::Everything,
         }
     }
@@ -165,12 +167,12 @@ impl App {
         let apps = rows.iter().filter(|row| !is_of_games(row)).any(|row| row.apps.iter().any(|app| !is_a_game(app)));
         let games = rows.iter().any(|row| is_of_games(row) || row.apps.iter().any(is_a_game));
         let mut tabs: Vec<HomeTabChoice> = Vec::new();
-        for (any, id, name) in [(apps, 1, "Apps"), (games, 2, "Games")] {
+        for (any, id, name) in [(apps, 1, "Apps"), (games, 2, "Games"), (true, crate::watch::TAB, "Movies & TV")] {
             if any {
                 tabs.push(HomeTabChoice { id, name: l(name) });
             }
         }
-        // One alone would narrow nothing: this is a device with only apps, or only games.
+        // One alone is no choice: nothing of the store is here yet.
         if tabs.len() < 2 {
             tabs.clear();
         }
@@ -189,9 +191,17 @@ impl App {
     /// to everything.
     pub fn show_home_tab(self: &Arc<Self>, ui: &AppWindow, number: i32) {
         let store = ui.global::<Store>();
+        // (From one of its own pages, the tab of movies and TV leads to its front page first.)
+        if number == crate::watch::TAB && store.get_home_tab() == number && self.leave_watch() {
+            return self.open_watch(ui);
+        }
         store.set_home_tab(if store.get_home_tab() == number { 0 } else { number });
         store.set_category(SharedString::new());
         *self.browsing.lock().unwrap() = None;
+        self.leave_watch();
+        if store.get_home_tab() == crate::watch::TAB {
+            return self.open_watch(ui);
+        }
         // (The end of this one is a new end: see `load_later_collections`.)
         self.later_empty.store(0, Ordering::SeqCst);
         self.refresh(ui);

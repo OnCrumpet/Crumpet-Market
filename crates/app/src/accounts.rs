@@ -515,7 +515,7 @@ impl App {
 
     /// The browser that an earlier sign-in was being fetched for is waited for no more: a
     /// download that hangs must not hold up the next sign-in.
-    fn let_go_of_browser(&self) {
+    pub(crate) fn let_go_of_browser(&self) {
         self.browser_turn.fetch_add(1, Ordering::SeqCst);
         self.on_ui(|ui| ui.global::<Store>().set_sign_in_fetching(false));
     }
@@ -532,6 +532,8 @@ impl App {
         let store = ui.global::<Store>();
         if store.get_signin_state() == 2 {
             self.open_on_tv(ui, "https://github.com/login/device".into());
+        } else if ui.global::<crate::Watch>().get_phone() {
+            self.type_watch_here(ui);
         } else if store.get_store_signin_state() == 2 {
             self.open_on_tv(ui, store.get_store_signin_whole().into());
         } else if store.get_steam_state() == 3 {
@@ -552,6 +554,8 @@ impl App {
         // (Also while GitHub is still being asked for its code.)
         if store.get_signin_state() != 0 {
             self.github_cancel(ui);
+        } else if !ui.global::<crate::Watch>().get_signing().is_empty() {
+            self.watch_sign_in_stop(ui);
         } else if store.get_store_signin_state() == 2 {
             self.stop_store_signin(ui);
         } else if store.get_steam_state() == 3 {

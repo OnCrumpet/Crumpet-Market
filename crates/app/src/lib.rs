@@ -74,6 +74,7 @@ mod drawing;
 mod extras;
 mod focus;
 mod home_tabs;
+mod information;
 mod models;
 pub mod music;
 mod one;
@@ -101,6 +102,7 @@ mod library;
 #[cfg(target_os = "linux")]
 mod maliit;
 mod outside;
+mod plugin_looks;
 mod plugins;
 mod reviews;
 mod safety;
@@ -119,6 +121,10 @@ mod torrents;
 mod updates;
 #[cfg(not(target_os = "android"))]
 mod video;
+mod watch;
+mod watch_pictures;
+mod watch_plugins;
+mod watch_show;
 
 // What the window needs from the system it runs on.
 #[cfg(target_os = "linux")]
@@ -574,6 +580,8 @@ pub struct App {
     /// How many apps were known when it was last measured: more known since (the
     /// list of what the system has arrives after start-up), and it is measured again.
     room_measured_for: std::sync::atomic::AtomicUsize,
+    /// The pages of movies and TV (see `watch.rs`).
+    watching: Mutex<watch::Watching>,
     /// Home's "Top this week", once asked for: each app with the ranking it is from
     /// (see `Catalog::top_this_week`). Asked once a run.
     top_this_week: Mutex<Vec<(crumpet_fetch::model::AppSummary, String)>>,
@@ -683,6 +691,7 @@ pub struct App {
     store_offer: Mutex<Option<crumpet_fetch::stores::Offer>>,
     /// What people share on GitHub (see `plugins`).
     shared_plugins: plugins::Shared,
+    plugin_looks: plugin_looks::Looks,
     /// What the question says once "More info" under it is pressed.
     gate_more: Mutex<String>,
     /// The added stores that have accounts, and the person's there (see `added`).

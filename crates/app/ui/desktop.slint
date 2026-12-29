@@ -6,6 +6,8 @@ import { AppCard, Section, Store } from "types.slint";
 import { AppIcon, Button, Busy, Chip, ChipRow, ChoiceChip, EmptyState, ProgressBar, SearchField, Appear, FadeIn, Press, LimitBanner, InstallCorner } from "widgets.slint";
 import { CardLook, ActivityStrip, OnePick, AppTile, NotOffered, ResultRow, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { HomeTabs } from "home-tabs.slint";
+import { WatchBody } from "watch.slint";
+import { Watch } from "watch-types.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -128,6 +130,9 @@ export component DesktopShell inherits Rectangle {
     // One of the home page's rows is shown in full.
     property <bool> row-open: Store.page == 0 && Store.category != "" && !Store.details-open;
 
+    // Movies and TV, in the place of the home page's rows.
+    property <bool> watching: Store.page == 0 && Store.home-tab == 3 && !Store.details-open;
+
     // One step back: out of an app's page, or from the device page to where it was opened.
     function back() {
         if (Store.details-open) {
@@ -148,6 +153,8 @@ export component DesktopShell inherits Rectangle {
         } else if (root.row-open) {
             Store.category = "";
             Store.browse-category("");
+        } else if (root.watching && Watch.view > 0) {
+            Watch.back();
         }
     }
     function go(page: int) {
@@ -177,7 +184,7 @@ export component DesktopShell inherits Rectangle {
     }
 
     // Measured only: what the search field says while it is empty.
-    hint := Text { visible: false; text: @tr("Search, or paste a project link   (Ctrl+K)"); font-size: Theme.text-field; accessible-role: none; }
+    hint := Text { visible: false; text: root.watching ? @tr("Search movies and TV shows") : @tr("Search, or paste a project link   (Ctrl+K)"); font-size: Theme.text-field; accessible-role: none; }
 
     keys := PageKeys {
         typing: search.has-focus;
@@ -236,13 +243,18 @@ export component DesktopShell inherits Rectangle {
                     root.back();
                     return accept;
                 }
+                if (root.watching && Watch.view > 0) {
+                    keys.focus();
+                    root.back();
+                    return accept;
+                }
                 // From one of the tabs, to everything.
                 if (Store.page == 0 && Store.home-tab != 0) {
                     Store.show-home-tab(0);
                     return accept;
                 }
             }
-            if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1 || root.row-open || (Store.page == 6 && Store.plugins-view > 1))) {
+            if (event.modifiers.alt && event.text == Key.LeftArrow && (Store.details-open || Store.page == 4 || Store.page == 1 || root.row-open || (root.watching && Watch.view > 0) || (Store.page == 6 && Store.plugins-view > 1))) {
                 root.back();
                 return accept;
             }
@@ -450,8 +462,12 @@ export component DesktopShell inherits Rectangle {
                         width: top.two-lines ? top.room : min(400px, top.room - max(56px, tabs.whole + 24px));
                         text <=> Store.query;
                         // Without its keys where they would be cut in the middle.
-                        placeholder: hint.preferred-width <= self.width - 52px ? hint.text : @tr("Search, or paste a project link");
+                        placeholder: hint.preferred-width <= self.width - 52px ? hint.text : root.watching ? @tr("Search") : @tr("Search, or paste a project link");
                         accepted(text) => {
+                            if (text != "" && root.watching) {
+                                Watch.search(text);
+                                return;
+                            }
                             if (text != "") {
                                 Store.search(text);
                                 return;
@@ -463,7 +479,7 @@ export component DesktopShell inherits Rectangle {
                             }
                             root.go(1);
                         }
-                        edited => { Store.typed(); }
+                        edited => { if (!root.watching) { Store.typed(); } }
                     }
                 }
                 Rectangle {
@@ -475,8 +491,9 @@ export component DesktopShell inherits Rectangle {
 
                     // The browse pages stay alive while details are open, so coming
                     // back returns to the same scroll position.
+                    if root.watching : WatchBody { on: true; }
                     Appear {
-                        shown: !Store.details-open && Store.page == 0;
+                        shown: !Store.details-open && Store.page == 0 && !root.watching;
                         home-flick := Flickable {
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;

@@ -73,14 +73,14 @@ function asked(hash) {
   }
   if (!key || key.length !== 32) return null;
   const what = said.get('s');
-  if (what !== 'gog' && what !== 'epic' && what !== 'amazon') return null;
+  if (!Object.hasOwn(STORES, what)) return null;
   return { to, key, what, language: (said.get('l') || 'en').slice(0, 2) };
 }
 
 // The letters a typed code is made of (no I, L, O or U), and which sign-in and which kind
 // of home address its first ones say: Crumpet Fetch's `phone.rs` has the whole layout.
 const TYPED = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const SIGN_INS = ['gog', 'epic', 'amazon', 'steam'];
+const SIGN_INS = ['gog', 'epic', 'amazon', 'steam', 'streaming', 'server'];
 
 const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 const sha256 = async (bytes) => new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
@@ -137,6 +137,10 @@ const STORES = {
   gog: { name: 'GOG', has: 'code=' },
   epic: { name: 'Epic', has: 'authorizationCode' },
   amazon: { name: 'Amazon', has: 'authorization_code=' },
+  // No store: a key of the person's own for where movies and shows can be watched, and
+  // where their own media server is.
+  streaming: { name: 'Movie of the Night', has: '' },
+  server: { name: '', has: '' },
 };
 
 // What Amazon is told of the TV, and what its one-time code is good with: both worked out
@@ -147,7 +151,8 @@ async function forAmazon(key) {
   return { serial, verifier };
 }
 
-// The store's own sign-in page. The same three addresses Crumpet Market opens in its own
+// The store's own sign-in page, or where a key is had (a server at home is nowhere to be
+// opened: it is only told of). The same three addresses Crumpet Market opens in its own
 // window on a computer, each in the name of that store's own app.
 async function opens(want) {
   if (want.what === 'gog') {
@@ -156,6 +161,8 @@ async function opens(want) {
   if (want.what === 'epic') {
     return 'https://www.epicgames.com/id/login?redirectUrl=https%3A//www.epicgames.com/id/api/redirect%3FclientId%3D34a02cf8f4414e29b15921876da36f9a%26responseType%3Dcode';
   }
+  if (want.what === 'streaming') return 'https://developers.movieofthenight.com/';
+  if (want.what === 'server') return '';
   const { serial, verifier } = await forAmazon(want.key);
   const text = new TextEncoder();
   const id = 'http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0';
@@ -186,9 +193,18 @@ function codeIn(pasted, what) {
     if (inAddress) return inAddress[1];
     return /^[A-Za-z0-9][A-Za-z0-9._-]{7,399}$/.test(text) && !/amazon/i.test(text) ? text : null;
   }
+  if (what === 'streaming') return /^[A-Za-z0-9_.=+/-]{16,512}$/.test(text) ? text : null;
   const inAddress = /[?&]code=([A-Za-z0-9_-]{8,400})(?:[&#]|$)/.exec(text);
   if (inAddress) return inAddress[1];
   return /^[A-Za-z0-9_-]{8,400}$/.test(text) ? text : null;
+}
+
+// What is told of a media server: its address, and who the person is there, where they gave
+// that too. Null without an address.
+function serverIn(address, name, password) {
+  const said = { address: address.trim(), name: name.trim(), password };
+  const sane = Object.values(said).every((text) => new TextEncoder().encode(text).length <= 300);
+  return said.address && sane ? JSON.stringify(said) : null;
 }
 
 // Seal words with the TV's key. What comes back is 12 random bytes (never used
@@ -208,4 +224,4 @@ function onward(to, sealed) {
   return `http://${to}?d=${sealed}`;
 }
 
-if (typeof module !== 'undefined') module.exports = { toLetters, fromLetters, onHomeNetwork, asked, askedFor, forAmazon, opens, codeIn, seal, onward };
+if (typeof module !== 'undefined') module.exports = { toLetters, fromLetters, onHomeNetwork, asked, askedFor, forAmazon, opens, codeIn, serverIn, seal, onward };

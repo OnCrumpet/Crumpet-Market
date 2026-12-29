@@ -16,8 +16,9 @@ p{line-height:1.45}
 a.button,button{display:block;width:100%;box-sizing:border-box;font:inherit;font-weight:600;text-align:center;text-decoration:none;padding:14px;border:0;border-radius:10px;background:#4571c6;color:#fff}
 textarea{width:100%;box-sizing:border-box;font:16px ui-monospace,monospace;padding:12px;border-radius:10px;border:1px solid #3a3d4d;background:#1b1d27;color:inherit;min-height:5.5em;margin-bottom:12px}
 input{width:100%;box-sizing:border-box;font:22px ui-monospace,monospace;text-align:center;text-transform:uppercase;padding:14px;border-radius:10px;border:1px solid #3a3d4d;background:#1b1d27;color:inherit;margin-bottom:12px}
+input.plain{font:17px system-ui,sans-serif;text-align:start;text-transform:none}
 #wrong{color:#ffb4a8;min-height:1.5em}
-#note{color:#a9adbd;font-size:15px;margin-top:28px}#where{color:#a9adbd;font:15px ui-monospace,monospace;text-align:center;margin-top:10px}
+#note{color:#a9adbd;font-size:15px;margin-top:28px}#where,#to{color:#a9adbd;font:15px ui-monospace,monospace;text-align:center;margin-top:10px}
 </style>
 </head>
 <body>
@@ -37,6 +38,15 @@ input{width:100%;box-sizing:border-box;font:22px ui-monospace,monospace;text-ali
 <button id="send" type="button"></button>
 <p id="where" dir="ltr"></p>
 </div>
+<form id="server" hidden>
+<p id="told"></p>
+<input id="address" class="plain" type="text" inputmode="url" maxlength="300" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input id="name" class="plain" type="text" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false">
+<input id="password" class="plain" type="password" maxlength="300" autocomplete="off">
+<p id="enough"></p>
+<button id="hand-over" type="submit"></button>
+<p id="to" dir="ltr"></p>
+</form>
 <p id="wrong" role="alert"></p>
 <p id="note"></p>
 <script src="seal.js"></script>

@@ -1041,6 +1041,7 @@ impl App {
         self.load_side_by_side();
         self.load_home_news();
         self.load_home_review(ui);
+        self.load_plugin_pictures(ui);
         self.load_room();
         self.load_top_this_week();
         let store = ui.global::<Store>();
@@ -1653,21 +1654,21 @@ static OWNED_DECODING: LazyLock<Turns> =
     LazyLock::new(|| Turns::new(std::thread::available_parallelism().map_or(1, |cores| cores.get() / 2)));
 
 /// So many at a time, and the others wait.
-struct Turns {
+pub(crate) struct Turns {
     free: Mutex<usize>,
     given_back: Condvar,
 }
 
 /// One of the [`Turns`], given back when this is dropped.
-struct ATurn<'a>(&'a Turns);
+pub(crate) struct ATurn<'a>(&'a Turns);
 
 impl Turns {
     /// (At least one, or nobody would ever have a turn.)
-    fn new(at_once: usize) -> Turns {
+    pub(crate) fn new(at_once: usize) -> Turns {
         Turns { free: Mutex::new(at_once.max(1)), given_back: Condvar::new() }
     }
 
-    fn turn(&self) -> ATurn<'_> {
+    pub(crate) fn turn(&self) -> ATurn<'_> {
         let mut free = self.given_back.wait_while(self.free.lock().unwrap(), |free| *free == 0).unwrap();
         *free -= 1;
         ATurn(self)

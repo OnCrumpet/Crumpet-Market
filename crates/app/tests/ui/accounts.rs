@@ -49,6 +49,8 @@ fn a_steam_sign_in_in_the_browser_is_asked_again_about_once_a_day_unseen() {
     assert!(s.store().get_steam_signed_in() && s.saved().shared.steam.unwrap().owned.len() == 4);
     assert_eq!(s.store().get_steam_note(), "Sign in to Steam again to update your hours.");
     assert!(s.has(s.store().get_steam_note().as_str()));
+    let steam = s.store().get_account_plugins().iter().find(|row| row.id == "steam").unwrap();
+    assert_eq!((steam.account, steam.mark), (1, 2), "and so does its plugin, with the way in");
     // Signing in again is offered there, and takes the note away.
     std::fs::remove_file(s.dirs.config.join("steam-session").join("signed-out")).unwrap();
     s.click("Sign in to Steam in a browser");

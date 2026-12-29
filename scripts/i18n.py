@@ -32,7 +32,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "crates/app")
 # Messages the code puts together from parts, which no one literal holds.
 PUT_TOGETHER = [
-    "Makers' websites",
+    # The source of apps fetched from their makers' own websites.
+    "Direct",
+    # The first row of Home and its chip, which Crumpet Fetch names in one word
+    # (`essentials::rows`): it stood in English in every language.
+    "Essentials",
     # A maker's own torrent's badge in the Torrents list.
     "Official · {}",
     # ProtonDB's tiers, as its pages write them (see `meta::protondb::tier_label`).
@@ -67,6 +71,8 @@ PUT_TOGETHER = [
     "Don't share", "Share",
     # How bad a known vulnerability is, as its advisory says (see borrowed.rs).
     "critical", "high", "moderate", "low",
+    # Movies and TV, whose labels are Crumpet Fetch's (`watch`) or one word in watch_show.rs.
+    "Movie", "Movies", "Popular", "Newest", "Included", "Rent", "Buy", "Yours", "Open", "S{} E{}",
     # What kind of match found a search's result, in a word on its card.
     # The groups of sources (Crumpet Fetch's `SourceGroup`), and whose a plugin on GitHub is.
     "Sources: apps", "Sources: games",
@@ -133,7 +139,8 @@ def rust_paths():
     # recipe.rs and themes.rs speak to whoever writes a recipe or a theme, at a terminal; categories/map.rs
     # holds other stores' names for kinds of app, and handheld.rs makers' names for
     # their machines: compared and never shown.
-    passed_over = ("demo.rs", "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
+    # demo/watch.rs is what a made-up film service says.
+    passed_over = ("demo.rs", os.path.join("demo", "watch.rs"), "i18n.rs", "tests.rs", "recipe.rs", "themes.rs", "handheld.rs", os.path.join("categories", "map.rs"))
     in_tests = os.sep + "tests" + os.sep
     return [path for path in paths if in_tests not in path and not path.endswith(passed_over + NOT_SHOWN_OF_FETCH)]
 

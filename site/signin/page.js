@@ -314,6 +314,217 @@ const WORDS = {
  ]
 };
 
+// For the kinds that are no store. In order, for a key: the title, what to do there, step two,
+// the box, "that is no key", step one and its button. For a media server: the title, the
+// opening line, its three boxes, what is enough for Jellyfin, "the address first". And
+// what happens to what is typed.
+const OWN = {
+ "en": [
+  "Your key for your TV",
+  "Copy your key there, come back here and paste it below. A free account is enough.",
+  "2. Paste the key",
+  "Paste your key",
+  "That does not look like a key. Copy it again, without anything before or after it.",
+  "1. Get your key at {S}",
+  "Open {S}",
+  "Your media server for your TV",
+  "Crumpet Market on your TV asked for this. Go on only if the code came from your own TV's screen just now.",
+  "Address, such as 192.168.1.10:8096",
+  "Your name there",
+  "Your password there",
+  "Jellyfin can also be signed in to with a code: then the address is enough.",
+  "Give the server's address first.",
+  "What you type is not sent to this page's server. It is sealed in your browser with a key that was shown only on your TV's screen, then handed to your TV on your home network."
+ ],
+ "es": [
+  "Tu clave para tu televisor",
+  "Copia allí tu clave, vuelve aquí y pégala abajo. Basta con una cuenta gratuita.",
+  "2. Pega la clave",
+  "Pega tu clave",
+  "Eso no parece una clave. Cópiala de nuevo, sin nada delante ni detrás.",
+  "1. Consigue tu clave en {S}",
+  "Abrir {S}",
+  "Tu servidor multimedia para tu televisor",
+  "Crumpet Market, en tu televisor, lo ha pedido. Continúa solo si el código acaba de aparecer en la pantalla de tu propio televisor.",
+  "Dirección, p. ej. 192.168.1.10:8096",
+  "Tu nombre allí",
+  "Tu contraseña allí",
+  "En Jellyfin también se puede iniciar sesión con un código: entonces basta con la dirección.",
+  "Escribe primero la dirección del servidor.",
+  "Lo que escribes no se envía al servidor de esta página. Se sella en tu navegador con una clave que solo se mostró en la pantalla de tu televisor y luego se entrega a tu televisor en tu red doméstica."
+ ],
+ "fr": [
+  "Votre clé pour votre téléviseur",
+  "Copiez-y votre clé, revenez ici et collez-la ci-dessous. Un compte gratuit suffit.",
+  "2. Collez la clé",
+  "Collez votre clé",
+  "Cela ne ressemble pas à une clé. Copiez-la à nouveau, sans rien avant ni après.",
+  "1. Obtenez votre clé chez {S}",
+  "Ouvrir {S}",
+  "Votre serveur multimédia pour votre téléviseur",
+  "Crumpet Market, sur votre téléviseur, l'a demandé. Ne continuez que si le code vient de s'afficher sur l'écran de votre propre téléviseur.",
+  "Adresse, par ex. 192.168.1.10:8096",
+  "Votre nom sur ce serveur",
+  "Votre mot de passe sur ce serveur",
+  "Jellyfin accepte aussi une connexion par code : l'adresse suffit alors.",
+  "Indiquez d'abord l'adresse du serveur.",
+  "Ce que vous saisissez n'est pas envoyé au serveur de cette page. C'est scellé dans votre navigateur avec une clé qui n'a été montrée que sur l'écran de votre téléviseur, puis remis à votre téléviseur sur votre réseau domestique."
+ ],
+ "de": [
+  "Dein Schlüssel für deinen Fernseher",
+  "Kopiere dort deinen Schlüssel, komm hierher zurück und füge ihn unten ein. Ein kostenloses Konto genügt.",
+  "2. Schlüssel einfügen",
+  "Deinen Schlüssel einfügen",
+  "Das sieht nicht nach einem Schlüssel aus. Kopiere ihn noch einmal, ohne etwas davor oder dahinter.",
+  "1. Hol dir deinen Schlüssel bei {S}",
+  "{S} öffnen",
+  "Dein Medienserver für deinen Fernseher",
+  "Crumpet Market auf deinem Fernseher hat darum gebeten. Mach nur weiter, wenn der Code gerade eben auf dem Bildschirm deines eigenen Fernsehers stand.",
+  "Adresse, etwa 192.168.1.10:8096",
+  "Dein Name dort",
+  "Dein Passwort dort",
+  "Bei Jellyfin kannst du dich auch mit einem Code anmelden: Dann genügt die Adresse.",
+  "Gib zuerst die Adresse des Servers an.",
+  "Was du eingibst, wird nicht an den Server dieser Seite gesendet. Es wird in deinem Browser mit einem Schlüssel versiegelt, der nur auf dem Bildschirm deines Fernsehers zu sehen war, und dann in deinem Heimnetz an deinen Fernseher übergeben."
+ ],
+ "pt": [
+  "A sua chave para a sua TV",
+  "Copie lá a sua chave, volte aqui e cole-a abaixo. Basta uma conta gratuita.",
+  "2. Cole a chave",
+  "Cole a sua chave",
+  "Isso não parece uma chave. Copie-a de novo, sem nada antes nem depois.",
+  "1. Obtenha a sua chave no {S}",
+  "Abrir {S}",
+  "O seu servidor multimédia para a sua TV",
+  "O Crumpet Market na sua TV pediu isto. Continue apenas se o código acabou de aparecer no ecrã da sua própria TV.",
+  "Endereço, ex.: 192.168.1.10:8096",
+  "O seu nome lá",
+  "A sua palavra-passe lá",
+  "No Jellyfin também se pode iniciar sessão com um código: nesse caso basta o endereço.",
+  "Indique primeiro o endereço do servidor.",
+  "O que escrever não é enviado para o servidor desta página. É selado no seu navegador com uma chave que só foi mostrada no ecrã da sua TV e depois entregue à sua TV na sua rede doméstica."
+ ],
+ "it": [
+  "La tua chiave per la tua TV",
+  "Copia lì la tua chiave, torna qui e incollala sotto. Basta un account gratuito.",
+  "2. Incolla la chiave",
+  "Incolla la tua chiave",
+  "Non sembra una chiave. Copiala di nuovo, senza nulla prima o dopo.",
+  "1. Ottieni la tua chiave su {S}",
+  "Apri {S}",
+  "Il tuo server multimediale per la tua TV",
+  "Lo ha chiesto Crumpet Market sulla tua TV. Continua solo se il codice è appena apparso sullo schermo della tua TV.",
+  "Indirizzo, es. 192.168.1.10:8096",
+  "Il tuo nome sul server",
+  "La tua password sul server",
+  "Su Jellyfin si può accedere anche con un codice: allora basta l'indirizzo.",
+  "Indica prima l'indirizzo del server.",
+  "Ciò che scrivi non viene inviato al server di questa pagina. Viene sigillato nel tuo browser con una chiave mostrata solo sullo schermo della tua TV e poi consegnato alla tua TV sulla rete di casa."
+ ],
+ "ru": [
+  "Ваш ключ для вашего телевизора",
+  "Скопируйте там свой ключ, вернитесь сюда и вставьте его ниже. Достаточно бесплатной учётной записи.",
+  "2. Вставьте ключ",
+  "Вставьте свой ключ",
+  "Это не похоже на ключ. Скопируйте его ещё раз, без ничего до и после.",
+  "1. Получите ключ на {S}",
+  "Открыть {S}",
+  "Ваш медиасервер для вашего телевизора",
+  "Об этом попросил Crumpet Market на вашем телевизоре. Продолжайте, только если код только что был на экране вашего собственного телевизора.",
+  "Адрес, например 192.168.1.10:8096",
+  "Ваше имя на сервере",
+  "Ваш пароль на сервере",
+  "В Jellyfin можно войти и по коду: тогда достаточно адреса.",
+  "Сначала укажите адрес сервера.",
+  "Введённое не отправляется на сервер этой страницы. Оно запечатывается в вашем браузере ключом, который был показан только на экране вашего телевизора, и передаётся телевизору в домашней сети."
+ ],
+ "zh": [
+  "用于电视的密钥",
+  "在那里复制你的密钥，回到这里并粘贴在下面。免费账户就够了。",
+  "2. 粘贴密钥",
+  "粘贴你的密钥",
+  "这看起来不像密钥。请重新复制，前后不要带其他内容。",
+  "1. 在 {S} 获取你的密钥",
+  "打开 {S}",
+  "用于电视的媒体服务器",
+  "你电视上的 Crumpet Market 请求进行此操作。只有当代码刚刚显示在你自己电视的屏幕上时才继续。",
+  "服务器地址，例如 192.168.1.10:8096",
+  "你在那里的用户名",
+  "你在那里的密码",
+  "Jellyfin 也可以用代码登录：这时只需要地址。",
+  "请先填写服务器地址。",
+  "你输入的内容不会发送到此页面的服务器。它会在你的浏览器中用仅在你电视屏幕上显示过的密钥加密，然后在家庭网络中交给你的电视。"
+ ],
+ "ja": [
+  "テレビ用のキー",
+  "そこでキーをコピーし、ここに戻って下に貼り付けてください。無料のアカウントで足ります。",
+  "2. キーを貼り付け",
+  "キーを貼り付け",
+  "キーではないようです。前後に何も付けずに、もう一度コピーしてください。",
+  "1. {S} でキーを取得",
+  "{S} を開く",
+  "テレビ用のメディアサーバー",
+  "テレビの Crumpet Market からの依頼です。コードがご自分のテレビの画面に今表示されたものである場合にのみ進めてください。",
+  "サーバーのアドレス（例: 192.168.1.10:8096）",
+  "サーバーでの名前",
+  "サーバーでのパスワード",
+  "Jellyfin にはコードでもサインインできます。その場合はアドレスだけで足ります。",
+  "先にサーバーのアドレスを入力してください。",
+  "入力した内容がこのページのサーバーに送られることはありません。テレビの画面にだけ表示された鍵でブラウザー内で封をし、家庭内ネットワークでテレビに渡します。"
+ ],
+ "ko": [
+  "TV용 키",
+  "그곳에서 키를 복사한 뒤 여기로 돌아와 아래에 붙여 넣으세요. 무료 계정이면 충분합니다.",
+  "2. 키 붙여넣기",
+  "키 붙여넣기",
+  "키가 아닌 것 같습니다. 앞뒤에 아무것도 없이 다시 복사하세요.",
+  "1. {S}에서 키 받기",
+  "{S} 열기",
+  "TV용 미디어 서버",
+  "TV의 Crumpet Market가 요청했습니다. 코드가 방금 본인 TV 화면에 나온 경우에만 계속하세요.",
+  "서버 주소, 예: 192.168.1.10:8096",
+  "서버에서 쓰는 이름",
+  "서버에서 쓰는 비밀번호",
+  "Jellyfin은 코드로도 로그인할 수 있습니다. 그때는 주소만 있으면 됩니다.",
+  "먼저 서버 주소를 입력하세요.",
+  "입력한 내용은 이 페이지의 서버로 보내지 않습니다. TV 화면에만 표시된 키로 브라우저에서 봉인한 뒤 가정 내 네트워크에서 TV에 전달합니다."
+ ],
+ "hi": [
+  "आपके टीवी के लिए आपकी कुंजी",
+  "वहाँ अपनी कुंजी कॉपी करें, यहाँ वापस आएँ और नीचे पेस्ट करें। मुफ़्त खाता काफ़ी है।",
+  "2. कुंजी पेस्ट करें",
+  "अपनी कुंजी पेस्ट करें",
+  "यह कुंजी जैसी नहीं लगती। उसे फिर से कॉपी करें, आगे-पीछे कुछ भी न हो।",
+  "1. {S} से अपनी कुंजी लें",
+  "{S} खोलें",
+  "आपके टीवी के लिए आपका मीडिया सर्वर",
+  "आपके टीवी के Crumpet Market ने यह माँगा है। तभी आगे बढ़ें जब कोड अभी-अभी आपके अपने टीवी की स्क्रीन पर दिखा हो।",
+  "सर्वर का पता, जैसे 192.168.1.10:8096",
+  "वहाँ आपका नाम",
+  "वहाँ आपका पासवर्ड",
+  "Jellyfin में कोड से भी साइन इन किया जा सकता है: तब पता काफ़ी है।",
+  "पहले सर्वर का पता दें।",
+  "आप जो टाइप करते हैं वह इस पेज के सर्वर को नहीं भेजा जाता। उसे आपके ब्राउज़र में उस कुंजी से सील किया जाता है जो केवल आपके टीवी की स्क्रीन पर दिखाई गई थी, फिर आपके घर के नेटवर्क पर आपके टीवी को दिया जाता है।"
+ ],
+ "ar": [
+  "مفتاحك لتلفازك",
+  "انسخ مفتاحك من هناك، ثم عد إلى هنا والصقه أدناه. يكفي حساب مجاني.",
+  "2. الصق المفتاح",
+  "الصق مفتاحك",
+  "لا يبدو هذا مفتاحًا. انسخه من جديد دون أي شيء قبله أو بعده.",
+  "1. احصل على مفتاحك من {S}",
+  "فتح {S}",
+  "خادم الوسائط الخاص بك لتلفازك",
+  "طلب ذلك Crumpet Market على تلفازك. تابع فقط إذا كان الرمز قد ظهر للتو على شاشة تلفازك أنت.",
+  "عنوان الخادم، مثل 192.168.1.10:8096",
+  "اسمك على الخادم",
+  "كلمة مرورك على الخادم",
+  "يمكن أيضًا تسجيل الدخول إلى Jellyfin برمز: عندها يكفي العنوان.",
+  "اكتب عنوان الخادم أولًا.",
+  "لا يُرسل ما تكتبه إلى خادم هذه الصفحة. يُختم في متصفحك بمفتاح لم يظهر إلا على شاشة تلفازك، ثم يُسلَّم إلى تلفازك على شبكتك المنزلية."
+ ]
+};
+
 (function () {
   // Inside another site's page this one does nothing: whoever framed it could lay
   // their own page over it and have the person paste a sign-in into theirs.
@@ -337,6 +548,11 @@ const WORDS = {
     if (!want) return all;
     if (want.what === 'epic') [all[4], all[5], all[6], all[8]] = all.slice(11, 15);
     if (want.what === 'amazon') [all[4], all[6]] = all.slice(15, 17);
+    const own = OWN[language];
+    if (want.what === 'streaming') {
+      [all[0], all[4], all[5], all[6], all[8], all[2], all[3]] = own;
+    }
+    if (want.what === 'server') return own.slice(7);
     const { name, has } = STORES[want.what];
     return all.map((text) => text.replaceAll('{S}', name).replaceAll('{C}', has));
   }
@@ -354,9 +570,7 @@ const WORDS = {
     put('after', said[4]);
     put('two', said[5]);
     put('send', said[7]);
-    // Where the sealed code will go, shown so that it can be held against the TV: the
-    // address alone, which needs no words.
-    put('where', '\u2192 ' + want.to.replace(/\/[0-9a-f]{32}$/, ''));
+    put('where', shownTo(want));
     const pasted = document.getElementById('pasted');
     pasted.placeholder = said[6];
     pasted.setAttribute('aria-label', said[6]);
@@ -373,6 +587,40 @@ const WORDS = {
       location.href = onward(want.to, await seal(want.key, code));
     });
   }
+
+  // Where the sealed code will go, shown so that it can be held against the TV: the
+  // address alone, which needs no words.
+  const shownTo = (want) => '\u2192 ' + want.to.replace(/\/[0-9a-f]{32}$/, '');
+
+  // A media server at home: nothing is opened first, there are only the boxes.
+  function server(want) {
+    const said = words(want);
+    put('title', said[0]);
+    put('told', said[1]);
+    put('enough', said[5]);
+    put('note', said[7]);
+    put('wrong', '');
+    put('hand-over', WORDS[document.documentElement.lang][7]);
+    put('to', shownTo(want));
+    const boxes = ['address', 'name', 'password'].map((id) => document.getElementById(id));
+    boxes.forEach((box, at) => {
+      box.placeholder = said[2 + at];
+      box.setAttribute('aria-label', said[2 + at]);
+    });
+    show('ask', false);
+    show('server', true);
+    document.getElementById('server').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const words = serverIn(...boxes.map((box) => box.value));
+      if (!words) {
+        put('wrong', said[6]);
+        return;
+      }
+      location.href = onward(want.to, await seal(want.key, words));
+    });
+  }
+
+  const go = (want, typed) => (want.what === 'server' ? server(want) : steps(want, typed));
 
   // No picture was scanned: ask for the code beside it.
   function ask() {
@@ -392,7 +640,7 @@ const WORDS = {
       }
       // Steam's own app does the rest: the letters were its address.
       if (want.what === 'steam') location.href = want.to;
-      else await steps(want, true);
+      else await go(want, true);
     });
   }
 
@@ -403,7 +651,7 @@ const WORDS = {
     return;
   }
   const want = asked(location.hash);
-  if (want) steps(want, false);
+  if (want) go(want, false);
   else {
     if (location.hash.length > 1) put('wrong', words(null)[9]);
     ask();

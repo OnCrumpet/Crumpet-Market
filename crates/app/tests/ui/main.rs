@@ -36,6 +36,7 @@ mod layouts;
 mod library;
 mod music;
 mod outside;
+mod plugin_pages;
 mod plugins;
 mod questions;
 mod remote;
@@ -51,6 +52,7 @@ mod tips;
 mod tv;
 mod tv_remote;
 mod updates;
+mod watch;
 mod web_apps;
 
 struct Session {
@@ -419,6 +421,18 @@ impl Session {
             e.accessible_role() == Some(slint::private_unstable_api::re_exports::AccessibleRole::Text)
         });
         found
+    }
+
+    /// Read down the page, a screenful at a time, until something with this label is in
+    /// sight, and press it.
+    fn click_further_down(&self, label: &str) {
+        for _ in 0..12 {
+            if self.has(label) {
+                return self.click(label);
+            }
+            self.press(Key::PageDown);
+        }
+        panic!("{label:?} is nowhere on the page");
     }
 
     fn has(&self, label: &str) -> bool {

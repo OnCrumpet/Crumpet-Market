@@ -31,6 +31,9 @@ in files only you can read:
 
 - **Crumpet Market's own settings and your recent searches**, in `market/settings.json`
   there.
+- **Movies and TV**: the titles you want to watch, in `watchlist.json`, and which services
+  you switched off, in `watch.json`. What your own media server has is in the folder for
+  things read before, and is gone from there when you sign out.
 - **Your library**, in `library.json`: the apps you installed, your favourites, the
   torrents you brought, the licences you accepted, and, if you signed in to Steam, GOG,
   Epic or Amazon, the list of what you own there. Every Crumpet program on the device reads this
@@ -47,7 +50,7 @@ Crumpet's the first time Crumpet Market starts. On Android, Crumpet Market is a 
 and brings nothing across from Bilby.
 
 Sign-ins (a GitHub sign-in, GOG's, Epic's and Amazon's keys to your accounts there, a Steam Web API key if you
-chose to keep one, a torrent client's password, a Prowlarr or Jackett key) are
+chose to keep one, your key for movies and TV, your own media server's key, a torrent client's password, a Prowlarr or Jackett key) are
 kept in your system's keyring where there is one: encrypted, opened by your login, and
 not in Crumpet's own files, so not in a backup or a synced folder of them either. Where
 no keyring answers, they are kept in files only you can read, in the same folder: the
@@ -72,14 +75,23 @@ Few people use it, so together with your network address that can tell your requ
 from other people's. The
 [README](README.md#your-privacy) lists every one, when, and what it learns; in short:
 
-- the stores and sources switched on in Settings, when you search, open, install or
+- the stores and sources switched on in Plugins, when you search, open, install or
   update an app;
 - the Internet Archive, with every search, unless switched off;
 - when you open an app's page, places that know more about it: Wikidata, Wikipedia,
   OSV.dev, OpenSSF Scorecard, Repology, endoflife.date and GitLab, and SteamGridDB
   and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
-  from lists you added yourself are never asked about, and one switch turns all of it
-  off (Settings, Privacy);
+  from lists you added yourself are never asked about, and each place has a switch of
+  its own (Plugins, Information about apps);
+- when you open "Movies & TV" on Discover: Wikidata, TVmaze and Wikipedia, and for free films
+  Wikimedia Commons and Blender Studio. They learn which list or title you look at. The
+  streaming services are not asked; each has a switch under Plugins. With a key of your own,
+  Movie of the Night learns the same, and that it is you;
+- your own Jellyfin, Emby or Plex server, if you sign in to it, and plex.tv for Plex: to say
+  on a title's page whether you have it already;
+- when you open Plugins, the website of each plugin that is switched on (GitHub, for a
+  few and for those people share there), for its icon, which is then kept; and when you open the page of one, Wikidata and Wikipedia,
+  for what it is, unless they are switched off;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;
@@ -94,8 +106,8 @@ from other people's. The
   device asks for the same lists; which app is put forward because of one you have is
   worked out on yours;
 - GitHub, on a TV, for the site profiles of Crumpet Browser, once a day;
-- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless "Show
-  Crumpet's own tests" is switched off;
+- GitHub, for the list of which apps Crumpet's testers tried, once a day, unless
+  "Crumpet's own tests" is switched off in Plugins;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated
