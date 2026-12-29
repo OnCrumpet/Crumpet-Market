@@ -91,7 +91,7 @@ impl App {
                 meta::gather(app.catalog().http().as_ref(), &dir, &known, &ask, &partial)
             },
             move |app, ui, found| {
-                if !wanted(&app) {
+                if !wanted(app) {
                     return;
                 }
                 let store = ui.global::<Store>();

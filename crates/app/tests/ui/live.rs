@@ -134,6 +134,7 @@ fn it_is_there_only_where_it_may_be_asked_for_and_somebody_answers() {
         let s = on_page(Shell::Desktop, COPPER_ROAD);
         change(&s);
         s.app.open(&s.ui, HOLLOW_PEAKS);
+        assert_eq!(s.store().get_app().id, HOLLOW_PEAKS, "{why}");
         assert!(!s.has(TAB), "{why}");
     };
     without("no server", &|s| s.store().invoke_save_server("".into()));
