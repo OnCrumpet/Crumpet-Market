@@ -3597,14 +3597,14 @@ export component DetailsBody inherits Rectangle {
             }
             // Short because a store said to stop asking: said as Home says it, with
             // until when, and the way to sign in where that helps.
-            if Store.details-error != "" && Store.limit-title != "" : LimitBanner {
+            if Store.details-error != "" && Store.limit-title != "" && !root.sign-in-first : LimitBanner {
                 title: Store.limit-title;
                 note: Store.limit-note;
                 signin: Store.limit-signin;
                 sign-in => { Store.github-signin(); }
                 compact: root.width < 600px;
             }
-            if Store.details-error != "" && Store.limit-title == "" : EmptyState {
+            if Store.details-error != "" && (Store.limit-title == "" || root.sign-in-first) : EmptyState {
                 error: true;
                 title: @tr("Couldn't load this app");
                 body: Store.details-error;

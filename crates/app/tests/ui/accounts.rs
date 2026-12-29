@@ -1350,6 +1350,10 @@ fn a_page_of_an_amazon_game_offers_the_sign_in_it_needs() {
         s.app.open(&s.ui, id);
         assert!(s.store().get_details_error().contains("Sign in to Amazon"), "{}", s.store().get_details_error());
         assert!(s.has("Sign in to Amazon") && !s.has("Try again"), "{shell:?}");
+        // (Nor GitHub's, where its limit for the hour is used up as well.)
+        s.store().set_limit_title("GitHub's limit for this hour is used up".into());
+        s.store().set_limit_signin(true);
+        assert!(s.has("Sign in to Amazon") && !s.has("Sign in to GitHub"), "{shell:?}");
         match shell {
             // (A TV's shows its codes, which nobody scans here: see `tv`.)
             Shell::Tv => s.app.amazon_signin(&s.ui),
