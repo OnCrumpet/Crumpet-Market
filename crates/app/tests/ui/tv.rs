@@ -656,6 +656,9 @@ fn a_tv_lists_every_way_to_use_a_service_beside_the_main_button() {
     s.store().set_tv_ways(slint::ModelRc::new(slint::VecModel::from(two)));
     settle(50);
     assert!(s.tv_on("VacuumTube"), "on {:?}", s.focused());
+    // Where the remote's app has gone from the list, an OK on its way opens no other.
+    s.press(Key::Return);
+    assert!(s.has("Ways to use YouTube"), "OK at once on the row that took its place");
     s.press(Key::Escape);
     // An app that is no way to use a service has no such button.
     s.app.open(&s.ui, "github:lumen-labs/lumen");
@@ -679,6 +682,40 @@ fn a_tvs_list_of_ways_knows_a_volunteers_package_and_asks_no_website_too_early()
     s.press(Key::Return);
     assert!(s.has("Ways to use YouTube"), "on {:?}", s.focused());
     assert!(s.app.asked_for_picture("web:youtube.com"));
+}
+
+/// With a mouse or a finger, the second click of a double one is for nothing that came under
+/// it: no row of a menu or list that has just opened, no button of a page opened from it.
+#[test]
+fn a_double_click_on_a_tvs_buttons_is_one_click() {
+    let s = start("linux-tv", Shell::Tv);
+    let settle = |ms| i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(ms));
+    let rest = || {
+        settle(50);
+        settle(1000);
+    };
+    s.app.open(&s.ui, "web:youtube.com");
+    rest();
+    s.click("More ways");
+    settle(50);
+    s.click("FreeTube");
+    assert!(s.has("Ways to use YouTube"), "the second click of the one on More ways");
+    assert_eq!(s.store().get_app().id, "web:youtube.com");
+    rest();
+    s.click("FreeTube");
+    assert_eq!(s.store().get_app().id, "flathub:io.freetubeapp.FreeTube");
+    rest();
+    s.click("More ways");
+    rest();
+    s.click("YouTube website");
+    assert_eq!(s.store().get_app().id, "web:youtube.com");
+    settle(50);
+    let main = s.store().get_options().row_data(0).expect("something to install").verb.to_string();
+    s.click(&main);
+    assert_eq!(s.store().get_install_state(), 0, "the second click of the one in the list");
+    rest();
+    s.click(&main);
+    assert_ne!(s.store().get_install_state(), 0, "and a click of its own does install");
 }
 
 /// More ways stands before Manage whatever else is there: beside Open, and after Update and
@@ -705,7 +742,20 @@ fn more_ways_keeps_its_place_among_a_tvs_buttons() {
     s.press(Key::LeftArrow);
     s.press(Key::RightArrow);
     assert!(s.tv_on("More ways"), "on {:?}", s.focused());
-    // An update is found: Update comes first, and the remote goes along with its button.
+    // An update is found with the remote on Open: an OK on its way does not start it.
+    s.press(Key::LeftArrow);
+    assert!(s.tv_on("Open"), "on {:?}", s.focused());
+    s.store().set_app(AppCard { version: "2.0.0".into(), ..s.store().get_app() });
+    settle(50);
+    assert!(s.tv_on("Update"), "on {:?}", s.focused());
+    s.press(Key::Return);
+    assert_eq!(s.store().get_install_state(), 0, "nobody asked for the update");
+    s.store().set_app(AppCard { version: "1.0.0".into(), ..s.store().get_app() });
+    settle(50);
+    settle(1000);
+    s.press(Key::RightArrow);
+    assert!(s.tv_on("More ways"), "on {:?}", s.focused());
+    // It is found again: Update comes first, and the remote goes along with its button.
     s.store().set_app(AppCard { version: "2.0.0".into(), ..s.store().get_app() });
     settle(50);
     assert!(s.has("Update") && s.has("Open"));

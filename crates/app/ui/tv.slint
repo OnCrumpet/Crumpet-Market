@@ -2821,6 +2821,21 @@ export component TvShell inherits Rectangle {
     // (Never past the last, where the list has become shorter under the remote.)
     property <int> n-ways: Store.tv-ways.length;
     changed n-ways => { root.way = max(0, min(root.way, root.n-ways - 1)); }
+    // The app the remote was put on. The list can change while it is open, when another
+    // source of the page is found: an OK already on its way is not for what has taken the
+    // place of the one it was meant for.
+    property <string> way-id: "";
+    property <string> way-now: root.ways-open && root.way < Store.tv-ways.length ? Store.tv-ways[root.way].card.id : "";
+    changed way-now => {
+        if (root.way-now != "" && root.way-now != root.way-id) {
+            root.way-id = root.way-now;
+            root.just-moved = true;
+        }
+    }
+    function way-to(row: int) {
+        root.way-id = Store.tv-ways[row].card.id;
+        root.way = row;
+    }
     // Something to choose among: another version, another file, or files left out as not
     // for this TV. The one file the main button installs is not a choice, and has no
     // button of its own.
@@ -2844,7 +2859,8 @@ export component TvShell inherits Rectangle {
     // Manage, beside Open for something the person has: a menu of all that can be done to
     // it, with Remove last.
     property <bool> manage-open: false;
-    // Its first row is not for the second press of a double one.
+    // Its first row is not for the second press of a double one, nor any row of it for the
+    // second click (see the last thing drawn over the page).
     property <bool> just-opened: false;
     Timer {
         interval: 400ms;
@@ -3045,6 +3061,10 @@ export component TvShell inherits Rectangle {
     property <int> had-s2: 0;
     property <int> had-s3: 0;
     function buttons-moved() {
+        // (The first of them has the remote while the main button does nothing.)
+        if (root.act == 0 && root.first-act == 1 && root.had-s1 != 0 && root.had-s1 != root.s1 && root.on-buttons) {
+            root.just-moved = true;
+        }
         root.act-moved(root.act == 1 ? root.had-s1 : root.act == 2 ? root.had-s2 : root.act == 3 ? root.had-s3 : 0, root.s-at(root.act));
         if (root.act > root.last-act) {
             root.act = root.last-act;
@@ -3089,6 +3109,21 @@ export component TvShell inherits Rectangle {
         return root.s1 == kind ? 1 : root.s2 == kind ? 2 : root.s3 == kind ? 3 : 0;
     }
     changed s1 => { root.buttons-moved(); }
+    // The main button has turned from Open into Update, or back, under the remote: an OK
+    // already on its way is for neither. (Not as its page opens: that is the button the
+    // person sees come. All three are looked at together, as they often change together.)
+    property <string> main-is: Store.app.id + (root.is-update ? " update" : "") + (Store.details-loading ? " loading" : "");
+    property <string> main-id: "";
+    property <bool> main-update: false;
+    property <bool> main-loading: false;
+    changed main-is => {
+        if (root.main-id == Store.app.id && root.main-update != root.is-update && !root.main-loading && root.act == 0 && root.on-buttons) {
+            root.just-moved = true;
+        }
+        root.main-id = Store.app.id;
+        root.main-update = root.is-update;
+        root.main-loading = Store.details-loading;
+    }
     changed s2 => { root.buttons-moved(); }
     changed s3 => { root.buttons-moved(); }
     // Which of the buttons is More ways (0 for none).
@@ -3161,7 +3196,7 @@ export component TvShell inherits Rectangle {
             root.log-up = true;
         } else if (kind == 11) {
             // (On the first that is not this app: its own row is there to compare with.)
-            root.way = 1;
+            root.way-to(1);
             root.zone = 0;
             root.just-opened = true;
             root.ways-open = true;
@@ -3172,6 +3207,8 @@ export component TvShell inherits Rectangle {
     // OK in the list of them: that app's page, or, on this one's own row, back to it.
     function way-ok() {
         root.ways-open = false;
+        // (Nor is a second click at once for what the list was over.)
+        root.just-opened = true;
         if (!Store.tv-ways[root.way].here) {
             // (A second OK at once is not for the main button of the page it opens.)
             root.just-moved = true;
@@ -4856,10 +4893,10 @@ export component TvShell inherits Rectangle {
                 // The other ways to use the service: the same.
                 if (event.text == Key.DownArrow) {
                     root.just-opened = false;
-                    root.way = min(Store.tv-ways.length - 1, root.way + 1);
+                    root.way-to(min(Store.tv-ways.length - 1, root.way + 1));
                 } else if (event.text == Key.UpArrow) {
                     root.just-opened = false;
-                    root.way = max(0, root.way - 1);
+                    root.way-to(max(0, root.way - 1));
                 } else if (event.text == Key.Return || event.text == " ") {
                     if (!root.just-opened) {
                         root.way-ok();
@@ -9757,8 +9794,8 @@ export component TvShell inherits Rectangle {
                                         accessible-label: way.card.name;
                                         accessible-description: self.whose + (way.here ? ". " + @tr("You are here") : "") + (way.card.summary != "" ? ". " + way.card.summary : "");
                                         accessible-item-index: self.focused ? TvTold.over : -1;
-                                        accessible-action-default => { root.way = i; root.way-ok(); }
-                                        TouchArea { clicked => { root.way = i; root.way-ok(); } }
+                                        accessible-action-default => { root.way-to(i); root.way-ok(); }
+                                        TouchArea { clicked => { root.way-to(i); root.way-ok(); } }
                                         HorizontalLayout {
                                             padding-left: 12 * u;
                                             padding-right: 12 * u;
@@ -9853,6 +9890,11 @@ export component TvShell inherits Rectangle {
                     }
                 }
             }
+
+            // A menu or a list has just opened, or the page chosen in one: the second click of a
+            // double one is for none of what has come under the pointer. (With a remote, the
+            // same is seen to where OK is read.)
+            if Store.details-open && root.just-opened : TouchArea { }
 
             // ---- on top of the page: a review in full, a picture large, the description opened ----
             if root.over-page : Rectangle {
