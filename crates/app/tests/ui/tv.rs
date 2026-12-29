@@ -5,7 +5,9 @@ use super::*;
 
 #[test]
 fn moving_to_another_row_after_scrolling_along_one_starts_at_its_beginning() {
-    let s = start_with("linux-tv", Shell::Tv, Some(&no_tips()));
+    // (Without what the shops give away, whose banner is between the rows of cards.)
+    let seed = no_tips().replace(r#""welcomed":true"#, r#""welcomed":true,"disabled_sources":["epic","steam"]"#);
+    let s = start_with("linux-tv", Shell::Tv, Some(&seed));
     let rows = s.store().get_tv_rows();
     // A long row with a row of cards above it (not today's picks, which are a banner).
     let long = (2..rows.row_count())

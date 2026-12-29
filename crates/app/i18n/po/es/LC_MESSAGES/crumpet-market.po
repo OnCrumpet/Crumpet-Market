@@ -1576,6 +1576,22 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Registros anteriores"
 
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "Termina en {n} día"
+msgstr[1] "Termina en {n} días"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "Termina en {n} hora"
+msgstr[1] "Termina en {n} horas"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "Menos de una hora"
+
 msgctxt "SettingsCards"
 msgid "Epic Games"
 msgstr "Epic Games"
@@ -1828,13 +1844,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "Fotogramas por segundo y temperaturas, dibujados sobre la aplicación por MangoHud."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "Gratis"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "Gratis"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "Gratis"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "Gratis"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Gratis por tiempo limitado"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Gratis por tiempo limitado"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -4596,6 +4628,10 @@ msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "Ver todo ({0}) en {1}"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "Ver los {}"
+
 msgctxt "DetailsBody"
 msgid "See it on {}"
 msgstr "Verla en {}"
@@ -6356,7 +6392,19 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "Usa una solicitud por cada app de tu biblioteca, y la página de inicio pide noticias de algunas de ellas. Desactivado, no se pide ninguna de las dos cosas. Desactívalo si el límite de GitHub es ajustado; aún puedes comprobarlo desde la página Biblioteca."
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Normalmente de pago, y tuyos una vez que los tengas"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Normalmente de pago, y tuyos una vez que los tengas"
+
 msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "Precio habitual: {}"
+
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "Precio habitual: {}"
 

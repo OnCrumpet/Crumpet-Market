@@ -1574,6 +1574,20 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前的日志"
 
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "还剩 {n} 天"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "还剩 {n} 小时"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "一小时内结束"
+
 msgctxt "SettingsCards"
 msgid "Epic Games"
 msgstr "Epic Games"
@@ -1826,13 +1840,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "由 MangoHud 在应用上显示每秒帧数和温度。"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "免费"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "免费"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "免费"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "免费"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "限时免费"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "限时免费"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -4592,6 +4622,10 @@ msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "查看 {1} 中的全部 {0} 项"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "查看全部 {} 个"
+
 msgctxt "DetailsBody"
 msgid "See it on {}"
 msgstr "在 {} 上查看"
@@ -6350,7 +6384,19 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "应用库中的每个应用会用掉一次请求，首页还会获取其中部分应用的新闻。关闭后，两者都不再请求。如果 GitHub 的额度紧张，可将其关闭；你仍可在“应用库”页面检查。"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "平时需付费，领取后归你所有"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "平时需付费，领取后归你所有"
+
 msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "原价 {}"
+
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "原价 {}"
 

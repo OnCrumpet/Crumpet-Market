@@ -238,6 +238,11 @@ impl App {
         for app in featured.iter().flat_map(|section| &section.apps) {
             seen.first(app);
         }
+        // (Nor in a row what the banner of giveaways has.)
+        let given = self.giveaways_left();
+        for (one, _) in &given {
+            seen.first(&one.app);
+        }
         let on_tv = self.platform.read().unwrap().form_factor == FormFactor::Tv;
         let later = self.later.lock().unwrap().clone();
         for mut section in self.collections.lock().unwrap().iter().cloned().chain(later) {
@@ -387,6 +392,15 @@ impl App {
             if let Some(at) = first.and_then(|title| home.iter().position(|row| row.title == title)) {
                 let row = home.remove(at);
                 home.insert(0, row);
+            }
+        }
+        // What is given away for a while comes before anything that is there every day, but
+        // for what the person was playing (and on a TV the row the page opens on).
+        if browsing.is_none() {
+            if let Some(row) = self.giveaways_row(ui, given) {
+                let playing = home.iter().take(2).position(|row| row.title == i18n::tr("Continue playing"));
+                let at = playing.map_or(usize::from(on_tv), |at| at + 1);
+                home.insert(at.min(home.len()), row);
             }
         }
         // Set only when they differ: the chips are made again when this is, and the
@@ -1616,6 +1630,7 @@ impl App {
         self.later_asked.store(false, Ordering::SeqCst);
         self.later_paging.lock().unwrap().clear();
         self.later_empty.store(0, Ordering::SeqCst);
+        self.load_giveaways();
         // The kinds of app the person has: their sources' lists of those come first
         // at the end of the page.
         self.catalog().set_interests(self.interests());

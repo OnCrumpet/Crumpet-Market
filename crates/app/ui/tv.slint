@@ -1521,18 +1521,54 @@ export component TvShell inherits Rectangle {
     }
     // In a search's results, the app the remote is on: another one has taken its place, with
     // no arrow pressed, when more sources answered. (What fills an empty page is not that.)
-    property <string> pointed-at: Store.page == 1 && !Store.details-open && rows.length > root.cur-row && rows[root.cur-row].apps.length > root.cur-col ? rows[root.cur-row].apps[root.cur-col].id : "";
+    // And in Home's banner of giveaways, when one of them has ended.
+    property <string> pointed-at: (Store.page == 1 || (Store.page == 0 && rows.length > root.cur-row && rows[root.cur-row].look == 15)) && !Store.details-open && rows.length > root.cur-row && rows[root.cur-row].apps.length > root.cur-col ? rows[root.cur-row].apps[root.cur-col].id : "";
     property <string> pointed-was;
     property <int> pointed-row;
     property <int> pointed-col;
     changed pointed-at => {
         if (root.zone == 0 && root.pointed-was != "" && root.pointed-at != "" && root.pointed-row == root.cur-row && root.pointed-col == root.cur-col) {
-            root.just-moved = true;
+            // (Its own is there still, where one before it has ended: with that.)
+            if (Store.page == 0 && Store.tv-app-place(root.cur-row, root.pointed-was) >= 0) {
+                root.cur-col = Store.tv-app-place(root.cur-row, root.pointed-was);
+            } else {
+                root.just-moved = true;
+            }
         }
         root.pointed-was = root.pointed-at;
         root.pointed-row = root.cur-row;
         root.pointed-col = root.cur-col;
     }
+    // On Home, the row the remote is on. A row above it comes or goes by itself (what is given
+    // away for a while, on the hour it ends): the remote stays with its own row. Where that is
+    // the one gone, what took its place was not chosen, and OK waits a moment. (The day's picks
+    // come and go too: see `picks-on-top`.)
+    property <string> under: Store.page == 0 && rows.length > root.cur-row ? rows[root.cur-row].title : "";
+    property <string> under-was;
+    property <int> under-row;
+    property <bool> under-picks;
+    property <string> under-category;
+    function under-now() {
+        root.under-was = root.under;
+        root.under-row = root.cur-row;
+        root.under-picks = root.picks-on-top;
+        root.under-category = Store.category;
+    }
+    // (Asked of everything that keeps the remote within its row, before it does: it is moved
+    // back to its row first, or it is kept within another one and loses its place along it.)
+    function stay-with-row() {
+        // (Not where the person asked for other rows, or moved.)
+        if (Store.page == 0 && root.zone == 0 && root.under-was != "" && root.under != root.under-was && root.under-row == root.cur-row && root.under-picks == root.picks-on-top && root.under-category == Store.category) {
+            if (Store.tv-row-place(root.under-was) >= 0) {
+                root.cur-row = Store.tv-row-place(root.under-was);
+            } else if (!Store.details-open) {
+                root.just-moved = true;
+            }
+        }
+        root.under-now();
+    }
+    changed under => { root.stay-with-row(); }
+    changed cur-row => { root.under-now(); }
     // On the device page: 0 is the row of buttons, 1 to 3 the settings below them.
     property <int> sys-row: 0;
     // Where the highlight lands in the row just moved to. Each row starts from its
@@ -3619,6 +3655,7 @@ export component TvShell inherits Rectangle {
     // Rows come and go (search results, the library row). Keep the focus on something
     // that exists instead of pointing past the end.
     changed rows => {
+        root.stay-with-row();
         root.cur-row = max(0, min(root.cur-row, rows.length - 1));
         root.cur-col = max(0, min(root.cur-col, rows[root.cur-row].apps.length - 1));
         root.settle();
@@ -3635,11 +3672,15 @@ export component TvShell inherits Rectangle {
     }
     property <int> rows-n: rows.length;
     changed rows-n => {
+        root.stay-with-row();
         root.cur-row = max(0, min(root.cur-row, rows.length - 1));
         root.cur-col = max(0, min(root.cur-col, rows[root.cur-row].apps.length - 1));
     }
     property <int> cols-n: rows.length > root.cur-row ? rows[root.cur-row].apps.length : 0;
-    changed cols-n => { root.cur-col = max(0, min(root.cur-col, root.cols-n - 1)); }
+    changed cols-n => {
+        root.stay-with-row();
+        root.cur-col = max(0, min(root.cur-col, root.cols-n - 1));
+    }
     // The picks gone (a search fills the page) or come: from the top.
     // The picks come (a moment after the rows, at start) or go: the remote stays on
     // the row it was on, which is now one further down or up; from the first row,

@@ -1578,6 +1578,24 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Прежние журналы"
 
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "Ещё {n} день"
+msgstr[1] "Ещё {n} дня"
+msgstr[2] "Ещё {n} дней"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "Ещё {n} час"
+msgstr[1] "Ещё {n} часа"
+msgstr[2] "Ещё {n} часов"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "Меньше часа"
+
 msgctxt "SettingsCards"
 msgid "Epic Games"
 msgstr "Epic Games"
@@ -1830,13 +1848,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "Кадры в секунду и температуры, которые MangoHud рисует поверх приложения."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "Бесплатно"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "Бесплатно"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "Бесплатно"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "Бесплатно"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Бесплатно ограниченное время"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "Бесплатно ограниченное время"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -4600,6 +4634,10 @@ msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "Показать все ({0}) в разделе «{1}»"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "Все {}"
+
 msgctxt "DetailsBody"
 msgid "See it on {}"
 msgstr "Открыть страницу: {}"
@@ -6362,7 +6400,19 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "Тратит по одному запросу на каждое приложение в библиотеке, а главная страница запрашивает новости о некоторых из них. Если выключить, не запрашивается ни то, ни другое. Выключите, если лимит GitHub на исходе; проверить можно и со страницы «Библиотека»."
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Обычно платно, а полученное остаётся у вас"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "Обычно платно, а полученное остаётся у вас"
+
 msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "Обычная цена: {}"
+
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "Обычная цена: {}"
 

@@ -1574,6 +1574,20 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前のログ"
 
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "あと {n} 日"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "あと {n} 時間"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "1 時間以内に終了"
+
 msgctxt "SettingsCards"
 msgid "Epic Games"
 msgstr "Epic Games"
@@ -1826,13 +1840,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "MangoHud がアプリの上にフレームレートと温度を表示します。"
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "無料"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "無料"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "無料"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "無料"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "期間限定で無料"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "期間限定で無料"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -4592,6 +4622,10 @@ msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "{1} の {0} 件をすべて表示"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "{} 件をすべて見る"
+
 msgctxt "DetailsBody"
 msgid "See it on {}"
 msgstr "{} で見る"
@@ -6350,7 +6384,19 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "ライブラリのアプリ 1 つにつき 1 回のリクエストを使い、ホームでは一部のアプリのニュースも取得します。オフにすると、どちらも行いません。GitHub の利用枠が厳しいときはオフにしてください。ライブラリのページからはいつでも確認できます。"
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "通常は有料。入手すればあなたのもの"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "通常は有料。入手すればあなたのもの"
+
 msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "通常価格 {}"
+
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "通常価格 {}"
 

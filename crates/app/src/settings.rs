@@ -527,6 +527,7 @@ impl App {
         self.rebuild_catalog();
         // (Sources have rows of their own on the home page, and theirs come and go too.)
         self.collections.lock().unwrap().clear();
+        self.giveaways.lock().unwrap().clear();
         self.load_collections(ui);
         self.refresh_settings(ui);
         self.refresh(ui);
@@ -656,6 +657,7 @@ impl App {
             // are fetched again for the new shape.
             self.rebuild_catalog();
             self.collections.lock().unwrap().clear();
+            self.giveaways.lock().unwrap().clear();
             self.load_collections(ui);
             let platform = self.platform.read().unwrap().clone();
             store.set_platform_title(l(platform.title()));
@@ -1238,6 +1240,7 @@ impl App {
         // What is listed depends on it: build the catalog again and redraw.
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
+        self.giveaways.lock().unwrap().clear();
         self.load_collections(ui);
         self.refresh(ui);
         self.refresh_settings(ui);
@@ -1353,6 +1356,7 @@ impl App {
     pub(crate) fn show_what_may_be_shown(self: &Arc<Self>, ui: &AppWindow) {
         self.rebuild_catalog();
         self.collections.lock().unwrap().clear();
+        self.giveaways.lock().unwrap().clear();
         self.load_collections(ui);
         self.refresh_settings(ui);
         self.refresh(ui);

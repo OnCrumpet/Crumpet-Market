@@ -1574,6 +1574,20 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "이전 로그"
 
+msgctxt "Said"
+msgid "Ends in {n} day"
+msgid_plural "Ends in {n} days"
+msgstr[0] "{n}일 남음"
+
+msgctxt "Said"
+msgid "Ends in {n} hour"
+msgid_plural "Ends in {n} hours"
+msgstr[0] "{n}시간 남음"
+
+msgctxt "Said"
+msgid "Ends within the hour"
+msgstr "한 시간 안에 종료"
+
 msgctxt "SettingsCards"
 msgid "Epic Games"
 msgstr "Epic Games"
@@ -1826,13 +1840,29 @@ msgctxt "SettingsWords"
 msgid "Frames a second and temperatures, drawn over the app by MangoHud."
 msgstr "MangoHud가 앱 위에 초당 프레임 수와 온도를 표시합니다."
 
+msgctxt "Cost"
+msgid "Free"
+msgstr "무료"
+
 msgctxt "DetailsBody"
+msgid "Free"
+msgstr "무료"
+
+msgctxt "Said"
 msgid "Free"
 msgstr "무료"
 
 msgctxt "TvShell"
 msgid "Free"
 msgstr "무료"
+
+msgctxt "GiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
+
+msgctxt "TvGiveawayBanner"
+msgid "Free for a limited time"
+msgstr "기간 한정 무료"
 
 msgctxt "ResultOrder"
 msgid "Free only"
@@ -4592,6 +4622,10 @@ msgctxt "SaleBanner"
 msgid "See all {0} in {1}"
 msgstr "{1}의 {0}개 모두 보기"
 
+msgctxt "GiveawayBanner"
+msgid "See all {}"
+msgstr "{}개 모두 보기"
+
 msgctxt "DetailsBody"
 msgid "See it on {}"
 msgstr "{}에서 보기"
@@ -6350,7 +6384,19 @@ msgctxt "SettingsWords"
 msgid "Uses one request per app in your library, and the home page asks for news of some of them. Off, neither is asked for. Turn it off if GitHub's allowance is tight; you can still check from the Library page."
 msgstr "라이브러리의 앱 하나당 요청을 한 번 사용하고, 홈에서는 일부 앱의 소식도 가져옵니다. 끄면 둘 다 요청하지 않습니다. GitHub 허용량이 부족하면 끄세요. 라이브러리 페이지에서 직접 확인할 수 있습니다."
 
+msgctxt "GiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
+msgctxt "TvGiveawayBanner"
+msgid "Usually paid, and yours to keep once you have them"
+msgstr "평소에는 유료이며, 받아 두면 내 것"
+
 msgctxt "CardSaid"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "Said"
 msgid "Usually {}"
 msgstr "정가 {}"
 
