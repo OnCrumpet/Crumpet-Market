@@ -218,9 +218,9 @@ fn picture_of(address: &str) -> slint::Image {
     PICTURES.with(|pictures| pictures.borrow().get(address).cloned()).unwrap_or_default()
 }
 
-/// What a show says, as one paragraph: only of one is no more drawn than there is room for.
+/// What a show says, as one paragraph: its page has room for a few lines, and none for gaps.
 fn in_short(about: &str) -> SharedString {
-    crumpet_fetch::listen::line(about, 600).into()
+    crumpet_fetch::listen::line(about, 1200).into()
 }
 
 /// What a station says of itself in a line: what it plays, and where it is.
