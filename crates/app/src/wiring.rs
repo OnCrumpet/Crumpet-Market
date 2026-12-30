@@ -20,6 +20,7 @@ use crumpet_fetch::platform::FormFactor;
 use crumpet_fetch::{Error, Platform};
 use crumpet_fetch_install::install::{self, Dirs};
 use crumpet_fetch_install::os::Change as SystemChange;
+use crumpet_fetch_install::sign_in::{Shop, Way};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -551,7 +552,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     app.settle_signed_out(&ui);
     // (Made-up apps have a library of their own, which says nothing of who is signed in.)
     if !options.demo {
-        app.settle_epic_sign_in(&ui);
+        Shop::ALL.iter().for_each(|shop| app.settle_sign_in(&ui, *shop));
         app.settle_amazon_sign_in(&ui);
     }
     app.apply_menu_entry(&ui);
@@ -937,21 +938,21 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     on!(on_same_allow, |app, ui| { app.same_allow(ui) });
     on!(on_choose_recipe, |app, ui, id| { app.choose_recipe(ui, id.as_str()) });
     on!(on_vote, |app, ui, works| { app.vote(ui, works) });
-    on!(on_steam_signin, |app, ui| { app.steam_signin(ui) });
+    on!(on_steam_signin, |app, ui| { app.sign_in_on_page(ui, Shop::Steam) });
     on!(on_check_store_update, |app, ui| { app.check_store_update_now(ui) });
-    on!(on_steam_signin_qr, |app, ui| { app.steam_signin_qr(ui) });
-    on!(on_steam_cancel, |app, ui| { app.steam_cancel(ui) });
-    on!(on_steam_signout, |app, ui| { app.steam_signout(ui) });
-    on!(on_epic_signin, |app, ui| { app.epic_signin(ui) });
-    on!(on_epic_signin_phone, |app, ui| { app.epic_signin_phone(ui) });
-    on!(on_epic_cancel, |app, ui| { app.epic_cancel(ui) });
-    on!(on_epic_signout, |app, ui| { app.epic_signout(ui) });
+    on!(on_steam_signin_qr, |app, ui| { app.sign_in(ui, Shop::Steam, Way::Elsewhere) });
+    on!(on_steam_cancel, |app, ui| { app.stop_sign_in(ui, Shop::Steam) });
+    on!(on_steam_signout, |app, ui| { app.sign_out(ui, Shop::Steam) });
+    on!(on_epic_signin, |app, ui| { app.sign_in_on_page(ui, Shop::Epic) });
+    on!(on_epic_signin_phone, |app, ui| { app.sign_in(ui, Shop::Epic, Way::Elsewhere) });
+    on!(on_epic_cancel, |app, ui| { app.stop_sign_in(ui, Shop::Epic) });
+    on!(on_epic_signout, |app, ui| { app.sign_out(ui, Shop::Epic) });
     on!(on_amazon_signin, |app, ui| { app.amazon_signin(ui) });
     on!(on_amazon_signin_phone, |app, ui| { app.amazon_signin_phone(ui) });
     on!(on_amazon_cancel, |app, ui| { app.amazon_cancel(ui) });
     on!(on_amazon_signout, |app, ui| { app.amazon_signout(ui) });
-    on!(on_gog_signin, |app, ui| { app.gog_signin(ui) });
-    on!(on_gog_signin_phone, |app, ui| { app.gog_signin_phone(ui) });
+    on!(on_gog_signin, |app, ui| { app.sign_in_on_page(ui, Shop::Gog) });
+    on!(on_gog_signin_phone, |app, ui| { app.sign_in(ui, Shop::Gog, Way::Elsewhere) });
     on!(on_sign_in_here, |app, ui| { app.sign_in_here(ui) });
     on!(on_sign_in_stop, |app, ui| { app.sign_in_stop(ui) });
     on!(on_cloud_saves_look, |app, ui| {
@@ -969,8 +970,8 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         app.cloud_saves(ui, &id, Some(keep))
     });
     on!(on_steam_key_answer, |app, ui, answer| { app.steam_key_answer(ui, answer) });
-    on!(on_gog_cancel, |app, ui| { app.gog_cancel(ui) });
-    on!(on_gog_signout, |app, ui| { app.gog_signout(ui) });
+    on!(on_gog_cancel, |app, ui| { app.stop_sign_in(ui, Shop::Gog) });
+    on!(on_gog_signout, |app, ui| { app.sign_out(ui, Shop::Gog) });
     on!(on_toggle_review_place, |app, ui, id| { app.toggle_review_place(ui, &id) });
     on!(on_pick_review_store, |app, ui, id| { app.pick_review_store(ui, &id) });
     on!(on_more_reviews, |app, ui| { app.more_reviews(ui) });

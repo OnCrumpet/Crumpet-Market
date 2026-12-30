@@ -1,15 +1,15 @@
-//! Signing in to other services (GitHub, Steam, GOG) to raise a limit or to mark what
-//! the person already owns.
+//! Signing in to other services, to raise a limit (GitHub) or to mark what the person
+//! already owns. (To Steam, GOG and Epic: see `signing_in`.)
 
-use crate::i18n::{tr, trn};
+use crate::i18n::tr;
 use crate::pictures::code_image;
 use crate::{App, AppWindow, Shell, Store};
 use crumpet_fetch::model::{AppId, SourceKind};
 use crumpet_fetch::Error;
-use crumpet_fetch_accounts::my_games;
 use crumpet_fetch_accounts::phone::{FromPhone, Sent, What};
 use crumpet_fetch_accounts::window::{SignInWindow, Titles};
 use crumpet_fetch_install::install;
+use crumpet_fetch_install::sign_in::{Shop, Way};
 use slint::{ComponentHandle, SharedString};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
@@ -75,11 +75,7 @@ fn serde_line(account: &crumpet_fetch_accounts::steam_account::Account) -> Strin
     line.to_string()
 }
 
-/// The file Crumpet Browser's answer to a GOG sign-in comes back in, in the folder kept
-/// for such answers.
-const GOG_HAND_BACK: &str = "gog.json"; // (not shown)
-
-/// How asking Crumpet Browser to sign the person in to GOG or Epic went.
+/// How asking Crumpet Browser to sign the person in to Amazon went.
 pub(crate) enum ViaBrowser {
     /// Not a TV: it was not asked.
     NotTried,
@@ -319,15 +315,18 @@ impl App {
         match store.get_page_sign_in() {
             // (Elsewhere there are two ways, and what each reads: Settings has them.)
             STEAM_PAGE if !tv => self.show_settings(ui, 4, 9),
-            STEAM_PAGE if waiting => self.steam_cancel(ui),
-            STEAM_PAGE => self.steam_signin_qr(ui),
-            GOG_PAGE if waiting => self.gog_cancel(ui),
-            GOG_PAGE if tv => self.gog_signin_phone(ui),
-            GOG_PAGE => self.gog_signin(ui),
-            EPIC_PAGE if waiting => self.epic_cancel(ui),
-            EPIC_PAGE if tv => self.epic_signin_phone(ui),
-            EPIC_PAGE => self.epic_signin(ui),
-            _ => {}
+            page => {
+                let shop = match page {
+                    STEAM_PAGE => Shop::Steam,
+                    GOG_PAGE => Shop::Gog,
+                    EPIC_PAGE => Shop::Epic,
+                    _ => return,
+                };
+                match waiting {
+                    true => self.stop_sign_in(ui, shop),
+                    false => self.sign_in_to(ui, shop.kind()),
+                }
+            }
         }
     }
 
@@ -342,60 +341,6 @@ impl App {
         if AppId::parse(&id).is_some_and(|id| id.source == kind) {
             self.switch_source(ui, &id);
         }
-    }
-
-    /// Sign in to GOG on GOG's own page, in a small window of the store's, to learn
-    /// what the account owns. The store receives a one-time code, swaps it for GOG's
-    /// key to the account, asks GOG for the list, and keeps both: the list in the
-    /// settings, the key where sign-ins are kept.
-    pub fn gog_signin(self: &Arc<Self>, ui: &AppWindow) {
-        let generation = self.gog_play.keys.changed();
-        let via_browser = ui.global::<Store>().get_shell() == Shell::Tv;
-        ui.global::<Store>().set_gog_state(1);
-        // Nothing of an earlier try is left to be taken for this one's answer.
-        self.forget_hand_back(GOG_HAND_BACK);
-        let me = self.clone();
-        self.job(
-            move |app| -> crumpet_fetch::Result<Option<(crumpet_fetch_accounts::gog_account::Account, String)>> {
-                use crumpet_fetch_accounts::gog_account;
-                // On a TV, GOG's sign-in page is shown by Crumpet Browser, which a remote can
-                // drive; where the Crumpet Browser here is from before it knew how, or
-                // anywhere else, in the store's own small window.
-                let asked = match via_browser {
-                    true => app.ask_browser(GOG_HAND_BACK, &gog_account::browser_args, &|| {
-                        app.gog_play.keys.sign_in() == generation
-                    }),
-                    false => ViaBrowser::NotTried,
-                };
-                let code = match asked {
-                    ViaBrowser::Answered(gog_account::HandedBack::Code(code)) => code,
-                    ViaBrowser::Answered(gog_account::HandedBack::Declined) => return Ok(None),
-                    // Crumpet Browser could not do it, for whatever reason: said, and the
-                    // store's own window opened, which is what a TV had before.
-                    other => {
-                        let why = match other {
-                            ViaBrowser::Answered(_) => Some("The Crumpet Browser on this device is from before it could sign you in to GOG. Update Crumpet Browser to sign in with the remote. The sign-in window is opening instead.".to_string()),
-                            other => other.why_not(),
-                        };
-                        if let Some(why) = why {
-                            let me = me.clone();
-                            let _ = app.ui.upgrade_in_event_loop(move |ui| me.toast(&ui, &why, false));
-                        }
-                        let Some(line) = (app.signin)("gog", &app.gog_session())? else { return Ok(None) };
-                        gog_account::code_of(&line).ok_or_else(|| Error::Parse("GOG's answer could not be read.".into()))?
-                    }
-                };
-                gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
-            },
-            move |app, ui, result| {
-                // A Crumpet Browser fetched for this is the person's now, in their library.
-                app.record_fetched(ui);
-                if app.gog_play.keys.sign_in() != generation {
-                    return;
-                }
-                app.gog_signed_in(ui, result);
-            },
-        );
     }
 
     /// Learn the names of what the GOG account owns, for the Library's list of the
@@ -418,86 +363,6 @@ impl App {
                 *app.gog_titles.lock().unwrap() = titles;
                 app.refresh(ui);
                 app.load_pictures(ui);
-            },
-        );
-    }
-
-    /// A sign-in to GOG has ended, however it was done (the store's own window,
-    /// Crumpet Browser, the person's phone): with the account and GOG's key, with nothing
-    /// (closed or called off), or with an error.
-    fn gog_signed_in(
-        self: &Arc<Self>,
-        ui: &AppWindow,
-        result: crumpet_fetch::Result<Option<(crumpet_fetch_accounts::gog_account::Account, String)>>,
-    ) {
-        let store = ui.global::<Store>();
-        store.set_gog_state(0);
-        match result {
-            Ok(Some((account, lasting))) => {
-                // GOG's key to the account goes where sign-ins are kept, and nowhere
-                // else. Kept only now, when the sign-in is known not to have been
-                // called off meanwhile: put away earlier, a key would be left there
-                // with nobody signed in. And not kept, the person is not signed in:
-                // half would be worse.
-                if let Err(e) = self.keeper.put(crumpet_fetch_accounts::secrets::GOG, &lasting) {
-                    return self.toast(ui, &format!("Could not sign in to GOG: {e}"), true);
-                }
-                let count = account.owned.len();
-                self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("gog:"));
-                *self.gog.write().unwrap() = Some(account.clone());
-                self.share_gog_library();
-                self.update_state(ui, |state| state.gog = Some(account));
-                self.refresh_settings(ui);
-                self.refresh(ui);
-                self.name_gog_games();
-                self.tell_gog_playtime();
-                let said = trn(
-                    "Signed in to GOG. {n} game is in your library.",
-                    "Signed in to GOG. {n} games are in your library.",
-                    count,
-                );
-                self.toast(ui, &said, false);
-                self.page_after_sign_in(ui, SourceKind::Gog);
-                // What is on the wishlist there, now rather than at the next look.
-                self.look_at_wishlists_now();
-            }
-            // Closed or cancelled: nothing changes.
-            Ok(None) => {}
-            Err(e) => self.toast(ui, &format!("Could not read your GOG library: {e}"), true),
-        }
-    }
-
-    /// Sign in to GOG on a TV from another device: the TV shows a code to scan and one to
-    /// type, the person signs in on GOG's own page in that device's own browser, and what
-    /// GOG's sign-in ends with comes back sealed so that only this TV can read it (see
-    /// `crumpet_fetch_accounts::phone`). For a TV with a remote and no keyboard, and for
-    /// whoever would rather not type a password with one.
-    pub fn gog_signin_phone(self: &Arc<Self>, ui: &AppWindow) {
-        use crumpet_fetch_accounts::gog_account;
-        let generation = self.gog_play.keys.changed();
-        self.phone_sheet(ui);
-        ui.global::<Store>().set_gog_state(3);
-        self.job(
-            move |app| -> crumpet_fetch::Result<Option<(gog_account::Account, String)>> {
-                let Some(code) = app.phones_answer(What::Gog, &|| app.gog_play.keys.sign_in() == generation)? else {
-                    return Ok(None);
-                };
-                // The codes have done their work; what follows takes a moment.
-                app.sign_in_asked();
-                app.on_ui(|ui| {
-                    let store = ui.global::<Store>();
-                    // (Unless Back was pressed just now.)
-                    if store.get_gog_state() == 3 {
-                        store.set_gog_state(1);
-                    }
-                });
-                gog_account::library(app.catalog().http().as_ref(), &code).map(Some)
-            },
-            move |app, ui, result| {
-                if app.gog_play.keys.sign_in() != generation {
-                    return;
-                }
-                app.gog_signed_in(ui, result);
             },
         );
     }
@@ -627,12 +492,8 @@ impl App {
             self.open_on_tv(ui, "https://github.com/login/device".into());
         } else if store.get_store_signin_state() == 2 {
             self.open_on_tv(ui, store.get_store_signin_whole().into());
-        } else if store.get_steam_state() == 3 {
-            self.steam_signin(ui);
-        } else if store.get_gog_state() == 3 {
-            self.gog_signin(ui);
-        } else if store.get_epic_state() == 3 {
-            self.epic_signin(ui);
+        } else if let Some(shop) = self.shop_with_codes(ui) {
+            self.sign_in_on_page(ui, shop);
         } else if store.get_amazon_state() == 3 {
             self.amazon_signin(ui);
         }
@@ -647,12 +508,8 @@ impl App {
             self.github_cancel(ui);
         } else if store.get_store_signin_state() == 2 {
             self.stop_store_signin(ui);
-        } else if store.get_steam_state() == 3 {
-            self.steam_cancel(ui);
-        } else if store.get_gog_state() == 3 {
-            self.gog_cancel(ui);
-        } else if store.get_epic_state() == 3 {
-            self.epic_cancel(ui);
+        } else if let Some(shop) = self.shop_with_codes(ui) {
+            self.stop_sign_in(ui, shop);
         } else if store.get_amazon_state() == 3 {
             self.amazon_cancel(ui);
         }
@@ -719,15 +576,13 @@ impl App {
         let on_tv = ui.global::<Store>().get_shell() == Shell::Tv;
         match (kind, on_tv) {
             (SourceKind::GitHub, _) => self.github_signin_shown(ui),
-            (SourceKind::Steam, true) => self.steam_signin_qr(ui),
-            (SourceKind::Steam, false) => self.steam_signin(ui),
-            (SourceKind::Gog, true) => self.gog_signin_phone(ui),
-            (SourceKind::Gog, false) => self.gog_signin(ui),
-            (SourceKind::Epic, true) => self.epic_signin_phone(ui),
-            (SourceKind::Epic, false) => self.epic_signin(ui),
             (SourceKind::Amazon, true) => self.amazon_signin_phone(ui),
             (SourceKind::Amazon, false) => self.amazon_signin(ui),
-            _ => {}
+            (kind, on_tv) => match Shop::of(kind) {
+                Some(shop) if on_tv => self.sign_in(ui, shop, Way::Elsewhere),
+                Some(shop) => self.sign_in_on_page(ui, shop),
+                None => {}
+            },
         }
     }
 
@@ -826,14 +681,6 @@ impl App {
         let _ = std::fs::remove_file(dir.join(format!("{name}.asked")));
     }
 
-    /// Stop waiting for a GOG sign-in, closing the sign-in window if it is open.
-    pub fn gog_cancel(&self, ui: &AppWindow) {
-        self.gog_play.keys.changed();
-        self.forget_hand_back(GOG_HAND_BACK);
-        close_signin_window();
-        ui.global::<Store>().set_gog_state(0);
-    }
-
     /// Where the sign-in window keeps its session with Steam, and with GOG.
     pub(crate) fn steam_session(&self) -> std::path::PathBuf {
         self.dirs.config.join("steam-session") // (not shown)
@@ -891,99 +738,12 @@ impl App {
         self.settle_owed_revoke(ui);
     }
 
-    /// Forget the GOG account: what it owns, and the sign-in window's own data.
-    pub fn gog_signout(self: &Arc<Self>, ui: &AppWindow) {
-        self.gog_play.keys.changed();
-        self.forget_hand_back(GOG_HAND_BACK);
-        *self.gog.write().unwrap() = None;
-        // What GOG said of its playing is let go of.
-        self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("gog:"));
-        // What it owned is no longer shown, nor kept.
-        self.gog_titles.lock().unwrap().clear();
-        my_games::forget(&self.dirs.cache, SourceKind::Gog);
-        self.gog_play.signed_out(&**self);
-        let gog = "gog:"; // (not shown)
-        crate::achievements::clear_achievements_of(ui, gog);
-        // Before the save, which writes down a key the keyring could not be told to
-        // forget, to be forgotten at the next start.
-        self.keeper.forget(crumpet_fetch_accounts::secrets::GOG);
-        self.share_gog_library();
-        self.update_state(ui, |state| state.gog = None);
-        self.sign_window_out(GOG, self.gog_session());
-        self.refresh_settings(ui);
-        self.refresh(ui);
-        self.toast(ui, "Signed out of GOG on this device", false);
-    }
-
-    /// Sign in to Steam on Steam's own page, to learn what the account owns. On a TV
-    /// the page is shown by Crumpet Browser, which a remote can drive; elsewhere in a small
-    /// window of the store's own. Either way the store receives only the account's
-    /// number and the ids of what it owns.
-    pub fn steam_signin(self: &Arc<Self>, ui: &AppWindow) {
-        let generation = self.steam_generation.fetch_add(1, Ordering::SeqCst) + 1;
-        let store = ui.global::<Store>();
-        let via_browser = store.get_shell() == Shell::Tv;
-        store.set_steam_state(if via_browser { 2 } else { 1 });
-        self.job(
-            move |app| app.steam_ask(via_browser, generation),
-            move |app, ui, result| {
-                app.record_fetched(ui);
-                if app.steam_generation.load(Ordering::SeqCst) != generation {
-                    return;
-                }
-                ui.global::<Store>().set_steam_state(0);
-                match result {
-                    Ok(Some(account)) => {
-                        app.steam_signed_in(ui, account);
-                        // In Crumpet Market's own window: a key to keep the hours up to date
-                        // can be had from Steam's page there, on the person's word.
-                        if !via_browser {
-                            app.offer_steam_key(ui);
-                        }
-                    }
-                    // Closed, declined or cancelled: nothing changes.
-                    Ok(None) => {}
-                    Err(e) => app.toast(ui, &e.to_string(), true),
-                }
-            },
-        );
-    }
-
-    /// What a finished Steam sign-in leaves behind, whichever way it was done.
-    pub fn steam_signed_in(self: &Arc<Self>, ui: &AppWindow, account: crumpet_fetch_accounts::steam_account::Account) {
-        let count = account.owned.len();
-        self.key_for_another_account(ui, &account.steamid);
-        // Signed in just now: the next quiet look is a day away, and nothing is owed.
-        self.note_steam_refreshed(crate::state::now_unix(), "ok");
-        self.take_steam_account(ui, account, false);
-        let said = trn(
-            "Signed in to Steam. {n} game or tool is in your library.",
-            "Signed in to Steam. {n} games and tools are in your library.",
-            count,
-        );
-        self.toast(ui, &said, false);
-        self.page_after_sign_in(ui, SourceKind::Steam);
-    }
-
-    /// What Steam said of the account (at a sign-in, or when asked again unseen): what
-    /// it owns, kept with the settings, and how long each game was played, kept apart.
-    fn take_steam_account(
-        self: &Arc<Self>,
-        ui: &AppWindow,
-        account: crumpet_fetch_accounts::steam_account::Account,
-        asked_again: bool,
-    ) {
-        // How long each game was played, where the sign-in learnt it: kept in a file
-        // of its own on this device, and put together with what Steam's own files
-        // here say. Asked again and given no times (Steam was slow to answer that
-        // part), the times there were stay: only a new sign-in starts afresh.
-        let file = self.steam_played_file();
-        if account.played.is_empty() {
-            if !asked_again {
-                let _ = std::fs::remove_file(&file);
-            }
-        } else {
-            let _ = crumpet_fetch_accounts::steam_played::keep(&file, &account.played);
+    /// What Steam said of the account, asked again unseen: what it owns, kept with the
+    /// settings, and how long each game was played, kept apart, in a file of its own on this
+    /// device. Where Steam was slow to answer that part, the times there were stay.
+    fn take_steam_account(self: &Arc<Self>, ui: &AppWindow, account: crumpet_fetch_accounts::steam_account::Account) {
+        if !account.played.is_empty() {
+            let _ = crumpet_fetch_accounts::steam_played::keep(&self.steam_played_file(), &account.played);
         }
         self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("steam:"));
         self.read_steam_playtime();
@@ -1001,11 +761,11 @@ impl App {
 
     /// Where it is noted when Steam was last asked again unseen, and what came of it:
     /// "ok", "nobody" (Steam no longer knew the sign-in), or "asked" (no answer).
-    fn steam_refreshed_file(&self) -> std::path::PathBuf {
+    pub(crate) fn steam_refreshed_file(&self) -> std::path::PathBuf {
         self.dirs.config.join("steam-refreshed")
     }
 
-    fn note_steam_refreshed(&self, at: u64, outcome: &str) {
+    pub(crate) fn note_steam_refreshed(&self, at: u64, outcome: &str) {
         let _ = std::fs::write(self.steam_refreshed_file(), format!("{at} {outcome}"));
     }
 
@@ -1088,7 +848,7 @@ impl App {
                             return;
                         };
                         app.note_steam_refreshed(now, "ok");
-                        app.take_steam_account(ui, account, true);
+                        app.take_steam_account(ui, account);
                     }
                     Ok(None) => {
                         app.note_steam_refreshed(now, "nobody");
@@ -1111,184 +871,6 @@ impl App {
         let store = ui.global::<Store>();
         store.set_steam_key_state(5);
         store.set_steam_key_note(crate::text::l("Steam no longer takes the key Crumpet Market kept, so it is forgotten. Your hours are still brought up to date each day while Steam keeps you signed in here."));
-    }
-
-    /// Sign in to Steam with a code: draw it, and wait for the person to scan it with
-    /// the Steam app on their phone and approve there.
-    pub fn steam_signin_qr(self: &Arc<Self>, ui: &AppWindow) {
-        use crumpet_fetch_accounts::steam_qr;
-        let generation = self.steam_generation.fetch_add(1, Ordering::SeqCst) + 1;
-        let store = ui.global::<Store>();
-        store.set_steam_qr(slint::Image::default());
-        store.set_steam_qr_scanned(false);
-        // On a TV there is a code to type as well, for a phone whose camera is not to hand:
-        // it holds the very address the picture does.
-        self.phone_sheet(ui);
-        store.set_steam_state(3);
-        self.job(
-            move |app| steam_qr::start(app.catalog().http().as_ref(), "Crumpet Market"),
-            move |app, ui, started| {
-                if app.steam_generation.load(Ordering::SeqCst) != generation {
-                    return;
-                }
-                match started {
-                    Ok(session) => {
-                        app.show_steams_code(ui, &session.challenge_url);
-                        app.steam_qr_wait(session, generation, std::time::Instant::now());
-                    }
-                    Err(e) => {
-                        ui.global::<Store>().set_steam_state(0);
-                        app.toast(ui, &format!("Could not start signing in to Steam: {e}"), true);
-                    }
-                }
-            },
-        );
-    }
-
-    /// Draw Steam's code, and on a TV put the letters to type beside it.
-    fn show_steams_code(&self, ui: &AppWindow, address: &str) {
-        let store = ui.global::<Store>();
-        store.set_steam_qr(code_image(address));
-        if store.get_shell() == Shell::Tv {
-            store.set_phone_code(crumpet_fetch_accounts::phone::steams_code(address).unwrap_or_default().into());
-        }
-    }
-
-    /// Ask Steam once, after the wait it asks for, whether the code was approved; then
-    /// show what changed and ask again.
-    pub(crate) fn steam_qr_wait(
-        self: &Arc<Self>,
-        mut session: crumpet_fetch_accounts::steam_qr::Session,
-        generation: u64,
-        since: std::time::Instant,
-    ) {
-        use crumpet_fetch_accounts::steam_qr::{self, Poll};
-        let shown = session.challenge_url.clone();
-        self.job(
-            move |app| {
-                // Wait in short steps, so cancelling is noticed promptly.
-                let until = std::time::Instant::now() + std::time::Duration::from_secs(session.interval);
-                while std::time::Instant::now() < until && app.steam_generation.load(Ordering::SeqCst) == generation {
-                    std::thread::sleep(std::time::Duration::from_millis(200));
-                }
-                if app.steam_generation.load(Ordering::SeqCst) != generation {
-                    return (session, Ok(Poll::Expired));
-                }
-                let answer = steam_qr::poll(app.catalog().http().as_ref(), &mut session);
-                (session, answer)
-            },
-            move |app, ui, (session, answer)| {
-                if app.steam_generation.load(Ordering::SeqCst) != generation {
-                    return;
-                }
-                let store = ui.global::<Store>();
-                let stop = |message: &str| {
-                    store.set_steam_state(0);
-                    store.set_steam_qr(slint::Image::default());
-                    app.toast(ui, message, true);
-                };
-                match answer {
-                    Ok(Poll::Done(account)) => {
-                        store.set_steam_state(0);
-                        store.set_steam_qr(slint::Image::default());
-                        app.steam_signed_in(ui, account);
-                    }
-                    Ok(Poll::Waiting { .. }) if since.elapsed().as_secs() > 300 => {
-                        stop("Nobody scanned the code in five minutes. Try again when you are ready.")
-                    }
-                    Ok(Poll::Waiting { scanned }) => {
-                        store.set_steam_qr_scanned(scanned);
-                        if session.challenge_url != shown {
-                            app.show_steams_code(ui, &session.challenge_url);
-                        }
-                        app.steam_qr_wait(session, generation, since);
-                    }
-                    Ok(Poll::Expired) => {
-                        stop("The code ran out, or the sign-in was refused in the Steam app. Try again.")
-                    }
-                    Err(e) => stop(&e.to_string()),
-                }
-            },
-        );
-    }
-
-    pub(crate) fn steam_ask(
-        &self,
-        via_browser: bool,
-        generation: u64,
-    ) -> crumpet_fetch::Result<Option<crumpet_fetch_accounts::steam_account::Account>> {
-        use crumpet_fetch_accounts::steam_account;
-        if !via_browser {
-            let line = (self.signin)("steam", &self.steam_session())?;
-            return line
-                .map(|line| {
-                    steam_account::parse(&line).ok_or_else(|| Error::Parse("Steam's answer could not be read.".into()))
-                })
-                .transpose();
-        }
-        let going = || self.steam_generation.load(Ordering::SeqCst) == generation;
-        // Installing is behind the PIN where one is set, and nobody was asked for it here.
-        // Never cleared: nobody was asked for the PIN for this.
-        if install::find_tv_browser(&self.dirs).is_none() && self.needs_pin_to_install("") {
-            return Err(Error::Unsupported(
-                "On a TV you sign in to Steam in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page, install it there, then sign in.".into(),
-            ));
-        }
-        // Not there yet: fetched first, without the person having to go and get it.
-        let browser = self.ensure_browser(&mut |_, _| going())?;
-        // The answer comes back as a file only this user can read, removed once read.
-        let dir = self.dirs.cache.join("hand-back");
-        std::fs::create_dir_all(&dir)?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700));
-        }
-        let file = dir.join("steam.json");
-        let _ = std::fs::remove_file(&file);
-        (self.runner)(&browser.program, &browser.args_writing(&steam_account::browser_args(&file), &dir))?;
-        let answer = steam_account::await_hand_back(&file, std::time::Duration::from_secs(600), &going);
-        let _ = std::fs::remove_file(&file);
-        answer
-    }
-
-    /// Stop waiting for a Steam sign-in, closing the sign-in window if it is open.
-    pub fn steam_cancel(&self, ui: &AppWindow) {
-        self.steam_generation.fetch_add(1, Ordering::SeqCst);
-        close_signin_window();
-        ui.global::<Store>().set_steam_state(0);
-    }
-
-    /// Forget the Steam account: what it owns, and the sign-in window's own data.
-    pub fn steam_signout(self: &Arc<Self>, ui: &AppWindow) {
-        self.steam_generation.fetch_add(1, Ordering::SeqCst);
-        *self.steam.write().unwrap() = None;
-        self.update_state(ui, |state| state.steam = None);
-        // A window asking Steam again, unseen, holds that folder: it is closed first,
-        // or the session would stay on disk (on Windows the folder cannot go while
-        // it is in use).
-        close_signin_window();
-        // The key kept to keep the hours up to date goes too (taken away on Steam where
-        // Crumpet Market made it, in the window, before its session goes).
-        let _ = std::fs::remove_file(self.dirs.config.join("steam-key-declined"));
-        if self.steam_key_kept().is_some() {
-            self.remove_steam_key(ui, true);
-        } else {
-            self.sign_window_out(STEAM, self.steam_session());
-        }
-        let _ = std::fs::remove_file(self.steam_refreshed_file());
-        // What the sign-in learnt of the account's playing goes with it. What the
-        // Steam app's own files on this device say is no sign-in's: read again.
-        let _ = std::fs::remove_file(self.steam_played_file());
-        // (And the names of what it owns, which Crumpet Games keeps.)
-        my_games::forget(&self.dirs.cache, SourceKind::Steam);
-        self.store_played.lock().unwrap().retain(|id, _| !id.starts_with("steam:"));
-        ui.global::<Store>().set_played(self.played_text(ui.global::<Store>().get_app().id.as_str()));
-        crate::achievements::clear_achievements_of(ui, "steam:"); // (not shown)
-        self.read_steam_playtime();
-        self.refresh_settings(ui);
-        self.refresh(ui);
-        self.toast(ui, "Signed out of Steam on this device", false);
     }
 
     /// Stop waiting for a sign-in.

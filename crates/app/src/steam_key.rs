@@ -66,7 +66,7 @@ impl App {
     }
 
     /// Said in Settings: `state` as `steam-key-state` has it, and the words for 5.
-    fn say_steam_key(&self, ui: &AppWindow, state: i32, note: &str) {
+    pub(crate) fn say_steam_key(&self, ui: &AppWindow, state: i32, note: &str) {
         let store = ui.global::<Store>();
         store.set_steam_key_state(state);
         store.set_steam_key_note(if note.is_empty() { SharedString::new() } else { l(note) });
@@ -96,7 +96,7 @@ impl App {
                 let kept = self.steam_key_kept().is_some();
                 self.say_steam_key(ui, if kept { 4 } else { 0 }, "");
             }
-            4 => self.remove_steam_key(ui, false),
+            4 => self.remove_steam_key(ui),
             5 => {
                 let _ = (self.browser)(TERMS);
             }
@@ -161,23 +161,18 @@ impl App {
     }
 
     /// The key is forgotten here, and, where Crumpet Market made it, taken away on Steam too
-    /// (in the window, signed in from before). `signing_out`: the window's own Steam
-    /// session goes afterwards, once that is done.
-    pub(crate) fn remove_steam_key(self: &Arc<Self>, ui: &AppWindow, signing_out: bool) {
+    /// (in the window, signed in from before).
+    fn remove_steam_key(self: &Arc<Self>, ui: &AppWindow) {
         self.keeper.forget(secrets::STEAM_KEY);
         // Noted before Steam is asked, with whose key it is: closed before Steam has
         // answered, it is asked again next time.
         let made = steam_key::forget(&self.dirs.config);
-        if !signing_out {
-            let _ = std::fs::write(self.steam_key_declined(), "");
-        }
+        let _ = std::fs::write(self.steam_key_declined(), "");
         self.say_steam_key(ui, 0, "");
         // What was shown with it goes with it.
         crate::achievements::clear_achievements_of(ui, "steam:"); // (not shown)
         if made {
-            self.revoke_steam_key(signing_out);
-        } else if signing_out {
-            self.sign_steam_window_out();
+            self.revoke_steam_key(false);
         }
     }
 
@@ -185,7 +180,7 @@ impl App {
     /// made. Only Steam's own word that it is gone counts as done; anything else is
     /// said, and the asking is owed. `signing_out`: the window's own Steam session goes
     /// afterwards, unless the person has signed in again meanwhile.
-    fn revoke_steam_key(self: &Arc<Self>, signing_out: bool) {
+    pub(crate) fn revoke_steam_key(self: &Arc<Self>, signing_out: bool) {
         let session = self.steam_session();
         let generation = self.steam_generation.load(std::sync::atomic::Ordering::SeqCst);
         self.job(
@@ -219,7 +214,7 @@ impl App {
     /// once, and it is no longer owed.
     fn say_key_may_be_left(&self, ui: &AppWindow) {
         steam_key::settled(&self.dirs.config);
-        self.toast(ui, "A Steam Web API key Crumpet Market made may still be on your Steam account. You can remove it on Steam's own page for it.", true);
+        self.toast(ui, crumpet_fetch_install::sign_in::KEY_STAYS, true);
     }
 
     /// At start: a key Crumpet Market made that is still to be taken away on Steam is asked
@@ -230,27 +225,6 @@ impl App {
             Owed::Nothing => {}
             Owed::Ask => self.revoke_steam_key(signed_in.is_none()),
             Owed::Tell => self.say_key_may_be_left(ui),
-        }
-    }
-
-    /// A sign-in as another account than the kept key's: the key is not this one's.
-    /// Forgotten here (it is never used for another account), and, where Crumpet Market made
-    /// it, the person is told it may still be on the other account.
-    pub(crate) fn key_for_another_account(self: &Arc<Self>, ui: &AppWindow, steamid: &str) {
-        let Some(account) = self.steam_key_account() else { return };
-        if account == steamid {
-            return;
-        }
-        self.keeper.forget(secrets::STEAM_KEY);
-        let made = steam_key::forget(&self.dirs.config);
-        // The window is the new account's now: nothing is asked in it about this key.
-        steam_key::settled(&self.dirs.config);
-        // Said in Settings, beside the sign-in, where it stays to be read (the sign-in's
-        // own word takes the place of a passing one).
-        if made {
-            self.say_steam_key(ui, 5, "The Steam Web API key Crumpet Market made for the account signed in before is forgotten here. You can remove it on that account's Steam page for it.");
-        } else {
-            self.say_steam_key(ui, 0, "");
         }
     }
 }
