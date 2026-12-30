@@ -487,6 +487,21 @@ export struct Fact {
     value: string,
 }
 
+// One of those as a box on the page about this device: its line and its half of it (or
+// all of it), and, of the disk, how much of it is taken (0 to 1; -1 of anything else).
+export struct SystemTile {
+    name: string,
+    value: string,
+    row: int,
+    column: int,
+    wide: bool,
+    share: float,
+    // How many lines its words take where they may not move, and how many more than one
+    // each the rows above it take.
+    lines: int,
+    above: int,
+}
+
 // One update waiting for the operating system.
 export struct SystemUpdate {
     name: string,
@@ -519,8 +534,6 @@ export struct VersionChoice {
     on: bool,
 }
 
-// A row of the TV's list of other choices on an app's page: another way to use the
-// service, or the same app from another source.
 // A key of the TV's on-screen keyboard. `col` and `span` count in half keys.
 export struct OskKey {
     label: string,
@@ -537,13 +550,13 @@ export struct OskKey {
     erase: bool,
 }
 
-export struct TvChoice {
-    id: string,
-    name: string,
-    // A few words under the name on what this choice is.
-    note: string,
-    // Set on the first row of each group: what the group is.
-    heading: string,
+// One of the ways to use a service, in the list behind a TV's "More ways": the app, with
+// its picture, and whether the service's owner made it.
+export struct TvWay {
+    card: AppCard,
+    official: bool,
+    // The app whose page it is.
+    here: bool,
 }
 
 // The same five things about a source, under its name.
@@ -1090,9 +1103,13 @@ export global Store {
     in property <string> app-family-name;
     // An app that is needed first (Steam, for a Steam game), which this store can
     // install: its id and what to call it. "" when nothing is missing.
-    // For the TV's Versions list: the other versions and sources as rows to choose,
-    // each labelled with what choosing it does.
-    in property <[TvChoice]> tv-choices;
+    // For a TV, every way to use the service on this device, the page's own app first.
+    // Empty where there is no other.
+    in property <[TvWay]> tv-ways;
+    // The app whose list of them was opened, for their pictures to be fetched then and not
+    // before; and the list has just been opened.
+    in-out property <string> ways-seen;
+    callback look-at-ways();
     in property <string> helper-id;
     in property <string> helper-label;
     // What it is called while it installs: "Steam", "Flatpak".
@@ -1463,10 +1480,25 @@ export global Store {
     in property <[AppCard]> owned-amazon;
 
     // --- this device ------------------------------------------------------------
-    // "Ubuntu 24.04.1 LTS" and "Linux 6.8.0 · x86_64".
+    // Its name alone ("Ubuntu"), its version ("24.04.1 LTS"), and version and edition as
+    // plates beside the name ("Version 24.04.1 LTS", "Noble Numbat").
     in property <string> system-name;
+    in property <string> system-version;
+    in property <[PreviewChip]> system-chips;
+    // How long ago this image of it was made, where its version says ("5 days ago").
+    in property <string> system-built;
+    // "Linux 6.8.0 · x86_64".
     in property <string> system-tagline;
+    // Its own logo, where the device has one, else the plain sign of a device; and the
+    // logo's colour.
+    in property <image> system-logo;
+    in property <color> system-tint: #4571c6;
+    out property <image> system-plain-logo: @image-url("icons/system.svg");
     in property <[Fact]> system-facts;
+    // How much of the disk is taken, 0 to 1 (-1: not known).
+    in property <float> system-taken: -1;
+    // The facts as boxes, where half a line has room for so many letters.
+    pure callback system-tiles(int, [Fact], float) -> [SystemTile];
     // The store can check for and install this system's updates.
     in property <bool> system-supported;
     // Updating never asks for a password here (Crumpet OS).
@@ -1565,9 +1597,14 @@ export global Store {
     in property <string> reviews-from;
     // Go to where the Steam account is connected (Settings, Accounts).
     callback connect-steam();
-    // A Steam game that costs money, Steam is on this device and Crumpet Market is not
-    // signed in to it: whether the person owns it is not known, which is said.
-    in property <bool> steam-owned-unknown;
+    // The page is a game's at a store Crumpet Market is not signed in to, so that whether
+    // the person owns it is not known: said, with the way to sign in. Which account:
+    // 0 none, 3 Steam, 4 GOG, 5 Epic.
+    in property <int> page-sign-in;
+    // How far signing in to that one has got, as `gog-state` says it.
+    out property <int> page-sign-in-state: self.page-sign-in == 3 ? self.steam-state : self.page-sign-in == 4 ? self.gog-state : self.page-sign-in == 5 ? self.epic-state : 0;
+    // Sign in to it, from the page; or, while its sign-in is waited for, stop waiting.
+    callback page-sign-in-press();
     // "312 games and tools", when signed in.
     in property <string> steam-summary;
     // Said when Steam, asked again unseen, no longer knew the sign-in; "" otherwise.
@@ -1701,7 +1738,7 @@ export global Store {
     in property <bool> windows-possible;
     in property <bool> windows-apps;
     callback set-windows-apps(bool);
-    // The same for Android games on a Linux, through Teacake.
+    // The same for Android apps on a Linux, through Teacake.
     in property <bool> android-possible;
     in property <bool> android-apps;
     callback set-android-apps(bool);

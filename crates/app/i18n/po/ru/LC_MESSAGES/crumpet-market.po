@@ -221,8 +221,8 @@ msgid "Add a store"
 msgstr "Добавить магазин"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "Добавьте по адресу магазин, который ведёт кто-то другой. Это может быть магазин Flatpak, магазин в собственном формате Crumpet, список приложений или, на Android, репозиторий F-Droid. Прежде чем добавить его, вы увидите, кто его ведёт. Затем его приложения ищутся и устанавливаются, как любые другие."
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "Добавьте по адресу магазин, который ведёт кто-то другой. Это может быть магазин Flatpak, магазин в собственном формате Crumpet, список приложений или, там, где можно устанавливать приложения Android, репозиторий F-Droid. Прежде чем добавить его, вы увидите, кто его ведёт. Затем его приложения ищутся и устанавливаются, как любые другие."
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -378,6 +378,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "Разрешить на GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Уже есть в {}? Войдите, чтобы узнать, можно ли установить здесь."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Уже есть в {}? Войдите, чтобы узнать, можно ли установить здесь."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "Показывать и приложения, которые не работают на этом устройстве"
@@ -442,13 +450,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Репозитории приложений Android"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "Приложения Android"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Приложения Android могут поступать и из репозиториев в формате F-Droid, каждый из которых ведёт кто-то другой: проект со своими приложениями или человек, собравший их много. Включите такой репозиторий, и его приложения будут находиться поиском и показываться под его именем. Каждый сообщает, кто собрал его приложения. Чтобы добавить ещё один, вставьте ссылку с его собственной страницы в разделе «Добавить по адресу»."
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Игры для Android"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1355,8 +1363,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market настраивает программы Windows для работы здесь через Proton, каждую в своей папке. Большинство работает, но не все. Для первой нужно загрузить около 700 МБ."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market настраивает свободные игры из F-Droid для работы здесь через Teacake, отдельно от ваших файлов. Они сделаны для сенсорных экранов, поэтому в некоторые трудно играть мышью, геймпадом или пультом. Для первой нужно загрузить до 650 МБ и около 2 ГБ места."
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market настраивает приложения Android для работы здесь через Teacake, отдельно от ваших файлов. Они берутся из F-Droid, из других подобных репозиториев и от разработчиков, которые публикуют их сами. Они сделаны для сенсорных экранов, поэтому некоторыми трудно пользоваться с мышью, геймпадом или пультом. Для первого нужно загрузить до 650 МБ и около 2 ГБ места."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1779,8 +1787,8 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "Для возраста: то, что рассчитано на детей постарше, тоже скрыто"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "Для первой игры для Android — GitHub и Flathub: что это устройство загрузило то, что её запускает"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "Для первого приложения Android — GitHub и Flathub: что это устройство загрузило то, что его запускает"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -2146,10 +2154,6 @@ msgid "Information"
 msgstr "Сведения"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "Сведения"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "Сведения"
 
@@ -2832,6 +2836,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "Другие репозитории ({})"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "Другие способы"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "Самые популярные"
@@ -3213,12 +3221,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "Если выключено, контент для взрослых можно найти только поиском. Если включено, он может появляться и на главной странице — скрытым, как и везде."
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "Предлагать игры для Android"
+msgid "Offer Android apps"
+msgstr "Предлагать приложения Android"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "Предлагать игры для Android, настроенные для запуска здесь через Teacake"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "Предлагать приложения Android, настроенные для запуска здесь через Teacake"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"
@@ -3237,6 +3245,10 @@ msgid "Offer test versions of apps"
 msgstr "Предлагать тестовые версии приложений"
 
 msgctxt "FamilyRow"
+msgid "Official"
+msgstr "Официальное"
+
+msgctxt "TvShell"
 msgid "Official"
 msgstr "Официальное"
 
@@ -3536,10 +3548,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "Другие магазины"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "Другие способы"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "Другие способы использовать {}"
@@ -3563,6 +3571,10 @@ msgstr "Обзор"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "Обзор"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "Уже есть в {}? Войти"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5110,11 +5122,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Показан торрент {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Войти"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "Войти"
 
@@ -5134,7 +5146,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице Epic в открывшемся окне. Закройте его, чтобы остановить."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Войдите на странице GOG в открывшемся окне. Закройте его, чтобы остановить."
 
@@ -5194,22 +5214,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Войдите в GitHub, чтобы искать больше раз в час"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Войти в Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Войти в Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Войдите в Steam в настройках, чтобы увидеть, что у вас есть."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Войдите в Steam в настройках, чтобы увидеть, что у вас есть."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "Войти в Steam через браузер"
@@ -5239,6 +5243,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "Войдите, чтобы видеть здесь свои игры Epic, устанавливать и запускать их. Откроется страница входа самой Epic, и ваш пароль получит только Epic. Официального способа делать это из других приложений у Epic нет: Crumpet Market использует Legendary — открытую программу, созданную для этого; она загружается при первом входе. Она может перестать работать, когда Epic что-то изменит. Данные входа хранятся там же, где и остальные; при выходе они удаляются."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "Вход в {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "Вход в {}"
 
@@ -5578,6 +5586,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "Не ждать"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "Не ждать"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Не ждать"
@@ -5590,7 +5602,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Не ждать Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Не ждать Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "Не ждать GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "Не ждать GOG"
 
@@ -6115,6 +6135,10 @@ msgid "Unofficial"
 msgstr "Неофициальное"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "Неофициальное"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "Вверх и Вниз перемещают по списку. OK меняет выделенную настройку. Влево — список разделов."
 
@@ -6502,6 +6526,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "Смотреть видео «{}» на YouTube"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "Способы использовать {}"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "Веб-приложения открываются в"
@@ -6809,6 +6837,10 @@ msgstr "Да, мне уже есть 18"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "Вы добавили это в систему."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "Вы здесь"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

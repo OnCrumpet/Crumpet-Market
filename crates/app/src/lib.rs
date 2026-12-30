@@ -112,6 +112,7 @@ pub mod sigbus;
 pub mod stderr;
 mod steam_key;
 mod system_changes;
+mod system_face;
 mod tested;
 mod torrents;
 mod updates;
@@ -255,7 +256,7 @@ pub struct App {
     real_device: bool,
     /// A stand-in for a Linux on which Windows programs are offered (never the real device).
     windows_stand_in: bool,
-    /// Android games could be set up here through Teacake, so Settings offers them. Asked
+    /// Android apps could be set up here through Teacake, so Settings offers them. Asked
     /// once, as Crumpet Market starts. (A preview says so by its name: `+android`.)
     android_possible: bool,
     /// They are offered: found, listed, and set up. Those already here are looked after
@@ -812,6 +813,9 @@ pub struct App {
     /// Sources of apps known to have nothing for this device (lower-cased ids):
     /// listed after those that have, and never a page's lead where another has.
     unusable: Mutex<std::collections::HashSet<String>>,
+    /// The projects whose file for this Linux turned out to be an Android app's, to run
+    /// through Teacake: by their source nobody could tell (see `App::made_elsewhere`).
+    found_for_android: Mutex<std::collections::HashSet<String>>,
     /// The source the open page is on when the store chose it rather than the
     /// person (see `App::open`): it may move on from one that has nothing here.
     store_led: Mutex<Option<String>>,
@@ -895,7 +899,23 @@ impl App {
         if let Err(e) = &result {
             self.toast(ui, &format!("Couldn't save your settings: {e}"), true);
         }
+        self.tell_of_android_apps();
         result.is_ok()
+    }
+
+    /// Tell the catalog which apps of the library are Android's, on a Linux: they are updated
+    /// as such, and never to the version made for Linux. Told again whenever either changed.
+    pub(crate) fn tell_of_android_apps(&self) {
+        self.tell_of_android_apps_to(&self.catalog());
+    }
+
+    /// The same, for a catalog that is about to take the place of the one there is.
+    pub(crate) fn tell_of_android_apps_to(&self, catalog: &Catalog) {
+        if self.platform.read().unwrap().os != crumpet_fetch::platform::Os::Linux {
+            return;
+        }
+        let here = crumpet_fetch_install::teacake::here(&self.dirs, &self.state.lock().unwrap().shared);
+        catalog.know_android_here(here);
     }
 
     /// Family mode or the PIN was changed in another Crumpet app: this one goes by it at
@@ -944,6 +964,7 @@ impl App {
             }
         }
         let Some(before) = before else { return };
+        self.tell_of_android_apps();
         // The page of an app that is open says whether it is installed, and at which
         // version: that follows too, unless an install of it is under way here.
         let store = ui.global::<Store>();

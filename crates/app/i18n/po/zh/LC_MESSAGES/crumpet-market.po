@@ -221,8 +221,8 @@ msgid "Add a store"
 msgstr "添加商店"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "通过地址添加由他人运营的商店。它可以是 Flatpak 商店、采用 Crumpet 自有格式的商店、应用列表，或者 Android 上的 F-Droid 软件库。添加之前你会看到由谁运营。之后，其中的应用会像其他应用一样被搜索和安装。"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "通过地址添加由他人运营的商店。它可以是 Flatpak 商店、采用 Crumpet 自有格式的商店、应用列表，或者在可以安装 Android 应用的设备上添加 F-Droid 软件库。添加之前你会看到由谁运营。之后，其中的应用会像其他应用一样被搜索和安装。"
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -374,6 +374,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "在 GitHub 上允许"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "已在 {} 拥有它？登录即可查看能否在此安装。"
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "已在 {} 拥有它？登录即可查看能否在此安装。"
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "同时显示无法在此设备上运行的应用"
@@ -438,13 +446,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android 应用软件库"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "Android 应用"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Android 应用也可以来自 F-Droid 格式的软件库，每个软件库都由他人运营：可能是某个项目发布自己的应用，也可能是某人收集了许多应用。启用后，其中的应用会被搜索，并以该软件库自己的名称显示。每个软件库都会说明应用由谁构建。要添加另一个，请从它自己的页面复制链接，粘贴到“按地址添加”中。"
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Android 游戏"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1351,8 +1359,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market 会将 Windows 程序设置为通过 Proton 在此运行，每个程序都有自己的文件夹。大多数可用，但不是全部。第一个需要下载约 700 MB。"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market 会将 F-Droid 的自由游戏设置为通过 Teacake 在此运行，并与你的文件隔开。它们是为触摸屏制作的，因此有些游戏用鼠标、手柄或遥控器很难玩。第一个最多需要下载约 650 MB，并占用 2 GB 空间。"
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market 会将 Android 应用设置为通过 Teacake 在此运行，并与你的文件隔开。它们来自 F-Droid、其他同类软件库，以及自行发布应用的开发者。它们是为触摸屏制作的，因此有些应用用鼠标、手柄或遥控器很难使用。第一个最多需要下载约 650 MB，并占用 2 GB 空间。"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1775,8 +1783,8 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "适用年龄：为较大儿童评级的内容也会被排除"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "首个 Android 游戏：GitHub 和 Flathub 会得知此设备获取了运行它所需的内容"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "首个 Android 应用：GitHub 和 Flathub 会得知此设备获取了运行它所需的内容"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -2140,10 +2148,6 @@ msgid "Information"
 msgstr "信息"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "信息"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "信息"
 
@@ -2824,6 +2828,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "更多软件库（{}）"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "其他方式"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "最受欢迎"
@@ -3205,12 +3213,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "关闭时，成人内容只能通过搜索找到。开启时，它们也可能出现在首页，并像其他地方一样被遮盖。"
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "提供 Android 游戏"
+msgid "Offer Android apps"
+msgstr "提供 Android 应用"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "提供 Android 游戏，并设置为通过 Teacake 在此运行"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "提供 Android 应用，并设置为通过 Teacake 在此运行"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"
@@ -3229,6 +3237,10 @@ msgid "Offer test versions of apps"
 msgstr "提供应用的测试版本"
 
 msgctxt "FamilyRow"
+msgid "Official"
+msgstr "官方"
+
+msgctxt "TvShell"
 msgid "Official"
 msgstr "官方"
 
@@ -3528,10 +3540,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "其他商店"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "其他方式"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "使用 {} 的其他方式"
@@ -3555,6 +3563,10 @@ msgstr "概览"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "概览"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "已在 {} 拥有？登录"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5098,11 +5110,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "正在显示：种子 {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "登录"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "登录"
 
@@ -5122,7 +5134,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 Epic 页面上登录。关闭窗口即可停止。"
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "在打开的窗口中的 GOG 页面上登录。关闭窗口即可停止。"
 
@@ -5182,22 +5202,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "登录 GitHub，每小时可搜索更多次"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "登录 Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "登录 Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "在设置中登录 Steam，即可看到你拥有的内容。"
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "在浏览器中登录 Steam"
@@ -5227,6 +5231,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "登录后即可在此查看、安装和启动你的 Epic 游戏。会打开 Epic 自己的登录页面，你的密码只会发送给 Epic。Epic 没有为其他应用提供官方方式：Crumpet Market 使用专为此制作的开放程序 Legendary，它会在你首次登录时下载。当 Epic 作出更改时，它可能会停止工作。你的登录信息与其他登录信息保存在同一处；退出登录会将其删除。"
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "登录 {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "登录 {}"
 
@@ -5566,6 +5574,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "停止等待"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "停止等待"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "停止等待"
@@ -5578,7 +5590,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "停止等待 Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "停止等待 Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "停止等待 GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "停止等待 GOG"
 
@@ -6103,6 +6123,10 @@ msgid "Unofficial"
 msgstr "非官方"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "非官方"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "上下键在列表中移动。确定键更改高亮的设置。左键是分区列表。"
 
@@ -6490,6 +6514,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "在 YouTube 上观看“{}”的视频"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "使用 {} 的方式"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "网页应用的打开方式"
@@ -6797,6 +6825,10 @@ msgstr "是，我已满 18 岁"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "这是你添加到系统中的。"
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "当前页面"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."

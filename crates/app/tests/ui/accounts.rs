@@ -1165,3 +1165,172 @@ fn an_amazon_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
     let asked = std::fs::read_to_string(crumpet_fetch_install::nile::home(&s.dirs).join("asked")).unwrap();
     assert!(asked.ends_with("auth --logout\n"), "Amazon was not told: {asked}");
 }
+
+/// What an app's page asks for, where nobody is signed in to the store the game is from.
+fn ask_to_install(store: &str) -> String {
+    format!("Already own it on {store}? Sign in to see if you can install it here.")
+}
+
+/// A game's page at Epic says that the person may have it already, with the way to sign in.
+/// Signed in there and then, the page stays, and what they own can be installed.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_games_page_asks_to_sign_in_to_its_store_and_then_offers_what_is_owned() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let s = start("linux-x64-debian+windows", shell);
+        if !legendary_for(&s.dirs) {
+            return;
+        }
+        let (owned, other) = ("epic:d1f00000000000000000000000000001", "epic:d1f00000000000000000000000000002");
+        s.app.open(&s.ui, owned);
+        assert!(s.has(&ask_to_install("Epic")), "{shell:?}: {}", s.store().get_details_error());
+        assert!(s.store().get_handoff_only(), "all there is, is Epic's page");
+        // Above the tabs, where it is seen without going down the page.
+        let top = |label: &str| s.labelled(label).first().unwrap().absolute_position().y;
+        assert!(top(&ask_to_install("Epic")) < top("Overview"), "{shell:?}");
+        // While Epic's window is open: how to stop.
+        s.store().set_epic_state(1);
+        assert!(!s.has(&ask_to_install("Epic")));
+        s.click("Stop waiting for Epic");
+        assert_eq!(s.store().get_epic_state(), 0);
+        double_press_is_over();
+        s.click("Sign in to Epic");
+        assert!(s.store().get_epic_signed_in(), "{shell:?}: {}", s.store().get_toast());
+        assert!(s.store().get_details_open() && s.store().get_app().id == owned, "the page stays");
+        assert!(!s.has(&ask_to_install("Epic")) && !s.store().get_handoff_only(), "{shell:?}: still only Epic's page");
+        // One the account does not own is still to be bought, and nothing is asked.
+        s.app.open(&s.ui, other);
+        assert!(s.store().get_handoff_only() && !s.has(&ask_to_install("Epic")));
+        // Out again, it is asked again.
+        s.app.epic_signout(&s.ui);
+        s.app.open(&s.ui, owned);
+        assert!(s.has(&ask_to_install("Epic")));
+    }
+}
+
+/// Which pages ask, and for which account. (The demo's stores have no page of a GOG game: one
+/// of Epic's stands in for it, under GOG's name.)
+#[test]
+fn a_page_asks_for_a_sign_in_only_where_it_would_change_something() {
+    let epic = AppId::parse("epic:d1f00000000000000000000000000001").unwrap();
+    let asked = |preset: &str, id: &AppId, price: Option<&str>, change: fn(&Session)| {
+        let s = start(preset, Shell::Desktop);
+        change(&s);
+        let mut platform = Platform::preset("linux-x64-debian").unwrap();
+        platform.linux.as_mut().unwrap().windows = true;
+        let demo = crumpet_fetch::Catalog::demo(platform);
+        let mut details = demo.details(&epic).unwrap();
+        details.summary.id = id.clone();
+        details.summary.price = price.map(str::to_string);
+        s.app.sign_in_for(&s.store(), &details)
+    };
+    let linux = "linux-x64-debian+windows";
+    let gog = AppId::parse("gog:1207658924").unwrap();
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |_| ()), 4);
+    assert_eq!(asked(linux, &epic, Some("$8.99"), |_| ()), 5);
+    assert_eq!(asked(linux, &gog, Some("Free"), |_| ()), 4, "one that is free is installed with the sign-in too");
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.app.gog_signin(&s.ui)), 0, "signed in: known");
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.store().set_installed_version("1.0".into())), 0, "it is here");
+    assert_eq!(asked(linux, &gog, Some("$8.99"), |s| s.store().set_can_open(true)), 0, "here from another store");
+    assert_eq!(asked("android-arm64", &gog, Some("$8.99"), |_| ()), 0, "no GOG game runs there");
+    let app = AppId::parse("github:lumen-labs/lumen").unwrap();
+    assert_eq!(asked(linux, &app, None, |_| ()), 0, "nothing to sign in to");
+    // Steam is here, and only what costs money is known to be owned by the sign-in.
+    let steam = AppId::parse("steam:4100010").unwrap();
+    let library = temp_root().join("steamapps");
+    std::fs::create_dir_all(&library).unwrap();
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+    assert_eq!(asked(linux, &steam, Some("$8.99"), |_| ()), 3);
+    assert_eq!(asked(linux, &steam, Some("Free"), |_| ()), 0, "whoever asks installs it");
+    // Nothing of it runs here: owned or not, there is nothing to install.
+    let s = start(linux, Shell::Desktop);
+    STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+    let mut details =
+        crumpet_fetch::Catalog::demo(Platform::preset("linux-x64-debian").unwrap()).details(&epic).unwrap();
+    if let Some(release) = details.release.as_mut() {
+        release.options.clear();
+    }
+    assert_eq!(s.app.sign_in_for(&s.store(), &details), 0, "it does not run here");
+}
+
+/// Long enough for a press to be one of its own.
+fn double_press_is_over() {
+    std::thread::sleep(std::time::Duration::from_millis(800));
+}
+
+/// Whichever store it is: while its sign-in is waited for, the same button stops it, and
+/// does not start another. The second press of a double one does neither.
+#[test]
+fn the_button_on_a_games_page_stops_the_sign_in_it_started() {
+    type Set = fn(&Store<'_>, i32);
+    type Get = fn(&Store<'_>) -> (i32, bool);
+    let stores: [(i32, Set, Get); 3] = [
+        (3, |s, state| s.set_steam_state(state), |s| (s.get_steam_state(), s.get_steam_signed_in())),
+        (4, |s, state| s.set_gog_state(state), |s| (s.get_gog_state(), s.get_gog_signed_in())),
+        (5, |s, state| s.set_epic_state(state), |s| (s.get_epic_state(), s.get_epic_signed_in())),
+    ];
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        for (page, set, get) in stores {
+            if page == 3 && shell != Shell::Tv {
+                continue; // (Settings has Steam's two ways, and its own button to stop.)
+            }
+            let s = start("linux-x64-debian+windows", shell);
+            s.store().set_page_sign_in(page);
+            set(&s.store(), 1);
+            s.store().invoke_page_sign_in_press();
+            assert_eq!(get(&s.store()), (0, false), "{shell:?}, {page}: stopped, and not begun again");
+        }
+    }
+    // A second press that comes at once was for what the button said before.
+    let s = start("linux-x64-debian", Shell::Desktop);
+    let waited_for = |wait: bool| {
+        s.store().set_page_sign_in(4);
+        s.store().set_gog_state(i32::from(wait));
+        s.store().invoke_page_sign_in_press();
+        (s.store().get_gog_state(), s.store().get_gog_signed_in())
+    };
+    assert_eq!(waited_for(true), (0, false), "stopped");
+    assert_eq!(waited_for(false), (0, false), "and not begun again");
+    double_press_is_over();
+    // Begun on the screen a TV fills with the codes, which goes from over the page.
+    s.store().invoke_sign_in_here();
+    assert_eq!(waited_for(true), (1, false), "still waited for");
+    double_press_is_over();
+    assert_eq!(waited_for(true), (0, false));
+    double_press_is_over();
+    assert_eq!(waited_for(false), (0, true));
+}
+
+/// Steam's, away from a TV: Settings has its two ways, and what each reads.
+#[test]
+fn a_steam_games_page_leads_to_the_two_ways_to_sign_in_to_steam() {
+    for shell in [Shell::Desktop, Shell::Mobile] {
+        let library = temp_root().join("steamapps");
+        std::fs::create_dir_all(&library).unwrap();
+        STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = Some(vec![library]));
+        let s = start("linux-x64-arch", shell);
+        STEAM_LIBRARY.with(|libraries| *libraries.borrow_mut() = None);
+        s.app.open(&s.ui, "steam:4100010");
+        assert!(s.has(&ask_to_install("Steam")), "{shell:?}");
+        s.click("Sign in to Steam");
+        assert_eq!((s.store().get_page(), s.store().get_settings_section()), (3, 4), "{shell:?}");
+    }
+}
+
+/// A sign-in to GOG from the page of one of its games: asked for in GOG's name, and the page
+/// is looked up again after it.
+#[test]
+fn signing_in_to_gog_from_a_games_page_looks_the_page_up_again() {
+    let s = start("linux-x64-debian", Shell::Desktop);
+    s.app.open(&s.ui, "gog:1207658924");
+    // (As the page of a real one stands: the demo has none of GOG's.)
+    let none = s.store().get_details_error();
+    assert!(!none.is_empty());
+    s.store().set_details_error("".into());
+    s.store().set_page_sign_in(4);
+    assert!(s.has(&ask_to_install("GOG")));
+    s.click("Sign in to GOG");
+    assert!(s.store().get_gog_signed_in(), "{}", s.store().get_toast());
+    assert!(s.store().get_details_open() && s.store().get_page_sign_in() == 0);
+    assert_eq!(s.store().get_details_error(), none, "it was asked for again");
+}

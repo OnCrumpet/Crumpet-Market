@@ -221,8 +221,8 @@ msgid "Add a store"
 msgstr "Ajouter une boutique"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "Ajoutez par son adresse une boutique tenue par quelqu’un d’autre. Ce peut être une boutique Flatpak, une boutique au format de Crumpet, une liste d’applications ou, sur Android, un dépôt F-Droid. Vous voyez qui la tient avant de l’ajouter. Ses applications sont ensuite recherchées et installées comme les autres."
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "Ajoutez par son adresse une boutique tenue par quelqu’un d’autre. Ce peut être une boutique Flatpak, une boutique au format de Crumpet, une liste d’applications ou, là où l’on peut installer des applications Android, un dépôt F-Droid. Vous voyez qui la tient avant de l’ajouter. Ses applications sont ensuite recherchées et installées comme les autres."
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -376,6 +376,14 @@ msgctxt "TvShell"
 msgid "Allow at GitHub"
 msgstr "Autoriser sur GitHub"
 
+msgctxt "SignInNotice"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Vous l'avez déjà sur {} ? Connectez-vous pour voir si vous pouvez l'installer ici."
+
+msgctxt "TvShell"
+msgid "Already own it on {}? Sign in to see if you can install it here."
+msgstr "Vous l'avez déjà sur {} ? Connectez-vous pour voir si vous pouvez l'installer ici."
+
 msgctxt "SettingsCards"
 msgid "Also show apps that do not run on this device"
 msgstr "Afficher aussi les applications qui ne fonctionnent pas sur cet appareil"
@@ -440,13 +448,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Dépôts d’applications Android"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "Applications Android"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Les applications Android peuvent aussi venir de dépôts au format de F-Droid, chacun tenu par quelqu’un d’autre : un projet pour ses propres applications, ou une personne qui en réunit beaucoup. Activez-en un, et ses applications sont recherchées et affichées sous son propre nom. Chacun dit qui a compilé ses applications. Pour en ajouter un autre, collez le lien de sa propre page sous Ajouter par adresse."
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Jeux Android"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1353,8 +1361,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market configure les programmes Windows pour fonctionner ici via Proton, chacun dans son propre dossier. La plupart fonctionnent, pas tous. Le premier nécessite environ 700 Mo de téléchargements."
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market configure des jeux libres de F-Droid pour fonctionner ici via Teacake, à l’écart de vos fichiers. Ils sont conçus pour les écrans tactiles : certains se jouent difficilement avec une souris, une manette ou une télécommande. Le premier nécessite jusqu’à environ 650 Mo de téléchargements et 2 Go d’espace."
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market configure des applications Android pour fonctionner ici via Teacake, à l’écart de vos fichiers. Elles viennent de F-Droid, d’autres dépôts du même genre et de développeurs qui les publient eux-mêmes. Elles sont conçues pour les écrans tactiles : certaines s’utilisent difficilement avec une souris, une manette ou une télécommande. La première nécessite jusqu’à environ 650 Mo de téléchargements et 2 Go d’espace."
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1777,8 +1785,8 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "Pour les âges : ce qui est classé pour des enfants plus âgés est aussi écarté"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "Pour le premier jeu Android, GitHub et Flathub : que cet appareil a téléchargé ce qui le fait tourner"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "Pour la première application Android, GitHub et Flathub : que cet appareil a téléchargé ce qui la fait tourner"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -2143,10 +2151,6 @@ msgid "Information"
 msgstr "Informations"
 
 msgctxt "SystemBody"
-msgid "Information"
-msgstr "Informations"
-
-msgctxt "TvShell"
 msgid "Information"
 msgstr "Informations"
 
@@ -2828,6 +2832,10 @@ msgctxt "PluginsBody"
 msgid "More repositories ({})"
 msgstr "Plus de dépôts ({})"
 
+msgctxt "TvShell"
+msgid "More ways"
+msgstr "Autres façons"
+
 msgctxt "ResultOrder"
 msgid "Most popular"
 msgstr "Les plus populaires"
@@ -3209,12 +3217,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "Désactivé, les contenus pour adultes ne se trouvent que par la recherche. Activé, ils peuvent aussi apparaître sur la page d’accueil, masqués comme partout ailleurs."
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "Proposer les jeux Android"
+msgid "Offer Android apps"
+msgstr "Proposer les applications Android"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "Proposer les jeux Android, configurés pour fonctionner ici via Teacake"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "Proposer les applications Android, configurées pour fonctionner ici via Teacake"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"
@@ -3233,6 +3241,10 @@ msgid "Offer test versions of apps"
 msgstr "Proposer les versions de test des applications"
 
 msgctxt "FamilyRow"
+msgid "Official"
+msgstr "Officiel"
+
+msgctxt "TvShell"
 msgid "Official"
 msgstr "Officiel"
 
@@ -3532,10 +3544,6 @@ msgctxt "TvShell"
 msgid "Other stores"
 msgstr "Autres boutiques"
 
-msgctxt "TvShell"
-msgid "Other ways"
-msgstr "Autres façons"
-
 msgctxt "FamilyPanel"
 msgid "Other ways to use {}"
 msgstr "Autres façons d’utiliser {}"
@@ -3559,6 +3567,10 @@ msgstr "Aperçu"
 msgctxt "TvShell"
 msgid "Overview"
 msgstr "Aperçu"
+
+msgctxt "TvShell"
+msgid "Own it on {}? Sign in"
+msgstr "Vous l'avez sur {} ? Connexion"
 
 msgctxt "DetailsBody"
 msgid "PHONE APP"
@@ -5104,11 +5116,11 @@ msgctxt "TvShell"
 msgid "Shown: torrent {}"
 msgstr "Affiché : torrent {}"
 
-msgctxt "DetailsBody"
+msgctxt "PluginsBody"
 msgid "Sign in"
 msgstr "Se connecter"
 
-msgctxt "PluginsBody"
+msgctxt "SignInNotice"
 msgid "Sign in"
 msgstr "Se connecter"
 
@@ -5128,7 +5140,15 @@ msgctxt "SettingsCards"
 msgid "Sign in on Epic's page in the window that opened. Close it to stop."
 msgstr "Connectez-vous sur la page d'Epic dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
 
+msgctxt "SignInNotice"
+msgid "Sign in on Epic's page in the window that opened. Close it to stop."
+msgstr "Connectez-vous sur la page d'Epic dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
+
 msgctxt "SettingsCards"
+msgid "Sign in on GOG's page in the window that opened. Close it to stop."
+msgstr "Connectez-vous sur la page de GOG dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
+
+msgctxt "SignInNotice"
 msgid "Sign in on GOG's page in the window that opened. Close it to stop."
 msgstr "Connectez-vous sur la page de GOG dans la fenêtre qui s’est ouverte. Fermez-la pour arrêter."
 
@@ -5188,22 +5208,6 @@ msgctxt "TvShell"
 msgid "Sign in to GitHub for more searches an hour"
 msgstr "Connectez-vous à GitHub pour plus de recherches par heure"
 
-msgctxt "DetailsBody"
-msgid "Sign in to Steam"
-msgstr "Se connecter à Steam"
-
-msgctxt "TvShell"
-msgid "Sign in to Steam"
-msgstr "Se connecter à Steam"
-
-msgctxt "DetailsBody"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Connecte-toi à Steam dans les Réglages pour voir ce que tu possèdes."
-
-msgctxt "TvShell"
-msgid "Sign in to Steam in Settings to see what you own."
-msgstr "Connecte-toi à Steam dans les Réglages pour voir ce que tu possèdes."
-
 msgctxt "SettingsCards"
 msgid "Sign in to Steam in a browser"
 msgstr "Se connecter à Steam dans un navigateur"
@@ -5233,6 +5237,10 @@ msgid "Sign in to see your Epic games here, install them and start them. Epic's 
 msgstr "Connectez-vous pour voir ici vos jeux Epic, les installer et les lancer. La page de connexion d'Epic s'ouvre, et votre mot de passe ne va qu'à Epic. Epic n'offre aucun moyen officiel aux autres applications de le faire : Crumpet Market utilise Legendary, un programme ouvert conçu pour cela, récupéré à votre première connexion. Il peut cesser de fonctionner quand Epic change quelque chose. Votre connexion est conservée au même endroit que les autres ; la déconnexion la supprime."
 
 msgctxt "PluginsBody"
+msgid "Sign in to {}"
+msgstr "Se connecter à {}"
+
+msgctxt "SignInNotice"
 msgid "Sign in to {}"
 msgstr "Se connecter à {}"
 
@@ -5572,6 +5580,10 @@ msgctxt "SettingsCards"
 msgid "Stop waiting"
 msgstr "Ne plus attendre"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting"
+msgstr "Ne plus attendre"
+
 msgctxt "TvShell"
 msgid "Stop waiting"
 msgstr "Ne plus attendre"
@@ -5584,7 +5596,15 @@ msgctxt "SettingsCards"
 msgid "Stop waiting for Epic"
 msgstr "Ne plus attendre Epic"
 
+msgctxt "SignInNotice"
+msgid "Stop waiting for Epic"
+msgstr "Ne plus attendre Epic"
+
 msgctxt "SettingsCards"
+msgid "Stop waiting for GOG"
+msgstr "Ne plus attendre GOG"
+
+msgctxt "SignInNotice"
 msgid "Stop waiting for GOG"
 msgstr "Ne plus attendre GOG"
 
@@ -6109,6 +6129,10 @@ msgid "Unofficial"
 msgstr "Non officiel"
 
 msgctxt "TvShell"
+msgid "Unofficial"
+msgstr "Non officiel"
+
+msgctxt "TvShell"
 msgid "Up and Down move through the list. OK changes the highlighted setting. Left is the list of sections."
 msgstr "Haut et Bas parcourent la liste. OK modifie le réglage en surbrillance. Gauche ouvre la liste des sections."
 
@@ -6496,6 +6520,10 @@ msgctxt "DetailsBody"
 msgid "Watch the video of {} on YouTube"
 msgstr "Regarder la vidéo de {} sur YouTube"
 
+msgctxt "TvShell"
+msgid "Ways to use {}"
+msgstr "Façons d’utiliser {}"
+
 msgctxt "BrowserPicker"
 msgid "Web apps open in"
 msgstr "Les applis web s’ouvrent dans"
@@ -6803,6 +6831,10 @@ msgstr "Oui, j’ai 18 ans ou plus"
 msgctxt "TvShell"
 msgid "You added this to the system."
 msgstr "Vous avez ajouté ceci au système."
+
+msgctxt "TvShell"
+msgid "You are here"
+msgstr "Vous êtes ici"
 
 msgctxt "SettingsCards"
 msgid "You are signed in. GitHub allows 5,000 requests an hour."
