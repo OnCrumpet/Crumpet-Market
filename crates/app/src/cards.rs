@@ -606,7 +606,7 @@ impl App {
                 || app.categories.contains(&"systems")
                 || app.install_label.as_deref().is_some_and(install::only_downloaded),
             badge: l(app.install_label.clone().unwrap_or_default()),
-            version: version_known(app).into(),
+            version: version_known(&app.id, app.version.as_deref().unwrap_or_default()).into(),
             popularity: l(popularity),
             initials: initials(&self.spoken_name(app).unwrap_or_else(|| app.name.clone())).into(),
             installed,
@@ -884,12 +884,15 @@ pub(crate) fn rating_said(source: SourceKind, rating: Option<&crumpet_fetch::mod
     format!("{mark} · {}", l(rating_count(source, rating))).into()
 }
 
-/// The version an app's source has of it, where that is known. Which one Google Play has is
-/// not: "latest" stands for that.
-pub(crate) fn version_known(app: &AppSummary) -> &str {
-    match app.id.source {
+/// The version an app's source gives it, without what only stands in for one. Which version
+/// Google Play has is not known: "latest" stands for that. A torrent has none: the piece of its
+/// hash that stands in for one means nothing to anybody. (One whose name carries a real version
+/// shows that.)
+pub(crate) fn version_known<'a>(id: &AppId, version: &'a str) -> &'a str {
+    match id.source {
         SourceKind::GooglePlay => "",
-        _ => app.version.as_deref().unwrap_or_default(),
+        SourceKind::Torrent if id.key.starts_with(version) => "",
+        _ => version,
     }
 }
 

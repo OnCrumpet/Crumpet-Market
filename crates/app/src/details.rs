@@ -1208,14 +1208,8 @@ impl App {
         };
         store.set_selected_version(current.selected.unwrap_or(0) as i32);
         let mut card = store.get_app();
-        card.version = release.map(|r| r.version.as_str()).unwrap_or_default().into();
-        // A torrent has no version: the piece of its hash that stands in for one in
-        // the store's own records means nothing to anybody.
-        // (One whose name carries a real version shows that.)
-        let stand_in = details.summary.id.key.starts_with(card.version.as_str());
-        if details.summary.id.source == SourceKind::Torrent && stand_in {
-            card.version = SharedString::new();
-        }
+        let version = release.map(|r| r.version.as_str()).unwrap_or_default();
+        card.version = crate::cards::version_known(&details.summary.id, version).into();
         card.badge = options.first().map(|o| o.label()).unwrap_or_default().into();
         store.set_app(at_the_top(card));
         let shown = store.get_app().id.to_string();
@@ -2105,13 +2099,12 @@ mod tests {
     }
 
     #[test]
-    fn latest_is_no_version_of_an_app_on_google_play() {
-        let version = |id: &str, said: &str| {
-            let mut app = AppSummary::new(AppId::parse(id).unwrap(), "Tidewater");
-            app.version = Some(said.to_string());
-            crate::cards::version_known(&app).to_string()
-        };
+    fn what_stands_in_for_a_version_is_not_shown_as_one() {
+        let version = |id: &str, said: &str| crate::cards::version_known(&AppId::parse(id).unwrap(), said).to_string();
         assert_eq!(version("play:org.example.tide", "latest"), "");
         assert_eq!(version("github:example/tide", "v1.2"), "v1.2");
+        let torrent = "torrent:0123456789abcdef0123456789abcdef01234567";
+        assert_eq!(version(torrent, "01234567"), "");
+        assert_eq!(version(torrent, "1.2"), "1.2");
     }
 }
