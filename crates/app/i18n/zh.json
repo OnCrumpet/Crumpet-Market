@@ -1279,6 +1279,7 @@
  "In a folder you keep in sync, your list of apps is there for your next device, and each of your devices sees the others'.": "放在你保持同步的文件夹里，你的应用列表会等着你的下一台设备，你的每台设备也能看到其他设备的列表。",
  "In its entry.jar, {}. {}": "其 entry.jar 中：{}。{}",
  "In its {}: {}.": "在其 {} 中：{}。",
+ "In other languages": "其他语言",
  "In step with GOG's cloud.": "与 GOG 云端一致。",
  "In step with GOG's cloud: {n} saved file.": [
   "与 GOG 云端一致：{n} 个存档文件。"
@@ -3836,6 +3837,7 @@
  "Where software is developed in the open.": "公开开发软件的地方。",
  "Where the video is": "视频位置",
  "Where to get {}": "从哪里获取 {}",
+ "Where to read it is not known": "不知道在哪里可以阅读",
  "Where your apps come from": "你的应用从哪里来",
  "Which of these is it?": "是哪一个？",
  "Which places you switched off for books could not be read. None of them is asked until you start again, with all of them on.": "无法读取你关闭了哪些图书来源。在你重新开始之前不会向任何来源查询；重新开始后，所有来源都会打开。",

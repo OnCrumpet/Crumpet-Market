@@ -1646,11 +1646,7 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "이전 로그"
 
-msgctxt "Actions"
-msgid "Elsewhere"
-msgstr "다른 곳"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Elsewhere"
 msgstr "다른 곳"
 
@@ -4140,11 +4136,7 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "자세한 소개 읽기"
 
-msgctxt "Actions"
-msgid "Read or listen at"
-msgstr "읽거나 들을 수 있는 곳"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Read or listen at"
 msgstr "읽거나 들을 수 있는 곳"
 
@@ -6945,6 +6937,10 @@ msgstr "{}을(를) 받을 수 있는 곳"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{}을(를) 받을 수 있는 곳"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "어디에서 읽을 수 있는지 알 수 없습니다"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"

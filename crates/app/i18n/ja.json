@@ -1279,6 +1279,7 @@
  "In a folder you keep in sync, your list of apps is there for your next device, and each of your devices sees the others'.": "同期しているフォルダーに置けば、アプリの一覧を次の機器でも使え、それぞれの機器がほかの機器の一覧を見られます。",
  "In its entry.jar, {}. {}": "entry.jar：{}。{}",
  "In its {}: {}.": "{} の内容：{}。",
+ "In other languages": "ほかの言語",
  "In step with GOG's cloud.": "GOG クラウドと同期済み。",
  "In step with GOG's cloud: {n} saved file.": [
   "GOG クラウドと同期済み：セーブファイル {n} 件。"
@@ -3836,6 +3837,7 @@
  "Where software is developed in the open.": "ソフトウェアがオープンに開発される場所。",
  "Where the video is": "動画の位置",
  "Where to get {}": "{} の入手先",
+ "Where to read it is not known": "読める場所はわかっていません",
  "Where your apps come from": "アプリの入手元",
  "Which of these is it?": "どれですか？",
  "Which places you switched off for books could not be read. None of them is asked until you start again, with all of them on.": "オフにした本の入手元を読み込めませんでした。最初からやり直すまで、どこにも問い合わせません。やり直すとすべてオンになります。",

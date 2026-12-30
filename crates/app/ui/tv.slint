@@ -967,6 +967,7 @@ component TvButton inherits Rectangle {
     // A wide bar: its words at the left, and at the right what pressing it brings.
     in property <bool> bar;
     in property <string> note;
+    in property <string> note-font;
     // On the band of an app's page, which is this button's own colour otherwise:
     // darker, so that it reads as a button and not as words lying on the band.
     in property <bool> dark;
@@ -1051,11 +1052,12 @@ component TvButton inherits Rectangle {
         if focused && primary : SecondRing { corner: 8 * u; ring: 2 * u; }
         // (What it brings is dropped before the button's own words are cut short:
         // in a language whose words run long, the label is what must be read.)
-        note-probe := Text { visible: false; text: root.note; font-size: 12 * u; font-weight: 600; }
+        note-probe := Text { visible: false; text: root.note; font-family: root.note-font; font-size: 12 * u; font-weight: 600; }
         if root.bar && root.note != "" && label.preferred-width + note-probe.preferred-width + 40 * u <= root.width : Text {
             x: parent.width - self.preferred-width - 16 * u;
             height: parent.height;
             text: root.note;
+            font-family: root.note-font;
             // (Over the fill once that has come so far.)
             color: root.progress * root.width > self.x ? (root.still ? Theme.text : Theme.tv-on-light) : primary ? Theme.tv-on-light : Theme.text-dim;
             font-size: 12 * u;
@@ -1439,8 +1441,12 @@ component TvBooks inherits Rectangle {
                 root.go(-1, min(Books.kind + 1, 4));
             } else {
                 root.line = Books.row-at(root.line-key);
-                if (root.card-key != "" && Books.card-at(root.line-key, root.card-key) >= 0) {
-                    root.place = Books.card-at(root.line-key, root.card-key);
+                if (root.card-key != "") {
+                    if (Books.card-at(root.line-key, root.card-key) < 0) {
+                        root.go(-1, min(Books.kind + 1, 4));
+                    } else {
+                        root.place = Books.card-at(root.line-key, root.card-key);
+                    }
                 }
             }
         }
@@ -1496,7 +1502,8 @@ component TvBooks inherits Rectangle {
             root.at = root.grid-at;
         }
         if (root.view == 4) {
-            root.at = 0;
+            // (Not on a server that is signed in to: a second OK would sign out of it.)
+            root.at = root.servers;
         }
         root.before = root.view;
     }
@@ -1570,6 +1577,9 @@ component TvBooks inherits Rectangle {
 
     function ok() {
         if (root.view < 2) {
+            // (What was pressed is known by its name from now on, also where the remote has
+            // not moved yet: it may be gone once it was opened.)
+            root.go(root.row-now, root.col-now);
             if (root.row-now < 0) {
                 if (root.col-now == 0) {
                     root.write(20, Books.query);
@@ -1908,12 +1918,13 @@ component TvBooks inherits Rectangle {
                 focused: root.here && !root.on-text && root.at-now == i;
                 clicked => { root.title-ok(i); }
             }
-            if root.way-count > 0 : Text { text: root.own-count > 0 ? @tr("Elsewhere") : @tr("Read or listen at"); color: Theme.text-dim; font-size: 13 * u; font-weight: 700; }
+            if root.way-count > 0 : Text { text: BooksWords.ways-of(root.page); wrap: word-wrap; color: Theme.text-dim; font-size: 13 * u; font-weight: 700; }
             for way[i] in root.page.ways : TvButton {
                 u: root.u;
                 bar: true;
                 text: way.name;
                 note: way.note;
+                note-font: "Noto Sans CJK SC";
                 primary: i == 0 && root.own-count == 0;
                 focused: root.here && !root.on-text && root.at-now == root.own-count + i;
                 clicked => { root.title-ok(root.own-count + i); }

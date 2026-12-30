@@ -1656,11 +1656,7 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "السجلات السابقة"
 
-msgctxt "Actions"
-msgid "Elsewhere"
-msgstr "في أماكن أخرى"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Elsewhere"
 msgstr "في أماكن أخرى"
 
@@ -4160,11 +4156,7 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "اقرأ المزيد عن ماهيته"
 
-msgctxt "Actions"
-msgid "Read or listen at"
-msgstr "اقرأ أو استمع في"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Read or listen at"
 msgstr "اقرأ أو استمع في"
 
@@ -6975,6 +6967,10 @@ msgstr "من أين تحصل على {}"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "من أين تحصل على {}"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "لا يُعرف أين يمكن قراءته"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"

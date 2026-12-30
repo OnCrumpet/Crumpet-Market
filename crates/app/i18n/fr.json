@@ -1284,6 +1284,7 @@
  "In a folder you keep in sync, your list of apps is there for your next device, and each of your devices sees the others'.": "Dans un dossier que vous synchronisez, votre liste d'applications attend votre prochain appareil, et chacun de vos appareils voit celles des autres.",
  "In its entry.jar, {}. {}": "Dans son entry.jar : {}. {}",
  "In its {}: {}.": "Dans son {} : {}.",
+ "In other languages": "Dans d’autres langues",
  "In step with GOG's cloud.": "Synchronisé avec le cloud GOG.",
  "In step with GOG's cloud: {n} saved file.": [
   "Synchronisé avec le cloud GOG : {n} fichier de sauvegarde.",
@@ -3856,6 +3857,7 @@
  "Where software is developed in the open.": "Là où les logiciels se développent au grand jour.",
  "Where the video is": "Position dans la vidéo",
  "Where to get {}": "Où obtenir {}",
+ "Where to read it is not known": "On ne sait pas où le lire",
  "Where your apps come from": "D’où viennent vos applis",
  "Which of these is it?": "Lequel est-ce ?",
  "Which places you switched off for books could not be read. None of them is asked until you start again, with all of them on.": "Les sources de livres que vous avez désactivées n’ont pas pu être lues. Aucune n’est interrogée tant que vous n’avez pas recommencé, avec toutes les sources activées.",

@@ -109,6 +109,8 @@ pub(crate) struct Kept {
     whole: Option<(Asked, u32)>,
     asked_id: Option<BookId>,
     page: Option<TitlePage>,
+    /// Its places in other languages are shown too.
+    all_ways: bool,
     shelves: Vec<Shelf>,
     followed: Vec<Followed>,
     servers: Vec<Server>,
@@ -168,10 +170,14 @@ fn list<T: Clone + 'static>(of: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(of))
 }
 
-/// Covers that could not be asked for may be asked for again.
-fn forget_failed_covers() {
+/// Covers that could not be asked for are asked for again by whatever is on screen.
+fn forget_failed_covers(ui: &AppWindow) {
     let failed = FAILED.with(|failed| std::mem::take(&mut *failed.borrow_mut()));
-    COVERS.with(|covers| covers.borrow_mut().retain(|key, _| !failed.contains(key)));
+    if !failed.is_empty() {
+        COVERS.with(|covers| covers.borrow_mut().retain(|key, _| !failed.contains(key)));
+        let store = ui.global::<Books>();
+        store.set_covers_tick(store.get_covers_tick().wrapping_add(1));
+    }
 }
 
 /// What a cover's file is called.
@@ -191,6 +197,16 @@ fn kind_of(form: Form) -> Kind {
 
 /// A language's own name, for the code a place gives (`en`, `zh-hant`).
 fn language_said(code: &str) -> String {
+    // (Those no Crumpet app speaks. With the code where the font may lack the letters.)
+    match code {
+        "zh-hant" => return "繁體中文".to_string(),    // (not shown)
+        "id" => return "Bahasa Indonesia".to_string(), // (not shown)
+        "vi" => return "Tiếng Việt".to_string(),       // (not shown)
+        "th" => return "ไทย (TH)".to_string(),         // (not shown)
+        "pl" => return "Polski".to_string(),           // (not shown)
+        "tr" => return "Türkçe".to_string(),           // (not shown)
+        _ => {}
+    }
     let short = code.split('-').next().unwrap_or_default();
     let own = crate::i18n::languages().into_iter().find(|(known, _)| *known == short);
     own.map_or_else(|| code.to_uppercase(), |(_, name)| name.to_string())
@@ -230,7 +246,7 @@ impl App {
     /// The tab is on screen: its rows are asked for the first time, and again if what they
     /// were asked with has changed since, or some hours have passed.
     pub fn books_shown(self: &Arc<Self>, ui: &AppWindow) {
-        forget_failed_covers();
+        forget_failed_covers(ui);
         let ask = self.book_ask();
         let with = (ask.language, ask.policy, ask.off);
         if self.books().asked_with.as_ref() != Some(&with) || self.books_are_old() {
@@ -538,7 +554,7 @@ impl App {
         let (turn, shelves, followed) = {
             let mut kept = self.books();
             kept.page_turn += 1;
-            (kept.asked_id, kept.page) = (Some(id), None);
+            (kept.asked_id, kept.page, kept.all_ways) = (Some(id), None, false);
             (kept.page_turn, kept.shelves.clone(), kept.followed.clone())
         };
         let store = ui.global::<Books>();
@@ -590,14 +606,23 @@ impl App {
         }
     }
 
-    pub fn open_book_way(&self, ui: &AppWindow, at: i32) {
+    /// One of the places on the title's page, or what shows those in other languages.
+    pub fn open_book_way(self: &Arc<Self>, ui: &AppWindow, at: i32) {
+        let ask = self.book_ask();
         let address = {
-            let kept = self.books();
-            let way = kept.page.as_ref().and_then(|page| page.ways().get(usize::try_from(at).ok()?));
-            way.map(|way| way.url.clone())
+            let mut kept = self.books();
+            let (Some(page), Ok(at)) = (&kept.page, usize::try_from(at)) else { return };
+            match (page.near(&ask), page.ways().len()) {
+                (near, all) if at == near && near < all => {
+                    kept.all_ways = !kept.all_ways;
+                    None
+                }
+                (near, _) => page.ways().get(at - usize::from(at > near)).map(|way| way.url.clone()),
+            }
         };
-        if let Some(address) = address {
-            self.open_address(ui, &address);
+        match address {
+            Some(address) => self.open_address(ui, &address),
+            None => self.show_books(ui),
         }
     }
 
@@ -716,7 +741,7 @@ impl App {
 
     /// Try again what could not be read: a row, or the page of a title.
     pub fn books_again(self: &Arc<Self>, ui: &AppWindow, what: &str) {
-        forget_failed_covers();
+        forget_failed_covers(ui);
         let (view, id) = {
             let kept = self.books();
             (kept.view, kept.asked_id)
@@ -1008,7 +1033,7 @@ impl App {
             }
             None => BookRow::default(),
         });
-        store.set_page(kept.page.as_ref().map(|page| book_page(&ask, page)).unwrap_or_default());
+        store.set_page(kept.page.as_ref().map(|page| book_page(&ask, page, kept.all_ways)).unwrap_or_default());
         store.set_servers(list(
             kept.servers
                 .iter()
@@ -1183,7 +1208,7 @@ fn of_kind<'a>(asked: &Asked, shown: &'a Shown, kind: Option<Kind>) -> impl Iter
     shown.cards.iter().filter(move |card| kind.is_none_or(|kind| kind_of(card.form) == kind))
 }
 
-fn book_page(ask: &Ask, page: &TitlePage) -> BookPage {
+fn book_page(ask: &Ask, page: &TitlePage, all_ways: bool) -> BookPage {
     let details = &page.details;
     let title = &details.title;
     let mut line = vec![l(title.form.label()).to_string()];
@@ -1203,6 +1228,7 @@ fn book_page(ask: &Ask, page: &TitlePage) -> BookPage {
     fact("Text from", details.from.iter().map(|credit| credit.source.clone()).collect::<Vec<_>>().join(", "));
     let own = crate::i18n::language();
     let ways = page.ways().iter().map(|way| BookWay {
+        more: false,
         name: way.name.as_str().into(),
         note: match way.language.as_str() {
             "" => SharedString::new(),
@@ -1210,7 +1236,15 @@ fn book_page(ask: &Ask, page: &TitlePage) -> BookPage {
             language => language_said(language).into(),
         },
     });
-    let owned = page.own.iter().map(|way| BookWay { name: way.server.as_str().into(), note: l(way.form.label()) });
+    let (near, all) = (page.near(ask), page.ways().len());
+    let mut ways: Vec<BookWay> = ways.take(if all_ways { all } else { near }).collect();
+    if near < all {
+        // (It stays where it is when pressed, and they come after it: a second press does not
+        // open one.)
+        ways.insert(near, BookWay { more: true, name: l("In other languages"), note: (all - near).to_string().into() });
+    }
+    let own_way =
+        |way: &front::OwnWay| BookWay { more: false, name: way.server.as_str().into(), note: l(way.form.label()) };
     let (credit, link) = credits(title.id.place);
     BookPage {
         id: title.id.to_string().into(),
@@ -1224,8 +1258,9 @@ fn book_page(ask: &Ask, page: &TitlePage) -> BookPage {
         about: title.about.as_str().into(),
         cover: title.cover.as_deref().unwrap_or_default().into(),
         tint: crate::cards::tint_for(&title.name),
-        own: list(owned.collect()),
-        ways: list(ways.collect()),
+        own: list(page.own.iter().map(own_way).collect()),
+        ways: list(ways),
+        nowhere: page.nowhere,
         facts: list(facts),
         can_follow: page.can_follow(ask),
         followed: page.followed.is_some(),

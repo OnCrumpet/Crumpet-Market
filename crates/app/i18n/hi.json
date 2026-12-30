@@ -1284,6 +1284,7 @@
  "In a folder you keep in sync, your list of apps is there for your next device, and each of your devices sees the others'.": "जिस फ़ोल्डर को आप सिंक रखते हैं उसमें आपकी ऐप सूची अगले डिवाइस के लिए मौजूद रहती है, और आपका हर डिवाइस बाकी की सूचियाँ देखता है।",
  "In its entry.jar, {}. {}": "इसकी entry.jar में: {}। {}",
  "In its {}: {}.": "इसकी {} में: {}।",
+ "In other languages": "दूसरी भाषाओं में",
  "In step with GOG's cloud.": "GOG क्लाउड के साथ मेल है।",
  "In step with GOG's cloud: {n} saved file.": [
   "GOG क्लाउड के साथ मेल: {n} सेव फ़ाइल।",
@@ -3856,6 +3857,7 @@
  "Where software is developed in the open.": "जहाँ सॉफ़्टवेयर खुले में बनाया जाता है।",
  "Where the video is": "वीडियो में जगह",
  "Where to get {}": "{} कहाँ से लें",
+ "Where to read it is not known": "इसे कहाँ पढ़ा जा सकता है, यह पता नहीं है",
  "Where your apps come from": "आपके ऐप्स कहाँ से आते हैं",
  "Which of these is it?": "इनमें से यह कौन-सा है?",
  "Which places you switched off for books could not be read. None of them is asked until you start again, with all of them on.": "किताबों के कौन-से स्रोत आपने बंद किए थे, यह पढ़ा नहीं जा सका। जब तक आप फिर से शुरू नहीं करते, किसी से नहीं पूछा जाता; तब सभी चालू हो जाएँगे।",

@@ -84,9 +84,11 @@ from other people's. The
 - when you open Books on the home page: MangaUpdates, Standard Ebooks, Kiwix, Project
   Gutenberg, LibriVox, Open Library, the Internet Archive, Wikidata, Wikipedia and, for the
   series you follow, WEBTOON. They learn which title you opened or which list was fetched;
-  only MangaUpdates learns what you search for there. Each has a switch of its own under
-  "Your server and sources". A book server of your own is asked what is on it, and nobody
-  else is told of it;
+  only MangaUpdates learns what you search for there. The lists have a switch each under
+  "Your server and sources"; Wikidata and Wikipedia are asked only about books of Open
+  Library's list, and the Internet Archive only for LibriVox's covers, so they go with
+  those. A book server of your own is asked what is on it. Where your catalogue's covers are
+  kept at another site, that site is asked for them;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;

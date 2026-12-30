@@ -40,6 +40,8 @@ export struct BookRow {
 
 // A place to read or hear a title.
 export struct BookWay {
+    // No place, but what shows the others there are.
+    more: bool,
     name: string,
     note: string,
 }
@@ -63,6 +65,8 @@ export struct BookPage {
     // On the person's own servers, and everywhere else.
     own: [BookWay],
     ways: [BookWay],
+    // None of those has it: they only tell of it.
+    nowhere: bool,
     facts: [BookFact],
     can-follow: bool,
     followed: bool,
@@ -167,6 +171,9 @@ export global BooksWords {
     out property <string> server: @tr("Add the server you keep your own books on: Audiobookshelf, Kavita, Komga, Calibre or any OPDS catalogue. A title you have there then opens from it first.");
     out property <string> family: @tr("In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12.");
     out property <string> following: @tr("Crumpet Market looks at WEBTOON for new episodes of the series you follow. WEBTOON is told nothing about you.");
+    public pure function ways-of(page: BookPage) -> string {
+        page.nowhere ? @tr("Where to read it is not known") : page.own.length > 0 ? @tr("Elsewhere") : @tr("Read or listen at")
+    }
     public pure function password-of(server: string, kept: bool) -> string {
         kept ? @tr("{} gives out no key of its own, so your password is kept on this device, with your other sign-ins.", server) : @tr("Your password goes to {} only, and is not kept.", server)
     }
@@ -317,10 +324,11 @@ component Ways inherits VerticalLayout {
         Button {
             text: way.name;
             primary: root.first && i == 0;
-            accessible-label: @tr("Open at {}", way.name) + (way.note == "" ? "" : ". " + way.note);
+            accessible-label: (way.more ? way.name : @tr("Open at {}", way.name)) + (way.note == "" ? "" : ". " + way.note);
             clicked => { root.chosen(i); }
         }
-        if way.note != "" : Words { text: way.note; vertical-alignment: center; }
+        // (A language under its own name, on a system without a font for it.)
+        if way.note != "" : Words { text: way.note; font-family: "Noto Sans CJK SC"; vertical-alignment: center; }
     }
 }
 
@@ -336,7 +344,7 @@ component Actions inherits VerticalLayout {
         chosen(i) => { Books.open-own(i); }
     }
     if root.page.ways.length > 0 : Ways {
-        title: root.page.own.length > 0 ? @tr("Elsewhere") : @tr("Read or listen at");
+        title: BooksWords.ways-of(root.page);
         ways: root.page.ways;
         first: root.page.own.length == 0;
         chosen(i) => { Books.open-way(i); }
@@ -424,19 +432,25 @@ component ServerForm inherits VerticalLayout {
     property <string> address <=> Books.query-address;
     // The one of those that answered that is being signed in to.
     property <int> chosen: 0;
+    // (What was typed for one server is not there for the next.)
+    function look() {
+        root.chosen = 0;
+        Typed.name = "";
+        Typed.password = "";
+        Books.look(root.address);
+    }
     spacing: 10px;
     Words { text: BooksWords.server; }
     where := TextField {
         label: @tr("Address of your server");
         placeholder: "192.168.1.10:13378"; // (not shown)
         text <=> root.address;
-        accepted(text) => { Books.look(text); }
+        accepted => { root.look(); }
     }
     HorizontalLayout {
         alignment: start;
-        Button { text: Books.looking ? @tr("Looking…") : @tr("Find it"); enabled: !Books.looking && root.address != ""; clicked => { Books.look(root.address); } }
+        Button { text: Books.looking ? @tr("Looking…") : @tr("Find it"); enabled: !Books.looking && root.address != ""; clicked => { root.look(); } }
     }
-    if Books.server-problem != "" : Callout { text: Books.server-problem; }
     if Books.answered.length > 1 : ChipRow {
         under: Theme.surface;
         for one[i] in Books.answered : ChoiceChip { text: one.name; selected: i == root.chosen; clicked => { root.chosen = i; Typed.name = ""; Typed.password = ""; } }
@@ -461,6 +475,8 @@ component ServerForm inherits VerticalLayout {
             }
         }
     }
+    // (Last, so that the fields stay where they are when it comes.)
+    if Books.server-problem != "" : Callout { text: Books.server-problem; }
 }
 
 // What was chosen before cannot be read, with the way out of that.

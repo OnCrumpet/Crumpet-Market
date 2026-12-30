@@ -1650,11 +1650,7 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Прежние журналы"
 
-msgctxt "Actions"
-msgid "Elsewhere"
-msgstr "В других местах"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Elsewhere"
 msgstr "В других местах"
 
@@ -4148,11 +4144,7 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "Подробнее о том, что это"
 
-msgctxt "Actions"
-msgid "Read or listen at"
-msgstr "Читать или слушать на"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Read or listen at"
 msgstr "Читать или слушать на"
 
@@ -6957,6 +6949,10 @@ msgstr "Где получить {}"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "Где получить {}"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "Где это можно прочитать, неизвестно"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"

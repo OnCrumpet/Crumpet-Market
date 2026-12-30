@@ -1304,6 +1304,7 @@
  "In a folder you keep in sync, your list of apps is there for your next device, and each of your devices sees the others'.": "في مجلد تبقيه متزامنًا، تكون قائمة تطبيقاتك جاهزة لجهازك التالي، ويرى كل جهاز من أجهزتك قوائم الأجهزة الأخرى.",
  "In its entry.jar, {}. {}": "في entry.jar الخاص به: {}. {}",
  "In its {}: {}.": "في {} الخاص به: {}.",
+ "In other languages": "بلغات أخرى",
  "In step with GOG's cloud.": "متزامن مع سحابة GOG.",
  "In step with GOG's cloud: {n} saved file.": [
   "متزامن مع سحابة GOG: {n} ملف حفظ.",
@@ -3936,6 +3937,7 @@
  "Where software is developed in the open.": "حيث تُطوَّر البرمجيات في العلن.",
  "Where the video is": "الموضع في الفيديو",
  "Where to get {}": "من أين تحصل على {}",
+ "Where to read it is not known": "لا يُعرف أين يمكن قراءته",
  "Where your apps come from": "من أين تأتي تطبيقاتك",
  "Which of these is it?": "أيّ هذه هو؟",
  "Which places you switched off for books could not be read. None of them is asked until you start again, with all of them on.": "تعذّرت قراءة مصادر الكتب التي أوقفتها. لن يُسأل أي منها حتى تبدأ من جديد، وعندها تكون كلها مفعّلة.",

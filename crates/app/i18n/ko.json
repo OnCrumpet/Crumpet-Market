@@ -1279,6 +1279,7 @@
  "In a folder you keep in sync, your list of apps is there for your next device, and each of your devices sees the others'.": "동기화하는 폴더에 두면 앱 목록을 다음 기기에서도 쓸 수 있고, 각 기기가 다른 기기의 목록을 볼 수 있습니다.",
  "In its entry.jar, {}. {}": "entry.jar: {}. {}",
  "In its {}: {}.": "{}의 내용: {}.",
+ "In other languages": "다른 언어",
  "In step with GOG's cloud.": "GOG 클라우드와 일치합니다.",
  "In step with GOG's cloud: {n} saved file.": [
   "GOG 클라우드와 일치: 저장 파일 {n}개."
@@ -3836,6 +3837,7 @@
  "Where software is developed in the open.": "소프트웨어가 공개적으로 개발되는 곳.",
  "Where the video is": "동영상 위치",
  "Where to get {}": "{}을(를) 받을 수 있는 곳",
+ "Where to read it is not known": "어디에서 읽을 수 있는지 알 수 없습니다",
  "Where your apps come from": "내 앱의 출처",
  "Which of these is it?": "어느 것인가요?",
  "Which places you switched off for books could not be read. None of them is asked until you start again, with all of them on.": "꺼 둔 책 출처를 읽지 못했습니다. 다시 시작할 때까지 어디에도 묻지 않으며, 다시 시작하면 모두 켜집니다.",

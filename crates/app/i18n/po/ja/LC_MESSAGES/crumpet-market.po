@@ -1646,11 +1646,7 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前のログ"
 
-msgctxt "Actions"
-msgid "Elsewhere"
-msgstr "ほかの場所"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Elsewhere"
 msgstr "ほかの場所"
 
@@ -4140,11 +4136,7 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "これが何かをもっと読む"
 
-msgctxt "Actions"
-msgid "Read or listen at"
-msgstr "読む・聴く"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Read or listen at"
 msgstr "読む・聴く"
 
@@ -6945,6 +6937,10 @@ msgstr "{} の入手先"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{} の入手先"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "読める場所はわかっていません"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"

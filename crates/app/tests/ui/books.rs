@@ -112,10 +112,22 @@ fn a_title_opens_where_it_can_be_read_and_back_leads_to_the_rows() {
         let page = s.books().get_page();
         assert_eq!((page.name.as_str(), page.by.as_str()), ("Moonlit Courier", "Seo Haneul"));
         assert!(s.has("Seo Haneul"));
-        let ways: Vec<(String, String)> =
-            page.ways.iter().map(|way| (way.name.to_string(), way.note.to_string())).collect();
-        assert_eq!(ways[0], ("WEBTOON".to_string(), String::new()), "{ways:?}");
-        assert!(ways.iter().any(|(_, note)| note == "Deutsch"), "{ways:?}: another language is said");
+        let ways = || -> Vec<(String, String)> {
+            let ways = s.books().get_page().ways;
+            ways.iter().map(|way| (way.name.to_string(), way.note.to_string())).collect()
+        };
+        let said = |all: &[(&str, &str)]| all.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Vec<_>>();
+        // Those in languages that are not the person's are behind one button, which stays
+        // where it is.
+        let near = [("WEBTOON", ""), ("In other languages", "1")];
+        assert_eq!(ways(), said(&near), "{shell:?}");
+        s.click("In other languages. 1");
+        assert_eq!(ways(), said(&[near[0], near[1], ("WEBTOON", "Deutsch")]), "{shell:?}");
+        s.click("Open at WEBTOON. Deutsch");
+        assert!(s.addresses().pop().unwrap().contains("/de/"), "{shell:?}: {:?}", s.addresses());
+        s.opened.lock().unwrap().clear();
+        s.click("In other languages. 1");
+        assert_eq!(ways(), said(&near), "{shell:?}");
         s.click("Open at WEBTOON");
         assert_eq!(
             s.addresses(),
@@ -430,6 +442,27 @@ fn an_earlier_search_does_not_come_over_a_later_one() {
     assert_eq!(s.shelf("found-book"), ["Quiet Engines"]);
 }
 
+/// The same row asked for twice keeps the later answer, whichever comes first.
+#[test]
+fn an_earlier_answer_does_not_come_over_a_later_one() {
+    let s = at_books(Shell::Desktop);
+    s.sign_in_at_home();
+    let mark = || {
+        let row = s.books().get_rows().iter().find(|row| row.key == "popular-book").unwrap();
+        row.cards.iter().find(|card| card.name == "The Lighthouse Ledger").unwrap().badge
+    };
+    assert_ne!(mark(), "", "it is on the server");
+    let server = s.books().get_servers().row_data(0).unwrap().address;
+    s.app.hold_jobs();
+    s.books().invoke_again("popular-book".into());
+    s.books().invoke_sign_out(server);
+    let mut waiting = s.app.let_go(&s.ui, 1);
+    while waiting > 0 {
+        waiting = s.app.let_go(&s.ui, waiting - 1);
+    }
+    assert_eq!(mark(), "");
+}
+
 #[test]
 fn a_title_that_was_left_does_not_come_back() {
     let s = at_books(Shell::Desktop);
@@ -508,6 +541,31 @@ fn on_a_tv_the_remote_stays_on_its_card_when_a_row_above_goes() {
     settle();
     assert_eq!(s.row_keys()[0], "popular-comic");
     assert!(s.tv_on("Clockwork Blossom"), "{:?}", s.focused());
+}
+
+/// Two presses on the first new episode: the second is not for the title that has taken its
+/// place.
+#[test]
+fn on_a_tv_a_second_press_does_not_open_the_next_thing() {
+    let settle = || i_slint_backend_testing::mock_elapsed_time(std::time::Duration::from_millis(400));
+    let s = at_books_with(Shell::Tv, |s| s.follows_moonlit_courier(0));
+    settle();
+    assert_eq!(s.row_keys()[0], "new");
+    for _ in 0..6 {
+        if s.tv_on("Moonlit Courier") {
+            break;
+        }
+        s.press(Key::DownArrow);
+        settle();
+    }
+    s.press(Key::Return);
+    settle();
+    assert_eq!(s.row_keys()[0], "popular-comic");
+    let opened = s.addresses().len() + s.web_opened.lock().unwrap().len();
+    s.press(Key::Return);
+    settle();
+    assert_eq!(s.books().get_view(), 0);
+    assert_eq!(s.addresses().len() + s.web_opened.lock().unwrap().len(), opened);
 }
 
 /// What this device's TV layout does with the remote alone.
@@ -594,7 +652,9 @@ fn a_tv_signs_in_to_an_own_server_with_the_remote() {
     assert_eq!(s.row_keys()[0], "own");
     s.books().invoke_places();
     settle();
-    assert!(s.tv_on("Sign out of Audiobookshelf"), "{:?}", s.focused());
+    assert!(s.tv_on("Address of your server"), "{:?}", s.focused());
+    s.press(Key::UpArrow);
+    settle();
     s.press(Key::Return);
     settle();
     assert_eq!(s.books().get_servers().row_count(), 0);

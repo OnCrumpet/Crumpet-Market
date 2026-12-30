@@ -1648,11 +1648,7 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "पिछले लॉग"
 
-msgctxt "Actions"
-msgid "Elsewhere"
-msgstr "कहीं और"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Elsewhere"
 msgstr "कहीं और"
 
@@ -4144,11 +4140,7 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "यह क्या है, इसके बारे में और पढ़ें"
 
-msgctxt "Actions"
-msgid "Read or listen at"
-msgstr "यहाँ पढ़ें या सुनें"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Read or listen at"
 msgstr "यहाँ पढ़ें या सुनें"
 
@@ -6951,6 +6943,10 @@ msgstr "{} कहाँ से लें"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{} कहाँ से लें"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "इसे कहाँ पढ़ा जा सकता है, यह पता नहीं है"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"

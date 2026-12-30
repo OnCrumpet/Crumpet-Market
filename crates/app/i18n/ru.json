@@ -1289,6 +1289,7 @@
  "In a folder you keep in sync, your list of apps is there for your next device, and each of your devices sees the others'.": "В папке, которую вы синхронизируете, ваш список приложений будет ждать следующего устройства, а каждое из ваших устройств видит списки остальных.",
  "In its entry.jar, {}. {}": "В его entry.jar: {}. {}",
  "In its {}: {}.": "В его {}: {}.",
+ "In other languages": "На других языках",
  "In step with GOG's cloud.": "Совпадает с облаком GOG.",
  "In step with GOG's cloud: {n} saved file.": [
   "Совпадает с облаком GOG: {n} файл сохранения.",
@@ -3876,6 +3877,7 @@
  "Where software is developed in the open.": "Место, где программы разрабатывают открыто.",
  "Where the video is": "Место в видео",
  "Where to get {}": "Где получить {}",
+ "Where to read it is not known": "Где это можно прочитать, неизвестно",
  "Where your apps come from": "Откуда ваши приложения",
  "Which of these is it?": "Что из этого?",
  "Which places you switched off for books could not be read. None of them is asked until you start again, with all of them on.": "Не удалось прочитать, какие источники книг вы выключили. Ни один не запрашивается, пока вы не начнёте заново; тогда будут включены все.",

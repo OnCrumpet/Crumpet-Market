@@ -1646,11 +1646,7 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前的日志"
 
-msgctxt "Actions"
-msgid "Elsewhere"
-msgstr "其他地方"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Elsewhere"
 msgstr "其他地方"
 
@@ -4140,11 +4136,7 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "阅读更多内容"
 
-msgctxt "Actions"
-msgid "Read or listen at"
-msgstr "阅读或收听"
-
-msgctxt "TvBooks"
+msgctxt "BooksWords"
 msgid "Read or listen at"
 msgstr "阅读或收听"
 
@@ -6945,6 +6937,10 @@ msgstr "从哪里获取 {}"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "从哪里获取 {}"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "不知道在哪里可以阅读"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
