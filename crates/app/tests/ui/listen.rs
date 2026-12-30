@@ -484,18 +484,21 @@ fn a_tv_tells_of_a_show_above_what_plays() {
     play_first(&s);
     hears(&s, playing(1, 20.0, Some(1800.0)));
     let long = |word: &str| format!("{word} ").repeat(60);
-    let mut seen = air(&s).get_tv_seen();
-    (seen.name, seen.line) = (long("Kettle").into(), long("Maker").into());
-    air(&s).set_tv_seen(seen);
-    air(&s).set_tv_about(long("About").into());
-    wait(900);
-    let on = s.labelled(&format!("Now playing: {}", air(&s).get_on().name));
-    let top = on.first().expect("what plays is told of").absolute_position().y;
-    for word in ["Kettle ", "Maker ", "About "] {
-        let told = s.labelled(&long(word.trim()));
-        let told = told.first().unwrap_or_else(|| panic!("{word}is shown"));
-        let end = told.absolute_position().y + told.size().height;
-        assert!(end <= top, "{word}ends at {end}, what plays begins at {top}");
+    // (A station has no words about it, and its line may take their room.)
+    for (about, words) in [(long("About"), &["Kettle", "Maker", "About"][..]), (String::new(), &["Kettle", "Maker"])] {
+        let mut seen = air(&s).get_tv_seen();
+        (seen.name, seen.line) = (long("Kettle").into(), long("Maker").into());
+        air(&s).set_tv_seen(seen);
+        air(&s).set_tv_about(about.into());
+        wait(900);
+        let on = s.labelled(&format!("Now playing: {}", air(&s).get_on().name));
+        let top = on.first().expect("what plays is told of").absolute_position().y;
+        for word in words {
+            let told = s.labelled(&long(word));
+            let told = told.first().unwrap_or_else(|| panic!("{word} is shown"));
+            let end = told.absolute_position().y + told.size().height;
+            assert!(end <= top, "{word} ends at {end}, what plays begins at {top}");
+        }
     }
 }
 
