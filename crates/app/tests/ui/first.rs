@@ -506,22 +506,19 @@ fn setting_up_flatpak_goes_on_with_the_page_it_was_asked_for_from() {
 #[test]
 fn the_page_shows_what_goes_in_first_and_cancel_stops_it() {
     for shell in SHELLS {
-        let s = start("linux-x64-debian+windows", shell);
-        s.app.stand_in("Marlin Launcher", "apt:pinecone");
-        when_a_package_is_installed(&s, "");
+        let s = start("linux-x64-arch+no-flatpak", shell);
         s.app.hold_download(&s.ui, Some(("github:relay-app/relay".into(), "Relay".into())));
-        s.app.open(&s.ui, GAME);
-        s.store().invoke_install(0);
+        s.app.open(&s.ui, "flathub:io.quillpad.Quillpad");
+        s.store().invoke_install_helper();
         assert!(s.has("Queued  ·  waiting its turn"), "{shell:?}");
         // Its turn has come.
-        s.app.hold_download(&s.ui, Some(("apt:pinecone".into(), "Marlin Launcher".into())));
-        assert!(!s.store().get_helper_queued(), "{shell:?}");
-        assert!(s.has("Installing Marlin Launcher"), "{shell:?}");
-        assert!(s.has("Cancel"), "{shell:?}: it can be stopped");
+        s.app.hold_download(&s.ui, Some(("pacman:flatpak".into(), "Flatpak".into())));
+        assert!(s.has("Installing Flatpak"), "{shell:?}");
+        assert!(!s.has("Queued  ·  waiting its turn"), "{shell:?}");
         std::thread::sleep(std::time::Duration::from_millis(1600)); // (No second press of the same.)
-        s.store().invoke_cancel_install();
+        s.activate(if shell == Shell::Tv { "Cancel" } else { "Cancel Flatpak" });
         // Wanted for this page alone, it is stopped like any install.
-        assert!(s.app.is_to_stop(), "{shell:?}");
+        assert!(s.app.is_to_stop(), "{shell:?}: {}", s.store().get_toast());
         assert!(!s.store().get_toast().contains("wanted elsewhere"), "{shell:?}: {}", s.store().get_toast());
     }
 }
