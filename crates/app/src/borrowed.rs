@@ -808,7 +808,6 @@ pub(crate) fn made_of(made: &Made, engine_known: bool) -> Vec<FactRow> {
                 licence: "MIT".into(),
                 licence_link: "https://github.com/SteamDatabase/FileDetectionRuleSets/blob/main/LICENSE".into(),
                 how: tr("Told by the names of its files, by SteamDB's rules").into(),
-                ..Credit::default()
             },
         })
         .collect()
