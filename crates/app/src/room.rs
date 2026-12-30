@@ -37,7 +37,9 @@ pub fn disk_space(path: &Path) -> Option<(u64, u64)> {
             free_in_all: *mut u64,
         ) -> i32;
     }
-    let wide: Vec<u16> = path.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+    // (It is asked of a folder only: of a file, as an app that is one, it says nothing.)
+    let folder = if path.is_dir() { path } else { path.parent()? };
+    let wide: Vec<u16> = folder.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
     let (mut free, mut total, mut all) = (0u64, 0u64, 0u64);
     // SAFETY: `wide` ends in a zero, and the three numbers are places the call fills in.
     let done = unsafe { GetDiskFreeSpaceExW(wide.as_ptr(), &mut free, &mut total, &mut all) };
@@ -174,6 +176,7 @@ mod tests {
             [("620".to_string(), 12_945_235_093, steam.clone())]
         );
         assert!(on_disk(disk_space(&root), &steam), "the same disk");
+        assert!(on_disk(disk_space(&root), &steam.join("appmanifest_620.acf")), "and a file on it");
         assert!(!on_disk(Some((1, 2)), &steam), "another");
         assert!(disk_space(&root).is_some_and(|(free, total)| free > 0 && total >= free));
         std::fs::remove_dir_all(&root).unwrap();
