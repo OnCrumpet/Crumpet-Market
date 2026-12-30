@@ -8652,7 +8652,9 @@ export component TvShell inherits Rectangle {
             // people wrote there, one under another for as long as there are more ----
             if (root.has-reviews || root.can-review || Store.review-stores.length > 0) && root.dtab == 3 : HorizontalLayout {
                 spacing: 14 * u;
-                VerticalLayout {
+                // (No store has any, as of an app on Google Play, whose ratings are only on its own
+                // pages: the box to write one in has the whole width, not an empty space beside it.)
+                if Store.review-stores.length > 0 || root.rv-connect || Store.review-share >= 0 || Store.review-spread.length == 5 : VerticalLayout {
                     width: 236 * u;
                     alignment: start;
                     spacing: 5 * u;

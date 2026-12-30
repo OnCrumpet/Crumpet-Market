@@ -2596,3 +2596,24 @@ fn the_boxes_at_the_top_of_home_never_say_what_it_costs() {
     }
     assert!(sold > 0, "nothing here is sold: this tries nothing");
 }
+
+/// No ratings are shown of an app on Google Play, so its Reviews tab has only the box to write
+/// one in: from the left edge on, not beside an empty space.
+#[test]
+fn the_box_for_a_review_has_the_whole_width_where_no_store_is_beside_it() {
+    let s = start("android-arm64", Shell::Tv);
+    let netflix = "play:com.netflix.mediaclient";
+    s.app.open(&s.ui, netflix);
+    let phone = crumpet_fetch::Platform::preset("android-arm64").unwrap();
+    let place = crumpet_fetch::reviewing::store_place(&AppId::parse(netflix).unwrap(), "", &phone).unwrap();
+    s.app.offer_review_at(&s.ui, vec![place]);
+    assert_eq!(s.store().get_review_stores().row_count(), 0);
+    s.activate("Reviews");
+    let across = |label: &str| {
+        let element = s.labelled(label).into_iter().next().unwrap_or_else(|| panic!("no {label:?}"));
+        (element.absolute_position().x, element.size().width)
+    };
+    let window = s.ui.window().size().to_logical(s.ui.window().scale_factor()).width;
+    let (left, width) = across("Write a review");
+    assert!(left < window * 0.1 && width > window * 0.8, "{left} and {width} of {window}");
+}
