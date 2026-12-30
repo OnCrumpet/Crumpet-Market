@@ -2010,7 +2010,7 @@
  "On OpenStore: Video": "على OpenStore: فيديو",
  "On PC Game Pass": "في PC Game Pass",
  "On Steam for {}.": "على Steam لـ {}.",
- "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.": "على التلفاز يُفتح هذا في Crumpet Browser، وهو متصفح لأجهزة التلفاز. يحتاج تثبيته إلى رمز PIN لهذا الجهاز: افتح صفحة Crumpet Browser وثبّته من هناك، أو استخدم هاتفك.",
+ "On a TV this opens in Crumpet Browser, a browser for TVs, which is installed first.": "يُفتح هذا على التلفاز في Crumpet Browser، وهو متصفح لأجهزة التلفاز، ويُثبَّت أولًا.",
  "On a game's Prices tab, every authorised store's price and the lowest it has been.": "في تبويب الأسعار للعبة، سعر كل متجر معتمد وأدنى سعر بلغه.",
  "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about.": "في صفحة التطبيق، يسأل Crumpet Market كلًا من Wikidata وWikipedia عن ماهية التطبيق، وOSV.dev وOpenSSF Scorecard عن أمانه، وRepology وendoflife.date عن مدى حداثته، وGitLab عمّا يذكره F-Droid عنه. ولشارات ألعاب Steam يسأل ProtonDB. وتعرف كل جهة التطبيق الذي سُئلت عنه وعنوان هذا الجهاز على الشبكة. أما تطبيقات القوائم التي أضفتها بنفسك فلا يُسأل عنها أبدًا.",
  "On sale": "عليها تخفيض",

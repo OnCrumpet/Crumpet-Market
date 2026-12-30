@@ -1974,7 +1974,7 @@
  "On OpenStore: Video": "En OpenStore: Vídeo",
  "On PC Game Pass": "En PC Game Pass",
  "On Steam for {}.": "En Steam para {}.",
- "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.": "En un televisor esto se abre en Crumpet Browser, un navegador para televisores. Instalarlo requiere el PIN de este dispositivo: abre la página de Crumpet Browser e instálalo allí, o usa tu teléfono.",
+ "On a TV this opens in Crumpet Browser, a browser for TVs, which is installed first.": "En un televisor esto se abre en Crumpet Browser, un navegador para televisores, que se instala primero.",
  "On a game's Prices tab, every authorised store's price and the lowest it has been.": "En la pestaña Precios de un juego, el precio de cada tienda autorizada y el más bajo que ha tenido.",
  "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about.": "En la página de una app, Crumpet Market pregunta a Wikidata y Wikipedia qué es la app, a OSV.dev y OpenSSF Scorecard por su seguridad, a Repology y endoflife.date si está al día, y a GitLab qué indica F-Droid sobre ella. Para las insignias de los juegos de Steam pregunta a ProtonDB. Cada uno sabe por qué app se preguntó y la dirección de red de este dispositivo. Nunca se pregunta por las apps de listas que añadiste tú.",
  "On sale": "En oferta",

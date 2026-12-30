@@ -1965,7 +1965,7 @@
  "On OpenStore: Video": "OpenStore：视频",
  "On PC Game Pass": "PC Game Pass 中的游戏",
  "On Steam for {}.": "在 Steam 上提供，适用于 {}。",
- "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.": "在电视上，这会在 Crumpet Browser（电视浏览器）中打开。安装它需要这台设备的 PIN：请打开 Crumpet Browser 的页面并在那里安装，或使用手机。",
+ "On a TV this opens in Crumpet Browser, a browser for TVs, which is installed first.": "在电视上，此内容会在电视浏览器 Crumpet Browser 中打开，该浏览器会先安装。",
  "On a game's Prices tab, every authorised store's price and the lowest it has been.": "在游戏的“价格”标签页中，显示每家授权商店的价格和历史最低价。",
  "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about.": "在应用页面上，Crumpet Market 会向 Wikidata 和 Wikipedia 查询这是什么应用，向 OSV.dev 和 OpenSSF Scorecard 查询其安全性，向 Repology 和 endoflife.date 查询其版本是否较新，并向 GitLab 查询 F-Droid 对它的说明。Steam 游戏上的标记则向 ProtonDB 查询。每一方都会知道查询的是哪个应用，以及本设备的网络地址。你自己添加的列表中的应用绝不会被查询。",
  "On sale": "特惠",

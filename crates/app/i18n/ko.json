@@ -1965,7 +1965,7 @@
  "On OpenStore: Video": "OpenStore: 동영상",
  "On PC Game Pass": "PC Game Pass 게임",
  "On Steam for {}.": "Steam에서 {}용으로 제공됩니다.",
- "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.": "TV에서는 TV용 브라우저인 Crumpet Browser에서 열립니다. 설치하려면 이 기기의 PIN이 필요합니다. Crumpet Browser 페이지를 열어 거기서 설치하거나 휴대폰을 사용하세요.",
+ "On a TV this opens in Crumpet Browser, a browser for TVs, which is installed first.": "TV에서는 TV용 브라우저인 Crumpet Browser에서 열리며, 이 브라우저가 먼저 설치됩니다.",
  "On a game's Prices tab, every authorised store's price and the lowest it has been.": "게임의 가격 탭에 공식 판매처별 가격과 역대 최저가를 보여 줍니다.",
  "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about.": "앱 페이지에서 Crumpet Market은 Wikidata와 Wikipedia에 어떤 앱인지, OSV.dev와 OpenSSF Scorecard에 보안은 어떤지, Repology와 endoflife.date에 얼마나 최신인지, GitLab에 F-Droid가 무엇을 적어 두었는지 물어봅니다. Steam 게임의 배지는 ProtonDB에 물어봅니다. 각 서비스는 어떤 앱에 관한 요청인지와 이 기기의 네트워크 주소를 알게 됩니다. 직접 추가한 목록의 앱에 관해서는 절대 물어보지 않습니다.",
  "On sale": "할인 중",

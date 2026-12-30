@@ -1974,7 +1974,7 @@
  "On OpenStore: Video": "OpenStore पर: वीडियो",
  "On PC Game Pass": "PC Game Pass के गेम",
  "On Steam for {}.": "Steam पर {} के लिए।",
- "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.": "टीवी पर यह Crumpet Browser में खुलता है, जो टीवी के लिए ब्राउज़र है। इसे इंस्टॉल करने के लिए इस डिवाइस का PIN चाहिए: Crumpet Browser का पेज खोलें और वहाँ इंस्टॉल करें, या अपने फ़ोन का उपयोग करें।",
+ "On a TV this opens in Crumpet Browser, a browser for TVs, which is installed first.": "टीवी पर यह Crumpet Browser में खुलता है, जो टीवी के लिए एक ब्राउज़र है और पहले इंस्टॉल होता है।",
  "On a game's Prices tab, every authorised store's price and the lowest it has been.": "किसी गेम के कीमतें टैब पर, हर अधिकृत स्टोर की कीमत और अब तक की सबसे कम कीमत।",
  "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about.": "ऐप के पेज पर Crumpet Market, Wikidata और Wikipedia से पूछता है कि ऐप क्या है, OSV.dev और OpenSSF Scorecard से उसकी सुरक्षा के बारे में, Repology और endoflife.date से कि वह कितना नया है, और GitLab से कि F-Droid ने उसके बारे में क्या लिखा है। Steam गेम्स के बैज के लिए यह ProtonDB से पूछता है। हर एक को पता चलता है कि किस ऐप के बारे में पूछा गया, और इस डिवाइस का नेटवर्क पता। आपकी अपनी जोड़ी गई सूचियों के ऐप्स के बारे में कभी नहीं पूछा जाता।",
  "On sale": "छूट पर",

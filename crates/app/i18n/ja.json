@@ -1965,7 +1965,7 @@
  "On OpenStore: Video": "OpenStore：動画",
  "On PC Game Pass": "PC Game Pass のゲーム",
  "On Steam for {}.": "Steam で {} 向けに提供。",
- "On a TV this opens in Crumpet Browser, a browser for TVs. Installing it needs this device's PIN: open Crumpet Browser's page and install it there, or use your phone.": "テレビでは、これはテレビ用ブラウザー Crumpet Browser で開きます。インストールにはこの機器の PIN が必要です。Crumpet Browser のページを開いてインストールするか、スマートフォンを使ってください。",
+ "On a TV this opens in Crumpet Browser, a browser for TVs, which is installed first.": "テレビでは、テレビ用ブラウザーの Crumpet Browser で開きます。先にインストールされます。",
  "On a game's Prices tab, every authorised store's price and the lowest it has been.": "ゲームの「価格」タブに、各正規ストアの価格とこれまでの最安値を表示します。",
  "On an app's page, Crumpet Market asks Wikidata and Wikipedia what the app is, OSV.dev and OpenSSF Scorecard about its security, Repology and endoflife.date how current it is, and GitLab what F-Droid notes about it. For the badges on Steam games it asks ProtonDB. Each learns which app was asked about, and this device's network address. Apps from lists you added yourself are never asked about.": "アプリのページでは、Crumpet Market が Wikidata と Wikipedia にどんなアプリかを、OSV.dev と OpenSSF Scorecard に安全性を、Repology と endoflife.date にどのくらい新しいかを、GitLab に F-Droid の注記を問い合わせます。Steam のゲームのバッジについては ProtonDB に問い合わせます。どの問い合わせ先にも、どのアプリについてかと、このデバイスのネットワークアドレスが伝わります。自分で追加したリストのアプリについては、決して問い合わせません。",
  "On sale": "セール中",
