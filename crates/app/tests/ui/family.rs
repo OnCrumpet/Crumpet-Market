@@ -617,7 +617,7 @@ fn the_pin_guards_offering_windows_apps() {
     assert!(!s.store().get_windows_apps() && !found(&s));
 }
 
-/// Android games on a Linux are one more place apps come from: the PIN lets them in.
+/// Android apps on a Linux are one more place apps come from: the PIN lets them in.
 #[test]
 fn the_pin_guards_offering_android_games() {
     let s = start("linux-x64-arch+android", Shell::Desktop);

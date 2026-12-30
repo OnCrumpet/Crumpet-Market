@@ -14,21 +14,62 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 /// What is said of a source whose apps are made for another system than this one, and set
-/// up to run here: winget's Windows programs and F-Droid's Android games, on a Linux.
-/// What is made for this system goes before them. `None` for every other source.
-pub(crate) fn for_another_system(kind: SourceKind, os: crumpet_fetch::platform::Os) -> Option<&'static str> {
+/// up to run here: winget's Windows programs and F-Droid's Android apps, on a Linux.
+/// What is made for this system goes before them. `None` for every other source. (Of one
+/// app: `App::made_elsewhere`.)
+fn for_another_system(kind: SourceKind, os: crumpet_fetch::platform::Os) -> Option<&'static str> {
     match kind {
         _ if os != crumpet_fetch::platform::Os::Linux => None,
         SourceKind::Winget => Some("Windows version, through Proton"),
-        SourceKind::FDroid => Some("Android version, through Teacake"),
+        SourceKind::FDroid | SourceKind::Repo => Some(FOR_ANDROID),
         _ => None,
+    }
+}
+
+/// What is said of an Android app that is set up to run on a Linux.
+const FOR_ANDROID: &str = "Android version, through Teacake";
+
+impl App {
+    /// What is said of this app where it is made for another system than this one: by its
+    /// source, or by the file that a project turned out to have for this device.
+    pub(crate) fn made_elsewhere(&self, id: &AppId) -> Option<&'static str> {
+        let (os, runs_android) = {
+            let platform = self.platform.read().unwrap();
+            (platform.os, platform.runs_android())
+        };
+        // (Where none are looked after, what a project turned out to have before does not count.)
+        let found = || runs_android && self.found_for_android.lock().unwrap().contains(&id.to_string().to_lowercase());
+        for_another_system(id.source, os).or_else(|| found().then_some(FOR_ANDROID))
+    }
+
+    /// The Android app that was here is gone: what the project has now is found out again.
+    pub(crate) fn forget_android_app(&self, id: &str) {
+        self.found_for_android.lock().unwrap().remove(&id.to_lowercase());
+    }
+
+    /// Keep which of these are Android apps to run here through Teacake, and which are not.
+    pub(crate) fn note_android_apps(&self, apps: &[AppSummary]) {
+        if !self.platform.read().unwrap().runs_android() {
+            return;
+        }
+        let mut found = self.found_for_android.lock().unwrap();
+        // (What is not known of one leaves it as it was.)
+        for app in apps.iter().filter(|app| app.install_label.is_some()) {
+            let id = app.id.to_string().to_lowercase();
+            match crumpet_fetch::merge::for_android(app) {
+                true => found.insert(id),
+                false => found.remove(&id),
+            };
+        }
     }
 }
 
 /// Is this a source of Android apps on a Linux where they are not offered? It can be listed
 /// there, among what does not run here, and nothing from it is the best of anything.
 pub(crate) fn only_to_look_at(kind: SourceKind, platform: &crumpet_fetch::Platform) -> bool {
-    kind == SourceKind::FDroid && platform.os == crumpet_fetch::platform::Os::Linux && !platform.runs_android()
+    matches!(kind, SourceKind::FDroid | SourceKind::Repo)
+        && platform.os == crumpet_fetch::platform::Os::Linux
+        && !platform.runs_android()
 }
 
 fn mark(mark: Mark) -> i32 {
@@ -772,8 +813,7 @@ impl App {
         // the one made for it is the best here, unless a search already said which is
         // first and why.
         let unusable = self.unusable.lock().unwrap().clone();
-        let os = self.platform.read().unwrap().os;
-        let borrowed = |kind: Option<SourceKind>| kind.and_then(|kind| for_another_system(kind, os));
+        let borrowed = |id: Option<&AppId>| id.and_then(|id| self.made_elsewhere(id));
         let platform = self.platform.read().unwrap().clone();
         let unusable = |id: &str, kind: Option<SourceKind>| {
             unusable.contains(&id.to_lowercase()) || kind.is_some_and(|kind| only_to_look_at(kind, &platform))
@@ -797,7 +837,7 @@ impl App {
                     installed: self.state.lock().unwrap().installed(&id).is_some(),
                     owned: parsed.as_ref().is_some_and(|id| self.owns(id)),
                     unusable: unusable(&id, kind),
-                    through_proton: borrowed(kind).is_some(),
+                    through_proton: borrowed(parsed.as_ref()).is_some(),
                     picked: picks.contains_key(&id),
                     price: kept.get(&id.to_lowercase()).map(|kept| kept.fact.clone()).unwrap_or_default(),
                     official: id
@@ -905,7 +945,9 @@ impl App {
                 let (why, mark) = match pick {
                     Some(why) => (crate::i18n::tr(why), 1),
                     None if nothing_here => (crate::i18n::tr("Nothing from here installs on this device"), 2),
-                    None if borrowed(kind).is_some() => (borrowed(kind).map(crate::i18n::tr).unwrap_or_default(), 0),
+                    None if borrowed(parsed.as_ref()).is_some() => {
+                        (borrowed(parsed.as_ref()).map(crate::i18n::tr).unwrap_or_default(), 0)
+                    }
                     None if !differs.is_empty() => {
                         let said: Vec<String> = differs.iter().map(|what| crate::i18n::tr(what)).collect();
                         let said = said.join(", ");
@@ -924,7 +966,7 @@ impl App {
                     2
                 } else if nothing_here {
                     5
-                } else if borrowed(kind).is_some() {
+                } else if borrowed(parsed.as_ref()).is_some() {
                     4
                 } else {
                     3
@@ -1357,7 +1399,7 @@ impl App {
     /// say what is different about it, once. True when the question was put and the
     /// install waits for the answer.
     pub(crate) fn warns_before_first_install(&self, ui: &AppWindow, index: i32) -> bool {
-        let (kind, installed, verb) = {
+        let (kind, installed, verb, apk) = {
             let current = self.current.lock().unwrap();
             let Some(details) = current.details.as_ref() else { return false };
             let id = &details.summary.id;
@@ -1416,15 +1458,30 @@ impl App {
                     .apps
                     .iter()
                     .any(|(known, _)| known.eq_ignore_ascii_case(&id.to_string()));
-            (id.source, here, verb)
+            let apk = current
+                .release()
+                .and_then(|release| release.options.get(index.max(0) as usize))
+                .is_some_and(|option| option.info.format == crumpet_fetch::asset::Format::Apk);
+            (id.source, here, verb, apk)
         };
         // An update of something already here is not a first install.
-        let known = self.state().settings.warned_sources.iter().any(|name| name == kind.prefix());
-        let system = self.platform.read().unwrap().os_name.clone();
-        let Some((title, text)) = safety::before_first_install(kind, &system).filter(|_| !installed && !known) else {
+        let (system, on_linux) = {
+            let platform = self.platform.read().unwrap();
+            (platform.os_name.clone(), platform.linux.is_some())
+        };
+        // An Android app on a Linux is held apart, which the source's other files are not: to
+        // have read of the one is not to have read of the other.
+        let held_apart = safety::before_first_android_app(kind).filter(|_| apk && on_linux);
+        let source = match held_apart {
+            Some(_) => format!("{}+android", kind.prefix()), // (not shown)
+            None => kind.prefix().to_string(),
+        };
+        let known = self.state().settings.warned_sources.iter().any(|name| *name == source || name == kind.prefix());
+        let words = held_apart.or_else(|| safety::before_first_install(kind, &system));
+        let Some((title, text)) = words.filter(|_| !installed && !known) else {
             return false;
         };
-        self.ask(ui, 1, &title, &text, Guarded::FirstFrom(index, kind.prefix().to_string()));
+        self.ask(ui, 1, &title, &text, Guarded::FirstFrom(index, source));
         let store = ui.global::<Store>();
         store.set_gate_no(l("Cancel"));
         store.set_gate_yes(l(&verb));
@@ -1508,10 +1565,13 @@ mod tests {
     #[test]
     fn only_a_linux_runs_what_is_made_for_another_system() {
         assert!(for_another_system(SourceKind::Winget, Os::Linux).is_some_and(|said| said.starts_with("Windows")));
-        assert!(for_another_system(SourceKind::FDroid, Os::Linux).is_some_and(|said| said.starts_with("Android")));
+        for kind in [SourceKind::FDroid, SourceKind::Repo] {
+            assert!(for_another_system(kind, Os::Linux).is_some_and(|said| said.starts_with("Android")));
+        }
         for (kind, os) in [
             (SourceKind::Winget, Os::Windows),
             (SourceKind::FDroid, Os::Android),
+            (SourceKind::Repo, Os::Android),
             (SourceKind::Flathub, Os::Linux),
             (SourceKind::Steam, Os::Linux),
         ] {
