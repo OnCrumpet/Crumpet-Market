@@ -128,11 +128,15 @@ fn aur_results_appear_only_on_arch() {
     let arch = start("linux-x64-arch", Shell::Desktop);
     arch.app.search(&arch.ui, "lumen");
     let sources: Vec<String> = arch.store().get_results().iter().map(|a| a.source.to_string()).collect();
-    // The AUR's build of lumen's release ("lumen-bin") is one more source of the
-    // project; its build of the latest code ("lumen-git") is a choice of its own.
-    assert_eq!(sources, ["GitHub", "AUR"]);
-    let results: Vec<_> = arch.store().get_results().iter().collect();
-    assert_eq!((results[0].more_sources, results[1].id.as_str()), (1, "aur:lumen-git"));
+    // The AUR's build of lumen's release ("lumen-bin") and that of its latest code
+    // ("lumen-git") are two more sources of the project, each said for what it is.
+    assert_eq!(sources, ["GitHub"]);
+    assert_eq!(arch.store().get_results().row_data(0).unwrap().more_sources, 2);
+    let labels: Vec<String> = {
+        arch.app.open(&arch.ui, "github:lumen-labs/lumen");
+        arch.store().get_app_sources().iter().map(|source| source.label.to_string()).collect()
+    };
+    assert_eq!(labels, ["GitHub", "AUR · prebuilt", "AUR · newest code"]);
 
     let debian = start("linux-x64-debian", Shell::Desktop);
     debian.app.search(&debian.ui, "lumen");
@@ -1853,18 +1857,8 @@ fn the_box_over_results_that_keep_their_places_says_nothing_of_the_first() {
 /// no search, and no link opens it, typed or given at the start (see `not_yet`).
 #[test]
 fn what_has_no_page_yet_is_not_offered() {
-    const NOT_YET: [&str; 10] = [
-        "addon",
-        "extension",
-        "server",
-        "huggingface",
-        "scoop",
-        "appimagehub",
-        "debget",
-        "obtainium",
-        "font",
-        "sparkle",
-    ];
+    const NOT_YET: [&str; 10] =
+        ["addon", "ext", "server", "hf", "scoop", "appimage", "debget", "obtainium", "font", "sparkle"];
     for preset in ["windows-x64", "linux-x64-debian", "linux-x64-arch", "macos-arm64", "linux-tv", "android-arm64"] {
         let s = start(preset, Shell::Desktop);
         let listed: Vec<String> = s.store().get_sources().iter().map(|source| source.id.to_string()).collect();

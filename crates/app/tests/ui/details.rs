@@ -273,8 +273,8 @@ fn a_tile_opens_its_page_and_the_page_installs() {
     assert_eq!(s.store().get_install_state(), 0, "opening a page never installs anything by itself");
     assert!(s.saved().shared.library.is_empty());
 
-    // (Its file here is an archive, only fetched: the page says so.)
-    s.click("Download");
+    // (Its file here is an archive, unpacked into a place of its own.)
+    s.click("Install");
     assert_eq!(s.store().get_install_state(), 2, "{}", s.store().get_install_message());
     assert_eq!(s.saved().shared.library[0].id, "github:kestrel-sh/kestrel");
 }
@@ -624,21 +624,20 @@ fn the_safety_lines_follow_the_file_and_the_source_is_a_press_away() {
     let options: Vec<crumpet_market::OptionRow> = s.store().get_options().iter().collect();
     assert!(said(options[0].safety.clone()).is_empty());
     assert_eq!(said(options[1].safety.clone()), ["Not sandboxed. It can access your files and anything else you can."]);
-    assert_eq!(
-        said(options[2].safety.clone()),
-        [
-            "Not sandboxed. It can access your files and anything else you can.",
-            "Crumpet Market downloads new versions. You unpack and run them yourself."
-        ]
-    );
+    // (An archive is unpacked and kept up to date here like the AppImage.)
+    assert_eq!(said(options[2].safety.clone()), said(options[1].safety.clone()));
 
     // The word before a first install ends on the word of the button that was pressed.
-    s.store().invoke_install(2);
-    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Download"));
-    s.store().invoke_gate_answer(false);
     s.store().invoke_install(0);
-    assert_eq!(s.store().get_gate_yes(), "Install");
+    assert_eq!((s.store().get_gate(), s.store().get_gate_yes().as_str()), (1, "Install"));
     s.store().invoke_gate_answer(false);
+    // (On Windows an archive is still only fetched.)
+    let windows = start_with("windows-x64", Shell::Desktop, unwarned);
+    windows.app.open(&windows.ui, "github:kestrel-sh/kestrel");
+    assert!(windows.option_labels()[0].starts_with("Portable archive"), "{:?}", windows.option_labels());
+    windows.store().invoke_install(0);
+    assert_eq!(windows.store().get_gate_yes(), "Download");
+    windows.store().invoke_gate_answer(false);
 
     // Its page at the source opens in the person's browser.
     s.click("Safety");

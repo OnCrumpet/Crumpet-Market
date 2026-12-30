@@ -77,7 +77,17 @@ fn start(name: &str, settings: &str) -> Session {
 impl Session {
     fn install(&self) -> String {
         self.app.open(&self.ui, GAME);
-        self.ui.global::<Store>().invoke_install(0);
+        let store = self.ui.global::<Store>();
+        eprintln!(
+            "options {} helper {:?} {:?} unavailable {:?} toast {:?}",
+            slint::Model::row_count(&store.get_options()),
+            store.get_helper_id(),
+            store.get_helper_label(),
+            store.get_unavailable(),
+            store.get_toast()
+        );
+        store.invoke_install(0);
+        eprintln!("{:?} {:?} {:?}", store.get_install_problem(), store.get_toast(), store.get_install_state());
         std::fs::read_to_string(&self.asked).unwrap_or_default()
     }
 }

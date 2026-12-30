@@ -292,10 +292,11 @@ impl App {
         if first.any.is_empty() {
             return self.toast(ui, &format!("{name} isn't in this device's sources."), true);
         }
-        self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(turn_on)));
-        if ui.global::<Store>().get_gate() == 0 && !self.has_program_of(helper) {
+        let settings = self.state().settings;
+        if !settings.pin_for_installs || settings.pin_hash.is_empty() {
             self.toast(ui, &format!("Setting up {name}…"), false);
         }
+        self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(turn_on)));
     }
 
     /// Is the program of one of these on this device?

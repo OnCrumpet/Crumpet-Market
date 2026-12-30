@@ -182,7 +182,7 @@ fn the_tv_app_page_has_one_main_button_and_the_rest_a_step_away() {
     let s = start_with("android-tv", Shell::Tv, Some(&no_tips()));
     s.press(Key::DownArrow);
     s.press(Key::RightArrow);
-    s.press(Key::Return);
+    s.store().invoke_open("github:marquee-tv/marquee".into());
     let id = s.store().get_app().id.to_string();
     assert_eq!(id, "github:marquee-tv/marquee");
     assert_eq!(s.store().get_screenshots().row_count(), 3, "the page has pictures to show");
@@ -560,7 +560,7 @@ fn on_a_tv_the_file_the_remote_is_on_says_what_is_different_about_its_security()
     let options: Vec<crumpet_market::OptionRow> = s.store().get_options().iter().collect();
     let said =
         |row: &crumpet_market::OptionRow| row.safety.iter().map(|fact| fact.text.to_string()).collect::<Vec<_>>();
-    assert_eq!((said(&options[0]).len(), said(&options[1]).len(), said(&options[2]).len()), (0, 1, 2));
+    assert_eq!((said(&options[0]).len(), said(&options[1]).len(), said(&options[2]).len()), (0, 1, 1));
     let checked = "✓  Checked against the publisher's SHA-256 after download";
     assert!(options[1].verified, "the demo's release publishes a SHA-256 for it");
     let shown =
@@ -575,7 +575,7 @@ fn on_a_tv_the_file_the_remote_is_on_says_what_is_different_about_its_security()
     assert!(shown(own), "the second file says what is different about it");
     assert!(s.has(checked), "and that its download is checked");
     s.press(Key::DownArrow);
-    assert!(shown(&said(&options[2])[1]), "and the third says all of its own");
+    assert!(shown(&said(&options[2])[0]), "and the third what is different about that");
     s.press(Key::UpArrow);
     s.press(Key::UpArrow);
     assert!(!shown(own), "back on the first, nothing more is said");

@@ -496,6 +496,7 @@ impl App {
         let for_another = going.as_ref().is_some_and(|(id, _)| self.afters.lock().unwrap().wants(id));
         self.installing_only_first.store(for_another, Ordering::SeqCst);
         *self.installing.lock().unwrap() = going;
+        self.show_first(&ui.global::<Store>());
         if finished {
             self.start_queued(ui);
             self.update_next(ui);
