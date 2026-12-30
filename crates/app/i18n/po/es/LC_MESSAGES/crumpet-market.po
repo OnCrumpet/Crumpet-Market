@@ -1052,6 +1052,14 @@ msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "Viene de {}"
 
+msgctxt "DetailsBody"
+msgid "Comes out"
+msgstr "Fecha de salida"
+
+msgctxt "TvFacts"
+msgid "Comes out"
+msgstr "Fecha de salida"
+
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
 msgstr "Incluido"
@@ -1532,7 +1540,7 @@ msgctxt "SettingsWords"
 msgid "Download hands the torrent to whichever program this device opens magnet links with. Crumpet Market cannot say how far that program has got."
 msgstr "Descargar entrega el torrent al programa con el que este dispositivo abre los enlaces magnet. Crumpet Market no puede decir cuánto lleva ese programa."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Download size"
 msgstr "Tamaño de la descarga"
 
@@ -1556,7 +1564,7 @@ msgctxt "TvShell"
 msgid "Downloading…  {}%"
 msgstr "Descargando…  {}%"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Downloads"
 msgstr "Descargas"
 
@@ -1623,10 +1631,6 @@ msgstr "Cada hora"
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
 msgstr "Todas las formas de instalar en {}"
-
-msgctxt "TvShell"
-msgid "Everything about {}"
-msgstr "Todo sobre {}"
 
 msgctxt "LibraryBody"
 msgid "Everything is up to date"
@@ -1853,6 +1857,10 @@ msgid "From"
 msgstr "De"
 
 msgctxt "SimilarPanel"
+msgid "From"
+msgstr "De"
+
+msgctxt "TvFacts"
 msgid "From"
 msgstr "De"
 
@@ -2090,7 +2098,7 @@ msgctxt "BorrowedSafety"
 msgid "How its project keeps house"
 msgstr "Cómo se mantiene su proyecto"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "How its project keeps house"
 msgstr "Cómo se mantiene su proyecto"
 
@@ -2466,7 +2474,7 @@ msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
 msgstr "Tipo de app que se ofrece primero cuando hay varias opciones"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Kind of file"
 msgstr "Tipo de archivo"
 
@@ -2498,7 +2506,7 @@ msgctxt "TvShell"
 msgid "Last checked {}"
 msgstr "Última comprobación: {}"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Last update"
 msgstr "Última actualización"
 
@@ -2568,11 +2576,15 @@ msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "Licencia"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Licence"
 msgstr "Licencia"
 
 msgctxt "TvShell"
+msgid "Licence"
+msgstr "Licencia"
+
+msgctxt "TvFacts"
 msgid "Licence you accept"
 msgstr "Licencia que aceptas"
 
@@ -2700,7 +2712,7 @@ msgctxt "SettingsWords"
 msgid "Low"
 msgstr "Bajo"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Lowest"
 msgstr "Más bajo"
 
@@ -2720,7 +2732,7 @@ msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "Creado por"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Made by"
 msgstr "Creado por"
 
@@ -3151,6 +3163,10 @@ msgstr "Aceptar"
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "OK lo cambia"
+
+msgctxt "TvReader"
+msgid "OK or Back to close."
+msgstr "OK o Atrás para cerrar."
 
 msgctxt "TvShell"
 msgid "OK or Back to close."
@@ -3744,7 +3760,7 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "Reproducir"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Play time"
 msgstr "Tiempo de juego"
 
@@ -3804,7 +3820,7 @@ msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
 msgstr "Apunta la cámara de tu teléfono al código. Lo que escribas allí aparece en esta consola portátil. Tu teléfono debe estar en la misma red que esta consola portátil."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Popularity"
 msgstr "Popularidad"
 
@@ -3892,6 +3908,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "Precio"
 
+msgctxt "TvFacts"
+msgid "Price"
+msgstr "Precio"
+
 msgctxt "TvShell"
 msgid "Price"
 msgstr "Precio"
@@ -3917,10 +3937,6 @@ msgid "Problem"
 msgstr "Problema"
 
 msgctxt "DetailsBody"
-msgid "Project page"
-msgstr "Página del proyecto"
-
-msgctxt "TvShell"
 msgid "Project page"
 msgstr "Página del proyecto"
 
@@ -4052,6 +4068,10 @@ msgctxt "TvShell"
 msgid "Read more"
 msgstr "Leer más"
 
+msgctxt "TvWords"
+msgid "Read more"
+msgstr "Leer más"
+
 msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "Leer más sobre qué es"
@@ -4071,6 +4091,10 @@ msgstr "Leer el resto"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "Leer el resto de {}"
+
+msgctxt "TvShell"
+msgid "Read the security review"
+msgstr "Leer la revisión de seguridad"
 
 msgctxt "CreditsPanel"
 msgid "Read {}"
@@ -4164,7 +4188,7 @@ msgctxt "DetailsBody"
 msgid "Released"
 msgstr "Publicación"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Released"
 msgstr "Publicación"
 
@@ -4627,6 +4651,10 @@ msgstr "Seguridad"
 msgctxt "VerdictLine"
 msgid "Security details"
 msgstr "Detalles de seguridad"
+
+msgctxt "TvShell"
+msgid "Security review"
+msgstr "Revisión de seguridad"
 
 msgctxt "SaleBanner"
 msgid "See all"
@@ -6177,12 +6205,16 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "Arriba y Abajo para elegir. OK muestra la página desde ahí, Atrás cierra."
 
 msgctxt "TvShell"
+msgid "Up and Down to read. Left and Right for its links. Back closes."
+msgstr "Arriba y Abajo para leer. Izquierda y Derecha para sus enlaces. Atrás cierra."
+
+msgctxt "TvReader"
 msgid "Up and Down to read. OK or Back to close."
 msgstr "Arriba y abajo para leer. OK o Atrás para cerrar."
 
 msgctxt "TvShell"
-msgid "Up and Down to read. OK tells that one in full. Back closes."
-msgstr "Arriba y Abajo para leer. OK lo cuenta entero. Atrás cierra."
+msgid "Up and Down to read. OK or Back to close."
+msgstr "Arriba y abajo para leer. OK o Atrás para cerrar."
 
 msgctxt "SettingsCards"
 msgid "Up to {}"
@@ -6300,7 +6332,7 @@ msgctxt "DetailsBody"
 msgid "Updated"
 msgstr "Actualizado"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Updated"
 msgstr "Actualizado"
 
@@ -6420,7 +6452,7 @@ msgctxt "DetailsBody"
 msgid "Version"
 msgstr "Versión"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Version"
 msgstr "Versión"
 
@@ -6665,10 +6697,6 @@ msgid "What will happen?"
 msgstr "¿Qué pasará?"
 
 msgctxt "TvShell"
-msgid "What will happen?"
-msgstr "¿Qué pasará?"
-
-msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "Lo que has escrito"
 
@@ -6792,7 +6820,7 @@ msgctxt "DetailsBody"
 msgid "Works on"
 msgstr "Funciona en"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Works on"
 msgstr "Funciona en"
 
@@ -6896,7 +6924,7 @@ msgctxt "Welcome"
 msgid "You only see apps that can be installed on this device."
 msgstr "Solo ves apps que se pueden instalar en este dispositivo."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "You saw"
 msgstr "Lo que viste"
 
@@ -7080,6 +7108,10 @@ msgctxt "SourceTabs"
 msgid "was {}"
 msgstr "antes {}"
 
+msgctxt "TvFacts"
+msgid "was {}"
+msgstr "antes {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "antes {}"
@@ -7096,7 +7128,7 @@ msgctxt "DetailsBody"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} (confirmado por {1})"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} (confirmado por {1})"
 
@@ -7120,7 +7152,7 @@ msgctxt "TvShell"
 msgid "{0} of {1} digits"
 msgstr "{0} de {1} cifras"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} on {1}"
 msgstr "{0} en {1}"
 
@@ -7284,7 +7316,7 @@ msgctxt "SafetyPanel"
 msgid "{} security details"
 msgstr "Detalles de seguridad de {}"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "{} security details"
 msgstr "Detalles de seguridad de {}"
 

@@ -1060,6 +1060,14 @@ msgctxt "SourceTabs"
 msgid "Comes from {}"
 msgstr "المصدر: {}"
 
+msgctxt "DetailsBody"
+msgid "Comes out"
+msgstr "موعد الإصدار"
+
+msgctxt "TvFacts"
+msgid "Comes out"
+msgstr "موعد الإصدار"
+
 msgctxt "ExtrasPanel"
 msgid "Comes with it"
 msgstr "مرفق معها"
@@ -1540,7 +1548,7 @@ msgctxt "SettingsWords"
 msgid "Download hands the torrent to whichever program this device opens magnet links with. Crumpet Market cannot say how far that program has got."
 msgstr "زر التنزيل يسلّم التورنت إلى البرنامج الذي يفتح به هذا الجهاز روابط المغناطيس. لا يستطيع Crumpet Market معرفة مدى تقدم ذلك البرنامج."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Download size"
 msgstr "حجم التنزيل"
 
@@ -1564,7 +1572,7 @@ msgctxt "TvShell"
 msgid "Downloading…  {}%"
 msgstr "جارٍ التنزيل…  {}%"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Downloads"
 msgstr "التنزيلات"
 
@@ -1631,10 +1639,6 @@ msgstr "كل ساعة"
 msgctxt "DetailsBody"
 msgid "Every way to install on {}"
 msgstr "كل طرق التثبيت على {}"
-
-msgctxt "TvShell"
-msgid "Everything about {}"
-msgstr "كل شيء عن {}"
 
 msgctxt "LibraryBody"
 msgid "Everything is up to date"
@@ -1861,6 +1865,10 @@ msgid "From"
 msgstr "من"
 
 msgctxt "SimilarPanel"
+msgid "From"
+msgstr "من"
+
+msgctxt "TvFacts"
 msgid "From"
 msgstr "من"
 
@@ -2102,7 +2110,7 @@ msgctxt "BorrowedSafety"
 msgid "How its project keeps house"
 msgstr "كيف يُعتنى بمشروعه"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "How its project keeps house"
 msgstr "كيف يُعتنى بمشروعه"
 
@@ -2478,7 +2486,7 @@ msgctxt "TvShell"
 msgid "Kind of app to offer first when there is a choice"
 msgstr "نوع التطبيق الذي يُعرض أولًا عند وجود خيار"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Kind of file"
 msgstr "نوع الملف"
 
@@ -2510,7 +2518,7 @@ msgctxt "TvShell"
 msgid "Last checked {}"
 msgstr "آخر تحقق {}"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Last update"
 msgstr "آخر تحديث"
 
@@ -2584,11 +2592,15 @@ msgctxt "SimilarPanel"
 msgid "Licence"
 msgstr "الترخيص"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Licence"
 msgstr "الترخيص"
 
 msgctxt "TvShell"
+msgid "Licence"
+msgstr "الترخيص"
+
+msgctxt "TvFacts"
 msgid "Licence you accept"
 msgstr "الترخيص الذي تقبله"
 
@@ -2716,7 +2728,7 @@ msgctxt "SettingsWords"
 msgid "Low"
 msgstr "منخفض"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Lowest"
 msgstr "الأدنى"
 
@@ -2736,7 +2748,7 @@ msgctxt "DetailsBody"
 msgid "Made by"
 msgstr "من صنع"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Made by"
 msgstr "من صنع"
 
@@ -3167,6 +3179,10 @@ msgstr "حسنًا"
 msgctxt "TvShell"
 msgid "OK changes it"
 msgstr "موافق يغيّره"
+
+msgctxt "TvReader"
+msgid "OK or Back to close."
+msgstr "موافق أو رجوع للإغلاق."
 
 msgctxt "TvShell"
 msgid "OK or Back to close."
@@ -3760,7 +3776,7 @@ msgctxt "VideoControls"
 msgid "Play"
 msgstr "تشغيل"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Play time"
 msgstr "وقت اللعب"
 
@@ -3820,7 +3836,7 @@ msgctxt "TvShell"
 msgid "Point your phone's camera at the code. What you type there appears on this handheld. Your phone must be on the same network as this handheld."
 msgstr "وجّه كاميرا هاتفك نحو الرمز. ما تكتبه هناك يظهر على هذا الجهاز المحمول. يجب أن يكون هاتفك على الشبكة نفسها مع هذا الجهاز المحمول."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Popularity"
 msgstr "الشعبية"
 
@@ -3908,6 +3924,10 @@ msgctxt "SimilarPanel"
 msgid "Price"
 msgstr "السعر"
 
+msgctxt "TvFacts"
+msgid "Price"
+msgstr "السعر"
+
 msgctxt "TvShell"
 msgid "Price"
 msgstr "السعر"
@@ -3933,10 +3953,6 @@ msgid "Problem"
 msgstr "مشكلة"
 
 msgctxt "DetailsBody"
-msgid "Project page"
-msgstr "صفحة المشروع"
-
-msgctxt "TvShell"
 msgid "Project page"
 msgstr "صفحة المشروع"
 
@@ -4068,6 +4084,10 @@ msgctxt "TvShell"
 msgid "Read more"
 msgstr "قراءة المزيد"
 
+msgctxt "TvWords"
+msgid "Read more"
+msgstr "قراءة المزيد"
+
 msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "اقرأ المزيد عن ماهيته"
@@ -4087,6 +4107,10 @@ msgstr "اقرأ البقية"
 msgctxt "DetailsBody"
 msgid "Read the rest of {}"
 msgstr "اقرأ بقية {}"
+
+msgctxt "TvShell"
+msgid "Read the security review"
+msgstr "قراءة مراجعة الأمان"
 
 msgctxt "CreditsPanel"
 msgid "Read {}"
@@ -4180,7 +4204,7 @@ msgctxt "DetailsBody"
 msgid "Released"
 msgstr "تاريخ الإصدار"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Released"
 msgstr "تاريخ الإصدار"
 
@@ -4643,6 +4667,10 @@ msgstr "الأمان"
 msgctxt "VerdictLine"
 msgid "Security details"
 msgstr "تفاصيل الأمان"
+
+msgctxt "TvShell"
+msgid "Security review"
+msgstr "مراجعة الأمان"
 
 msgctxt "SaleBanner"
 msgid "See all"
@@ -6201,12 +6229,16 @@ msgid "Up and Down to choose. OK shows the page from there, Back closes."
 msgstr "أعلى وأسفل للاختيار. موافق يعرض الصفحة من هناك، ورجوع يغلق."
 
 msgctxt "TvShell"
+msgid "Up and Down to read. Left and Right for its links. Back closes."
+msgstr "أعلى وأسفل للقراءة. يسار ويمين للروابط. زر الرجوع يغلق."
+
+msgctxt "TvReader"
 msgid "Up and Down to read. OK or Back to close."
 msgstr "أعلى وأسفل للقراءة. موافق أو رجوع للإغلاق."
 
 msgctxt "TvShell"
-msgid "Up and Down to read. OK tells that one in full. Back closes."
-msgstr "أعلى وأسفل للقراءة. موافق يعرضه كاملاً. رجوع يغلق."
+msgid "Up and Down to read. OK or Back to close."
+msgstr "أعلى وأسفل للقراءة. موافق أو رجوع للإغلاق."
 
 msgctxt "SettingsCards"
 msgid "Up to {}"
@@ -6324,7 +6356,7 @@ msgctxt "DetailsBody"
 msgid "Updated"
 msgstr "حُدِّث"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Updated"
 msgstr "حُدِّث"
 
@@ -6444,7 +6476,7 @@ msgctxt "DetailsBody"
 msgid "Version"
 msgstr "الإصدار"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Version"
 msgstr "الإصدار"
 
@@ -6689,10 +6721,6 @@ msgid "What will happen?"
 msgstr "ماذا سيحدث؟"
 
 msgctxt "TvShell"
-msgid "What will happen?"
-msgstr "ماذا سيحدث؟"
-
-msgctxt "TvShell"
 msgid "What you have typed"
 msgstr "ما كتبته"
 
@@ -6816,7 +6844,7 @@ msgctxt "DetailsBody"
 msgid "Works on"
 msgstr "يعمل على"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "Works on"
 msgstr "يعمل على"
 
@@ -6920,7 +6948,7 @@ msgctxt "Welcome"
 msgid "You only see apps that can be installed on this device."
 msgstr "لا ترى إلا التطبيقات التي يمكن تثبيتها على هذا الجهاز."
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "You saw"
 msgstr "ما رأيته"
 
@@ -7104,6 +7132,10 @@ msgctxt "SourceTabs"
 msgid "was {}"
 msgstr "كان {}"
 
+msgctxt "TvFacts"
+msgid "was {}"
+msgstr "كان {}"
+
 msgctxt "TvShell"
 msgid "was {}"
 msgstr "كان {}"
@@ -7120,7 +7152,7 @@ msgctxt "DetailsBody"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} (أكّده {1})"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} (أكّده {1})"
 
@@ -7144,7 +7176,7 @@ msgctxt "TvShell"
 msgid "{0} of {1} digits"
 msgstr "الأرقام المدخلة: {0} من {1}"
 
-msgctxt "TvShell"
+msgctxt "TvFacts"
 msgid "{0} on {1}"
 msgstr "{0} على {1}"
 
@@ -7380,7 +7412,7 @@ msgctxt "SafetyPanel"
 msgid "{} security details"
 msgstr "تفاصيل الأمان في {}"
 
-msgctxt "TvShell"
+msgctxt "TvSecurity"
 msgid "{} security details"
 msgstr "تفاصيل الأمان في {}"
 
