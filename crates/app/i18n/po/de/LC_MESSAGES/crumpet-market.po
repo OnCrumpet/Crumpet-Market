@@ -232,6 +232,18 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Spiele von deinen Steam- und GOG-Wunschlisten zu den Favoriten hinzufügen"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "Hinzufügen"
+
+msgctxt "TvBooks"
+msgid "Add it"
+msgstr "Hinzufügen"
+
+msgctxt "BooksWords"
+msgid "Add the server you keep your own books on: Audiobookshelf, Kavita, Komga, Calibre or any OPDS catalogue. A title you have there then opens from it first."
+msgstr "Füge den Server hinzu, auf dem deine eigenen Bücher liegen: Audiobookshelf, Kavita, Komga, Calibre oder ein beliebiger OPDS-Katalog. Ein Titel, den du dort hast, wird dann zuerst von dort geöffnet."
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "Dieses Plugin hinzufügen"
@@ -316,6 +328,18 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "Adresse der Weboberfläche von qBittorrent"
 
+msgctxt "ServerForm"
+msgid "Address of your server"
+msgstr "Adresse deines Servers"
+
+msgctxt "TvBooks"
+msgid "Address of your server"
+msgstr "Adresse deines Servers"
+
+msgctxt "TvShell"
+msgid "Address of your server"
+msgstr "Adresse deines Servers"
+
 msgctxt "TvShell"
 msgid "Adult content on Home (off in Family mode)"
 msgstr "Inhalte für Erwachsene auf Start (aus im Familienmodus)"
@@ -332,7 +356,15 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "Inhalte für Erwachsene unverdeckt (aus im Familienmodus)"
 
+msgctxt "BooksBody"
+msgid "All"
+msgstr "Alle"
+
 msgctxt "SourceFilter"
+msgid "All"
+msgstr "Alle"
+
+msgctxt "TvBooks"
 msgid "All"
 msgstr "Alle"
 
@@ -560,6 +592,14 @@ msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Fordert vom System die volle Leistung, solange eine Windows-App läuft."
 
+msgctxt "BooksBody"
+msgid "Audiobooks"
+msgstr "Hörbücher"
+
+msgctxt "TvBooks"
+msgid "Audiobooks"
+msgstr "Hörbücher"
+
 msgctxt "SettingsCards"
 msgid "Automatic"
 msgstr "Automatisch"
@@ -567,6 +607,10 @@ msgstr "Automatisch"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "Automatisch"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "Zurück"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -647,6 +691,14 @@ msgstr "Hier am besten: immer den niedrigsten Preis wählen"
 msgctxt "ResultOrder"
 msgid "Best match"
 msgstr "Beste Treffer"
+
+msgctxt "BooksBody"
+msgid "Books"
+msgstr "Bücher"
+
+msgctxt "TvBooks"
+msgid "Books"
+msgstr "Bücher"
 
 msgctxt "SettingsCards"
 msgid "Bring in a list"
@@ -1352,6 +1404,10 @@ msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market behält einen Steam-Web-API-Schlüssel für dein Konto, um deine Spielzeit und Bibliothek aktuell zu halten und deine Errungenschaften zu zeigen."
 
+msgctxt "BooksWords"
+msgid "Crumpet Market looks at WEBTOON for new episodes of the series you follow. WEBTOON is told nothing about you."
+msgstr "Crumpet Market sieht bei WEBTOON nach neuen Folgen der Serien, denen du folgst. WEBTOON erfährt nichts über dich."
+
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
 msgstr "Crumpet Market veröffentlicht das für dich auf GitHub, als Issue unter deinem GitHub-Namen, das jeder lesen kann. Es enthält nur die beiden Einträge."
@@ -1600,6 +1656,10 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "Frühere Protokolle"
 
+msgctxt "BooksWords"
+msgid "Elsewhere"
+msgstr "Anderswo"
+
 msgctxt "SettingsCards"
 msgid "Epic Games"
 msgstr "Epic Games"
@@ -1651,6 +1711,14 @@ msgstr "Alles Gezeigte läuft hier"
 msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "Alles funktioniert auch ohne Anmeldung, aber GitHub erlaubt dann nur 60 Anfragen pro Stunde für dein ganzes Netzwerk – ein paar Suchen können das aufbrauchen. Mit Anmeldung sind es 5.000. Crumpet Market verlangt keinen Zugriff auf dein Konto."
+
+msgctxt "Places"
+msgid "Everywhere else"
+msgstr "Überall sonst"
+
+msgctxt "TvBooks"
+msgid "Everywhere else"
+msgstr "Überall sonst"
 
 msgctxt "SettingsCards"
 msgid "Extra pictures and prices"
@@ -1760,6 +1828,10 @@ msgctxt "TvShell"
 msgid "Find apps already on this computer"
 msgstr "Apps finden, die schon auf diesem Computer sind"
 
+msgctxt "ServerForm"
+msgid "Find it"
+msgstr "Finden"
+
 msgctxt "SettingsCards"
 msgid "Finding and downloading torrents"
 msgstr "Torrents finden und herunterladen"
@@ -1779,6 +1851,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "Zwischen deinen Geräten synchronisierter Ordner"
+
+msgctxt "Actions"
+msgid "Follow new episodes"
+msgstr "Neuen Folgen folgen"
+
+msgctxt "TvBooks"
+msgid "Follow new episodes"
+msgstr "Neuen Folgen folgen"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2149,6 +2229,10 @@ msgstr "Wenn nach einem Update etwas nicht mehr funktioniert, kann stattdessen d
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "Wenn du Prowlarr oder Jackett betreibst, kann eine Suche auch dort nachfragen, und damit bei jeder Torrent-Seite, die du dort eingerichtet hast. Gib die Adresse und den API-Schlüssel aus dessen eigenen Einstellungen an. Welche Seiten durchsucht werden, wird dort festgelegt: Crumpet Market fügt keine hinzu. Der Schlüssel liegt in Crumpet Markets Einstellungsdatei auf diesem Gerät."
+
+msgctxt "BooksWords"
+msgid "In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12."
+msgstr "Im Familienmodus wird ausgelassen, was dein Server als nur für Erwachsene kennzeichnet. Kavita und OPDS-Kataloge sagen nicht, für wen ein Buch ist: Alles davon wird gezeigt, oder einem Kind unter 12 nichts davon."
 
 msgctxt "SettingsWords"
 msgid "In the small window you cannot sign in through Google, Apple or a console."
@@ -2672,6 +2756,14 @@ msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Nach Updates suchen, solange Crumpet Market offen bleibt"
 
+msgctxt "SettingsCards"
+msgid "Looking at books"
+msgstr "Bücher ansehen"
+
+msgctxt "TvShell"
+msgid "Looking at books"
+msgstr "Bücher ansehen"
+
 msgctxt "PluginsBody"
 msgid "Looking at that store…"
 msgstr "Dieser Store wird angesehen…"
@@ -2700,7 +2792,15 @@ msgctxt "TvShell"
 msgid "Looking it up…"
 msgstr "Wird nachgeschlagen…"
 
+msgctxt "ServerForm"
+msgid "Looking…"
+msgstr "Suche…"
+
 msgctxt "SettingsCards"
+msgid "Looking…"
+msgstr "Suche…"
+
+msgctxt "TvBooks"
 msgid "Looking…"
 msgstr "Suche…"
 
@@ -2775,6 +2875,18 @@ msgstr "Verwalten"
 msgctxt "SourcesPanel"
 msgid "Manage sources in Plugins"
 msgstr "Quellen unter „Plugins“ verwalten"
+
+msgctxt "BooksBody"
+msgid "Manga and webcomics"
+msgstr "Manga und Webcomics"
+
+msgctxt "TvBooks"
+msgid "Manga and webcomics"
+msgstr "Manga und Webcomics"
+
+msgctxt "SettingsWords"
+msgid "MangaUpdates, Standard Ebooks, Kiwix and Project Gutenberg for their lists. What you search for there is told to MangaUpdates only. When you open a title: MangaUpdates or LibriVox, or for other books Wikidata and Wikipedia, which one it is. For covers: those sites, Open Library, the Internet Archive and whatever site your own catalogue names. WEBTOON is asked about the series you follow, and your own server what is on it."
+msgstr "MangaUpdates, Standard Ebooks, Kiwix und Project Gutenberg nach ihren Listen. Was du dort suchst, erfährt nur MangaUpdates. Wenn du einen Titel öffnest: MangaUpdates oder LibriVox, oder bei anderen Büchern Wikidata und Wikipedia, welcher es ist. Für Titelbilder: diese Seiten, Open Library, das Internet Archive und jede Seite, die dein eigener Katalog nennt. WEBTOON wird nach den Serien gefragt, denen du folgst, und dein eigener Server danach, was auf ihm liegt."
 
 msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
@@ -3304,6 +3416,14 @@ msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "Öffne auf diesem oder einem anderen Gerät github.com/login/device und gib diesen Code ein:"
 
+msgctxt "Actions"
+msgid "On your own server"
+msgstr "Auf deinem eigenen Server"
+
+msgctxt "TvBooks"
+msgid "On your own server"
+msgstr "Auf deinem eigenen Server"
+
 msgctxt "TvShell"
 msgid "On your phone"
 msgstr "Auf dem Telefon"
@@ -3359,6 +3479,10 @@ msgstr "Öffnen"
 msgctxt "StoreTray"
 msgid "Open Crumpet Market"
 msgstr "Crumpet Market öffnen"
+
+msgctxt "Ways"
+msgid "Open at {}"
+msgstr "Bei {} öffnen"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -3449,6 +3573,10 @@ msgid "Open {}"
 msgstr "{} öffnen"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "{} öffnen"
+
+msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "{} öffnen"
 
@@ -4032,6 +4160,10 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "Mehr darüber lesen, was es ist"
 
+msgctxt "BooksWords"
+msgid "Read or listen at"
+msgstr "Lesen oder hören bei"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "Ganze Rezension lesen"
@@ -4480,6 +4612,14 @@ msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "Gescannt. Bestätige es in der Steam-App."
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "Nach links blättern"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "Nach rechts blättern"
+
 msgctxt "DesktopShell"
 msgid "Search"
 msgstr "Suchen"
@@ -4493,6 +4633,10 @@ msgid "Search"
 msgstr "Suchen"
 
 msgctxt "SettingsCards"
+msgid "Search"
+msgstr "Suchen"
+
+msgctxt "TvBooks"
 msgid "Search"
 msgstr "Suchen"
 
@@ -4519,6 +4663,18 @@ msgstr "Erneut nach {} suchen"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "Apps suchen"
+
+msgctxt "BooksBody"
+msgid "Search books, audiobooks and manga"
+msgstr "Bücher, Hörbücher und Manga suchen"
+
+msgctxt "DesktopShell"
+msgid "Search books, audiobooks and manga"
+msgstr "Bücher, Hörbücher und Manga suchen"
+
+msgctxt "TvShell"
+msgid "Search books, audiobooks and manga"
+msgstr "Bücher, Hörbücher und Manga suchen"
 
 msgctxt "SettingsCards"
 msgid "Search for a package"
@@ -4736,6 +4892,14 @@ msgctxt "VotePanel"
 msgid "Sent under your GitHub name. Thank you: it helps the next person choose."
 msgstr "Unter deinem GitHub-Namen gesendet. Danke: Das hilft dem Nächsten bei der Wahl."
 
+msgctxt "Places"
+msgid "Series you follow"
+msgstr "Serien, denen du folgst"
+
+msgctxt "TvBooks"
+msgid "Series you follow"
+msgstr "Serien, denen du folgst"
+
 msgctxt "SettingsCards"
 msgid "Set a PIN"
 msgstr "PIN festlegen"
@@ -4896,9 +5060,21 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "Inhalte für Erwachsene unverdeckt und ohne Nachfrage zeigen"
 
+msgctxt "Row"
+msgid "Show all"
+msgstr "Alle anzeigen"
+
+msgctxt "TvBooks"
+msgid "Show all"
+msgstr "Alle anzeigen"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "Alle zeigen ({})"
+
+msgctxt "Row"
+msgid "Show all in {}"
+msgstr "Alle anzeigen in {}"
 
 msgctxt "LibraryBody"
 msgid "Show all installed apps"
@@ -5024,6 +5200,10 @@ msgctxt "TvShell"
 msgid "Show log"
 msgstr "Protokoll anzeigen"
 
+msgctxt "BooksBody"
+msgid "Show more"
+msgstr "Mehr anzeigen"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "Leistungswerte anzeigen"
@@ -5129,6 +5309,14 @@ msgid "Sign in"
 msgstr "Anmelden"
 
 msgctxt "PluginsBody"
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "Anmelden"
+
+msgctxt "TvBooks"
 msgid "Sign in"
 msgstr "Anmelden"
 
@@ -5272,11 +5460,19 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "Mit QR-Code anmelden"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "Abmelden"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "Abmelden"
 
 msgctxt "SettingsCards"
+msgid "Sign out"
+msgstr "Abmelden"
+
+msgctxt "TvBooks"
 msgid "Sign out"
 msgstr "Abmelden"
 
@@ -5312,7 +5508,15 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Von Steam abmelden"
 
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "Von {} abmelden"
+
 msgctxt "PluginsBody"
+msgid "Sign out of {}"
+msgstr "Von {} abmelden"
+
+msgctxt "TvBooks"
 msgid "Sign out of {}"
 msgstr "Von {} abmelden"
 
@@ -5532,6 +5736,14 @@ msgctxt "TvShell"
 msgid "Stars on GitHub"
 msgstr "Sterne auf GitHub"
 
+msgctxt "Broken"
+msgid "Start again"
+msgstr "Neu beginnen"
+
+msgctxt "TvBooks"
+msgid "Start again"
+msgstr "Neu beginnen"
+
 msgctxt "DetailsBody"
 msgid "Starting Steam…"
 msgstr "Steam wird gestartet…"
@@ -5587,6 +5799,26 @@ msgstr "Download von {} stoppen"
 msgctxt "TvShell"
 msgid "Stop downloading {}"
 msgstr "Download von {} stoppen"
+
+msgctxt "Actions"
+msgid "Stop following"
+msgstr "Nicht mehr folgen"
+
+msgctxt "Places"
+msgid "Stop following"
+msgstr "Nicht mehr folgen"
+
+msgctxt "TvBooks"
+msgid "Stop following"
+msgstr "Nicht mehr folgen"
+
+msgctxt "Places"
+msgid "Stop following {}"
+msgstr "{} nicht mehr folgen"
+
+msgctxt "TvBooks"
+msgid "Stop following {}"
+msgstr "{} nicht mehr folgen"
 
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
@@ -6040,11 +6272,23 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "Versuche einen anderen Namen. Apps, die auf diesem Gerät nicht funktionieren, werden ausgelassen."
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "Erneut versuchen"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "Erneut versuchen"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgctxt "Row"
+msgid "Try again"
+msgstr "Erneut versuchen"
+
+msgctxt "TvBooks"
 msgid "Try again"
 msgstr "Erneut versuchen"
 
@@ -6360,11 +6604,19 @@ msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "Diese Quelle verwenden"
 
+msgctxt "Places"
+msgid "Use {}"
+msgstr "{} verwenden"
+
 msgctxt "PluginCard"
 msgid "Use {}"
 msgstr "{} verwenden"
 
 msgctxt "PluginsBody"
+msgid "Use {}"
+msgstr "{} verwenden"
+
+msgctxt "TvBooks"
 msgid "Use {}"
 msgstr "{} verwenden"
 
@@ -6393,6 +6645,10 @@ msgid "Usually {}"
 msgstr "Normalpreis: {}"
 
 msgctxt "Price"
+msgid "Usually {}"
+msgstr "Normalpreis: {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "Normalpreis: {}"
 
@@ -6684,6 +6940,10 @@ msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "Wenn zwei Einträge dieselbe App sind, sollte Crumpet Market sie als einen zeigen. Such den anderen Eintrag, und Crumpet Market sagt es seinen Machern für dich."
 
+msgctxt "Places"
+msgid "Where books come from"
+msgstr "Woher Bücher kommen"
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "Woher es kommt"
@@ -6711,6 +6971,10 @@ msgstr "Woher man {} bekommt"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "Woher man {} bekommt"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "Wo man es lesen kann, ist nicht bekannt"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6896,13 +7160,49 @@ msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "Deine App-Liste"
 
+msgctxt "ServerForm"
+msgid "Your name there"
+msgstr "Dein Name dort"
+
+msgctxt "TvBooks"
+msgid "Your name there"
+msgstr "Dein Name dort"
+
+msgctxt "TvShell"
+msgid "Your name there"
+msgstr "Dein Name dort"
+
 msgctxt "SettingsCards"
 msgid "Your own keys for games"
 msgstr "Deine eigenen Schlüssel für Spiele"
 
+msgctxt "Places"
+msgid "Your own server"
+msgstr "Dein eigener Server"
+
+msgctxt "TvBooks"
+msgid "Your own server"
+msgstr "Dein eigener Server"
+
+msgctxt "BooksWords"
+msgid "Your password goes to {} only, and is not kept."
+msgstr "Dein Passwort geht nur an {} und wird nicht gespeichert."
+
 msgctxt "TvShell"
 msgid "Your password is needed"
 msgstr "Dein Passwort wird benötigt"
+
+msgctxt "ServerForm"
+msgid "Your password there"
+msgstr "Dein Passwort dort"
+
+msgctxt "TvBooks"
+msgid "Your password there"
+msgstr "Dein Passwort dort"
+
+msgctxt "TvShell"
+msgid "Your password there"
+msgstr "Dein Passwort dort"
 
 msgctxt "PluginsBody"
 msgid "Your plugins"
@@ -6927,6 +7227,14 @@ msgstr "Deine Rezension zu {}"
 msgctxt "SettingsCards"
 msgid "Your reviewer number"
 msgstr "Deine Rezensentennummer"
+
+msgctxt "BooksBody"
+msgid "Your server and sources"
+msgstr "Dein Server und Quellen"
+
+msgctxt "TvBooks"
+msgid "Your server and sources"
+msgstr "Dein Server und Quellen"
 
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
@@ -7079,6 +7387,14 @@ msgstr "{0} (bestätigt von {1})"
 msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} (bestätigt von {1})"
+
+msgctxt "ServerForm"
+msgid "{0} answered at {1}"
+msgstr "{0} hat unter {1} geantwortet"
+
+msgctxt "TvBooks"
+msgid "{0} answered at {1}"
+msgstr "{0} hat unter {1} geantwortet"
 
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
@@ -7235,6 +7551,10 @@ msgstr "{} Download"
 msgctxt "SamePanel"
 msgid "{} from {}"
 msgstr "{} von {}"
+
+msgctxt "BooksWords"
+msgid "{} gives out no key of its own, so your password is kept on this device, with your other sign-ins."
+msgstr "{} gibt keinen eigenen Schlüssel aus. Deshalb wird dein Passwort auf diesem Gerät gespeichert, bei deinen anderen Anmeldungen."
 
 msgctxt "DetailsBody"
 msgid "{} keeps no ratings or download counts."

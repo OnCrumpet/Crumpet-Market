@@ -118,6 +118,17 @@ pub(crate) fn card_of(title: &str) -> AppCard {
     }
 }
 
+/// The tile that leads to the books on a TV: first among its categories, though it is none.
+pub(crate) fn books_card() -> AppCard {
+    AppCard {
+        name: l("Books, audiobooks and manga"),
+        summary: l("What is most read just now, free books and audiobooks, and what is on your own server."),
+        tint: slint::Color::from_rgb_u8(0x7a, 0x3b, 0x52),
+        id: BOOKS_CARD.into(),
+        ..Default::default()
+    }
+}
+
 /// The id of the category a row of apps is (`Section.kind`), "" where it is not one.
 pub(crate) fn row_kind(title: &str) -> SharedString {
     look_of(title).map(|_| format!("{CATEGORY_CARD}{title}").into()).unwrap_or_default()
@@ -185,11 +196,22 @@ fn kept(key: &'static str, large: bool) -> Option<slint::Image> {
     })
 }
 
+/// The id of the tile of the books, which `ui/tv.slint` asks for by name.
+const BOOKS_CARD: &str = "books:"; // (not shown)
+
+/// The look of the tile with this id.
+fn look_of_card(id: &str) -> Option<&'static Look> {
+    match id {
+        BOOKS_CARD => LOOKS.iter().find(|look| look.key == "reading"), // (not shown)
+        _ => id.strip_prefix(CATEGORY_CARD).and_then(look_of),
+    }
+}
+
 impl App {
     /// The picture of the category this card opens, for `Store.category-art`. Until it is
     /// decoded, the smaller one or nothing: `Store.pictures-tick` then has the page ask again.
     pub(crate) fn category_art(self: &Arc<Self>, id: &str, large: bool) -> slint::Image {
-        let Some(look) = id.strip_prefix(CATEGORY_CARD).and_then(look_of) else { return slint::Image::default() };
+        let Some(look) = look_of_card(id) else { return slint::Image::default() };
         if let Some(image) = kept(look.key, large) {
             return image;
         }
@@ -229,8 +251,7 @@ impl App {
         if self.inline {
             return;
         }
-        let mut looks: Vec<&'static Look> =
-            kinds.iter().filter_map(|kind| kind.id.strip_prefix(CATEGORY_CARD).and_then(look_of)).collect();
+        let mut looks: Vec<&'static Look> = kinds.iter().filter_map(|kind| look_of_card(&kind.id)).collect();
         BEGUN.with(|begun| looks.retain(|look| begun.borrow_mut().insert(look.key)));
         if looks.is_empty() {
             return;

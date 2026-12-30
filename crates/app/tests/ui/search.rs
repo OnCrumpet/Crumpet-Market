@@ -1795,7 +1795,8 @@ fn an_app_not_to_be_had_here_is_said_so_in_a_box_over_the_results() {
     assert_eq!(s.store().get_absent_title(), "Waze isn't offered here");
     assert_eq!(s.store().get_absent_text(), "Crumpet Market has it for Android phones.");
     assert_eq!(s.store().get_absent_link(), "", "the store has it: there is nowhere else to go");
-    let kind = s.store().get_tv_categories().row_data(0).unwrap();
+    // (The first is the books, which are no category of apps.)
+    let kind = s.store().get_tv_categories().row_data(1).unwrap();
     s.store().invoke_open(kind.id);
     assert_eq!((s.store().get_page(), s.store().get_absent_title().as_str()), (1, ""));
     s.store().invoke_search("waze".into());

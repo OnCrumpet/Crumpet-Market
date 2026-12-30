@@ -117,6 +117,22 @@ pub(crate) fn screenshot_after_script(
                             Err(_) if view.contains('/') => store.invoke_look_at_plugin(view.into()),
                             Err(_) => store.invoke_open_plugin(view.into()),
                         }
+                    } else if let Some(what) = other.strip_prefix("books:") {
+                        // The tab of books: itself, where they come from, a search
+                        // ("books:find:sea"), or a card by its row and place
+                        // ("books:own/0").
+                        let store = ui.global::<Store>();
+                        if store.get_home_tab() != crate::home_tabs::BOOKS {
+                            store.invoke_show_home_tab(crate::home_tabs::BOOKS);
+                        }
+                        let books = ui.global::<crate::Books>();
+                        match (what, what.strip_prefix("find:"), what.rsplit_once('/')) {
+                            ("", ..) => {}
+                            ("places", ..) => books.invoke_places(),
+                            (_, Some(words), _) => books.invoke_search(words.replace('_', " ").into()),
+                            (_, _, Some((row, at))) => books.invoke_open(row.into(), at.parse().unwrap_or(0)),
+                            (row, ..) => books.invoke_show_row(row.into()),
+                        }
                     } else if let Some(title) = other.strip_prefix("category:") {
                         // A category by its name, with `_` for the spaces in it.
                         let title: slint::SharedString = title.replace('_', " ").into();

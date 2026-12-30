@@ -1,0 +1,627 @@
+// Books, audiobooks and manga: a tab of the home page on a computer and a phone. What rows
+// there are and what a title leads to is Crumpet Fetch's to say (`books::front`), and how a
+// cover is drawn Crumpet Kit's (`CoverCard`), so that another Crumpet app can show the same:
+// here is only how they lie on Crumpet Market's pages.
+
+import { Theme } from "theme.slint";
+import { CoverCard, Cover, Strip } from "@CrumpetKit";
+import { Store } from "types.slint";
+import { Busy, Button, Callout, ChipRow, ChoiceChip, EmptyState, Press, SearchField, TextField, Toggle } from "widgets.slint";
+
+export struct BookCard {
+    // What it is told apart by in its row.
+    key: string,
+    name: string,
+    note: string,
+    // What a screen reader says of it after its name.
+    spoken: string,
+    badge: string,
+    // Where its picture is, for `Books.cover`.
+    cover: string,
+    tint: color,
+    // For adults: covered until it is chosen.
+    adult: bool,
+}
+
+export struct BookRow {
+    key: string,
+    title: string,
+    // Whose list it is, and their page.
+    credit: string,
+    link: string,
+    cards: [BookCard],
+    // It is being asked for.
+    busy: bool,
+    // Why there is nothing in it.
+    problem: string,
+    // There is more of it than a row shows.
+    more: bool,
+}
+
+// A place to read or hear a title.
+export struct BookWay {
+    // No place, but what shows the others there are.
+    more: bool,
+    name: string,
+    note: string,
+}
+
+export struct BookFact {
+    name: string,
+    value: string,
+}
+
+// The page of one title.
+export struct BookPage {
+    id: string,
+    name: string,
+    by: string,
+    // "Manga · 1997 · Ongoing".
+    line: string,
+    score: string,
+    about: string,
+    cover: string,
+    tint: color,
+    // On the person's own servers, and everywhere else.
+    own: [BookWay],
+    ways: [BookWay],
+    // None of those has it: they only tell of it.
+    nowhere: bool,
+    facts: [BookFact],
+    can-follow: bool,
+    followed: bool,
+    // Whose words these are, and their page.
+    credit: string,
+    link: string,
+}
+
+export struct BookServer {
+    name: string,
+    about: string,
+    // Why it could not be read just now.
+    problem: string,
+    // What it is told apart by.
+    address: string,
+}
+
+// A series the person follows.
+export struct BookSeries {
+    name: string,
+    // What it is told apart by.
+    feed: string,
+}
+
+// One that answered at the address the person gave.
+export struct BookServerFound {
+    name: string,
+    address: string,
+    // It asks for a name and a password, and the password has to stay on this device.
+    signed: bool,
+    keeps-password: bool,
+}
+
+export struct BookSource {
+    id: string,
+    name: string,
+    about: string,
+    page: string,
+    on: bool,
+}
+
+export global Books {
+    // What is shown: 0 the rows, 1 what a search found, 2 one row in full, 3 a title,
+    // 4 where books come from.
+    in property <int> view;
+    in-out property <string> query;
+    // The address of a server as it was typed.
+    in-out property <string> query-address;
+    // Only books (1), audiobooks (2) or manga and webcomics (3).
+    in property <int> kind;
+    in property <[BookRow]> rows;
+    in property <[BookRow]> found;
+    in property <BookRow> whole;
+    in property <BookPage> page;
+    // The title's page is being asked for; and why there is none.
+    in property <bool> page-busy;
+    in property <string> page-problem;
+    in property <[BookServer]> servers;
+    in property <[BookServerFound]> answered;
+    in property <bool> looking;
+    in property <string> server-problem;
+    in property <[BookSource]> sources;
+    in property <[BookSeries]> followed;
+    in property <string> note;
+    // What was chosen here before cannot be read, and what comes of that. Empty where it can.
+    in property <string> broken;
+    in property <bool> family;
+    // Moves on whenever the rows or their cards are others.
+    in property <int> rows-tick;
+    // Moves on whenever another cover has come.
+    in property <int> covers-tick;
+    // Moves on whenever something else is shown, which begins at its top.
+    in property <int> top-tick;
+    pure callback cover(string, bool, int) -> image;
+    callback search(string);
+    callback back();
+    callback pick-kind(int);
+    // A card, by its row's key and its place there.
+    callback open(string, int);
+    callback show-row(string);
+    callback more();
+    callback open-own(int);
+    callback open-way(int);
+    callback follow(bool);
+    callback open-link(string);
+    callback places();
+    callback look(string);
+    callback sign-in(int, string, string);
+    callback sign-out(string);
+    callback unfollow(string);
+    callback start-again();
+    // Where the row with this key, and the card with the second one in it, are now. -1 for
+    // nowhere.
+    pure callback row-at(string) -> int;
+    pure callback card-at(string, string) -> int;
+    callback switch-source(string, bool);
+    callback again(string);
+}
+
+// What is said of it in more than one layout.
+export global BooksWords {
+    out property <string> server: @tr("Add the server you keep your own books on: Audiobookshelf, Kavita, Komga, Calibre or any OPDS catalogue. A title you have there then opens from it first.");
+    out property <string> family: @tr("In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12.");
+    out property <string> following: @tr("Crumpet Market looks at WEBTOON for new episodes of the series you follow. WEBTOON is told nothing about you.");
+    public pure function ways-of(page: BookPage) -> string {
+        page.own.length > 0 ? @tr("Elsewhere") : page.nowhere ? @tr("Where to read it is not known") : @tr("Read or listen at")
+    }
+    public pure function password-of(server: string, kept: bool) -> string {
+        kept ? @tr("{} gives out no key of its own, so your password is kept on this device, with your other sign-ins.", server) : @tr("Your password goes to {} only, and is not kept.", server)
+    }
+}
+
+component Words inherits Text {
+    color: Theme.text-dim;
+    font-size: Theme.text-body;
+    wrap: word-wrap;
+}
+
+component Title inherits Text {
+    color: Theme.text;
+    font-size: 20px;
+    font-weight: 700;
+    wrap: word-wrap;
+    accessible-role: text;
+    accessible-label: self.text;
+}
+
+// Words that lead to a page on the web.
+component Link inherits Rectangle {
+    in property <string> text;
+    in property <string> address;
+    height: words.preferred-height;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { Books.open-link(root.address); }
+    words := Text { x: 0px; width: parent.width; text: root.text; color: press.has-hover ? Theme.accent : Theme.text-dim; font-size: Theme.text-small; wrap: word-wrap; accessible-role: none; }
+    press := Press { clicked => { Books.open-link(root.address); } }
+}
+
+component Card inherits CoverCard {
+    in property <BookCard> card;
+    in property <bool> square;
+    name: root.card.name;
+    note: root.card.note;
+    spoken: root.card.spoken;
+    badge: root.card.badge;
+    tint: root.card.tint;
+    covered: root.card.adult;
+    shape: root.square ? 1 : 0.667;
+    picture: root.in-view && !root.card.adult && root.card.cover != "" ? Books.cover(root.card.cover, false, Books.covers-tick) : @image-url("");
+}
+
+// A row of the front page or of a search: it slides sideways, and "Show all" gives it a
+// page of its own.
+component Row inherits VerticalLayout {
+    in property <BookRow> shown-row;
+    in property <bool> compact;
+    in property <length> pad;
+    // The part of the page that is seen, to fetch only the pictures of rows somebody sees.
+    in property <length> seen-from;
+    in property <length> seen-to;
+    property <bool> seen;
+    property <bool> in-view: self.absolute-position.y < root.seen-to && self.absolute-position.y + self.height > root.seen-from;
+    changed in-view => { if (self.in-view) { self.seen = true; } }
+    init => { if (self.in-view) { self.seen = true; } }
+    spacing: 10px;
+    HorizontalLayout {
+        padding-left: root.pad;
+        padding-right: root.pad;
+        spacing: 12px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            spacing: 2px;
+            Title { text: root.shown-row.title; }
+            if root.shown-row.credit != "" : Link { text: root.shown-row.credit; address: root.shown-row.link; }
+        }
+        if root.shown-row.more : VerticalLayout {
+            alignment: center;
+            ChoiceChip {
+                text: @tr("Show all");
+                choice: false;
+                accessible-label: @tr("Show all in {}", root.shown-row.title);
+                clicked => { Books.show-row(root.shown-row.key); }
+            }
+        }
+    }
+    if root.shown-row.busy : HorizontalLayout { padding-left: root.pad; padding-right: root.pad; Busy { } }
+    if root.shown-row.problem != "" : HorizontalLayout {
+        padding-left: root.pad;
+        padding-right: root.pad;
+        spacing: 12px;
+        Words { horizontal-stretch: 1; min-width: 0px; text: root.shown-row.problem; vertical-alignment: center; }
+        VerticalLayout { alignment: center; Button { text: @tr("Try again"); clicked => { Books.again(root.shown-row.key); } } }
+    }
+    if root.shown-row.cards.length > 0 : HorizontalLayout {
+        // (Each card has room around it for the ring that says the keyboard is on it.)
+        padding-left: root.pad - 4px;
+        padding-right: root.pad - 4px;
+        strip := Strip {
+            count: root.shown-row.cards.length;
+            compact: root.compact;
+            gap: root.compact ? 6px : 8px;
+            arrows-at: (root.compact ? 124px : 148px) / 0.667 / 2;
+            for card[i] in root.shown-row.cards : Rectangle {
+                property <bool> sought: strip.seeks(self.x, self.width);
+                changed sought => { if (self.sought) { strip.land(self.x, self.width); } }
+                property <bool> called: strip.called == i;
+                changed called => { if (self.called) { one.take-focus(); } }
+                width: one.width + 8px;
+                height: one.height + 8px;
+                one := Card {
+                    x: 4px;
+                    y: 4px;
+                    card: card;
+                    cover-w: root.compact ? 124px : 148px;
+                    in-view: root.seen;
+                    reached => { strip.reached(i, parent.x, parent.width); }
+                    clicked => { Books.open(root.shown-row.key, i); }
+                }
+            }
+        }
+    }
+}
+
+// Cards beside and under each other, as many to a line as fit.
+component Grid inherits Rectangle {
+    in property <BookRow> shown-row;
+    in property <bool> compact;
+    property <length> gap: 20px;
+    property <int> columns: max(2, floor((root.width + root.gap) / ((root.compact ? 124px : 148px) + root.gap)));
+    property <length> card-w: min(root.compact ? 220px : 180px, (root.width - (root.columns - 1) * root.gap) / root.columns);
+    property <length> card-h: root.card-w / 0.667 + 74px;
+    height: ceil(root.shown-row.cards.length / root.columns) * root.card-h;
+    for card[i] in root.shown-row.cards : Card {
+        x: mod(i, root.columns) * (root.card-w + root.gap);
+        y: floor(i / root.columns) * root.card-h;
+        card: card;
+        cover-w: root.card-w;
+        clicked => { Books.open(root.shown-row.key, i); }
+    }
+}
+
+component Ways inherits VerticalLayout {
+    in property <string> title;
+    in property <[BookWay]> ways;
+    in property <bool> first;
+    callback chosen(int);
+    spacing: 8px;
+    alignment: start;
+    Text { text: root.title; color: Theme.text; font-size: Theme.text-label; font-weight: 700; }
+    for way[i] in root.ways : HorizontalLayout {
+        alignment: start;
+        spacing: 12px;
+        Button {
+            text: way.name;
+            primary: root.first && i == 0;
+            accessible-label: (way.more ? way.name : @tr("Open at {}", way.name)) + (way.note == "" ? "" : ". " + way.note);
+            clicked => { root.chosen(i); }
+        }
+        // (A language under its own name, on a system without a font for it.)
+        if way.note != "" : Words { text: way.note; font-family: "Noto Sans CJK SC"; vertical-alignment: center; }
+    }
+}
+
+// What can be done with the title: open it where the person has it, or elsewhere; follow it.
+component Actions inherits VerticalLayout {
+    property <BookPage> page: Books.page;
+    spacing: 16px;
+    alignment: start;
+    if root.page.own.length > 0 : Ways {
+        title: @tr("On your own server");
+        ways: root.page.own;
+        first: true;
+        chosen(i) => { Books.open-own(i); }
+    }
+    if root.page.ways.length > 0 : Ways {
+        title: BooksWords.ways-of(root.page);
+        ways: root.page.ways;
+        first: root.page.own.length == 0;
+        chosen(i) => { Books.open-way(i); }
+    }
+    if root.page.can-follow : HorizontalLayout {
+        alignment: start;
+        spacing: 12px;
+        Button {
+            text: root.page.followed ? @tr("Stop following") : @tr("Follow new episodes");
+            clicked => { Books.follow(!root.page.followed); }
+        }
+    }
+    if root.page.can-follow : Words { text: BooksWords.following; }
+}
+
+component TitleBody inherits VerticalLayout {
+    in property <bool> compact;
+    property <BookPage> page: Books.page;
+    spacing: 18px;
+    alignment: start;
+    HorizontalLayout {
+        spacing: root.compact ? 16px : 28px;
+        VerticalLayout {
+            alignment: start;
+            Cover {
+                width: root.compact ? 112px : 220px;
+                height: self.width / 0.667;
+                border-radius: Theme.corner;
+                name: root.page.name;
+                tint: root.page.tint;
+                picture: root.page.cover != "" ? Books.cover(root.page.cover, true, Books.covers-tick) : @image-url("");
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            alignment: start;
+            spacing: 6px;
+            Text { text: root.page.name; color: Theme.text; font-size: root.compact ? 20px : 28px; font-weight: 700; wrap: word-wrap; }
+            if root.page.by != "" : Text { text: root.page.by; color: Theme.text; font-size: Theme.text-field; wrap: word-wrap; }
+            Words { text: root.page.line; }
+            if root.page.score != "" : Text { text: root.page.score; color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+            if !root.compact : VerticalLayout { padding-top: 12px; Actions { } }
+            if !root.compact && root.page.about != "" : VerticalLayout { padding-top: 12px; Text { max-width: 760px; text: root.page.about; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; } }
+        }
+    }
+    if root.compact : Actions { }
+    if root.compact && root.page.about != "" : Text { text: root.page.about; color: Theme.text; font-size: Theme.text-label; wrap: word-wrap; }
+    if root.page.facts.length > 0 : VerticalLayout {
+        spacing: 8px;
+        for fact in root.page.facts : HorizontalLayout {
+            spacing: 12px;
+            accessible-role: text;
+            accessible-label: fact.name + ": " + fact.value;
+            Text { width: root.compact ? 112px : 180px; text: fact.name; color: Theme.text-dim; font-size: Theme.text-body; wrap: word-wrap; accessible-role: none; }
+            Text { horizontal-stretch: 1; min-width: 0px; text: fact.value; color: Theme.text; font-size: Theme.text-body; wrap: word-wrap; accessible-role: none; }
+        }
+    }
+    if root.page.credit != "" : Link { text: root.page.credit; address: root.page.link; }
+}
+
+component Panel inherits Rectangle {
+    in property <string> title;
+    border-radius: Theme.corner-large;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.stroke;
+    VerticalLayout {
+        padding: 18px;
+        spacing: 12px;
+        Text { text: root.title; color: Theme.text; font-size: Theme.text-heading; font-weight: 700; wrap: word-wrap; }
+        @children
+    }
+}
+
+// What is being typed for a sign-in: the password only until it is sent.
+global Typed {
+    in-out property <string> name;
+    in-out property <string> password;
+}
+
+// Signing in to a server of the person's own.
+component ServerForm inherits VerticalLayout {
+    in property <bool> compact;
+    property <string> address <=> Books.query-address;
+    // The one of those that answered that is being signed in to.
+    property <int> chosen: 0;
+    // (What was typed for one server is not there for the next.)
+    function look() {
+        root.chosen = 0;
+        Typed.name = "";
+        Typed.password = "";
+        Books.look(root.address);
+    }
+    spacing: 10px;
+    Words { text: BooksWords.server; }
+    where := TextField {
+        label: @tr("Address of your server");
+        placeholder: "192.168.1.10:13378"; // (not shown)
+        text <=> root.address;
+        accepted => { root.look(); }
+    }
+    HorizontalLayout {
+        alignment: start;
+        Button { text: Books.looking ? @tr("Looking…") : @tr("Find it"); enabled: !Books.looking && root.address != ""; clicked => { root.look(); } }
+    }
+    if Books.answered.length > 1 : ChipRow {
+        under: Theme.surface;
+        for one[i] in Books.answered : ChoiceChip { text: one.name; selected: i == root.chosen; clicked => { root.chosen = i; Typed.name = ""; Typed.password = ""; } }
+    }
+    for one[i] in Books.answered : VerticalLayout {
+        // (Hidden ones take no room. What was typed for one is forgotten when another is
+        // picked, so that it is not sent there.)
+        if i == min(root.chosen, Books.answered.length - 1) : VerticalLayout {
+            spacing: 10px;
+            Text { text: @tr("{0} answered at {1}", one.name, one.address); color: Theme.text; font-size: Theme.text-body; font-weight: 600; wrap: word-wrap; }
+            if one.signed : Words { text: BooksWords.password-of(one.name, one.keeps-password); }
+            if one.signed : name := TextField { label: @tr("Your name there"); placeholder: @tr("Your name there"); text <=> Typed.name; }
+            if one.signed : TextField { label: @tr("Your password there"); placeholder: @tr("Your password there"); secret: true; text <=> Typed.password; accepted => { if (!Books.looking && Typed.name != "") { Books.sign-in(i, Typed.name, Typed.password); Typed.password = ""; } } }
+            HorizontalLayout {
+                alignment: start;
+                Button {
+                    text: one.signed ? @tr("Sign in") : @tr("Add it");
+                    primary: true;
+                    enabled: !Books.looking && (!one.signed || Typed.name != "");
+                    clicked => { Books.sign-in(i, Typed.name, Typed.password); Typed.password = ""; }
+                }
+            }
+        }
+    }
+    // (Last, so that the fields stay where they are when it comes.)
+    if Books.server-problem != "" : Callout { text: Books.server-problem; }
+}
+
+// What was chosen before cannot be read, with the way out of that.
+component Broken inherits VerticalLayout {
+    spacing: 10px;
+    alignment: start;
+    Callout { text: Books.broken; }
+    HorizontalLayout { alignment: start; Button { text: @tr("Start again"); clicked => { Books.start-again(); } } }
+}
+
+component Places inherits VerticalLayout {
+    in property <bool> compact;
+    spacing: 18px;
+    alignment: start;
+    Title { text: @tr("Where books come from"); }
+    if Books.broken != "" : Broken { }
+    Panel {
+        title: @tr("Your own server");
+        for server[i] in Books.servers : HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                alignment: center;
+                spacing: 2px;
+                Text { text: server.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+                Words { text: server.about; }
+                if server.problem != "" : Text { text: server.problem; color: Theme.warn; font-size: Theme.text-small; wrap: word-wrap; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button { text: @tr("Sign out"); accessible-label: @tr("Sign out of {}", server.name); clicked => { Books.sign-out(server.address); } }
+            }
+        }
+        if Books.family : Words { text: BooksWords.family; }
+        ServerForm { compact: root.compact; }
+    }
+    if Books.followed.length > 0 : Panel {
+        title: @tr("Series you follow");
+        for series in Books.followed : HorizontalLayout {
+            spacing: 12px;
+            Text { horizontal-stretch: 1; min-width: 0px; vertical-alignment: center; text: series.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+            Button { text: @tr("Stop following"); accessible-label: @tr("Stop following {}", series.name); clicked => { Books.unfollow(series.feed); } }
+        }
+    }
+    Panel {
+        title: @tr("Everywhere else");
+        for source in Books.sources : HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                alignment: center;
+                spacing: 2px;
+                Text { text: source.name; color: Theme.text; font-size: Theme.text-label; font-weight: 700; overflow: elide; }
+                Link { text: source.about; address: source.page; }
+            }
+            VerticalLayout {
+                alignment: center;
+                Toggle { label: @tr("Use {}", source.name); checked: source.on; toggled(on) => { Books.switch-source(source.id, on); } }
+            }
+        }
+    }
+}
+
+export component BooksBody inherits Rectangle {
+    in property <bool> compact;
+    // It is the page on screen.
+    in property <bool> shown;
+    property <length> pad: root.compact ? 16px : 32px;
+    flick := Flickable {
+        property <int> top-tick: Books.top-tick;
+        // (Back from a title, the rows are where they were left.)
+        property <length> rows-at;
+        property <int> was;
+        changed content-y => { if (Books.view == 0) { self.rows-at = self.content-y; } }
+        changed top-tick => { self.content-y = Books.view == 0 ? self.rows-at : 0; }
+        property <int> turn-tick: Store.turn-tick;
+        changed turn-tick => {
+            if (root.shown) {
+                self.content-y = Store.turned(self.content-y, self.height, self.content-height);
+            }
+        }
+        VerticalLayout {
+            alignment: start;
+            padding-top: 14px;
+            padding-bottom: 32px;
+            spacing: 24px;
+            if root.compact && Books.view < 2 : HorizontalLayout {
+                padding-left: root.pad;
+                padding-right: root.pad;
+                SearchField {
+                    text <=> Books.query;
+                    placeholder: @tr("Search books, audiobooks and manga");
+                    accepted(text) => { Books.search(text); }
+                }
+            }
+            if Books.view != 0 : HorizontalLayout {
+                padding-left: root.pad;
+                alignment: start;
+                Button { text: "‹  " + @tr("Back"); accessible-label: @tr("Back"); clicked => { Books.back(); } }
+            }
+            if Books.view < 2 : ChipRow {
+                height: 40px;
+                inset-left: root.pad;
+                inset-right: root.pad;
+                for name[i] in [@tr("All"), @tr("Books"), @tr("Audiobooks"), @tr("Manga and webcomics")] : ChoiceChip {
+                    text: name;
+                    selected: Books.kind == i;
+                    clicked => { Books.pick-kind(i); }
+                }
+                ChoiceChip { text: @tr("Your server and sources"); choice: false; clicked => { Books.places(); } }
+            }
+            if Books.view == 0 && Books.broken != "" : HorizontalLayout { padding-left: root.pad; padding-right: root.pad; Broken { max-width: 860px; } }
+            if Books.view < 2 && Books.note != "" && (Books.view == 1 || Books.broken == "") : HorizontalLayout { padding-left: root.pad; padding-right: root.pad; Words { text: Books.note; accessible-live-region: AccessibleLiveness.polite; } }
+            for row in Books.view == 0 ? Books.rows : Books.view == 1 ? Books.found : [] : Row {
+                shown-row: row;
+                compact: root.compact;
+                pad: root.pad;
+                seen-from: flick.absolute-position.y;
+                seen-to: flick.absolute-position.y + flick.height;
+            }
+            if Books.view == 2 : VerticalLayout {
+                padding-left: root.pad;
+                padding-right: root.pad;
+                spacing: 14px;
+                Title { text: Books.whole.title; }
+                if Books.whole.credit != "" : Link { text: Books.whole.credit; address: Books.whole.link; }
+                Grid { shown-row: Books.whole; compact: root.compact; }
+                if Books.whole.busy : Busy { }
+                if Books.whole.problem != "" : Words { text: Books.whole.problem; }
+                if Books.whole.more && !Books.whole.busy : HorizontalLayout { alignment: center; Button { text: @tr("Show more"); clicked => { Books.more(); } } }
+            }
+            if Books.view == 3 : VerticalLayout {
+                padding-left: root.pad;
+                padding-right: root.pad;
+                if Books.page-busy : Busy { }
+                if Books.page-problem != "" : EmptyState { title: Books.page-problem; error: true; action: @tr("Try again"); acted => { Books.again("page"); } }
+                if !Books.page-busy && Books.page-problem == "" : TitleBody { compact: root.compact; }
+            }
+            if Books.view == 4 : HorizontalLayout {
+                padding-left: root.pad;
+                padding-right: root.pad;
+                Places { max-width: 860px; compact: root.compact; }
+            }
+        }
+    }
+}

@@ -232,6 +232,18 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Steam と GOG のウィッシュリストのゲームをお気に入りに追加"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "追加する"
+
+msgctxt "TvBooks"
+msgid "Add it"
+msgstr "追加する"
+
+msgctxt "BooksWords"
+msgid "Add the server you keep your own books on: Audiobookshelf, Kavita, Komga, Calibre or any OPDS catalogue. A title you have there then opens from it first."
+msgstr "自分の本を置いているサーバーを追加します：Audiobookshelf、Kavita、Komga、Calibre、またはその他の OPDS カタログ。そこにある作品は、まずそのサーバーから開きます。"
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "このプラグインを追加"
@@ -314,6 +326,18 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent のウェブ画面のアドレス"
 
+msgctxt "ServerForm"
+msgid "Address of your server"
+msgstr "サーバーのアドレス"
+
+msgctxt "TvBooks"
+msgid "Address of your server"
+msgstr "サーバーのアドレス"
+
+msgctxt "TvShell"
+msgid "Address of your server"
+msgstr "サーバーのアドレス"
+
 msgctxt "TvShell"
 msgid "Adult content on Home (off in Family mode)"
 msgstr "ホームに成人向けコンテンツを表示（ファミリーモードではオフ）"
@@ -330,7 +354,15 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "成人向けコンテンツを隠さず表示（ファミリーモードではオフ）"
 
+msgctxt "BooksBody"
+msgid "All"
+msgstr "すべて"
+
 msgctxt "SourceFilter"
+msgid "All"
+msgstr "すべて"
+
+msgctxt "TvBooks"
 msgid "All"
 msgstr "すべて"
 
@@ -558,6 +590,14 @@ msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Windows アプリの実行中、システムに最大の速度を求めます。"
 
+msgctxt "BooksBody"
+msgid "Audiobooks"
+msgstr "オーディオブック"
+
+msgctxt "TvBooks"
+msgid "Audiobooks"
+msgstr "オーディオブック"
+
 msgctxt "SettingsCards"
 msgid "Automatic"
 msgstr "自動"
@@ -565,6 +605,10 @@ msgstr "自動"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "自動"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "戻る"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -645,6 +689,14 @@ msgstr "ここで最適：常に最も安い価格を選ぶ"
 msgctxt "ResultOrder"
 msgid "Best match"
 msgstr "関連度順"
+
+msgctxt "BooksBody"
+msgid "Books"
+msgstr "本"
+
+msgctxt "TvBooks"
+msgid "Books"
+msgstr "本"
 
 msgctxt "SettingsCards"
 msgid "Bring in a list"
@@ -1350,6 +1402,10 @@ msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market はあなたのアカウントの Steam Web API キーを保管し、プレイ時間とライブラリを最新に保ち、実績を表示します。"
 
+msgctxt "BooksWords"
+msgid "Crumpet Market looks at WEBTOON for new episodes of the series you follow. WEBTOON is told nothing about you."
+msgstr "Crumpet Market は、フォロー中のシリーズの新しいエピソードを WEBTOON で確認します。あなたについての情報が WEBTOON に伝わることはありません。"
+
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
 msgstr "Crumpet Market があなたに代わって GitHub に投稿します。あなたの GitHub 名で、誰でも読める Issue になります。内容は 2 つの掲載情報だけです。"
@@ -1598,6 +1654,10 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "以前のログ"
 
+msgctxt "BooksWords"
+msgid "Elsewhere"
+msgstr "ほかの場所"
+
 msgctxt "SettingsCards"
 msgid "Epic Games"
 msgstr "Epic Games"
@@ -1649,6 +1709,14 @@ msgstr "表示中のものはすべてここで使えます"
 msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "サインインしなくてもすべて使えますが、その場合 GitHub はネットワーク全体で 1 時間に 60 回のリクエストしか許可しないため、数回の検索で使い切ることがあります。サインインすると 5,000 回に増えます。Crumpet Market がアカウントへのアクセスを求めることはありません。"
+
+msgctxt "Places"
+msgid "Everywhere else"
+msgstr "そのほかすべて"
+
+msgctxt "TvBooks"
+msgid "Everywhere else"
+msgstr "そのほかすべて"
 
 msgctxt "SettingsCards"
 msgid "Extra pictures and prices"
@@ -1758,6 +1826,10 @@ msgctxt "TvShell"
 msgid "Find apps already on this computer"
 msgstr "このコンピューターに既にあるアプリを探す"
 
+msgctxt "ServerForm"
+msgid "Find it"
+msgstr "探す"
+
 msgctxt "SettingsCards"
 msgid "Finding and downloading torrents"
 msgstr "トレントの検索とダウンロード"
@@ -1777,6 +1849,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "デバイス間で同期しているフォルダー"
+
+msgctxt "Actions"
+msgid "Follow new episodes"
+msgstr "新しいエピソードをフォロー"
+
+msgctxt "TvBooks"
+msgid "Follow new episodes"
+msgstr "新しいエピソードをフォロー"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2146,6 +2226,10 @@ msgstr "更新後に何かが動かなくなったら、代わりにその前の
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "Prowlarr または Jackett を使っている場合、検索でそれにも問い合わせることができ、そこに設定したすべてのトレントサイトが対象になります。そのアドレスと、その設定にある API キーを入力してください。どのサイトを検索するかはそちらで決まり、Crumpet Market が追加することはありません。キーはこのデバイスの Crumpet Market の設定ファイルに保存されます。"
+
+msgctxt "BooksWords"
+msgid "In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12."
+msgstr "ファミリーモードでは、サーバーが成人向けとしている本は表示されません。Kavita と OPDS カタログは対象年齢を示さないため、すべて表示されるか、12歳未満のお子さまには何も表示されません。"
 
 msgctxt "SettingsWords"
 msgid "In the small window you cannot sign in through Google, Apple or a console."
@@ -2668,6 +2752,14 @@ msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Crumpet Market を開いている間に更新を確認"
 
+msgctxt "SettingsCards"
+msgid "Looking at books"
+msgstr "本を見るとき"
+
+msgctxt "TvShell"
+msgid "Looking at books"
+msgstr "本を見るとき"
+
 msgctxt "PluginsBody"
 msgid "Looking at that store…"
 msgstr "ストアを確認しています…"
@@ -2696,7 +2788,15 @@ msgctxt "TvShell"
 msgid "Looking it up…"
 msgstr "調べています…"
 
+msgctxt "ServerForm"
+msgid "Looking…"
+msgstr "検索中…"
+
 msgctxt "SettingsCards"
+msgid "Looking…"
+msgstr "検索中…"
+
+msgctxt "TvBooks"
 msgid "Looking…"
 msgstr "検索中…"
 
@@ -2771,6 +2871,18 @@ msgstr "管理"
 msgctxt "SourcesPanel"
 msgid "Manage sources in Plugins"
 msgstr "「プラグイン」で提供元を管理"
+
+msgctxt "BooksBody"
+msgid "Manga and webcomics"
+msgstr "マンガとウェブコミック"
+
+msgctxt "TvBooks"
+msgid "Manga and webcomics"
+msgstr "マンガとウェブコミック"
+
+msgctxt "SettingsWords"
+msgid "MangaUpdates, Standard Ebooks, Kiwix and Project Gutenberg for their lists. What you search for there is told to MangaUpdates only. When you open a title: MangaUpdates or LibriVox, or for other books Wikidata and Wikipedia, which one it is. For covers: those sites, Open Library, the Internet Archive and whatever site your own catalogue names. WEBTOON is asked about the series you follow, and your own server what is on it."
+msgstr "一覧のために MangaUpdates、Standard Ebooks、Kiwix、Project Gutenberg。そこで検索した言葉は MangaUpdates にだけ伝わります。作品を開いたときは、どの作品かが MangaUpdates か LibriVox に、ほかの本では Wikidata と Wikipedia に伝わります。表紙のために、これらのサイト、Open Library、Internet Archive、そして自分のカタログが示すサイト。WEBTOON にはフォロー中のシリーズについて、自分のサーバーにはそこに何があるかを問い合わせます。"
 
 msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
@@ -3300,6 +3412,14 @@ msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "このデバイスまたは別のデバイスで github.com/login/device を開き、次のコードを入力してください："
 
+msgctxt "Actions"
+msgid "On your own server"
+msgstr "自分のサーバー"
+
+msgctxt "TvBooks"
+msgid "On your own server"
+msgstr "自分のサーバー"
+
 msgctxt "TvShell"
 msgid "On your phone"
 msgstr "スマートフォンで"
@@ -3355,6 +3475,10 @@ msgstr "開く"
 msgctxt "StoreTray"
 msgid "Open Crumpet Market"
 msgstr "Crumpet Market を開く"
+
+msgctxt "Ways"
+msgid "Open at {}"
+msgstr "{} で開く"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -3445,6 +3569,10 @@ msgid "Open {}"
 msgstr "{}を開く"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "{}を開く"
+
+msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "{}を開く"
 
@@ -4028,6 +4156,10 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "これが何かをもっと読む"
 
+msgctxt "BooksWords"
+msgid "Read or listen at"
+msgstr "読む・聴く"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "レビューの全文を読む"
@@ -4476,6 +4608,14 @@ msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "読み取りました。Steam アプリで承認してください。"
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "左へスクロール"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "右へスクロール"
+
 msgctxt "DesktopShell"
 msgid "Search"
 msgstr "検索"
@@ -4489,6 +4629,10 @@ msgid "Search"
 msgstr "検索"
 
 msgctxt "SettingsCards"
+msgid "Search"
+msgstr "検索"
+
+msgctxt "TvBooks"
 msgid "Search"
 msgstr "検索"
 
@@ -4515,6 +4659,18 @@ msgstr "{} をもう一度検索"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "アプリを検索"
+
+msgctxt "BooksBody"
+msgid "Search books, audiobooks and manga"
+msgstr "本、オーディオブック、マンガを検索"
+
+msgctxt "DesktopShell"
+msgid "Search books, audiobooks and manga"
+msgstr "本、オーディオブック、マンガを検索"
+
+msgctxt "TvShell"
+msgid "Search books, audiobooks and manga"
+msgstr "本、オーディオブック、マンガを検索"
 
 msgctxt "SettingsCards"
 msgid "Search for a package"
@@ -4732,6 +4888,14 @@ msgctxt "VotePanel"
 msgid "Sent under your GitHub name. Thank you: it helps the next person choose."
 msgstr "あなたの GitHub 名で送信しました。ありがとうございます。次の人が選ぶ助けになります。"
 
+msgctxt "Places"
+msgid "Series you follow"
+msgstr "フォロー中のシリーズ"
+
+msgctxt "TvBooks"
+msgid "Series you follow"
+msgstr "フォロー中のシリーズ"
+
 msgctxt "SettingsCards"
 msgid "Set a PIN"
 msgstr "PIN を設定"
@@ -4892,9 +5056,21 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "成人向けコンテンツを隠さず、確認なしで表示"
 
+msgctxt "Row"
+msgid "Show all"
+msgstr "すべて表示"
+
+msgctxt "TvBooks"
+msgid "Show all"
+msgstr "すべて表示"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "すべて表示（{}）"
+
+msgctxt "Row"
+msgid "Show all in {}"
+msgstr "{} をすべて表示"
 
 msgctxt "LibraryBody"
 msgid "Show all installed apps"
@@ -5020,6 +5196,10 @@ msgctxt "TvShell"
 msgid "Show log"
 msgstr "ログを表示"
 
+msgctxt "BooksBody"
+msgid "Show more"
+msgstr "もっと表示"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "パフォーマンス表示を出す"
@@ -5123,6 +5303,14 @@ msgid "Sign in"
 msgstr "サインイン"
 
 msgctxt "PluginsBody"
+msgid "Sign in"
+msgstr "サインイン"
+
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "サインイン"
+
+msgctxt "TvBooks"
 msgid "Sign in"
 msgstr "サインイン"
 
@@ -5266,11 +5454,19 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "QR コードでサインイン"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "サインアウト"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "サインアウト"
 
 msgctxt "SettingsCards"
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgctxt "TvBooks"
 msgid "Sign out"
 msgstr "サインアウト"
 
@@ -5306,7 +5502,15 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam からサインアウト"
 
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "{} からサインアウト"
+
 msgctxt "PluginsBody"
+msgid "Sign out of {}"
+msgstr "{} からサインアウト"
+
+msgctxt "TvBooks"
 msgid "Sign out of {}"
 msgstr "{} からサインアウト"
 
@@ -5526,6 +5730,14 @@ msgctxt "TvShell"
 msgid "Stars on GitHub"
 msgstr "GitHub のスター数"
 
+msgctxt "Broken"
+msgid "Start again"
+msgstr "最初からやり直す"
+
+msgctxt "TvBooks"
+msgid "Start again"
+msgstr "最初からやり直す"
+
 msgctxt "DetailsBody"
 msgid "Starting Steam…"
 msgstr "Steam を起動しています…"
@@ -5581,6 +5793,26 @@ msgstr "{} のダウンロードを停止"
 msgctxt "TvShell"
 msgid "Stop downloading {}"
 msgstr "{} のダウンロードを停止"
+
+msgctxt "Actions"
+msgid "Stop following"
+msgstr "フォローをやめる"
+
+msgctxt "Places"
+msgid "Stop following"
+msgstr "フォローをやめる"
+
+msgctxt "TvBooks"
+msgid "Stop following"
+msgstr "フォローをやめる"
+
+msgctxt "Places"
+msgid "Stop following {}"
+msgstr "{} のフォローをやめる"
+
+msgctxt "TvBooks"
+msgid "Stop following {}"
+msgstr "{} のフォローをやめる"
 
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
@@ -6034,11 +6266,23 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "別の名前を試してください。このデバイスで使えないアプリは除外されています。"
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "もう一度試す"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "もう一度試す"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "もう一度試す"
+
+msgctxt "Row"
+msgid "Try again"
+msgstr "もう一度試す"
+
+msgctxt "TvBooks"
 msgid "Try again"
 msgstr "もう一度試す"
 
@@ -6354,11 +6598,19 @@ msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "この提供元を使う"
 
+msgctxt "Places"
+msgid "Use {}"
+msgstr "{} を使う"
+
 msgctxt "PluginCard"
 msgid "Use {}"
 msgstr "{} を使う"
 
 msgctxt "PluginsBody"
+msgid "Use {}"
+msgstr "{} を使う"
+
+msgctxt "TvBooks"
 msgid "Use {}"
 msgstr "{} を使う"
 
@@ -6387,6 +6639,10 @@ msgid "Usually {}"
 msgstr "通常価格 {}"
 
 msgctxt "Price"
+msgid "Usually {}"
+msgstr "通常価格 {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "通常価格 {}"
 
@@ -6678,6 +6934,10 @@ msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "2 つの掲載が同じアプリなら、Crumpet Market は 1 つとして表示すべきです。もう一方の掲載を見つければ、Crumpet Market が代わりに作者へ伝えます。"
 
+msgctxt "Places"
+msgid "Where books come from"
+msgstr "本の入手元"
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "入手元"
@@ -6705,6 +6965,10 @@ msgstr "{} の入手先"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{} の入手先"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "読める場所はわかっていません"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6890,13 +7154,49 @@ msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "アプリのリスト"
 
+msgctxt "ServerForm"
+msgid "Your name there"
+msgstr "そのサーバーでの名前"
+
+msgctxt "TvBooks"
+msgid "Your name there"
+msgstr "そのサーバーでの名前"
+
+msgctxt "TvShell"
+msgid "Your name there"
+msgstr "そのサーバーでの名前"
+
 msgctxt "SettingsCards"
 msgid "Your own keys for games"
 msgstr "ゲーム用の自分のキー"
 
+msgctxt "Places"
+msgid "Your own server"
+msgstr "自分のサーバー"
+
+msgctxt "TvBooks"
+msgid "Your own server"
+msgstr "自分のサーバー"
+
+msgctxt "BooksWords"
+msgid "Your password goes to {} only, and is not kept."
+msgstr "パスワードは {} にだけ送られ、保存されません。"
+
 msgctxt "TvShell"
 msgid "Your password is needed"
 msgstr "パスワードが必要です"
+
+msgctxt "ServerForm"
+msgid "Your password there"
+msgstr "そのサーバーでのパスワード"
+
+msgctxt "TvBooks"
+msgid "Your password there"
+msgstr "そのサーバーでのパスワード"
+
+msgctxt "TvShell"
+msgid "Your password there"
+msgstr "そのサーバーでのパスワード"
 
 msgctxt "PluginsBody"
 msgid "Your plugins"
@@ -6921,6 +7221,14 @@ msgstr "{} のレビュー"
 msgctxt "SettingsCards"
 msgid "Your reviewer number"
 msgstr "あなたのレビュー投稿者番号"
+
+msgctxt "BooksBody"
+msgid "Your server and sources"
+msgstr "自分のサーバーと入手元"
+
+msgctxt "TvBooks"
+msgid "Your server and sources"
+msgstr "自分のサーバーと入手元"
 
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
@@ -7074,6 +7382,14 @@ msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0}（{1} が確認）"
 
+msgctxt "ServerForm"
+msgid "{0} answered at {1}"
+msgstr "{1} で {0} が応答しました"
+
+msgctxt "TvBooks"
+msgid "{0} answered at {1}"
+msgstr "{1} で {0} が応答しました"
+
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0} / {1}"
@@ -7211,6 +7527,10 @@ msgstr "{} ダウンロード"
 msgctxt "SamePanel"
 msgid "{} from {}"
 msgstr "{}（{} より）"
+
+msgctxt "BooksWords"
+msgid "{} gives out no key of its own, so your password is kept on this device, with your other sign-ins."
+msgstr "{} は専用のキーを発行しないため、パスワードはほかのサインイン情報とともにこのデバイスに保存されます。"
 
 msgctxt "DetailsBody"
 msgid "{} keeps no ratings or download counts."

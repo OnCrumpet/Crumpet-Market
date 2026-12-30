@@ -64,6 +64,7 @@ mod wiring;
 // What the pages show.
 mod absent;
 mod achievements;
+mod books;
 mod borrowed;
 mod cards;
 pub mod carried;
@@ -248,6 +249,9 @@ impl Current {
 type HomePost =
     (crumpet_fetch::model::AppSummary, crumpet_fetch::model::News, Option<slint::SharedPixelBuffer<slint::Rgba8Pixel>>);
 
+/// Work that waits: see [`App::hold_jobs`].
+type Held = Box<dyn FnOnce(&Arc<App>, &AppWindow) + Send>;
+
 pub struct App {
     ui: slint::Weak<AppWindow>,
     catalog: RwLock<Arc<Catalog>>,
@@ -278,6 +282,8 @@ pub struct App {
     /// A theme given on the command line, which outranks the saved one.
     theme_override: Option<String>,
     inline: bool,
+    /// Work a test keeps waiting, as a slow network would (see `App::hold_jobs`).
+    held: Mutex<Option<Vec<Held>>>,
     /// A run that takes a picture or writes a report of what is on screen: what it
     /// says stays said, or the picture shows whatever a slow machine left of it.
     toasts_stay: bool,
@@ -683,6 +689,8 @@ pub struct App {
     store_offer: Mutex<Option<crumpet_fetch::stores::Offer>>,
     /// What people share on GitHub (see `plugins`).
     shared_plugins: plugins::Shared,
+    /// Books, audiobooks and manga (see `books`).
+    books: Mutex<books::Kept>,
     /// What the question says once "More info" under it is pressed.
     gate_more: Mutex<String>,
     /// The added stores that have accounts, and the person's there (see `added`).
@@ -1000,6 +1008,13 @@ impl App {
         work: impl FnOnce(&App) -> T + Send + 'static,
         done: impl FnOnce(&Arc<App>, &AppWindow, T) + Send + 'static,
     ) {
+        if let Some(held) = self.held.lock().unwrap().as_mut() {
+            held.push(Box::new(move |app, ui| {
+                let result = work(app);
+                done(app, ui, result);
+            }));
+            return;
+        }
         if self.inline {
             let result = work(self);
             if let Some(ui) = self.ui.upgrade() {
@@ -1023,6 +1038,23 @@ impl App {
                 }
             });
         });
+    }
+
+    /// For tests: from now on work waits until [`App::let_go`] does it, in whatever order
+    /// that says. Work that is done at once never comes too late, and what is to be done
+    /// about that would never be tried.
+    pub fn hold_jobs(&self) {
+        self.held.lock().unwrap().get_or_insert_with(Vec::new);
+    }
+
+    /// Do the work at this place among what waits; what it starts waits too. Says how much
+    /// is waiting then.
+    pub fn let_go(self: &Arc<Self>, ui: &AppWindow, at: usize) -> usize {
+        let work = self.held.lock().unwrap().as_mut().map(|held| held.remove(at));
+        if let Some(work) = work {
+            work(self, ui);
+        }
+        self.held.lock().unwrap().as_ref().map_or(0, Vec::len)
     }
 
     /// Have the system stay on for as long as something is being installed, and no

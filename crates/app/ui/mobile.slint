@@ -5,6 +5,7 @@ import { Store } from "types.slint";
 import { Busy, ChipRow, ChoiceChip, EmptyState, SearchField, Appear, FadeIn, Press, InstallCorner, LimitBanner } from "widgets.slint";
 import { ActivityStrip, OnePick, AppRow, NotOffered, RowPanel, KindFilter, ResultOrder, SourceBrowser, SourceFilter, Picks, SaleBanner, NewVersionBanner, SideBySide, NewsPanel, ReviewPanel, SourcesPanel, RoomPanel, TopChart, UpdatesBanner, Welcome } from "lists.slint";
 import { HomeTabs } from "home-tabs.slint";
+import { Books, BooksBody } from "books.slint";
 import { CategoryBanner, CategoryGrid, CategoryMark, GameKinds } from "categories.slint";
 import { DetailsBody } from "details.slint";
 import { LibraryBody } from "library.slint";
@@ -147,6 +148,10 @@ export component MobileShell inherits Rectangle {
                 root.close-row();
                 return accept;
             }
+            if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab == 5 && Books.view != 0) {
+                Books.back();
+                return accept;
+            }
             if ((event.text == Key.Escape || event.text == Key.Back) && Store.page == 0 && Store.home-tab != 0) {
                 Store.show-home-tab(0);
                 return accept;
@@ -285,8 +290,16 @@ export component MobileShell inherits Rectangle {
                             padding-bottom: 8px;
                             HomeTabs { inset: 16px; }
                         }
-                        home-flick := Flickable {
+                        if Store.home-tab == 5 && Store.category == "" : BooksBody {
                             vertical-stretch: 1;
+                            compact: true;
+                            shown: !Store.details-open && Store.page == 0;
+                        }
+                        home-flick := Flickable {
+                            // (The books have the page to themselves.)
+                            visible: Store.home-tab != 5 || Store.category != "";
+                            vertical-stretch: self.visible ? 1 : 0;
+                            max-height: self.visible ? 100000px : 0px;
                             // "Refresh" at the end of the page starts it again from the top.
                             property <int> top-tick: Store.home-top-tick;
                             changed top-tick => {

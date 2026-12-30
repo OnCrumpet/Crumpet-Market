@@ -3,12 +3,13 @@
 // Every size is a multiple of `u` so the layout looks the same on a 540dp Android TV
 // surface and a 1080p or 4K desktop window.
 import { CategoryFace, CategoryMark } from "categories.slint";
-import { Sounds } from "@CrumpetKit";
+import { Cover, CoverCard, Sounds } from "@CrumpetKit";
 import { Theme } from "theme.slint";
 import { AppCard, NewsRow, PickLook, ReviewStore, Section, SourceTile, Store, PreviewChip } from "types.slint";
 import { Whole, AppIcon, Busy, FadeIn, InstallCorner, Marquee, ProgressBar, SafetyRows, SecondRing, SummaryLines } from "widgets.slint";
 import { CardFace, CardLook, CardSaid, CheckSaid, CornerPill, StarsSaid, OriginMark, PickWords, Price, SourceChip, TagChips, TorrentChip } from "lists.slint";
 import { SettingsWords } from "settings-words.slint";
+import { BookPage, BookRow, Books, BooksWords, BookServerFound } from "books.slint";
 import { TipsWords, TipPicture } from "tips.slint";
 import { VideoControls } from "overlays.slint";
 
@@ -967,6 +968,7 @@ component TvButton inherits Rectangle {
     // A wide bar: its words at the left, and at the right what pressing it brings.
     in property <bool> bar;
     in property <string> note;
+    in property <string> note-font;
     // On the band of an app's page, which is this button's own colour otherwise:
     // darker, so that it reads as a button and not as words lying on the band.
     in property <bool> dark;
@@ -1051,11 +1053,12 @@ component TvButton inherits Rectangle {
         if focused && primary : SecondRing { corner: 8 * u; ring: 2 * u; }
         // (What it brings is dropped before the button's own words are cut short:
         // in a language whose words run long, the label is what must be read.)
-        note-probe := Text { visible: false; text: root.note; font-size: 12 * u; font-weight: 600; }
+        note-probe := Text { visible: false; text: root.note; font-family: root.note-font; font-size: 12 * u; font-weight: 600; }
         if root.bar && root.note != "" && label.preferred-width + note-probe.preferred-width + 40 * u <= root.width : Text {
             x: parent.width - self.preferred-width - 16 * u;
             height: parent.height;
             text: root.note;
+            font-family: root.note-font;
             // (Over the fill once that has come so far.)
             color: root.progress * root.width > self.x ? (root.still ? Theme.text : Theme.tv-on-light) : primary ? Theme.tv-on-light : Theme.text-dim;
             font-size: 12 * u;
@@ -1624,6 +1627,727 @@ component TvStat inherits VerticalLayout {
     Text { text: root.caption; color: Theme.text-dim; font-size: 12 * u; }
 }
 
+// Books, audiobooks and manga on a TV: opened from the first tile of the categories. The
+// layout has the keyboard, and hands this what the remote says (`press`).
+component TvBooks inherits Rectangle {
+    in property <length> u;
+    in property <length> margin;
+    in property <length> bottom;
+    // The remote is on the page, and not in the bar over it.
+    in property <bool> here;
+    // What was typed for a sign-in, until it is sent.
+    property <string> name;
+    property <string> password;
+    // Words are wanted from the keyboard on the screen: 20 a search, 21 a server's address,
+    // 22 and 23 the name and the password there.
+    callback write(int, string);
+
+    property <int> view: Books.view;
+    property <[BookRow]> rows: root.view == 1 ? Books.found : Books.rows;
+    // Where the remote is: the row of the page (-1 for the choices over the rows), and the
+    // place in it.
+    property <int> line: 0;
+    property <int> place: 0;
+    // The same of the front page, while a search is shown.
+    property <int> front-row: 0;
+    property <int> front-col: 0;
+    property <string> front-key;
+    property <string> front-card;
+    // Which row and which card that is, once the remote has moved: rows come and go while
+    // others are still being asked for, and what a press opens is not to change with that.
+    property <string> line-key;
+    property <string> card-key;
+    function go(line: int, place: int) {
+        root.line = line;
+        root.place = place;
+        root.line-key = line < 0 || line >= root.rows.length ? "" : root.rows[line].key;
+        root.card-key = root.line-key == "" || place >= root.rows[line].cards.length ? "" : root.rows[line].cards[place].key;
+    }
+    function find-again() {
+        if (root.line-key != "") {
+            if (Books.row-at(root.line-key) < 0) {
+                // (It is gone. The next one does not get the press meant for it.)
+                root.go(-1, min(Books.kind + 1, 4));
+            } else {
+                root.line = Books.row-at(root.line-key);
+                if (root.card-key != "") {
+                    if (Books.card-at(root.line-key, root.card-key) < 0) {
+                        root.go(-1, min(Books.kind + 1, 4));
+                    } else {
+                        root.place = Books.card-at(root.line-key, root.card-key);
+                    }
+                }
+            }
+        }
+    }
+    property <int> rows-tick: Books.rows-tick;
+    changed rows-tick => {
+        if (root.view < 2) {
+            root.find-again();
+        }
+    }
+    // On the pages with a list at the left: which of it, and whether the text beside it is
+    // being read.
+    property <int> at: 0;
+    property <bool> reading;
+    property <length> read-to: 0px;
+    // Which of the servers that answered is being signed in to.
+    property <int> chosen: 0;
+    property <int> before: 0;
+    changed view => {
+        if (root.before == 0 && root.view == 1) {
+            root.front-row = root.line;
+            root.front-col = root.place;
+            root.front-key = root.line-key;
+            root.front-card = root.card-key;
+        }
+        if (root.view == 1 && root.before == 0) {
+            root.line = 0;
+            root.place = 0;
+            root.line-key = "";
+            root.card-key = "";
+        } else if (root.view == 0 && root.before == 1) {
+            root.line = root.front-row;
+            root.place = root.front-col;
+            root.line-key = root.front-key;
+            root.card-key = root.front-card;
+            root.find-again();
+        } else if (root.view < 2) {
+            root.find-again();
+        }
+        if (root.view == 2 && root.before < 2) {
+            root.at = 0;
+        }
+        if (root.view == 2 || root.view < 2) {
+            root.reading = false;
+        }
+        if (root.view == 3) {
+            root.grid-at = root.at;
+            root.at = 0;
+            root.read-to = 0px;
+            root.reading = false;
+        }
+        if (root.view == 2 && root.before == 3) {
+            root.at = root.grid-at;
+        }
+        if (root.view == 4) {
+            // (Not on a server that is signed in to: a second OK would sign out of it.)
+            root.at = root.servers;
+            root.had = root.servers;
+        }
+        root.before = root.view;
+    }
+    property <int> grid-at: 0;
+    property <int> row-now: max(-1, min(root.rows.length - 1, root.line));
+    // How many can be pressed in a row: its cards, and "Show all" after them; or "Try again".
+    pure function places(row: int) -> int {
+        row < 0 ? (Books.broken != "" ? 7 : 6) : max(1, root.rows[row].cards.length + (root.rows[row].more ? 1 : 0))
+    }
+    property <int> col-now: max(0, min(root.places(root.row-now) - 1, root.place));
+
+    // ---- the page of a title: what can be pressed
+    property <BookPage> page: Books.page;
+    property <int> own-count: root.page.own.length;
+    property <int> way-count: root.page.ways.length;
+    property <int> title-count: Books.page-busy ? 0 : Books.page-problem != "" ? 1 : root.own-count + root.way-count + (root.page.can-follow ? 1 : 0);
+    // (With nothing to press, the remote is on the text.)
+    property <bool> on-text: root.view == 3 && (root.reading || root.title-count == 0);
+
+    // ---- where books come from: the servers, the address, the one that answered, the sources
+    property <int> servers: Books.servers.length;
+    property <int> answered: Books.answered.length;
+    property <int> which: max(0, min(root.answered - 1, root.chosen));
+    property <BookServerFound> found: Books.answered[root.which];
+    property <int> r-found: root.servers + 1;
+    property <int> r-name: root.r-found + (root.answered > 1 ? root.answered : 0);
+    property <int> c-signed: root.answered > 0 && root.found.signed ? 2 : 0;
+    property <int> r-in: root.r-name + root.c-signed;
+    property <int> r-sources: root.r-in + (root.answered > 0 ? 1 : 0);
+    property <int> r-followed: root.r-sources + Books.sources.length;
+    property <int> place-count: root.r-followed + Books.followed.length;
+    // (A server read late, or signed in to, comes above the address the remote is on.)
+    property <int> had: 0;
+    changed servers => {
+        if (root.view == 4 && root.at == root.had) {
+            root.at = root.servers;
+        }
+        root.had = root.servers;
+    }
+    // Rows come and go over it: back to one that a press too many does no harm at.
+    changed answered => {
+        if (root.view == 4 && root.at > root.servers) {
+            root.at = root.servers;
+        }
+    }
+
+    property <int> cols: max(2, floor((root.width - 2 * root.margin + 14 * u) / (92 * u + 14 * u)));
+    property <int> list-count: root.view == 2 ? Books.whole.cards.length : root.view == 3 ? root.title-count : root.place-count;
+    property <int> at-now: max(0, min(root.list-count - 1, root.at));
+
+    // Back to its first row, as it is when it is opened.
+    public function enter() {
+        root.line = 0;
+        root.place = 0;
+        root.line-key = "";
+        root.card-key = "";
+        root.at = 0;
+        root.reading = false;
+    }
+
+    // What was asked for with `write` has been typed.
+    public function written(what: int, words: string) {
+        if (what == 20 && words != "") {
+            Books.search(words);
+        } else if (what == 21 && words != "") {
+            root.chosen = 0;
+            root.name = "";
+            root.password = "";
+            Books.query-address = words;
+            Books.look(words);
+        } else if (what == 22) {
+            root.name = words;
+            root.at = root.r-name + 1;
+        } else if (what == 23) {
+            root.password = words;
+            root.at = root.r-in;
+        }
+    }
+
+    function ok() {
+        if (root.view < 2) {
+            // (What was pressed is known by its name from now on, also where the remote has
+            // not moved yet: it may be gone once it was opened.)
+            root.go(root.row-now, root.col-now);
+            if (root.row-now < 0) {
+                if (root.col-now == 0) {
+                    root.write(20, Books.query);
+                } else if (root.col-now == 5) {
+                    Books.places();
+                } else if (root.col-now == 6) {
+                    Books.start-again();
+                } else {
+                    Books.pick-kind(root.col-now - 1);
+                }
+            } else if (root.rows[root.row-now].cards.length == 0) {
+                if (root.rows[root.row-now].problem != "") {
+                    Books.again(root.rows[root.row-now].key);
+                }
+            } else if (root.col-now >= root.rows[root.row-now].cards.length) {
+                Books.show-row(root.rows[root.row-now].key);
+            } else {
+                Books.open(root.rows[root.row-now].key, root.col-now);
+            }
+        } else if (root.view == 2) {
+            if (Books.whole.cards.length > 0) {
+                Books.open(Books.whole.key, root.at-now);
+            }
+        } else if (root.view == 3) {
+            root.title-ok(root.at-now);
+        } else {
+            root.place-ok(root.at-now);
+        }
+    }
+    function title-ok(at: int) {
+        root.at = at;
+        if (root.title-count == 0) {
+            return;
+        }
+        if (Books.page-problem != "") {
+            Books.again("page");
+        } else if (at < root.own-count) {
+            Books.open-own(at);
+        } else if (at < root.own-count + root.way-count) {
+            Books.open-way(at - root.own-count);
+        } else {
+            Books.follow(!root.page.followed);
+        }
+    }
+    function place-ok(at: int) {
+        root.at = at;
+        if (at < root.servers) {
+            Books.sign-out(Books.servers[at].address);
+            // (Not on the next one, which has taken its place.)
+            root.at = root.servers;
+        } else if (at == root.servers) {
+            root.write(21, Books.query-address);
+        } else if (at < root.r-name) {
+            root.chosen = at - root.r-found;
+            root.name = "";
+            root.password = "";
+        } else if (at < root.r-in) {
+            root.write(at == root.r-name ? 22 : 23, at == root.r-name ? root.name : "");
+        } else if (at < root.r-sources) {
+            if (!Books.looking) {
+                Books.sign-in(root.which, root.name, root.password);
+                root.password = "";
+            }
+        } else if (at < root.r-followed) {
+            Books.switch-source(Books.sources[at - root.r-sources].id, !Books.sources[at - root.r-sources].on);
+        } else {
+            Books.unfollow(Books.followed[at - root.r-followed].feed);
+            root.at = root.servers;
+        }
+    }
+
+    // What the remote says: 0 is not for this page, 1 is dealt with, 2 goes up to the bar,
+    // 3 leaves the page.
+    public function press(key: string) -> int {
+        if (key == Key.Escape || key == Key.Back || key == Key.Backspace) {
+            if (root.view == 3 && root.reading && root.title-count > 0) {
+                root.reading = false;
+                return 1;
+            }
+            if (root.view == 0) {
+                return 3;
+            }
+            Books.back();
+            return 1;
+        }
+        if (key == Key.Return || key == " ") {
+            root.ok();
+            return 1;
+        }
+        if (root.view < 2) {
+            if (key == Key.UpArrow) {
+                if (root.row-now < 0) {
+                    return 2;
+                }
+                root.go(root.row-now - 1, root.row-now == 0 ? min(Books.kind + 1, 4) : root.col-now > 2 ? 0 : root.col-now);
+            } else if (key == Key.DownArrow) {
+                if (root.row-now < root.rows.length - 1) {
+                    root.go(root.row-now + 1, root.row-now < 0 || root.col-now > 2 ? 0 : root.col-now);
+                }
+            } else if (key == Key.LeftArrow) {
+                root.go(root.row-now, max(0, root.col-now - 1));
+            } else if (key == Key.RightArrow) {
+                root.go(root.row-now, min(root.places(root.row-now) - 1, root.col-now + 1));
+            } else {
+                return 0;
+            }
+            return 1;
+        }
+        if (root.view == 2) {
+            if (key == Key.UpArrow) {
+                if (root.at-now < root.cols) {
+                    return 2;
+                }
+                root.at = root.at-now - root.cols;
+            } else if (key == Key.DownArrow) {
+                if (floor(root.at-now / root.cols) < floor((root.list-count - 1) / root.cols)) {
+                    root.at = min(root.list-count - 1, root.at-now + root.cols);
+                }
+                // (There is no button to press for more: it is fetched on the way to it.)
+                if (Books.whole.more && !Books.whole.busy && root.at + 2 * root.cols >= root.list-count) {
+                    Books.more();
+                }
+            } else if (key == Key.LeftArrow) {
+                if (Math.mod(root.at-now, root.cols) > 0) {
+                    root.at = root.at-now - 1;
+                }
+            } else if (key == Key.RightArrow) {
+                if (Math.mod(root.at-now, root.cols) < root.cols - 1) {
+                    root.at = min(root.list-count - 1, root.at-now + 1);
+                }
+            } else {
+                return 0;
+            }
+            return 1;
+        }
+        // A list at the left, and what is said of it at the right.
+        if (root.on-text) {
+            if (key == Key.UpArrow) {
+                if (root.read-to <= 0px && root.title-count == 0) {
+                    return 2;
+                }
+                root.read-to = max(0px, root.read-to - 60 * u);
+            } else if (key == Key.DownArrow) {
+                root.read-to = min(max(0px, text.height - text-view.height), root.read-to + 60 * u);
+            } else if (key == Key.LeftArrow) {
+                root.reading = false;
+            }
+            return 1;
+        }
+        if (key == Key.UpArrow) {
+            if (root.at-now == 0) {
+                return 2;
+            }
+            root.at = root.at-now - 1;
+        } else if (key == Key.DownArrow) {
+            root.at = min(root.list-count - 1, root.at-now + 1);
+        } else if (key == Key.RightArrow) {
+            if (root.view == 3) {
+                root.reading = true;
+            }
+        } else if (key != Key.LeftArrow) {
+            return 0;
+        }
+        return 1;
+    }
+
+    // ---- the rows
+    if root.view < 2 : Rectangle {
+        y: 66 * u;
+        height: parent.height - self.y;
+        clip: true;
+        Rectangle {
+            property <length> row-h: 248 * u;
+            property <length> note-h: Books.note == "" ? 0px : 48 * u;
+            height: 52 * u + self.note-h + root.rows.length * self.row-h;
+            y: root.row-now <= 0 ? 0px : -(52 * u + self.note-h + root.row-now * self.row-h - 6 * u);
+            animate y { duration: Theme.smooth; easing: ease-out; }
+            HorizontalLayout {
+                x: root.margin;
+                y: 6 * u;
+                height: 34 * u;
+                spacing: 10 * u;
+                alignment: start;
+                for words[i] in [root.view == 1 ? "“" + Books.query + "”" : @tr("Search"), @tr("All"), @tr("Books"), @tr("Audiobooks"), @tr("Manga and webcomics"), @tr("Your server and sources")] : TvButton {
+                    u: root.u;
+                    text: words;
+                    primary: i > 0 && i < 5 && Books.kind == i - 1;
+                    focused: root.here && root.row-now < 0 && root.col-now == i;
+                    clicked => { root.go(-1, i); root.ok(); }
+                }
+                if Books.broken != "" : TvButton {
+                    u: root.u;
+                    text: @tr("Start again");
+                    focused: root.here && root.row-now < 0 && root.col-now == 6;
+                    clicked => { root.go(-1, 6); root.ok(); }
+                }
+            }
+            if Books.note != "" : Text {
+                x: root.margin;
+                y: 62 * u;
+                width: root.width - 2 * root.margin;
+                text: Books.note;
+                color: Theme.text;
+                font-size: 15 * u;
+                wrap: word-wrap;
+                accessible-live-region: polite;
+            }
+            for shown[r] in root.rows : Rectangle {
+                property <bool> on: root.row-now == r;
+                property <length> step: 106 * u;
+                property <length> room: root.width - 2 * root.margin;
+                property <length> whole: root.places(r) * self.step - 14 * u;
+                x: 0px;
+                y: 52 * u + note-h + r * row-h;
+                height: row-h;
+                Text { x: root.margin; y: 0px; text: shown.title; color: on ? Theme.text : Theme.text-dim; font-size: 15 * u; font-weight: 700; accessible-role: none; }
+                Text { x: root.margin; y: 20 * u; text: shown.credit != "" || shown.cards.length == 0 ? shown.credit : shown.problem; color: Theme.text-dim; font-size: 10 * u; accessible-role: none; }
+                // (A button that does nothing yet: the remote is seen to be on it.)
+                if shown.busy : TvButton { x: root.margin; y: 60 * u; u: root.u; text: @tr("Looking…"); focused: root.here && on; }
+                if shown.cards.length == 0 && shown.problem != "" : Text { x: root.margin; y: 44 * u; width: parent.room; text: shown.problem; color: Theme.text-dim; font-size: 13 * u; wrap: word-wrap; }
+                if shown.cards.length == 0 && shown.problem != "" : TvButton {
+                    x: root.margin;
+                    y: 100 * u;
+                    u: root.u;
+                    text: @tr("Try again");
+                    focused: root.here && on;
+                    clicked => { root.go(r, 0); root.ok(); }
+                }
+                Rectangle {
+                    // (The one the remote is on has another at its left to go back to.)
+                    x: root.margin - (on ? max(0px, min((root.col-now - 1) * step, whole - room)) : 0px);
+                    y: 42 * u;
+                    height: parent.height - self.y;
+                    animate x { duration: Theme.smooth; easing: ease-out; }
+                    for card[i] in shown.cards : CoverCard {
+                        x: i * step;
+                        y: 0px;
+                        tv: true;
+                        focused: root.here && on && root.col-now == i;
+                        cover-w: 92 * u;
+                        corner: 8 * u;
+                        name-size: 12 * u;
+                        note-size: 10.5 * u;
+                        name: card.name;
+                        note: card.note;
+                        spoken: card.spoken;
+                        badge: card.badge;
+                        tint: card.tint;
+                        covered: card.adult;
+                        // (Those of the rows that are on screen or one press away.)
+                        in-view: r >= root.row-now - 1 && r <= root.row-now + 2;
+                        picture: self.in-view && !card.adult && card.cover != "" ? Books.cover(card.cover, false, Books.covers-tick) : @image-url("");
+                        accessible-item-index: self.focused ? TvTold.page : -1;
+                        clicked => { root.go(r, i); root.ok(); }
+                    }
+                    if shown.more && shown.cards.length > 0 : TvButton {
+                        x: shown.cards.length * step;
+                        y: 52 * u;
+                        u: root.u;
+                        text: @tr("Show all");
+                        focused: root.here && on && root.col-now == shown.cards.length;
+                        clicked => { root.go(r, shown.cards.length); root.ok(); }
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- one row in full
+    if root.view == 2 : Rectangle {
+        y: 66 * u;
+        height: parent.height - self.y;
+        clip: true;
+        Rectangle {
+            property <length> row-h: 200 * u;
+            y: root.at-now < root.cols ? 0px : -(44 * u + floor(root.at-now / root.cols) * self.row-h - 10 * u);
+            height: 44 * u + ceil(root.list-count / root.cols) * self.row-h;
+            animate y { duration: Theme.smooth; easing: ease-out; }
+            Text { x: root.margin; y: 4 * u; text: Books.whole.title; color: Theme.text; font-size: 22 * u; font-weight: 800; }
+            for card[i] in Books.whole.cards : CoverCard {
+                x: root.margin + Math.mod(i, root.cols) * 106 * u;
+                y: 44 * u + floor(i / root.cols) * row-h;
+                tv: true;
+                focused: root.here && root.at-now == i;
+                cover-w: 92 * u;
+                corner: 8 * u;
+                name-size: 12 * u;
+                note-size: 10.5 * u;
+                name: card.name;
+                note: card.note;
+                spoken: card.spoken;
+                badge: card.badge;
+                tint: card.tint;
+                covered: card.adult;
+                in-view: abs(floor(i / root.cols) - floor(root.at-now / root.cols)) < 4;
+                picture: self.in-view && !card.adult && card.cover != "" ? Books.cover(card.cover, false, Books.covers-tick) : @image-url("");
+                accessible-item-index: self.focused ? TvTold.page : -1;
+                clicked => { root.at = i; root.ok(); }
+            }
+        }
+    }
+
+    // ---- a title: what can be pressed at the left, what is known of it at the right
+    property <length> left-w: root.width * 0.34;
+    if root.view == 3 : Rectangle {
+        x: root.margin - 8 * u;
+        y: 74 * u;
+        width: root.left-w + 16 * u;
+        height: parent.height - self.y - root.bottom;
+        clip: true;
+        if Books.page-busy : TvButton { x: 8 * u; y: 6 * u; u: root.u; text: @tr("Looking…"); focused: root.here; }
+        if Books.page-problem != "" : VerticalLayout {
+            x: 8 * u;
+            y: 6 * u;
+            width: root.left-w;
+            spacing: 14 * u;
+            alignment: start;
+            Text { text: Books.page-problem; color: Theme.text; font-size: 14 * u; wrap: word-wrap; }
+            HorizontalLayout { alignment: start; TvButton { u: root.u; text: @tr("Try again"); focused: root.here; clicked => { root.title-ok(0); } } }
+        }
+        if !Books.page-busy && Books.page-problem == "" : VerticalLayout {
+            x: 8 * u;
+            y: 6 * u - max(0px, min((root.at-now + 1) * 42 * u - parent.height * 0.6, self.preferred-height + 12 * u - parent.height));
+            width: root.left-w;
+            height: self.preferred-height;
+            spacing: 8 * u;
+            alignment: start;
+            animate y { duration: Theme.smooth; easing: ease-out; }
+            if root.own-count > 0 : Text { text: @tr("On your own server"); color: Theme.text-dim; font-size: 13 * u; font-weight: 700; }
+            for way[i] in root.page.own : TvButton {
+                u: root.u;
+                bar: true;
+                text: way.name;
+                note: way.note;
+                primary: i == 0;
+                focused: root.here && !root.on-text && root.at-now == i;
+                clicked => { root.title-ok(i); }
+            }
+            if root.way-count > 0 : Text { text: BooksWords.ways-of(root.page); wrap: word-wrap; color: Theme.text-dim; font-size: 13 * u; font-weight: 700; }
+            for way[i] in root.page.ways : TvButton {
+                u: root.u;
+                bar: true;
+                text: way.name;
+                note: way.note;
+                note-font: "Noto Sans CJK SC";
+                primary: i == 0 && root.own-count == 0;
+                focused: root.here && !root.on-text && root.at-now == root.own-count + i;
+                clicked => { root.title-ok(root.own-count + i); }
+            }
+            if root.page.can-follow : TvButton {
+                u: root.u;
+                bar: true;
+                text: root.page.followed ? @tr("Stop following") : @tr("Follow new episodes");
+                focused: root.here && !root.on-text && root.at-now == root.title-count - 1;
+                clicked => { root.title-ok(root.title-count - 1); }
+            }
+        }
+    }
+    text-view := Rectangle {
+        visible: root.view == 3 && !Books.page-busy && Books.page-problem == "";
+        x: root.margin + root.left-w + 28 * u;
+        y: 74 * u;
+        width: parent.width - self.x - root.margin;
+        height: parent.height - self.y - root.bottom;
+        border-radius: 14 * u;
+        background: Theme.surface;
+        border-width: root.on-text ? 2 * u : Theme.high-contrast ? 1 * u : 0px;
+        border-color: root.on-text ? Theme.focus : Theme.stroke;
+        clip: true;
+        accessible-role: AccessibleRole.text;
+        accessible-label: root.page.name + ". " + root.page.by + ". " + root.page.line + ". " + root.page.about;
+        accessible-item-index: root.here && root.on-text ? TvTold.page : -1;
+        TouchArea { clicked => { root.reading = true; } }
+        text := VerticalLayout {
+            y: -root.read-to;
+            width: parent.width;
+            height: self.preferred-height;
+            padding: 16 * u;
+            spacing: 12 * u;
+            alignment: start;
+            animate y { duration: Theme.quick; }
+            HorizontalLayout {
+                spacing: 16 * u;
+                VerticalLayout {
+                    alignment: start;
+                    Cover {
+                        width: 116 * u;
+                        height: 174 * u;
+                        border-radius: 8 * u;
+                        name: root.page.name;
+                        tint: root.page.tint;
+                        font-size: 13 * u;
+                        picture: text-view.visible && root.page.cover != "" ? Books.cover(root.page.cover, true, Books.covers-tick) : @image-url("");
+                    }
+                }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    alignment: start;
+                    spacing: 5 * u;
+                    Text { text: root.page.name; color: Theme.text; font-size: 21 * u; font-weight: 800; wrap: word-wrap; accessible-role: none; }
+                    Text { text: root.page.by; color: Theme.text; font-size: 14 * u; wrap: word-wrap; accessible-role: none; }
+                    Text { text: root.page.line; color: Theme.text-dim; font-size: 12.5 * u; wrap: word-wrap; accessible-role: none; }
+                    if root.page.score != "" : Text { text: root.page.score; color: Theme.text; font-size: 12.5 * u; font-weight: 700; wrap: word-wrap; }
+                }
+            }
+            if root.page.about != "" : Text { text: root.page.about; color: Theme.text; font-size: 13 * u; wrap: word-wrap; accessible-role: none; }
+            for fact in root.page.facts : HorizontalLayout {
+                spacing: 10 * u;
+                Text { width: 104 * u; text: fact.name; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: fact.value; color: Theme.text; font-size: 12 * u; wrap: word-wrap; }
+            }
+            if root.page.can-follow : Text { text: BooksWords.following; color: Theme.text-dim; font-size: 12 * u; wrap: word-wrap; }
+            if root.page.credit != "" : Text { text: root.page.credit; color: Theme.text-dim; font-size: 11 * u; wrap: word-wrap; }
+        }
+    }
+
+    // ---- where books come from
+    if root.view == 4 : Rectangle {
+        property <length> list-w: root.width * 0.52;
+        list-view := Rectangle {
+            x: root.margin - 8 * u;
+            y: 74 * u;
+            width: list-w;
+            height: parent.height - self.y - root.bottom;
+            clip: true;
+            TvList {
+                u: root.u;
+                shown: list-view.height;
+                width: parent.width - 8 * u;
+                TvHeading { u: root.u; text: "  " + @tr("Your own server"); }
+                for server[i] in Books.servers : TvSetting {
+                    u: root.u;
+                    label: server.name;
+                    value: @tr("Sign out");
+                    name: @tr("Sign out of {}", server.name);
+                    explain: server.about;
+                    note: server.problem;
+                    wrong: server.problem != "";
+                    focused: root.here && root.at-now == i;
+                    clicked => { root.place-ok(i); }
+                }
+                TvSetting {
+                    u: root.u;
+                    label: @tr("Address of your server");
+                    value: Books.looking ? @tr("Looking…") : Books.query-address == "" ? "›" : Books.query-address;
+                    explain: BooksWords.server + (Books.family ? " " + BooksWords.family : "");
+                    note: Books.server-problem;
+                    wrong: Books.server-problem != "";
+                    focused: root.here && root.at-now == root.servers;
+                    clicked => { root.place-ok(root.servers); }
+                }
+                for one[i] in root.answered > 1 ? Books.answered : [] : TvSetting {
+                    u: root.u;
+                    label: one.name;
+                    on: i == root.which;
+                    explain: @tr("{0} answered at {1}", one.name, one.address);
+                    focused: root.here && root.at-now == root.r-found + i;
+                    clicked => { root.place-ok(root.r-found + i); }
+                }
+                if root.c-signed > 0 : TvSetting {
+                    u: root.u;
+                    label: @tr("Your name there");
+                    value: root.name == "" ? "›" : root.name;
+                    explain: @tr("{0} answered at {1}", root.found.name, root.found.address);
+                    focused: root.here && root.at-now == root.r-name;
+                    clicked => { root.place-ok(root.r-name); }
+                }
+                if root.c-signed > 0 : TvSetting {
+                    u: root.u;
+                    label: @tr("Your password there");
+                    value: root.password == "" ? "›" : "••••••";
+                    explain: BooksWords.password-of(root.found.name, root.found.keeps-password);
+                    focused: root.here && root.at-now == root.r-name + 1;
+                    clicked => { root.place-ok(root.r-name + 1); }
+                }
+                if root.answered > 0 : TvSetting {
+                    u: root.u;
+                    label: root.found.signed ? @tr("Sign in") : @tr("Add it");
+                    value: Books.looking ? @tr("Looking…") : "›";
+                    explain: @tr("{0} answered at {1}", root.found.name, root.found.address);
+                    note: Books.server-problem;
+                    wrong: Books.server-problem != "";
+                    focused: root.here && root.at-now == root.r-in;
+                    clicked => { root.place-ok(root.r-in); }
+                }
+                TvHeading { u: root.u; text: "  " + @tr("Everywhere else"); }
+                for source[i] in Books.sources : TvSetting {
+                    u: root.u;
+                    label: source.name;
+                    on: source.on;
+                    name: @tr("Use {}", source.name);
+                    explain: source.about;
+                    focused: root.here && root.at-now == root.r-sources + i;
+                    clicked => { root.place-ok(root.r-sources + i); }
+                }
+                if Books.followed.length > 0 : TvHeading { u: root.u; text: "  " + @tr("Series you follow"); }
+                for series[i] in Books.followed : TvSetting {
+                    u: root.u;
+                    label: series.name;
+                    value: @tr("Stop following");
+                    name: @tr("Stop following {}", series.name);
+                    explain: BooksWords.following;
+                    focused: root.here && root.at-now == root.r-followed + i;
+                    clicked => { root.place-ok(root.r-followed + i); }
+                }
+            }
+        }
+        Rectangle {
+            x: list-view.x + list-view.width + 20 * u;
+            y: 74 * u;
+            width: parent.width - self.x - root.margin;
+            height: parent.height - self.y - root.bottom;
+            border-radius: 14 * u;
+            background: Theme.surface;
+            border-width: Theme.high-contrast ? 1 * u : 0px;
+            border-color: Theme.stroke;
+            clip: true;
+            VerticalLayout {
+                padding: 18 * u;
+                spacing: 10 * u;
+                alignment: start;
+                Text { text: TvSeen.title; color: Theme.text; font-size: 18 * u; font-weight: 800; wrap: word-wrap; accessible-role: none; }
+                Text { text: TvSeen.explain; color: Theme.text; font-size: 13 * u; wrap: word-wrap; accessible-role: none; }
+                if TvSeen.note != "" : Text { text: TvSeen.note; color: TvSeen.wrong ? Theme.warn : Theme.text-dim; font-size: 13 * u; wrap: word-wrap; accessible-live-region: polite; }
+            }
+        }
+    }
+}
+
 export component TvShell inherits Rectangle {
     // Where the remote is, for a screen reader (see `TvTold`).
     accessible-role: groupbox;
@@ -1650,12 +2374,15 @@ export component TvShell inherits Rectangle {
     property <bool> on-library: Store.page == 2 && !Store.details-open;
     // Home and a page of search results both have the search bar: it stays where it
     // is when a search has been made, so the next one is one press away.
-    property <bool> has-search: (Store.page == 0 || Store.page == 1) && !root.on-cats;
+    property <bool> has-search: (Store.page == 0 || Store.page == 1) && !root.on-cats && !root.on-books;
     // The page of categories: open from its button in the top bar, and still open
     // underneath a category chosen from it, so Back from that one returns to it.
     property <bool> cats-open: false;
     property <bool> has-cats: Store.tv-categories.length > 1;
-    property <bool> on-cats: root.cats-open && root.has-cats && Store.page == 0 && !Store.details-open;
+    property <bool> on-cats: root.cats-open && root.has-cats && Store.page == 0 && !Store.details-open && !root.on-books;
+    // Books, audiobooks and manga, opened from their tile among the categories: the tab a
+    // desk's home page has for them.
+    property <bool> on-books: Store.page == 0 && Store.home-tab == 5 && !Store.details-open;
     // The category the remote points at there, counted along the rows, and how many a row
     // has. What is said of it stands on the right, where there is room beside the tiles.
     property <int> cat-at: 0;
@@ -1736,7 +2463,7 @@ export component TvShell inherits Rectangle {
     // The pick that was showing when the remote left them: the one it comes back to.
     property <int> pick-at: 0;
     // The picks have the top of the page: the remote is on them.
-    property <bool> picks-big: Store.page == 0 && root.picks-on-top && root.cur-row == 0 && !Store.details-open && !root.on-cats;
+    property <bool> picks-big: Store.page == 0 && root.picks-on-top && root.cur-row == 0 && !Store.details-open && !root.on-cats && !root.on-books;
     // On a banner about many apps (what is on sale), no one app is named large above it.
     // (Over what is on sale, the game the remote is on is shown above, as any other.)
     // (Nor over the first row under a search that found nothing: that is said there.)
@@ -1945,7 +2672,7 @@ export component TvShell inherits Rectangle {
         // From Home, Up lands on Search: it is what people go up there for.
         // From an app's page there is no search bar to land on: the entry of the page
         // the app was opened from, or Home.
-        root.tab = root.on-cats || (root.cats-open && Store.details-open) ? 5 : Store.page == 2 ? 1 : Store.page == 3 ? 3 : Store.page == 4 ? 4 : Store.page == 5 ? 6 : Store.page == 6 || (Store.from-plugins && Store.details-open) ? 7 : Store.details-open ? 0 : 2;
+        root.tab = root.on-cats || root.on-books || (root.cats-open && Store.details-open) ? 5 : Store.page == 2 ? 1 : Store.page == 3 ? 3 : Store.page == 4 ? 4 : Store.page == 5 ? 6 : Store.page == 6 || (Store.from-plugins && Store.details-open) ? 7 : Store.details-open ? 0 : 2;
         root.zone = 1;
     }
     // The words of the top bar, and the two that can be said shorter. (Between them what
@@ -2004,6 +2731,12 @@ export component TvShell inherits Rectangle {
         root.cur-col = 0;
         root.zone = 0;
         scope.focus();
+        // (The first tile is no category of apps.)
+        if (Store.tv-categories[root.cat-at].id == "books:") {
+            books.enter();
+            Store.show-home-tab(5);
+            return;
+        }
         Store.open(Store.tv-categories[root.cat-at].id);
     }
     // An entry of the top bar pressed with a pointer or a finger.
@@ -2053,6 +2786,10 @@ export component TvShell inherits Rectangle {
         }
         root.cur-row = 0;
         root.cur-col = 0;
+        // (Away from the books, whatever the entry leads to.)
+        if (Store.home-tab != 0) {
+            Store.show-home-tab(0);
+        }
         if (root.tab == 5) {
             // The categories take the page: whatever search was open is put away.
             Store.leave-search();
@@ -2548,9 +3285,12 @@ export component TvShell inherits Rectangle {
     // What is typed on the keyboard for a setting: which one (`typing`: 1 to 3
     // qBittorrent's address, name and password, 4 and 5 the address and key of
     // Prowlarr or Jackett, 6 a store to add, 7 a plugin, 8 a synced folder,
-    // 10 a package of Arch's, 11 the downloads folder), and what was typed for
+    // 10 a package of Arch's, 11 the downloads folder, from 20 on what the page of books
+    // asks for: see `TvBooks.write`), and what was typed for
     // those that are sent together.
     property <int> typing: 0;
+    // What the page of books made of a key (`TvBooks.press`).
+    property <int> books-said;
     property <string> qb-addr: Store.qbittorrent-address;
     property <string> qb-name: Store.qbittorrent-name;
     property <string> qb-pass;
@@ -2565,7 +3305,7 @@ export component TvShell inherits Rectangle {
         Store.tv-typed = root.kept-for == which ? root.kept-words : start;
         Store.osk-target = 5;
         // qBittorrent's password and the indexers' key are secrets.
-        Store.osk-secret = which == 3 || which == 5;
+        Store.osk-secret = which == 3 || which == 5 || which == 23;
         Store.osk-open();
         root.osk = true;
     }
@@ -2590,6 +3330,8 @@ export component TvShell inherits Rectangle {
             Store.system-search(Store.tv-typed);
         } else if (root.typing == 11 && Store.tv-typed != "" && Store.tv-typed != Store.downloads-dir) {
             Store.set-downloads(Store.tv-typed);
+        } else if (root.typing >= 20) {
+            books.written(root.typing, Store.tv-typed);
         }
         Store.tv-typed = "";
         root.typing = 0;
@@ -2871,7 +3613,7 @@ export component TvShell inherits Rectangle {
     property <int> read-at: 0;
     property <length> panel-down: 0px;
     changed sys-row => { root.panel-in = false; root.panel-down = 0px; root.read-at = 0; }
-    property <int> panel-lines: root.sys-row == root.r-told ? 13 + root.c-h264
+    property <int> panel-lines: root.sys-row == root.r-told ? 14 + root.c-h264
         : root.sys-row == root.r-measure && Store.storage-measured ? Store.storage-rooms.length + Store.storage-apps.length : 0;
     property <bool> has-panel: !root.on-tiles && (TvSeen.explain != "" || TvSeen.note != "" || root.panel-lines > 0);
     pure function read(at: int) -> bool {
@@ -4363,7 +5105,9 @@ export component TvShell inherits Rectangle {
                     if (Store.password-ask) {
                         Store.password-cancel();
                     } else {
-                        if (Store.osk-target == 5) {
+                        // (Not the name and the password for a server of books: another
+                        // server may be asked next.)
+                        if (Store.osk-target == 5 && root.typing < 22) {
                             root.kept-for = root.typing;
                             root.kept-words = Store.tv-typed;
                         }
@@ -4435,7 +5179,7 @@ export component TvShell inherits Rectangle {
                         } else if (rows.length > 0) {
                             root.zone = 0;
                         }
-                    } else if (root.on-cats) {
+                    } else if (root.on-cats || root.on-books) {
                         root.zone = 0;
                     } else if (root.has-search) {
                         // On Home, down from any tab is search. Only OK changes page.
@@ -4454,13 +5198,23 @@ export component TvShell inherits Rectangle {
                 } else if (event.text == Key.Escape || event.text == Key.Back || event.text == Key.Backspace) {
                     // Back from anywhere but Home goes Home; on Home there is nowhere
                     // further back, so the system may have the key.
-                    if (Store.page == 0 && !root.on-cats) {
+                    if (Store.page == 0 && !root.on-cats && !root.on-books) {
                         return reject;
                     }
                     root.tab = 0;
                     root.activate-tab();
                 }
                 return accept;
+            }
+            if (root.on-books) {
+                root.books-said = books.press(event.text);
+                if (root.books-said == 2) {
+                    root.enter-bar();
+                } else if (root.books-said == 3) {
+                    // Back to the categories, on the tile it was opened from.
+                    Store.show-home-tab(0);
+                }
+                return root.books-said == 0 ? reject : accept;
             }
             if (root.on-cats) {
                 // The page of categories: a few to a row, OK opens the one pointed at.
@@ -5417,7 +6171,7 @@ export component TvShell inherits Rectangle {
         // Kept while the home page is, and faded and moved off its top when the
         // remote goes down from it: made anew each time, its picture was sent to
         // the graphics card again and it came and went in one frame.
-        if root.picks-on-top && Store.page == 0 && !root.on-cats : TvPicksBanner {
+        if root.picks-on-top && Store.page == 0 && !root.on-cats && !root.on-books : TvPicksBanner {
             property <bool> on: root.picks-big;
             x: 0;
             y: self.on ? 0 : -44 * u;
@@ -6093,9 +6847,10 @@ export component TvShell inherits Rectangle {
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(8); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(9); name: @tr("Opening a Steam game on Linux"); value: @tr("ProtonDB too, for how well it runs"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(10); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
-                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Looking at books"); value: SettingsWords.leaves-books; }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
+                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(14); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-rooms : [] : TvFact { u: root.u; stacked: true; focused: root.read(i); name: fact.name; value: fact.value; }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-apps : [] : TvFact { u: root.u; stacked: true; focused: root.read(Store.storage-rooms.length + i); name: fact.name; value: fact.value; }
                     }
@@ -7179,6 +7934,17 @@ export component TvShell inherits Rectangle {
         }
 
         // ---- home: the focused app in large type, rows of apps below ----
+        // ---- books, audiobooks and manga ----
+        books := TvBooks {
+            visible: root.on-books;
+            width: parent.width;
+            height: parent.height;
+            u: root.u;
+            margin: root.margin;
+            bottom: root.bottom;
+            here: root.on-books && root.zone == 0;
+            write(what, start) => { root.type-setting(what, start); }
+        }
         // ---- categories: every kind of app there is, on a page of their own ----
         if root.on-cats : FadeIn {
             Text {
@@ -7261,7 +8027,7 @@ export component TvShell inherits Rectangle {
             }
         }
 
-        if !Store.details-open && !root.on-system && !root.on-settings && !root.on-tips && !root.on-cats : FadeIn {
+        if !Store.details-open && !root.on-system && !root.on-settings && !root.on-tips && !root.on-cats && !root.on-books : FadeIn {
             // The highlighted app, large, beside what is said of it: the top of the page
             // shows the one thing pointed at, not a blank beside a line of text.
             // (Under the day's picks it is the first card of the first row: what the
@@ -11090,7 +11856,7 @@ export component TvShell inherits Rectangle {
             alignment: start;
             Text {
                 accessible-live-region: polite;
-                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : @tr("A plugin's file or address");
+                text: root.typing == 1 ? @tr("Address of qBittorrent's web interface") : root.typing == 2 ? @tr("Name to sign in to qBittorrent with") : root.typing == 3 ? @tr("Password to sign in to qBittorrent with") : root.typing == 4 ? @tr("Address of Prowlarr or Jackett") : root.typing == 5 ? @tr("API key of Prowlarr or Jackett") : root.typing == 6 ? @tr("A store's address") : root.typing == 8 ? @tr("A synced folder's full path (empty to stop)") : root.typing == 10 ? @tr("Search Arch Linux's packages") : root.typing == 11 ? @tr("Downloads folder path") : root.typing == 20 ? @tr("Search books, audiobooks and manga") : root.typing == 21 ? @tr("Address of your server") : root.typing == 22 ? @tr("Your name there") : root.typing == 23 ? @tr("Your password there") : @tr("A plugin's file or address");
                 color: Theme.text-dim;
                 font-size: 13 * u;
                 font-weight: 700;

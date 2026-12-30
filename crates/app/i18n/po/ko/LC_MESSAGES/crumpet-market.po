@@ -232,6 +232,18 @@ msgctxt "TvShell"
 msgid "Add games on your Steam and GOG wishlists to Favourites"
 msgstr "Steam 및 GOG 찜 목록의 게임을 즐겨찾기에 추가"
 
+msgctxt "ServerForm"
+msgid "Add it"
+msgstr "추가"
+
+msgctxt "TvBooks"
+msgid "Add it"
+msgstr "추가"
+
+msgctxt "BooksWords"
+msgid "Add the server you keep your own books on: Audiobookshelf, Kavita, Komga, Calibre or any OPDS catalogue. A title you have there then opens from it first."
+msgstr "내 책을 보관하는 서버를 추가하세요: Audiobookshelf, Kavita, Komga, Calibre 또는 다른 OPDS 카탈로그. 그곳에 있는 작품은 먼저 그 서버에서 열립니다."
+
 msgctxt "PluginsBody"
 msgid "Add this plugin"
 msgstr "이 플러그인 추가"
@@ -314,6 +326,18 @@ msgctxt "TvShell"
 msgid "Address of qBittorrent's web interface"
 msgstr "qBittorrent 웹 화면의 주소"
 
+msgctxt "ServerForm"
+msgid "Address of your server"
+msgstr "서버 주소"
+
+msgctxt "TvBooks"
+msgid "Address of your server"
+msgstr "서버 주소"
+
+msgctxt "TvShell"
+msgid "Address of your server"
+msgstr "서버 주소"
+
 msgctxt "TvShell"
 msgid "Adult content on Home (off in Family mode)"
 msgstr "홈에 성인 콘텐츠 표시(가족 모드에서는 꺼짐)"
@@ -330,7 +354,15 @@ msgctxt "TvShell"
 msgid "Adult content uncovered (off in Family mode)"
 msgstr "성인 콘텐츠를 가리지 않음(가족 모드에서는 꺼짐)"
 
+msgctxt "BooksBody"
+msgid "All"
+msgstr "전체"
+
 msgctxt "SourceFilter"
+msgid "All"
+msgstr "전체"
+
+msgctxt "TvBooks"
 msgid "All"
 msgstr "전체"
 
@@ -558,6 +590,14 @@ msgctxt "SettingsWords"
 msgid "Asks the system for its full speed while a Windows app runs."
 msgstr "Windows 앱이 실행되는 동안 시스템에 최대 속도를 요청합니다."
 
+msgctxt "BooksBody"
+msgid "Audiobooks"
+msgstr "오디오북"
+
+msgctxt "TvBooks"
+msgid "Audiobooks"
+msgstr "오디오북"
+
 msgctxt "SettingsCards"
 msgid "Automatic"
 msgstr "자동"
@@ -565,6 +605,10 @@ msgstr "자동"
 msgctxt "TvShell"
 msgid "Automatic"
 msgstr "자동"
+
+msgctxt "BooksBody"
+msgid "Back"
+msgstr "뒤로"
 
 msgctxt "DesktopShell"
 msgid "Back"
@@ -645,6 +689,14 @@ msgstr "여기서 최적: 항상 가장 낮은 가격 선택"
 msgctxt "ResultOrder"
 msgid "Best match"
 msgstr "가장 일치"
+
+msgctxt "BooksBody"
+msgid "Books"
+msgstr "책"
+
+msgctxt "TvBooks"
+msgid "Books"
+msgstr "책"
 
 msgctxt "SettingsCards"
 msgid "Bring in a list"
@@ -1350,6 +1402,10 @@ msgctxt "SettingsCards"
 msgid "Crumpet Market keeps a Steam Web API key for your account, to keep your hours and library up to date and show your achievements."
 msgstr "Crumpet Market는 계정의 Steam 웹 API 키를 보관해 플레이 시간과 라이브러리를 최신으로 유지하고 도전 과제를 보여 줍니다."
 
+msgctxt "BooksWords"
+msgid "Crumpet Market looks at WEBTOON for new episodes of the series you follow. WEBTOON is told nothing about you."
+msgstr "Crumpet Market는 팔로우한 시리즈의 새 에피소드가 있는지 WEBTOON에서 확인합니다. WEBTOON에는 사용자에 관한 정보가 전달되지 않습니다."
+
 msgctxt "SamePanel"
 msgid "Crumpet Market posts this on GitHub for you, as an issue under your GitHub name that anyone can read. Only the two listings are in it."
 msgstr "Crumpet Market가 대신 GitHub에 게시합니다. 내 GitHub 이름으로 올라가며 누구나 읽을 수 있는 이슈입니다. 두 항목만 담깁니다."
@@ -1598,6 +1654,10 @@ msgctxt "SystemLogPanel"
 msgid "Earlier logs"
 msgstr "이전 로그"
 
+msgctxt "BooksWords"
+msgid "Elsewhere"
+msgstr "다른 곳"
+
 msgctxt "SettingsCards"
 msgid "Epic Games"
 msgstr "Epic Games"
@@ -1649,6 +1709,14 @@ msgstr "표시된 항목은 모두 이 기기에서 작동합니다"
 msgctxt "SettingsWords"
 msgid "Everything works without signing in, but GitHub then allows only 60 requests an hour for your whole network, which a few searches can use up. Signing in raises that to 5,000. Crumpet Market asks for no access to your account."
 msgstr "로그인하지 않아도 모두 작동하지만, 그러면 GitHub는 네트워크 전체에 시간당 60회의 요청만 허용하며 검색 몇 번으로 다 쓸 수 있습니다. 로그인하면 5,000회로 늘어납니다. Crumpet Market는 계정에 대한 어떤 접근 권한도 요청하지 않습니다."
+
+msgctxt "Places"
+msgid "Everywhere else"
+msgstr "그 밖의 모든 곳"
+
+msgctxt "TvBooks"
+msgid "Everywhere else"
+msgstr "그 밖의 모든 곳"
 
 msgctxt "SettingsCards"
 msgid "Extra pictures and prices"
@@ -1758,6 +1826,10 @@ msgctxt "TvShell"
 msgid "Find apps already on this computer"
 msgstr "이 컴퓨터에 이미 있는 앱 찾기"
 
+msgctxt "ServerForm"
+msgid "Find it"
+msgstr "찾기"
+
 msgctxt "SettingsCards"
 msgid "Finding and downloading torrents"
 msgstr "토렌트 찾기 및 다운로드"
@@ -1777,6 +1849,14 @@ msgstr "Flatpak"
 msgctxt "SettingsCards"
 msgid "Folder kept in sync between your devices"
 msgstr "기기 간에 동기화되는 폴더"
+
+msgctxt "Actions"
+msgid "Follow new episodes"
+msgstr "새 에피소드 팔로우"
+
+msgctxt "TvBooks"
+msgid "Follow new episodes"
+msgstr "새 에피소드 팔로우"
 
 msgctxt "SettingsCards"
 msgid "For ages"
@@ -2146,6 +2226,10 @@ msgstr "업데이트 후 무언가가 작동하지 않으면 대신 그 이전 �
 msgctxt "SettingsWords"
 msgid "If you run Prowlarr or Jackett, a search can also ask it, and with it every torrent site you set up there. Give its address and the API key from its own settings. Which sites are searched is decided there: Crumpet Market adds none. The key is kept in Crumpet Market's settings file on this device."
 msgstr "Prowlarr 또는 Jackett을 사용 중이라면 검색할 때 거기에도 물을 수 있고, 거기에 설정한 모든 토렌트 사이트가 함께 검색됩니다. 주소와 그 프로그램 설정에 있는 API 키를 입력하세요. 어떤 사이트를 검색할지는 거기서 정해지며 Crumpet Market는 아무것도 추가하지 않습니다. 키는 이 기기의 Crumpet Market 설정 파일에 보관됩니다."
+
+msgctxt "BooksWords"
+msgid "In Family mode, what your server marks for adults is left out. Kavita and OPDS catalogues do not say whom a book is for: all of it is shown, or none of it to a child under 12."
+msgstr "가족 모드에서는 서버가 성인용으로 표시한 것이 제외됩니다. Kavita와 OPDS 카탈로그는 책의 대상 연령을 알려 주지 않으므로 모두 표시되거나, 12세 미만 어린이에게는 아무것도 표시되지 않습니다."
 
 msgctxt "SettingsWords"
 msgid "In the small window you cannot sign in through Google, Apple or a console."
@@ -2668,6 +2752,14 @@ msgctxt "TvShell"
 msgid "Look for updates while Crumpet Market stays open"
 msgstr "Crumpet Market가 열려 있는 동안 업데이트 확인"
 
+msgctxt "SettingsCards"
+msgid "Looking at books"
+msgstr "책을 볼 때"
+
+msgctxt "TvShell"
+msgid "Looking at books"
+msgstr "책을 볼 때"
+
 msgctxt "PluginsBody"
 msgid "Looking at that store…"
 msgstr "스토어를 살펴보는 중…"
@@ -2696,7 +2788,15 @@ msgctxt "TvShell"
 msgid "Looking it up…"
 msgstr "찾는 중…"
 
+msgctxt "ServerForm"
+msgid "Looking…"
+msgstr "찾는 중…"
+
 msgctxt "SettingsCards"
+msgid "Looking…"
+msgstr "찾는 중…"
+
+msgctxt "TvBooks"
 msgid "Looking…"
 msgstr "찾는 중…"
 
@@ -2771,6 +2871,18 @@ msgstr "관리"
 msgctxt "SourcesPanel"
 msgid "Manage sources in Plugins"
 msgstr "‘플러그인’에서 소스 관리"
+
+msgctxt "BooksBody"
+msgid "Manga and webcomics"
+msgstr "만화와 웹툰"
+
+msgctxt "TvBooks"
+msgid "Manga and webcomics"
+msgstr "만화와 웹툰"
+
+msgctxt "SettingsWords"
+msgid "MangaUpdates, Standard Ebooks, Kiwix and Project Gutenberg for their lists. What you search for there is told to MangaUpdates only. When you open a title: MangaUpdates or LibriVox, or for other books Wikidata and Wikipedia, which one it is. For covers: those sites, Open Library, the Internet Archive and whatever site your own catalogue names. WEBTOON is asked about the series you follow, and your own server what is on it."
+msgstr "목록은 MangaUpdates, Standard Ebooks, Kiwix, Project Gutenberg에 요청합니다. 그곳에서 검색한 내용은 MangaUpdates에만 전달됩니다. 작품을 열면 어떤 작품인지가 MangaUpdates나 LibriVox에, 다른 책은 Wikidata와 Wikipedia에 전달됩니다. 표지는 이 사이트들과 Open Library, Internet Archive, 그리고 내 카탈로그가 가리키는 사이트에 요청합니다. WEBTOON에는 팔로우한 시리즈를, 내 서버에는 그곳에 무엇이 있는지를 묻습니다."
 
 msgctxt "SettingsWords"
 msgid "Many apps come more than one way. Choose which Crumpet Market offers first when there is a choice. Automatic picks what suits this system: its own packages on most, Flatpak on a read-only system such as Fedora Kinoite. You can always pick another on an app's page."
@@ -3300,6 +3412,14 @@ msgctxt "TvShell"
 msgid "On this or any other device, open github.com/login/device and enter this code:"
 msgstr "이 기기나 다른 기기에서 github.com/login/device를 열고 이 코드를 입력하세요:"
 
+msgctxt "Actions"
+msgid "On your own server"
+msgstr "내 서버"
+
+msgctxt "TvBooks"
+msgid "On your own server"
+msgstr "내 서버"
+
 msgctxt "TvShell"
 msgid "On your phone"
 msgstr "휴대폰으로"
@@ -3355,6 +3475,10 @@ msgstr "열기"
 msgctxt "StoreTray"
 msgid "Open Crumpet Market"
 msgstr "Crumpet Market 열기"
+
+msgctxt "Ways"
+msgid "Open at {}"
+msgstr "{}에서 열기"
 
 msgctxt "SettingsCards"
 msgid "Open downloads folder"
@@ -3445,6 +3569,10 @@ msgid "Open {}"
 msgstr "{} 열기"
 
 msgctxt "AddOnsPanel"
+msgid "Open {}"
+msgstr "{} 열기"
+
+msgctxt "ArtCard"
 msgid "Open {}"
 msgstr "{} 열기"
 
@@ -4028,6 +4156,10 @@ msgctxt "SummaryLines"
 msgid "Read more of what it is"
 msgstr "자세한 소개 읽기"
 
+msgctxt "BooksWords"
+msgid "Read or listen at"
+msgstr "읽거나 들을 수 있는 곳"
+
 msgctxt "DetailsBody"
 msgid "Read the full review"
 msgstr "리뷰 전체 읽기"
@@ -4476,6 +4608,14 @@ msgctxt "TvSignIn"
 msgid "Scanned. Approve it in the Steam app."
 msgstr "스캔했습니다. Steam 앱에서 승인하세요."
 
+msgctxt "Strip"
+msgid "Scroll left"
+msgstr "왼쪽으로 스크롤"
+
+msgctxt "Strip"
+msgid "Scroll right"
+msgstr "오른쪽으로 스크롤"
+
 msgctxt "DesktopShell"
 msgid "Search"
 msgstr "검색"
@@ -4489,6 +4629,10 @@ msgid "Search"
 msgstr "검색"
 
 msgctxt "SettingsCards"
+msgid "Search"
+msgstr "검색"
+
+msgctxt "TvBooks"
 msgid "Search"
 msgstr "검색"
 
@@ -4515,6 +4659,18 @@ msgstr "{} 다시 검색"
 msgctxt "SearchField"
 msgid "Search apps"
 msgstr "앱 검색"
+
+msgctxt "BooksBody"
+msgid "Search books, audiobooks and manga"
+msgstr "책, 오디오북, 만화 검색"
+
+msgctxt "DesktopShell"
+msgid "Search books, audiobooks and manga"
+msgstr "책, 오디오북, 만화 검색"
+
+msgctxt "TvShell"
+msgid "Search books, audiobooks and manga"
+msgstr "책, 오디오북, 만화 검색"
 
 msgctxt "SettingsCards"
 msgid "Search for a package"
@@ -4732,6 +4888,14 @@ msgctxt "VotePanel"
 msgid "Sent under your GitHub name. Thank you: it helps the next person choose."
 msgstr "내 GitHub 이름으로 보냈습니다. 감사합니다. 다음 사람이 고르는 데 도움이 됩니다."
 
+msgctxt "Places"
+msgid "Series you follow"
+msgstr "팔로우한 시리즈"
+
+msgctxt "TvBooks"
+msgid "Series you follow"
+msgstr "팔로우한 시리즈"
+
 msgctxt "SettingsCards"
 msgid "Set a PIN"
 msgstr "PIN 설정"
@@ -4892,9 +5056,21 @@ msgctxt "TvShell"
 msgid "Show adult content uncovered, with no question"
 msgstr "성인 콘텐츠를 묻지 않고 가리지 않은 채 표시"
 
+msgctxt "Row"
+msgid "Show all"
+msgstr "모두 보기"
+
+msgctxt "TvBooks"
+msgid "Show all"
+msgstr "모두 보기"
+
 msgctxt "AchievementsPanel"
 msgid "Show all ({})"
 msgstr "모두 보기 ({})"
+
+msgctxt "Row"
+msgid "Show all in {}"
+msgstr "{} 모두 보기"
 
 msgctxt "LibraryBody"
 msgid "Show all installed apps"
@@ -5020,6 +5196,10 @@ msgctxt "TvShell"
 msgid "Show log"
 msgstr "로그 보기"
 
+msgctxt "BooksBody"
+msgid "Show more"
+msgstr "더 보기"
+
 msgctxt "SettingsCards"
 msgid "Show performance figures"
 msgstr "성능 수치 표시"
@@ -5123,6 +5303,14 @@ msgid "Sign in"
 msgstr "로그인"
 
 msgctxt "PluginsBody"
+msgid "Sign in"
+msgstr "로그인"
+
+msgctxt "ServerForm"
+msgid "Sign in"
+msgstr "로그인"
+
+msgctxt "TvBooks"
 msgid "Sign in"
 msgstr "로그인"
 
@@ -5266,11 +5454,19 @@ msgctxt "SettingsCards"
 msgid "Sign in with a QR code"
 msgstr "QR 코드로 로그인"
 
+msgctxt "Places"
+msgid "Sign out"
+msgstr "로그아웃"
+
 msgctxt "PluginsBody"
 msgid "Sign out"
 msgstr "로그아웃"
 
 msgctxt "SettingsCards"
+msgid "Sign out"
+msgstr "로그아웃"
+
+msgctxt "TvBooks"
 msgid "Sign out"
 msgstr "로그아웃"
 
@@ -5306,7 +5502,15 @@ msgctxt "TvShell"
 msgid "Sign out of Steam"
 msgstr "Steam에서 로그아웃"
 
+msgctxt "Places"
+msgid "Sign out of {}"
+msgstr "{}에서 로그아웃"
+
 msgctxt "PluginsBody"
+msgid "Sign out of {}"
+msgstr "{}에서 로그아웃"
+
+msgctxt "TvBooks"
 msgid "Sign out of {}"
 msgstr "{}에서 로그아웃"
 
@@ -5526,6 +5730,14 @@ msgctxt "TvShell"
 msgid "Stars on GitHub"
 msgstr "GitHub 별 수"
 
+msgctxt "Broken"
+msgid "Start again"
+msgstr "다시 시작"
+
+msgctxt "TvBooks"
+msgid "Start again"
+msgstr "다시 시작"
+
 msgctxt "DetailsBody"
 msgid "Starting Steam…"
 msgstr "Steam 시작 중…"
@@ -5581,6 +5793,26 @@ msgstr "{} 다운로드 중지"
 msgctxt "TvShell"
 msgid "Stop downloading {}"
 msgstr "{} 다운로드 중지"
+
+msgctxt "Actions"
+msgid "Stop following"
+msgstr "팔로우 취소"
+
+msgctxt "Places"
+msgid "Stop following"
+msgstr "팔로우 취소"
+
+msgctxt "TvBooks"
+msgid "Stop following"
+msgstr "팔로우 취소"
+
+msgctxt "Places"
+msgid "Stop following {}"
+msgstr "{} 팔로우 취소"
+
+msgctxt "TvBooks"
+msgid "Stop following {}"
+msgstr "{} 팔로우 취소"
 
 msgctxt "SettingsCards"
 msgid "Stop keeping your list in that folder"
@@ -6034,11 +6266,23 @@ msgctxt "MobileShell"
 msgid "Try a different name. Apps that do not work on this device are left out."
 msgstr "다른 이름으로 검색해 보세요. 이 기기에서 작동하지 않는 앱은 제외됩니다."
 
+msgctxt "BooksBody"
+msgid "Try again"
+msgstr "다시 시도"
+
 msgctxt "DetailsBody"
 msgid "Try again"
 msgstr "다시 시도"
 
 msgctxt "PluginsBody"
+msgid "Try again"
+msgstr "다시 시도"
+
+msgctxt "Row"
+msgid "Try again"
+msgstr "다시 시도"
+
+msgctxt "TvBooks"
 msgid "Try again"
 msgstr "다시 시도"
 
@@ -6354,11 +6598,19 @@ msgctxt "OtherSource"
 msgid "Use this source"
 msgstr "이 출처 사용"
 
+msgctxt "Places"
+msgid "Use {}"
+msgstr "{} 사용"
+
 msgctxt "PluginCard"
 msgid "Use {}"
 msgstr "{} 사용"
 
 msgctxt "PluginsBody"
+msgid "Use {}"
+msgstr "{} 사용"
+
+msgctxt "TvBooks"
 msgid "Use {}"
 msgstr "{} 사용"
 
@@ -6387,6 +6639,10 @@ msgid "Usually {}"
 msgstr "정가 {}"
 
 msgctxt "Price"
+msgid "Usually {}"
+msgstr "정가 {}"
+
+msgctxt "UsualPrice"
 msgid "Usually {}"
 msgstr "정가 {}"
 
@@ -6678,6 +6934,10 @@ msgctxt "TvShell"
 msgid "When two listings are one app, Crumpet Market should show them as one. Find the other listing and Crumpet Market tells its makers for you."
 msgstr "두 항목이 같은 앱이라면 Crumpet Market는 하나로 보여 줘야 합니다. 다른 항목을 찾으면 Crumpet Market가 대신 제작자에게 알립니다."
 
+msgctxt "Places"
+msgid "Where books come from"
+msgstr "책을 가져오는 곳"
+
 msgctxt "TorrentsPanel"
 msgid "Where it came from"
 msgstr "출처"
@@ -6705,6 +6965,10 @@ msgstr "{}을(를) 받을 수 있는 곳"
 msgctxt "TvShell"
 msgid "Where to get {}"
 msgstr "{}을(를) 받을 수 있는 곳"
+
+msgctxt "BooksWords"
+msgid "Where to read it is not known"
+msgstr "어디에서 읽을 수 있는지 알 수 없습니다"
 
 msgctxt "FactsPanel"
 msgid "Which of these is it?"
@@ -6890,13 +7154,49 @@ msgctxt "SettingsCards"
 msgid "Your list of apps"
 msgstr "내 앱 목록"
 
+msgctxt "ServerForm"
+msgid "Your name there"
+msgstr "서버에서 쓰는 이름"
+
+msgctxt "TvBooks"
+msgid "Your name there"
+msgstr "서버에서 쓰는 이름"
+
+msgctxt "TvShell"
+msgid "Your name there"
+msgstr "서버에서 쓰는 이름"
+
 msgctxt "SettingsCards"
 msgid "Your own keys for games"
 msgstr "게임용 내 키"
 
+msgctxt "Places"
+msgid "Your own server"
+msgstr "내 서버"
+
+msgctxt "TvBooks"
+msgid "Your own server"
+msgstr "내 서버"
+
+msgctxt "BooksWords"
+msgid "Your password goes to {} only, and is not kept."
+msgstr "비밀번호는 {}에만 전송되며 저장되지 않습니다."
+
 msgctxt "TvShell"
 msgid "Your password is needed"
 msgstr "비밀번호가 필요합니다"
+
+msgctxt "ServerForm"
+msgid "Your password there"
+msgstr "서버에서 쓰는 비밀번호"
+
+msgctxt "TvBooks"
+msgid "Your password there"
+msgstr "서버에서 쓰는 비밀번호"
+
+msgctxt "TvShell"
+msgid "Your password there"
+msgstr "서버에서 쓰는 비밀번호"
 
 msgctxt "PluginsBody"
 msgid "Your plugins"
@@ -6921,6 +7221,14 @@ msgstr "{} 리뷰"
 msgctxt "SettingsCards"
 msgid "Your reviewer number"
 msgstr "내 리뷰 작성자 번호"
+
+msgctxt "BooksBody"
+msgid "Your server and sources"
+msgstr "내 서버와 출처"
+
+msgctxt "TvBooks"
+msgid "Your server and sources"
+msgstr "내 서버와 출처"
 
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."
@@ -7074,6 +7382,14 @@ msgctxt "TvFacts"
 msgid "{0} (confirmed by {1})"
 msgstr "{0} ({1}에서 확인)"
 
+msgctxt "ServerForm"
+msgid "{0} answered at {1}"
+msgstr "{1}에서 {0} 응답함"
+
+msgctxt "TvBooks"
+msgid "{0} answered at {1}"
+msgstr "{1}에서 {0} 응답함"
+
 msgctxt "PictureOverlay"
 msgid "{0} of {1}"
 msgstr "{0}/{1}"
@@ -7211,6 +7527,10 @@ msgstr "다운로드 {}"
 msgctxt "SamePanel"
 msgid "{} from {}"
 msgstr "{} ({} 제공)"
+
+msgctxt "BooksWords"
+msgid "{} gives out no key of its own, so your password is kept on this device, with your other sign-ins."
+msgstr "{}에서는 자체 키를 발급하지 않으므로 비밀번호가 다른 로그인 정보와 함께 이 기기에 저장됩니다."
 
 msgctxt "DetailsBody"
 msgid "{} keeps no ratings or download counts."
