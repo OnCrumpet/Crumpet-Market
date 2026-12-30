@@ -3048,6 +3048,10 @@ msgctxt "TvShell"
 msgid "Movies & TV"
 msgstr "影视"
 
+msgctxt "SettingsCards"
+msgid "Movies and TV"
+msgstr "影视"
+
 msgctxt "TvShell"
 msgid "Movies and TV"
 msgstr "影视"
@@ -3537,12 +3541,12 @@ msgid "Only apps that work on this device are listed."
 msgstr "仅列出能在此设备上使用的应用。"
 
 msgctxt "SettingsCards"
-msgid "Only the store signed in to"
-msgstr "仅限所登录的商店"
+msgid "Only the store or server signed in to"
+msgstr "仅限所登录的商店或服务器"
 
 msgctxt "TvShell"
-msgid "Only the store signed in to"
-msgstr "仅限所登录的商店"
+msgid "Only the store or server signed in to"
+msgstr "仅限所登录的商店或服务器"
 
 msgctxt "SettingsCards"
 msgid "Only when it opens"
@@ -5347,6 +5351,10 @@ msgstr "显示日志"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "显示日志"
+
+msgctxt "WatchWords"
+msgid "Show more"
+msgstr "显示更多"
 
 msgctxt "SettingsCards"
 msgid "Show performance figures"
@@ -7242,6 +7250,10 @@ msgctxt "TvShell"
 msgid "Which of these is it?"
 msgstr "是哪一个？"
 
+msgctxt "SettingsWords"
+msgid "Wikidata, TVmaze and Wikipedia, and with a key of yours Movie of the Night: the lists, titles and words you ask for. Wikimedia Commons and Blender Studio for their free films. Your own server gives its list and its pictures."
+msgstr "Wikidata、TVmaze 和维基百科；使用你自己的密钥时还有 Movie of the Night：它们会知道你查看的列表、作品和搜索的词。Wikimedia Commons 和 Blender Studio 提供免费影片。你自己的服务器提供它的列表和图片。"
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "Windows 应用"
@@ -7519,8 +7531,8 @@ msgid "Your sign-in, and a question for the list of artists and albums there. Yo
 msgstr "你的登录信息，以及对那里艺人和专辑列表的请求。你自己的服务器不会得知你搜索或打开了什么。"
 
 msgctxt "SettingsWords"
-msgid "Your sign-in, and the movies and shows you search for or open, to see whether you have them. Of your music, only the list is asked for. It goes to your own server. For Plex, its website is asked where your servers are."
-msgstr "你的登录信息，以及你搜索或打开的电影和剧集，用来查看你是否已拥有。对于你的音乐，只请求列表。这些会发送到你自己的服务器。使用 Plex 时，会向其网站查询你的服务器在哪里。"
+msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."
+msgstr "你的登录信息。你拥有的作品列表会读取到本设备并在这里查找，图片会在你查看时从服务器读取。如果地址以 http 开头，这些内容会在你的网络中不加密地传输。使用 Plex 时，会向其网站查询你的服务器在哪里。"
 
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."

@@ -2,6 +2,7 @@
 
 use super::remote::{settle, tv};
 use super::*;
+use crumpet_market::Watch;
 
 #[test]
 fn moving_to_another_row_after_scrolling_along_one_starts_at_its_beginning() {
@@ -86,13 +87,8 @@ fn the_top_bar_is_reachable_from_an_app_page_on_a_tv() {
     s.press(Key::DownArrow);
     assert!(s.store().get_details_open());
     assert_eq!(s.store().get_page(), 0);
-    // Up, along past Movies & TV and Music to Library, OK: the app's page is put away and
-    // the library is shown.
-    s.press(Key::UpArrow);
-    for _ in 0..3 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    // Up, along to Library, OK: the app's page is put away and the library is shown.
+    s.tv_tab("Library");
     assert!(!s.store().get_details_open());
     assert_eq!(s.store().get_page(), 2);
     // And Home from an app's page, the same way.
@@ -689,41 +685,52 @@ thread_local! {
 /// is a stand-in that does what the page does, over a real connection to the TV's own
 /// address, from the code it scanned or (`typed`) from the letters on the screen.
 fn from_a_phone(typed: bool, words: &'static str, press: impl Fn(&Store)) -> (crumpet_market::AppWindow, String) {
-    init_backend();
-    crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
-    let dirs = dirs_in(&temp_root());
     let shown: Arc<Mutex<Vec<String>>> = Arc::default();
     let seen = shown.clone();
+    let ui = with_codes(press, move |address, ui| {
+        seen.lock().unwrap().push(address.to_string());
+        // The store's sign-in ended with these words; sealed with the key in the
+        // address, or made of the letters, and the browser sent on to the TV with it.
+        let onward = match typed {
+            false => crumpet_fetch_accounts::sealed::as_the_page_would(address, words),
+            true => {
+                let code = ui.global::<Store>().get_phone_code();
+                assert_eq!(code.len(), 19, "four times four letters: {code}");
+                crumpet_fetch_accounts::phone::as_the_page_would(&code, words)
+            }
+        };
+        let onward = onward.unwrap();
+        std::thread::spawn(move || {
+            use std::io::{Read, Write};
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            let rest = onward.strip_prefix("http://").unwrap();
+            let (host, path) = rest.split_once('/').unwrap();
+            let mut stream = std::net::TcpStream::connect(host).unwrap();
+            write!(stream, "GET /{path} HTTP/1.1\r\nHost: {host}\r\n\r\n").unwrap();
+            let mut answer = String::new();
+            let _ = stream.read_to_string(&mut answer);
+        });
+    });
+    let address = shown.lock().unwrap().first().cloned().expect("a code was shown");
+    (ui, address)
+}
+
+/// A TV where `press` starts a sign-in, and `scanned` happens once its codes are on the screen.
+fn with_codes(
+    press: impl Fn(&Store),
+    scanned: impl Fn(&str, &crumpet_market::AppWindow) + Send + Sync + 'static,
+) -> crumpet_market::AppWindow {
+    init_backend();
+    crumpet_fetch::demo::DOWNLOAD_STEP_MS.store(0, Ordering::Relaxed);
     let options = Options {
         demo: true,
         inline: true,
         platform: Some(Platform::preset("linux-tv").unwrap()),
         shell: Some(Shell::Tv),
-        dirs: Some(dirs.clone()),
+        dirs: Some(dirs_in(&temp_root())),
         scanned: Some(Arc::new(move |address: &str| {
-            seen.lock().unwrap().push(address.to_string());
-            // The store's sign-in ended with these words; sealed with the key in the
-            // address, or made of the letters, and the browser sent on to the TV with it.
-            let onward = match typed {
-                false => crumpet_fetch_accounts::sealed::as_the_page_would(address, words),
-                true => {
-                    let ui = ON_SCREEN.with(|ui| ui.borrow().as_ref().and_then(slint::Weak::upgrade)).unwrap();
-                    let code = ui.global::<Store>().get_phone_code();
-                    assert_eq!(code.len(), 19, "four times four letters: {code}");
-                    crumpet_fetch_accounts::phone::as_the_page_would(&code, words)
-                }
-            };
-            let onward = onward.unwrap();
-            std::thread::spawn(move || {
-                use std::io::{Read, Write};
-                std::thread::sleep(std::time::Duration::from_millis(200));
-                let rest = onward.strip_prefix("http://").unwrap();
-                let (host, path) = rest.split_once('/').unwrap();
-                let mut stream = std::net::TcpStream::connect(host).unwrap();
-                write!(stream, "GET /{path} HTTP/1.1\r\nHost: {host}\r\n\r\n").unwrap();
-                let mut answer = String::new();
-                let _ = stream.read_to_string(&mut answer);
-            });
+            let ui = ON_SCREEN.with(|ui| ui.borrow().as_ref().and_then(slint::Weak::upgrade)).unwrap();
+            scanned(address, &ui);
         })),
         signin: Some(Arc::new(|_site: &str, _session: &std::path::Path| panic!("the store's own window is not used"))),
         runner: Some(Arc::new(|_program: &std::path::Path, _args: &[String]| panic!("nor is Crumpet Browser"))),
@@ -732,8 +739,105 @@ fn from_a_phone(typed: bool, words: &'static str, press: impl Fn(&Store)) -> (cr
     let (ui, _app) = build(&options).unwrap();
     ON_SCREEN.with(|on| *on.borrow_mut() = Some(ui.as_weak()));
     press(&ui.global::<Store>());
-    let address = shown.lock().unwrap().first().cloned().expect("a code was shown");
-    (ui, address)
+    ui
+}
+
+/// The key for movies and TV, or the sign-in to the person's own server, the same way. In the
+/// code to scan there is then no key: a browser remembers the addresses it was at, and this
+/// one is good for years.
+#[test]
+fn on_a_tv_a_key_and_a_server_are_given_from_a_phone() {
+    use crumpet_fetch::demo::watch as made;
+    let mark = |ui: &crumpet_market::AppWindow, id: &str| {
+        let groups = ui.global::<Store>().get_plugin_groups();
+        let row = groups.iter().flat_map(|group| group.rows.iter().collect::<Vec<_>>()).find(|row| row.id == id);
+        (row.unwrap().mark, ui.global::<Watch>().get_said().to_string())
+    };
+    let server = r#"{"address":"192.168.1.20:8096","name":"ana","password":"demo"}"#;
+    let signs_in = |id: &'static str| move |store: &Store| store.invoke_plugin_sign_in(id.into());
+    let here = crumpet_fetch_accounts::handoff::own_address();
+    if here.is_some_and(|ip| matches!(ip, std::net::IpAddr::V4(v4) if v4.is_private())) {
+        for typed in [false, true] {
+            for (id, words, kind) in [("watch:key", made::KEY, "streaming"), ("server:jellyfin", server, "server")] {
+                let (ui, address) = from_a_phone(typed, words, signs_in(id));
+                let (_, kept) = address.split_once('#').unwrap();
+                assert!(kept.contains(&format!("&s={kind}&")), "{kept}");
+                assert!(kept.contains("&p=") && !kept.contains("&k="), "{kept}");
+                assert_eq!(mark(&ui, id), (1, String::new()), "{id} {typed}");
+                assert_eq!(ui.global::<Watch>().get_signing(), "", "and the codes are gone from the screen");
+            }
+        }
+    } else {
+        eprintln!("not tried from a phone: this machine is on no home network");
+    }
+}
+
+/// "On this TV": each word is asked for in turn, and nobody waits for the phone any more. A
+/// key and a password are not to be read from the sofa.
+#[test]
+fn on_a_tv_a_key_and_a_server_are_typed_one_word_at_a_time() {
+    use crumpet_fetch::demo::watch as made;
+    let s = start("linux-tv", Shell::Tv);
+    super::remote::settle();
+    let watch = s.ui.global::<Watch>();
+    let store = s.store();
+    let mark = |id: &str| {
+        let groups = store.get_plugin_groups();
+        let row = groups.iter().flat_map(|group| group.rows.iter().collect::<Vec<_>>()).find(|row| row.id == id);
+        row.unwrap().mark
+    };
+    // (As it is while the codes for a phone are on the screen; they need a home network.)
+    let waits_for_a_phone = |id: &str| {
+        watch.set_signing(id.into());
+        watch.set_phone(true);
+        store.invoke_sign_in_here();
+        super::remote::settle();
+    };
+    let asks_for = |what: i32| {
+        super::remote::settle();
+        assert_eq!((watch.get_type_what(), store.get_osk_target()), (what, 5), "the keyboard is up for {what}");
+        assert_eq!(store.get_osk_secret(), what == 0 || what == 3, "{what}");
+    };
+    let types = |words: &str| {
+        store.set_tv_typed(words.into());
+        // (Start on a controller: what was typed is all of it.)
+        s.press(Key::Menu);
+        super::remote::settle();
+    };
+    waits_for_a_phone("watch:key");
+    asks_for(0);
+    assert!(!watch.get_phone(), "nobody waits for the phone any more");
+    watch.invoke_typed(0, "".into());
+    assert_eq!(mark("watch:key"), 0, "nothing typed is nothing given");
+    waits_for_a_phone("watch:key");
+    asks_for(0);
+    types(made::KEY);
+    assert_eq!((mark("watch:key"), watch.get_said().as_str()), (1, ""));
+
+    // Jellyfin has a code of its own to enter elsewhere: only its address is typed.
+    waits_for_a_phone("server:jellyfin");
+    asks_for(1);
+    types("192.168.1.20:8096");
+    assert_eq!((watch.get_type_what(), store.get_osk_target()), (1, 0));
+    assert_eq!((mark("server:jellyfin"), watch.get_said().as_str()), (1, ""));
+    store.set_page(6);
+    store.invoke_open_plugin("server:jellyfin".into());
+    let id = watch.get_servers().row_data(0).unwrap().id;
+    watch.invoke_sign_out_server(id);
+    assert_eq!(mark("server:jellyfin"), 0);
+
+    // A wrong password is told of, and the right one signs in.
+    for (password, signed_in) in [("not it", 0), (made::SERVER_PASSWORD, 1)] {
+        // (What answers at that address is a Jellyfin, whatever was pressed, and it goes by that.)
+        waits_for_a_phone("server:emby");
+        for (what, words) in [(1, "192.168.1.20:8096"), (2, made::SERVER_NAME), (3, password)] {
+            asks_for(what);
+            types(words);
+        }
+        assert_eq!(mark("server:jellyfin"), signed_in, "{}", watch.get_said());
+        assert_eq!(watch.get_said().is_empty(), signed_in == 1);
+        assert!(!store.get_tv_typed().contains(password), "and it is not left on the screen");
+    }
 }
 
 #[test]
@@ -1010,15 +1114,7 @@ fn on_a_tv_only_ok_changes_a_setting_and_leaving_the_tv_layout_is_asked_about() 
 fn the_tv_has_a_settings_tab_with_every_setting_reachable_by_remote() {
     // Without motion, so the list is where it is going at once: the test's clock stands still.
     let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true,"reduce_motion":true}}"#));
-    // Up past today's picks first.
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    s.press(Key::UpArrow);
-    // Movies & TV, Music, Library, Categories, Plugins, Make Crumpet better, Settings.
-    for _ in 0..7 {
-        s.press(Key::RightArrow);
-    }
-    s.press(Key::Return);
+    s.tv_tab("Settings");
     assert_eq!(s.store().get_page(), 3);
     // Every setting comes into view on the way down the list.
     let mut seen: Vec<&str> = Vec::new();
@@ -2077,7 +2173,7 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     s.tv_down_to("More about an app");
     s.tv_down_to("What leaves this device");
     s.press(Key::RightArrow);
-    s.tv_down_to("Signing in: Only the store signed in to");
+    s.tv_down_to("Signing in: Only the store or server signed in to");
 }
 
 /// Beside an app's main button a TV shows the three things most worth knowing and
@@ -2503,7 +2599,7 @@ fn a_remote_can_read_every_line_of_what_leaves_the_device() {
     for line in [
         "Searching, opening or resting on an app: The stores switched on for this device, or that app's own",
         "Setting up a Windows game on Linux: The database of umu, which runs Windows games: the game's number at its store",
-        "Signing in: Only the store signed in to",
+        "Signing in: Only the store or server signed in to",
     ] {
         s.tv_down_to(line);
     }

@@ -3068,6 +3068,10 @@ msgctxt "TvShell"
 msgid "Movies & TV"
 msgstr "أفلام ومسلسلات"
 
+msgctxt "SettingsCards"
+msgid "Movies and TV"
+msgstr "الأفلام والمسلسلات"
+
 msgctxt "TvShell"
 msgid "Movies and TV"
 msgstr "الأفلام والمسلسلات"
@@ -3557,12 +3561,12 @@ msgid "Only apps that work on this device are listed."
 msgstr "تُعرض فقط التطبيقات التي تعمل على هذا الجهاز."
 
 msgctxt "SettingsCards"
-msgid "Only the store signed in to"
-msgstr "المتجر الذي سُجّل الدخول إليه فقط"
+msgid "Only the store or server signed in to"
+msgstr "المتجر أو الخادم الذي سُجّل الدخول إليه فقط"
 
 msgctxt "TvShell"
-msgid "Only the store signed in to"
-msgstr "المتجر الذي سُجّل الدخول إليه فقط"
+msgid "Only the store or server signed in to"
+msgstr "المتجر أو الخادم الذي سُجّل الدخول إليه فقط"
 
 msgctxt "SettingsCards"
 msgid "Only when it opens"
@@ -5367,6 +5371,10 @@ msgstr "عرض السجل"
 msgctxt "TvShell"
 msgid "Show log"
 msgstr "عرض السجل"
+
+msgctxt "WatchWords"
+msgid "Show more"
+msgstr "عرض المزيد"
 
 msgctxt "SettingsCards"
 msgid "Show performance figures"
@@ -7272,6 +7280,10 @@ msgctxt "TvShell"
 msgid "Which of these is it?"
 msgstr "أيّ هذه هو؟"
 
+msgctxt "SettingsWords"
+msgid "Wikidata, TVmaze and Wikipedia, and with a key of yours Movie of the Night: the lists, titles and words you ask for. Wikimedia Commons and Blender Studio for their free films. Your own server gives its list and its pictures."
+msgstr "‏Wikidata وTVmaze وويكيبيديا، ومع مفتاح خاص بك Movie of the Night: القوائم والأعمال والكلمات التي تسأل عنها. وWikimedia Commons وBlender Studio من أجل أفلامهما المجانية. أما خادمك الخاص فيعطي قائمته وصوره."
+
 msgctxt "SettingsCards"
 msgid "Windows apps"
 msgstr "تطبيقات Windows"
@@ -7549,8 +7561,8 @@ msgid "Your sign-in, and a question for the list of artists and albums there. Yo
 msgstr "تسجيل دخولك، وطلب قائمة الفنانين والألبومات الموجودة هناك. لا يُبلَّغ خادمك الخاص بما تبحث عنه أو تفتحه."
 
 msgctxt "SettingsWords"
-msgid "Your sign-in, and the movies and shows you search for or open, to see whether you have them. Of your music, only the list is asked for. It goes to your own server. For Plex, its website is asked where your servers are."
-msgstr "تسجيل دخولك والأفلام والمسلسلات التي تبحث عنها أو تفتحها، لمعرفة إن كانت لديك. أما موسيقاك فلا تُطلب منها إلا القائمة. يُرسل ذلك إلى خادمك الخاص. وفي حالة Plex، يُسأل موقعه عن أماكن خوادمك."
+msgid "Your sign-in. The list of what you have is read to this device and looked through here, and the pictures come from your server as you look at them. At an address that begins with http, all of this crosses your network unencrypted. For Plex, its website is asked where your servers are."
+msgstr "تسجيل دخولك. تُقرأ قائمة ما لديك إلى هذا الجهاز ويجري البحث فيها هنا، وتأتي الصور منه حين تنظر إليها. وعلى عنوان يبدأ بـ http يمر كل ذلك عبر شبكتك دون تشفير. وفي حالة Plex، يُسأل موقعه عن أماكن خوادمك."
 
 msgctxt "SettingsWords"
 msgid "Your sign-ins are kept in your system's keyring, encrypted, and not in Crumpet Market's own files."

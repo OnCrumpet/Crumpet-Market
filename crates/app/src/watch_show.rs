@@ -117,9 +117,9 @@ fn offer_way(offer: &Offer, details: &Details, now: i64) -> WatchWay {
 /// A card. `row`: a badge that would say what the whole row says is left off.
 pub(crate) fn card(card: &Card, row: &Row) -> WatchCard {
     let badge = match row {
-        Row::Own | Row::OwnFound(_) => "",
-        Row::Marked if card.own => "Yours",
-        Row::Marked => "",
+        Row::Own(_) | Row::OwnFound(_) => "",
+        Row::Marked(_) if card.own => "Yours",
+        Row::Marked(_) => "",
         _ if card.own => "Yours",
         _ if card.marked => "To watch",
         _ => "",
@@ -182,7 +182,7 @@ fn blanks() -> Vec<WatchCard> {
 
 /// A row, or `None` for one that turned out to have nothing.
 fn row(row: &Row, watching: &Watching) -> Option<WatchRow> {
-    let reading = watching.read.get(&read_key(row));
+    let reading = watching.read.reading(&read_key(row));
     let title = match row.service() {
         Some(service) => {
             // "Netflix · TV shows"
@@ -323,7 +323,13 @@ impl App {
             }
             row
         });
-        put(watch.get_rows(), rows.collect(), same_row, |rows| watch.set_rows(rows));
+        let rows: Vec<WatchRow> = rows.collect();
+        let others = watch.get_rows().iter().map(|row| row.key).ne(rows.iter().map(|row| row.key.clone()));
+        put(watch.get_rows(), rows, same_row, |rows| watch.set_rows(rows));
+        if others {
+            // (For a remote, which stays on the row it is on wherever that is now.)
+            watch.set_rows_tick(watch.get_rows_tick().wrapping_add(1));
+        }
 
         let places: Vec<WatchPlace> = watching
             .on_services()
@@ -372,11 +378,14 @@ impl App {
                 tr("Try fewer words, or the name it first came out under."),
                 "",
             ),
-            None if watching.nothing_on() => (
+            None if watching.only_just_opened() => (tr("One moment…"), String::new(), ""),
+            None if watching.begun() && watching.nothing_on => (
                 tr("No services are switched on"),
                 tr("Choose the ones you use, or connect your own server, under Plugins."),
                 TO_PLUGINS,
             ),
+            // (Of what is on, nothing is of this kind, or nobody knew of anything.)
+            None if watching.begun() && none => (tr("Nothing is known to be there."), String::new(), ""),
             _ => Default::default(),
         };
         watch.set_empty_title(title.into());
@@ -407,7 +416,8 @@ fn paint_list(watch: &Watch, listed: &Listed, watching: &Watching) {
         (_, true) => 2,
         _ => 0,
     });
-    watch.set_list_more(listed.more);
+    watch.set_list_more(listed.more && !listed.rests());
+    watch.set_list_rests(listed.rests());
     watch.set_list_both(service.has(Kind::Movie) && service.has(Kind::Show));
     watch.set_list_sells(service.offers(Paid::Included) && service.offers(Paid::RentOrBuy));
     watch.set_list_shows(listed.wanted.kind == Kind::Show);
@@ -423,6 +433,7 @@ fn paint_title(watch: &Watch, opened: &Opened, watching: &Watching, now: i64, da
     }
     watch.set_title(shown);
     watch.set_title_loading(opened.asking);
+    watch.set_title_failed(opened.may_ask_again);
     let ways = opened.page.iter().flat_map(|page| {
         let offers = page.details.offers.iter().map(|offer| offer_way(offer, &page.details, now));
         page.own.iter().map(own_way).chain(offers).collect::<Vec<_>>()
@@ -438,6 +449,11 @@ fn paint_title(watch: &Watch, opened: &Opened, watching: &Watching, now: i64, da
 /// What would show the person more, while they have not done it.
 fn hints(watching: &Watching) -> Vec<WatchHint> {
     let mut hints = Vec::new();
+    // (Not by themselves: on a TV the remote would go to them, and stay there once the rows
+    // have come above.)
+    if watching.only_just_opened() {
+        return hints;
+    }
     if !watching.has_server {
         hints.push(WatchHint {
             id: ADD_SERVER.into(),
@@ -457,4 +473,22 @@ fn hints(watching: &Watching) -> Vec<WatchHint> {
         });
     }
     hints
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// On a TV the remote goes to whatever is there: until the rows are known, nothing is.
+    #[test]
+    fn what_would_show_more_waits_for_the_rows() {
+        let mut watching = Watching::default();
+        assert!(watching.only_just_opened() && hints(&watching).is_empty());
+        // (A title opened from elsewhere has a page of its own to say it on.)
+        watching.trail.push(Step::Found("lantern".into()));
+        assert!(!watching.only_just_opened());
+        watching.trail.clear();
+        watching.since = 1;
+        assert_eq!(hints(&watching).len(), 2, "a server and a key");
+    }
 }

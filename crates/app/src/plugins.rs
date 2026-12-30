@@ -506,7 +506,7 @@ impl App {
             return self.ask_place(ui, place, on);
         }
         if crate::watch_plugins::is_one(id) {
-            return self.switch_watch_plugin(ui, id, on);
+            return self.request_setting(ui, Change::Watch(id.to_string(), on));
         }
         if crate::albums_plugins::is_one(id) {
             return self.switch_music_plugin(ui, id, on);

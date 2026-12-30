@@ -758,14 +758,14 @@ component TvTab inherits Rectangle {
     in property <length> u;
     // What is drawn of it: fewer words where the bar has no room for them all.
     in property <string> shown: root.text;
-    // Drawn closer to its neighbours, where even that is too much.
-    in property <bool> tight;
+    // Drawn closer to its neighbours, where even that is too much: 1, or 2 for the closest.
+    in property <int> tight;
     // And how large, where that is too much as well.
     in property <float> scale: 1;
     // Its place in the bar.
     in property <int> place;
     callback clicked;
-    width: label.preferred-width + (root.tight ? 12 : 22) * u;
+    width: label.preferred-width + (root.tight > 1 ? 9 : root.tight > 0 ? 12 : 22) * u;
     border-radius: 14 * u;
     background: focused ? Theme.surface-2 : transparent;
     border-width: focused ? 2 * u : 0;
@@ -1887,8 +1887,13 @@ export component TvShell inherits Rectangle {
             root.settle();
         } else if (root.tab == 8) {
             Store.leave-search();
-            // (On one of its pages already: to its front page.)
-            Store.show-home-tab(3);
+            // (Chosen again it is still where the person wants to go: on a desk, pressing a tab
+            // once more leads back to everything.)
+            if (Store.home-tab == 3) {
+                Watch.to-front();
+            } else {
+                Store.show-home-tab(3);
+            }
             root.zone = 0;
             watch-page.enter();
         } else if (root.tab == 10) {
@@ -2760,7 +2765,7 @@ export component TvShell inherits Rectangle {
     property <int> read-at: 0;
     property <length> panel-down: 0px;
     changed sys-row => { root.panel-in = false; root.panel-down = 0px; root.read-at = 0; }
-    property <int> panel-lines: root.sys-row == root.r-told ? 13 + root.c-h264
+    property <int> panel-lines: root.sys-row == root.r-told ? 14 + root.c-h264
         : root.sys-row == root.r-measure && Store.storage-measured ? Store.storage-rooms.length + Store.storage-apps.length : 0;
     // What is known of the plugin the remote rests on has been put together for the panel.
     property <bool> plugin-told: root.on-plugins && TvSeen.plugin.id != "" && Store.plugin.id == TvSeen.plugin.id;
@@ -5401,9 +5406,9 @@ export component TvShell inherits Rectangle {
         property <int> bar-tight: bar-all.preferred-width <= self.bar-room ? 0 : bar-some.preferred-width <= self.bar-room ? 1 : bar-few.preferred-width <= self.bar-room ? 2 : bar-few.preferred-width <= self.bar-room + (root.has-cats ? 90 : 80) * u ? 3 : 4;
         // Where it is still too much (a handheld's screen in German, large text): the logo
         // without the name, everything closer, and then the words as small as they have to be.
-        property <length> bar-least: self.width - 2 * margin - (Store.demo ? bar-demo.preferred-width + 18 * u : 0px) - (root.has-cats ? 174 : 158) * u;
+        property <length> bar-least: self.width - 2 * margin - (Store.demo ? 18 * u : 0px) - (root.has-cats ? 150 : 137) * u;
         // (Under 0.6 only with the made-up catalogue's label beside them in large text.)
-        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.35, min(1, self.bar-least / bar-few.preferred-width));
+        property <float> bar-scale: self.bar-tight < 4 ? 1 : max(0.35, min(1, self.bar-least / (bar-few.preferred-width + (Store.demo ? bar-demo.preferred-width : 0px))));
         HorizontalLayout {
             x: margin;
             y: top;
@@ -5422,13 +5427,13 @@ export component TvShell inherits Rectangle {
                 background: Theme.warn.with-alpha(0.18);
                 accessible-role: text;
                 accessible-label: @tr("Demo catalogue");
-                demo-label := Text { width: parent.width; height: parent.height; text: @tr("Demo catalogue"); color: Theme.warn; font-size: 10 * u; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                demo-label := Text { width: parent.width; height: parent.height; text: @tr("Demo catalogue"); color: Theme.warn; font-size: 10 * u * scope.bar-scale; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
             }
             if !root.tight && scope.bar-tight < 4 : Rectangle { width: 14 * u; }
             TvTab {
                 u: root.u;
                 text: @tr("Home");
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: Store.page == 0 && !Store.details-open && !root.cats-open && !root.on-own-tab;
                 focused: root.zone == 1 && root.tab == 0 && !search.has-focus;
@@ -5437,7 +5442,7 @@ export component TvShell inherits Rectangle {
             TvTab {
                 u: root.u;
                 text: @tr("Movies & TV");
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: root.on-watch;
                 focused: root.zone == 1 && root.tab == 8 && !search.has-focus;
@@ -5447,7 +5452,7 @@ export component TvShell inherits Rectangle {
             TvTab {
                 u: root.u;
                 text: @tr("Music");
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: root.on-albums;
                 focused: root.zone == 1 && root.tab == 10 && !search.has-focus;
@@ -5458,7 +5463,7 @@ export component TvShell inherits Rectangle {
                 u: root.u;
                 text: root.bar-library;
                 shown: scope.bar-tight >= 2 ? root.bar-library-short : self.text;
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: root.on-library;
                 focused: root.zone == 1 && root.tab == 1 && !search.has-focus;
@@ -5469,7 +5474,7 @@ export component TvShell inherits Rectangle {
             if root.has-cats : TvTab {
                 u: root.u;
                 text: @tr("Categories");
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: root.cats-open && (Store.page == 0 || Store.page == 1) && !Store.details-open;
                 focused: root.zone == 1 && root.tab == 5 && !search.has-focus;
@@ -5480,7 +5485,7 @@ export component TvShell inherits Rectangle {
             TvTab {
                 u: root.u;
                 text: @tr("Plugins");
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: root.on-plugins || (Store.from-plugins && Store.page == 1 && !Store.details-open);
                 focused: root.zone == 1 && root.tab == 7 && !search.has-focus;
@@ -5492,7 +5497,7 @@ export component TvShell inherits Rectangle {
                 u: root.u;
                 text: TipsWords.title + (Store.tips-new > 0 ? ", " + TipsWords.new-said : "");
                 shown: scope.bar-tight >= 1 ? root.bar-tips-short : root.bar-tips;
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: root.on-tips;
                 focused: root.zone == 1 && root.tab == 6 && !search.has-focus;
@@ -5503,7 +5508,7 @@ export component TvShell inherits Rectangle {
             TvTab {
                 u: root.u;
                 text: @tr("Settings");
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: root.on-settings && !root.on-plugins;
                 focused: root.zone == 1 && root.tab == 3 && !search.has-focus;
@@ -5515,7 +5520,7 @@ export component TvShell inherits Rectangle {
                 u: root.u;
                 text: root.bar-device;
                 shown: scope.bar-tight >= 1 ? root.bar-device-short : self.text;
-                tight: scope.bar-tight >= 3;
+                tight: scope.bar-tight - 2;
                 scale: scope.bar-scale;
                 current: root.on-system;
                 focused: root.zone == 1 && root.tab == 4 && !search.has-focus;
@@ -6116,9 +6121,10 @@ export component TvShell inherits Rectangle {
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(8); name: @tr("Ratings and reviews"); value: Store.show-ratings ? @tr("The service GNOME and KDE use") : @tr("Nothing: they are switched off"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(9); name: @tr("Opening a Steam game on Linux"); value: SettingsWords.leaves-proton; }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(10); name: @tr("Opening the home page"); value: @tr("The stores switched on, for what is popular and for news and reviews of some apps"); }
-                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Signing in"); value: @tr("Only the store signed in to"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(11); name: @tr("Signing in"); value: @tr("Only the store or server signed in to"); }
                         if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(12); name: @tr("Having the music on"); value: SettingsWords.leaves-music; }
-                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
+                        if root.sys-row == root.r-told : TvFact { u: root.u; stacked: true; focused: root.read(13); name: @tr("Movies and TV"); value: SettingsWords.leaves-watch; }
+                        if root.sys-row == root.r-told && Store.plays-trailers : TvFact { u: root.u; stacked: true; focused: root.read(14); name: @tr("Playing a trailer the first time"); value: Store.openh264 ? @tr("Cisco, once, for its video decoder") : @tr("Nothing: trailers open in another player"); }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-rooms : [] : TvFact { u: root.u; stacked: true; focused: root.read(i); name: fact.name; value: fact.value; }
                         for fact[i] in root.sys-row == root.r-measure ? Store.storage-apps : [] : TvFact { u: root.u; stacked: true; focused: root.read(Store.storage-rooms.length + i); name: fact.name; value: fact.value; }
                     }

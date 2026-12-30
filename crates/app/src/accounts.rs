@@ -535,7 +535,12 @@ impl App {
         } else if ui.global::<crate::Watch>().get_phone() {
             self.type_watch_here(ui);
         } else if store.get_store_signin_state() == 2 {
-            self.open_on_tv(ui, store.get_store_signin_whole().into());
+            let page = store.get_store_signin_whole();
+            // (A server at home has no `https`: only its own page is opened without.)
+            match page.starts_with("https://") {
+                true => self.open_on_tv(ui, page.into()),
+                false => self.open_code_page(ui),
+            }
         } else if store.get_steam_state() == 3 {
             self.steam_signin(ui);
         } else if store.get_gog_state() == 3 {

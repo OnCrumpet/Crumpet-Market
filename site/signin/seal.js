@@ -9,10 +9,16 @@
 // beside the picture: sixteen letters that hold the TV's address and a shorter secret,
 // from which the key is worked out here and on the TV alike (see `askedFor`).
 //
+// A key of the person's own and the password of their media server stay good for long, and
+// a phone keeps the addresses it went to. For those the address has "p=" in place of "k=":
+// a public key of the TV's, which opens nothing. The page seals to it with a pair of keys
+// of its own (see `sealTo`), and nothing in the phone's history opens what was sent.
+//
 // The page takes the one-time code a store's sign-in ends with, seals it with the
 // key (AES-256-GCM, done by the browser itself), and sends the browser on to the TV
-// with the sealed code. Nothing is sent anywhere else, nothing is kept, and
-// without the key the sealed code is of no use to anyone who sees it go by.
+// with the sealed code. Nothing is sent anywhere else, nothing is kept but what the page
+// was opened with (in its own tab, so that it can be opened anew), and without the key
+// the sealed code is of no use to anyone who sees it go by.
 
 'use strict';
 
@@ -31,6 +37,17 @@ function fromLetters(text) {
   } catch {
     return null;
   }
+}
+
+// Bytes one after the other.
+function together(...parts) {
+  const all = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    all.set(part, at);
+    at += part.length;
+  }
+  return all;
 }
 
 // Is this an address on a home network, as the TV writes its own? Only such an
@@ -60,7 +77,6 @@ function asked(hash) {
   const said = new URLSearchParams(hash.replace(/^#/, ''));
   const to = said.get('to') || '';
   const parts = /^(.+):([1-9]\d{1,4})\/([0-9a-f]{32})$/.exec(to);
-  const key = fromLetters(said.get('k') || '');
   if (!parts || !onHomeNetwork(parts[1]) || Number(parts[2]) > 65535) return null;
   // And the browser must read that address exactly as it was just read here: where
   // it would be sent is asked of the browser itself, and must be the same place.
@@ -71,10 +87,19 @@ function asked(hash) {
   } catch {
     return null;
   }
-  if (!key || key.length !== 32) return null;
   const what = said.get('s');
   if (!Object.hasOwn(STORES, what)) return null;
-  return { to, key, what, language: (said.get('l') || 'en').slice(0, 2) };
+  const language = (said.get('l') || 'en').slice(0, 2);
+  // Each kind in its own way only: what stays good for long is never sealed with a key
+  // that the address holds.
+  if (said.has(STORES[what].lasts ? 'k' : 'p')) return null;
+  if (STORES[what].lasts) {
+    // A 4 and the two halves of the point. (That it is on the curve the browser checks.)
+    const point = fromLetters(said.get('p') || '');
+    return point && point.length === 65 && point[0] === 4 ? { to, point, what, language } : null;
+  }
+  const key = fromLetters(said.get('k') || '');
+  return key && key.length === 32 ? { to, key, what, language } : null;
 }
 
 // The letters a typed code is made of (no I, L, O or U), and which sign-in and which kind
@@ -125,22 +150,19 @@ async function askedFor(text) {
 
 // The SHA-256 of a name and the key: something worked out from the key for one use.
 async function named(name, key) {
-  const start = new TextEncoder().encode(name);
-  const both = new Uint8Array(start.length + key.length);
-  both.set(start);
-  both.set(key, start.length);
-  return sha256(both);
+  return sha256(together(new TextEncoder().encode(name), key));
 }
 
-// What each store is called, and what the address its sign-in ends at has in it.
+// What each store is called, and what the address its sign-in ends at has in it. `lasts`:
+// what is sent stays good for long after, and is sealed to a public key when scanned.
 const STORES = {
   gog: { name: 'GOG', has: 'code=' },
   epic: { name: 'Epic', has: 'authorizationCode' },
   amazon: { name: 'Amazon', has: 'authorization_code=' },
   // No store: a key of the person's own for where movies and shows can be watched, and
   // where their own media server is.
-  streaming: { name: 'Movie of the Night', has: '' },
-  server: { name: '', has: '' },
+  streaming: { name: 'Movie of the Night', has: '', lasts: true },
+  server: { name: '', has: '', lasts: true },
 };
 
 // What Amazon is told of the TV, and what its one-time code is good with: both worked out
@@ -213,15 +235,35 @@ async function seal(keyBytes, words, nonce) {
   const key = await crypto.subtle.importKey('raw', keyBytes, 'AES-GCM', false, ['encrypt']);
   const iv = nonce || crypto.getRandomValues(new Uint8Array(12));
   const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(words)));
-  const sent = new Uint8Array(iv.length + sealed.length);
-  sent.set(iv);
-  sent.set(sealed, iv.length);
-  return toLetters(sent);
+  return toLetters(together(iv, sealed));
 }
+
+// Seal words to a TV's public key, so that nothing in an address opens them: not the TV's
+// with that key in it, nor the one the browser goes on to. A pair of keys is made for this
+// one time; from its private one and the TV's public one comes the key that seals, and the
+// TV works out the same from the other two. What comes back is this pair's public key and
+// then what `seal` makes. Which kind it is and both public keys are worked into the key.
+// Fails where `point` is no point of the curve. (Crumpet Fetch's `sealed.rs` is the other side.)
+async function sealTo(point, what, words, pair, nonce) {
+  const curve = { name: 'ECDH', namedCurve: 'P-256' };
+  const theirs = await crypto.subtle.importKey('raw', point, curve, false, []);
+  const ours = pair || (await crypto.subtle.generateKey(curve, false, ['deriveBits']));
+  const own = new Uint8Array(await crypto.subtle.exportKey('raw', ours.publicKey));
+  const shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: theirs }, ours.privateKey, 256);
+  const text = new TextEncoder();
+  const how = { name: 'HKDF', hash: 'SHA-256', salt: text.encode('crumpet-market sealed to a TV, 1'), info: together(text.encode(`${what}\n`), point, own) };
+  const from = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveBits']);
+  const key = new Uint8Array(await crypto.subtle.deriveBits(how, from, 256));
+  return toLetters(together(own, fromLetters(await seal(key, words, nonce))));
+}
+
+// Seal words for what was asked: to the TV's public key where the address had one, else with
+// the key that was in it or that the typed letters stand for.
+const sealFor = (want, words) => (want.point ? sealTo(want.point, want.what, words) : seal(want.key, words));
 
 // Where the browser is sent with the sealed code: the TV, and nowhere else.
 function onward(to, sealed) {
   return `http://${to}?d=${sealed}`;
 }
 
-if (typeof module !== 'undefined') module.exports = { toLetters, fromLetters, onHomeNetwork, asked, askedFor, forAmazon, opens, codeIn, serverIn, seal, onward };
+if (typeof module !== 'undefined') module.exports = { toLetters, fromLetters, onHomeNetwork, asked, askedFor, forAmazon, opens, codeIn, serverIn, seal, sealTo, sealFor, onward };

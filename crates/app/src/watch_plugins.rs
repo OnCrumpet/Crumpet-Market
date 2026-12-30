@@ -110,15 +110,16 @@ impl App {
                 _ => "Movies and TV shows",
             };
             let logo = crate::watch_pictures::kept_logo(&service.id, dark);
+            let on = choices.has(&id);
             PluginRow {
-                on: choices.has(&id),
+                on,
                 id: id.into(),
                 name: service.name.as_str().into(),
                 about: l(about),
                 letters: initials(&service.name).into(),
                 tint: tint_for(&service.name),
                 icon: logo.unwrap_or_default(),
-                browse: true,
+                browse: on,
                 kind: KIND_SERVICE,
                 ..Default::default()
             }
@@ -265,16 +266,28 @@ impl App {
         if id.starts_with(SERVER) {
             self.albums_changed(ui);
         }
+        if on && software_of(id).is_some() {
+            self.own_servers_are_due();
+            self.read_own_servers();
+        }
     }
 
     /// Show what the service of this plugin has.
     pub(crate) fn browse_watch_plugin(self: &Arc<Self>, ui: &AppWindow, id: &str) {
         let Some(service) = id.strip_prefix(SERVICE) else { return };
+        // (Switched off, it is not to be looked through: switching it on may take the PIN.)
+        if !front::Choices::open(&self.watch_files().choices).unwrap_or_default().has(id) {
+            return;
+        }
         let store = ui.global::<Store>();
         store.set_page(0);
         if store.get_home_tab() != crate::watch::TAB {
             store.invoke_show_home_tab(crate::watch::TAB);
         }
+        // (From the front page of the tab, which is where Back leads; and that is asked for
+        // first, since it may begin anew.)
+        self.leave_watch();
+        self.open_watch(ui);
         self.browse_service(ui, service, None);
     }
 
@@ -599,6 +612,7 @@ impl App {
             move |app| {
                 let shelves = app.watch_files().shelves;
                 let done = media_server::sign_out(app.catalog().http().as_ref(), &app.keeper, &shelves, &server);
+                app.forget_pictures_of(&server.id);
                 (done, server)
             },
             |app, ui, (done, server)| {
@@ -618,7 +632,9 @@ impl App {
                     }
                     Err(e) => app.toast(ui, &e.told("").summary, true),
                 }
+                crate::watch_pictures::forget_theirs();
                 app.load_watch_accounts();
+                app.watch_theirs_changed();
                 app.watch_changed(ui);
                 app.albums_changed(ui);
             },
@@ -655,6 +671,15 @@ impl App {
                 }
                 if app.signing_still(turn) {
                     app.watch_sign_in_stop(ui);
+                }
+                if cleared {
+                    // (A save writes down what the keyring could not be told to forget, to be
+                    // forgotten at the next start: else the key would be back then.)
+                    // (Where that could not be written either, it is said, and not "forgotten".)
+                    if !app.saved_state(ui, |_| {}) {
+                        app.load_watch_accounts();
+                        return app.watch_changed(ui);
+                    }
                 }
                 app.toast(ui, if cleared { "Key forgotten" } else { "Key saved on this device" }, false);
                 app.load_watch_accounts();

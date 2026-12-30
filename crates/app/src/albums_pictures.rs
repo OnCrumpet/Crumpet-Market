@@ -3,7 +3,7 @@
 //! are (`watch_pictures.rs`). Every other album has a drawn cover (`albums_show::look`): the
 //! real ones belong to the record companies.
 
-use crate::watch_pictures::{first_time, keep, kept, not_asked};
+use crate::watch_pictures::{first_time, Found, keep, kept, not_asked};
 use crate::{AlbumCard, Albums, App, AppWindow};
 use crumpet_fetch::music::about;
 use slint::{ComponentHandle, Global, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer};
@@ -71,7 +71,7 @@ impl App {
             let Some(card) = listening.card(key) else { return };
             (card.picture.clone(), card.item.clone())
         };
-        if address.is_none() && item.is_none() || !first_time(&picture_key(key)) {
+        if address.is_none() && item.is_none() || !first_time(&picture_key(key), address.as_deref().unwrap_or_default()) {
             return;
         }
         if let Some(address) = address {
@@ -87,10 +87,13 @@ impl App {
         self.job(
             move |app| {
                 let picture = app.picture_at(&address, edge)?;
-                Ok(picture.map(|pixels| if person { round(&pixels) } else { pixels }))
+                Ok(picture.map(|found| match person {
+                    true => Found { pixels: round(&found.pixels), ..found },
+                    false => found,
+                }))
             },
             move |_, ui, found: crumpet_fetch::Result<_>| match found {
-                Ok(Some(pixels)) => cover_came(ui, &key, Image::from_rgba8(pixels)),
+                Ok(Some(found)) => cover_came(ui, &key, found),
                 Ok(None) => {}
                 Err(_) => not_asked(&picture_key(&key)),
             },
@@ -162,18 +165,18 @@ impl App {
             };
             (cover, opened.more.portrait.as_ref().map(|portrait| portrait.url.clone()))
         };
-        if let Some((key, address)) = cover.filter(|(key, _)| first_time(&picture_key(key))) {
+        if let Some((key, address)) = cover.filter(|(key, address)| first_time(&picture_key(key), address)) {
             self.fetch_cover(ui, key, address, false);
         }
-        let Some(address) = photo.filter(|address| first_time(&photo_key(address))) else { return };
+        let Some(address) = photo.filter(|address| first_time(&photo_key(address), address)) else { return };
         self.job(
             {
                 let address = address.clone();
                 move |app| app.picture_at(&address, PHOTO)
             },
             move |app, ui, found| match found {
-                Ok(Some(pixels)) => {
-                    keep(photo_key(&address), Image::from_rgba8(pixels));
+                Ok(Some(found)) => {
+                    keep(&photo_key(&address), found);
                     app.paint_albums(ui);
                 }
                 Ok(None) => {}
@@ -184,8 +187,8 @@ impl App {
 }
 
 /// Draw it on every card it is of.
-fn cover_came(ui: &AppWindow, key: &str, image: Image) {
-    keep(picture_key(key), image.clone());
+fn cover_came(ui: &AppWindow, key: &str, found: Found) {
+    let image = keep(&picture_key(key), found);
     let albums = Albums::get(ui);
     let on_cards = |cards: ModelRc<AlbumCard>| {
         for at in 0..cards.row_count() {

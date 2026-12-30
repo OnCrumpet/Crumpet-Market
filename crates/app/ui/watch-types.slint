@@ -92,6 +92,10 @@ export global Watch {
     in property <int> top-tick;
     // The front page and what a search found.
     in property <[WatchRow]> rows;
+    // Counted up when other rows are there than before, or in other places: a remote finds the
+    // row it was on again (`row-at`, -1 where it is gone).
+    in property <int> rows-tick;
+    pure callback row-at(string) -> int;
     in property <[WatchPlace]> places;
     // 0 everything, 1 movies, 2 TV shows.
     in property <int> only;
@@ -109,6 +113,9 @@ export global Watch {
     // 0 at rest, 1 more is being asked for, 2 nobody answered.
     in property <int> list-state;
     in property <bool> list-more;
+    // There is more as well, but the last pages brought next to nothing: it is for the person
+    // to say whether to go on.
+    in property <bool> list-rests;
     // It has both movies and shows, and both what is included and what is sold.
     in property <bool> list-both;
     in property <bool> list-sells;
@@ -120,6 +127,8 @@ export global Watch {
     in property <[WatchWay]> ways;
     in property <[WatchCard]> alike;
     in property <bool> title-loading;
+    // Not all of it could be asked for: who has it is not known, rather than nobody.
+    in property <bool> title-failed;
 
     // ---- the plugins: the key and the person's own servers ----
     // The plugin being signed in to ("server:jellyfin", "watch:key"), else "". Its codes are
@@ -151,12 +160,17 @@ export global Watch {
     callback sign-in-server(string, string, string, string);
     callback sign-out-server(string);
     callback sign-in-stop();
+    // The page where a server's code is entered.
+    callback open-code-page();
     callback save-key(string);
     callback typed(int, string);
     callback row-seen(string);
     callback card-seen(string);
     callback open(string);
     callback back();
+    // The front page, wherever in the tab the person is.
+    callback to-front();
+    callback try-title();
     callback show-all(string);
     callback browse(string);
     callback show-only(int);
