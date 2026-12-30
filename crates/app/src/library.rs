@@ -653,7 +653,9 @@ impl App {
     /// What is said on the open app's Manage tab of one installed from a package file:
     /// beside Uninstall, that on apt it is purged and its settings on the system (a
     /// software source its package set up) go with it; and, in place of the choice of
-    /// updating by itself, that its maker's source updates it with the system.
+    /// updating by itself, that its maker's source updates it with the system. Said on every
+    /// road to a page, with whether there is a choice of updates at all: what the page before
+    /// said must not stay.
     pub(crate) fn show_uninstall_note(&self, store: &Store, entry: Option<&InstalledApp>) {
         let purged = entry.is_some_and(|entry| entry.package.starts_with("apt:")); // (not shown)
         let (note, more) = match purged {
@@ -674,6 +676,7 @@ impl App {
             updates = l(no_more_updates(entry));
         }
         store.set_package_updates(updates);
+        store.set_without_updates(entry.is_some_and(InstalledApp::without_updates));
     }
 
     /// Is the app on the page one the store did not install, but can take off the

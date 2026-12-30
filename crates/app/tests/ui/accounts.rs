@@ -975,6 +975,125 @@ fn a_sign_in_to_amazon_from_before_is_forgotten_and_its_games_stay() {
     }
 }
 
+/// A library of an app that is updated and of two games that Crumpet installed from Amazon.
+fn with_games_from_amazon(shell: Shell, set: serde_json::Value) -> Session {
+    let entry = |id: &str, name: &str| serde_json::json!({ "id": id, "name": name, "version": "latest" });
+    let mut moss = entry("amazon:moss-2", "Mossgate");
+    moss["adult"] = true.into();
+    let current = serde_json::json!({ "id": "github:tidewave/tidewave", "name": "Tidewave", "version": "v99.0.0" });
+    let library = serde_json::json!([entry("amazon:tide-1", "Tidewater Lanterns"), moss, current]);
+    let mut settings = serde_json::json!({ "welcomed": true });
+    settings.as_object_mut().unwrap().extend(set.as_object().unwrap().clone());
+    let seed = serde_json::json!({ "settings": settings, "library": library }).to_string();
+    start_with(if shell == Shell::Tv { "linux-tv" } else { "linux-x64-debian+windows" }, shell, Some(&seed))
+}
+
+/// What a page says of an app's updates is its own, whichever page was open before and
+/// however often: an app's "Keep this version" was gone after a look at a game of Amazon's,
+/// and such a game had one after a look at another app.
+#[test]
+fn the_choice_of_updates_is_never_that_of_the_page_before() {
+    let (game, app) = ("amazon:tide-1", "github:tidewave/tidewave");
+    let no_more = "Crumpet no longer updates this game.";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = with_games_from_amazon(shell, serde_json::json!({}));
+        for (turn, id) in [game, app, game, app, app, game].into_iter().enumerate() {
+            let of_amazon = id == game;
+            let page = format!("{shell:?}, page {turn}, {id}");
+            s.app.open(&s.ui, id);
+            assert!(s.store().get_details_error().is_empty(), "{}", s.store().get_details_error());
+            match shell {
+                Shell::Tv => s.activate("Manage"),
+                _ => s.click("Manage"),
+            }
+            // As the page opens, and again once the pages are drawn anew with it open. The
+            // running app does that at the first page only, as its lists arrive, so that what
+            // was said there was right and stayed for the next one.
+            for drawn_anew in [false, true] {
+                if drawn_anew {
+                    s.app.refresh(&s.ui);
+                }
+                if shell == Shell::Tv {
+                    // Down over every row: each says what it is.
+                    let mut rows = Vec::new();
+                    for key in [Key::DownArrow; 6].into_iter().chain([Key::UpArrow; 6]) {
+                        s.press(key);
+                        rows.extend(s.focused());
+                    }
+                    assert!(!rows.iter().any(|row| row.trim().is_empty()), "{page}: a blank row in {rows:?}");
+                    assert!(rows.iter().any(|row| row == "Remove"), "{page}: {rows:?}");
+                    let of_updates = if of_amazon { no_more } else { "Keep this version" };
+                    assert!(rows.iter().any(|row| row == of_updates), "{page}: {rows:?}");
+                    assert_eq!(s.has("Keep this version"), !of_amazon, "{page}");
+                }
+                assert_eq!(s.store().get_without_updates(), of_amazon, "{page}");
+                assert_eq!(s.has(no_more), of_amazon, "{page}");
+                assert_eq!(s.has("Updates by itself"), !of_amazon, "{page}");
+            }
+        }
+    }
+}
+
+/// A game from Amazon is gone for good once it is removed: said before, and its open page
+/// says afterwards why nothing is offered, and no longer speaks of a game that is here.
+#[test]
+fn a_game_from_amazon_is_said_to_be_gone_for_good_before_and_after() {
+    let id = "amazon:tide-1";
+    let for_good = "Crumpet can't install it again.";
+    for shell in [Shell::Desktop, Shell::Mobile, Shell::Tv] {
+        let s = with_games_from_amazon(shell, serde_json::json!({}));
+        let row = |id: &str| s.store().get_library().iter().find(|row| row.card.id == id).unwrap().removal.to_string();
+        assert!(row(id).ends_with(&format!(" {for_good}")), "{}", row(id));
+        assert!(!row("github:tidewave/tidewave").contains(for_good));
+        s.app.open(&s.ui, id);
+        match shell {
+            Shell::Tv => {
+                s.activate("Manage");
+                assert!(!s.has(for_good), "said with the question, not before");
+                for _ in 0..8 {
+                    s.press(Key::DownArrow);
+                }
+                s.press(Key::Return);
+                assert!(s.has("Press OK again to remove Tidewater Lanterns from this TV") && s.has(for_good));
+                s.press(Key::Return);
+            }
+            _ => {
+                s.click("Manage");
+                // (There is no more to tell than that.)
+                assert!(s.has(for_good) && !s.has("More info"), "{shell:?}");
+                s.click("Uninstall Tidewater Lanterns");
+                s.click("Confirm uninstalling Tidewater Lanterns");
+            }
+        }
+        assert!(s.saved().shared.installed(id).is_none(), "{shell:?}");
+        let store = s.store();
+        assert!(store.get_details_open() && store.get_app().id == id, "{shell:?}: its page stays");
+        assert!(!store.get_about().contains("no longer updates") && !s.has("Crumpet no longer updates this game."));
+        let why = store.get_unavailable();
+        assert!(!why.is_empty() && s.has(&why), "{shell:?}: {why:?}");
+        assert_eq!(store.get_uninstall_note(), "", "{shell:?}");
+    }
+}
+
+/// That a game is for adults is known from its entry alone, and stays known when it is only
+/// marked: also of one marked from its page after it was removed.
+#[test]
+fn a_marked_game_from_amazon_stays_one_for_adults_after_it_is_removed() {
+    let id = "amazon:moss-2";
+    let of_age = serde_json::json!({ "adult_confirmed": true, "adult_uncovered": true });
+    let marked = |s: &Session| s.saved().shared.favourites.iter().map(|one| one.adult).collect::<Vec<_>>();
+    let s = with_games_from_amazon(Shell::Desktop, of_age.clone());
+    s.app.open(&s.ui, id);
+    s.app.toggle_favourite(&s.ui);
+    s.app.remove_from_library(&s.ui, id);
+    assert_eq!(marked(&s), [true]);
+    let s = with_games_from_amazon(Shell::Desktop, of_age);
+    s.app.open(&s.ui, id);
+    s.app.remove_from_library(&s.ui, id);
+    s.app.toggle_favourite(&s.ui);
+    assert_eq!(marked(&s), [true]);
+}
+
 #[test]
 fn an_epic_sign_in_that_comes_to_nothing_leaves_nobody_half_signed_in() {
     use crumpet_fetch_accounts::{epic_account::Kept, window};

@@ -534,9 +534,6 @@ impl App {
         store.set_can_open(self.to_start(store.get_app().id.as_str(), store.get_app().name.as_str()).is_some());
         store.set_in_library(state.installed(store.get_app().id.as_str()).is_some());
         self.show_uninstall_note(&store, state.installed(store.get_app().id.as_str()));
-        store.set_without_updates(
-            state.installed(store.get_app().id.as_str()).is_some_and(InstalledApp::without_updates),
-        );
         store.set_some_without_updates(state.library.iter().any(InstalledApp::without_updates));
         store.set_held(state.installed(store.get_app().id.as_str()).is_some_and(|app| app.held));
         store.set_app_auto_update(auto_choice(state.installed(store.get_app().id.as_str())));
