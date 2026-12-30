@@ -3569,10 +3569,11 @@ export component TvShell inherits Rectangle {
     // technical details, what a torrent brought, the same-app report.)
     property <bool> more: Store.recipes-open || root.brought-open || root.tech-open || Store.same-open;
     property <int> m: 0;
-    // (Moved on from, Remove has to be asked for again. Pressed with a finger, or with a row
-    // come or gone above it, it is what `m` has just come to.)
+    // (Moved on from, Remove has to be asked for again, and so has a plugin's "Sign out".
+    // Pressed with a finger, or with a row come or gone above it, it is what `m` has just
+    // come to.)
     changed m => {
-        if (root.m != root.o-remove) { root.remove-armed = false; }
+        if (root.m != root.o-remove && !(root.c-plug-in > 0 && root.m == root.o-plug + 1)) { root.remove-armed = false; }
         root.m-note();
     }
     property <int> c-base: Store.add-on-to.id != "" ? 1 : 0;

@@ -174,7 +174,7 @@ impl App {
     pub(crate) fn information_rows(&self, store: &Store) -> Vec<PluginRow> {
         let settings = self.state().settings;
         let places = self.places_here();
-        let asked: Vec<String> = places
+        let mut asked: Vec<String> = places
             .iter()
             .filter(|place| match place.section {
                 Some(section) => !matches!(section, Section::Art | Section::Prices),
@@ -183,6 +183,14 @@ impl App {
             .filter(|place| settings.asks(place.id))
             .map(|place| tr(place.asked))
             .collect();
+        // (Some of a distribution's pictures are there.)
+        let github = "GitHub"; // (not shown)
+        if settings.asks(PACKAGE_PICTURES)
+            && places.iter().any(|place| place.id == PACKAGE_PICTURES)
+            && !asked.iter().any(|name| name.contains(github))
+        {
+            asked.push(github.to_string());
+        }
         store.set_places_asked(asked.join(", ").into());
         store.set_asks_protondb(settings.asks(PROTONDB));
         store.set_asks_anticheat(settings.asks(ANTICHEAT));

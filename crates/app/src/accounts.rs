@@ -936,7 +936,7 @@ impl App {
     /// PIN and that is not here yet, it goes in first, once the PIN is given, and the sign-in
     /// (`again`) goes on then: true where that is under way. `state`: what this store's
     /// sign-in is at (3: its codes fill the screen). Not on a system Crumpet Browser is not
-    /// made for: the store's own window opens there, as it does where no PIN is set.
+    /// made for: nobody is asked for a PIN for it there.
     pub(crate) fn browser_goes_in_first(
         self: &Arc<Self>,
         ui: &AppWindow,

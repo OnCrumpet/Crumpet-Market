@@ -63,7 +63,7 @@ fn the_pictures_of_system_packages_are_a_plugin_where_there_are_such_packages() 
     for place in rows(&s, PLACES).iter().filter(|row| row.id != "info:package-pictures") {
         s.store().invoke_switch_plugin(place.id.clone(), false);
     }
-    assert_eq!(s.store().get_places_asked(), server, "the only one that is still asked");
+    assert_eq!(s.store().get_places_asked(), format!("{server}, GitHub"), "the only one that is still asked");
     s.open_plugin("info:package-pictures");
     assert!(s.has("What it is sent") && !s.labelled(PICTURES_SENT).is_empty());
     s.store().invoke_switch_plugin("info:package-pictures".into(), false);
