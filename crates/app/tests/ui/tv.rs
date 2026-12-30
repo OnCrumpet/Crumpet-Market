@@ -395,7 +395,7 @@ fn the_tv_layout_has_a_way_back_that_a_remote_can_reach() {
     press(Key::UpArrow);
     press(Key::UpArrow);
     press(Key::UpArrow);
-    for _ in 0..6 {
+    for _ in 0..7 {
         press(Key::RightArrow);
     }
     press(Key::Return);

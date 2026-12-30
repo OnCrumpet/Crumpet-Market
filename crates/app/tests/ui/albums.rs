@@ -69,7 +69,7 @@ fn music_has_a_tab_with_pages_that_lead_back() {
         assert_eq!(s.albums().get_credits().row_count(), 4, "{shell:?}: who it comes from is said");
 
         s.open_music("Paper Boats");
-        assert!(s.has("Where to listen") && s.has("Low Tide"), "{shell:?}");
+        assert!(s.has("Where to listen") && s.has("1. Low Tide"), "{shell:?}");
         assert_eq!((s.songs_shown().len(), s.albums().get_page().by.as_str()), (10, "The Lantern Choir"), "{shell:?}");
         // Who made it, whose songs open the album they are on.
         s.click("More by The Lantern Choir");
@@ -167,7 +167,7 @@ fn a_music_service_is_switched_off_among_the_plugins() {
     if s.albums().get_view() == 0 {
         s.open_music("Paper Boats");
     }
-    assert!(s.places().is_empty() && s.has("Low Tide") && !s.has("Where to listen"), "{:?}", s.places());
+    assert!(s.places().is_empty() && s.has("1. Low Tide") && !s.has("Where to listen"), "{:?}", s.places());
 }
 
 /// Signed in to their own Jellyfin, their albums are a row of their own, with their covers, and
