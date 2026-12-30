@@ -101,7 +101,11 @@ impl App {
                         app.toast(ui, &format!("{CACHYOS} is ready. Windows apps you chose it for run on it."), false)
                     }
                     // Stopped, and chosen again since.
-                    Err(Error::Cancelled) if app.wants_cachyos() => return app.bring_cachyos(None),
+                    Err(Error::Cancelled) if app.wants_cachyos() => {
+                        // (Each still waits for it, and is put back should this one fail.)
+                        app.cachyos_chosen.lock().unwrap().extend(chosen);
+                        return app.bring_cachyos(None);
+                    }
                     Err(Error::Cancelled) => {}
                     // The one that is here goes on being used; the next check tries again.
                     Err(_) if quiet => {}

@@ -130,6 +130,8 @@ from other people's. The
   games you install. Nile, the program that does this, comes from GitHub, and signs in as
   Amazon's own app does, so this device is on your account's list of devices until you
   sign out;
+- GitHub, when you choose Proton-CachyOS for Windows apps on Linux: that this device
+  fetched it, and again with each check for updates while something is set to run on it;
 - the umu database (Open Wine Components), when a Windows game from your GOG, Epic or Amazon
   library is installed or updated on Linux: asked, with GOG's or Amazon's number or
   Epic's name for the game, whether it knows that game;

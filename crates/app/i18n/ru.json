@@ -3232,7 +3232,7 @@
  "Spotube": "Spotube",
  "Standalone binary": "Отдельный исполняемый файл",
  "Standard": "Стандартный",
- "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Each is fetched the first time it is used.": "Стандартный вариант следует Proton от Valve и надёжен. GE-Proton — сборка сообщества с более новыми исправлениями, которые нужны некоторым играм. Proton-CachyOS — ещё одна, от создателей CachyOS. Каждый загружается при первом использовании.",
+ "Standard follows Valve's own Proton and is the steady choice. GE-Proton is a community build with newer fixes, which some games need. Proton-CachyOS is another, by the makers of CachyOS. Proton-CachyOS is fetched as soon as you choose it and takes about 1.5 GB, the others the first time they are used.": "Стандартный вариант следует Proton от Valve и надёжен. GE-Proton — сборка сообщества с более новыми исправлениями, которые нужны некоторым играм. Proton-CachyOS — ещё одна, от создателей CachyOS. Proton-CachyOS загружается сразу после выбора и занимает около 1,5 ГБ, остальные — при первом использовании.",
  "Stars": "Звёзды",
  "Stars on GitHub": "Звёзды на GitHub",
  "Start Balatro once first.": "Сначала один раз запустите Balatro.",
