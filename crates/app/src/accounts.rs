@@ -269,6 +269,9 @@ impl App {
     /// key to the account, asks GOG for the list, and keeps both: the list in the
     /// settings, the key where sign-ins are kept.
     pub fn gog_signin(self: &Arc<Self>, ui: &AppWindow) {
+        if self.browser_goes_in_first(ui, |store| store.get_gog_state(), App::gog_signin) {
+            return;
+        }
         let generation = self.gog_play.keys.changed();
         let via_browser = ui.global::<Store>().get_shell() == Shell::Tv;
         ui.global::<Store>().set_gog_state(1);
@@ -586,6 +589,8 @@ impl App {
             let then = move |app: &Arc<App>, ui: &AppWindow| {
                 // (Unless Back ended the sign-in, or it was done meanwhile from another device.)
                 if app.browser_turn.load(Ordering::SeqCst) == turn && waiting(ui) {
+                    // (Once, however often it was pressed while the browser came.)
+                    app.browser_turn.fetch_add(1, Ordering::SeqCst);
                     app.open_address(ui, &url);
                 }
             };
@@ -832,6 +837,35 @@ impl App {
         self.toast(ui, "Signed out of GOG on this device", false);
     }
 
+    /// On a TV a store's own page is shown by Crumpet Browser. Where installing asks for the
+    /// PIN and that is not here yet, it goes in first, once the PIN is given, and the sign-in
+    /// (`again`) goes on then: true where that is under way. `state`: what this store's
+    /// sign-in is at (3: its codes fill the screen).
+    pub(crate) fn browser_goes_in_first(
+        self: &Arc<Self>,
+        ui: &AppWindow,
+        state: fn(&Store) -> i32,
+        again: fn(&Arc<App>, &AppWindow),
+    ) -> bool {
+        let store = ui.global::<Store>();
+        let here = install::find_tv_browser(&self.dirs).is_some();
+        if store.get_shell() != Shell::Tv || here || !self.asks_pin_to_install() {
+            return false;
+        }
+        let first = self.first_for(crumpet_fetch::told::Helper::Browser);
+        // (Asked for from the screen with the code: not if Back ended that, or a phone did it.)
+        let code_shown = state(&store) == 3;
+        let turn = self.browser_turn.load(Ordering::SeqCst);
+        let then = move |app: &Arc<App>, ui: &AppWindow| {
+            let shown = state(&ui.global::<Store>()) == 3;
+            if !code_shown || (shown && app.browser_turn.load(Ordering::SeqCst) == turn) {
+                again(app, ui);
+            }
+        };
+        self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(then)));
+        true
+    }
+
     /// Sign in to Steam on Steam's own page, to learn what the account owns. On a TV
     /// the page is shown by Crumpet Browser, which a remote can drive; elsewhere in a small
     /// window of the store's own. Either way the store receives only the account's
@@ -839,20 +873,8 @@ impl App {
     pub fn steam_signin(self: &Arc<Self>, ui: &AppWindow) {
         let store = ui.global::<Store>();
         let via_browser = store.get_shell() == Shell::Tv;
-        // On a TV it is done in Crumpet Browser. Where installing asks for the PIN and that
-        // is not here yet, it goes in first, once the PIN is given.
-        if via_browser && self.asks_pin_to_install() && install::find_tv_browser(&self.dirs).is_none() {
-            let first = self.first_for(crumpet_fetch::told::Helper::Browser);
-            // (Asked for from the screen with the code: not if Back ended that, or a phone did it.)
-            let code_shown = store.get_steam_state() == 3;
-            let turn = self.browser_turn.load(Ordering::SeqCst);
-            let then = move |app: &Arc<App>, ui: &AppWindow| {
-                let shown = ui.global::<Store>().get_steam_state() == 3;
-                if !code_shown || (shown && app.browser_turn.load(Ordering::SeqCst) == turn) {
-                    app.steam_signin(ui);
-                }
-            };
-            return self.ask_first(ui, first, String::new(), crate::first::Then::Do(Box::new(then)));
+        if self.browser_goes_in_first(ui, |store| store.get_steam_state(), App::steam_signin) {
+            return;
         }
         let generation = self.steam_generation.fetch_add(1, Ordering::SeqCst) + 1;
         store.set_steam_state(if via_browser { 2 } else { 1 });

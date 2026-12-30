@@ -381,3 +381,38 @@ fn signing_in_on_a_tv_puts_the_browser_in_once_the_pin_is_given() {
         assert_eq!(on_the_page(&s), !ended);
     }
 }
+
+/// The same for the stores whose sign-in is done in Crumpet Browser and handed back: once the
+/// PIN is given the browser goes in and the sign-in goes on in it, and no window opens that a
+/// remote cannot drive.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_store_sign_in_on_a_tv_waits_for_the_browser_and_the_pin() {
+    let at = |s: &Session, store: &str, state: i32| match store {
+        "steam" => s.store().set_steam_state(state),
+        "gog" => s.store().set_gog_state(state),
+        "epic" => s.store().set_epic_state(state),
+        _ => s.store().set_amazon_state(state),
+    };
+    for (store, ended) in [("steam", false), ("gog", false), ("epic", false), ("amazon", false), ("gog", true)] {
+        let s = start_with("linux-tv", Shell::Tv, Some(r#"{"settings":{"welcomed":true}}"#));
+        s.app.stand_in("Crumpet Browser", "github:OnCrumpet/Crumpet-Browser");
+        let enter = |pin: &str| s.store().invoke_gate_pin(pin.into());
+        s.store().invoke_set_pin();
+        enter("2580");
+        enter("2580");
+        s.store().invoke_set_pin_for_installs(true);
+        at(&s, store, 3);
+        s.store().invoke_sign_in_here();
+        assert_eq!(s.store().get_gate(), 2, "{store}: {}", s.store().get_toast());
+        let own_window = s.dirs.config.join(format!("{store}-session"));
+        assert!(s.web_opened.lock().unwrap().is_empty() && !own_window.exists(), "{store}");
+        if ended {
+            at(&s, store, 0);
+        }
+        enter("2580");
+        let asked = s.web_opened.lock().unwrap().iter().any(|(_, args)| args.starts_with("--hand-back="));
+        assert_eq!((s.store().get_gate(), asked), (0, !ended), "{store}: {}", s.store().get_toast());
+        assert!(!own_window.exists(), "{store}");
+    }
+}
