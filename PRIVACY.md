@@ -94,7 +94,8 @@ from other people's. The
   Crumpet's own tests" is switched off;
 - GitHub, for the counts of what people say works with a remote or a game controller,
   once a day, unless "Show what people say about apps" is switched off (then only when an
-  answer of yours is sent);
+  answer of yours is sent). On a TV or handheld, the places up to twelve of those apps come
+  from are asked about them, for a row on Home;
 - ProtonDB, the ratings service GNOME and KDE use, and Cisco (once, for the trailer
   decoder), as described there;
 - GitHub, for a language pack, the first time you ask for a review to be translated

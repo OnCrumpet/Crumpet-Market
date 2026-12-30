@@ -286,8 +286,8 @@ off, and nothing is fetched then.
 **What people say** (`works_with.rs`, `people.rs`). Whether an app can be used from a sofa
 is something no store knows and everyone who has it does. So the store asks, one short
 question at a time: with just the remote, with a game controller. An answer is a comment
-in public, under the person's GitHub name, in a repository made for nothing else; once an
-hour a job there counts each account's latest word on each app and publishes the counts.
+in public, under the person's GitHub name, in a repository made for nothing else; a job
+there counts each account's latest word on each app and publishes the counts.
 There is no server of Crumpet's in between, and anyone can count again. It takes three who
 agree, and three times as many as those who do not, before anything is said; an answer
 about an older version says so. What it leads to is "Works on TVs", never "Made for TVs",
@@ -298,7 +298,8 @@ others said is held back until they have said their own.
 ### The home page
 
 The home page costs no requests of its own. (On a TV the source of the app the remote
-rests on is asked about it, once, for the space at the top.) It is composed from the
+rests on is asked about it, once, for the space at the top; and there and on a handheld,
+the sources of up to twelve apps that people say work there.) It is composed from the
 bundled lists, worked out once and remembered:
 
 - **Essentials** first, each in the version this device can use.

@@ -160,6 +160,8 @@ pub(crate) struct Asking {
     ended: bool,
     /// What people say can be used here, for Home's row.
     pub(crate) row: Vec<AppSummary>,
+    /// How often it was looked for again since it last could have changed.
+    looked: u32,
 }
 
 /// The apps in the order they are asked about: those updated since people last answered
@@ -876,11 +878,15 @@ impl App {
     }
 
     /// Home's row again where it has nothing and should have: a TV is often on before its
-    /// network is.
+    /// network is. (A few times: it may have nothing that is shown here.)
     pub(crate) fn look_again_for_people_row(self: &Arc<Self>) {
         let platform = self.platform.read().unwrap().clone();
-        let empty = self.people.lock().unwrap().row.is_empty();
-        if empty && self.people_known().is_some_and(|known| !known.suited(&platform).is_empty()) {
+        let again = {
+            let asking = self.people.lock().unwrap();
+            asking.row.is_empty() && asking.looked < 4
+        };
+        if again && self.people_known().is_some_and(|known| !known.suited(&platform).is_empty()) {
+            self.people.lock().unwrap().looked += 1;
             self.load_people_row();
         }
     }
@@ -897,6 +903,7 @@ impl App {
 
     /// What people say changed, or was switched on or off.
     pub(crate) fn show_people_news(self: &Arc<Self>, ui: &AppWindow) {
+        self.people.lock().unwrap().looked = 0;
         self.load_people_row();
         self.refresh(ui);
         let store = ui.global::<Store>();
@@ -925,7 +932,11 @@ impl App {
     /// The same, once the row may not hold any more: for whom it is shown to (Family mode), on
     /// this layout, or from the sources in use. It is gone until the new one is there.
     pub(crate) fn people_row_anew(self: &Arc<Self>) {
-        self.people.lock().unwrap().row.clear();
+        {
+            let mut asking = self.people.lock().unwrap();
+            asking.row.clear();
+            asking.looked = 0;
+        }
         self.load_people_row();
     }
 

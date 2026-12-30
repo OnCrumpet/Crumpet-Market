@@ -1458,14 +1458,15 @@ component GitHubLeave inherits VerticalLayout {
         font-size: Theme.text-small;
         wrap: word-wrap;
     }
-    if Store.signin-state == 0 : HorizontalLayout {
+    // (A code that is waited for may be of the sign-in for answers about apps: not this one.)
+    if Store.signin-state == 0 || Store.signin-answers : HorizontalLayout {
         spacing: 8px;
         alignment: start;
         Button { text: @tr("Allow at GitHub"); clicked => { root.allow(); } }
         Button { text: @tr("Not now"); primary: false; clicked => { root.not-now(); } }
     }
-    if Store.signin-state == 1 : Busy { }
-    if Store.signin-state == 2 : VerticalLayout {
+    if Store.signin-state == 1 && !Store.signin-answers : Busy { }
+    if Store.signin-state == 2 && !Store.signin-answers : VerticalLayout {
         spacing: 10px;
         Text {
             text: @tr("On this or any other device, open github.com/login/device and enter this code:");

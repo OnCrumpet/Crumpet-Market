@@ -185,6 +185,27 @@ fn another_layout_looks_for_its_own_row() {
 }
 
 #[test]
+fn the_code_for_answers_is_not_shown_where_something_else_is_to_be_sent() {
+    let s = start_with("linux-x64-arch", Shell::Desktop, Some(APPS));
+    s.store().invoke_search("kestrel".into());
+    let first = s.store().get_results().row_data(0).unwrap();
+    s.store().invoke_open(first.id.clone());
+    s.store().set_same_open(true);
+    s.store().invoke_same_search("kestrel".into());
+    let other = s.store().get_same_found().row_data(0).unwrap();
+    s.store().invoke_same_pick(other.id);
+    s.store().invoke_same_send();
+    // The sign-in to send answers was left with its code still waiting.
+    s.store().set_signin_answers(true);
+    s.store().set_signin_code("WDJB-MJHT".into());
+    s.store().set_signin_state(2);
+    assert!(s.has("Allow at GitHub") && !s.has("Sign-in code WDJB-MJHT"));
+    // Its own code is shown.
+    s.store().set_signin_answers(false);
+    assert!(!s.has("Allow at GitHub") && s.has("Sign-in code WDJB-MJHT"));
+}
+
+#[test]
 fn with_a_pin_only_who_knows_it_signs_in_to_post() {
     let s = start_with("linux-x64-arch", Shell::Desktop, Some(APPS));
     s.store().invoke_set_pin();
