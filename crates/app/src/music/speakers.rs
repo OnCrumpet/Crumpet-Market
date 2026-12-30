@@ -20,8 +20,8 @@ pub enum Took {
 /// What the player plays to: the device's speakers, or in a test something that listens.
 pub trait Listens {
     fn put(&mut self, block: &[f32]) -> Took;
-    /// A sound of moving about.
-    fn press(&self, sound: &Arc<[f32]>, level: f32);
+    /// A sound of moving about, played as it is.
+    fn press(&self, sound: &Arc<[f32]>);
 }
 
 #[cfg(not(target_os = "android"))]
@@ -72,10 +72,9 @@ mod computer {
         }
 
         /// A sound of moving about: at once, beside the music and not in its queue.
-        fn press(&self, sound: &Arc<[f32]>, level: f32) {
+        fn press(&self, sound: &Arc<[f32]>) {
             let (Some(two), Some(rate)) = (NonZero::new(2u16), NonZero::new(RATE)) else { return };
-            let heard: Vec<f32> = sound.iter().map(|sample| sample * level).collect();
-            self.device.mixer().add(rodio::buffer::SamplesBuffer::new(two, rate, heard));
+            self.device.mixer().add(rodio::buffer::SamplesBuffer::new(two, rate, sound.to_vec()));
         }
     }
 
@@ -174,7 +173,7 @@ mod phone {
 
         /// [Moving about has Crumpet Kit's own sounds on Android, played by themselves:
         /// what is written here is heard a moment later than a press can wait.]
-        fn press(&self, _sound: &Arc<[f32]>, _level: f32) {}
+        fn press(&self, _sound: &Arc<[f32]>) {}
     }
 
     impl Drop for Speakers {
