@@ -73,6 +73,14 @@ pub(crate) enum Guarded {
     Accept(i32, Vec<crumpet_fetch::agreements::Agreement>),
     /// The same, for what something needs first (see `App::first_asked`).
     AcceptForFirst(Vec<crumpet_fetch::agreements::Agreement>),
+    /// Not a guard: something needed first (this app's id) changed since it was last
+    /// installed, and the question is whether to install it all the same.
+    ChangedFirst(String),
+    /// Not a guard: a store somebody runs needs Flatpak, which brings more apps with it, and
+    /// the question is whether to set that up.
+    SourceFirst,
+    /// winget, which something needed first comes through (see `App::first_asked`).
+    WingetFirst,
     /// Not a guard: the question is whether to go back to the system image before
     /// this one.
     RollBack,
@@ -238,6 +246,17 @@ impl App {
         store.set_gate_no(l("No"));
         store.set_gate_yes(l("Yes, I am 18 or over"));
         store.set_gate(kind);
+    }
+
+    /// It is not what it was when the person installed it (`changes`, a sentence each):
+    /// whether to go on all the same.
+    pub(crate) fn ask_about_changes(&self, ui: &AppWindow, title: &str, changes: &[String], waiting: Guarded) {
+        let said: Vec<String> = changes.iter().map(|change| crate::i18n::tr(change)).collect();
+        let text = format!("{} {}", said.join(" "), crate::i18n::tr("Go on only if you trust the change."));
+        self.ask(ui, 1, title, &text, waiting);
+        let store = ui.global::<Store>();
+        store.set_gate_no(l("Not now"));
+        store.set_gate_yes(l("Install anyway"));
     }
 
     /// What the person asked for comes over plain http from the internet: said
@@ -490,16 +509,18 @@ impl App {
             }
             return;
         }
-        let accepting = match &*self.pending.lock().unwrap() {
-            Some(Guarded::AcceptForFirst(owed)) => Some(owed.clone()),
-            _ => None,
-        };
-        if let Some(owed) = accepting {
-            *self.pending.lock().unwrap() = None;
+        let of_first = self.pending.lock().unwrap().take_if(|waiting| {
+            matches!(waiting, Guarded::AcceptForFirst(_) | Guarded::ChangedFirst(_) | Guarded::SourceFirst)
+        });
+        if let Some(asked) = of_first {
             self.close_gate(ui);
             match yes {
                 true => {
-                    self.accept(ui, owed);
+                    match asked {
+                        Guarded::AcceptForFirst(owed) => self.accept(ui, owed),
+                        Guarded::ChangedFirst(id) => *self.change_accepted.lock().unwrap() = Some(id),
+                        _ => self.toast(ui, &format!("Setting up {}…", "Flatpak"), false), // (not shown)
+                    }
                     self.first_allowed(ui);
                 }
                 false => self.first_refused(ui),
@@ -791,6 +812,7 @@ impl App {
                 self.install(ui, index);
             }
             Guarded::First => self.first_allowed(ui),
+            Guarded::WingetFirst => self.winget_allowed(ui),
             Guarded::BrowserForSignIn(url) => {
                 *self.install_cleared.lock().unwrap() = Some("install:browser".to_string());
                 self.open_on_tv(ui, url);
@@ -836,6 +858,8 @@ impl App {
             | Guarded::ShareFirst(..)
             | Guarded::DeleteDownload(..)
             | Guarded::Accept(..)
+            | Guarded::ChangedFirst(..)
+            | Guarded::SourceFirst
             | Guarded::AcceptForFirst(..) => {}
         }
     }

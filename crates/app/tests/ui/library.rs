@@ -412,13 +412,15 @@ fn the_library_shows_the_device_the_store_and_what_was_installed_some_other_way(
     let also = rows.iter().find(|(title, _)| title == "Installed").expect("a row for what came from elsewhere");
     // With it, what the system's own package manager installed.
     assert_eq!(also.1, ["Paint Box", "harbor"]);
-    // Each names where it is from, and the device's own tile says what it is.
+    // Each names where it is from, and the device's own tile says which version it is.
     let cards: Vec<_> =
         s.store().get_tv_library_rows().iter().flat_map(|row| row.apps.iter().collect::<Vec<_>>()).collect();
     let paint = cards.iter().find(|card| card.name == "Paint Box").unwrap();
     assert!(paint.source == "Flathub" && paint.source_hue > 0, "{} {}", paint.source, paint.source_hue);
     let device = cards.iter().find(|card| card.id == "crumpet:this-device").unwrap();
-    assert_eq!(device.byline, "This device's own software");
+    let version: Vec<_> = s.store().get_system_chips().iter().map(|chip| chip.text.to_string()).collect();
+    assert_eq!(device.byline, version.join(" · "));
+    assert!(!device.byline.is_empty());
     // The same app is marked installed wherever the store shows it.
     assert!(s.app.card(&AppSummary::new(AppId::parse("flathub:org.example.Paint").unwrap(), "Paint Box")).installed);
 
@@ -1326,6 +1328,10 @@ fn an_android_app_removed_with_its_update_paused_leaves_nothing_to_resume() {
 fn remove_says_what_it_does_to_each_kind_of_app() {
     let seed = r#"{"settings":{"welcomed":true},"library":[
       {"id":"github:a/placed","name":"Placed","version":"1","file":"a.AppImage","store_managed":true},
+      {"id":"github:a/unpacked","name":"Unpacked","version":"1","file":"a.tar.gz","store_managed":true,
+       "path":"{root}/Applications/Unpacked/a-unpacked/run"},
+      {"id":"github:a/windows","name":"Windows","version":"1","file":"a.exe","store_managed":true,
+       "path":"{root}/Applications/Windows/a-windows/run"},
       {"id":"recipe:larkspur","name":"Larkspur","version":"1","package":"apt:larkspur"},
       {"id":"github:a/bundle","name":"Bundle","version":"1","flatpak":"org.example.Bundle"},
       {"id":"flathub:org.example.Paint","name":"Paint","version":"1"},
@@ -1335,6 +1341,18 @@ fn remove_says_what_it_does_to_each_kind_of_app() {
     let rows = s.store().get_everything();
     let said = |id: &str| rows.iter().find(|row| row.card.id == id).expect(id).removal.to_string();
     assert_eq!(said("github:a/placed"), "This deletes the app's file from your Applications folder.");
+    let whole = "This deletes the app's folder, with anything it saved in there.";
+    for id in ["github:a/unpacked", "github:a/windows"] {
+        assert_eq!(said(id), whole, "{id}");
+        // And on its own page, beside the button.
+        s.app.open(&s.ui, id);
+        assert_eq!(
+            (s.store().get_uninstall_note().as_str(), s.store().get_uninstall_note_more().as_str()),
+            (whole, "")
+        );
+    }
+    s.app.open(&s.ui, "github:a/placed");
+    assert_eq!(s.store().get_uninstall_note(), "", "a file is a file");
     assert_eq!(
         said("recipe:larkspur"),
         "This uninstalls it, with the settings it keeps on the system. Your own files stay."

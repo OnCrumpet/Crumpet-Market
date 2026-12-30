@@ -32,6 +32,11 @@ pub(crate) fn sources(os: Os) -> Vec<SourceKind> {
     all
 }
 
+/// Is this one of them, on `os`?
+pub(crate) fn is(kind: SourceKind, os: Os) -> bool {
+    sources(os).contains(&kind)
+}
+
 /// What is not asked about an app: nothing here shows what these say.
 pub(crate) const PLACES: [Section; 10] = [
     // How it runs on Macs with Apple's chips.

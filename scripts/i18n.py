@@ -34,9 +34,9 @@ APP = os.path.join(ROOT, "crates/app")
 PUT_TOGETHER = [
     # The source of apps fetched from their makers' own websites.
     "Direct",
-    # The first row of Home and its chip, which Crumpet Fetch names in one word
-    # (`essentials::rows`): it stood in English in every language.
-    "Essentials",
+    # The first row of Home and its chip, which Crumpet Fetch names in one place
+    # (`essentials::MOST_POPULAR`): it stood in English in every language.
+    "Most popular",
     # A maker's own torrent's badge in the Torrents list.
     "Official · {}",
     # ProtonDB's tiers, as its pages write them (see `meta::protondb::tier_label`).

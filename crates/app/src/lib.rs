@@ -281,7 +281,7 @@ pub struct App {
     /// Tests: play a Windows whose winget is missing or too old.
     winget_missing: std::sync::atomic::AtomicBool,
     /// What is to be put in with winget, once that is set up.
-    after_winget: Mutex<Vec<(crumpet_fetch::told::First, String, first::Then)>>,
+    after_winget: Mutex<Vec<u64>>,
     /// What is being installed is only installed for something else that needs it.
     installing_only_first: std::sync::atomic::AtomicBool,
     /// It is being put in (see `App::set_up_winget`).
@@ -1215,12 +1215,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
                 let (token, message) = instance::token_of(&message);
                 bring_back(&ui, &app, token);
                 if let Some(target) = message.strip_prefix("open ") {
-                    if torrents::names_a_file(target) {
-                        return app.open_torrent_file(&ui, target);
-                    }
-                    let id =
-                        AppId::from_user_input(target).map(|id| id.to_string()).unwrap_or_else(|| target.to_string());
-                    app.open_named(&ui, &id);
+                    app.open_target(&ui, target);
                 } else if let Some(query) = message.strip_prefix("search ") {
                     ui.global::<Store>().set_query(query.into());
                     app.search(&ui, query);
@@ -1298,13 +1293,7 @@ pub fn run(mut options: Options) -> Result<(), Box<dyn std::error::Error>> {
         app.search(&ui, query);
     }
     if let Some(target) = &options.open {
-        // A `.torrent` file opened with the store is read, then shown.
-        if torrents::names_a_file(target) {
-            app.open_torrent_file(&ui, target);
-        } else {
-            let id = AppId::from_user_input(target).map(|id| id.to_string()).unwrap_or_else(|| target.clone());
-            app.open_named(&ui, &id);
-        }
+        app.open_target(&ui, target);
     }
     app.load_ratings(&ui);
     app.load_browser_profiles(&ui);

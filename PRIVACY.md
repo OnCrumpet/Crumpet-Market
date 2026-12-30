@@ -80,6 +80,9 @@ from other people's. The
   and IsThereAnyDeal only with a key of your own. They learn which app it was. Apps
   from lists you added yourself are never asked about, and one switch turns all of it
   off (Settings, Privacy);
+- when you open a system package's page, your distribution's own picture server or GitHub,
+  for the app's pictures, and for those of one shown on the home page or among similar
+  apps. The same switch turns it off;
 - for the home page, the stores and code hosts of a few of your games and apps, for
   their news, unless looking for updates at start-up is switched off, and the ratings
   services, for a review, unless ratings are;

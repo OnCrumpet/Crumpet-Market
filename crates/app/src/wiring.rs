@@ -222,6 +222,7 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
     let pretend = options.demo || options.platform.is_some();
     crumpet_fetch::icons::forget_moved(&dirs.cache.join("icons"));
     crumpet_fetch::icons::forget_small(&dirs.cache.join("icons"));
+    crumpet_fetch::icons::forget_google_plays(&dirs.cache.join("icons"));
     let host: Arc<dyn crumpet_fetch_install::os::Host> = match &options.host {
         Some(host) => host.clone(),
         None if pretend => Arc::new(crumpet_fetch_install::os::demo_host(&platform)),
@@ -1154,9 +1155,9 @@ pub fn build(options: &Options) -> Result<(AppWindow, Arc<App>), Box<dyn std::er
         match what.as_str() {
             "flathub" => app.turn_on_flathub(ui),
             "multilib" => app.turn_on_multilib(ui),
-            "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd)),
+            "snapd" => app.request_setting(ui, Change::SetUp(Helper::Snapd, String::new())),
             "winget" => app.request_setting(ui, Change::SetUpWinget),
-            _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak)),
+            _ => app.request_setting(ui, Change::SetUp(Helper::Flatpak, String::new())),
         }
     });
     on!(on_unfold_repositories, |app, ui| {

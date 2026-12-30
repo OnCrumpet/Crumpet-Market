@@ -1561,7 +1561,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 [[package]]
 name = "crumpet-fetch"
 version = "0.14.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e41432c981a13a26b57c64d0cfee3256442d620b#e41432c981a13a26b57c64d0cfee3256442d620b"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.14.0#92b1aa7c0f57d7878db7e34118b851aa63e57451"
 dependencies = [
  "aws-lc-rs",
  "flate2",
@@ -1583,7 +1583,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-accounts"
 version = "0.14.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e41432c981a13a26b57c64d0cfee3256442d620b#e41432c981a13a26b57c64d0cfee3256442d620b"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.14.0#92b1aa7c0f57d7878db7e34118b851aa63e57451"
 dependencies = [
  "aes-gcm",
  "crumpet-fetch",
@@ -1600,7 +1600,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-install"
 version = "0.14.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e41432c981a13a26b57c64d0cfee3256442d620b#e41432c981a13a26b57c64d0cfee3256442d620b"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.14.0#92b1aa7c0f57d7878db7e34118b851aa63e57451"
 dependencies = [
  "bzip2",
  "crumpet-fetch",
@@ -1624,7 +1624,7 @@ dependencies = [
 [[package]]
 name = "crumpet-fetch-signin"
 version = "0.14.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e41432c981a13a26b57c64d0cfee3256442d620b#e41432c981a13a26b57c64d0cfee3256442d620b"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.14.0#92b1aa7c0f57d7878db7e34118b851aa63e57451"
 dependencies = [
  "getrandom 0.3.4",
  "serde_json",
@@ -4626,7 +4626,7 @@ dependencies = [
 [[package]]
 name = "librqbit-tracker-comms"
 version = "9.1.0"
-source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?rev=e41432c981a13a26b57c64d0cfee3256442d620b#e41432c981a13a26b57c64d0cfee3256442d620b"
+source = "git+https://github.com/OnCrumpet/Crumpet-Fetch?tag=v0.14.0#92b1aa7c0f57d7878db7e34118b851aa63e57451"
 dependencies = [
  "anyhow",
  "async-stream",

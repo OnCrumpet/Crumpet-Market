@@ -135,7 +135,9 @@ fn a_source_that_does_not_answer_is_said_to_be_silent() {
         };
         CUT_OFF.with(|off| off.set(true));
         s.store().invoke_open_compare();
-        assert_eq!(silent(&s), [other.as_str()], "{shell:?}: the one that was asked and said nothing");
+        let asked: Vec<String> = tabs(&s).iter().filter(|tab| !tab.on).map(|tab| tab.id.to_string()).collect();
+        assert!(asked.contains(&other), "{shell:?}: {asked:?}");
+        assert_eq!(silent(&s), asked, "{shell:?}: those that were asked and said nothing");
         assert!(!rows(&s).iter().any(|row| row.cells.iter().any(|cell| cell.asking)), "{shell:?}: nor waited for");
         CUT_OFF.with(|off| off.set(false));
         s.store().invoke_open_compare();

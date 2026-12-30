@@ -3000,7 +3000,7 @@ msgstr "다른 방법"
 
 msgctxt "ResultOrder"
 msgid "Most popular"
-msgstr "인기순"
+msgstr "인기"
 
 msgctxt "TorrentsPanel"
 msgid "Most shared"

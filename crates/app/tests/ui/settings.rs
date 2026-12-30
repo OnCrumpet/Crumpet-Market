@@ -672,7 +672,8 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     let options = Options {
         demo: true,
         inline: true,
-        platform: Platform::preset("linux-x64-debian"),
+        // (Where an archive is only fetched. On Linux it is unpacked and installed.)
+        platform: Platform::preset("windows-x64"),
         shell: Some(Shell::Desktop),
         dirs: Some(dirs.clone()),
         opener: Some(Arc::new(|_: &std::path::Path| Ok(()))),
@@ -705,7 +706,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
 
     // A download goes there. (One that is kept: a package file is the package
     // manager's, fetched into Crumpet Market's own folder and gone once installed.)
-    app.open(&ui, "github:lumen-labs/lumen");
+    app.open(&ui, "github:kestrel-sh/kestrel");
     store.invoke_install(kept_file(&store));
     assert!(std::fs::read_dir(&chosen).unwrap().count() >= 1, "the file was saved in the chosen folder");
     assert!(!dirs.downloads.exists(), "and not in the usual one");
@@ -731,14 +732,14 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
     assert!(saved().downloads_dir.is_empty(), "a one-off answer does not change the setting");
     // Backing out of the question cancels the download.
     *answer.lock().unwrap() = crumpet_market::Picked::Cancelled;
-    app.open(&ui, "github:tidewave/tidewave");
+    app.open(&ui, "github:kestrel-sh/kestrel");
     store.invoke_install(kept_file(&store));
     assert_eq!(store.get_install_state(), 0, "nothing was started");
     // The folder chosen once goes with that download only: the next, not asked, goes
     // to the usual folder.
     store.invoke_set_ask_where(false);
     let in_once = std::fs::read_dir(&once).unwrap().count();
-    app.open(&ui, "github:lumen-labs/lumen");
+    app.open(&ui, "github:kestrel-sh/kestrel");
     store.invoke_install(kept_file(&store));
     assert_eq!(std::fs::read_dir(&once).unwrap().count(), in_once, "nothing more where it was asked once");
     assert!(dirs.downloads.exists() && std::fs::read_dir(&dirs.downloads).unwrap().count() >= 1);
@@ -750,7 +751,7 @@ fn the_downloads_folder_can_be_chosen_and_each_download_can_ask() {
 /// Applications folder.)
 fn kept_file(store: &Store) -> i32 {
     let options: Vec<String> = store.get_options().iter().map(|row| row.label.to_string()).collect();
-    let at = options.iter().position(|label| !label.starts_with("Debian package") && !label.starts_with("AppImage"));
+    let at = options.iter().position(|label| label.starts_with("Portable archive"));
     at.unwrap_or_else(|| panic!("no file kept among {options:?}")) as i32
 }
 
@@ -1281,17 +1282,18 @@ fn a_windows_list_of_apps_becomes_this_devices_versions() {
 #[test]
 fn favourites_are_installed_in_one_go() {
     let s = start("linux-x64-arch", Shell::Desktop);
-    for id in ["github:tidewave/tidewave", "github:kestrel-sh/kestrel"] {
+    for id in ["github:tidewave/tidewave", "github:kestrel-sh/kestrel", "aur:lumen-bin"] {
         s.app.open(&s.ui, id);
         s.store().invoke_toggle_favourite();
     }
-    assert_eq!(s.store().get_favourites_to_install(), 2);
+    assert_eq!(s.store().get_favourites_to_install(), 3);
     s.click("Library");
-    s.click("Install all 2 favourites that are not here yet");
+    s.click("Install all 3 favourites that are not here yet");
     let library: Vec<String> = s.saved().shared.library.iter().map(|app| app.id.clone()).collect();
-    assert_eq!(library, ["github:tidewave/tidewave"], "the AppImage, with nobody there");
+    let both = ["github:tidewave/tidewave", "github:kestrel-sh/kestrel"];
+    assert_eq!(library, both, "the AppImage and the archive, with nobody there");
     let toast = s.store().get_toast().to_string();
-    assert!(toast.contains("Open these to install them: Kestrel") || toast.contains("Kestrel"), "{toast}");
+    assert!(toast.contains("Open these to install them: lumen"), "{toast}");
     assert_eq!(s.store().get_favourites_to_install(), 1);
 }
 
