@@ -12,10 +12,6 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-/// What ProtonDB says of the game whose page is shown, by its id (see
-/// `App::keep_proton`).
-static PROTON_SHOWN: std::sync::Mutex<Option<(String, meta::protondb::Proton)>> = std::sync::Mutex::new(None);
-
 impl App {
     /// Ask other places about the app on the page, once it has opened: what was found
     /// before at once, then each part as it comes. `id` is the app the page is about
@@ -142,7 +138,7 @@ impl App {
     pub(crate) fn proton_line(&self, shown: &str) -> Option<(String, Credit)> {
         // (Kept when the page's borrowed facts were shown: the glance is drawn while
         // the page's own details are held, and asks nothing of them.)
-        let (app, proton) = PROTON_SHOWN.lock().unwrap().clone()?;
+        let (app, proton) = self.proton_shown.lock().unwrap().clone()?;
         if !app.eq_ignore_ascii_case(shown) {
             return None;
         }
@@ -342,7 +338,7 @@ impl App {
                 details.summary.through_proton && details.summary.id.to_string().eq_ignore_ascii_case(app)
             })
         };
-        *PROTON_SHOWN.lock().unwrap() =
+        *self.proton_shown.lock().unwrap() =
             found.proton.clone().filter(|_| linux && through).map(|proton| (app.to_string(), proton));
     }
 

@@ -1271,6 +1271,16 @@ fn protondb_says_how_a_windows_game_runs_through_proton_on_linux() {
             s.store().get_source_list().iter().map(|tab| format!("{}={}", tab.id, tab.why_mark)).collect();
         assert_eq!(tabs, after, "{shell:?}: best here is as it was");
     }
+    // Each window keeps its own: what another one opens takes nothing off this page. (Tests
+    // run beside each other in one program, and one that opened a page took it off here.)
+    let s = start("linux-x64-arch", Shell::Desktop);
+    s.app.open(&s.ui, "steam:4100020");
+    s.app.show_borrowed(&s.store(), "steam:4100020", &found, None);
+    let other = start("linux-x64-arch", Shell::Desktop);
+    other.app.open(&other.ui, "steam:4100010");
+    other.app.show_borrowed(&other.store(), "steam:4100010", &Meta::default(), None);
+    s.app.show_glance(&s.store());
+    assert!(s.store().get_glance_all().iter().any(|check| check.credit.source == "ProtonDB"), "still its own");
     // Not on Windows, where it runs as it is; nor for a game made for Linux.
     let s = start("windows-x64", Shell::Desktop);
     s.store().invoke_search("copper road".into());
