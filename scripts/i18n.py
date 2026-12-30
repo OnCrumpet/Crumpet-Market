@@ -115,9 +115,9 @@ FILLS = {"age": ["today", "yesterday"]}
 # of the consoles, and of the programs that play their games.
 NAMES_OF_FETCH = (os.path.join("retro", "emulators.rs"), os.path.join("retro", "systems.rs"))
 # What the gathering takes for words, and nobody is shown: how a line of pacman's own
-# output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, and what a
-# test in the middle of its `window.rs` writes in a file.
-NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}", "Steam App ", "PRIMARY KEY", "invalid key"} | {"signed in", "someone else"}
+# output starts and what Flatpak and a French winget say, which Crumpet Fetch looks for, what it
+# writes in its own notes, and what a test in the middle of its `window.rs` writes in a file.
+NOT_FOR_PEOPLE = {":: unable to satisfy", "requires the runtime", "ID de l’Editeur", "Took {} back: {}", "Steam App ", "PRIMARY KEY", "invalid key"} | {"Kept from the version before: {}", "files {}"} | {"signed in", "someone else"}
 # Parts of the app whose text nobody is shown: they talk to the system, not the person.
 NOT_SHOWN = {"main.rs", "askpass.rs", "instance.rs", "i18n.rs"}
 

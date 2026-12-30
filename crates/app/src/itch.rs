@@ -249,6 +249,7 @@ impl App {
         self.itch_cancel(ui);
         let key = self.keeper.look(ITCH).flatten();
         self.keeper.forget(ITCH);
+        crumpet_fetch_accounts::my_games::forget(&self.dirs.cache, SourceKind::Itch);
         *self.itch.files.write().unwrap() = None;
         self.take_itch_account(ui, None);
         if let (Some(key), Some(client)) = (key, self.itch.client.clone()) {
