@@ -945,7 +945,7 @@ fn rows_say_how_they_were_made_and_picks_come_back_between_them() {
         let own_row = if shell == Shell::Tv { "Made for TV" } else { "Utilities" };
         let own = rows.iter().find(|row| row.title == own_row).expect("Crumpet Market's own row");
         // By what is most used, with whichever source's list of the same kind joined it.
-        let how = if shell == Shell::Tv { "Made to be used on a TV" } else { "The most used across the stores, " };
+        let how = if shell == Shell::Tv { "Made to be used on a TV" } else { "What people use most, " };
         assert!(own.note.starts_with(how), "{shell:?}: {}", own.note);
         assert!(!own.marked);
 
