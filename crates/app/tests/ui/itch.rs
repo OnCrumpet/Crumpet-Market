@@ -62,6 +62,7 @@ pub(super) fn answer(url: &str) {
     assert!(page.contains("You can close this page"), "{page}");
 }
 
+#[allow(clippy::type_complexity)]
 pub(super) fn scanned() -> Option<Arc<dyn Fn(&str) + Send + Sync>> {
     match PERSON.get()? {
         Person::OnThePhone => Some(Arc::new(|address: &str| {

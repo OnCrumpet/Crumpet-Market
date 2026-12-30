@@ -538,8 +538,10 @@ mod tests {
     #[test]
     fn every_source_has_a_look_and_each_once() {
         for kind in SourceKind::ALL {
-            let own = matches!(kind, SourceKind::Own | SourceKind::FlatpakStore);
-            assert!(own || look_of(kind.prefix()).is_some(), "{}", kind.prefix());
+            // (The last two are only what was installed before: no plugin to look at.)
+            use SourceKind::{Amazon, FlatpakStore, Own, XboxCloud};
+            let none = matches!(kind, Own | FlatpakStore | Amazon | XboxCloud);
+            assert!(none || look_of(kind.prefix()).is_some(), "{}", kind.prefix());
         }
         for (n, look) in LOOKS.iter().enumerate() {
             assert!(LOOKS[..n].iter().all(|other| other.id != look.id), "{}", look.id);
