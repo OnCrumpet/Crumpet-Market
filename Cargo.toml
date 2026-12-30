@@ -32,7 +32,7 @@ crumpet-fetch-signin = { git = "https://github.com/OnCrumpet/Crumpet-Fetch", rev
 #
 #     [patch."https://github.com/OnCrumpet/Crumpet-Kit"]
 #     crumpet-kit = { path = "../Crumpet-Kit" }
-crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "aec9f70ed3c7fbfe45a25b7f00350071360f9f83" }
+crumpet-kit = { git = "https://github.com/OnCrumpet/Crumpet-Kit", rev = "a855c4233596f4ec7e83c57406141d81e4d98a38" }
 
 # The torrent client's part that asks trackers by UDP does not start where the system has
 # no IPv6. Fetch has a copy that does, which only the program that is built can choose: at

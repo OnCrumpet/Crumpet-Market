@@ -378,6 +378,7 @@ impl App {
                 tr("Try fewer words, or the name it first came out under."),
                 "",
             ),
+            None if watching.only_just_opened() => (tr("One moment…"), String::new(), ""),
             None if watching.begun() && watching.nothing_on => (
                 tr("No services are switched on"),
                 tr("Choose the ones you use, or connect your own server, under Plugins."),
@@ -448,6 +449,11 @@ fn paint_title(watch: &Watch, opened: &Opened, watching: &Watching, now: i64, da
 /// What would show the person more, while they have not done it.
 fn hints(watching: &Watching) -> Vec<WatchHint> {
     let mut hints = Vec::new();
+    // (Not by themselves: on a TV the remote would go to them, and stay there once the rows
+    // have come above.)
+    if watching.only_just_opened() {
+        return hints;
+    }
     if !watching.has_server {
         hints.push(WatchHint {
             id: ADD_SERVER.into(),
@@ -467,4 +473,22 @@ fn hints(watching: &Watching) -> Vec<WatchHint> {
         });
     }
     hints
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// On a TV the remote goes to whatever is there: until the rows are known, nothing is.
+    #[test]
+    fn what_would_show_more_waits_for_the_rows() {
+        let mut watching = Watching::default();
+        assert!(watching.only_just_opened() && hints(&watching).is_empty());
+        // (A title opened from elsewhere has a page of its own to say it on.)
+        watching.trail.push(Step::Found("lantern".into()));
+        assert!(!watching.only_just_opened());
+        watching.trail.clear();
+        watching.since = 1;
+        assert_eq!(hints(&watching).len(), 2, "a server and a key");
+    }
 }

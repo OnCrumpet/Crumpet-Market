@@ -220,7 +220,7 @@ pub(crate) struct Watching {
     /// The pages that are open are to be asked for again as well.
     again: bool,
     /// When the front page was last asked for, in seconds since 1970; 0 for never.
-    since: u64,
+    pub(crate) since: u64,
     own_asked: u64,
     pub(crate) guide: Guide,
     /// The person is signed in to a server of their own.
@@ -280,6 +280,12 @@ impl Watching {
     /// Everything is known that the front page is made of.
     pub(crate) fn begun(&self) -> bool {
         self.starting.is_none() && self.since > 0 && self.theirs_known == self.theirs_asked
+    }
+
+    /// The tab was only just opened: not even which rows it has is known. (On a slow device
+    /// that takes a moment.)
+    pub(crate) fn only_just_opened(&self) -> bool {
+        self.trail.is_empty() && self.rows.is_empty() && !self.begun()
     }
 
     /// What the person has or chose is another now: said again of everything that is there.

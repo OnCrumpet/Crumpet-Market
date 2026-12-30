@@ -2172,7 +2172,7 @@ fn a_tv_has_what_the_desk_has_the_welcome_the_comparison_and_the_rest() {
     s.tv_down_to("More about an app");
     s.tv_down_to("What leaves this device");
     s.press(Key::RightArrow);
-    s.tv_down_to("Signing in: Only the store signed in to");
+    s.tv_down_to("Signing in: Only the store or server signed in to");
 }
 
 /// Beside an app's main button a TV shows the three things most worth knowing and
@@ -2598,7 +2598,7 @@ fn a_remote_can_read_every_line_of_what_leaves_the_device() {
     for line in [
         "Searching, opening or resting on an app: The stores switched on for this device, or that app's own",
         "Setting up a Windows game on Linux: The database of umu, which runs Windows games: the game's number at its store",
-        "Signing in: Only the store signed in to",
+        "Signing in: Only the store or server signed in to",
     ] {
         s.tv_down_to(line);
     }
