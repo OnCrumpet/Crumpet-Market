@@ -221,8 +221,8 @@ msgid "Add a store"
 msgstr "ストアを追加"
 
 msgctxt "SettingsWords"
-msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps, or on Android an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
-msgstr "ほかの人が運営するストアをアドレスで追加します。Flatpak ストア、Crumpet 独自の形式のストア、アプリの一覧、Android では F-Droid リポジトリを追加できます。追加する前に、だれが運営しているかが表示されます。追加すると、そのアプリもほかのアプリと同じように検索してインストールできます。"
+msgid "Add a store somebody else runs by its address. It can be a Flatpak store, a store in Crumpet's own format, a list of apps or, where Android apps can be installed, an F-Droid repository. You see who runs it before you add it. Its apps are then searched and installed like any others."
+msgstr "ほかの人が運営するストアをアドレスで追加します。Flatpak ストア、Crumpet 独自の形式のストア、アプリの一覧、Android アプリをインストールできる環境では F-Droid リポジトリを追加できます。追加する前に、だれが運営しているかが表示されます。追加すると、そのアプリもほかのアプリと同じように検索してインストールできます。"
 
 msgctxt "PluginsBody"
 msgid "Add by address"
@@ -442,13 +442,13 @@ msgctxt "TvShell"
 msgid "Android app repositories"
 msgstr "Android アプリのリポジトリ"
 
+msgctxt "SettingsCards"
+msgid "Android apps"
+msgstr "Android アプリ"
+
 msgctxt "SettingsWords"
 msgid "Android apps can also come from repositories in F-Droid's format, each run by somebody else: a project for its own apps, or a person who gathers many. Switch one on and its apps are searched and shown under its own name. Each says who built its apps. To add another, paste the link from its own page under Add by address."
 msgstr "Android アプリは F-Droid 形式のリポジトリからも入手できます。それぞれ別の人が運営していて、自分たちのアプリを配るプロジェクトもあれば、多くのアプリを集めている人もいます。オンにすると、そのアプリが検索され、リポジトリ自身の名前で表示されます。だれがアプリをビルドしたかも示されます。別のリポジトリを追加するには、そのページのリンクを「アドレスで追加」に貼り付けてください。"
-
-msgctxt "SettingsCards"
-msgid "Android games"
-msgstr "Android ゲーム"
 
 msgctxt "TvShell"
 msgid "Announcement"
@@ -1379,8 +1379,8 @@ msgid "Crumpet Market sets Windows programs up to run here through Proton, each 
 msgstr "Crumpet Market は Windows プログラムを Proton でここで動くように、それぞれ専用のフォルダーに設定します。ほとんどは動きますが、すべてではありません。最初の 1 つには約 700 MB のダウンロードが必要です。"
 
 msgctxt "SettingsWords"
-msgid "Crumpet Market sets up free games from F-Droid to run here through Teacake, kept apart from your files. They are made for touch screens, so some are hard to play with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
-msgstr "Crumpet Market は F-Droid の自由なゲームを、あなたのファイルから分けたまま、Teacake でここで動くように設定します。タッチ画面向けに作られているため、マウス、コントローラー、リモコンでは遊びにくいものもあります。最初の 1 つには最大で約 650 MB のダウンロードと 2 GB の空きが必要です。"
+msgid "Crumpet Market sets up Android apps to run here through Teacake, kept apart from your files. They come from F-Droid, from other repositories like it, and from makers who publish them themselves. They are made for touch screens, so some are hard to use with a mouse, a controller or a remote. The first one needs up to about 650 MB of downloads and 2 GB of room."
+msgstr "Crumpet Market は Android アプリを、あなたのファイルから分けたまま、Teacake でここで動くように設定します。アプリは F-Droid、同じ種類のほかのリポジトリ、自分で公開している開発者から届きます。タッチ画面向けに作られているため、マウス、コントローラー、リモコンでは使いにくいものもあります。最初の 1 つには最大で約 650 MB のダウンロードと 2 GB の空きが必要です。"
 
 msgctxt "SettingsWords"
 msgid "Crumpet Market speaks to qBittorrent through its web interface, which you switch on in qBittorrent's own settings and give a name and a password. Torrents are handed to it, their progress is shown on their pages, and a search also asks the plugins installed in it. The password is kept in Crumpet Market's settings file on this device."
@@ -1803,8 +1803,8 @@ msgid "For ages: what is rated for older children is left out too"
 msgstr "対象年齢：年上の子ども向けに区分されたものも除外します"
 
 msgctxt "SettingsWords"
-msgid "For the first Android game, GitHub and Flathub: that this device fetched what runs it"
-msgstr "最初の Android ゲームのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
+msgid "For the first Android app, GitHub and Flathub: that this device fetched what runs it"
+msgstr "最初の Android アプリのとき、GitHub と Flathub に：このデバイスが実行に必要なものを取得したこと"
 
 msgctxt "TorrentsPanel"
 msgid "For this device ({})"
@@ -3249,12 +3249,12 @@ msgid "Off, adult things are only ever found by searching. On, they may also app
 msgstr "オフにすると、成人向けのものは検索でのみ見つかります。オンにすると、ホームにも表示されることがありますが、ほかの場所と同じように隠して表示されます。"
 
 msgctxt "SettingsCards"
-msgid "Offer Android games"
-msgstr "Android ゲームを表示する"
+msgid "Offer Android apps"
+msgstr "Android アプリを表示する"
 
 msgctxt "TvShell"
-msgid "Offer Android games, set up to run here through Teacake"
-msgstr "Android ゲームを表示し、Teacake でここで動くように設定する"
+msgid "Offer Android apps, set up to run here through Teacake"
+msgstr "Android アプリを表示し、Teacake でここで動くように設定する"
 
 msgctxt "SettingsCards"
 msgid "Offer Windows apps"
